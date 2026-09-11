@@ -1,5 +1,5 @@
 export type Mode = 'agent' | 'video' | 'image' | 'audio';
-export type Shot = { id: string; title: string; prompt: string; duration: number; movement: string; image: string };
+export type Shot = { id: string; title: string; prompt: string; duration: number; movement: string; image: string; position?: { x: number; y: number } };
 export type Project = { id: string; title: string; kind: Mode; style: string; ratio: string; prompt: string; cover: string; updatedAt: number; favorite: boolean; shots: Shot[] };
 export type Asset = { id: string; name: string; image: string; category: string; uploaded?: boolean };
 export const modeNames: Record<Mode,string> = {agent:'故事短片',video:'视频创作',image:'图像创作',audio:'声音设计'};
@@ -42,7 +42,7 @@ export function relativeTime(time:number){const h=Math.max(0,(Date.now()-time)/3
 export function isProject(value:unknown):value is Project {
  if(!value||typeof value!=='object')return false;
  const p=value as Project;
- return typeof p.id==='string'&&typeof p.title==='string'&&typeof p.prompt==='string'&&typeof p.style==='string'&&typeof p.ratio==='string'&&typeof p.cover==='string'&&typeof p.favorite==='boolean'&&typeof p.updatedAt==='number'&&Number.isFinite(p.updatedAt)&&Object.keys(modeNames).includes(p.kind)&&Array.isArray(p.shots)&&p.shots.length>0&&p.shots.every(s=>typeof s.id==='string'&&typeof s.title==='string'&&typeof s.prompt==='string'&&typeof s.image==='string'&&typeof s.movement==='string'&&Number.isFinite(s.duration)&&s.duration>0);
+ return typeof p.id==='string'&&typeof p.title==='string'&&typeof p.prompt==='string'&&typeof p.style==='string'&&typeof p.ratio==='string'&&typeof p.cover==='string'&&typeof p.favorite==='boolean'&&typeof p.updatedAt==='number'&&Number.isFinite(p.updatedAt)&&Object.keys(modeNames).includes(p.kind)&&Array.isArray(p.shots)&&p.shots.length>0&&p.shots.every(s=>typeof s.id==='string'&&typeof s.title==='string'&&typeof s.prompt==='string'&&typeof s.image==='string'&&typeof s.movement==='string'&&Number.isFinite(s.duration)&&s.duration>0&&(!s.position||(Number.isFinite(s.position.x)&&Number.isFinite(s.position.y))));
 }
 export function reorderShots(shots:Shot[],source:string,target:string){const from=shots.findIndex(s=>s.id===source),to=shots.findIndex(s=>s.id===target);if(from<0||to<0||from===to)return shots;const copy=[...shots];const [moved]=copy.splice(from,1);copy.splice(to,0,moved);return copy;}
 
@@ -58,4 +58,21 @@ export function parseProjects(raw:string):Project[]{
  if(!data||data.version!==1||!Array.isArray(data.images)||!data.images.every((i:unknown)=>typeof i==='string')||!Array.isArray(data.projects)||!data.projects.every(isProject))throw Error('草稿格式无效');
  const decode=(key:string)=>{if(key==='')return '';if(!/^@\d+$/.test(key))throw Error('无效的图片引用');const image=data.images[Number(key.slice(1))];if(typeof image!=='string')throw Error('图片引用不存在');return image};
  return data.projects.map((p:Project)=>({...p,cover:decode(p.cover),shots:p.shots.map(s=>({...s,image:decode(s.image)}))}));
+}
+
+
+export function shotFrameHeight(ratio:string):number {
+ const [w,h]=ratio.split(':').map(Number);const aspect=w>0&&h>0?w/h:16/9;
+ return Math.min(310,Math.max(148,310/aspect));
+}
+export function layoutShot(shot:Shot,index:number,ratio:string):{x:number;y:number} {
+ return shot.position??{x:(index%3)*370,y:Math.floor(index/3)*(shotFrameHeight(ratio)+136)};
+}
+export function nextShotPosition(origin:{x:number;y:number},occupied:{x:number;y:number}[],ratio:string):{x:number;y:number} {
+ const next={x:origin.x+370,y:origin.y};const separation=shotFrameHeight(ratio)+95;
+ for(let attempts=0;attempts<=occupied.length;attempts++){
+  if(!occupied.some(p=>Math.abs(p.x-next.x)<350&&Math.abs(p.y-next.y)<separation))return next;
+  next.x+=370;
+ }
+ return next;
 }

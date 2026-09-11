@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {createProject,formatDuration,isProject,parseProjects,reorderShots,seedProjects,serializeProjects} from '../lib/studio.ts';
+import {createProject,formatDuration,isProject,layoutShot,nextShotPosition,parseProjects,reorderShots,seedProjects,serializeProjects,shotFrameHeight} from '../lib/studio.ts';
 const example={title:' 月亮来信 ',prompt:'一个寻找月亮的故事',kind:'agent',style:'电影写实',ratio:'16:9'};
 const project=createProject(example);
 assert.equal(project.title,'月亮来信'); assert.equal(project.shots.length,3); assert.ok(isProject(project));
@@ -9,6 +9,17 @@ const reordered=reorderShots(project.shots,originalIds[0],originalIds[2]);
 assert.deepEqual(reordered.map(s=>s.id),[originalIds[1],originalIds[2],originalIds[0]]);
 assert.deepEqual(project.shots.map(s=>s.id),originalIds);
 assert.equal(reorderShots(project.shots,'missing',originalIds[0]),project.shots);
+const positioned={...project,shots:project.shots.map((s,i)=>({...s,position:layoutShot(s,i,project.ratio)}))};
+const reorderedPositions=reorderShots(positioned.shots,originalIds[0],originalIds[2]);
+for(const s of reorderedPositions)assert.deepEqual(s.position,positioned.shots.find(old=>old.id===s.id).position,'Playback order must not move canvas nodes');
+assert.deepEqual(parseProjects(serializeProjects([positioned])),[positioned],'Canvas positions survive reopening a draft');
+assert.equal(isProject({...project,shots:[{...project.shots[0],position:{x:Infinity,y:0}}]}),false);
+for(const ratio of ['16:9','9:16','1:1','2.35:1']){
+ const grid=Array.from({length:6},(_,i)=>layoutShot(project.shots[0],i,ratio));
+ assert.ok(grid[3].y-grid[0].y>shotFrameHeight(ratio)+66,'Default rows must clear the complete node');
+ const next=nextShotPosition(grid[0],grid,ratio);
+ assert.ok(grid.every(p=>Math.abs(p.x-next.x)>=350||Math.abs(p.y-next.y)>=shotFrameHeight(ratio)+95),'New shots must occupy an empty area');
+}
 const largeImage='data:image/jpeg;base64,'+'a'.repeat(2_000_000);
 const uploaded={...project,cover:largeImage,shots:project.shots.map(s=>({...s,image:largeImage}))};
 const serialized=serializeProjects([uploaded]);
@@ -20,4 +31,4 @@ assert.throws(()=>parseProjects('{malformed'));
 assert.throws(()=>parseProjects(JSON.stringify([{id:'broken'}])));
 assert.throws(()=>parseProjects(JSON.stringify({version:1,images:[],projects:[{...project,cover:'@5'}]})));
 assert.ok(seedProjects().every(isProject)); assert.equal(formatDuration(125),'02:05');
-console.log('PASS: project creation, validation, immutable ordering, upload deduplication, storage round-trip, legacy drafts, corrupt storage, and durations.');
+console.log('PASS: project creation, validation, stable canvas layout, collision-free insertion, aspect-ratio spacing, immutable ordering, upload deduplication, storage round-trip, legacy drafts, corrupt storage, and durations.');
