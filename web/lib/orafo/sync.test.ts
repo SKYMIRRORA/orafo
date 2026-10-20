@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Project, Shot } from "@/lib/studio";
-import type { PlannedCommand } from "./diff";
+import { planCommands, type PlannedCommand } from "./diff";
 import { ids, snapshotFixture } from "./fixtures";
 import { OrafoApiError } from "./http";
 import { snapshotToProject, type SyncIndex } from "./mapping";
@@ -59,6 +59,25 @@ describe("ProjectSync", () => {
     await sync.flush();
     expect(sent.map((s) => s.command.payload)).toEqual([{ id: ids.char2, title: "甲乙丙" }]);
     expect(sync.hasPendingEdits).toBe(false);
+  });
+
+  it("keeps a fresh legacy snapshot with missing shot numbers out of the pending edit queue", async () => {
+    const legacy = () => {
+      const snapshot = snapshotFixture();
+      for (const entity of snapshot.entities) if (entity.type === "shot" && entity.properties) delete entity.properties.shotNumber;
+      return snapshot;
+    };
+    const { sync, sent, fetchSnapshot } = harness({ initial: legacy, snapshot: legacy });
+    try {
+      // A no-op planner may normalize old stored properties. That is not an
+      // editor update and must not prevent a fresh save receipt.
+      expect(planCommands(sync.project, sync.project, sync.index).length).toBeGreaterThan(0);
+      expect(sync.hasPendingEdits).toBe(false);
+      await sync.refresh();
+      expect(fetchSnapshot).toHaveBeenCalledTimes(1);
+      expect(sent).toEqual([]);
+      expect(sync.hasPendingEdits).toBe(false);
+    } finally { sync.dispose(); }
   });
 
   it("uses the revision returned by the previous command", async () => {
@@ -200,12 +219,17 @@ describe("ProjectSync", () => {
     sync.update(rename(sync.project, "离线时改的"));
     await sync.flush();
     expect(sent).toHaveLength(1);
+    expect(sync.hasPendingEdits).toBe(true);
+    await sync.refresh();
+    expect(sync.hasPendingEdits).toBe(true);
+    expect(sent).toHaveLength(1);
     signedOut = false;
     sync.resume();
     await sync.flush();
     expect(sent).toHaveLength(2);
     expect(sent[1].command.payload).toEqual({ id: ids.char2, title: "离线时改的" });
     expect(sync.project.characters.find((c) => c.id === ids.char2)?.title).toBe("离线时改的");
+    expect(sync.hasPendingEdits).toBe(false);
   });
 
   it("adopts behind a text edit of the same card with the revision that edit returned", async () => {

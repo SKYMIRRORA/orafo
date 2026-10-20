@@ -6,6 +6,7 @@ import type { Session, Snapshot } from "./types";
 import { isCanvasStart } from "@/lib/orafo/canvas-start";
 import { readScriptContent } from "@/lib/orafo/script-content";
 import { snapshotToProject } from "./mapping";
+import { planCommands } from "./diff";
 import { canvasAssistantFingerprint } from "./canvas-assistant";
 import { withWorkspaceSession, workspaceContext } from "./workspace-sessions";
 
@@ -422,9 +423,13 @@ describe("createStore", () => {
     try {
       store.update(edited);
       await store.flushAll();
-      database.entities.find(entity => entity.id === ids.char2)!.content = "远端同时更正的人物设定";
+      const changed = database.entities.find(entity => entity.id === ids.char2)!;
+      changed.content = "远端同时更正的人物设定";
+      changed.revision += 1;
+      database.project.revision += 1;
       const saved = await store.save(ids.project);
       expect(saved.characters.find(card => card.id === ids.char2)?.prompt).toBe("远端同时更正的人物设定");
+      expect(store.snapshot(ids.project)?.entities.find(entity => entity.id === ids.char2)?.revision).toBe(changed.revision);
       expect(canvasAssistantFingerprint(workspaceContext(saved, ids.shot1), ids.shot1)).not.toBe(canvasAssistantFingerprint(workspaceContext(edited, ids.shot1), ids.shot1));
     } finally { store.dispose(); }
   });
@@ -437,6 +442,10 @@ describe("createStore", () => {
     };
     const { store, project } = await loaded();
     try {
+      const mapped = snapshotToProject(store.snapshot(ids.project)!);
+      const normalization = planCommands(mapped.project, mapped.project, mapped.index);
+      expect(normalization.length).toBeGreaterThan(0);
+      expect(normalization.every(command => command.type === "entity.update" && typeof (command.payload.properties as Record<string, unknown>)?.shotNumber === "number")).toBe(true);
       const saved = await store.save(ids.project);
       expect(saved.shots.map(shot => shot.id)).toEqual(project.shots.map(shot => shot.id));
       expect(calls.map(call => call.type)).toEqual(["snapshot"]);
@@ -453,10 +462,15 @@ describe("createStore", () => {
     } finally { store.dispose(); }
   });
 
-  it("rejects a failed fresh read without using the cached snapshot as proof", async () => {
+  it.each([401, 500])("rejects a failed fresh read (%s) without using the cached snapshot as proof", async (status) => {
     const { store } = await loaded();
-    vi.mocked(getSnapshot).mockRejectedValueOnce(new OrafoApiError(500, { code: "upstream", message: "http://private.example/key=secret" }));
-    try { await expect(store.save(ids.project)).rejects.toThrow("保存失败：工程尚未完成服务端保存与回读"); }
+    const cached = store.snapshot(ids.project);
+    vi.mocked(getSnapshot).mockRejectedValueOnce(new OrafoApiError(status, { code: status === 401 ? "UNAUTHORIZED" : "upstream", message: "http://private.example/key=secret" }));
+    try {
+      await expect(store.save(ids.project)).rejects.toThrow("保存失败：工程尚未完成服务端保存与回读");
+      expect(store.snapshot(ids.project)).toBe(cached);
+      expect(calls).toEqual([]);
+    }
     finally { store.dispose(); }
   });
 

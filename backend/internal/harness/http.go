@@ -839,6 +839,10 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 		return
 	}
 	if e = s.Repo.Create(r.Context(), run); e != nil {
+		if run.CanvasGeneration != nil {
+			s.canvasGenerationCreateError(w, r, run, e)
+			return
+		}
 		writeError(w, e)
 		return
 	}

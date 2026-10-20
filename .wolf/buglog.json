@@ -2,13 +2,240 @@
   "version": 1,
   "bugs": [
     {
+      "id": "canvas-wave2-commit-identity-and-runtime-exclusion-20261020",
+      "timestamp": "2026-10-20T12:03:00Z",
+      "error_message": "私有index已准备但commit-tree因本机未配置作者身份退出128；读取新R40指向的git-sync规则后确认evidence也必须排除。未创建提交、未移动HEAD、未改默认index。",
+      "file": ".local/canvas-agent-wave2-20261020/commit-r15.py; .cursor/rules/git-sync.mdc",
+      "root_cause": "Git历史已有项目作者，但当前进程没有有效身份；AGENTS短约束未列全具体规则的运行证据排除范围。",
+      "fix": "不改git config，仅为本次进程沿用HEAD已验证作者和提交者身份；显式清单剔除所有evidence与.local，只提交本轮源码、文档和必要功能投影，失败原件和截图仍留本机。此前raw日志空白排除方案随证据完全不入提交而失去必要，恢复全暂存内容空白检查。预先fetch及ff-only核对，HEAD比较交换防并行覆盖；不force、不绕验证。一次猜测不存在的同步说明路径也已改读台账实际引用的规则。",
+      "tags": [
+        "canvas",
+        "git",
+        "identity",
+        "scope",
+        "iteration"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-20T12:03:00Z"
+    },
+    {
+      "id": "canvas-wave2-private-index-raw-log-whitespace-20261020",
+      "timestamp": "2026-10-20T12:01:57Z",
+      "error_message": "私有index提交前git diff --check返回2，唯一命中为Vite原始日志行尾空格；HEAD和默认index均未改。STATUS初稿还曾将候选SHA末尾缩写成bbf，一次buglog补丁未写入。",
+      "file": ".local/canvas-agent-wave2-20261020/commit-r15.py; evidence/canvas-agent-wave2-20261020/build-final.log; .wolf/STATUS.md; .wolf/buglog.json",
+      "root_cause": "捕获的工具原始输出不是人工源文件，直接套源码空白检查会误挡；手写摘要缩写必须对照完整SHA。单次补丁写入失败细因未确证。",
+      "fix": "保留原始日志字节，对源码文档继续运行空白检查，范围排除仅该证据目录；不改日志来伪造检查。STATUS缩写按完整摘要修为b0490cc5…25bb。核buglog未变后重试写入；狼状态和验收helper经多次收口编辑如实记下。采用独占临时index、显式清单及HEAD比较交换，保留其它任务未提交内容。",
+      "tags": [
+        "canvas",
+        "git",
+        "evidence",
+        "tooling",
+        "iteration"
+      ],
+      "occurrences": 3,
+      "last_seen": "2026-10-20T12:01:57Z"
+    },
+    {
+      "id": "canvas-wave2-final-browser-fixture-and-epoch-recovery-20261020",
+      "timestamp": "2026-10-20T11:57:00Z",
+      "error_message": "最终整链验收中，宽测试名匹配带入其它ActualCanvas专项；首个候选回读夹具漏offset/limit而被正确拒绝；旧独占服务退出后内存日志不可恢复，同主机跨端口session cookie又造成测试登录冲突。",
+      "file": ".local/canvas-agent-wave2-20261020/launch-frozen2.mjs; .local/canvas-agent-wave2-20261020/browser-audit.mjs; evidence/canvas-agent-wave2-20261020/",
+      "root_cause": "测试选择器与严格工具参数必须准确；进程内日志不能跨退出假装连续，HTTP cookie也不按端口隔离。服务退出原因未确证。",
+      "fix": "保留原失败与两epoch证据，仅用冻结输入^TestCanvas重跑129项零失败零跳过。错误read回执及其虚假mock总结不算通过，追加一次只读检查后run.read与image.inspect均真实成功，不重发生成。独占8832代理仅改名该测试session，仍走真实登录/CSRF且不覆盖主站cookie。原child首次确认后仅1图片调用、1未采用候选；刷新及两次GET后所有审计不变量相等。epoch1为13text/1image，epoch2为4text/1image，不补造丢失wire日志。验收helper多次调整如实记录；独占4端口已关闭，共享PG/Temporal/主站均保留。",
+      "tags": [
+        "canvas",
+        "browser",
+        "fixture",
+        "cookie",
+        "recovery",
+        "iteration"
+      ],
+      "occurrences": 4,
+      "last_seen": "2026-10-20T11:57:00Z"
+    },
+    {
+      "id": "canvas-wave2-final-tooling-corrections-20261020",
+      "timestamp": "2026-10-20T11:57:00Z",
+      "error_message": "收口时Python默认cp1252打印中文报UnicodeEncodeError、PowerShell中rg路径通配符未展开；旧tab为浏览器错误dataURL而被策略拒绝；文档apply_patch一次未写入。",
+      "file": ".wolf/buglog.json; docs/design/2026-10-19-features-and-progress.md; evidence/canvas-agent-wave2-20261020/",
+      "root_cause": "本机默认文本输出编码与shell通配符语义不同；已失效tab不是允许的HTTP页面；单次补丁写入失败细因未确证。",
+      "fix": "Python输出显式UTF8，rg用目录加-g过滤。未访问或绕过被拒dataURL，改用已授权独占HTTP新tab完成验收。确认文档未变后同patch重试成功；不把工具错误说成产品故障。此前漏buglog逗号也已保留在原记录，最终JSON和ID唯一重新验证。",
+      "tags": [
+        "canvas",
+        "tooling",
+        "encoding",
+        "browser",
+        "iteration"
+      ],
+      "occurrences": 4,
+      "last_seen": "2026-10-20T11:57:00Z"
+    },
+    {
+      "id": "canvas-wave2-concurrent-first-confirm-20261020",
+      "timestamp": "2026-10-20T11:38:12Z",
+      "error_message": "同一提案两个首次确认均先读到child不存在，后到请求在runtime_runs_pkey命中23505并返回数据库400，原任务实际已经成功受理。",
+      "file": "backend/internal/harness/http.go; backend/internal/harness/canvas_agent_confirm.go; backend/internal/harness/canvas_agent_confirm_race_test.go",
+      "root_cause": "事务外幂等查询不能排除并发首次插入；父行锁保证不重复生成，却没有把同ID唯一键竞争转换为原任务回执。",
+      "fix": "只识别真实pgconn 23505/runtime_runs/runtime_runs_pkey，回读并比较除生命周期外全部冻结请求与绑定后返回原child202；不匹配409，其它底层失败安全503未知并保原ID。原提案恢复也核七字段与请求。真实PG父锁barrier证明两waiters释放后两个202、单child/单outbox/单accepted事件/零provider；34项0fail/0skip。",
+      "tags": [
+        "canvas",
+        "concurrency",
+        "idempotency",
+        "recovery",
+        "privacy"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T11:38:12Z"
+    },
+    {
+      "id": "canvas-wave2-final-fixture-and-log-corrections-20261020",
+      "timestamp": "2026-10-20T11:38:12Z",
+      "error_message": "并发验收初次DB配置相对目录错误导致skip，输出同名锁冲突，实际PG oracle将runtime_events.event_type拼成type；批量buglog插入也曾漏分隔逗号。",
+      "file": "backend/internal/harness/canvas_agent_confirm_race_test.go; evidence/canvas-agent-wave2-20261020/concurrent-confirm-pg-fixture-error.jsonl; .wolf/buglog.json",
+      "root_cause": "测试工作目录和真实列名必须核对，不能用未连接PG的skip或错误oracle报通过；结构化记录批插也要解析核验。",
+      "fix": "使用正确../.local私有配置、独立输出名及迁移核得event_type，保留失败原件并重跑34项全部通过；补逗号后JSON解析与所有bug ID唯一检查通过。未输出secret、不删除失败证据；此轮多次修改记录在此。",
+      "tags": [
+        "canvas",
+        "tests",
+        "fixture",
+        "tooling",
+        "iteration"
+      ],
+      "occurrences": 4,
+      "last_seen": "2026-10-20T11:38:12Z"
+    },
+    {
+      "id": "canvas-wave2-real-vision-wire-20261020",
+      "timestamp": "2026-10-20T11:35:25Z",
+      "error_message": "Canvas文字消息只有string，原图片元数据不足以证明模型收到像素；初版未把图片输入计入文字预留。",
+      "file": "backend/internal/gateway/gateway.go; backend/internal/gateway/vision.go; backend/internal/harness/canvas_agent_media.go; backend/internal/harness/billing_gate.go",
+      "root_cause": "工具JSON与实际供应商图片内容块是两层协议，图片字节还需要单独授权、解码、摘要和计价。",
+      "fix": "新增PNG/JPEG真实字节输入和瞬时Data字段，仅实际MiniMax-M3配置可用；工具消息仍string，下一user消息携image_url/low/1024参数，落库不存base64。预留每图1024输入token；真实HTTP逐字节SHA、格式、尺寸及拒绝反例通过。",
+      "tags": [
+        "canvas",
+        "vision",
+        "billing",
+        "protocol"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T11:35:25Z"
+    },
+    {
+      "id": "canvas-wave2-source-race-and-proposal-authority-20261020",
+      "timestamp": "2026-10-20T11:35:25Z",
+      "error_message": "只在LoadAsset前检查来源会漏使用版本竞态；V2自由JSON提案能绕过真实object.propose工具回执。",
+      "file": "backend/internal/harness/canvas_agent_media.go; backend/internal/harness/canvas_agent.go; backend/internal/harness/canvas_agent_v2.go; backend/internal/harness/activities.go; backend/internal/harness/repository.go",
+      "root_cause": "来源授权检查与异步装字节之间可变化，模型最后正文也不能自行声明已获动作权。",
+      "fix": "装载前后双查useRevision/generation，再在PrepareAttempt事务内锁来源并复核；先严格验证原回复，再清V2自由提案，仅把真实落库当前目标工具回执接原审阅采用。真实PG撤权、代次和装载中改变反例通过。",
+      "tags": [
+        "canvas",
+        "race",
+        "authorization",
+        "proposal",
+        "iteration"
+      ],
+      "occurrences": 3,
+      "last_seen": "2026-10-20T11:35:25Z"
+    },
+    {
+      "id": "canvas-wave2-generation-fences-and-privacy-20261020",
+      "timestamp": "2026-10-20T11:35:25Z",
+      "error_message": "只做外层确认检查不能守住准入事务与工人价格变化；新增子Run还会从普通列表泄露父绑定或被steer改变。",
+      "file": "backend/internal/harness/canvas_agent_actions.go; backend/internal/harness/canvas_agent_confirm.go; backend/internal/harness/repository.go; backend/internal/harness/http.go; backend/internal/harness/activities.go; backend/internal/harness/personal_runtime.go",
+      "root_cause": "确认、创建和执行分三个时点，Canvas私有边界必须随固定子任务贯穿原Runtime。多步或同批不同callId也可能形成第二提案。",
+      "fix": "服务端专用CanvasGeneration七字段冻结绑定；准入锁父/目标/brief并限单父一提案一child，工人gateProvider之前核实际QuoteProvider；GET/list/current_runs/Canvas列表按原作者隐藏子绑定，父子均拒steer/material。补同批与跨步第二提案拒绝及真实PG/HTTP反例，未自动采用。",
+      "tags": [
+        "canvas",
+        "billing",
+        "idempotency",
+        "privacy",
+        "iteration"
+      ],
+      "occurrences": 3,
+      "last_seen": "2026-10-20T11:35:25Z"
+    },
+    {
+      "id": "canvas-wave2-client-journal-certainty-20261020",
+      "timestamp": "2026-10-20T11:35:25Z",
+      "error_message": "确认持久记录损坏或不可读曾被误作not_sent，可能重新POST；测试mock零参数推导触发TS2493。",
+      "file": "web/lib/orafo/canvas-agent-generation.ts; web/lib/orafo/canvas-agent-generation.test.ts; web/lib/orafo/canvas-assistant.test.ts",
+      "root_cause": "看不到旧记录不等于证明以前没发过；零参数mock类型不包含被断言的回调参数。",
+      "fix": "唯一POST前先落并回读submitting记录，跨标签串行；坏记录、失联、5xx和原GET404均保unknown，只GET固定child。核七字段及完整范围后恢复，不重派。39项确认客户端回归通过；mock显式NonNullable回调泛型修类型。",
+      "tags": [
+        "canvas",
+        "recovery",
+        "typescript",
+        "tests"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-20T11:35:25Z"
+    },
+    {
+      "id": "canvas-wave2-save-fresh-snapshot-20261020",
+      "timestamp": "2026-10-20T11:35:25Z",
+      "error_message": "浏览器采用首轮文字后，第二轮恒拒相关内容在保存时变化；store新测试首次漏OrafoApiError导入报TS2304。",
+      "file": "web/app/page.tsx; web/lib/orafo/store.ts; web/lib/orafo/sync.ts; web/lib/orafo/store.test.ts; web/lib/orafo/sync.test.ts",
+      "root_cause": "普通entity.update ACK推进ProjectSync.project却不刷新store.snapshot，原onSave返回旧GET缓存。初版按planCommands检查遗留编辑会把缺shotNumber的规范化命令误作pending。",
+      "fix": "page改store.save当前项目：复用refresh先flush/rebase再GET真实新快照，保存错误或401、GET失败和真实pending均拒。暴露精确hasPendingEdits，不用规划器推断。保留全源指纹；补导入，242项针对保存/续聊/动作回归0skip通过，含真实远端改稿与读中新增编辑。",
+      "tags": [
+        "canvas",
+        "save",
+        "cache",
+        "race",
+        "typescript",
+        "iteration"
+      ],
+      "occurrences": 3,
+      "last_seen": "2026-10-20T11:35:25Z"
+    },
+    {
+      "id": "canvas-wave2-implementation-and-fixture-corrections-20261020",
+      "timestamp": "2026-10-20T11:35:25Z",
+      "error_message": "开发中出现MaxOutputTokens=0报价被拒、Pool当pgx.Tx编译失败、SQL读取不存在modality列、receivedActions补丁误落剧本函数和局部特写被误判局部编辑。",
+      "file": "backend/internal/harness/canvas_agent_actions.go; backend/internal/harness/canvas_agent_media.go; backend/internal/harness/canvas_agent_actions_test.go; web/components/workbench.tsx; .local/canvas-agent-wave2-20261020/verify.mjs",
+      "root_cause": "新工具请求仍须遵守原网关默认值与真实库结构；通用补丁锚点及过宽意图词不能代替逐处核对。",
+      "fix": "图请求固定4000输出token；查询接口分别支持pool/tx；SQL用data->>'modality'；receivedActions只在runAi局部；意图词限实际局部编辑。工具活动移入对话滚动区。逐文件gofmt并用PG/HTTP/全前端回归和页面真实采用核实。",
+      "tags": [
+        "canvas",
+        "compile",
+        "sql",
+        "fixture",
+        "iteration"
+      ],
+      "occurrences": 3,
+      "last_seen": "2026-10-20T11:35:25Z"
+    },
+    {
+      "id": "canvas-wave2-parallel-source-validation-20261020",
+      "timestamp": "2026-10-20T11:35:25Z",
+      "error_message": "并行Council中间态曾导致Go字段缺失、TS语法错误、OpenAPI类型panic及六路由漂移；输入hash守卫拒绝启动。另有Windows通配路径、工作目录和倒序补丁失败。",
+      "file": "backend/internal/httpapi/council_openapi.go; web/components/council.tsx; .local/canvas-agent-wave2-20261020/launch.mjs; backend/internal/harness/http.go; web/components/workbench.tsx",
+      "root_cause": "共享源码会在构建/生成/检查之间变化，不能把中间态或旧通过当当前完整验证。PowerShell不会替rg展开路径通配，补丁必须匹配实际上下文。",
+      "fix": "未替并行会话篡改方案或放松检查；等其代码完成后顺序重建contracts/catalog并复测，当前Go build/OpenAPI/CLI与Web构建已过。独立运行使用完整Git可见backend输入快照及逐文件SHA，保留拒绝记录；rg改-g模式、核工作目录并按实际源码顺序补丁。",
+      "tags": [
+        "canvas",
+        "parallel",
+        "openapi",
+        "build",
+        "tooling"
+      ],
+      "occurrences": 5,
+      "last_seen": "2026-10-20T11:35:25Z"
+    },
+    {
       "id": "brand-art-film-powershell-foreach-pipeline-20261020",
       "timestamp": "2026-10-20T11:31:53Z",
       "error_message": "PowerShell parse error: An empty pipe element is not allowed when a foreach statement was directly piped to ConvertTo-Json during brand image copy/hash bookkeeping.",
       "file": "PowerShell inline command; docs/design/assets/2026-10-20-et-brand/",
       "root_cause": "foreach is a statement and cannot be followed directly by that pipeline form. Parsing failed before the block ran, so the failed command did not copy images or calculate hashes.",
       "fix": "Assign foreach results to $brandHashes first, then run $brandHashes | ConvertTo-Json as a separate statement. The corrected command copied the images and verified matching hashes; old assets were preserved.",
-      "tags": ["powershell", "parser", "foreach", "brand-assets", "sha256"],
+      "tags": [
+        "powershell",
+        "parser",
+        "foreach",
+        "brand-assets",
+        "sha256"
+      ],
       "occurrences": 1,
       "last_seen": "2026-10-20T11:31:53Z"
     },

@@ -1,13 +1,16 @@
 package harness
 
 import (
+	"errors"
 	"io"
 	"net/http"
 	"reflect"
 	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"orafo/internal/domain"
+	"orafo/internal/gateway"
 )
 
 type CanvasGenerationConfirmationV1 struct {
@@ -46,8 +49,7 @@ func (s *Service) confirmCanvasGeneration(w http.ResponseWriter, r *http.Request
 	// Recover an accepted original before checking today's target/configuration.
 	// A later edit or price change cannot manufacture a replacement child.
 	if old, readErr := s.Repo.Get(r.Context(), in.ID); readErr == nil {
-		b := old.CanvasGeneration
-		if b == nil || b.ParentRunID != parent.ID || b.ProposalID != proposal.ID || b.QuoteToken != proposal.QuoteToken || old.Scope.ActorID != parent.Scope.ActorID || old.Scope.WorkspaceID != parent.Scope.WorkspaceID || old.Scope.ProjectID != parent.Scope.ProjectID || old.Scope.BranchID != parent.Scope.BranchID || !reflect.DeepEqual(old.Scope.ObjectIDs, parent.Scope.ObjectIDs) {
+		if !canvasGenerationMatchesProposal(old, parent, proposal) {
 			writeError(w, &RuntimeError{"IDEMPOTENCY_CONFLICT", "原图片身份已绑定不同提案"})
 			return
 		}
@@ -63,4 +65,54 @@ func (s *Service) confirmCanvasGeneration(w http.ResponseWriter, r *http.Request
 		return
 	}
 	s.createRunRequest(w, r, request)
+}
+
+func canvasGenerationMatchesProposal(old, parent Run, proposal CanvasActionProposalV1) bool {
+	r := proposal.Request
+	b := &CanvasGenerationBindingV1{SchemaVersion: 1, ParentRunID: parent.ID, ProposalID: proposal.ID, QuoteToken: proposal.QuoteToken, TargetRevision: proposal.TargetRevision, BriefRevision: proposal.BriefRevision, ModelConfigurationID: proposal.ModelConfigurationID}
+	return r != nil && reflect.DeepEqual(old.CanvasGeneration, b) && old.CanvasAgent == nil && old.CouncilReportID == "" && old.PersonalAgent == nil && old.Scope.ActorID == parent.Scope.ActorID && old.Scope.WorkspaceID == parent.Scope.WorkspaceID && old.Scope.ProjectID == parent.Scope.ProjectID && old.Scope.BranchID == parent.Scope.BranchID && reflect.DeepEqual(old.Scope.ObjectIDs, parent.Scope.ObjectIDs) && old.Scope.AllowGeneration && old.ID == r.ID && old.SessionID == r.SessionID && old.Goal == r.Goal && old.Modality == r.Modality && old.Mode == r.Mode && old.Budget == r.Budget && old.Size == r.Size && old.ImageCapabilityID == r.ImageCapabilityID && old.ImageProvider == r.ImageProvider
+}
+
+// Only the ordinary lifecycle may have advanced while the losing admission
+// waited. All persisted request, scope, snapshot and binding fields must match.
+func sameCanvasGenerationAdmission(old, expected Run) bool {
+	if old.CanvasGeneration == nil || expected.CanvasGeneration == nil {
+		return false
+	}
+	old.State, old.Revision, old.PlanRevision = expected.State, expected.Revision, expected.PlanRevision
+	old.Control, old.Reason, old.Step = expected.Control, expected.Reason, expected.Step
+	old.Result = expected.Result
+	old.CreatedAt, old.UpdatedAt = expected.CreatedAt, expected.UpdatedAt
+	return string(marshal(old)) == string(marshal(expected))
+}
+
+func canvasGenerationRunIDCollision(err error) bool {
+	var pg *pgconn.PgError
+	return errors.As(err, &pg) && pg.Code == "23505" && pg.TableName == "runtime_runs" && pg.ConstraintName == "runtime_runs_pkey"
+}
+
+func (s *Service) canvasGenerationCreateError(w http.ResponseWriter, r *http.Request, expected Run, createErr error) {
+	if canvasGenerationRunIDCollision(createErr) {
+		if old, readErr := s.Repo.Get(r.Context(), expected.ID); readErr == nil {
+			if sameCanvasGenerationAdmission(old, expected) {
+				writeJSON(w, http.StatusAccepted, old)
+			} else {
+				writeError(w, &RuntimeError{"IDEMPOTENCY_CONFLICT", "原图片身份已绑定不同请求，请核对原任务"})
+			}
+			return
+		}
+	}
+	var runtime *RuntimeError
+	var provider *gateway.Error
+	if errors.As(createErr, &runtime) {
+		writeError(w, &RuntimeError{runtime.Code, safeCanvasToolError(createErr)})
+		return
+	}
+	if errors.As(createErr, &provider) {
+		writeError(w, &RuntimeError{provider.Code, safeCanvasToolError(createErr)})
+		return
+	}
+	// A database/transport failure is not evidence that no commit occurred.
+	// Keep the original child identity and expose neither SQL nor connection data.
+	writeJSON(w, http.StatusServiceUnavailable, map[string]any{"error": map[string]string{"code": "CANVAS_CONFIRMATION_UNKNOWN", "message": "确认结果暂时无法核对，请保留原图片任务身份并只查询原任务"}})
 }

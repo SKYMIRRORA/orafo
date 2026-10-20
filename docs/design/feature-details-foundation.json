@@ -4029,7 +4029,7 @@
         "生成成功只形成新候选，不自动采用，不改变已有画面或普通成片闸门"
       ],
       "boundary": "只确认原单张无参考图片提案；未知不另开任务、不换参数或重 POST。参考图、重绘、视频首帧、配音、自动采用及普通成片继续走原专用门禁。",
-      "basis": "backend/internal/harness/canvas_agent_confirm.go、canvas_agent_actions.go 已按原落库提案复核并接既有 Runtime 和派发核价；新增真实PG父锁屏障确证两会话同时等待后均202、单child/单派单，34项并发及冻结绑定检查通过。web/lib/orafo/canvas-agent-generation.ts 的持久记录、错范围及七字段绑定、未知恢复和客户端并发确认39项通过；保存与相关242项回归通过。最终冻结后端24顶层/129含子项零失败零跳过，独立页面确认生成→未采用候选→原任务及真实像素回读→刷新历史已提交原卡→仅GET原child通过，刷新前后单attempt、单新原件/候选、一次25测试积分结算及八条落库消息均不变，见 evidence/canvas-agent-wave2-20261020/browser-epoch2-final.json 和 browser-refresh-recovery-invariants.json。零付费、本机回环；共享主服务未更新、未提交，真实作品质量不随专项升格。",
+      "basis": "backend/internal/harness/canvas_agent_confirm.go、canvas_agent_actions.go 已按原落库提案复核并接既有 Runtime 和派发核价；新增真实PG父锁屏障确证两会话同时等待后均202、单child/单派单，34项并发及冻结绑定检查通过。web/lib/orafo/canvas-agent-generation.ts 的持久记录、错范围及七字段绑定、未知恢复和客户端并发确认39项通过；保存与相关242项回归通过。最终冻结后端24顶层/129含子项零失败零跳过，独立页面确认生成→未采用候选→原任务及真实像素回读→刷新历史已提交原卡→仅GET原child通过，刷新前后单attempt、单新原件/候选、一次25测试积分结算及八条落库消息均不变，见 evidence/canvas-agent-wave2-20261020/browser-epoch2-final.json 和 browser-refresh-recovery-invariants.json。零付费、本机回环；共享主服务未更新，提交状态以Git记录为准，真实作品质量不随专项升格。",
       "source": {
         "path": "docs/design/2026-10-20-canvas-agent-wave2.md",
         "line": 23,

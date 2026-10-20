@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-10-20T11:55:59.273Z",
+  "generatedAt": "2026-10-20T11:59:18.515Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "e4dda330e15bf38add40e359428ecd156841486b9bbdef0c8686241b4ad181fa"
+      "sha256": "75860dba7861e9d1f9e03b753e60cc58c553445b262194ee3a0446f2c5b79c7f"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "708b4ccb8cc596bca36b540e7dc86171ccb6939b0e13a24a425ea8da575f44d5"
+      "sha256": "baa22bb42c29c9a68e8b50f6bb3fdf58848e875cfc23af5c8a91c7f6f31bfffc"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
       "label": "对象、记录与闸门",
-      "sha256": "81664cd6c69f23d38765d02ecdfcc2bc35fd2fa4a8bdf1aaa296a5c412a0304c"
+      "sha256": "3dafb5bbabd5121d3a981dce00cd0799817518b09681de37ef80a36c718331bf"
     },
     {
       "path": "docs/design/需求与进度规范.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "e7ce1023136853766c79bde044a3215908e891f87c90688951a81f05b1fbbf69"
+      "sha256": "b231960c8184c1a3469e36bf977699967a47ac3733cb2b6a6305043d1ffdaaa7"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "e4752fa1b70ad79869562bb8a25ff841a7bbe279046770c3ca83a65017c7316e"
+      "sha256": "7a3860b71c50cbac1b25122385d87c911959b80a4e02fe1703cadd73b2e39f42"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "cc2306fe747eb5ea7238ebe660f9a6df77961e63dcb0717b8666bbb3f98bb772"
+      "sha256": "696fb55fdaf7509f71041f1d11f48c1595a1b8aed2cdeb1e6adcab7acf2e1b9d"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -60,7 +60,7 @@
     {
       "path": "docs/design/feature-details-foundation.json",
       "label": "基础、生成、助手与运营操作细项",
-      "sha256": "53a41d0d74d1a550aeb6e420decb49b15bfa885055a3b6171c97d4cdaee0ba45"
+      "sha256": "9ba8e2a9f4212406588041ebd67ddf813a80f5e42a954ce429192fbfbda789f8"
     },
     {
       "path": "docs/design/feature-details-production.json",
@@ -100,7 +100,7 @@
     {
       "path": "docs/design/2026-10-20-canvas-agent-wave2.md",
       "label": "操作细项引用依据",
-      "sha256": "e52ad0def932e6360a9fc6a8969210d45db21f914b61a580924fd534005c0a4e"
+      "sha256": "8a65a0ade64446fb97d16174808e2e043df9ac71bd86a90bfdc6f7c20facb419"
     },
     {
       "path": "backend/internal/data/auth.go",
@@ -836,7 +836,7 @@
       "name": "画布智能体工具扩展 R-1020-15",
       "progress": "有边界",
       "now": "五家调研后已接首批十个读取工具与第二批五工具，第二版共十五工具。真实 PNG/JPEG 输入、只读入库元数据和当前文字受审采用；独立页面完成单图报价→提案→真实保存回读→手动确认→原 Runtime 与工人核价→未采用候选→原任务和真实像素回读→刷新历史原卡与仅 GET 恢复。并发首次确认回同一 child 且单派单，刷新前后原件、候选及结算不变",
-      "boundary": "旧版原十工具不扩权，单父一提案一 child，未知保原 ID 只 GET。本机回环零付费不当真实模型质量；独立技术验收通过但共享主服务未更新、修改未提交。视频分段、音频内容、参考编辑、跨卡、自动采用与普通交付未开，原作者私有、版本、来源及付费、首帧、成片门禁保留",
+      "boundary": "旧版原十工具不扩权，单父一提案一 child，未知保原 ID 只 GET。本机回环零付费不当真实模型质量；独立技术验收通过但共享主服务未更新，提交状态以Git记录为准。视频分段、音频内容、参考编辑、跨卡、自动采用与普通交付未开，原作者私有、版本、来源及付费、首帧、成片门禁保留",
       "requirementIds": [
         "R-1020-15"
       ],
@@ -2341,7 +2341,7 @@
       "requirement": "当前画布智能体可调用工具过少，深入全面调研 LibTV、Lovart、Codex、Miora、WorkBuddy，梳理后开始实现并继续第二批；继续修好并发确认，完成确认生成、候选回读和刷新恢复整条链路验收",
       "progress": "有边界",
       "review": null,
-      "boundary": "五家调研后已接首批十个读取工具与第二批五个工具。第二版十五工具支持真实 PNG/JPEG 输入、入库元数据、当前文字受审修改及单张无参考图报价和原提案确认；确认前真实保存回读，并发首次确认回同一原 child、单派单。独立页面已验确认生成→未采用候选→原任务与真实候选像素回读→刷新历史回复恢复原卡→仅 GET 原任务，刷新不重复生成或结算；本机回环零付费不证明真实模型质量，共享主服务未更新、修改未提交。旧版不扩权，未知保原 ID；视频分段、音频内容、参考编辑、跨卡自主写入、自动采用和普通交付继续未开，原作者私有、版本、来源及付费、首帧、成片闸门保留",
+      "boundary": "五家调研后已接首批十个读取工具与第二批五个工具。第二版十五工具支持真实 PNG/JPEG 输入、入库元数据、当前文字受审修改及单张无参考图报价和原提案确认；确认前真实保存回读，并发首次确认回同一原 child、单派单。独立页面已验确认生成→未采用候选→原任务与真实候选像素回读→刷新历史回复恢复原卡→仅 GET 原任务，刷新不重复生成或结算；本机回环零付费不证明真实模型质量，共享主服务未更新，提交状态以Git记录为准。旧版不扩权，未知保原 ID；视频分段、音频内容、参考编辑、跨卡自主写入、自动采用和普通交付继续未开，原作者私有、版本、来源及付费、首帧、成片闸门保留",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 94
@@ -3181,7 +3181,7 @@
       "date": "10-20",
       "ids": "R-1020-15",
       "change": "用户进一步要求“继续，把并发确认修好，再把确认生成、候选回读和刷新恢复整条链路验收完。”保存旧缓存误判和并发首次确认已修；独立页面沿原提案完成确认、未采用候选、原任务及真实像素回读，刷新后从历史回复恢复同一已提交原卡，只 GET 查看原任务，审计记录前后不变",
-      "boundary": "进度前进，仍有边界。本机回环零付费，不当真实模型质量；新候选未采用，刷新不重复派发或结算，共享主服务未更新、修改未提交。十五工具与旧版权限分别固定，未知保原 ID，不放开视频音频、参考编辑、跨卡、自动采用或普通交付",
+      "boundary": "进度前进，仍有边界。本机回环零付费，不当真实模型质量；新候选未采用，刷新不重复派发或结算，共享主服务未更新，提交状态以Git记录为准。十五工具与旧版权限分别固定，未知保原 ID，不放开视频音频、参考编辑、跨卡、自动采用或普通交付",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 204
@@ -9428,7 +9428,7 @@
         "生成成功只形成新候选，不自动采用，不改变已有画面或普通成片闸门"
       ],
       "boundary": "只确认原单张无参考图片提案；未知不另开任务、不换参数或重 POST。参考图、重绘、视频首帧、配音、自动采用及普通成片继续走原专用门禁。",
-      "basis": "backend/internal/harness/canvas_agent_confirm.go、canvas_agent_actions.go 已按原落库提案复核并接既有 Runtime 和派发核价；新增真实PG父锁屏障确证两会话同时等待后均202、单child/单派单，34项并发及冻结绑定检查通过。web/lib/orafo/canvas-agent-generation.ts 的持久记录、错范围及七字段绑定、未知恢复和客户端并发确认39项通过；保存与相关242项回归通过。最终冻结后端24顶层/129含子项零失败零跳过，独立页面确认生成→未采用候选→原任务及真实像素回读→刷新历史已提交原卡→仅GET原child通过，刷新前后单attempt、单新原件/候选、一次25测试积分结算及八条落库消息均不变，见 evidence/canvas-agent-wave2-20261020/browser-epoch2-final.json 和 browser-refresh-recovery-invariants.json。零付费、本机回环；共享主服务未更新、未提交，真实作品质量不随专项升格。",
+      "basis": "backend/internal/harness/canvas_agent_confirm.go、canvas_agent_actions.go 已按原落库提案复核并接既有 Runtime 和派发核价；新增真实PG父锁屏障确证两会话同时等待后均202、单child/单派单，34项并发及冻结绑定检查通过。web/lib/orafo/canvas-agent-generation.ts 的持久记录、错范围及七字段绑定、未知恢复和客户端并发确认39项通过；保存与相关242项回归通过。最终冻结后端24顶层/129含子项零失败零跳过，独立页面确认生成→未采用候选→原任务及真实像素回读→刷新历史已提交原卡→仅GET原child通过，刷新前后单attempt、单新原件/候选、一次25测试积分结算及八条落库消息均不变，见 evidence/canvas-agent-wave2-20261020/browser-epoch2-final.json 和 browser-refresh-recovery-invariants.json。零付费、本机回环；共享主服务未更新，提交状态以Git记录为准，真实作品质量不随专项升格。",
       "source": {
         "path": "docs/design/2026-10-20-canvas-agent-wave2.md",
         "line": 23,
