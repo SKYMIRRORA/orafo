@@ -2,6 +2,21 @@
   "version": 1,
   "bugs": [
     {
+      "id": "canvas-main-evidence-summary-ledger-shape-20261021",
+      "timestamp": "2026-10-20T16:31:55.071242+00:00",
+      "error_message": "私有最终摘要首版从只读审计对象不存在的textSettledCredits字段取值，JSON将NaN显示为null；真实账本仍是121。",
+      "file": ".local/canvas-agent-wave2-main-20261020/summarize-approved-scope.mjs",
+      "root_cause": "控制台摘要的派生字段不属于详细持久化审计文件，不能假定两种输出形状一致。",
+      "fix": "改从持久化原holds逐项汇总settled，明确断言text96/image25且held0后才写摘要；实际重新运行total121。未追加模型、改变任何账本或把原failed报成功。",
+      "tags": [
+        "canvas-agent",
+        "audit-tooling",
+        "billing-ledger"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T16:31:55.071242+00:00"
+    },
+    {
       "id": "canvas-main-cua-session-error-page-20261021",
       "timestamp": "2026-10-20T16:24:44.293896+00:00",
       "error_message": "续接时CUA旧变量不存在、旧tab3已无；保留tab1为内部错误页，观察被浏览器协议策略拒绝。",
