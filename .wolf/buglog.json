@@ -2,13 +2,30 @@
   "version": 1,
   "bugs": [
     {
+      "id": "brand-art-film-powershell-foreach-pipeline-20261020",
+      "timestamp": "2026-10-20T11:31:53Z",
+      "error_message": "PowerShell parse error: An empty pipe element is not allowed when a foreach statement was directly piped to ConvertTo-Json during brand image copy/hash bookkeeping.",
+      "file": "PowerShell inline command; docs/design/assets/2026-10-20-et-brand/",
+      "root_cause": "foreach is a statement and cannot be followed directly by that pipeline form. Parsing failed before the block ran, so the failed command did not copy images or calculate hashes.",
+      "fix": "Assign foreach results to $brandHashes first, then run $brandHashes | ConvertTo-Json as a separate statement. The corrected command copied the images and verified matching hashes; old assets were preserved.",
+      "tags": ["powershell", "parser", "foreach", "brand-assets", "sha256"],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T11:31:53Z"
+    },
+    {
       "id": "film-private-framing-command-key-and-length-20261020",
       "timestamp": "2026-10-20T11:21:55Z",
       "error_message": "Private framing repair first used payload.entityId instead of required id, then supplied camera.framing longer than the existing80-character limit; official server rejected both attempts before state changes.",
       "file": ".local/continuity-chain-20261020/prepare-wide-framing.mjs; web/lib/orafo/film.ts",
       "root_cause": "Ad hoc command construction used an entity reference name where the public entity.update payload requires id, and combined detailed action instructions with the bounded framing field.",
       "fix": "Root corrected the private helper to payload.id and concise framing within80characters, retained complete properties/CAS, and saved only the intended framing changes. Add a generic future planning instruction to contain relevant actors, action endpoints and supporting contact planes with frame-edge margin when those must be verified, while retaining close-ups elsewhere. No schema/projection-version or old Run changes. Existing planning tests were included in the completed web suite:2066passed/1condition skip plus studio; npm test forwarded the requested file arguments to its second script instead of narrowing Vitest, so no separate targeted-run claim is made.",
-      "tags": ["film", "framing", "command-payload", "field-limit", "planning"],
+      "tags": [
+        "film",
+        "framing",
+        "command-payload",
+        "field-limit",
+        "planning"
+      ],
       "occurrences": 2,
       "last_seen": "2026-10-20T11:21:55Z"
     },
@@ -7116,7 +7133,7 @@
       "error_message": "Council external JSON schema initially accepted query:null as empty string; redirect failure-stage fixture initially followed a redirect unlike production. Read-only review also identified incomplete full-history context estimates, receipt hash after truncation, and Council budget SQL text=uuid admission failure. First real isolated check stopped with0attempt before provider.",
       "file": "backend/internal/council/external.go; backend/internal/council/external_test.go; backend/internal/harness/council_tools.go; backend/internal/harness/council_context.go; backend/internal/harness/repository.go; backend/cmd/councilcheck/main.go",
       "root_cause": "encoding/json accepts null for a Go string; mock http.Client omitted production CheckRedirect. Tool history was appended after token estimation; a UUID-inferred report budget CTE conflicted with text JSON identity. Standalone check also needed an exclusive directory lock and usable-content oracle rather than counting a no_content external receipt.",
-      "fix": "Reject explicit null before fetch; model production no-redirect behavior in fixture; persist safe failureStage/httpStatus without raw transport errors. Backend reserves initial context and adds bounded tool views plus full-message re-estimation, hashes actual returned data, uses text report identity. Root check uses O_EXCL lock, exact isolated DSN, durable original IDs, two attempts only and requires external status ok with items/hash. Preserve initial zero-attempt evidence then recover the same Run d6458608…; real two-step M3 succeeded with4receipts. Implementation required more than two edits. Final PG/orchestration verification is recorded separately.",
+      "fix": "Reject explicit null before fetch; model production no-redirect behavior in fixture; persist safe failureStage/httpStatus without raw transport errors. Backend reserves initial context and adds bounded tool views plus full-message re-estimation, hashes actual returned data, uses text report identity. Root check uses O_EXCL lock, exact isolated DSN, durable original IDs, two attempts only and requires external status ok with items/hash. Preserve initial zero-attempt evidence then recover the same Run d6458608…; real two-step M3 succeeded with4receipts. Implementation required more than two edits. Final PG/orchestration verification is recorded separately. Root final evidence audit initially hashed PostgreSQL jsonb key order and failed4hash checks; reproducing Go sorted-map JSON plus HTML escaping verifies all4 original hashes without changing receipts or product code. Initial audit failure retained as verification-initial-hash-oracle-failed.json. Frontend41-test SSR oracle initially applied customer feedback wording to official RSS fixture; corrected source-specific oracle and added separate public-discussion fixture, no product guard relaxed.",
       "tags": [
         "council",
         "observation-v2",
@@ -7127,7 +7144,7 @@
         "idempotency"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-20T11:19:34.293Z"
+      "last_seen": "2026-10-20T11:29:38.666Z"
     },
     {
       "id": "council-v2-authority-and-whole-context-oracles-20261020",
@@ -7136,7 +7153,15 @@
       "file": "backend/internal/harness/activities.go; backend/internal/harness/repository.go; backend/internal/harness/council_context.go; backend/internal/harness/council_tools.go; backend/internal/council/observations.go; backend/internal/harness/council_tools_test.go; backend/internal/council/observations_integration_test.go",
       "root_cause": "Authority checked only before waits does not guarantee authority at dispatch. Message history was previously appended after context estimation; fixed per-receipt limits do not bound the complete escaped message set or28receipt aggregation. Hashing raw JSON formatting is unstable across PostgreSQL JSONB, and shallow-copy slices can mutate frozen source data.",
       "fix": "Re-read current owner, AI switch and running report under the report budget transaction after lock acquisition; guard again before and after billing reserve, releasing not-dispatched reservations on revocation. Reserve8000initial tokens for v2 and adapt explicit continuation excerpts against the complete24000token/180000byte budget. Adapt report observation projections against the complete60000rune/180000byte context while preserving full original receipts and deep-copying gaps. Hash canonical final returned data, including overflow{}. Stable PG lock/meter revocation tests, max escaped continuation and28receipt challenge/synthesis/repair boundaries pass. Full isolated Store+Harness+Activities mock orchestration passes21steps/28receipts and23with2repairs, plus same-day v1 preservation. Implementation and fixtures required more than two edits.",
-      "tags": ["council", "observation-v2", "authority-race", "context-budget", "jsonb", "immutable-receipts", "postgres-integration"],
+      "tags": [
+        "council",
+        "observation-v2",
+        "authority-race",
+        "context-budget",
+        "jsonb",
+        "immutable-receipts",
+        "postgres-integration"
+      ],
       "occurrences": 1,
       "last_seen": "2026-10-20T11:25:24Z"
     }
