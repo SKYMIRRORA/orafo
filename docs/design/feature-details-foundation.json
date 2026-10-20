@@ -1848,7 +1848,7 @@
       "boundary": "只读且有长度边界，不读取全部节点或结构化文稿，不授予修改、生成和采用权限。",
       "source": {
         "path": "docs/design/2026-10-20-canvas-agent-tools.md",
-        "line": 15,
+        "line": 17,
         "anchor": "| `canvas.project.read` | 项目、当前方案和简报 | 有长度边界，不代表读完全部节点 |"
       },
       "basis": "backend/internal/harness/canvas_agent_tools.go 的 canvasProjectRead 已接真实简报查询；完整迁移的隔离 PostgreSQL 专项验证了项目修订回读、当前方案范围和成员撤权，不继承父模块进度。"
@@ -1901,7 +1901,7 @@
       "boundary": "研究方案不是可调用的新工具，现行范围R-1018-16不变。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 266,
+        "line": 277,
         "anchor": "当前档为有边界，独立数据库、工人和页面验收不等于共享主服务已更新。标题和描述只形成当前目标待审提案，经原有“采用修改”和版本检查应用；讨论不改稿。结果未知时保留原 ID 查询，重复准入不重新派单。真实媒体观察、跨卡写入、媒体执行、确定性剪辑与交付编排尚未接入，R-1018-16、付费、首帧、候选采用及普通成片闸门继续有效。个人工具、旧小拍页面协议和外部 CLI/MCP 仍按各自范围计数。"
       }
     },
@@ -3611,7 +3611,7 @@
       "basis": "backend/internal/harness/canvas_agent_tools.go 的 canvasList 已接只读一致性事务与正文投影；隔离 PostgreSQL 专项验证了多页对象、文字检索、跨方案排除和 envelope 聊天哨兵不可检索。",
       "source": {
         "path": "docs/design/2026-10-20-canvas-agent-tools.md",
-        "line": 16,
+        "line": 18,
         "anchor": "| `canvas.objects.list` | 按类型、标题或正文查找并分页列出节点 | 当前项目与方案，每页最多二十项 |"
       }
     },
@@ -3640,7 +3640,7 @@
       "basis": "backend/internal/harness/canvas_agent_tools.go 的 canvasObjectRead 已用数据库 Unicode 分页和安全 envelope 投影；隔离 PostgreSQL 专项覆盖异节点原文、跨范围拒绝、正文总数及畸形 envelope 保护。",
       "source": {
         "path": "docs/design/2026-10-20-canvas-agent-tools.md",
-        "line": 17,
+        "line": 19,
         "anchor": "| `canvas.object.read` | 目标身份、修订和正文页 | 同方案任意节点，按 Unicode 字符分页 |"
       }
     },
@@ -3668,7 +3668,7 @@
       "basis": "backend/internal/harness/canvas_agent_tools.go 的 canvasList 关联分支已接带范围条件的真实查询；隔离 PostgreSQL 专项核对了实际有向关系，严格参数测试覆盖错误对象身份和跨工具字段。",
       "source": {
         "path": "docs/design/2026-10-20-canvas-agent-tools.md",
-        "line": 18,
+        "line": 20,
         "anchor": "| `canvas.relations.list` | 指定节点或方案内的关联 | 分页返回，不编造不存在的连线 |"
       }
     },
@@ -3696,7 +3696,7 @@
       "basis": "backend/internal/harness/canvas_agent_tools.go 的 canvasList 原件分支已投影真实 assets 和当前分支 takes；隔离 PostgreSQL 专项验证了未使用原件分页、总数和存储及来源哨兵不泄露。",
       "source": {
         "path": "docs/design/2026-10-20-canvas-agent-tools.md",
-        "line": 19,
+        "line": 21,
         "anchor": "| `canvas.assets.list` | 项目原件库和当前方案的采用记录 | 项目原件共享，使用位置另查 |"
       }
     },
@@ -3724,7 +3724,7 @@
       "basis": "backend/internal/harness/canvas_agent_tools.go 的 canvasList 使用位置分支已联合查询三类真实记录；完整迁移的隔离 PostgreSQL 专项实证三类位置及 confirmed=false，不依赖父模块状态。",
       "source": {
         "path": "docs/design/2026-10-20-canvas-agent-tools.md",
-        "line": 20,
+        "line": 22,
         "anchor": "| `canvas.asset.uses` | 当前方案内 take、片段及参考绑定的使用位置 | 空结果不表示在所有历史或文档中均未使用 |"
       }
     },
@@ -3752,7 +3752,7 @@
       "basis": "backend/internal/harness/canvas_agent_tools.go 的 canvasRunsList 复用 ListBranchPage 并施加 canvasRunVisible；隔离 PostgreSQL 专项验证逐页无重复、其他方案及私有任务排除，绑定回读缺口修复后反例通过。",
       "source": {
         "path": "docs/design/2026-10-20-canvas-agent-tools.md",
-        "line": 21,
+        "line": 23,
         "anchor": "| `canvas.runs.list` | 可见的原任务与状态 | 当前项目与方案，私有对话按原作者过滤 |"
       }
     },
@@ -3777,10 +3777,10 @@
         "只返回真实当前方案候选身份；跨方案及私有任务拒读，供应商票据、原始错误和任意文件路径不返回"
       ],
       "boundary": "文本每页最多四千个 Unicode 字符，候选引用最多二十项；不读取媒体像素，不生成、重试或采用产物。",
-      "basis": "backend/internal/harness/canvas_agent_tools.go 的 canvasRunRead 已按原 Run 回读文本并查验候选归属；隔离 PostgreSQL 专项核对原文、实际 take 引用和私有拒读，存储路径、供应商及原始错误哨兵未泄露。第二批独立页面沿固定图片 child 回读真实未采用候选后 inspect 成功；一次夹具漏传 offset/limit 被正确拒绝，失败原记录保留且不作成功读取证据，见 evidence/canvas-agent-wave2-20261020/browser-epoch2-final.json。",
+      "basis": "backend/internal/harness/canvas_agent_tools.go 的 canvasRunRead 已按原 Run 回读文本并查验候选归属；隔离 PostgreSQL 专项核对原文、实际 take 引用和私有拒读，存储路径、供应商及原始错误哨兵未泄露。第二批独立页面沿固定图片 child 回读真实未采用候选后 inspect 成功；一次夹具漏传 offset/limit 被正确拒绝，失败原记录保留且不作成功读取证据，见 evidence/canvas-agent-wave2-20261020/browser-epoch2-final.json。 本轮主台第二父87a987a5的runs.list/assets.list/run.read/image.inspect四回执全部成功，原图片child252a8073及未采用候选身份可核对；最终文字回复套json围栏被严格解析器拒绝，原failed保留，工具回读成功不冒充最终视觉回复或整链通过。 10-21最窄解析修复及原raw零费重放通过，170检查零失败零跳过；当前运行工人对应函数473指令与已验版相同，修复已自然带入，但原失败不改判、最后真实视觉回复仍未完成。",
       "source": {
         "path": "docs/design/2026-10-20-canvas-agent-tools.md",
-        "line": 22,
+        "line": 24,
         "anchor": "| `canvas.run.read` | 原任务状态、文本结果页及真实候选引用 | 不重试、不生成，不输出供应商票据 |"
       }
     },
@@ -3808,7 +3808,7 @@
       "basis": "backend/internal/harness/canvas_agent.go 的 canvasDefinitionsForVersion 和 executeCanvasAgentTool 按冻结绑定返回实际目录，V1 不追加第二批五工具；专用 HTTP 准入和隔离 PostgreSQL 回归拒绝自授工具及预算，普通文字标记不能建立画布绑定。",
       "source": {
         "path": "docs/design/2026-10-20-canvas-agent-tools.md",
-        "line": 23,
+        "line": 25,
         "anchor": "| `canvas.tools.read` | 本轮确实授予的工具目录 | 发现目录不增加权限 |"
       }
     },
@@ -3837,7 +3837,7 @@
       "basis": "backend/internal/harness/canvas_agent.go 的 executeCanvasAgentTool 保留 V1 固定 false；V2 调用 Gateway.VisionAvailable 核对实际 M3 视觉配置，并返回 generationProposalAvailable=true，generationAllowed 仍为 false。模型配置、提案与人工确认执行分开，不据父模块进度推定媒体验收完成。",
       "source": {
         "path": "docs/design/2026-10-20-canvas-agent-tools.md",
-        "line": 24,
+        "line": 26,
         "anchor": "| `canvas.capabilities.read` | 当前模型适配器的能力和参数 | 能力已配置不表示本轮可以制作媒体 |"
       }
     },
@@ -3864,7 +3864,7 @@
         "页面可回读实际覆盖和限制，模型视觉解读留在回复中，不编造未提供的画面或观察百分比"
       ],
       "boundary": "仅项目内 PNG/JPEG，低细节输入最长边 1024，不保证完整 OCR；不覆盖视频时段、声音或其他候选，不自动改稿、生成或采用。图片 token 以实际回执为准。",
-      "basis": "backend/internal/harness/canvas_agent_media.go 已实现字节与来源复核、图片材料组装和实际送模投影；隔离 PostgreSQL/HTTP 专项覆盖真实图片请求结构及撤销来源阻止后续派发，前端严格区分准备和送模。独立页面生成后回读真实候选，再 inspect 实际21808字节PNG，后续请求同摘要且观察为 sent_to_model，见 evidence/canvas-agent-wave2-20261020/browser-epoch2-final.json；本机回环不代替共享主服务更新或真实模型作品质量验收。",
+      "basis": "backend/internal/harness/canvas_agent_media.go 已实现字节与来源复核、图片材料组装和实际送模投影；隔离 PostgreSQL/HTTP 专项覆盖真实图片请求结构及撤销来源阻止后续派发，前端严格区分准备和送模。独立页面生成后回读真实候选，再 inspect 实际21808字节PNG，后续请求同摘要且观察为 sent_to_model，见 evidence/canvas-agent-wave2-20261020/browser-epoch2-final.json；本机回环不代替共享主服务更新或真实模型作品质量验收。 主台真实候选为JPEG1536×864、147029字节、SHA2f75e8bf…31fe，第二父第三步实际输入同一摘要低细节像素，图片工具和送模已核；但模型最终JSON套围栏致解析失败，未落库视觉回复，不把送模成功当语义质量或整链完成。 10-21原响应零费重放及170检查通过，运行工人已含同一已验解析函数；此函数一致性不代替新增真实视觉回复或质量验收，追加仅一个只读M3范围仍待用户答复、未调用。",
       "source": {
         "path": "docs/design/2026-10-20-canvas-agent-wave2.md",
         "line": 18,
@@ -3951,7 +3951,7 @@
         "报价动作不冻结积分、不创建图片运行、不调用生成或消费参考图片；缺通道或单价时拒绝报价"
       ],
       "boundary": "本批只报价单张无参考普通图片，不冒充图生图、局部重绘、视频或配音报价；询价不授予执行权限。",
-      "basis": "backend/internal/harness/canvas_agent_actions.go 的报价分支复用 buildCanvasImageProposal 和 QuotePreview，仅返回 image_quote；PG 动作专项验证普通 image-01 与具名千问实际报价，未确认前零媒体运行。独立页面核对单图完整提案和25测试积分报价，再明确确认；最终只有一次图片usage和一次25积分结算、held0，见 evidence/canvas-agent-wave2-20261020/browser-epoch2-final.json，零付费供应商调用。",
+      "basis": "backend/internal/harness/canvas_agent_actions.go 的报价分支复用 buildCanvasImageProposal 和 QuotePreview，仅返回 image_quote；PG 动作专项验证普通 image-01 与具名千问实际报价，未确认前零媒体运行。独立页面核对单图完整提案和25测试积分报价，再明确确认；最终只有一次图片usage和一次25积分结算、held0，见 evidence/canvas-agent-wave2-20261020/browser-epoch2-final.json，零付费供应商调用。 本轮真实image-01无参考1536×864单张报价25已明确确认并结算一次；两M3父按实际用量分别结46/50，文字96+图片25合121积分，本轮held0。原确认范围只覆盖两个文字父及一图，不以25单图费代整个验收总价；10-21另仅一个只读M3范围已向用户询问、待答，尚未追加调用或费用，不加第二图。",
       "source": {
         "path": "docs/design/2026-10-20-canvas-agent-wave2.md",
         "line": 21,
@@ -3988,7 +3988,7 @@
         "前端严格核对提案与完整请求的原 ID、范围、描述、尺寸、单张预算和报价，畸形或跨范围回执不提供确认按钮"
       ],
       "boundary": "本批固定单张、无参考，不支持 video、speech、图片变体或受保护重绘；保存提案不等于图片已生成。",
-      "basis": "backend/internal/harness/canvas_agent_actions.go 已冻结原文请求、配置、完整报价和稳定 childRunId，PG 专项覆盖持久回执与未确认零派发；web/lib/orafo/canvas-agent-actions.ts 和审阅组件严格解析、展示并仅回调确认，不自行拼接生成参数。独立页面沿原父32155c2e、原提案7a620dfd及固定child cf206139完成确认与刷新恢复，原提案不变，最终单图片attempt、单新原件和单未采用候选；刷新后历史原卡显示已提交、仅提供查看原任务，见 evidence/canvas-agent-wave2-20261020/browser-refresh-recovery-invariants.json。",
+      "basis": "backend/internal/harness/canvas_agent_actions.go 已冻结原文请求、配置、完整报价和稳定 childRunId，PG 专项覆盖持久回执与未确认零派发；web/lib/orafo/canvas-agent-actions.ts 和审阅组件严格解析、展示并仅回调确认，不自行拼接生成参数。独立页面沿原父32155c2e、原提案7a620dfd及固定child cf206139完成确认与刷新恢复，原提案不变，最终单图片attempt、单新原件和单未采用候选；刷新后历史原卡显示已提交、仅提供查看原任务，见 evidence/canvas-agent-wave2-20261020/browser-refresh-recovery-invariants.json。 上述32155c2e/7a620dfd/cf206139仍为独立历史，不冒充主站原单；主台专用工程fc7eec8a的真实父95f961fc、提案5a7b3303和固定child252a8073已一次确认成功，1图片attempt/1派单/1image usage，生成1原件及1未采用候选。正式刷新后从历史恢复首父已提交原卡、两次仅GET原child，公开及私有字段均不增加派发或费用，候选不自动采用。",
       "source": {
         "path": "docs/design/2026-10-20-canvas-agent-wave2.md",
         "line": 22,
@@ -4019,7 +4019,8 @@
       "preconditions": [
         "原父任务与已落库完整提案可核对，作者、项目、方案、当前目标及简报版本仍有效",
         "当前模型配置和完整报价与冻结内容一致，人工确认已完成，原图片子任务身份先持久保存后再发送",
-        "确认前保存取得真实服务端新快照并核对创作指纹；失败、401、尚未保存或回读中新编辑均拒绝，不用ACK后的旧快照缓存证明已保存"
+        "确认前保存取得真实服务端新快照并核对创作指纹；失败、401、尚未保存或回读中新编辑均拒绝，不用ACK后的旧快照缓存证明已保存",
+        "本轮共享主服务真实文字/图片调用的实际范围与当前报价已获对应确认；部署更新授权、旧25测试积分或独立回环通过均不作付费批准"
       ],
       "acceptance": [
         "确认接口只收四个字段，不接收浏览器自带的描述、模型、预算或参考图；服务端从原回执取得固定请求并重核报价，工人派发前再次核原价目",
@@ -4029,7 +4030,7 @@
         "生成成功只形成新候选，不自动采用，不改变已有画面或普通成片闸门"
       ],
       "boundary": "只确认原单张无参考图片提案；未知不另开任务、不换参数或重 POST。参考图、重绘、视频首帧、配音、自动采用及普通成片继续走原专用门禁。",
-      "basis": "backend/internal/harness/canvas_agent_confirm.go、canvas_agent_actions.go 已按原落库提案复核并接既有 Runtime 和派发核价；新增真实PG父锁屏障确证两会话同时等待后均202、单child/单派单，34项并发及冻结绑定检查通过。web/lib/orafo/canvas-agent-generation.ts 的持久记录、错范围及七字段绑定、未知恢复和客户端并发确认39项通过；保存与相关242项回归通过。最终冻结后端24顶层/129含子项零失败零跳过，独立页面确认生成→未采用候选→原任务及真实像素回读→刷新历史已提交原卡→仅GET原child通过，刷新前后单attempt、单新原件/候选、一次25测试积分结算及八条落库消息均不变，见 evidence/canvas-agent-wave2-20261020/browser-epoch2-final.json 和 browser-refresh-recovery-invariants.json。零付费、本机回环；共享主服务未更新，提交状态以Git记录为准，真实作品质量不随专项升格。",
+      "basis": "backend/internal/harness/canvas_agent_confirm.go、canvas_agent_actions.go 已按原落库提案复核并接既有 Runtime 和派发核价；新增真实PG父锁屏障确证两会话同时等待后均202、单child/单派单，34项并发及冻结绑定检查通过。web/lib/orafo/canvas-agent-generation.ts 的持久记录、错范围及七字段绑定、未知恢复和客户端并发确认39项通过；保存与相关242项回归通过。最终冻结后端24顶层/129含子项零失败零跳过，独立页面确认生成→未采用候选→原任务及真实像素回读→刷新历史已提交原卡→仅GET原child通过，刷新前后单attempt、单新原件/候选、一次25测试积分结算及八条落库消息均不变，见 evidence/canvas-agent-wave2-20261020/browser-epoch2-final.json 和 browser-refresh-recovery-invariants.json。上述为零付费本机回环记录，当时共享主服务未更新，真实作品质量不随专项升格。 主API已更新且旧受保护原行不变；真实首父95f961fc/提案5a7b3303一次确认到固定child252a8073成功，第二父87a987a5工具回读与真实JPEG输入成功。正式reload、首父历史原卡恢复已提交及两次GET原child后，公开/私有SQL字段完全一致（仅排观察字段），仍3Run/7attempt/1未采用候选/2已存消息；真实文字46+50和图片25共121、本轮held0，见evidence/canvas-agent-wave2-main-20261020/own-refresh-terminal-exact-comparison.json。第二父最终三字段JSON套完整json围栏被拒CANVAS_AGENT_REPLY_INVALID/confirmed_failed/nonretryable，原failed不改判、最终视觉回复未完成，不称整链全过；10-20当时最窄解析修复及原响应零付费重放进行中、修复未部署，原授权不追加第三文字父或第二图。旧S6 held340保持，其他工程新增28实体/16关系另记，不称全库无变；HMR小拍未挂载空白后刷新恢复，通用旧版本标签因默认风格前缀比较差异，不作实际target rev2已变、自动采用或重派依据。主记录docs/design/2026-10-20-canvas-agent-wave2-main.md。 10-21进度：2205文件冻结源的新工人2360…b973仅解析器业务函数变化，5580中5579同；原raw零费重放及170检查零失败零跳过。原四进程消失和5173/8790关闭原因未确证，本轮恢复准备因另一组普通开发树出现被守卫正确拒绝，从未执行恢复或工人替换。当前super64572/API37300（7020…）/worker53268（2aa0…）/Web43100的实际parser473指令与已验函数完全相同，修复自然带入，不称整bin冻结同或本轮受控部署；live-recompiled-key-paths-1021.json核对当前API七并发函数及工人Canvas53–56/视觉/报价/权限/执行路径全部精确同已验；00:25:24 PID/路径/摘要不变，current-main-final-independent-1021.json及00:27工作流核对新树ready200和原状态全深等、五旧Workflow零活动，本轮仍3Run/7attempt/2已存消息/121积分。同主DB/env下旧557实体/242关系/66Run/44holds及本轮121积分原样，主页恢复同候选，ownheld0、旧held340不动。追加仅一个只读M3范围已询问待答、尚未增费，不加第二图；原failed和最后真实视觉回复未完成保留。工作树features build/check100模块/71需求/454细项/158关系已过，不覆盖隔离HEAD+R15三锚点失败历史，不提交混有其他需求的工作树投影。",
       "source": {
         "path": "docs/design/2026-10-20-canvas-agent-wave2.md",
         "line": 23,

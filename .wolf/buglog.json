@@ -2,6 +2,141 @@
   "version": 1,
   "bugs": [
     {
+      "id": "canvas-main-cua-session-error-page-20261021",
+      "timestamp": "2026-10-20T16:24:44.293896+00:00",
+      "error_message": "续接时CUA旧变量不存在、旧tab3已无；保留tab1为内部错误页，观察被浏览器协议策略拒绝。",
+      "file": "main workbench CUA session",
+      "root_cause": "浏览器会话状态已失效且当时主5173不可用；内部chrome错误协议不在可观察HTTP/HTTPS范围，不能以旧ID或协议绕过。",
+      "fix": "停止观察内部错误页，核实际服务/端口。另组普通dev就绪且健康GET200后，正常HTTP主工程入口新开成功，原候选/会话仍在；没有访问内部错误页、换浏览器或低层CDP绕过。此阶段未新增模型或图片。",
+      "tags": [
+        "canvas-agent",
+        "main-acceptance",
+        "original-task"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T16:24:44.293896+00:00"
+    },
+    {
+      "id": "canvas-main-scoped-doc-projection-20261021",
+      "timestamp": "2026-10-20T16:24:44.293896+00:00",
+      "error_message": "HEAD+仅R15隔离文档生成被D-MDV005/CNL024/PROD174既有失配锚点挡住，原helper首次失败不能留下可发布投影。",
+      "file": ".local/canvas-agent-wave2-main-20261020/prepare-own-commit.py; progress source catalog",
+      "root_cause": "其他已提交正文变更与HEAD操作目录未同步；MDV逐块复制已无同身份表格行，不能偷换为全文复制或降低校验。共享工作树另含其他任务未提交修正，与纯HEAD+R15状态不同。",
+      "fix": "7组选择/隔离自测通过，先保8份纯R15正文和18对象/唯一锚点重定位；实际隔离build/check失败仍非0，projectionAllowed=false，四投影恢复HEAD字节并留失败log，不提交他人工作树内容。实际共享工作树build/check通过100模块/71需求/454细项/158关系仅代表该树，不冒充隔离提交通过。",
+      "tags": [
+        "canvas-agent",
+        "main-acceptance",
+        "original-task"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T16:24:44.293896+00:00"
+    },
+    {
+      "id": "canvas-main-shared-tree-outage-20261021",
+      "timestamp": "2026-10-20T16:24:44.293896+00:00",
+      "error_message": "10-21复查原主API/worker/Vite/supervisor全部不在；后普通dev新树及不同二进制出现，旧恢复/升级守卫拒绝。",
+      "file": "evidence/canvas-agent-wave2-main-20261020; shared main process tree",
+      "root_cause": "原停止原因及主体未确证，无新正常shutdown/exit凭证。后续node scripts/dev.mjs普通启动不能假定为本轮受控恢复，实际主bin含其它工作区代码。",
+      "fix": "只读保存无进程/两端口闭、原PG/Temporal/5Workflow/340held和557保护行不变；本轮恢复和worker替换均未执行，守卫发现新树即拒绝。冻结新实际bin/PID/mtime并按指定功能比较，不覆盖或停止新树，不将整bin当已验2360/e7df。主HTTP已200并正常打开原候选。",
+      "tags": [
+        "canvas-agent",
+        "main-acceptance",
+        "original-task"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T16:24:44.293896+00:00"
+    },
+    {
+      "id": "canvas-main-parser-test-and-binary-oracle-20261021",
+      "timestamp": "2026-10-20T16:24:44.293896+00:00",
+      "error_message": "首版围栏测试用Go raw literal内含三反引号而编译失败；全工人比较另外三函数误报不同。",
+      "file": "backend/internal/harness/canvas_agent_reply_fence_test.go; private worker comparator",
+      "root_cause": "测试字符串写法不合法；比较器读短字符串时取32字节相邻字符串池而非真实4字节。",
+      "fix": "以marshal/普通字符串构造三反引号测试，gofmt后同冻结源170通过。比较器按精确4字节和双端字面值断言收口，不屏蔽业务常量；5580函数最终5579同仅parser1变，新增/删除0。失败原件保留，源码及helper多次调整如实记。",
+      "tags": [
+        "canvas-agent",
+        "main-acceptance",
+        "original-task"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T16:24:44.293896+00:00"
+    },
+    {
+      "id": "canvas-main-final-reply-fence-20261021",
+      "timestamp": "2026-10-20T16:24:44.293896+00:00",
+      "error_message": "真实主台原Run87a987a5…第三步完成M3后因完整json代码围栏返回CANVAS_AGENT_REPLY_INVALID/confirmed_failed；工具4项已成功，第二轮50积分已真实结算。",
+      "file": "backend/internal/harness/canvas_agent.go; canvas_agent_reply_fence_test.go; testdata/canvas_final_reply_fence_20261020.json",
+      "root_cause": "最终回复直接走StrictFilmJSON及原map解码，合法三字段JSON套完整围栏也被拒；不是供应商未调用、像素缺失或工具失败。",
+      "fix": "仅完整单一json/无语言围栏取整个body，所有字段/长度/重复键/媒体与V1/V2权限原校验保留。冻结170检查0失败0跳过，原1634字符/SHA5345980b…54ea纯本地重放通过，不改原failed/费用。新实际worker53268的473条解析指令与已验2360构建一致，原2父+1图不得自动扩第三父。",
+      "tags": [
+        "canvas-agent",
+        "main-acceptance",
+        "original-task"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T16:24:44.293896+00:00"
+    },
+    {
+      "id": "canvas-main-readonly-trace-sql-types-20261020",
+      "timestamp": "2026-10-20T15:27:20.353796+00:00",
+      "error_message": "只读新增对象来源审计先遇text/UUID比较错误及relations.created_at不存在。",
+      "file": ".local/canvas-agent-wave2-main-20261020 protected additions trace SQL",
+      "root_cause": "私有核验脚本假定运行project_id是UUID并假定relations有created_at；实际schema不同。",
+      "fix": "按真实列类型比较并从真实commands/实体记录取得时间，不增加产品字段。修后追到7个普通新工程的create/delete及0Run/0asset/0take，保所有失败原件和原526行无改证据；不猜操作聊天身份。",
+      "tags": [
+        "canvas-agent",
+        "main-acceptance",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T15:27:20.353796+00:00"
+    },
+    {
+      "id": "canvas-main-live-hmr-and-billing-wording-20261020",
+      "timestamp": "2026-10-20T15:24:00.739562+00:00",
+      "error_message": "主台真实验收23:16热更新后空白并报小拍未挂载；首父模型笼统说没有扣费。",
+      "file": "web/components/assistant/xiaopai.tsx; main browser console and stored M3 reply",
+      "root_cause": "浏览器真实堆栈指向共享HMR后的Provider上下文失配，具体模块机制与编辑主体未确证。模型将尚未收费的图片提案泛化为整轮无费用。",
+      "fix": "保空白截图/日志，整页reload恢复原项目/两条已存会话/唯一未采用候选，未重启共享服务。实际账本首父46/图片25/第二父50合121并已说明，模型文字不当计费回执；正式刷新逐字段不变量另验。未修改他人活跃前端。",
+      "tags": [
+        "canvas-agent",
+        "main-acceptance",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T15:24:00.739562+00:00"
+    },
+    {
+      "id": "canvas-main-guard-ui-tooling-20261020",
+      "timestamp": "2026-10-20T15:24:00.739562+00:00",
+      "error_message": "共享API更新前两次现场保护检查拒绝；CUA模型/数量列表角色定位超时，早期exec只输出output丢失sessionId。",
+      "file": ".local/canvas-agent-wave2-main-20261020/update-main-api.ps1; main workbench UI",
+      "root_cause": "其他普通工程在采样间新增六实体，基线不能忽略；AX列表/选项不映射所猜Playwright角色。辅助脚本另有utf8-sig拼写、Windows rg通配和猜测文件路径错误。",
+      "fix": "两次拒绝均在停止进程前，保原520行与全部旧任务/held不变证据；逐项追新增后明确冻结526现场base，双fresh与after摘要相同。后续保完整exec结果，只用真实新AX控件，改utf-8-sig与rg目录加-g，先rg --files定位；不将工具错误当产品故障。",
+      "tags": [
+        "canvas-agent",
+        "main-acceptance",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T15:24:00.739562+00:00"
+    },
+    {
+      "id": "canvas-main-build-equivalence-tooling-20261020",
+      "timestamp": "2026-10-20T15:24:00.739562+00:00",
+      "error_message": "API升级核对宽Canvas正则再次匹配无关ActualCanvas失败；初版反汇编比较误报大量差异。",
+      "file": ".local/canvas-agent-wave2-main-20261020; frozen Go verification",
+      "root_cause": "未锚定测试名前缀；反汇编地址、类型引用与字符串ABI长度及模型静态表重定位不能直接比较，诊断脚本多次迭代。",
+      "fix": "保留宽匹配原失败，冻结源仅^TestCanvas重跑129项零fail/skip。解析地址与实际字符串长度、字段解码27条184字节模型记录；最终6985业务函数仅2函数改变/5helper新增，其余6978相同。未为比较器改业务源码。",
+      "tags": [
+        "canvas-agent",
+        "main-acceptance",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T15:24:00.739562+00:00"
+    },
+    {
       "id": "canvas-wave2-commit-identity-and-runtime-exclusion-20261020",
       "timestamp": "2026-10-20T12:03:00Z",
       "error_message": "私有index已准备但commit-tree因本机未配置作者身份退出128；读取新R40指向的git-sync规则后确认evidence也必须排除。未创建提交、未移动HEAD、未改默认index。",

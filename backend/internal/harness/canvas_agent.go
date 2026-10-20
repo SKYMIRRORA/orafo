@@ -269,11 +269,21 @@ func validateCanvasAgentReply(run Run, result *gateway.Result) error {
 	invalid := func() error {
 		return &RuntimeError{"CANVAS_AGENT_REPLY_INVALID", "助手结果不符合当前节点的待审回复格式，原记录已保留"}
 	}
-	if len(result.Text) > 128000 || domain.StrictFilmJSON([]byte(result.Text), &reply, []string{"reply", "issues"}) != nil || strings.TrimSpace(reply.Reply) == "" || utf8.RuneCountInString(reply.Reply) > 4000 || reply.Issues == nil || len(reply.Issues) > 20 || len(result.Artifacts) > 0 || len(result.ArtifactRefs) > 0 {
+	if len(result.Text) > 128000 {
+		return invalid()
+	}
+	payload := result.Text
+	// Accept one complete JSON presentation wrapper, never extract an object
+	// from prose. The unchanged strict decoder still sees the entire body.
+	wrapped := strings.Trim(payload, " \t\r\n")
+	if opening, body, ok := strings.Cut(wrapped, "\n"); ok && (strings.TrimSuffix(opening, "\r") == "```json" || strings.TrimSuffix(opening, "\r") == "```") && strings.HasSuffix(body, "\n```") {
+		payload = strings.TrimSuffix(body, "\n```")
+	}
+	if domain.StrictFilmJSON([]byte(payload), &reply, []string{"reply", "issues"}) != nil || strings.TrimSpace(reply.Reply) == "" || utf8.RuneCountInString(reply.Reply) > 4000 || reply.Issues == nil || len(reply.Issues) > 20 || len(result.Artifacts) > 0 || len(result.ArtifactRefs) > 0 {
 		return invalid()
 	}
 	var fields map[string]json.RawMessage
-	if json.Unmarshal([]byte(result.Text), &fields) != nil || fields["proposal"] == nil {
+	if json.Unmarshal([]byte(payload), &fields) != nil || fields["proposal"] == nil {
 		return invalid()
 	}
 	for _, issue := range reply.Issues {

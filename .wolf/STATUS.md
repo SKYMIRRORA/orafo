@@ -4,6 +4,14 @@ budget_tokens: 1000
 ---
 # STATUS — orafo
 
+**画布智能体主服务更新与主台复验（2026-10-20至21，R-1020-15，有边界，最后只读收费复验待答）。** 首轮受控API更新56128→40696/e7df已成功，原66Run/44holds及现场526实体等双fresh+after深等、旧S6未知held340保留。真实主工程fc7eec8a…首父95f961fc…3M3/46分，原提案5a7b3303…只确认一次child252a8073…，一张1536×864/JPEG147029B/SHA2f75e8bf…31fe，asset06680d61…/take75d253d1…候选未采用、image25。第二父87a987a5…4工具成功并送真实低细节像素，但最终完整json围栏被严格解析拒，3M3/50分，原failed/2保存会话保持，合121/ownheld0。正式reload历史原卡已提交、原child GET2次，public/private全字段不变量通过。
+
+只改parser+test+原response fixture，冻结源11ec9773…79c/2205文件，170检查0fail/skip、原1634字符/SHA5345980b…54ea零费重放通过；构建worker2360…b973，5580业务函数仅parser变/5579同。此后原API/worker/Vite/super全部不在，停止者/原因未确证；本轮未执行准备中的worker updater或恢复入口，outage守卫因另一组普通dev新树出现正确拒绝。**现在勿沿旧PID、旧resume wrapper或本轮恢复/替换脚本执行动作。** 实际新super64572/API37300 SHA7020…65c0/worker53268 SHA2aa0…2cfb/Web43100，普通scripts/dev.mjs启动。current API7并发路径、worker parser473指令及Canvas/vision/quote/auth组精确同已验版本，live-recompiled-key-paths-1021.json已PASS；整bin有他人gateway/两interview差异，未放行/覆盖/再起停。
+
+当前557实体/242关系及原66Runs/44holds等全部未改，新增31/16来自七个普通新工程0Run/asset/take，原526均无改无缺；own3/7/2messages/121仍精确同。健康GET200后正常HTTP重开原候选，截图08-main-new-process-same-candidate.png；内部chrome错误页观察被协议策略拒，未访问或绕过。用户原许可2父+1图已用完，追加1轮M3只回读原任务/同候选（≤6步/4000输出token，2.1输入/8.4输出积分每千、实际取整）已async问，未答不能发送，不新出图/采用。最终真实视觉回复仍未完成，不能报整链全过。
+
+主记录docs/design/2026-10-20-canvas-agent-wave2-main.md，全部本机证据evidence/canvas-agent-wave2-main-20261020/不提交。7doc/18细项同步进行；工作树features build/check刚过100模块/71需求/454细项/158关系，纯HEAD+R15隔离因既有3处非Canvas来源锚点失败，helper保8纯正文/四投影HEAD原字节，不降校验或夹带他人改动。提交仅本轮3源码、8正文和本任务wolf记录，R40自动push，无密钥/运行数据/证据。下条独立回环为历史，不替代主台最后回复成功。
+
 **画布智能体第二批并发确认与整链验收（2026-10-20，R-1020-15，有边界）。** 并发首次确认只对真实runtime_runs主键23505回读原请求，冻结绑定完全相同才202；两实际PG waiters同时释放均回同child，单outbox/accepted，34项零失败零跳过。保存前取得真实服务端新快照，401/失败/读中新编辑均拒，242相关检查通过。最终2204文件冻结快照摘要348c9613…6858，24顶层/129含子例Canvas检查零失败零跳过，API/工人/迁移同输入；Go/OpenAPI、652操作597路径1774schema、CLI164+4平台条件跳过、web2098+1真实回执条件跳过及studio/类型/构建通过。
 
 独立真实页面沿原parent32155c2e…/proposal7a620dfd…确认child cf206139-497c-516d-91e8-c4c2a0e15deb，1图片调用、asset412fae4e…/takefaac7758…候选未采用；PNG21808字节SHA b0490cc5…25bb，成功工具回读原Run与真实像素，8条会话保存。刷新后历史原卡“已提交”，仅GET原任务两次，完整审计字段未增派发/生成/结算，图片25结清held0。epoch2为4text/1image，其中首个缺分页参数的read被正确拒绝，其mock总结排除，随后只读重验成功；旧epoch退出原因与丢失内存wire未知不补造。证据及10截图在evidence/canvas-agent-wave2-20261020/，主记录docs/design/2026-10-20-canvas-agent-wave2.md。本机回环零付费不当真实模型质量；共享主服务未更新，旧版10工具不扩权，不自动采用、不开放视频音频/参考编辑/跨卡/普通交付。候选旧版本通用标签源于生成prompt不同于原节点描述，真实绑定仍rev2，记录边界未改文案。已仅停止本轮5206/8826/8831/8832服务，55450 PG/7240 Temporal/5173与8790共享主站均仍在监听（services-stopped.json）。
