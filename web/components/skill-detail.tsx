@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowUpRight, ChevronDown, Heart, Share2 } from 'lucide-reac
 import { toast } from 'sonner';
 import { skillFilters, type Skill } from '@/lib/studio';
 import { compileSkillDocument, getSkillGuide, skillAuthoringRules, skillAuthoringTemplate, skillUseNotice } from '@/lib/orafo/skill-content';
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog';
 import { MarkdownContent } from './markdown-content';
 import { MarkdownViewer } from './markdown-viewer';
 import './skill-detail.css';
@@ -23,12 +24,25 @@ function inline(text: string) {
  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, index) => part.startsWith('**') ? <strong key={index}>{part.slice(2, -2)}</strong> : part.startsWith('`') ? <code key={index}>{part.slice(1, -1)}</code> : part);
 }
 
-function SkillSample({ text }: { text: string }) {
+function SkillSample({ text, onFill }: { text: string; onFill: () => void }) {
+ const [active, setActive] = useState(0);
  const [heading, ...lines] = text.trim().split('\n');
- return <div className="skill-sample-result"><h3>{heading}</h3>{lines.filter(Boolean).map((line, index) => {
-  const item = line.match(/^([A-Z]|\d{2}|SC\d{2})[：:.、\s]+(.+)$/);
-  return item ? <div className="skill-sample-row" key={index}><span>{item[1]}</span><p>{inline(item[2])}</p></div> : <p key={index}>{inline(line)}</p>;
- })}</div>;
+ const entries = lines.flatMap(line => {
+  const match = line.match(/^([A-Z])[：:.、\s]+(.+)$/);
+  if (!match) return [];
+  const split = match[2].indexOf('，');
+  return [{ label: match[1], title: split > 0 ? match[2].slice(0, split) : match[2], detail: split > 0 ? match[2].slice(split + 1) : '' }];
+ });
+ const notes = lines.filter(line => line.trim() && !/^[A-Z][：:.、\s]+/.test(line));
+ const selected = entries[Math.min(active, entries.length - 1)];
+ return <div className="skill-sample-result">
+  <span className={selected ? 'sr-only' : 'skill-sample-heading'}>{heading}</span>
+  {selected ? <>
+   <div className="skill-sample-focus" aria-live="polite" aria-atomic="true"><h3>{inline(selected.title)}</h3>{selected.detail && <p>{inline(selected.detail)}</p>}</div>
+   <div className="skill-sample-options" role="group" aria-label="浏览示例方向">{entries.map((entry, index) => <button type="button" key={entry.label} aria-pressed={active === index} aria-label={`查看示例方向 ${entry.label}`} onClick={() => setActive(index)}><span>{entry.label}</span><strong>{(entry.detail || entry.title).replace(/[。！？]$/, '')}</strong></button>)}</div>
+  </> : <div className="skill-sample-prose">{notes.map((line, index) => <p key={index}>{inline(line)}</p>)}</div>}
+  <div className="skill-sample-footer"><div className="skill-sample-notes">{selected && notes.map((line, index) => <p key={index}>{inline(line)}</p>)}</div><button type="button" className="skill-text-action" onClick={onFill}>填入这个示例<ArrowUpRight size={14} /></button></div>
+ </div>;
 }
 
 /** Instructions remain inert text. No HTML or executable links. */
@@ -40,6 +54,7 @@ export default function SkillDetail(props: SkillDetailProps) {
  const [view, setView] = useState<'guide' | 'document' | 'standard'>('guide');
  const [idea, setIdea] = useState('');
  const [using, setUsing] = useState(false);
+ const [useOpen, setUseOpen] = useState(false);
  const ideaInput = useRef<HTMLTextAreaElement>(null);
  const category = skillFilters.find(item => item.id === props.skill.category)?.name;
  const guide = getSkillGuide(props.skill);
@@ -51,7 +66,7 @@ export default function SkillDetail(props: SkillDetailProps) {
  async function use() {
   if (using) return;
   setUsing(true);
-  try { await props.onUse(props.skill, idea.trim()); }
+  try { const created = await props.onUse(props.skill, idea.trim()); if (created !== false) setUseOpen(false); }
   finally { setUsing(false); }
  }
  function share() {
@@ -59,7 +74,7 @@ export default function SkillDetail(props: SkillDetailProps) {
   url.hash = `skill/${encodeURIComponent(props.skill.id)}`;
   void copy(url.toString(), '已复制技能链接');
  }
- return <div className="skill-detail skill-redesign">
+ return <Dialog open={useOpen} onOpenChange={next => { if (!using) setUseOpen(next); }}><div className="skill-detail skill-redesign">
   <div className="skill-detail-topline">
    <button type="button" className="skill-back" onClick={props.onBack}><ArrowLeft size={16} />全部技能</button>
    <div className="skill-detail-utilities">
@@ -74,28 +89,18 @@ export default function SkillDetail(props: SkillDetailProps) {
     <p className="skill-outcome">{guide.outcome}</p>
     <p className="skill-byline"><span>{category}</span><span>{props.skill.ratio}</span><span>{guide.source.label}</span></p>
    </div>
+   <DialogTrigger asChild><button type="button" className="primary-button skill-use skill-open-use">使用此 Skill</button></DialogTrigger>
   </header>
-  <aside className="skill-use-panel" aria-labelledby="skill-start-title">
-   <h2 id="skill-start-title">用于你的创作</h2>
-   <p className="skill-use-intro">带入完整指令，开始一个新项目。</p>
-   <div className="skill-idea-label"><label htmlFor="skill-idea">这次的创作要求<span>可选</span></label><span>{idea.length} / 600</span></div>
-   <textarea ref={ideaInput} id="skill-idea" value={idea} maxLength={600} rows={4} onChange={event => setIdea(event.target.value)} placeholder="你想做什么？写下题材、范围或需要保留的内容。" />
-   <details className="skill-preparation"><summary>需要准备哪些材料<ChevronDown size={15} /></summary><dl className="skill-inputs">{guide.inputs.map(input => <div key={input.name}><dt>{input.name}<small>{input.required ? '必需' : '可选'}</small></dt><dd>{input.help}</dd></div>)}</dl></details>
-   <button type="button" className="primary-button skill-use" disabled={using} onClick={() => { void use(); }}>{using ? '正在创建…' : '创建项目并使用'}</button>
-   <p className="skill-action-note">{skillUseNotice}</p>
-  </aside>
+  <section className="skill-showcase" aria-labelledby="skill-example-title">
+   <div className="skill-showcase-heading"><h2 id="skill-example-title">创作示例</h2><span>文字示意 · 未运行生成</span></div>
+   <p className="skill-example-context">{guide.example.input}</p>
+   <SkillSample key={props.skill.id} text={guide.example.output} onFill={() => { setIdea(guide.example.input.slice(0, 600)); setUseOpen(true); }} />
+  </section>
   <div className="skill-detail-body">
   <nav className="skill-detail-tabs" aria-label="技能详情内容">
    {([['guide', '使用指南'], ['document', '完整指令'], ['standard', '创作规范']] as const).map(([id, title]) => <button type="button" key={id} aria-current={view === id ? 'page' : undefined} onClick={() => setView(id)}>{title}</button>)}
   </nav>
   {view === 'guide' && <div className="skill-guide-content">
-   <section className="skill-example" aria-labelledby="skill-example-title">
-    <div className="skill-section-heading"><h2 id="skill-example-title">使用示例</h2><span>文字示意 · 未运行生成</span></div>
-    <div className="skill-example-columns">
-     <div className="skill-example-input"><span>输入</span><p>{guide.example.input}</p><button type="button" className="skill-text-action" onClick={() => { setIdea(guide.example.input.slice(0, 600)); ideaInput.current?.focus(); toast('示例已填入创作要求'); }}>填入示例</button></div>
-     <div className="skill-example-output"><SkillSample text={guide.example.output} /></div>
-    </div>
-   </section>
    <section className="skill-section skill-fit" aria-labelledby="skill-fit-title"><h2 id="skill-fit-title">什么时候用</h2><p>{props.skill.scene}</p></section>
    <section className="skill-section" aria-labelledby="skill-deliverable-title"><h2 id="skill-deliverable-title">交付内容</h2><dl className="skill-outputs">{guide.outputs.map(output => <div key={output.title}><dt>{output.title}</dt><dd>{output.detail}</dd></div>)}</dl></section>
    <section className="skill-section" aria-labelledby="skill-process-title"><h2 id="skill-process-title">怎么推进</h2><ol className="skill-process">{props.skill.steps.map(step => <li key={step.title}><strong>{step.title}</strong><p>{step.text}</p></li>)}</ol></section>
@@ -107,5 +112,17 @@ export default function SkillDetail(props: SkillDetailProps) {
   {props.related.length > 0 && <section className="skill-section skill-next" aria-labelledby="skill-next-title"><h2 id="skill-next-title">也可以看看</h2><div className="skill-next-list">{props.related.map(item => <button type="button" key={item.id} onClick={() => props.onOpen(item)}><span><strong>{item.name}</strong><small>{item.summary}</small></span><ArrowUpRight size={17} /></button>)}</div></section>}
   </div>
   </div>
- </div>;
+ </div>
+  <DialogContent className="skill-use-dialog skill-redesign" onOpenAutoFocus={event => { event.preventDefault(); ideaInput.current?.focus(); }}>
+   <DialogTitle className="skill-use-title">用于你的创作</DialogTitle>
+   <DialogDescription className="skill-use-description">{props.skill.name}</DialogDescription>
+   <div className="skill-use-form">
+   <div className="skill-idea-label"><label htmlFor="skill-idea">这次的创作要求<span>可选</span></label><span>{idea.length} / 600</span></div>
+   <textarea ref={ideaInput} id="skill-idea" value={idea} maxLength={600} rows={4} onChange={event => setIdea(event.target.value)} placeholder="你想做什么？写下题材、范围或需要保留的内容。" />
+   <details className="skill-preparation"><summary>需要准备哪些材料<ChevronDown size={15} /></summary><dl className="skill-inputs">{guide.inputs.map(input => <div key={input.name}><dt>{input.name}<small>{input.required ? '必需' : '可选'}</small></dt><dd>{input.help}</dd></div>)}</dl></details>
+   <button type="button" className="primary-button skill-use" disabled={using} onClick={() => { void use(); }}>{using ? '正在创建…' : '创建项目并使用'}</button>
+   <p className="skill-action-note">{skillUseNotice}</p>
+   </div>
+  </DialogContent>
+ </Dialog>;
 }

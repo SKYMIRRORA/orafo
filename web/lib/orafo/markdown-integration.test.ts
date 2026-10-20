@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import SkillDetail, { SkillMarkdown } from '../../components/skill-detail';
 import PlatformMessages from '../../components/platform-messages';
 import { skills } from '../studio';
-import { compileSkillDocument, skillAuthoringRules, skillAuthoringTemplate, skillUseNotice } from './skill-content';
+import { compileSkillDocument, getSkillGuide, skillAuthoringRules, skillAuthoringTemplate } from './skill-content';
 
 const reading = vi.hoisted(() => ({
   panel: 'guide' as 'guide' | 'document' | 'standard',
@@ -47,6 +47,17 @@ function renderSkill() {
   return { html, onUse };
 }
 
+function expectClosedSkillUseEntry(html: string) {
+  expect(html).toContain('>使用此 Skill</button>');
+  expect(html).toContain('aria-haspopup="dialog"');
+  expect(html).toContain('aria-expanded="false"');
+  expect(html).not.toContain('role="dialog"');
+  // The 600-character field and creation notice now live in a closed Radix
+  // portal. Their absence from default SSR does not remove the requirement:
+  // the real use dialog, its limit and manual creation need browser checks.
+  expect(html).not.toContain('id="skill-idea"');
+}
+
 beforeEach(() => {
   reading.panel = 'guide';
   reading.state = null;
@@ -55,11 +66,10 @@ beforeEach(() => {
 });
 
 describe('Markdown reading in existing pages', () => {
-  it('keeps the Skill guide, 600-character requirement and explicit creation boundary', () => {
+  it('keeps the Skill guide and closed explicit-use entry without starting creation', () => {
     const { html, onUse } = renderSkill();
-    expect(html).toMatch(/maxlength="600"/i);
-    expect(html).toContain('创建项目并使用');
-    expect(html).toContain(skillUseNotice);
+    expectClosedSkillUseEntry(html);
+    for (const boundary of getSkillGuide(skill).boundaries) expect(html).toContain(boundary);
     expect(html).toContain('文字示意 · 未运行生成');
     expect(reading.viewers).toHaveLength(0);
     expect(onUse).not.toHaveBeenCalled();
@@ -74,7 +84,7 @@ describe('Markdown reading in existing pages', () => {
     expect(html).toContain('需要什么输入');
     expect(html).toContain('怎样检查');
     expect(html).toContain('创建项目时带入这一份文字，再加上你的要求。');
-    expect(html).toMatch(/maxlength="600"/i);
+    expectClosedSkillUseEntry(html);
     expect(html).not.toContain('skill-document-toolbar');
     expect(html).not.toContain('skill-raw');
     expect(onUse).not.toHaveBeenCalled();
