@@ -1,0 +1,259 @@
+import type { PlannedCommand } from "./diff";
+import { api } from "./http";
+import type { SyncIndex } from "./mapping";
+import type { AssetRow, CommandResult, ProjectRow, Session, Snapshot, TakeRow } from "./types";
+
+const STILL_END_SCALE_BP = 12500;
+
+export type StillFrameClip = {
+  id: string;
+  entityId?: string | null;
+  kind?: string;
+  trackId?: string;
+  takeId?: string | null;
+  startTick?: number;
+  durationTick?: number;
+  revision?: number;
+  timebase?: number;
+  playbackRate?: { numerator?: number; denominator?: number };
+  visual?: { version?: number; scaleBP?: number; opacityBP?: number; position?: { xBP?: number; yBP?: number }; crop?: { leftBP?: number; topBP?: number; rightBP?: number; bottomBP?: number } };
+  pictureMotion?: { version?: number; timebase?: number; interpolation?: string; basisDurationTick?: number; offsetTick?: number; end?: { scaleBP?: number; position?: { xBP?: number; yBP?: number } } };
+};
+
+export type StillFrameInput = {
+  poster: boolean;
+  capabilities?: { id: string; available: boolean }[];
+  shotId: string;
+  takeId?: string;
+  durationSeconds: number;
+  mimeType?: string;
+  tracks: { id: string; kind?: string; order?: number }[];
+  clips: StillFrameClip[];
+  newClipId: string;
+};
+
+export function stillFrameOffered(input: { poster: boolean; takeId?: string; capabilities?: { id: string; available: boolean }[] }) {
+  return !input.poster && !!input.takeId && !input.capabilities?.some((item) => item.id === "video.generate" && item.available);
+}
+
+function neutralVisual() {
+  return {
+    version: 1,
+    crop: { leftBP: 0, topBP: 0, rightBP: 0, bottomBP: 0 },
+    position: { xBP: 0, yBP: 0 },
+    scaleBP: 10000,
+    opacityBP: 10000,
+  };
+}
+
+function pushMotion(durationTick: number) {
+  return {
+    version: 1,
+    timebase: 1000,
+    interpolation: "linear-bp-v1",
+    basisDurationTick: durationTick,
+    offsetTick: 0,
+    end: { position: { xBP: 0, yBP: 0 }, scaleBP: STILL_END_SCALE_BP },
+  };
+}
+
+function unitRate(rate?: { numerator?: number; denominator?: number }) {
+  return !rate || (rate.numerator === 1 && rate.denominator === 1);
+}
+
+function sameCenteredPush(clip: StillFrameClip, durationTick: number) {
+  const visual = clip.visual;
+  const motion = clip.pictureMotion;
+  const crop = visual?.crop;
+  const end = motion?.end;
+  return visual?.version === 1 && visual.scaleBP === 10000 && visual.opacityBP === 10000 && visual.position?.xBP === 0 && visual.position.yBP === 0
+    && crop?.leftBP === 0 && crop.topBP === 0 && crop.rightBP === 0 && crop.bottomBP === 0
+    && motion?.version === 1 && motion.timebase === 1000 && motion.interpolation === "linear-bp-v1" && motion.basisDurationTick === durationTick && motion.offsetTick === 0
+    && end?.scaleBP === STILL_END_SCALE_BP && end.position?.xBP === 0 && end.position.yBP === 0;
+}
+
+function motionCommand(shotId: string, usageId: string, revision: number, durationTick: number): PlannedCommand {
+  return {
+    type: "clip.picture-motion.set",
+    payload: { usageId, visual: neutralVisual(), pictureMotion: pushMotion(durationTick) },
+    entityIds: [shotId],
+    usageIds: [usageId],
+    expected: { [usageId]: revision },
+    refetchAfter: true,
+  };
+}
+
+function durationTickOf(seconds: number) {
+  const tick = Math.round(seconds * 1000);
+  return Number.isSafeInteger(tick) && tick >= 1 && tick <= 3_600_000 ? tick : 0;
+}
+
+export function stillFrameCommands(input: StillFrameInput): PlannedCommand[] | null {
+  if (!stillFrameOffered(input)) return null;
+  const takeId = input.takeId?.trim() ?? "";
+  if (input.mimeType !== "image/png" && input.mimeType !== "image/jpeg") return null;
+  const pictureTracks = input.tracks
+    .filter((track) => track.kind === "video" || track.kind === "image")
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id));
+  const track = pictureTracks.find((item) => item.kind === "video") ?? pictureTracks[0];
+  if (!track) return null;
+  const pictureIds = new Set(pictureTracks.map((item) => item.id));
+  const pictureClips = input.clips.filter((clip) => clip.entityId === input.shotId && !!clip.trackId && pictureIds.has(clip.trackId));
+  const media = pictureClips.find((clip) => clip.kind === "media" && clip.takeId === takeId);
+  if (media) {
+    const durationTick = media.durationTick ?? 0;
+    if (durationTick < 1 || (media.timebase != null && media.timebase !== 1000) || !unitRate(media.playbackRate)) return null;
+    if (sameCenteredPush(media, durationTick)) return [];
+    return [motionCommand(input.shotId, media.id, media.revision ?? 1, durationTick)];
+  }
+  if (pictureClips.some((clip) => clip.kind === "media")) return null;
+  const placeholder = pictureClips.find((clip) => clip.kind === "placeholder");
+  const place = (id: string, startTick: number, durationTick: number, revision: number | null): PlannedCommand => ({
+    type: "clip.upsert",
+    payload: {
+      id,
+      entityId: input.shotId,
+      takeId,
+      kind: "media",
+      trackId: placeholder?.trackId ?? track.id,
+      startTick,
+      sourceInTick: 0,
+      durationTick,
+      sourceTimebase: 1000,
+      timebase: 1000,
+      playbackRate: { numerator: 1, denominator: 1 },
+    },
+    entityIds: [input.shotId],
+    expected: revision == null ? {} : { [id]: revision },
+    refetchAfter: true,
+  });
+  if (placeholder?.trackId) {
+    const durationTick = placeholder.durationTick ?? 0;
+    if (durationTick < 1 || (placeholder.timebase != null && placeholder.timebase !== 1000)) return null;
+    const revision = placeholder.revision ?? 1;
+    return [place(placeholder.id, placeholder.startTick ?? 0, durationTick, revision), motionCommand(input.shotId, placeholder.id, revision + 1, durationTick)];
+  }
+  if (placeholder) return null;
+  if (pictureClips.length > 0 || !input.newClipId) return null;
+  const durationTick = durationTickOf(input.durationSeconds);
+  if (durationTick < 1) return null;
+  const startTick = input.clips.filter((clip) => clip.trackId === track.id).reduce((end, clip) => Math.max(end, (clip.startTick ?? 0) + (clip.durationTick ?? 0)), 0);
+  return [place(input.newClipId, startTick, durationTick, null), motionCommand(input.shotId, input.newClipId, 1, durationTick)];
+}
+
+type ProjectPage = { projects: ProjectRow[]; nextCursor?: string; hasMore?: boolean };
+
+export async function listProjectRows(status: "active" | "archived"): Promise<ProjectRow[]> {
+  const rows: ProjectRow[] = [];
+  let cursor = "";
+  for (let page = 0; page < 40; page += 1) {
+    const query = new URLSearchParams({ status, sort: "updated", limit: "50" });
+    if (cursor) query.set("cursor", cursor);
+    const body = await api.request<ProjectPage>("GET", `/projects/page?${query}`);
+    rows.push(...(body.projects ?? []));
+    if (!body.hasMore || !body.nextCursor) break;
+    cursor = body.nextCursor;
+  }
+  return rows;
+}
+
+export function getSnapshot(id: string) {
+  return api.request<Snapshot>("GET", `/projects/${encodeURIComponent(id)}`);
+}
+
+export function createProjectRow(input: { name: string; kind: string; description: string }) {
+  return api.request<ProjectRow>("POST", "/projects", input, { "Idempotency-Key": crypto.randomUUID() });
+}
+
+function commandBody(session: Session, index: SyncIndex, command: PlannedCommand, commandId: string, correlationId: string) {
+  return {
+    schemaVersion: 1,
+    commandId,
+    correlationId,
+    type: command.type,
+    workspaceId: session.workspace.id,
+    projectId: index.projectId,
+    branchId: index.branchId,
+    actor: { kind: "user" as const, id: session.user.id },
+    scope: { entityIds: command.entityIds, ...(command.usageIds?.length ? { usageIds: command.usageIds } : {}) },
+    expectedRevisions: command.expected,
+    payload: command.payload,
+  };
+}
+
+const presenceClients = new Map<string, { clientId: string; clientToken: string; leaseToken: string; sequence: number }>();
+
+function collaborationSecret() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function presenceClient(index: SyncIndex) {
+  const key = `${index.projectId}:${index.branchId}`;
+  const client = presenceClients.get(key) ?? { clientId: crypto.randomUUID(), clientToken: collaborationSecret(), leaseToken: collaborationSecret(), sequence: 0 };
+  client.sequence += 1;
+  presenceClients.set(key, client);
+  await api.request("PUT", `/projects/${index.projectId}/presence/${client.clientId}`, {
+    clientToken: client.clientToken,
+    branchId: index.branchId,
+    sequence: client.sequence,
+    state: { surface: "canvas", activity: "viewing", selection: [] },
+  });
+  return client;
+}
+
+// keepalive lets a command that is already on its way finish even if the page is reloaded or closed.
+export function sendCommand(session: Session, index: SyncIndex, command: PlannedCommand) {
+  return api.request<CommandResult>("POST", `/projects/${index.projectId}/commands`, commandBody(session, index, command, crypto.randomUUID(), crypto.randomUUID()), {}, { keepalive: true });
+}
+
+type LeaseProof = { resourceKind: string; resourceId: string; clientId: string; token: string; generation: number };
+
+// Timeline writes are refused until this window holds the edit lease the server asks for.
+export async function sendLeasedCommand(session: Session, index: SyncIndex, command: PlannedCommand) {
+  const body = commandBody(session, index, command, crypto.randomUUID(), crypto.randomUUID());
+  const requirements = await api.request<{ required?: { resourceKind: string; resourceId: string }[] }>("POST", `/projects/${index.projectId}/commands/lease-requirements`, body);
+  const required = requirements.required ?? [];
+  const editLeases: LeaseProof[] = [];
+  if (required.length) {
+    const client = await presenceClient(index);
+    for (const resource of required) {
+      const path = `/projects/${index.projectId}/edit-leases/${encodeURIComponent(resource.resourceKind)}/${encodeURIComponent(resource.resourceId)}`;
+      const lease = await api.request<{ generation: number }>("GET", path);
+      const receipt = await api.request<{ proof?: LeaseProof }>("POST", path, {
+        operationId: crypto.randomUUID(),
+        action: "acquire",
+        clientId: client.clientId,
+        clientToken: client.clientToken,
+        token: client.leaseToken,
+        expectedGeneration: lease.generation,
+      });
+      if (!receipt.proof) throw new Error("lease");
+      editLeases.push(receipt.proof);
+    }
+  }
+  return api.request<CommandResult>("POST", `/projects/${index.projectId}/commands`, { ...body, ...(editLeases.length ? { editLeases } : {}) }, {}, { keepalive: true });
+}
+
+export function uploadAsset(projectId: string, input: { branchId: string; entityId?: string; file: Blob; name: string; purpose?: "mask"; sourceAssetId?: string }) {
+  const form = new FormData();
+  form.append("file", input.file, input.name);
+  form.append("branchId", input.branchId);
+  if (input.purpose === "mask") {
+    form.append("purpose", "mask");
+    form.append("sourceAssetId", input.sourceAssetId ?? "");
+  } else if (input.entityId) form.append("entityId", input.entityId);
+  return api.request<{ asset: AssetRow; take: TakeRow | null; entityId: string }>("POST", `/projects/${encodeURIComponent(projectId)}/assets`, form, { "Idempotency-Key": crypto.randomUUID() });
+}
+
+export async function duplicateProjectRemote(id: string, name: string): Promise<{ id: string; idMap: Record<string, string> }> {
+  const response = await fetch(`/api/v1/projects/${encodeURIComponent(id)}/export?format=zip`, { credentials: "same-origin" });
+  if (!response.ok) throw new Error(`导出项目失败（${response.status}）`);
+  const form = new FormData();
+  form.append("file", await response.blob(), "project.zip");
+  form.append("name", name);
+  const result = await api.request<{ project?: { id?: string }; projectId?: string; id?: string; idMap?: Record<string, string> }>("POST", "/projects/import", form);
+  const created = result.project?.id ?? result.projectId ?? result.id;
+  if (!created) throw new Error("复制完成但没有拿到新项目编号");
+  return { id: created, idMap: result.idMap ?? {} };
+}

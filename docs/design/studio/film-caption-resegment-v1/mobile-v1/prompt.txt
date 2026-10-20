@@ -1,0 +1,11 @@
+Use case: ui-mockup
+Create a professional portrait mobile ORAFO Film subtitle editor design mockup, 480x1280 proportions. DESIGN EXAMPLE ONLY. Near-black charcoal #101719, thin subtle gray borders, warm-white Chinese text, restrained mint #56dfd0 primary buttons, amber validation. Same simple understated professional Film workspace, no phone hardware frame, no huge logo, no decorative media thumbnails.
+Compact top bar with back arrow, "字幕核对", outlined badge "设计示例".
+Title "对照声音，手动分句"; small supporting line "原转录保留，时间由你核对。"
+Compact native-style audio player label "当前声音原件 · 20.00 秒（示例）", play/scrub/00:00 / 20.00. Show a collapsible row "供应商原始结果 · 只读" distinct from "当前校正版修订 1".
+Small status "本机草稿已保存 · 尚未提交". Two full-width half-row outline buttons: "撤销上次编辑", "恢复当前校正版". Short note "撤销只恢复本页草稿，不影响已保存转录。"
+Show two complete vertically stacked sentence editing cards:
+Card1 "第 1 句", a full-width textarea "雨停后，他推开了门。" with a visible caret between words, two 44px-high buttons in a row "在光标处拆句" and "与下一句合并"; under them two half-width number fields with clear labels "开始（秒）" / "结束（秒）" and values "0.000" / "3.040". Unchecked large checkbox with wrapping label "我已对照声音核对本句文字与时间".
+Card2 mint focused border, "第 2 句", textarea "街角的灯还亮着。"; same split/merge buttons; both time fields blank placeholders "请填写"; amber inline validation "拆分后请重新填写时间". Confirmation checkbox EMPTY and disabled, not prechecked.
+Below cards a normal-flow, NOT floating or sticky footer showing "共 4 句 · 允许区间 0.00–20.00 秒" and a quiet note "这是原请求范围，不是按文字均分的时间。". A wide disabled button "核对并保存分句", then text "补齐时间并逐句确认后可继续", and outline "查询原转录与字幕".
+A little scroll hint "继续向下编辑其余句子" is allowed. No hidden final row under fixed action bars; this is a scrollable page mock, not proof of actual CSS pixel measurement. All controls readable, no horizontal overflow, generous 44px targets. No automatically confirmed timing, no server success, no automatic alignment, no automatic new ASR. Keep all labels legible exact simplified Chinese.

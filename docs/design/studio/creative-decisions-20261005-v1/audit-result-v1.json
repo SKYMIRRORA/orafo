@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "status": "READ_ONLY_AUDIT_AND_DRAFT_READY_FOR_ROOT",
+  "staticAuditPassed": true,
+  "contractApproved": false,
+  "implemented": false,
+  "wholeProductComplete": false,
+  "baselines": {
+    "backend": {
+      "path": ".local/backend-build-setting-image-builtin-candidate-v3/source-manifest.json",
+      "sha256": "26c40a141e2a7ff6b38324b2da11c6b10959bb74fb0c110509d70e65a984af30",
+      "bytes": 125471,
+      "filesVerified": 731
+    },
+    "frontend": {
+      "path": ".local/frontend-build-narrative-film-candidate-v11/source-manifest.json",
+      "sha256": "7b5eb5c087bf94eaac09b41316e24bf4732053876d12a8bfcd094bf463b8920f",
+      "bytes": 255241,
+      "filesVerified": 1293
+    },
+    "methodWork": {
+      "path": "evidence/skill-invocation-ui-20261005-v1/frontend-owned-v1/manifest.json",
+      "sha256": "111c3f9ee03fa35237a5293ac7908ec6c8073a5d67c2880a0afd411517ae7b6c",
+      "bytes": 12893,
+      "filesVerified": 52
+    },
+    "methodOwned": {
+      "path": "evidence/skill-invocation-ui-20261005-v1/frontend-owned-v1/manifest.json",
+      "sha256": "111c3f9ee03fa35237a5293ac7908ec6c8073a5d67c2880a0afd411517ae7b6c",
+      "bytes": 12893,
+      "filesVerified": 52
+    },
+    "formalStoryCanonical": {
+      "path": "evidence/story-start-20261004/release-result.json",
+      "sha256": "2046151aea22448dc01eea16b1a0852c827f6fb15b8d6e44fc0b6f771d4bcfb6",
+      "bytes": 91435
+    }
+  },
+  "artifacts": [
+    {
+      "path": "design/creative-decisions-20261005-v1/contract-draft-v1.md",
+      "sha256": "41d5a6d99c295491e6422f6c3e5004c5b1432891e50850390d7f1f97143776b0",
+      "bytes": 21464
+    },
+    {
+      "path": "design/creative-decisions-20261005-v1/source-evidence-v1.json",
+      "sha256": "be4aa23dd5b156b03e34377482877f55b45486eb51c7d87fab04d5920ef527c2",
+      "bytes": 201675
+    },
+    {
+      "path": "design/creative-decisions-20261005-v1/gaps-v1.json",
+      "sha256": "41ee24d4fb963e8ddcc3b81536ce605a036e4a29ecc128eff85a66f8c1626788",
+      "bytes": 10920
+    },
+    {
+      "path": "design/creative-decisions-20261005-v1/build-audit-v1.mjs",
+      "sha256": "8dc19ee4985592c729b0a3857395080cebd3189fb825455f6d0b21420293dc2e",
+      "bytes": 18548
+    }
+  ],
+  "counts": {
+    "evidenceReferences": 38,
+    "gapRows": 12
+  },
+  "actions": {
+    "productionWrites": 0,
+    "serviceOperations": 0,
+    "databaseOperations": 0,
+    "providerCalls": 0,
+    "testRuns": 0
+  },
+  "limits": [
+    "No new product behavior implemented",
+    "No new functional tests or browser acceptance",
+    "Current candidate capability and formal deployment are distinguished",
+    "A G01 sealed owned source checked against both WORK and exact copy"
+  ]
+}

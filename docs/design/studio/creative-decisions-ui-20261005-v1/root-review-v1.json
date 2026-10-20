@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "status": "APPROVED_FOR_IMPLEMENTATION",
+  "reviewer": "root",
+  "manifestSHA256": "76d836fbae1834a7b4ddb5a9fa31bf53152e3a377aeb3c84f765576f704dc695",
+  "allEightSelectedImagesActuallyViewed": true,
+  "behaviorDraftRead": true,
+  "findings": [
+    "Desktop separates task navigation, per-question modes, actual options and original budget without hiding the primary confirmation.",
+    "Mobile single-column controls and independent mode confirmation have sufficient layout space; final HTML needs measured 390px verification.",
+    "Management, original receipt, current invalidation and unavailable/unknown states have distinct headings and actions.",
+    "Sample color swatches cannot ship without actual structured color data or linked candidate evidence.",
+    "Preserve existing theme choice and task handlers. Measure real text contrast, minimum font size and 44px hit targets in browser.",
+    "Do not infer missing historical text or enumerate unavailable private receipt IDs. Current invalidation must remain prominent beside historical acceptance."
+  ],
+  "browserAcceptance": false,
+  "wholeProductComplete": false
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "status": "DESIGN_DIRECTION_APPROVED_DETAIL_REVIEW_PENDING",
+  "artifacts": [
+    {
+      "path": "design/story-method-package-20261005-v1/contract-draft-v1.md",
+      "sha256": "73a8a5cd50093660d6fa9aff6b4d4d4b55458767fb2a86e30a119278dfa4fe5f",
+      "bytes": 27268
+    },
+    {
+      "path": "design/story-method-package-20261005-v1/source-evidence-v1.json",
+      "sha256": "536308e2b86050aeb63b8a1798e5a037651853e73ea451e6c15f7f82acc33a37",
+      "bytes": 68909
+    },
+    {
+      "path": "design/story-method-package-20261005-v1/audit-v1.json",
+      "sha256": "0f17b9976ebc0e391e34ae8f4eeb1c51cc573d772a8c3549b669fbfa59d0fd2c",
+      "bytes": 2417
+    }
+  ],
+  "readOnlyAudit": true,
+  "productEdits": false,
+  "providerCalls": 0,
+  "wholeProductComplete": false
+}

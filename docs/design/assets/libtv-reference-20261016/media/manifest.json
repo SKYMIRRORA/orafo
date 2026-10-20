@@ -1,0 +1,402 @@
+{
+  "purpose": "reference-only UI design demonstration assets; not user project media, generated images or video files",
+  "sourcesInspected": [
+    {
+      "file": "C:\\Users\\qianye\\Desktop\\66666\\image.png",
+      "dimensions": [
+        2543,
+        1215
+      ]
+    },
+    {
+      "file": "C:\\Users\\qianye\\Desktop\\66666\\屏幕截图 2026-10-16 104503.png",
+      "dimensions": [
+        2541,
+        1218
+      ]
+    }
+  ],
+  "notes": [
+    "All photographs are crops from the user's provided reference screenshot.",
+    "No full screenshot is used as an interface background.",
+    "Video covers are clean matching static stills, with no claim of playable video media.",
+    "Small screenshot thumbnails are upsampled for the prototype and remain intentionally low-detail."
+  ],
+  "totalImageBytes": 95354,
+  "assets": [
+    {
+      "file": "hero-valve.webp",
+      "source": "C:\\Users\\qianye\\Desktop\\66666\\image.png",
+      "sourceDimensions": [
+        2543,
+        1215
+      ],
+      "crop": [
+        291,
+        296,
+        935,
+        658
+      ],
+      "cropConvention": "left,top,right,bottom; Pillow right/bottom exclusive",
+      "outputDimensions": [
+        700,
+        394
+      ],
+      "bytes": 40328,
+      "usage": "reference-only",
+      "description": "Winter industrial valve; clean interior of the large reference preview."
+    },
+    {
+      "file": "thumb-01.webp",
+      "source": "C:\\Users\\qianye\\Desktop\\66666\\image.png",
+      "sourceDimensions": [
+        2543,
+        1215
+      ],
+      "crop": [
+        2075,
+        198,
+        2175,
+        254
+      ],
+      "cropConvention": "left,top,right,bottom; Pillow right/bottom exclusive",
+      "outputDimensions": [
+        160,
+        90
+      ],
+      "bytes": 2498,
+      "usage": "reference-only",
+      "description": "Workers gathered in the winter factory"
+    },
+    {
+      "file": "thumb-02.webp",
+      "source": "C:\\Users\\qianye\\Desktop\\66666\\image.png",
+      "sourceDimensions": [
+        2543,
+        1215
+      ],
+      "crop": [
+        2193,
+        198,
+        2293,
+        254
+      ],
+      "cropConvention": "left,top,right,bottom; Pillow right/bottom exclusive",
+      "outputDimensions": [
+        160,
+        90
+      ],
+      "bytes": 1920,
+      "usage": "reference-only",
+      "description": "Man standing in the snowy factory doorway"
+    },
+    {
+      "file": "thumb-03.webp",
+      "source": "C:\\Users\\qianye\\Desktop\\66666\\image.png",
+      "sourceDimensions": [
+        2543,
+        1215
+      ],
+      "crop": [
+        2311,
+        198,
+        2411,
+        254
+      ],
+      "cropConvention": "left,top,right,bottom; Pillow right/bottom exclusive",
+      "outputDimensions": [
+        160,
+        90
+      ],
+      "bytes": 1802,
+      "usage": "reference-only",
+      "description": "Factory worker close-up"
+    },
+    {
+      "file": "thumb-04.webp",
+      "source": "C:\\Users\\qianye\\Desktop\\66666\\image.png",
+      "sourceDimensions": [
+        2543,
+        1215
+      ],
+      "crop": [
+        2429,
+        198,
+        2529,
+        254
+      ],
+      "cropConvention": "left,top,right,bottom; Pillow right/bottom exclusive",
+      "outputDimensions": [
+        160,
+        90
+      ],
+      "bytes": 2656,
+      "usage": "reference-only",
+      "description": "Workers operating a frozen industrial valve"
+    },
+    {
+      "file": "thumb-05.webp",
+      "source": "C:\\Users\\qianye\\Desktop\\66666\\image.png",
+      "sourceDimensions": [
+        2543,
+        1215
+      ],
+      "crop": [
+        2075,
+        355,
+        2175,
+        411
+      ],
+      "cropConvention": "left,top,right,bottom; Pillow right/bottom exclusive",
+      "outputDimensions": [
+        160,
+        90
+      ],
+      "bytes": 2608,
+      "usage": "reference-only",
+      "description": "Workers inspecting equipment"
+    },
+    {
+      "file": "thumb-06.webp",
+      "source": "C:\\Users\\qianye\\Desktop\\66666\\image.png",
+      "sourceDimensions": [
+        2543,
+        1215
+      ],
+      "crop": [
+        2193,
+        355,
+        2293,
+        411
+      ],
+      "cropConvention": "left,top,right,bottom; Pillow right/bottom exclusive",
+      "outputDimensions": [
+        160,
+        90
+      ],
+      "bytes": 3082,
+      "usage": "reference-only",
+      "description": "Two men among the factory structures"
+    },
+    {
+      "file": "thumb-07.webp",
+      "source": "C:\\Users\\qianye\\Desktop\\66666\\image.png",
+      "sourceDimensions": [
+        2543,
+        1215
+      ],
+      "crop": [
+        2311,
+        355,
+        2411,
+        411
+      ],
+      "cropConvention": "left,top,right,bottom; Pillow right/bottom exclusive",
+      "outputDimensions": [
+        160,
+        90
+      ],
+      "bytes": 2920,
+      "usage": "reference-only",
+      "description": "Frozen valve close-up"
+    },
+    {
+      "file": "thumb-08.webp",
+      "source": "C:\\Users\\qianye\\Desktop\\66666\\image.png",
+      "sourceDimensions": [
+        2543,
+        1215
+      ],
+      "crop": [
+        2429,
+        355,
+        2529,
+        411
+      ],
+      "cropConvention": "left,top,right,bottom; Pillow right/bottom exclusive",
+      "outputDimensions": [
+        160,
+        90
+      ],
+      "bytes": 2708,
+      "usage": "reference-only",
+      "description": "Workers discussing the industrial mechanism"
+    },
+    {
+      "file": "thumb-09.webp",
+      "source": "C:\\Users\\qianye\\Desktop\\66666\\image.png",
+      "sourceDimensions": [
+        2543,
+        1215
+      ],
+      "crop": [
+        2075,
+        513,
+        2175,
+        569
+      ],
+      "cropConvention": "left,top,right,bottom; Pillow right/bottom exclusive",
+      "outputDimensions": [
+        160,
+        90
+      ],
+      "bytes": 2562,
+      "usage": "reference-only",
+      "description": "Workers gathered in the factory hall"
+    },
+    {
+      "file": "thumb-10.webp",
+      "source": "C:\\Users\\qianye\\Desktop\\66666\\image.png",
+      "sourceDimensions": [
+        2543,
+        1215
+      ],
+      "crop": [
+        2193,
+        513,
+        2293,
+        569
+      ],
+      "cropConvention": "left,top,right,bottom; Pillow right/bottom exclusive",
+      "outputDimensions": [
+        160,
+        90
+      ],
+      "bytes": 2844,
+      "usage": "reference-only",
+      "description": "Two workers speaking beside the machinery"
+    },
+    {
+      "file": "thumb-11.webp",
+      "source": "C:\\Users\\qianye\\Desktop\\66666\\image.png",
+      "sourceDimensions": [
+        2543,
+        1215
+      ],
+      "crop": [
+        2311,
+        513,
+        2411,
+        569
+      ],
+      "cropConvention": "left,top,right,bottom; Pillow right/bottom exclusive",
+      "outputDimensions": [
+        160,
+        90
+      ],
+      "bytes": 2992,
+      "usage": "reference-only",
+      "description": "Industrial pipe and rusted valve detail"
+    },
+    {
+      "file": "thumb-12.webp",
+      "source": "C:\\Users\\qianye\\Desktop\\66666\\image.png",
+      "sourceDimensions": [
+        2543,
+        1215
+      ],
+      "crop": [
+        2429,
+        513,
+        2529,
+        569
+      ],
+      "cropConvention": "left,top,right,bottom; Pillow right/bottom exclusive",
+      "outputDimensions": [
+        160,
+        90
+      ],
+      "bytes": 2636,
+      "usage": "reference-only",
+      "description": "Crowd of workers in winter clothing"
+    },
+    {
+      "file": "video-01.webp",
+      "source": "C:\\Users\\qianye\\Desktop\\66666\\image.png",
+      "sourceDimensions": [
+        2543,
+        1215
+      ],
+      "crop": [
+        291,
+        296,
+        935,
+        658
+      ],
+      "cropConvention": "left,top,right,bottom; Pillow right/bottom exclusive",
+      "outputDimensions": [
+        300,
+        169
+      ],
+      "bytes": 11774,
+      "usage": "reference-only",
+      "description": "Winter valve still used as a static demonstration video cover"
+    },
+    {
+      "file": "video-02.webp",
+      "source": "C:\\Users\\qianye\\Desktop\\66666\\image.png",
+      "sourceDimensions": [
+        2543,
+        1215
+      ],
+      "crop": [
+        2075,
+        198,
+        2175,
+        254
+      ],
+      "cropConvention": "left,top,right,bottom; Pillow right/bottom exclusive",
+      "outputDimensions": [
+        300,
+        169
+      ],
+      "bytes": 4918,
+      "usage": "reference-only",
+      "description": "Workers still used as a static demonstration video cover"
+    },
+    {
+      "file": "video-03.webp",
+      "source": "C:\\Users\\qianye\\Desktop\\66666\\image.png",
+      "sourceDimensions": [
+        2543,
+        1215
+      ],
+      "crop": [
+        2193,
+        198,
+        2293,
+        254
+      ],
+      "cropConvention": "left,top,right,bottom; Pillow right/bottom exclusive",
+      "outputDimensions": [
+        300,
+        169
+      ],
+      "bytes": 3612,
+      "usage": "reference-only",
+      "description": "Winter doorway still used as a static demonstration video cover"
+    },
+    {
+      "file": "video-04.webp",
+      "source": "C:\\Users\\qianye\\Desktop\\66666\\image.png",
+      "sourceDimensions": [
+        2543,
+        1215
+      ],
+      "crop": [
+        2311,
+        198,
+        2411,
+        254
+      ],
+      "cropConvention": "left,top,right,bottom; Pillow right/bottom exclusive",
+      "outputDimensions": [
+        300,
+        169
+      ],
+      "bytes": 3494,
+      "usage": "reference-only",
+      "description": "Worker close-up still used as a static demonstration video cover"
+    }
+  ]
+}

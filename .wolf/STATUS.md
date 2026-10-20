@@ -1,0 +1,304 @@
+---
+description: session handoff, regenerate with /handoff when a quest finishes
+budget_tokens: 1000
+---
+# STATUS — orafo
+
+**ET瞳影首案精修（2026-10-20，R-1020-37，同一目标继续，制作中）。** 用户最新明确选择第一个ET瞳影方向继续，要求图标更简洁高级、名字字体与排版更精致；主代理沿`01-et-tongying.png`用内置image_gen编辑单案，不再深化瞳宙/映界，原三案与prompts完整保留。方向选定不当上一稿成品认可，精修图尚未完成，仍待评阅。当前已同步台账及进度前进、模块/README/CLAUDE/AGENTS/偏好、概念说明与D-BASE-143；最终图路径到后再收口并重建检查文档预览，无产品品牌替换。下条为首轮历史记录。
+
+**ET品牌命名与图标概念（2026-10-20，R-1020-37，候选待评阅，未提交）。** 已用聊天内置image_gen独立完成ET瞳影AI、ET瞳宙AI、ET映界AI三张PNG，口号统一「创造你眼中的世界」；主代理与独立复核目视核对名称、口号及黑白应用预览。图像与完整提示词在`docs/design/assets/2026-10-20-et-brand/`，说明`docs/design/2026-10-20-et-brand-concepts.md`。品牌设计五档为只定规则，无产品采用入口，用户未选定；代理推荐瞳影，待选定后再简化尖角/细缝，底部应用为说明性效果，PNG不当SVG资产，16/24px与商标/名称可用性未验，不替换产品名称、图标或品牌母版。台账及进度前进、首页模块落点、D-BASE-143、规划依据、README/CLAUDE/AGENTS和偏好已同步；最终features:build/check通过（98模块、70需求、444细项），纯概念未跑业务测试或仓库生成。
+
+**一千部热门小说与其他平台短剧（2026-10-20，文档已写，未导入，未提交）。** R-1020-36，`docs/design/2026-10-20-热门小说一千部.md`。番茄 37 个阅读分类轮流收满 1000 部，官网简介、作者、在读、字数、完结和最近章节齐全。抖音、快手只附报道里的榜，没有剧情的不编。未进知识库。
+
+**智囊团主工作台真实日报（2026-10-20，R-1020-31，有边界，未提交）。** 用户要求的主台接入、真实模型讨论与每日改进报告已跑通。主入口http://localhost:5173/#council；原日报b354504d-9a57-58c1-9cda-e91a3a85aad8由真实server due scanner自动补今天，7独立+6质询+1综合及2次独立修订共16个MiniMax-M3 Run/16个attempt全成功结算，272积分=194+41+37，本报告held0。原综合非法JSON被拦；首修订JSON过仍有语义问题，独立评议在既有14+2额度中明确驳回后第二修订已生成2发现/2P1提案/2真实异议，所有建议仍proposed，用户未认可。原14及首修订全文/Run/冻结Config14/Health/Development/Signals不改，原授权7adb...与语义评议124b...各自冻结，旧5提案完整metadata保存，新2行动ID绑定正文SHA防旧页ABA；无第3修订。页面显示已生成·待审并把冻结采样范围放在摘要前，不能把摘要“缺少记录”当项目实际未接/未执行。证据evidence/council-main-20261020/verification-summary.json，50项只读执行审计、最终语义复核及完整report/runtime/raw都保留。
+
+主工作室3d05db81-1859-4eaa-ba35-5c5788c8da65持久开启监测+AI，09:00 Asia/Singapore、每日最多16调用、单次输出4000token；新工作室仍默认关闭。10:53Z在成稿后4分多/多轮30秒扫描仍只有当天1份AI日报、16Run/16attempt/0非终态，独立算出的daily UUID与原ID一致，明日09时点尚未实际发生。服务保持运行才会每天生成，浏览器/此聊天无需保持打开；无外部市场/竞品自动采集、主动推送、自动改代码/生产或自动采用，调用/tokens不是金额硬预算，跨日报行动回访仍未接。
+
+主API已按三个busy0窗口更新，首次连同匹配worker，其后两次仅API；每窗口原任务hash/状态/hold逐项相同。旧6→5及2500变化发生在第二窗口之前，非本轮状态/hold写，不笼统声称全程未变；旧S6 66b0...的held340在各窗口保留。当前main-processes-final.json：API44764/SHA7DAB1B36...、worker22976/SHA213DEA50...、supervisor55148/Vite62756。未来先核真实PID/path/parent/hash，不能照旧PID停服务；旧resume wrapper期待旧二进制SHA，恢复时须先核main-semantic-review-upgrade.json，不盲run npm dev/compose/reset。dev工程绑定文件.local/council-development.json仅在dev且环境双变量均空时使用，生产不fallback。未改主env/容器/数据库身份，092无新迁移。隔离PG修订/语义/并发/行动4专项、pure、HTTP/routes、Go build通过；最终前端30专项+tsc通过，较早2219完整build通过，最后范围提示/SSR导出在其后仅专项核对；并发dist一次EBUSY保留、独立产物成功。CLI652操作/597路径/1768schema生成检查通过。主Chrome386370978与最终截图frontend/main-final-summary-scope.jpg保留；没有实测到短暂running门禁，相关只读性来自PG/SSR。六账与21操作细项由文档代理收口，后续想提升外采/推送/跨日报闭环应另做真实来源验收，不能把本次技术通过当全部语义或市场质量通过。
+
+**个人智能体14条件跳过补齐与当前完整验收（2026-10-20，R-1020-35，进行中）。** 原14=10top+4sub均已有本轮fresh PASS；清单与事件在evidence/personal-agent-acceptance-20261020/skip-supplements/summary.json。2图/TTS按获批326积分上限+原2.56秒音频ASR一次≤¥0.05已各执行一次，供应商POST各1，收费gate已关，绝不再跑。真实runsc2项/own S3重启/原UI/MOV/JPEG PASS；600原case两处真实媒体bug已修（字幕max4实际测量共享原20s、每input decoder/output encoder1保原768PID/6GiB），首whole600 actualPASS157.36s/15000frames/600s/28.8M采样/尾440Hz，root核SHA/ffprobe/第60镜字幕。Product最终同媒体源整个media101top+259sub=360PASS/0fail/skip且内含第二次原600，UI/MOV/JPEG最终5top+4sub PASS；其own3已official down，47外部容器ID/state/StartedAt不变，runsc0进程/cgroup/mount，S3已清。额外3新Film条件已root用原snapshot/3Run spool/checkpoint/本日实际planner原件3top+3sub offline PASS，零HTTP。个人制作一张漏识别已Go/TS修并真实PG全部正负39项PASS。最后独立截图审又发现更早的真实费用遗漏：确认单无model/credits/价目且confirm无批准报价绑定，旧5browser虽全过但不含此oracle，绝不能最终收口。Backend负责复用Canvas QuotePreview持久proposal公开quote/token、confirm与dispatch双校验/缺旧quote拒绝/旧confirmed replay原child；frontend负责金额价目显示/原quote确认及新5flow，product独立审。quote-input/backend2183 f6eda906eb6511bf0d32df19e566e619392ae0c8c72cba06934dafc3d7e998b4已冻结，8Go+derived spec差异只来自v2，product只读独审无feeGate绕过但actualPG尚待；完整580 Harness尚未启动以免错误源跑40min，50core先验稳源后再完整580+52，CLI/NPM/type/build/5flow重验，novel origin adapter只准own API。密封原5012→final-input5014 whole68cb/Go5648→final-v2-input5014 wholedc1910/Go55789c（仅新test waiting_approval一词）；两者root逐5014SHA完好，待费用修复新版本。不能改旧密封源或冒充后来HEAD。共享主服务/他人资源/生产profiles不得动；最后verification-summary/六账进度前进/features/狼metadata/自有精确清理仍须完成。
+
+**Skill详情与创作标准（2026-10-20，R-1020-33，已实施有边界，未提交，视觉待评阅）。** 用户否定旧详情与内容，已实看LibTV现行900px详情、取证两家官方文档/静态实现；Miora登录详情未实测。三视图含用途来源、说明性输入/输出、材料、流程、验收、边界、完整指令及可复制创作规范。20条独立指南在`web/lib/orafo/skill-content.ts`，完整保留原核心prompt；展示/复制/使用同源。最多600字符本次要求，完整组合4000及选择器2000/4000超限明确拒绝并保留草稿，兼容旧已编辑稿。`page.tsx`的Skill使用明确manual，在fillPoster/Film前返回；其他创作不改。作者编辑/导入/发布和SkillInvocation未因此开放。
+
+**同日视觉第五轮（当前）**：用户明确第四版仍不够高级，须认真对照LibTV/Miora细磨字体/留白/比例，不能只是两栏，前四版均未获认可。本轮重新匿名实看LibTV详情、保存DOM/两张截图；Miora市场可看但详情跳登录，只核当前公开组件/CSS和官方帮助。量化报告`evidence/skill-detail-redesign-20261020/visual-v5/typography-reference.md`附重新HTTP200/SHA来源。仅精修本页CSS：max1024/pad32=960正文、640/56/264网格，标题24/500/34、用途与正文16/28、节题16/24、小标题16/28，同一中文黑体/零字距；输入和A–E正文实测同x142.8，32标记轨内字母右对齐、手机gap12且“输入”不再两行；128输入、44按钮、注释12/18，按章节/段/条内分层留白。最终tsc/Vite隔离outDir构建与17相关测试通过；320/390无横溢，320示例21字填入/聚焦/原样fixture回调，max600，button44/bottom359.6焦点可见，原文1749/宽283.2及16/28.8规范末尾bottom367.5已核；desktop sticky28。最终06桌面已清测试状态恢复，证据visual-v5含对照量测和01–06图。第五版仍待用户评阅，没有模型、媒体、真实HTTP建工程；复制逐字/零Run与主壳手机仍待验。原manual、同源指令、收费/采用等门禁保持。
+
+**同日视觉第四轮（历史，已被用户否定）**：用户“不行”否定第三版，前三版均未获认可，已选极简方向不变。改为max1120/padding32、内容主栏+64间隔+288使用栏；主栏标题34/500、用途18、示例先行，使用栏唯一600字输入/计数、材料展开、48px使用按钮与完整说明，sticky top28实测。手机标题→使用→正文，112高输入，390×844页签bottom764仍在首屏；320×568填例21字聚焦并原样仅fixture回调，maxlength600，按钮48高/bottom366.75且白灰焦点可见，原文1749/宽283.2和长规范末尾可达，html315无横溢。最终build与17相关测试通过，证据`evidence/skill-detail-redesign-20261020/visual-v4/`；05证sticky，06为恢复空输入/回调、折叠材料的最终桌面指南。旧5208自有离线真实组件仍保留，未起停共享服务、调用模型或媒体。第四版仍待用户评阅；真实HTTP创建/零Run、复制逐字与主壳手机尚未验，manual/同源指令/原权限不变。
+
+**同日视觉第三轮（历史，已被用户否定）**：用户随后在异步选择中明确选定“极简产品详情：大留白、清晰分栏、几乎不套卡片”，这只确认设计方向，不当第三版视觉认可。用户再次明确“不够高级、排版不喜欢，重新设计”，前两轮均未获视觉认可。改为max1120/padding48的平面产品详情：36/500标题与右侧主操作，底线页签，交付/准备并列，示例平铺输入/输出，步骤仅保留一次，去掉叠页徽记、刻度、样本台面和嵌套灰卡。手机顺序回落，旧全局flex:1压缩主按钮到32px已用本页flex:0 0 auto/min-height46修正。390×844及320×568无横溢，原文栏283.2宽，规范页末尾主按钮46高/bottom307.35<568与白灰键盘焦点已核。最终桌面及手机证据在`evidence/skill-detail-redesign-20261020/visual-v3/`，04桌面已恢复指南/空草稿，原IAB5208保留。17相关测试、tsc/Vite通过，第三版待用户评阅；HTTP、剪贴板逐字及主壳手机仍未验，没有本轮模型调用或媒体生成。
+
+**同日视觉第二轮（历史，已被用户否定）**：用户明确继续要求更好看、有设计感，首轮未获认可。现重做max1088外框单栏、30px/500标题、自绘叠页徽记、紧凑页签、首屏中性炭灰说明性样本台面、轻刻度和纯文本A–E编号、真实步骤顺序轨道；顶部说明缩短，底部完整边界继续在。没有改指南数据、同源指令、600字或manual调用。右侧IAB继续同一5208离线预览；`visual-v2/04-final-desktop.jpg`为最终去绿版，01为初稿、02为390图，03为最终320规范末尾。390×844无溢出；320×568填例21字符/maxlength600、要求回调原样、原文1749字符无横溢、规范末尾button bottom400<568且白灰solid焦点1.6px已核。17专项及build含tsc/Vite通过（旧chunk提示），未为纯样式重复全量前端。HTTP、剪贴板逐字、主壳手机边界仍保留，未调用模型或生成媒体，新稿待用户评阅。
+
+最终build含tsc/Vite通过（原大chunk提示），web130文件1992pass/1文件1项条件skip、studio通过。桌面曾在主5173看指南/原文/标准；共享5173与API8790随后不可用，本轮未起停它们。自有Vite5208 session17191保留，离线真实组件入口`http://127.0.0.1:5208/dev/skill-detail-review.html`，仅视觉夹具不接API。CSS390×844、320×568示例填入、onUse原样回调、跨ID草稿清空、指南/长规范末尾与白灰键盘焦点已核；07/08末尾button bottom508<568。证据`evidence/skill-detail-redesign-20261020/ui/`，04实际312宽、06名end但只到中部，05才390，07/08才真末尾。复制只见成功toast，工具剪贴板回读0，不能称逐字核验；实际HTTP创建/零Run、主外壳手机、真实模型/媒体均未验。设计及标准见`docs/design/2026-10-20-skill-{detail-redesign,authoring-standard}.md`。台账/模块/对象/README/CLAUDE/AGENTS/操作细项与脑图已同步。并行图标误占R33，按最新用户AGENTS保留Skill R33，仅图标修为R34并记记录校正；勿全局替换。可选竞品取证清理被自动审批拒绝，文件全保留，不绕过。新组件先import后写CSS曾短暂阻断共享Vite，已补依赖并构建通过，见buglog。
+
+**项目智囊团（2026-10-20，首版有边界，未提交）。** R-1020-31，方案 `docs/design/2026-10-20-project-council.md`。所有者 `#council` 四页为报告/信号池/成员/设置；七职责独立首轮7Run→交叉质询6Run→综合1Run，均既有计量Runtime，同一配置文字模型分角色，无工具/媒体/记忆检索/素材候选/自动采用。092四表持久化，workspace/day/engine幂等+原请求别名+revision/token租约；浏览器中断规则工作继续，过期规则与AI都恢复原ID。30秒服务循环按本地日时区到点，due先过滤当日已有/未来再LIMIT，102工作室公平性通过。监测与AI默认关闭；14次与tokens限额不是积分金额硬预算。报告含来源日期、非空已知引用、原讨论、保留分歧与接受/实施/验证行动；验证必填，历史服务端保存但视图未接。开发观察需 `ORAFO_COUNCIL_REPO_ROOT`+`ORAFO_COUNCIL_DEVELOPMENT_WORKSPACE_ID` 绑定，只读Git tracked计数和进度快照/7源摘要，缺源/过期显gap，不能当构建/源码分析。业务运行另计，未知只含unknown_outcome，排除Council自身。私有Run从普通GET/list/canvas/personal current_runs隐藏，严格文字结果；AI关闭或父报告失败后只许已派发原回执结算，无新派发。
+
+Go build、编排/开发7专项、隔离PG权限/幂等/冻结/租约/行动/调度及Runtime反例、前端9接口与类型/build、CLI目录、features build/check通过；浏览器实际API18889+持久PG55476验16项、0页面错误，320/390无溢出且短屏对话/焦点通过。证据 `evidence/project-council-20261020/`，真实规则报告0830ef43-b29f-48f5-9a93-af20a5523803，实际报告无行动，行动不冒充浏览器全验。无收费模型/媒体/市场采集/推送/生产改动。共享主API/worker/5173未重启，原入口使用前仍需当前API+092迁移；真实观点质量、外采、主动推送、金额硬预算和跨日报回访未验或未接。六账/17操作/脑图同步，最新98模块66需求425操作135关系，18未核。原前台验收进程因新用户消息中断后已停止；再次后台启动独立18889/5230被自动审批以blocked by policy拒绝，未执行也未绕过；保留截图，不承诺预览仍在线。独立PG容器orafo-council-test-20261020及其命名卷保留；不删共享数据/不清主浏览器Cookie。需要继续时先查自有端口/进程，不照旧PID起停。
+
+**红果题材热播 300 部（2026-10-20，文档已写，未导入，未提交）。** R-1020-32，`docs/design/2026-10-20-红果热播短剧300.md`。先收 2026-10-20 短剧工程总榜 100 部，再按 43 个题材页的历史靠前剧补到 300。热播指数不是红果站内热度。8 部有公开看点，其余写明榜单未提供剧情。未登录红果 App，未进知识库。
+
+**按LibTV落实小说工作区（2026-10-20，已接入口与保存，未真实跑模型/媒体，未提交）。** R-1020-08/09/10由规划推进「有边界」，记录 `docs/design/2026-10-20-novel-libtv-implementation.md`。入口画布故事脚本→小说改编；原著/资料/设定/全剧分集/制作交接五阶段。UTF8 TXT/MD/Fountain来源8MiB/百万scalar，raw/normalized双hash/映射/章界/双预算无洞分块；逐块真实Run先服务端持久原ID，精确引文/覆盖、分层汇总、资料编辑/问题解决/显式同名合并。2–100集、30/60/90秒全部正文编排；正文唯一ScriptDocument，note只元数据引用，handoff后父子同稿，structured单raw保存走script.save+CAS，冲突不覆盖。来源/章界/资料/目标变化重验下游，跨版本身份含sourceHash+outlineHash+集号。独立156专项、typecheck/build通过（旧chunk提示）；完整web1921/1923，2项技能推荐失败未改并行实现，test-studio独立过。真实8790 HTTP129请求验note/文稿/CAS/重复交接/同稿编辑，Run/媒体/供应商调用0；原操作与结果 `.local/novel-local-contract-20261020`。浏览器源工程3de96072-1b3e-5a11-8d12-5b9a5b9da3df，8章+1前言/1133字符/9块真实保存回读；子工程44e20480-f0fc-5d19-82ee-4a2b0d74bc2c真实Editor改稿后刷新保留。证据 `evidence/novel-ui-20261020`，06/07为最终8章，03是修前旧9章布局；320/390/桌面检查可达。仅本机原创夹具，不向LibTV上传，不消费积分。独立5174 Vite session12004保留供评阅，未重启共享API/worker/5173，未用5205 session96936已停。
+
+需求/README/CLAUDE/AGENTS/模块/对象/方案/cerebrum已同步，操作目录小说14条有边界、8条规则，全部来源锚点查无缺失。features:build修回本轮漏掉的R21模块关联后，仍与check一起被并行新R31未同步README阻断；其方案2026-10-20-project-council.md尚未存在，未替别人伪造空文件/降低校验，已记buglog。生成预览暂未刷新，待该工作补齐后重跑。长书真实模型与事实/创意质量、知识/道具状态机、五类事实、细粒度影响、道具真实参考贯通、样片/连续三集/整季仍未做或未验，不能称全部自动短剧完成。普通复杂多块稿仍走专用编辑器；旧母稿未强制只读，固定历史按script_revisions读取。
+
+**脑图细化到操作（2026-10-20，已提供，正式入口/CI未接，未提交）。** R-1020-30，延续R-1020-20。现有97模块拆成394独立操作，来源三份 `docs/design/feature-details-{foundation,production,future}.json`，分为135/169/90项。操作都有目的/输入/输出/前置/完成标准/边界/独立进度与来源；139能走、100有边界、4库里有、121只定规则、12不做、18留空待核对。111条操作依赖有方向/类型/理由/来源，原16模块依赖仍保留。完整文件 `docs/design/feature-progress/功能细项.md` 与原脑图/index/snapshot四份同源生成。默认大模块，展开小模块→功能项→具体动作；输入与验收全文可搜，细项按自身状态筛，父能走不会替未核细项填状态。操作依赖图与上下游详情可查，来源原文可见。原文锚点解决65处以上行号漂移；仅插入行可重定位，正文改变或定位不唯一停止生成。97/394覆盖、阶段/重要度、各状态、111边、18未核列表、5屏宽/焦点/缩屏连线/原4视图回归通过，0error/0远程请求；22类隔离拒绝反例和锚点迁移/独立状态正例通过。已同步台账与进度前进、README/CLAUDE/AGENTS、模块、规范、方案目录。数据表示文档现状和规划，不是394项业务全验收；付费/采用/首帧/渲染边界不变，无业务数据或服务操作。下一步仍是用户评阅和正式所有者入口/CI接入，不能只交8大枝截图冒充细化。
+
+**热梗主工作台真实整链（2026-10-20，R-1020-07，真实文件已交付，未提交）。** 主站5173/API8790，同持久PG55432/Temporal7240；当前supervisor55148/API65484/worker53896/Vite62756。API SHA62cacaf3…3c3f10、worker30355fc…f45，正常启动迁移当前092。真实两源自动发现已持久开启30分钟，18:49:37两源成功，次19:19:37；59条=58candidate+1verified。所选同一时间线Vlog a6383687-4320-4341-a042-04e7316dba41 rev2与工程原冻结输入全同；原投稿2025-07-18，本次上榜旧表达，不称今日首发/全网热度。
+
+主工程 abbe4944-9ea4-5494-81a2-2af59d4821b3 / branch3fa761d1-ff08-5dd2-a305-88259835f5c3《谁先走》：6×5秒、16:9粘土、熊红T/兔蓝背带与各自背包、同办公室；仅熊S1/S3/S6三原句。4真实M3（首稿+3修复）严格通过并应用，人工连续性rev60；3Seedream参考+6最终首帧明确审阅采用；前3图提前露电脑/S3融桌及修复S1眼白怒眉均退回保留，最后首镜纯黑豆眼/藏电脑通过。6原H3视频全部成功并审阅采用，S3只沿原票据继续取回（1 intent未增），三Qwen Cherry配音成功并采用。主UI首次assemble六视频后配音入0/10/25秒，6视频volume0、3speech volume1、3caption时间一致，最终project/branch rev142。
+
+原固定导出002282cf-b463-4d8b-8499-69be21cd51ff，planDigest cdf09e98c2a18ddf284379d18870410656d9e1b2066cf4b2f52872c319fadd48，asset12ea7d22-6bca-5010-90c1-395129d4150a。真实MP4 evidence/knowledge-main-20261020/final/谁先走-主工作台验收-002282cf.mp4，1920×1080/25fps/750帧/30秒/H264AAC，6,896,992B，SHA939e616f4949503556cd21b0bcd9c19e4d9c6e474b74668c455c4b9b5babfaff；同名固定SRT177B，df87f041cbb8ec1c599cdf6c069677848f184a3abc94a5d0e357200d33614e0d。固定计划/回执/下载字节一致。主UI实际播放到ended30s、ready4/errornull，证据main-final-playback.json与main-final-export-proof.png。最终全解码/750PTS/黑场0/六源裁5秒和三句烧录字幕通过；三原TTS与成片相关≥0.999874、零sample位移，双声道对白外静音；无prompt离线ASR支持三原句，保留旧识别偏差，主观音色/演绎/细微听感未验，不可称人工听过。S5手近椅边无明显借力、S6收脚转向非严格一脚，为非阻断观察。
+
+27原Run=26成功+1未知；settled19479（text176/image4300/video15000/speech3），旧S6 66b0ec32-61a3-4ffc-ab2c-a9ba24590734仍interrupted且供应商结果未知、原340held/单dispatch intent不动。用户明确另1张≤340的新S6 Run3254c597-a0dd-407e-93e1-ec4d7ab2374c已成功结算340，独立新ID，未冒充恢复原单。总占用含held19819，不是供应商发票对账。初次请求oversize tombstone无受理Run，不计成功或费用。
+
+已修知识库详情滚动、明确画幅风格双路brief、typed只列实际参考、UTF8修复上限及未受理恢复、API Gateway/冻结模型/零参考Seedream计价、interrupted纯展示待核对、素材按原MIME分类（主UI13图/3音频/7视频，含最终片）。最终18:57:43–18:58:00 Web136文件2050pass/1条件skip、test-studio/tsc/build通过，555源码前后SHA同；根npm test先前环境42、CLI164pass/4skip、全web通过，Go专项也有原证据。两次dev整进程族无预期消失，同库恢复，原因/主体未确认；19:00共享HMR小拍上下文错误曾空白，全页刷新恢复，未改别人活跃源码，不据历史测试冒称其后共享树不变。
+
+主CUA Chrome tab386371005（main工程）已标deliverable，旧845丢失/968等中间页不再依赖。导出当前成片的新版本按钮不要误点；只读核原render或固定SRT。正常下载按钮的CUA download-event等待超时不证明业务失败，实际文件从同固定API GET/SHA校验获得，未二次渲染。原API助手/checkpoint在.local/knowledge-main-20261020；全部证据evidence/knowledge-main-20261020。集中方案docs/design/2026-10-20-knowledge-main-drama-acceptance.md与六文档最终同步已完成，23相对链接实存、features生成检查通过（98模块/69需求/441操作/148关系，18待核）；仍有边界，专项不提升普通成片闸门，视觉和主观听感还等用户评阅。
+**LibTV 小说改编专项调研细化（2026-10-20，研究完成，业务未实施，未提交）。** R-1020-21，整体 `docs/design/2026-10-20-libtv-novel-research.md`，新增 `docs/design/2026-10-20-libtv-novel-detail-study.md`，证据 `evidence/libtv-novel-detail-20261020/`。用户认为整体可、细节不足，明确只做不上传、不消耗积分的核查。实际新建独立调研画布 `[调研] 小说改编细节 1020`（projectId 060cbf0d61cd4cfe90cae63b471d6f5c），仅一个空 SCRIPT_V2、一行默认5秒分镜、一个空待创建角色；未上传测试稿、未发送要求或提交任何生成，积分前后306。完整核原创设定约束、实际表格/资产来源/两种提示词模式。三份公开 JS 两次匿名下载哈希一致，补稳定资产/行身份、真实引用、改名换图/删除边界、模型容量及时长、建组与运行分开。旧版图片组转视频会优先引用对应分镜图，V2从脚本建视频不默认使用已成分镜首帧；已修正整体报告旧指南泛化。ready不保证图，换图未证明旧生成器同步，hash未覆盖全局资产图URL；保存wrapper仅等待，不能宣称持久化成功保证。公开回放180/380补漏句拆镜24→25、道具漏引与群像失败依赖恢复，数量口述有矛盾不能当验收。独立审阅后收紧任务新旧身份和“直调接口”表述。新报告10949字符、7本地链接均有效、UTF-8无替代字、R21唯一行检查通过；README/CLAUDE/AGENTS/台账进度前进/模块/对象/目录/cerebrum已同步。小说规划补实际输入、传播、模型适配与四类完成清单，仍只定规则。
+
+本轮 `features:build` 被当前并行功能细项校验阻断，报「模块尚未拆到具体操作：素材与使用位置」；随后 `features:check` 报缺生成物 `feature-progress/功能细项.md`。没有改别人正在构建的细项目录、降低校验或手写生成物；已记 buglog，待细项覆盖补齐后重跑。上一轮通过的97模块/60需求是历史，不当本轮通过。没有业务测试、服务起停或收费调用。下一步如继续仍守用户不上传/不耗积分范围；进入小说开发须明确新指令，不能把调研当已实现。
+
+**工程脑图（2026-10-20，已接独立文档预览，未接正式工作台，未提交）。** R-1020-20，延续R-1020-12/13；新增需求、模块进度、README/CLAUDE/AGENTS、规范与方案已同步。默认入口 `docs/design/feature-progress/index.html`，可保存脑图文档 `docs/design/feature-progress/工程脑图.md`，配置 `docs/design/feature-progress-plan.json`。工程→8大模块→原分组→具体记录，按模块、阶段/真实需求日期、建议P0–P3、关键依赖四模式看；默认完整看8大枝，「展开小模块」显示中间层，全部展开覆盖原记录。97模块/范围、60需求、16关系（9硬前置/7顺序）实测通过，五种屏宽、搜索/空态/缩放/焦点和原四视图回归通过；11类隔离拒绝检查通过，features:build/check通过。原文五档不被规划覆盖，27混合能力仍未核定，53历史模块缺需求关联。阶段归属与优先级是建议，不承诺日期；R1–R6/M0–M4顺序不改，小说插入版本未定。生成器校验唯一归属、合法阶段/重要度、依赖端点与无环、来源行及三份投影一致。依赖已修掉“可选人物/场景参考是视频硬前提”的错误，保留首帧素材/绑定真实门禁。并行工具研究最终保留R-1020-15，本轮草拟14/15撞号后统一R-1020-20；R-1020-21并行研究的临时登记缺项已做最小补记，专项资料保存并补齐后回收临时重复说明，业务仍只定规则。后续正式入口、服务端授权和CI仍未接；无业务数据或服务操作。
+
+**画布控件与前端规范（2026-10-20，已实施并检查代表页面，未提交，视觉待用户评阅）。** R-1020-11，规范 `docs/design/2026-10-20-canvas-frontend-design.md`，证据 `evidence/canvas-controls-20261020/`。新增canvas-tokens，共享黑灰/薄荷主操作/白灰focus；16正文400、13标签、12辅助。精修顶栏/工具条/节点输入与菜单/对话/资产历史角色记录搜索等；`workspace-navigation`修掉画布切换与模式重叠。真实截图修掉风格收藏按钮继承整卡尺寸遮住内容；补回节点输入基础表面与focus。前端116文件1762项+studio回归通过，build含tsc/Vite通过（既有chunk体积提示），16份CSS1823规则解析通过。桌面2048×927、390×844、320×568代表状态实看，五入口56/16、风格手机单列、短屏菜单受可用高度限制并内滚动、320导航304×46无垂直裁切。32项矩阵未整表通过，不计真实媒体/长提案/全屏编辑器/实体触屏/性能。独立验收项目03f53792-f3d0-5278-9bd1-596ac7b5185f；音频新卡在快照回读后未稳定保留，模型/格式/参考未计通过，后续查ProjectSync结构保存/快照一致性，不猜根因、不改生成闸门。稳定预览5199由本轮npm preview session8713启动，可用于评阅；主5173服务与用户原页未重启。工程进度features:build先因脑图源缺失、后因并行R-1020-15重复失败，未伪造来源/修改其他会话需求。下一步先用户评阅，完整内容矩阵与音频保存链再专项核实。
+
+**画布智能体首批工具（2026-10-20，已实施并独立验收，有边界，未提交）。** R-1020-15，五家报告保留为实施前快照；现行 `docs/design/2026-10-20-canvas-agent-tools.md`。专用POST `/api/v1/runtime/canvas-agent/runs`只收ID/项目/方案/目标/要求/模式，服务端固定六步、零媒体预算、十个只读工具。已接工程、节点查找/正文、关联、素材/用途、原任务、工具目录和能力；当前目标标题/描述仍待审后采用。Run绑定原作者，跨成员GET/list/current_runs隐藏；未知结果保留原ID不重派。脚本envelope只暴露text，选中节点最近8条已保存会话单独冻结为低可信续聊。页面显示真正落库工具回执，刷新后“文字创作记录→查看回复”可恢复，指纹覆盖全工程创作内容及当前节点近期对话，坐标/UI/别节点聊天不影响。真实PG专项13顶层55含子例全过0skip；冻结输入后真API/worker/Temporal4步骤11调用10工具、24节点两页、无对象改动和资产/take增量，unknown仍1attempt/1provider；浏览器讨论→提案→采用→刷新和回执恢复走通。证据 `evidence/canvas-agent-20261020/`。Web117文件1807项+studio、类型/build、Go build、OpenAPI专项、catalog644零补充/未注册、CLI164pass/4条件skip通过；features build/check为97模块63需求394细项/111关系，52历史缺关联与27待核定仍保留。细项D-BASE-061/127–135逐工具登记；D62视觉/D63跨卡交付继续只定规则。本轮只用自有PG55450/API8825/mock8830/web5205与独占Temporal namespace，没有重启共享主服务、调用收费模型或改用户工程；不把回环验收当真实模型质量。后续接真实视觉、受审局部写入与媒体任务，继续守R-1018-16及付费/采用/首帧/成片闸门。私有配置与自有stop脚本在 `.local/canvas-agent-20261020/`，不要输出secret或停止他人服务。
+
+**工程功能与进度（2026-10-20，设计、文档预览及同步检查已提供，未接工作台，未提交）。** R-1020-12、R-1020-13，方案 `docs/design/2026-10-20-feature-progress-module.md`，入口 `docs/design/feature-progress/index.html`。四视图：功能总览、需求记录、最近变更、待核对，来源为原有台账与模块文档，不另开可编辑进度账。`npm run features:build` 与 `npm run features:check` 已提供，检查源摘要、编号、五档、显式关联、链接和新增编号在 README/CLAUDE/AGENTS 的落点；尚未接CI，也不能自动发现未登记聊天。历史53条模块无显式关联、27条混合能力表和1条只有待评阅原文保留为缺口，不自动定档。真实浏览器搜索、筛选、四视图、详情与Esc焦点、五种屏宽无溢出通过；隔离夹具6种拒绝反例通过。已同步需求台账/进度前进/模块/对象阅读入口/规范/README/CLAUDE/AGENTS/方案目录。下一步正式接入独立所有者工程入口，需服务端会话授权，不复用参数台“开发人员”深度当权限；逐功能永久ID和历史关联后补，避免重建逐条证据包。没改业务数据、没调用收费模型、没重启服务。
+
+**整本小说到短剧规划（2026-10-20，设计完成，未实施，未提交）。** 需求 R-1020-08（导入与卷章）、R-1020-09（人物背景道具等全书资料）、R-1020-10（全剧改编到交付）均只定规则，方案 `docs/design/2026-10-20-novel-to-drama.md`。已同步台账、模块进度、对象闸门、README、CLAUDE、AGENTS 和方案目录。全书逐块提取、分层汇总、回原文核对；原著与改编版本分开；从全剧总纲和全部目标集剧本推进到单集试样、连续三集、整季交付。下一实施切片先做独立小说来源、章界与证据、逐章恢复，再做全书资料与分集写作，不先堆全自动出片按钮。
+
+源码核查：现有文稿导入仅 UTF-8 TXT/Fountain 且 1,000,000 字节，剧本助手全文 24,000 JS 字符、请求 32,000 字节，单章准备最多 120 beats/36 主体/36 镜；整部小说不能直接复用该输入。StoryMethod 六阶段可复用，SeriesAdaptation 不是小说新剧集创作器。`film-export.ts` 与工作台导出对话框已有代码，旧「完全没接」不再作为源码描述；本轮未跑运行环境或真实成片，不改普通交付验收结论和既有 R1 门禁。只改设计与记录，未调用收费模型、起停服务或修改业务代码。独立复核已收紧正文和运行账的唯一权威，10 份文档编号一致、3 条新增需求唯一、方案 5 处链接检查通过，README diff 无空白错误。
+
+**平台消息（2026-10-20，已接到接口和页面，未在浏览器点过，未提交）。** 方案 `docs/design/2026-10-20-platform-messages.md`。所有者给当前工作室写上新、下架、折扣、活动和公告。成员只看见已发出、已开始、未结束的。已读按人记，不进创作动态，也不进社区互动。侧栏、顶栏信封和个人中心「消息」进 `#messages`。正在跑的开发 API 要重启并跑过迁移 091 才有这些路由。CLI 目录现为 643 操作 / 588 路径 / 1732 schema。
+
+**图像模型接入（2026-10-20，代码已接上，本机权重还在下载，开发 API 要重启后画布才能选到）。** 8GB 的 RTX 5070 Laptop 上部署千问图像 2.1 Turbo，地址 `http://127.0.0.1:18795`，环境在 `.local/qwen-image`。画布可选 `image-01`、`image-01-live`、千问图像 3.0 Pro、千问图像 3.0、本机 Turbo。千问云端用现有百炼密钥。本机长边收到 1024。价目仍是 `api-cost-2026-10-19`，新增千问和本机行。未改默认文字模型 MiniMax-M3。未提交。
+
+**三道红闸门已修（2026-10-20，已改代码，未提交，未在浏览器点过）。** 审计报告 `docs/testing/2026-10-20-security-and-gaps-audit.md` 第七节。四处改动：`web/components/director/hot-templates.tsx:38` 改用判别式直接收窄（原先靠布尔变量别名收窄，tsc 不认）；`web/lib/studio.ts` 的 `createProject` 两处 `workbook` 补 `typeface: ''`，与 `parseProjects` 归一化对齐，序列化/反序列化恢复恒等；同一文件的 `nextShotPosition` 改用固定步长 `SHOT_NEW_CARD_PITCH = 320`（原按卡片自身宽度步进，竖幅 9:16 只有 225 宽、273 就把新卡挤到第三列旁，违反"新卡与已有卡至少隔 310 或一整行加 80"；这条原先被 typeface 失败挡住，从没跑到）；`node scripts/update-cli-catalog.mjs` 重新生成目录，现为 635 操作 / 581 路径 / 1718 schema，文档里的旧数字一并改动。
+
+复测：`npm run typecheck` 通过；`npm run build` 通过（tsc + vite，仅原有 chunk 体积告警）；`npm run test -w orafo-web` 111 文件 1732 项 + test-studio 全过；`npm test` 42 脚本项 + 164 CLI（4 条件跳过）+ web 全过，`cli:catalog:check` 通过。`release:check` 仍因工作区不干净失败，这是预期。未跑 `npm run e2e`（需起服务）与 `test:backend:db`（需隔离 PG/Temporal）。安全项一条未改，按报告第 2.1 节排序。
+
+**安全检查与未完成项（2026-10-20，只读审计，未改任何代码）。** 报告 `docs/testing/2026-10-20-security-and-gaps-audit.md`。实测三道红闸门：`npm run typecheck` 仍在 `web/components/director/hot-templates.tsx:38` 报 TS2339（首页改回今早后复测仍在，`npm run build` 跟着失败）；`web/scripts/test-studio.mjs:80` 因 `workbook.typeface` 默认值不一致（`web/lib/studio.ts:451` 补 `""`、`createProject` 不补）断在序列化恒等；CLI 目录已过期（磁盘 634、重新生成 635 操作 / 581 路径 / 1718 schema）。Go domain 测试通过。安全侧没有 Critical/High 可利用项：`npm audit` 4 条 high 全在 dev/构建链，命令注入、SQL 注入、路径穿越、SSRF、XSS 逐项核实为安全，公开写路由只有 setup/login/invitations-accept/payment-webhook 四条。待处理中危：登录限流只按用户名（8 次/15 分钟即可锁死唯一 owner，无 IP 维度）、session cookie 的 `Secure` 取自 `r.TLS`（反代终止 TLS 时没有 Secure）、Temporal 客户端无 TLS/mTLS、上传文件进 ffprobe/ffmpeg 缺 `-protocol_whitelist`。工程卫生：278 未提交且 backend/scripts/deploy/packages 整体未跟踪、0 tag、本机 8790 的 API/worker 比源码旧约 4.5 小时、文档已落后于代码（"画布日志未接页面"已不成立）。没有修任何一条；建议先清三道红闸门再 commit。
+
+**首页改回今早（2026-10-20，已改页面，未提交）。** 用户看过 18 号后要求回到今早：标题「写一句话，做成图片、短片或短剧」，三张起点各一张图，五张工具卡没有箭头。1440 看过，点「图片」会把示例填进输入框。
+
+**画布操作接到已有接口（2026-10-19，已改页面，未提交，未在登录后点过）。** 节点能力菜单按当前是图片、视频还是台词走对应发送，不再一律出图。选中的出图通道会带上；分镜若会改写参考图，仍走原来的出图，避免通道和参考对不上。智能引用开关挂回节点底栏，打开后发送时把已连接的角色、场景和画面写进描述。空视频卡在已有描述时，「基础生成」打开短剧视频制作；已有画面时，「首尾帧」同样打开，确认后才提交。拖动、连线、保存和这几类生成记入本机画布日志。画质、清晰度、背景、未接上的模型、成片文件导出、导演台进项目快照，以及深设计里的制作卡和端口，仍然没有对应接口。
+
+**发行身份（2026-10-19，已接到代码，未打标签，未提交）。** 方案 `docs/design/2026-10-19-version-management.md`。仓库根 `VERSION` 与五处包版本都是 `0.4.0`。`GET /health/version` 在 `/health` 下，不进 CLI 目录。数据库读不到时迁移头留空。参数台运维页对照网页和 API 的提交。`npm run release:check` 因工作区不干净失败，这是预期。正在跑的旧 API 要重启才有新探针。没有打 `v0.4.0`。
+
+**画布开发日志（2026-10-19，模块和测试已有，未接到页面，未提交）。** 方案 `docs/design/2026-10-19-canvas-log.md`。一次操作按同一条轨迹记下动作、本地决定、命令和界面上那句中文，用来排查。不记提示词、密钥、正文和媒体，不进数据库，也不代替页面报错。实现 `web/lib/orafo/canvas-log.ts`，17 项测试通过。画布页面还没调用，拖动、连线和保存不变。
+
+**模块设计方案目录（2026-10-19，文档已整理，未提交）。** 阅读入口 `docs/design/模块设计方案.md`。文件没有搬家。进度仍看功能与进度，深设计第 0–13 节未改写。社区入口、价目扣分、CLI 计数、沙箱协议文首、AI 原生「未实施」、空白画布默认故事板，已在原文开头改成和现行决定一致。`studio/` 图稿不逐份升格为现行方案。
+
+**工程目录与本机部署（2026-10-19，已接到启动，未提交）。** 276 张表按工程文档、历史、运行账本、账号、社区、个人、知识、沙箱和系统归类。快照仍按原来的顺序和范围读，只是改从这份目录取。新表没归类，或工程文档没说明是否进快照、是否随分支复制，测试会失败。已执行迁移补记内容校验，之后文件被改就停止后续迁移。`npm run dev` 先跑部署检查。入口 `deploy/README.md`。未冻结交付草稿仍不进快照。没有启动公网部署。
+
+**CLI 目录补齐社区（2026-10-19，已生成并测过，未提交，未发布）。** 离线目录与实际 Chi 路由对齐：634 操作、580 路径、1714 schema，补项和未注册均为 0。补上 `GET /community/me/media/{id}`，公开媒体与预览都是 png/mp4。社区非 GET 只声明 sessionCookie。知识库原本已在规范里，这次一并打进目录。CLI 测试 163 通过、4 项条件跳过；OpenAPI 生成与磁盘一致。MCP 发现改为按 nextOffset 翻完。没有真实社区写入或付费调用。
+
+**生成报价接到按钮（2026-10-19，已接到页面，未提交，未做登录后点击）。** `POST /api/v1/billing/quote` 用已配置模型和 `api-cost-2026-10-19` 报价，不冻结。出图按钮、超过 4 张的确认、短剧本批确认和局部重绘写出本次积分。价目变了先给新数字再确认。配音标明按字符预估。没单价的模型停用。正在跑的开发服务要重启后才有这个接口。
+
+**功能与进度阅读入口（2026-10-19，已按对象、门禁和第 8 节重写，未提交）。** 用户否定第一版太浅。当前入口仍是 `docs/design/2026-10-19-features-and-progress.md`。写明项目记录、一次生成怎么走、图文和短剧卡在哪、社区表和页面的差距，以及库里已有但 R1 页面不当成交付的后版接口。工作区仍未提交。
+
+**生成拒绝不再把镜头卡死（2026-10-19，已修，未提交，未重启本机 8790）。** 积分或同时受理不够时，原先尝试停在 dispatching，恢复必失败，同一镜头不能再生成。现在按未派发结算为失败，不打供应商。过期在途名额只清当前工作区。已结束的支付回调不再先锁工作区。专项 PostgreSQL 测试通过。正在跑的开发 API 7340 和 worker 48168 仍是旧二进制。
+
+**人气值（2026-10-19，已接到社区作品和作者页，未提交，未在登录后的广场点过）。** 方案 `docs/design/2026-10-19-popularity.md`。公开整数只计他人点赞×3、有效阅读×1、写成自己的内容×8。收藏、评论、未登录浏览和作者自己的操作不计入。没有记录就是 0。广场增加「人气」页签，按近 7 日排序，同一作者的多件作品保留顺序。推荐质量分没有叠加上去。090 只加查询索引。社区评分单测与 web 类型检查通过。本机社区预览仍由并行会话占用，没有改它的进程。
+
+**智能体工作细节单（2026-10-19，已接到个人助手，未提交，未做浏览器点击）。** 方案 `docs/design/2026-10-19-agent-work-details.md`。每一轮只从这一句原文编译锁定项、一个待问、默认值和核对项。`image_propose` 仅在出图且没有待问时交给模型；`sandbox_inspect` 仅在这一句确实要检查素材时交给模型。被拒绝的调用不创建提案、不新开检查。界面在原话下展示同一张单。Go 专项与前端 20 条例句通过。海报通道、跨镜灯和站位、自动采用未做。
+
+**社区与推荐实施（2026-10-19，进行中）。** 用户已明确授权真实实现与完整验收，取代上一轮仅设计边界；Q5/C9 已专项更新。三个并行 owner：community_backend_audit 负责 089_community.sql、data/httpapi/OpenAPI及PG/HTTP测试；recommendation_design_review 负责 internal/community/policy.go（14顶层单测已通过）并复核真实feed接线；community_ui_audit 负责 web/components/community 与 web/lib/orafo/community。根已接 main.tsx 公共/私有路由、community-entry 可选身份与登录返回、page.tsx 独立 #assets。2026-10-19 用户要求推荐不要改已有前端：首页恢复原来的「灵感现场」，`#explore` 仍是灵感广场，社区推荐改走 `#community`，原来的通知弹窗不再加社区按钮。路由 3 测通过，前端/后端尚在并行开发，未宣称最终构建。独立PG容器 orafo-community-20261019:55449，private/test.env和processes.json在.local/community-20261019（不打印）；Web5195 PID48708已启动、API8820等待完成后构建。勿改共享env、样例或其他会话服务。根下一步实际API构建/账号fixture/浏览器与完整回归，最终需冻结同源输入、更新契约目录并出验收报告。
+
+**节点底栏按参考图补了一层（2026-10-19，未提交，未做浏览器点击）。** 图片和视频节点底栏有模型、画幅、张数或时长、配方、摄像机语言、运镜和项目风格。画质、清晰度、背景、智能引用只展示，不发出去。风格是项目里的十种。成片方式、摄像机和配方只写进没有连续性约束的描述。节点出图使用底栏张数。单测 11 通过，web tsc 通过。智能剪辑、720P、30 秒、社区风格广场和公共角色包没有做成已接通功能。
+
+**热门模板与 3D 导演台（2026-10-19，已接到页面，未提交）。** 首页热门模板改成和灵感现场同一套：下划线分类，封面在上，标题和一行说明在下，整张卡可点。分类仍是推荐、短漫剧、电影、商业广告、创意玩法、音乐。导演台模板打开本机片场；其余模板按现有技能直接建项目。侧栏和画布「添加节点」都能进导演台。片场有清单、导演/机位视角、移动旋转缩放、姿势、打组、手绘轨迹和截图。截图是素模站位参考，可下载；在画布里打开时还能放进当前项目参考。上传模型和全景背景明确未接通。片场存在这台浏览器里，还不是项目里的场景文档。导演台单测 5 项通过。独立预览看过 1440 模板墙和双人肩后片场。当时开发账号连不上本机服务，没有在登录后的首页再点一遍。
+
+**当天需求台账（2026-10-19 00:15，文档已更新，未提交）。** 口头需求收在 `docs/design/2026-10-18-requirements.md`。进度和报价里的生成扣分、会员档位改成已接线。添加节点的表情和字体复用制作模块同一套 Noto 符号；图片菜单放下图文卡。风格广场、运镜广场、公共角色库和智能剪辑仍没有库存或未接通。
+
+**表情包与字体模块（2026-10-19 00:02，已接到制作和图文编辑器，未提交，未做浏览器点击验收）。** 「制作」增加表情包、字体。表情是已授权 Noto Sans SC / Noto Serif SC 里的十个符号，放到图文上成为文字层，可再改颜色。字体为无衬线和衬线，项目默认记在 workbook typeface，只影响新文字；「用到这张图文的文字」才替换已有文字层。图文侧栏可直接放入表情、切换选中文字的字体。相关单测 104 项通过。全量 tsc 仍有一处既有 node-prompt 比较错误，与本轮无关。未点界面，未提交。
+
+**社区与推荐（2026-10-18，设计完成，未实施）。** 用户明确选择“先完成可实施的设计方案”。入口 `docs/design/2026-10-18-community-recommendation.md`，覆盖社区发布/公开副本与授权撤回、独立评论、点赞、私人多收藏夹、关注/屏蔽/通知、规则推荐、完整 API 与 19 项验收。已核对静态广场、共享项目 favorite、本机技能收藏、私有审核 comment.create 与 AuthGate 现状，并交叉修正不可用收藏取消、主体内容代次防刷、补页作者上限、8 日成熟指标、源授权/owner 转移、回执/CAS/缓存和首次使用断链。目标首版为同一 Go/PG 的真实多账号共享社区，实施前需更新 Q5/C9 上线范围；当前仅文档，未改业务、迁移、服务、数据或部署。权重、阈值与性能为待校准设计参数，不是线上实测。
+
+**创作输入条的模型、技能和生成权限（2026-10-18 23:45，已接到页面，未提交，未做浏览器点击验收）。** 输入条增加选择模型、选择技能、生成权限。模型用已记录的图片/视频目录，选择记在本机，节点输入和图片视频创作共用。技能用现有目录，可搜索，收藏读本机已收藏；我的为空。选中技能只写入输入。生成权限停在手动生成，自动生成不可选，不会直接消耗积分。单测 composer-picks 4 项通过。本机 5173/5174 未开，没有点过界面。
+
+**工作流画布直接操作（2026-10-18 22:55，已接到页面，未提交，未做浏览器点击验收）。** 契约 docs/design/2026-10-18-canvas-interaction.md。点节点不再抢走键盘；点空白或 Esc 取消选择，右侧对话不跳卡。Shift 锁轴，靠近其它卡吸附并画参考线，松手停在看见的位置。连不上时说明原因。单测与 web tsc 通过。故事板、端口类型和批量采用未改。
+
+**会员权限（2026-10-18，已按确认实施，未提交）。** 方案 `docs/design/2026-10-18-membership-permissions.md`。未订阅和澄怀不能邀请；遗世无编辑；澄怀和遗世只读密钥；未订阅不能新建素材检查。已标价模型各档可用。羽化同时生成仍是 6 路、60 次/10 分钟。空间生效值是 min(档位, ORAFO_UPLOAD_WORKSPACE_BYTES)，缺省天花板 100 GiB。价目倍率未改。data 专项、httpapi 邀请/密钥/OpenAPI、harness TestSandboxPG 通过。会员页浏览器用例重试后通过，含比较表和 320。批量提交前拦截未做，超额的后续受理会被拒绝。
+
+**短剧热梗知识库（2026-10-18 22:21，已实施，未提交，视觉待用户评阅）。** 方案docs/design/2026-10-18-drama-trend-knowledge.md。新增#knowledge导航、真实搜索/筛选/来源时效、导入/拆解/CAS核验/归档、最多3梗或常青机制→现有短剧创建；brief≤4000且创建前按ID重读，固定revision/来源/时间，未知导入先按workspace:user持久原UUID/body。087迁移、Go data/knowledge/httpapi六接口与OpenAPI、API后台30分钟opt-in/持久租约/重启恢复。抖音+B站真实首次40candidate/0verified；22:14后台抖音成功/B站暂失联保旧成功时间，不把热榜当已核验梗。此机TUN需显式ORAFO_KNOWLEDGE_ALLOW_TUNNEL_DNS=1，仅两个固定HTTPS来源198.18/15例外，TLS/禁redirect保留；未改共享.env或其它服务。
+
+最终Web96文件1630+standalone、types/Vite build、Go build通过；后端13顶层+3子例含真实PG/HTTP/两实例调度0skip；CLI163pass/4条件skip、catalog583ops/542paths/1707schema及check通过。CUA桌面/320无横溢出、44px操作；真导入原创验收fixture→编辑核验→三灵感/60秒→project b59f0f8f-7f09-5ce3-87a4-2c6a9e25e694，description和Brief goal与2128字符审阅原文全等；fixture最终archived rev5，原工程仍固定rev2，0assets/0takes。修复真实input吞newline合并人物/标签、PATCH归档后filtered GET遗留旧verified缓存；重新实测archived/选用disabled/选择0。QA无Runtime，文字生成明确不可用，不能称剧本/成片质量验收。预览http://knowledge.localhost:5194/#knowledge，API8815 PID688/.local/knowledge-20261018/process.json，Vite5194本轮exec47996；账号仅private.json不公开，其他服务保留。证据evidence/knowledge-20261018与evidence/knowledge-trends-20261018；下一步用户评阅后再决定实际主服务重启/迁移与常规模型创作验收，不自动调用收费模型。
+
+**沙箱审查四项修复（2026-10-18 21:48，已完成，未提交）。** 取消赢过发布后，检查环境若已是 succeeded，面板显示结果已保存并可查看，failed 与 quarantined 也停止「正在核对」轮询。英文 inspect/media 按整词授权。个人素材按新到旧每页 16 项，返回 assetCount、assetOffset、assetsTruncated；检查接受项目内真实媒体编号，不限于第一页。宿主与 guest 共用 MaxFramePixels，不再用 16384 单边上限。前端 23 项、Go 意图/宽画面/个人检查及真实 PostgreSQL 分页通过。随后把输出 tmpfs 改到 watchdog 就绪之后再挂载，避免进程在 watchdog 出现前被杀掉时留下无人卸载的挂载。Linux 包已交叉编译通过；这条挂载顺序还没有在真实 runsc 上再跑。
+
+**沙箱/智能体真正实施与全面验收（2026-10-18 19:18，本轮完成，未提交）。** 固定媒体检查真正接通无网Linux runsc、durable journal原operation去重/未知恢复/物理Cancel、085 source generations/pins/contains/报告bytea、独立Temporal队列、sandbox_inspect+sandbox_report_read、素材/任务入口与OpenAPI/CLI。profile4dd91bff…ab3d61b，WSL daemon PID3333/8810；v8真实整包12pass/0fail/0skip、24源摘要稳定，终审重新测量一致，最终1099公开文件及ZIP内容已知敏感值扫描0命中，增量3新增/4变更复扫完成；不读全局provider凭据，范围限制明列。mTLS身份/网络/发布/升级文档补齐；remote PKI/rotation/failover及watchdog前空挂载自动GC未实测。
+
+最终已测冻结二进制直接启动并再次实测API7项、智能体fixture8请求/完整report进入模型、运行中Cancel+Pause原Run恢复+来源撤回3组、CLI/MCP11项、MIME图片/纯音频3组全pass；Linux POSIX2和真实worker SIGKILL恢复3组也pass。原Run/op/dispatch唯一、完整工程snapshot不变、检查Take增量0。worker无heartbeat/240秒activity约247秒interrupted、约248秒原任务完成，实际全程251秒，不缩产品期限。报告下载attachment保证CLI/MCP JSON原字节哈希。
+
+MiniMax-M3真实共9次TEXT：首轮3次暴露只有URL/queued时的假承诺，修后6次自主检查+原会话report_read，9文件测量值全精确；首条自由解释仍有哈希关系过推断/前缀抄错，自由表述质量partial。收费图片/视频/TTS0，live临时服务已清。报告read有actor/project/branch/source/resource hash，PromptRender直接/继承引用在prepare事务source→child→parent重验，compile→撤回→prepare拒发。保留并行owner独立child SessionID/legacy公开投影及重放隐私修复。
+
+最终2048文件冻结backend专项25top138含子例+同源API/worker实际构建并启动；历史report23top84、data4top33、OpenAPI40top61及新建意图gate5top67全0fail/0testskip（集合重叠不加总）。控制/否定请求不授权新建Run，实际tool准入/effect两层PG证明0child/dispatch。父对话“停止后续”不级联已受理独立检查，需任务页Stop，帮助句已落。前端先红后绿两轮修revocation：迟到ready/React queued updater不能复活；A撤回后立即mounted-only清本Run，不等B或过期batch。最终53专项、Web88文件1485+standalone/types通过；root完整types+Vite build通过、实际index-DlkAVOsD.js。CUA最终桌面/390/320、44px关闭、无横溢出、撤回零资源链接，默认1154视口已复原，复核页保持打开。Node37/CLI161+4条件skip最后完整npm通过；POSIX2skip另Linux真pass，另2media live未由sandbox只读测试替代。
+
+保留复核环境Web http://sandbox.localhost:5192/#editor/ddc1a794-dc71-53ea-9f5c-0c8237ace0cc，API8797 PID59736/worker53232/supervisor52300、mock8806、PG orafo-sandbox-e2e-20261018:55443、Temporal7240独立namespace同名。只按.local/sandbox-e2e-20261018/processes.json核exact PID/exe管理；token/private.json不打印归档。最终report/ui/源码摘要证据evidence/sandbox-integration-20261018/（frontend-closure-validation、intent-gate-validation、final-source-evidence-matrix），ui-frozen-service-report.png可交付。
+
+全Go冻结e97ba004…07cf/2058文件、独占env20261018092755-af699c55，Linux -p1 ./... -parallel1 -count1 -timeout2h，冻结全量已结束exit0：3614含子例pass/0fail/37testskip、四Canvas门禁pass。精确结果/skip理由/源码边界见验收报告与verification-summary.json。 后续Sandbox/Personal/runtime/OpenAPI各按精确hash专项互补；并行Film/共享memory/image分支新变动和早Film3/7不扩大为当前行为验收，已运行二进制只代表构建时输入。其它会话服务保护。报告docs/testing/2026-10-18-sandbox-agent-acceptance.md；数据面evidence/sandbox-e2e-20261018/data-plane/，全Goevidence/renderer-tests-20261018/20261018092755-af699c55/；失败轮保留，无commit/生产renderer配置/自动化/Manus胜出声明。
+
+**沙箱与智能体重设计（2026-10-18，设计完成，未实施/未提交，待用户审阅）。** 用户要求重做沙箱、研究Manus最新架构并设计更强智能体。入口docs/design/2026-10-18-sandbox-agent/00-architecture.md，含Manus官方研究、当前源码双审计、01执行协议和02文件切片/18项待运行验收/公平对照。最新基线Manus2.0（官网索引2026-09-28），历史context/Wide Research与当前Cascade严格分开；未披露内部实现不当事实。当前无通用Agent沙箱，个人智能体已有真实私有续聊/五工具/审批child，不按旧v1评价。新方案复用ProductionTask/Run/领域主权，选Linux runsc首发、每incarnation一个Exec、无网无凭据试点、源generation+contains原子发布、冻结输出后独立验证、原operation恢复。跨镜状态沿v3 S5动作后亮灯/S6已亮，保护C3局改；不宣称已解决创作质量或超过Manus。
+
+协议有限模型192状态/515边，8删保护变体均找到反例；不是OS隔离/真实PG/Temporal/预算/活性证明。交叉审阅修正实例冻结冲突、来源删除复活、secret快照、锁后缀、旧SendCommit现状误称与对照公平性，最终无剩余阻断；不等于用户认可。未改业务/迁移/产品profile/服务/收费调用/自动化，未重跑别的会话长回归。下一实施切片S0–S3：独立项目6视频3声音→无网检查/接触表→sandbox_artifacts报告资源→可信导入和原Run回读，不创建Take/采用。旧AI原生总览已加链接；其它会话服务与原长回归保留。
+
+**画布提交后状态实测与修正（2026-10-18，本轮完成，未提交，审美待用户评阅）。** 用户继续要求局部重绘提交后加载/成功/失败与批次进度/结果/重试，桌面手机均看。已从CUA在真实独立Go+PG+Temporal+loopback模型mock完成两项目：各重绘首败→显式retry→成功未采用候选、两项参考A成功/B首败→只retry B→两候选→UI明确采用2/2。10 unique POST=Run=持久attempt=provider calls，4预期受控失败/6成功，无双发；4参考手工采用有SQL账本，2重绘candidate未采用、原source仍selected。独立PNG逐像素核对两端保护区均0差异。
+
+修正重绘本地序列化/上传/接单状态与同步锁/内联错误；批次真实失败说明与进度入口；retry/cancel不同反馈及旧行重排过渡；手机第二击落到新行误关Drawer，已同步focus guard+锁入口并真实再次双击验证；两结果自适应半宽；手机固定候选采用底栏44px，0/busy禁用；purpose=mask内部无Take原件从素材展示隐藏，后台pin/资产保留。最终build/types、web73文件1266项+standalone、41CSS、9源尾空白/sha稳定、关键55测试与素材20专项通过。
+
+报告docs/design/2026-10-18-canvas-execution-states.md，证据evidence/canvas-execution-20261018/（最终请求/attempt/采用/像素审计、截图与DOM）。不是GET合成状态，不调用收费模型，不证明商业画面质量或实体手机；仅320/390视口。为截图mask/runtime回执各延迟5秒、mock12秒，不作性能结论。独立环境保持供本地review：API8795、Web5190、mock8805、PG55442容器orafo-canvas-execution-20261018、同名Temporal namespace；API32668/worker43720，service supervisor56420/mock supervisor51724，身份以.local/canvas-execution-20261018/processes.json核验；auth/env私密且ACL保护，勿打印。原5187只读与5173/8790/8791/8793/8794/5188/5189等其他会话服务未停。此前报告“未测busy/结果”由本条补齐。
+
+**个人智能体六项失败修复与完整复验（2026-10-18 19:28，已完成，未提交）。** 原6项与Canvas文字反例在新专项/全Go/最终完整Harness全部actualPASS、0skip；保留registry全身份/历史hash/准入/回执/像素守卫。完整基线e6df7b31…2057文件09:43:06→11:20:46Z跑97m39.25s，raw exit1：1645top/1969sub PASS、3top2sub FAIL、14top4sub skip，仅Film两旧fixture和生成OpenAPI一项失败。采用整包Harness替换(e6+3生产隐私+1新测试+1Film测试=2058/d5af749e…，523top442sub=965PASS/1授权JPEGskip)+仅原规范单test修正，保留原HTTPpackageFAIL历史；S3另14remote+BrandKit freshlocal1同源逐名actualPASS/0skip，全远端错误前提14P1F保留。最终去重1653top+1972sub=3625PASS/0未解决FAIL，10top4sub条件skip，16actual包PASS+1HTTP历史FAIL精确resolved+7notest，不是一次./...全绿；61mandatory、185秒真PG/Temporal(192.894s)、Audio6top6sub、Motion4、Graphic3+HTTP、Canvasnegative/P2九负例/Filmadaptive全部实过。新P2 child自ID+旧投影保护/严格legacy重放、原request bytes/hash不动；游标先关rows/全可见性过滤/MaxConns1；film.ts导入和普通展开MouseEvent误检查修复。固定前端3106/canonical4e654cf3…/backend430ca1ed…与nativee6逐文件同源，npm Node34/CLI161+4条件skip/Web1325+standalone/types/build/浏览器5/5(83.783s)14新图通过，普通展开0sandboxPOST/同child继续/唯一候选/390320。规范增量生成器未改，8JSON指针、1695schema/577ops537paths，spec5028ac12…重复一致；静态Go38top50total+Node34/CLI161通过，仅spec原一test替换，其余邻接不相加。最终3107 input06e8af97…/backend2058 canonical5a6618d5…，主仓后来1696/Film/Sandbox功能不纳入冻结结论或覆写。首full815、自有两轮前端/PG55440、安全955三容器、a93三容器及最后936四容器全部精确清理，56397/65468/63407释放；936 hosts原8dfecb…11bb01恢复，生产4profile状态未变、共享服务未停止。独立最终审计重算身份/16关键SHA/actual docker清理通过。自动审批以blocked by policy拒删contract两node_modules junction，动作未执行，链接保留/target未动/无新daemon/不绕过；final须单独说明。主报告docs/testing/2026-10-18-personal-agent-reacceptance.md；机器入口evidence/personal-agent-reacceptance-20261018/verification-summary.json，backend稳定summary f085c3b9…a26120。14 Go与4 CLI条件skip按名原因保留，不冒充实测。无付费/部署/commit/自动化。
+
+**CLI后续媒体修复与完整回归完成（2026-10-18，未提交/未发布）。** 用户原2项FFmpeg和4Canvas均在完整Go基线actual pass/无skip；Windows完整media307pass，独立392RGBA帧精确及26视频51音频+PTS全等。真实Canvas三PNG逐张查看且full新图与归档SHA一致，原尺寸/回放/并发/取消/文字层oracle保留。生产renderer-profile未创建，测试副本独立。
+
+完整基线2016文件7242a155…实际76m19.87s结束exit1：3556pass/6Graphic环境fail/32skip，原始历史保留。补两版Graphic真实profile独立pin后，任务冻结2018文件9eed19d4…media整包358pass/0fail/0skip；相对基线仅3reviewed工作流文件，workflows整包43pass/0fail/0skip，排队case实际191.35s。S3显式14+品牌库local1、Series实际视频1、旧真实UI原字节1、HTTP11top+6sub=17全部fresh pass/0skip。按身份去重最终矩阵3586pass/0fail/10可选前提skip，不是一次./...全绿。10项为付费图/TTSASR2、授权JPEG1、原MOV6、硬编码其他S3容器重启1。当前并行Sandbox/Film源码差异单列，未验收其runtime安全。
+
+最终host6检查在私有截止点全部0，复制前/副本/复制后4413完整输入SHA一致，生成后before/after/current473host输入及全部backend/docs/fixtures稳定，派生tsbuildinfo排除；外部依赖只核package.json/lock元数据，workspace包指私有副本。共享HEAD不在host通过范围。Node37、CLI161+POSIX2+liveCLI/MCP2=165distinct、web80文件1361项+standalone、renderer22、类型/build/catalog/package/Go build过。目录577操作/537路径/1695schema，零supplement/未注册；早期并发Film编译/type未完成/目录过期与私有局部依赖布局失败轮保留。helper修复Graphic pin与up初始化全程wx锁，11真实子进程/配置测试通过；其它私有字段保留。
+
+报告docs/testing/2026-10-18-cli-media-regression.md，机器门禁evidence/cli-media-regression-20261018/verification.json，原始evidence/renderer-tests-20261018/20261018074139-253ceef7/。本轮4个owner/id匹配容器已down，源码/证据保留，其它会话服务未动；无付费/支付/发布/提交。共享HEAD持续变化时不能把冻结验收扩大为所有新代码。旧CLI完整契约报告/JSON仅追加后续解决链接，原始失败不覆盖。
+
+**画布剩余状态逐项实测（2026-10-18 16:05，完成本轮UI修正，未提交，审美待用户评阅）。** 已补桌面1440与手机320/390/横屏重绘空mask/涂抹/Tab/Escape，失败与未知长详情、图片和视频两项批次确认/返回、未就绪提示、完整图文音视频预览/63条使用位置/来源、候选切换、官方角色空态、角色大图、教程五主题与跳转、空/非空画面选择。修正repaint拟合留白与Radix焦点；失败字段与44px入口；制作/素材弹窗body独立滚动固定首尾；首帧手机两列；网格固定行高；角色切换回顶；顶栏动态计数遮挡与手机more重叠；NodePrompt按workspace-main避右侧聊天。1440/1281/1024/900 dock及320头栏真实中心命中验证通过，侧栏仍top0到底。
+
+报告docs/design/2026-10-18-canvas-states-verification.md、证据evidence/canvas-states-20261018/，旧审计未实测段已指向新报告。最终build/类型通过，web73文件1265项+standalone、41CSS解析与36相关文件尾空白通过。8791独立QA，失败/未知为明确UI fixture，视频仅两镜严格GET能力投影；真实素材保留；未提交最终制作/采用/上传/重试，无真实runtime POST，不能据此声称付费模型、binding或busy生成链通过。5187只读冻结预览保留供用户查看，其他会话服务不动。之前15:25条目“仅静态复核/代理已清理”属于上一轮，以本条和新报告为当前状态。
+
+补充收尾：通用5卡×2=10张图片数量确认桌面/320实际打开并取消；真正空白项目3879f5e2-48a5-545e-9e05-49a3eba758e9按正常API记录1空script backing/0可见正文素材clip，无GET投影；桌面/320故事板3建议及工作流默认收起/水平底栏回归通过。最终84张截图，ui-verification-final.json冻结本轮零POST及夹具读取次数；CUA原用户标签返回有内容故事板，视口已恢复。
+
+**画布深层界面统一精修（2026-10-18 15:25，未提交，视觉待用户评阅）。** 用户要求补查弹窗、菜单、节点编辑和素材预览，不能只看空白态。新增canvas-surfaces/canvas-composer/canvas-editors样式；中性黑灰、标题/主次按钮/菜单统一，节点参数与发送分组；保留故事板/工作流及初始态、坐标/草稿/生成契约。项目/全局设置固定标题和完成，正文滚动；历史/角色/教程/剧本/图文/候选与音视频预览同步。真实320手机素材预览因auto父高塌为0已修，实测y148–640/高492；能力菜单y152–504；设置正文433px独立滚动；短屏剧本220px文稿+129px可见会话。高级节点正文15px，触控16px。创作菜单子项改内联并恢复Dialog内Portal指针。
+
+独立8791 QA项目d76e5bbe-2747-5732-9220-547f4ddfa6a9：19实体/17本地素材/12关系，无生成、不改用户原项目。冻结生产包+只读5187，CUA实看有内容设置/菜单/节点/非空历史/角色大图/候选/剧本/准备/图文文字层/图片、MP4和WAV。最终build/TypeScript、70文件1187项+standalone通过，25CSS解析/35源文件无尾空白。两轮并行领域变动导致测试失败保留，最终全绿；未覆盖他人业务。Chrome断连后恢复，用新验收标签确认视口实际生效。报告docs/design/2026-10-18-canvas-surfaces-audit.md，证据evidence/canvas-surfaces-20261018/，含验证量测与边界。重绘蒙版/失败长详情/短剧批次确认/完整素材页仅静态复核，不宣称全状态实机或用户认可。只清理本轮代理与临时标签，既有服务保留。
+
+
+**30秒漫剧真实创作链（2026-10-18，功能验收完成，创意连续性未通过，未提交）。** 按用户授权已落地一句话→真实FilmPlan人物/场景/6镜/3对白→10图→6段首帧视频→3TTS→真实30秒MP4，再只重做第3镜得到第二版。累计text2（首个length失败保留+显式新方案成功）、image10/video7/TTS3；两MP4均30.000s/1920×1080/H264 25fps750帧/AAC48k，源1344×768/5.167s各用5秒。第三镜同fixed首帧SHA；独立比较其它5镜+4人场实体、8其它usage、3caption、relations/6bindings/8源take与asset全字段不变。两版整轨PCM/固定SRT逐字节同；S1/5/6像素同，S2/4有轻微重编码差异，不能称其它5镜逐像素全同。两浏览器原生播放推进/无error/字幕实看，工程ZIP67MB已CRC/媒体SHA/关系与凭据字段校验。最终入口evidence/creation-chain-20261018/live/acceptance-summary.json，v1/v2 MP4、SRT、project-final.zip同目录。
+
+真实验收修了首帧跨模态/旧动作污染、已受理票据续取、M3单Run thinking disabled+16384预算/明确原任务恢复、MP4 codec与固定字幕、弹窗Esc归属、控制活动排队180s超时。4槽185.84s真实Temporal回归过；原S6零attempt/outbox已delivered且deadline内，只对同RunID新execution严格恢复，外部派发一次、不改budget/createdAt。npm26基础+161CLI/4条件skip+web73文件1265与standalone绿，相关Go/PG/真实FFmpeg/浏览器回归过；不宣称整Go仓全绿。
+
+创意门槛明确failed：S2机器人换型、S4–S6门廊/灯具漂移、左右手/道具状态不连续、S5起始灯已亮，默认Cherry未分角色声线，听感/口型未验。完整报告保留，不冒充商用成片或通用MCP/Skill/多Agent平台完成。ZIP不恢复旧render job；固定计划/回执/两MP4与SRT另有原件，未做干净DB导入。原现场恢复/诊断/失败证据保留，最后是续验通过并非从零无中断。
+
+仅本轮API8794(43944)/worker43208/冻结Web5189(v3)与mock8793/8809/Web5188、PG55441/tmpfs容器orafo-creation-chain-20261018保留；真实密钥仅内存。原5173/5174/8790/8791/8799等未动。若需停本轮服务，按.local/creation-chain-20261018/live/processes.json与主目录manifest核验PID/exe；不要停共享服务。后续优化应优先角色/场景/动作状态与声线一致性；本轮范围仍R1链路，图文renderer配置、积分与R2–R6未扩。
+
+**AI原生创作平台设计v3（2026-10-18 14:50，待用户评阅，未实施）。** 用户进一步指出v2基础多、未服务本工程，缺工具调用/节点。总入口仍`docs/design/2026-10-18-ai-native-platform/00-overview.md`；v2归档。新增09实际制作蓝图、10节点/端口/绑定交互、11创作工具/typed调用/三条trace、12需求/文件API任务/18个作品验收。统一《点灯》30秒6镜/2人2场/3对白，4参考+6首帧+6段各覆盖5秒+3TTS，3次批次显式采用；5秒计划使用、请求/源长/计费分开，普通多图内部object/供应商有序图数组、专用单首帧不能混。设计夹具291项内部断言通过，5个故意错误被拒，5文档26本地链接/3JSON例解析通过；不证明真实模型/Go契约/渲染或质量。跨稿审查修了跨场尾帧、提前提灯和取消承诺边界。仅改设计/OpenWolf记录与设计检查脚本，未改业务、未付费/起停服务/提交。R1三处停机和R2–R6顺序保留；下一步从12的现有首帧与真实文件关键路径实施，不先铺开放方法平台。以下v1/v2为历史结论，不代表用户认可。
+
+**个人智能体重做（2026-10-18 15:36，三个使用流程验收完成，未提交）。** 用户否定首版“没好好思考周全”，下方v1结论已取代。独立语义资料/记忆、本人私有服务端续聊、既有Harness工具循环、先审阅后生成的单图子Run；审批+child+outbox同事务，撤回核验跨轮传递来源，异步202沿原input/revision核对。真实Go API+PG+Temporal worker+HTTP供应商夹具，冻结build-v4五流程5/5、build-v5图片在途暂停/继续增量1/1；一次图片调用/一张未采用候选，390/320触控实看通过。最终个人专项全过；完整Harness基线3150.502秒exit1，6项非个人失败为两项内置目录固定数量断言、四项缺图文renderer目录，无超时，不能宣称整包通过。当前typecheck、web71文件1236项+standalone通过；574操作CLI目录再生成后检查及11项目录测试通过。无真实付费调用、后台定时、任意Shell或自动采用。开发5173/8790（受验v5 API7340/worker48168）及共享8791/8799保留，旧二进制有备份；本轮5174/8792/8808/API+worker/PG55440及55439全部按身份清理。调研取舍、协议、限制与复验见docs/design/2026-10-18-personal-agent-rebuild.md、docs/testing/personal-agent-e2e.md；全证据evidence/personal-agent-rework-20261018/verification-summary.json。三个流程的通过不代表商业模型质量或当前整仓全绿。
+
+**工作流侧栏对话铺满右侧（2026-10-18，未提交）。** 预览、导出和顶栏图标留在左侧画布，侧栏对话从窗口顶铺到脚。1440 浏览器验收通过，截图 `evidence/canvas-initial-20261018/final/1440x900-workflow-dock.png`。浮窗和手机对话未改。
+
+**AI 原生平台详细设计 v2（2026-10-18 14:32，待用户评阅，未实施）。** 用户明确否定第一轮「太浅、不专业」。总入口仍为`docs/design/2026-10-18-ai-native-platform/00-overview.md`，原总览存`00-overview-v1.md`，01–04加历史草案标记；新增05执行事务协议、06上下文记忆协议、07能力/MCP/Skill发布协议、08智能体规划与评测。补齐事务写集/锁偏序、SendCommit取消边界、按原因恢复barrier、无eventID回执、领域应用fence、闭workflow恢复与旧worker迁移、预算escrow、同ReadView/范围fence、检索/装箱/压缩/缓存算法、删除物化竞态、typed schema oracle、委托与发布CAS、G0–G4保护、原子ReplanCommit与评测oracle。同行交叉审阅所发现的协议缝隙已修订，不能据设计审阅声称生产可靠。
+
+`protocol-model.mjs`是设计有限状态模型，282执行状态/574边、53预算状态/82边通过；5种删保护变体均找反例，结果存`protocol-model-report.json`，不验证Go/PG/Temporal/网络/活性。24源文件摘要采样为06:22:02Z，06:31发现5文件并行漂移，记录`source-drift-v2.json`：个人资料/记忆/个人runtime在另一会话继续建设，旧保存API已拒绝；不能沿用本稿v1兼容路径认定最新实现。仅改设计/OpenWolf交接及运行设计模型，未改业务、未启动服务或付费生成、未提交Git。后续仍先原有R1可靠性与合法试点，不解冻三条停机或R2–R6。
+
+**个人智能体 v1（2026-10-18，已实施，未提交）。** 用户要求调研个人智能体并在本工程实现。复用小拍/现有 text runtime/登记动作，新增设置页签与助手头部入口；Go `/personal-agent` 按 workspace+user 保存 persona、显式记忆和最近任务，revision CAS。支持 `记住：内容`、查看/遗忘；个人资料作为低可信偏好参与规划，显式“按我的偏好”无匹配取最近8条。先持久化文字原runID再提交，逐步保存回执；刷新running显示unknown、只核对原运行、不恢复可执行提案或重派。拒绝/停止/导航均落状态。没有调度、后台自主运行、任意Shell或浏览器执行全量CLI。入口及官方调研见 `docs/design/2026-10-18-personal-agent.md`；当前R1/R2–R6、三条停机和扣分边界不变。
+
+构建/类型、Go build、隔离PG上data/httpapi个人智能体专项、最终npm test全量通过（Node26、CLI117+3skip、web63文件1111项+standalone）。冻结生产包+专用真实Go API浏览器6/6通过21.6秒，含CAS冲突保草稿、原runID/未知核对/不重派、拒绝与导航终态、图文真实叠层，以及触控390/320无溢出44px；9张截图和失败证据在 `evidence/personal-agent-20261018/`，最终playwright-final-v5。模型仅页内text fixture，零真实付费/媒体生成。CLI目录已更新并能发现两操作，catalog检查通过。
+
+用户开发API8790已仅升级API二进制、由原supervisor重启并迁移082，现有开发session读个人接口200；未写用户项目/偏好。备份 `backend/.bin/dev/api.before-personal-agent-20261018-135049.exe`。本轮专用5174/8792 API+worker/55439 tmpfs PG验收后清理，既有5173/8790/8791/8799保留。下一步仍按现有R1收尾与另一个AI原生平台规划推进，不能据本次个人偏好功能声称R6完整记忆/多Agent已交付。
+
+**AI 原生平台逐模块重设规划（2026-10-18，设计完成，未实施）。** 用户要求智能体、MCP、Skill、记忆、提示词和 Harness 逐模块详细优化，以顶级 AI 原生平台为目标。入口 `docs/design/2026-10-18-ai-native-platform/00-overview.md`，另有01智能体/Harness、02能力/MCP/Skill、03上下文/记忆/Prompt/Eval、04交互/路线，共5份设计；旧六系统深设计文首已加入口。基于当前Go/web/CLI静态审计与官方协议资料，明确已有底座和前端缺接，统一CapabilityDefinition→ToolContract→ExecutionSpec，复用ProductionTask、领域命令与Temporal。两组独立交叉审阅无阻塞，首试点统一为剧本选中章节、接管只停止冲突范围。未改业务代码、未启动服务/测试/付费调用、未提交Git。
+
+后续若实施，先P0六条黄金契约与Run生命周期，专项复现关闭Workflow后interrupted resume只发signal且NotFound出队的静态风险（尚未复现，不能当已确认bug），再做不调用模型/不写正文的服务端影子编译。完整作者台、记忆管理、多Agent和双向外部生态仍R6；本机单人Q5、R1–R6顺序、三条停机、生成扣分未接保持。当前规划不自动解除这些边界。OpenWolf已配置hooks，anatomy/memory继续交由hooks维护。
+
+**平台 CLI/MCP 0.3.0 完整契约（2026-10-18 15:20，完成，未提交）。** 用户要求补齐原48缺口并全面回归；启动时实为54 undocumented+1 CLI验证补项，55项已进后端OpenAPI，另纳入并行新增成片/个人路由。最终574操作/534路径/1677schemas，全部真实Go Chi注册且来自后端规范，零补项/undocumented/CLI schema覆盖。普通Run默认移到后端，严格contextPolicy/保护图像保持。补真实参数/请求/默认/响应/内外错误并集/公共投影，修旧反射草稿/递归/嵌入/nil语义。目录门禁拒缺规范/参数/响应、幽灵路由和摘要漂移。Node/CLI/MCP共享校验；MCP5工具的call/request支持multipart/raw/output/dryRun，read保持无本机写。修二进制类型伪装、控制JSON落盘脱敏、原始artifact字节、支付签名、未知结果多领域原ID，以及Windows delete-pending锁/冷启动ACL超时。
+
+验证：最终npm test退出0，CLI159通过+4常规跳过（2POSIX、2opt-in）；前端70文件1187项与standalone通过；Node支持26。250请求媒体schema（246 JSON）/1242响应声明全编译及本地ref闭合，55项CLI/MCP逐项校验预览零派发。真实子进程CLI+MCP闭环2/2通过154.67秒（135.75/18.37），Go测试档+mock验证权限/分支/失败/明确采用/PNG1024²/ZIP真实导入，零真实付费；凭据/临时文件已清。类型/构建、Go build、httpapi整包、catalog及仓库外离线安装通过。新报告`docs/design/2026-10-18-cli-complete.md`，证据`evidence/cli-complete-20261018/`，包`.local/cli-complete-package/orafo-cli-0.3.0.tgz`；cli:package:check可复验。
+
+扩展Go全量不能报全绿：4项专用Canvas缺ORAFO_ARTBOARD_RENDERER_DIR前置失败，另2项media PictureMotionV5ScaleSharing独立复现本机FFmpeg8.1.2动态scale→split→copy的-22；去copy虽可运行但26帧24帧MD5变，51音频帧一致。未改媒体算法/renderer配置；隔离报告`evidence/cli-audit-20261018/media-scale-isolation-20261018/isolation-report.json`，这些执行边界保留。同步过期receipt4/render4臂和并行新流程旧notice测试，不改业务。未发布/提交；原服务及用户项目保持，浏览器小拍未改为任意CLI执行器。
+
+> 进度以 `docs/design/2026-10-19-features-and-progress.md` 为准。10 月 18 日那份是当天快照。Last updated: 2026-10-19。
+> 2026-10-18 页面连通检查：localhost:5173 上首页、项目、技能、灵感、参数台、个人中心、会员、设置、密钥、成员、画布打开和邀请无效链接已点过，读接口为 200（邀请无效为 404 并显示无效）。侧栏「素材」和「管理资产」进的是会话内灵感「我的」，不是画布素材库。`http://[::1]:5173` 不在允许来源里，自动登录失败。画布「导出」下载当前草稿 JSON。未改项目、未下单、未生成。
+> 当前仍是 R1，未提交。图文文件、首帧视频、成片 MP4 继续停住。普通创建不能单独带首帧画幅 adaptive。R2–R6 不开工。生成已按价目冻结积分：确认失败原数退回，结果未知先不退。语音识别和 asr-1.0 没有公开单价，不会发给供应商。
+
+**创作助手全局设置（2026-10-18，未提交）。** 历史旁增加滑杆按钮，按参考图做750px深灰弹窗、协作/通知分区、小开关、1000阈值与白色完成。连续自动生成、积分预算和阈值编辑置灰说明真实未接入情况，不把截图里的无需确认当作执行授权。浏览器通知和提示音实际可用，本机版本化保存；仅点开启时申请权限，明确拒绝后清开关；声音只在手势中解锁。当前项目/分支真实文字、图片、视频、配音完成或失败会提醒，首次历史静默，凭服务端时间补快任务，不通知取消/首次未知，不带提示词、回复或供应商错误。页面关闭后不推送。
+
+构建/类型通过，Vitest62文件1075项通过。冻结生产构建+显式8791测试API最终v5三项通过；三份隔离证明均测试身份、各建一个空白项目、拦截开发自动登录、从认证/建项前开始runtimePOST为0。1440/1685、触控390/320滚动/44px按钮/焦点及六张最终截图实看，`evidence/director-settings-20261018/`。初轮手机错误依赖非空镜头、复用5174不能证明测试档及8791启动拒绝均记bug并保留失败证据。所有复用服务保留，未提交Git。
+
+**历史对话按截图落地（2026-10-18，未提交）。** 顶栏新建对话与历史分开；历史是400px深灰圆角搜索弹层，当前项灰底、月日、紫色剧本标签。用本项目真实剧本/节点与已归档话题，搜索标题及正文。新话题先归档，恢复旧话题仅带消息、清除未采用提案和issues，不改正文/描述；同节点文字任务在途时禁切。最多20段/20万字符，旧消息缺时间不编日期。修正本机缓存覆盖服务端剧本消息、空消息复活和ZIP副本JSON中旧ID问题，导入/复制均用准确映射。进度入口保留。
+
+构建/类型检查通过，Vitest61文件1048项通过，历史浏览器v2两项通过（真实测试档项目持久化，文本回复为页内夹具，无媒体生成）：搜索、归档/恢复、刷新、剧本切换、提案不复活、在途保护、Escape/焦点、1440与hasTouch390/320边界和44px行高。补充v3触控1项通过，历史入口44px且完整留在视口内。三张最终截图已实看，`evidence/conversation-history-20261018/`。初轮重开焦点失败已修；手机旧建项目辅助步骤改为同触控context桌面创建后再缩窄，失败证据保留。未提交Git，测试5174/8791/8799已关闭，用户5173/8790保留。
+
+**昨天和今天的缺口补了一轮（2026-10-18，未提交）。** 分镜有台词时不再变成音频框，画面和台词分开切换。按引用填写会给已采用画面编号，并带上画布上真实的道具、站位、声线和媒体。片段重抽会发送视频，剪取、变速、切分和逐帧拉片打开时间线。剧本编导先写故事大纲、人物设定和背景设计。Ctrl+S 会真正保存。个人中心的钥匙和成员对话框已包进同一个父节点。开发档看过密钥空列表、当前所有者、真实创作动态和无效邀请页。没有签发密钥，没有发出邀请。相关单测通过。官方角色库、成组、未接上的模型和成片导出仍不做。
+
+**设置里可以开关 Hooks（2026-10-18，未提交）。** 工作室设置增加 Hooks。能走到的 10 个时机可单独启用，总开关关掉后配置还在。另外 23 个 Claude Code / Claude Desktop 时机只展示。不执行外部命令，也不跳过确认和出图。单测 4 项通过。本机 5173 和 8790 没在跑，没有浏览器点验。
+
+**进度对照已更新（2026-10-18，未提交）。** 阅读入口改到 `docs/design/2026-10-18-progress.md`。报价清单里项目搜索、多尺寸重排、素材使用位置和会员购买的过时「未开工」已改。README 不再把已接通的生成写成下一阶段不可用。本轮没有改业务代码。
+
+下一件仍在 R1：首帧视频要走已核对的一条首帧绑定，再提交 `adaptive`。没有已采用首帧不发。不生成画板配置，不自己编译渲染计划。生成扣分已接在 worker 和语音识别上，价目版本 `api-cost-2026-10-19`。视频适配器另含 Wan 3.0、Seedance 2.5/2.0 和 Vidu Q4；Prime 与 Vidu 没有分档刊例，不会发出。
+
+**小拍面板视觉精修（2026-10-18，未提交）。** 首页小拍改成炭灰圆角卡片、双行身份、轻量范围标签、笑脸欢迎区和三行带图标说明的快捷入口；小拍加浅腮红、小笑嘴、idle眨眼与悬停轻抬，尊重减少动态设置。输入框改柔和圆角、圆形发送并随文字增高；手机主要按钮44px、输入16px。首次欢迎不再沿用聊天的滚到底部，320窄屏从顶部显示。原导航、提案、执行边界及画布隐藏规则保留。
+
+最终生产构建/类型检查通过，xiaopai protocol/planner 242项通过。真实开发档Chrome检查1440×900、390×844、320×640；三入口、收起重开保草稿、Esc焦点、Enter快捷指令与长输入通过。仅导航和本页临时草稿，无模型生成或项目编辑；临时标签关闭、视口恢复。截图和记录 `evidence/xiaopai-design-20261018/`。裁切截图CDP两次超时，保留正常完整桌面/手机截图。未提交Git。
+
+**会员改为无卡片选择（2026-10-18，未提交，视觉仍待用户反馈）。** 用户明确否定五张套餐平面的卡片感，要求图标排版精致、简约大气。已撤每档背景/外框/圆角和重复CTA，五档名称/价格/额度/图片视频参考直接比较，原生同名radio仅更新预览。默认当前会员，未订阅默认御风；共用底栏写已选档名/周期/额度/金额，唯一按钮再进原确认，不自动建单。改档或月年立即清旧确认；所有者/有效会员限制保留，所有人仍可预览。桌面radio/独立徽记/档名同一flex组，避免选中标记被误配给下一档；徽记负形/曲率已精修。手机无底板列表，操作区为scroll外flex子项实占高度。加油包也去外框底色。定价和支付/发放/有效期规则保持。
+
+类型+生产构建通过，最终直接输出独立 evidence/billing-editorial-20261018/frozen-dist-final/（CSS BeTggIKL、JS CQwU8KfG）。完整billing e2e1/1通过42.4秒：15具名指标/5独立徽记，整列label/原生radio/方向键Space、默认档与共用区联动、零POST预览、改档/周期清确认、模拟下单取消刷新、自定义和成员/有效会员限制，1440/1024同排及768/真实触屏390/320无溢出、44px与底栏占位。随后仅修桌面radio归属，补8图/价格非零盒边界/控件与底栏几何检查通过；最终干净图及geometry在 evidence/billing-editorial-20261018/final-v4/，根实看1440与320。截图通过真实Space再点h2清焦点，未隐藏focus样式。最终视觉尚未获用户确认。
+
+首轮768最后档贴裁切边差1/64CSSpx，改显式居中滚动并保留0容差，未改产品迁就测试；共享web/dist构建有一次EBUSY，改独立outDir成功，未删共享产物/杀未知进程。补拍mjs误含TS断言的语法错误已修，旧轮证据保留。只使用本轮5198冻结预览代理8791并在收尾关闭，原5173/8790/8791/8799等不动。无真实下单、项目编辑或媒体生成；未重跑无关全量单测，未提交Git。
+
+**画布初始三态（2026-10-18，未提交）。** 按最新三图，新空白默认全宽故事板，欢迎与输入居中，空素材栏隐藏；工作流保留五入口与底部横工具条，初次收起对话，圆球重开右下浮窗，桌面仍可切侧栏。草稿、视图和对话形态按项目保留。三条起始建议不恢复批量分镜。节点 Agent 会真正重开对话。新增镜头菜单阻断 Radix 事件冒充坐标；手机工具栏量真实换行高度，短屏输入避让节点首行。原节点坐标、已有内容故事板素材栏保留。
+
+生产构建/类型通过，相关四组单测122项通过；冻结生产包接真实测试Go API，2545×1199、1440×900、hasTouch390×844和320×640浏览器4/4通过（50.7秒），含草稿刷新、零生成、原坐标保留、菜单正常点击与素材栏恢复。最终16张截图和verification在 `evidence/canvas-initial-20261018/final/` 及同目录父级；失败轮次保留。既有5174前端代理不是8791，验收用本轮5184同源静态代理；只停止本轮代理和API/worker/mocks，5173/5174/8790原监听保留。未提交Git，R1边界未改。
+
+**快捷键区域按参考图优化（2026-10-18，未提交）。** 居中遮罩弹窗改为键盘按钮上方的非模态深灰浮层，四栏细分隔、薄荷标题、描边键帽、组合加号与鼠标/触控手势。桌面四栏，中屏两栏，手机单列滚动；关闭目标44px。Mac按平台显示⌘。文案明确空格+拖动、移动节点和发送/生成，目录仅保留真实响应的键。支持工具条切换、?、Esc及更多菜单，外点输入不抢焦点，故事板关闭回到更多入口。
+
+生产构建（含类型）通过，快捷键单测4项通过；真实测试API8791+本轮5185生产包代理，2048/1440/1024/hasTouch390/320浏览器5项通过（51.2秒），runtime POST为0。最终桌面和手机截图已实看，证据在 `evidence/canvas-shortcuts-20261018/`；初轮来源拒绝及320测试点到面板后面的标题已记录，失败证据保留。仅关闭本轮代理，5173/5174/8790/8791/8799均保留。未提交Git。
+
+**生成历史、角色造型与教程（2026-10-18，未提交）。** 历史改1600px深灰素材窗、方形日期分组、媒体真实计数/搜索/已采用/排序；密度滑条真正改变每行数量，桌面4–12、手机2–4。角色改1240px中性深灰窗、真实状态与搜索、竖幅contain、网格/大图、固定单选动作栏与每行数量；官方仍为空态。新增底部问号/更多菜单使用教程，5主题各3步与原生图示，显式已读和最后主题存本机，试用在弹层退出后导航到真实入口，不生成或建对象。
+
+320已有节点的输入框盖住竖工具条，已将非初始/非时间线手机工作流也改底部横dock；节点输入与重开的对话让开两行工具。受控Portal测宽/焦点、教程资产页路径、全局surface覆盖角色底色均修正。最终npm run build（含类型）通过；相关23单测通过。冻结build-final-v5+真实测试API8791，2048/1440/hasTouch390/320最终浏览器4/4通过56.5秒，含滑条真实列数、筛选/搜索/大图、教程读进度刷新与退出后跳转、素材页导航、外点/Esc焦点、手机输入/对话避让、原始实体/候选/位置零变化及runtime POST为0。三张桌面与手机截图实看、独立视觉复核通过，最终图和verification在 `evidence/canvas-library-20261018/`。早轮并行类型变动和320遮挡失败证据保留；仅停止本轮5186静态代理，5173/8790/8791/8799既有服务保留。未提交Git。
+
+**快捷键按原图放大重排（2026-10-18，未提交，最终视觉待用户反馈）。** 用户否定1152小面板不够大气优雅。本轮按2553原图还原为1440×546、四等分栏/30px内边、16px文字与键帽/34px键高/50px行距、青色标题，去掉可见footer但保留无障碍说明；真实快捷键及交互不变。生产构建含类型检查通过；冻结本轮build+8791测试API，2545/2048/1440/1024/hasTouch390/320浏览器6/6通过1.7分钟，含尺寸/字体/键高/无溢出/关闭和焦点/菜单，runtime POST为0。根会话实看2545和320，独立视觉复核同尺度下新图1159×439对参考1155×437，比例接近且无截断。截图和verification在 `evidence/canvas-shortcuts-large-20261018/`。仅关闭本轮5185代理，既有服务保留，未提交Git。
+
+**画布模块审美统一精修（2026-10-18，未提交，视觉待用户反馈）。** 已按真实 LibTV 与现有页面列出10项问题并实施，详见 docs/design/2026-10-18-canvas-elegance-audit.md。13个画布源文件统一中性黑灰tokens、字级/圆角，空白与有节点均底部横dock和相同顶栏，节点/输入/素材/抽屉/辅助节点减重。NodePrompt独立scroll body与外层菜单、400px桌面输入和发送分组，修画面/台词挤压；中窄浮窗抬高，五入口联合避左抽屉和右浮窗，抽屉顶部读实际header。既有初始三态、三建议、业务生成/采用/草稿及坐标契约保留。
+
+最终build含类型通过，web65文件1149项及standalone通过；10个CSS解析、13文件尾空格检查通过。CUA实看2048初始、1440既有故事板/就地预览/工作流、900浮窗及双面板、390/320素材与节点编辑；900五入口center-hit准确，320无页面横溢出，能力菜单完整/关闭44px且body可滚动。evidence/canvas-elegance-20261018/verification.json及final截图。最终验收用固定生产包+仅GET/HEAD代理8790，写请求405，未建节点/改稿/采用/生成。手机时间线dock仅静态复核，视口模拟不等同实体触屏。并行小拍Provider热更新空白已保留失败图，未修改别人模块；全仓diff-check的studio-home EOF空行非本轮未动。仅清理本轮5187及QA标签，现有服务保留；未提交Git，R1边界未改。
+
+
+
+
+<!-- film-continuity-10m-current:begin -->
+**本线程前进检查点 2026-10-20 19:25，优先于以下旧检查点。** 参考已4/4：新门廊Run0eb27cc1/Take658e301a/Asset57f93fb2/SHA5972e920已审阅采用。首帧3/6（S1、S2、S4）；S4修复Run9a3944d1/Take3d29dadd/Assetdb2e7c91/SHA0c4933a2已root实际看图、CUA正式通过并采用，灯暗且手未触开关。S3两次cc521e04与731bb7bd仍裁脚，均正式拒绝；第二次Run1b071d17/SHAaa4d21d0，不能升通过。S3和S6仅framing正式CAS改宽，保留全部其他properties，S3仍需更远构图。S4首段固定首帧H3视频Run12f3620c-6424-4b51-8fa0-9917e8927312真实确认2500积分/5s，当前在途，0新视频完成/0TTS/无新MP4。
+
+CUA Browser3暂断后现已恢复filmTab386370971，沿同一唯一源；当前20Run=15成功/4not_dispatched/1video在途。新完整原回执keyframe-004为18终态、151 manifest条目/153目录文件，SHA51d5b8287bdbea69f462a3a05173ce8a28aaec348ab7727bfead09a93807dd6b；捕获时点早于S4采用，不拿该快照单独证明3/6，后续inspection已确认selected=true。S4后续视频和S3第二修复仍需新capture。
+
+2500×7=17500视频确认报价要求补足隔离fixture额度：第二笔24h developer grant0e9396c5-50bd-41ca-a253-a78ab0911062新增10000，2026-10-20T11:25:10.379467Z起次日同刻止，两笔共20000；本次billing余额6267→16267，仍subscription=null/paymentReady=false/unsubscribed并发1。事前intent、SQL SHAe879e1662b7ef37e162c8ec9e99c3da0bcfc5168c13707541f6c7099d02c4561及before/after回读在private live目录，无现金/订单/会员/价目/容量修改，外部真实模型费用沿用户原授权。processes.json已据真实43960/IPv6监听修正web-v4前台session44530。
+
+**本线程最新检查点 2026-10-20 18:54，优先于本段较早记录。** 新工程仍为e549a5c5-fa59-5d13-bb05-d9898e4c3461/branch8d1bc591-7d26-556c-8c62-bb951e36f443。旧3unknown保留待核账，无重发。当前15Run=11成功/4派发前失败（3并发受限+1积分不足），0在途；真实首帧S1修复de4b6389/Takeb70f6bbb/SHAb0cd7d27与S2修复5bf3a871/Take1ee8aa18/SHA46661642均root正式审阅并采用，2/6。S1最初未遮住女孩、S2最初缩成玩偶、S4提前亮灯，三图都已正式退回不采用。独立审图在.local/continuity-chain-20261020/reviews；S2修复交互成立但数值身高1.3未精确证实，视频仍须查尺度漂移。
+
+API60152/bin-v3/8796；worker原24880退出后以前台session12105/PID24824恢复同namespace原排队任务；web原42216已核路径停止，当前前台session44530/PID43960、outDir web-v4。Chrome browser3/filmTab/tab386370971，唯一源 **http://continuity-20261020.localhost:5191/#editor/e549a5c5-fa59-5d13-bb05-d9898e4c3461**；不要用localhost或127旧浏览器源，Cookie跨端口会串会话。API允许此唯一源，重启须使用`.local/continuity-chain-20261020/frozen-migrations-v3`：准确原092前1379字节+新尾单列093，不能改共享092/checksum；公开migration-freeze.json。
+
+门廊灯description已改为状态无关结构，allowedStates为“灭，灯芯冷蓝暗色无亮点”/“亮，灯芯暖黄发光”。旧4镜状态触发真实白屏，已修通用只读旧稿比较不再抛生成编译错误，保留精确诊断/旧选项且仍拒新生成；web-v4 DHJ-KzAT已实际CUA验证旧状态可编辑、旧值不暗换、选择C3生成前拒发，截图evidence/continuity-chain-20261020/dependency-read-crash/。4条正式CAS迁移已保存；root初次只提交properties.filmContinuity导致整体替换丢属性，已用另外4条CAS按原快照完整恢复，所有无关entity properties深等、6镜均5s=30s，证明reviews/lamp-state-restoration-proof.json。原错误与修复回执全保留，私有operator加遗漏原属性拒绝，7tests。AuthGate真实Radix/focus与poll消息分离已同web-v4部署，30tests；白屏相关组合84tests/types/build绿，不重复相加。
+
+门廊旧参考仍selected但来源已过期，当前有效参考3/4，须重建后审阅采用，不能沿旧图开视频。一次300积分新门廊请求acd842ca-a28e-49d8-b6da-39905f4a564e因余额67派发前失败，非unknown/无供应商调用。独立测试库无支付接入，root仅在已核owned PG与fixture owner/workspace内设置24小时10000 developer测试积分（grant4c882d05-ae65-4bc5-9c7c-c7dc3d80ebbc），无order/payment/会员/单价更改；API回读余额10067、原67 allowance、仍free并发1/10次，证据live/billing-{before,after}-bounded-fixture.json及事前intent/SQL。真实模型费用沿用户授权发生，不能称这笔为现金充值或普通会员能力。
+
+下一步明确新报价确认一张门廊参考（失败原单不重发）→其余S3/4/5/6首帧，S3/S6补同一机器人/脚底平面/头灯恒定冷蓝，S4指尖开关壁灯同框、触前灭→6首帧视频+3同音色TTS→原视频音轨volume0→真实v1 MP4→仅C3 camera.movement/同冻结首帧第7视频→v2/SRT/ZIP与完整视听、其他五镜/对白不变。至今0新视频/0TTS/无新MP4，完整30s/C3未通过，10分钟仅已有600s合成技术链。通用planning补固定尺度/头身比/手目标几何/自带灯状态/fixture固定外观与可见状态分离，原3files84tests过，未改历史Run。最新完整回执live/receipts-keyframe-003（14Run，早于积分不足新单）SHA99f63e140a3aae882eac6aaf6150412fb45c2906a3556a3262aaee6dc563f2bb。导出准备/ZIP核验是离线工具，未执行Render。需求六账目前较早18:06快照，最终须统一推进R-1018-09/-10并重建features；不要回改10/18历史。**下文10/20较早检查点的PID、浏览器源、9Run及待升级说法均已过时。**
+
+**2026-10-20续验当前状态（未提交，完整30秒/C3仍进行中）。** 用户明确授权「在新持久化验收项目重跑，接受新增模型费用；保留旧三单为待核账」。旧PG容器10/20 06:16:20Z退出，PGDATA位于tmpfs且无持久卷，本专项无dump/ZIP；不能启动空库冒充旧Runtime恢复。旧证据已离线封存`.local/film-recovery-20261020/original-evidence-seal`，101件/80,845,887字节，18/18媒体SHA全同、22spool、36历史回执、15审阅采用；26Run中25精确响应，文字24851b6c最终完整response缺失，INCOMPLETE无COMPLETE。旧3unknown仍pending/dispatchAllowed=false，非失败未重发。
+
+新独立container `orafo-continuity-reverify-20261020`/volume `orafo-continuity-reverify-20261020-pg` label `orafo.continuity-reverify=20261020`，PG55445 DB`orafo_continuity_chain_live`，namespace`orafo-continuity-chain-live-20261020`；实际stop/start marker+pg_dump→restore_probe marker通过，报告`evidence/continuity-chain-20261020/environment-preflight.json`。另容量测试独立DB`orafo_continuity_capacity_test`，不得用它冒充真实样片。API8796/Web5191新目录`.local/continuity-chain-20261020`，只root启停owned children，shared/旧container不动。Chrome当前filmTab，tab386370883/browser3，**URL必须127.0.0.1:5191**隔离主localhost Cookie，不能用localhost会被别的主工作台session覆盖。
+
+新project `e549a5c5-fa59-5d13-bb05-d9898e4c3461` branch `8d1bc591-7d26-556c-8c62-bb951e36f443`，同原句30秒6×5、手绘16:9。原文字308cd9ff结构错被门禁拦，UI一次repair `40112249-3cb7-440f-a70f-1fe38cd0b271`已生成并保存6typed/3对白/controller关系。通用filmPrompt新增非人头脸/躯干区分、空间锚点、短镜单动作与可见因果、target对象禁止null/string、outline镜头索引。正式门廊节点前期校对门闭/门外檐下右墙灯开关/三台阶/无室内透光，未改后期画面。
+
+新9Run=6succeeded(2text+4image)/3failed **not_dispatched**工作室free并发1，非供应商失败。初UI错误确认4项导致3原单派发前限流，保留失败回执后逐项明确新候选，旧3unknown不混淆。4refs真实原图均已root实看审阅并采用：robot Take d5395a34/asset24fd2762/SHAef89ac2c…；girl676eacca/b242501c/SHA2285e696…；street358bd08f/201efa4f/SHAc690ace5…；porchcb243d24/4b5434d7/SHA3b68117d…。robot独立审图通过见`.local/.../reviews/robot-reference-independent-ef89ac2c.json`。当前尚无新6首帧/视频/TTS/导出，不可称完成。完整原收据保存通用脚本`capture-film-receipts.mjs`（8tests），最新`live/receipts-reference-002`保存9全部raw+canonical及scope/attempts/inputs/events/snapshot，handoffSHA c60a35714a5eddbb07cce7b26bb83c1c18e1d00c7460795bea9be6d47f8ff85d；备份`reference-baseline.dump`。
+
+通用容量修复已落源代码：GET billing同SQL返回workspace有效operation slots，film-capacity并集去重+queued/unknown/本地accepted占位，propose/confirm/逐项前鲜读，缺字段/失败拒新派发保留原GET。3PG真测、41前端、typecheck、OpenAPI/CLI通过（agent摘要`.local/.../capacity-verification`）。**尚待新二进制和CUA单项确认复验**。root构建bin-v3时并行vision新引用缺实现导致失败，曾错误未先检查build结果就停APIworker；已恢复已核bin-v2 API49716/worker58128，Web25136保留，实际以processes.json+exe核验。当前浏览器仍旧已加载UI，手工只选一项可继续；不要reload新frozen-web（SND-Xpob含capacity）配旧API，缺slots会保守阻断。需等当前源码Go build绿再正确换bin-v3；`processes-before-v3.json`已存在，旧`launch-v3.mjs`会wx冲突，重启helper新版本保留旧receipt勿覆盖。无模型在途（9终态）。
+
+旧启动通用guard已修：37stub/pure过，PGDATA精确落owned RW卷、拒tmpfs/覆盖/未知image/旧history库缺失，不auto docker start。root仍须审guard并可实际--prepare-only验证旧停止tmpfs硬拒。需求R-1018-09/-10本轮同步已由context_memory_prompts完成，features build/check绿；后续真实结果应再记进度前进。以下10/18段落全为旧历史。
+
+**角色/场景连续性与10分钟（2026-10-18 22:53，partial blocked，未提交）。** 用户选600秒=60镜×10秒。通用typed连续性、controller→device、真实参考/完整Source freshness/审阅拒发、节点具体字段/物件与状态/直接控制关系、十段持久规划与恢复、600秒覆盖门禁已落。已真实FFmpeg600秒技术出片（7合成源复用/非10分钟真实模型质量）。主报告docs/testing/2026-10-18-film-continuity-and-ten-minute-acceptance.md。
+
+真实30秒project72172fe9-756b-5e4d-bd00-b7df3305621a / branch95993360-e9c8-5665-a30a-8f247ed98bcf，同原句；5textRun(4provider输出1派发前失败)保留，真实对白删除补丁合并6镜3句。13refRun=4approved+selected/9rejected；最后porch e0142ac3按明确外墙檐下开关新调度通过，旧inside错图不改判。switch fixture3.controlsFixtureId=lamp fixture2，S6女孩门槛前右侧按键接触后亮灯、松手放下，固定完整构图。旧三approved no-controls v2 source/prompt/Goal逐字兼容，V1四golden保留。正式UI预制作校对均前后/0模型证据。
+
+首帧：S1 Run3229586d-fedd-428c-a296-af3efe207e1b成功(2refs/170.48s)，Take439d/asset49becf原图approved+selected；S2 Run1cbc4519-f4c6-479b-b26c-45c489c6cb58、S3 702618ae-2a7c-4910-a65b-f5db6111e0a0、S4 54177446-f43d-418d-933f-261ce43af205 均3refs约180.16/180.21/180.24s→waiting_external/unknown_outcome，无providerRequestId/job/spool/响应，3账本pending_reconciliation，未新ID重派或伪称失败。原host ark.cn-beijing.volces.com，X-Client-Request-Id=原Run-step-0001仅correlation，官方无公开旧图GET合同。需要原账号后台/售后核北京19:21–19:24原单，聚合用量不能当确认失败。root Chrome tab386369633/vendorTab/browser4已开signin并markHandoff；async已请user登录原ArkKey账号，尚未回复/认证。CUA若续上下文先rewriteDocumentation；不输入/索取APIKey或密码，不擅自发售后消息。
+
+已修未来image默认HTTP8min/max10min独立配置+Creative image12/16min(GetVersion保护历史)+原Run截止/取消，别的模态4/8min保留。原22Run响应SHA升级前后全相等、0providerPOST。gateway整包/新19、真实PG4top、workflow11、HTTP15、CLI35/types/catalog绿；final-independent-qa/keyframe-unknown/image-deadline-final-verification.json。Web89files1503与UI/build/types此前绿；新partial单项策略133与实际live通过，不称整仓Go全绿。
+
+未知保留占3slot，显式仅从未触及S5/S6串行新image各1、partial runner27732 PASS4.7m(cap19)。S5原bfba/assete0f5站顶层平台被真实UIreject；保持台阶下原义、澄清街面脚底+全景后单图repair48645 PASS2.0min(cap20)，新Takee645225b-4b9e-583a-ae60-15603c9830ad/asset0abc9bbe-c475-56da-9746-68274c92108d街面位置正确，root+独立审图并真实UIapproved，未adopt。S6 Take947d6ed3-f1b7-5423-a957-856f3fba638a/assetd0747ec9-4cfa-5aea-8432-6f84b8c00b9e approved后正式UI采用；binding实际在视频确认时才创建，不在图片adoption snapshot内。
+
+**关键S6真实H3动作已通过并采用。** 单镜runner56610 PASS3.4min：Run697e7819-9dfa-4619-93bd-8c8963438cdd/Take7143aa1e-2709-5269-96ba-91890f55c5cc/asset5ec6cb0b-db41-5574-9d78-3aa5a6d1d288，原MP4SHA987b694feeec91f677fa0767827427999b70bddbb6aad9cbfc8f5b88324b5fce。真实fixed bindingbf899f74-6010-4bce-849f-c4939aff4b58+947d+d074+SHA2e6da9c8d4543deb55f7a62f4e97736b9dbe0f01fb001eb4295289868657b626在UI确认后/POST前GET核定、fsync body再单次permit；原3unknown不动。root8帧+runtime25密集原PNG实看：2.000s接触仍灭、2.208起暖亮、2.416明确亮、3.416离键、4.000落手、末抬眼；灯/门廊/女孩保持。机械压深不能量化，不称每帧无瑕。证据partial-s6-video-review.json、partial-s6-video-snapshot.json、final-independent-qa/S6-dense/S6-independent-visual-review.json。
+
+Root真实UI已采用S6video；初QA先猜错stage名/即刻clip、重复adopt失败，已记录并read-only recovery校验s6-video-formal-adoption.json：selected=true，原静态take selected=false但固定首帧binding仍ready且4字段同，其它五entity/assets不变，0timeline usage/volume=null(不能称时间线已静音/已导出)。本地仅streamcopy移除AAC预览partial-s6-video-media/s6-action-preview-silent.mp4，H264 packet hash与原片全同(silent-preview-proof.json)，1344×768/5.167s，非完整30s1080导出。open_in_codex已queued此预览。
+
+**当前停止点**：26Run=22succeeded/1pre-dispatch failed/3waiting_external；0本地在途paid，current-continuity-handoff.json。原3unknown必须核单或获得后续明确决策，不能盲重发；等待user登录。完整30秒/仅C3camera-only重做/3TTS/MP4v1v2/最终ZIP未完成，不能写通过。runtime已备final-qa full6/domain/compare/browser、ctx verify-final-zip-import.mjs，但ZIP不存在不可跑。完成原3后仍须6首帧全采用→另5视频(复用S6已采用)→3TTS→实际timeline native volume0→v1→C3同首帧仅camera.movement第7video→v2/SRT/ZIP→全域/媒体/浏览器/隔离回开。保持同project/原IDs。
+
+ownedAPI8796 PID19332/worker53652/supervisor57312 launcher11151（以processes.json为准），Web5191 frozen-web-v15 index-Cb-x_bfR preview75479；sharedPG55441tmpfs/Temporal7240与其它聊天服务绝不停止。私密auth仅.local/.../live，单writer context，实际cookieorigin localhost5191。3个显式partial flags互斥，常规默认仍UNKNOWN停；此前S5/S6mode已完成只读恢复勿再新Run。无commit。
+<!-- film-continuity-10m-current:end -->

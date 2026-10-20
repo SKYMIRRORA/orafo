@@ -1,0 +1,10 @@
+{
+  "status": "APPROVED_DESIGN",
+  "reviewer": "root",
+  "actualImageViewed": true,
+  "image": "failed-desktop-v2.png",
+  "imageSHA256": "430f890694f3fd5b886fa2797f70f0f0820cc67b269e793baca3dcb02246512c",
+  "verifiedCorrections": ["Read-only button is 核对重做计划", "Spending confirmation belongs to the next actual-submit step", "Source step displays completed"],
+  "implementationRequirements": ["Use actual provider outcome and explicit original request identity", "Unknown outcomes cannot enter this known-failure state", "Recheck source, authority and remaining budget at actual submit", "Keep earlier candidates and original failed generation", "Use flat app theme and readable mobile controls"],
+  "scope": "Generated layout review, not implemented or live-tested product UI"
+}

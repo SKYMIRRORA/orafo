@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "templateKind": "author-checklist",
+  "instructions": [
+    "使用真实 orderedShots 顺序",
+    "逐镜核对原文锚与镜长",
+    "明确采用实际 Take 后核对覆盖"
+  ],
+  "results": []
+}

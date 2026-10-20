@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-10-05T09:08:10.467018+00:00",
+  "mode": "builtin image_gen",
+  "actualImagesInspected": true,
+  "selected": [
+    {
+      "path": "rebuild/design/product-setup-entry-20261005-v1/desktop-v1.original.png",
+      "sha256": "ed46585dc098b66de315540dd86d5620bbcf86bf49210d562cbbdbe4cbfac48a"
+    },
+    {
+      "path": "rebuild/design/product-setup-entry-20261005-v1/mobile-v2.original.png",
+      "sha256": "4a472f1360eb160847ff642f0aee605000684aa4f529655f0e2023a8aed94206"
+    },
+    {
+      "path": "rebuild/design/product-setup-entry-20261005-v1/states-v2.original.png",
+      "sha256": "9d1ae12965bb55692f38d4a1d0fd8e0e4cf6c1821fb63cfd5728dd6be934d84d"
+    }
+  ],
+  "prompts": [
+    {
+      "path": "rebuild/design/product-setup-entry-20261005-v1/desktop-v1.prompt.txt",
+      "sha256": "9fb902f224950f03d22a941aa0baf56ffe3c84fe1ae3d17791d1e991bee15871"
+    },
+    {
+      "path": "rebuild/design/product-setup-entry-20261005-v1/mobile-v1.prompt.txt",
+      "sha256": "ff3e57504ce6e19ceb6726a3cdda67a677e51a16e2c8dd87ea722f0dea849c3a"
+    },
+    {
+      "path": "rebuild/design/product-setup-entry-20261005-v1/mobile-v2.prompt.txt",
+      "sha256": "d2a6985d5f7f48be34b5535401e329642b22de26df2a8db4e86f6d87eda58237"
+    },
+    {
+      "path": "rebuild/design/product-setup-entry-20261005-v1/states-v1.prompt.txt",
+      "sha256": "5f8f89fa7070e3a73f0cd3241f4eeb0beec309452852b01a9692da17c64dd3bc"
+    },
+    {
+      "path": "rebuild/design/product-setup-entry-20261005-v1/states-v2.prompt.txt",
+      "sha256": "7464505db1396ebdcf41cc616695c8e6628f6ee7a2944cb6ce337591a3cfdac2"
+    }
+  ],
+  "contract": {
+    "path": "rebuild/design/product-setup-entry-20261005-v1/contract-v1.md",
+    "sha256": "b1a4e830591df85bf712efd6c81454f008f54e461a4a10a6edec4224b17b318a"
+  },
+  "selfReview": "Layout and control states acceptable with exact implementation copy corrections below; pending Root actual-image review.",
+  "rejected": [
+    {
+      "image": "mobile-v1.original.png",
+      "reasons": [
+        "Invented compliance/qualification claims",
+        "Wrong existing stage names",
+        "Arbitrary upload limit/date"
+      ]
+    },
+    {
+      "image": "states-v1.original.png",
+      "reasons": [
+        "Confirm active despite unchecked human confirmation",
+        "GET button active in offline example"
+      ]
+    }
+  ],
+  "implementationCorrections": [
+    "Use existing product workflow five stage labels, no imagegen marketing subtitle.",
+    "Keep 商品资料与保护 as concise mobile heading and place 未知内容保持未知 in helper text, not long heading.",
+    "Character counters, limits, file dates, sizes, names, statuses and progress all derive actual field contracts or actual session; image figures are examples only.",
+    "Images may use upload progress100 percent only when all part acknowledgements are confirmed; sending100 percent locally is not server success.",
+    "Existing EntityDetailsStudio confirmation gate is authoritative; do not add fictional checkboxes or separate state if original confirmation already explicit.",
+    "Only existing real Brief/source read view shall open; no empty callback.",
+    "No full rewrite of existing forms or navigation; implement new scoped helper and minimal insertion."
+  ],
+  "productionFilesChanged": 0
+}

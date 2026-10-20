@@ -1,0 +1,10 @@
+Use case: ui-mockup. Create an ORIGINAL high-fidelity Chinese ORAFO professional film editing UI state-board, building on the supplied approved ORAFO controls reference. This is a DESIGN image, not a screenshot of a working product. Preserve the restrained charcoal #101214, panels #171A1D, line #343B42, white #F2F4F6, secondary #ABB3BE, mint #75DCCA palette, crisp flat professional desktop tool styling. No glows, no glass, no decorative gradients.
+Landscape 1600x1100 design board. Title “节目预览 · 播放与准备状态”. Top area shows a focused editing viewer with widescreen cinematic original foggy river scene and exactly ONE small subtitle “晨雾散开，渡口醒来。”; caption beside says “设计示意”. Below viewer one transport with 44px minimum Back-to-start button, exactly one Play/Pause button, compact current and total timecodes, seek bar. No volume widget, no AI button, no quality selector, no fake waveform.
+Below place SIX distinct compact status-control specimens in 3 columns by 2 rows, each with Chinese heading, one explanatory sentence, and at most one relevant action. Exact headings and text:
+1 “正在准备节目预览” / “画面、声音与字幕将一同准备。” / button “取消准备”.
+2 “预览已就绪” / “点击播放，查看当前已保存版本。” / NO extra Play button in this status specimen; main transport is the only playback control.
+3 “暂时无法准备预览” / “本次准备未完成，已保存的剪辑保留。” / button “重试准备”.
+4 “作品已更新” / “核对当前版本后再播放。” / button “核对当前版本”.
+5 “正在核验上次准备” / “确认结果后再继续，避免重复准备。” / button “核验上次准备”.
+6 “只读查看” / “可以播放已保存版本，编辑控件不可修改。” / NO extra play button.
+A narrow right-hand 320px phone example shows the same viewer, same single transport, then a compact failure message wrapping naturally with one full-width retry button of at least44px. No duplicate transport. Do not display implementation terms such as API, SHA, ticket, plan, queue, MP4 cache, budgets. No success check marks before readiness. All specimen text must stay legible and NOT overlap; use proper Simplified Chinese typography. Visual design only; all content illustrative. Do not add controls or capabilities not listed.

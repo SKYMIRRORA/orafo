@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "Root",
+  "actualViewImageReview": true,
+  "decision": "approved-for-implementation-with-conditions",
+  "images": [
+    {"path":"admission-desktop-v2.png","sha256":"4d4871921692fb008acb2d6ffd0c842a6ed0b3ffb999b39de9a5a00079b5b411"},
+    {"path":"composition-mobile-v2.png","sha256":"603dd476383ffb91405eb4df9bc5f9432f1a9b90c14410564af75a4e10bd7d34"}
+  ],
+  "conditions": [
+    "Use existing flat theme tokens; do not copy mock gradients, decorative text or design-example markers.",
+    "Frozen output sizes are read-only aspect icons and text, never unchecked checkboxes.",
+    "Human confirmation starts unchecked; submit remains disabled until validation and confirmation.",
+    "All product/source/budget/deadline values come from the actual fixed plan.",
+    "Mobile literal copy remains read-only; only supported layer fields may change under strict validation.",
+    "Product protection remains enforced and mock images never stand in for missing actual render outputs.",
+    "Actual controls must satisfy 15px body, 13px helper, 44px targets and readable theme contrast."
+  ],
+  "evidenceBoundary":"Design approval only, not browser implementation or product acceptance. Root approval relayed in this task."
+}

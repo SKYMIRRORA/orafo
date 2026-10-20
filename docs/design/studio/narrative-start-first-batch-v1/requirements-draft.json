@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "kind": "design-only-requirements-draft",
+  "implemented": false,
+  "productComplete": false,
+  "sourceInventory": {
+    "path": "docs/requirements-inventory.json",
+    "bytes": 521270,
+    "sha256": "661f7e11503133d5595ac45ce915642a2fed676d885e380a9c892075489b494c"
+  },
+  "requirementRows": [
+    {
+      "id": "PF01.2",
+      "relationship": "direct",
+      "currentStatus": "partial",
+      "proposedRegistryWrite": false,
+      "statusAfterThisDraft": "partial",
+      "requirementRowSHA256": "515317053ce8f5c42bc227ba269dc9846f62acb45fd2f1c2cd6f99c3caf64f8a",
+      "sourceClauses": [
+        {
+          "source": "ORAFO-完全重构开发命令.md",
+          "line": 2748,
+          "section": "27.1 PF01 · 开始创作与重新进入工作",
+          "text": "| PF01.2 | 四种开始方式 | 从一句话、已有素材、可运行模板或空白开始；在进入制作前保留原输入与来源，导入失败不丢草稿 | 核心 |"
+        }
+      ],
+      "proposedScope": "One-sentence input, original identity, editable outline and stable resume only.",
+      "stillRequired": "Other starting modes and complete four-entry journey remain.",
+      "existingRemaining": "已补固定商品图文卡片的单原图开始方式；仍需完整实现和验收一句话、任意多媒体素材、通用可运行模板与空白四入口及各自草稿/失败衔接，不能以四个项目类型或本次固定 recipe 代替四入口完成。关闭浏览器进程后恢复及同一项目配置模型继续生成尚未验收。"
+    },
+    {
+      "id": "PF07.1",
+      "relationship": "direct",
+      "currentStatus": "partial",
+      "proposedRegistryWrite": false,
+      "statusAfterThisDraft": "partial",
+      "requirementRowSHA256": "37c09dd4a0cbb53714c56cf47d3aeb5340a0acba50fc3a6483761d58471de97f",
+      "sourceClauses": [
+        {
+          "source": "ORAFO-完全重构开发命令.md",
+          "line": 2845,
+          "section": "27.7 PF07 · 写作、剧本与视觉叙事",
+          "text": "| PF07.1 | 结构化写作 | 支持场次、动作、人物、对白、括注和转场块；文本/Fountain 导入保留不确定原文，人物引用与 block ID 稳定 | 核心 |"
+        }
+      ],
+      "proposedScope": "New story lands in existing structured ScriptDocument with stable scene/block IDs.",
+      "stillRequired": "Full format interchange, split/merge lineage and large-script concurrency remain.",
+      "existingRemaining": "外部修订匹配、完整Fountain/FDX及富文本格式互通、显式拆分合并lineage与大剧本细粒度并发尚未完成；直接文件入口本批仅原生v10验收，尚待最终8089部署复验。旧生产最小复验不等于全部原生状态重测。"
+    },
+    {
+      "id": "PF07.3",
+      "relationship": "direct",
+      "currentStatus": "partial",
+      "proposedRegistryWrite": false,
+      "statusAfterThisDraft": "partial",
+      "requirementRowSHA256": "464796cf107812286478ef3260a0bb844eee277f17341cf86cdd31811c9864aa",
+      "sourceClauses": [
+        {
+          "source": "ORAFO-完全重构开发命令.md",
+          "line": 2847,
+          "section": "27.7 PF07 · 写作、剧本与视觉叙事",
+          "text": "| PF07.3 | 镜头覆盖 | 关键动作、信息、情绪、对白与转折对应一个或多个镜头；删镜后列出未覆盖内容，不以出图成功代替叙事完整 | 核心 |"
+        }
+      ],
+      "proposedScope": "Batch suggested shots link to confirmed script requirements and anchors.",
+      "stillRequired": "Real-media reviewed coverage, clip source ranges and complete narrative coverage remain.",
+      "existingRemaining": "批量自动拆镜/多镜提案、Clip源范围级覆盖、复杂选择性合并完整UI验收及跨项目来源审计阅读尚未完成；未宣称出图成功等于叙事完整。"
+    },
+    {
+      "id": "A01",
+      "relationship": "direct",
+      "currentStatus": "partial",
+      "proposedRegistryWrite": false,
+      "statusAfterThisDraft": "partial",
+      "requirementRowSHA256": "3eda9a031d4ab196a1bee0afe03be0a3988ce57d2ae203708ab57de36315a668",
+      "sourceClauses": [
+        {
+          "source": "ORAFO-完全重构开发命令.md",
+          "line": 2560,
+          "section": "24. 全量验收矩阵",
+          "text": "| A01 | Agent 实际编辑 | 返回可检查对象变更与产物，范围内可直接撤销 | 核心 |"
+        }
+      ],
+      "proposedScope": "A proposal can be inspected, explicitly applied atomically and safely undone as a group.",
+      "stillRequired": "Other object types and real creative outputs remain.",
+      "existingRemaining": "仍需扩展图像、音视频、时间线及其他对象编辑与直接产物闭环；真实供应商对四类文字、关联配音及更广文本的质量尚未覆盖。首轮字面反斜杠n质量反例与已取消未提交提案的P3回执文案问题仍保留，不能据本批判定Agent全部编辑能力完成。"
+    },
+    {
+      "id": "P02",
+      "relationship": "parent-goal",
+      "currentStatus": "partial",
+      "proposedRegistryWrite": false,
+      "statusAfterThisDraft": "partial",
+      "requirementRowSHA256": "081a899724cbd6f9ffdcf18de15c77b9ab6afd83181e74b3f6902a459b354b3a",
+      "sourceClauses": [
+        {
+          "source": "ORAFO-完全重构开发命令.md",
+          "line": 2540,
+          "section": "24. 全量验收矩阵",
+          "text": "| P02 | 一句话短片 | Brief 到分镜、媒体、粗剪和实际成片贯通 | 核心 |"
+        }
+      ],
+      "proposedScope": "This is only the editable story and scene/shot preparation stage.",
+      "stillRequired": "Character/location direction, trials, real media/audio, rough cut and exported playable film remain.",
+      "existingRemaining": "四张静图装配不是自动生成连续叙事视频；实际Brief理解、分镜生成、声音与视频供应商链尚需完整验收。"
+    },
+    {
+      "id": "UTD01",
+      "relationship": "parent-goal",
+      "currentStatus": "pending",
+      "proposedRegistryWrite": false,
+      "statusAfterThisDraft": "pending",
+      "requirementRowSHA256": "314714566a1604a18070270b7be100c7c4317428fb56d00ea4a7573d5344ac1e",
+      "sourceClauses": [
+        {
+          "source": "docs/design/ORAFO-用户需求与产品版图深设计.md",
+          "line": 528,
+          "section": "10. 与主规格对应及实施验收映射",
+          "text": "| UTD01 | 任务配方、真实默认内容与按需专业控制；第 2、3、4.1、4.4 节 | 第 1、3 章；PF01、02、19 | 默认对象、来源、状态与下一动作可操作；动画预演可绕过；口播按目的进入；切换任务保留作品 |"
+        }
+      ],
+      "proposedScope": "A one-sentence entry has honest saved input and a clear next action.",
+      "stillRequired": "Other task recipes, preview bypass and full task switching remain.",
+      "existingRemaining": "尚未逐项实现与验收；全部条款继续属于当前交付范围。"
+    }
+  ],
+  "explicitlyNotSatisfied": [
+    {
+      "id": "PF12.1",
+      "currentStatus": "pending",
+      "sourceClauses": [
+        {
+          "source": "ORAFO-完全重构开发命令.md",
+          "line": 2927,
+          "section": "27.12 PF12 · 镜头、空间、动作与视频制作",
+          "text": "| PF12.1 | 镜头意图 | 记录叙事任务、主体、景别、机位、动作、视线、计划时长、对白与前后镜关系；生成参数从这些语义编译 | 核心 |"
+        }
+      ],
+      "reason": "No completion or status change is claimed by this design draft."
+    },
+    {
+      "id": "AI04",
+      "currentStatus": "partial",
+      "sourceClauses": [
+        {
+          "source": "docs/design/ORAFO-提示词智能体Skill记忆Harness深设计.md",
+          "line": 724,
+          "section": "10. 必需命令与失败验收索引",
+          "text": "| AI04 | agent.start / delegate / collect | 子任务交付结构错误时父级不假定完成，其他合格输出保留 |"
+        }
+      ],
+      "reason": "No completion or status change is claimed by this design draft."
+    },
+    {
+      "id": "PX01",
+      "currentStatus": "partial",
+      "sourceClauses": [
+        {
+          "source": "ORAFO-完全重构开发命令.md",
+          "line": 2754,
+          "section": "27.1 PF01 · 开始创作与重新进入工作",
+          "text": "**PX01 验收**　新用户导入一张商品图，添加文字并导出；关闭浏览器后恢复到同一项目与草稿，随后配置模型继续生成，不必重新创建项目。"
+        }
+      ],
+      "reason": "No completion or status change is claimed by this design draft."
+    }
+  ],
+  "registrationAllowed": false
+}

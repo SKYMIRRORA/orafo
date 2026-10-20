@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "synthetic": true,
+  "voice": "Microsoft Zira Desktop",
+  "providerCalls": 0,
+  "rights": "Original test sentences and generated solid-color cards; local operating-system speech. No recorded person or customer material.",
+  "timebase": 1000,
+  "durationTick": 12000,
+  "source": "source.mov",
+  "preview": "source-preview.mp4",
+  "segments": [
+    {
+      "id": "opening",
+      "text": "Keep the opening.",
+      "startTick": 0,
+      "endTick": 4000,
+      "color": "0x174B72",
+      "utteranceDuration": 1.7745
+    },
+    {
+      "id": "deleted",
+      "text": "Delete this line.",
+      "startTick": 4000,
+      "endTick": 6000,
+      "color": "0xD48B36",
+      "utteranceDuration": 1.7645
+    },
+    {
+      "id": "ending",
+      "text": "Keep the ending.",
+      "startTick": 6000,
+      "endTick": 12000,
+      "color": "0x286C52",
+      "utteranceDuration": 1.6995
+    }
+  ],
+  "files": [
+    {
+      "path": "opening.wav",
+      "bytes": 170398,
+      "sha256": "2b9379da20c60a6235c9603153b99a655eb726488898b2fa614c15de7508a12d"
+    },
+    {
+      "path": "deleted.wav",
+      "bytes": 169438,
+      "sha256": "3a680137d557f90a68c809c21edf52caa73b3062cfac40be4d19c72ce9dc2bd7"
+    },
+    {
+      "path": "ending.wav",
+      "bytes": 163198,
+      "sha256": "2f09ec9e0f1f97ad155a6a64394b0b7568cfd350f8a2707134aeced80f7d6e95"
+    },
+    {
+      "path": "speech.wav",
+      "bytes": 1152078,
+      "sha256": "c541d3773c7da12a3fd086daf1d9471d91238ddce3f49202052c761317a19b8f"
+    },
+    {
+      "path": "source.mov",
+      "bytes": 1165519,
+      "sha256": "9c2e8963c99ddc508a69d12618c854fac326c5516f3d4dafdc088ee1a135ad44"
+    },
+    {
+      "path": "source-preview.mp4",
+      "bytes": 78904,
+      "sha256": "dda595f1bec0d7cd4ba691942ef6afc33376081c4e60a13ac4ad3449073a460f"
+    },
+    {
+      "path": "create-speech.ps1",
+      "bytes": 1548,
+      "sha256": "1b694cfa24e193c9b43981635e5549dc8a28d1de3a18b771de2c50d37ef408d0"
+    },
+    {
+      "path": "create-media.mjs",
+      "bytes": 3833,
+      "sha256": "280ba5a679358da56d479e3428c2d56d0e2316df9c9337efad3161f03cf531be"
+    }
+  ],
+  "validation": {
+    "durationSeconds": 12,
+    "frames": 300,
+    "audioCodec": "pcm_s16le",
+    "allUtterancesFitWithoutTruncation": true
+  },
+  "limits": [
+    "Fixture generation only; no product or timeline acceptance yet.",
+    "Transcript alignment is deliberately authored test data, not a provider accuracy or human listening claim."
+  ]
+}

@@ -1,0 +1,146 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"go.temporal.io/sdk/client"
+	"io"
+	"net/http"
+	"orafo/internal/assets"
+	"orafo/internal/data"
+	"orafo/internal/domain"
+	"orafo/internal/gateway"
+	"orafo/internal/harness"
+	"orafo/internal/httpapi"
+	"orafo/internal/media"
+	"orafo/internal/transcription"
+	"os"
+)
+
+// Runtime wiring is kept separate from the API process lifecycle.
+func configureRuntime(ctx context.Context, api *httpapi.Server, store *data.Store, assetService *assets.Service) error {
+	address := os.Getenv("TEMPORAL_ADDRESS")
+	if address == "" {
+		address = "127.0.0.1:7239"
+	}
+	namespace := os.Getenv("TEMPORAL_NAMESPACE")
+	if namespace == "" {
+		namespace = "default"
+	}
+	temporalClient, err := client.NewLazyClient(client.Options{HostPort: address, Namespace: namespace})
+	if err != nil {
+		temporalClient = nil
+	}
+	svc := harness.NewService(store.Pool, temporalClient, gateway.FromEnv())
+	svc.SandboxClient = harness.SandboxClientFromEnv()
+	imageCap, err := harness.ParseDevImageCap(os.Getenv("ORAFO_DEV_CAP_IMAGES"))
+	if err != nil {
+		return err
+	}
+	svc.DevImageCap = imageCap
+	api.DomainMethods = svc
+	api.Gateway = svc.Gateway
+	if err := api.ConfigureProductVisualMethods(ctx, os.Getenv("ORAFO_PRODUCT_VISUAL_RENDERER_DIR"), os.Getenv("ORAFO_PRODUCT_VISUAL_RENDERER_PROFILE_DIGEST")); err != nil {
+		return err
+	}
+	if err := api.ConfigureComicRenderer(ctx, os.Getenv("ORAFO_COMIC_RENDERER_DIR"), os.Getenv("ORAFO_COMIC_RENDERER_PROFILE_DIGEST")); err != nil {
+		return err
+	}
+	if err := api.ConfigureSeriesAdaptationMethods(); err != nil {
+		return err
+	}
+	svc.Repo.NarrationAssets = assetService
+	svc.Repo.InterviewMediaVerifier = media.InterviewSourceVerifier(assetService)
+	svc.Repo.LongVideoMediaVerifier = media.LongVideoSourceVerifier(assetService)
+	if api.ProductVisualMethods != nil {
+		api.LongVideoMethods = &harness.LongVideoLocal{Repo: svc.Repo, Store: store, Assets: assetService, Renderer: api.ProductVisualMethods.Renderer, SourceArchiveBuilder: api.ProductVisualMethods.SourceArchiveBuilder}
+	}
+	svc.Repo.NarrationAudioVerifier = media.NarrationSourceVerifier(assetService)
+	configureHarnessTextRevision(svc, store)
+	api.StoryOutlineResolver = configureHarnessStoryOutline(svc, store)
+	svc.Repo.ConfigureFilmStore()
+	svc.Repo.CharacterImageVerifier = assetService.VerifyCharacterMethodImage
+	svc.Repo.ResearchTextLoader = assetService.LoadResearchMethodText
+	svc.SetExperimentSink(func(c context.Context, run harness.Run, operation string, file gateway.Artifact) (string, error) {
+		p := data.Principal{WorkspaceID: run.Scope.WorkspaceID, UserID: run.Scope.ActorID}
+		if err := store.Pool.QueryRow(c, `SELECT role FROM memberships WHERE workspace_id=$1 AND user_id=$2 AND disabled_at IS NULL`, p.WorkspaceID, p.UserID).Scan(&p.Role); err != nil {
+			return "", err
+		}
+		if p.Role != "owner" && p.Role != "editor" {
+			return "", &harness.RuntimeError{Code: "AUTH_REVOKED", Message: "当前身份不能转存实验结果"}
+		}
+		provenance := domain.Row{}
+		for key, value := range file.Provenance {
+			provenance[key] = value
+		}
+		if source, ok := provenance["sourceProjectId"].(string); ok {
+			if err := store.CheckProject(c, p, source); err != nil {
+				return "", err
+			}
+		}
+		asset, take, err := assetService.RegisterOperationInBranchWithProvenance(c, p, run.Scope.ProjectID, run.Scope.BranchID, "", operation, file.Name, file.MIME, bytes.NewReader(file.Data), provenance)
+		if err != nil {
+			return "", err
+		}
+		if take.ID != "" {
+			return "take:" + take.ID, nil
+		}
+		return "asset:" + asset.ID, nil
+	})
+	svc.SetBriefLoader(func(c context.Context, scope harness.Scope) (domain.BriefInputSnapshot, error) {
+		return store.ResolveBriefInputs(c, data.Principal{WorkspaceID: scope.WorkspaceID, UserID: scope.ActorID}, scope.ProjectID, scope.BranchID, scope.ObjectIDs)
+	})
+	svc.SetAuthorize(func(r *http.Request) (string, string, error) {
+		p, ok := httpapi.Principal(r)
+		if !ok {
+			return "", "", &harness.RuntimeError{Code: "UNAUTHORIZED", Message: "Verified session required"}
+		}
+		if (p.Role != "owner" && p.Role != "editor") || p.TokenScope == "read" {
+			if r.Method != http.MethodGet {
+				return "", "", &harness.RuntimeError{Code: "AUTH_REVOKED", Message: "Read-only access cannot start production or alter memories"}
+			}
+		}
+		return p.WorkspaceID, p.UserID, nil
+	})
+	svc.SetProjectAccess(func(c context.Context, workspace, actor, project string) error {
+		return store.CheckProject(c, data.Principal{WorkspaceID: workspace, UserID: actor}, project)
+	})
+	svc.SetAssetLoader(func(c context.Context, scope harness.Scope, assetID string) ([]byte, error) {
+		p := data.Principal{WorkspaceID: scope.WorkspaceID, UserID: scope.ActorID}
+		if err := store.CheckProject(c, p, scope.ProjectID); err != nil {
+			return nil, err
+		}
+		asset, err := store.Asset(c, p, assetID)
+		if err != nil {
+			return nil, err
+		}
+		if domain.String(asset, "project_id") != scope.ProjectID {
+			return nil, &harness.RuntimeError{Code: "EDIT_ASSET_SCOPE", Message: "Asset is outside the authorized project"}
+		}
+		filePath, err := assetService.Resolve(c, p, assetID)
+		if err != nil {
+			return nil, err
+		}
+		file, err := os.Open(filePath)
+		if err != nil {
+			return nil, err
+		}
+		defer file.Close()
+		content, err := io.ReadAll(io.LimitReader(file, (48<<20)+1))
+		if err != nil {
+			return nil, err
+		}
+		if len(content) > 48<<20 {
+			return nil, &harness.RuntimeError{Code: "IMAGE_INPUT_TOO_LARGE", Message: "Image input exceeds 48 MiB"}
+		}
+		return content, nil
+	})
+	api.Runtime = svc.Handler()
+	go svc.DispatchLoop(ctx)
+	go svc.ProductionDispatchLoop(ctx)
+	if temporalClient != nil {
+		go transcription.DispatchLoop(ctx, store, temporalClient)
+		go func() { <-ctx.Done(); temporalClient.Close() }()
+	}
+	return nil
+}

@@ -1,0 +1,10 @@
+Use case: ui-mockup
+Asset type: interaction state design sheet for ORAFO's single-use clip replacement dialog, 1536x1024 landscape, opaque white.
+Primary request: Make six clearly separated high-fidelity compact component excerpts in a 3-column x 2-row grid, each headed with its state label. These are alternative states of one dialog, not a real page displaying every state simultaneously. Calm white/off-white ORAFO surfaces, dark navy Simplified Chinese, thin gray border, teal #086778 actions, amber for uncertainty, restrained red for validation. No photography needed except one compact forest thumbnail in source confirmation state.
+State 1 heading "确认更新后的来源": thumbnail label "当前来源 · 版本 4"; compare text "原先 版本 2 → 当前 版本 4"; checkbox "已核对当前来源，草稿中的对应关系仍适用"; secondary "返回草稿", primary "确认当前来源". This requires explicit user checking, never auto-rebases the draft.
+State 2 heading "正在提交": grayed timing fields and disabled close icon, spinner with text "正在提交替换…", body "等待服务器确认这次使用。", all draft-changing and close controls disabled. No percentage and no cancel-model button.
+State 3 heading "时间对应无效": old/new range fields and a precise red inline message "映射后的入点不能精确到毫秒，请调整对应边界。", disabled "替换这次使用". No automatic approximation or auto-fix.
+State 4 heading "尚未收到确认": amber alert "这次替换未获确认", body "草稿仍保留。请先核对项目同步状态，避免重复提交。", disabled "等待核对", enabled "关闭". Do not label success or show a Retry button.
+State 5 heading "素材读取失败": image preview well with readable error "无法读取这份素材"; button "重新读取预览", helper "检查连接与访问权限后重试。"; no broken-image icon as the only explanation, no ready badge.
+State 6 heading "替换已应用": teal success "已替换这次使用", compact before/after rows "素材 版本2 → 版本3" and "源入点 2.000 → 3.000秒", summary "时间线位置、时长和其他使用保持原状。", primary "返回时间线". Success only represents a server-confirmed command in implementation.
+Use consistent controls, readable generous spacing. No code, avatars, model claims, made-up timelines or disabled unsupported features. This is a polished interaction specification image, not a wireframe.

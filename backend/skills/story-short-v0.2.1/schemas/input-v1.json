@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/StoryMethodInvocationRequestV1",
+  "$defs": {
+    "MethodSelection": {
+      "additionalProperties": false,
+      "properties": {
+        "dependencyLockId": {
+          "type": "string"
+        },
+        "expectedRevision": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "installId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "installId",
+        "expectedRevision",
+        "dependencyLockId"
+      ],
+      "type": "object"
+    },
+    "StoryMethodBudgetV1": {
+      "additionalProperties": false,
+      "properties": {
+        "maxDurationSeconds": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "maxImages": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "maxLocalOperations": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "maxOutputTokens": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "maxProviderOperations": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "maxSpeechSegments": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "maxVideos": {
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "maxProviderOperations",
+        "maxImages",
+        "maxVideos",
+        "maxSpeechSegments",
+        "maxOutputTokens",
+        "maxLocalOperations",
+        "maxDurationSeconds"
+      ],
+      "type": "object"
+    },
+    "StoryMethodInputV1": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "goal": {
+              "type": "string"
+            },
+            "original": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/StoryMethodOriginalIdeaV1"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "saved": {
+              "type": "null"
+            },
+            "sound": {
+              "enum": [
+                "silent",
+                "voice"
+              ],
+              "type": "string"
+            },
+            "visual": {
+              "enum": [
+                "still",
+                "video"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "goal",
+            "original",
+            "saved",
+            "sound",
+            "visual"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "goal": {
+              "type": "string"
+            },
+            "original": {
+              "type": "null"
+            },
+            "saved": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/StoryMethodSourceRefV1"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sound": {
+              "enum": [
+                "silent",
+                "voice"
+              ],
+              "type": "string"
+            },
+            "visual": {
+              "enum": [
+                "still",
+                "video"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "goal",
+            "original",
+            "saved",
+            "sound",
+            "visual"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "StoryMethodInvocationRequestV1": {
+      "additionalProperties": false,
+      "properties": {
+        "branchId": {
+          "type": "string"
+        },
+        "budget": {
+          "$ref": "#/$defs/StoryMethodBudgetV1"
+        },
+        "input": {
+          "$ref": "#/$defs/StoryMethodInputV1"
+        },
+        "invocationId": {
+          "type": "string"
+        },
+        "maxConcurrent": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "methodSelection": {
+          "$ref": "#/$defs/MethodSelection"
+        },
+        "schemaVersion": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "skillRef": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "invocationId",
+        "branchId",
+        "skillRef",
+        "methodSelection",
+        "input",
+        "budget",
+        "maxConcurrent"
+      ],
+      "type": "object"
+    },
+    "StoryMethodOriginalIdeaV1": {
+      "additionalProperties": false,
+      "properties": {
+        "briefDigest": {
+          "type": "string"
+        },
+        "briefId": {
+          "type": "string"
+        },
+        "briefRevision": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "idea": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "idea",
+        "briefId",
+        "briefRevision",
+        "briefDigest"
+      ],
+      "type": "object"
+    },
+    "StoryMethodSourceRefV1": {
+      "additionalProperties": false,
+      "properties": {
+        "snapshotDigest": {
+          "type": "string"
+        },
+        "sourceId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "sourceId",
+        "snapshotDigest"
+      ],
+      "type": "object"
+    }
+  }
+}

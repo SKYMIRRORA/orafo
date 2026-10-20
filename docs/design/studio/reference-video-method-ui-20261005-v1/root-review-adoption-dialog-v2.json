@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "image": "design/reference-video-method-ui-20261005-v1/adoption-dialog-v2.png",
+  "sha256": "90ba4eb801e28ff43a824314246d7ce5f074e5b1b4714180eb51b0b122b0ef1a",
+  "reviewer": "Root",
+  "actualViewed": true,
+  "decision": "approved_with_implementation_conditions",
+  "conditions": [
+    "选择数和完整变更表来自实际预览",
+    "当前计划与预览一致基于真实revision检测",
+    "确认默认未选，按钮默认禁用；返回保留编辑",
+    "原片区间与作者时长分开；完整原帧contain",
+    "原片/已有镜头/剪辑不改说明仅出现一次",
+    "撤回条件由原命令护栏支持",
+    "移动弹窗单滚动体与可见footer，45px触区，不截断文字与确认项"
+  ]
+}

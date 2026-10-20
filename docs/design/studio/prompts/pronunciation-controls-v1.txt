@@ -1,0 +1,13 @@
+Use case: ui-mockup
+Asset type: high-fidelity ORAFO Chinese desktop pronunciation entry editing modal, centered 760px form on a lightly dimmed pale blue-gray app background, landscape canvas 1536x1024.
+Primary request: design the complete focused form for a versioned project pronunciation rule. Professional cool white/navy/teal style, hairline borders, highly legible Chinese, flat screenshot, no browser chrome/device.
+Header "编辑发音词条" close X. Small scope "雾岛晨光 / 主方案". Amber pill "未保存修改".
+Top two-column fields: label "匹配原文" text input "ORAFO"; label "匹配方式" readonly "区分大小写 · 字面匹配".
+Full width textarea labeled "读音说明" content "本项目品牌名读作欧拉佛。"; quiet help "供创作者核对，不发送给模型。"
+Section label "适配方式". Selected radio card "送读文字替换" badge "当前支持"; help "将明确的替换文字作为普通 text 发送，剧本原文不变。"
+Below subdued disabled compact options in one row "音素 / IPA" "SSML" "模型指令"; clear helper "当前 qwen3-tts-flash 不支持这些原生控制，不能忽略后继续制作。"
+Full-width input label "实际替换文字" value "欧拉佛"; help "只替换原文中的命中位置，不递归匹配替换结果。"
+Preview section visually distinct white/teal tint "本地文字预览 · 未调用模型". Two rows label "原文" value "欢迎来到 ORAFO。"; label "实际送读" value "欢迎来到 欧拉佛。" with highlighted replacement only.
+Neutral notice "保存后查看受影响句，再逐句确认送读文字。音频仍需制作后试听。"
+Bottom footer buttons "取消" outline and "保存词条新版本" teal. Beneath or above actions "保存不生成声音；词条版本由服务器创建。" No prefilled fake v3, no model-changing controls.
+Constraints: modal fully within image with roomy gutters, footer not covering content. This is edit form not generation control. Pronunciation notes and sent replacement clearly separated. No fake audio, waveform, phoneme success, green validation checks, invented 500 character limit, arbitrary pitch/emotion settings, or old project-global adoption changes. App background can be minimal blurred dictionary panels.

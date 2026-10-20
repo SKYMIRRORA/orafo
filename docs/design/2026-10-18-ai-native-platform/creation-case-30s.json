@@ -1,0 +1,120 @@
+{
+  "schema": "orafo-design-case/v1",
+  "id": "robot-girl-rain-30s",
+  "designOnly": true,
+  "mediaData": "synthetic-not-generated",
+  "apiPayload": false,
+  "intent": "暴雨停电的老街，一只送货机器人把迷路的小女孩送回家，结尾女孩为它点亮一盏灯。30秒，二维手绘漫剧，横屏，无旁白，三句对白。",
+  "brief": {
+    "kind": "shortdrama",
+    "style": "二维手绘",
+    "ratio": "16:9",
+    "targetDurationTick": 30000,
+    "timebase": 1000,
+    "renderOutputTarget": { "width": 1920, "height": 1080, "videoCodec": "h264", "audioCodec": "aac" },
+    "nativeVideoResolution": "not-verified-by-this-fixture",
+    "narration": false,
+    "backgroundMusic": null,
+    "environmentAudio": "not-provided-not-claimed-complete"
+  },
+  "capabilities": {
+    "image": { "tool": "image.generate", "maximumReferences": 3, "internalReferenceRole": "object", "outboundFormat": "ordered-image-data-url-array-without-role-field", "semanticRolesArePromptOnly": true },
+    "video": { "tool": "video.from-adopted-first-frame", "firstFrameCount": 1, "lastFrameSupported": false, "durationSeconds": { "h3": [4, 15], "h3Max": [5, 15] }, "verification": "adapter_implemented_live_unverified" },
+    "speech": { "tool": "speech.generate", "actualVoiceIdsRequiredAtAdmission": true },
+    "render": { "tool": "render.compiled-plan", "pageIntegration": "stopped", "compileOwner": "backend" }
+  },
+  "entities": {
+    "characters": [
+      { "id": "role:robot", "description": "白色圆角机身、蓝色侧板、双圆眼的送货机器人，灰色货箱固定在背后，S2头灯点亮、S4转弱，不拿红灯" },
+      { "id": "role:girl", "description": "短黑发小女孩，黄色雨衣，S5起左手持红提手电池灯" }
+    ],
+    "scenes": [
+      { "id": "scene:street", "description": "暴雨停电的旧街，同侧机位，行进方向屏左到屏右" },
+      { "id": "scene:doorstep", "description": "门在右，门内有熄灭的红提手电池灯，S5女孩提起并点亮" }
+    ],
+    "props": [
+      { "id": "prop:lamp", "referenceDelivery": "included-in-scene:doorstep-image", "standaloneImageReference": false, "initialState": "unlit-inside-door", "firstLitShot": "S5", "holderAfterLighting": "role:girl:left-hand" }
+    ]
+  },
+  "referenceTasks": [
+    { "id": "ref:robot", "entity": "role:robot", "tool": "image.generate", "dependsOn": [], "output": "ref-image:robot" },
+    { "id": "ref:girl", "entity": "role:girl", "tool": "image.generate", "dependsOn": [], "output": "ref-image:girl" },
+    { "id": "ref:street", "entity": "scene:street", "tool": "image.generate", "dependsOn": [], "output": "ref-image:street" },
+    { "id": "ref:doorstep", "entity": "scene:doorstep", "tool": "image.generate", "dependsOn": [], "output": "ref-image:doorstep" }
+  ],
+  "speechTasks": [
+    { "id": "tts:L1", "lineId": "L1", "speaker": "role:girl", "text": "我找不到家了。", "shotId": "S1", "tool": "speech.generate", "dependsOn": [], "output": "audio:L1", "timelineStartTick": 900, "syntheticDurationTick": 2200, "voice": "must-resolve-real-girl-voice-or-user-audio" },
+    { "id": "tts:L2", "lineId": "L2", "speaker": "role:robot", "text": "跟着我。", "shotId": "S2", "tool": "speech.generate", "dependsOn": [], "output": "audio:L2", "timelineStartTick": 6100, "syntheticDurationTick": 1400, "voice": "must-resolve-real-robot-voice-or-user-accepted-alternative" },
+    { "id": "tts:L3", "lineId": "L3", "speaker": "role:girl", "text": "这次，我给你照亮。", "shotId": "S5", "tool": "speech.generate", "dependsOn": [], "output": "audio:L3", "timelineStartTick": 21000, "syntheticDurationTick": 2800, "voice": "same-real-voice-as-L1" }
+  ],
+  "shots": [
+    { "id": "S1", "startTick": 0, "durationTick": 5000, "sceneId": "scene:street", "lineIds": ["L1"], "beat": "相遇与困境", "startState": "女孩在左，机器人在右，街道停电", "action": "女孩向机器人求助，机器人转向她", "endState": "两者朝彼此，机器人准备带路", "lampState": "absent", "referenceTaskIds": ["ref:robot", "ref:girl", "ref:street"] },
+    { "id": "S2", "startTick": 5000, "durationTick": 5000, "sceneId": "scene:street", "lineIds": ["L2"], "beat": "机器人决定带路", "startState": "两者仍相对，机器人头灯未亮", "action": "机器人转向屏右、点亮头灯指向路面，女孩跟上", "endState": "机器人稍前女孩稍后，准备同向行进", "lampState": "absent", "referenceTaskIds": ["ref:robot", "ref:girl", "ref:street"] },
+    { "id": "S3", "startTick": 10000, "durationTick": 5000, "sceneId": "scene:street", "lineIds": [], "beat": "穿雨同行", "startState": "机器人稍前女孩稍后，位于水洼前", "action": "同侧横移，两者从左向右经过水洼", "endState": "女孩仍跟在机器人身后，接近家门", "lampState": "absent", "referenceTaskIds": ["ref:robot", "ref:girl", "ref:street"] },
+    { "id": "S4", "startTick": 15000, "durationTick": 5000, "sceneId": "scene:doorstep", "lineIds": [], "beat": "到家与疲惫", "startState": "机器人左，女孩中，门右；红灯熄灭在门内", "action": "两者停下，机器人头灯逐渐转弱", "endState": "女孩看向门内红灯，机器人等在左侧", "lampState": "unlit-inside-door", "referenceTaskIds": ["ref:robot", "ref:girl", "ref:doorstep"] },
+    { "id": "S5", "startTick": 20000, "durationTick": 5000, "sceneId": "scene:doorstep", "lineIds": ["L3"], "beat": "关怀反转", "startState": "红灯仍熄灭在门内，机器人左侧头灯弱", "action": "女孩左手提起红提手电池灯，打开开关", "endState": "红灯首次亮起，女孩左手持灯，暖光照向机器人", "lampState": "first-lit-by-girl-left-hand", "referenceTaskIds": ["ref:robot", "ref:girl", "ref:doorstep"] },
+    { "id": "S6", "startTick": 25000, "durationTick": 5000, "sceneId": "scene:doorstep", "lineIds": [], "beat": "温暖余韵", "startState": "女孩右，机器人左，红灯已亮在女孩左手", "action": "女孩举灯照亮机器人，二者安静停留", "endState": "暖光保持，动作停留至结束", "lampState": "lit-in-girl-left-hand", "referenceTaskIds": ["ref:robot", "ref:girl", "ref:doorstep"] }
+  ],
+  "keyframeTasks": [
+    { "id": "key:S1", "shotId": "S1", "tool": "image.generate", "dependsOn": ["ref:robot", "ref:girl", "ref:street", "tts:L1"], "referenceTaskIds": ["ref:robot", "ref:girl", "ref:street"], "output": "image:S1" },
+    { "id": "key:S2", "shotId": "S2", "tool": "image.generate", "dependsOn": ["ref:robot", "ref:girl", "ref:street", "tts:L2"], "referenceTaskIds": ["ref:robot", "ref:girl", "ref:street"], "output": "image:S2" },
+    { "id": "key:S3", "shotId": "S3", "tool": "image.generate", "dependsOn": ["ref:robot", "ref:girl", "ref:street"], "referenceTaskIds": ["ref:robot", "ref:girl", "ref:street"], "output": "image:S3" },
+    { "id": "key:S4", "shotId": "S4", "tool": "image.generate", "dependsOn": ["ref:robot", "ref:girl", "ref:doorstep"], "referenceTaskIds": ["ref:robot", "ref:girl", "ref:doorstep"], "output": "image:S4" },
+    { "id": "key:S5", "shotId": "S5", "tool": "image.generate", "dependsOn": ["ref:robot", "ref:girl", "ref:doorstep", "tts:L3"], "referenceTaskIds": ["ref:robot", "ref:girl", "ref:doorstep"], "output": "image:S5" },
+    { "id": "key:S6", "shotId": "S6", "tool": "image.generate", "dependsOn": ["ref:robot", "ref:girl", "ref:doorstep"], "referenceTaskIds": ["ref:robot", "ref:girl", "ref:doorstep"], "output": "image:S6" }
+  ],
+  "videoTasks": [
+    { "id": "video:S1", "shotId": "S1", "tool": "video.from-adopted-first-frame", "dependsOn": ["key:S1"], "firstFrameTaskId": "key:S1", "requestedDurationTick": 5000, "syntheticSourceDurationTick": 5220, "output": "video:S1" },
+    { "id": "video:S2", "shotId": "S2", "tool": "video.from-adopted-first-frame", "dependsOn": ["key:S2"], "firstFrameTaskId": "key:S2", "requestedDurationTick": 5000, "syntheticSourceDurationTick": 5180, "output": "video:S2" },
+    { "id": "video:S3", "shotId": "S3", "tool": "video.from-adopted-first-frame", "dependsOn": ["key:S3"], "firstFrameTaskId": "key:S3", "requestedDurationTick": 5000, "syntheticSourceDurationTick": 5160, "output": "video:S3" },
+    { "id": "video:S4", "shotId": "S4", "tool": "video.from-adopted-first-frame", "dependsOn": ["key:S4"], "firstFrameTaskId": "key:S4", "requestedDurationTick": 5000, "syntheticSourceDurationTick": 5300, "output": "video:S4" },
+    { "id": "video:S5", "shotId": "S5", "tool": "video.from-adopted-first-frame", "dependsOn": ["key:S5"], "firstFrameTaskId": "key:S5", "requestedDurationTick": 5000, "syntheticSourceDurationTick": 5100, "output": "video:S5" },
+    { "id": "video:S6", "shotId": "S6", "tool": "video.from-adopted-first-frame", "dependsOn": ["key:S6"], "firstFrameTaskId": "key:S6", "requestedDurationTick": 5000, "syntheticSourceDurationTick": 5250, "output": "video:S6" }
+  ],
+  "executionSlices": [
+    { "id": "slice:references", "taskIds": ["ref:robot", "ref:girl", "ref:street", "ref:doorstep"], "maximumParallelism": 4 },
+    { "id": "slice:voices", "taskIds": ["tts:L1", "tts:L2", "tts:L3"], "maximumParallelism": 3 },
+    { "id": "slice:keyframes", "taskIds": ["key:S1", "key:S2", "key:S3", "key:S4", "key:S5", "key:S6"], "maximumParallelism": 4 },
+    { "id": "slice:videos", "taskIds": ["video:S1", "video:S2", "video:S3", "video:S4", "video:S5", "video:S6"], "maximumParallelism": 4 }
+  ],
+  "quantityConfirmation": {
+    "required": true,
+    "status": "not-granted-by-this-design-fixture",
+    "plannedImageOutputs": 10,
+    "plannedVideoRequests": 6,
+    "syntheticRequestedVideoTick": 30000,
+    "plannedSpeechRequests": 3,
+    "recheckIfInputsModelOrCountsChange": true
+  },
+  "reviewBatches": [
+    { "id": "review:references", "items": ["ref:robot", "ref:girl", "ref:street", "ref:doorstep"], "mode": "explicit-user-selection", "requiredBefore": "dependent-keyframe-admission" },
+    { "id": "review:keyframes", "items": ["key:S1", "key:S2", "key:S3", "key:S4", "key:S5", "key:S6"], "mode": "explicit-user-selection", "requiredBefore": "dependent-video-admission" },
+    { "id": "review:media", "items": ["video:S1", "video:S2", "video:S3", "video:S4", "video:S5", "video:S6", "tts:L1", "tts:L2", "tts:L3"], "mode": "explicit-user-selection", "requiredBefore": "timeline-assembly" }
+  ],
+  "timeline": {
+    "clips": [
+      { "id": "C1", "shotId": "S1", "videoTaskId": "video:S1", "startTick": 0, "durationTick": 5000, "sourceInTick": 100, "volume": 0 },
+      { "id": "C2", "shotId": "S2", "videoTaskId": "video:S2", "startTick": 5000, "durationTick": 5000, "sourceInTick": 100, "volume": 0 },
+      { "id": "C3", "shotId": "S3", "videoTaskId": "video:S3", "startTick": 10000, "durationTick": 5000, "sourceInTick": 100, "volume": 0 },
+      { "id": "C4", "shotId": "S4", "videoTaskId": "video:S4", "startTick": 15000, "durationTick": 5000, "sourceInTick": 100, "volume": 0 },
+      { "id": "C5", "shotId": "S5", "videoTaskId": "video:S5", "startTick": 20000, "durationTick": 5000, "sourceInTick": 100, "volume": 0 },
+      { "id": "C6", "shotId": "S6", "videoTaskId": "video:S6", "startTick": 25000, "durationTick": 5000, "sourceInTick": 100, "volume": 0 }
+    ],
+    "captions": [
+      { "id": "caption:L1", "lineId": "L1", "audioTaskId": "tts:L1", "text": "我找不到家了。", "startTick": 900, "endTick": 3100 },
+      { "id": "caption:L2", "lineId": "L2", "audioTaskId": "tts:L2", "text": "跟着我。", "startTick": 6100, "endTick": 7500 },
+      { "id": "caption:L3", "lineId": "L3", "audioTaskId": "tts:L3", "text": "这次，我给你照亮。", "startTick": 21000, "endTick": 23800 }
+    ]
+  },
+  "editScenarios": [
+    { "id": "third-shot-motion-only", "change": "第三镜走慢些，机器人回头等女孩，其他不动", "keptFirstFrame": "key:S3", "newProviderTasks": ["video:S3"], "replaceClipIds": ["C3"], "preserveTaskIds": ["video:S1", "video:S2", "video:S4", "video:S5", "video:S6", "tts:L1", "tts:L2", "tts:L3"], "tailFrameDependentShots": [], "renderNewVersion": true },
+    { "id": "third-shot-start-pose", "change": "第三镜让女孩蹲在水洼前，机器人停下等她", "newProviderTasks": ["key:S3", "video:S3"], "replaceClipIds": ["C3"], "tailFrameDependentShots": [], "renderNewVersion": true }
+  ],
+  "unresolvedAdmissionConditions": [
+    "actual-reference-and-keyframe-user-adoption",
+    "actual-provider-five-second-request-verification",
+    "actual-voice-ids-or-user-provided-audio",
+    "page-first-frame-binding-integration",
+    "backend-render-schema-profile-and-page-integration"
+  ]
+}

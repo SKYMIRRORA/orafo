@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-labelledby="title desc" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
+  <title id="title">羽化 · 线稿</title>
+  <desc id="desc">2026-10-19。从 web/components/billing-marks.tsx TierMark yuhua 抽出的设计原件。改这一份不会自动改界面。</desc>
+  <path d="M24 42c-4.5-12-4.1-25 0-36 4.1 11 4.5 24 0 36Z"/>
+  <path d="M24 42C13.8 34.6 9.9 23.3 10 12c7.3 7 12.7 17.1 14 30ZM24 42c10.2-7.4 14.1-18.7 14-30-7.3 7-12.7 17.1-14 30Z"/>
+  <path d="M24 42C12.5 40 6.7 32.2 4.5 23.5 13 27 20.2 33.2 24 42ZM24 42c11.5-2 17.3-9.8 19.5-18.5C35 27 27.8 33.2 24 42Z" opacity=".55"/>
+</svg>

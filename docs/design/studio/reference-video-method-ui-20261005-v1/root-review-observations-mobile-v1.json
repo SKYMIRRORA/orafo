@@ -1,0 +1,12 @@
+{
+  "reviewer": "Root",
+  "actualImageViewed": true,
+  "sha256": "dab88faa0c9893c7b149ec69903ea629963944253e3526eb003199f924ed01e4",
+  "status": "approved-with-implementation-conditions",
+  "conditions": [
+    "理由必填与字数按实际DTO；播放总时长取原视频事实",
+    "无音轨禁用静音控件并说明；声音观察可未知或明确无音轨，不自动通过",
+    "390px仅当前标题和步号，不缩小四个长标题",
+    "未知观察允许保存；下游不能将未知自动推成事实"
+  ]
+}

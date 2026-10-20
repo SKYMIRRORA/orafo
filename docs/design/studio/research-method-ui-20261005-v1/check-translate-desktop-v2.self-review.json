@@ -1,0 +1,18 @@
+{
+  "image": {
+    "path": "check-translate-desktop-v2.original.png",
+    "sha256": "ed26a75865e0bb6c66ae24e025244e9b3f25621124772b08dcbeb7d563df02e6"
+  },
+  "generator": "builtin image_gen",
+  "actuallyViewed": true,
+  "status": "ready-for-root",
+  "notes": [
+    "Current source panel must match clicked real claim; image labels/counts only demonstrate layout and are not data.",
+    "Stage labels corrected to actual contract.",
+    "Fixed deliverable selection is read-only; no hidden plan expansion.",
+    "Uncertainty and source support are author review, never independent truth.",
+    "All actual confirmation checkboxes initially false, reason binds exact current content.",
+    "Original shell and responsive stack below 1200px."
+  ],
+  "rootApproval": false
+}

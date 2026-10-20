@@ -1,0 +1,1 @@
+Edit target ORAFO image/mask editor. Keep all imagery, composition, source identity, mask onbackgroundonly, protectedbottle, controls and status unchanged. Fix three small labels: replace top "100%" dropdown with "适合窗口" (no false numericalzoom); remove the textarea's inaccurate "16/200" character counter; append the clear unit "px" to brush size48 field. No other changes.

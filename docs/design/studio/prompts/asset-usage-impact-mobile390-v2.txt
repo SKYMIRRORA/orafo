@@ -1,0 +1,19 @@
+Create a high-fidelity mobile Chinese ORAFO product UI design sheet, ui-mockup. Use attached real mobile ORAFO screenshot only for shell and typography style (white top workspace bar, lightgray content, dark navy text, teal actions, existing bottom nav). Produce TWO separate flat 390 CSS pixel wide by 844 CSS pixel high app viewports side by side, at 2x retina scale if needed; a 40px neutral gutter separates them. No perspective, no phone frame, no outside caption. Each viewport must retain its own top bar and bottom navigation in full, with no clipped content or overlapped footer. Body naturally scrolls vertically, it is OK for later rows to be below fold. Never shrink a whole page to fit. Text body 16 CSS px, secondary 14px, buttons/row targets 44px min. 16px horizontal padding; inner content width358px. No sidebar, no dense desktop table.
+
+LEFT viewport is the read-only usage impact LIST at scroll top. Top bar "ORAFO 本地工作室" with small chevron. Page back control "返回素材详情". Title "使用与替换影响". Subtitle "当前工作区 · 可访问项目".
+Asset identity card: generic film icon plus "红色包装_正面.mp4"; secondline "当前原件 8f2a… · 夏日发布"; fullwidth small outlined 44px row "原件身份  ›".
+Next plain text "2 个项目 · 2 份原件 · 2 个方案".
+Three compact noninteractive metric columns "当前采用" 2, "固定引用" 5, "候选版本" 1.
+Light blue coverage card with exact headline "当前记录已读取"; two lines "未扫描：交付快照、历史版本、" and "集合与外部副本"; a fullwidth text button "覆盖说明  ›" at least44px.
+Under this, expanded project white list group "夏日发布" with pill "当前原件"; secondline "主方案 · 修订 17". One visible row "镜头 01 · 画布展示" subtitle "当前采用 · Take v4"; second row "片头 · 片段 02" subtitle "固定引用 · Take v3" and clear right arrow. Allow following rows offscreen but reserve full bottom nav. Five bottom navigation items: 工作台, 项目, 素材库 (active), 工具与方法, 创作中心. At 390px these must remain visible like the reference.
+
+RIGHT viewport is the DETAIL after choosing "片头 · 片段 02", not an overlay above the list. Same topbar and bottom nav. Back control "返回清单"; small context "夏日发布 / 主方案"; title "片头 · 片段 02"; badge "固定引用".
+Readable two-column facts only where they fit: "对象 镜头 01", "原件 8f2a…", "固定版本 Take v3", "片段修订 6".
+Two fullwidth stacked lightgray blocks: first label "节目区间" / "00:12.000 → 00:15.000"; second "源素材区间" / "00:05.000 → 00:08.000". Under them "速率 1× · 时基 1000".
+Blue note: "此片段固定引用 Take v3。更改对象的默认采用，不会改变此片段。"
+Outlined fullwidth44px disclosure "更多身份与修订  ›".
+Teal fullwidth44px button "在时间线定位".
+Small clearly readable note "仅打开此位置，不修改内容".
+Layout must leave safe padding above bottomnav, using vertical scrolling if necessary. Do not show any replace/apply/checkbox, no fake video, no media player. This is GET-only viewing and navigation. All Chinese wording exact. Use crisp typography; no visual glam, focus on practical hierarchy and touch-safe controls.
+
+RENDER GEOMETRY CORRECTION FROM FIRST DRAFT: The final sheet must show two 390×844 CSS artboards with their exact 0.4621 width/height ratio, each bounded by a fine outline, with neutral outside margin if needed. Do not use shorter 390×760 panels. Keep each bottom nav within its artboard. Use a MINIMUM 50 CSS px height for every bordered button ("原件身份", "覆盖说明", "更多身份与修订", "在时间线定位") to leave room for 44px hit targets. The back button also has50px height. Reduce excess title whitespace rather than shrink buttons. Secondary text14px, body16px, title24px. The details panel can scroll naturally; do not squeeze every item. Prefer showing the locate button above bottomnav and compact context/facts, all readable. The left panel need only show the first one or two rows at its natural fold; body content should never overlap bottomnav. The primary result should be a practical accurately-proportioned design, not a poster.

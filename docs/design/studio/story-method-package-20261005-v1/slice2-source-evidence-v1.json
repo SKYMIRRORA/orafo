@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "parentManifestSHA256": "97cb6c270d7fd31d3831844907c82d5cef602b437ae760999dfb806ba8770311",
+  "files": [
+    {
+      "id": "X01",
+      "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\.local\\backend-build-core-context-candidate-v2\\internal\\harness\\production_types.go",
+      "sha256": "024a96c0d6b89e0ce4441c53d5d308fb1b8b292a96d1ba59f5a1b39a91f17d4f",
+      "startLine": 154,
+      "endLine": 173,
+      "quote": "func (s *ProductionSpec) Validate() error {\n\tif strings.TrimSpace(s.Goal) == \"\" || len(s.Goal) > 8000 || len(s.Tasks) < 1 || len(s.Tasks) > 16 || s.MaxConcurrent < 1 || s.MaxConcurrent > 4 {\n\t\treturn errors.New(\"PLAN_INVALID: goal and 1–16 tasks, concurrency 1–4 required\")\n\t}\n\ts.Budget.Defaults()\n\tif e := s.Budget.Validate(); e != nil {\n\t\treturn e\n\t}\n\tids := map[string]int{}\n\tsteps, images, tokens := 0, 0, 0\n\tfor i := range s.Tasks {\n\t\tt := &s.Tasks[i]\n\t\tif t.LocalID == \"\" || len(t.LocalID) > 80 || strings.TrimSpace(t.Goal) == \"\" || len(t.Goal) > 8000 {\n\t\t\treturn errors.New(\"TASK_INVALID: local identity and goal required\")\n\t\t}\n\t\tif _, exists := ids[t.LocalID]; exists {\n\t\t\treturn errors.New(\"TASK_ID_DUPLICATE\")\n\t\t}\n\t\tids[t.LocalID] = i\n\t\tvalid := false"
+    },
+    {
+      "id": "X02",
+      "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\.local\\backend-build-core-context-candidate-v2\\internal\\harness\\types.go",
+      "sha256": "be315b6336db73b74f1ee0c80873289c3abb442c7ddc1b3cb54bc163bbece9de",
+      "startLine": 86,
+      "endLine": 95,
+      "quote": "func (b Budget) Validate() error {\n\tif b.MaxAudio < 0 || b.MaxAudio > 32 || b.MaxVideos < 0 || b.MaxVideos > 32 {\n\t\treturn errors.New(\"BUDGET_INVALID: audio/video quantity must be 0–32\")\n\t}\n\tif b.MaxSteps < 1 || b.MaxSteps > 32 || b.MaxImages < 0 || b.MaxImages > 32 || b.MaxOutputTokens < 1 || b.MaxOutputTokens > 16384 || b.MaxDurationSeconds < 1 || b.MaxDurationSeconds > 86400 {\n\t\treturn errors.New(\"BUDGET_INVALID: steps 1–32, images 0–32, tokens 1–16384, deadline 1–86400 seconds\")\n\t}\n\treturn nil\n}\n"
+    },
+    {
+      "id": "X03",
+      "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\.local\\backend-build-core-context-candidate-v2\\internal\\harness\\story_outline_repository.go",
+      "sha256": "4fcfd81ee9e62797c3aab330b787bf71683f25d2dc968abdac5afd962188c859",
+      "startLine": 39,
+      "endLine": 54,
+      "quote": "func (r *Repository) CreateStoryOutlineRun(ctx context.Context, scope Scope, in CreateStoryOutlineRunRequest) (created Run, resultErr error) {\n\tif err := normalizeStoryOutlineRequest(scope, in); err != nil {\n\t\treturn Run{}, err\n\t}\n\tscope.BranchID = in.BranchID\n\tif r.LoadStoryOutlineBrief == nil {\n\t\treturn Run{}, &RuntimeError{\"STORY_OUTLINE_UNAVAILABLE\", \"叙事简报读取未配置\"}\n\t}\n\ttx, err := r.Pool.Begin(ctx)\n\tif err != nil {\n\t\treturn Run{}, err\n\t}\n\tdefer tx.Rollback(ctx)\n\tif _, err = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,0))`, \"runtime-text-run:\"+in.RunID); err != nil {\n\t\treturn Run{}, err\n\t}"
+    },
+    {
+      "id": "X04",
+      "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\.local\\backend-build-core-context-candidate-v2\\internal\\harness\\film_repository.go",
+      "sha256": "7eed22cd2d08c6a33e7df42d5adc6c4a19f348af4be6a721e4bdb8ad9a878f76",
+      "startLine": 36,
+      "endLine": 53,
+      "quote": "func (s *Service) createFilmRun(ctx context.Context, scope Scope, in CreateFilmRunRequest) (created Run, resultErr error) {\n\tif err := normalizeFilmRequest(scope, in); err != nil {\n\t\treturn Run{}, err\n\t}\n\tscope.BranchID = in.BranchID\n\ttx, err := s.Repo.Pool.Begin(ctx)\n\tif err != nil {\n\t\treturn Run{}, err\n\t}\n\tdefer tx.Rollback(ctx)\n\t// All runtime entrypoints share this identity lock, including durable rejects.\n\tif _, err = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,0))`, \"runtime-text-run:\"+in.RunID); err != nil {\n\t\treturn Run{}, err\n\t}\n\tif err = lockTextRevisionAuthority(ctx, tx, scope); err != nil {\n\t\treturn Run{}, err\n\t}\n\told, err := scanRun(tx.QueryRow(ctx, `SELECT `+runColumns+` FROM runtime_runs WHERE id=$1`, in.RunID))"
+    },
+    {
+      "id": "X05",
+      "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\.local\\backend-build-core-context-candidate-v2\\internal\\data\\film_source.go",
+      "sha256": "199b58113458cdb2092b164323662448ed2b6f6fccdfe85af3f28a1490924d12",
+      "startLine": 42,
+      "endLine": 56,
+      "quote": "func ResolveFilmSourceTx(ctx context.Context, tx pgx.Tx, p Principal, project, branch string, s domain.FilmSourceSelectionV1, deps domain.FilmSourceDependenciesV1) (domain.FrozenFilmSourceV1, error) {\n\tout := domain.FrozenFilmSourceV1{SchemaVersion: 1, Identity: domain.FilmIdentityV1{WorkspaceID: p.WorkspaceID, ProjectID: project, BranchID: branch}, Selection: s, Dependencies: deps, Blocks: []domain.ScriptBlock{}, Requirements: []domain.ScriptRequirement{}, Links: []domain.ScriptLink{}}\n\tfor _, id := range []string{p.WorkspaceID, p.UserID, project, branch, s.ScriptDocumentID, s.OriginOutlineCommandID} {\n\t\tif !domain.ValidProjectRecipeID(id) {\n\t\t\treturn out, filmInvalid(\"制作来源身份必须为规范 UUID\")\n\t\t}\n\t}\n\tif s.SchemaVersion != 1 || s.ScriptRevision < 1 {\n\t\treturn out, filmInvalid(\"制作来源版本无效\")\n\t}\n\tvar access bool\n\tif e := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM projects p JOIN memberships m ON m.workspace_id=p.workspace_id JOIN branches b ON b.project_id=p.id WHERE p.id=$1 AND p.workspace_id=$2 AND m.user_id=$3 AND m.disabled_at IS NULL AND m.role IN ('owner','editor','reviewer','viewer') AND b.id=$4)`, project, p.WorkspaceID, p.UserID, branch).Scan(&access); e != nil {\n\t\treturn out, e\n\t}\n\tif !access {"
+    },
+    {
+      "id": "X06",
+      "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\.local\\backend-build-core-context-candidate-v2\\internal\\data\\film_step.go",
+      "sha256": "ffba18d1347e21d87898dcfc7d2812dd9b2e478d4acf0e8b9e4e66721f44d76f",
+      "startLine": 152,
+      "endLine": 177,
+      "quote": "func (x *commandTx) filmPrimitive(r domain.FilmStepRequestV1, source domain.FrozenFilmSourceV1) (domain.Command, error) {\n\tc := x.c\n\tc.Type = \"\"\n\tc.Scope = domain.Scope{EntityIDs: []string{}}\n\tc.ExpectedRevisions = map[string]int64{}\n\tc.Payload = nil\n\top := r.Operation\n\ttarget := op.Target.EntityID\n\tbody := domain.Row{}\n\tcheckDocument := func(id string) error {\n\t\trow, e := x.load(\"speechDocument\", id, false)\n\t\tif e != nil {\n\t\t\treturn e\n\t\t}\n\t\tif source.Target == nil || source.Target.Type != \"audio\" || domain.String(row, \"entity_id\") != target {\n\t\t\treturn domain.E(\"scope_mismatch\", \"声句文档不属于本次声音对象\")\n\t\t}\n\t\treturn nil\n\t}\n\tcheckTake := func(id string) error {\n\t\trow, e := x.load(\"take\", id, false)\n\t\tif e != nil {\n\t\t\treturn e\n\t\t}\n\t\tif domain.String(row, \"entity_id\") != target {\n\t\t\treturn domain.E(\"scope_mismatch\", \"候选不属于本次制作对象\")"
+    },
+    {
+      "id": "X07",
+      "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\.local\\backend-build-core-context-candidate-v2\\internal\\data\\transcript_caption_guard.go",
+      "sha256": "8b6ab83e96ae72508135c9286f6eb76cf814b81c10e9a99ccec32791f27670af",
+      "startLine": 7,
+      "endLine": 26,
+      "quote": "func CaptionReviewIDs(snapshot domain.Snapshot) []string {\n\tclips := map[string]domain.Row{}\n\ttranscripts := map[string]domain.Row{}\n\tfor _, r := range snapshot.Clips {\n\t\tclips[domain.String(r, \"id\")] = r\n\t}\n\tfor _, r := range snapshot.Transcripts {\n\t\ttranscripts[domain.String(r, \"id\")] = r\n\t}\n\tvar ids []string\n\tfor _, c := range snapshot.Captions {\n\t\ta := asRow(c[\"sourceAnchor\"])\n\t\tif len(a) == 0 {\n\t\t\ta = asRow(c[\"source_anchor\"])\n\t\t}\n\t\tif len(a) == 0 {\n\t\t\tcontinue\n\t\t}\n\t\tbad := a[\"needsReview\"] == true\n\t\tt, exists := transcripts[domain.String(a, \"transcriptId\")]"
+    },
+    {
+      "id": "X08",
+      "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\.local\\backend-build-core-context-candidate-v2\\internal\\harness\\method_install_types.go",
+      "sha256": "845cdfa9c14b98baa6f11d2f32f191eb15792cbf3260681a4b7fd7485bb47632",
+      "startLine": 33,
+      "endLine": 45,
+      "quote": "type MethodDependencyLock struct {\n\tSchema       int                `json:\"schema\"`\n\tID           string             `json:\"id\"`\n\tInstallID    string             `json:\"installId\"`\n\tSkillRef     string             `json:\"skillRef\"`\n\tSkillHash    string             `json:\"skillHash\"`\n\tSkill        Skill              `json:\"skill\"`\n\tDependencies []MethodDependency `json:\"dependencies\"`\n\tDigest       string             `json:\"digest\"`\n\tCreatedAt    time.Time          `json:\"createdAt\"`\n}\ntype MethodDifference struct {\n\tKind   string `json:\"kind\"`"
+    },
+    {
+      "id": "X09",
+      "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\.local\\backend-build-core-context-candidate-v2\\internal\\workflows\\production.go",
+      "sha256": "7697649bed8e6ba8d8fa52dc37541c2e30b2bc6e68359100015ab73e907eaf4d",
+      "startLine": 80,
+      "endLine": 92,
+      "quote": "func ProductionTask(ctx workflow.Context, in harness.ProductionDispatch) error {\n\tdb := workflow.WithActivityOptions(ctx, workflow.ActivityOptions{StartToCloseTimeout: 2 * time.Minute, ScheduleToCloseTimeout: 10 * time.Minute, RetryPolicy: &temporal.RetryPolicy{InitialInterval: time.Second, MaximumAttempts: 5}})\n\tif in.Provider {\n\t\tchild := workflow.WithChildOptions(ctx, workflow.ChildWorkflowOptions{WorkflowID: \"orafo-run-\" + in.RunID, TaskQueue: workflow.GetInfo(ctx).TaskQueueName, ParentClosePolicy: enumspb.PARENT_CLOSE_POLICY_ABANDON, RetryPolicy: &temporal.RetryPolicy{MaximumAttempts: 1}})\n\t\tif e := workflow.ExecuteChildWorkflow(child, WorkflowName, CreativeInput{RunID: in.RunID}).Get(ctx, nil); e != nil {\n\t\t\treturn e\n\t\t}\n\t\treturn workflow.ExecuteActivity(db, \"ProductionFinish\", in).Get(db, nil)\n\t}\n\t// Local operations are deterministic and artifact registration is idempotent;\n\t// retrying after a worker interruption cannot create a duplicate candidate.\n\treturn workflow.ExecuteActivity(db, \"ProductionExecuteLocal\", in).Get(db, nil)\n}"
+    },
+    {
+      "id": "X10",
+      "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\.local\\backend-build-core-context-candidate-v2\\internal\\data\\commands.go",
+      "sha256": "6bdb23afa2d4cbdcd2096c0b446886a1a3e9a85d8ddb272861bad6a4fed25e7a",
+      "startLine": 31,
+      "endLine": 59,
+      "quote": "func (s *Store) Execute(ctx context.Context, p Principal, c domain.Command) (result domain.Result, returned error) {\n\tif e := c.Validate(); e != nil {\n\t\treturn result, e\n\t}\n\tif p.WorkspaceID != c.WorkspaceID || c.Actor.ID != p.UserID || c.Actor.Kind != \"user\" {\n\t\treturn result, domain.E(\"actor_mismatch\", \"命令主体必须与已验证身份一致\")\n\t}\n\treviewOnly := c.Type == \"review.decide\" || c.Type == \"comment.create\"\n\tif (!editRole(p.Role) && !(p.Role == \"reviewer\" && reviewOnly)) || p.TokenScope == \"read\" {\n\t\treturn result, domain.E(\"forbidden\", \"此身份没有修改权限\")\n\t}\n\tif e := s.CheckProject(ctx, p, c.ProjectID); e != nil {\n\t\treturn result, e\n\t}\n\ttx, e := s.Pool.Begin(ctx)\n\tif e != nil {\n\t\treturn result, e\n\t}\n\tdefer tx.Rollback(ctx)\n\tvar projectBytes []byte\n\te = tx.QueryRow(ctx, `SELECT to_jsonb(p) FROM projects p WHERE id=$1 AND workspace_id=$2 FOR UPDATE`, c.ProjectID, p.WorkspaceID).Scan(&projectBytes)\n\tif e != nil {\n\t\treturn result, e\n\t}\n\tproject := domain.Row{}\n\tjson.Unmarshal(projectBytes, &project)\n\tbranch, e := branchRow(ctx, tx, c.ProjectID, c.BranchID)\n\tif e != nil {\n\t\treturn result, e"
+    },
+    {
+      "id": "X11",
+      "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\.local\\backend-build-core-context-candidate-v2\\internal\\harness\\repository.go",
+      "sha256": "8339e01125208dc1116c7b7a6a0dd44f7990c5820f548595b54a94f916dfec0c",
+      "startLine": 437,
+      "endLine": 451,
+      "quote": "func (r *Repository) PrepareAttempt(ctx context.Context, run Run, a Attempt) (bool, error) {\n\ttx, e := r.Pool.Begin(ctx)\n\tif e != nil {\n\t\treturn false, e\n\t}\n\tdefer tx.Rollback(ctx)\n\tif run.ContextPolicy != nil {\n\t\tif e = projectAuthoringAuthority(ctx, tx, run.Scope); e != nil {\n\t\t\treturn false, e\n\t\t}\n\t}\n\tif e = lockInvocationAttempt(ctx, tx, run); e != nil {\n\t\treturn false, e\n\t}\n\t// Match memory mutation lock order before locking the Run; forgetting also"
+    },
+    {
+      "id": "X12",
+      "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\.local\\backend-build-core-context-candidate-v2\\internal\\data\\delivery.go",
+      "sha256": "ab00f9601e6ff5ce0fd3590e6c9b31c78fa3a3c30e4e81f65e13b63c5d3b7261",
+      "startLine": 228,
+      "endLine": 245,
+      "quote": "func deliveryPreflight(ctx context.Context, q querier, p Principal, project, branch string, brief, draft domain.Row) (domain.DeliveryPreflight, error) {\n\tout := domain.DeliveryPreflight{Files: []domain.DeliveryFile{}, Diagnostics: []domain.DeliveryDiagnostic{}}\n\tvar policyReadError error\n\tadd := func(id, code, msg, action string) {\n\t\tout.Diagnostics = append(out.Diagnostics, domain.DeliveryDiagnostic{RequirementID: id, Code: code, Message: msg, Action: action})\n\t}\n\tif draft == nil {\n\t\tadd(\"\", \"draft_missing\", \"先按当前简报保存交付清单绑定\", \"binding\")\n\t\treturn out, nil\n\t}\n\tdoc := deliveryDocument(draft[\"brief_document\"])\n\tif domain.Number(brief, \"revision\") != domain.Number(draft, \"brief_revision\") || domain.String(brief, \"id\") != domain.String(draft, \"brief_id\") {\n\t\tadd(\"\", \"brief_changed\", \"简报已修订；查看最新清单后明确重新核对，旧选择仍保留\", \"brief\")\n\t}\n\tbindings, e := deliveryBindings(draft[\"bindings\"])\n\tif e != nil {\n\t\treturn out, e\n\t}"
+    }
+  ]
+}

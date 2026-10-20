@@ -1,0 +1,130 @@
+{
+  "date": "2026-09-16",
+  "phase": "implemented_and_native_subset_verified",
+  "entries": [
+    {
+      "image": "generated/brand-kit-controls-v1.png",
+      "sha256": "de7d392832568d99bf85ea8fbd15f1ae8fa2581e0d8b497994ac0c4dfc0dcfdf",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "prompt": "prompts/brand-kit-controls-v1.txt",
+      "method": "builtin_imagegen",
+      "selfReviewed": true,
+      "rootApproval": "pending",
+      "implemented": false
+    },
+    {
+      "image": "generated/brand-kit-controls-v2.png",
+      "sha256": "c61e89067663209c91a980283a0bde411b0378e419ddefff20319419fb398f5a",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "prompt": "prompts/brand-kit-controls-v2.txt",
+      "method": "builtin_imagegen",
+      "selfReviewed": true,
+      "rootApproval": "2026-09-16 approved with review conditions",
+      "implemented": true,
+      "scope": "Limited implementation and evidence only; see brand-kit-review.md. Not all controls/states or full PF06."
+    },
+    {
+      "image": "generated/brand-kit-desktop-v1.png",
+      "sha256": "13611ddb604e0d9bf63ce8fd0f4de2cd11b5b1cff240fc76f7622970a49d02fc",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "prompt": "prompts/brand-kit-desktop-v1.txt",
+      "method": "builtin_imagegen",
+      "selfReviewed": true,
+      "rootApproval": "pending",
+      "implemented": false
+    },
+    {
+      "image": "generated/brand-kit-desktop-v2.png",
+      "sha256": "62a9b2a7702c46aa9166329bd5a56f0be3380b99d64b57c3a58e789afe2d77d1",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "prompt": "prompts/brand-kit-desktop-v2.txt",
+      "method": "builtin_imagegen",
+      "selfReviewed": true,
+      "rootApproval": "2026-09-16 approved with review conditions",
+      "implemented": true,
+      "scope": "Limited implementation and evidence only; see brand-kit-review.md. Not all controls/states or full PF06."
+    },
+    {
+      "image": "generated/brand-kit-mobile-v1.png",
+      "sha256": "0ea1a6b1d4483453648bcac8c495ad8cfac96233b4dc3449cad91755175cd6a1",
+      "dimensions": [
+        977,
+        1610
+      ],
+      "prompt": "prompts/brand-kit-mobile-v1.txt",
+      "method": "builtin_imagegen",
+      "selfReviewed": true,
+      "rootApproval": "pending",
+      "implemented": false
+    },
+    {
+      "image": "generated/brand-kit-mobile-v2.png",
+      "sha256": "0c6fc5e381a129317b97b84fd67791e169ac77e78d3d2109937526fe1a61af95",
+      "dimensions": [
+        977,
+        1610
+      ],
+      "prompt": "prompts/brand-kit-mobile-v2.txt",
+      "method": "builtin_imagegen",
+      "selfReviewed": true,
+      "rootApproval": "2026-09-16 approved with review conditions",
+      "implemented": true,
+      "scope": "Limited implementation and evidence only; see brand-kit-review.md. Not all controls/states or full PF06."
+    },
+    {
+      "image": "generated/brand-kit-placement-v1.png",
+      "sha256": "3e3f4e8ea9751266a30bdafd3ea35b5446df130918177bc0aed175eef3b50d86",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "prompt": "prompts/brand-kit-placement-v1.txt",
+      "method": "builtin_imagegen",
+      "selfReviewed": true,
+      "rootApproval": "2026-09-16 approved with review conditions",
+      "implemented": true,
+      "scope": "Limited implementation and evidence only; see brand-kit-review.md. Not all controls/states or full PF06."
+    },
+    {
+      "image": "generated/brand-kit-states-v1.png",
+      "sha256": "1055215ec231ca6b24cef3ec482de17f718a210072c682e83ea7e9e64d54e9c4",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "prompt": "prompts/brand-kit-states-v1.txt",
+      "method": "builtin_imagegen",
+      "selfReviewed": true,
+      "rootApproval": "pending",
+      "implemented": false
+    },
+    {
+      "image": "generated/brand-kit-states-v2.png",
+      "sha256": "92af46c4c4d3386de8bde4ad5d3ad0b0a91e7caecde00bb4c310495f2153cbed",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "prompt": "prompts/brand-kit-states-v2.txt",
+      "method": "builtin_imagegen",
+      "selfReviewed": true,
+      "rootApproval": "2026-09-16 approved with review conditions",
+      "implemented": true,
+      "scope": "Limited implementation and evidence only; see brand-kit-review.md. Not all controls/states or full PF06."
+    }
+  ],
+  "evidence": "../evidence/brand-kits/README.md",
+  "allStatesVerified": false
+}

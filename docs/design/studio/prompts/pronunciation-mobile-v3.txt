@@ -1,0 +1,10 @@
+Use case: ui-mockup
+Edit target: pronunciation-mobile-v2.
+Create mobile-v3. Preserve all upper content, fonts, colors, source/sent separation and empty checkbox exactly. CHANGE ONLY the bottom footer after the note "未命中句不受词条变更影响。".
+The footer MUST be a tall vertical stack with THREE ROWS, not side-by-side:
+row1 full width left aligned "已选 0 句";
+row2 below it, full width with 16px side gutters, DISABLED button "确认所选送读文本" at least 48px logical height;
+row3 below button, left aligned normal-size readable helper with explicit line break:
+"只保存输入，不调用模型。"
+"之后回到逐句配音制作与试听。"
+Increase total image height if needed; do not shrink other content. At 390 logical viewport helper must be 14px minimum. No compact one-line tiny footer. No extra controls or phone frame.

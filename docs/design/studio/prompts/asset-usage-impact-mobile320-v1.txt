@@ -1,0 +1,25 @@
+Create a precise Chinese ORAFO mobile UI design sheet, ui-mockup category. It has TWO bounded 320×740 CSS artboards side by side, each portrait aspect 0.4324, with neutral 32px gutter and outer margin. If output pixel resolution differs, scale both artboards uniformly; never stretch or compress one axis. Use the attached ORAFO mobile screenshot for visual language only: white54px top bar, light gray content, navy text, teal buttons, thin borders, white cards, full bottom navigation. Not a screenshot edit; create the specific new page below. No device bezels or decorative captions.
+
+All content must fit320px width using wrap, 14px minimum text,16px body. Every action row/button MUST be at least50px high, including back/copy/identity/detail. Do not shrink small text or nav to fit. Vertical scrolling is expected; retain bottom safe spacing. No horizontal scrollbar.
+
+LEFT artboard: "使用与替换影响" list SCROLLED to the second project. Keep compact top workspace bar "ORAFO 本地工作室" and back row "返回素材详情". Small title "使用与替换影响". The prior project appears collapsed as a card "夏日发布" with light teal "当前原件" label and concise "主方案 · 5 条记录" / rightchevron. Main expanded card "门店短片" then a purple text pill "同字节独立原件". On next line "Asset b713…". Explanatory note in plain words "字节相同，原件身份独立。" and "不会随当前原件自动更新。". Next branch header "竖屏版". Three rows, each generous and vertically stacked text:
+"镜头 03 · 画布展示" / "当前采用 · Take v1" / chevron;
+"包装近景 · 片段 01" / "固定引用 · Take v1" / chevron;
+"封面 · 产品图层" / "固定引用 · 图层 03" / chevron.
+Then full-width outlined50px "查看此原件身份  ›".
+At bottom of content a subtle blue text block "未扫描历史与交付快照" and50px "覆盖说明  ›". If necessary show the second portion naturally below fold, but no button is hidden behind nav. Keep fivebottomnav icons+short labels 工作台, 项目, 素材库(active), 工具与方法, 创作中心. These may have14px labels with wrap only if needed.
+
+RIGHT artboard: same topbar and bottomnav, is the separate expanded IDENTITY detail view, not a narrow popover.50px back row "返回清单". Heading "原件身份". Badge "同字节独立原件". Full filename over two lines if needed "红色包装_正面.mp4". Scope "门店短片 / 竖屏版".
+Section label "Asset ID". Render full exact UUID in two wrapped lines with monospace14px:
+"b71359da-08a1-4e22-"
+"9b37-a06dc370c900"
+Separate fullwidth50px outlined button "复制原件 ID".
+Section label "登记 SHA256". Render the exact64hex in four short monospace lines:
+"7a8321f7da632709b"
+"02bef1af6d0f83a6e"
+"dc532a82f260c7849"
+"b85449f7db52c0000"
+Separate50px button "复制 SHA256".
+Then normal facts "字节数 19,293,798" and "类型 video/mp4".
+Blue information block exactly "与当前原件字节相同；本清单未重新下载核验原件。". If too tall, use visible vertical-scroll position in details and omit bottom facts from this first fold; do not shrink text. Never claim originals are online or that permissions/provenance are shared.
+No replacements, no checkboxes, no all-scope actions, no video player, no download, no full-dataset guarantee. Precise crisp type, visual identity consistency.

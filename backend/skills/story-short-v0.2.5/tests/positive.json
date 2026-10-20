@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "kind": "declarative-checklist",
+  "rules": [
+    "明确原话与当前 Brief",
+    "真实保存剧本 source receipt"
+  ],
+  "actualEvidenceRequired": true
+}

@@ -1,0 +1,9 @@
+Edit the provided ORAFO mobile mockup. Preserve both screens, dark charcoal and mint style, readable typography and spacious single-column layout. Both screens remain clearly labeled “390 CSS px · 设计示例”. Do not change the existing form, toggle OFF, notices, metric values, resource buttons or create button.
+Make only these factual corrections:
+1. Remove the invented “20 / 500” character counter entirely. There is no 500-character restriction.
+2. Remove invented timestamps from both resource rows. Keep the row title and 查看原结果 button only.
+3. The remaining-resource hint must read only “还有 2 项，向下查看” with a small nonbutton down-arrow. Remove its invented subline “包括第3–6步的记录”. The four actual resource rows are steps 1, 2, 3 and 4; the latest two history steps remain uncompressed and are not additional resources.
+4. Remove the two invented three-dot overflow controls in top-right corners. Preserve actual back links and ORAFO branding.
+5. The right screen status section must include “原任务 · 运行中” as small neutral text above the tag “压缩记录已固定”. Published compaction does not mean the Run finished.
+6. At the top of right screen, replace the generic subtitle with “运行后检查 · 另一任务示例” to make clear this is a separate inspected task from the left create form, whose actual budget is at most 4 steps.
+All other content should remain. Do not invent counters, dates, metadata or buttons. This bitmap illustrates scrolling screens, not a claim that all content fits into a real 390px viewport.

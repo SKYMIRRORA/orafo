@@ -1,0 +1,1062 @@
+---
+description: chronological action log per session, consolidated weekly
+---
+# Memory
+
+> Chronological action log. Hooks and AI append to this file automatically.
+> Old sessions are consolidated by the daemon weekly.
+| 15:58 | Created rebuild/.local/backend-work-product-creative-matrix-20261011-v1/migrations/077_product_creative.sql | — | ~613 |
+| 16:11 | Edited rebuild/.local/backend-work-product-creative-matrix-20261011-v1/internal/data/text_revision_admission.go | inline fix | ~60 |
+| 16:11 | Edited rebuild/.local/backend-work-product-creative-matrix-20261011-v1/internal/data/text_revision_admission.go | 3→3 lines | ~69 |
+| 16:11 | Edited rebuild/.local/backend-work-product-creative-matrix-20261011-v1/internal/data/text_revision_admission.go | 5→5 lines | ~86 |
+| 16:12 | Edited rebuild/.local/backend-work-product-creative-matrix-20261011-v1/internal/data/text_revision_admission.go | 3→3 lines | ~58 |
+| 17:33 | Edited rebuild/.local/frontend-work-storyboard-grid-image-ready-20261011-v1/studio/src/StoryboardGridProduction.test.tsx | added 2 import(s) | ~129 |
+| 17:39 | Edited rebuild/.local/frontend-work-storyboard-grid-image-ready-20261011-v1/studio/src/StoryboardGridProduction.test.tsx | expanded (+15 lines) | ~779 |
+| 16:30 | Wrote rebuild/evidence/product-creative-matrix-20261011-v1/repair-v1/result.json | PF11.4 repair record | ~500 |
+| 16:29 | Ran full ./internal/data/... regression in pinned image | 538 pass / 0 fail / 0 skip | ~700 |
+| 18:14 | Ran 10 StoryboardGrid* frontend specs | 65 pass / 0 fail | ~400 |
+| 18:05 | Ran run-visual-input-linux-v1.mjs visual-input-linux-v2 | 52 pass / 0 fail (079 visual input) | ~500 |
+| 18:10 | Ran Go ^TestStoryboardGrid ./internal/... vs isolated PG | 90 pass / 0 fail / 1 env-skip | ~600 |
+| 18:19 | Wrote rebuild/evidence/storyboard-grid-method-orchestration-20261011-v1/closure-v1/result.json | 079 closure record | ~800 |
+| 09:24 | Created rebuild/evidence/product-creative-matrix-20261011-v1/promote-canonical-v25-pf114.mjs | — | ~1000 |
+| 09:26 | Edited rebuild/evidence/product-creative-matrix-20261011-v1/promote-canonical-v25-pf114.mjs | 2→2 lines | ~54 |
+| 09:27 | Edited rebuild/evidence/product-creative-matrix-20261011-v1/promote-canonical-v25-pf114.mjs | 5→4 lines | ~76 |
+| 09:28 | Created rebuild/evidence/product-creative-matrix-20261011-v1/preflight-v25-pf114.mjs | — | ~711 |
+| 09:29 | Created rebuild/evidence/product-creative-matrix-20261011-v1/preflight-v25-pf114.mjs | — | ~1097 |
+| 09:35 | Edited rebuild/evidence/product-creative-matrix-20261011-v1/preflight-v25-pf114.mjs | inline fix | ~104 |
+| 10:31 | Created rebuild/.local/frontend-work-product-creative-matrix-20261011-v1/studio/src/product-creative.css | — | ~2846 |
+| 10:39 | Created rebuild/.local/frontend-work-product-creative-matrix-20261011-v1/studio/src/product-creative.css | — | ~2884 |
+| 10:39 | Created rebuild/evidence/product-creative-matrix-20261011-v1/capture-ui-v1.mjs | — | ~620 |
+| 10:49 | Edited rebuild/.local/frontend-work-product-creative-matrix-20261011-v1/studio/src/product-creative.css | 5→7 lines | ~231 |
+
+## Session: 2026-10-13 11:25
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-13 14:29
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-13 15:05
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-13 15:07
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+| 15:15 | Recovered Go backend into backend/ from verified frozen v3; retained four later work copies and verified ZIP; offline go build ./... passed | backend/, evidence/go-backend-recovery-20261013-v1/ | 1928 source files restored, active service unchanged | ~2400 |
+
+## Session: 2026-10-13 15:14
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+| 2026-10-13 | 按用户确认的 LibTV/Lovart 图片优化 web 首页、项目、工作台与灵感详情，修复两项既存编译/回归问题 | web/; evidence/frontend-reference-20261013/ | 构建、类型、项目回归与 AI 21 测试通过；全量 lint 仍有旧 Hooks 问题 | ~13000 |
+
+| 2026-10-13 | 用户纠正界面还原度；补齐六张展示图并按原图校准首页与灵感广场 | web/; evidence/frontend-reference-20261013-v2/ | Vite 构建与项目回归通过，390px 无溢出 | ~6500 |
+| 2026-10-13 | 需求评审定稿（R1–R6），R1·M0：web 改纯 Vite 并接入 Go 后端，一条命令起本机栈，登录/同步/归档/迁移示例，server/ 归档 | docs/superpowers/; web/lib/orafo/; web/app/page.tsx; scripts/dev.mjs; deploy/compose.dev.yaml; backend/internal/{domain,data} | vitest 45/45、go test domain+data、Playwright 7×2 通过；独立审阅 1 严重 6 重要已修 | ~300000 |
+| 2026-10-14 | R1·M1 Task 1：`gateway.ImageSizeAllowed` 覆盖 7 个画幅（minimax），CreateRun 预检 400 CONTROL_UNSUPPORTED，候选 provenance 记 prompt/size；新增 `npm run test:backend:db`（库 orafo_gotest） | backend/internal/gateway/{gateway.go,image_sizes_test.go}; backend/internal/harness/{http.go,create_run_size_test.go}; scripts/go-test.mjs; package.json | 先 RED 后 GREEN；gateway 全包、go build、harness 创建任务相关回归子集通过 | ~90000 |
+| 2026-10-14 | R1·M1 Task 2：新命令 `take.clear {entityId}` 撤销采用（完整回执、迁移 078 放宽两条 CHECK）、`guardAdoptionUndo` 按实体判断并覆盖 take.clear；顺带修复 V6 OpenAPI `required` 按 map 顺序导致的生成不确定，重新生成 openapi.json 与 api.d.ts | backend/internal/data/{commands.go,command_receipt.go,text_revision_admission.go,product_create_receipt.go,take_clear_test.go}; backend/internal/httpapi/{openapi.go,render_plan_v6_openapi.go,mcp_test.go}; backend/migrations/078_take_clear.sql; backend/openapi.json; backend/generated/api.d.ts | 7 个 take.clear 测试先 RED 后 GREEN；data+httpapi 全量 516 通过，11 个失败均为环境或既有问题（重跑或核对原契约确认） | ~250000 |
+| 2026-10-14 | R1·M1 Task 9：画布单卡生成、候选栏、采用/去掉画面；`command_rejected` 解开内层码 | web/lib/orafo/http.ts; web/components/canvas/; web/components/workbench.tsx; web/app/page.tsx | tsc、vitest 110、test-studio 通过；模拟供应商手动验证按要求跳过 | ~40000 |
+| 2026-10-14 | R1·M1 Task 3：用量账本与开发期出图上限。迁移 079，图片调用前记账并在达上限时 DEV_CAP_REACHED，GET /runtime/usage | backend/migrations/079_provider_usage.sql; backend/internal/harness/usage.go; backend/cmd/worker/main.go; backend/cmd/api/runtime.go | 三个库测先 RED 后 GREEN；go build ./... 通过 | ~35000 |
+| 2026-10-14 | R1·M1 Task 4：参考图出图走 Seedream，referenceAssetIds 1–3 张，尺寸表含 7 个画幅，来源合并 prompt/size/runId，OpenAPI 补运行读接口 | backend/internal/harness/reference_assets.go; backend/internal/gateway/seedream_reference.go; backend/internal/httpapi/run_display_openapi.go; backend/openapi.json; backend/generated/api.d.ts | 参考图测试先 RED 后 GREEN；go build 通过；OpenAPI 过滤仍有两条既有失败 | ~45000 |
+| 2026-10-14 | R1·M1 Task 11：制作进度胶囊与右侧抽屉；结果未知的重试先取消再出图 | web/components/canvas/canvas-progress.tsx; web/components/workbench.tsx; web/lib/orafo/production.ts | tsc 与 vitest 111 通过；测试档手动验证按要求跳过 | ~25000 |
+| 2026-10-14 | R1·M1 Task 5：测试档本机模拟 MiniMax 与 Seedream，失败标记走 HTTP 200 status_code 1004（confirmed_failed） | scripts/lib/png.mjs; scripts/mock-providers.mjs; scripts/dev.mjs; backend/internal/gateway/minimax_mock_rejection_test.go | 节点测试先红后绿；测试档联调出 1536×864 未采用候选，Seedream images 为 1 | ~40000 |
+| 2026-10-14 | R1·M1 Task 12：设置里的模型能力与用量 | web/components/model-status.tsx; web/app/page.tsx; web/components/workbench.tsx; web/app/globals.css | tsc 与 vitest 111 通过；测试档手动验证按要求跳过 | ~18000 |
+| 2026-10-14 | R1·M1 Task 13：9 个生成场景的 Playwright、真实出图检查；出箱 NotFound 不再堵住后续出图 | e2e/; scripts/live-image-check.mjs; backend/internal/gateway/live_image_test.go; backend/internal/harness/http.go | 16 通过，repeat-each=2 为 32 通过；重启后两条 interrupted、请求 0；MiniMax 864x1536、Seedream 1536x656 各一张 | ~80000 |
+| 18:33 | R1·M1 收口：取消先于启动仍启动工作流并在扣费前取消；参考图上限改为 10,000,000 字节 | backend/internal/harness/http.go; web/lib/orafo/images.ts | 复审通过，未提交；真实出图未再跑 | ~12000 |
+| 09:54 | R1·M2 Task 2：design 实体映射为 kind poster 的画布卡，diff 写 design 且不带时长和运镜 | web/lib/studio.ts; web/lib/orafo/mapping.ts; web/lib/orafo/diff.ts | vitest 44 通过，tsc 通过；未提交 | ~18000 |
+| 10:14 | R1·M2 Task 2 修复：图片层保留 url 与完整 brandRef，rebase 保留 layout | web/lib/orafo/mapping.ts; web/lib/orafo/rebase.ts; web/lib/studio.ts | vitest 56 通过，tsc 通过；未提交 | ~8000 |
+| 10:40 | R1·M2 Task 3：首页图像张数与按张数新建图文卡 | web/lib/studio.ts; web/lib/orafo/store.ts; web/components/studio-home.tsx; web/app/page.tsx | test-studio、vitest 141、tsc 通过；未提交 | ~15000 |
+| 11:20 | R1·M2 Task 4：张数 4/6/9 向文本运行要方案并写入空卡片；正文读 result.text | web/lib/orafo/poster-run.ts; web/lib/orafo/runtime.ts; web/app/page.tsx; scripts/mock-providers.mjs; scripts/dev.mjs | vitest 13、tsc、mock 节点测试通过；未调用真实模型；未提交 | ~22000 |
+| 11:42 | R1·M2 Task 4 修复：图文方案不登记 draft-*.md，映射不再把它当成故事 | backend/internal/harness/text_draft.go; web/lib/orafo/mapping.ts | vitest 34、tsc、KeepTextDraft 通过；未提交 | ~8000 |
+| 12:23 | R1·M2 Task 5：图文编辑。文字层保留 textAlign，双击图文卡打开全屏编辑，应用才写入 | web/lib/orafo/poster.ts; web/components/canvas/poster-editor.tsx; web/components/workbench.tsx; backend/internal/domain/validate.go; backend/internal/domain/graphic_document.go | vitest 65、tsc、domain 通过；未点浏览器；未提交 | ~22000 |
+| 12:48 | R1·M2 Task 5 修复：选中图文卡时不传时长和运镜回调，也不显示分镜条 | web/components/workbench.tsx | vitest 65、tsc 通过；未提交 | ~4000 |
+| 13:15 | R1·M2 Task 6：按比例复制图文画板，其它尺寸写入 design.layouts | web/lib/orafo/poster.ts; web/lib/orafo/mapping.ts; web/components/canvas/poster-editor.tsx; backend/internal/domain/validate.go | vitest 69、tsc、domain 通过；未提交 | ~18000 |
+
+## Session: 2026-10-15 13:46
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 13:55 | R1·M2 Task 7：图文导出 PNG/ZIP 接线；渲染器缺少 profile，1080 文字 PNG 未画出 | backend/internal/artboard/poster.go; web/lib/orafo/poster-export.ts; web/components/canvas/poster-editor.tsx | DONE_WITH_CONCERNS；未提交 | ~22000 |
+
+## Session: 2026-10-15 14:22
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 14:27 | R1·M2 Task 8：图文卡局部重绘走 image.edit 与现有 imageEdit 运行 | web/lib/orafo/production.ts; web/components/canvas/poster-repaint.tsx; web/components/workbench.tsx | DONE；未提交 | ~18000 |
+| 14:53 | R1·M2 Task 8 修复：局部重绘改发封闭准入请求，服务端拒绝时不再提示已开始 | web/lib/orafo/runtime.ts; web/lib/orafo/production.ts | vitest 27、tsc 通过；未调用真实模型；未提交 | ~8000 |
+
+## Session: 2026-10-15 14:28
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-15 14:49
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 15:11 | Created docs/superpowers/specs/2026-10-15-orafo-strategic-vision.md | — | ~4049 |
+| 15:32 | Created docs/superpowers/specs/2026-10-15-long-form-content-strategy.md | — | ~4228 |
+
+## Session: 2026-10-15 15:46
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 15:46 | Created docs/superpowers/specs/2026-10-15-libtv-inspired-design-spec.md | — | ~9852 |
+| 15:50 | 设计稿补记 Q11：生成失败或取消后无可用结果，原数返还积分，同一笔只还一次 | docs/superpowers/specs/2026-10-13-orafo-v1-design.md | 已写入，未实现 | ~4000 |
+| 15:55 | Q11 改为按一项返还：一张图、一段视频、一句配音或一次文本，失败项原数退，成功项不退 | docs/superpowers/specs/2026-10-13-orafo-v1-design.md | 已写入，未实现 | ~2500 |
+
+## Session: 2026-10-15 15:54
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 15:54 | R1·M2 完成：图文方案、编辑、尺寸、局部重绘和端到端；导出仍因缺少画板配置没有文件 | e2e/m2-poster.spec.ts; .superpowers/sdd/2026-10-15-r1-m2-poster/progress.md | Approved；未提交 | ~6000 |
+
+## Session: 2026-10-15 16:25
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+| 16:42 | 剧本文档与三模式对话完成，普通 Go 文本与持久化/章节/迟到保护；234 Vitest+12脚本测试+3 E2E通过，真实模型0；5173新编译启动并建本机账号，8089源502导致示例未迁入；与另一会话M3分工 | web/components/canvas/script-editor.*, web/lib/orafo/script-*, e2e/script-editor.spec.ts | 完成编辑器；示例迁移外部停点 | ~16000 |
+| 16:58 | M3 Task 3：视频 4×4 秒、故事按时长建空分镜，首页时长只在视频和设计/故事 | web/lib/studio.ts, web/lib/orafo/store.ts, web/components/studio-home.tsx, web/app/page.tsx | 红 3 失败 / 绿 13 通过；tsc 0；未提交 | ~8000 |
+
+| 17:15 | 实查两份LibTV公开回放，整理同一项目从计划/锚点到25段合成303秒的流程、节点、页面和交互；保存研究文档、观察JSON与11张JPEG截图，不改业务代码 | docs/design/2026-10-15-libtv-creation-workflow-study.md, evidence/liblib-share-analysis-20261015 | 研究完成；现有R1排期不变 | ~12000 |
+
+## Session: 2026-10-15 17:18
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 17:25 | 写出处处可用的 AI 辅助方案：项目内一条对话，回答/改字/发起已有制作/定位四类动作，分阶段接画布、剧本、首页、图文、候选和时间线 | docs/design/2026-10-15-ai-assist-everywhere.md | 只写设计；未改排期与业务代码 | ~4500 |
+| 17:32 | 按用户要求把助手改成右下角可收起的小拍，能打开功能并执行已登记的网页操作 | docs/design/2026-10-15-ai-assist-everywhere.md | 修订设计；未改业务代码 | ~4000 |
+| 17:32 | M3 Task 4：文本方案只把画面描述写上空白分镜；台词与说话人未落库 | web/lib/orafo/film.ts, web/lib/orafo/film-run.ts, web/app/page.tsx, backend/internal/harness/text_draft.go, scripts/mock-providers.mjs | 红 4+1+1 / 绿 vitest 30、go 1、mock 8；未提交 | ~9000 |
+
+## Session: 2026-10-15 17:33
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+| 17:49 | 落地LibTV参考工作台、节点助手审阅采用与真实素材视图，保留M3并行边界 | workbench; workspace-*; canvas-assistant; script-content | build/313unit/20e2e通过，旧M3镜头数断言待同步；5173已起，未提交 | ~23k |
+| 17:55 | M3 Task 5：分镜出图改用已采用的角色图和场景图，最多 3 张 | web/lib/orafo/production.ts, web/lib/orafo/production.test.ts | 红 6 失败 / 绿 27 通过；未提交 | ~6000 |
+| 18:15 | M3 Task 6：核对首帧视频正文，adaptive 在普通创建路径上会被拒绝 | .superpowers/sdd/2026-10-15-r1-m3-film/task-6-report.md | 停在客户端改动之前；未改产品代码 | ~4000 |
+
+| 18:42 | 用户“开搞”后接入右下角小拍首批，独立页面动作与文字差异/Q7图片、剧本单右栏、真实回执/来源冻结/停止保护 | assistant/xiaopai*; xiaopai-{protocol,planner}*; page/workbench; e2e/xiaopai | build/499unit/11新e2e及专项2通过，旧工作台5/剧本3分轮通过；真实模型0，旧studio镜数断言仍未同步；未提交 | ~32k |
+
+| 19:00 | 默认开发账户续登与LibTV严格验收，补讨论/前后镜、文字任务刷新恢复、真实来源、鼠标Portal和启动/生产布局修复 | dev-auth/http/auth-gate; dev-session; workbench; workspace-*; script-*; e2e; feature-audit | build/26Node/499Vitest/13独立浏览器通过，完整npm test旧M3镜头断言仍失败；无真实模型、未提交 | ~40k |
+| 19:18 | M3 Task 8：镜头台词写入 notes，配音只发该镜一句 | runtime.ts; mapping/diff/rebase; canvas-composer; workbench; page | 81 项测试与 tsc 通过；未调模型、未开界面、未提交 | ~8000 |
+| 19:50 | M3 Task 9：采用一句配音后写一条字幕，改字只发 caption.upsert | caption.ts; production; store; canvas-composer; workbench | 纯函数先红后绿，相关 42 项与 tsc 通过；未调模型、未开界面、未提交 | ~9000 |
+| 21:26 | M3 Task 11：导出前检查缺首帧、缺配音、字幕越界；成片渲染未接上 | film-export.ts; film-timeline; task-11-report.md | 检查 5 项与 tsc 通过；未提交、未打渲染 | ~8000 |
+| 21:52 | M3 Task 12：时间线上只换一处候选，clip.replaceTake 按 1/1 入点映射 | replace-take.ts; film-timeline; production; store | 先红后绿，3 项与 tsc 通过；未提交、未开界面 | ~9000 |
+| 22:13 | M3 Task 13：故事 30 秒端到端，六镜可改台词，静帧不打视频 | e2e/m3-film.spec.ts; task-13-report.md | Playwright 1 通过；文本 1、出图 1、视频 0；未改产品代码、未提交 | ~5000 |
+| 22:20 | M3 短片收完：端到端通过，两处停机保持 | progress.md; STATUS.md | 审阅通过；未提交 | ~2000 |
+| 09:44 | 系统进化方案整合现有主规格、Q11与最新M2/M3/小拍边界，完成架构和产品交叉审查 | docs/design/2026-10-16-system-evolution-plan.md; STATUS.md | 明确六个近期工作包、R1至R6映射、复用现有契约及十次连续创作验证；中文检查与全部本地链接通过；无业务改动/真实模型/提交 | ~18000 |
+
+## Session: 2026-10-16 10:05
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+| 10:06 | 小拍接选中文字层，严格差异入本地草稿、旧源失效和实际侧栏避让，M3不动 | xiaopai*, poster-editor, poster-text-editor*, Workbench薄接入, design §16 | 190单测+26 Node+新4项浏览器及避让复验通过，build通过；旧回归10/11有并行mock污染，全量另存参考图/镜数失败 | ~24000 |
+
+| 10:44 | 小拍接当前尺寸排版样式与背景，真实前后预览/字段保留/原子草稿，M3不动 | poster-layout-*, xiaopai*, poster-editor, design §17, e2e/xiaopai-poster-layout | Node26+Vitest856+浏览器7与显示专项1通过，build过；完整npm仍旧镜数断言失败，真实模型0，未提交 | ~22000 |
+
+| 11:24 | 系统进化首批来源与用量基础完成 | gateway; mapping/workspace-assets/provenance-source; usage/OpenAPI/runtime/model-status; evolution docs/e2e | Node26、Vitest880、DB3、HTTP2、gateway、构建、浏览器3及设置视口复验1通过；npm test仍旧6!==3，真实模型0，未提交 | ~22000 |
+| 11:34 | 首页加上继续上次工作，只列未完成图片项目 | resume-work.ts, production.ts, studio-home.tsx, page.tsx | resume-work 6 项通过，tsc 通过，未提交 | ~8000 |
+| 11:45 | 修复继续上次工作：每次回首页读一次，失败可重试，空标签会清掉 | web/app/page.tsx | resume-work 6 项通过，tsc 通过，未提交 | ~5000 |
+
+## Session: 2026-10-16 11:46
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 11:50 | 系统进化第二批：普通目标版本依据、候选手改提示及失败调用摘要 | harness/target_snapshot/run_evidence; gateway/execution; worker; generation-source/progress; evolution docs/e2e | Node26+Vitest919+DB3+HTTP2+gateway+构建通过，浏览器新2及回归3通过；mock6/真实0，旧npm镜数失败保留，未提交 | ~26000 |
+
+## Session: 2026-10-16 13:35
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 13:36 | 对齐设计文档与已开发页面，长期规格不改 | 画布深设计文首、进化方案、功能对照、小拍§2、流程设计切片 | 文档状态与 M2/M3/小拍/进化两批一致，未改业务代码，未提交 | ~8000 |
+| 14:05 | 按 LibTV 参考稿把默认工作台改成宽对话加素材，工作流改为浮窗画布 | workbench, workspace-assistant/assets/shell, node-prompt, e2e 入口 | 类型检查通过；5173 未启动，浏览器未复验，未提交 | ~18000 |
+
+## Session: 2026-10-16 13:54
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-16 14:04
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 14:10 | 设计可更新 API 价目与 105/110/120 积分倍率，五档月会员及图视频换算 | docs/design/2026-10-16-pricing-credits-membership.md | 设计成稿，未改业务代码 | ~8000 |
+| 14:05 | 整理报价用功能清单，价格留空，停住项单列 | docs/ORAFO-功能清单-报价.md | P1–P12 可勾选；导出、首帧视频、成片不并进已完成包 | ~8000 |
+| 15:25 | 报价清单续写 P7–P13 制作工具明细 | docs/ORAFO-功能清单-报价.md | 商品、拉片、漫画、课程、专业剪辑和画布底座拆到单行；已有切片不重复计 | ~6000 |
+| 15:43 | 报价清单补上已接工作台，并写出三档范围 | docs/ORAFO-功能清单-报价.md | 故事板/锚点/记录/项目备份单列；方案甲不含导出文件、首帧视频和 MP4 | ~4000 |
+| 16:08 | 报价清单另列积分会员与获客页 | docs/ORAFO-功能清单-报价.md | P14、P15 不进甲乙丙；售价不抄进开发报价 | ~4000 |
+
+## Session: 2026-10-16 14:20
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-16 14:31
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-16 14:36
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-16 14:37
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 14:41 | 语音输入接到千问 qwen3-asr-flash | gateway/dictation.go, httpapi/dictation.go, web/components/voice-input.tsx | 开发档 API 已重启，未做真实麦克风识别 | ~8000 |
+| 14:50 | 给同事打 Windows 远程访问 L2 的安装包 | Desktop/L2-Windows远程访问.zip | 新隧道 10.88.0.3 已登记，4173/18090/22 实测可通 | ~6000 |
+| 15:20 | 创作菜单在手机上改到输入条下方，窄屏提示上移 | creation-mode-menu.tsx, workspace-shell.css | Edge 390/768/1024 菜单都在屏内，剧本编辑器输入 16px，未新建作品 | ~4000 |
+| 15:45 | 项目列表失败不再显示成还没有项目 | web/lib/orafo/project-list-state.ts, web/app/page.tsx | 读取中、失败、空列表、搜索无结果分开；失败提示不带原始错误 | ~5000 |
+
+## Session: 2026-10-16 15:44
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-16 15:50
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 15:50 | 一句话原创剧本与分镜方案同时开写 | web/app/page.tsx, web/components/workbench.tsx | Edge 390 编辑器 1.9 秒打开，剧本与分镜都已提交；32 秒时正文仍是原句 | ~8000 |
+
+## Session: 2026-10-16 15:53
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 16:07 | 短剧保持原名，时间线单独落地校验 | film-timeline.tsx, film-export.ts, workspace-shell.css, e2e/film-check.spec.ts | 校验列出缺首帧并可定位；对话不再挡住时间线；成片仍不渲染 | ~4000 |
+| 16:05 | 参数台：运维、监控、日志和参数执行预览 | web/components/platform-console.tsx, web/lib/orafo/platform-console.ts | 单测 6 项与类型通过；开发档 1440/390 看过，查询原任务并打开项目，未提交生成 | ~12000 |
+
+## Session: 2026-10-16 16:21
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 16:40 | 把当天口头需求收成一份说明，并改掉报价与获客文档里的过时状态 | docs/design/2026-10-16-requirements.md; ORAFO-功能清单-报价.md; 画布深设计文首; 获客设计; 价目; v1 规格 | 需求入口、分流和完成状态对齐；未改业务代码、未提交 | ~12000 |
+| 17:24 | 对照 LibTV 原图收紧桌面故事板顶栏位置，实机检查 1440px | workspace-shell.css; libtv-workflow-redesign.md; STATUS.md | 保持 64.8/35.2 主区和素材面板，切换组移到项目栏旁；未触发生成、未提交 | ~1800 |
+| 17:26 | 将 LibTV 显示切换放到项目栏旁，并保留平板故事板第二行 | workspace-shell.css; 2026-10-16-libtv-workflow-redesign.md; .wolf | 1440 桌面与 1024 平板已目视；宽高断点隔离，没有业务 API 写入 | ~900 |
+| 17:51 | 保存和创建失败改为只显示安全中文或固定下一步 | web/lib/orafo/shown-error.ts; sync.ts; web/app/page.tsx | shown-error 与 sync 测试通过，tsc 通过；未提交 | ~4000 |
+
+## Session: 2026-10-17 11:21
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-17 13:46
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-17 14:04
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-17 14:06
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 14:20 | 首页创作框控件拆到输入区底部左右两侧 | web/components/studio-home.tsx, web/app/globals.css | 1440/1100/900 同一行左右分开；768/390 右侧换行不溢出；菜单和输入可用 | ~8k |
+
+## Session: 2026-10-17 17:11
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-17 17:17
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 17:32 | 按截图接入新空画布初始态及视图/草稿保存，修正手机工具条和滚动避让 | workbench.tsx, canvas-start.*, workspace-assistant.tsx, studio.ts, store.ts, script-content.ts | 构建与130项测试通过；7宽度、真实入口/刷新/技能往返已核验，4个隔离项目运行0，未提交 | ~24k |
+
+## Session: 2026-10-17 17:36
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 17:42 | 画布隐藏常驻小拍，工作流对话和重开入口固定右下并避让时间线，保留空态全高栏 | xiaopai.tsx; workspace-shell.css; workspace-assistant.tsx/css; node-prompt.tsx | build与六尺寸浏览器检查通过，未提交 | ~8000 |
+
+## Session: 2026-10-17 17:42
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 17:55 | 故事板素材改为右侧就地预览，对话列宽和文稿卡对齐 libtv | workspace-assets.tsx/css, workspace-shell.css, workspace-assistant.tsx/css, workbench.tsx | 5173 上 1440/1024/2543 比例符合，预览无弹窗，未提交 | ~12k |
+
+## Session: 2026-10-17 00:43
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-17 00:44
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-17 00:47
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-18 00:47
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 00:47 | 去掉空白画布新对话第四条「批量创建分镜」 | web/components/canvas/workspace-assistant.tsx | 起始建议剩三条 | ~2k |
+| 01:20 | 工作流点阵跟着鼠标做重力波浪，离开后复原 | canvas-dot-field.tsx, dot-field.ts, workbench.tsx | 单测 6 过；Edge 上近处变、远处不变、离开后 3268 点全部复原 | ~18k |
+| 00:57 | 空白画布对话增加右下角手机式卡片形态 | workspace-assistant.tsx, workbench.tsx, canvas-start.css | 标题栏可切换，默认仍是整栏 | ~6k |
+| 01:09 | 按对照图改成侧栏与圆角浮窗 | workspace-assistant.tsx, workbench.tsx, canvas-start.css, workspace-shell.css | 方框按钮切换，空白画布默认侧栏 | ~4k |
+
+## Session: 2026-10-17 00:51
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-17 00:56
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-17 01:13
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 01:32 | 图片视频音频右侧创作框按类型切换，并记录 2026-10-18 模型目录 | web/components/canvas/media-studio.tsx, backend/internal/gateway/model_catalog.go | 目录测试与前端类型通过，未做浏览器点验 | ~8000 |
+
+## Session: 2026-10-17 01:34
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-17 01:34
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-17 01:40
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-17 01:40
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-18 01:13
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 01:40 | 工作流画布左下角弹出资产管理 | web/components/canvas/canvas-asset-drawer.tsx, workbench.tsx | 画布/资产分栏，1440 与 390 点过 | ~8k |
+
+## Session: 2026-10-17 01:46
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-17 01:50
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 02:05 | 画布接上快捷键面板、本画布生成历史和项目角色造型 | web/lib/orafo/canvas-shortcuts.ts, web/components/canvas/canvas-utility-panels.tsx, web/components/workbench.tsx | 单测与类型通过，未做浏览器点验 | ~800 |
+| 02:40 | 会员五档和加油包改成各自的标记与卡片 | web/components/billing-marks.tsx, billing-center.tsx, billing-center.css, personal-center.tsx | 类型通过，账单浏览器 1 项通过，1440/390/320 无横溢出 | ~18000 |
+
+## Session: 2026-10-17 02:19
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-17 02:21
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-17 02:21
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-17 02:24
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-17 02:26
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-17 02:27
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 02:30 | 小拍视觉精修，收紧欢迎区并修复空会话滚动，头像表情/快捷卡/输入/手机触控优化 | web/components/assistant/xiaopai*; evidence/xiaopai-design-20261018/ | 构建和242项测试通过，Chrome1440/390/320与快捷导航/草稿/Esc/长输入通过，未提交 | ~14000 |
+
+## Session: 2026-10-18 02:28
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 03:10 | 把模块进度收成一份对照，并改掉仍在指引开发的过时状态 | docs/design/2026-10-18-progress.md; README; 报价清单; 需求与画布对照 | R1 未收尾写清楚，三条停机和 R2–R6 关闭保持，未改业务代码，未提交 | ~8000 |
+| 02:40 | 设置页可以开关 Hooks，时机对齐 Claude Code，场合对齐 Claude Desktop | web/lib/orafo/agent-hooks.ts; web/components/hooks-settings.tsx; web/app/page.tsx | 10 项可启用，23 项只展示，单测通过，未开浏览器 | ~4000 |
+| 02:50 | 把密钥、成员邀请和创作动态接到已有接口 | web/lib/orafo/account-access.ts; web/components/account-access.tsx; web/components/invite-accept.tsx; web/components/activity-notices.tsx | 单测和类型通过，开发档看过四个界面，未签发密钥，未提交 | ~12000 |
+| 02:50 | 补上分镜画面与台词分开、引用编号、剧本分步写栏目，以及 Ctrl+S 真保存 | web/lib/orafo/node-studio.ts; web/components/canvas/node-prompt.tsx; web/lib/orafo/script-assistant.ts; web/components/workbench.tsx | 相关单测 142 项和类型检查通过，未开浏览器 | ~12000 |
+
+## Session: 2026-10-18 12:50
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-18 12:53
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-18 12:58
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-18 13:05
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-18 13:08
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-18 13:08
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 13:16 | 按参考图落地历史对话弹层、归档恢复、持久化及复制导入映射；修复重开焦点，实看桌面和触控390/320 | conversation-history、workspace-assistant、workbench、store、projects、studio、script-content、e2e及进度文档 | 构建通过，1048单测通过，浏览器2+1项通过，测试服务已关；未提交 | ~25k |
+
+## Session: 2026-10-18 13:25
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+| 13:27 | 按三图落地画布初始故事板、收起工作流与右下浮窗，保草稿；修菜单事件坐标与手机工具栏遮挡 | workbench / canvas-start / workspace-assistant / canvas-chrome / node-prompt / e2e | build+122单测+四尺寸浏览器4/4；零生成；证据 canvas-initial-20261018/final；未提交 | ~35k |
+| 13:30 | 按TV Director参考图加全局设置；接通浏览器通知/声音，未接自动生成与积分预算置灰，补快速任务/配音通知及隔离验收 | director-settings、use-director-notifications、workspace-assistant、workbench、e2e及进度文档 | 构建通过，1075单测通过，冻结生产+8791独立测试3/3，生成请求0；复用服务保留，未提交 | ~18k |
+
+## Session: 2026-10-18 13:31
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 13:35 | 对照页面和接口，在 localhost:5173 点过首页到邀请页 | page、sidebar、billing、workbench、account-access、server origins | 读接口通；素材入口和 [::1] 登录、画布 JSON 导出三处名不副实；未改数据 | ~20k |
+| 13:35 | 全量平台CLI与MCP/Node客户端，551操作目录；50单测与独立mock生成闭环1/1；修旧studio测试入口并补文档 | packages/cli、scripts/update-cli-catalog.mjs、package*、README、progress、studio/test-studio | npm test全通过，类型/构建/目录/打包通过；未发布未提交，保留共享服务 | ~25k |
+
+## Session: 2026-10-18 13:39
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+| 13:39 | 按参考图重做快捷键非模态浮层、四栏/键帽/手势，修外点焦点与Radix冒泡 | canvas-utility-panels、canvas-shortcuts、workbench、e2e/canvas-shortcuts | 构建/类型、4单测、5尺寸浏览器通过；0生成；未提交 | ~19k |
+
+## Session: 2026-10-18 13:41
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+| 13:56 | 按参考重做历史/角色素材窗及密度滑条，新建5主题教程，修320输入/对话遮工具条 | generation-history、character-look、canvas-tutorial、chrome、workbench、node-prompt、workspace-shell、e2e/canvas-library | 构建/类型、23单测、4尺寸浏览器通过56.5秒；0生成，未提交 | ~28k |
+
+| 13:59 | 个人智能体v1调研与实现，个人偏好/显式记忆/CAS/任务原runID与回执；6项真实隔离API浏览器验收，dev API已升级 | web/components/assistant; web/lib/orafo/personal-agent*; backend/*/personal_agent*; docs/design/2026-10-18-personal-agent.md | build/Go专项/npm全量/浏览器6项通过；无真实付费，临时服务清理，未提交 | ~24000 |
+
+## Session: 2026-10-18 14:23
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-18 14:24
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-18 14:27
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+| 14:28 | 按用户纠正将快捷键放大至原图1440×546比例，重排字号/键帽/四栏留白并去footer | canvas-utility-panels、e2e/canvas-shortcuts | 构建/类型与6尺寸浏览器通过；同尺度视觉复核通过，未提交 | ~8k |
+| 14:32 | 去掉视频等创作对话框里的矩形输入框，文字铺满对话框 | web/components/canvas/media-studio.css | 无边框，空对话时文字区约 490px；未在运行中的应用里点过 | ~4k |
+| 14:55 | 去掉剧本对话、描述栏、工作流助手和个人智能体对话框的内层输入卡片 | script-editor.css、workspace-shell.css、workspace-assistant.css、personal-agent-workspace.css | 四处边框和圆角为 0；故事板、起始页、小拍和表单字段保留 | ~6k |
+| 14:42 | 工作流侧栏对话铺满右侧，顶栏预览导出留在左侧画布 | workspace-shell.css、canvas-start.css | 1440 浏览器通过并实看截图；未提交 | ~6k |
+| 15:36 | 推翻个人智能体v1，重做私有续聊/语义记忆/审批图片子Run与原回执恢复；复核事务、撤回与只读key权限 | personal runtime/data、workspace/xiaopai、复验脚本与重做说明 | 真实五流程5/5+图片增量1/1，当前web1236通过；Harness整包6项无关失败如实留档，独立服务全清理，未提交 | ~70k |
+
+## Session: 2026-10-18 17:08
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+| 17:17 | 完成Manus2.0官方研究、现有Go沙箱/Agent审计及隔离执行/恢复/产物验证/创作闭环设计，有限协议模型与静态检查通过 | docs/design/2026-10-18-sandbox-agent/; .wolf/STATUS.md | 仅设计，未接业务沙箱/未付费/未提交 | ~18000 |
+
+| 19:16 | S0–S3真实runsc沙箱接入个人智能体、报告只读工具、来源事务fence/撤回竞态与意图误授权修复，实际链/隔离/故障恢复/CLI/UI验收 | backend sandbox/harness/workflows/migration085、web sandbox、deploy/sandbox、scripts、验收报告 | 冻结Go1639top/3614含子例pass+37条件skip，后续25top138pass同源bin再实链；Web1485/53专项、runsc整包12/真实集成3；TEXT共9且自由解释partial，未作Manus胜出；临时四容器已清/本机复核环境保留，未提交 | 未计 |
+
+| 19:28 | 修复个人智能体原6失败，完整模块+最终Harness/规范/存储复验，额外修私有游标/SessionID与UI接线；独立重算及清理复核通过 | docs/testing/2026-10-18-personal-agent-reacceptance.md; evidence/personal-agent-reacceptance-20261018/verification-summary.json | 1653top/1972sub PASS，0未解决FAIL，Go14与CLI4条件skip；5浏览器/构建通过，原full exit1保留，专用环境已清、2依赖链接因自动审批拒删保留；无付费/提交 | 未计 |
+
+## Session: 2026-10-18 19:31
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-18 19:31
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+| 21:48 | 修复沙箱审查四项：取消后已发布报告可打开、英文意图整词、素材分页与项目内授权、像素预算与guest对齐 | sandbox-inspection.ts/tsx、sandbox_repository/personal/activities、sandbox types | 前端23项与Go意图/宽画面/个人检查/真实PG分页通过；未提交 | 未计 |
+| 22:15 | 输出tmpfs改到watchdog就绪后再挂载 | backend/internal/sandbox/runsc_linux.go | Linux交叉编译通过；真实runsc未再跑 | 未计 |
+| 21:55 | 接通生成积分冻结、失败退回和工作区调用限额 | billing_meter.go、pricelist、billing_gate.go、dictation.go、transcription/workflow.go、086_billing_meter.sql | 价目与账本测试通过；未提交 | 未计 |
+
+## Session: 2026-10-18 21:59
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-18 22:01
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-18 22:30
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-18 22:32
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-18 22:32
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-18 22:33
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 23:55 | 会员档位权限按确认表接入准入和会员页 | backend/internal/data/membership_capacity.go, web/components/billing-center.tsx | data/httpapi/sandbox 测试通过，会员页浏览器用例通过 | ~9000 |
+| 22:55 | 工作流画布选择、拖动吸附和连线反馈 | web/components/workbench.tsx; web/lib/studio.ts; docs/design/2026-10-18-canvas-interaction.md | 单测与 tsc 通过，未做浏览器点击 | ~8000 |
+
+## Session: 2026-10-18 23:21
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-18 23:21
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-18 23:26
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-18 23:26
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-18 23:28
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-18 23:43
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-18 23:43
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-18 23:43
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-18 23:50
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 00:02 | 制作模块增加表情包和字体，图文可放入符号并切换无衬线或衬线 | web/components/studio-modules.tsx, poster-editor.tsx, web/lib/orafo/studio-packs.ts | 相关单测104通过，未做浏览器点击，未提交 | ~8000 |
+| 00:15 | 整理当天需求台账，进度和报价改为扣分与档位已接线，画布添加节点复用同一套表情和字体 | docs/design/2026-10-18-requirements.md, docs/design/2026-10-18-progress.md, web/lib/orafo/board-modules.ts | 单测通过，未做浏览器点击，未提交 | ~12000 |
+| 00:25 | 视频和图片节点改成空卡尝试列表，添加菜单按 LibTV 补齐 | web/components/canvas/canvas-node.tsx, canvas-chrome.tsx, node-prompt.tsx, node-look.css | 画面规格单测 8 通过，未做浏览器点击，未提交 | ~14000 |
+| 00:15 | 节点底栏按参考图接上模型、画幅张数、配方、摄像机语言、运镜和项目风格 | web/components/canvas/node-look.tsx, node-prompt.tsx, web/lib/orafo/node-look.ts | 单测11通过，tsc通过，未做浏览器点击，未提交 | ~18000 |
+| 00:20 | 按 LibTV 做热门模板墙和 3D 导演台，片场可摆素模机位并截站位参考 | web/components/director, web/lib/orafo/director-stage.ts, studio-home.tsx | 单测5通过，1440预览看过模板和双人肩后，未提交 | ~14000 |
+
+## Session: 2026-10-19 00:40
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 00:40 | 社区人气值按真实点赞、有效阅读和写成自己的内容计算，广场增加人气排序 | backend/internal/community/popularity.go, backend/internal/data/community_popularity.go, web/components/community/community-app.tsx | 社区单测与 web 类型检查通过，未点登录后的广场，未提交 | ~18000 |
+| 00:40 | 个人助手每轮先编译工作细节单，出图和检查服从这张单 | docs/design/2026-10-19-agent-work-details.md, backend/internal/harness/work_details.go, web/lib/orafo/work-details.ts | Go 专项与前端 20 例通过，未点浏览器，未提交 | ~18000 |
+
+## Session: 2026-10-18 00:14
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-18 00:14
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-19 09:25
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-19 09:26
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-19 09:29
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-19 09:40
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-19 09:49
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:20 | 生成被拒绝时结算尝试，在途名额和支付回调不再互相占锁 | backend/internal/harness/activities.go, billing_gate.go, backend/internal/data/billing_meter.go, billing.go | 三项 PostgreSQL 测试通过，未重启本机服务，未提交 | ~12000 |
+
+## Session: 2026-10-19 10:50
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-19 10:58
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 11:05 | 梳理功能点与开发进度，写成当前阅读入口 | docs/design/2026-10-19-features-and-progress.md, README.md, docs/design/2026-10-18-progress.md, docs/ORAFO-功能清单-报价.md | 文档已写，未提交 | ~18000 |
+| 11:20 | 功能进度文档按对象、生成链路和验收重写 | docs/design/2026-10-19-features-and-progress.md, docs/design/ORAFO-画布与制作工具深设计.md | 用户指出第一版太浅，已重写，未提交 | ~22000 |
+| 11:35 | 生成按钮和确认框接上与冻结相同的价目报价 | backend/internal/harness/quote_preview.go, backend/internal/httpapi/billing_quote.go, web/lib/orafo/generation-quote.ts, web/components/canvas | 报价单测、类型检查和 OpenAPI 路由一致通过，未做登录后点击，未提交 | ~28000 |
+
+## Session: 2026-10-19 10:59
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 11:03 | Edited web/lib/studio.ts | modified facingAnchors() | ~231 |
+| 11:04 | Edited web/lib/studio.ts | modified canLinkNodes() | ~23 |
+| 11:04 | Edited web/lib/studio.ts | modified canLinkNodes() | ~23 |
+| 11:05 | Edited web/lib/studio.ts | added 2 condition(s) | ~813 |
+| 11:05 | Edited web/components/workbench.tsx | 1→4 lines | ~130 |
+| 11:06 | Edited web/components/workbench.tsx | inline fix | ~195 |
+| 11:07 | Edited web/components/workbench.tsx | nodeAnchor() → facingAnchors() | ~247 |
+| 11:08 | Edited web/components/canvas/workspace-shell.css | 2→4 lines | ~90 |
+| 11:08 | Edited web/components/canvas/canvas-node.tsx | inline fix | ~64 |
+| 11:08 | Edited web/components/canvas/canvas-node.tsx | CSS: cardId | ~50 |
+| 11:09 | Edited web/components/canvas/canvas-node.tsx | added 4 condition(s) | ~300 |
+| 11:10 | Edited web/components/canvas/canvas-node.tsx | added optional chaining | ~175 |
+| 11:10 | Edited web/components/canvas/canvas-node.tsx | modified if() | ~152 |
+| 11:10 | Edited web/components/canvas/canvas-node.tsx | 1→3 lines | ~47 |
+| 11:10 | Edited web/components/canvas/canvas-node.tsx | added 1 condition(s) | ~70 |
+| 11:11 | Edited web/components/workbench.tsx | added 3 condition(s) | ~219 |
+| 11:12 | Edited web/components/canvas/canvas-node.tsx | modified if() | ~70 |
+| 11:12 | Edited web/components/canvas/canvas-chrome.tsx | modified CanvasSelectionBar() | ~540 |
+| 11:25 | 补齐社区 OpenAPI 与 CLI 离线目录，MCP 发现按 nextOffset 翻页 | backend/internal/httpapi/community_openapi.go、backend/openapi.json、packages/cli | 634 操作与路由一致，CLI 163 通过/4 跳过，未提交 | ~18k |
+| 11:14 | Edited web/components/canvas/canvas-chrome.tsx | inline fix | ~110 |
+| 11:14 | Edited web/components/workbench.tsx | CSS: next, edge, axis | ~353 |
+| 11:15 | Edited web/components/workbench.tsx | 2→4 lines | ~49 |
+| 11:15 | Edited web/components/workbench.tsx | inline fix | ~55 |
+| 11:15 | Edited web/components/workbench.tsx | expanded (+8 lines) | ~104 |
+| 11:15 | Edited web/components/canvas/workspace-shell.css | modified not() | ~442 |
+
+## Session: 2026-10-19 11:18
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 11:45 | 工程表归入文档/历史/运行等平面，迁移校验不一致即停，本机部署先检查再启动 | backend/internal/data/document_catalog.go、migration_ledger.go、store.go、deploy/README.md、scripts/check-deploy.mjs | 目录测试与临时库校验通过，部署检查 3 项通过，未提交 | ~12k |
+| 11:29 | Edited web/components/canvas/canvas-node.tsx | 6→6 lines | ~142 |
+| 11:35 | Created web/lib/canvas-arrange.test.ts | — | ~1106 |
+| 11:36 | Edited web/lib/canvas-arrange.test.ts | 10→10 lines | ~166 |
+| 11:39 | Edited web/components/workbench.tsx | added error handling | ~392 |
+| 11:39 | Edited web/components/workbench.tsx | modified abortNodeDrag() | ~114 |
+| 11:40 | Edited web/components/workbench.tsx | added 1 condition(s) | ~111 |
+| 11:44 | Created web/components/canvas/canvas-finder.tsx | — | ~1256 |
+| 11:45 | Created web/components/canvas/canvas-finder.css | — | ~790 |
+| 11:45 | Edited web/components/workbench.tsx | added 1 import(s) | ~74 |
+| 11:45 | Edited web/components/workbench.tsx | 1→2 lines | ~35 |
+| 11:46 | Edited web/components/workbench.tsx | 6→5 lines | ~53 |
+| 11:46 | Edited web/components/workbench.tsx | 1→2 lines | ~72 |
+
+## Session: 2026-10-19 11:47
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 11:49 | Edited web/components/canvas/canvas-node.tsx | 4→4 lines | ~65 |
+| 11:49 | Created docs/design/2026-10-19-canvas-review.md | — | ~904 |
+
+## Session: 2026-10-19 13:57
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-19 14:03
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 14:20 | 首页热门模板改成灵感现场同款卡片 | web/components/director/hot-templates.tsx, hot-templates.css | 封面在上、标题和一行说明在下；1440/1024/390 对照预览看过，导演台单测 5 通过，未点登录后的首页 | ~4k |
+
+## Session: 2026-10-19 14:20
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 14:31 | 自绘图标原始 SVG 按日期收进一处 | docs/design/icons/ | 58 张，含 10-15 小拍提案与 10-19 当前稿；预览 index.html；未改界面绘制 | ~6k |
+
+## Session: 2026-10-19 14:15
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 14:32 | 工作流点阵改成无序粒子冲击 | web/lib/orafo/dot-field.ts, web/components/canvas/canvas-dot-field.tsx | 划过时各点散开再回格；单测 3 过；重放画面是散点不是圆环；未在工作流页面亲手划鼠标 | ~12k |
+
+## Session: 2026-10-19 14:36
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 14:42 | Edited web/components/canvas/node-prompt.tsx | added 3 condition(s) | ~1902 |
+
+## Session: 2026-10-19 14:48
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-19 14:51
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 14:51 | Edited web/components/canvas/node-prompt.tsx | reduced (-7 lines) | ~84 |
+| 14:51 | Edited web/components/canvas/node-prompt.tsx | 21→25 lines | ~345 |
+| 14:51 | Edited web/components/canvas/node-prompt.tsx | inline fix | ~42 |
+| 14:52 | Edited web/components/workbench.tsx | CSS: card, poster | ~227 |
+| 14:52 | Edited web/components/workbench.tsx | 6→2 lines | ~69 |
+| 14:52 | Edited web/components/workbench.tsx | added optional chaining | ~74 |
+| 14:56 | Edited web/lib/studio.ts | modified distributeSelection() | ~382 |
+| 14:56 | Edited web/lib/canvas-arrange.test.ts | added optional chaining | ~457 |
+| 14:58 | Edited web/lib/canvas-arrange.test.ts | modified for() | ~493 |
+| 14:59 | Edited web/components/canvas/canvas-node.tsx | added optional chaining | ~118 |
+
+## Session: 2026-10-19 15:08
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-19 15:29
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-19 15:43
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 15:51 | 接入 Wan 3.0、Seedance 2.5/2.0、Vidu Q4 视频协议，价目升到 api-cost-2026-10-19。Prime 与 Vidu 无分档刊例，不发送 | backend/internal/gateway/video_providers.go; backend/internal/pricelist/pricelist.go; docs/studio/provider-integrations.md | gateway、pricelist、首帧契约、OpenAPI 与前端报价测试通过 | ~18000 |
+| 15:43 | 按模块整理设计方案阅读入口，并改正会误导的文首 | docs/design/模块设计方案.md | 目录已写，原文件未搬家 | ~8000 |
+| 15:55 | 把方案目录补成一模块一节，含 R2–R6 | docs/design/模块设计方案.md | 旧的合并总表已去掉 | ~6000 |
+
+## Session: 2026-10-19 15:59
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-19 16:08
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-19 16:09
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 16:20 | 写出版本管理目标设计：发行号与作品修订、哈希、价目、迁移分层 | docs/design/2026-10-19-version-management.md, docs/design/模块设计方案.md | 设计落盘，未改运行时代码 | ~8000 |
+| 16:45 | 核对后实现发行身份 0.4.0：VERSION、/health/version、参数台、release:check | VERSION, backend/internal/buildinfo/identity.go, backend/internal/httpapi/server.go, web/lib/orafo/platform-console.ts | Go/CLI/前端测试通过；release:check 因工作区脏而失败；未打标签 | ~12000 |
+| 16:26 | 画布开发日志：先失败测试再实现，一次操作留动作、决定、命令和界面中文 | web/lib/orafo/canvas-log.ts, web/lib/orafo/canvas-log.test.ts, docs/design/2026-10-19-canvas-log.md | 17 项测试通过，页面未接 | ~12000 |
+| 16:50 | 中断运行在工作流关闭后可按原编号继续，未知结果仍只核对 | backend/internal/harness/http.go, web/lib/orafo/production.ts, docs/design/2026-10-19-closed-run-resume.md | 派发专项与前端 66 项通过 | ~14000 |
+
+## Session: 2026-10-19 16:48
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-19 16:50
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 16:50 | 按 frontend-design 收首页、灵感、社区、知识库：无衬线、去掉眉题和箭头、起点各一张图 | web/app/globals.css, studio-home.tsx, page.tsx, community-app.tsx, knowledge-library.tsx | 知识库渲染测试通过；1440 与 390 看过首页，灵感和社区标题已换 | ~8000 |
+| 17:09 | Session end: 49 writes across 10 files (studio.ts, workbench.tsx, workspace-shell.css, canvas-node.tsx, canvas-chrome.tsx) | 1 reads | ~14089 tok |
+
+## Session: 2026-10-19 17:10
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 16:55 | 技能详情改成 LibTV 那种单栏：标题与使用同行，整宽示例，简介对照，Skill 正文 | web/components/skill-detail.tsx, web/app/globals.css, web/lib/studio.ts | 1440 与 390 看过故事短片和电影感短片，相近技能可打开，返回技能库 | ~12000 |
+| 17:20 | 按分享链接和短剧仓库的工序写入 8 个技能，提示词留在 4000 字创建上限内 | web/lib/orafo/replica-skills.ts, web/lib/studio.ts | 技能库 20 条；创作师、分镜提示词、微短剧、角色设定图详情可打开 | ~9000 |
+| 17:12 | 对照两份 LibTV 画布快照，重做空白与制作中 | 画布设计/orafo-canvas.html | 1440 看过故事板/工作流的空白和制作中，未改 web | ~18000 |
+
+## Session: 2026-10-19 17:12
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-19 18:04
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-19 18:05
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 18:25 | 收紧登录突发校验、语音识别权限和素材下载头 | backend/internal/data/auth.go; backend/internal/httpapi/dictation.go; backend/internal/httpapi/server.go | 语音识别测试与登录专项通过；未提交 | ~8000 |
+| 18:35 | 画布生成、引用和日志接到已有路径 | web/components/canvas/node-prompt.tsx; web/components/workbench.tsx | 类型检查无本轮错误；未做登录后点击 | ~12000 |
+
+## Session: 2026-10-20 09:40
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 09:50 | 首页创作工具一排恢复右下角箭头和薄荷绿悬停 | web/components/studio-home.tsx, web/app/globals.css | 1440 与 390 看过这一排，箭头在卡片内 | ~4000 |
+
+## Session: 2026-10-20 09:46
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-20 09:46
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-20 10:03
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:05 | 文本节点不再弹出文生图，图片节点保留文生图，视频节点保留视频生成 | web/lib/orafo/node-studio.ts; web/components/canvas/node-prompt.tsx; web/components/canvas/canvas-node.tsx; web/components/workbench.tsx | node-studio 测试通过；本轮改动无类型错误；未在浏览器点选 | ~8000 |
+| 10:31 | 文本节点改成四条尝试加一条文字输入，去掉参考标记风格 | web/components/canvas/canvas-node.tsx; web/components/canvas/node-prompt.tsx; web/components/workbench.tsx | node-studio 测试通过；未在浏览器点选 | ~5000 |
+| 10:14 | 只读安全与未完成项审计：三层子审计 + 本地实测 | docs/testing/2026-10-20-security-and-gaps-audit.md; .wolf/STATUS.md; .wolf/buglog.json | 三道红闸门（tsc/studio 序列化/CLI 目录）+ 4 条 dev 依赖 high + 4 项中危安全；未改业务代码 | ~40000 |
+| 10:19 | 修掉三道红闸门（tsc 收窄、workbook.typeface 默认、nextShotPosition 固定步长、CLI 目录重生成） | web/components/director/hot-templates.tsx; web/lib/studio.ts; packages/cli; docs/design/2026-10-19-features-and-progress.md; docs/design/模块设计方案.md | typecheck/build/web 1732/npm test 全过；安全项未改 | ~25000 |
+
+## Session: 2026-10-20 10:25
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-20 10:25
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-20 10:25
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-20 10:38
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:40 | 空脚本节点改成脚本生成器三条尝试 | web/components/canvas/canvas-node.tsx, node-prompt.tsx, web/lib/studio.ts | 样式表看过空卡，未在登录项目里点 | ~12000 |
+
+## Session: 2026-10-20 10:54
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 11:01 | 画布节点复制粘贴与批量删除 | web/lib/studio.ts, web/components/workbench.tsx, canvas-node.tsx, canvas-chrome.tsx, canvas-asset-drawer.tsx | 单测与 tsc 通过，未在登录画布上点过 | ~18000 |
+| 11:18 | 删节点后画布变黑 | web/lib/orafo/canvas-start.ts, web/components/workbench.tsx, web/app/globals.css, canvas-node.tsx | 故事卡回到空画布，底栏不再读空分镜；单测与 tsc 通过，未在浏览器点删除 | ~14000 |
+
+## Session: 2026-10-20 11:20
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 11:28 | 文本节点不再误开图画编辑、误上传和误出图 | web/components/workbench.tsx; web/components/canvas/canvas-node.tsx; web/components/canvas/node-prompt.tsx | web tsc 通过；未在浏览器点 | ~6000 |
+
+## Session: 2026-10-20 11:37
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-20 11:44
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 11:46 | 添加节点的音频改成音频卡：空卡音符和音频生视频，底下是 Seed Audio 与语种采样率格式 | web/components/canvas/canvas-node.tsx, node-prompt.tsx, node-look.tsx, web/components/workbench.tsx | 单测与 tsc 通过，未在登录画布上点 | ~18000 |
+| 11:50 | 空白工作流中间五个入口按对照图改位置和胶囊样式 | web/components/canvas/canvas-start.tsx, canvas-start.css | 1440 空白工作流实看，胶囊在正中，浮窗在右侧 | ~12000 |
+| 11:59 | 语音模型走千问配音并在卡上播放，语种写入请求，规格记在节点备注 | web/lib/orafo/runtime.ts, production.ts, node-look.ts, node-prompt.tsx, workbench.tsx | tsc 与相关单测通过，未在登录画布上点 | ~12000 |
+
+## Session: 2026-10-20 12:04
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 12:35 | 接入千问图像 3.0 Pro/3.0 与 MiniMax image-01-live，本机启动 Qwen-Image-2.1-Turbo | backend/internal/gateway/image_providers.go, scripts/local-image.py | 云端模型已进目录和报价；本机权重仍在下载，API 需重启 | ~12000 |
+
+## Session: 2026-10-20 13:53
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-20 14:09
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-20 14:13
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-20 14:15
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 14:20 | 画布左上角改为标志菜单：回主页、全部项目、新建、删除 | canvas-chrome.tsx, page.tsx | 四项点过，删除仍走归档 | ~8k |
+| 14:34 | 模型菜单接上 Lobe Icons 供应商标 | web/public/model-icons, web/lib/orafo/model-icon.ts, node-look.tsx, media-studio.tsx, composer-picks.tsx | 单测与 tsc 通过，未在浏览器点开菜单 | ~14000 |
+
+## Session: 2026-10-20 14:34
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-20 14:50
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-20 14:50
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-20 14:59
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 15:10 | 平台消息：所有者可写上新、下架、折扣、活动 | backend/migrations/091_platform_messages.sql, web/components/platform-messages.tsx | 接口与页面已接，浏览器未点 | ~8000 |
+| 15:08 | 空白工作流五个入口放大成等宽 56px | web/components/canvas/canvas-start.css | 1440 居中且不压对话，手机两列，图片入口打开图片创作 | ~8000 |
+| 15:33 | 五个入口改为放下对应节点 | web/components/workbench.tsx | 图片、视频、音频、剧本、智能剪辑都不打开右侧对话 | ~6000 |
+
+## Session: 2026-10-20 15:13
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-20 15:15
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-20 15:16
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-20 15:21
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-20 15:28
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-20 15:31
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-20 15:34
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-20 15:38
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-20 15:41
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+| 15:41 | R-1020-12/13 功能与进度设计，真实文档预览与同步检查 | docs/design/2026-10-20-feature-progress-module.md; scripts/feature-progress.mjs; scripts/templates/feature-progress.html; 需求台账及工程说明 | 95记录/57需求/24变化，交互与五种屏宽通过，6类拒绝反例通过；工作台权限与CI未接，未提交 | ~12000 |
+| 15:45 | 从桌面 66666 筛画布截图并滤重 | C:\Users\qianye\Desktop\画布相关 | 105 张里留下 33 张节点画布与节点操作，会员首页故事板纯对话未收 | ~8000 |
+
+| 15:55 | R-1020-15 五家智能体工具研究与当前源码对照 | docs/design/2026-10-20-agent-tools-research.md; 台账、模块、README、CLAUDE、AGENTS、方案目录 | 61来源链接、14候选工具组；交叉复核及写作/进度检查通过；研究完成，扩展未实施，原闸门保留 | ~22000 |
+
+| 15:56 | R-1020-11画布控件与规范，公共token/顶栏分组/节点菜单对话辅助面板精修，桌面390/320实看 | web/components/canvas; docs/design/2026-10-20-canvas-frontend-design.md; evidence/canvas-controls-20261020 | 1762项与build通过，视觉待评阅，音频保存链另查 | ~24000 |
+
+| 16:04 | R-1020-20 工程脑图，模块/时间/重要度/依赖四模式与同源Markdown | feature-progress-plan.json; feature-progress.mjs; template; 设计/台账/工程说明 | 97叶子唯一覆盖、60需求、16边，五屏宽和原4视图通过；11类拒绝反例通过；未接工作台/CI，未提交 | ~13000 |
+| 16:45 | R-1020-15研究后实施十个Canvas只读工具、服务端绑定/续聊冻结/原回执与当前目标审阅提案 | harness/canvas_agent*; canvas-assistant; workbench; 实施稿/台账/细项/证据 | PG55全过，真worker10工具，浏览器采用刷新，Web1807/build/Go/OpenAPI/CLI/features通过；共享主服务未更新，未提交 | ~45000 |
+
+| 16:48 | R-1020-30 操作细化，细项状态/字段/操作依赖/来源锚点 | feature-details三目录; generator/template; 操作细项文档; 台账与说明 | 97父/394项/111边/18未核，5屏宽与22类拒绝通过，正式入口/CI未接 | ~16000 |
+
+## Session: 2026-10-20 17:17
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 17:20 | R-1020-32 红果 43 个题材页加 10-20 总榜收成 300 部 | docs/design/2026-10-20-红果热播短剧300.md | 300 部剧名入库，8 部有公开看点，其余榜单无剧情，未导入知识库 | ~18000 |
+
+## Session: 2026-10-20 17:28
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-20 17:35
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 17:48 | 只读核对主站 skill-detail.css 瞬时缺失阻断，首次检查已存在；不覆盖共享源码，typecheck/build通过，待原CUA重载确认 | skill-detail.tsx/css；evidence/knowledge-main-20261020/acceptance-working-notes-20261020.md | 编译恢复已核实，成片仍待证据 | ~2200 |
+
+| 17:57 | R-1020-31 智囊团首版，七职责14Run、证据/日报/行动、双观察与权限持久恢复；7编排+PG/9接口/16真实UI验收，主API待092；后台预览启动审批拒绝未绕过 | backend/internal/council; docs/design/2026-10-20-project-council.md | 有边界、无付费调用 | ~32000 |
+| 18:02 | R07同目标进度前进：新S6已settled340/旧held340，静态首帧与0视听边界、二次服务同库恢复；六文档同步，完整npm test及最新类型/构建通过 | README/CLAUDE/AGENTS/需求台账/module/features；candidate-validation-20261020T095841Z.json | 有边界，成片仍待真实证据 | ~4800 |
+| 18:04 | R-1020-33重做Skill详情与20条内容、创作标准及输入预算/manual创建保护；LibTV实看+Miora官方取证，1992前端pass/1skip、build与features检查通过；桌面及离线320/390已核，HTTP/clipboard字节未验，图标重复编号精确修R34 | web/components/skill-detail.*; web/lib/orafo/skill-content.*; docs/design/2026-10-20-skill-*.md | 有边界、未提交、待视觉评阅 | ~18000 |
+| 18:04 | 纠正PowerShell UTC审计推断并保留旧日志；独立补跑完整web1992+1skip/test-studio/类型/构建全过，464源文件前后hash与路径集合无变化 | candidate-final-validation-20261020.json；buglog/cerebrum | 不提升真实成片门禁 | ~1800 |
+
+## Session: 2026-10-20 18:18
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 18:20 | R-1020-33视觉第二轮：叠页徽记、炭灰创作样本台面、候选编号与页签层级；保留同源内容/manual行为 | web/components/skill-detail.tsx; web/components/skill-detail.css; evidence/skill-detail-redesign-20261020/visual-v2 | build与17专项通过，离线390/320交互/长文/末尾焦点已核，新稿待用户评阅 | ~8000 |
+| 18:25 | R-1020-36 番茄阅读榜一千部加抖音快手公开榜 | docs/design/2026-10-20-热门小说一千部.md | 1000部均有官网简介、作者、在读、字数和章节；短剧报道无剧情的不编 | ~20000 |
+| 18:28 | 独立审首三段H3视频，36抽样及3末帧原图、SHA/Take/Run与全流解码，无实质返工；待后三段动作与终首态 | video-first3-visual-review-20261020/independent-visual-review.json | 仅视觉推荐，未采用/无项目或生成操作 | ~3300 |
+| 18:32 | R-1020-33第三轮重排：用户否定前两版，移除装饰台面与嵌套卡，改平面双栏产品详情并修正手机flex压扁按钮 | web/components/skill-detail.tsx; web/components/skill-detail.css; evidence/skill-detail-redesign-20261020/visual-v3 | build与17相关测试、features检查通过；390/320与46px按钮/短屏焦点已核，待用户评阅 | ~10000 |
+| 18:37 | 后三段H3按0.25s+末帧66样本/原尺寸关键帧审动作与三处邻接，无实质返工；椅边接触/调整步边界留档 | video-last3-visual-review-20261020/independent-visual-review.json | 仅建议人工采用，待编排/声音/导出 | ~3400 |
+| 18:48 | R-1020-33用户明确选择极简产品详情方向，大留白/清晰分栏/少卡片 | docs/design/2026-10-20-skill-detail-redesign.md; .wolf/cerebrum.md | 仅确认方向，第三版视觉待评阅；代码未改 | ~1000 |
+| 18:59 | R-1020-33第四轮：第三版被否定，改内容主栏与真实使用侧栏、示例优先、材料展开和唯一48px操作 | web/components/skill-detail.tsx; web/components/skill-detail.css; evidence/skill-detail-redesign-20261020/visual-v4 | 最终build与17专项通过，390/320填入回调/焦点/原文/模板与桌面sticky实见，六账及features同步；待用户评阅 | ~10000 |
+| 19:10 | R07主工作台固定成片技术/视觉核对通过，独立音轨一致性与主观听感分开；六文档/原设计/集中方案同步，23相对链接实存，features生成检查过 | docs/design/2026-10-20-knowledge-main-drama-acceptance.md；final-visual-technical-qa-20261020/independent-final-review.json | 有边界，旧340held/普通门禁保留；最终STATUS由root统一 | ~4800 |
+| 19:15 | R-1020-33第五轮：重看LibTV真实详情并量化两家当前组件/CSS；24标题/16正文、同轴排版和分层留白精修 | web/components/skill-detail.css; evidence/skill-detail-redesign-20261020/visual-v5 | 最终tsc/Vite与17专项通过，390/320长文/焦点/回调和sticky已核，六账与features同步；Miora登录详情未实看，视觉待用户评阅 | ~12000 |
+
+## Session: 2026-10-20 19:18
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 19:22 | R-1020-37三张ET品牌PNG概念已出、名称/口号/黑白预览经主代理与独立目视核对，候选待用户评阅 | docs/design/2026-10-20-et-brand-concepts.md；assets/2026-10-20-et-brand；台账/模块/操作细项/README/CLAUDE/AGENTS/STATUS | 最终features生成检查通过；无品牌替换、仓库生成或积分调用，PNG不当SVG及16/24px实测 | ~7000 |
+
+## Session: 2026-10-20 19:23
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|

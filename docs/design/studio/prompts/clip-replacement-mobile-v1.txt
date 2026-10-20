@@ -1,0 +1,9 @@
+Use case: ui-mockup
+Asset type: ORAFO creative studio mobile 390x844 logical viewport, single product-screen mockup rendered sharply in portrait.
+Primary request: Design the mobile "素材替换与时间对应" confirmation sheet in its SOURCE CHANGED state. It must be usable at an actual 390px width: clear 14-16px Chinese text, 44px minimum touch targets, natural vertical scrolling with a fixed bottom action bar. Calm white surfaces, dark navy type, fine gray borders, restrained teal #086778, muted amber warning. Match a mature creator editing tool, not a dashboard poster.
+Top bar title "替换这次使用", close X. Subheading "林间行走 · 使用 1 / 2".
+Immediately show amber warning card titled "来源已变化". Copy: "此处使用已更新。你的时间对应草稿仍保留，提交已暂停。" Outline button "核对当前来源". Do NOT show an automatic reset or automatic retry action.
+Below, two compact clear frozen source previews visible at the same time, each with a forest shot still and its filename. Arrange as two narrow cards with readable labels: "原先使用 · 版本 2" / "目标素材 · 版本 3". The source cards are snapshots of the original plan, not silently switched to current source. Small neutral label "原计划仍保留".
+Mapping fields are visible underneath in a two-column form: section "原先素材对应范围", 起点 2.000 秒, 终点 6.000 秒; section "目标素材对应范围", 起点 3.000 秒, 终点 7.000 秒. A multiline input "对应依据" still contains "人物转身到走出画面，动作范围一致。". The draft may be scrolled but never erased.
+A compact scope summary "仅这次使用 · 4.000–8.000 秒". Neutral note "其他使用与音乐保持原状。"
+Fixed footer: secondary "关闭" and disabled primary "来源变化，待核对". No green-ready check while conflict is present. A subtle scrollbar / content continuation is acceptable; do not shrink fonts to fit every future section. No fake model controls, no waveforms from unanalysed audio, no unsupported synchronized playback, no avatar/presence claims. This is one coherent mobile app view, not several side-by-side phones.

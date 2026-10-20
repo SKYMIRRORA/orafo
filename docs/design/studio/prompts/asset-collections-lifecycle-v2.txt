@@ -1,0 +1,5 @@
+Use case: ui-mockup
+Edit this exact six-card lifecycle control board. Keep every layout, state, name, button and visual detail unchanged except these TWO targeted corrections.
+1. Remove the invented “15 / 200” character counters completely from both description textareas (top-left new collection and top-right edit information). Leave clean empty whitespace there; do not replace them with any counter or limit. The real product does not have a200-character limit.
+2. The “归档集合” confirm button in bottom-middle needs stronger contrast: change its orange fill to deep burnt orange approximately #9A3412 and preserve white lettering. Keep its size and label.
+Do not add UI controls or change any other text. Keep all six cards, exact readable Chinese labels, clear create/preview/edit/archive/restore distinctions, 0 initial members and4 existing members, white/teal ORAFO design.

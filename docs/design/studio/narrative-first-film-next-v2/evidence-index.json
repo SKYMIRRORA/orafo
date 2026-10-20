@@ -1,0 +1,405 @@
+{
+  "schemaVersion": 2,
+  "status": "READ_ONLY_AUDIT_DRAFT",
+  "createdAt": "2026-10-04T09:03:31.872Z",
+  "scope": "起稿候选之后有声叙事制作衔接；四镜15–30秒仅本批合成验收样例，产品保留既有1–36镜逐项制作范围",
+  "contract": {
+    "path": "design/narrative-first-film-next-v2/contract-draft.md",
+    "sha256": "8855e96746ea608d452cba797a389567885eabf98efddb0e89bf3594bb91f3db"
+  },
+  "effects": {
+    "productWrites": 0,
+    "formalRegistryWrites": 0,
+    "formalServiceQueries": 0,
+    "providerCalls": 0,
+    "credentialReads": 0
+  },
+  "entries": [
+    {
+      "kind": "formal-parent",
+      "path": "evidence/paper-edit-existing-20261004/release-result.json",
+      "sha256": "321dcad171ea76d9f54682298c0750a8f4055cad3181746327342354f309bfe0",
+      "bytes": 86247,
+      "lineAnchors": [],
+      "boundary": "纸剪正式发布，BE637/FE1051/42迁移；不证明新故事成片",
+      "reportedPassed": true
+    },
+    {
+      "kind": "candidate-only",
+      "path": ".local/backend-build-story-outline-candidate-v2/source-manifest.json",
+      "sha256": "543082b5984d17c3dea3eab2c26a17f3400fb8449d9dd4a03569612736831436",
+      "bytes": 113218,
+      "lineAnchors": [],
+      "boundary": "叙事BE662候选；尚非正式发布"
+    },
+    {
+      "kind": "candidate-build",
+      "path": "evidence/story-start-20261004/backend-image-v2/result.json",
+      "sha256": "06c60c085108860f36991eb2f49800200d133c3eb894c50119edc68695ca4497",
+      "bytes": 595,
+      "lineAnchors": [],
+      "boundary": "镜像构建passed=true；fullRegressionPending=true，不是完整验收",
+      "reportedPassed": true
+    },
+    {
+      "kind": "formal-requirements",
+      "path": "docs/requirements-evidence.json",
+      "sha256": "0986bb465bb13e20b0dc7e9a259e374d1f59339c776869a4d4a2ff34cedd46bd",
+      "bytes": 237793,
+      "lineAnchors": [],
+      "boundary": "当前需求证据原件；本审计不登记"
+    },
+    {
+      "kind": "formal-requirements",
+      "path": "docs/requirements-inventory.json",
+      "sha256": "ba0a1d65258921794fc9610f7a52c1f355aa5c9ad75a0459b36cc01856703cf9",
+      "bytes": 528623,
+      "lineAnchors": [],
+      "boundary": "当前库存原件；本审计不登记"
+    },
+    {
+      "kind": "formal-requirements",
+      "path": "docs/requirements-matrix.md",
+      "sha256": "dd0b3b3f9f314551b6b1afe36acd61579e112fae650c552fcd9629a94ea7a317",
+      "bytes": 425751,
+      "lineAnchors": [],
+      "boundary": "当前需求矩阵原件；本审计不登记"
+    },
+    {
+      "kind": "spec",
+      "path": "../ORAFO-完全重构开发命令.md",
+      "sha256": "72db45f35975fc2fc6149f49fd1d24c1c506accb50d7bf6d260e8440b4050d9c",
+      "bytes": 325408,
+      "lineAnchors": [
+        2540,
+        2651,
+        2653,
+        2655
+      ],
+      "boundary": "P02与阶段2：四镜真实预演、声音、实际成片、一镜两使用局部替换"
+    },
+    {
+      "kind": "spec",
+      "path": "../docs/design/ORAFO-用户需求与产品版图深设计.md",
+      "sha256": "e920cc077b353dfdc1666ed2ce8740f906ee071b5629af06fe444a67c6029e96",
+      "bytes": 74202,
+      "lineAnchors": [
+        273,
+        275,
+        280,
+        286,
+        291,
+        293,
+        468
+      ],
+      "boundary": "J1原始完整旅程和资源调整条件；本批只覆盖有界子集"
+    },
+    {
+      "kind": "spec",
+      "path": "../docs/design/ORAFO-画布与制作工具深设计.md",
+      "sha256": "ac85e2e0d3b0d57b123f50f723cee4dfa7961886d8aede3f4546e5d9eb98989a",
+      "bytes": 79553,
+      "lineAnchors": [
+        34,
+        45,
+        55,
+        145,
+        150,
+        351,
+        357
+      ],
+      "boundary": "候选/采用/使用位置修改分离；可编辑粗剪"
+    },
+    {
+      "kind": "spec",
+      "path": "../docs/design/ORAFO-提示词智能体Skill记忆Harness深设计.md",
+      "sha256": "e77d87dd8bcd12815007be8bc2687b259630889e482538b817dc15166407f819",
+      "bytes": 108707,
+      "lineAnchors": [
+        15,
+        103,
+        105,
+        154,
+        170,
+        180,
+        203,
+        209
+      ],
+      "boundary": "单一耐久调度、固定引用、能力限制、人工决定与成本"
+    },
+    {
+      "kind": "candidate-code",
+      "path": ".local/backend-build-story-outline-candidate-v2/internal/domain/story_outline.go",
+      "sha256": "9b7bd762a254433a7a6be01d51769db69889c0c68067aea7f85f4df937057907",
+      "bytes": 19494,
+      "lineAnchors": [
+        344,
+        366,
+        367,
+        378
+      ],
+      "boundary": "真实创建script+shot/board/document；没有媒体、配音或时间线"
+    },
+    {
+      "kind": "parent-code",
+      "path": ".local/frontend-build-paper-edit-existing-release-v2/studio/src/Workbench.tsx",
+      "sha256": "80c3911c89217f71595ad0541fe2c503e6bdf191f4ab8ce1e13a6377e7dccaab",
+      "bytes": 102830,
+      "lineAnchors": [
+        748,
+        774,
+        778,
+        1278,
+        1299,
+        1300
+      ],
+      "boundary": "addClip可建placeholder并默认4000ms；有独立候选及媒体弹窗"
+    },
+    {
+      "kind": "parent-code",
+      "path": ".local/frontend-build-paper-edit-existing-release-v2/studio/src/MediaProductionDialog.tsx",
+      "sha256": "36f9fd4f588083cde41f30eaffe5ee22ee3c947da58207f8665f576ae141ec2a",
+      "bytes": 14819,
+      "lineAnchors": [
+        33
+      ],
+      "boundary": "媒体制作依赖capability及durable availability"
+    },
+    {
+      "kind": "parent-code",
+      "path": ".local/frontend-build-paper-edit-existing-release-v2/studio/src/ReferenceProductionDialog.tsx",
+      "sha256": "5d8a23e00fb58c2f55f7830092460bca90b4a207b2b24b5b493c87b6c7568561",
+      "bytes": 18644,
+      "lineAnchors": [],
+      "boundary": "固定binding/model/digest预检与独立Run制作；单参考限制"
+    },
+    {
+      "kind": "parent-code",
+      "path": ".local/frontend-build-paper-edit-existing-release-v2/studio/src/VoiceStudio.tsx",
+      "sha256": "a9e0d6ddc8a4bf82ed0f77f6a058d6e27178fc3f0ae7ed28788312c593028565",
+      "bytes": 33299,
+      "lineAnchors": [
+        46,
+        83,
+        85,
+        86,
+        100,
+        101,
+        107
+      ],
+      "boundary": "已有audio对象逐句声音文档、试听采用、拼接；不自动改时间线"
+    },
+    {
+      "kind": "parent-code",
+      "path": ".local/frontend-build-paper-edit-existing-release-v2/studio/src/Delivery.tsx",
+      "sha256": "76d6045229ce4b1c2d16a7ff25d7701c03a1a3802bf7b63fe447031945a93067",
+      "bytes": 27216,
+      "lineAnchors": [
+        143,
+        167,
+        391
+      ],
+      "boundary": "固定导出意图与GET恢复，区分当前版本和已导出版本"
+    },
+    {
+      "kind": "parent-code",
+      "path": ".local/frontend-build-paper-edit-existing-release-v2/studio/src/ProgramPreviewController.ts",
+      "sha256": "d462636000beb0adc3e0252d0189adf0fa705f6d722c0b479c4f25cf76dff340",
+      "bytes": 37146,
+      "lineAnchors": [],
+      "boundary": "现有真实节目预览可复用，不等于本故事已通过"
+    },
+    {
+      "kind": "parent-code",
+      "path": ".local/backend-build-paper-edit-existing-candidate-v1/internal/harness/http.go",
+      "sha256": "d40e28c22df95e4872852a8523cc0876b19831e13230835d9dece70b35af24db",
+      "bytes": 23615,
+      "lineAnchors": [
+        145,
+        153,
+        157
+      ],
+      "boundary": "capabilities来自API本地Gateway；Temporal健康与模型能力分开"
+    },
+    {
+      "kind": "parent-code",
+      "path": ".local/backend-build-paper-edit-existing-candidate-v1/internal/harness/production_types.go",
+      "sha256": "024a96c0d6b89e0ce4441c53d5d308fb1b8b292a96d1ba59f5a1b39a91f17d4f",
+      "bytes": 9809,
+      "lineAnchors": [
+        22,
+        25,
+        174,
+        191
+      ],
+      "boundary": "ProductionRoles影像recipe仅provider.image，无video/speech自动计划"
+    },
+    {
+      "kind": "parent-code",
+      "path": ".local/backend-build-paper-edit-existing-candidate-v1/internal/harness/production_http.go",
+      "sha256": "1c0427d2a53799475f39e4d0b80ddbb7bddc5ab0a728698b14b6c0c7b28ea904",
+      "bytes": 5164,
+      "lineAnchors": [
+        16,
+        23,
+        60,
+        110,
+        116
+      ],
+      "boundary": "现有ProductionPlan durable API可扩展，不能另建调度器"
+    },
+    {
+      "kind": "parent-code",
+      "path": ".local/backend-build-paper-edit-existing-candidate-v1/internal/data/brief_inputs.go",
+      "sha256": "4a17f3684e58101bcb29047364f90091665cad29fa08902d81140dbdccf86e5d",
+      "bytes": 19434,
+      "lineAnchors": [
+        30,
+        55
+      ],
+      "boundary": "fixed/current引用与实际selectedTake/asset解析"
+    },
+    {
+      "kind": "parent-code",
+      "path": ".local/backend-build-paper-edit-existing-candidate-v1/internal/harness/speech_document.go",
+      "sha256": "7707ee8044d62bdf86c994a3e23afa4da7251078f5a2458cfe9ceaea616074bc",
+      "bytes": 13437,
+      "lineAnchors": [
+        185,
+        276
+      ],
+      "boundary": "speech文档查询和原命令回执"
+    },
+    {
+      "kind": "parent-code",
+      "path": ".local/backend-build-paper-edit-existing-candidate-v1/internal/data/timeline_edit.go",
+      "sha256": "a4dd274ef3459b9a467d1c3437f24e2a571e11c3ac6df53311f22247d5a4e235",
+      "bytes": 19637,
+      "lineAnchors": [],
+      "boundary": "现有精确源范围、scope、轨道锁的时间线命令"
+    },
+    {
+      "kind": "parent-code",
+      "path": ".local/backend-build-paper-edit-existing-candidate-v1/internal/httpapi/program_preview_v5.go",
+      "sha256": "a4ca1a5565a472cb7d4babb443febd77a5e5119004a4eb83d287db6a222371af",
+      "bytes": 3437,
+      "lineAnchors": [
+        21,
+        22
+      ],
+      "boundary": "V5 RenderPlan和真实预览入口"
+    },
+    {
+      "kind": "parent-code",
+      "path": ".local/backend-build-paper-edit-existing-candidate-v1/internal/httpapi/server.go",
+      "sha256": "2d4e0db77aaa5b67bc888a42487f56a5479f48e7730589f0382a723b934af847",
+      "bytes": 26303,
+      "lineAnchors": [
+        163,
+        170,
+        171
+      ],
+      "boundary": "实际导出提交/取消/GET receipt入口"
+    },
+    {
+      "kind": "actual-evidence",
+      "path": "evidence/real-media/result.json",
+      "sha256": "a5e2a15af9ef5ac05a165990094f5f1b31b472b3430b4790dc5a0ea03d385be6",
+      "bytes": 10441,
+      "lineAnchors": [],
+      "boundary": "总体passed=false；实际Qwen/MiniMax媒体产生不能覆盖浏览器视频选择失败",
+      "reportedPassed": false
+    },
+    {
+      "kind": "actual-evidence",
+      "path": "evidence/real-first-frame/result.json",
+      "sha256": "a8ccc33dd8e4f4328eacc56870b2d7e876985ce7da29f972d378bb7c8bd9f447",
+      "bytes": 7356,
+      "lineAnchors": [],
+      "boundary": "实际单次首帧视频、全解码与播放下载；海岸单镜头非新故事闭环",
+      "reportedPassed": true
+    },
+    {
+      "kind": "evidence-scope",
+      "path": "evidence/real-first-frame/README.md",
+      "sha256": "7dd405dd47cae0d6d003f4f7f5d411ec4e7b7c71d0d6c2bed108b5bb37bf80d3",
+      "bytes": 1422,
+      "lineAnchors": [],
+      "boundary": "记录首次JPEG预检拒绝及最终实际单镜头通过范围"
+    },
+    {
+      "kind": "evidence-scope",
+      "path": "evidence/reference-production/README.md",
+      "sha256": "560ad63109649931b7329239a788e87ece1e94685e43a57dba0d89e6dcf718df",
+      "bytes": 4678,
+      "lineAnchors": [],
+      "boundary": "大量本地fixture协议/Temporal测试；浏览器生成POST被拦截，不能称付费生成通过"
+    },
+    {
+      "kind": "actual-evidence",
+      "path": "evidence/real-opening/result.json",
+      "sha256": "edcea35aaf3bec3c50a444df044b7d9653238cb3770f4fb92a0382025784b01a",
+      "bytes": 5167,
+      "lineAnchors": [],
+      "boundary": "真实6秒MP4/字幕/ZIP passed=true；重用归档素材，不是无素材新故事",
+      "reportedPassed": true
+    },
+    {
+      "kind": "evidence-scope",
+      "path": "evidence/real-opening/README.md",
+      "sha256": "5177a7fd82de159e2966b7703277636dcad8813850eed613d1b4a7dd6a1cf41e",
+      "bytes": 1429,
+      "lineAnchors": [],
+      "boundary": "4.4秒动态+1.6秒静帧+4.96秒真实声音的明确边界"
+    },
+    {
+      "kind": "actual-evidence",
+      "path": "evidence/real-voice/result.json",
+      "sha256": "878a0b53c212e6ba16b5da835550ca0c2433a05591d47ceb777f183fd8875e21",
+      "bytes": 2626,
+      "lineAnchors": [],
+      "boundary": "三次真实句子生成与本地拼接、单句重做；无完整影片验收",
+      "reportedPassed": true
+    },
+    {
+      "kind": "evidence-scope",
+      "path": "evidence/real-voice/README.md",
+      "sha256": "576fa75afe2f10684a866f799dac45f9c4abf32c7589b13b5514f6b27168f3ca",
+      "bytes": 2798,
+      "lineAnchors": [],
+      "boundary": "保留旧采用、参数能力和听感未验边界"
+    },
+    {
+      "kind": "actual-evidence",
+      "path": "evidence/paper-edit-existing-20261004/root-qa-acceptance-v1.json",
+      "sha256": "b74f8994758d909c43c519d8fe00e10aaf2d458dc890d824c07dcef289ed34a4",
+      "bytes": 16123,
+      "lineAnchors": [],
+      "boundary": "既有素材纸剪/实际导出；providerCalls0，非新故事制作",
+      "reportedPassed": true
+    },
+    {
+      "kind": "actual-evidence",
+      "path": "evidence/paper-edit-existing-20261004/browser-runtime-v1/phase-oracle-v1/result.json",
+      "sha256": "b0f6072afa57870805ac88868ac16afc619f19c4c12b22c5a1ce4763d6b72796",
+      "bytes": 4525,
+      "lineAnchors": [],
+      "boundary": "61checks保护原件、其他usage/branch及真实编辑结果；非故事生成",
+      "reportedPassed": true
+    }
+  ],
+  "parent": {
+    "contract": {
+      "path": "design/narrative-first-film-next-v1/contract-draft.md",
+      "sha256": "388f3f74ce1c866ef88f52ddb8967bd79e47b49e04fd4db3e7db8e506e68ce88"
+    },
+    "evidenceIndex": {
+      "path": "design/narrative-first-film-next-v1/evidence-index.json",
+      "sha256": "e47b6c27d63f139c582fe9e122980008150b0f008d223c55ed720c82a3cb0016"
+    }
+  },
+  "reviewCorrections": [
+    "Four shots and 15–30 seconds apply only to the acceptance fixture, never a hard product cap.",
+    "API/worker capability mismatch is a private deployment condition, not an established formal product defect; prefer existing same-channel configuration."
+  ]
+}

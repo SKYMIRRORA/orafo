@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="64" viewBox="0 0 96 64" role="img" aria-labelledby="title desc" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
+  <title id="title">左移</title>
+  <desc id="desc">2026-10-19。从 web/components/canvas/node-look.tsx MotionGlyph 抽出的设计原件。改这一份不会自动改界面。</desc>
+  <rect x="28" y="16" width="40" height="32" rx="4"/>
+    <path d="M62 32H34M42 24l-8 8 8 8"/>
+</svg>

@@ -1,0 +1,13 @@
+{
+  "image": "input-mobile-v1.png",
+  "sha256": "86f3c4f1a4cb52d1f281332d8d9189434ded347c313acfe0c86f5799e4131b26",
+  "selfViewed": true,
+  "decision": "ready_for_root_review",
+  "conditions": [
+    "真实390px用正文15辅助13与44px触区，非整图缩放",
+    "预览为当前权限下真实原片，不拿示意街景作输出",
+    "预算展开显示真实每项输入限制；90秒为单次工作上限",
+    "尚未probe不展示时长/音轨/fps/已核对",
+    "键盘不遮挡末项；手机footer单滚动体"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "outputKind": "audio-subtitle",
+  "required": [
+    "mix.wav",
+    "subtitles.srt",
+    "source.json",
+    "alignment.json",
+    "pronunciation.json",
+    "subtitle-style.json",
+    "editable.json",
+    "mix-plan.json",
+    "audio-report.json",
+    "manifest.json"
+  ],
+  "optionalOriginal": [
+    "source.md",
+    "transcript-original.json"
+  ],
+  "note": "不包含视频成片；WAV原字节和SRT样式限制必须如实保存。"
+}

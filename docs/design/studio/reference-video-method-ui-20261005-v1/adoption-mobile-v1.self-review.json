@@ -1,0 +1,7 @@
+{
+  "status":"awaiting-root-image-review",
+  "actualImageViewed":true,
+  "acceptable":["原片区间与作者秒数分开","单滚动体与可见页脚","空确认框与禁用按钮","作者描述实际换行"],
+  "implementationCorrections":["390px卡片内部改上下单列，15px正文13px辅助，不缩整图","原帧必须contain且不加图内时间水印；PTS文字在图外","六类真实资源是entity/boardItem/asset/assetMetadata/assetUseRecord/take，不能照抄图片错误的六类说明","完整请求数据与真实文件名，不写死示例"],
+  "scope":"设计稿，不是实际API产物或浏览器验收"
+}

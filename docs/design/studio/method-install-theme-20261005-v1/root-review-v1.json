@@ -1,0 +1,13 @@
+{
+  "approved": true,
+  "reviewedBy": "/root",
+  "imageSHA256": "8571a779ebaabfa6e166a837d8e2e0540108283965c41579b6731eff0900e26a",
+  "source": "design/generated/skill-install-upgrade-v2.png",
+  "scope": "Theme colors and contrast of the existing project method management and version-review controls. No layout or behavior changes.",
+  "findings": [
+    "Primary and secondary text now readable on charcoal surfaces.",
+    "Unchecked human confirmation and disabled submit preserved.",
+    "Use existing shared theme variables for dark/light; do not reproduce generated gradients or sample versions."
+  ],
+  "actualBrowserReviewPending": true
+}

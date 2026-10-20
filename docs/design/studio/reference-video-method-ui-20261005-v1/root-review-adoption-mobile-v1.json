@@ -1,0 +1,1 @@
+{"reviewer":"Root","actualImageViewed":true,"sha256":"15a0cd0e823fceb715c1d48c5ba2dc95d89cf5494d1a44551950780800489ebd","status":"approved-with-implementation-conditions","conditions":["390px卡片内部上下单列，15px正文13px辅助44px触控","不带系统条或原帧时间水印","来源区间与作者时长分离，采用页作者正文只读","回改清除预览与确认","展开六类真实变化entity/boardItem/asset/assetMetadata/assetUseRecord/take","footer不遮确认；实际preview revision可见"]}

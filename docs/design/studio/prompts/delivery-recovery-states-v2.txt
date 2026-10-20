@@ -1,0 +1,11 @@
+Design a polished, legible Chinese desktop UI component state board for ORAFO fixed delivery recovery, matching the attached pale cool white/navy/teal product styling. 1536x1024 landscape. Four INDEPENDENT panels in a 2x2 grid, not a single app state. Header "交付提交 · 核验与重试" and small subtitle "四种独立状态；界面以真实权限和原回执为准". Use clear generous spacing, 16–20px equivalent readable text, no photos. Each panel has same short stable submission example "提交 62cf2bbf…". DO NOT show file completion, approval or package success icons unless original receipt confirmed. DO NOT invent percentages, pending job, timer, or automatic reconciliation.
+
+Panel A upper left, small label "可编辑 · 原提交暂未查到". Amber banner "原提交结果仍待核验". Body "本次只查询，没有重新提交。暂未查到不表示请求未到达。" Frozen small rows "原操作者：当前成员" and "原输入与提交身份保持". TWO clearly different buttons on one row: outlined "核验原提交" and teal "重试同一提交". Small explanation below "仅原操作者且当前仍有权限时，可明确重试原提交；身份与内容不变。" Disabled pale button "固定文件并送审" below. Important: checking is read-only, retry is explicit action.
+
+Panel B upper right, small label "只读 · 原提交暂未查到". Same amber unknown banner and text. Blue membership note "当前只有查看权限". Active outlined "核验原提交" only. DO NOT display a Retry button in this panel. Bottom small text "不重新发送写请求；待原回执或权限恢复。" Disabled "固定文件并送审". No implication 404 proves failure.
+
+Panel C lower left, label "身份或权限暂不可用". RED focused alert with visible outline "暂时无法读取原回执" and body "登录失效或当前无权读取。此前提交是否完成仍未知。" Small retained text "原提交身份与本机输入仍保留". Outlined "核验原提交" button. DO NOT show Retry button or claim original submit failed. Error feedback visible directly above controls.
+
+Panel D lower right, label "原回执已确认". Teal informational banner "原提交已取得明确回执". Body "本次只读取已保存结果，没有重新提交。" Small rows "原身份一致 · 已完成回执" and "已解除待核验限制". Button "查看最新状态". A distinct secondary light-blue inset below states an OPTIONAL FOLLOW-UP state "如最新界面读取失败：原提交已确认，请重新读取最新状态。" Do NOT conflate receipt confirmation with review approval or all delivery files complete.
+
+Footer "核验只读取；重试是另一个明确动作。示例身份、权限与反馈应来自实际服务返回。" Avoid HTTP jargon in main user-facing UI; no GET/POST labels required. Crisp realistic Mantine-like native controls and natural Chinese typography. Buttons around44px high. No unimplemented copy/export controls, no menu ellipses, no automatic refresh loop. This is the revised recovery controls state board, not a production success screenshot.

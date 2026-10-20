@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "status": "PASS",
+  "meaning": "Offline references and unchanged baseline verified; product is not implemented by this artifact.",
+  "implemented": false,
+  "productComplete": false,
+  "formalMutation": false,
+  "providerCall": false,
+  "contract": {
+    "path": "design/narrative-start-first-batch-v1/contract.md",
+    "bytes": 20372,
+    "sha256": "165a29298ad5f6aae275278d1616e6d897fd665762e77eb9f102283f987a41ca"
+  },
+  "requirements": {
+    "path": "design/narrative-start-first-batch-v1/requirements-draft.json",
+    "bytes": 8766,
+    "sha256": "b795dea1583d6b02f3daf46dd544e15e56148e52fc8a2461a26982bcc40176e4"
+  },
+  "sourceEvidence": {
+    "path": "design/narrative-start-first-batch-v1/source-evidence.json",
+    "bytes": 14281,
+    "sha256": "294bcb7689a1034fff26a4999f6cb9555c9cb435e060570b20899732649e7dca"
+  },
+  "producer": {
+    "path": "design/narrative-start-first-batch-v1/seal-draft.mjs",
+    "bytes": 10393,
+    "sha256": "a956ac74ce7fdfd6c8191b0f9af8d3518f5a345011c3551846b885a66b7531c1"
+  },
+  "checks": {
+    "allReferencedFrozenFilesMatchManifest": 35,
+    "allFourSpecsMatchInventory": 4,
+    "protectedBytesUnchanged": [
+      {
+        "path": "docs/requirements-evidence.json",
+        "bytes": 230174,
+        "sha256": "b23b1896c9f16c3bfe531d0c3189641c424cd9095957953771ab44ec04f02a5e"
+      },
+      {
+        "path": "docs/requirements-inventory.json",
+        "bytes": 521270,
+        "sha256": "661f7e11503133d5595ac45ce915642a2fed676d885e380a9c892075489b494c"
+      },
+      {
+        "path": "docs/requirements-matrix.md",
+        "bytes": 418966,
+        "sha256": "c2d667861041730749126ddd8e8cfdb6c0a3a9cdcfcd586f0cd608dbd6dd80b5"
+      },
+      {
+        "path": "evidence/project-start-20261003/release-result.json",
+        "bytes": 84945,
+        "sha256": "2610bbd4afb6bc2b5fbbed475430a3e3996874e1bfb8ebb7bee3244adf10a1c0"
+      }
+    ],
+    "requirementCount": 313,
+    "sectionCount": 440,
+    "statusCounts": {
+      "partial": 81,
+      "pending": 231,
+      "verified": 1
+    }
+  }
+}

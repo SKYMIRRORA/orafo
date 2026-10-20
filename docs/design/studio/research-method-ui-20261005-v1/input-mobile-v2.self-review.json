@@ -1,0 +1,15 @@
+{
+  "image": {
+    "path": "input-mobile-v2.original.png",
+    "sha256": "872755bf22c72d17e06c4f667b5d14de0b8e1838de746f1c8fbef8ec2e9a2fab"
+  },
+  "generator": "builtin image_gen",
+  "actuallyViewed": true,
+  "status": "ready-for-root",
+  "notes": [
+    "Keep existing shell and actual source types.",
+    "Use actual limits and counts, not mock values.",
+    "390 CSS px width and safe footer; preserve full original text reader."
+  ],
+  "rootApproval": false
+}

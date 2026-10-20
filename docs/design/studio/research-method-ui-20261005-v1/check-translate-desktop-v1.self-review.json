@@ -1,0 +1,13 @@
+{
+  "image": {
+    "path": "check-translate-desktop-v1.original.png",
+    "sha256": "a997316bcc858a283ab7d5bbd6c855964dd39e5be50c5284a4aef4925d183a71"
+  },
+  "generator": "builtin image_gen",
+  "actuallyViewed": true,
+  "status": "rejected",
+  "notes": [
+    "Wrong six stage labels and invented scholarly citations; corrected v2."
+  ],
+  "rootApproval": false
+}

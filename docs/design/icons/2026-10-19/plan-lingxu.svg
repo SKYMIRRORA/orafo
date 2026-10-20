@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" role="img" aria-labelledby="title desc" fill="currentColor" stroke="none">
+  <title id="title">凌虚 · 实心徽记</title>
+  <desc id="desc">2026-10-19。从 web/components/billing-marks.tsx PlanMark lingxu 抽出的设计原件。改这一份不会自动改界面。</desc>
+  <path d="M4 16c0-5.2 5.4-9.5 12-9.5S28 10.8 28 16h-3.5c0-3.5-3.8-6.3-8.5-6.3S7.5 12.5 7.5 16H4Z" transform="rotate(-35 16 16)"/>
+  <path d="M28 16c0 5.2-5.4 9.5-12 9.5S4 21.2 4 16h3.5c0 3.5 3.8 6.3 8.5 6.3s8.5-2.8 8.5-6.3H28Z" transform="rotate(-35 16 16)" opacity=".58"/>
+</svg>

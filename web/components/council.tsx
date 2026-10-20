@@ -1,0 +1,270 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { BrainCircuit, Check, ChevronDown, ExternalLink, MessageSquarePlus, RefreshCw, Search, ShieldCheck } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { SIGNAL_KINDS, availableActionStates, councilWriteUncertain, actionLabels, councilApi, councilDailyStatus, councilDiscussionProgress, councilStateLabel as reportState, councilReportStateLabel, councilActionsEditable, councilValidationLabel, councilRepairRecorded, councilSemanticReviewTarget, councilError, councilObservedAt, councilObservedInput, councilRepairNotes, councilRepairReason, isCouncilRepairPhase, councilSourceUrl, councilStale, councilWhen, evidenceLabels, signalLabels, validateCouncilRepairNotes, validateCouncilSignal, type ActionStatus, type CouncilAction, type CouncilConfig, type CouncilHealth, type CouncilMember, type CouncilOverview, type CouncilReport, type CouncilRepairIntent, type CouncilSignal, type EvidenceType, type SignalKind } from '@/lib/orafo/council';
+import { CouncilObservationReceipts, CouncilObservationSettings, CouncilToolCatalog } from './council-observation';
+import { councilModelCallCeiling, validateCouncilObservationConfig } from '@/lib/orafo/council-observation';
+import './council.css';
+
+type Pane = 'reports' | 'signals' | 'tools' | 'members' | 'settings';
+const panes: { id: Pane; label: string }[] = [{ id: 'reports', label: '改进报告' }, { id: 'signals', label: '信号池' }, { id: 'tools', label: '观测工具' }, { id: 'members', label: '成员分工' }, { id: 'settings', label: '运行设置' }];
+const phaseLabels: Record<string, string> = { independent: '独立判断', challenge: '交叉质询', synthesis: '综合决策', opening: '独立判断', rebuttal: '交叉质询', final: '综合决策' };
+
+
+function HealthStrip({ health, polling }: { health: CouncilHealth; polling: boolean }) {
+  return <div className="council-health"><span><i className={polling ? 'is-live' : ''} />{polling ? '业务运行状态 · 每 30 秒核对' : '业务运行状态快照'}</span><dl><div><dt>项目</dt><dd>{health.projects}</dd></div><div><dt>未结束任务</dt><dd>{health.activeRuns}</dd></div><div><dt>失败任务</dt><dd>{health.failedRuns}</dd></div><div><dt>结果未知</dt><dd>{health.unknownRuns}</dd></div></dl><time>{councilWhen(health.observedAt)}</time></div>;
+}
+
+function EvidenceRail({ report }: { report: CouncilReport }) {
+  const evidence = report.health?.evidence ?? [];
+  const signals = report.signals ?? [];
+  return <aside className="council-evidence"><h3>业务运行状态依据</h3><p className="council-helper">每种分析每天保留一份报告。今天新增的证据进入下一次日报；业务状态仍会独立更新。</p>{evidence.length === 0 && <p className="council-helper">没有返回项目证据，请先核对数据来源。</p>}{evidence.map(item => <details key={item.id}><summary><span>{evidenceLabels[item.type] ?? '待核对'}</span>{item.label}<ChevronDown size={13} /></summary><p>{item.detail}</p><small>{item.source} · {councilWhen(item.observedAt)}</small><code>{item.id}</code></details>)}{signals.length > 0 && <details><summary><span>输入</span>{signals.length} 条反馈信号<ChevronDown size={13} /></summary>{signals.map(signal => <div className="council-frozen-signal" key={signal.id}><strong>{signal.title}</strong><p>{signal.body}</p><small>{signal.sourceLabel} · {evidenceLabels[signal.evidenceType]}</small></div>)}</details>}<h3>开发工程资料</h3>{!(report.development ?? []).length && <p className="council-helper">尚未连接开发工程资料。业务项目和任务数量不能代表产品开发进度。</p>}{(report.development ?? []).map(item => <details key={item.id}><summary><span>{evidenceLabels[item.type] ?? '待核对'}</span>{item.label}<ChevronDown size={13} /></summary><p>{item.detail}</p><small>{item.source} · {councilWhen(item.observedAt)}</small><code>{item.id}</code></details>)}<h3>尚缺的材料</h3>{[...new Set([...(report.gaps ?? []), ...(report.health?.gaps ?? [])])].map(gap => <p className="council-gap" key={gap}>{gap}</p>)}{!report.gaps?.length && !report.health?.gaps?.length && <p className="council-helper">本次未列出缺口，仍需逐项核对证据。</p>}</aside>;
+}
+
+function ActionItem({ action, busy, onEdit }: { action: CouncilAction; busy: boolean; onEdit: () => void }) {
+  return <article className="council-action"><div className="council-action-heading"><span className="council-priority">{action.priority}</span><h4>{action.title}</h4><span className="council-status" data-state={action.status}>{actionLabels[action.status] ?? '待核对'}</span></div><p>{action.rationale}</p>{action.verification && <p className="council-verification"><ShieldCheck size={14} />{action.verification}</p>}<button type="button" className="council-text-button" disabled={busy} onClick={onEdit}>记录处理决定</button></article>;
+}
+
+function DiscussionProgress({ report, roster }: { report: CouncilReport; roster: CouncilMember[] }) {
+  const phases = councilDiscussionProgress(report, roster);
+  const completed = phases.reduce((sum, phase) => sum + phase.completed, 0);
+  const total = phases.reduce((sum, phase) => sum + phase.total, 0);
+  return <div className="council-discussion-progress"><p>{report.observationVersion === 2 ? '原讨论任务已完成' : '已完成'} {completed} / {total} {report.observationVersion === 2 ? '个任务' : '次文字调用'}</p><ol>{phases.map(phase => <li key={phase.id}><span>{phase.label}</span><strong>{phase.completed} / {phase.total}</strong><small>{phase.started === 0 ? '尚未登记原任务' : phase.completed === phase.total ? '原任务已完成' : `已登记 ${phase.started} 个原任务，继续核对`}</small></li>)}</ol><p className="council-helper">七种职责使用当前配置的文字模型。刷新只读取原报告和任务，不会再发起一次讨论。</p></div>;
+}
+
+function SynthesisRepairs({ report, busy, pending, onRepair }: { report: CouncilReport; busy: boolean; pending: boolean; onRepair: (notes: string[], reviewRunId?: string) => Promise<void> }) {
+  const [notes, setNotes] = useState('');
+  const [problem, setProblem] = useState('');
+  const eligibility = report.repairEligibility;
+  const turns = (report.discussion ?? []).filter(turn => isCouncilRepairPhase(turn.phase));
+  const authorization = report.repairAuthorization;
+  const semanticReview = eligibility?.reason === 'semantic_review_ready';
+  const reviewRunId = councilSemanticReviewTarget(report);
+  const allowed = (!semanticReview || !!reviewRunId) && eligibility?.allowed === true && eligibility.remaining > 0 && eligibility.remaining <= 2 && Number.isSafeInteger(report.revision) && (report.revision ?? 0) > 0;
+  async function repair() {
+    const review = councilRepairNotes(notes);
+    const error = validateCouncilRepairNotes(review);
+    if (error || (semanticReview && review.length === 0)) { setProblem(error || '请至少写一条需要再修订的语义评议意见'); return; }
+    setProblem('');
+    try { await onRepair(review, reviewRunId); }
+    catch (error) { setProblem(councilError(error)); }
+  }
+  return <section className="council-reading-section council-repairs"><h3>综合校验与修订</h3><p className="council-helper">已登记 {turns.length} 次综合修订，每份日报最多 2 次；原任务成功返回 {turns.filter(turn => turn.state === 'succeeded').length} 次。当前综合内容{report.state === 'succeeded' ? '已通过格式与引用校验' : '仍需核对校验记录'}；观点和行动仍待人工审阅。</p><p className="council-helper">原十四个讨论任务的完成情况和综合内容校验分别记录。综合修订最多两次，原讨论完整保留。</p>{(report.validationErrors ?? []).map((failure, index) => <div className="council-validation" key={`${failure.runId}:${index}`}><p>{councilValidationLabel(failure.code)}</p><small>{councilWhen(failure.recordedAt)} · {isCouncilRepairPhase(failure.phase) ? `第 ${failure.phase.endsWith('_1') ? '1' : '2'} 次综合修订` : '原综合'}</small><small>原任务编号 {failure.runId}</small></div>)}{authorization && <details className="council-repair-authorization"><summary>已保存的综合修订授权</summary><p>最多 {authorization.maxRepairs} 次修订，每次输出上限 {authorization.maxOutputTokens} token。基础调用上限 {authorization.originalMaxModelCalls}，授权依据设置修订号 {authorization.configRevision}。</p><small>{councilWhen(authorization.approvedAt)} · 授权请求 {authorization.requestId}</small>{Boolean(authorization.reviewNotes?.length) && <><p>所有者提交的待核对意见</p><ul>{authorization.reviewNotes!.map((note, index) => <li key={index}>{note}</li>)}</ul><p className="council-helper">这些意见用于审查与修订，不作为新增来源事实。</p></>}</details>}{(report.repairReviews ?? []).map(review => <details className="council-repair-authorization council-repair-review" key={review.requestId}><summary>内容评议要求再修订</summary><small>{councilWhen(review.reviewedAt)} · 评议请求 {review.requestId}</small><small>被评议任务编号 {review.targetRunId}</small><ul>{review.reviewNotes.map((note, index) => <li key={index}>{note}</li>)}</ul><p className="council-helper">评议意见按原文保留，用于核对与修订，不作为新增来源事实。原授权及原讨论不变。</p></details>)}{turns.map(turn => <details className="council-repair-result" key={turn.runId}><summary>第 {turn.phase.endsWith('_1') ? '1' : '2'} 次综合修订 · {reportState(turn.state)}</summary><article className="council-turn council-repair-turn"><header><strong>综合主持人</strong><span>第 {turn.phase.endsWith('_1') ? '1' : '2'} 次综合修订</span></header><p>{turn.text || '原修订尚未返回内容，继续查询同一个任务。'}</p><small>{reportState(turn.state)}</small><small>任务编号 {turn.runId}</small></article></details>)}<p className="council-helper">{councilRepairReason(eligibility?.reason)}</p>{allowed && <form className="council-repair-form" onSubmit={event => { event.preventDefault(); void repair(); }}><label>{semanticReview ? '语义评议意见（必填）' : '本次修订要求（可选）'}<textarea value={notes} maxLength={6000} disabled={busy || pending} onChange={event => setNotes(event.target.value)} placeholder="每行一条，指出需要核对的证据、过强判断或遗漏的分歧" /></label><p className="council-helper">最多 12 条，每条 800 字，合计 6000 字。{semanticReview ? '将登记对首次修订的语义评议，使用原授权剩余的一次调用，保留原授权及原文。' : eligibility.requiresBudgetApproval ? '点击会保存本次额外修订授权。' : '修订使用原报告已授权的剩余预算。'}最多再调用 {eligibility.remaining} 次文字模型，按真实任务计费；不会重跑原十四轮或自动采用建议。</p><button type="submit" className="council-primary" disabled={busy || pending}>{busy ? '正在处理' : semanticReview ? '提交评议并最后修订' : eligibility.requiresBudgetApproval ? '授权并修订综合' : '修订综合内容'}</button></form>}{problem && <p role="alert" className="council-notice">{problem}</p>}</section>;
+}
+
+export function ReportReading({ report, roster, busy, repairPending, onEdit, onRepair }: { report: CouncilReport; roster: CouncilMember[]; busy: boolean; repairPending: boolean; onEdit: (action: CouncilAction) => void; onRepair: (notes: string[], reviewRunId?: string) => Promise<void> }) {
+  const names = new Map(roster.map(member => [member.id, member.name]));
+  return <div className="council-report-layout"><article className="council-report-reading"><div className="council-report-meta"><span className="council-engine">{report.engine === 'ai' ? '模型讨论' : '规则巡检'}</span><span>{councilReportStateLabel(report.state)}</span><time>{councilWhen(report.createdAt)}</time></div><h2>{report.day} 改进报告</h2>{report.engine === 'ai' && <p className="council-note">报告只依据开始时冻结的采样资料；未采集证据，不代表功能未实现。采集过程未执行构建或测试，不代表项目从未执行。</p>}<p className="council-report-summary">{report.summary || '报告还在整理中，请稍后查看原报告。'}</p>{report.engine === 'ai' && <DiscussionProgress report={report} roster={roster} />}{report.engine === 'rules' && <p className="council-helper">这一份来自真实项目记录和固定检查规则。成员讨论只会在模型分析真正完成后出现。</p>}{report.engine === 'ai' && (report.state === 'failed' || !!report.validationErrors?.length || !!report.repairAuthorization || (report.discussion ?? []).some(turn => isCouncilRepairPhase(turn.phase))) && <SynthesisRepairs key={report.id} report={report} busy={busy} pending={repairPending} onRepair={onRepair} />}<CouncilObservationReceipts report={report} /><section className="council-reading-section"><h3>发现与判断</h3>{(report.findings ?? []).length === 0 && <p className="council-helper">暂未形成发现。缺少材料不代表项目没有问题。</p>}{(report.findings ?? []).map(finding => <article className="council-finding" key={finding.id}><span className="council-severity" data-level={finding.severity}>{finding.severity === 'critical' ? '优先核对' : finding.severity === 'warning' ? '需要关注' : '观察'}</span><h4>{finding.title}</h4><p>{finding.detail}</p>{finding.evidenceIds?.length > 0 && <small>依据 {finding.evidenceIds.join('、')}</small>}</article>)}</section><section className="council-reading-section"><h3>{report.engine === 'ai' ? '原十四轮讨论' : '讨论记录'}</h3>{!(report.discussion ?? []).length && <p className="council-helper">本次没有模型讨论记录。可在运行设置中核对模型分析能力。</p>}{(report.discussion ?? []).filter(turn => !isCouncilRepairPhase(turn.phase)).map((turn, index) => <article className="council-turn" key={`${turn.agentId}:${index}`}><header><strong>{names.get(turn.agentId) ?? turn.agentId}</strong><span>{phaseLabels[turn.phase] ?? '讨论'}</span></header><p>{turn.text || (turn.state === 'failed' ? '这一步未完成，请核对原任务记录。' : '这一步尚未返回内容，继续核对原任务。')}</p>{turn.state && <small>{reportState(turn.state)}</small>}{turn.runId && <small>任务编号 {turn.runId}</small>}</article>)}</section>{(report.dissent ?? []).length > 0 && <section className="council-reading-section"><h3>保留的分歧</h3>{report.dissent!.map((item, index) => <p key={index} className="council-dissent">{item}</p>)}</section>}<section className="council-reading-section"><h3>下一步行动</h3><p className="council-helper">{councilActionsEditable(report) && !repairPending ? '接受建议只登记决定。实施、测试和验证需要各自的记录。' : '报告尚未定稿，旧行动仅供阅读，不能登记处理决定。'}</p>{!(report.actions ?? []).length && <p className="council-helper">本次还没有可执行的行动建议。</p>}{(report.actions ?? []).map(action => <ActionItem key={action.id} action={action} busy={busy || repairPending || !councilActionsEditable(report)} onEdit={() => onEdit(action)} />)}</section><p className="council-report-id">报告编号 {report.id}</p></article><EvidenceRail report={report} /></div>;
+}
+
+export default function Council({ owner, namespace }: { owner: boolean; namespace: string }) {
+  const [pane, setPane] = useState<Pane>('reports');
+  const [data, setData] = useState<CouncilOverview | null>(null);
+  const [phase, setPhase] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [selected, setSelected] = useState('');
+  const [report, setReport] = useState<CouncilReport | null>(null);
+  const [detailPhase, setDetailPhase] = useState<'loading' | 'ready' | 'error'>('ready');
+  const [signalOpen, setSignalOpen] = useState(false);
+  const [signalKind, setSignalKind] = useState<SignalKind | 'all'>('all');
+  const [query, setQuery] = useState('');
+  const [configDraft, setConfigDraft] = useState<CouncilConfig | null>(null);
+  const [configDirty, setConfigDirty] = useState(false);
+  const [editAction, setEditAction] = useState<CouncilAction | null>(null);
+  const [pending, setPending] = useState('');
+  const [pendingRepair, setPendingRepair] = useState<CouncilRepairIntent | null>(null);
+  const [checkedAt, setCheckedAt] = useState(Date.now());
+  const [refreshError, setRefreshError] = useState('');
+  const mounted = useRef(false);
+  const loadVersion = useRef(0);
+  const detailVersion = useRef(0);
+  const detailId = useRef('');
+  const dirtyRef = useRef(false);
+  dirtyRef.current = configDirty;
+  const pendingKey = `orafo:council-report:${namespace}`;
+  const pendingRepairKey = `orafo:council-repair:${namespace}`;
+  const signalOpener = useRef<HTMLElement | null>(null);
+  const actionOpener = useRef<HTMLElement | null>(null);
+  function openSignal() { signalOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; setSignalOpen(true); }
+  function openAction(action: CouncilAction) { if (!councilActionsEditable(report) || busy || pendingRepair || pending) return; actionOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; setEditAction(action); }
+
+  const load = useCallback(async (quiet = false) => {
+    const version = ++loadVersion.current;
+    try {
+      const next = await councilApi.overview();
+      if (!mounted.current || version !== loadVersion.current) return;
+      setData(next); setPhase('ready'); setCheckedAt(Date.now()); setRefreshError('');
+      if (!dirtyRef.current) setConfigDraft(next.config);
+      setSelected(current => current || next.reports?.[0]?.id || '');
+    } catch (error) {
+      if (!mounted.current || version !== loadVersion.current) return;
+      setCheckedAt(Date.now()); if (quiet) setRefreshError('自动更新没有完成，下面保留上次读到的记录。可刷新核对原报告。'); if (!quiet) { setPhase('error'); setNotice(councilError(error)); }
+    }
+  }, []);
+
+  const readReport = useCallback(async (id: string) => {
+    const version = ++detailVersion.current;
+    detailId.current = id;
+    setDetailPhase('loading'); setReport(null);
+    try {
+      const next = await councilApi.report(id);
+      if (!mounted.current || version !== detailVersion.current || detailId.current !== id) return;
+      setReport(next); setDetailPhase('ready');
+    } catch (error) {
+      if (!mounted.current || version !== detailVersion.current) return;
+      setDetailPhase('error'); setNotice(councilError(error));
+    }
+  }, []);
+
+  useEffect(() => {
+    mounted.current = true;
+    if (owner) { void load(); try { setPending(sessionStorage.getItem(pendingKey) ?? ''); const repair = JSON.parse(sessionStorage.getItem(pendingRepairKey) ?? 'null'); const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i; if (repair && typeof repair.reportId === 'string' && typeof repair.requestId === 'string' && uuid.test(repair.reportId) && uuid.test(repair.requestId) && Number.isSafeInteger(repair.expectedRevision) && repair.expectedRevision > 0 && Array.isArray(repair.reviewNotes) && repair.reviewNotes.every((note: unknown) => typeof note === 'string') && !validateCouncilRepairNotes(repair.reviewNotes) && (repair.reviewRunId === undefined || (typeof repair.reviewRunId === 'string' && uuid.test(repair.reviewRunId) && repair.reviewNotes.length > 0))) setPendingRepair({ reportId: repair.reportId, requestId: repair.requestId, expectedRevision: repair.expectedRevision, reviewNotes: repair.reviewNotes, ...(repair.reviewRunId ? { reviewRunId: repair.reviewRunId } : {}) }); } catch { /* Storage is optional. */ } }
+    return () => { mounted.current = false; loadVersion.current++; detailVersion.current++; };
+  }, [load, owner, pendingKey, pendingRepairKey]);
+
+  useEffect(() => {
+    if (!selected || !owner) return;
+    const snapshot = data?.reports?.find(item => item.id === selected);
+    if (snapshot) { detailVersion.current++; detailId.current = selected; setReport(snapshot); setDetailPhase('ready'); }
+    else void readReport(selected);
+  }, [selected, readReport, owner, data?.reports]);
+  useEffect(() => {
+    if (!owner) return;
+    const refresh = () => { if (document.visibilityState === 'visible') void load(true); };
+    const timer = window.setInterval(refresh, 30_000);
+    window.addEventListener('focus', refresh);
+    return () => { window.clearInterval(timer); window.removeEventListener('focus', refresh); };
+  }, [load, owner]);
+
+  function rememberPending(id: string) {
+    setPending(id);
+    try { if (id) sessionStorage.setItem(pendingKey, id); else sessionStorage.removeItem(pendingKey); } catch { /* Queries still use the in-memory original ID. */ }
+  }
+
+  function rememberRepair(value: CouncilRepairIntent | null) {
+    if (value) {
+      try { sessionStorage.setItem(pendingRepairKey, JSON.stringify(value)); }
+      catch { throw new Error('council_repair_intent_unavailable'); }
+    } else { try { sessionStorage.removeItem(pendingRepairKey); } catch { /* A retained old intent only queries the same report after reload. */ } }
+    setPendingRepair(value);
+  }
+
+  async function repairSynthesis(notes: string[], reviewRunId?: string) {
+    if (!report || busy || pending || pendingRepair || report.repairEligibility?.allowed !== true || !Number.isSafeInteger(report.revision)) return;
+    if (report.repairEligibility.reason === 'semantic_review_ready' && reviewRunId !== councilSemanticReviewTarget(report)) return;
+    const requestId = crypto.randomUUID();
+    setBusy(true); setNotice('');
+    try {
+      const next = await councilApi.repair(report, requestId, notes, rememberRepair, reviewRunId);
+      if (!mounted.current) return;
+      rememberRepair(null); setSelected(next.id); setReport(next); setDetailPhase('ready');
+      setNotice('综合修订已提交，继续核对同一日报的原修订任务'); await load(true);
+    } catch (error) {
+      if (mounted.current) { if (!councilWriteUncertain(error)) rememberRepair(null); setNotice(councilError(error)); await load(true); }
+      throw error;
+    } finally { if (mounted.current) setBusy(false); }
+  }
+
+  async function recoverRepair() {
+    if (!pendingRepair || busy) return;
+    const request = pendingRepair;
+    setBusy(true);
+    try {
+      const next = await councilApi.report(request.reportId);
+      if (!mounted.current) return;
+      setSelected(next.id); setReport(next); setDetailPhase('ready'); setPane('reports');
+      if (councilRepairRecorded(next, request.requestId)) { rememberRepair(null); setNotice('已取回原综合修订授权或语义评议与任务'); }
+      else setNotice('原报告尚未确认这次授权编号，请继续核对，不重新提交');
+      await load(true);
+    } catch (error) { if (mounted.current) setNotice(councilError(error)); }
+    finally { if (mounted.current) setBusy(false); }
+  }
+
+  async function createReport(mode: 'rules' | 'ai') {
+    if (busy || pending) return;
+    const id = crypto.randomUUID();
+    rememberPending(id); setBusy(true); setNotice('');
+    try {
+      const next = await councilApi.createReport(id, mode);
+      if (!mounted.current) return;
+      rememberPending(''); setSelected(next.id); setReport(next); setDetailPhase('ready'); setPane('reports');
+      setNotice(next.engine === 'ai' ? '已打开模型讨论报告，继续按原任务编号核对' : mode === 'ai' ? '今天已有规则巡检报告，已打开原报告；本次没有新建模型讨论' : '规则巡检报告已保存或取回原记录');
+      await load(true);
+    } catch (error) { if (mounted.current) { if (!councilWriteUncertain(error)) rememberPending(''); setNotice(councilError(error)); } }
+    finally { if (mounted.current) setBusy(false); }
+  }
+
+  async function recoverPending() {
+    if (!pending || busy) return;
+    setBusy(true);
+    try {
+      const next = await councilApi.report(pending);
+      if (!mounted.current) return;
+      rememberPending(''); setSelected(next.id); setReport(next); setDetailPhase('ready'); setPane('reports'); setNotice('已取回原报告'); await load(true);
+    } catch (error) { if (mounted.current) setNotice(councilError(error)); }
+    finally { if (mounted.current) setBusy(false); }
+  }
+
+  async function saveConfig() {
+    if (!configDraft || !data || busy) return;
+    const observationError = validateCouncilObservationConfig(configDraft, data.capabilities.observationToolsSupported === true, data.observationLimits, data.config.observationVersion ?? 1);
+    if (observationError) { setNotice(observationError); return; }
+    setBusy(true); setNotice('');
+    try { await councilApi.config(configDraft); if (!mounted.current) return; dirtyRef.current = false; setConfigDirty(false); setNotice('运行设置已保存'); await load(true); }
+    catch (error) { if (mounted.current) { setNotice(councilError(error)); await load(true); } }
+    finally { if (mounted.current) setBusy(false); }
+  }
+
+  useEffect(() => {
+    if (editAction && (!councilActionsEditable(report) || !report?.actions.some(action => action.id === editAction.id && action.revision === editAction.revision))) setEditAction(null);
+  }, [report, editAction]);
+
+  async function saveAction(status: ActionStatus, verification: string) {
+    if (!editAction || !report || busy || pendingRepair || pending || !councilActionsEditable(report)) return;
+    setBusy(true); setNotice('');
+    try { await councilApi.action(report.id, editAction, status, verification); if (!mounted.current) return; setEditAction(null); setNotice('处理决定已记录'); await readReport(report.id); await load(true); }
+    catch (error) { if (mounted.current) { setNotice(councilError(error)); throw error; } }
+    finally { if (mounted.current) setBusy(false); }
+  }
+
+  if (!owner) return <main className="council"><div className="council-empty"><ShieldCheck size={24} /><h1>智囊团由工作室所有者管理</h1><p>请使用所有者账户查看项目巡检、反馈来源和改进报告。</p></div></main>;
+  if (!data && phase === 'loading') return <main className="council"><div className="council-empty" role="status"><BrainCircuit size={24} /><h1>正在核对智囊团记录</h1><p>读取项目状态、已登记信号和历史报告。</p></div></main>;
+  if (!data) return <main className="council"><div className="council-empty"><h1>智囊团暂时没有读出来</h1><p>{notice}</p><button type="button" className="council-primary" onClick={() => { setPhase('loading'); void load(); }}>重新读取</button></div></main>;
+
+  const visibleSignals = (data.signals ?? []).filter(item => (signalKind === 'all' || item.kind === signalKind) && `${item.title} ${item.body} ${item.sourceLabel}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+  const cap = data.capabilities;
+  const daily = councilDailyStatus(data.config, data.reports ?? [], cap, checkedAt);
+  return <main className="council"><header className="council-heading"><div><h1><BrainCircuit size={26} />智囊团</h1><p>让不同立场彼此质询，把项目变化落成有依据的改进。</p></div><div className="council-heading-actions"><button type="button" className="council-secondary" onClick={openSignal}><MessageSquarePlus size={16} />登记信号</button><button type="button" className="council-secondary council-refresh" disabled={busy} aria-label="刷新智囊团" onClick={() => { void load(); if (selected) void readReport(selected); }}><RefreshCw size={16} /></button></div></header><HealthStrip health={data.health} polling={true} />{councilStale(data.health.observedAt, checkedAt) && <p className="council-notice" role="status">项目状态已超过两分钟未更新，请刷新核对后再判断。</p>}<div className="council-tabs" aria-label="智囊团栏目">{panes.map(item => <button type="button" key={item.id} aria-pressed={pane === item.id} onClick={() => setPane(item.id)}>{item.label}</button>)}</div><div className="council-schedule"><strong>{daily.label}</strong><span>{daily.detail}</span></div>{refreshError && <p className="council-notice" role="status">{refreshError}</p>}{notice && <p className="council-notice" role="status">{notice}</p>}{phase === 'error' && <p className="council-helper">刷新没有完成，下面保留上一次读到的记录。</p>}{pending && <div className="council-pending"><p>有一份已提交的报告需要按原编号核对。{pending}</p><button type="button" className="council-secondary" disabled={busy} onClick={() => void recoverPending()}>查询原报告</button></div>}
+    {pendingRepair && <div className="council-pending"><p>有一次综合修订提交需要核对。授权请求 {pendingRepair.requestId}</p><button type="button" className="council-secondary" disabled={busy} onClick={() => void recoverRepair()}>查询原修订</button></div>}{pane === 'reports' && <><div className="council-section-heading"><div><h2>从证据到行动</h2><p>规则巡检读取当前工作室记录。模型讨论按设置使用真实文字模型。</p></div><div className="council-generate"><button type="button" className="council-secondary" disabled={busy || !!pending} onClick={() => void createReport('rules')}>{busy ? '正在处理' : '生成巡检报告'}</button><button type="button" className="council-primary" disabled={busy || !!pending || !cap.aiSupported || !data.config.aiEnabled} onClick={() => void createReport('ai')}>发起模型讨论</button></div></div>{!cap.aiSupported || !data.config.aiEnabled ? <p className="council-helper">{!cap.aiSupported ? '当前服务尚未提供模型讨论能力。' : '模型讨论尚未启用，可在运行设置中核对调用上限后开启。'}</p> : null}{data.config.observationVersion === 2 && <p className="council-helper">当前版本 2：含只读工具回合的基础讨论最多 {data.observationLimits?.baseModelCalls ?? 21} 次模型调用，另留 {data.observationLimits?.maxRepairs ?? 2} 次综合修订，按实际模型步骤计费。</p>}<div className="council-history"><label>历史报告<select aria-label="选择历史报告" value={selected} onChange={event => setSelected(event.target.value)}><option value="">选择一份报告</option>{(data.reports ?? []).map(item => <option key={item.id} value={item.id}>{item.day} {item.engine === 'ai' ? '模型讨论' : '规则巡检'} · {councilWhen(item.createdAt)} · {councilReportStateLabel(item.state)}</option>)}</select></label><span>{data.reports.length} 份近期记录</span></div>{detailPhase === 'loading' ? <div className="council-empty" role="status"><p>正在读取原报告。</p></div> : detailPhase === 'error' ? <div className="council-empty"><h2>这份报告暂时无法打开</h2><button type="button" className="council-secondary" onClick={() => void readReport(selected)}>重新读取原报告</button></div> : report ? <ReportReading report={report} roster={data.roster} busy={busy} repairPending={!!pendingRepair || !!pending} onRepair={repairSynthesis} onEdit={openAction} /> : <div className="council-empty"><BrainCircuit size={28} /><h2>第一份改进报告从当前项目开始</h2><p>先生成一次巡检，核对项目、任务和缺失来源；再登记市场反馈、竞品观察与需要讨论的问题。</p><button type="button" className="council-text-button" onClick={openSignal}>登记第一条信号</button></div>}</>}
+    {pane === 'signals' && <><div className="council-section-heading"><div><h2>把反馈连回出处</h2><p>事实、观察和推断分别记录；手动链接保存为依据。版本 2 只对工具目录已启用的来源进行采样，并保留执行回执。</p></div></div><div className="council-signal-tools"><label className="council-search"><Search size={16} /><input aria-label="搜索信号" placeholder="搜索问题、反馈和来源" value={query} onChange={event => setQuery(event.target.value)} /></label><select aria-label="筛选信号类型" value={signalKind} onChange={event => setSignalKind(event.target.value as SignalKind | 'all')}><option value="all">全部类型</option>{SIGNAL_KINDS.map(kind => <option key={kind} value={kind}>{signalLabels[kind]}</option>)}</select></div><div className="council-signals">{visibleSignals.length === 0 && <div className="council-empty"><h3>{query || signalKind !== 'all' ? '没有对应的信号' : '还没有登记反馈'}</h3><p>一条信号写清发生了什么、观察时间和来源，智囊团才能核对。</p></div>}{visibleSignals.map(signal => <article key={signal.id} className="council-signal"><header><span>{signalLabels[signal.kind] ?? '反馈'}</span><span>{evidenceLabels[signal.evidenceType] ?? '待核对'}</span><time>{councilWhen(signal.observedAt)}</time></header><h3>{signal.title}</h3><p>{signal.body}</p><footer><span>{signal.sourceLabel}</span>{councilSourceUrl(signal.sourceUrl) && <a href={councilSourceUrl(signal.sourceUrl)} target="_blank" rel="noopener noreferrer">查看来源<ExternalLink size={12} /></a>}</footer></article>)}</div></>}
+    {pane === 'tools' && <CouncilToolCatalog data={data} />}
+    {pane === 'members' && <><div className="council-section-heading"><div><h2>七个位置，保留七种判断</h2><p>先各自分析，再交叉质询，最后记录共识、分歧和待验证事项。人数与身份不代表七个不同供应商。</p></div></div><div className="council-members">{(data.roster ?? []).map(member => <article key={member.id}><div className="council-member-name"><BrainCircuit size={19} /><h3>{member.name}</h3></div><div><span className="council-label">关注什么</span><p>{member.perspective}</p></div><div><span className="council-label">怎样提出异议</span><p>{member.challenge}</p></div></article>)}</div><p className="council-helper">独立观点需要依据。没有真实来源时须说明未知，不把强行反对或一致赞同当成分析质量。</p></>}
+    {pane === 'settings' && configDraft && <><div className="council-section-heading"><div><h2>在边界内持续观察</h2><p>所有设置仅作用于当前工作室。建议采纳后仍需实施和验证。</p></div></div><form className="council-settings" onSubmit={event => { event.preventDefault(); void saveConfig(); }}><label className="council-toggle"><input type="checkbox" checked={configDraft.enabled} disabled={!cap.schedulerSupported} onChange={event => { setConfigDraft({ ...configDraft, enabled: event.target.checked }); setConfigDirty(true); }} /><span><strong>每天生成改进报告</strong><small>{cap.schedulerSupported ? '服务后台按下方时间生成，在报告列表中查看。' : '当前服务尚未运行每日调度，暂不能启用。'}</small></span></label><div className="council-settings-grid"><label>报告时间<select aria-label="报告时间" value={configDraft.dailyHour} onChange={event => { setConfigDraft({ ...configDraft, dailyHour: Number(event.target.value) }); setConfigDirty(true); }}>{Array.from({ length: 24 }, (_, hour) => <option key={hour} value={hour}>{String(hour).padStart(2, '0')}:00</option>)}</select><small>Asia/Singapore（新加坡时间）</small></label><label>单份报告最多调用模型<input aria-label="单份报告最多调用模型" type="number" min={configDraft.observationVersion === 2 ? (data.observationLimits?.minimumModelCalls ?? 23) : 14} max={24} value={configDraft.maxModelCalls} onChange={event => { setConfigDraft({ ...configDraft, maxModelCalls: Number(event.target.value) }); setConfigDirty(true); }} /><small>{configDraft.observationVersion === 2 ? `含工具回合的基础讨论最多 ${data.observationLimits?.baseModelCalls ?? 21} 次模型调用，另留 ${data.observationLimits?.maxRepairs ?? 2} 次综合修订` : '基础讨论 14 次；预算允许时最多再修订 2 次综合'}</small></label><label>每次回复最多输出 token<input aria-label="每次回复最多输出 token" type="number" min={256} max={4000} step={1} value={configDraft.maxOutputTokens} onChange={event => { setConfigDraft({ ...configDraft, maxOutputTokens: Number(event.target.value) }); setConfigDirty(true); }} /><small>最多 {councilModelCallCeiling(configDraft, data.observationLimits)} × 此值输出 token，另有输入费用；这不是积分金额预算</small></label></div><label className="council-toggle"><input type="checkbox" checked={configDraft.aiEnabled} disabled={!cap.aiSupported} onChange={event => { setConfigDraft({ ...configDraft, aiEnabled: event.target.checked }); setConfigDirty(true); }} /><span><strong>允许真实模型讨论</strong><small>{cap.aiSupported ? configDraft.observationVersion === 2 ? '版本 2 的七份独立判断可使用只读工具，最多 21 次基础模型调用与 2 次综合修订；每个模型步骤按真实文字任务计费；同步保存不调用模型，每日调度和 AI 同开时后台可能补跑当天日报并计费。' : '每天基础讨论使用 14 次模型调用（7 次独立判断、6 次质询、1 次综合）。保存至少 16 次上限后，未来日报在格式或引用校验失败时最多再修订 2 次综合，按真实文字任务计费。' : '当前服务没有接入模型讨论。规则巡检可独立使用。'}</small></span></label><CouncilObservationSettings config={configDraft} supported={cap.observationToolsSupported === true} limits={data.observationLimits} onChange={version => { setConfigDraft({ ...configDraft, observationVersion: version }); setConfigDirty(true); }} /><div className="council-settings-boundaries"><h3>当前观察范围</h3><p><Check size={15} />当前工作室的项目状态、任务结果与已登记信号</p><p>{cap.observationToolsSupported ? '版本 2 新日报可按来源目录进行有界采样，实际读取范围和失败缺口以工具回执为准。' : '外部观测工具尚未接通，可先登记有出处的来源信号。'}</p><p>处理决定会保留记录；不会据此自动修改代码、部署、花费媒体积分或发送外部消息。</p></div><div className="council-settings-actions"><button type="submit" className="council-primary" disabled={busy || !configDirty}>{busy ? '正在保存' : '保存运行设置'}</button>{configDirty && <button type="button" className="council-text-button" disabled={busy} onClick={() => { setConfigDraft(data.config); setConfigDirty(false); }}>恢复已保存设置</button>}</div></form></>}
+    <SignalDialog onReturnFocus={() => signalOpener.current?.focus()} open={signalOpen} busy={busy} onClose={() => setSignalOpen(false)} onSave={async signal => { setBusy(true); setNotice(''); try { await councilApi.signal(signal); if (!mounted.current) return; setSignalOpen(false); setPane('signals'); setNotice('信号已登记，生成下一份报告时会使用'); await load(true); } catch (error) { if (mounted.current) setNotice(councilError(error)); throw error; } finally { if (mounted.current) setBusy(false); } }} />
+    {editAction && councilActionsEditable(report) && !pendingRepair && !pending && <ActionDialog onReturnFocus={() => actionOpener.current?.focus()} action={editAction} busy={busy} onClose={() => setEditAction(null)} onSave={saveAction} />}
+  </main>;
+}
+
+function SignalDialog({ open, busy, onClose, onSave, onReturnFocus }: { open: boolean; busy: boolean; onReturnFocus: () => void; onClose: () => void; onSave: (signal: CouncilSignal) => Promise<void> }) {
+  const [kind, setKind] = useState<SignalKind>('improvement');
+  const [title, setTitle] = useState(''); const [body, setBody] = useState(''); const [evidenceType, setEvidenceType] = useState<EvidenceType>('observation');
+  const [observedTime, setObservedTime] = useState(councilObservedInput);
+  const [sourceLabel, setSourceLabel] = useState(''); const [sourceUrl, setSourceUrl] = useState(''); const [problem, setProblem] = useState('');
+  const id = useRef('');
+  useEffect(() => { if (open) { id.current = crypto.randomUUID(); setObservedTime(councilObservedInput()); setProblem(''); } }, [open]);
+  async function save() {
+    const signal: CouncilSignal = { id: id.current, kind, title, body, evidenceType, sourceLabel, sourceUrl, observedAt: councilObservedAt(observedTime) };
+    const validation = validateCouncilSignal(signal); if (validation) { setProblem(validation); return; }
+    try { await onSave(signal); setTitle(''); setBody(''); setSourceLabel(''); setSourceUrl(''); }
+    catch (error) { setProblem(councilError(error)); }
+  }
+  return <Dialog open={open} onOpenChange={value => { if (!value && !busy) onClose(); }}><DialogContent className="council-dialog" onCloseAutoFocus={event => { event.preventDefault(); onReturnFocus(); }}><DialogHeader><DialogTitle>登记一条信号</DialogTitle><DialogDescription>写清问题与出处。链接会保存，当前不会自动抓取网页。</DialogDescription></DialogHeader><form onSubmit={event => { event.preventDefault(); void save(); }}><div className="council-dialog-body"><div className="council-form-grid"><label>类型<select value={kind} onChange={event => setKind(event.target.value as SignalKind)}>{SIGNAL_KINDS.map(item => <option key={item} value={item}>{signalLabels[item]}</option>)}</select></label><label>依据性质<select value={evidenceType} onChange={event => setEvidenceType(event.target.value as EvidenceType)}>{Object.entries(evidenceLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label></div><label>标题<input required maxLength={120} value={title} onChange={event => setTitle(event.target.value)} placeholder="例如：首次进入画布时找不到保存状态" /></label><label>具体情况<textarea required maxLength={6000} value={body} onChange={event => setBody(event.target.value)} placeholder="发生了什么、影响谁、有什么依据，以及哪些还只是猜测" /></label><label>来源名称<input required maxLength={200} value={sourceLabel} onChange={event => setSourceLabel(event.target.value)} placeholder="例如：我的使用反馈、访谈记录、竞品官方说明" /></label><label>来源链接（可选）<input type="url" maxLength={2000} value={sourceUrl} onChange={event => setSourceUrl(event.target.value)} placeholder="https://" /></label><label>观察时间（新加坡时间）<input type="datetime-local" required value={observedTime} onChange={event => setObservedTime(event.target.value)} /></label><p className="council-helper">填写实际观察时间。原始材料的发表日期请写在具体情况中，不以登记日期代替。</p>{problem && <p className="council-notice" role="alert">{problem}</p>}</div><DialogFooter><button type="button" className="council-secondary" disabled={busy} onClick={onClose}>取消</button><button type="submit" className="council-primary" disabled={busy}>{busy ? '正在登记' : '登记信号'}</button></DialogFooter></form></DialogContent></Dialog>;
+}
+
+function ActionDialog({ action, busy, onClose, onSave, onReturnFocus }: { action: CouncilAction; busy: boolean; onReturnFocus: () => void; onClose: () => void; onSave: (status: ActionStatus, verification: string) => Promise<void> }) {
+  const [status, setStatus] = useState(action.status); const [verification, setVerification] = useState(action.verification ?? ''); const [problem, setProblem] = useState('');
+  return <Dialog open onOpenChange={value => { if (!value && !busy) onClose(); }}><DialogContent className="council-dialog" onCloseAutoFocus={event => { event.preventDefault(); onReturnFocus(); }}><DialogHeader><DialogTitle>记录处理决定</DialogTitle><DialogDescription>{action.title}</DialogDescription></DialogHeader><form onSubmit={event => { event.preventDefault(); if (status === 'verified' && !verification.trim()) { setProblem('请写下验证方式和结果，再标为已验证'); return; } void onSave(status, verification).catch(error => setProblem(councilError(error))); }}><div className="council-dialog-body"><label>处理状态<select value={status} onChange={event => setStatus(event.target.value as ActionStatus)}>{availableActionStates(action.status).map(value => <option key={value} value={value}>{actionLabels[value]}</option>)}</select></label><label>决定说明与验证记录<textarea maxLength={4000} value={verification} onChange={event => setVerification(event.target.value)} placeholder="写明处理理由、实施位置、验证方法与结果" /></label><p className="council-helper">这里只登记工作流。标为已验证时需要留下可核对的验证结果。</p>{problem && <p className="council-notice" role="alert">{problem}</p>}</div><DialogFooter><button type="button" className="council-secondary" disabled={busy} onClick={onClose}>取消</button><button type="submit" className="council-primary" disabled={busy}>{busy ? '正在保存' : '保存决定'}</button></DialogFooter></form></DialogContent></Dialog>;
+}

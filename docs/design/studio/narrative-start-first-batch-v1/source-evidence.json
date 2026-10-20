@@ -1,0 +1,353 @@
+{
+  "schemaVersion": 1,
+  "kind": "offline-design-source-evidence",
+  "specs": [
+    {
+      "path": "../ORAFO-完全重构开发命令.md",
+      "bytes": 325408,
+      "sha256": "72db45f35975fc2fc6149f49fd1d24c1c506accb50d7bf6d260e8440b4050d9c",
+      "inventorySource": "ORAFO-完全重构开发命令.md"
+    },
+    {
+      "path": "../docs/design/ORAFO-用户需求与产品版图深设计.md",
+      "bytes": 74202,
+      "sha256": "e920cc077b353dfdc1666ed2ce8740f906ee071b5629af06fe444a67c6029e96",
+      "inventorySource": "docs/design/ORAFO-用户需求与产品版图深设计.md"
+    },
+    {
+      "path": "../docs/design/ORAFO-画布与制作工具深设计.md",
+      "bytes": 79553,
+      "sha256": "ac85e2e0d3b0d57b123f50f723cee4dfa7961886d8aede3f4546e5d9eb98989a",
+      "inventorySource": "docs/design/ORAFO-画布与制作工具深设计.md"
+    },
+    {
+      "path": "../docs/design/ORAFO-提示词智能体Skill记忆Harness深设计.md",
+      "bytes": 108707,
+      "sha256": "e77d87dd8bcd12815007be8bc2687b259630889e482538b817dc15166407f819",
+      "inventorySource": "docs/design/ORAFO-提示词智能体Skill记忆Harness深设计.md"
+    }
+  ],
+  "materialCanonical": {
+    "path": "evidence/project-start-20261003/release-result.json",
+    "bytes": 84945,
+    "sha256": "2610bbd4afb6bc2b5fbbed475430a3e3996874e1bfb8ebb7bee3244adf10a1c0"
+  },
+  "manifests": [
+    {
+      "role": "backend",
+      "path": ".local/backend-build-project-recipe-candidate-v1/source-manifest.json",
+      "bytes": 106402,
+      "sha256": "a736dbad87525c149a2b1621d44eef446babd37ad7d5c1e19d5b8f74a969fb11",
+      "files": 623
+    },
+    {
+      "role": "frontend",
+      "path": ".local/frontend-build-material-start-candidate-v3/source-manifest.json",
+      "bytes": 201258,
+      "sha256": "7f48ad8f8b83de91f9e365ed35bb08d7ae008f4ec1bda189ffbe72a57aa5f879",
+      "files": 1002
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": ".local/backend-build-project-recipe-candidate-v1/internal/data/templates.go",
+      "bytes": 2208,
+      "sha256": "8d98363b937cfe285f318a69f300927c19c47897b1433a67df0829e316a85395",
+      "role": "backend",
+      "lines": "27-39",
+      "claim": "Existing narrative initialization creates four 4-second shot/placeholder pairs."
+    },
+    {
+      "path": ".local/backend-build-project-recipe-candidate-v1/internal/data/project_creation.go",
+      "bytes": 6654,
+      "sha256": "5ed19451d0aa5b0a9fc4002e3c06f26fb5c9224daa2b8a60be92f2431f99f60c",
+      "role": "backend",
+      "lines": "15-20,51-61,94-105",
+      "claim": "Creation preserves original name/kind/description and operation identity."
+    },
+    {
+      "path": ".local/backend-build-project-recipe-candidate-v1/internal/data/store.go",
+      "bytes": 18067,
+      "sha256": "a373b97ffc6d821f36caf0b3657b5ae15cbfc0f79bf1b0188049d4a9ae04ef11",
+      "role": "backend",
+      "lines": "396-417",
+      "claim": "Creation copies description into initial Brief.goal and initializes the selected template."
+    },
+    {
+      "path": ".local/backend-build-project-recipe-candidate-v1/internal/domain/script.go",
+      "bytes": 14232,
+      "sha256": "81f6552d37aa3de14561ceb9b3a3daf4375f01db7408d4b0210155a141efaaa6",
+      "role": "backend",
+      "lines": "9-107,216",
+      "claim": "Structured block/scene/requirement/proposal/link types and existing block kinds."
+    },
+    {
+      "path": ".local/backend-build-project-recipe-candidate-v1/internal/data/script.go",
+      "bytes": 17200,
+      "sha256": "781d0dc494b2b6c4dcdfafaa334fe5c139fe57614b354c0652fb594e88a93405",
+      "role": "backend",
+      "lines": "95-178,369-435,508-527",
+      "claim": "Existing initialization, saved projection, shot proposal/apply and result-only receipt."
+    },
+    {
+      "path": ".local/backend-build-project-recipe-candidate-v1/internal/data/commands.go",
+      "bytes": 41185,
+      "sha256": "0cad381cfd9dd18500449a76319bb3817253cccb736bf8b2eb6c2b4b5a9527ff",
+      "role": "backend",
+      "lines": "495-509,1153",
+      "claim": "Existing commands and generic undo restriction."
+    },
+    {
+      "path": ".local/backend-build-project-recipe-candidate-v1/internal/httpapi/script.go",
+      "bytes": 1660,
+      "sha256": "cc02890479fe2af313c48bff2cd9ff2e7edcd4192ae0486cffebd696d8dbb55a",
+      "role": "backend",
+      "lines": "1-110",
+      "claim": "Existing parse, revision and command read APIs."
+    },
+    {
+      "path": ".local/backend-build-project-recipe-candidate-v1/internal/domain/project_recipe.go",
+      "bytes": 9822,
+      "sha256": "b5ab0facde325d204028b040b2a29c6b0e8e71ba36980aabab08dc351f676e61",
+      "role": "backend",
+      "lines": "1-100",
+      "claim": "Material recipe contract is product-card-specific; no story mutation through it."
+    },
+    {
+      "path": ".local/backend-build-project-recipe-candidate-v1/internal/harness/tools.go",
+      "bytes": 3667,
+      "sha256": "d85956bfb99b9f96ddc375f4798ddecb2f430530463f9b029b44c4436ef5dc50",
+      "role": "backend",
+      "lines": "20-25",
+      "claim": "Current tool registry."
+    },
+    {
+      "path": ".local/backend-build-project-recipe-candidate-v1/internal/harness/text_revision_types.go",
+      "bytes": 9490,
+      "sha256": "e3e24951c32e3717f87ffafdddfa9a7e8c81d12096f0cace35ff8db54b5fbd72",
+      "role": "backend",
+      "lines": "1-250",
+      "claim": "H1 requires existing versioned text targets."
+    },
+    {
+      "path": ".local/backend-build-project-recipe-candidate-v1/internal/harness/text_revision_repository.go",
+      "bytes": 16751,
+      "sha256": "3f277ed03165f628c8f65d7ce46676247e4dabf68859a04284625ef1801fc198",
+      "role": "backend",
+      "lines": null,
+      "claim": "Reusable durable run/proposal repository pattern."
+    },
+    {
+      "path": ".local/backend-build-project-recipe-candidate-v1/internal/harness/text_revision_admission.go",
+      "bytes": 6075,
+      "sha256": "89abb01d1b71cab1af3cea66d96d534fabf1bed512c6d213196ab5f2906404e9",
+      "role": "backend",
+      "lines": null,
+      "claim": "Reusable original admission identity pattern."
+    },
+    {
+      "path": ".local/backend-build-project-recipe-candidate-v1/internal/harness/text_revision_tools.go",
+      "bytes": 5732,
+      "sha256": "e310e020177e393967546c54981a1c694254d532a792b6835ba8c0b569d5eaf5",
+      "role": "backend",
+      "lines": null,
+      "claim": "Proposal-only tool pattern; no story tool currently exists."
+    },
+    {
+      "path": ".local/backend-build-project-recipe-candidate-v1/internal/harness/text_revision_projection.go",
+      "bytes": 2331,
+      "sha256": "7bc8df960e0afd7934a718e4f1735e2da0caf06ac8e6338537da7096205e2072",
+      "role": "backend",
+      "lines": null,
+      "claim": "H1 projection/binding remains separately typed."
+    },
+    {
+      "path": ".local/backend-build-project-recipe-candidate-v1/internal/harness/text_revision_handoff.go",
+      "bytes": 12070,
+      "sha256": "be180768fae7913ab63230000641cf7b9b99b8df8aae4e87e30a2f6c91929f71",
+      "role": "backend",
+      "lines": null,
+      "claim": "Original result and return-to-agent pattern."
+    },
+    {
+      "path": ".local/backend-build-project-recipe-candidate-v1/internal/harness/text_revision_http.go",
+      "bytes": 8208,
+      "sha256": "9f9ef8021cb88b0ddffb522dcf6fb4d52788e11a51a29495cb1807d3f74f7731",
+      "role": "backend",
+      "lines": "90-217",
+      "claim": "Existing H1 routes are not story routes."
+    },
+    {
+      "path": ".local/backend-build-project-recipe-candidate-v1/internal/gateway/gateway.go",
+      "bytes": 14473,
+      "sha256": "72ff8062a497f68c9b4a0b98f660ddb9a24a794ad0292354e9488f1abac8fe04",
+      "role": "backend",
+      "lines": "125-140",
+      "claim": "Text provider configuration field names, not secret values."
+    },
+    {
+      "path": ".local/backend-build-project-recipe-candidate-v1/cmd/api/runtime.go",
+      "bytes": 4264,
+      "sha256": "54503d6c871e231cb607625ce4e272517f5e41fdcf5e14aba8f975956b9780f1",
+      "role": "backend",
+      "lines": "1-60",
+      "claim": "API Gateway/Temporal wiring."
+    },
+    {
+      "path": ".local/backend-build-project-recipe-candidate-v1/cmd/worker/main.go",
+      "bytes": 8010,
+      "sha256": "340172aaad42990f6832678737bcf714be48ecd34b12d7e2e570db7309308d0e",
+      "role": "backend",
+      "lines": "54-75,127-138",
+      "claim": "Worker uses gateway.FromEnv and durable Harness activities."
+    },
+    {
+      "path": ".local/frontend-build-material-start-candidate-v3/studio/src/ProjectCreationDialog.tsx",
+      "bytes": 11490,
+      "sha256": "f3e9e87aaf30b54a37ba3f7634d7eac963cba983e014c7d39e1fa1c39b0ffe0c",
+      "role": "frontend",
+      "lines": null,
+      "claim": "Existing creation surface and journal."
+    },
+    {
+      "path": ".local/frontend-build-material-start-candidate-v3/studio/src/projectCreation.ts",
+      "bytes": 9511,
+      "sha256": "9ccc76e25f6eab6bafb0a8a69320ea848850862a5703dea246744e86154024ac",
+      "role": "frontend",
+      "lines": null,
+      "claim": "Original request and read-only recovery."
+    },
+    {
+      "path": ".local/frontend-build-material-start-candidate-v3/studio/src/useLocalDraftJournal.ts",
+      "bytes": 3175,
+      "sha256": "23db384b32f3edc89e7972ba04352ba05fe59bc3ee41082019b2da85aa3b5572",
+      "role": "frontend",
+      "lines": null,
+      "claim": "Existing scoped local draft pattern."
+    },
+    {
+      "path": ".local/frontend-build-material-start-candidate-v3/studio/src/ScriptStudio.tsx",
+      "bytes": 31144,
+      "sha256": "d334d595040810f3c3692f3270f9a6e92e4694e17c14e19d4d8f660992cf8a6a",
+      "role": "frontend",
+      "lines": null,
+      "claim": "Existing structured editing, shot proposals and actual Take coverage confirmation."
+    },
+    {
+      "path": ".local/frontend-build-material-start-candidate-v3/studio/src/ScriptFileIO.tsx",
+      "bytes": 18985,
+      "sha256": "c8976139a26b6178976369b4d59e5cf418ab6850fad6d83a381ebc046ef3dc8c",
+      "role": "frontend",
+      "lines": null,
+      "claim": "Existing script file entry remains supported."
+    },
+    {
+      "path": ".local/frontend-build-material-start-candidate-v3/studio/src/HarnessTextCreationFlow.tsx",
+      "bytes": 10059,
+      "sha256": "d6e2b81eb26f06b2a56324bf183b07990a8e5d924e50f83aa91fa54073bb9dba",
+      "role": "frontend",
+      "lines": "58-60",
+      "claim": "Capabilities-based service readiness."
+    },
+    {
+      "path": ".local/frontend-build-material-start-candidate-v3/studio/src/HarnessTextProposalStart.tsx",
+      "bytes": 9162,
+      "sha256": "75237a2f95e5c69283a6064e965ae616ede29c8b342818eab97190fcdfbb8afb",
+      "role": "frontend",
+      "lines": null,
+      "claim": "H1 cannot start from zero existing text targets."
+    },
+    {
+      "path": ".local/frontend-build-material-start-candidate-v3/studio/src/harnessTextRunModel.ts",
+      "bytes": 6235,
+      "sha256": "9e661b8fcc0c25d89f0fa3c56aeb440b540b8f146069c1ca4719178f07d02b3b",
+      "role": "frontend",
+      "lines": null,
+      "claim": "Frozen run identity and bounded generation."
+    },
+    {
+      "path": ".local/frontend-build-material-start-candidate-v3/studio/src/harnessTextProposalClient.ts",
+      "bytes": 2961,
+      "sha256": "4aedc649b14f51e2c520ede23f536ec36cfbec14baa0d14c11fd3f33caf60aae",
+      "role": "frontend",
+      "lines": null,
+      "claim": "Typed proposal client."
+    },
+    {
+      "path": ".local/frontend-build-material-start-candidate-v3/studio/src/harnessTextRunSubmission.test.ts",
+      "bytes": 8198,
+      "sha256": "264e65cb9d0a9929df34335df922bc9cdddc879225abdaad7e9710f8f9f4330c",
+      "role": "frontend",
+      "lines": null,
+      "claim": "Reusable meaningful submission-failure cases."
+    },
+    {
+      "path": ".local/frontend-build-material-start-candidate-v3/studio/src/textRevisionQueue.ts",
+      "bytes": 10709,
+      "sha256": "10e8c53f2bc302683a92ce2f4485130bfdcd92f4a9fff59cfc5cf1fdbe3d6ed7",
+      "role": "frontend",
+      "lines": null,
+      "claim": "Existing serialization and recovery pattern."
+    },
+    {
+      "path": ".local/frontend-build-material-start-candidate-v3/studio/src/MediaProductionDialog.tsx",
+      "bytes": 14819,
+      "sha256": "36f9fd4f588083cde41f30eaffe5ee22ee3c947da58207f8665f576ae141ec2a",
+      "role": "frontend",
+      "lines": null,
+      "claim": "Downstream media entry."
+    },
+    {
+      "path": ".local/frontend-build-material-start-candidate-v3/studio/src/ReferenceProductionDialog.tsx",
+      "bytes": 18644,
+      "sha256": "5d8a23e00fb58c2f55f7830092460bca90b4a207b2b24b5b493c87b6c7568561",
+      "role": "frontend",
+      "lines": null,
+      "claim": "Downstream reference entry."
+    },
+    {
+      "path": ".local/frontend-build-material-start-candidate-v3/studio/src/TakeCompare.tsx",
+      "bytes": 15153,
+      "sha256": "0a990449e23c849b60e6c03d9707d9ce04d818e80f259d8459ceaa8ed3727245",
+      "role": "frontend",
+      "lines": null,
+      "claim": "Downstream candidate comparison."
+    },
+    {
+      "path": ".local/frontend-build-material-start-candidate-v3/studio/src/Workbench.tsx",
+      "bytes": 100234,
+      "sha256": "41ab7d81e154a8adf7e6ec27d48fad32b20214011e3ffb4666d66ba587462e4d",
+      "role": "frontend",
+      "lines": null,
+      "claim": "Existing object and timeline surfaces."
+    },
+    {
+      "path": ".local/frontend-build-material-start-candidate-v3/studio/src/Runtime.tsx",
+      "bytes": 54395,
+      "sha256": "e256a0c5a3b3fb61e0a80a72ac9aa47dab2f604761261b35b31684ca42542d78",
+      "role": "frontend",
+      "lines": null,
+      "claim": "Model and service readiness repair surface."
+    }
+  ],
+  "configurationCodeOnly": [
+    {
+      "path": "scripts/import-provider-config.mjs",
+      "bytes": 3385,
+      "sha256": "1c2e14b864110480b38083ae3b85a85378998771b848ee638ac72cfc84afd562"
+    },
+    {
+      "path": "scripts/run-native-binary.mjs",
+      "bytes": 1313,
+      "sha256": "6f059a3f17ac5d9cc0ba2027cf101c5b2fcc1efc0079c41bdd358ca1264f14c2"
+    },
+    {
+      "path": "deploy/compose.yaml",
+      "bytes": 5138,
+      "sha256": "e6c0541ed84099368f9a1cfe959f75000fa2eff57406dd3a0a9310093d843241"
+    }
+  ],
+  "credentialSourcePathOnly": "C:/Users/qianye/projects/SY/SY/backend/.env",
+  "credentialFileRead": false,
+  "networkOrServicesUsed": false
+}

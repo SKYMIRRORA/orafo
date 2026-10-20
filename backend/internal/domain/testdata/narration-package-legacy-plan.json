@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "kind": "narration-package-check",
+  "request": {
+    "schemaVersion": 1,
+    "invocationId": "ff441f2b-4e3e-452c-b535-b7c7263b3118",
+    "branchId": "29e901ff-3793-5185-aa2f-a09c871e055c",
+    "expectedRevision": 10,
+    "sourceDigest": "92d291968c151c06a9c10b342fbeb151425d603544bf6609773ef8cd7e1255ef"
+  },
+  "manifest": {
+    "schemaVersion": 1,
+    "kind": "narration-audio-subtitle-package",
+    "invocationId": "ff441f2b-4e3e-452c-b535-b7c7263b3118",
+    "scope": {
+      "workspaceId": "c4663319-33db-45a3-9ddc-dca2e2d84df1",
+      "projectId": "ed658ac0-bbe0-532b-a5d6-4929de5bb85c",
+      "branchId": "29e901ff-3793-5185-aa2f-a09c871e055c",
+      "actorId": "6e3b47c9-a826-4584-9e93-17e2c6a5db4a"
+    },
+    "outputKind": "audio-subtitle",
+    "sourceDigest": "92d291968c151c06a9c10b342fbeb151425d603544bf6609773ef8cd7e1255ef",
+    "adoptedMix": {
+      "operationId": "f70f8914-f6ae-5e32-a7a5-adc9e4a1310e",
+      "takeId": "2c41c2fc-1e2f-54a7-b06d-bf194cec37b4",
+      "planDigest": "a58e21a8a502077855d1b06b21d3fb0fde6b32ca08607cb234f6c7a7a62c6f26",
+      "messageId": "7cbbcf95-477d-4763-9973-1ad177567b44",
+      "commandId": "4800b8e6-54b6-5488-b6e1-cbcbdd2e7330"
+    },
+    "subtitleDigest": "3031d345eb9cf6ffa6394f60ccdc6a7084b765d5fd6fe560c5f92ff50c8ae935",
+    "files": [
+      {
+        "path": "mix.wav",
+        "mimeType": "audio/wav",
+        "sha256": "3791aaa5b45b3ee6171d592ef18b6e9df8a2524d06a4a5b989953df93d6d4870",
+        "size": 1152068,
+        "assetId": "f91da86d-7f52-5113-923e-fd1ab610fb57"
+      },
+      {
+        "path": "subtitles.srt",
+        "mimeType": "application/x-subrip",
+        "sha256": "527d14ffaaabd4a3aebee210f2d802d37f26be86ae9cdd27a6da139f718127ce",
+        "size": 98
+      },
+      {
+        "path": "source.json",
+        "mimeType": "application/json",
+        "sha256": "d2544e5a428775aaadbfa29646bb8570e520c75db9bd4a84019fbb8403433c1f",
+        "size": 1560
+      },
+      {
+        "path": "transcript-original.json",
+        "mimeType": "application/json",
+        "sha256": "958b428057dc1b7aaaaac6c2735f390898d20e28b5ea4d0fbadb567856fe7c16",
+        "size": 1295
+      },
+      {
+        "path": "alignment.json",
+        "mimeType": "application/json",
+        "sha256": "abc6be7ee9a7c24dad1efe7384fc60c9c10d957954da6a0b15abdd554767933e",
+        "size": 4160
+      },
+      {
+        "path": "subtitle-style.json",
+        "mimeType": "application/json",
+        "sha256": "577384cd985de305f9d762794a8fdba32934ca4d0e03eacb4238108d6a11b5ae",
+        "size": 467
+      },
+      {
+        "path": "pronunciation.json",
+        "mimeType": "application/json",
+        "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "size": 3
+      },
+      {
+        "path": "editable.json",
+        "mimeType": "application/json",
+        "sha256": "91db6f354025bd78075442775b9302fee67df07d5f04f9c0ff6534419bf9f424",
+        "size": 1411
+      },
+      {
+        "path": "mix-plan.json",
+        "mimeType": "application/json",
+        "sha256": "2f3a89d534bcc80b4edc268c63808552b14bff7fc4554d6e9759c75234880725",
+        "size": 10141
+      },
+      {
+        "path": "audio-report.json",
+        "mimeType": "application/json",
+        "sha256": "65813d42c8e25f6b6b7a3246edcca4b516504461ee477709005a59a9af29b0d2",
+        "size": 1689
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "mix.wav",
+      "mimeType": "audio/wav",
+      "sha256": "3791aaa5b45b3ee6171d592ef18b6e9df8a2524d06a4a5b989953df93d6d4870",
+      "size": 1152068,
+      "assetId": "f91da86d-7f52-5113-923e-fd1ab610fb57"
+    },
+    {
+      "path": "subtitles.srt",
+      "mimeType": "application/x-subrip",
+      "sha256": "527d14ffaaabd4a3aebee210f2d802d37f26be86ae9cdd27a6da139f718127ce",
+      "size": 98,
+      "text": "1\n00:00:00,100 --> 00:00:01,800\n打开书店。\n\n2\n00:00:01,900 --> 00:00:03,800\n迎接读者。\n\n"
+    },
+    {
+      "path": "source.json",
+      "mimeType": "application/json",
+      "sha256": "d2544e5a428775aaadbfa29646bb8570e520c75db9bd4a84019fbb8403433c1f",
+      "size": 1560,
+      "text": "{\n  \"schemaVersion\": 1,\n  \"kind\": \"narration-method-source\",\n  \"scope\": {\n    \"workspaceId\": \"c4663319-33db-45a3-9ddc-dca2e2d84df1\",\n    \"projectId\": \"ed658ac0-bbe0-532b-a5d6-4929de5bb85c\",\n    \"branchId\": \"29e901ff-3793-5185-aa2f-a09c871e055c\",\n    \"actorId\": \"6e3b47c9-a826-4584-9e93-17e2c6a5db4a\"\n  },\n  \"selection\": {\n    \"kind\": \"media\",\n    \"media\": {\n      \"entityId\": \"5538deff-3e75-4f9b-87a3-83bb387e049d\",\n      \"entityRevision\": 1,\n      \"takeId\": \"d66cacb1-dd2d-5a57-9ae5-f5687bb4d876\",\n      \"takeRevision\": 1,\n      \"assetId\": \"9b031ec9-9073-52c6-833b-48c29cdf31de\",\n      \"sha256\": \"6f167f47f44b1bde2a138ed16b7aae1638b8e3662c7c2781b3a0d13b2d97fea1\",\n      \"startTick\": 1000,\n      \"endTick\": 5000,\n      \"timebase\": 1000\n    }\n  },\n  \"media\": {\n    \"entityId\": \"5538deff-3e75-4f9b-87a3-83bb387e049d\",\n    \"entityRevision\": 1,\n    \"entityTitle\": \"原始录音\",\n    \"takeId\": \"d66cacb1-dd2d-5a57-9ae5-f5687bb4d876\",\n    \"takeRevision\": 1,\n    \"assetId\": \"9b031ec9-9073-52c6-833b-48c29cdf31de\",\n    \"sha256\": \"6f167f47f44b1bde2a138ed16b7aae1638b8e3662c7c2781b3a0d13b2d97fea1\",\n    \"size\": 288044,\n    \"mimeType\": \"audio/wav\",\n    \"name\": \"真实合成六秒音轨.wav\",\n    \"durationMs\": 6000,\n    \"startMs\": 1000,\n    \"endMs\": 5000\n  },\n  \"audioProof\": {\n    \"assetSHA256\": \"6f167f47f44b1bde2a138ed16b7aae1638b8e3662c7c2781b3a0d13b2d97fea1\",\n    \"size\": 288044,\n    \"startMs\": 1000,\n    \"endMs\": 5000,\n    \"decodedSamples\": 96000,\n    \"sampleRate\": 24000,\n    \"pcmSHA256\": \"8158d5f463637308db511efdc9a1b5a1d5ff195e1e7614790d22f60efcb7c889\"\n  }\n}\n"
+    },
+    {
+      "path": "transcript-original.json",
+      "mimeType": "application/json",
+      "sha256": "958b428057dc1b7aaaaac6c2735f390898d20e28b5ea4d0fbadb567856fe7c16",
+      "size": 1295,
+      "text": "{\n  \"id\": \"165408b6-35f3-5a40-b070-e48e339ab111\",\n  \"revision\": 1,\n  \"source\": {\n    \"entityId\": \"5538deff-3e75-4f9b-87a3-83bb387e049d\",\n    \"entityRevision\": 1,\n    \"takeId\": \"d66cacb1-dd2d-5a57-9ae5-f5687bb4d876\",\n    \"takeRevision\": 1,\n    \"assetId\": \"9b031ec9-9073-52c6-833b-48c29cdf31de\",\n    \"sha256\": \"6f167f47f44b1bde2a138ed16b7aae1638b8e3662c7c2781b3a0d13b2d97fea1\",\n    \"name\": \"真实合成六秒音轨.wav\",\n    \"mimeType\": \"audio/wav\",\n    \"durationTick\": 6000,\n    \"startTick\": 1000,\n    \"endTick\": 5000,\n    \"timebase\": 1000\n  },\n  \"document\": {\n    \"schemaVersion\": 1,\n    \"language\": \"zh\",\n    \"granularity\": \"sentence\",\n    \"segments\": [\n      {\n        \"id\": \"fd3a4c8a-75ef-571c-83c4-8085e225a46e\",\n        \"startTick\": 1100,\n        \"endTick\": 2800,\n        \"text\": \"打开书店。\",\n        \"speakerId\": \"narrator\",\n        \"confidence\": null,\n        \"alignment\": \"provider\"\n      },\n      {\n        \"id\": \"d5ccf71b-6cb5-5faa-956d-d216f0b85b7e\",\n        \"startTick\": 2900,\n        \"endTick\": 4800,\n        \"text\": \"迎接读者。\",\n        \"speakerId\": \"narrator\",\n        \"confidence\": null,\n        \"alignment\": \"provider\"\n      }\n    ],\n    \"speakers\": [\n      {\n        \"id\": \"narrator\",\n        \"label\": \"说话人 1\",\n        \"confirmed\": false\n      }\n    ]\n  }\n}\n"
+    },
+    {
+      "path": "alignment.json",
+      "mimeType": "application/json",
+      "sha256": "abc6be7ee9a7c24dad1efe7384fc60c9c10d957954da6a0b15abdd554767933e",
+      "size": 4160,
+      "text": "{\n  \"schemaVersion\": 1,\n  \"kind\": \"narration-subtitle-plan\",\n  \"sourceDigest\": \"92d291968c151c06a9c10b342fbeb151425d603544bf6609773ef8cd7e1255ef\",\n  \"tracks\": [\n    {\n      \"sentenceId\": \"\",\n      \"takeId\": \"d66cacb1-dd2d-5a57-9ae5-f5687bb4d876\",\n      \"assetId\": \"9b031ec9-9073-52c6-833b-48c29cdf31de\",\n      \"sha256\": \"6f167f47f44b1bde2a138ed16b7aae1638b8e3662c7c2781b3a0d13b2d97fea1\",\n      \"sourceStartMs\": 1000,\n      \"sourceEndMs\": 5000,\n      \"samples\": 96000,\n      \"pauseAfterMs\": 0,\n      \"transcript\": {\n        \"id\": \"165408b6-35f3-5a40-b070-e48e339ab111\",\n        \"revision\": 3,\n        \"source\": {\n          \"entityId\": \"5538deff-3e75-4f9b-87a3-83bb387e049d\",\n          \"entityRevision\": 1,\n          \"takeId\": \"d66cacb1-dd2d-5a57-9ae5-f5687bb4d876\",\n          \"takeRevision\": 1,\n          \"assetId\": \"9b031ec9-9073-52c6-833b-48c29cdf31de\",\n          \"sha256\": \"6f167f47f44b1bde2a138ed16b7aae1638b8e3662c7c2781b3a0d13b2d97fea1\",\n          \"name\": \"真实合成六秒音轨.wav\",\n          \"mimeType\": \"audio/wav\",\n          \"durationTick\": 6000,\n          \"startTick\": 1000,\n          \"endTick\": 5000,\n          \"timebase\": 1000\n        },\n        \"document\": {\n          \"schemaVersion\": 1,\n          \"language\": \"zh\",\n          \"granularity\": \"sentence\",\n          \"segments\": [\n            {\n              \"id\": \"fd3a4c8a-75ef-571c-83c4-8085e225a46e\",\n              \"startTick\": 1100,\n              \"endTick\": 2800,\n              \"text\": \"打开书店。\",\n              \"speakerId\": \"narrator\",\n              \"confidence\": null,\n              \"alignment\": \"human_checked\"\n            },\n            {\n              \"id\": \"d5ccf71b-6cb5-5faa-956d-d216f0b85b7e\",\n              \"startTick\": 2900,\n              \"endTick\": 4800,\n              \"text\": \"迎接读者。\",\n              \"speakerId\": \"narrator\",\n              \"confidence\": null,\n              \"alignment\": \"human_checked\"\n            }\n          ],\n          \"speakers\": [\n            {\n              \"id\": \"narrator\",\n              \"label\": \"说话人 1\",\n              \"confirmed\": true,\n              \"confirmedBy\": \"6e3b47c9-a826-4584-9e93-17e2c6a5db4a\"\n            }\n          ]\n        }\n      }\n    }\n  ],\n  \"cues\": [\n    {\n      \"sentenceId\": \"\",\n      \"transcriptId\": \"165408b6-35f3-5a40-b070-e48e339ab111\",\n      \"transcriptRevision\": 3,\n      \"segmentId\": \"fd3a4c8a-75ef-571c-83c4-8085e225a46e\",\n      \"speakerId\": \"narrator\",\n      \"startTick\": 100,\n      \"endTick\": 1800,\n      \"timebase\": 1000,\n      \"text\": \"打开书店。\",\n      \"sourceStartMs\": 1100,\n      \"sourceEndMs\": 2800,\n      \"takeId\": \"d66cacb1-dd2d-5a57-9ae5-f5687bb4d876\",\n      \"assetId\": \"9b031ec9-9073-52c6-833b-48c29cdf31de\",\n      \"reading\": {\n        \"durationMs\": 1700,\n        \"characters\": 5,\n        \"charactersPerSecond\": 2.9411764705882355,\n        \"lines\": 1,\n        \"speedReminder\": 20,\n        \"fast\": false,\n        \"short\": false\n      }\n    },\n    {\n      \"sentenceId\": \"\",\n      \"transcriptId\": \"165408b6-35f3-5a40-b070-e48e339ab111\",\n      \"transcriptRevision\": 3,\n      \"segmentId\": \"d5ccf71b-6cb5-5faa-956d-d216f0b85b7e\",\n      \"speakerId\": \"narrator\",\n      \"startTick\": 1900,\n      \"endTick\": 3800,\n      \"timebase\": 1000,\n      \"text\": \"迎接读者。\",\n      \"sourceStartMs\": 2900,\n      \"sourceEndMs\": 4800,\n      \"takeId\": \"d66cacb1-dd2d-5a57-9ae5-f5687bb4d876\",\n      \"assetId\": \"9b031ec9-9073-52c6-833b-48c29cdf31de\",\n      \"reading\": {\n        \"durationMs\": 1900,\n        \"characters\": 5,\n        \"charactersPerSecond\": 2.6315789473684212,\n        \"lines\": 1,\n        \"speedReminder\": 20,\n        \"fast\": false,\n        \"short\": false\n      }\n    }\n  ],\n  \"style\": {\n    \"version\": 1,\n    \"fontId\": \"noto-sans-sc-v1\",\n    \"fontSizeBP\": 420,\n    \"fill\": \"#FFFFFF\",\n    \"outline\": \"#111111\",\n    \"outlineBP\": 25,\n    \"anchor\": 2,\n    \"xBP\": 5000,\n    \"yBP\": 9000,\n    \"safeLeftBP\": 500,\n    \"safeRightBP\": 500,\n    \"safeTopBP\": 500,\n    \"safeBottomBP\": 800,\n    \"enforceSafeArea\": true\n  },\n  \"styleLocation\": \"subtitle-style.json\",\n  \"originalSamples\": 96000,\n  \"outputDurationMs\": 4000,\n  \"digest\": \"3031d345eb9cf6ffa6394f60ccdc6a7084b765d5fd6fe560c5f92ff50c8ae935\"\n}\n"
+    },
+    {
+      "path": "subtitle-style.json",
+      "mimeType": "application/json",
+      "sha256": "577384cd985de305f9d762794a8fdba32934ca4d0e03eacb4238108d6a11b5ae",
+      "size": 467,
+      "text": "{\n  \"format\": \"orafo-caption-style-v1\",\n  \"notice\": \"SRT只含文字与时间，字体、位置与安全区在此独立清单中\",\n  \"style\": {\n    \"version\": 1,\n    \"fontId\": \"noto-sans-sc-v1\",\n    \"fontSizeBP\": 420,\n    \"fill\": \"#FFFFFF\",\n    \"outline\": \"#111111\",\n    \"outlineBP\": 25,\n    \"anchor\": 2,\n    \"xBP\": 5000,\n    \"yBP\": 9000,\n    \"safeLeftBP\": 500,\n    \"safeRightBP\": 500,\n    \"safeTopBP\": 500,\n    \"safeBottomBP\": 800,\n    \"enforceSafeArea\": true\n  }\n}\n"
+    },
+    {
+      "path": "pronunciation.json",
+      "mimeType": "application/json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "size": 3,
+      "text": "[]\n"
+    },
+    {
+      "path": "editable.json",
+      "mimeType": "application/json",
+      "sha256": "91db6f354025bd78075442775b9302fee67df07d5f04f9c0ff6534419bf9f424",
+      "size": 1411,
+      "text": "{\n  \"text\": {\n    \"schemaVersion\": 1,\n    \"sourceDigest\": \"92d291968c151c06a9c10b342fbeb151425d603544bf6609773ef8cd7e1255ef\",\n    \"speakers\": [\n      {\n        \"id\": \"757268d5-9e2f-5d40-a2a2-6697a1f11ff3\",\n        \"label\": \"说话人 1\",\n        \"confirmed\": true\n      }\n    ],\n    \"sentences\": [\n      {\n        \"id\": \"a8caaf64-680f-599a-8051-37befe17dcb6\",\n        \"speakerId\": \"757268d5-9e2f-5d40-a2a2-6697a1f11ff3\",\n        \"text\": \"打开书店。\",\n        \"pauseAfterMs\": 0,\n        \"source\": [\n          {\n            \"transcriptId\": \"165408b6-35f3-5a40-b070-e48e339ab111\",\n            \"transcriptRevision\": 1,\n            \"segmentId\": \"fd3a4c8a-75ef-571c-83c4-8085e225a46e\",\n            \"startMs\": 1100,\n            \"endMs\": 2800\n          }\n        ],\n        \"boundaryNeedsReview\": false,\n        \"textConfirmed\": true\n      },\n      {\n        \"id\": \"63d22dcb-9ea0-5a59-866c-84c50aa6e7ba\",\n        \"speakerId\": \"757268d5-9e2f-5d40-a2a2-6697a1f11ff3\",\n        \"text\": \"迎接读者。\",\n        \"pauseAfterMs\": 0,\n        \"source\": [\n          {\n            \"transcriptId\": \"165408b6-35f3-5a40-b070-e48e339ab111\",\n            \"transcriptRevision\": 1,\n            \"segmentId\": \"d5ccf71b-6cb5-5faa-956d-d216f0b85b7e\",\n            \"startMs\": 2900,\n            \"endMs\": 4800\n          }\n        ],\n        \"boundaryNeedsReview\": false,\n        \"textConfirmed\": true\n      }\n    ]\n  },\n  \"speech\": null\n}\n"
+    },
+    {
+      "path": "mix-plan.json",
+      "mimeType": "application/json",
+      "sha256": "2f3a89d534bcc80b4edc268c63808552b14bff7fc4554d6e9759c75234880725",
+      "size": 10141,
+      "text": "{\n  \"schemaVersion\": 1,\n  \"kind\": \"narration-method-local-audio-projection\",\n  \"invocationId\": \"ff441f2b-4e3e-452c-b535-b7c7263b3118\",\n  \"invocationRevision\": 8,\n  \"sourceDigest\": \"92d291968c151c06a9c10b342fbeb151425d603544bf6609773ef8cd7e1255ef\",\n  \"subtitleDigest\": \"3031d345eb9cf6ffa6394f60ccdc6a7084b765d5fd6fe560c5f92ff50c8ae935\",\n  \"choices\": {\n    \"mode\": \"preserve-audio\",\n    \"originalSound\": \"primary\",\n    \"layers\": [\n      {\n        \"role\": \"primary\",\n        \"source\": {\n          \"entityId\": \"5538deff-3e75-4f9b-87a3-83bb387e049d\",\n          \"entityRevision\": 1,\n          \"entityTitle\": \"原始录音\",\n          \"takeId\": \"d66cacb1-dd2d-5a57-9ae5-f5687bb4d876\",\n          \"takeRevision\": 1,\n          \"assetId\": \"9b031ec9-9073-52c6-833b-48c29cdf31de\",\n          \"sha256\": \"6f167f47f44b1bde2a138ed16b7aae1638b8e3662c7c2781b3a0d13b2d97fea1\",\n          \"size\": 288044,\n          \"mimeType\": \"audio/wav\",\n          \"name\": \"真实合成六秒音轨.wav\",\n          \"durationMs\": 6000,\n          \"startMs\": 1000,\n          \"endMs\": 5000\n        },\n        \"programStartMs\": 0,\n        \"gainLinear\": 1,\n        \"fadeInMs\": 0,\n        \"fadeOutMs\": 0\n      }\n    ]\n  },\n  \"padding\": null,\n  \"projection\": {\n    \"project\": {\n      \"defaultBranchId\": \"29e901ff-3793-5185-aa2f-a09c871e055c\",\n      \"branchHeadRevision\": 8,\n      \"id\": \"ed658ac0-bbe0-532b-a5d6-4929de5bb85c\",\n      \"workspaceId\": \"c4663319-33db-45a3-9ddc-dca2e2d84df1\",\n      \"branchId\": \"29e901ff-3793-5185-aa2f-a09c871e055c\",\n      \"boardId\": \"65c1b937-31f4-5804-9191-96e4ecf42185\",\n      \"timelineId\": \"77ec1ccc-100d-50e4-bbef-d0976586f279\",\n      \"name\": \"production integration fixture\",\n      \"kind\": \"blank\",\n      \"description\": \"\",\n      \"status\": \"active\",\n      \"tags\": [],\n      \"revision\": 8,\n      \"createdAt\": \"2026-10-05T11:04:35.424924+00:00\",\n      \"updatedAt\": \"2026-10-05T11:04:38.179365+00:00\"\n    },\n    \"brief\": null,\n    \"timeline\": {\n      \"branchId\": \"29e901ff-3793-5185-aa2f-a09c871e055c\",\n      \"id\": \"77ec1ccc-100d-50e4-bbef-d0976586f279\",\n      \"projectId\": \"ed658ac0-bbe0-532b-a5d6-4929de5bb85c\",\n      \"revision\": 8,\n      \"timebase\": 1000,\n      \"workspaceId\": \"c4663319-33db-45a3-9ddc-dca2e2d84df1\"\n    },\n    \"entities\": [\n      {\n        \"branchId\": \"29e901ff-3793-5185-aa2f-a09c871e055c\",\n        \"id\": \"5538deff-3e75-4f9b-87a3-83bb387e049d\",\n        \"projectId\": \"ed658ac0-bbe0-532b-a5d6-4929de5bb85c\",\n        \"revision\": 1,\n        \"title\": \"原始录音\",\n        \"type\": \"audio\",\n        \"workspaceId\": \"c4663319-33db-45a3-9ddc-dca2e2d84df1\"\n      }\n    ],\n    \"boardItems\": null,\n    \"relations\": null,\n    \"assets\": [\n      {\n        \"branchId\": \"29e901ff-3793-5185-aa2f-a09c871e055c\",\n        \"id\": \"9b031ec9-9073-52c6-833b-48c29cdf31de\",\n        \"mimeType\": \"audio/wav\",\n        \"name\": \"真实合成六秒音轨.wav\",\n        \"projectId\": \"ed658ac0-bbe0-532b-a5d6-4929de5bb85c\",\n        \"sha256\": \"6f167f47f44b1bde2a138ed16b7aae1638b8e3662c7c2781b3a0d13b2d97fea1\",\n        \"size\": 288044,\n        \"workspaceId\": \"c4663319-33db-45a3-9ddc-dca2e2d84df1\"\n      }\n    ],\n    \"takes\": [\n      {\n        \"assetId\": \"9b031ec9-9073-52c6-833b-48c29cdf31de\",\n        \"branchId\": \"29e901ff-3793-5185-aa2f-a09c871e055c\",\n        \"entityId\": \"5538deff-3e75-4f9b-87a3-83bb387e049d\",\n        \"id\": \"d66cacb1-dd2d-5a57-9ae5-f5687bb4d876\",\n        \"projectId\": \"ed658ac0-bbe0-532b-a5d6-4929de5bb85c\",\n        \"revision\": 1,\n        \"selected\": false,\n        \"status\": \"candidate\",\n        \"workspaceId\": \"c4663319-33db-45a3-9ddc-dca2e2d84df1\"\n      }\n    ],\n    \"tracks\": [\n      {\n        \"branchId\": \"29e901ff-3793-5185-aa2f-a09c871e055c\",\n        \"id\": \"89fa5148-0a46-58a6-9f63-0f4932f59107\",\n        \"kind\": \"audio\",\n        \"locked\": false,\n        \"muted\": false,\n        \"order\": 0,\n        \"projectId\": \"ed658ac0-bbe0-532b-a5d6-4929de5bb85c\",\n        \"revision\": 8,\n        \"timelineId\": \"77ec1ccc-100d-50e4-bbef-d0976586f279\",\n        \"workspaceId\": \"c4663319-33db-45a3-9ddc-dca2e2d84df1\"\n      }\n    ],\n    \"clips\": [\n      {\n        \"branchId\": \"29e901ff-3793-5185-aa2f-a09c871e055c\",\n        \"durationTick\": 4000,\n        \"entityId\": \"5538deff-3e75-4f9b-87a3-83bb387e049d\",\n        \"id\": \"d79d0293-f9ab-5ad6-9c0a-54277d4cdc73\",\n        \"kind\": \"media\",\n        \"playbackRate\": {\n          \"denominator\": 1,\n          \"numerator\": 1\n        },\n        \"projectId\": \"ed658ac0-bbe0-532b-a5d6-4929de5bb85c\",\n        \"revision\": 8,\n        \"sourceInTick\": 1000,\n        \"sourceTimebase\": 1000,\n        \"startTick\": 0,\n        \"takeId\": \"d66cacb1-dd2d-5a57-9ae5-f5687bb4d876\",\n        \"timebase\": 1000,\n        \"timelineId\": \"77ec1ccc-100d-50e4-bbef-d0976586f279\",\n        \"trackId\": \"89fa5148-0a46-58a6-9f63-0f4932f59107\",\n        \"volume\": 1,\n        \"workspaceId\": \"c4663319-33db-45a3-9ddc-dca2e2d84df1\"\n      }\n    ],\n    \"captions\": [],\n    \"comments\": null,\n    \"checkpoints\": null,\n    \"history\": null,\n    \"constraints\": null,\n    \"reviews\": null\n  },\n  \"render\": {\n    \"kind\": \"audio-render\",\n    \"schemaVersion\": 1,\n    \"compilerVersion\": \"orafo-audio-render-v1\",\n    \"planDigest\": \"f2945bfe43dd4caa73c7b487adb86df77983f3850499fe6888f4930d50cb8553\",\n    \"scope\": {\n      \"workspaceId\": \"c4663319-33db-45a3-9ddc-dca2e2d84df1\",\n      \"projectId\": \"ed658ac0-bbe0-532b-a5d6-4929de5bb85c\",\n      \"projectRevision\": 8,\n      \"branchId\": \"29e901ff-3793-5185-aa2f-a09c871e055c\",\n      \"branchHeadRevision\": 8,\n      \"timelineId\": \"77ec1ccc-100d-50e4-bbef-d0976586f279\",\n      \"timelineRevision\": 8,\n      \"snapshotDigest\": \"ae99acb536a3a697e0e38a9086ee4e39d5246f6de2b1fc171e2f84da6eead4df\"\n    },\n    \"executionProfile\": {\n      \"id\": \"ffmpeg-audio-delivery-v1\",\n      \"rendererVersion\": \"orafo-ffmpeg-audio-delivery-v1\",\n      \"probeSchemaVersion\": 1,\n      \"ffmpegBuildDigest\": \"23d4d56181a2ecbaef35b2f00142310d20acf8a67c301d41d68c288fe38d2fd9\",\n      \"ffprobeBuildDigest\": \"b389a9870bfb29441d56746dfa4596ce016a68b3c01b449fb8978a373603bdf0\",\n      \"measurementVersion\": \"orafo-ebur128-measure-v1\",\n      \"encodingPolicy\": \"pcm-s24le-no-dither-v1\",\n      \"digest\": \"2d7641df31e551f769af0599e1f907146b3efc73560443db3ec243c545559455\"\n    },\n    \"output\": {\n      \"mode\": \"final\",\n      \"container\": \"wav\",\n      \"codec\": \"pcm_s24le\",\n      \"sampleRate\": 48000,\n      \"channels\": 2,\n      \"channelLayout\": \"stereo\",\n      \"bitsPerSample\": 24,\n      \"timebase\": 1000,\n      \"programDurationTick\": 4000,\n      \"audioSampleCount\": 192000,\n      \"normalization\": \"none\",\n      \"ditherPolicy\": \"none-v1\",\n      \"durationPolicy\": \"timeline-program-exact-ms-v1\"\n    },\n    \"tracks\": [\n      {\n        \"id\": \"89fa5148-0a46-58a6-9f63-0f4932f59107\",\n        \"revision\": 8,\n        \"kind\": \"audio\",\n        \"order\": 0,\n        \"muted\": false,\n        \"locked\": false\n      }\n    ],\n    \"sources\": [\n      {\n        \"assetId\": \"9b031ec9-9073-52c6-833b-48c29cdf31de\",\n        \"projectId\": \"ed658ac0-bbe0-532b-a5d6-4929de5bb85c\",\n        \"sha256\": \"6f167f47f44b1bde2a138ed16b7aae1638b8e3662c7c2781b3a0d13b2d97fea1\",\n        \"size\": 288044,\n        \"mimeType\": \"audio/wav\",\n        \"probeDigest\": \"f1c4f7a82dacbba8116723f3b222a8e4631cb2ffe5e5ff0b52b022295a75a477\",\n        \"streams\": [\n          {\n            \"index\": 0,\n            \"type\": \"audio\",\n            \"codec\": \"pcm_s16le\",\n            \"timebase\": {\n              \"numerator\": 1,\n              \"denominator\": 24000\n            },\n            \"startPTS\": 0,\n            \"durationPTS\": 144000,\n            \"sampleRate\": 24000,\n            \"channels\": 1,\n            \"channelLayout\": \"mono\"\n          }\n        ]\n      }\n    ],\n    \"usages\": [\n      {\n        \"usageId\": \"d79d0293-f9ab-5ad6-9c0a-54277d4cdc73\",\n        \"usageRevision\": 8,\n        \"entityId\": \"5538deff-3e75-4f9b-87a3-83bb387e049d\",\n        \"entityRevision\": 1,\n        \"takeId\": \"d66cacb1-dd2d-5a57-9ae5-f5687bb4d876\",\n        \"takeRevision\": 1,\n        \"assetId\": \"9b031ec9-9073-52c6-833b-48c29cdf31de\",\n        \"trackId\": \"89fa5148-0a46-58a6-9f63-0f4932f59107\",\n        \"trackRevision\": 8,\n        \"program\": {\n          \"startTick\": 0,\n          \"endTick\": 4000,\n          \"timebase\": 1000\n        },\n        \"source\": {\n          \"start\": {\n            \"numerator\": 1000,\n            \"denominator\": 1\n          },\n          \"end\": {\n            \"numerator\": 5000,\n            \"denominator\": 1\n          },\n          \"timebase\": 1000\n        },\n        \"playbackRate\": {\n          \"numerator\": 1,\n          \"denominator\": 1\n        },\n        \"gainLinear\": 1\n      }\n    ],\n    \"audio\": {\n      \"policyVersion\": \"ffmpeg-audio-delivery-bus-v1\",\n      \"policyDigest\": \"e36a08b5393f6915fc0f441e5a2498255d2928e716cd799394d6b16d7e631c42\",\n      \"envelopeEngine\": \"linear-amplitude-window-v1\",\n      \"sampleRate\": 48000,\n      \"channels\": 2,\n      \"channelLayout\": \"stereo\",\n      \"sampleFormat\": \"float64\",\n      \"mix\": \"sum\",\n      \"normalize\": false,\n      \"gap\": \"zero\",\n      \"gainRange\": [\n        0,\n        4\n      ],\n      \"contributors\": [\n        {\n          \"usageId\": \"d79d0293-f9ab-5ad6-9c0a-54277d4cdc73\",\n          \"sourceAssetId\": \"9b031ec9-9073-52c6-833b-48c29cdf31de\",\n          \"streamIndex\": 0,\n          \"programStartSample\": 0,\n          \"programEndSampleExclusive\": 192000,\n          \"gainLinear\": 1,\n          \"muted\": false,\n          \"channelMatrix\": [\n            [\n              1\n            ],\n            [\n              1\n            ]\n          ],\n          \"tempo\": {\n            \"engine\": \"ffmpeg-atempo-v1\",\n            \"stages\": [\n              {\n                \"numerator\": 1,\n                \"denominator\": 1\n              }\n            ]\n          },\n          \"envelope\": null\n        }\n      ],\n      \"limiter\": {\n        \"engine\": \"ffmpeg-alimiter-v2\",\n        \"limit\": 0.95,\n        \"inputGain\": 1,\n        \"outputGain\": 1,\n        \"autoLevel\": false,\n        \"attackMs\": 5,\n        \"releaseMs\": 50,\n        \"autoRelease\": false,\n        \"autoReleaseLevel\": 0.5,\n        \"latencyCompensation\": true\n      },\n      \"tail\": \"flush-then-trim-pad-to-output-sample-count\"\n    },\n    \"exclusions\": []\n  },\n  \"digest\": \"a58e21a8a502077855d1b06b21d3fb0fde6b32ca08607cb234f6c7a7a62c6f26\"\n}\n"
+    },
+    {
+      "path": "audio-report.json",
+      "mimeType": "application/json",
+      "sha256": "65813d42c8e25f6b6b7a3246edcca4b516504461ee477709005a59a9af29b0d2",
+      "size": 1689,
+      "text": "{\n  \"kind\": \"audio-delivery-report\",\n  \"output\": {\n    \"size\": 1152068,\n    \"codec\": \"pcm_s24le\",\n    \"sha256\": \"3791aaa5b45b3ee6171d592ef18b6e9df8a2524d06a4a5b989953df93d6d4870\",\n    \"container\": \"wav\"\n  },\n  \"profile\": {\n    \"id\": \"ffmpeg-audio-delivery-v1\",\n    \"digest\": \"2d7641df31e551f769af0599e1f907146b3efc73560443db3ec243c545559455\",\n    \"encodingPolicy\": \"pcm-s24le-no-dither-v1\",\n    \"rendererVersion\": \"orafo-ffmpeg-audio-delivery-v1\",\n    \"ffmpegBuildDigest\": \"23d4d56181a2ecbaef35b2f00142310d20acf8a67c301d41d68c288fe38d2fd9\",\n    \"ffprobeBuildDigest\": \"b389a9870bfb29441d56746dfa4596ce016a68b3c01b449fb8978a373603bdf0\",\n    \"measurementVersion\": \"orafo-ebur128-measure-v1\",\n    \"probeSchemaVersion\": 1\n  },\n  \"channels\": 2,\n  \"loudness\": {\n    \"state\": \"measured\",\n    \"version\": \"orafo-ebur128-measure-v1\",\n    \"peakStatus\": \"measured\",\n    \"rangeStatus\": \"measured\",\n    \"truePeakDbtp\": -7.6,\n    \"integratedLufs\": -17.1,\n    \"samplePeakDbfs\": -7.658181878895489,\n    \"loudnessRangeLu\": 0,\n    \"integratedStatus\": \"measured\"\n  },\n  \"timebase\": 1000,\n  \"planDigest\": \"f2945bfe43dd4caa73c7b487adb86df77983f3850499fe6888f4930d50cb8553\",\n  \"sampleRate\": 48000,\n  \"durationTick\": 4000,\n  \"bitsPerSample\": 24,\n  \"channelLayout\": \"stereo\",\n  \"schemaVersion\": 1,\n  \"sourceStreams\": [\n    {\n      \"muted\": false,\n      \"assetId\": \"9b031ec9-9073-52c6-833b-48c29cdf31de\",\n      \"usageId\": \"d79d0293-f9ab-5ad6-9c0a-54277d4cdc73\",\n      \"gainLinear\": 1,\n      \"streamIndex\": 0\n    }\n  ],\n  \"decodedSamples\": 192000,\n  \"paddingSamples\": 0,\n  \"snapshotDigest\": \"ae99acb536a3a697e0e38a9086ee4e39d5246f6de2b1fc171e2f84da6eead4df\",\n  \"intendedSamples\": 192000,\n  \"encoderDelaySamples\": 0\n}\n"
+    },
+    {
+      "path": "manifest.json",
+      "mimeType": "application/json",
+      "sha256": "ba231b35b65a129bd6e9013ad48f0ebc4476084fba4f5557fd544da1ab627ae1",
+      "size": 2854,
+      "text": "{\n  \"schemaVersion\": 1,\n  \"kind\": \"narration-audio-subtitle-package\",\n  \"invocationId\": \"ff441f2b-4e3e-452c-b535-b7c7263b3118\",\n  \"scope\": {\n    \"workspaceId\": \"c4663319-33db-45a3-9ddc-dca2e2d84df1\",\n    \"projectId\": \"ed658ac0-bbe0-532b-a5d6-4929de5bb85c\",\n    \"branchId\": \"29e901ff-3793-5185-aa2f-a09c871e055c\",\n    \"actorId\": \"6e3b47c9-a826-4584-9e93-17e2c6a5db4a\"\n  },\n  \"outputKind\": \"audio-subtitle\",\n  \"sourceDigest\": \"92d291968c151c06a9c10b342fbeb151425d603544bf6609773ef8cd7e1255ef\",\n  \"adoptedMix\": {\n    \"operationId\": \"f70f8914-f6ae-5e32-a7a5-adc9e4a1310e\",\n    \"takeId\": \"2c41c2fc-1e2f-54a7-b06d-bf194cec37b4\",\n    \"planDigest\": \"a58e21a8a502077855d1b06b21d3fb0fde6b32ca08607cb234f6c7a7a62c6f26\",\n    \"messageId\": \"7cbbcf95-477d-4763-9973-1ad177567b44\",\n    \"commandId\": \"4800b8e6-54b6-5488-b6e1-cbcbdd2e7330\"\n  },\n  \"subtitleDigest\": \"3031d345eb9cf6ffa6394f60ccdc6a7084b765d5fd6fe560c5f92ff50c8ae935\",\n  \"files\": [\n    {\n      \"path\": \"mix.wav\",\n      \"mimeType\": \"audio/wav\",\n      \"sha256\": \"3791aaa5b45b3ee6171d592ef18b6e9df8a2524d06a4a5b989953df93d6d4870\",\n      \"size\": 1152068,\n      \"assetId\": \"f91da86d-7f52-5113-923e-fd1ab610fb57\"\n    },\n    {\n      \"path\": \"subtitles.srt\",\n      \"mimeType\": \"application/x-subrip\",\n      \"sha256\": \"527d14ffaaabd4a3aebee210f2d802d37f26be86ae9cdd27a6da139f718127ce\",\n      \"size\": 98\n    },\n    {\n      \"path\": \"source.json\",\n      \"mimeType\": \"application/json\",\n      \"sha256\": \"d2544e5a428775aaadbfa29646bb8570e520c75db9bd4a84019fbb8403433c1f\",\n      \"size\": 1560\n    },\n    {\n      \"path\": \"transcript-original.json\",\n      \"mimeType\": \"application/json\",\n      \"sha256\": \"958b428057dc1b7aaaaac6c2735f390898d20e28b5ea4d0fbadb567856fe7c16\",\n      \"size\": 1295\n    },\n    {\n      \"path\": \"alignment.json\",\n      \"mimeType\": \"application/json\",\n      \"sha256\": \"abc6be7ee9a7c24dad1efe7384fc60c9c10d957954da6a0b15abdd554767933e\",\n      \"size\": 4160\n    },\n    {\n      \"path\": \"subtitle-style.json\",\n      \"mimeType\": \"application/json\",\n      \"sha256\": \"577384cd985de305f9d762794a8fdba32934ca4d0e03eacb4238108d6a11b5ae\",\n      \"size\": 467\n    },\n    {\n      \"path\": \"pronunciation.json\",\n      \"mimeType\": \"application/json\",\n      \"sha256\": \"37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570\",\n      \"size\": 3\n    },\n    {\n      \"path\": \"editable.json\",\n      \"mimeType\": \"application/json\",\n      \"sha256\": \"91db6f354025bd78075442775b9302fee67df07d5f04f9c0ff6534419bf9f424\",\n      \"size\": 1411\n    },\n    {\n      \"path\": \"mix-plan.json\",\n      \"mimeType\": \"application/json\",\n      \"sha256\": \"2f3a89d534bcc80b4edc268c63808552b14bff7fc4554d6e9759c75234880725\",\n      \"size\": 10141\n    },\n    {\n      \"path\": \"audio-report.json\",\n      \"mimeType\": \"application/json\",\n      \"sha256\": \"65813d42c8e25f6b6b7a3246edcca4b516504461ee477709005a59a9af29b0d2\",\n      \"size\": 1689\n    }\n  ]\n}\n"
+    }
+  ],
+  "manifestSHA256": "ba231b35b65a129bd6e9013ad48f0ebc4476084fba4f5557fd544da1ab627ae1",
+  "ready": true,
+  "digest": "c09cd1a072f82f24bdeaf6c50eb24123d0d556bee436737fbdf224d1f779b3ba"
+}

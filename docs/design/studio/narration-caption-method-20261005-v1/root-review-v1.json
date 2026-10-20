@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "status": "APPROVED_FOR_IMPLEMENTATION",
+  "reviewer": "Root",
+  "source": "Root actual image review messages in current collaboration",
+  "images": [
+    {
+      "file": "desktop-source-v4.png",
+      "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\design\\narration-caption-method-20261005-v1\\desktop-source-v4.png",
+      "sha256": "2603fd0b5b1166a3b9dd11999c27cd5de8353871d0212f274a32b12389edb6d1",
+      "bytes": 1485752,
+      "width": 1586,
+      "height": 992
+    },
+    {
+      "file": "desktop-voice-v2.png",
+      "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\design\\narration-caption-method-20261005-v1\\desktop-voice-v2.png",
+      "sha256": "3df9e236550d7ba1de497f42673bd5ffb7dad768fb3a38aaf88d3bf371e8aef0",
+      "bytes": 1293292,
+      "width": 1586,
+      "height": 992
+    },
+    {
+      "file": "desktop-alignment-v2.png",
+      "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\design\\narration-caption-method-20261005-v1\\desktop-alignment-v2.png",
+      "sha256": "8499cf474acf55927e0a495024c680221ec864d1bb037da92dd5e6af49da3239",
+      "bytes": 1358734,
+      "width": 1586,
+      "height": 992
+    },
+    {
+      "file": "desktop-mix-package-v3.png",
+      "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\design\\narration-caption-method-20261005-v1\\desktop-mix-package-v3.png",
+      "sha256": "73b1cb3010d0eec002f8c405af3c752f6b8cf92426eb22bd9d9e726e90bb1249",
+      "bytes": 1526214,
+      "width": 1586,
+      "height": 992
+    },
+    {
+      "file": "mobile-main-v2.png",
+      "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\design\\narration-caption-method-20261005-v1\\mobile-main-v2.png",
+      "sha256": "9524cca8077771c502fb3af5a4bdc12383067458c6598117942ca2f2336e7e70",
+      "bytes": 1374473,
+      "width": 1173,
+      "height": 1341
+    },
+    {
+      "file": "recovery-states-v1.png",
+      "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\design\\narration-caption-method-20261005-v1\\recovery-states-v1.png",
+      "sha256": "e861e04634d8b4b6d490c8e89a8f2911afcccf0b65a0bc6124bfa258908a0fec",
+      "bytes": 1369958,
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "file": "local-controls-v1.png",
+      "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\design\\narration-caption-method-20261005-v1\\local-controls-v1.png",
+      "sha256": "0f05db2f8aaf5999720e510e390e58582a6ae2e60628b618831ee784cb16387b",
+      "bytes": 1655563,
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "file": "constraints-states-v1.png",
+      "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\design\\narration-caption-method-20261005-v1\\constraints-states-v1.png",
+      "sha256": "56401ae42130a9a936b024a3f51eda2d3a3d142d5daa232000b7a9092d8b156f",
+      "bytes": 1352304,
+      "width": 1295,
+      "height": 1214
+    }
+  ],
+  "quote": "Root 已实际逐张查看剩余5张，布局/层级/状态设计批准，按以下实现条件推进，无需再生小文案图：source-v4 各类型额度独立计数；mix-v3 未生成无可播/可确认，完成卡互斥；local-controls 未勾确认必须disabled；recovery unknown只核对同记录。constraints 原件已变化 必须区分当前head变了与固定原件损坏：固定版本仍可读取且hash相符时继续允许使用，不得因新head误阻塞；只有冻结原件缺失/不可访问/hash不符等真实原因阻止。纯音频源无完整视频承诺。例文/波形/时长/计数只用实际数据；所有同一状态UI不要同时展示设计稿中的示范状态。保存Root完整设计评审记录及8图hash，继续落地前后端。",
+  "precedingApproval": "desktop-voice-v2、desktop-alignment-v2、mobile-main-v2 已经 Root 亲审通过；实际浏览器验收另行进行。"
+}

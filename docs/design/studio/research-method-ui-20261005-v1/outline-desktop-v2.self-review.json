@@ -1,0 +1,16 @@
+{
+  "image": {
+    "path": "outline-desktop-v2.original.png",
+    "sha256": "5cbb2569455fe37e41063415d7aac080b2ad7c90dd560f33855c2c209844af39"
+  },
+  "generator": "builtin image_gen",
+  "actuallyViewed": true,
+  "status": "ready-for-root",
+  "notes": [
+    "Use original app shell, never generated English branding.",
+    "Explicit unassigned versus later omitted-confirmation state; confirmation initially false.",
+    "Actual quote, range and dates derive from fixed source; generated illustrative date is not runtime content.",
+    "Section maximum, count and reorder controls derive from actual current plan."
+  ],
+  "rootApproval": false
+}

@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "kind": "interview-method-technical-examples",
+  "realProvider": false,
+  "humanListeningApproved": false,
+  "source": {
+    "durationTick": 8000,
+    "sourceTimebase": 1000,
+    "segments": [
+      {
+        "label": "segment-1",
+        "startTick": 0,
+        "endTick": 2000,
+        "fixtureFrequencyHz": 330
+      },
+      {
+        "label": "segment-2",
+        "startTick": 2000,
+        "endTick": 4000,
+        "fixtureFrequencyHz": 440
+      },
+      {
+        "label": "segment-3",
+        "startTick": 4000,
+        "endTick": 6000,
+        "fixtureFrequencyHz": 550
+      },
+      {
+        "label": "segment-4",
+        "startTick": 6000,
+        "endTick": 8000,
+        "fixtureFrequencyHz": 660
+      }
+    ]
+  },
+  "authorInput": {
+    "requiredKeep": [
+      "segment-4"
+    ],
+    "contextGuards": [
+      {
+        "segment": "segment-3",
+        "requires": [
+          "segment-1"
+        ]
+      }
+    ]
+  },
+  "proposal": {
+    "chapter1": [
+      "segment-1",
+      "segment-3"
+    ],
+    "chapter2": [
+      "segment-4"
+    ],
+    "removed": [
+      "segment-2"
+    ],
+    "excerpt1": [
+      "chapter1"
+    ]
+  },
+  "expected": {
+    "programmeDurationTick": 6000,
+    "excerptDurationTick": 4000,
+    "programmeOriginalIntervals": [
+      [
+        0,
+        2000
+      ],
+      [
+        4000,
+        6000
+      ],
+      [
+        6000,
+        8000
+      ]
+    ],
+    "excerptOriginalIntervals": [
+      [
+        0,
+        2000
+      ],
+      [
+        4000,
+        6000
+      ]
+    ],
+    "independentBranches": 2,
+    "editableReopen": "Original ImportProject then actual full PCM equals; editing first gain only changes first interval"
+  },
+  "test": "TestInterviewMethodPGActualOriginalAudioJobImportReopenAndGainEdit",
+  "identity": "Runtime fixture allocates actual original UUIDs; labels here confer no source or account authority"
+}

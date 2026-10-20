@@ -1,0 +1,525 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { boardId, ids, snapshotFixture } from "./fixtures";
+import { OrafoApiError } from "./http";
+import { duplicateProjectRemote, getSnapshot, listProjectRows, sendCommand, uploadAsset } from "./projects";
+import type { Session, Snapshot } from "./types";
+import { isCanvasStart } from "@/lib/orafo/canvas-start";
+import { readScriptContent } from "@/lib/orafo/script-content";
+import { snapshotToProject } from "./mapping";
+import { canvasAssistantFingerprint } from "./canvas-assistant";
+import { withWorkspaceSession, workspaceContext } from "./workspace-sessions";
+
+const calls: { type: string; payload: Record<string, unknown> }[] = [];
+const uploaded = "66666666-6666-4666-8666-6666666666aa";
+let remote: () => Snapshot = snapshotFixture;
+
+vi.mock("./projects", () => ({
+  createProjectRow: vi.fn(async () => snapshotFixture().project),
+  getSnapshot: vi.fn(async () => {
+    calls.push({ type: "snapshot", payload: {} });
+    return remote();
+  }),
+  listProjectRows: vi.fn(async () => []),
+  duplicateProjectRemote: vi.fn(),
+  sendCommand: vi.fn(async (_session: Session, index: { projectRevision: number }, command: { type: string; payload: Record<string, unknown> }) => {
+    calls.push({ type: command.type, payload: command.payload });
+    if (command.type === "brief.revise") throw new OrafoApiError(400, { code: "invalid_argument", message: "画幅不正确" });
+    return { commandId: "c", projectRevision: index.projectRevision + 1, revisions: command.type === "entity.create" ? { [String(command.payload.id)]: 1 } : {} };
+  }),
+  uploadAsset: vi.fn(async (_projectId: string, input: { branchId: string; entityId?: string; name: string }) => {
+    calls.push({ type: "upload", payload: { branchId: input.branchId, entityId: input.entityId, name: input.name } });
+    const take = { id: uploaded, entityId: input.entityId ?? "", assetId: ids.assetUpload, selected: false, revision: 1, createdAt: "2026-10-14T08:00:00Z" };
+    return { asset: { id: ids.assetUpload, mimeType: "image/png" }, take, entityId: take.entityId };
+  }),
+}));
+
+const session: Session = { role: "owner", user: { id: "u", name: "测试", role: "owner" }, workspace: { id: "w", name: "工作室", role: "owner" }, csrfToken: "t" };
+const image = () => new File([new Uint8Array(8)], "画面.png", { type: "image/png" });
+const bare = (): Snapshot => ({ ...snapshotFixture(), entities: [], boardItems: [], relations: [], takes: [], clips: [] });
+
+async function loaded(options: { onSnapshot?: (projectId: string, snapshot: Snapshot) => void } = {}) {
+  const { createStore } = await import("./store");
+  const store = createStore({ session, onRemote: () => undefined, onError: () => undefined, ...options });
+  const project = await store.load(ids.project);
+  calls.length = 0;
+  return { store, project };
+}
+
+function writableRemote() {
+  const database = snapshotFixture();
+  remote = () => structuredClone(database);
+  const ack: typeof sendCommand = async (_session, _index, command) => {
+    calls.push({ type: command.type, payload: command.payload });
+    if (command.type !== "entity.update") throw new Error("Unexpected command in save regression");
+    const entity = database.entities.find(item => item.id === command.payload.id);
+    if (!entity) throw new Error("Missing entity in save regression");
+    if (typeof command.payload.title === "string") entity.title = command.payload.title;
+    if (Object.hasOwn(command.payload, "content")) entity.content = command.payload.content;
+    if (command.payload.properties) entity.properties = command.payload.properties as Record<string, unknown>;
+    entity.revision += 1;
+    database.project.revision += 1;
+    return { commandId: `save-${calls.length}`, projectRevision: database.project.revision, revisions: { [entity.id]: entity.revision } };
+  };
+  return { database, ack };
+}
+
+describe("createStore", () => {
+  beforeEach(() => {
+    calls.length = 0;
+    remote = snapshotFixture;
+  });
+
+  it("creates the requested poster cards for an image project and leaves the story template alone", async () => {
+    const templateId = "44444444-4444-4444-8444-44444444444c";
+    remote = () => {
+      const snap = bare();
+      snap.project = { ...snap.project, kind: "visual", name: "海报", description: "一只猫", tags: [] };
+      snap.brief = { ...snap.brief, goal: "一只猫", style: "电影写实", aspectRatio: "1:1" };
+      snap.entities = [{ id: templateId, type: "design", title: "主视觉设计", content: "", properties: { schemaVersion: 1, width: 1080, height: 1080, background: "#19372f", elements: [] }, revision: 1 }];
+      snap.boardItems = [{ id: boardId(templateId), entityId: templateId, x: 100, y: 80, revision: 1 }];
+      return snap;
+    };
+    const { createStore } = await import("./store");
+    const store = createStore({ session, onRemote: () => undefined, onError: () => undefined });
+    await store.create({ title: "海报", prompt: "一只猫", kind: "image", style: "电影写实", ratio: "1:1", count: 4 });
+    const creates = calls.filter((call) => call.type === "entity.create");
+    expect(creates.map((call) => call.payload.title)).toEqual(["主图", "内页 02", "内页 03", "内页 04"]);
+    expect(creates.every((call) => call.payload.type === "design" && call.payload.content === "")).toBe(true);
+    expect(creates[0].payload.properties).toEqual({ width: 1080, height: 1080, background: "#141414", elements: [] });
+    expect(creates[0].payload.properties).not.toHaveProperty("durationSeconds");
+    expect(creates[0].payload.properties).not.toHaveProperty("movement");
+    expect(calls.some((call) => call.type === "entity.create" && ["character", "location", "text", "script"].includes(String(call.payload.type)))).toBe(false);
+    expect(calls.some((call) => call.type === "entity.delete" && call.payload.id === templateId)).toBe(true);
+  });
+
+  it("creates four empty four-second shots for a video, plus characters, scenes, and the script", async () => {
+    const templateShot = "44444444-4444-4444-8444-44444444444d";
+    remote = () => {
+      const snap = bare();
+      snap.project = { ...snap.project, kind: "narrative", name: "短片", description: "雨后街道", tags: ["orafo:mode:video"] };
+      snap.brief = { ...snap.brief, goal: "雨后街道", style: "电影写实", aspectRatio: "16:9" };
+      snap.entities = [{ id: templateShot, type: "shot", title: "01 · 开场", content: "模板画面", properties: { shotNumber: 1, durationSeconds: 4 }, revision: 1 }];
+      snap.boardItems = [{ id: boardId(templateShot), entityId: templateShot, x: 100, y: 80, revision: 1 }];
+      return snap;
+    };
+    const { createStore } = await import("./store");
+    const store = createStore({ session, onRemote: () => undefined, onError: () => undefined });
+    await store.create({ title: "短片", prompt: "雨后街道", kind: "video", style: "电影写实", ratio: "16:9" });
+    const creates = calls.filter((call) => call.type === "entity.create");
+    const shots = creates.filter((call) => call.payload.type === "shot");
+    expect(shots).toHaveLength(4);
+    expect(shots.map((call) => call.payload.content)).toEqual(["", "", "", ""]);
+    expect(shots.map((call) => (call.payload.properties as { durationSeconds: number }).durationSeconds)).toEqual([4, 4, 4, 4]);
+    expect(creates.filter((call) => call.payload.type === "character")).toHaveLength(2);
+    expect(creates.filter((call) => call.payload.type === "location")).toHaveLength(2);
+    expect(creates.filter((call) => call.payload.type === "text").map((call) => call.payload.content)).toEqual(["雨后街道"]);
+    expect(creates.some((call) => call.payload.type === "shot" && call.payload.content === "雨后街道")).toBe(false);
+    expect(calls.some((call) => call.type === "entity.delete" && call.payload.id === templateShot)).toBe(true);
+  });
+
+  it("keeps four design pages when an image project is also given a duration", async () => {
+    const templateId = "44444444-4444-4444-8444-44444444444c";
+    remote = () => {
+      const snap = bare();
+      snap.project = { ...snap.project, kind: "visual", name: "海报", description: "一只猫", tags: [] };
+      snap.brief = { ...snap.brief, goal: "一只猫", style: "电影写实", aspectRatio: "1:1" };
+      snap.entities = [{ id: templateId, type: "design", title: "主视觉设计", content: "", properties: { schemaVersion: 1, width: 1080, height: 1080, background: "#19372f", elements: [] }, revision: 1 }];
+      snap.boardItems = [{ id: boardId(templateId), entityId: templateId, x: 100, y: 80, revision: 1 }];
+      return snap;
+    };
+    const { createStore } = await import("./store");
+    const store = createStore({ session, onRemote: () => undefined, onError: () => undefined });
+    await store.create({ title: "海报", prompt: "一只猫", kind: "image", style: "电影写实", ratio: "1:1", count: 4, duration: 60 });
+    const creates = calls.filter((call) => call.type === "entity.create");
+    expect(creates.map((call) => call.payload.title)).toEqual(["主图", "内页 02", "内页 03", "内页 04"]);
+    expect(creates.every((call) => call.payload.type === "design" && call.payload.content === "")).toBe(true);
+    expect(creates.some((call) => call.payload.type === "shot")).toBe(false);
+  });
+
+  it.each([
+    { kind: "image" as const, templateText: undefined },
+    { kind: "image" as const, templateText: "" },
+    { kind: "image" as const, templateText: "模板正文" },
+    { kind: "agent" as const, templateText: undefined },
+    { kind: "agent" as const, templateText: "" },
+    { kind: "agent" as const, templateText: "模板正文" },
+  ])("stores the blank canvas marker for $kind with template text $templateText", async ({ kind, templateText }) => {
+    const snap = bare();
+    snap.project = { ...snap.project, kind: "blank", name: "未命名项目", description: "", tags: [] };
+    snap.brief = { ...snap.brief, goal: "", style: "电影写实", aspectRatio: "16:9" };
+    snap.assets = [];
+    if (templateText !== undefined) {
+      snap.entities = [{ id: ids.story, type: "text", title: "故事", content: templateText, properties: { tags: ["orafo:story"] }, revision: 1 }];
+      snap.boardItems = [{ id: boardId(ids.story), entityId: ids.story, x: 24, y: 24, revision: 1 }];
+    }
+    remote = () => structuredClone(snap);
+    const original = vi.mocked(sendCommand).getMockImplementation()!;
+    vi.mocked(sendCommand).mockImplementation(async (...args) => {
+      const command = args[2];
+      const payload = command.payload;
+      if (command.type === "entity.create") {
+        const id = String(payload.id);
+        snap.entities.push({ id, type: String(payload.type), title: String(payload.title), content: payload.content, properties: payload.properties as Record<string, unknown>, revision: 1 });
+        snap.boardItems.push({ id: boardId(id), entityId: id, x: Number(payload.x), y: Number(payload.y), revision: 1 });
+      } else if (command.type === "entity.update") {
+        Object.assign(snap.entities.find(entity => entity.id === payload.id)!, payload);
+      } else if (command.type === "project.update") {
+        Object.assign(snap.project, payload);
+      }
+      return original(...args);
+    });
+    const { createStore } = await import("./store");
+    const store = createStore({ session, onRemote: () => undefined, onError: () => undefined });
+    try {
+      const created = await store.create({ title: "未命名项目", prompt: "", kind, style: "电影写实", ratio: "16:9", blank: true });
+      const persisted = snap.entities.find(entity => entity.id === created.script.id)!;
+      expect(readScriptContent(persisted.content)).toMatchObject({ text: templateText ?? "", scriptStudio: { canvasStarted: false } });
+      if (templateText !== undefined) expect(created.script.id).toBe(ids.story);
+      expect(created.script.prompt).toBe(templateText ?? "");
+      expect(isCanvasStart(created)).toBe(!templateText);
+      const restored = await store.load(ids.project);
+      expect(restored.script.scriptStudio?.canvasStarted).toBe(false);
+      expect(isCanvasStart(restored)).toBe(!templateText);
+    } finally {
+      store.dispose();
+      vi.mocked(sendCommand).mockImplementation(original);
+    }
+  });
+
+  it("archives a half-built project when setting it up fails", async () => {
+    const { createStore } = await import("./store");
+    const store = createStore({ session, onRemote: () => undefined, onError: () => undefined });
+    await expect(store.create({ title: "失败的项目", prompt: "一句话", kind: "agent", style: "手绘动画", ratio: "16:9" })).rejects.toThrow("画幅不正确");
+    expect(calls.at(-1)).toEqual({ type: "project.archive", payload: { archived: true } });
+    expect(ids.project).toBeTruthy();
+  });
+
+  it.each([true, false])("keeps persisted script messages instead of an older local history when studio is $value", async (withStudio) => {
+    const project = snapshotToProject(snapshotFixture()).project;
+    const messages = [{ role: "user" as const, text: "服务器上刚保存的对话" }];
+    project.script = { ...project.script, messages, ...(withStudio ? { scriptStudio: { mode: "general", section: "outline", issues: [] } } : {}) };
+    vi.stubGlobal("localStorage", { getItem: () => JSON.stringify([{ role: "user", text: "本机旧对话" }]) });
+    try {
+      const { withChats } = await import("./store");
+      expect(withChats(project).script.messages).toEqual(messages);
+      expect(project.script.messages).toEqual(messages);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("keeps an intentionally cleared script conversation empty after restoring studio state", async () => {
+    const project = snapshotToProject(snapshotFixture()).project;
+    project.script = { ...project.script, messages: [], scriptStudio: { mode: "general", section: "outline", issues: [], conversationHeads: { [project.script.id]: { id: "new-empty-topic" } } } };
+    vi.stubGlobal("localStorage", { getItem: () => JSON.stringify([{ role: "user", text: "不要复活已归档的对话" }]) });
+    try {
+      const { withChats } = await import("./store");
+      const restored = withChats(project);
+      expect(restored.script.messages).toEqual([]);
+      expect(restored.script.scriptStudio?.conversationHeads?.[project.script.id].id).toBe("new-empty-topic");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("restores and bounds legacy local script messages only when persisted conversation state is absent", async () => {
+    const project = snapshotToProject(snapshotFixture()).project;
+    const legacy = Array.from({ length: 45 }, (_, index) => ({ role: "user", text: `旧对话 ${index}` }));
+    const key = `orafo:chat:${project.id}:${project.script.id}`;
+    const getItem = vi.fn((requested: string) => requested === key ? JSON.stringify(legacy) : null);
+    vi.stubGlobal("localStorage", { getItem });
+    try {
+      const { withChats } = await import("./store");
+      expect(withChats(project).script.messages).toEqual(legacy.slice(-40));
+      expect(getItem).toHaveBeenCalledWith(key);
+      getItem.mockReturnValue("{broken");
+      expect(withChats(project).script.messages).toEqual([]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("imports conversation archives and heads with fresh card and topic ids through actual planned commands", async () => {
+    const source = snapshotToProject(snapshotFixture()).project;
+    source.id = "source-project";
+    source.script.messages = [{ role: "user", text: "当前剧本对话" }];
+    source.script.scriptStudio = {
+      mode: "general", section: "outline", issues: [],
+      nodeSessions: {
+        [ids.char1]: { messages: [{ role: "user", text: "当前人物对话" }], issues: [], proposal: { title: "旧提案", prompt: "旧描述", sourceHash: "a".repeat(64) } },
+        missing: { messages: [{ role: "user", text: "已删除节点" }], issues: [] },
+      },
+      conversationHeads: {
+        [ids.story]: { id: "script-head", updatedAt: 100 },
+        [ids.char1]: { id: "character-head", updatedAt: 200 },
+        missing: { id: "missing-head" },
+      },
+      conversationHistory: [
+        { id: "old-script", cardId: ids.story, title: "剧本旧对话", updatedAt: 50, messages: [{ role: "user", text: "剧本旧对话" }] },
+        { id: "old-character", cardId: ids.char1, title: "人物旧对话", updatedAt: 75, messages: [{ role: "user", text: "人物旧对话" }] },
+        { id: "deleted-topic", cardId: "missing", title: "删除节点", messages: [{ role: "user", text: "删除节点" }] },
+      ],
+    };
+    const snapshot = bare();
+    snapshot.assets = [];
+    remote = () => structuredClone(snapshot);
+    const original = vi.mocked(sendCommand).getMockImplementation()!;
+    vi.mocked(sendCommand).mockImplementation(async (...args) => {
+      const { type, payload } = args[2];
+      if (type === "entity.create") {
+        const id = String(payload.id);
+        snapshot.entities.push({ id, type: String(payload.type), title: String(payload.title), content: payload.content, properties: payload.properties as Record<string, unknown>, revision: 1 });
+        snapshot.boardItems.push({ id: boardId(id), entityId: id, x: Number(payload.x), y: Number(payload.y), revision: 1 });
+      } else if (type === "project.update") Object.assign(snapshot.project, payload);
+      return original(...args);
+    });
+    const { createStore } = await import("./store");
+    const store = createStore({ session, onRemote: () => undefined, onError: () => undefined });
+    try {
+      const imported = await store.importProject(source);
+      const character = imported.characters.find(card => card.title === source.characters[0].title)!;
+      expect(imported.script.id).not.toBe(ids.story);
+      expect(character.id).not.toBe(ids.char1);
+      const persisted = calls.find(call => call.type === "entity.create" && call.payload.id === imported.script.id)!;
+      const content = readScriptContent(persisted.payload.content);
+      expect(content.messages).toEqual(source.script.messages);
+      const studio = content.scriptStudio!;
+      expect(Object.keys(studio.nodeSessions!)).toEqual([character.id]);
+      expect(studio.nodeSessions![character.id]).toEqual({ messages: [{ role: "user", text: "当前人物对话" }], issues: [] });
+      expect(Object.keys(studio.conversationHeads!).sort()).toEqual([imported.script.id, character.id].sort());
+      expect(studio.conversationHeads![imported.script.id]).toMatchObject({ updatedAt: 100 });
+      expect(studio.conversationHeads![character.id]).toMatchObject({ updatedAt: 200 });
+      const topics = [...Object.values(studio.conversationHeads!).map(head => head.id), ...studio.conversationHistory!.map(entry => entry.id)];
+      expect(new Set(topics).size).toBe(4);
+      expect(topics.every(id => /^[a-f0-9-]{36}$/.test(id) && !["script-head", "character-head", "old-script", "old-character"].includes(id))).toBe(true);
+      expect(studio.conversationHistory!.map(entry => ({ cardId: entry.cardId, title: entry.title }))).toEqual([
+        { cardId: character.id, title: "人物旧对话" },
+        { cardId: imported.script.id, title: "剧本旧对话" },
+      ]);
+      expect(imported.script.scriptStudio).toEqual(studio);
+      expect(source.script.scriptStudio.nodeSessions![ids.char1].proposal).toBeDefined();
+      expect(source.script.scriptStudio.conversationHeads![ids.story].id).toBe("script-head");
+    } finally {
+      store.dispose();
+      vi.mocked(sendCommand).mockImplementation(original);
+    }
+  });
+
+  it("repairs archived ZIP conversation ids after remote duplication and persists the copied conversations", async () => {
+    const originalSnapshot = bare();
+    originalSnapshot.entities = snapshotFixture().entities.filter(entity => entity.id === ids.story || entity.id === ids.char1);
+    originalSnapshot.boardItems = snapshotFixture().boardItems.filter(item => item.entityId === ids.story || item.entityId === ids.char1);
+    originalSnapshot.assets = [];
+    const sourceStudio = {
+      mode: "general", section: "outline", issues: [],
+      nodeSessions: { [ids.char1]: { messages: [{ role: "user", text: "人物当前话题" }], issues: [] } },
+      conversationHeads: { [ids.story]: { id: "original-script-topic", updatedAt: 200 }, [ids.char1]: { id: "original-character-topic", updatedAt: 100 } },
+      conversationHistory: [{ id: "original-archive", cardId: ids.char1, title: "人物旧话题", updatedAt: 50, messages: [{ role: "user", text: "人物旧话题" }] }],
+    };
+    originalSnapshot.entities.find(entity => entity.id === ids.story)!.content = JSON.stringify({ format: "orafo-script-v1", text: "剧本文稿", messages: [{ role: "user", text: "剧本当前话题" }], studio: sourceStudio });
+    remote = () => structuredClone(originalSnapshot);
+    const { store } = await loaded();
+    const copiedSnapshot = structuredClone(originalSnapshot);
+    const copiedProjectId = crypto.randomUUID();
+    const copiedStoryId = crypto.randomUUID();
+    const copiedCharacterId = crypto.randomUUID();
+    const idMap = { [ids.project]: copiedProjectId, [ids.story]: copiedStoryId, [ids.char1]: copiedCharacterId };
+    copiedSnapshot.project = { ...copiedSnapshot.project, id: copiedProjectId, name: "雾岛来信 副本" };
+    copiedSnapshot.entities = copiedSnapshot.entities.map(entity => ({ ...entity, id: idMap[entity.id] }));
+    copiedSnapshot.boardItems = copiedSnapshot.boardItems.map(item => ({ ...item, entityId: idMap[item.entityId], id: boardId(idMap[item.entityId]) }));
+    remote = () => structuredClone(copiedSnapshot);
+    vi.mocked(duplicateProjectRemote).mockResolvedValueOnce({ id: copiedProjectId, idMap });
+    const original = vi.mocked(sendCommand).getMockImplementation()!;
+    vi.mocked(sendCommand).mockImplementation(async (...args) => {
+      const { type, payload } = args[2];
+      if (type === "entity.update") Object.assign(copiedSnapshot.entities.find(entity => entity.id === payload.id)!, payload);
+      return original(...args);
+    });
+    try {
+      const copied = await store.duplicate(ids.project);
+      expect(duplicateProjectRemote).toHaveBeenCalledWith(ids.project, "雾岛来信 副本");
+      const studio = copied.script.scriptStudio!;
+      expect(copied.script.messages).toEqual([{ role: "user", text: "剧本当前话题" }]);
+      expect(Object.keys(studio.nodeSessions!)).toEqual([copiedCharacterId]);
+      expect(studio.nodeSessions![copiedCharacterId].messages).toEqual([{ role: "user", text: "人物当前话题" }]);
+      expect(Object.keys(studio.conversationHeads!).sort()).toEqual([copiedStoryId, copiedCharacterId].sort());
+      expect(studio.conversationHeads![copiedStoryId].id).not.toBe("original-script-topic");
+      expect(studio.conversationHeads![copiedCharacterId].id).not.toBe("original-character-topic");
+      expect(studio.conversationHistory).toEqual([{ id: expect.any(String), cardId: copiedCharacterId, title: "人物旧话题", updatedAt: 50, messages: [{ role: "user", text: "人物旧话题" }] }]);
+      expect(studio.conversationHistory![0].id).not.toBe("original-archive");
+      expect(calls.filter(call => call.type === "entity.update").map(call => call.payload.id)).toEqual([copiedStoryId]);
+      const reloaded = await store.load(copiedProjectId);
+      expect(reloaded.script.scriptStudio).toEqual(studio);
+      expect(readScriptContent(originalSnapshot.entities.find(entity => entity.id === ids.story)!.content).scriptStudio?.conversationHeads?.[ids.story].id).toBe("original-script-topic");
+    } finally {
+      store.dispose();
+      vi.mocked(sendCommand).mockImplementation(original);
+    }
+  });
+
+  it("uploads to a placeholder card after creating it and refreshes before returning the candidate", async () => {
+    remote = bare;
+    const { store, project } = await loaded();
+    const card = project.shots[0].id;
+    await expect(store.uploadToCard(ids.project, card, image())).resolves.toEqual({ takeId: uploaded, url: `/api/v1/assets/${ids.assetUpload}/file` });
+    expect(calls.map((c) => c.type)).toEqual(["entity.create", "snapshot", "upload", "snapshot"]);
+    expect(calls[0].payload.id).toBe(card);
+    expect(calls[2].payload).toEqual({ branchId: ids.branch, entityId: card, name: "画面.png" });
+  });
+
+  it("uploads straight into a card that already exists and reports an upload without a candidate", async () => {
+    const { store } = await loaded();
+    await store.uploadToCard(ids.project, ids.shot1, image());
+    expect(calls.map((c) => [c.type, c.payload.entityId])).toEqual([["upload", ids.shot1], ["snapshot", undefined]]);
+    vi.mocked(uploadAsset).mockResolvedValueOnce({ asset: { id: ids.assetUpload }, take: null, entityId: "" });
+    await expect(store.uploadToCard(ids.project, ids.shot1, image())).rejects.toThrow("上传完成但没有生成候选");
+  });
+
+  it("adds a reference image as an adopted upload on a hidden reference entity", async () => {
+    const { store } = await loaded();
+    await store.addReference(ids.project, image());
+    expect(calls.map((c) => c.type)).toEqual(["entity.create", "upload", "take.select", "snapshot"]);
+    const id = calls[0].payload.id as string;
+    expect(calls[0].payload).toEqual({ id, type: "reference", title: "参考图", properties: { tags: ["orafo:reference"] }, x: -100000, y: -100000 });
+    expect(calls[1].payload).toEqual({ branchId: ids.branch, entityId: id, name: "画面.png" });
+    expect(vi.mocked(sendCommand).mock.lastCall?.[2]).toMatchObject({ type: "take.select", payload: { id: uploaded }, entityIds: [id], expected: { [uploaded]: 1, [id]: 1 } });
+  });
+
+  it("takes a reference image off the canvas and refreshes", async () => {
+    const { store } = await loaded();
+    await store.removeReference(ids.project, ids.reference);
+    expect(calls).toEqual([{ type: "board.item.delete", payload: { id: boardId(ids.reference) } }, { type: "snapshot", payload: {} }]);
+    expect(vi.mocked(sendCommand).mock.lastCall?.[2]).toMatchObject({ entityIds: [ids.reference], expected: { [boardId(ids.reference)]: 1 } });
+    await expect(store.removeReference(ids.project, "missing")).rejects.toThrow("找不到这张参考图");
+  });
+
+  it("saves an ACKed ordinary edit by reading fresh title, prose and selected-node conversation from the server", async () => {
+    const { ack } = writableRemote();
+    const { store, project } = await loaded();
+    const messages = [{ role: "user" as const, text: "请调整当前画面的光线" }, { role: "agent" as const, text: "这一版等待作者审阅。" }];
+    const edited = withWorkspaceSession({ ...project, shots: project.shots.map(shot => shot.id === ids.shot1 ? { ...shot, title: "审阅后标题", prompt: "审阅后保存的完整描述" } : shot) }, ids.shot1, { messages, issues: [] });
+    vi.mocked(sendCommand).mockImplementationOnce(ack).mockImplementationOnce(ack);
+    try {
+      store.update(edited);
+      await store.flushAll();
+      const stale = store.snapshot(ids.project)!;
+      expect(snapshotToProject(stale).project.shots.find(shot => shot.id === ids.shot1)?.title).toBe(project.shots.find(shot => shot.id === ids.shot1)?.title);
+      expect(readScriptContent(stale.entities.find(entity => entity.id === ids.story)?.content).scriptStudio?.nodeSessions?.[ids.shot1]).toBeUndefined();
+      const saved = await store.save(ids.project);
+      expect(saved.shots.find(shot => shot.id === ids.shot1)).toMatchObject({ title: "审阅后标题", prompt: "审阅后保存的完整描述" });
+      expect(saved.script.scriptStudio?.nodeSessions?.[ids.shot1].messages).toEqual(messages);
+      expect(store.snapshot(ids.project)).not.toBe(stale);
+      expect(calls.map(call => call.type)).toEqual(["entity.update", "entity.update", "snapshot"]);
+      expect(canvasAssistantFingerprint(workspaceContext(saved, ids.shot1), ids.shot1)).toBe(canvasAssistantFingerprint(workspaceContext(edited, ids.shot1), ids.shot1));
+    } finally { store.dispose(); }
+  });
+
+  it("returns a concurrent server change so the original creative fingerprint remains stale", async () => {
+    const { database, ack } = writableRemote();
+    const { store, project } = await loaded();
+    const edited = { ...project, shots: project.shots.map(shot => shot.id === ids.shot1 ? { ...shot, prompt: "本机刚保存的描述" } : shot) };
+    vi.mocked(sendCommand).mockImplementationOnce(ack);
+    try {
+      store.update(edited);
+      await store.flushAll();
+      database.entities.find(entity => entity.id === ids.char2)!.content = "远端同时更正的人物设定";
+      const saved = await store.save(ids.project);
+      expect(saved.characters.find(card => card.id === ids.char2)?.prompt).toBe("远端同时更正的人物设定");
+      expect(canvasAssistantFingerprint(workspaceContext(saved, ids.shot1), ids.shot1)).not.toBe(canvasAssistantFingerprint(workspaceContext(edited, ids.shot1), ids.shot1));
+    } finally { store.dispose(); }
+  });
+
+  it("does not confuse a fresh legacy snapshot without shot numbers with an actual pending edit", async () => {
+    remote = () => {
+      const snapshot = snapshotFixture();
+      for (const entity of snapshot.entities) if (entity.type === "shot" && entity.properties) delete entity.properties.shotNumber;
+      return snapshot;
+    };
+    const { store, project } = await loaded();
+    try {
+      const saved = await store.save(ids.project);
+      expect(saved.shots.map(shot => shot.id)).toEqual(project.shots.map(shot => shot.id));
+      expect(calls.map(call => call.type)).toEqual(["snapshot"]);
+      expect(store.snapshot(ids.project)?.entities.filter(entity => entity.type === "shot").every(entity => entity.properties?.shotNumber === undefined)).toBe(true);
+    } finally { store.dispose(); }
+  });
+
+  it("rejects an ordinary save refusal rather than returning the recovered old source as a saved receipt", async () => {
+    const { store, project } = await loaded();
+    vi.mocked(sendCommand).mockRejectedValueOnce(new OrafoApiError(400, { code: "invalid_argument", message: "private detail" }));
+    try {
+      store.update({ ...project, characters: project.characters.map(card => card.id === ids.char2 ? { ...card, title: "尚未保存的改名" } : card) });
+      await expect(store.save(ids.project)).rejects.toThrow("保存失败：工程尚未完成服务端保存与回读");
+    } finally { store.dispose(); }
+  });
+
+  it("rejects a failed fresh read without using the cached snapshot as proof", async () => {
+    const { store } = await loaded();
+    vi.mocked(getSnapshot).mockRejectedValueOnce(new OrafoApiError(500, { code: "upstream", message: "http://private.example/key=secret" }));
+    try { await expect(store.save(ids.project)).rejects.toThrow("保存失败：工程尚未完成服务端保存与回读"); }
+    finally { store.dispose(); }
+  });
+
+  it("rejects edits left blocked by an earlier authentication refusal even when a later snapshot read works", async () => {
+    const { store, project } = await loaded();
+    vi.mocked(sendCommand).mockRejectedValueOnce(new OrafoApiError(401, { code: "UNAUTHORIZED", message: "expired" }));
+    try {
+      store.update({ ...project, characters: project.characters.map(card => card.id === ids.char2 ? { ...card, title: "认证前未保存的改名" } : card) });
+      await store.flushAll();
+      await expect(store.save(ids.project)).rejects.toThrow("保存失败：工程尚未完成服务端保存与回读");
+      expect(calls.filter(call => call.type === "entity.update")).toHaveLength(0);
+    } finally { store.dispose(); }
+  });
+
+  it("does not certify an edit queued while the fresh snapshot is being read", async () => {
+    const { store, project } = await loaded();
+    let resolve!: (snapshot: Snapshot) => void;
+    vi.mocked(getSnapshot).mockImplementationOnce(() => new Promise<Snapshot>(done => { resolve = done; }));
+    try {
+      const saving = store.save(ids.project);
+      const rejected = expect(saving).rejects.toThrow("保存失败：工程尚未完成服务端保存与回读");
+      await vi.waitFor(() => expect(resolve).toBeTypeOf("function"));
+      store.update({ ...project, characters: project.characters.map(card => card.id === ids.char2 ? { ...card, title: "回读期间的新修改" } : card) });
+      resolve(snapshotFixture());
+      await rejected;
+    } finally { store.dispose(); }
+  });
+
+  it("keeps the latest snapshot of each project and reports every one it reads", async () => {
+    const seen: [string, Snapshot][] = [];
+    const { store } = await loaded({ onSnapshot: (projectId, snapshot) => seen.push([projectId, snapshot]) });
+    const first = store.snapshot(ids.project);
+    await store.refresh(ids.project);
+    const latest = store.snapshot(ids.project);
+    expect(latest).not.toBe(first);
+    expect(seen.map(([projectId]) => projectId)).toEqual([ids.project, ids.project]);
+    expect(seen[0][1]).toBe(first);
+    expect(seen[1][1]).toBe(latest);
+    expect(store.snapshot("missing")).toBeUndefined();
+  });
+
+  it("keeps an open project's pending edits and production instance when a background list arrives", async () => {
+    const { store, project } = await loaded();
+    const production = store.production(ids.project);
+    const dispose = vi.spyOn(production, "dispose");
+    vi.mocked(getSnapshot).mockClear();
+    let resolveRows!: (rows: Snapshot["project"][]) => void;
+    vi.mocked(listProjectRows).mockReturnValueOnce(new Promise(resolve => { resolveRows = resolve; }));
+    try {
+      const listing = store.list("active", [ids.project]);
+      const edited = { ...project, title: "还没保存的新标题", script: { ...project.script, prompt: "还没保存的剧本修改" } };
+      store.update(edited);
+      resolveRows([snapshotFixture().project]);
+      const listed = await listing;
+      expect(listed).toHaveLength(1);
+      expect(listed[0]).toMatchObject({ id: ids.project, title: edited.title, script: { prompt: edited.script.prompt } });
+      expect(vi.mocked(getSnapshot)).not.toHaveBeenCalled();
+      expect(dispose).not.toHaveBeenCalled();
+      expect(store.production(ids.project)).toBe(production);
+      expect(calls).toEqual([]);
+    } finally {
+      store.dispose();
+      dispose.mockRestore();
+    }
+  });
+});

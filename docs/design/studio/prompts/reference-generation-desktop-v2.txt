@@ -1,0 +1,6 @@
+Use case: ui-mockup
+Edit target: reference-generation-desktop-v1.png.
+Make only two precise corrections to the ORAFO screenshot; retain all geometry, typography, portrait, title, labels, colors, buttons, warning copy, candidate semantics and background.
+1. Remove the invented '24 / 500' character counter in the bottom-right of the prompt textarea. Leave that area blank. Do not replace it with any limit or counter.
+2. The 'image-01' Model field is read-only, not a selector. Remove its down-chevron and render 'image-01' as normal readable charcoal text on a subtly tinted read-only field. Keep its label 模型. Do not modify the separate 画幅 1:1 dropdown.
+Do not add any new control, success check or numeric limit. Output the complete corrected screenshot.

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "Root",
+  "status": "APPROVED_FOR_INDEPENDENT_IMPLEMENTATION_WITH_CONDITIONS",
+  "source": "Root actual review of reframe/language/review v1 and full contract main sections; migration 069 authorized.",
+  "contract": {"path":"contract-v1.md","sha256":"5afc4fa5e434ba0ab75e77f5e22fe9aa2bb8ac2f5138cd5e8a039afcf5563d5d"},
+  "images": [
+    {"path":"desktop-reframe-v1.png","sha256":"ddeb2664a9b9f6d973a1bc9b72c95611d018468f794716e56bde826a40eaaec6"},
+    {"path":"desktop-language-v1.png","sha256":"d20db349921b12b3ccc2f0f84163ba8d9fc8e9e7839588f63dcdf0696d0255b0"},
+    {"path":"desktop-review-v1.png","sha256":"025b12aab9fbbd4f36649e0fffb57a5f09986a7334e5263bf5643dca4eb30653"}
+  ],
+  "conditions": [
+    "实际双轴 contain/letterbox；图稿中的原作比例并非精确16:9，不可照抄其像素布局。",
+    "未勾选译文行不能以正文宣称已核对；改译立即使人审过期；波形和23.6秒只来自真实音频。",
+    "审看按源到本版多段映射联动，不假设任意片段的相同时间读数对应；播放进度不等于完整人工检查。",
+    "图稿营业时间与译文前后矛盾，产品内容只能来自固定原件或作者，不能混入设计示例。",
+    "自动安全区已检必须有实际测量；未实现只显示待核对。",
+    "完整链包含单版失败不重发其它版本及真实可编辑源 roundtrip。"
+  ],
+  "limitations": ["Design approval is not actual provider or runtime acceptance.","Package/production/mobile/recovery designs are reviewed separately.","No live or formal change authorized by this design record."]
+}

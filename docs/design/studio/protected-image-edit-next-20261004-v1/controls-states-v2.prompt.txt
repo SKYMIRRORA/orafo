@@ -1,0 +1,8 @@
+Use case: ui-mockup. Make only precise correctness edits to this ORAFO 2x2 state board. Preserve all existing layout, typography, colour, photos, and controls except stated changes.
+1. Top-left lower empty-mask inset contradicts painted example above unless labelled as a DIFFERENT STATE. Change its heading '未涂抹任何区域' to '空白蒙版时', and body to '先涂出需要修改的区域，才能制作候选。'. This inset remains disabled; its heading clearly declares alternative state.
+2. Remove ALL invented calendar dates/times from lower two panels, leaving only version or candidate labels. No2024dates anywhere.
+3. Bottom-right first accepted-state thumbnail labelled '候选1·已采用' must visibly show the GREEN FOREST background candidate, not the original beige studio. Preserve the same bottle/pedestal/plant. Keep lower source-changed thumbnail beige as original version3.
+4. Bottom-left accepted-but-local-save-failure inset: replace detailed prose with '候选已生成，请保持此页并核对原记录。'. Remove '保存失败时，本地会保留输入内容。' because that would falsely promise storage survived failure.
+5. Very bottom-right storage note becomes '本机保存失败时，暂停新的制作。'. No false local recovery guarantee.
+6. Remove decorative slogan from top-right header. Board is a sober professional review sheet.
+Keep every other exact Chinese label and action unchanged, especially UNKNOWN '核对原任务' with no automatic regenerate; successful adoption '返回画布' plus '撤销采用'; source conflict disabled adopt. All pictures and statuses are synthetic design examples, retain '设计样例'.

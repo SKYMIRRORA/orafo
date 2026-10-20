@@ -1,0 +1,60 @@
+{
+  "kind": "offline-exact-prior-source-with-current-author-prompt",
+  "providerCalls": 0,
+  "readOnly": true,
+  "sourceDigest": "e6f6b9c0db044b97a5d33cbefa127a60fbe14d2411074658bc13f25b0c6ab404",
+  "sourceLineageDigest": "e1f2818530a679bf65d149b6045142453a75daaa4a960c31def520374460c676",
+  "compiler": "orafo-story-image-v2",
+  "authorCharacters": 953,
+  "actualProviderCharacters": 1663,
+  "limit": 1500,
+  "additionalSourceAndSeparators": 710,
+  "promptSHA256": "c988919f352d67eb3faeeb3995c4b8eb1c117142567d22eca6e1af3227d36af5",
+  "messages": [
+    {
+      "content": "本图用于当前镜头的画面。以下原稿材料提供动作、场景与叙事含义；对白、旁白、字幕及未分类原文均不是自动绘制的字样。只绘制作者明确指定为画内文字的内容，不把声音或交付字幕叠进画面；本次画面要求优先。",
+      "role": "user"
+    },
+    {
+      "content": "当前目标名称：\n茶壶邮局门口捡起湿信",
+      "role": "user"
+    },
+    {
+      "content": "当前目标描述：\n6秒静态画面。柔和毛毡定格质感，中景：旧茶壶邮局门前，暖光从窗内透出，湿苔藓上有一封信。唯一的棕色小刺猬戴墨绿色围巾、斜背浅棕色邮袋，低头伸手发现这封信。雨已停，画内没有文字、标牌或水印。中文旁白与字幕：雨停了，小刺猬发现了一封信。",
+      "role": "user"
+    },
+    {
+      "content": "本镜关联主体名称：\n苔光邮差小刺猬",
+      "role": "user"
+    },
+    {
+      "content": "本镜关联主体描述：\n唯一一只圆润的棕色毛毡小刺猬，浅奶油色脸和肚皮，短鼻、黑色小眼睛、圆耳，背部为深棕色短绒刺。戴一条墨绿色围巾，斜背浅棕色小邮袋。柔和毛毡定格动画质感，比例和外观在三个镜头中一致。",
+      "role": "user"
+    },
+    {
+      "content": "本镜关联主体保护项：\n始终只有一只刺猬；棕色身体、奶油色脸、墨绿色围巾、浅棕色斜背邮袋；不得变成兔子、增加角色、改变服装或出现文字。",
+      "role": "user"
+    },
+    {
+      "content": "本镜关联主体名称：\n旧茶壶邮局",
+      "role": "user"
+    },
+    {
+      "content": "本镜关联主体描述：\n雨后的微型毛毡森林邮局，由一只旧奶油白茶壶改成。圆润壶身、左侧弯曲壶嘴、右侧把手，低矮木门和一扇圆窗，窗内亮着柔和暖黄灯。门前是湿润深绿色苔藓，右侧放一只红色圆顶邮筒。柔和定格动画布景，没有降雨。",
+      "role": "user"
+    },
+    {
+      "content": "本镜关联主体保护项：\n固定茶壶轮廓、木门、圆窗与暖灯；深绿色湿苔藓；红邮筒在门右侧；没有文字、招牌、水印或额外建筑。",
+      "role": "user"
+    },
+    {
+      "content": "本镜动作原文：\n雨已经停了。旧茶壶邮局的窗内亮着暖灯，门前的湿苔藓微微反光。一只棕色小刺猬戴着墨绿色围巾，斜背浅棕色邮袋，低头发现苔藓上的一封湿信，小心地拾起。只有这一只角色。",
+      "role": "user"
+    },
+    {
+      "content": "A cinematic CLOSE-UP for the opening story beat, after the rain. Use the supplied reference image for the identity of the single small felt hedgehog: the same rounded brown face, soft short felt fur, dark green scarf and tan mailbag strap. The hedgehog has just picked up ONE small cream envelope and now holds that ONE envelope in both little hands at chest height, looking down at it with gentle curiosity. Frame tightly from its forehead to its hands; face and envelope fill the frame. The only background is softly blurred wet green moss and warm golden bokeh. The ground is empty. Exactly one character, exactly one envelope in the whole picture. Soft handmade stop-motion felt miniature, delicate visible wool fibres, warm morning light, shallow depth of field, clean cinematic composition. No second envelope, loose paper, mailbox, teapot building, signs, letters, numbers, subtitle, watermark or logo. A single still illustration, 3:2 landscape.",
+      "role": "user"
+    }
+  ],
+  "notClaimed": "No live request replay or raw SQL error observed; prior accepted source unchanged according to supplied snapshot."
+}

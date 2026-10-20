@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "program"
+        },
+        "program": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "renderId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "planDigest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "range": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "startTick": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "endTick": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "timebase": {
+                  "const": 1000
+                }
+              },
+              "required": [
+                "startTick",
+                "endTick",
+                "timebase"
+              ]
+            }
+          },
+          "required": [
+            "renderId",
+            "planDigest",
+            "range"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "program"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "design"
+        },
+        "design": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "entityId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "documentSHA256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "entityId",
+            "revision",
+            "documentSHA256"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "design"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "media"
+        },
+        "media": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "entityId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "entityRevision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "takeId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "takeRevision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "assetId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "range": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "startTick": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "endTick": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "timebase": {
+                  "const": 1000
+                }
+              },
+              "required": [
+                "startTick",
+                "endTick",
+                "timebase"
+              ]
+            },
+            "text": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "manuscript"
+                    },
+                    "manuscript": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 32000
+                        },
+                        "confirmed": {
+                          "const": true
+                        },
+                        "document": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "entityId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "revision": {
+                              "type": "integer",
+                              "minimum": 1
+                            },
+                            "textSHA256": {
+                              "type": "string",
+                              "pattern": "^[0-9a-f]{64}$"
+                            }
+                          },
+                          "required": [
+                            "entityId",
+                            "revision",
+                            "textSHA256"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "text",
+                        "confirmed"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "manuscript"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "transcript"
+                    },
+                    "transcript": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "revision": {
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "revision"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "transcript"
+                  ]
+                }
+              ]
+            }
+          },
+          "required": [
+            "entityId",
+            "entityRevision",
+            "takeId",
+            "takeRevision",
+            "assetId",
+            "sha256",
+            "range"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "media"
+      ]
+    }
+  ]
+}

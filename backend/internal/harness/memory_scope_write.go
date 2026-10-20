@@ -1,0 +1,116 @@
+package harness
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"github.com/jackc/pgx/v5"
+)
+
+func scopedMemoryTx(ctx context.Context, tx pgx.Tx, workspace, project, id string) (MemoryEntry, error) {
+	var m MemoryEntry
+	var raw []byte
+	e := tx.QueryRow(ctx, `SELECT id,workspace_id,project_id,actor_id,kind,predicate,value,source,status,revision,context FROM runtime_memories WHERE id=$1 AND workspace_id=$2 AND project_id=$3 FOR UPDATE`, id, workspace, project).Scan(&m.ID, &m.WorkspaceID, &m.ProjectID, &m.ActorID, &m.Kind, &m.Predicate, &m.Value, &m.Source, &m.Status, &m.Revision, &raw)
+	if e != nil {
+		return m, e
+	}
+	if raw != nil {
+		e = json.Unmarshal(raw, &m.Context)
+	}
+	return m, e
+}
+func guardScopedMemoryMutation(ctx context.Context, tx pgx.Tx, workspace, project, id string, revision int64, status, value string) error {
+	m, e := scopedMemoryTx(ctx, tx, workspace, project, id)
+	if errors.Is(e, pgx.ErrNoRows) {
+		return &RuntimeError{"REVISION_CONFLICT", "Memory was changed or is unavailable"}
+	}
+	if e != nil {
+		return e
+	}
+	if m.Revision != revision {
+		return &RuntimeError{"REVISION_CONFLICT", "Memory was changed or is unavailable"}
+	}
+	if status == "deleted" || status == "disabled" || status == "contested" {
+		return nil
+	}
+	if m.Context == nil {
+		return nil
+	}
+	if e = validateMemoryContext(ctx, tx, &m); e != nil {
+		return e
+	}
+	if memoryMandatory(m.Context.Role) && value != "" && value != m.Value {
+		return memoryInvalid("事实/硬约束只能更正领域原件，再明确更新引用；记忆value不能覆盖")
+	}
+	return nil
+}
+
+type MemoryContextUpdateV1 struct {
+	ProjectID        string           `json:"projectId"`
+	ExpectedRevision int64            `json:"expectedRevision"`
+	Context          *MemoryContextV1 `json:"context"`
+	Confirm          bool             `json:"confirm"`
+}
+
+func (r *Repository) UpdateMemoryContext(ctx context.Context, scope Scope, id string, in MemoryContextUpdateV1) (MemoryEntry, error) {
+	var out MemoryEntry
+	tx, e := r.Pool.Begin(ctx)
+	if e != nil {
+		return out, e
+	}
+	defer tx.Rollback(ctx)
+	if in.ProjectID != scope.ProjectID {
+		return out, memoryInvalid("项目身份不一致")
+	}
+	if e = projectAuthoringAuthority(ctx, tx, scope); e != nil {
+		return out, e
+	}
+	if e = lockMemoryProjectTx(ctx, tx, scope.WorkspaceID, scope.ProjectID); e != nil {
+		return out, e
+	}
+	out, e = scopedMemoryTx(ctx, tx, scope.WorkspaceID, scope.ProjectID, id)
+	if e != nil {
+		return out, e
+	}
+	if out.Revision != in.ExpectedRevision || out.Status == "deleted" {
+		return out, &RuntimeError{"REVISION_CONFLICT", "记忆已更改或删除，请保留原请求并重新核对"}
+	}
+	if out.Context != nil && memoryMandatory(out.Context.Role) && (in.Context == nil || !memoryMandatory(in.Context.Role)) {
+		return out, memoryInvalid("不能把领域事实索引降格成可自由覆盖的偏好")
+	}
+	out.Context = in.Context
+	if e = validateMemoryContext(ctx, tx, &out); e != nil {
+		return out, e
+	}
+	out.Status = "candidate"
+	if in.Confirm {
+		out.Status = "confirmed"
+	}
+	var raw any
+	if out.Context != nil {
+		raw = marshal(out.Context)
+	}
+	e = tx.QueryRow(ctx, `UPDATE runtime_memories SET context=$2,value=$3,source=$4,status=$5,revision=revision+1,updated_at=now(),confirmed_by=CASE WHEN $5='confirmed' THEN $6 ELSE NULL END,reviewed_at=CASE WHEN $5='confirmed' THEN now() ELSE NULL END WHERE id=$1 RETURNING revision,confirmed_by,reviewed_at,created_at`, id, raw, out.Value, out.Source, out.Status, scope.ActorID).Scan(&out.Revision, &out.ConfirmedBy, &out.ReviewedAt, &out.CreatedAt)
+	if e != nil {
+		return out, e
+	}
+	return out, tx.Commit(ctx)
+}
+func purgeMemoryRetrievalsTx(ctx context.Context, tx pgx.Tx, workspace, project, id string) error {
+	if e := purgeContextMemoryTx(ctx, tx, workspace, project, id); e != nil {
+		return e
+	}
+	// A read tool settles after its provider attempt, so that attempt's render
+	// may not yet name the memory. Purge every runtime payload of that affected
+	// Run, retaining adopted domain assets and accounting facts.
+	_, e := tx.Exec(ctx, `INSERT INTO runtime_payload_purge(operation_id,run_id) SELECT a.operation_id,a.run_id FROM runtime_attempts a WHERE a.run_id IN(SELECT run_id FROM runtime_memory_retrievals WHERE workspace_id=$1 AND project_id=$2 AND memory_ids ? $3 AND run_id<>'') ON CONFLICT(operation_id) DO UPDATE SET completed_at=NULL,requested_at=now()`, workspace, project, id)
+	if e != nil {
+		return e
+	}
+	_, e = tx.Exec(ctx, `UPDATE runtime_attempts SET request='{"payloadDeleted":true}',render='{"payloadDeleted":true}',result=jsonb_build_object('payloadDeleted',true,'artifactRefs',result->'artifactRefs') WHERE run_id IN(SELECT run_id FROM runtime_memory_retrievals WHERE workspace_id=$1 AND project_id=$2 AND memory_ids ? $3 AND run_id<>'')`, workspace, project, id)
+	if e != nil {
+		return e
+	}
+	_, e = tx.Exec(ctx, `UPDATE runtime_memory_retrievals SET payload_deleted=true,payload=jsonb_build_object('schemaVersion',1,'kind','memory-retrieval','id',id,'requestHash',request_hash,'state','payload_deleted','payloadDeleted',true,'scope',payload->'scope','createdAt',created_at,'decisions','[]'::jsonb,'selected','[]'::jsonb,'blockingCodes',jsonb_build_array('MEMORY_FORGOTTEN'),'filteredCounts','{}'::jsonb,'algorithm','scoped-memory-v1','digest',payload->>'digest','request',NULL) WHERE workspace_id=$1 AND project_id=$2 AND memory_ids ? $3`, workspace, project, id)
+	return e
+}

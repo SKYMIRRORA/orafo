@@ -1,0 +1,6 @@
+{
+  "image": "segments-desktop-v1.png",
+  "sha256": "ff4296ea0e5a28a08597dccd1d9dca69108b020e56ca708680e89a467c59b6f5",
+  "status": "REJECTED_REVISION_NEEDED",
+  "reason": "Video and enlarged duplicate frame areas appear wider than16:9; revise composition to preserve entire source aspect, remove unnecessary duplicate large image, keep row thumbnails16:9. No Root review requested for rejected v1."
+}

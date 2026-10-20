@@ -1,0 +1,5 @@
+Use case: ui-mockup
+Edit the attached exact4-panel ORAFO receipt/undo state board. Change ONLY the amber message in the lower-right “原提交结果待核验” panel.
+Replace its current sentence with this exact Chinese text:
+“服务器暂未查到原提交。原提交身份和草稿仍保留，本次核验没有重新提交。”
+It must say “原提交身份”, never “回执与草稿仍保留”, because404does not prove a server receipt was obtained. Allow the amber notice to wrap cleanly into2lines if needed, preserving readable text and the footer. Keep every other panel, text, revision, command ID, button and layout exactly unchanged. No new controls.

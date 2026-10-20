@@ -1,0 +1,9 @@
+Use case: ui-mockup. Generate one1280x900 component state board comprising FOUR adjacent actual320px-wide mobile ORAFO UI states. No external phoneframes/no giantboardtitles, each is an appviewport. STYLE REFERENCE ONLY from supplieddarkassetimage. Charcoal#101214/#171A1D/#20252A, edge#32383E, text#F2F4F6/#ABB3BE,teal#75DCCA.14pxbody minimum,44pxbuttons, longtextwrap, nohorizontaloverflow. These are statecontrols for source/use records, notmarketing.
+
+Viewport1 initialunregistered read: top44back andtitle 来源与使用条件, filename 城市黄昏.jpg,small16:9imagepreview, line 尚未登记 · 条件未知. Plainrows 来源 未登记; 用途 未登记; 商业使用 未登记; 原件分发 未登记; 期限 未登记. Inline 缺少资料不能推导允许或禁止.44pxbutton 登记来源与条件. No greensuccess.
+
+Viewport2 unknown submit: header 编辑来源与使用条件, calmamberinline block 提交结果尚未确认. Text 原提交身份已保留，请先核验原回执. Full UUID 9481cb88-e0fd-4d9a-8f1a-dda81db28dd9 wraps;44pxbutton 只读核验原回执. Smallerline 查不到回执不代表没有提交. Underblock shows disabledformvalues 用户登记为禁止 and user'sreasontextarea visible butlocked. Footer44px 关闭 and disabled 保存新修订. No POST retry/resendbutton. Localdraftretained.
+
+Viewport3 permissionlost: header 来源与使用条件. NO filename/image/SHA/proofbody visible. Centeredquietlockicon, 当前资料不可查看, text 账号或权限已变化。原本机输入保留，重新读取前不显示资料。.44pxbuttons 重新读取 and 返回素材库. This does not erase originals/drafts. Itclearsprotectedpreviewandbody.
+
+Viewport4 offline firstmount: sameheader, smallofflineicon, 当前离线，尚未读取记录. Text 恢复联网后可重新读取，本机输入保持原样.44pxdisabled 重新读取 whileoffline,44pxsecondary 返回素材库. Lowercompactsecondstateafteronline notanotherfakepage: 网络已恢复 · 点击重新读取, enabled44pxbutton 重新读取. Distinguishofflinefromunknownsubmit; do notclaimanyrequestwascommitted. Strongprofessionalvisualhierarchy, no giantwarningbanners, fixedfootersnevercovercontent.

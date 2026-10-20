@@ -1,0 +1,30 @@
+{
+  "wholeProductQualityAcceptance": false,
+  "schemaVersion": 1,
+  "width": 1254,
+  "commercialProductFacts": false,
+  "height": 1254,
+  "visualReview": {
+    "singleCup": true,
+    "noUnrequestedMarketingClaims": true,
+    "acceptedForFictionalFlowAcceptance": true,
+    "actuallyViewed": true,
+    "legible": true,
+    "reviewer": "Root",
+    "wordmark": "MOSS",
+    "fullSilhouette": true
+  },
+  "prompt": "prompt.txt",
+  "cornerAlpha": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "fictionalDemoSource": true,
+  "file": "moss-travel-cup-v1.png",
+  "pixelFormat": "Format32bppArgb",
+  "centerAlpha": 254,
+  "sha256": "0f0a9b2d1a793d63532fb6cd5b2dce44857168f892e140b7dee71ac9a8816f0f",
+  "tool": "built-in image_gen"
+}

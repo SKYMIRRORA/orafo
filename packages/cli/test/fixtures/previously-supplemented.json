@@ -1,0 +1,335 @@
+{
+  "operationCount": 572,
+  "missingContracts": [
+    {
+      "method": "GET",
+      "path": "/api/v1/assets/{assetID}/usages",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/httpapi/server.go"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/billing",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/httpapi/billing.go"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/openapi.json",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/httpapi/server.go"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/runtime/experiments",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/experiment_http.go"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/runtime/experiments/{experimentID}",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/experiment_http.go"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/runtime/experiments/{experimentID}/reviews/{reviewID}",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/experiment_http.go"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/runtime/experiments/{experimentID}/reviews/{reviewID}/outputs/{label}/file",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/experiment_http.go"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/runtime/experiments/commands/{commandID}",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/experiment_http.go"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/runtime/experiments/plans/{planID}",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/experiment_http.go"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/runtime/memories",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/http.go"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/runtime/memories/{memoryID}/usage",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/authoring.go"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/runtime/personal/conversations",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/personal_http.go"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/runtime/personal/conversations/{conversationID}",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/personal_http.go"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/runtime/plans",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/production_http.go"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/runtime/plans/{planID}",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/production_http.go"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/runtime/production/roles",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/production_http.go"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/runtime/prompt-authoring",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/prompt_http.go"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/runtime/prompt-authoring/commands/{commandID}",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/prompt_http.go"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/runtime/prompt-authoring/previews/{previewID}",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/prompt_http.go"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/runtime/prompt-authoring/sources",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/prompt_http.go"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/runtime/prompts",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/http.go"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/runtime/pronunciation",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/pronunciation.go"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/runtime/pronunciation/commands/{commandID}",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/pronunciation.go"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/runtime/reference-inputs",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/reference_runtime.go"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/runtime/runs/{runID}/attempts",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/http.go"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/runtime/skills",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/http.go"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/runtime/speech-documents",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/speech_document.go"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/runtime/speech-documents/commands/{commandID}",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/speech_document.go"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/runtime/tools",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/http.go"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/runtime/memories/{memoryID}",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/http.go"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/billing/orders",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/httpapi/billing.go"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/billing/orders/{orderID}/cancel",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/httpapi/billing.go"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/billing/payment-webhook",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/httpapi/billing.go"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectID}/poster-export",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/httpapi/server.go"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/runtime/experiments/accept",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/experiment_http.go"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/runtime/experiments/plans",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/experiment_http.go"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/runtime/experiments/reviews/commands",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/experiment_http.go"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/runtime/experiments/stop",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/experiment_http.go"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/runtime/experiments/transfers",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/experiment_http.go"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/runtime/memories",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/http.go"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/runtime/personal/conversations",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/personal_http.go"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/runtime/personal/conversations/{conversationID}/messages",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/personal_http.go"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/runtime/personal/conversations/{conversationID}/proposals/{proposalID}/confirm",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/personal_http.go"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/runtime/personal/conversations/{conversationID}/proposals/{proposalID}/reject",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/personal_http.go"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/runtime/plans",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/production_http.go"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/runtime/plans/{planID}/inputs",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/production_http.go"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/runtime/prompt-authoring/commands",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/prompt_http.go"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/runtime/prompt-authoring/previews",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/prompt_http.go"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/runtime/prompts",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/http.go"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/runtime/prompts/preview",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/http.go"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/runtime/runs/{runID}/inputs",
+      "schemaStatus": "source-verified",
+      "sourceFile": "backend/internal/harness/http.go"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/runtime/skills",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/authoring.go"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/runtime/skills/{skillID}/status",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/authoring.go"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/runtime/skills/validate",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/authoring.go"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/runtime/speech-documents/assemble",
+      "schemaStatus": "undocumented",
+      "sourceFile": "backend/internal/harness/speech_assembly.go"
+    }
+  ]
+}

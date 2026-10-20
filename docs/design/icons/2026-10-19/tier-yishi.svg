@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-labelledby="title desc" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
+  <title id="title">遗世 · 线稿</title>
+  <desc id="desc">2026-10-19。从 web/components/billing-marks.tsx TierMark yishi 抽出的设计原件。改这一份不会自动改界面。</desc>
+  <circle cx="34" cy="12" r="5"/>
+  <path d="m5 34 11-18 12.5 18M21 34l9-13 13 13"/>
+  <path d="m12.6 21.5 3.5 3.5 3-3.8M8 40h31" opacity=".5"/>
+</svg>

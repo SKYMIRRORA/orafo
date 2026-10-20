@@ -1,0 +1,47 @@
+/* Canvas foundation. Portal surfaces carry the same tokens as the workspace.
+   Component rules own layout; this file owns shared values and input states. */
+:is(.workspace-v2, .canvas-surface, .canvas-menu, .canvas-tooltip, .composer-pick) {
+ --canvas-bg: #141414;
+ --canvas-panel: #212121;
+ --canvas-raised: #292929;
+ --canvas-hover: #343434;
+ --canvas-line: #ffffff14;
+ --canvas-line-strong: #ffffff29;
+ --canvas-text: #f0f0f0;
+ --canvas-muted: #a0a0a0;
+ --canvas-dim: #8c8c8c;
+ --canvas-accent: #aaf5d9;
+ --canvas-accent-ink: #14281f;
+ --canvas-danger: #f0b6a8;
+ --canvas-warning: #e7cf9d;
+ --canvas-space-1: 4px;
+ --canvas-space-2: 8px;
+ --canvas-space-3: 12px;
+ --canvas-space-4: 16px;
+ --canvas-space-5: 24px;
+ --canvas-space-6: 32px;
+ --canvas-control-height: 40px;
+ --canvas-icon-size: 36px;
+ --canvas-touch-size: 44px;
+ --canvas-radius-control: 8px;
+ --canvas-radius-panel: 12px;
+ --canvas-radius-dialog: 20px;
+ --canvas-shadow-menu: 0 12px 36px #0000004d;
+ --canvas-shadow-dialog: 0 24px 80px #00000066;
+ --canvas-duration: 140ms;
+ --canvas-ease: cubic-bezier(.2, .7, .2, 1);
+ --canvas-focus: #d9d9d9;
+ --canvas-focus-ring: 2px solid var(--canvas-focus);
+ color-scheme: dark;
+ font-family: var(--font-sans);
+ letter-spacing: 0;
+}
+.workspace-v2 :is(button, input, textarea, select, summary, [role="tab"]):focus-visible,
+.composer-pick :is(button, input, select):focus-visible {
+ outline: var(--canvas-focus-ring);
+ outline-offset: 3px;
+}
+.workspace-v2 :is(button, [role="button"]):disabled { cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) {
+ :is(.workspace-v2, .canvas-surface, .canvas-menu, .composer-pick) { --canvas-duration: 0ms; }
+}

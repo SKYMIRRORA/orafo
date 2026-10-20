@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "status": "APPROVED_FOR_IMPLEMENTATION",
+  "reviewer": "Root",
+  "basis": "Root message: 已实际查看 history-controls-v2.png 和 ending-states-v1.png 并读 contract-v1.md，批准按此实现",
+  "images": [
+    {
+      "path": "history-controls-v2.png",
+      "sha256": "715e5892cdeec098bfbe7871e162a2a60e3cc1e338c3f233eb5a26f0b6794aca"
+    },
+    {
+      "path": "ending-states-v1.png",
+      "sha256": "1dea1dd92f0f285dc6ffdf95261d388780d4508901c4606f78461b0318ebb2a3"
+    }
+  ],
+  "contractSHA256": "2e17cf9bd62b000f2f5933e75730c55d29d6154660db181941636e2dd1e01faf",
+  "constraints": [
+    "No design badge/slogan/fictional cover in product",
+    "Panel03 actions mutually exclusive",
+    "390 actual minimum13px/44px and actual character counter",
+    "Migration062 reserved; B060/061; C no migration",
+    "end accepted is not ended; preserve unknown; same actor GET proof restoration; cross-tab CAS"
+  ],
+  "productCodeStarted": false
+}

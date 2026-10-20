@@ -1,0 +1,139 @@
+.poster-editor.canvas-surface,
+.poster-repaint.canvas-surface {
+ height: 100dvh;
+ min-width: 0;
+ overflow: hidden;
+ background: #141414;
+ color: #e8e8e8;
+ font-family: var(--font-sans);
+}
+.poster-editor .poster-editor-bar,
+.poster-repaint .poster-repaint-bar {
+ flex: none;
+ min-height: 72px;
+ gap: 24px;
+ padding: 14px 28px;
+ border-color: #303030;
+ background: #1c1c1c;
+}
+.poster-editor .poster-editor-bar > div:first-child,
+.poster-repaint .poster-repaint-bar > div:first-child { gap: 12px; }
+.poster-editor .poster-editor-bar strong,
+.poster-repaint .poster-repaint-bar strong { color: #e8e8e8; font-size: 16px; font-weight: 550; }
+.poster-editor .poster-editor-bar p,
+.poster-editor .poster-editor-bar span,
+.poster-repaint .poster-repaint-bar p { color: #a0a0a0; font-size: 13px; }
+.poster-editor .poster-editor-actions,
+.poster-repaint .poster-repaint-actions { gap: 8px; }
+.poster-editor .poster-editor-actions button,
+.poster-repaint .poster-repaint-actions button {
+ min-height: 38px;
+ height: auto;
+ padding: 8px 16px;
+ border: 1px solid #414141;
+ border-radius: 8px;
+ background: #292929;
+ color: #dedede;
+ font-size: 13px;
+ cursor: pointer;
+}
+.poster-editor .poster-editor-actions button:first-child,
+.poster-repaint .poster-repaint-actions button:first-child { border-color: transparent; background: transparent; color: #b6b6b6; }
+.poster-editor .poster-editor-actions button:hover:not(:disabled),
+.poster-repaint .poster-repaint-actions button:hover:not(:disabled) { background: #383838; color: #f0f0f0; }
+.poster-editor .poster-editor-actions .is-apply,
+.poster-repaint .poster-repaint-actions .is-apply { border-color: transparent; background: #e9e9e9; color: #171717; font-weight: 550; }
+.poster-editor .poster-editor-actions .is-apply:hover:not(:disabled),
+.poster-repaint .poster-repaint-actions .is-apply:hover:not(:disabled) { background: #fff; color: #171717; }
+.poster-editor .poster-stage,
+.poster-repaint .poster-repaint-stage { background: #111; }
+.poster-editor .poster-editor-body { grid-template-columns: minmax(0, 1fr) 300px; }
+.poster-editor .poster-side {
+ min-width: 0;
+ gap: 16px;
+ padding: 26px 24px;
+ border-color: #303030;
+ background: #212121;
+ scrollbar-width: thin;
+ scrollbar-color: #4d4d4d transparent;
+}
+.poster-editor .poster-section-label { color: #d6d6d6; font-size: 14px; font-weight: 500; }
+.poster-editor .poster-section-label:not(:first-child) { margin-top: 12px; padding-top: 24px; border-top: 1px solid #373737; }
+.poster-editor .poster-selection-hint { color: #999; font-size: 13px; line-height: 1.8; }
+.poster-editor .poster-add,
+.poster-editor .poster-align,
+.poster-editor .poster-sizes { gap: 8px; }
+.poster-editor .poster-add button,
+.poster-editor .poster-align button,
+.poster-editor .poster-sizes button {
+ min-height: 36px;
+ height: auto;
+ padding: 7px 11px;
+ border: 1px solid #3c3c3c;
+ border-radius: 7px;
+ background: #292929;
+ color: #bdbdbd;
+ font-size: 13px;
+ cursor: pointer;
+}
+.poster-editor .poster-add button:hover,
+.poster-editor .poster-align button:hover,
+.poster-editor .poster-sizes button:hover { background: #353535; color: #eee; }
+.poster-editor .poster-align button[aria-pressed="true"],
+.poster-editor .poster-sizes button[aria-pressed="true"] { border-color: #686868; background: #3b3b3b; color: #f0f0f0; }
+.poster-editor .poster-stickers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.poster-editor .poster-stickers button { display: grid; place-items: center; gap: 2px; min-height: 58px; padding: 6px 2px; border: 1px solid #3c3c3c; border-radius: 7px; background: #292929; color: #eee; cursor: pointer; }
+.poster-editor .poster-stickers button:hover { background: #353535; }
+.poster-editor .poster-stickers b { font-size: 20px; font-weight: 400; line-height: 1; }
+.poster-editor .poster-stickers span { color: #999; font-size: 11px; line-height: 1.2; }
+.poster-editor .poster-field { gap: 10px; color: #b7b7b7; font-size: 13px; }
+.poster-editor .poster-field textarea,
+.poster-editor .poster-field input[type="number"] {
+ padding: 11px 12px;
+ border-color: #414141;
+ border-radius: 8px;
+ background: #292929;
+ color: #e3e3e3;
+ font-family: inherit;
+ font-size: 14px;
+ line-height: 1.7;
+}
+.poster-editor .poster-field textarea { min-height: 120px; }
+.poster-editor .poster-field input[type="color"] { height: 40px; padding: 5px; border-color: #414141; background: #292929; cursor: pointer; }
+.poster-editor .poster-diff { gap: 20px; margin-top: 8px; padding-top: 24px; border-color: #373737; }
+.poster-editor .poster-diff > div { display: grid; gap: 8px; }
+.poster-editor .poster-diff p { color: #a0a0a0; font-size: 12px; line-height: 1.8; overflow-wrap: anywhere; }
+.poster-editor .poster-diff .poster-before { color: #959595; font-size: 14px; }
+.poster-editor .poster-diff .poster-after { color: #ddd; font-size: 14px; }
+.poster-repaint .poster-repaint-stage { padding: 32px; }
+.poster-repaint .poster-repaint-frame { box-shadow: 0 16px 48px #0004; }
+.poster-editor :is(.poster-editor-bar, .poster-side) :is(button, input, textarea):focus-visible,
+.poster-repaint .poster-repaint-bar button:focus-visible { outline: 2px solid #b8d8ca; outline-offset: 3px; }
+@media (max-width: 1024px) {
+ .poster-editor .poster-editor-actions button,
+ .poster-editor .poster-add button,
+ .poster-editor .poster-align button,
+ .poster-editor .poster-sizes button,
+ .poster-editor .poster-stickers button,
+ .poster-repaint .poster-repaint-actions button { min-height: 44px; }
+ .poster-editor .poster-field textarea,
+ .poster-editor .poster-field input[type="number"] { font-size: 16px; }
+}
+@media (max-width: 800px) {
+ .poster-editor .poster-editor-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(120px, 1fr) minmax(0, 44%); }
+ .poster-editor .poster-side { max-height: none; padding: 20px; }
+ .poster-editor .poster-section-label:not(:first-child) { margin-top: 4px; padding-top: 20px; }
+ .poster-repaint .poster-repaint-stage { padding: 20px; }
+}
+@media (max-width: 600px) {
+ .poster-editor .poster-editor-bar,
+ .poster-repaint .poster-repaint-bar { flex-wrap: wrap; gap: 10px; padding: 12px 16px; }
+ .poster-editor .poster-editor-bar > div:first-child,
+ .poster-repaint .poster-repaint-bar > div:first-child { width: 100%; }
+ .poster-editor .poster-editor-actions,
+ .poster-repaint .poster-repaint-actions { justify-content: flex-end; width: 100%; }
+ .poster-editor .poster-editor-actions button,
+ .poster-repaint .poster-repaint-actions button { padding: 8px 14px; }
+ .poster-editor .poster-side { gap: 14px; padding: 18px 16px; }
+ .poster-repaint .poster-repaint-stage { padding: 16px; }
+}

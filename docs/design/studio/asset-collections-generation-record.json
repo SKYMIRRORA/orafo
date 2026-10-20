@@ -1,0 +1,181 @@
+{
+  "recordedAt": "2026-09-21T09:10:13.949901+00:00",
+  "owner": "entity_details",
+  "purpose": "Design mockups, not implemented product or real asset library",
+  "records": [
+    {
+      "version": 1,
+      "source": "C:/Users/qianye/.codex/generated_images/01a0a3a4-b27d-7410-9319-5f89461e6fb1/exec-0710eb96-074d-4b38-ad40-684c64615bd3.png",
+      "review": "Rejected whole-screen: invented dark global rail/categories/tagline. Content pane useful.",
+      "image": "design/generated/asset-collections-desktop-v1.png",
+      "imageSHA256": "b14ed5754be947d31c5367932f95f88e8bda4a90a9ee182c818e1404d54edfdd",
+      "prompt": "design/prompts/asset-collections-desktop-v1.txt",
+      "promptSHA256": "2541a2082c8da12c8a51af168d0cd84b882fa3376e163ad7599cf12eb48bb055",
+      "tool": "built-in image_gen",
+      "referenceImages": []
+    },
+    {
+      "version": 2,
+      "source": "C:/Users/qianye/.codex/generated_images/01a0a3a4-b27d-7410-9319-5f89461e6fb1/exec-a144dccf-ac74-4fab-a30a-be09fa0b96d6.png",
+      "review": "Root viewed actual generated pixels. Approved main collection library/member-list state. Existing product navigation/icon components are retained; generated example assets/counts are not runtime values.",
+      "image": "design/generated/asset-collections-desktop-v2.png",
+      "imageSHA256": "1256d9491ce16b70d6fe8c8953459f18b5c40bcf07692558a9194cf44aede4e2",
+      "prompt": "design/prompts/asset-collections-desktop-v2.txt",
+      "promptSHA256": "6c07e5236bb5b97fed4953d44141616d406b23618cad4b45c32192e63034921b",
+      "tool": "built-in image_gen",
+      "referenceImages": [
+        "design/generated/asset-collections-desktop-v1.png"
+      ]
+    },
+    {
+      "variant": "mobile-flow",
+      "version": 1,
+      "source": "C:/Users/qianye/.codex/generated_images/01a0c1c3-5d52-7801-b8d3-59a802cc5962/exec-f205a700-13ed-40af-b8e7-0d5c35e1774f.png",
+      "review": "Entity viewed actual pixels and approved. Root viewed and approved three-screen flow and fixed selection; recorded 2026-09-21T07:36:02Z. Actual implementation must have44px row/checkbox hit areas, a locally scrollable long selected list and unobscured footer/focus. Not browser-tested yet.",
+      "image": "design/generated/asset-collections-mobile-flow-v1.png",
+      "imageSHA256": "c856f9f530874bcad21b7d8e7c8ff95a081242e0f36780a8a30dcf908c025b79",
+      "prompt": "design/prompts/asset-collections-mobile-flow-v1.txt",
+      "promptSHA256": "88462a498f78443de9a1ab4ebd54899335ed43dc0d64a63ffd9d7e087f067e04",
+      "tool": "built-in image_gen",
+      "referenceImages": [
+        "design/generated/asset-collections-desktop-v2.png"
+      ]
+    },
+    {
+      "variant": "lifecycle",
+      "version": 1,
+      "source": "C:/Users/qianye/.codex/generated_images/01a0c1c3-5d52-7801-b8d3-59a802cc5962/exec-a17ee615-4948-46bd-826f-cae224b896b4.png",
+      "review": "Entity rejected invented200-character counters and weak archive-button contrast; retained as failed iteration.",
+      "image": "design/generated/asset-collections-lifecycle-v1.png",
+      "imageSHA256": "5fdda02f2152c7899a671f73caca1bf9745429cbd3060ca4870aac9d83a7fcb5",
+      "prompt": "design/prompts/asset-collections-lifecycle-v1.txt",
+      "promptSHA256": "8b3c792ac4a448df7a178e9babb00f733129b36e06f19dd31197a9e6ad762f22",
+      "tool": "built-in image_gen",
+      "referenceImages": [
+        "design/generated/asset-collections-desktop-v2.png"
+      ]
+    },
+    {
+      "variant": "lifecycle",
+      "version": 2,
+      "source": "C:/Users/qianye/.codex/generated_images/01a0c1c3-5d52-7801-b8d3-59a802cc5962/exec-ec142066-721a-4b49-bb6c-85d7e9cf306c.png",
+      "review": "Entity and Root viewed actual pixels and approved six lifecycle states. Server120/2000 limits authoritative; archive count must come from current preview revision, not stale local values.",
+      "image": "design/generated/asset-collections-lifecycle-v2.png",
+      "imageSHA256": "ceddaba44aac6b170d480dd71016d0e7887b5556a612ffa246c34dfb0e9d6706",
+      "prompt": "design/prompts/asset-collections-lifecycle-v2.txt",
+      "promptSHA256": "8e6d8e9aeb39a859b0117a4d40abba94934a313b15a3169e55b05b9d4972d092",
+      "tool": "built-in image_gen",
+      "referenceImages": [
+        "design/generated/asset-collections-lifecycle-v1.png"
+      ]
+    },
+    {
+      "variant": "members",
+      "version": 1,
+      "source": "C:/Users/qianye/.codex/generated_images/01a0c1c3-5d52-7801-b8d3-59a802cc5962/exec-afeb1ced-e2db-46a0-a9b8-24d55e1e4a70.png",
+      "review": "Entity and Root viewed actual pixels and approved:3selected,2added1unchanged,4to6; exact2removed,4to2; stable IDs distinguish same filenames; original media retained. UI must use actual identities and separate atomic operations.",
+      "image": "design/generated/asset-collections-members-v1.png",
+      "imageSHA256": "a9dea61678ea91acf235c82ff5b4f8dabec0b8c2b905c3da70802d0b79b81a2d",
+      "prompt": "design/prompts/asset-collections-members-v1.txt",
+      "promptSHA256": "7a085da901636b6aea2c78ec4faea3709ccf8d8d1aca62da18a787dd4ed20949",
+      "tool": "built-in image_gen",
+      "referenceImages": [
+        "design/generated/asset-collections-desktop-v2.png"
+      ]
+    },
+    {
+      "variant": "order",
+      "version": 1,
+      "source": "C:/Users/qianye/.codex/generated_images/01a0c1c3-5d52-7801-b8d3-59a802cc5962/exec-9fb11715-5c75-454b-b23c-92b384352a93.png",
+      "review": "Entity and Root viewed actual pixels and approved exact4-memberABCD-to-CABD ordering,0memberchanges and explicit arrows.390must use stacked lists; real44px and readable disabled labels still require browser testing.",
+      "reviewRecordedAt": "2026-09-21T08:03:58.5864524Z",
+      "image": "design/generated/asset-collections-order-v1.png",
+      "imageSHA256": "6af1c368e4570a2c2d77d5230a17d61d0cf72d2b30104ef23128f51b9c1b1e94",
+      "prompt": "design/prompts/asset-collections-order-v1.txt",
+      "promptSHA256": "bf40c1406dfd54068bbaa0ae5cfb7a56264bf55239118d4daf6a9c7537765844",
+      "tool": "built-in image_gen",
+      "referenceImages": [
+        "design/generated/asset-collections-desktop-v2.png"
+      ]
+    },
+    {
+      "variant": "receipts",
+      "version": 1,
+      "source": "C:/Users/qianye/.codex/generated_images/01a0c1c3-5d52-7801-b8d3-59a802cc5962/exec-487bcb94-85ae-4311-8b51-e59b16e4d79e.png",
+      "review": "Root approved three undo/conflict panels but rejected lower-right404copy that said receipt retained. Pending identity must not imply obtained receipt. Retained failed iteration.",
+      "reviewRecordedAt": "2026-09-21T08:03:58.5864524Z",
+      "image": "design/generated/asset-collections-receipts-v1.png",
+      "imageSHA256": "0201f5c39e7f535880953a93b4c928ed424a04b09a32c1f23c4c884a0679e3eb",
+      "prompt": "design/prompts/asset-collections-receipts-v1.txt",
+      "promptSHA256": "ae3102eb10d30ab366580359f1d776fc0fccd1b65de4bc42dc8dbd79808df86a",
+      "tool": "built-in image_gen",
+      "referenceImages": [
+        "design/generated/asset-collections-desktop-v2.png"
+      ]
+    },
+    {
+      "variant": "availability",
+      "version": 1,
+      "source": "C:/Users/qianye/.codex/generated_images/01a0c1c3-5d52-7801-b8d3-59a802cc5962/exec-1be92c96-93d6-4e3b-9199-94f410127025.png",
+      "review": "Entity and Root viewed actual pixels and approved distinct savedempty/readfailure/missingasset/projectarchive/viewer/offline states. Real list must preserve all4members, not silently use this2-row illustrative crop; restore only for archived collection, blocked when project archived.",
+      "reviewRecordedAt": "2026-09-21T08:03:58.5864524Z",
+      "image": "design/generated/asset-collections-availability-v1.png",
+      "imageSHA256": "7815fbadb7a89859e4bcbad09d3aec2d8418542007dee2c96973006446dc6341",
+      "prompt": "design/prompts/asset-collections-availability-v1.txt",
+      "promptSHA256": "a81c78320084657940236a8f8ce1e55fd42b533699993735182286e10e764a89",
+      "tool": "built-in image_gen",
+      "referenceImages": [
+        "design/generated/asset-collections-desktop-v2.png"
+      ]
+    },
+    {
+      "variant": "mobile-order",
+      "version": 1,
+      "source": "C:/Users/qianye/.codex/generated_images/01a0c1c3-5d52-7801-b8d3-59a802cc5962/exec-0dd273f9-da3f-4cff-acd5-77cd4504e28a.png",
+      "review": "Ordering panes readable and consistent, but unknown404copy retained receipt ambiguity and invented2024timestamp. Rejected pending-text portion and corrected in v2.",
+      "reviewRecordedAt": "2026-09-21T08:03:58.5864524Z",
+      "image": "design/generated/asset-collections-mobile-order-v1.png",
+      "imageSHA256": "974c720ddfdf181071360cecbc5d1e882b04f2fb8ccf35a1d50b240e1a614098",
+      "prompt": "design/prompts/asset-collections-mobile-order-v1.txt",
+      "promptSHA256": "48befc997bf0dee767a0385f8b5db9154b0809da80abc78755bbaba4bc96a308",
+      "tool": "built-in image_gen",
+      "referenceImages": [
+        "design/generated/asset-collections-mobile-flow-v1.png"
+      ]
+    },
+    {
+      "variant": "receipts",
+      "version": 2,
+      "source": "C:/Users/qianye/.codex/generated_images/01a0c1c3-5d52-7801-b8d3-59a802cc5962/exec-7424778d-b719-415c-a1e2-3d7493c1dc53.png",
+      "review": "Entity viewed pixels; target404copy now explicitly retains original submission identity and draft, never claims obtained receipt. Other3 approved panels unchanged. Root personally reviewed and approved accurate unknown404 wording.",
+      "reviewRecordedAt": "2026-09-21T08:03:58.5864524Z",
+      "image": "design/generated/asset-collections-receipts-v2.png",
+      "imageSHA256": "8cf22f5cceca6a1e3e5a6dd197b904d1b6e130dc2d0db93d4d53c0cdc733f1f5",
+      "prompt": "design/prompts/asset-collections-receipts-v2.txt",
+      "promptSHA256": "384e76132ae609dd4c35715f0474501550c99078837ee71e636e08aec0367466",
+      "tool": "built-in image_gen",
+      "referenceImages": [
+        "design/generated/asset-collections-receipts-v1.png"
+      ],
+      "rootApprovalRecordedAt": "2026-09-21T09:10:13.949901+00:00",
+      "rootApprovalTimeSemantics": "Actual entry time after receiving root approval; not an inferred viewing timestamp."
+    },
+    {
+      "variant": "mobile-order",
+      "version": 2,
+      "source": "C:/Users/qianye/.codex/generated_images/01a0c1c3-5d52-7801-b8d3-59a802cc5962/exec-e74b4f61-3401-4b94-a16b-51a266633b41.png",
+      "review": "Entity viewed pixels;390explicit arrows and stacked full before/after order; correct unknownidentity copy and no invented timestamp. Frozen4IDs match. Root personally reviewed and approved390 stacked complete order, arrow controls, and fixed original submission IDs.",
+      "reviewRecordedAt": "2026-09-21T08:03:58.5864524Z",
+      "image": "design/generated/asset-collections-mobile-order-v2.png",
+      "imageSHA256": "3628842e331170f4dacf9535711fde7e260a4d75374f66be6e61262fd7746e1a",
+      "prompt": "design/prompts/asset-collections-mobile-order-v2.txt",
+      "promptSHA256": "00492ed97eb1cd7eefedbef396e2927cf072072e4705c252b04385c4e7566cb9",
+      "tool": "built-in image_gen",
+      "referenceImages": [
+        "design/generated/asset-collections-mobile-order-v1.png"
+      ],
+      "rootApprovalRecordedAt": "2026-09-21T09:10:13.949901+00:00",
+      "rootApprovalTimeSemantics": "Actual entry time after receiving root approval; not an inferred viewing timestamp."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "/root",
+  "status": "APPROVED_FOR_IMPLEMENTATION_WITH_CONSTRAINTS",
+  "image": "workflow-board-v2.png",
+  "imageSHA256": "36de9b8ec6792af825d89a81cad499171b1c280e809d0b2a9ed13736b360f24a",
+  "actualImageViewed": true,
+  "source": "Direct parent message, 2026-10-05",
+  "quote": "Root 已实际打开 workflow-board-v2.png 审阅。布局与六阶段结构准入；实施时尺寸/时长按实际媒介，未checker不显示绿；人审确认与采用两个按钮要按实际状态互斥/禁用，不允许未确认可采用；手机六阶段文字不能缩成不可读。可继续 typed client/journal 和UI，复用 FE29 原控件。请把本消息记录为有边界的Root设计审阅。",
+  "browserAcceptance": false,
+  "wholeProductComplete": false
+}

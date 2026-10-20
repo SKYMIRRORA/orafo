@@ -1,0 +1,24 @@
+.account-access-dialog[data-slot=dialog-content]{max-width:480px;background:#1b1b1b;color:#ececec;border:1px solid #464646;border-radius:18px}
+.account-access-dialog h2{font-size:18px}
+.account-access-note{color:#9a9a9a;font-size:13px;line-height:1.6;margin:0 0 14px}
+.account-access-list{display:grid;gap:8px;margin:0 0 16px;max-height:280px;overflow:auto}
+.account-access-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:10px 12px;border-radius:12px;background:#262626}
+.account-access-row strong{font-size:14px}
+.account-access-row small{display:block;color:#8d8d8d;font-size:12px;margin-top:2px}
+.account-access-row select,.account-access-form input,.account-access-form select{width:100%;min-height:40px;border-radius:10px;border:1px solid #4a4a4a;background:#141414;color:#eee;padding:0 10px}
+.account-access-form{display:grid;gap:8px}
+.account-access-form label{display:grid;gap:4px;font-size:13px;color:#c8c8c8}
+.account-access-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.account-access-actions button,.account-access-row>button,.account-access-row .account-access-actions button{min-height:36px;border-radius:8px;padding:0 10px;background:#333;color:#eee}
+.account-secret{display:grid;gap:8px;padding:12px;border-radius:12px;background:#20352b;margin-bottom:14px}
+.account-secret input{width:100%;min-height:40px;border:0;background:#13241c;color:#dcf5e8;border-radius:8px;padding:0 10px}
+.account-access-error{color:#e7b4b4;font-size:13px}
+.activity-notices{width:100%;text-align:left}
+.activity-notices h3{text-align:center}
+.activity-notices>p{text-align:center;color:#9a9a9a}
+.activity-list{display:grid;gap:8px;margin:14px 0}
+.activity-list button{display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:12px;background:#262626;min-height:44px}
+.activity-list strong{font-size:14px}
+.activity-list small{color:#8d8d8d;font-size:12px}
+.invite-status{color:#9a9a9a;font-size:13px}
+.auth-card .auth-submit:disabled{opacity:.45}

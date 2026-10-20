@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "kind": "readonly-component-design-audit",
+  "frontendManifest": {
+    "path": ".local/frontend-build-narrative-film-candidate-v16/source-manifest.json",
+    "sha256": "402d0a99ddb5a542feee20d73d4c1a2ea48b1a9f5703789c6a5a52201e827c00",
+    "bytes": 274775
+  },
+  "readSources": [
+    {
+      "path": ".local/frontend-build-narrative-film-candidate-v16/studio/src/ProductionStudio.tsx",
+      "sha256": "874a52cb202392ff1efcdaadc9fe7e920776c50d7447acee83b98eb269cca30b",
+      "bytes": 51164
+    },
+    {
+      "path": ".local/frontend-build-narrative-film-candidate-v16/studio/src/production-runtime.ts",
+      "sha256": "5fe3b1686d713344efacc94bb432954fcb345d6dc180cb5b20b426f08bc2d122",
+      "bytes": 4027
+    },
+    {
+      "path": ".local/frontend-build-narrative-film-candidate-v16/studio/src/production-studio.css",
+      "sha256": "8fe3636981a942e8ca8ef9e80926697781ec7b5672601dfd2281eeb6bd7addea",
+      "bytes": 5696
+    },
+    {
+      "path": ".local/frontend-build-narrative-film-candidate-v16/studio/src/Runtime.tsx",
+      "sha256": "3e8a21cabebe043e5856193ad0695465cd9d9013a4efe560d8adb710f48369bd",
+      "bytes": 57556
+    },
+    {
+      "path": ".local/frontend-build-narrative-film-candidate-v16/studio/src/App.tsx",
+      "sha256": "1555edfe9a6c06ca749b023131882744ccf338db145e59c2f11f07d95a98f4eb",
+      "bytes": 33912
+    },
+    {
+      "path": ".local/frontend-build-narrative-film-candidate-v16/studio/src/Workbench.tsx",
+      "sha256": "2a8041ebcb50e397d1d6921924aaac709b838103ca175f7b9e5e8da05c6a5dbc",
+      "bytes": 106963
+    },
+    {
+      "path": ".local/frontend-build-narrative-film-candidate-v16/studio/src/creative-studio.css",
+      "sha256": "0db4663cb7fdaa72287121f9c11445c5644a2a2789ab321712f3e94aa7180e71",
+      "bytes": 20507
+    },
+    {
+      "path": ".local/frontend-build-narrative-film-candidate-v16/studio/src/MethodInvocationViews.tsx",
+      "sha256": "93caf5d5158b3e5af7a09c5f4e9529f937153f77752bf81fd48465bb7f3bc37c",
+      "bytes": 16029
+    },
+    {
+      "path": ".local/frontend-build-narrative-film-candidate-v16/studio/src/MethodInvocationEntry.tsx",
+      "sha256": "cd88a933b89aa1e974124fe2a5d72e78a04ab7f3e633f626e941224501a7a34f",
+      "bytes": 4503
+    }
+  ],
+  "backendContract": {
+    "path": "design/creative-decisions-20261005-v1/contract-v2.md",
+    "sha256": "1eab9c4f3eec8cbf8ce262af50dc28cda15395ca8f3a04c19bec822745b13c21",
+    "bytes": 9661
+  },
+  "backendAddendum": {
+    "path": "design/creative-decisions-20261005-v1/integration-addendum-v3.md",
+    "sha256": "1741e5e844d970ae89075c1f0d139b8cf75dceffbbf88b4a46a07056be1aeaf8",
+    "bytes": 2173
+  },
+  "backendHandoff": {
+    "path": "evidence/creative-decisions-20261005-v1/handoff-v1.json",
+    "sha256": "966a6933c6db36001cae758759dfb904d63ba8a2a3ced7e3e11259dc34d8fcd4",
+    "bytes": 3305
+  },
+  "approvedVisualReview": {
+    "path": "design/skill-invocation-ui-20261005-v1/root-review-v1.json",
+    "sha256": "1364ca8b9421f8be8cfdb2a8ad68217fc5e02ecac0f769caceba28cd29b211a7",
+    "bytes": 1397
+  },
+  "viewedStyleReferences": [
+    {
+      "path": "design/skill-invocation-ui-20261005-v1/desktop-studio-v3.png",
+      "sha256": "b2a576fb2e83db37ec3853dc17a556fe654eff2ba4d60f1c7a76368a6bccaef6",
+      "bytes": 1653464
+    },
+    {
+      "path": "design/skill-invocation-ui-20261005-v1/mobile-studio-v2.png",
+      "sha256": "d7e00469b43d57c5eb151cb6cfe546def47d4c301859ee23d01ef4d81db74ded",
+      "bytes": 1472724
+    }
+  ],
+  "evidence": [
+    {
+      "source": "Runtime.tsx",
+      "line": 215,
+      "fact": "Existing plans view renders ProductionStudio; no new top-level runtime or scheduler proposed."
+    },
+    {
+      "source": "ProductionStudio.tsx",
+      "line": 245,
+      "fact": "PlanDetails owns current task, original plan GET, project snapshot and original inputs/receipts."
+    },
+    {
+      "source": "ProductionStudio.tsx",
+      "line": 298,
+      "fact": "Existing tabs tasks/artifacts/receipts; design adds a scoped readonly decision/source tab."
+    },
+    {
+      "source": "ProductionStudio.tsx",
+      "line": 771,
+      "fact": "Existing CreateProduction remains author of ordinary task specs and original budget; only bounded creativeMatters declaration is new."
+    },
+    {
+      "source": "ProductionStudio.tsx",
+      "line": 1093,
+      "fact": "Existing requiresReview checkbox remains independent of decision profile."
+    },
+    {
+      "source": "ProductionStudio.tsx",
+      "line": 473,
+      "fact": "Existing acceptance/takeover/pause/resume/correct/cancel handlers remain original task operations."
+    },
+    {
+      "source": "production-runtime.ts",
+      "line": 7,
+      "fact": "Current FEv16 task DTO has no creativeMatters; future implementation must derive final generated schema rather than silently treating design as existing capability."
+    },
+    {
+      "source": "production-studio.css",
+      "line": 31,
+      "fact": "Production has hardcoded white card colors; this design is a proposed scoped dark visual adaptation, not a verified current screenshot."
+    },
+    {
+      "source": "creative-studio.css",
+      "line": 2,
+      "fact": "Global shell has light/dark user theme variables, both must remain supported."
+    },
+    {
+      "source": "MethodInvocationViews.tsx",
+      "line": 23,
+      "fact": "G01 owns its stage inputs/results/acceptance; proposed source book links existing readonly inspector and never rewrites fixed method input."
+    }
+  ],
+  "noProductionSourceEdited": true,
+  "noServiceAccess": true,
+  "noRealProductProviderCalls": true,
+  "visualGenerationBuiltinCalls": 18,
+  "notAProductionScreenshot": true,
+  "limitations": [
+    "No full historical receipt enumeration API; exact own messageId is required for original receipt GET.",
+    "CreativeRecord retains source digest and revisions, not an arbitrary old full target body; never reconstruct old content from current object.",
+    "No color-swatch DTO or generated option thumbnails; sample swatches are illustrative only.",
+    "Two human modes both need explicit selection; this slice does not provide model recommendations.",
+    "No browser behavior/accessibility validation was executed in this visual-only task."
+  ]
+}

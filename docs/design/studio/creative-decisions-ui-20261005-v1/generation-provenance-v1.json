@@ -1,0 +1,336 @@
+{
+  "schemaVersion": 1,
+  "tool": "image_gen.imagegen",
+  "mode": "built-in",
+  "newGenerationReferenceMode": "textual style synthesis after viewing approved desktop/mobile reference images; no reference path passed for brand-new generation",
+  "imageEditingOnlyViaBuiltin": true,
+  "originalsPreserved": true,
+  "callCount": 18,
+  "selectedCount": 8,
+  "outputs": [
+    {
+      "file": {
+        "path": "design/creative-decisions-ui-20261005-v1/desktop-decisions-v1.png",
+        "sha256": "221b671b830d4f2f01f2e53ee6df5e1adf89b0c887e3c659c5092dc975061c13",
+        "bytes": 1239815
+      },
+      "generatedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-c37b7f36-6f9e-4537-9690-a06eca044d9a.png",
+      "prompt": {
+        "path": "design/creative-decisions-ui-20261005-v1/desktop-decisions-v1.prompt.txt",
+        "sha256": "e4e3716521dceec20469e36b624b6e4768e8d01d5a3ded1ac345fca36063889c",
+        "bytes": 3811
+      },
+      "actualPromptOverride": null,
+      "reference": null,
+      "selected": false,
+      "width": 1547,
+      "height": 1017
+    },
+    {
+      "file": {
+        "path": "design/creative-decisions-ui-20261005-v1/question-editor-v1.png",
+        "sha256": "61ac443c08a9ebf853a4bc1a779f7444b2b9c370faeba5410506e32a1e01b585",
+        "bytes": 1323768
+      },
+      "generatedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-1db58ee2-718d-4f93-88c6-c84db453ddb2.png",
+      "prompt": {
+        "path": "design/creative-decisions-ui-20261005-v1/question-editor-v1.prompt.txt",
+        "sha256": "7e50d47bc95dc5b386b4e5761f93f5c059a6a024015ebe03e26d7ed7660a3089",
+        "bytes": 3005
+      },
+      "actualPromptOverride": null,
+      "reference": null,
+      "selected": false,
+      "width": 1513,
+      "height": 1040
+    },
+    {
+      "file": {
+        "path": "design/creative-decisions-ui-20261005-v1/question-editor-v2.png",
+        "sha256": "aa2a84544568d70af7bb93ec23a8533058a882b870af85c431881a63e30b64ff",
+        "bytes": 1303221
+      },
+      "generatedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-10479ea1-a4e7-48e9-b7ae-55b4f6966023.png",
+      "prompt": {
+        "path": "design/creative-decisions-ui-20261005-v1/question-editor-v2.prompt.txt",
+        "sha256": "2b818a977d9ef42590ed2cc2eb14f05abe8d0b3e2e8d8477bbc0f9f17fcacb82",
+        "bytes": 1240
+      },
+      "actualPromptOverride": "Use case: text-localization. Edit the supplied ORAFO question editor image only. Preserve high fidelity dark style, panel geometry, fields, colors and controls. Middle mode card 并列比较后决定 helper replace exactly 查看已声明选项，再由你明确选择。 It never generates new results. Third mode 按已确认默认推进 helper replace exactly 只将本题固定默认项记为方向决定。 Both A and B 说明 * labels become 说明（选填）. Remove 13/200 counter. Dim background left sidebar replace fabricated six-task dashboard with a restrained 子目标 list containing only 海岸主画面 · 等候方向决定 and 片头文稿 · 排队中, no thumbnails/version footer/slogan. Keep scope, values, pickers, checkbox, save status, submit controls. Clearly retain 设计样例.",
+      "reference": "question-editor-v1.png",
+      "selected": true,
+      "width": 1512,
+      "height": 1040
+    },
+    {
+      "file": {
+        "path": "design/creative-decisions-ui-20261005-v1/decision-book-v1.png",
+        "sha256": "71e39a7ae60e82986a24800f61e343eecd4483b9ea8bb9705556c69ab7af1501",
+        "bytes": 1572584
+      },
+      "generatedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-2d8f0af9-12f4-4020-b301-a1d232250f6f.png",
+      "prompt": {
+        "path": "design/creative-decisions-ui-20261005-v1/decision-book-v1.prompt.txt",
+        "sha256": "4b685d6e58d2580aece0069cc6cd99e786eb01b2dd0622ca0c004efd8946dc3f",
+        "bytes": 3068
+      },
+      "actualPromptOverride": null,
+      "reference": null,
+      "selected": false,
+      "width": 1586,
+      "height": 992
+    },
+    {
+      "file": {
+        "path": "design/creative-decisions-ui-20261005-v1/mobile-decisions-v1.png",
+        "sha256": "84179f3118c9c9017c8b056f0b273a4c7d18a1fcb43e6187d660c6777dfcc3d7",
+        "bytes": 1423778
+      },
+      "generatedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-93f58a5c-a6cb-48e5-9826-709ad814f587.png",
+      "prompt": {
+        "path": "design/creative-decisions-ui-20261005-v1/mobile-decisions-v1.prompt.txt",
+        "sha256": "2671483342639686e98a20f2e249da12752ba5b4fd68f5648a0c3420d3982d28",
+        "bytes": 3076
+      },
+      "actualPromptOverride": null,
+      "reference": null,
+      "selected": false,
+      "width": 1122,
+      "height": 1402
+    },
+    {
+      "file": {
+        "path": "design/creative-decisions-ui-20261005-v1/recovery-states-v1.png",
+        "sha256": "dd098455d7fd015b5dc0c86433717a3fc44de6896ee3887825b8645e0c07b0c2",
+        "bytes": 1663005
+      },
+      "generatedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-ecca227a-445e-49ea-9c43-d8570e282749.png",
+      "prompt": {
+        "path": "design/creative-decisions-ui-20261005-v1/recovery-states-v1.prompt.txt",
+        "sha256": "050d2c02ca92beeebef26f0304123e5b278ce9229d2f4eeea0790cbd597d0b7c",
+        "bytes": 2973
+      },
+      "actualPromptOverride": null,
+      "reference": null,
+      "selected": false,
+      "width": 1524,
+      "height": 1032
+    },
+    {
+      "file": {
+        "path": "design/creative-decisions-ui-20261005-v1/management-controls-v1.png",
+        "sha256": "4f594852cca9a62b06a5bc8ab943130e54346f9152e3900dcd25fe378ff6c818",
+        "bytes": 1316803
+      },
+      "generatedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-88ccc175-f16c-4269-921e-ea5027377cff.png",
+      "prompt": {
+        "path": "design/creative-decisions-ui-20261005-v1/management-controls-v1.prompt.txt",
+        "sha256": "b2853590f9e151683057eb49472292e17dca193784cf05682ea92b6ad06d6eaa",
+        "bytes": 2585
+      },
+      "actualPromptOverride": null,
+      "reference": null,
+      "selected": false,
+      "width": 1492,
+      "height": 1054
+    },
+    {
+      "file": {
+        "path": "design/creative-decisions-ui-20261005-v1/desktop-decisions-v2.png",
+        "sha256": "66b60cb344380922567243813ac4cd335835a1807d54a5e2ff278c027b97e2b7",
+        "bytes": 1344133
+      },
+      "generatedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-56f1baab-1575-4d69-b2d4-774beff36de7.png",
+      "prompt": {
+        "path": "design/creative-decisions-ui-20261005-v1/desktop-decisions-v2.prompt.txt",
+        "sha256": "8161fd7d911936e485f229418afbfe989426d98a4deb01e35868496f0b39531d",
+        "bytes": 537
+      },
+      "actualPromptOverride": null,
+      "reference": "desktop-decisions-v1.png",
+      "selected": true,
+      "width": 1547,
+      "height": 1017
+    },
+    {
+      "file": {
+        "path": "design/creative-decisions-ui-20261005-v1/mobile-decisions-v2.png",
+        "sha256": "0cd7805204a653799d41354bf2ddde2e1c960f7ceaa1e0c72bc2ee585542fa18",
+        "bytes": 1411845
+      },
+      "generatedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-dbf16636-352e-421c-a3ab-3e07491f2d39.png",
+      "prompt": {
+        "path": "design/creative-decisions-ui-20261005-v1/mobile-decisions-v2.prompt.txt",
+        "sha256": "5cf7bbea451f428e2d72e7133e92c78e0b3d3043d7821091409d5ed4f88a3be2",
+        "bytes": 734
+      },
+      "actualPromptOverride": null,
+      "reference": "mobile-decisions-v1.png",
+      "selected": true,
+      "width": 1122,
+      "height": 1402
+    },
+    {
+      "file": {
+        "path": "design/creative-decisions-ui-20261005-v1/decision-book-v2.png",
+        "sha256": "4ca9c5ab27a99fa390dc944244e90e10db2870f72478d23f2c0aa66080645fb1",
+        "bytes": 1256779
+      },
+      "generatedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-80df660c-0051-4551-b3c4-d42ac4746b60.png",
+      "prompt": {
+        "path": "design/creative-decisions-ui-20261005-v1/decision-book-v2.prompt.txt",
+        "sha256": "d447ffebf0a92450e0785f1ad7a5ca544607eac7ed2761730ecc9dca73963ada",
+        "bytes": 646
+      },
+      "actualPromptOverride": null,
+      "reference": "decision-book-v1.png",
+      "selected": false,
+      "width": 1586,
+      "height": 992
+    },
+    {
+      "file": {
+        "path": "design/creative-decisions-ui-20261005-v1/recovery-states-v2.png",
+        "sha256": "cabcc332cfac313915be4b7bebb945a2fc8583911c0989793a0ca1141b8e3d8f",
+        "bytes": 1404522
+      },
+      "generatedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-6adea08a-e180-455b-bcf1-153bebb6bcfd.png",
+      "prompt": {
+        "path": "design/creative-decisions-ui-20261005-v1/recovery-states-v2.prompt.txt",
+        "sha256": "55a92bb210b0a6872fd2720fa2e79c774d9aa13f8952b72244b92e08fd70169d",
+        "bytes": 717
+      },
+      "actualPromptOverride": null,
+      "reference": "recovery-states-v1.png",
+      "selected": true,
+      "width": 1524,
+      "height": 1032
+    },
+    {
+      "file": {
+        "path": "design/creative-decisions-ui-20261005-v1/management-controls-v2.png",
+        "sha256": "89a4dde442c886c4b9ecd0de3bf3a31cfe49a4d38ab3e2f424dba4e124565bdb",
+        "bytes": 1399379
+      },
+      "generatedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-d76e4681-f50d-4e33-9261-ec20a40144ce.png",
+      "prompt": {
+        "path": "design/creative-decisions-ui-20261005-v1/management-controls-v2.prompt.txt",
+        "sha256": "af90fe5827ea6a6dff1ba5f350241fa46d813065df0f849de9f0bfd18d8424d3",
+        "bytes": 583
+      },
+      "actualPromptOverride": null,
+      "reference": "management-controls-v1.png",
+      "selected": true,
+      "width": 1492,
+      "height": 1054
+    },
+    {
+      "file": {
+        "path": "design/creative-decisions-ui-20261005-v1/cancel-and-storage-v1.png",
+        "sha256": "bd60bac3bee0e765602bbb76e649dfe6d2d1647ae8c2a8e0fd591ea10157460e",
+        "bytes": 1760852
+      },
+      "generatedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-8fbd603c-f5cb-4d8f-b381-68ccad773a47.png",
+      "prompt": {
+        "path": "design/creative-decisions-ui-20261005-v1/cancel-and-storage-v1.prompt.txt",
+        "sha256": "8c95c30ae9247699ebfc1cf54354471f8221e49966796a2ab4ceccd61fbd110f",
+        "bytes": 2572
+      },
+      "actualPromptOverride": null,
+      "reference": null,
+      "selected": false,
+      "width": 1547,
+      "height": 1017
+    },
+    {
+      "file": {
+        "path": "design/creative-decisions-ui-20261005-v1/plan-required-matters-v1.png",
+        "sha256": "dc42a877863862da403b6d6dff7a0e9dc51acfc72accbb291af95dd4dc4b662e",
+        "bytes": 1309301
+      },
+      "generatedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-272404af-2090-407b-b77e-3efcf1a76171.png",
+      "prompt": {
+        "path": "design/creative-decisions-ui-20261005-v1/plan-required-matters-v1.prompt.txt",
+        "sha256": "167abb1ab0e47b0a1bc2ec20dc2e4c963f9d705699c174a5e4f5ae50f23580b4",
+        "bytes": 2573
+      },
+      "actualPromptOverride": null,
+      "reference": null,
+      "selected": false,
+      "width": 1547,
+      "height": 1017
+    },
+    {
+      "file": {
+        "path": "design/creative-decisions-ui-20261005-v1/decision-book-v3.png",
+        "sha256": "fcc73a34365ee9718d790dabe8db23ebfb792bc926094fbf55188f715dd8e172",
+        "bytes": 1381876
+      },
+      "generatedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-8ffaf30e-bbe4-4727-859f-c143beeea2a1.png",
+      "prompt": {
+        "path": "design/creative-decisions-ui-20261005-v1/decision-book-v3.prompt.txt",
+        "sha256": "0488143f6572e8118bee06f29d0cd1e76b41c67d72fd300a791915dd1dc313c9",
+        "bytes": 373
+      },
+      "actualPromptOverride": null,
+      "reference": "decision-book-v2.png",
+      "selected": false,
+      "width": 1586,
+      "height": 992
+    },
+    {
+      "file": {
+        "path": "design/creative-decisions-ui-20261005-v1/cancel-and-storage-v2.png",
+        "sha256": "903063ce195f026b18d91a1c43c7952c7cfd63404b9e99bb5adc039f4115c6a8",
+        "bytes": 1382478
+      },
+      "generatedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-6308cbcb-4588-4be6-a4e9-5960cdd11b01.png",
+      "prompt": {
+        "path": "design/creative-decisions-ui-20261005-v1/cancel-and-storage-v2.prompt.txt",
+        "sha256": "6580a96421dddc35904eee7966a5cdfe814c8f0c6f30520a4b18eac3b977cec7",
+        "bytes": 637
+      },
+      "actualPromptOverride": null,
+      "reference": "cancel-and-storage-v1.png",
+      "selected": true,
+      "width": 1547,
+      "height": 1016
+    },
+    {
+      "file": {
+        "path": "design/creative-decisions-ui-20261005-v1/decision-book-v4.png",
+        "sha256": "6744bdbb271c3f542ef096b8d23574f988ef32d08558e2a2015de87d65fe3616",
+        "bytes": 1404567
+      },
+      "generatedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-fe9dcfac-379a-440a-b742-ec91585925bc.png",
+      "prompt": {
+        "path": "design/creative-decisions-ui-20261005-v1/decision-book-v4.prompt.txt",
+        "sha256": "a119974318cf98d1624a429cf6dcfe1db38c731619b49e1bf05b7179a253c035",
+        "bytes": 327
+      },
+      "actualPromptOverride": "Use case: text-localization. Make one tiny edit to supplied read-only ORAFO decision book. Right panel beneath receipt summary table: button with clipboard icon must have only two large Chinese characters “复制”, centered, no other characters. Preserve every other element and word unchanged.",
+      "reference": "decision-book-v3.png",
+      "selected": true,
+      "width": 1586,
+      "height": 992
+    },
+    {
+      "file": {
+        "path": "design/creative-decisions-ui-20261005-v1/plan-required-matters-v2.png",
+        "sha256": "e6db71aa23ec2f5c9a6358707f12e60aeee391aee40ba8dbaa7750e9b70d1ef7",
+        "bytes": 1408546
+      },
+      "generatedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-4ba67c0b-be31-4aa3-a991-f0170b817a1e.png",
+      "prompt": {
+        "path": "design/creative-decisions-ui-20261005-v1/plan-required-matters-v2.prompt.txt",
+        "sha256": "01a8048205f03f26cae73e8b28944f88cca6b47b93c28c8a94fdface3697a638",
+        "bytes": 279
+      },
+      "actualPromptOverride": "Use case: precise-object-edit. Edit supplied ORAFO necessary-questions design only by removing invented 16/500 counter inside left task-goal textarea. Preserve all exact content, geometry, required-checkbox controls, colors and typography. No other changes or additions.",
+      "reference": "plan-required-matters-v1.png",
+      "selected": true,
+      "width": 1546,
+      "height": 1017
+    }
+  ]
+}

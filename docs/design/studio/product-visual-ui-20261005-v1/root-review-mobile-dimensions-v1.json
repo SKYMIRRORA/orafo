@@ -1,0 +1,10 @@
+{
+  "status": "APPROVED_LAYOUT_WITH_IMPLEMENTATION_CORRECTIONS",
+  "image": "review-mobile-v1.png",
+  "imageSHA256": "07cfb5d604db92859f884c8db992b7d57be80e54b652bf4a08ce8192ac355542",
+  "reviewer": "root",
+  "actualImageViewed": true,
+  "approved": ["Single-column size selection, original/output toggle and image inspection", "Six explicit unanswered review groups", "Unchecked human confirmation and disabled completion"],
+  "requiredImplementationCorrections": ["Derive the 4/5 progress graphic from actual stage: the mock has only three highlighted dots", "Render the real output PNG with its actual aspect ratio and exact bytes", "Do not embed mock product facts or pre-answer any review", "Use flat existing application colors, readable 13/15px minimum text and 44px touch targets", "Verify the fixed footer and keyboard do not obscure review inputs at 390px"],
+  "scope": "Image layout review only; no live UI or output fidelity claim"
+}

@@ -1,0 +1,1 @@
+Use case: precise-object-edit. Edit supplied ORAFO necessary-questions design only by removing the invented 16/500 counter inside the left task-goal textarea. Preserve all exact content, geometry, required-checkbox controls, colors and typography. No other changes or additions.

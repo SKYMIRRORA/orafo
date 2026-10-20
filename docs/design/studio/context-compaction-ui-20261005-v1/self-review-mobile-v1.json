@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "asset": "mock-mobile-v1/original.png",
+  "sha256": "c03e58d4c2e2797ecd67708d386d27475de3227223d6f2bcd6a0ce6169013fb0",
+  "status": "revise",
+  "reviewer": "context_ui_finish",
+  "findings": [
+    "虚构 20 / 500 字数限制、资源时间与三点菜单。",
+    "还有两项被误注为第 3–6 步，实际只有四个资源，最近两步保持原文。",
+    "未标明原 Run 运行中和右侧为另一个任务示例。"
+  ],
+  "passed": [
+    "单列结构、默认关闭选项与保留原文说明清楚。"
+  ],
+  "rootApproval": false,
+  "productionImplemented": false,
+  "browserVerified": false
+}

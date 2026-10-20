@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56" role="img" aria-labelledby="title desc" >
+  <title id="title">小拍提案 · 等确认</title>
+  <desc id="desc">2026-10-15。从 docs/design/assets/2026-10-15-xiaopai-redesign.svg 抽出的设计原件。改这一份不会自动改界面。</desc>
+  <rect x="14" y="43" width="10" height="10" rx="5" fill="#A6E4BA"/>
+  <rect x="33" y="43" width="10" height="10" rx="5" fill="#A6E4BA"/>
+  <path d="M12 17 9 5Q8 1 12 2L27 8 22 18Z" fill="#BDF7D0"/>
+  <path d="m12 3 15 5-8 3Z" fill="#E0FFE8"/>
+  <rect x="5" y="11" width="46" height="37" rx="14" fill="#BDF7D0"/>
+  <path d="M13 17Q17 14 24 14" fill="none" stroke="#E0FFE8" stroke-width="2" stroke-linecap="round"/>
+  <rect x="11" y="19" width="34" height="22" rx="8" fill="#202A25"/>
+
+  <rect x="19" y="24" width="5" height="12" rx="2.5" fill="#F4F3EB"/>
+  <rect x="32" y="24" width="5" height="12" rx="2.5" fill="#F4F3EB"/>
+</svg>

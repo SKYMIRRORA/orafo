@@ -1,0 +1,9 @@
+Use case: ui-mockup
+Asset type: one high-fidelity ORAFO dark desktop product-visual recovery page, landscape1600x1000.
+Reference generation-desktop-v1.png for exact page/navigation/card layout. Change to a single honest unknown-result recovery state, no montage or multiple modes. Flat charcoal surfaces/mint accent, amber status, readable15px body13px helper and44px buttons. No gradients/glows/avatar/search/bell.
+Header ORAFO / 商品视觉 / 青釉陶瓷杯 / 示例项目 · 设计稿. Stage 背景方向, title 先确认原操作结果. Most prominent full-width amber panel: 方向02的结果尚未确认. Explanation 页面没有收到完整回复，不能据此判断失败或未提交。原请求已保留；先查询原操作，不会再次生成。
+Panel has one primary mint button 查询原操作, small secondary 查看原请求. No 重试生成 / 重新提交 / 新建任务 / override action anywhere. No checkmark that claims success, no invented raw technical enum or ID.
+Main left area: card 原操作与本机记录. Key-value rows 方向: 森林深色; 原请求: 已保留; 服务器结果: 尚未确认; 本机草稿: 已保存. Below collapsed disclosure 原请求内容 with statichelper 固定来源、方向与预算随原请求保留. Compact note 查询只读取原结果，不增加图片操作. Neutral last-state text 本页结果仍待核实, no timestamp/percentage.
+Under that, four compact direction cards:01 柔光留白 候选已生成·待审看 with small empty pale-studio-wall background-only thumbnail (no mug inside background);02 森林深色 结果尚未确认 with amber outlined empty placeholder;03 冷灰背景 未开始 and04 暖色留白 未开始 both neutral empty. All start/redo/select actions hidden while this overall state is unresolved; actual future scope dictated by backend.
+Right sidebar: 固定商品原件 with same entire rectangular photo of sage ceramic mug on white background as reference; full handle and photo background intact. Keep 打开原件 as read-only button. Budget card 计划图片操作上限 6次 / 预留重做 2张. Do NOT show a guessed consumed amount. Helper 本次是否已消耗额度，以原操作记录为准。
+Footer: 原记录保留 and disabled 进入图层编排. A small explanatory line 未知结果不是已知失败，查询后再继续. Product-style plain language, no implementation warning, no PSD/AI/export link. This is a design mock, not evidence that the endpoint exists.

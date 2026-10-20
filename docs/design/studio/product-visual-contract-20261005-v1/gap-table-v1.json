@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 1,
+  "requirementRefs": [
+    "13.4",
+    "P03",
+    "PF11_core_only"
+  ],
+  "status": "DRAFT_FOR_ROOT_REVIEW",
+  "fullProductComplete": false,
+  "migration": {
+    "reserved": "060",
+    "created": false
+  },
+  "gaps": [
+    {
+      "id": "G04-SOURCE",
+      "status": "partial_existing_new_adapter_required",
+      "userPath": "选择商品与原图→核对每条资料来源",
+      "existing": [
+        "details-domain",
+        "details-data",
+        "brief",
+        "brand-proof"
+      ],
+      "missing": "冻结实际确认决定/版本/原件与逐字段 FactPin；known 不是确认；不接受事实 overrides",
+      "proposedOwned": [
+        "internal/domain/product_visual_source.go",
+        "internal/data/product_visual_source.go"
+      ],
+      "negativeCases": [
+        "未确认/撤回/错产品/错scope",
+        "源SHA和实际方向尺寸不符",
+        "U2或未消费事实变化不误伤U1"
+      ]
+    },
+    {
+      "id": "G04-PLAN",
+      "status": "new_profile_required",
+      "userPath": "选1–4背景方向、背景光线、1–3输出尺寸与有限重做额度",
+      "existing": [
+        "recipe-domain",
+        "production",
+        "image-wire"
+      ],
+      "missing": "固定source/plan/configuration digest与严格输入联合、无隐式商品正文或Memory、真实预算分配",
+      "proposedOwned": [
+        "internal/domain/product_visual_plan.go",
+        "internal/harness/product_visual_types.go"
+      ],
+      "negativeCases": [
+        "direction/size列表冻结后改写",
+        "B+R超过8",
+        "预算静默defaults或deadline重置",
+        "将示例方向当模型结果"
+      ]
+    },
+    {
+      "id": "G04-PROTECTION",
+      "status": "source_layer_possible_final_proof_missing",
+      "userPath": "完整保留原商品，AI仅背景；透明与不透明来源显示不同",
+      "existing": [
+        "recipe-domain",
+        "design-domain",
+        "design-ui"
+      ],
+      "missing": "原字节/确定性缩放/最终像素相等三者分离；方法RenderPlan绑定原图层与几何；遮挡/替换使核验失效",
+      "proposedOwned": [
+        "internal/domain/product_visual_plan.go",
+        "internal/domain/product_visual_review.go"
+      ],
+      "negativeCases": [
+        "自动抠图假成功",
+        "缩放或透明边缘仍声称pixelExact",
+        "product layer隐藏/裁切/换asset后沿用review"
+      ]
+    },
+    {
+      "id": "G04-RUN",
+      "status": "existing_runtime_new_source_fence_required",
+      "userPath": "明确生成→候选/失败/未知恢复→显式局部重做",
+      "existing": [
+        "production",
+        "attempt",
+        "protected-admission"
+      ],
+      "missing": "方法原操作准入/历史回执、共用redo额度与仅背景mask-edit桥、Actual Attempt再核来源",
+      "proposedOwned": [
+        "internal/harness/product_visual_runtime.go",
+        "internal/harness/product_visual_repository.go",
+        "internal/harness/product_visual_http.go"
+      ],
+      "negativeCases": [
+        "unknown换ID新POST",
+        "跨入口同RunID",
+        "无image.edit能力仍受理",
+        "U1操作改U2",
+        "cancel与PrepareAttempt竞争"
+      ]
+    },
+    {
+      "id": "G04-DESIGN-RECEIPT",
+      "status": "generic_receipt_not_covering_design",
+      "userPath": "生成可编辑图层→调整外置文字与布局→撤销",
+      "existing": [
+        "recipe-data",
+        "design-domain",
+        "receipt",
+        "brand-data"
+      ],
+      "missing": "单操作薄封装及完整canonical/changes/undo；不能依赖last50 history或当前snapshot猜结果",
+      "proposedOwned": [
+        "internal/data/product_visual_commands.go",
+        "internal/data/product_visual_receipt.go"
+      ],
+      "negativeCases": [
+        "临时lease误durable拒绝",
+        "POST丢答只GET",
+        "ABA后undo覆盖新决定",
+        "原Brand guard被绕过"
+      ]
+    },
+    {
+      "id": "G04-BRAND",
+      "status": "existing_fixed_pin_reuse",
+      "userPath": "选已有固定Brand版本与合法Logo/字体",
+      "existing": [
+        "brand-domain",
+        "brand-data",
+        "brand-proof"
+      ],
+      "missing": "方法消费闭包和所选品牌项进入计划；无须重造BrandKit",
+      "proposedOwned": [
+        "internal/data/product_visual_source.go"
+      ],
+      "negativeCases": [
+        "静默跟随最新版",
+        "无真实字体仍fallback绿勾",
+        "Brand来源撤销/资产映射或hash变更",
+        "把许可声明当认证"
+      ]
+    },
+    {
+      "id": "G04-RENDER",
+      "status": "blocking_new_capability_before_verified_package",
+      "userPath": "逐尺寸查看实际PNG→发布与预览同一原件",
+      "existing": [
+        "design-ui",
+        "text-layout",
+        "caption-renderer"
+      ],
+      "missing": "受控固定Canvas/字体环境，复用画板算法的本地Activity；当前仅浏览器PNG，非服务端绑定证明",
+      "proposedOwned": [
+        "shared artboard render module (exact location after approval)",
+        "internal/media/product_visual_render.go",
+        "render activity and build dependency (after approval)"
+      ],
+      "negativeCases": [
+        "任意PNG上传自证",
+        "缺字体自动fallback",
+        "渲染器/输入不同仍复用旧review",
+        "PNG尺寸/SHA/字形布局错误"
+      ],
+      "decisionRequired": "Root review of controlled browser runtime dependency; no implementation or dependency install yet"
+    },
+    {
+      "id": "G04-QC",
+      "status": "new_human_review_required",
+      "userPath": "原图与最终图逐项检查商品、包装、文案、品牌和构图",
+      "existing": [
+        "details-domain",
+        "brand-domain",
+        "design-ui"
+      ],
+      "missing": "按事实/文案展开完整检查集并固定人审记录与当前有效性；无自动通过",
+      "proposedOwned": [
+        "internal/domain/product_visual_review.go",
+        "internal/data/product_visual_review.go"
+      ],
+      "negativeCases": [
+        "可见已知保护项N/A",
+        "遗漏一条",
+        "unknown默认pass",
+        "改一个相关图层继续沿用旧检查"
+      ]
+    },
+    {
+      "id": "G04-PACKAGE",
+      "status": "zip_writer_exists_fixed_product_package_missing",
+      "userPath": "登记→真实PNG/SOURCE ZIP→独立导入编辑",
+      "existing": [
+        "archive",
+        "archive-import",
+        "delivery-source"
+      ],
+      "missing": "固定设计/渲染/QC一致的依赖闭包与真包回执；不能以当前项目导出URL代表冻结包",
+      "proposedOwned": [
+        "internal/domain/product_visual_package.go",
+        "internal/data/product_visual_package.go",
+        "internal/httpapi/product_visual_package.go"
+      ],
+      "negativeCases": [
+        "下载时偷偷读current",
+        "多带U2私人资产",
+        "SHA/CRC缺项",
+        "把Package DTO叫已发布",
+        "独立导入丢编辑层或再调provider"
+      ]
+    }
+  ],
+  "excluded": [
+    "multi-SKU/language matrix",
+    "generated product replacement",
+    "automatic cutout/relighting",
+    "automatic factual/compliance certification"
+  ]
+}

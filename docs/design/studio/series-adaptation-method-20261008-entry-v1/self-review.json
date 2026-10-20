@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "image": "entry-matrix-history-v1.png",
+  "approvedForImplementationWithConstraints": true,
+  "review": [
+    "Desktop and mobile hierarchy, restrained dark/cyan palette and readable state variants are suitable for the established Series editor.",
+    "The empty-history mock shows a view action. Implementation must disable or omit it until an actual server record exists.",
+    "Version wording in the image is a placeholder. Implementation must show only actual skill/install versions and actual permission/service state.",
+    "Use the existing original MethodInstalls controls for install/enable/version selection; do not create a duplicate install mechanism.",
+    "Matrix template labels are optional author-selected rows. No dimensions, duration, platform policy, real output or human acceptance may be implied from this image.",
+    "History uses real scoped server pages and exact original IDs. Reopening reads original proofs; it never auto-submits a new creation.",
+    "The image reviews appearance only. Browser usability and real-provider quality remain separately unverified."
+  ]
+}

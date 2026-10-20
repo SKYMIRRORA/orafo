@@ -1,0 +1,27 @@
+Use case: ui-mockup
+Asset type: ORAFO professional Chinese creator app, desktop pronunciation dictionary work surface, full flat screen, landscape 1536x1024.
+Primary request: create a polished, implementation-ready desktop page in the same visual family as an approved ORAFO voice studio: cool off-white background, navy text, restrained teal actions, thin pale blue-gray borders, 12px corner cards, generous realistic spacing, clear Chinese typography. No device frame, no perspective, no decorations.
+Top header: ORAFO, breadcrumb "雾岛晨光 / 主方案 / 项目发音词典", small "设计示例" tag, close icon.
+Page title "项目发音词典". Subtitle "保留原文，核对实际送读文字，再回到逐句配音试听。"
+Capability strip "DashScope · qwen3-tts-flash" and "当前适配：送读文字替换". Neutral note "这是普通文字替换，不是模型原生音素或 SSML 控制。"
+Layout: left 240px term list; middle 365px details; right wide affected-sentence review. White cards on pale canvas.
+Left title "本方案词条", button "+ 新增词条". Selected row "ORAFO" badge "v2"; secondary "AI" badge "v1". Scope note "仅用于当前项目与方案". Below small "撤下词条只影响后续制作，历史来源保留。"
+Middle title "ORAFO" badge "词条 v2", outlined "编辑词条". Readonly labeled fields:
+"匹配原文" value "ORAFO"
+"读音说明 · 不发送给模型" value "本项目品牌名读作欧拉佛。"
+"实际替换文字" value "欧拉佛"
+"匹配方式" value "区分大小写 · 原文字面匹配"
+Bottom note "保存词条不会生成声音，也不会改写剧本。"
+Right title "受影响句段" count "2 句待核对"; muted "1 句未命中，原音频保留".
+Two vertical complete review cards, each with EMPTY checkbox and stable short ID:
+"01 · 句段 8a21 · 文字修订 1" chip "待确认"
+label "原文" and text "欢迎来到 ORAFO。"
+label "实际送读" and text "欢迎来到 欧拉佛。" highlight 欧拉佛 pale teal.
+below "词条 v2 · 旁白 / 声线配置 v1"
+Second "02 · 句段 9c34 · 文字修订 2"
+source "ORAFO 陪你继续创作。"
+sent "欧拉佛 陪你继续创作。"
+same provenance.
+Card below in neutral gray "03 · 让脚步慢下来。  未命中 · 原音频保持"
+Footer of review "已选 0 句" with DISABLED primary "确认所选送读文本". Small explicit copy "确认只保存制作输入，不调用模型；返回逐句配音后可制作与试听。"
+Constraints: exact Chinese copy where practical; EMPTY checkboxes and disabled confirm truthful. No generated audio player, fake waveform, checkmark saying pronunciation verified, model switch, auto adopt, paid generation button, or fake live counters. All example counts clearly design example. Original and sent text separated with full sentences, no script editing field. Professional high-fidelity actual application UI.

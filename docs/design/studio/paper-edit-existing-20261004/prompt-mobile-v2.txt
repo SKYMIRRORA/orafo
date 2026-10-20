@@ -1,0 +1,8 @@
+Edit the suppliedthree-screen ORAFO mobile designboard. Preserve its dark390/320 andlight390singlecolumnlayouts, centralvideo, visible largebuttons, nooverflow, in-flowfooter, sameparagraphhierarchy. Correct ONLY these actualsemanticissues:
+1. On rightLIGHTunknownrecoveryscreen replace topbadge"草案尚未应用" with"结果待核对". Unknown cannotclaimnotapplied. Keep mainambermessageunchanged.
+2. Delete fabricated "拍摄于2024-03-12" entirely. Replace sourcecardtitle with plain"访谈原片". No newdate/metadata.
+3. Sourceoriginaldurationis12seconds. Changeallthumbnailplayer01:12 to00:12; left transport00:04/00:12. Keep sourcecut00:04–00:06 andprogramcut00:24–00:26.
+4. Leftsentencesmustmatchdesktop sample exactly: first00:00–00:04 "我们先从这块木料开始。"; middle00:04–00:06 "这句话刚才已经说过。"; last00:06–00:12 "接下来处理边缘，再把它打磨平整。". Wrapwithouttruncation.
+5. Middleconfirmationlegend "已删除的内容" must be "拟删除的内容" becauseunsavedcandidate. Timelineheaderafterbecomes"剪辑草案（保留空隙）". Scaleuniform20–32, gap24–26takes2/12width, not1/3. Before retainsallsource; after showsclearlyempty24–26. Keep defaultgapmeaningandallaffectedlabels.
+6. Rightbottom"返回时间线" is ENABLED readabletext/outlinebutton, notdisabled-grey styling; offlinedoesnotdisableexit. Both recoverybuttons44px; GET-onlyandoriginalretry explanatorycopyunchanged. Noautomaticretry,newID ornewplancontrol.
+7. Keepallthreeflatdesignscreenswithoutdeviceframes andkeepwidthlabelsoutside. NoUIimplementationorprooffiction.

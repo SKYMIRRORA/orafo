@@ -1,0 +1,7 @@
+Use case: ui-mockup. Asset: ORAFO design editor v4 design concept.
+Input image 1 is the edit target. Preserve the entire Chinese professional design-editor UI, teal/off-white color palette, layers, selected headline, reference artwork, sidebar and all current font, text, and locking values.
+Make only these geometric consistency repairs:
+1. The central artboard is 1080 × 1350, hence EXACT aspect ratio 4:5. In this landscape screenshot, display it approximately 584 pixels wide by 730 pixels tall; same center and same top position. Resize/reflow the poster composition gracefully into that 4:5 artboard without stretching the bottle or typography. Entire artboard visible.
+2. Change zoom label from "50%" to "适合窗口". Keep minus, plus and fit controls, no numeric zoom value anywhere.
+3. Selected headline text box has X80, Y120, W920, H170 in actual artboard coordinates. Draw its handles consistent with these fractions of the central artboard: left margin80/1080 of board width, top margin120/1350 of board height, width920/1080 of board width, height170/1350 of board height. The headline should fit inside. Keep "SPRING, AGAIN" as legible serif text with all current family/600/72 controls consistent.
+All other labels including layer list visible/unlocked and background locked must remain unchanged. No new capabilities, no animation tab. One full landscape UI screen, no device frame, no extra explanatory text.

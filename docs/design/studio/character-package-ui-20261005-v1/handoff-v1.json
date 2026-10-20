@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "status": "DESIGN_ONLY_INITIAL_PLAN_ROOT_REVIEW_PENDING",
+  "manifest": {
+    "path": "design-manifest-v1.json",
+    "sha256": "d96ce1203c05d1612220bbfee7337fd4467a86d56d8977b5b8bae03102094d86",
+    "bytes": 17561
+  },
+  "controls": {
+    "path": "controls-contract-v1.md",
+    "sha256": "a331ad23c9df68a789e4761648942df238f99014dabe9b9bc1fd19aa9c4132fd",
+    "bytes": 15228
+  },
+  "finalImages": 16,
+  "inheritedRootImages": 2,
+  "newFinalImages": 14,
+  "retainedPriorImages": 20,
+  "constraints": [
+    "Design only: no production code, real provider request, deploy or runtime mutation.",
+    "All illustrations and example values are layout placeholders, never product facts.",
+    "A sampled bitmap cannot prove browser typography, contrast, focus, 390px overflow or target size.",
+    "No automatic consistency verdict or author confirmation.",
+    "Initial input is frozen before first admission; later stage editors do not silently alter it.",
+    "Await real runtime actions/receipts/package publication/reuse DTO before implementation."
+  ],
+  "remaining": [
+    "Root review initial-plan-desktop-v2",
+    "Actual runtime DTO completion and integration design",
+    "Future implementation only after authorization"
+  ],
+  "featureImplemented": false
+}

@@ -1,0 +1,468 @@
+import type { ProjectReference } from "@/lib/studio";
+import { speechCaptionId, speechWillSelect } from "./caption";
+import { OrafoApiError } from "./http";
+import { assetUrl, snapshotCandidates, snapshotReferences, snapshotToProject, type Candidate } from "./mapping";
+import { replaceCandidates, type ReplaceCandidate } from "./replace-take";
+import { buildImageGenerationRequest, describeFailure, imageEditBlocked, TERMINAL_STATES, type Capability, type ImageCapabilityId, type ImageEditRequest, type ImageProviderId, type RunRow } from "./runtime";
+import { readImageRequestJournal, withImageRequestLock, writeImageRequestJournal, type ImageJournalOwner, type ImageJournalScope, type ImageRequestRecord } from "./image-request-journal";
+import type { Snapshot } from "./types";
+import { failureSource, type FailureSource } from "./generation-source";
+
+export type SpeechOffer = { takeId: string; selected: boolean; adopt: boolean; url?: string; durationMs?: number };
+export type SpeechCaptionView = { text: string; startTick: number; endTick: number };
+export type CardStatus = "queued" | "running" | "unknown" | "failed" | "new" | null;
+export type ProductionFailure = { runId: string; message: string; source?: FailureSource };
+export type CardView = { status: CardStatus; active: number; failures: ProductionFailure[]; unknown: ProductionFailure[]; candidates: Candidate[]; unseen: number; cancelledRunIds: string[] };
+export type ProductionSummary = { running: number; failed: number; waiting: number; items: { cardId: string; kind: "running" | "failed" | "waiting"; runIds: string[]; count: number; message?: string; failures?: ProductionFailure[]; continuesOriginal?: boolean }[] };
+export type ProductionDeps = { projectId: string; branchId: string; api: Pick<typeof import("./runtime"), "createImageRun" | "listRuns" | "cancelRun" | "resumeRun"> & Partial<Pick<typeof import("./runtime"), "getRun">>; refresh: () => Promise<void>; ensure: (cardId: string) => Promise<void>; journalOwner?: ImageJournalOwner; storage?: Pick<Storage, "getItem" | "setItem">; pollMs?: number; slowPollMs?: number };
+
+export type ImageRequest = { goal: string; size: string; referenceAssetIds: string[]; imageCapabilityId?: ImageCapabilityId; imageProvider?: ImageProviderId; imageEdit?: ImageEditRequest };
+
+const IMAGE_PROVIDER_REFS: Record<ImageProviderId, { min: number; max: number }> = {
+  "image-01-live": { min: 1, max: 1 },
+  "qwen-image-3.0-pro": { min: 0, max: 3 },
+  "qwen-image-3.0": { min: 0, max: 3 },
+  "qwen-image-2.1": { min: 0, max: 1 },
+};
+
+function imageProviderRefs(id: string) {
+  return IMAGE_PROVIDER_REFS[id as ImageProviderId];
+}
+
+function imageEditOf(run: { imageEdit?: ImageEditRequest | null }): ImageEditRequest | undefined {
+  const edit = run.imageEdit;
+  if (!edit?.sourceAssetId || !edit.sourceTakeId || !edit.maskAssetId) return undefined;
+  return { sourceAssetId: edit.sourceAssetId, sourceTakeId: edit.sourceTakeId, maskAssetId: edit.maskAssetId };
+}
+
+const RUNNING = ["running", "cancel_requested", "pausing"];
+export const ACTIVE = ["queued", ...RUNNING];
+const FAILED = ["failed", "interrupted", "waiting_input", "waiting_approval", "paused"];
+const UNKNOWN = "waiting_external";
+export const PROBLEMS = [...FAILED, UNKNOWN];
+const MAX_DISMISSED = 200;
+
+const newestFirst = (a: RunRow, b: RunRow) => Date.parse(b.createdAt) - Date.parse(a.createdAt);
+const failureOf = (run: RunRow): ProductionFailure => {
+  const source = failureSource(run);
+  const message = run.state === "interrupted"
+    ? "执行已中断。继续原运行；已经发出的请求只核对，不会再发一次。"
+    : run.imageCapabilityId && run.state === UNKNOWN ? "原图片任务结果待核对。仅会读取原任务，没有自动重派或更换模型。" : describeFailure(run.state === UNKNOWN ? run.reason || "PROVIDER_OUTCOME_UNKNOWN" : run.reason);
+  return { runId: run.id, message, ...(source ? { source } : {}) };
+};
+const reasonOf = (error: unknown) => (error instanceof OrafoApiError ? `${error.status === 0 ? "network" : error.code}: ` : undefined);
+
+export class ProjectProduction {
+  private runs = new Map<string, RunRow>();
+  // Runs submitted here that the run list has not shown yet: a list read before the backend stored them must not drop them.
+  private unlisted = new Set<string>();
+  private creating = new Map<string, Promise<RunRow | null>>();
+  private refreshed = new Set<string>();
+  private dismissed: Set<string>;
+  private seen: Record<string, number>;
+  private candidates: Record<string, Candidate[]> = {};
+  private timelineTakes: ReplaceCandidate[] = [];
+  private speech: Record<string, SpeechOffer[]> = {};
+  private captions: Record<string, SpeechCaptionView> = {};
+  private refs: ProjectReference[] = [];
+  private takes = new Set<string>();
+  // Progress is summed up only for cards on the canvas, so leftovers of a deleted card or a reference image never count.
+  private cards: string[] = [];
+  private shotLinks = new Map<string, { poster: boolean; characters: string[]; scenes: string[] }>();
+  private listeners = new Set<() => void>();
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private polling: Promise<void> | null = null;
+  private stale = false;
+  private disposed = false;
+  private changes = 0;
+
+  constructor(private readonly deps: ProductionDeps) {
+    const dismissed = this.stored("dismissed");
+    this.dismissed = new Set(Array.isArray(dismissed) ? dismissed.filter((id): id is string => typeof id === "string") : []);
+    const seen = this.stored("seen");
+    this.seen = seen && typeof seen === "object" && !Array.isArray(seen) ? (seen as Record<string, number>) : {};
+    if (deps.journalOwner && (deps.storage || typeof localStorage !== "undefined")) for (const row of this.readRequestJournal()) {
+      // Reload never resumes a POST. A pre-send intent may have crossed the
+      // network before the previous tab disappeared, so only read its identity.
+      if (!TERMINAL_STATES.includes(row.state)) { this.runs.set(row.id, { ...row, state: UNKNOWN, reason: "PROVIDER_OUTCOME_UNKNOWN: original image request requires inspection" }); this.unlisted.add(row.id); }
+    }
+  }
+
+  get version() {
+    return this.changes;
+  }
+
+  setSnapshot(snapshot: Snapshot) {
+    if (this.disposed) return;
+    const { project } = snapshotToProject(snapshot);
+    this.cards = [project.script, ...project.characters, ...project.scenes, ...project.shots].map((card) => card.id);
+    this.shotLinks = new Map(project.shots.map((shot) => [shot.id, { poster: shot.kind === "poster", characters: [...(shot.characters ?? [])], scenes: [...(shot.scenes ?? [])] }]));
+    this.candidates = snapshotCandidates(snapshot);
+    const captions: Record<string, SpeechCaptionView> = {};
+    for (const row of snapshot.captions ?? []) {
+      if (!row.id || typeof row.text !== "string" || !Number.isSafeInteger(row.startTick) || !Number.isSafeInteger(row.endTick)) continue;
+      captions[row.id] = { text: row.text, startTick: row.startTick, endTick: row.endTick };
+    }
+    this.captions = captions;
+    const soundTracks = new Set(snapshot.tracks?.filter(track => track.kind === "audio").map(track => track.id));
+    const usedSoundTakes = new Set(snapshot.clips?.filter(clip => clip.trackId && soundTracks.has(clip.trackId)).map(clip => clip.takeId));
+    const audioAssets = new Map(snapshot.assets.filter((asset) => (asset.mimeType ?? "").startsWith("audio/")).map((asset) => [asset.id, asset]));
+    const speech: Record<string, (SpeechOffer & { createdAt: number })[]> = {};
+    for (const take of snapshot.takes) {
+      const asset = audioAssets.get(take.assetId);
+      if (!asset || take.status === "rejected") continue;
+      const ready = captions[speechCaptionId(take.entityId) ?? ""] != null;
+      if ((take.selected || usedSoundTakes.has(take.id)) && ready) continue;
+      const createdAt = Date.parse(take.createdAt);
+      const durationMs = Number.isSafeInteger(asset.durationMs) && (asset.durationMs ?? 0) > 0 ? asset.durationMs : undefined;
+      (speech[take.entityId] ??= []).push({ takeId: take.id, selected: take.selected, adopt: speechWillSelect(snapshot.takes, take.entityId, take), createdAt: Number.isFinite(createdAt) ? createdAt : 0, url: assetUrl(take.assetId), ...(durationMs ? { durationMs } : {}) });
+    }
+    this.speech = Object.fromEntries(Object.entries(speech).map(([id, offers]) => [id, offers.sort((left, right) => right.createdAt - left.createdAt).map(({ takeId, selected, adopt, url, durationMs }) => ({ takeId, selected, adopt, ...(url ? { url } : {}), ...(durationMs ? { durationMs } : {}) }))]));
+    this.refs = snapshotReferences(snapshot);
+    this.takes = new Set(snapshot.takes.map((take) => take.id));
+    this.timelineTakes = replaceCandidates(snapshot);
+    this.emit();
+  }
+
+  timelineCandidates(): ReplaceCandidate[] {
+    return this.timelineTakes;
+  }
+
+  references(): ProjectReference[] {
+    return this.refs;
+  }
+
+  speechOffers(cardId: string): SpeechOffer[] {
+    return this.speech[cardId] ?? [];
+  }
+
+  captionOf(shotId: string): SpeechCaptionView | null {
+    const id = speechCaptionId(shotId);
+    return id ? this.captions[id] ?? null : null;
+  }
+
+  async start() {
+    await this.poll();
+  }
+
+  pendingImageRuns(): RunRow[] {
+    return [...this.runs.values()].filter(run => !!run.imageCapabilityId && this.unlisted.has(run.id)).map(run => structuredClone(run));
+  }
+
+  async generate(input: ImageRequest & { cardId: string; count: number }) {
+    if (this.disposed || input.count < 1) return [];
+    const referenceAssetIds = this.shotReferenceIds(input.cardId, input.referenceAssetIds);
+    if (input.imageProvider) {
+      const limit = imageProviderRefs(input.imageProvider);
+      if (!limit) throw new Error("这个图像模型还没有接上，没有提交请求。");
+      if (referenceAssetIds.length < limit.min) throw new Error("这个模型需要一张参考图，没有提交请求。");
+      if (referenceAssetIds.length > limit.max) throw new Error(`这个模型一次最多 ${limit.max} 张参考图，没有提交请求。`);
+    }
+    if (input.imageCapabilityId && JSON.stringify(referenceAssetIds) !== JSON.stringify(input.referenceAssetIds)) throw new Error("实际已采用参考与本批确认的顺序或版本不同，没有提交请求。");
+    return this.launch(input.cardId, { ...input, referenceAssetIds }, input.count);
+  }
+
+  // A shot replaces uploaded references with the adopted pictures of its linked cards. Other cards, posters, and a generate before any snapshot keep the caller's ids.
+  private shotReferenceIds(cardId: string, caller: string[]): string[] {
+    const shot = this.shotLinks.get(cardId);
+    if (!shot || shot.poster) return caller;
+    const referenceAssetIds: string[] = [];
+    for (const linked of [...shot.characters, ...shot.scenes]) {
+      const assetId = this.candidates[linked]?.find((candidate) => candidate.selected && (!candidate.mimeType || candidate.mimeType.startsWith("image/")))?.assetId ?? "";
+      if (!assetId || referenceAssetIds.includes(assetId)) continue;
+      referenceAssetIds.push(assetId);
+    }
+    if (referenceAssetIds.length > 3) throw new Error("本镜采用参考超过3张，请调整真实引用后生成，未发送请求");
+    return referenceAssetIds;
+  }
+
+  // One repaint is one image on the adopted picture. It never goes through generate, and it does not adopt the result.
+  async repaint(input: { cardId: string; goal: string; size: string; capabilities?: Capability[]; imageEdit?: ImageEditRequest | null }): Promise<boolean> {
+    const edit = input.imageEdit ? imageEditOf({ imageEdit: input.imageEdit }) : undefined;
+    const adopted = (this.candidates[input.cardId] ?? []).find((candidate) => candidate.selected);
+    if (this.disposed || imageEditBlocked(input.capabilities) || !input.goal.trim() || !edit || !adopted || adopted.assetId !== edit.sourceAssetId || adopted.takeId !== edit.sourceTakeId) return false;
+    const accepted = await this.launch(input.cardId, { goal: input.goal, size: input.size || adopted.size || "", referenceAssetIds: [], imageEdit: edit }, 1);
+    return accepted.some((row) => row != null);
+  }
+
+  async retry(runId: string) {
+    const run = this.runs.get(runId);
+    const cardId = run?.scope.objectIds?.[0];
+    if (this.disposed || !run || !cardId || !PROBLEMS.includes(run.state)) return;
+    if (run.state === "interrupted") {
+      await this.deps.api.resumeRun(run);
+      await this.poll();
+      return;
+    }
+    // An unknown outcome may still finish and bill an image, so that run is cancelled before a new one starts.
+    if (run.state === UNKNOWN && run.imageCapabilityId) { await this.poll(); return; }
+    if (run.state === UNKNOWN) await this.deps.api.cancelRun(run);
+    if (this.disposed) return;
+    const edit = imageEditOf(run);
+    const launched = this.launch(cardId, { goal: run.goal, size: run.size ?? "", referenceAssetIds: edit ? [] : (run.referenceAssetIds ?? []), ...(run.imageCapabilityId ? { imageCapabilityId: run.imageCapabilityId } : {}), ...(run.imageProvider ? { imageProvider: run.imageProvider } : {}), ...(edit ? { imageEdit: edit } : {}) }, 1);
+    this.dismiss(runId);
+    await launched;
+  }
+
+  dismiss(runId: string) {
+    if (this.disposed || this.dismissed.has(runId)) return;
+    this.dismissed = new Set([...this.dismissed, runId].slice(-MAX_DISMISSED));
+    this.store("dismissed", [...this.dismissed]);
+    this.emit();
+  }
+
+  async cancel(cardId: string) {
+    if (this.disposed) return;
+    const open = this.runsOf(cardId).filter((run) => !TERMINAL_STATES.includes(run.state) && run.state !== "cancel_requested");
+    const results = await Promise.allSettled(
+      open.map(async (run) => {
+        // A run still being submitted is cancelled as soon as the backend has it, so it cannot start a paid call later.
+        const current = this.creating.has(run.id) ? await this.creating.get(run.id) : run;
+        if (current && !TERMINAL_STATES.includes(current.state)) await this.deps.api.cancelRun(current);
+      }),
+    );
+    // A list read already on its way may predate the cancel, so the state shown afterwards comes from a fresh one.
+    await this.polling;
+    await this.poll();
+    const failed = results.find((result): result is PromiseRejectedResult => result.status === "rejected");
+    if (failed) throw failed.reason;
+  }
+
+  markSeen(cardId: string) {
+    const newest = this.candidates[cardId]?.[0]?.createdAt ?? 0;
+    if (this.disposed || newest <= (this.seen[cardId] ?? 0)) return;
+    this.seen = { ...this.seen, [cardId]: newest };
+    this.store("seen", this.seen);
+    this.emit();
+  }
+
+  card(cardId: string): CardView {
+    const runs = this.runsOf(cardId);
+    const shown = runs.filter((run) => !this.dismissed.has(run.id));
+    const running = runs.filter((run) => RUNNING.includes(run.state)).length;
+    const queued = runs.filter((run) => run.state === "queued").length;
+    const failures = shown.filter((run) => FAILED.includes(run.state)).map(failureOf);
+    const unknown = shown.filter((run) => run.state === UNKNOWN).map(failureOf);
+    const unseen = this.unseen(cardId);
+    const status: CardStatus = running ? "running" : queued ? "queued" : unknown.length ? "unknown" : failures.length ? "failed" : unseen ? "new" : null;
+    return { status, active: running + queued, failures, unknown, candidates: this.candidates[cardId] ?? [], unseen, cancelledRunIds: runs.filter((run) => run.state === "cancelled").map((run) => run.id) };
+  }
+
+  summary(): ProductionSummary {
+    const items: ProductionSummary["items"] = [];
+    for (const cardId of this.cards) {
+      const runs = this.runsOf(cardId);
+      const active = runs.filter((run) => ACTIVE.includes(run.state)).map((run) => run.id);
+      const problems = runs.filter((run) => PROBLEMS.includes(run.state) && !this.dismissed.has(run.id));
+      const unseen = this.unseen(cardId);
+      if (active.length) items.push({ cardId, kind: "running", runIds: active, count: active.length });
+      if (problems.length) items.push({ cardId, kind: "failed", runIds: problems.map((run) => run.id), count: problems.length, message: failureOf(problems[0]).message, failures: problems.map(failureOf), ...(problems.every((run) => run.state === "interrupted") ? { continuesOriginal: true } : {}) });
+      if (unseen) items.push({ cardId, kind: "waiting", runIds: [], count: unseen });
+    }
+    const total = (kind: string) => items.reduce((sum, item) => sum + (item.kind === kind ? item.count : 0), 0);
+    return { running: total("running"), failed: total("failed"), waiting: total("waiting"), items };
+  }
+
+  subscribe(listener: () => void) {
+    if (this.disposed) return () => undefined;
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  dispose() {
+    this.disposed = true;
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    this.listeners.clear();
+  }
+
+  private async launch(cardId: string, request: ImageRequest, count: number): Promise<(RunRow | null)[]> {
+    if (request.imageCapabilityId) {
+      if (!["image.generate", "image.multireference"].includes(request.imageCapabilityId) || request.imageEdit || request.imageCapabilityId === "image.generate" && request.referenceAssetIds.length || request.referenceAssetIds.length > 3) throw new Error("图片制作通道与实际参考不匹配，没有提交请求。");
+      if (!this.deps.journalOwner) throw new Error("图片原请求缺少持久身份，没有提交请求。");
+      // The lock covers durable admission only, not the supplier request. Other
+      // objects in the bounded batch may proceed independently.
+      const created = await withImageRequestLock(this.journalScope(), async () => {
+        const retained = this.readRequestJournal();
+        if (retained.some(run => run.scope.objectIds?.includes(cardId) && !TERMINAL_STATES.includes(run.state))) throw new Error("本节点有原图片任务待核对，没有新建生成请求。");
+        return this.prepareLaunch(cardId, request, count, retained);
+      });
+      return Promise.all(created);
+    }
+    return Promise.all(this.prepareLaunch(cardId, request, count));
+  }
+
+  private prepareLaunch(cardId: string, request: ImageRequest, count: number, retained?: ImageRequestRecord[]) {
+    const { projectId, branchId } = this.deps;
+    const at = new Date().toISOString();
+    const edit = imageEditOf(request);
+    const referenceAssetIds = edit ? [] : [...request.referenceAssetIds];
+    const rows: ImageRequestRecord[] = Array.from({ length: count }, () => ({ id: crypto.randomUUID(), state: "queued", planRevision: 0, modality: "image", goal: request.goal, size: request.size, referenceAssetIds, ...(request.imageCapabilityId ? { imageCapabilityId: request.imageCapabilityId } : {}), ...(request.imageProvider ? { imageProvider: request.imageProvider } : {}), ...(edit ? { imageEdit: edit } : {}), scope: { projectId, branchId, objectIds: [cardId] }, result: null, createdAt: at, updatedAt: at }));
+    if (request.imageCapabilityId) for (const row of rows) { row.imageSubmissionState = "prepared"; row.imageJournalScope = this.journalScope(); row.imageRequest = buildImageGenerationRequest({ id: row.id, projectId, branchId, targetObjectId: cardId, goal: request.goal, size: request.size, imageCapabilityId: request.imageCapabilityId, referenceAssetIds }); }
+    if (retained) writeImageRequestJournal(this.journalScope(), this.requestStorage(), [...retained, ...rows]);
+    const ensured = Promise.resolve().then(() => this.deps.ensure(cardId));
+    const submitted = rows.map(row => {
+      let crossedSubmitBarrier = false;
+      const created = ensured
+        .then(async () => {
+          if (request.imageCapabilityId) await this.updateRequestJournal({ ...row, imageSubmissionState: "submitting" });
+          crossedSubmitBarrier = true;
+          return this.deps.api.createImageRun({ id: row.id, projectId, branchId, targetObjectId: cardId, goal: request.goal, size: request.size, referenceAssetIds, ...(request.imageCapabilityId ? { imageCapabilityId: request.imageCapabilityId } : {}), ...(request.imageProvider ? { imageProvider: request.imageProvider } : {}), ...(edit ? { imageEdit: edit } : {}) });
+        })
+        .then(
+          (server) => this.settle(row, server),
+          (error: unknown) => this.settle(row, null, error, crossedSubmitBarrier),
+        );
+      this.runs.set(row.id, row);
+      this.unlisted.add(row.id);
+      this.creating.set(row.id, created);
+      return created;
+    });
+    this.emit();
+    this.schedule();
+    return submitted;
+  }
+
+  // The backend never stored a refused submission, so it stays on its card as a local failure until it is retried or dismissed.
+  private async settle(row: RunRow, server: RunRow | null, error?: unknown, crossedSubmitBarrier = true): Promise<RunRow | null> {
+    if (row.imageCapabilityId && server && !this.sameImageRequest(row, server)) return this.settle(row, null, new Error("Original image receipt does not match the frozen request"), true);
+    this.creating.delete(row.id);
+    if (this.disposed) return server;
+    if (this.unlisted.has(row.id)) {
+      const imageEdit = (server ? imageEditOf(server) : undefined) ?? imageEditOf(row);
+      const uncertain = !!row.imageCapabilityId && crossedSubmitBarrier && (!(error instanceof OrafoApiError) || error.status === 0 || error.status >= 500);
+      const next: ImageRequestRecord = server ? { ...server, ...(row.imageCapabilityId ? { imageCapabilityId: row.imageCapabilityId, referenceAssetIds: server.referenceAssetIds ?? row.referenceAssetIds, imageSubmissionState: "accepted" as const } : {}) } : { ...row, state: uncertain ? UNKNOWN : "failed", reason: uncertain ? "PROVIDER_OUTCOME_UNKNOWN: original image request requires inspection" : !crossedSubmitBarrier && row.imageCapabilityId ? "IMAGE_PREPARATION_FAILED: image request was not submitted" : reasonOf(error), ...(row.imageCapabilityId ? { imageSubmissionState: uncertain ? "unknown" as const : crossedSubmitBarrier ? "refused" as const : "not_sent" as const } : {}) };
+      if (imageEdit) next.imageEdit = imageEdit;
+      this.runs.set(row.id, next);
+      if (row.imageCapabilityId) await this.updateRequestJournal(next);
+    }
+    this.emit();
+    this.schedule();
+    return server;
+  }
+
+  private poll(): Promise<void> {
+    if (this.disposed) return Promise.resolve();
+    this.polling ??= this.readRuns().finally(() => {
+      this.polling = null;
+      this.schedule();
+    });
+    return this.polling;
+  }
+
+  private async readRuns() {
+    this.stale = false;
+    try {
+      const rows = (await this.deps.api.listRuns(this.deps.projectId, this.deps.branchId)).filter((run) => run.modality === "image" && !!run.scope?.objectIds?.[0]);
+      for (const local of this.pendingImageRuns()) {
+        if (rows.some(row => row.id === local.id) || !this.deps.api.getRun) continue;
+        try {
+          const original = await this.deps.api.getRun(local.id);
+          if (this.sameImageRequest(local, original)) rows.push(original);
+        } catch { /* A 404 while the original POST settles is not permission to resend. */ }
+      }
+      if (this.disposed) return;
+      // A finished run's image reaches the candidates only through a refreshed snapshot; one refresh covers every run that
+      // finished since the last read, and a run whose image is already in the snapshot needs none.
+      const finished = rows.filter((run) => TERMINAL_STATES.includes(run.state) && !this.refreshed.has(run.id) && (run.result?.artifactRefs ?? []).some((ref) => ref.startsWith("take:") && !this.takes.has(ref.slice(5))));
+      for (const run of finished) this.refreshed.add(run.id);
+      if (finished.length) {
+        await this.deps.refresh().catch(() => {
+          for (const run of finished) this.refreshed.delete(run.id);
+          this.stale = true;
+        });
+      }
+      if (!this.disposed) await this.ingest(rows);
+    } catch {
+      this.stale = true;
+    }
+  }
+
+  private async ingest(rows: RunRow[]) {
+    for (const row of rows) {
+      const local = this.runs.get(row.id);
+      if (local?.imageCapabilityId && !this.sameImageRequest(local, row)) throw new Error("原图片请求内容不匹配，没有采用或重新生成。");
+      if (row.imageCapabilityId) await this.updateRequestJournal(row);
+    }
+    const next = new Map(rows.map((run) => {
+      const imageEdit = imageEditOf(run) ?? imageEditOf(this.runs.get(run.id) ?? {});
+      return [run.id, imageEdit ? { ...run, imageEdit } : run] as [string, RunRow];
+    }));
+    for (const id of this.unlisted) {
+      const local = this.runs.get(id);
+      if (next.has(id)) this.unlisted.delete(id);
+      else if (local) next.set(id, local);
+    }
+    this.runs = next;
+    this.emit();
+  }
+
+  private schedule() {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    if (this.disposed) return;
+    const states = [...this.runs.values()].map((run) => run.state);
+    const delay = states.some((state) => ACTIVE.includes(state)) ? this.deps.pollMs ?? 1500 : states.includes(UNKNOWN) || this.stale ? this.deps.slowPollMs ?? 15000 : null;
+    if (delay !== null)
+      this.timer = setTimeout(() => {
+        this.timer = null;
+        void this.poll();
+      }, delay);
+  }
+
+  private runsOf(cardId: string) {
+    return [...this.runs.values()].filter((run) => run.scope.objectIds?.[0] === cardId).sort(newestFirst);
+  }
+
+  private unseen(cardId: string) {
+    const seen = this.seen[cardId] ?? 0;
+    return (this.candidates[cardId] ?? []).filter((candidate) => !candidate.selected && candidate.createdAt > seen).length;
+  }
+
+  private emit() {
+    this.changes += 1;
+    for (const listener of [...this.listeners]) listener();
+  }
+
+  private stored(kind: "dismissed" | "seen"): unknown {
+    try {
+      return JSON.parse((this.deps.storage ?? localStorage).getItem(`orafo:${kind}:${this.deps.projectId}`) ?? "null");
+    } catch {
+      return null;
+    }
+  }
+
+  private journalScope(): ImageJournalScope {
+    if (!this.deps.journalOwner) throw new Error("图片原请求缺少身份范围");
+    return { ...this.deps.journalOwner, projectId: this.deps.projectId, branchId: this.deps.branchId };
+  }
+
+  private requestStorage() {
+    if (this.deps.storage) return this.deps.storage;
+    if (typeof localStorage === "undefined") throw new Error("图片原请求无法持久保存，没有提交请求。");
+    return localStorage;
+  }
+  private readRequestJournal() { return readImageRequestJournal(this.journalScope(), this.requestStorage()); }
+  private async updateRequestJournal(row: ImageRequestRecord) {
+    if (!this.deps.journalOwner) return;
+    await withImageRequestLock(this.journalScope(), async () => {
+      const rows = this.readRequestJournal();
+      // Preserve immutable complete request and owner scope while updating status.
+      if (!rows.some(item => item.id === row.id)) return;
+      writeImageRequestJournal(this.journalScope(), this.requestStorage(), rows.map(item => item.id === row.id ? { ...item, ...row, referenceAssetIds: row.referenceAssetIds ?? [], imageSubmissionState: row.imageSubmissionState ?? "accepted" } : item));
+    });
+  }
+  private sameImageRequest(left: RunRow, right: RunRow) {
+    return left.id === right.id && right.modality === "image" && left.goal === right.goal && left.size === right.size && left.imageCapabilityId === right.imageCapabilityId && left.scope.projectId === right.scope?.projectId && left.scope.branchId === right.scope?.branchId && JSON.stringify(left.scope.objectIds ?? []) === JSON.stringify(right.scope?.objectIds ?? []) && JSON.stringify(left.referenceAssetIds ?? []) === JSON.stringify(right.referenceAssetIds ?? []);
+  }
+
+  private store(kind: "dismissed" | "seen", value: unknown) {
+    try {
+      (this.deps.storage ?? localStorage).setItem(`orafo:${kind}:${this.deps.projectId}`, JSON.stringify(value));
+    } catch {
+      // These marks are a convenience; a full quota must not stop generation, whose state lives on the backend.
+    }
+  }
+}

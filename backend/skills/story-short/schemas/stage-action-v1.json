@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orafo.local/skills/story-short/0.1.0/stage-action-v1",
+  "description": "Declared package action shape only. Runtime domain adapter API is not installed by this package.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "messageId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "invocationId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "stage": {
+      "enum": [
+        "structure",
+        "direction",
+        "sample",
+        "coverage",
+        "sound-edit",
+        "package"
+      ]
+    },
+    "itemId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "expectedRevision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "action": {
+      "enum": [
+        "inspect",
+        "start-item",
+        "bind-reviewed-result",
+        "redo-item",
+        "pause",
+        "resume",
+        "cancel"
+      ]
+    },
+    "sourceDigest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "messageId",
+    "invocationId",
+    "stage",
+    "itemId",
+    "generation",
+    "expectedRevision",
+    "action",
+    "sourceDigest"
+  ]
+}

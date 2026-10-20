@@ -1,0 +1,72 @@
+{
+  "contract": "design/canvas-short-landscape-contract.md",
+  "implementation": "authorized-independent-successor-delta",
+  "items": [
+    {
+      "image": "design/generated/canvas-short-landscape-v1.png",
+      "sha256": "f2693272c5dc7ab22389983448fd8e337a25478c39f95d8b18ddf472bc17f464",
+      "size": [
+        1536,
+        1024
+      ],
+      "prompt": "design/prompts/canvas-short-landscape-v1.txt",
+      "promptSHA256": "7dc955895da8825430622cc16132986f47ec1eb81db5444769f55867e04f2caf",
+      "original": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-2cc2f3f3-ad22-499e-be3a-af5e44ca955b.png",
+      "status": "rejected-aspect-ratio",
+      "tool": "built-in image_gen"
+    },
+    {
+      "image": "design/generated/canvas-short-landscape-568-v2.png",
+      "sha256": "33e014717c05683190e45d096675fe0d16bfed198d4d237f9fe9abd0deafe824",
+      "size": [
+        1672,
+        941
+      ],
+      "prompt": "design/prompts/canvas-short-landscape-568-v2.txt",
+      "promptSHA256": "33314fab35f1ac4089892e4cc02b63050fee2dd5b30d7499ff02a8bbf3c85660",
+      "original": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-b302df9c-82bc-4cd2-9576-b68a483a45dc.png",
+      "status": "rejected-control-size",
+      "tool": "built-in image_gen"
+    },
+    {
+      "image": "design/generated/canvas-short-landscape-568-v3.png",
+      "sha256": "602b852f6acbcaa9059ed19708eb62db0d1b0ef5561e3fb7ed0cc7317eed5e6a",
+      "size": [
+        1672,
+        941
+      ],
+      "prompt": "design/prompts/canvas-short-landscape-568-v3.txt",
+      "promptSHA256": "d202a87928ed9cf18573c69dc41736da56d444e178cb2b0a3235c871ba84cc10",
+      "original": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-69bbf2c5-380c-4f8d-b639-b715f81241c3.png",
+      "status": "draft-control-size-not-adopted",
+      "tool": "built-in image_gen"
+    },
+    {
+      "image": "design/generated/canvas-short-landscape-568-v4.png",
+      "sha256": "ec87d91b88bfa77f925f5f56c97e45794bc464dba84ab3a9776ab3324714fe30",
+      "size": [
+        1672,
+        941
+      ],
+      "prompt": "design/prompts/canvas-short-landscape-568-v4.txt",
+      "promptSHA256": "b3aa14752ebbe778510de3612850e0c0586594691eff05df07d5020863bd44b8",
+      "original": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-08c0fe0d-5ef8-4e8c-8c9a-884599efdaab.png",
+      "status": "root-approved-local-layout-excluding-stated-artifacts",
+      "tool": "built-in image_gen"
+    },
+    {
+      "image": "design/generated/canvas-short-landscape-760-v2.png",
+      "sha256": "78272551ed969a7bf7eb743a329950a9fbcfb4e8a31fe242f32758ab98bc7335",
+      "size": [
+        1751,
+        898
+      ],
+      "prompt": "design/prompts/canvas-short-landscape-760-v2.txt",
+      "promptSHA256": "bf7ff4d134202a2ff946f0baea352cccf1a85ebcff9559fa14379efb3af219d5",
+      "original": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-82a6c696-05d0-4454-b066-46c779dc9218.png",
+      "status": "root-approved-local-layout-excluding-stated-artifacts",
+      "tool": "built-in image_gen"
+    }
+  ],
+  "rootReview": "Approved local layout only; drawn short buttons, resampled cards and false arrows must not be implemented. Browser rect/hit 44px remains required."
+}

@@ -1,0 +1,130 @@
+.node-face {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 20px;
+  text-align: left;
+}
+
+.node-face strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: #d0d0d0;
+  font-size: var(--type-title);
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.board-module {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+}
+
+.board-module-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.board-module-tabs button,
+.board-module-grid button,
+.board-module-fonts button {
+  border: 1px solid transparent;
+  background: #1c1c1c;
+  color: #e8e8e8;
+}
+
+.board-module-tabs button {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: #bdbdbd;
+}
+
+.board-module-tabs button[aria-pressed="true"],
+.board-module-fonts button[aria-pressed="true"] {
+  border-color: #ffffff24;
+  background: #303030;
+  color: #fff;
+}
+
+.board-module-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.board-module-grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 84px;
+  border-radius: 12px;
+  font-size: 28px;
+}
+
+.board-module-grid button small {
+  color: #a3a3a3;
+  font-size: 12px;
+}
+
+.board-module-fonts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.board-module-fonts button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 132px;
+  padding: 16px;
+  border-radius: 14px;
+  text-align: left;
+}
+
+.board-module-fonts strong {
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.board-module-fonts small,
+.board-module p {
+  color: #a3a3a3;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.board-module label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #cfcfcf;
+  font-size: 13px;
+}
+
+.board-module input {
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #ffffff14;
+  border-radius: 10px;
+  background: #1c1c1c;
+  color: #f3f3f3;
+  font: inherit;
+  font-size: 16px;
+}
+
+@media (max-width: 720px) {
+  .board-module-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .board-module-fonts { grid-template-columns: 1fr; }
+  .board-module-grid button,
+  .board-module-tabs button { min-height: 44px; }
+}

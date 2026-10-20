@@ -1,0 +1,306 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "path": ".local/backend-work-creative-decisions-20261005-v3/internal/harness/production_activities.go",
+      "sha256": "c448806d1d221e77fc2e91e394eded80892d07f018786c06c917fb7cc313e0aa",
+      "references": [
+        {
+          "query": "lockProduction(ctx, tx, t.PlanID)",
+          "matches": [
+            {
+              "line": 33,
+              "text": "if _, e = lockProduction(ctx, tx, t.PlanID); e != nil {"
+            },
+            {
+              "line": 277,
+              "text": "p, e := lockProduction(ctx, tx, t.PlanID)"
+            }
+          ]
+        },
+        {
+          "query": "lockProduction(ctx, tx, in.PlanID)",
+          "matches": [
+            {
+              "line": 63,
+              "text": "p, e := lockProduction(ctx, tx, in.PlanID)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".local/backend-work-creative-decisions-20261005-v3/internal/harness/production_inputs.go",
+      "sha256": "336a84ade8b9cc64d4940d6c403e60832865845b2bf58e2d5a4947cb6cc6411a",
+      "references": [
+        {
+          "query": "func lockProduction",
+          "matches": [
+            {
+              "line": 16,
+              "text": "func lockProduction(ctx context.Context, tx pgx.Tx, id string) (ProductionPlan, error) {"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".local/backend-work-creative-decisions-20261005-v3/internal/harness/creative_decision_repository.go",
+      "sha256": "7281946bb0e2f2d97b69abfd7f62f7de922bfc3fb80101d3ea573ef28891a419",
+      "references": [
+        {
+          "query": "func (r *Repository) ExecuteCreativeCommand",
+          "matches": [
+            {
+              "line": 262,
+              "text": "func (r *Repository) ExecuteCreativeCommand(ctx context.Context, s Scope, c CreativeCommandV1) (CreativeReceiptV1, error) {"
+            }
+          ]
+        },
+        {
+          "query": "lockProduction(ctx, tx, planID)",
+          "matches": [
+            {
+              "line": 314,
+              "text": "p, e := lockProduction(ctx, tx, planID)"
+            }
+          ]
+        },
+        {
+          "query": "creativeWriteAuthority(ctx, tx, s, s.ActorID)",
+          "matches": [
+            {
+              "line": 321,
+              "text": "if e = creativeWriteAuthority(ctx, tx, s, s.ActorID); e != nil {"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".local/backend-work-creative-decisions-20261005-v3/internal/harness/creative_decision_runtime.go",
+      "sha256": "caf3ce0832f97a6dea883a4f459c6d72223b5fc9bec86f8e0d5a100d84268d04",
+      "references": [
+        {
+          "query": "func lockCreativeAttempt",
+          "matches": [
+            {
+              "line": 98,
+              "text": "func lockCreativeAttempt(ctx context.Context, tx pgx.Tx, run Run) error {"
+            }
+          ]
+        },
+        {
+          "query": "return creativeWriteAuthority",
+          "matches": [
+            {
+              "line": 121,
+              "text": "return creativeWriteAuthority(ctx, tx, run.Scope, run.Scope.ActorID)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".local/backend-work-creative-decisions-20261005-v3/internal/harness/repository.go",
+      "sha256": "157f88d11a32f1937f5498a61455668e3b33e4807d54fd2b821f513f4c5b3094",
+      "references": [
+        {
+          "query": "func (r *Repository) PrepareAttempt",
+          "matches": [
+            {
+              "line": 437,
+              "text": "func (r *Repository) PrepareAttempt(ctx context.Context, run Run, a Attempt) (bool, error) {"
+            }
+          ]
+        },
+        {
+          "query": "lockInvocationAttempt(ctx, tx, run)",
+          "matches": [
+            {
+              "line": 448,
+              "text": "if e = lockInvocationAttempt(ctx, tx, run); e != nil {"
+            }
+          ]
+        },
+        {
+          "query": "lockCreativeAttempt(ctx, tx, run)",
+          "matches": [
+            {
+              "line": 451,
+              "text": "if e = lockCreativeAttempt(ctx, tx, run); e != nil {"
+            }
+          ]
+        },
+        {
+          "query": "lockMemoryProjectTx(ctx, tx, run.Scope.WorkspaceID",
+          "matches": [
+            {
+              "line": 460,
+              "text": "if e = lockMemoryProjectTx(ctx, tx, run.Scope.WorkspaceID, run.Scope.ProjectID); e != nil {"
+            }
+          ]
+        },
+        {
+          "query": "FROM runtime_runs WHERE id=$1 FOR UPDATE",
+          "matches": [
+            {
+              "line": 176,
+              "text": "run, e := scanRun(tx.QueryRow(ctx, `SELECT `+runColumns+` FROM runtime_runs WHERE id=$1 FOR UPDATE`, id))"
+            },
+            {
+              "line": 216,
+              "text": "run, e := scanRun(tx.QueryRow(ctx, `SELECT `+runColumns+` FROM runtime_runs WHERE id=$1 FOR UPDATE`, in.RunID))"
+            },
+            {
+              "line": 329,
+              "text": "run, e := scanRun(tx.QueryRow(ctx, `SELECT `+runColumns+` FROM runtime_runs WHERE id=$1 FOR UPDATE`, id))"
+            },
+            {
+              "line": 465,
+              "text": "current, e := scanRun(tx.QueryRow(ctx, `SELECT `+runColumns+` FROM runtime_runs WHERE id=$1 FOR UPDATE`, run.ID))"
+            },
+            {
+              "line": 697,
+              "text": "e = tx.QueryRow(ctx, `SELECT state FROM runtime_runs WHERE id=$1 FOR UPDATE`, a.RunID).Scan(&state)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".local/backend-work-creative-decisions-20261005-v3/internal/harness/skill_invocation_runtime.go",
+      "sha256": "7dede555405844bae5bdeeefb8b6c97c2ef3259dc1b6a790d194fba45827eaf1",
+      "references": [
+        {
+          "query": "func lockInvocationAttempt",
+          "matches": [
+            {
+              "line": 214,
+              "text": "func lockInvocationAttempt(ctx context.Context, tx pgx.Tx, run Run) error {"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".local/backend-work-creative-decisions-20261005-v3/internal/harness/authoring_authority.go",
+      "sha256": "cf5ff657e940a313720a420e5e928ac30b524d64488ca8490872c615e5602438",
+      "references": [
+        {
+          "query": "func projectAuthoringAuthority",
+          "matches": [
+            {
+              "line": 14,
+              "text": "func projectAuthoringAuthority(ctx context.Context, tx pgx.Tx, scope Scope) error {"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".local/backend-work-creative-decisions-20261005-v3/internal/harness/context_compaction_repository.go",
+      "sha256": "5cf68e15feb404a6a0e2b8c9ebface625a667e0ef47821fc1240f15c5c40b91c",
+      "references": [
+        {
+          "query": "projectAuthoringAuthority(ctx, tx, run.Scope)",
+          "matches": [
+            {
+              "line": 15,
+              "text": "if e := projectAuthoringAuthority(ctx, tx, run.Scope); e != nil {"
+            }
+          ]
+        },
+        {
+          "query": "lockMemoryProjectTx(ctx, tx, run.Scope.WorkspaceID",
+          "matches": [
+            {
+              "line": 19,
+              "text": "if e := lockMemoryProjectTx(ctx, tx, run.Scope.WorkspaceID, run.Scope.ProjectID); e != nil {"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".local/backend-work-creative-decisions-20261005-v3/internal/harness/memory.go",
+      "sha256": "96a0db06a431de6f272afed851e9e21a4f5e2f5fbab95a608e91131c8bb8b7ac",
+      "references": [
+        {
+          "query": "func (r *Repository) UpdateMemory",
+          "matches": [
+            {
+              "line": 106,
+              "text": "func (r *Repository) UpdateMemory(ctx context.Context, workspace, project, actor, id string, revision int64, status, value string) error {"
+            }
+          ]
+        },
+        {
+          "query": "lockMemoryProjectTx(ctx, tx, workspace, project)",
+          "matches": [
+            {
+              "line": 118,
+              "text": "if e = lockMemoryProjectTx(ctx, tx, workspace, project); e != nil {"
+            }
+          ]
+        },
+        {
+          "query": "UPDATE runtime_runs SET result",
+          "matches": [
+            {
+              "line": 154,
+              "text": "_, e = tx.Exec(ctx, `UPDATE runtime_runs SET result=jsonb_build_object('payloadDeleted',true,'artifactRefs',result->'artifactRefs') WHERE id IN(SELECT run_id FROM runtime_payload_purge WHERE completed_at IS NULL AND run_id IN(SELECT id FROM runtime_runs WHERE workspace_id=$1 AND project_id=$2))`, workspace, project)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".local/backend-work-creative-decisions-20261005-v3/internal/data/commands.go",
+      "sha256": "6bdb23afa2d4cbdcd2096c0b446886a1a3e9a85d8ddb272861bad6a4fed25e7a",
+      "references": [
+        {
+          "query": "func (s *Store) Execute",
+          "matches": [
+            {
+              "line": 31,
+              "text": "func (s *Store) Execute(ctx context.Context, p Principal, c domain.Command) (result domain.Result, returned error) {"
+            }
+          ]
+        },
+        {
+          "query": "FROM projects p WHERE id=$1",
+          "matches": [
+            {
+              "line": 51,
+              "text": "e = tx.QueryRow(ctx, `SELECT to_jsonb(p) FROM projects p WHERE id=$1 AND workspace_id=$2 FOR UPDATE`, c.ProjectID, p.WorkspaceID).Scan(&projectBytes)"
+            }
+          ]
+        },
+        {
+          "query": "canonicalCommandLockID(c.CommandID)",
+          "matches": [
+            {
+              "line": 69,
+              "text": "if _, e = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,0))`, canonicalCommandLockID(c.CommandID)); e != nil {"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".local/backend-build-story-method-source-candidate-v2/internal/data/story_method_source.go",
+      "sha256": "b51489e724c62d1dd2ae54637b8290a31c49f936799e396463ff8326a57ca497",
+      "references": [
+        {
+          "line": 430,
+          "text": "e = tx.QueryRow(ctx, `SELECT id::text FROM projects WHERE id=$1 AND workspace_id=$2 FOR UPDATE`, project, p.WorkspaceID).Scan(&locked)"
+        },
+        {
+          "line": 440,
+          "text": "if _, e = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,0))`, \"story-method-source:\"+r.SourceID); e != nil {"
+        }
+      ]
+    }
+  ]
+}

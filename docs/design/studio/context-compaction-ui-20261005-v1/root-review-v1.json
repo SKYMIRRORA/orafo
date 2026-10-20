@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "reviewer": "root",
+  "approvalReceived": true,
+  "status": "approved-for-isolated-frontend-implementation",
+  "images": [
+    {
+      "path": "mock-desktop-v2/original.png",
+      "sha256": "db2cf91cb1ae2eaba61ed69b3b0c8763a13907771572018c1c23bc4bea608a9f"
+    },
+    {
+      "path": "mock-mobile-v2/original.png",
+      "sha256": "56800f672903a63ccf257f0ed5a4a7814111c28f656ecffe43583e373994f19a"
+    },
+    {
+      "path": "mock-states-v2/original.png",
+      "sha256": "a2548d242578215f8eb0ab69cd379172924213cb86c386138ea454e024af156e"
+    }
+  ],
+  "constraints": [
+    "按 contract-v1 与 implementation-notes-ui-v1；图样不可硬编码",
+    "purged 文案为原结果与压缩内容已清除",
+    "手机剩余项数来自真实 Resources",
+    "无快照与404不能推断没有发生",
+    "drawer/panel 适配宽度，手机 pre 内部横滚",
+    "原 Run 身份持久保存，GET 证据不足保持未知，不能换 ID 重发"
+  ],
+  "browserVerified": false
+}

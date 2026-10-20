@@ -1,0 +1,115 @@
+.canvas-shortcut-panel {
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  width: min(1440px, calc(100vw - 64px));
+  min-height: min(546px, var(--radix-popover-content-available-height));
+  max-height: min(720px, var(--radix-popover-content-available-height));
+  padding: 30px 0;
+  border: 1px solid var(--canvas-line, #ffffff12);
+  border-radius: 18px;
+  outline: none;
+  background: #242424;
+  color: #dedede;
+  box-shadow: 0 16px 56px #00000045, 0 2px 8px #00000026;
+  font-family: var(--font-sans, "PingFang SC", "Microsoft YaHei UI", sans-serif);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.canvas-shortcut-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #a4a4a4;
+  cursor: pointer;
+}
+.canvas-shortcut-close:hover { background: #ffffff0a; color: #f2f2f2; }
+.canvas-shortcut-close:focus-visible { outline: 2px solid var(--canvas-focus, #d9d9d9); outline-offset: -3px; }
+.canvas-shortcut-arrow { fill: #242424; }
+.canvas-shortcut-grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #505050 transparent;
+}
+.canvas-shortcut-grid section { min-width: 0; padding: 0 30px; border-left: 1px solid #ffffff08; }
+.canvas-shortcut-grid section:first-child { border-left: 0; }
+.canvas-shortcut-grid h3 {
+  margin: 0 0 24px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #00b8d4;
+}
+.canvas-shortcut-grid ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.canvas-shortcut-grid li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 46px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #b0b0b0;
+}
+.canvas-shortcut-label { min-width: 0; flex-shrink: 0; }
+.canvas-shortcut-chords { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 3px 5px; }
+.canvas-shortcut-keys, .canvas-shortcut-key { display: inline-flex; align-items: center; gap: 6px; }
+.canvas-shortcut-or, .canvas-shortcut-plus { color: #747474; font-size: 12px; }
+.canvas-shortcut-keys kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 7px;
+  border: 1px solid #ffffff10;
+  border-radius: 9px;
+  background: transparent;
+  box-shadow: 0 1px 1px #00000012;
+  color: #dedede;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+.canvas-shortcut-gesture { display: inline-flex; align-items: center; gap: 5px; color: #bababa; font-size: 16px; white-space: nowrap; }
+.canvas-shortcut-gesture-icon { position: relative; display: inline-flex; color: #bcbcbc; }
+.canvas-shortcut-gesture-icon > svg:first-child { width: 26px; height: 26px; }
+.canvas-shortcut-gesture-icon i { position: absolute; top: 6px; left: 11px; width: 3px; height: 6px; border-radius: 2px; background: #00b8d4; }
+.canvas-shortcut-gesture-icon i.is-right { left: 14px; width: 4px; }
+.canvas-shortcut-motion { position: absolute; top: -4px; left: -5px; width: 13px; height: 13px; color: #00b8d4; background: #242424; }
+@media (max-width: 1100px) {
+  .canvas-shortcut-panel { width: min(960px, calc(100vw - 32px)); }
+  .canvas-shortcut-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 0; }
+  .canvas-shortcut-grid section:nth-child(odd) { border-left: 0; }
+}
+@media (max-width: 540px) {
+  .canvas-shortcut-panel { padding: 24px 0; border-radius: 16px; }
+  .canvas-shortcut-grid { grid-template-columns: 1fr; gap: 20px; }
+  .canvas-shortcut-grid section { padding: 0 24px; border-left: 0; }
+  .canvas-shortcut-grid section + section { padding-top: 18px; border-top: 1px solid #ffffff08; }
+  .canvas-shortcut-grid h3 { margin-bottom: 16px; font-size: 16px; }
+  .canvas-shortcut-grid li { flex-wrap: wrap; gap: 8px; min-height: 46px; padding: 4px 0; font-size: 16px; }
+  .canvas-shortcut-keys, .canvas-shortcut-key { gap: 4px; }
+  .canvas-shortcut-keys kbd { min-width: 30px; height: 34px; padding: 0 6px; font-size: 16px; }
+  .canvas-shortcut-gesture { font-size: 16px; }
+  .canvas-shortcut-close { top: 3px; right: 3px; width: 44px; height: 44px; }
+}
+
+.canvas-help-menu[data-slot="dropdown-menu-content"] { min-width: 208px; padding: 8px; border: 1px solid var(--canvas-line, #ffffff12); border-radius: var(--canvas-radius-panel, 12px); background: var(--canvas-raised, #292929); color: #d5d5d5; box-shadow: 0 16px 48px #0006; }
+.canvas-help-menu [data-slot="dropdown-menu-item"] { min-height: 44px; padding: 0 12px; border-radius: 8px; font-size: var(--type-ui, 16px); font-weight: 400; }
+.canvas-help-menu [data-slot="dropdown-menu-item"][data-highlighted] { background: #ffffff0b; color: #f3f3f3; }

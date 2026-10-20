@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "methodRef": "orafo.story-short@0.1.0",
+  "state": "partial",
+  "results": [],
+  "missingItems": [
+    "structure",
+    "direction",
+    "sample",
+    "coverage",
+    "sound-edit",
+    "package"
+  ],
+  "humanReview": []
+}

@@ -1,0 +1,10 @@
+Use case: ui-mockup
+Edit target: input-mobile-v1.png. It is too wide/dense for mobile. Change ONLY the layout into a genuine narrow 390px logical single-column mobile UI; preserve all text meaning, same intact rectangular ceramic mug photo, flat charcoal/mint style, same page. One page, no surrounding phone shell, no multi-screen board.
+Make a very tall portrait narrow screenshot, content extends nearly full image width with16px logical padding and no large outside rails. Large readable15px logical body,13px minimum helper,44px buttons. The photo should be moderately compact, about220px logical height, with full white rectangle visible.
+Header first line only back arrow / ORAFO / 商品视觉. Second small line 示例项目 · 设计稿. Do not fit everything on one header row.
+Keep 1 / 5 资料与保护 and title 核对本次商品来源.
+Critical change: 本次资料 is NOT a horizontal table. Three vertically stacked cards. Each fact row uses first line field on left and value on right; second line 已确认 · 作者资料; third line full-width text button 查看来源. Unknown 包装文字 card: first line 包装文字 / 未知, second line 不作为已确认卖点, no green check, no fake action.
+Critical change: 原图保护 checkbox options stacked one per full-width line, never side-by-side. Label 完整矩形原图, helper 保留原照片边界，背景另行制作。 Then checked option 保留外形与比例, next line checked option 保留表面、标识与包装字. These represent a user's draft choices, not automatic assurances.
+固定品牌 card: title 固定品牌; next line 未选择（可选）; next line full-width 选择已固定品牌 button.
+Bottom action area: 本机草稿 · 尚未提交 on separate first line, second line two equally wide buttons 保存草稿 and 预览本次计划; no overlap, no squeezed three-column footer. All controls fit390px. Single page tall enough to show complete content without clipping.
+No invented APIs, no gradients/glows, no branded packaging, no cutout or new object. Keep typography crisp and product source photograph visibly an intact rectangle.

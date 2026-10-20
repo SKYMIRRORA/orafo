@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+  <title id="title">小拍 · 薄荷取景精灵形象与助手面板设计提案</title>
+  <desc id="desc">炭黑背景的静态设计板。小拍是浅薄荷色圆润取景器，带一枚斜切胶片耳、深炭脸屏、两只暖白竖眼和两枚短脚，没有嘴或手臂。上方展示大角色及三十二、四十八、五十六像素尺寸。中部展示待命、理解中、操作中、等确认、完成、需处理六种状态。下方第三镜卡片上的薄荷光点标识打开与定位目标，右下助手面板展示将第三镜描述改成雨夜的原文与新文，提供应用修改和保留原文按钮。此图仅为待评审的设计参考。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#F4F3EB}
+      .muted{fill:#A8B3AC}.dim{fill:#839188}.mint{fill:#BDF7D0}.small{font-size:14px}.body{font-size:16px}.label{font-size:18px;font-weight:600}.section{font-size:18px;font-weight:600;letter-spacing:.5px}
+    </style>
+    <g id="shell">
+      <rect x="14" y="43" width="10" height="10" rx="5" fill="#A6E4BA"/>
+      <rect x="33" y="43" width="10" height="10" rx="5" fill="#A6E4BA"/>
+      <path d="M12 17 9 5Q8 1 12 2L27 8 22 18Z" fill="#BDF7D0"/>
+      <path d="m12 3 15 5-8 3Z" fill="#E0FFE8"/>
+      <rect x="5" y="11" width="46" height="37" rx="14" fill="#BDF7D0"/>
+      <path d="M13 17Q17 14 24 14" fill="none" stroke="#E0FFE8" stroke-width="2" stroke-linecap="round"/>
+      <rect x="11" y="19" width="34" height="22" rx="8" fill="#202A25"/>
+    </g>
+    <g id="idle">
+      <use href="#shell"/>
+      <rect x="20" y="25" width="4" height="10" rx="2" fill="#F4F3EB"/>
+      <rect x="32" y="25" width="4" height="10" rx="2" fill="#F4F3EB"/>
+    </g>
+    <g id="compact32">
+      <path d="M7 10 6 2 16 6 13 11Z" fill="#BDF7D0"/>
+      <rect x="3" y="7" width="26" height="22" rx="8" fill="#BDF7D0"/>
+      <rect x="6" y="11" width="20" height="13" rx="5" fill="#202A25"/>
+      <rect x="11" y="15" width="2.5" height="5.5" rx="1.25" fill="#F4F3EB"/>
+      <rect x="18.5" y="15" width="2.5" height="5.5" rx="1.25" fill="#F4F3EB"/>
+    </g>
+    <g id="thinking">
+      <use href="#shell"/>
+      <rect x="19" y="27" width="6" height="4" rx="2" fill="#F4F3EB"/>
+      <rect x="32" y="24" width="4" height="9" rx="2" fill="#F4F3EB"/>
+    </g>
+    <g id="working">
+      <use href="#shell"/>
+      <path d="m20 27 4 2m8-2 4 2" fill="none" stroke="#F4F3EB" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g id="confirming">
+      <use href="#shell"/>
+      <rect x="19" y="24" width="5" height="12" rx="2.5" fill="#F4F3EB"/>
+      <rect x="32" y="24" width="5" height="12" rx="2.5" fill="#F4F3EB"/>
+    </g>
+    <g id="done">
+      <use href="#shell"/>
+      <path d="M19 31q3-6 6 0m6 0q3-6 6 0" fill="none" stroke="#F4F3EB" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+    <g id="attention">
+      <use href="#idle"/>
+      <circle cx="48" cy="13" r="6" fill="#E1C98C"/>
+      <rect x="47" y="9" width="2" height="5" rx="1" fill="#202A25"/>
+      <circle cx="48" cy="17" r="1" fill="#202A25"/>
+    </g>
+  </defs>
+
+  <rect width="1200" height="900" fill="#151817"/>
+  <text x="40" y="59" font-size="32" font-weight="700">小拍</text>
+  <text x="132" y="57" font-size="18" class="muted">薄荷取景精灵 · 形象与交互参考</text>
+  <rect x="1004" y="30" width="156" height="34" rx="17" fill="#27362C"/>
+  <text x="1082" y="52" text-anchor="middle" class="small mint">设计提案 · 待评审</text>
+
+  <rect x="40" y="88" width="550" height="238" rx="20" fill="#202522" stroke="#344038"/>
+  <use href="#idle" transform="translate(73 122) scale(3.15)"/>
+  <text x="283" y="147" font-size="25" font-weight="700">薄荷取景精灵</text>
+  <text x="283" y="180" class="body muted">陪你创作，也把动作说清楚</text>
+  <text x="283" y="219" class="small muted">一枚胶片耳 · 双竖眼 · 圆短脚</text>
+  <text x="283" y="246" class="small muted">软胶般轮廓，安静而有辨识度</text>
+  <rect x="283" y="270" width="20" height="20" rx="7" fill="#BDF7D0"/>
+  <text x="314" y="285" class="small">#BDF7D0</text>
+  <rect x="420" y="270" width="20" height="20" rx="7" fill="#202A25" stroke="#66756B"/>
+  <text x="451" y="285" class="small">#202A25</text>
+
+  <rect x="614" y="88" width="546" height="238" rx="20" fill="#202522" stroke="#344038"/>
+  <text x="638" y="126" class="section">小尺寸也能认出小拍</text>
+  <text x="638" y="154" class="small muted">同一轮廓，按实际像素展示</text>
+  <path d="M648 253H1128" stroke="#3C4840" stroke-dasharray="3 5"/>
+  <use href="#compact32" transform="translate(670 221)"/>
+  <use href="#idle" transform="translate(832 205) scale(.85714286)"/>
+  <use href="#idle" transform="translate(1002 197)"/>
+  <text x="686" y="283" class="body" text-anchor="middle">32 px</text>
+  <text x="856" y="283" class="body" text-anchor="middle">48 px</text>
+  <text x="1030" y="283" class="body" text-anchor="middle">56 px</text>
+  <text x="686" y="306" class="small muted" text-anchor="middle">面板头像</text>
+  <text x="856" y="306" class="small muted" text-anchor="middle">紧凑入口</text>
+  <text x="1030" y="306" class="small muted" text-anchor="middle">常驻入口</text>
+
+  <rect x="40" y="350" width="1120" height="184" rx="20" fill="#202522" stroke="#344038"/>
+  <text x="64" y="385" class="section">六种状态，表情与文字一起说明进度</text>
+  <text x="1136" y="384" class="small muted" text-anchor="end">静态示意，不依赖颜色辨识</text>
+  <use href="#idle" transform="translate(105 401)"/>
+  <text x="133" y="485" class="body" text-anchor="middle">待命</text>
+  <text x="133" y="510" class="small muted" text-anchor="middle">等你开口</text>
+  <use href="#thinking" transform="translate(291 401)"/>
+  <text x="319" y="485" class="body" text-anchor="middle">理解中</text>
+  <text x="319" y="510" class="small muted" text-anchor="middle">梳理任务与范围</text>
+  <use href="#working" transform="translate(477 401) rotate(-5 28 28)"/>
+  <text x="505" y="485" class="body" text-anchor="middle">操作中</text>
+  <text x="505" y="510" class="small muted" text-anchor="middle">显示正在进行的步骤</text>
+  <use href="#confirming" transform="translate(663 401)"/>
+  <text x="691" y="485" class="body" text-anchor="middle">等确认</text>
+  <text x="691" y="510" class="small muted" text-anchor="middle">等你决定是否应用</text>
+  <use href="#done" transform="translate(849 401)"/>
+  <text x="877" y="485" class="body" text-anchor="middle">完成</text>
+  <text x="877" y="510" class="small muted" text-anchor="middle">结果与对象可查看</text>
+  <use href="#attention" transform="translate(1035 401)"/>
+  <text x="1063" y="485" class="body" text-anchor="middle">需处理</text>
+  <text x="1063" y="510" class="small muted" text-anchor="middle">保留进度，给出下一步</text>
+
+  <rect x="40" y="558" width="566" height="308" rx="20" fill="#1B201D" stroke="#344038"/>
+  <text x="64" y="592" class="section">在页面上看见操作对象</text>
+  <text x="64" y="618" class="small muted">光点跟随目标控件；动作由已登记的页面能力执行</text>
+  <rect x="64" y="639" width="518" height="202" rx="14" fill="#202522" stroke="#506859"/>
+  <rect x="82" y="655" width="36" height="26" rx="7" fill="#314638"/>
+  <text x="100" y="674" class="small mint" text-anchor="middle">03</text>
+  <text x="130" y="675" class="label">第三镜 · 抵达旧港口</text>
+  <rect x="82" y="697" width="170" height="126" rx="9" fill="#353E38"/>
+  <path d="M83 769h168v45H83Z" fill="#28342D"/>
+  <path d="m83 765 48-27 37 19 42-45 42 26v30H83Z" fill="#4D5D51"/>
+  <path d="M83 792h168m-153 12h56m23 10h50" fill="none" stroke="#718574" stroke-width="2"/>
+  <path d="m184 774 36 12-13 9-42-13Z" fill="#1C2820"/>
+  <circle cx="163" cy="760" r="5" fill="#BCBFB1"/>
+  <path d="M163 768v23m0-16-8 9m8-9 8 9m-8 7-6 13m6-13 7 13" fill="none" stroke="#BCBFB1" stroke-width="3" stroke-linecap="round"/>
+  <text x="272" y="721" class="small muted">当前描述</text>
+  <text x="272" y="749" class="body">傍晚的旧港口，</text>
+  <text x="272" y="776" class="body">人物走向码头。</text>
+  <rect x="388" y="793" width="154" height="32" rx="9" fill="#2C3E32" stroke="#789A83"/>
+  <text x="465" y="814" class="small mint" text-anchor="middle">打开 / 定位</text>
+  <circle cx="555" cy="809" r="13" fill="#202522" stroke="#BDF7D0" stroke-opacity=".6"/>
+  <circle cx="555" cy="809" r="5" fill="#BDF7D0"/>
+  <path d="M555 791v-17h-28" fill="none" stroke="#8FAF9A" stroke-width="1.5"/>
+  <text x="527" y="763" class="small mint" text-anchor="end">当前目标</text>
+
+  <rect x="630" y="558" width="530" height="308" rx="20" fill="#202522" stroke="#4A6052"/>
+  <use href="#compact32" transform="translate(650 575)"/>
+  <text x="696" y="596" class="label">小拍</text>
+  <rect x="888" y="578" width="211" height="28" rx="14" fill="#2D3E32"/>
+  <text x="993" y="597" class="small mint" text-anchor="middle">当前范围 · 第三镜</text>
+  <path d="M1120 590h16" stroke="#A8B3AC" stroke-width="2" stroke-linecap="round"/>
+  <path d="M650 619h490" stroke="#39483E"/>
+  <rect x="864" y="631" width="272" height="34" rx="12" fill="#34473B"/>
+  <text x="1118" y="654" class="body" text-anchor="end">把描述改成雨夜</text>
+  <text x="654" y="692" class="body">只调整第三镜的画面描述。</text>
+  <rect x="654" y="708" width="482" height="94" rx="11" fill="#171D19" stroke="#39483E"/>
+  <rect x="666" y="720" width="45" height="24" rx="6" fill="#3B3330"/>
+  <text x="689" y="737" class="small" fill="#D9C7BB" text-anchor="middle">原文</text>
+  <text x="724" y="737" class="small muted">傍晚的旧港口，人物走向码头。</text>
+  <path d="M667 754h456" stroke="#344038"/>
+  <rect x="666" y="766" width="45" height="24" rx="6" fill="#2B4533"/>
+  <text x="689" y="783" class="small mint" text-anchor="middle">新文</text>
+  <text x="724" y="783" class="small mint">雨夜的旧港口，人物撑伞走向码头。</text>
+  <rect x="654" y="817" width="142" height="33" rx="9" fill="#BDF7D0"/>
+  <text x="725" y="839" class="body" text-anchor="middle" style="fill:#202A25;font-weight:600">应用修改</text>
+  <rect x="808" y="817" width="130" height="33" rx="9" fill="#2A322D" stroke="#4C5B51"/>
+  <text x="873" y="839" class="body" text-anchor="middle">保留原文</text>
+  <text x="1136" y="838" class="small muted" text-anchor="end">待应用 · 1 处文本</text>
+
+  <text x="40" y="890" class="small dim">静态视觉参考 · 不代表已实现或已确认</text>
+  <text x="1160" y="890" class="small dim" text-anchor="end">ORAFO / 2026.10.15</text>
+</svg>

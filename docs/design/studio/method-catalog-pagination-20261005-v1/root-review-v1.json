@@ -1,0 +1,12 @@
+{
+  "at": "2026-10-05T04:15:01.209Z",
+  "reviewer": "Root",
+  "imageSHA256": "b5761ced163a53d589ba3826dba5aca08fb78ea95ff7e6ef2158ad3f5a15f661",
+  "decision": "APPROVED_WITH_IMPLEMENTATION_CONDITIONS",
+  "conditions": [
+    "Reuse the existing two-column library. Put the family/version browsing in its sidebar, avoiding an extra narrow third column.",
+    "Every count comes from the actual server response. No invented dates, example methods, promotional chrome or bottom mobile navigation.",
+    "Explicit version choice or exact GET only. Browsing never changes installation or dispatches a method.",
+    "Stable selected detail while loading additional pages; clear errors and retry; minimum 13px labels and 44px controls, mobile has no page overflow."
+  ]
+}

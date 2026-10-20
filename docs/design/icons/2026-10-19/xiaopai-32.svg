@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" role="img" aria-labelledby="title desc" >
+  <title id="title">小拍 · 32px 待命</title>
+  <desc id="desc">2026-10-19。从 web/components/assistant/xiaopai-avatar.tsx 32px idle 抽出的设计原件。改这一份不会自动改界面。</desc>
+  <path d="M7 10 6 2 16 6 13 11Z" fill="#BDF7D0"/>
+  <path d="m7 3 8 3-5 2Z" fill="#E0FFE8"/>
+  <rect x="3" y="7" width="26" height="22" rx="8" fill="#BDF7D0"/>
+  <rect x="6" y="11" width="20" height="13" rx="5" fill="#202A25"/>
+  <g fill="#F0BEAF" opacity="0.58">
+    <ellipse cx="8.5" cy="20.5" rx="1.5" ry="0.8"/>
+    <ellipse cx="23.5" cy="20.5" rx="1.5" ry="0.8"/>
+  </g>
+  <rect x="11" y="15" width="2.5" height="5.5" rx="1.25" fill="#F3F8F4"/>
+  <rect x="18.5" y="15" width="2.5" height="5.5" rx="1.25" fill="#F3F8F4"/>
+  <path d="M14.5 21.5q1.5 1.5 3 0" fill="none" stroke="#F3F8F4" stroke-width="1" stroke-linecap="round" opacity="0.82"/>
+</svg>

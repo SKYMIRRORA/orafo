@@ -1,0 +1,21 @@
+{
+  "image": "refresh-import-controls-v1.original.png",
+  "sha256": "a306f156dfa39b27490a1c282bb8bf8ccbdb9313924bfab6408358fb6d4775f7",
+  "generator": "built-in imagegen",
+  "prompt": "refresh-import-controls-v1.prompt.txt",
+  "selfReviewed": true,
+  "rootApproved": false,
+  "findings": [
+    "Desktop before/after sources and explicit downstream review invalidation are readable; actual source fulltext access remains visible.",
+    "Import compares actual method and editor revisions; explicit mapping and unchecked author confirmation are visible.",
+    "Mobile unknown has only original-result query and original-request access; no repeat submission."
+  ],
+  "implementationCorrections": [
+    "Use original product shell; do not reproduce generated caption gutters or mock backdrop navigation.",
+    "Mobile 查看完整原请求 is a read-only local request viewer, not a second network operation named 查询.",
+    "All original/fulltext buttons and footer actions at least44px; source versions and counts must be actual server data.",
+    "Import local operation cost 1 and remaining author limits must also be visible; this lower mock omits the cost line.",
+    "Display exactly one state/dialog at a time. No transient image text becomes authored article content.",
+    "Sensitive original reader only available after current scope/source validation; permission or503 clears cached original views."
+  ]
+}

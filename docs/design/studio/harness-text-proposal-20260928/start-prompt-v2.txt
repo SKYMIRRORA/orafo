@@ -1,0 +1,7 @@
+Edit target: the supplied ORAFO UI mockup. Keep layout, palette, typography and controls unchanged except the following exact corrections.
+1) Both desktop and mobile "本次上限" text must read "最多可选择 50 项文字，本次已选 3 项。" Never20.
+2) In the bottom state strip, "文字已变化" is a stale-content conflict, NOT success: replace green circle/checkmark with muted amber circle/exclamation; body "所选文字已变化。请重新读取并核对范围。"; keep "重新读取" button.
+3) "生成请求待核对" is uncertain: no spinner implying automatic repeat and no statement that generation succeeded. Use neutral outlined document/question icon. Body "尚未取得原请求的明确结果。核对前不会新建任务。"; button exact "核对原请求".
+4) Desktop caption is unchecked, so its subordinate "关联配音标记为待复核" checkbox must be disabled with muted text "选中字幕后可核对关联"; retain "不生成音频" note.
+5) Remove the incorrect "18 / 500" counters, no character counter needed.
+All other layout/style remains. Readable precise Chinese product text.

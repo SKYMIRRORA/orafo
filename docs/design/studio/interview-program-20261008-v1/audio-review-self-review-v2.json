@@ -1,0 +1,20 @@
+{
+  "reviewer": "interview_finish",
+  "decision": "layout-accepted-awaiting-root-review",
+  "tool": "built-in image_gen, edit of reviewed v1",
+  "promptPath": "audio-review-prompt-v2.txt",
+  "imagePath": "audio-review-v2.png",
+  "accepted": ["Graphite panels and restrained mint primary action", "True source ranges and programme ranges side by side", "Per-source and whole-file independent acknowledgements", "Unknown submission has only requested duration and original-task query, no invented playable output", "Unconfigured targets have a neutral label", "Expired production preserves actual historical playback without continuing the expired plan"],
+  "implementationConstraints": [
+    "Exclude the external C artboard subtitle '生成完成，等待结果'; it is a contradictory illustration caption, not product UI.",
+    "Use existing ORAFO application navigation; do not add the illustrated project/help/profile navigation.",
+    "All titles, ranges, duration, measured metadata and source sentences must come from typed current server records; illustration values are fixture examples.",
+    "Playback and downloads require a verified succeeded original audio job; unknown submission must not expose inferred file controls.",
+    "Time expiry, pause/cancellation, current permissions and original full request recovery must be enforced by server records.",
+    "No true listening or full programme success is inferred from waveform, generated audio, measurements or synthetic tests.",
+    "Real mobile implementation must use a single column and at least 44px targets, validated at 390px and 320px."
+  ],
+  "uiImplementationAuthorized": false,
+  "rootReviewPending": true,
+  "completeMethod": false
+}

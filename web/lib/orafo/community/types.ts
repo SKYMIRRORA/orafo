@@ -1,0 +1,21 @@
+export type PopularityDetail = { likes: number; reads: number; starts: number; likeWeight: number; readWeight: number; startWeight: number };
+export type CommunityProfile = { id: string; handle: string; displayName: string; bio: string; revision: number; popularity?: number; recentPopularity?: number; popularityDetail?: PopularityDetail; following?: boolean; blocked?: boolean; followStateRevision?: number; blockStateRevision?: number };
+export type CommunityMedia = { id: string; url: string; mimeType: string; width?: number; height?: number; sha256?: string; size?: number };
+export type CommunitySource = { id: string; name: string; mimeType: string; width?: number; height?: number; durationMs?: number; size?: number; eligible: boolean; reason?: string };
+export type CommunityPost = {
+  id: string; revision: number; author: CommunityProfile; title: string; body: string; tags: string[];
+  format: 'text' | 'image' | 'video'; media: CommunityMedia[]; publishedAt?: string; createdAt: string;
+  state: string; reason?: string; likesCount: number; commentsCount: number; popularity?: number; recentPopularity?: number; popularityDetail?: PopularityDetail; liked: boolean; bookmarked: boolean;
+  likeStateRevision: number; bookmarkStateRevision: number; reuseMode: 'none' | 'idea'; commentPolicy: 'open' | 'closed';
+  settingsRevision: number; pinnedRootCommentId?: string; exposureToken?: string;
+  allowedActions: { manage?: boolean; comment?: boolean; reuse?: boolean };
+};
+export type CommunityComment = { id: string; postId: string; author: CommunityProfile; rootId?: string; replyToId?: string; body: string; state: string; revision: number; createdAt: string };
+export type CommunityFolder = { id: string; name: string; revision: number };
+export type CommunityBookmark = { postId: string; post?: CommunityPost | null; unavailable?: boolean; bookmarkStateRevision: number; assignmentRevision: number; folderIds: string[]; createdAt?: string };
+export type CommunityNotification = { id: string; kind: string; title?: string; body?: string; postId?: string; commentId?: string; rootId?: string; available?: boolean; actor?: CommunityProfile; readAt?: string; createdAt: string };
+export type CommunityPreferences = { revision: number; preferencesRevision?: number; personalizationRevision?: number; personalized?: boolean; personalizationEnabled?: boolean; topics?: string[] };
+export type CommunityFeedback = { postId?: string; topic?: string; topicId?: string; id?: string; kind?: string };
+export type CommunityPage<T> = { items: T[]; nextCursor?: string; sessionId?: string };
+export type CommunityMutation = { mutationId: string; objectId: string; revision: number; stateRevision?: number; state?: string; post?: CommunityPost; comment?: CommunityComment; profile?: CommunityProfile; folder?: CommunityFolder; media?: CommunityMedia; projectId?: string };
+export type CommunityFeedQuery = { tab?: 'recommend' | 'following' | 'latest' | 'popular'; format?: string; topic?: string; q?: string; cursor?: string; scene?: string; limit?: number };

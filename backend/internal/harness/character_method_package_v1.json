@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "kind": "character-package",
+  "adapter": "character-package-v1",
+  "title": "角色资产包",
+  "size": "1024x1024",
+  "directions": {"min": 1, "max": 3},
+  "views": {"min": 5, "max": 12, "required": ["front", "side", "back", "expression", "pose"]},
+  "stages": ["identity", "direction", "view-plan", "images", "consistency", "package"],
+  "source": "explicit description and optional confirmed fixed identity image; unknown stays unknown",
+  "review": ["identity.distinctiveTraits", "identity.bodyDescription", "identity.identityDescription", "direction.visualLanguage", "view.intent", "continuity"],
+  "budget": "initial directions plus all required views plus explicit redo allowance; provider, image, text, local and duration limits; no silent expansion",
+  "execution": "original Production parent and original Creative children; original Run/Attempt and exact actual image bytes",
+  "publication": "named semantic version, immutable reviewed original image ZIP, actual manifest/hash/size, explicit fixed reference reuse"
+}

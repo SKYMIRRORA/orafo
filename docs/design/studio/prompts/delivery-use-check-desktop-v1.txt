@@ -1,0 +1,11 @@
+Use case: ui-mockup. A realistic high-fidelity Chinese ORAFO desktop UI screenshot, 1440×1000 design viewport. The input image is visual style/reference for existing “交付清单与固定版本” modal; preserve that outer application and large white modal. This is a new section of the checklist, not a new app, no poster or phone frame.
+
+Top heading “交付清单与固定版本”, project “秋季产品短片 · 简报 4”. Tabs “清单准备” active, “固定版本（2）”, “制作与导出”. A white top card “本次预期用途” contains two large outlined selects “用途：客户交付”, “商业用途：是”. Helper verbatim “这是用户声明的预期用途。当前平台动作仍为工作空间内部下载。” A small badge “草稿已保存”.
+
+Main left 2/3: heading “登记限制检查”. Summary “3 份原件 · 2 个交付文件 · 核验于 2026-09-21 21:40 +08:00”. Three wide stacked expandable result cards, each uses explanatory text and source identity rather than only color:
+1 red-tinted edge header “明确冲突 · 音乐原件”, body “交付：源工程 ZIP / 原件 8b27e420… / 记录修订 3”. Definition pair “已登记：禁止分发原件” and “本次实际：源工程将携带完整原件”. Buttons “查看登记记录” and “展开实际依赖”.
+2 amber header “需要人工核对 · 产品镜头”, “记录修订 4 · 存在其他文字条件”, quoted text “仅用于本项目审片与成片。” 44px button “填写本次核对理由”.
+3 neutral-gray header “未登记 · 封面图片”, body “未登记不代表允许或禁止。旧 PNG 的上游构成未核验。” No fake green pass and no legal verdict.
+
+Right 1/3 white side panel “文件预检” with small teal line “文件条件已齐备” followed separate “用途检查尚未完成”. List exact scope: “成片：固定导出 r12 的真实 Clip 来源”; “源工程：实际携带的原件及候选”; “未核验：旧封面上游构成、字体”. Blue note “技术检查与登记条件分别核验”. Gray disabled 48px button “固定文件并送审”; red reason “仍有明确冲突或待核对条件”. An outlined 48px button “由工作空间所有者记录专门决定”. Below subtle note “不会自动修改素材条件或发出文件”.
+Bottom large secondary button “重新检查” and note “条件、用途或依赖变化后，旧检查不再适用”. All body text>=16px, helper>=14, all controls >=44px, meaningful long text wraps, calm high contrast ORAFO teal and navy. No watermark, no decorative diagram, no global compliance checkmark.

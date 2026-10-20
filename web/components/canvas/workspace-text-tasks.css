@@ -1,0 +1,33 @@
+.workspace-text-tasks { flex-shrink: 0; margin: 6px 14px; border: 1px solid #ffffff0d; border-radius: 12px; background: #181a19; color: #b8bfba; font-size: 11px; }
+.workspace-text-tasks > summary { display: flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 11px; cursor: pointer; list-style: none; user-select: none; }
+.workspace-text-tasks > summary::-webkit-details-marker { display: none; }
+.workspace-text-tasks > summary strong { color: #dde4df; font-size: 11px; font-weight: 550; }
+.workspace-text-tasks > summary > span { margin-left: auto; color: #77837b; font-size: 10px; }
+.workspace-text-tasks > summary > svg:last-child { transition: transform .15s; }
+.workspace-text-tasks[open] > summary > svg:last-child { transform: rotate(180deg); }
+.workspace-text-tasks-body { border-top: 1px solid #ffffff08; }
+.workspace-text-tasks-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 8px 11px; color: #77837b; font-size: 10px; }
+.workspace-text-tasks button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; border: 0; background: none; padding: 3px 5px; color: #a8b5ad; cursor: pointer; font: inherit; font-size: 10px; }
+.workspace-text-tasks button:hover { color: #c3f7db; }
+.workspace-text-tasks button:focus-visible, .workspace-text-tasks > summary:focus-visible { outline: 2px solid #8be4b6; outline-offset: 2px; border-radius: 4px; }
+.workspace-text-tasks button:disabled { opacity: .4; cursor: wait; }
+.workspace-text-tasks-empty { margin: 0; padding: 3px 13px 13px; line-height: 1.7; color: #87938b; }
+.workspace-text-task-list { display: flex; flex-direction: column; max-height: 260px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #ffffff18 transparent; }
+.workspace-text-task { padding: 9px 11px; border-top: 1px solid #ffffff07; }
+.workspace-text-task > header, .workspace-text-task > footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.workspace-text-tasks .workspace-text-task-target { min-width: 0; padding: 0; color: #c6d0c9; font-size: 10px; }
+.workspace-text-task-target > span { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workspace-text-task-state { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; color: #8d9b92; font-size: 9px; }
+.workspace-text-task.is-complete .workspace-text-task-state { color: #9cd5b5; }
+.workspace-text-task.is-failed .workspace-text-task-state { color: #d7ac8d; }
+.workspace-text-task-instruction, .workspace-text-task-reply { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 7px 0; font-size: 10px; line-height: 1.7; overflow-wrap: anywhere; white-space: pre-wrap; }
+.workspace-text-task-instruction { color: #c3cdc6; }
+.workspace-text-task-reply { color: #8d9b92; }
+.workspace-text-task-note { margin: 5px 0 8px; color: #b3a590; font-size: 9px; line-height: 1.6; }
+.workspace-text-task > footer > span { color: #68756d; font-size: 9px; }
+.workspace-text-task > footer > div { display: flex; gap: 4px; }
+.workspace-text-tasks .is-spinning { animation: workspace-text-task-spin 1.2s linear infinite; }
+@keyframes workspace-text-task-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .workspace-text-tasks .is-spinning { animation: none; } .workspace-text-tasks > summary > svg:last-child { transition: none; } }
+@media (max-width:760px) { .workspace-assistant>.workspace-text-tasks { margin: 3px 10px; } .workspace-assistant>.workspace-text-tasks .workspace-text-tasks-body { max-height: 90px; overflow: auto; } }
+@media (max-width:760px) { .workspace-assistant .workspace-production-items { max-height: 80px; } }

@@ -1,0 +1,1 @@
+Use case: text-localization. Edit the provided ORAFO decision book, preserving all geometry and state semantics. Set the right-panel copy button label precisely to “复制原回执”. Set the center current-version row label precisely to “当前位置对象”. Retain the existing v5 value. Keep everything else unchanged. This is a read-only book; no delete action.

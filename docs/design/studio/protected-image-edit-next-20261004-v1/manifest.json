@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "kind": "orafo-protected-image-edit-design-candidate",
+  "status": "ROOT_REVIEW_PENDING",
+  "selfReview": "REVIEWABLE_WITH_IMPLEMENTATION_CHECKS",
+  "generator": "builtin-imagegen",
+  "generationCalls": 10,
+  "productProviderCalls": 0,
+  "productSourceModified": false,
+  "frozenDirectoriesModified": false,
+  "browserValidationPerformed": false,
+  "pixelProtectionValidated": false,
+  "logicalMobileTarget": {
+    "width": 390,
+    "height": 844
+  },
+  "selected": [
+    "desktop-main-v2.png",
+    "mobile-main-v4.png",
+    "controls-states-v4.png"
+  ],
+  "references": [
+    {
+      "path": "rebuild/design/libtv-oiioii-reference-20260922.md",
+      "sha256": "54e37c66a04a716b8701e0ce7360937ed4f13e91c311109fcea1b6cd29e74f6d"
+    },
+    {
+      "path": "rebuild/design/generated/editor-image-mask-v2.png",
+      "sha256": "0b4414ce67a7cfcdff81a0362a1aaaeef80189182fe05bf531fb37cc78af5c55"
+    },
+    {
+      "path": "rebuild/design/narrative-first-film-next-v2/mock-desktop-v2/original.png",
+      "sha256": "d6386eb503821dfcb912a4801367cec9f01e1fba2010da3faf3be42158747007"
+    },
+    {
+      "path": "rebuild/design/narrative-first-film-next-v2/mock-mobile-core-v1/original.png",
+      "sha256": "deff6de3f403a5e1aa5ac0f72c1eb4d834538510f32fdb499ac611effa3e540e"
+    },
+    {
+      "path": "ORAFO-完全重构开发命令.md",
+      "sha256": "72db45f35975fc2fc6149f49fd1d24c1c506accb50d7bf6d260e8440b4050d9c"
+    }
+  ],
+  "files": [
+    {
+      "path": "controls-states-v1.png",
+      "bytes": 1632261,
+      "sha256": "edb4897f69c661261b26a2457a2ebacf01239c556c4bb52ec5d03005f9d813ea",
+      "width": 1422,
+      "height": 1106,
+      "selected": false
+    },
+    {
+      "path": "controls-states-v1.prompt.txt",
+      "bytes": 3850,
+      "sha256": "e2aae2d5f732fcbfc33d31c9e27e9a0be46586849fedb00255f8260c2c6e46c0"
+    },
+    {
+      "path": "controls-states-v2.png",
+      "bytes": 1601191,
+      "sha256": "25032a2dd624b8afb45fc1916056db7da6d95d54893a38acf86fb710358be92a",
+      "width": 1422,
+      "height": 1106,
+      "selected": false
+    },
+    {
+      "path": "controls-states-v2.prompt.txt",
+      "bytes": 1676,
+      "sha256": "7d23e445ba8f239124a404ca2423b06f4ad8bfffa308a9498151e3c007172711"
+    },
+    {
+      "path": "controls-states-v3.png",
+      "bytes": 1648627,
+      "sha256": "9c8793183ce05b91140f1d46422ccc0048439e681ac2af3c83711251aa83a9e4",
+      "width": 1422,
+      "height": 1106,
+      "selected": false
+    },
+    {
+      "path": "controls-states-v3.prompt.txt",
+      "bytes": 744,
+      "sha256": "9a4b35a5db74d5f89769307a4daa3b6db36e4f553b4cee2cc7e2118626aa3d2f"
+    },
+    {
+      "path": "controls-states-v4.png",
+      "bytes": 1650000,
+      "sha256": "c4eba37ba459ee56ce46b376f9c937e92bdadf5788269d87d2b463107df06513",
+      "width": 1422,
+      "height": 1106,
+      "selected": true,
+      "role": "controls-and-states"
+    },
+    {
+      "path": "controls-states-v4.prompt.txt",
+      "bytes": 564,
+      "sha256": "10fb727c3f620797b3c0b0b456854e93651f697c2d1fffd790cc324d2119a25c"
+    },
+    {
+      "path": "design-notes.md",
+      "bytes": 7191,
+      "sha256": "0eebf217ded1c41d4c217bd968c55b3d6943203ef340d8310c9ca8c6d1ea7718"
+    },
+    {
+      "path": "desktop-main-v1.png",
+      "bytes": 1550783,
+      "sha256": "8e497dec9e930353e82264b413ed948b1b11b8cf202e04fed69dd40b9a7c337e",
+      "width": 1586,
+      "height": 992,
+      "selected": false
+    },
+    {
+      "path": "desktop-main-v1.prompt.txt",
+      "bytes": 3705,
+      "sha256": "3bc5c1914b296e1dc07cc2dd5a9070e81a1bf9ac89ee54fe2ebbf453d0606401"
+    },
+    {
+      "path": "desktop-main-v2.png",
+      "bytes": 1536497,
+      "sha256": "619c3cf78b00905f17ceefcdc5896354e868ac0879a243de4e86685b382061b4",
+      "width": 1586,
+      "height": 992,
+      "selected": true,
+      "role": "desktop"
+    },
+    {
+      "path": "desktop-main-v2.prompt.txt",
+      "bytes": 1055,
+      "sha256": "734e1d0428658fc544f9a9269a3d1b972efd3a851b6ec437c6906a9c50ba2710"
+    },
+    {
+      "path": "mobile-main-v1.png",
+      "bytes": 1400474,
+      "sha256": "27a14601c78089c827c459658c62eb4b54f36ddd27433e7c5555596a2aaaab45",
+      "width": 853,
+      "height": 1844,
+      "selected": false
+    },
+    {
+      "path": "mobile-main-v1.prompt.txt",
+      "bytes": 2643,
+      "sha256": "9d98ef280bc86dd26a67d4d305657c1c9a90a73c9443bac7a4dce448553a3b85"
+    },
+    {
+      "path": "mobile-main-v2.png",
+      "bytes": 1366481,
+      "sha256": "1157c036bb695a68e5eed0fe4ea504913edebfea4108e3b5a64283a1bc7e8433",
+      "width": 853,
+      "height": 1844,
+      "selected": false
+    },
+    {
+      "path": "mobile-main-v2.prompt.txt",
+      "bytes": 1348,
+      "sha256": "c4f2f76db6b72092938ddeab256b7e7435ef578b15c951a4956d909075c400ba"
+    },
+    {
+      "path": "mobile-main-v3.png",
+      "bytes": 1274664,
+      "sha256": "6432e8812f4cbbfc82a14958b419a9de5c94d64fd58452a0238485f751aa68be",
+      "width": 853,
+      "height": 1844,
+      "selected": false
+    },
+    {
+      "path": "mobile-main-v3.prompt.txt",
+      "bytes": 2103,
+      "sha256": "1d6fb718aeb9c2a44cc8c2f06c09a18b4c0b1dfdef1a3adf7740a06640b7e352"
+    },
+    {
+      "path": "mobile-main-v4.png",
+      "bytes": 1235971,
+      "sha256": "eaf0b2fd5e76bf531832ba34c7957b967b87bae81204d4661b607b0bf612db6a",
+      "width": 853,
+      "height": 1844,
+      "selected": true,
+      "role": "mobile-390-logical"
+    },
+    {
+      "path": "mobile-main-v4.prompt.txt",
+      "bytes": 2131,
+      "sha256": "ae9e92b2c5213e3047dbebc75ff488b3ee9887e86fe68c547aa557d14399c83d"
+    },
+    {
+      "path": "self-review-v1.md",
+      "bytes": 2667,
+      "sha256": "a160a49e1512d14231dba5c47e78df66018d07b9d6f0efff5eb0e2623072a697"
+    }
+  ]
+}

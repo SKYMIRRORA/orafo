@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "kind": "declarative-checklist",
+  "rules": [
+    "所有六组真实结果",
+    "实际媒体与原交付封包全部通过"
+  ],
+  "actualEvidenceRequired": true
+}

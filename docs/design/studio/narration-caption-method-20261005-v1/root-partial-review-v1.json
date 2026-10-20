@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "source": "Root messages in current collaboration",
+  "status": "APPROVED_FOR_CORRESPONDING_UI",
+  "images": [
+    {
+      "file": "desktop-voice-v2.png",
+      "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\design\\narration-caption-method-20261005-v1\\desktop-voice-v2.png",
+      "sha256": "3df9e236550d7ba1de497f42673bd5ffb7dad768fb3a38aaf88d3bf371e8aef0",
+      "bytes": 1293292,
+      "width": 1586,
+      "height": 992
+    },
+    {
+      "file": "desktop-alignment-v2.png",
+      "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\design\\narration-caption-method-20261005-v1\\desktop-alignment-v2.png",
+      "sha256": "8499cf474acf55927e0a495024c680221ec864d1bb037da92dd5e6af49da3239",
+      "bytes": 1358734,
+      "width": 1586,
+      "height": 992
+    },
+    {
+      "file": "mobile-main-v2.png",
+      "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\design\\narration-caption-method-20261005-v1\\mobile-main-v2.png",
+      "sha256": "9524cca8077771c502fb3af5a4bdc12383067458c6598117942ca2f2336e7e70",
+      "bytes": 1374473,
+      "width": 1173,
+      "height": 1341
+    }
+  ],
+  "quote": "Root实际看图通过 desktop-alignment-v2 与 mobile-main-v2，连同voice-v2三张可开始对应UI实施；保持SRT样式单独清单、听后勾选再显式采用，已采用播放器独立。source-v4/mix-v3/recovery后再审。不要为不影响布局/控制语义的小文字继续反复生图，Root批准时的实施条件可以直接准确实现，图里示例数据本来就不入产品。"
+}

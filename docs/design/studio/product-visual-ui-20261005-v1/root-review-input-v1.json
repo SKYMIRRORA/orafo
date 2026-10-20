@@ -1,0 +1,9 @@
+{
+  "reviewedBy": "/root",
+  "source": "built-in image_gen; actual returned pixels reviewed",
+  "image": "input-desktop-v1.png",
+  "status": "APPROVED_LAYOUT_WITH_IMPLEMENTATION_CONSTRAINTS",
+  "approved": ["Source preview stays central and clearly labeled", "Facts and provenance are legible without technical IDs", "No factual confirmation is preselected", "Missing packaging copy is explicitly unverified", "Primary action is disabled while confirmation is missing"],
+  "constraints": ["Bind only actual versioned product facts and source assets; mock cup and facts are design examples", "Use flat root theme tokens; remove decorative slogans and generated gradients", "Product original must remain a separate editable layer with original bytes; background generation cannot be claimed to preserve product pixels", "Checkbox labels in implementation must distinguish author declarations from verified facts", "Final contract, remaining states, light theme and actual responsive review are still pending"],
+  "implemented": false
+}

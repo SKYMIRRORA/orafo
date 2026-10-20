@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" role="img" aria-labelledby="title desc" fill="currentColor" stroke="none">
+  <title id="title">羽化 · 实心徽记</title>
+  <desc id="desc">2026-10-19。从 web/components/billing-marks.tsx PlanMark yuhua 抽出的设计原件。改这一份不会自动改界面。</desc>
+  <path d="M16 4c-3.3 5.3-3.5 11.3 0 17.9C19.5 15.3 19.3 9.3 16 4Z"/>
+  <path d="M4 10.8c6.6 2.1 9.8 7.4 10.3 16.5C7.9 24.7 4.3 19.1 4 10.8Z"/>
+  <path d="M28 10.8c-6.6 2.1-9.8 7.4-10.3 16.5 6.4-2.6 10-8.2 10.3-16.5Z" opacity=".58"/>
+</svg>

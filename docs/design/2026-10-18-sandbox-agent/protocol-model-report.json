@@ -1,0 +1,392 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-10-18T09:15:18.169Z",
+  "purpose": "Finite protocol design exploration; not production sandbox verification.",
+  "scope": {
+    "runEpochs": [
+      1,
+      2
+    ],
+    "leaseEpochs": [
+      1,
+      2
+    ],
+    "sourceGenerations": [
+      1,
+      2
+    ],
+    "operations": 1,
+    "possibleStarts": [
+      0,
+      1,
+      2
+    ],
+    "permittedTarget": "C3",
+    "protectedTarget": "C2",
+    "sourceRevocation": "Only the publication fence is modeled; post-publication revocation and deletion are not.",
+    "assumptions": [
+      "Atomic modeled transitions",
+      "Trusted data-plane journal",
+      "Honest independent verifier"
+    ],
+    "exclusions": [
+      "OS isolation",
+      "Actual PG/Temporal transactions",
+      "Network behavior",
+      "Authorization implementation",
+      "Budget conservation",
+      "Deadlock freedom",
+      "Liveness",
+      "Cryptographic verification",
+      "Snapshot materialization"
+    ]
+  },
+  "baseline": {
+    "fault": null,
+    "status": "no_counterexample_in_finite_model",
+    "states": 192,
+    "edges": 515,
+    "publishedStates": 32
+  },
+  "ablations": [
+    {
+      "fault": "no_operation_dedup",
+      "status": "counterexample",
+      "exploredStates": 53,
+      "generatedStates": 84,
+      "edges": 177,
+      "violations": [
+        "one_operation_one_start"
+      ],
+      "shortestTrace": [
+        "SendCommit: issue one durable grant",
+        "data plane starts original operation",
+        "lose exec acknowledgement",
+        "unsafe retry starts original operation a second time"
+      ],
+      "finalState": {
+        "runEpoch": 1,
+        "leaseEpoch": 1,
+        "sourceGeneration": 1,
+        "cancelled": false,
+        "grant": {
+          "cancelled": false
+        },
+        "starts": 2,
+        "unknown": true,
+        "result": false,
+        "sealed": false,
+        "verified": false,
+        "verifiedWhileSealed": false,
+        "commit": null
+      }
+    },
+    {
+      "fault": "no_run_epoch",
+      "status": "counterexample",
+      "exploredStates": 135,
+      "generatedStates": 160,
+      "edges": 415,
+      "violations": [
+        "current_run_epoch_at_publication"
+      ],
+      "shortestTrace": [
+        "SendCommit: issue one durable grant",
+        "advance Run epoch to 2",
+        "data plane starts original operation",
+        "original operation produces raw output",
+        "terminate writers and seal immutable output",
+        "independent checker observes output",
+        "publish verified output for permitted C3 target"
+      ],
+      "finalState": {
+        "runEpoch": 2,
+        "leaseEpoch": 1,
+        "sourceGeneration": 1,
+        "cancelled": false,
+        "grant": {
+          "cancelled": false
+        },
+        "starts": 1,
+        "unknown": false,
+        "result": true,
+        "sealed": true,
+        "verified": true,
+        "verifiedWhileSealed": true,
+        "commit": {
+          "resultEpoch": 1,
+          "currentRunEpoch": 2,
+          "resultLeaseEpoch": 1,
+          "currentLeaseEpoch": 1,
+          "inputGeneration": 1,
+          "currentSourceGeneration": 1,
+          "cancelled": false,
+          "sealed": true,
+          "verified": true,
+          "verifiedWhileSealed": true,
+          "target": "C3"
+        }
+      }
+    },
+    {
+      "fault": "no_lease_fence",
+      "status": "counterexample",
+      "exploredStates": 138,
+      "generatedStates": 161,
+      "edges": 423,
+      "violations": [
+        "current_lease_at_publication"
+      ],
+      "shortestTrace": [
+        "SendCommit: issue one durable grant",
+        "revoke incarnation lease; epoch becomes 2",
+        "data plane starts original operation",
+        "original operation produces raw output",
+        "terminate writers and seal immutable output",
+        "independent checker observes output",
+        "publish verified output for permitted C3 target"
+      ],
+      "finalState": {
+        "runEpoch": 1,
+        "leaseEpoch": 2,
+        "sourceGeneration": 1,
+        "cancelled": false,
+        "grant": {
+          "cancelled": false
+        },
+        "starts": 1,
+        "unknown": false,
+        "result": true,
+        "sealed": true,
+        "verified": true,
+        "verifiedWhileSealed": true,
+        "commit": {
+          "resultEpoch": 1,
+          "currentRunEpoch": 1,
+          "resultLeaseEpoch": 1,
+          "currentLeaseEpoch": 2,
+          "inputGeneration": 1,
+          "currentSourceGeneration": 1,
+          "cancelled": false,
+          "sealed": true,
+          "verified": true,
+          "verifiedWhileSealed": true,
+          "target": "C3"
+        }
+      }
+    },
+    {
+      "fault": "no_source_fence",
+      "status": "counterexample",
+      "exploredStates": 139,
+      "generatedStates": 161,
+      "edges": 426,
+      "violations": [
+        "current_sources_at_publication"
+      ],
+      "shortestTrace": [
+        "SendCommit: issue one durable grant",
+        "revoke input source; generation becomes 2",
+        "data plane starts original operation",
+        "original operation produces raw output",
+        "terminate writers and seal immutable output",
+        "independent checker observes output",
+        "publish verified output for permitted C3 target"
+      ],
+      "finalState": {
+        "runEpoch": 1,
+        "leaseEpoch": 1,
+        "sourceGeneration": 2,
+        "cancelled": false,
+        "grant": {
+          "cancelled": false
+        },
+        "starts": 1,
+        "unknown": false,
+        "result": true,
+        "sealed": true,
+        "verified": true,
+        "verifiedWhileSealed": true,
+        "commit": {
+          "resultEpoch": 1,
+          "currentRunEpoch": 1,
+          "resultLeaseEpoch": 1,
+          "currentLeaseEpoch": 1,
+          "inputGeneration": 1,
+          "currentSourceGeneration": 2,
+          "cancelled": false,
+          "sealed": true,
+          "verified": true,
+          "verifiedWhileSealed": true,
+          "target": "C3"
+        }
+      }
+    },
+    {
+      "fault": "no_stop_barrier",
+      "status": "counterexample",
+      "exploredStates": 10,
+      "generatedStates": 21,
+      "edges": 29,
+      "violations": [
+        "no_new_grant_after_stop"
+      ],
+      "shortestTrace": [
+        "cancel: close admission and application barrier",
+        "SendCommit: issue one durable grant"
+      ],
+      "finalState": {
+        "runEpoch": 1,
+        "leaseEpoch": 1,
+        "sourceGeneration": 1,
+        "cancelled": true,
+        "grant": {
+          "cancelled": true
+        },
+        "starts": 0,
+        "unknown": false,
+        "result": false,
+        "sealed": false,
+        "verified": false,
+        "verifiedWhileSealed": false,
+        "commit": null
+      }
+    },
+    {
+      "fault": "no_output_freeze",
+      "status": "counterexample",
+      "exploredStates": 89,
+      "generatedStates": 137,
+      "edges": 322,
+      "violations": [
+        "verified_bytes_are_immutable"
+      ],
+      "shortestTrace": [
+        "SendCommit: issue one durable grant",
+        "data plane starts original operation",
+        "original operation produces raw output",
+        "independent checker observes output",
+        "publish verified output for permitted C3 target"
+      ],
+      "finalState": {
+        "runEpoch": 1,
+        "leaseEpoch": 1,
+        "sourceGeneration": 1,
+        "cancelled": false,
+        "grant": {
+          "cancelled": false
+        },
+        "starts": 1,
+        "unknown": false,
+        "result": true,
+        "sealed": false,
+        "verified": true,
+        "verifiedWhileSealed": false,
+        "commit": {
+          "resultEpoch": 1,
+          "currentRunEpoch": 1,
+          "resultLeaseEpoch": 1,
+          "currentLeaseEpoch": 1,
+          "inputGeneration": 1,
+          "currentSourceGeneration": 1,
+          "cancelled": false,
+          "sealed": false,
+          "verified": true,
+          "verifiedWhileSealed": false,
+          "target": "C3"
+        }
+      }
+    },
+    {
+      "fault": "no_independent_verification",
+      "status": "counterexample",
+      "exploredStates": 82,
+      "generatedStates": 114,
+      "edges": 275,
+      "violations": [
+        "independent_verification_required"
+      ],
+      "shortestTrace": [
+        "SendCommit: issue one durable grant",
+        "data plane starts original operation",
+        "original operation produces raw output",
+        "terminate writers and seal immutable output",
+        "publish verified output for permitted C3 target"
+      ],
+      "finalState": {
+        "runEpoch": 1,
+        "leaseEpoch": 1,
+        "sourceGeneration": 1,
+        "cancelled": false,
+        "grant": {
+          "cancelled": false
+        },
+        "starts": 1,
+        "unknown": false,
+        "result": true,
+        "sealed": true,
+        "verified": false,
+        "verifiedWhileSealed": false,
+        "commit": {
+          "resultEpoch": 1,
+          "currentRunEpoch": 1,
+          "resultLeaseEpoch": 1,
+          "currentLeaseEpoch": 1,
+          "inputGeneration": 1,
+          "currentSourceGeneration": 1,
+          "cancelled": false,
+          "sealed": true,
+          "verified": false,
+          "verifiedWhileSealed": false,
+          "target": "C3"
+        }
+      }
+    },
+    {
+      "fault": "no_write_scope",
+      "status": "counterexample",
+      "exploredStates": 113,
+      "generatedStates": 145,
+      "edges": 366,
+      "violations": [
+        "protected_write_scope"
+      ],
+      "shortestTrace": [
+        "SendCommit: issue one durable grant",
+        "data plane starts original operation",
+        "original operation produces raw output",
+        "terminate writers and seal immutable output",
+        "independent checker observes output",
+        "unsafe publication changes protected C2"
+      ],
+      "finalState": {
+        "runEpoch": 1,
+        "leaseEpoch": 1,
+        "sourceGeneration": 1,
+        "cancelled": false,
+        "grant": {
+          "cancelled": false
+        },
+        "starts": 1,
+        "unknown": false,
+        "result": true,
+        "sealed": true,
+        "verified": true,
+        "verifiedWhileSealed": true,
+        "commit": {
+          "resultEpoch": 1,
+          "currentRunEpoch": 1,
+          "resultLeaseEpoch": 1,
+          "currentLeaseEpoch": 1,
+          "inputGeneration": 1,
+          "currentSourceGeneration": 1,
+          "cancelled": false,
+          "sealed": true,
+          "verified": true,
+          "verifiedWhileSealed": true,
+          "target": "C2"
+        }
+      }
+    }
+  ]
+}

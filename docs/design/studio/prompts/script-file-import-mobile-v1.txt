@@ -1,0 +1,11 @@
+Use case: ui-mockup. ORAFO high fidelity Chinese mobile screenplay file import UI. ONE single phone-screen app design, logical viewport 390x844, render portrait at 2x pixels if needed; no phone hardware, no browser chrome. Solid completely OPAQUE light gray canvas and white panels, dark navy text, teal primary, subtle amber notice. Large readable Chinese, all actions logical minimum44px. Natural single-column scrolling; bottom buttons in flow AFTER last content, never overlay or cover the final checkbox. The screenshot represents the full mobile viewport; can show that preview content scrolls inside its area but no microscopic desktop UI.
+Slim topbar left back arrow "返回剧本", right "导出". Header "导入文稿". Filename card "河岸交接.fountain"; subtitle "UTF-8 · 含 BOM · 86 B", secondary button "重新选择"; small helper "最多 1,000,000 字节".
+Segmented tabs "原文" and active "分块预览". 5 compact preview rows with type labels and exact values:
+场次  ".EXT. 河岸 - 清晨"
+人物  "阿岚"
+括注  "(轻声)"
+对白  "天亮前回来。"
+原文  "# 未分类备注"
+Amber note "1 块保持原文，建立后再核对。".
+Scope section "保存位置", selected radio "新建独立剧本", title input "河岸交接 · 导入稿". Clear note wrapping three lines "当前剧本已有结构。另建新稿，保留现有块和覆盖依据。". Checked checkbox "我已核对预览与保存位置". Teal wide bottom main button "保存原件并建立新剧本", secondary text button "取消导入".
+This is file preview; do not show completed import success or progress. No enabled replacement option, no model/AI magic, no avatar, no codeIDs, no fake B/I. Keep title/checkbox/footer wholly visible with sufficient space. Do not paraphrase source or claim Fountain is fully supported. This design should be actionable real software and consistent with quiet ORAFO desktop.

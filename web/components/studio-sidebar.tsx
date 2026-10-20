@@ -1,0 +1,218 @@
+"use client";
+
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { BrainCircuit, Activity, BookOpen, Box, Compass, FolderOpen, HelpCircle, LayoutDashboard, Mail, PanelLeft, Plus, Settings2, Sparkles, Layers } from 'lucide-react';
+import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarProvider, useSidebar } from '@/components/ui/sidebar';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+
+const COLLAPSE_SETTLE_MS = 150;
+const SIDEBAR_AUTO_COLLAPSE = 1024;
+const SIDEBAR_COOKIE = 'sidebar_state';
+const NAV = [
+ { id: 'home', name: '首页', icon: LayoutDashboard },
+ { id: 'projects', name: '项目', icon: FolderOpen },
+ { id: 'skills', name: '创作技能', icon: Sparkles },
+ { id: 'explore', name: '灵感广场', icon: Compass },
+] as const;
+
+type StudioView = 'home' | 'projects' | 'explore' | 'editor' | 'skills' | 'skill' | 'console' | 'knowledge' | 'director' | 'messages' | 'council';
+
+function readSidebarPreference() {
+ if (typeof document === 'undefined') return true;
+ const match = document.cookie.match(new RegExp(`(?:^|; )${SIDEBAR_COOKIE}=([^;]*)`));
+ return match ? match[1] === 'true' : true;
+}
+
+export function StudioShell({ className, children }: { className?: string; children: ReactNode }) {
+ const [open, setOpen] = useState(true);
+ const preference = useRef(true);
+
+ useEffect(() => {
+  preference.current = readSidebarPreference();
+  const mql = window.matchMedia(`(max-width: ${SIDEBAR_AUTO_COLLAPSE - 1}px)`);
+  const apply = () => setOpen(mql.matches ? false : preference.current);
+  apply();
+  mql.addEventListener('change', apply);
+  return () => mql.removeEventListener('change', apply);
+ }, []);
+
+ return (
+  <SidebarProvider
+   className={className}
+   open={open}
+   onOpenChange={next => {
+    preference.current = next;
+    setOpen(next);
+   }}
+   style={{ '--sidebar-width': '220px', '--sidebar-width-icon': '56px' } as CSSProperties}
+  >
+   {children}
+  </SidebarProvider>
+ );
+}
+
+export function StudioSidebar(props: {
+ view: StudioView;
+ onNavigate: (view: StudioView) => void;
+ onNew: () => void;
+ onHelp: () => void;
+ onAccount: () => void;
+ onAssets: () => void;
+ onCanvas: () => void;
+ assetView?: boolean;
+ workspaceName?: string;
+ unreadMessages?: number;
+ owner?: boolean;
+}) {
+ return (
+  <Sidebar className="studio-sidebar" collapsible="icon">
+   <StudioSidebarBody {...props} />
+  </Sidebar>
+ );
+}
+
+function StudioSidebarBody(props: {
+ view: StudioView;
+ onNavigate: (view: StudioView) => void;
+ onNew: () => void;
+ onHelp: () => void;
+ onAccount: () => void;
+ onAssets: () => void;
+ onCanvas: () => void;
+ assetView?: boolean;
+ workspaceName?: string;
+ unreadMessages?: number;
+ owner?: boolean;
+}) {
+ const { state, toggleSidebar, isMobile } = useSidebar();
+ const collapsed = !isMobile && state === 'collapsed';
+ const [settled, setSettled] = useState(collapsed);
+ const everWide = useRef(!collapsed);
+ if (!collapsed) everWide.current = true;
+
+ useEffect(() => {
+  if (!collapsed) {
+   setSettled(false);
+   return;
+  }
+  const timer = window.setTimeout(() => setSettled(true), COLLAPSE_SETTLE_MS);
+  return () => window.clearTimeout(timer);
+ }, [collapsed]);
+
+ const wide = !collapsed || !settled;
+ const glyph = wide ? 16 : 18;
+ const tip = !wide;
+ const shell = [
+  'studio-sidebar-shell',
+  wide ? 'is-wide' : 'is-rail',
+  collapsed && wide ? 'is-fading' : '',
+  !wide && everWide.current ? 'is-rail-in' : '',
+ ].filter(Boolean).join(' ');
+
+ return (
+  <div className={shell} style={collapsed && wide ? { width: 'var(--sidebar-width)', flexShrink: 0, alignSelf: 'flex-start' } : undefined}>
+   <SidebarHeader className="side-brand">
+    {wide && (
+     <button type="button" className="brand-home" onClick={() => props.onNavigate('home')} aria-label="ORAFO 首页">
+      <span className="brand-mark"><svg width="27" height="27" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M12 3 2 14l10 11 10-11L12 3Z" stroke="currentColor" strokeWidth="1.7"/><path d="M16 3 6 14l10 11 10-11L16 3Z" stroke="currentColor" strokeWidth="1.7"/></svg></span>
+      <span className="brand-name">ORAFO</span>
+     </button>
+    )}
+    {!isMobile && (
+     <RailButton className="sidebar-toggle" label={wide ? '收起侧边栏' : '展开侧边栏'} expanded={!collapsed} onClick={toggleSidebar} tip>
+      {!wide && <span className="rail-mark" aria-hidden="true">O</span>}
+      <PanelLeft className="panel-icon" size={glyph} />
+     </RailButton>
+    )}
+   </SidebarHeader>
+   <SidebarContent className="side-content">
+    <div className="new-project">
+     <RailButton label="新建创作" onClick={props.onNew} tip={tip}>
+      <Plus size={glyph} />
+      {wide && <span>新建创作</span>}
+     </RailButton>
+    </div>
+    <nav className="side-nav" aria-label="主导航">
+     {NAV.slice(0, 2).map(item => (
+      <RailButton
+       key={item.id}
+       label={item.name}
+       active={props.view === item.id || (item.id === 'skills' && props.view === 'skill')}
+       onClick={() => props.onNavigate(item.id)}
+       tip={tip}
+      >
+       <item.icon size={glyph} />
+       {wide && <span>{item.name}</span>}
+      </RailButton>
+     ))}
+     <RailButton label="素材" active={props.assetView} onClick={props.onAssets} tip={tip}><Layers size={glyph}/>{wide && <span>素材</span>}</RailButton>
+     {wide && <span className="side-section-label">创作</span>}
+     <RailButton label="画布工作台" onClick={props.onCanvas} tip={tip}><Layers size={glyph}/>{wide && <span>画布工作台</span>}</RailButton>
+     <RailButton label="3D导演台" active={props.view === 'director'} onClick={() => props.onNavigate('director')} tip={tip}><Box size={glyph}/>{wide && <span>3D导演台</span>}</RailButton>
+     <RailButton label="创作技能" active={props.view === 'skills' || props.view === 'skill'} onClick={() => props.onNavigate('skills')} tip={tip}><Sparkles size={glyph}/>{wide && <span>创作技能</span>}</RailButton>
+     {wide && <span className="side-section-label">探索</span>}
+     <RailButton label="创作知识库" active={props.view === 'knowledge'} onClick={() => props.onNavigate('knowledge')} tip={tip}><BookOpen size={glyph}/>{wide && <span>创作知识库</span>}</RailButton>
+     <RailButton label="灵感广场" active={props.view === 'explore' && !props.assetView} onClick={() => props.onNavigate('explore')} tip={tip}><Compass size={glyph}/>{wide && <span>灵感广场</span>}</RailButton>
+    </nav>
+   </SidebarContent>
+   <SidebarFooter className="side-footer">
+    {props.owner && <RailButton label="智囊团" active={props.view === 'council'} onClick={() => props.onNavigate('council')} tip={tip}><BrainCircuit size={glyph} />{wide && <span>智囊团</span>}</RailButton>}
+    <RailButton label={props.unreadMessages ? `消息，${props.unreadMessages} 条未读` : '消息'} active={props.view === 'messages'} onClick={() => props.onNavigate('messages')} tip={tip}>
+     <Mail size={glyph} />
+     {wide && <span>消息</span>}
+     {(props.unreadMessages ?? 0) > 0 && (wide ? <span className="side-unread">{props.unreadMessages! > 99 ? '99+' : props.unreadMessages}</span> : <i className="side-unread-dot" />)}
+    </RailButton>
+    <RailButton label="参数台" active={props.view === 'console'} onClick={() => props.onNavigate('console')} tip={tip}>
+     <Activity size={glyph} />
+     {wide && <span>参数台</span>}
+    </RailButton>
+    <RailButton label="帮助" onClick={props.onHelp} tip={tip}>
+     <HelpCircle size={glyph} />
+     {wide && <span>帮助</span>}
+    </RailButton>
+    <RailButton label="设置" onClick={props.onAccount} tip={tip}>
+     <Settings2 size={glyph} />
+     {wide && <span>{props.workspaceName || '我的工作室'}</span>}
+    </RailButton>
+   </SidebarFooter>
+  </div>
+ );
+}
+
+function RailButton({
+ className,
+ label,
+ active,
+ expanded,
+ onClick,
+ tip,
+ children,
+}: {
+ className?: string;
+ label: string;
+ active?: boolean;
+ expanded?: boolean;
+ onClick: () => void;
+ tip?: boolean;
+ children: ReactNode;
+}) {
+ const button = (
+  <button
+   type="button"
+   className={[className, active ? 'active' : ''].filter(Boolean).join(' ') || undefined}
+   aria-label={label}
+   aria-current={active ? 'page' : undefined}
+   aria-expanded={expanded}
+   onClick={onClick}
+  >
+   {children}
+  </button>
+ );
+ if (!tip) return button;
+ return (
+  <Tooltip delayDuration={180}>
+   <TooltipTrigger asChild>{button}</TooltipTrigger>
+   <TooltipContent side="right" sideOffset={10}>{label}</TooltipContent>
+  </Tooltip>
+ );
+}

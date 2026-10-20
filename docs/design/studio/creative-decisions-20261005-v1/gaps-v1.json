@@ -1,0 +1,285 @@
+{
+  "schemaVersion": 1,
+  "kind": "creative-decisions-requirements-gap-table",
+  "status": "DESIGN_ONLY_PENDING_ROOT_REVIEW",
+  "wholeProductComplete": false,
+  "requirementComplete": false,
+  "baselines": {
+    "backend": {
+      "path": ".local/backend-build-setting-image-builtin-candidate-v3/source-manifest.json",
+      "sha256": "26c40a141e2a7ff6b38324b2da11c6b10959bb74fb0c110509d70e65a984af30",
+      "bytes": 125471,
+      "filesVerified": 731
+    },
+    "frontend": {
+      "path": ".local/frontend-build-narrative-film-candidate-v11/source-manifest.json",
+      "sha256": "7b5eb5c087bf94eaac09b41316e24bf4732053876d12a8bfcd094bf463b8920f",
+      "bytes": 255241,
+      "filesVerified": 1293
+    },
+    "methodWork": {
+      "path": "evidence/skill-invocation-ui-20261005-v1/frontend-owned-v1/manifest.json",
+      "sha256": "111c3f9ee03fa35237a5293ac7908ec6c8073a5d67c2880a0afd411517ae7b6c",
+      "bytes": 12893,
+      "filesVerified": 52
+    },
+    "methodOwned": {
+      "path": "evidence/skill-invocation-ui-20261005-v1/frontend-owned-v1/manifest.json",
+      "sha256": "111c3f9ee03fa35237a5293ac7908ec6c8073a5d67c2880a0afd411517ae7b6c",
+      "bytes": 12893,
+      "filesVerified": 52
+    },
+    "formalStoryCanonical": {
+      "path": "evidence/story-start-20261004/release-result.json",
+      "sha256": "2046151aea22448dc01eea16b1a0852c827f6fb15b8d6e44fc0b6f771d4bcfb6",
+      "bytes": 91435
+    }
+  },
+  "firstImplementation": "Scoped finite direction questions and immutable decisions for not-yet-dispatched existing ProductionTask; projection of existing domain decisions; no parallel scheduler",
+  "gaps": [
+    {
+      "id": "CD01",
+      "requirements": [
+        "PF17.1"
+      ],
+      "status": "missing_cross_cutting_model",
+      "userPath": "按当前制作任务的配色/光线事项设置自主、提供选项或必须人选",
+      "existing": "RequiresReview controls artifact acceptance; discuss/delegate controls generation mode",
+      "missing": "Versioned per-matter CreativeControlProfile with resolved scope, exact selector and decider",
+      "evidence": [
+        "S01",
+        "S04",
+        "B12",
+        "B14",
+        "F08"
+      ],
+      "firstSlice": "Exact ProductionTask/object scope; three modes; autonomous only author-declared deterministic default; no implicit profile on legacy tasks"
+    },
+    {
+      "id": "CD02",
+      "requirements": [
+        "PF17.1",
+        "PF17.4"
+      ],
+      "status": "missing_cross_cutting_model",
+      "userPath": "看问题、少量候选、证据和影响后选择方向或稍后决定",
+      "existing": "Take/Brief/Reference/Invocation have their own human actions",
+      "missing": "First-class finite DecisionRequest and immutable scoped resolution, independent recommendation/confirmed states",
+      "evidence": [
+        "S04",
+        "S05",
+        "B01",
+        "B03",
+        "B04",
+        "B09"
+      ],
+      "firstSlice": "2–8 options for visual.palette/visual.lighting before dispatch; choose/reject-options/defer/delegate/cancel/reopen closed actions"
+    },
+    {
+      "id": "CD03",
+      "requirements": [
+        "PF17.4"
+      ],
+      "status": "existing_domain_decisions_missing_unified_projection",
+      "userPath": "回项目查看哪些版本被采用/为何否决/决定作用于哪里",
+      "existing": "Scoped Take selection, Brief per-field decisions, Reference rejection, entity detail decisions, stage acceptance and fixed review records",
+      "missing": "Unified source-backed decision book; general rationale and reopen conditions unavailable in several legacy shapes",
+      "evidence": [
+        "B01",
+        "B03",
+        "B04",
+        "B05A",
+        "B09",
+        "B10",
+        "F01",
+        "F03",
+        "F04",
+        "F05"
+      ],
+      "firstSlice": "Read-only supported-source projection plus new directions; no duplicate adoption or forged legacy reason/canonical"
+    },
+    {
+      "id": "CD04",
+      "requirements": [
+        "PF17.1",
+        "SYS08",
+        "AI05"
+      ],
+      "status": "existing_primitives_need_new_decision_binding",
+      "userPath": "旧计划上答复的问题在新计划中仍只显示历史",
+      "existing": "Run input superseded and Production generation fences; G01 accepted-stage immutable",
+      "missing": "DecisionRequest/profile pins and final attempt consumed decision proof",
+      "evidence": [
+        "S04",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "T03",
+        "T04"
+      ],
+      "firstSlice": "Lock/CAS request+production plan/task/generation/source; final PrepareAttempt fence; no new scheduler"
+    },
+    {
+      "id": "CD05",
+      "requirements": [
+        "AI06",
+        "SYS08"
+      ],
+      "status": "existing_partial_not_a_new_decision_gap",
+      "userPath": "ProductionStudio 接管任务并交回真实产物",
+      "existing": "HandoffPackage, assignee, source version, output validation and preserved old results",
+      "missing": "General PlanStep-level takeover and arbitrary Skill replacement/skip are not established by current task-level path",
+      "evidence": [
+        "B06",
+        "B07",
+        "F06",
+        "T03"
+      ],
+      "firstSlice": "Reuse current task-level takeover/return unchanged; do not rebuild or claim arbitrary method edits"
+    },
+    {
+      "id": "CD06",
+      "requirements": [
+        "PF17.1",
+        "PF17.4"
+      ],
+      "status": "existing_narrow_source_partial_general_rejection",
+      "userPath": "停用某目标的参考，之后查看本轮记忆为何排除",
+      "existing": "Reference rejected + source-backed G05 rejected-direction with target/revision/hash",
+      "missing": "Arbitrary creative option rejection, scoped reason/reopen and general policy resolver",
+      "evidence": [
+        "B04",
+        "B11",
+        "F04"
+      ],
+      "firstSlice": "Explicit rejectedOptionIds only; unselected != rejected; same frozen option set/scope; future G05 resolver required for long-term reuse"
+    },
+    {
+      "id": "CD07",
+      "requirements": [
+        "PF17.1"
+      ],
+      "status": "existing_safety_boundary_must_preserve",
+      "userPath": "配色委托不解锁文案，不扩大模型生成或发布权限",
+      "existing": "Field constraints, current production authority, explicit generation mode and real budget reservations",
+      "missing": "New Profile must be a choice policy, never a capability/permission grant",
+      "evidence": [
+        "S01",
+        "S02",
+        "B05",
+        "B13",
+        "B14",
+        "B08",
+        "B10"
+      ],
+      "firstSlice": "Intersection with existing authority, budget and provider capability; keep RequiresReview; no tool/paid-job/publication expansion"
+    },
+    {
+      "id": "CD08",
+      "requirements": [
+        "PF17.2"
+      ],
+      "status": "not_implemented_as_general_feature",
+      "userPath": "把更克制更纪录片式理解为可编辑维度/保护条件/试样",
+      "existing": "Manual prompts, structured Brief, fixed constraints and actual image candidate workflow",
+      "missing": "Validated semantic decomposition, ambiguity clarification, dimension map and trial decision contract",
+      "evidence": [
+        "S01",
+        "B03",
+        "B05",
+        "F02"
+      ],
+      "firstSlice": "Deferred; explicit finite options only, no claim of semantic understanding test completion"
+    },
+    {
+      "id": "CD09",
+      "requirements": [
+        "PF17.3",
+        "AI05"
+      ],
+      "status": "partial_existing_correction_missing_direction_workbench",
+      "userPath": "从宣传感切换纪录片风格，保留人物和信息，只重做画面/声音",
+      "existing": "Selected-task Production correct, immutable generations, G01 unaccepted-stage redo and preserved siblings",
+      "missing": "Shared multi-target impact classification reuse/review/redo/stop, full additional usage estimate and partial-switch workbench",
+      "evidence": [
+        "S01",
+        "B06",
+        "B07",
+        "B09",
+        "F06",
+        "F08"
+      ],
+      "firstSlice": "Deferred beyond one not-yet-dispatched ProductionTask; accepted G01 input never silently changed"
+    },
+    {
+      "id": "CD10",
+      "requirements": [
+        "PF17.5"
+      ],
+      "status": "missing_learning_object_not_equivalent_to_memory",
+      "userPath": "把一次修正保存成可审核/停用的经验并用于后续合适项目",
+      "existing": "Confirmed scoped memory retrieval and method definitions",
+      "missing": "CreativeLesson with problem/method/counterexample/before-after plus candidate/confirmed/disabled lifecycle",
+      "evidence": [
+        "S01",
+        "S04",
+        "B11"
+      ],
+      "firstSlice": "Deferred; never automatically promote current resolution to a lasting memory or reusable rule"
+    },
+    {
+      "id": "CD11",
+      "requirements": [
+        "PF17.4",
+        "AI12"
+      ],
+      "status": "partial_existing_recovery_new_slice_requires_full_receipt",
+      "userPath": "回答丢响应后刷新，核对原决定，不重发新答案",
+      "existing": "G01 full input GET; complete generic command profile is only take.select/its undo; Run input events and source-bound memory",
+      "missing": "New decision full canonical receipt, historical/source-forget lifecycle and exact compiled pins",
+      "evidence": [
+        "S03",
+        "B02",
+        "B08",
+        "B09",
+        "B16",
+        "B17",
+        "F09"
+      ],
+      "firstSlice": "Dedicated bounded command/request persistence; typed not_found/rejected/accepted; temporary errors stay unknown; no last50 history inference"
+    },
+    {
+      "id": "CD12",
+      "requirements": [
+        "PF17.1",
+        "PF17.4"
+      ],
+      "status": "not_complete_external_approval_product",
+      "userPath": "区分方向选择、固定版本内容审阅、外部付费/发布授权",
+      "existing": "ReviewRound assigned reviewer and fixed version; generation admission separated; Runtime has waiting_approval state and no webpage approval action",
+      "missing": "General versioned external Approval request/delegation/expiry UX not proven by enum",
+      "evidence": [
+        "S02",
+        "S04",
+        "B10",
+        "B14",
+        "F07"
+      ],
+      "firstSlice": "Do not introduce or emulate general Approval; retain explicit existing admission and fixed review paths"
+    }
+  ],
+  "explicitUnfinished": [
+    "PF17.2 semantic dimension interpretation",
+    "PF17.3 multi-target change-direction workbench",
+    "PF17.5 CreativeLesson",
+    "General external Approval product",
+    "Skill Invocation creative-decision source declaration",
+    "Story world chronology"
+  ],
+  "validation": {
+    "kind": "static-read-and-hash-only",
+    "testsExecuted": [],
+    "behavioralClaims": "Code-inspected existing capability; this audit does not claim new execution proof"
+  }
+}

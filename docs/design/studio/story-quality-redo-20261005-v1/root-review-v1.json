@@ -1,0 +1,17 @@
+{
+  "reviewer": "Root",
+  "source": "explicit parent approval message",
+  "image": {
+    "path": "design/story-quality-redo-20261005-v1/controls-v1.original.png",
+    "sha256": "3f80aa553da5443853844c4ed0806baba2a153f94615a0799a87d2fa6d7abd76"
+  },
+  "approved": true,
+  "constraints": [
+    "Six actual groups; dynamic actual target name; contain full original image",
+    "Read-only confirmation reason; changing reason invalidates prepared request",
+    "Unchecked confirmation; unknown only queries original record",
+    "Single reason form or confirmation, fixed visible footer",
+    "Original successful Run and image retained, no automatic dispatch",
+    "Original budget caps only; no invented remaining balance"
+  ]
+}

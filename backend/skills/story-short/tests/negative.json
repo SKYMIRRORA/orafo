@@ -1,0 +1,134 @@
+{
+  "schema": "schemas/input-v1.json",
+  "valid": [],
+  "invalid": [
+    {
+      "schemaVersion": 1,
+      "brief": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "revision": 1,
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "start": {
+        "kind": "idea",
+        "text": "纸船顺着雨水抵达家门。"
+      },
+      "targetDurationSeconds": 20,
+      "maxShots": 0,
+      "language": "中文",
+      "aspectRatio": "16:9",
+      "voicePlan": "narration",
+      "deliverables": [
+        "video",
+        "subtitles",
+        "source-project",
+        "cover"
+      ],
+      "budget": {
+        "maxSteps": 20,
+        "maxImages": 5,
+        "maxVideos": 4,
+        "maxAudio": 8,
+        "maxOutputTokens": 8192,
+        "maxDurationSeconds": 3600
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "brief": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "revision": 1,
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "start": {
+        "kind": "idea",
+        "text": "纸船顺着雨水抵达家门。"
+      },
+      "targetDurationSeconds": 20,
+      "maxShots": 37,
+      "language": "中文",
+      "aspectRatio": "16:9",
+      "voicePlan": "narration",
+      "deliverables": [
+        "video",
+        "subtitles",
+        "source-project",
+        "cover"
+      ],
+      "budget": {
+        "maxSteps": 20,
+        "maxImages": 5,
+        "maxVideos": 4,
+        "maxAudio": 8,
+        "maxOutputTokens": 8192,
+        "maxDurationSeconds": 3600
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "brief": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "revision": 1,
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "start": {
+        "kind": "idea",
+        "text": ""
+      },
+      "targetDurationSeconds": 20,
+      "maxShots": 4,
+      "language": "中文",
+      "aspectRatio": "16:9",
+      "voicePlan": "narration",
+      "deliverables": [
+        "video",
+        "subtitles",
+        "source-project",
+        "cover"
+      ],
+      "budget": {
+        "maxSteps": 20,
+        "maxImages": 5,
+        "maxVideos": 4,
+        "maxAudio": 8,
+        "maxOutputTokens": 8192,
+        "maxDurationSeconds": 3600
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "brief": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "revision": 1,
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "start": {
+        "kind": "existing-script",
+        "source": {
+          "kind": "saved-script",
+          "scriptDocumentId": "00000000-0000-4000-8000-000000000001",
+          "scriptRevision": 0
+        }
+      },
+      "targetDurationSeconds": 20,
+      "maxShots": 4,
+      "language": "中文",
+      "aspectRatio": "16:9",
+      "voicePlan": "narration",
+      "deliverables": [
+        "video",
+        "subtitles",
+        "source-project",
+        "cover"
+      ],
+      "budget": {
+        "maxSteps": 20,
+        "maxImages": 5,
+        "maxVideos": 4,
+        "maxAudio": 8,
+        "maxOutputTokens": 8192,
+        "maxDurationSeconds": 3600
+      }
+    }
+  ]
+}

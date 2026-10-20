@@ -1,0 +1,78 @@
+{
+  "checkedAt": "2026-09-22T05:56:00.474Z",
+  "frozen": "evidence/asset-delivery-use-ui-frozen-2026-09-22T05-49-26-091Z/frozen-files.json",
+  "rows": [
+    {
+      "path": "studio/src/AssetUseStudio.tsx",
+      "mtimeUtc": "2026-09-22T05:17:10.558Z",
+      "sha256": "817dc16c2c36625ed48ace830739b887a4acc304aa73b55e7ef8549428083cff",
+      "matchesFrozen": true
+    },
+    {
+      "path": "studio/src/AssetUseEditor.tsx",
+      "mtimeUtc": "2026-09-22T04:14:38.175Z",
+      "sha256": "fe5bcabd098b129c4ce7f49892675d65bc76f7a3994cce2b32698adac5a68a8f",
+      "matchesFrozen": true
+    },
+    {
+      "path": "studio/src/assetUseDraft.ts",
+      "mtimeUtc": "2026-09-22T03:12:26.441Z",
+      "sha256": "86c19a6760e47c8ffa5bf58589b7ebf907035be40ee7ce4168a044c726227873",
+      "matchesFrozen": true
+    },
+    {
+      "path": "studio/src/assetUseDraft.test.ts",
+      "mtimeUtc": "2026-09-22T03:30:08.652Z",
+      "sha256": "dc8fa52d5ea4fa8d7e231e2a923a63732f894398b3da5fe6b86462e5059e812d",
+      "matchesFrozen": true
+    },
+    {
+      "path": "studio/src/asset-use-studio.css",
+      "mtimeUtc": "2026-09-22T04:25:21.289Z",
+      "sha256": "f2226868079104b01d04ab60d4dc9c09a02a899c5ceaa4b8ebf70046ad8876ce",
+      "matchesFrozen": true
+    },
+    {
+      "path": "studio/src/AssetsStudio.tsx",
+      "mtimeUtc": "2026-09-22T04:05:35.261Z",
+      "sha256": "6a68cbe96a5d8e8cfee0cb8b4d80856697ce493dd58d5b543c9235d704e05d23",
+      "matchesFrozen": true
+    },
+    {
+      "path": "studio/src/DeliveryStudio.tsx",
+      "mtimeUtc": "2026-09-22T05:45:23.913Z",
+      "sha256": "a3f4eb1ba1722907ec8d8dc97cf5838ad51b3983f21099c50a796a7a0f506b05",
+      "matchesFrozen": true
+    },
+    {
+      "path": "studio/src/DeliveryUseCheck.tsx",
+      "mtimeUtc": "2026-09-22T05:38:30.564Z",
+      "sha256": "baf5cc87cba4c4e08178b168d1c858aa48849b899c4c1891dd75927852ef352e",
+      "matchesFrozen": true
+    },
+    {
+      "path": "studio/src/delivery-studio.css",
+      "mtimeUtc": "2026-09-22T05:45:23.914Z",
+      "sha256": "e4eb02bc2a90a3a97df216ae10665463666ac285d8647d73d6c6a813b9643b1c",
+      "matchesFrozen": true
+    },
+    {
+      "path": "studio/src/delivery-use-check.css",
+      "mtimeUtc": "2026-09-22T05:21:26.516Z",
+      "sha256": "674804b43f11a10a517e61f922f75cfe22e4aa8948e8c558d98cc40bafefdaa8",
+      "matchesFrozen": true
+    }
+  ],
+  "recentSourceFiles": [
+    {
+      "path": "studio/src/DeliveryStudio.tsx",
+      "mtimeUtc": "2026-09-22T05:45:23.913Z"
+    },
+    {
+      "path": "studio/src/delivery-studio.css",
+      "mtimeUtc": "2026-09-22T05:45:23.914Z"
+    }
+  ],
+  "conclusion": "Latest owned product edit at 05:45:23Z inserted hooks into DeliveryStudio (Fast Refresh can reset/re-run scope effects). No owned product change at 05:47Z. The local-draft restoration notice is emitted only by the key-scoped initialization effect. Source close/save paths preserve fixed tab. HMR is plausible but not proven without browser event history or compiled reproduction.",
+  "deferredDetail": "Embedded AssetUseStudio receives branchName=doc.project.branchId; exact identity is true but label is UUID. Follow-up should accept actual branch display name from caller without weakening identity; no frozen code changed."
+}

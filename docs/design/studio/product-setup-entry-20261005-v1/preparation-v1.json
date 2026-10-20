@@ -1,0 +1,10 @@
+{
+  "base": {
+    "path": "rebuild\\.local\\frontend-build-narrative-film-candidate-v42",
+    "sha256": "d01bad95fe5caf1bd8bb4fddab48d65ca9b3da02a513469ceb5ee5ff5b15a7a1"
+  },
+  "work": "rebuild\\.local\\frontend-work-product-setup-entry-20261005-v1",
+  "sourceFiles": 1684,
+  "design": "rebuild\\design\\product-setup-entry-20261005-v1",
+  "productionChanges": 0
+}

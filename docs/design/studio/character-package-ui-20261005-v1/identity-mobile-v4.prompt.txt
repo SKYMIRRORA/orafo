@@ -1,0 +1,1 @@
+Remove ONLY the '13/200' text at bottom-right inside the identity textarea. There is no character counter in this design. Preserve every other pixel, text, artwork, large touch controls and unchecked confirmation. Do not change any other area.

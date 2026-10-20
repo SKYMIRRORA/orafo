@@ -1,0 +1,9 @@
+Use case: ui-mockup
+Edit target: supplied pronunciation mobile v1.
+Make a corrected mobile v2 in a genuinely narrow 390px logical viewport (render crisp at 3x), portrait long screenshot. Preserve ORAFO white/navy/teal styling and every original/source/sent-text semantic boundary. Change ALL label/value rows into stacked blocks: label on its own line ABOVE the value; no mini two-column table anywhere, including term details and affected cards. Use generous minimum 16px logical body type and 44px tap targets. Only ONE full affected sentence card need be shown, with "下一句：ORAFO 陪你继续创作。" neutral summary below; do not invent a navigation button. Tall scrollable screenshot acceptable.
+Top model name qwen3-tts-flash on its own row, capability badge below, explanatory note on next line.
+Term detail: "匹配原文" above "ORAFO"; "读音说明 · 不发送给模型" above "本项目品牌名读作欧拉佛。"; "实际替换文字" above "欧拉佛".
+Affected card "01 · 句段 8a21" then pending badge; label "原文 · 文字修订 1" above full "欢迎来到 ORAFO。"; label "实际送读" above full "欢迎来到 欧拉佛。"; tiny provenance can wrap. EMPTY checkbox "已核对本句实际送读文本".
+Neutral bottom copy change to "未命中句不受词条变更影响。" (do not assert audio exists).
+Footer all stacked, "已选 0 句" then full-width DISABLED button "确认所选送读文本", below helper in two or three normal readable lines "只保存输入，不调用模型。之后回到逐句配音制作与试听。".
+No horizontal footers, hidden text, tiny text, clipped elements, fakewaveform, automaticadopt, or inventedcontrols. This must be practical 390px mobile UI, not tablet compressed.

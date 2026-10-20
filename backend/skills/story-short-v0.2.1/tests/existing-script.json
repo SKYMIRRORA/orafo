@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "kind": "declarative-checklist",
+  "rules": [
+    "保留 saved-script 来源 union",
+    "不生成虚构 outline ID"
+  ],
+  "actualEvidenceRequired": true
+}

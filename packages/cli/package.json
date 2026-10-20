@@ -1,0 +1,34 @@
+{
+  "name": "@orafo/cli",
+  "version": "0.4.0",
+  "description": "ORAFO platform CLI for people and AI agents",
+  "type": "module",
+  "bin": {
+    "orafo": "./bin/orafo.mjs"
+  },
+  "exports": {
+    ".": "./src/client.mjs",
+    "./catalog": "./src/catalog.mjs",
+    "./workflows": "./src/workflows.mjs",
+    "./contracts": "./src/contracts.mjs",
+    "./commands": "./src/commands.mjs",
+    "./mcp": "./src/mcp.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "agent-instructions.md"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "kind": "context-compaction-ui-design-completion",
+  "status": "awaiting-root-mobile-and-states-image-review",
+  "assets": [
+    {
+      "asset": "mock-mobile-v2/original.png",
+      "prompt": "prompt-mobile-v2.txt",
+      "source": "mock-mobile-v1/original.png",
+      "generatedPath": "C:/Users/qianye/.codex/generated_images/01a10839-5b54-7110-8211-5ee06f94a277/exec-e568bd46-6220-4724-a971-d3d02baeaa7e.png",
+      "assetSha256": "56800f672903a63ccf257f0ed5a4a7814111c28f656ecffe43583e373994f19a",
+      "promptSha256": "91565b9bc011737adee1c76da164d53399a9e2607c40bec1cd5be27669d1955e",
+      "mode": "built-in-imagegen"
+    },
+    {
+      "asset": "mock-states-v1/original.png",
+      "prompt": "prompt-states-v1.txt",
+      "generatedPath": "C:/Users/qianye/.codex/generated_images/01a10839-5b54-7110-8211-5ee06f94a277/exec-96add2fc-b75f-43b2-992d-c8cc5db33aad.png",
+      "assetSha256": "7cbf8cee36ded7303574db6bc674ea585b6c8253004a557a4c7e15df85a8f133",
+      "promptSha256": "612809d95d658e937784043989acd7f2f2ba0681dbb95afcf3afdad4c9d83521",
+      "mode": "built-in-imagegen"
+    },
+    {
+      "asset": "mock-states-v2/original.png",
+      "prompt": "prompt-states-v2.txt",
+      "source": "mock-states-v1/original.png",
+      "generatedPath": "C:/Users/qianye/.codex/generated_images/01a10839-5b54-7110-8211-5ee06f94a277/exec-f3ffd81c-e6ff-4855-810e-a17ec9089ad5.png",
+      "assetSha256": "a2548d242578215f8eb0ab69cd379172924213cb86c386138ea454e024af156e",
+      "promptSha256": "c7814fb02a4e9bc36dafc4ed6c2e84f526c203830132125d319d976d87e7e1c9",
+      "mode": "built-in-imagegen"
+    }
+  ],
+  "finalSelections": [
+    "mock-desktop-v2/original.png",
+    "mock-mobile-v2/original.png",
+    "mock-states-v2/original.png"
+  ],
+  "contract": {
+    "path": "contract-v1.md",
+    "sha256": "0baeb5046e872400cd11a924d30cecc03c2a56aaec8236e6f30db28b3d525045"
+  },
+  "implementationNotes": {
+    "path": "implementation-notes-ui-v1.md",
+    "sha256": "39dc073bcee1e4075a6bd37868c21420d36310b7f04a46f01538c2db35d1d5f7"
+  },
+  "builtInImageCalls": 3,
+  "productionFilesChanged": 0,
+  "servicesChanged": 0,
+  "browserVerified": false,
+  "rootApproval": false
+}

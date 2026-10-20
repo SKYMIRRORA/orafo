@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "status": "READY_FOR_ROOT_IMAGE_AND_CONTRACT_REVIEW",
+  "images": [
+    {
+      "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\design\\story-method-history-next-20261005-v1\\history-controls-v2.png",
+      "sha256": "715e5892cdeec098bfbe7871e162a2a60e3cc1e338c3f233eb5a26f0b6794aca",
+      "bytes": 1515291
+    },
+    {
+      "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\design\\story-method-history-next-20261005-v1\\ending-states-v1.png",
+      "sha256": "1dea1dd92f0f285dc6ffdf95261d388780d4508901c4606f78461b0318ebb2a3",
+      "bytes": 1515443
+    }
+  ],
+  "contract": {
+    "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\design\\story-method-history-next-20261005-v1\\contract-v1.md",
+    "sha256": "2e17cf9bd62b000f2f5933e75730c55d29d6154660db181941636e2dd1e01faf",
+    "bytes": 8590
+  },
+  "selfReview": {
+    "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\design\\story-method-history-next-20261005-v1\\self-review-v1.json",
+    "sha256": "14fad0177e61923cf607dbc8155dced645b4df621c8876a665e9ea53d4510f3e",
+    "bytes": 3132
+  },
+  "prompts": {
+    "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\design\\story-method-history-next-20261005-v1\\prompts-v1.json",
+    "sha256": "ae9efec2a8dbfb6bdf12b27e665c35b5e38fe62faaa9b431f91a30db7351c040",
+    "bytes": 7027
+  },
+  "scope": [
+    "server-side paged Story history",
+    "same-actor cross-device recovery through original proofs",
+    "actual parent ending with known settlement",
+    "durable blank-new-film navigation"
+  ],
+  "implementationStarted": false
+}

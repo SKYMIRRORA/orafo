@@ -1,0 +1,9 @@
+Use case: ui-mockup. Create a Chinese ORAFO design state board at1536x1024, four equally sized separate panels in a2x2 grid. Title “项目总览 · 缺项、待提供与恢复状态”. Subtitle “四个独立示例；全部数据以服务端实际记录为准”. Same white/palebluegray/navy/teal with amberalerts, readable16px text, thinborders,44pxbuttons,no photos,no charts,no percentage.
+
+A upperleft heading “尚未开始 · 草稿”. Rows “负责人 未分配” / “截止日期 未设置” / “简报 尚无交付要求”. Plaininfo “先明确安排和目标；模板占位不代表已开始制作。” buttons “编辑项目安排” “打开简报”. Disabledtealbutton “开始制作” with helper “请先指定仍有编辑权限的负责人”. Text “不会自动创建或提交模型任务”.
+
+B upperright heading “文件已备妥，待提供”. Currentstagebadge “待审核” and substatus “本轮审核已通过”. Fixedcard “D2 · 主方案 · 简报8”, “6个文件已固定；审核范围为此固定版本”. Info “成包、下载和审核通过均不代表已提供给接收对象。” buttonsteal “记录已提供” and outline “查看固定包”. No green delivery successbadge; no recipientconfirmation.
+
+C lowerleft heading “项目安排已被另一位成员修改”. Amberalert “本页输入仍在；查看最新不会自动覆盖输入或更换提交基线。” Threecolumn smalltable field/current saved/localinput: “负责人 / 周澄 / 林予”; “截止日期 / 2026-09-20 / 2026-09-22”. Under table uncheckedcheckbox “我已核对最新安排与本页输入”. Buttons “读取最新安排” outline and disabled “按已核对版本保存”. No auto-merge reassurance or persisted-draftclaim.
+
+D lowerright heading “访问与网络 · 独立提示示例”. Three clearly separated minirows notshownasonecombinedstate. Row1 label“只读成员” text“可以查看安排与固定记录；没有更改权限。” button“查看项目历史”, no savebutton. Row2 label“离线” text“当前仅显示已读取资料；联网后再保存安排。” disabled“保存安排”. Row3 label“原提交结果未知” text“保留原命令身份；查询回执不重复提交。” outlinedbutton“核验原提交”. Make unknownbuttonlivesinitsownonlineexample; no spinnerclaimingbackgroundwork. Keep alltextfits, norepeatedblank filler.

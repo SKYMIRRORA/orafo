@@ -1,0 +1,13 @@
+Use case: ui-mockup. One mobile ORAFO modal/sheet application viewport at390px (highresolution780x1688), no device frame or outer decoration. Exact title "新增声线配置" with back/close. Supplied image is visual style reference only. Form for immutable voice configuration; white background, darktealprimary, lightgrayreadonlyfields, readable Chinese.
+Small context "旁白 / 逐句配音" and plain info "创建新版本后，已有句段仍保留原声线。选择新版本只影响明确修改的句段。"
+Form fields in one column:
+"声音角色名称" editable text "旁白"
+"供应商" readonly "DashScope"
+"模型名称" readonly "qwen3-tts-flash"
+"声线标识" editable "Cherry" with explanation "使用当前供应商支持的声线标识，制作前核验；不按同名跨供应商替换。"
+"语言" dropdown "中文"
+Plain summary block "将建立：旁白 · 声线配置 v2"; subtext "保存固定配置，不会调用模型或自动重新配音。"
+A subtle limitation block "当前适配仅支持文字、声线和语言。情绪、重音、发音词典、生成语速未开放。"
+A final note "模型别名可能由供应商更新；此处固定配置版本，不承诺供应商模型权重不变。"
+Sticky bottom two44px buttons "取消" secondary and "保存新版本" primary fully withinsafearea.
+No voice-cloning upload, no portraits, no fake audition button before a actual Run, no key inputs, no count500, no sliders. A small top tag "设计示例". Respect smallscreen readability and leave visualbreathingroom.

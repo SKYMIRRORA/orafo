@@ -1,0 +1,8 @@
+Edit this supplied desktop design mockup, preserve its polished charcoal/mint central media review layout, typography, exact chosen usage, source/program labels, three transcript sentences and large interview monitor. Fix only the following reviewed semantic/UI issues, do not invent new workflow:
+1. In the proposed cut at00:24–00:26 replace "已删除 2.00秒" with "拟删除 2.00秒". All this screen is a pre-submit draft; no already-applied language.
+2. Remove the picture-in-picture image inside the interview monitor. B-roll is an independent timeline clip, not a newly applied PIP effect. Keep the interview frame unchanged otherwise.
+3. The separate purple audio row should read "环境底音（非对白，保持原时间）", not "现场收音" which could misleadingly preserve the sentence being cut. Preserve its intact20–32timebar.
+4. Replace invented navigation items in the left tool rail with a plain narrow margin; keep the top "返回时间线". Do not add transitions, markers or unrelated new tools.
+5. Make timeline horizontal tick spacing mathematically uniform from00:20to00:32. Cut24–26 occupies2/12 ofwidth; left20–24 occupies4/12; right26–32occupies6/12. The B-roll bar isexactly23–28and says"保持原时间 00:23–00:28". Keep gap mode selected and no shortened timeline.
+6. Preserve large44px controls and bottom in-flow action "预览剪辑影响". Everything remains visibly a draft. Do not add fake date, duration, output availability, new status or marketing.
+This is only a design mockup, not real UI evidence. Return the full clean corrected screen.

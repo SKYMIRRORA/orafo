@@ -1,0 +1,15 @@
+Use case: ui-mockup. Asset type: high fidelity implementable ORAFO desktop screenplay file import and export control design, 1440x1000 viewport, no browser chrome.
+Match existing ORAFO calm white, soft warm gray, navy text, subdued teal primary buttons. Chinese text, realistic readable UI, 12px borders, orderly typography. This is one working desktop screen inside existing ScriptStudio, not a new top-level application. Top slim bar "ORAFO / 剧本工作台", title "河岸交接 · 剧本", right "返回剧本". Large content header "导入文稿", subtitle "先核对原文与分块，再明确保存位置。".
+File card at top with document icon and "河岸交接.fountain", "UTF-8 · 含 BOM · 186 B", green neutral tick only meaning "文件可读取", secondary "重新选择". Limit helper "TXT / Fountain · 最多 1,000,000 字节；确认后保存完整原件". File sizes are examples, do not label percentage progress. No cloud-success before submit.
+Two central columns: left titled "原文预览", small "原文件的换行与符号保留"; monospace source
+".EXT. 河岸 - 清晨"
+blank
+"@阿岚"
+"(轻声)"
+"天亮前回来。"
+blank
+"# 未分类备注"
+Right titled "保守分块预览", 5 cards with type labels and content: 场次 "外景 · 河岸 · 清晨"; 人物 "阿岚"; 括注 "(轻声)"; 对白 "天亮前回来。"; 原文 · 暂不分类 "# 未分类备注". amber inline note "1 块保留为原文，请在建立后核对。". This is parsing preview, not AI invented facts. Do not claim zero differences.
+Below columns a wide scope panel "保存位置", a checked radio option "新建独立剧本", name field "河岸交接 · 导入稿", explanatory actual condition "当前剧本已有结构与覆盖依据。导入后另建剧本；现有块、镜头关联和人工确认保持原状。". No enabled replace-current option. Explicit checkbox "我已核对预览与保存位置". Bottom footer secondary "取消导入", primary "保存原件并建立新剧本". No automatic import on file select.
+Right aligned compact export button near header "导出…" and a SMALL inset open export menu at far top right: "下载原文件 · 字节不变"; "导出当前纯文本"; "预览当前 Fountain". Caption "当前稿导出不携带内部 ID、角色绑定或镜头覆盖". Ensure menu does not obscure preview or pretend raw file original exists until actual import; menu is labelled "导出菜单示例 · 独立控件". This inset should be clearly separate from import action scope.
+Do not put B/I text formatting, model generation, FDX support, bulk parse or collaboration avatars. No code UUIDs in user flow. Professional polished actionable UI, no device mockup or decorative photos.

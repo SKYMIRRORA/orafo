@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "state": "rejected",
+  "reviewer": "/root",
+  "image": "mock-v1.png",
+  "layoutFindings": "Desktop history rows and mobile controls are legible, consistent with the existing dark teal studio, and keep primary actions clear.",
+  "rejectionReasons": [
+    "The local draft summary invents a video clip for an audio/text workflow.",
+    "The selected record's branch is mislabeled as its output title.",
+    "Extra publication/team navigation is unrelated to the existing full-screen method dialog."
+  ],
+  "nextRevision": "Preserve the history and switch layouts, remove invented draft facts and extraneous navigation, use the actual project/branch/source labels as schematic placeholders.",
+  "implementationStarted": false
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "reviewedBy": "/root",
+  "status": "APPROVED_IMPLEMENTATION_BOUNDARIES_AWAITING_STORY_FORMAL_PARENT_AND_TYPED_WIRE",
+  "input": {
+    "path": "design/narrative-first-film-next-v2/contract-addendum-v1.md",
+    "sha256": "6edffbae17b5919086dbf03eac2afb3da1e5388cba805303cad22e61a496e79f"
+  },
+  "approved": [
+    "One strictly typed film.step.apply operation reuses the original Command transaction, authorization, lease and idempotency boundaries.",
+    "Film commands are manual by command type, independent of auxiliary draft integrity. Recovery reads the original full semantic receipt before any explicit same-identity retry.",
+    "Data owns a shared source resolver. Harness freezes that same authoritative source and reuses the original Run/outbox/Temporal execution, without another scheduler.",
+    "Use the lowest renderer version that implements the real timeline features; require image motion only when using V5.",
+    "Support selected 1–36 shots; four shots and 15–30 seconds constrain the acceptance example only.",
+    "Each existing component must dispatch through its bounded film adapter inside the new flow; merely wrapping legacy auto-replay controls is insufficient."
+  ],
+  "implementationConstraints": [
+    "Freeze actual OpenAPI/DTS request, preview, receipt and Run admission discriminated unions and wire examples before connecting frontend dispatch.",
+    "Durable rejection is saved only for explicitly typed, transactionally established failures; permission, transport, database and unknown outcomes remain errors/unknown.",
+    "Operations that intentionally mutate their selected script or speech source must validate the preimage and expose the resulting revision; context can be reread after acceptance without rewriting prior frozen Run input.",
+    "Auxiliary object generation must have an explicit owned entity ID and revision in its operation or generation union; it cannot be authorized only by a null shot selection.",
+    "Scope and before/after resources must cover every companion record of the reused primitive, including generated captions and speech revisions.",
+    "Do not implement general command forwarding, global primitive recovery changes or automatic adoption/clip insertion.",
+    "Normal user flows use the approved plain-language designs, not these internal protocol terms."
+  ],
+  "formalParent": null,
+  "productImplementationStarted": false,
+  "wholeProductComplete": false
+}

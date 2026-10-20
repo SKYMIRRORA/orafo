@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "image": "consistency-review-desktop-v3.png",
+  "generator": "built-in image_gen",
+  "reviewer": "root",
+  "actualVisualReview": true,
+  "status": "DESKTOP_REVIEW_LAYOUT_APPROVED_WITH_CONTRACT_CONSTRAINTS",
+  "priorIterations": [
+    "v1 had visibly preselected pass segments and an invented textarea count; rejected",
+    "v2 corrected those but accidentally removed the previously reviewed front state and current-side selection; rejected",
+    "v3 restores independent navigation and completed-slot state while keeping current review unanswered"
+  ],
+  "implementationConstraints": [
+    "Use existing ORAFO global navigation; decorative generated toolbar and account entries do not add routes",
+    "Render only actual project images, selected baseline and human review receipts",
+    "Known visible identity traits, body and intended view/direction cannot pass via not-observable",
+    "Conditional reason required for genuinely unobservable checks; identity facts remain as originally recorded",
+    "Each review is bound to the exact identity/baseline/slot/generation/image bytes; no inherited checkbox",
+    "All counts and button states derive from actual stage and package contract",
+    "Mobile and actual-browser contrast/targets still need separate validation"
+  ],
+  "featureImplemented": false
+}

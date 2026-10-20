@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "status": "AWAITING_ROOT_IMAGE_REVIEW",
+  "parentFrontend": {
+    "files": 1288,
+    "manifestSHA256": "f2bda7a490b485f180302a37baea7335550c06edaaaee272129a44035e38d096"
+  },
+  "backend": {
+    "files": 713,
+    "manifestSHA256": "b121f839d21376519bff0cbd6a0143dd28903f9f9d51689a886a92ce59a19823",
+    "mergedContractNote": "G01+G05 combined DTS provided by B; G01 wire unchanged"
+  },
+  "images": [
+    {
+      "file": "desktop-inputs-v4.png",
+      "bytes": 1456830,
+      "sha256": "c5c322d06515c96e749f46d4fc7fb91a291559414e30a09bf51b70721b45dc77",
+      "width": 1586,
+      "height": 992,
+      "prompt": {
+        "file": "desktop-inputs-v4.prompt.txt",
+        "bytes": 764,
+        "sha256": "5cf5c3899c55678c913dde1f797be8929c30e75d0b4a342e441db77380b2c379"
+      }
+    },
+    {
+      "file": "desktop-studio-v3.png",
+      "bytes": 1653464,
+      "sha256": "b2a576fb2e83db37ec3853dc17a556fe654eff2ba4d60f1c7a76368a6bccaef6",
+      "width": 1586,
+      "height": 992,
+      "prompt": {
+        "file": "desktop-studio-v3.prompt.txt",
+        "bytes": 715,
+        "sha256": "cf6c05ca578a246547e3c04be2c0da275634de55f6c81059b85b889a0c4cf75e"
+      }
+    },
+    {
+      "file": "mobile-studio-v2.png",
+      "bytes": 1472724,
+      "sha256": "d7e00469b43d57c5eb151cb6cfe546def47d4c301859ee23d01ef4d81db74ded",
+      "width": 853,
+      "height": 1844,
+      "prompt": {
+        "file": "mobile-studio-v2.prompt.txt",
+        "bytes": 1143,
+        "sha256": "894c8f6590c25677404db81b96e80c3aa6c98a2830769e44cf4a2d910b061875"
+      }
+    },
+    {
+      "file": "recovery-states-v4.png",
+      "bytes": 1604597,
+      "sha256": "e04639355e228ddc849757f103ed67aa488c757997b19d82a7d7fc810ab1811c",
+      "width": 1604,
+      "height": 980,
+      "prompt": {
+        "file": "recovery-states-v4.prompt.txt",
+        "bytes": 368,
+        "sha256": "483abd7b587e2841b6caf776c5a8c186380a9aebb9eb6982e0440a37e4c0aac4"
+      }
+    },
+    {
+      "file": "preview-results-v2.png",
+      "bytes": 1452642,
+      "sha256": "8a9e705c07e074d4ec237f394193ccd41e4dd220924fcaff5edafe5c56e371c9",
+      "width": 1681,
+      "height": 936,
+      "prompt": {
+        "file": "preview-results-v2.prompt.txt",
+        "bytes": 756,
+        "sha256": "6e5836c73fab6ce9c3d311848defc3f92bd3edf7fc7a0256d0457af3092b79a3"
+      }
+    },
+    {
+      "file": "controls-states-v3.png",
+      "bytes": 1750067,
+      "sha256": "b9a83b806f4b19db71683ff2cccc5803069ffb72c40f3c05f6f063ee8f2e3cc5",
+      "width": 1536,
+      "height": 1024,
+      "prompt": {
+        "file": "controls-states-v3.prompt.txt",
+        "bytes": 381,
+        "sha256": "ecd6c0bfcef93d8b094a6212f113e59596709543d27d2186d440a54c0cefeb4e"
+      }
+    }
+  ],
+  "supporting": [
+    {
+      "file": "scope-v1.md",
+      "bytes": 2438,
+      "sha256": "ab6d1ea6548eca9de719ede185394144e44773b845091fd134a1ed5701f26e56"
+    },
+    {
+      "file": "controls-and-states-v1.md",
+      "bytes": 8625,
+      "sha256": "a4ab254c644e02fa5936ae9701dc145158c52cd2ebd51caee62ec1429a63fae6"
+    },
+    {
+      "file": "self-review-v1.json",
+      "bytes": 2814,
+      "sha256": "bce0f6a7d2fa1c34842a5234d619063c03ee10384142d0c4311624803bf144bc"
+    },
+    {
+      "file": "generation-provenance-v1.json",
+      "bytes": 1603,
+      "sha256": "2ffacba469d8690f94f2277bc3aaed5dd6cd553c6594c1fd6f9596ff6746f384"
+    }
+  ],
+  "productCodeChanged": false,
+  "providerCalls": 0,
+  "servicesChanged": false
+}

@@ -1,0 +1,201 @@
+package harness
+
+import (
+	"context"
+	"errors"
+	"log/slog"
+	"unicode/utf8"
+
+	"orafo/internal/domain"
+	"orafo/internal/gateway"
+	"orafo/internal/pricelist"
+)
+
+type ProviderMeter interface {
+	AdmitProvider(ctx context.Context, workspace, action, slot string) error
+	EndProvider(ctx context.Context, workspace, action, slot string) error
+	ReserveProvider(ctx context.Context, workspace, operationID string, quote pricelist.Quote) error
+	FinishProvider(ctx context.Context, workspace, operationID, outcome string, actual int64) error
+}
+
+func (a *Activities) gateProvider(ctx context.Context, run Run, operation string, req gateway.Request) error {
+	if a.Meter == nil {
+		return nil
+	}
+	if !domain.ValidID(run.Scope.WorkspaceID) {
+		return &RuntimeError{Code: "PRICE_UNAVAILABLE", Message: "这次生成没有工作区账本，不会发给供应商"}
+	}
+	quote, err := QuoteProvider(a.Gateway, req)
+	if err != nil {
+		return meterFailure(err)
+	}
+	if err = a.Meter.AdmitProvider(ctx, run.Scope.WorkspaceID, "generation", operation); err != nil {
+		return meterFailure(err)
+	}
+	if err = a.Meter.ReserveProvider(ctx, run.Scope.WorkspaceID, operation, quote); err != nil {
+		_ = a.Meter.EndProvider(ctx, run.Scope.WorkspaceID, "generation", operation)
+		return meterFailure(err)
+	}
+	return nil
+}
+
+func (a *Activities) finishMeter(ctx context.Context, run Run, req gateway.Request, result gateway.Result, err error) {
+	if a.Meter == nil || !domain.ValidID(run.Scope.WorkspaceID) || req.OperationID == "" {
+		return
+	}
+	outcome := "held"
+	actual := int64(0)
+	if err != nil {
+		certainty := "unknown_outcome"
+		var ge *gateway.Error
+		if errors.As(err, &ge) && ge.Certainty != "" {
+			certainty = ge.Certainty
+		}
+		if certainty == "confirmed_failed" || certainty == "not_dispatched" {
+			outcome = "released"
+		}
+	} else {
+		outcome = "settled"
+		quote, quoteErr := QuoteProvider(a.Gateway, req)
+		actual = quote.Credits
+		if quoteErr == nil && req.Modality == "text" && result.UsageCertainty == "reported" {
+			again, againErr := pricelist.QuoteCall(pricelist.Call{Modality: "text", Model: quote.Model, InputTokens: result.InputTokens, OutputTokens: result.OutputTokens})
+			if againErr == nil && again.Credits < actual {
+				actual = again.Credits
+			}
+		}
+	}
+	if finishErr := a.Meter.FinishProvider(ctx, run.Scope.WorkspaceID, req.OperationID, outcome, actual); finishErr != nil {
+		slog.Error("provider credit finish failed", "operation", req.OperationID, "error", finishErr)
+	}
+	if endErr := a.Meter.EndProvider(ctx, run.Scope.WorkspaceID, "generation", req.OperationID); endErr != nil {
+		slog.Error("provider slot release failed", "operation", req.OperationID, "error", endErr)
+	}
+}
+
+func gateDenied(err error) error {
+	code, message := "GENERATION_NOT_ADMITTED", err.Error()
+	var re *RuntimeError
+	if errors.As(err, &re) {
+		if re.Code != "" {
+			code = re.Code
+		}
+		if re.Message != "" {
+			message = re.Message
+		}
+	}
+	return &gateway.Error{Code: code, Message: message, Certainty: "not_dispatched"}
+}
+
+func meterFailure(err error) error {
+	var de *domain.Error
+	if errors.As(err, &de) {
+		return &RuntimeError{Code: de.Code, Message: de.Message}
+	}
+	return err
+}
+
+func QuoteProvider(g *gateway.Gateway, req gateway.Request) (pricelist.Quote, error) {
+	if g == nil {
+		return pricelist.Quote{}, domain.E("price_unavailable", "生成通道还没有配置，不会发给供应商")
+	}
+	call := pricelist.Call{Modality: req.Modality}
+	switch req.Modality {
+	case "text":
+		call.Model = g.Text.Model
+		for _, message := range req.Messages {
+			call.InputTokens += utf8.RuneCountInString(message.Content) * 2
+			// Low-detail visual input is bounded and reserved explicitly; image
+			// descriptors and base64 size are not a token measurement. Actual
+			// reported usage may settle below this conservative estimate.
+			call.InputTokens += len(message.Images) * gateway.VisionImageTokenEstimate
+		}
+		call.OutputTokens = req.MaxOutputTokens
+		if call.OutputTokens < 1 {
+			call.OutputTokens = 1
+		}
+	case "image":
+		call.Images = 1
+		if req.ImageProvider != "" {
+			route, ok := g.OpenImageProvider(req.ImageProvider)
+			if !ok {
+				return pricelist.Quote{}, domain.E("price_unavailable", "这个图像模型还没有配置，不会发给供应商")
+			}
+			call.Model = route.Model
+			call.Width, call.Height = sizePair(req.Size)
+			if req.ImageReferences != nil {
+				call.InputImages = len(req.ImageReferences.Images)
+			}
+			break
+		}
+		if req.ImageEdit != nil {
+			call.Model = g.ImageEditModel
+			call.Width = req.ImageEdit.Width
+			call.Height = req.ImageEdit.Height
+			call.InputImages = 1
+		} else if req.ImageReferencePlan != nil || req.ImageReferences != nil {
+			call.Model = g.ImageEditModel
+			if req.ImageReferences != nil {
+				call.InputImages = len(req.ImageReferences.Images)
+			}
+			call.Width, call.Height = sizePair(req.Size)
+		} else {
+			call.Model = g.Image.Model
+			if req.Count > 0 {
+				call.Images = req.Count
+			}
+		}
+	case "speech":
+		call.Model = g.Speech.Model
+		if req.Speech != nil {
+			if req.Speech.Model != "" {
+				call.Model = req.Speech.Model
+			}
+			call.Characters = utf8.RuneCountInString(req.Speech.Text)
+		}
+	case "video":
+		call.Model = g.Video.Model
+		if req.Video != nil {
+			model, modelErr := g.SelectedVideoModel(req)
+			if modelErr != nil {
+				return pricelist.Quote{}, domain.E("invalid_argument", "这个视频模型不在当前通道上。")
+			}
+			call.Model = model
+			call.DurationSeconds = req.Video.DurationSeconds
+			call.Resolution = req.Video.Resolution
+		}
+		if req.Reference != nil {
+			call.InputImages = 1
+		}
+	default:
+		return pricelist.Quote{}, domain.E("price_unavailable", "这个模型还没有公开单价，这次不会发给供应商")
+	}
+	return pricelist.QuoteCall(call)
+}
+
+func sizePair(size string) (int, int) {
+	w, h := 0, 0
+	sep := -1
+	for i := 0; i < len(size); i++ {
+		if size[i] == 'x' {
+			sep = i
+			break
+		}
+	}
+	if sep <= 0 || sep == len(size)-1 {
+		return 0, 0
+	}
+	for _, c := range size[:sep] {
+		if c < '0' || c > '9' {
+			return 0, 0
+		}
+		w = w*10 + int(c-'0')
+	}
+	for _, c := range size[sep+1:] {
+		if c < '0' || c > '9' {
+			return 0, 0
+		}
+		h = h*10 + int(c-'0')
+	}
+	return w, h
+}

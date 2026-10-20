@@ -1,0 +1,156 @@
+/* Keep the mask editor's fitted stage inside its own quiet viewing area. */
+.poster-repaint.canvas-surface {
+ isolation: isolate;
+ background: #141414;
+}
+.poster-repaint.canvas-surface[data-slot="dialog-content"] {
+ position: fixed;
+ inset: 0;
+ display: flex;
+ flex-direction: column;
+ width: 100vw;
+ height: 100dvh;
+ max-width: none !important;
+ max-height: none;
+ margin: 0;
+ padding: 0 !important;
+ gap: 0;
+ overflow: hidden;
+ border: 0 !important;
+ border-radius: 0 !important;
+ background: #141414 !important;
+ box-shadow: none !important;
+ animation: none !important;
+}
+.poster-repaint.canvas-surface .poster-repaint-bar {
+ display: flex;
+ flex-wrap: nowrap;
+ align-items: center;
+ justify-content: space-between;
+ gap: 24px;
+ min-height: 76px;
+ padding: 16px 28px;
+ background: #1c1c1c;
+ border-bottom: 1px solid #ffffff0f;
+}
+.poster-repaint.canvas-surface .poster-repaint-bar > div:first-child {
+ display: flex;
+ flex-direction: column;
+ align-items: flex-start;
+ gap: 4px;
+ width: auto;
+ min-width: 0;
+}
+.poster-repaint.canvas-surface .poster-repaint-bar strong {
+ color: #e8e8e8;
+ font-size: 16px;
+ font-weight: 550;
+ line-height: 1.5;
+}
+.poster-repaint.canvas-surface .poster-repaint-bar p {
+ color: #999;
+ font-size: 13px;
+ line-height: 1.5;
+ overflow-wrap: anywhere;
+}
+.poster-repaint.canvas-surface .poster-repaint-actions {
+ display: flex;
+ flex: 0 0 auto;
+ align-items: center;
+ justify-content: flex-end;
+ gap: 8px;
+ width: auto;
+}
+.poster-repaint.canvas-surface .poster-repaint-actions button {
+ min-height: 40px;
+ padding: 8px 16px;
+ border-radius: 8px;
+ line-height: 1.5;
+ white-space: nowrap;
+}
+.poster-repaint.canvas-surface .poster-repaint-actions button:disabled { cursor: default; opacity: .4; }
+.poster-repaint-feedback {
+ display: flex;
+ flex: 0 0 auto;
+ align-items: center;
+ gap: 10px;
+ max-height: 120px;
+ padding: 12px 28px;
+ overflow: auto;
+ border-bottom: 1px solid #ffffff0b;
+ background: #1c1c1c;
+ color: #aaa;
+ font-size: 13px;
+ line-height: 1.7;
+ overflow-wrap: anywhere;
+}
+.poster-repaint-feedback.is-error { color: #d7bcb5; background: #252120; }
+.poster-repaint-spinner {
+ display: inline-block;
+ flex: 0 0 16px;
+ width: 16px;
+ height: 16px;
+ border: 2px solid #ffffff20;
+ border-top-color: #c6c6c6;
+ border-radius: 50%;
+ animation: repaint-spin .8s linear infinite;
+}
+.poster-repaint-empty {
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ gap: 12px;
+ max-width: 320px;
+ padding: 24px;
+ color: #999;
+ text-align: center;
+}
+.poster-repaint-empty strong { color: #ccc; font-size: 15px; font-weight: 500; }
+.poster-repaint-empty p { margin: 0; font-size: 13px; line-height: 1.7; }
+.poster-repaint-viewport {
+ display: flex;
+ flex: 1 1 auto;
+ min-width: 0;
+ min-height: 0;
+ padding: 32px 40px;
+ overflow: hidden;
+ background: #111;
+}
+.poster-repaint.canvas-surface .poster-repaint-stage {
+ flex: 1 1 auto;
+ min-width: 0;
+ min-height: 0;
+ padding: 0;
+}
+.poster-repaint.canvas-surface .poster-repaint-frame {
+ box-shadow: 0 12px 36px #0004;
+ outline: 1px solid #ffffff0a;
+}
+.poster-repaint[aria-busy="true"] .poster-repaint-frame canvas { cursor: wait; }
+@media (max-width: 800px), (pointer: coarse) {
+ .poster-repaint.canvas-surface .poster-repaint-actions button { min-height: 44px; }
+ .poster-repaint-viewport { padding: 24px; }
+}
+@media (max-width: 600px) {
+ .poster-repaint.canvas-surface .poster-repaint-bar { gap: 12px; min-height: 72px; padding: 12px 16px; }
+ .poster-repaint.canvas-surface .poster-repaint-bar strong { font-size: 15px; }
+ .poster-repaint.canvas-surface .poster-repaint-bar p { font-size: 12px; }
+ .poster-repaint.canvas-surface .poster-repaint-actions { gap: 6px; }
+ .poster-repaint.canvas-surface .poster-repaint-actions button { padding: 8px 12px; }
+ .poster-repaint-feedback { padding: 11px 16px; }
+ .poster-repaint-viewport { padding: 16px; }
+}
+@media (max-width: 360px) {
+ .poster-repaint.canvas-surface .poster-repaint-bar { gap: 8px; padding-right: 12px; padding-left: 12px; }
+ .poster-repaint.canvas-surface .poster-repaint-bar > div:first-child { gap: 3px; }
+ .poster-repaint.canvas-surface .poster-repaint-actions button { padding-right: 10px; padding-left: 10px; }
+ .poster-repaint-viewport { padding: 12px; }
+}
+@media (max-height: 500px) and (min-width: 601px) {
+ .poster-repaint.canvas-surface .poster-repaint-bar { min-height: 60px; padding: 8px 20px; }
+ .poster-repaint.canvas-surface .poster-repaint-bar > div:first-child { flex-direction: row; align-items: baseline; gap: 12px; }
+ .poster-repaint-viewport { padding: 12px 20px; }
+ .poster-repaint-feedback { max-height: 80px; padding: 8px 20px; }
+}
+@keyframes repaint-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .poster-repaint-spinner { animation: none; } }

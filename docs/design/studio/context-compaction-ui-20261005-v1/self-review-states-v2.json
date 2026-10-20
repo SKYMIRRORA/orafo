@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "asset": "mock-states-v2/original.png",
+  "sha256": "a2548d242578215f8eb0ab69cd379172924213cb86c386138ea454e024af156e",
+  "status": "ready-for-root-review",
+  "reviewer": "context_ui_finish",
+  "findings": [],
+  "passed": [
+    "四个查询按钮已改为薄荷描边，告警与动作颜色区分。",
+    "无法缩减、材料变化、结果待核对、遗忘、读取失败、撤权六态均有明确文字。",
+    "没有自动重生成或重新压缩控件；仅查询语义清楚。",
+    "遗忘按钮禁用、身份最小保留；撤权不显示源内容。",
+    "保持六个互斥状态的设计板，不把多错误拼成实际任务状态。"
+  ],
+  "rootApproval": false,
+  "productionImplemented": false,
+  "browserVerified": false
+}

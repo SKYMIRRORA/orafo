@@ -1,0 +1,15 @@
+{
+  "status": "ACCEPTED_WITH_EXPLICIT_IMPLEMENTATION_CORRECTIONS",
+  "reviewedBy": "root",
+  "image": "recovery-v1.png",
+  "approvedForImplementation": true,
+  "corrections": [
+    "Remove generated false character counters; actual limits use contract UTF-8 bytes and exact field validators.",
+    "Local persistence failure disables side-effect submissions only; editing and copying remain usable.",
+    "No invented conflict details such as color grading; show actual server conflict reason and object only.",
+    "Current project added-one-shot copy is fictional design sample. Derive exact differences or show a neutral revision-changed message.",
+    "Use flat existing tokens, remove slogan and excessive decorative icons."
+  ],
+  "requiredRealChecks": ["focus invalid duration/scene", "copy retained user text", "server conflict identifies actual edited/referenced objects", "390px stacked recovery actions with minimum44px targets"],
+  "productImplemented": false
+}

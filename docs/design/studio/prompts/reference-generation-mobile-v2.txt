@@ -1,0 +1,7 @@
+Use case: ui-mockup
+Edit target: reference-generation-mobile-v1.png.
+Retain the ORAFO mobile form's design, typography, source-change comparison, all original/current version labels, filled draft, model, duration, resolution, read-only ratio, candidate note and disabled submit state. Make these precise corrections only:
+1. Delete '23 / 500' from the textarea entirely, leaving no counter. It is an invented limit and must not appear.
+2. Replace the sentence under ratio with exact text “使用完整原图，画幅跟随首帧。” Do not claim strict preservation of generated pixels.
+3. Frame only the mobile app viewport: remove the extra wide outer side gutters surrounding the central mobile column. Keep a normal 16 CSS px content gutter within a 390 CSS px app viewport, render at high resolution. The full app viewport should be tall and narrow and have no phone bezel. Do not squash controls, make any text smaller, change the two thumbnail columns, or cut off the footer.
+No new controls, numeric limits, result previews, success checks or provider retry buttons. Output one full corrected mobile screenshot.

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "status": "APPROVED_FOR_IMPLEMENTATION",
+  "reviewedBy": "/root",
+  "images": [
+    {
+      "path": "design/memory-scope-ui-20261005-v1/scope-desktop-v1.png",
+      "sha256": "1cce41c9fa877609d6f9fbd2f92e77983297d6b1a353aed6adbb512f93d8f1f6"
+    },
+    {
+      "path": "design/memory-scope-ui-20261005-v1/retrieval-desktop-v1.png",
+      "sha256": "7cc9d13869e7157470cb9651cbaae380e048059494fb2e02cf50f8cfe19e205e"
+    },
+    {
+      "path": "design/memory-scope-ui-20261005-v1/controls-mobile-v1.png",
+      "sha256": "c6ca38939a9194db3d70c1dfbac1625bb5db894dc9396e2a23da5a8717d54481"
+    }
+  ],
+  "method": "Built-in imagegen; all three outputs visually reviewed before implementation",
+  "approved": [
+    "Three-column scope editor and separate retrieval view",
+    "Compact mobile tabs and 44px minimum controls",
+    "Explicit domain source resolution and read-only source content",
+    "Unknown saves remain recoverable by GET, without automatic PATCH replay",
+    "Manual retrieval never labeled as actual model consumption"
+  ],
+  "implementationCorrections": [
+    "Query budget maxCharacters is TOTAL selected content characters, not per-entry; the third controls image corrects the second image label.",
+    "No fictional thumbnail assets or data in actual list.",
+    "Optional confirmation starts unchecked; figure checkbox appearance is illustrative.",
+    "A result may be blocked by stale mandatory source; do not combine ready badge and blocked badge in the same actual state.",
+    "Plain type and evidence labels; unresolved IDs remain labeled unavailable instead of name guessing."
+  ],
+  "wholeProductComplete": false
+}

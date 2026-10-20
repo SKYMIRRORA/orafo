@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Static design evidence only; no runtime verification",
+  "capturedAtUtc": "2026-10-18T06:22:02.4090010Z",
+  "workspace": "orafo",
+  "gitHead": "351fdd6cbe7aa66242f44395f181c09d7bb981d3",
+  "currentScope": "Local single user; R1 through R6 ordering unchanged",
+  "cliBaseline": {
+    "operations": 560,
+    "missingFullContracts": 48,
+    "stdioTools": 5,
+    "declaredVersion": "0.2.0",
+    "source": "docs/design/2026-10-18-cli-audit.md"
+  },
+  "files": [
+    {
+      "path": "backend/internal/harness/types.go",
+      "sha256": "7807ab9778b4ef5baeb463103dbdc3c206d16414483dcc791b8ac3ea2603cf4e",
+      "bytes": 10478,
+      "lastWriteUtc": "2026-10-18T04:53:29.1509774Z"
+    },
+    {
+      "path": "backend/internal/harness/activities.go",
+      "sha256": "777dd859b2ace583420ce2f1d4efbbe59ba6e2d84740b8240713083fa9fc51ce",
+      "bytes": 35770,
+      "lastWriteUtc": "2026-10-18T04:53:29.2208331Z"
+    },
+    {
+      "path": "backend/internal/harness/repository.go",
+      "sha256": "f251cfce7b1173d5f4ba23171cf2d69e2ff61d1378549f2653f28a6e576d6076",
+      "bytes": 40352,
+      "lastWriteUtc": "2026-10-18T04:53:29.3320015Z"
+    },
+    {
+      "path": "backend/internal/harness/http.go",
+      "sha256": "42033cd69f953b8960f731d88050b1632e380e7baf4890eff35de417fb76771d",
+      "bytes": 26655,
+      "lastWriteUtc": "2026-10-18T04:53:29.2581615Z"
+    },
+    {
+      "path": "backend/internal/harness/tools.go",
+      "sha256": "f27177bee04288c83e8fa2b731bbd6aa784f4b411772e13fe55a9aca4b6d77b9",
+      "bytes": 4514,
+      "lastWriteUtc": "2026-10-08T09:22:39.7820363Z"
+    },
+    {
+      "path": "backend/internal/harness/production_types.go",
+      "sha256": "08990a4d2883dfd91720f307ba5980f3526978bca7dd3767fa64c6e438eb927d",
+      "bytes": 10773,
+      "lastWriteUtc": "2026-10-08T09:22:38.8115658Z"
+    },
+    {
+      "path": "backend/internal/harness/prompt_compile.go",
+      "sha256": "729a483c3981ac20f01a287a0f4fa93259bc7db9d0cb582e2aba5e33a24aa2a6",
+      "bytes": 16071,
+      "lastWriteUtc": "2026-10-08T09:22:38.8352953Z"
+    },
+    {
+      "path": "backend/internal/harness/memory_retrieval.go",
+      "sha256": "2d632d628cf288766b0f0bf25321b200effc8fd672d599bda7ac303d07bf2e13",
+      "bytes": 19191,
+      "lastWriteUtc": "2026-10-08T09:22:38.4463228Z"
+    },
+    {
+      "path": "backend/internal/harness/context_compaction_types.go",
+      "sha256": "0e7efc27c805084e2901a110f38837a3500b1446fd950012025327ca2ab48890",
+      "bytes": 6610,
+      "lastWriteUtc": "2026-10-08T09:22:38.1745127Z"
+    },
+    {
+      "path": "backend/internal/workflows/creative.go",
+      "sha256": "e71d418a85f7a67f0abd139de752e405a7fa291f13940b12d08f999f0e59be1e",
+      "bytes": 4754,
+      "lastWriteUtc": "2026-10-08T09:22:42.5424324Z"
+    },
+    {
+      "path": "backend/internal/data/commands.go",
+      "sha256": "dc16c7bad62cfddd5a9b16d91c7663d8e979805c1d976c21dba72eed6fe92756",
+      "bytes": 53074,
+      "lastWriteUtc": "2026-10-18T04:53:29.2792407Z"
+    },
+    {
+      "path": "backend/internal/data/personal_agent.go",
+      "sha256": "c51ac0e579a7d0411e8525559db343b539d15e5bc63b057626f51169475694bb",
+      "bytes": 7539,
+      "lastWriteUtc": "2026-10-18T05:45:18.4507517Z"
+    },
+    {
+      "path": "backend/internal/gateway/gateway.go",
+      "sha256": "2e7fac0cacc7f8658ab9b74b0aec15bd808f6dd6cb8bda468a151415ac99b3ae",
+      "bytes": 18293,
+      "lastWriteUtc": "2026-10-18T04:53:29.2792407Z"
+    },
+    {
+      "path": "backend/internal/httpapi/mcp.go",
+      "sha256": "8291101d13c0cc9690026313ee22fcb62490cd2cb64c9c0205d826318e4c1b22",
+      "bytes": 6409,
+      "lastWriteUtc": "2026-10-08T09:22:40.2821001Z"
+    },
+    {
+      "path": "backend/migrations/082_personal_agent.sql",
+      "sha256": "28301f5af9cc3000fd6b72b2004b5ff04d663eb07a80bf43089e35061ebb400b",
+      "bytes": 362,
+      "lastWriteUtc": "2026-10-18T05:43:39.0924858Z"
+    },
+    {
+      "path": "web/lib/orafo/script-assistant.ts",
+      "sha256": "403f1f8f8862288676270880c9a0efad16a3f71b794401d8523c95b2bde6456f",
+      "bytes": 21167,
+      "lastWriteUtc": "2026-10-18T04:53:29.3320015Z"
+    },
+    {
+      "path": "web/lib/orafo/canvas-assistant.ts",
+      "sha256": "ed6996fded0feda9c5289b75a836907c64966c0bf694aa8e7089d36f865e5112",
+      "bytes": 17649,
+      "lastWriteUtc": "2026-10-18T04:53:29.1759305Z"
+    },
+    {
+      "path": "web/lib/orafo/xiaopai-planner.ts",
+      "sha256": "3e867ef0959328602227a950dbb502dd4d3a2d0b4cf1d5e70e2e5f3ec5c1720f",
+      "bytes": 26569,
+      "lastWriteUtc": "2026-10-18T05:43:50.8984001Z"
+    },
+    {
+      "path": "web/lib/orafo/personal-agent.ts",
+      "sha256": "b2d71ec9be7cb4911f9a46ee93e006f7bd6ba5b5d6673df0ce67ec8d2aff277b",
+      "bytes": 16838,
+      "lastWriteUtc": "2026-10-18T05:49:53.2989143Z"
+    },
+    {
+      "path": "packages/cli/package.json",
+      "sha256": "d4bce8837043bc28c876bb35418cdfcb5915b423b2890e6230a656baa1717415",
+      "bytes": 713,
+      "lastWriteUtc": "2026-10-18T05:55:39.3945137Z"
+    },
+    {
+      "path": "packages/cli/src/mcp.mjs",
+      "sha256": "559456f2fe47115efb71729c54fc2fa96294c63a13ef3224b9ec521ec7285416",
+      "bytes": 17102,
+      "lastWriteUtc": "2026-10-18T05:55:53.7669637Z"
+    },
+    {
+      "path": "packages/cli/src/contracts.mjs",
+      "sha256": "0a90a99bcbcb60d81de09fd9c8799293eb37df14fc2921e0e87028db80db758c",
+      "bytes": 7568,
+      "lastWriteUtc": "2026-10-18T06:00:13.8812707Z"
+    },
+    {
+      "path": "docs/design/2026-10-18-cli-audit.md",
+      "sha256": "aaffb28b71cb847a997253767ea2c8e327c817ad4d572a3a56b85d6a2e3133fa",
+      "bytes": 5973,
+      "lastWriteUtc": "2026-10-18T06:05:24.2817109Z"
+    },
+    {
+      "path": "docs/design/2026-10-18-personal-agent.md",
+      "sha256": "f686a31871676f360601585da9466ff3e3a9d759384a9cb8355935f905395ff6",
+      "bytes": 11859,
+      "lastWriteUtc": "2026-10-18T05:58:38.5987630Z"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "reviewedBy": "/root",
+  "image": "direction-desktop-v1.png",
+  "actualPixelsReviewed": true,
+  "status": "APPROVED_LAYOUT_WITH_IMPLEMENTATION_CONSTRAINTS",
+  "approved": ["Direction choices do not pretend to be generated results", "All choice radios visibly unselected", "Original product remains separately visible", "Explicit finite budget shown before generation", "Primary action disabled until requirements are met"],
+  "constraints": ["Reuse the real existing ORAFO navigation rather than invented labels in this mockup", "Render clean flat theme tokens without glow, gradient or decorative slogans", "Label lighting controls 背景光线: they do not relight preserved product pixels", "Require verified transparency/cutout for surrounding-background compositing or clearly show an intact rectangular source image; never claim automatic background removal", "Actual server contract controls counts and supported directions; current numbers are design examples", "The budget and unknown/error/mobile states still require separate design and review"],
+  "implemented": false
+}

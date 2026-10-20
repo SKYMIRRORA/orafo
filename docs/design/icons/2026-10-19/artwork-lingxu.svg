@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="140" viewBox="0 0 240 140" role="img" aria-labelledby="title desc" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title id="title">凌虚 · 场景</title>
+  <desc id="desc">2026-10-19。从 web/components/billing-marks.tsx TierArtwork lingxu 抽出的设计原件。改这一份不会自动改界面。</desc>
+  <defs>
+      <linearGradient id="light" x1="52" y1="20" x2="184" y2="119" gradientUnits="userSpaceOnUse"><stop stop-color="#e2d8ff"/><stop offset="1" stop-color="#8b7aaf"/></linearGradient>
+      <linearGradient id="shade" x1="120" y1="28" x2="120" y2="126" gradientUnits="userSpaceOnUse"><stop stop-color="#e2d8ff" stop-opacity=".32"/><stop offset="1" stop-color="#8b7aaf" stop-opacity=".015"/></linearGradient>
+      <radialGradient id="haze"><stop stop-color="#e2d8ff" stop-opacity=".1"/><stop offset="1" stop-color="#e2d8ff" stop-opacity="0"/></radialGradient>
+    </defs>
+    <ellipse cx="120" cy="76" rx="94" ry="64" fill="url(#haze)"/>
+    <path d="M82 118V57a38 38 0 0 1 76 0v61Z" fill="url(#shade)"/>
+    <path d="M82 118V57a38 38 0 0 1 76 0v61" stroke="url(#light)" stroke-width="1.2"/>
+    <path d="M91 117V58a29 29 0 0 1 58 0v59" stroke="#e2d8ff" stroke-width=".7" opacity=".35"/>
+    <path d="M101 116V59a19 19 0 0 1 38 0v57" stroke="#e2d8ff" stroke-width=".6" opacity=".2"/>
+    <ellipse cx="120" cy="86" rx="88" ry="23" transform="rotate(-23 120 86)" stroke="#e2d8ff" stroke-width=".8" opacity=".4"/>
+    <path d="M42 112c13 10 58 5 101-14s70-44 58-54" stroke="#e2d8ff" stroke-width="1.2" opacity=".8"/>
+    <ellipse cx="120" cy="120" rx="38" ry="5" stroke="#e2d8ff" stroke-width=".7" opacity=".25"/>
+    <path d="M182 24v10m-5-5h10M52 54v6m-3-3h6M181 113v6m-3-3h6" stroke="#e2d8ff" stroke-width=".8" opacity=".75"/>
+    <circle cx="120" cy="9" r="1.6" fill="#e2d8ff"/>
+    <circle cx="65" cy="22" r="1" fill="#e2d8ff" opacity=".5"/>
+    <circle cx="211" cy="70" r="1" fill="#e2d8ff" opacity=".5"/>
+</svg>

@@ -1,0 +1,20 @@
+{
+  "reviewer": "Root",
+  "actuallyViewed": true,
+  "images": ["outline-desktop-v2.original.png", "draft-desktop-v1.original.png", "check-translate-desktop-v2.original.png", "package-desktop-mobile-v1.original.png"],
+  "hashes": "Exact unmodified image hashes are in each matching self-review.json.",
+  "approved": "Structure, hierarchy and paragraph/source comparison; implement actual contracts with corrections.",
+  "requirements": [
+    "Use existing global shell and color system.",
+    "Never present technical UUIDs or emoji as a generated citation style; use readable source numbers and keep exact IDs in details. Preserve those bytes when they are actual author text.",
+    "Only show rich-text, search, sync-scroll, note and task controls already genuinely supported; no empty buttons.",
+    "Actual chapter limits, counts and bytes come from the fixed plan and budget.",
+    "Unassigned claims require explicit mapping or omission reasons; preserve conflicts without forcing false conclusions.",
+    "Claim conflict counts and readable source match the actual fixed revisions.",
+    "Any draft change invalidates whole-document confirmation.",
+    "Private fixed package success label is 固定版本已保存; never imply public publication.",
+    "Each actual file preview control at least 44px, unlike short rows in the desktop mock.",
+    "Mobile keeps source records visible; unknown only queries the original request ID.",
+    "Each implemented page needs actual 390px light/dark browser review."
+  ]
+}

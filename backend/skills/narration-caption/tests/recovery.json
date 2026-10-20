@@ -1,0 +1,11 @@
+{
+  "purpose": "恢复原记录，不是伪成功fixture",
+  "steps": [
+    "原意图持久并读回",
+    "POST丢回应",
+    "GET同一完整回执",
+    "明确受理保持",
+    "不自动另发"
+  ],
+  "expectedPaidRetries": 0
+}

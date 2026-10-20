@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "Root",
+  "status": "VISUAL_DIRECTION_ACCEPTED_WITH_IMPLEMENTATION_CONDITIONS",
+  "source": "Root message: 已实际查看 desktop-matrix-v3，方向通过。",
+  "images": [{"path":"desktop-matrix-v3.png","sha256":"1ca309c85d59d1a7301494ff26fad7c2696264a6813323e22a31b95610016965"}],
+  "conditions": [
+    "窄桌面三栏堆叠；不能将正文压缩到不可读。",
+    "版本复选框只表达是否纳入本次交付；编辑当前行使用独立选择状态。未选行不计入本次交付总数。",
+    "产品中不使用图稿虚构招牌或演示资产；演练使用真实自有素材。",
+    "每个版本菜单项必须实际可用，不放装饰按钮。",
+    "右侧待决数量由真实未完成决定计算。",
+    "保护约束必须由实际领域校验与人审记录实现，不能只是本机勾选。"
+  ],
+  "scope": "仅该图方向；其余图与合同待审。未批准实现、未声称真实产品或供应商验收。"
+}

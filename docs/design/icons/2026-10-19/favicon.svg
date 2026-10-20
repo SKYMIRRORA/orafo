@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title desc" >
+  <title id="title">站点图标</title>
+  <desc id="desc">2026-10-19。从 web/public/favicon.svg 抽出的设计原件。改这一份不会自动改界面。</desc>
+  <rect width="64" height="64" rx="16" fill="#17181a"/>
+  <g fill="none" stroke="#ff9369" stroke-width="3">
+    <circle cx="32" cy="32" r="20"/>
+    <path d="m21 15 18 31m-27-14h36M21 49l18-31m-6-6L16 41m33-9H14m19 20L16 23"/>
+  </g>
+</svg>

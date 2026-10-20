@@ -1,0 +1,5 @@
+{
+  "key": "00-controls-foundation-v2",
+  "ref": "00-controls-foundation-v1.png",
+  "prompt": "Use case: ui-mockup. The input is the edit target. Preserve the entire ORAFO common-controls design sheet with exactly the same layout, palette, component sizes, labels and typography. Fix only inconsistent validation examples: in section B the red-error '对象名称' input must be EMPTY with placeholder '输入对象名称', counter 0/50, and error below '对象名称不能为空'. The normal numeric duration '4.0 s' must have no error beneath it. Add a distinct invalid numeric example below it with red border, value '-1.0 s' and label '时长必须大于 0'. Keep read-only numeric example visually separate. Remove the invented date 2024.08 top right, leaving small 'v1.0'. No other changes. This is a shippable component-state specification board."
+}

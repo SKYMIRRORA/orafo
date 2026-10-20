@@ -1,0 +1,16 @@
+Use case: ui-mockup
+Create an ORAFO Chinese asset-collection availability-state design board with six clear component examples,3columns×2rows, wide enough for readable text. Attached desktop-v2 gives visual style only: white, cool gray, dark ink, deep teal. No global navigation or extra features. Six separate snapshots, titles outside cards,44px controls and high-contrast body/helper text. This is a product design review, not real runtime data.
+
+CARD1 已保存空集合: header “备选片尾”, badge “主方案 · 修订1 · 已保存”. Center folder outline, text “集合中还没有素材”, helper “空集合已保存，可以从本项目素材库加入成员。” Primary “加入素材”; link-style “返回全部集合”. It is a valid empty state, not loading or an error.
+
+CARD2 读取失败: header “素材集合”, neutral preserved rows “海边镜头参考 4份素材” and “角色造型 8份素材” under label “上次读取结果”. Error banner “集合读取失败，当前状态尚未确认。” Helper “上次结果仍保留。重新读取成功前不能提交修改。” Enabled “重新读取”; disabled “新建集合” with readable dark-gray label. Never show “暂无集合” for an error, never label it synchronized.
+
+CARD3 成员原件不可用: header “海边镜头参考 · 成员4”. Show one normal compact member and one placeholder row with document icon, sequence2, “原件不可用”, stable identity “原件 B8D1”, helper “原成员身份仍保留，未自动移出。” Button “查看原件记录” enabled if authorized. No guessed thumbnail, no invented filename, no automatic delete/relink action. An ordinary “返回集合” link is visible.
+
+CARD4 项目已归档: header “海边镜头参考”, badge “主方案 · 修订7”. Neutral banner “项目已归档，可以查看集合和原回执。” Read-only name, description and member count4 shown with normal dark selectable text. Disabled buttons “编辑资料” and “恢复集合”, plus explanation “需先在项目列表恢复项目，集合恢复不能绕过项目只读。” Enabled “查看整理记录” and “核验原提交”. No new project restore button here, no write promise.
+
+CARD5 只读权限: header “海边镜头参考”, badge “只读”. Text “当前权限可查看已保存集合与合法原回执。” Normal readable selectable collection title/description and two compact member rows. Disabled “加入素材” and “调整顺序” with readable labels. Enabled “查看整理记录”. Footer “返回全部集合”. Do not lower opacity of the entire content, only show actual unavailable controls as inactive. No permission grant button.
+
+CARD6 离线草稿: header “编辑名称与说明”, badge “离线 · 本机草稿”. Name field contains “海边开场参考”; description field “开场海岸、逆光人物与海浪声音”. Amber banner “输入已保存在本机，尚未同步。” Helper “恢复连接后先核对最新修订，再提交。不会自动重发未知请求。” Disabled “保存资料” with dark readable label; enabled “保留草稿并关闭”. No green success check, no fake server revision or synchronized text.
+
+Accurate state distinctions matter more than decoration. All examples preserve collection scope and original assets. No model tasks, hard deletion, dynamic rules, unsupported metadata editors, or invented character counters.

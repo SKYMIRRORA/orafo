@@ -1,0 +1,21 @@
+Use case: ui-mockup
+Asset type: ORAFO pronunciation dictionary mobile full-screen workface, exactly a 390px-wide logical viewport rendered sharp at 3x, portrait long screenshot.
+Primary request: beautiful but practical Chinese mobile form matching ORAFO voice configuration: white/cool gray, navy text, teal accents, 16px logical body type, 44px minimum tap targets, no device frame, no horizontal columns, no desktop shrunken UI.
+Header back chevron, title "发音词典", small "设计示例", close X. Scope beneath "雾岛晨光 / 主方案".
+Compact model line "qwen3-tts-flash" and badge "送读文字替换". Help "不是原生音素控制，音频仍需试听。"
+Term selector label "当前词条"; dropdown "ORAFO · v2". Adjacent full-width outline "编辑词条" placed below, not cramped into narrow row.
+Details card three separated labeled blocks:
+"匹配原文" value "ORAFO"
+"读音说明 · 不发送给模型" value "本项目品牌名读作欧拉佛。"
+"实际替换文字" value "欧拉佛".
+Section "受影响句段" small "2 句待核对 · 1 句未命中".
+One complete large review card:
+heading "01 · 句段 8a21" pill "待确认"
+"原文 · 文字修订 1" then "欢迎来到 ORAFO。"
+"实际送读" then "欢迎来到 欧拉佛。" replacement highlighted pale teal.
+"旁白 / 声线配置 v1 · 词条 v2"
+EMPTY checkbox with label "已核对本句实际送读文本". Checkbox only user-confirmation not quality verdict.
+Second card same simple form source "ORAFO 陪你继续创作。" sent "欧拉佛 陪你继续创作。" with EMPTY checkbox. Keep full sentences legible, can make screen tall enough.
+Neutral note "未命中句的原音频保持不变。"
+Bottom footer in flow not covering cards: "已选 0 句", DISABLED full-width button "确认所选送读文本", small sentence "只保存输入，不调用模型；之后回到逐句配音制作与试听。"
+Constraints: everything within viewport, comfortable side gutters, no truncated buttons, no horizontal tables, no fake audio waveform/player/duration, no automatic generate/adopt, no unsupported parameter sliders. Notes, original, sent-text distinct. All numbers only illustrative marked design example.

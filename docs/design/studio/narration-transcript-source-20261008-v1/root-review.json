@@ -1,0 +1,43 @@
+{
+  "reviewer": "/root",
+  "reviewedBeforeImplementation": true,
+  "images": [
+    {
+      "path": "desktop-v1.png",
+      "sha256": "38cbf313ca1b0bb8427942745485fb1b6ef8e50480910feed58bfa978e0f4337"
+    },
+    {
+      "path": "desktop-v2.png",
+      "sha256": "3d818dfd2f1852b8c724704cc4cbe32d4274e2df71820642b0ce497df1f28510"
+    },
+    {
+      "path": "mobile-v3.png",
+      "sha256": "483f7e49c54553696ba7324d8a9340e32c3cbcb8dab184bb9027057b299b5029"
+    }
+  ],
+  "decisions": [
+    {
+      "image": "desktop-v1.png",
+      "status": "rejected",
+      "reason": "Mismatch state incorrectly retains enabled mint preview CTA; mobile controls too compressed."
+    },
+    {
+      "image": "desktop-v2.png",
+      "status": "desktop-layout-accepted",
+      "reason": "Clear source/mismatch states with disabled preview. Mobile state remains too compressed; use mobile-v3."
+    },
+    {
+      "image": "mobile-v3.png",
+      "status": "source-control-layout-accepted",
+      "reason": "Stacked full-width controls and wrapped original transcript preview."
+    }
+  ],
+  "constraints": [
+    "Retain existing full ORAFO navigation/progress/budget controls; design-sheet invented four-step captions do not replace them.",
+    "Every label/timing/word/count from actual selected source; never copy generated image misspellings.",
+    "44 CSS pixel targets and no mobile clipping must be checked in actual browser.",
+    "Selection optional and explicit; no automatic newest-version selection. Existing stale selection blocks preview, never silently falls back to ASR.",
+    "Existing source human check is not confirmation of this new production.",
+    "Preserve saved budget; show no new initial ASR for valid pinned transcript without silently changing allowance."
+  ]
+}

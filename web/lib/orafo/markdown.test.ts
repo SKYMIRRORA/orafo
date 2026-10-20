@@ -1,0 +1,128 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { MarkdownContent } from '../../components/markdown-content';
+import { extractMarkdownHeadings, resolveMarkdownAnchor, safeMarkdownUrl } from './markdown';
+
+const render = (text: string, options: { idPrefix?: string; linkMode?: 'safe' | 'inert' } = {}) => renderToStaticMarkup(createElement(MarkdownContent, { text, idPrefix: 'test-doc', ...options }));
+
+describe('Markdown document structure', () => {
+  it('uses actual CommonMark headings for the outline, including Setext and nested inline labels', () => {
+    const text = '# 中文 **粗体**与 [链接](https://example.com) `代码`\n\n二级标题\n---\n\n> # 引用里的示例\n\n- # 列表里的示例\n\n```md\n# 代码里的示例\n```\n\n###### 六级';
+    const headings = extractMarkdownHeadings(text, 'reader');
+    expect(headings).toEqual([
+      { id: 'reader-heading-中文-粗体与-链接-代码', text: '中文 粗体与 链接 代码', depth: 1, line: 1 },
+      { id: 'reader-heading-二级标题', text: '二级标题', depth: 2, line: 3 },
+      { id: 'reader-heading-六级', text: '六级', depth: 6, line: 14 },
+    ]);
+    const html = render(text, { idPrefix: 'reader' });
+    for (const heading of headings) expect(html).toContain(`id="${heading.id}"`);
+    expect(html).toContain('<h2 id="reader-heading-二级标题" tabindex="-1">二级标题</h2>');
+    expect(html).toContain('<blockquote>');
+    expect(html).toContain('<h1>引用里的示例</h1>');
+    expect(html).toContain('<h6 id="reader-heading-六级" tabindex="-1">六级</h6>');
+  });
+
+  it('keeps repeated and punctuation-only headings unique, including suffix collisions', () => {
+    const text = '# A\n# A\n# A-1\n# A\n# !!!\n# ???';
+    expect(extractMarkdownHeadings(text, 'one').map(value => value.id)).toEqual([
+      'one-heading-a', 'one-heading-a-1', 'one-heading-a-1-1', 'one-heading-a-2', 'one-heading-section', 'one-heading-section-1',
+    ]);
+    expect(extractMarkdownHeadings(text, 'one')).toEqual(extractMarkdownHeadings(text, 'one'));
+    expect(extractMarkdownHeadings(text, 'two')[0].id).toBe('two-heading-a');
+  });
+
+  it('supports GFM lists, deletion, tables, rules, inline code and disabled task checkboxes', () => {
+    const html = render('正文 **强调**，*重点* 与 ~~旧字~~、`inline`。\n\n---\n\n1. 第一条\n2. 第二条\n\n- [x] 已完成\n- [ ] 未完成\n\n| 名称 | 值 |\n| :--- | ---: |\n| 表格项 | 2 |');
+    expect(html).toContain('<strong>强调</strong>');
+    expect(html).toContain('<em>重点</em>');
+    expect(html).toContain('<del>旧字</del>');
+    expect(html).toContain('<code>inline</code>');
+    expect(html).toContain('<hr/>');
+    expect(html).toContain('<ol>');
+    expect(html).toMatch(/<input[^>]*type="checkbox"[^>]*disabled=""/);
+    expect(html).toContain('checked=""');
+    expect(html).toContain('class="markdown-table-scroll" role="region" aria-label="Markdown 表格，可横向滚动" tabindex="0"');
+    expect(html).toContain('<thead>');
+    expect(html).toContain('<tbody>');
+    expect(html).toContain('<td style="text-align:right">2</td>');
+  });
+
+  it('shows the declared code language and an accessible copy action for each block', () => {
+    const html = render('```typescript\nconst 中文 = "<safe>";\n```\n\n    plain text');
+    expect(html).toContain('class="markdown-code-language">typescript</span>');
+    expect(html).toContain('class="markdown-code-language">纯文本</span>');
+    expect(html.match(/>复制代码<\/button>/g)).toHaveLength(2);
+    expect(html).toContain('aria-label="复制 typescript代码"');
+    expect(html).toContain('aria-label="typescript代码，可横向滚动"');
+    expect(html).toContain('&lt;safe&gt;');
+    expect(html.match(/<pre tabindex="0" role="region"/g)).toHaveLength(2);
+    expect(html.match(/role="status" aria-live="polite"/g)).toHaveLength(2);
+  });
+});
+
+describe('Markdown links and untrusted content', () => {
+  it.each(['javascript:alert(1)', 'data:text/html,a', 'vbscript:hello', 'file:///secret', '/projects', '../account', '//example.com', 'https:example.com', 'java\nscript:alert(1)', 'mailto:a\nb@example.com'])('rejects unsafe or app-relative URL %s', value => {
+    expect(safeMarkdownUrl(value)).toBeUndefined();
+  });
+
+  it.each(['https://example.com/a?q=1#part', 'http://localhost:8089', 'mailto:hello@example.com', '#文档标题'])('preserves allowed URL %s', value => {
+    expect(safeMarkdownUrl(value)).toBe(value);
+  });
+
+  it('renders dangerous links as text while protecting external links', () => {
+    const html = render('[点击](javascript:alert%281%29) [路由](/settings) [协议相对](//example.com) [官网](https://example.com) [邮件](mailto:hello@example.com)');
+    expect(html).not.toContain('javascript:');
+    expect(html).not.toContain('href="/settings"');
+    expect(html).not.toContain('href="//example.com"');
+    expect(html).toContain('class="markdown-inert-link">点击</span>');
+    expect(html).toContain('href="https://example.com" target="_blank" rel="noopener noreferrer"');
+    expect(html).toContain('href="mailto:hello@example.com" target="_blank" rel="noopener noreferrer"');
+  });
+
+  it('escapes raw HTML instead of executing it, and never emits image requests', () => {
+    const html = render('<script>alert(1)</script>\n\n<img src="https://secret.example/pixel" onerror="alert(1)">\n\n![场景替代文本](https://secret.example/image.png)');
+    expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
+    expect(html).toContain('&lt;img src=');
+    expect(html).not.toContain('<script');
+    expect(html).not.toContain('<img');
+    expect(html).not.toContain('<link');
+    expect(html).not.toContain('image.png');
+    expect(html).toContain('role="img" aria-label="场景替代文本"');
+    expect(html).toContain('<span>场景替代文本</span>');
+  });
+
+  it('maps encoded source fragments and repeated titles to the exact rendered heading IDs', () => {
+    const text = '# 中文标题\n\n[前往](#%E4%B8%AD%E6%96%87%E6%A0%87%E9%A2%98)\n\n# 重复\n\n# 重复\n\n[第二处](#重复-1) [未知](#不存在)';
+    const headings = extractMarkdownHeadings(text, 'example');
+    const html = render(text, { idPrefix: 'example' });
+    expect(resolveMarkdownAnchor('#%E4%B8%AD%E6%96%87%E6%A0%87%E9%A2%98', headings, 'example')).toBe(headings[0].id);
+    expect(resolveMarkdownAnchor('#重复-1', headings, 'example')).toBe(headings[2].id);
+    expect(html).toContain(`href="#${headings[0].id}"`);
+    expect(html).toContain(`href="#${headings[2].id}"`);
+    expect(html).not.toContain('href="#不存在"');
+    expect(resolveMarkdownAnchor('#%invalid', headings, 'example')).toBeUndefined();
+  });
+
+  it('keeps footnote references, labels and backlinks independent across document instances', () => {
+    const text = '# fn-1\n\n带脚注的原文[^1]。再次引用[^1]。\n\n[^1]: 脚注原文。';
+    const html = renderToStaticMarkup(createElement('div', null, createElement(MarkdownContent, { text }), createElement(MarkdownContent, { text })));
+    const ids = Array.from(html.matchAll(/\bid="([^"]+)"/g), value => value[1]);
+    const refs = Array.from(html.matchAll(/\bhref="#([^"]+)"/g), value => value[1]);
+    const descriptions = Array.from(html.matchAll(/aria-describedby="([^"]+)"/g), value => value[1]);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(refs.length).toBe(8);
+    for (const ref of [...refs, ...descriptions]) expect(ids).toContain(ref);
+    expect(html).toContain('返回正文引用');
+    expect(html).toContain('脚注原文。');
+  });
+
+  it('preserves text but makes all links inert in restricted readers, including footnotes', () => {
+    const html = render('# 标题\n\n[内部](#标题) [外部](https://example.com) 与引用[^a]。\n\n[^a]: 说明', { linkMode: 'inert' });
+    expect(html).not.toContain('<a ');
+    expect(html).not.toContain('href=');
+    expect(html).toContain('内部');
+    expect(html).toContain('外部');
+    expect(html).toContain('说明');
+  });
+});

@@ -1,0 +1,17 @@
+Use case: ui-mockup
+Create a polished, implementation-ready ORAFO audio fade editor design board. This is a professional Chinese creative video workstation, building on publicly reviewed LibTV and OiiOii design principles: charcoal layered work surfaces, restrained teal accent, clear compact typography, serious media editing rather than a marketing dashboard. Do not copy their logos or illustrations. ORAFO identity only.
+
+Show two full realistic app screens side-by-side: desktop 1280x720 composition on the left, mobile 390x844 on the right. Display the same independent centered settings modal over a dimmed editing timeline. Desktop modal 600px wide, mobile fits the viewport with 12px side margins. The modal header and footer remain fixed; content may scroll on short screens. All actionable controls and input fields are at least 44px tall. No content overlaps footer.
+
+Exact primary Chinese content:
+Title “声音淡入淡出”
+Short context “旁白.wav · 片段 8.000 秒”
+Description “仅调整当前音频片段，原素材保持不变。”
+Two time fields “淡入（秒）” value “0.800” and “淡出（秒）” value “1.200”. Each field has quiet suffix “秒”. Desktop two columns, mobile one column. Use precise decimal fields rather than sliders whose accuracy is unclear.
+An elegant small line diagram beneath fields: gain rises linearly from silent to current volume, flat plateau, then linear descent to silence; labels “淡入”, “当前音量”, “淡出” with start and end time labels. This is an explicit envelope diagram, not fake source waveform. Subtle shaded teal area under curve and hairline axis.
+Small helper “两端总时长不能超过片段长度。”
+One restrained note “保存后可在节目预览中试听。” No play button for unsaved settings.
+Footer: left quiet “重置”, secondary “取消”, primary “保存设置”. Top-right X close button. Mint primary with dark text in dark theme. Avoid tiny labels, decorative colored pills and oversized empty space.
+
+On the far lower edge of the design board show a compact secondary state strip (not an extra clickable card in the app) with error wording “保存结果待核验” and action “核验原操作”, showing save disabled while checking an uncertain prior operation. Also a small light-theme inset of the same modal with dark teal primary and white text, white surfaces, readable gray text. Do not invent any additional feature controls, accounts, statistics, keyframe tracks, preset menus, generation buttons or fake rendered outputs.
+Style: high fidelity clean screenshot mockup, professional Chinese typographic rhythm, 12px radii, 1px borders, 8/12/16/24 spacing. Main background #101214, panel #171A1D, input #20252A, text #F2F4F6, secondary #ABB3BE, accent #75DCCA. Show the full modal with every field and footer control visible.

@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "status": "ROOT_APPROVED_DESIGN_ONLY",
+  "method": "series-adaptation-v1",
+  "images": [
+    {
+      "path": "desktop-matrix-v3.png",
+      "bytes": 1444199,
+      "sha256": "1ca309c85d59d1a7301494ff26fad7c2696264a6813323e22a31b95610016965"
+    },
+    {
+      "path": "desktop-reframe-v1.png",
+      "bytes": 1502530,
+      "sha256": "ddeb2664a9b9f6d973a1bc9b72c95611d018468f794716e56bde826a40eaaec6"
+    },
+    {
+      "path": "desktop-language-v1.png",
+      "bytes": 1467310,
+      "sha256": "d20db349921b12b3ccc2f0f84163ba8d9fc8e9e7839588f63dcdf0696d0255b0"
+    },
+    {
+      "path": "desktop-review-v1.png",
+      "bytes": 1608361,
+      "sha256": "025b12aab9fbbd4f36649e0fffb57a5f09986a7334e5263bf5643dca4eb30653"
+    },
+    {
+      "path": "desktop-production-v1.png",
+      "bytes": 1482831,
+      "sha256": "2c6c3c42ce15296886e6f9739057be8223549411f6f6181d00309ae25af6814c"
+    },
+    {
+      "path": "desktop-package-v2.png",
+      "bytes": 1625540,
+      "sha256": "14f3e7fb82e14180470ebc8e4472436e05c6a0051812cd32ba0daaf274f7e8ce"
+    },
+    {
+      "path": "mobile-matrix-light-v1.png",
+      "bytes": 1165216,
+      "sha256": "a69f06068a12bfe799102dfa55c0bafe6fa3634f0d8dbb5e8114b6cc70c900a2"
+    },
+    {
+      "path": "mobile-review-dark-v1.png",
+      "bytes": 1342316,
+      "sha256": "70673b1a037f81f65b1f329d50490f9089b47e0189c59be2f39f27d241893609"
+    },
+    {
+      "path": "recovery-states-v1.png",
+      "bytes": 1388925,
+      "sha256": "bd376b973d9016f6961709c225768fd0eb3da4ad202481fee004f8c134b5bff1"
+    }
+  ],
+  "documents": [
+    {
+      "path": "contract-v1.md",
+      "bytes": 17617,
+      "sha256": "5afc4fa5e434ba0ab75e77f5e22fe9aa2bb8ac2f5138cd5e8a039afcf5563d5d"
+    },
+    {
+      "path": "citations.json",
+      "bytes": 118574,
+      "sha256": "fc89f55f1001977f62e086b7b27d45330f4731ab47162ec93058bf87f24bb88a"
+    },
+    {
+      "path": "controls-v1.json",
+      "bytes": 4541,
+      "sha256": "5e87e7ffbe2ae39ad5c681fa3af1945faf4aa1724b42316fb1f8320270fec48d"
+    },
+    {
+      "path": "prompts-v1.json",
+      "bytes": 25390,
+      "sha256": "e70840f4a733b56d398d5113a11b56713585e37f00a607a524b398d8073a5216"
+    },
+    {
+      "path": "self-review-v1.json",
+      "bytes": 3205,
+      "sha256": "361468f83fa641b0e0eae1563e97f13c3f8a0e0674511c97cfd499cb916e199b"
+    },
+    {
+      "path": "root-review-matrix-v1.json",
+      "bytes": 997,
+      "sha256": "cff8df03eaa62e039bfdf09718ad87bfd3a392a8b2f205372b43aa1059cb88bf"
+    },
+    {
+      "path": "root-review-core-v1.json",
+      "bytes": 1642,
+      "sha256": "cc6d0154d00165b73fb318950b9b8dd7ddb733587509215877ea80a4c256b9bf"
+    },
+    {
+      "path": "root-review-final-pages-v1.json",
+      "bytes": 1655,
+      "sha256": "32ff62f14d520edc37f83b02867553d67918c9ac516b1014b5881bfd703d1bdc"
+    }
+  ],
+  "sourceOrServicesChanged": false,
+  "providerCalls": 0,
+  "productComplete": false
+}

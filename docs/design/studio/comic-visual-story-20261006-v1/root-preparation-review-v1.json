@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "root",
+  "asset": "preparation-desktop-v1.png",
+  "method": "Built-in image generation, actual root visual inspection",
+  "decision": "layout-approved-with-implementation-corrections",
+  "approved": ["Clear source and reference identities", "Page and reading controls separate", "Readiness fixes linked to actionable missing item", "Disabled start and visible budget boundary", "No finished artwork claimed by empty page preview"],
+  "requiredCorrections": ["Use actual saved timestamps and actual source data only", "Numeric controls accept typing; hide half-height native steppers or supply separate 44px increment/decrement targets", "Service connected means availability only, not future success guarantee", "No fixed example role, source, or completed checks become seeded production data", "Below desktop width stack the readiness section without obscuring footer or keyboard focus"],
+  "limitations": ["Generated design only; actual implementation and CUA accessibility/contrast/390px validation pending", "Other comic screens require their own reviewed designs"]
+}

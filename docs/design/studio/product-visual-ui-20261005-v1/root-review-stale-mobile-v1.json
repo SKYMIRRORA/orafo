@@ -1,0 +1,17 @@
+{
+  "reviewedBy": "/root",
+  "recordedBy": "/root/story_backend_finish",
+  "reviewSource": "Root explicit collaboration message following actual image view",
+  "status": "APPROVED_LAYOUT_WITH_IMPLEMENTATION_CONSTRAINTS",
+  "image": "stale-mobile-v1.png",
+  "sha256": "70498d2d3b076fe0dc4f92e7f7f892a33d5661b5285e7f17a4611c0d603f3d73",
+  "actualPixelsReviewed": true,
+  "constraints": [
+    "Current invalidation is the primary state; historical accepted receipt is secondary and does not override it",
+    "Display original photo/source only while the current actor still has read permission",
+    "Measure 44px hit targets and long-name wrapping at actual 390px viewport",
+    "Do not invent a new v2 version or hard-code sample identifiers",
+    "Retain the original operation and local draft; selecting a new source is an explicit new action"
+  ],
+  "productImplementationOrAcceptance": false
+}

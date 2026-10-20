@@ -1,0 +1,22 @@
+{
+  "status": "ACCEPTED_WITH_EXPLICIT_IMPLEMENTATION_CORRECTIONS",
+  "reviewedBy": "root",
+  "date": "2026-10-04",
+  "desktop": "desktop-v1.png",
+  "mobile": "mobile-v2.png",
+  "states": "states-v1.png",
+  "contract": "../narrative-start-first-batch-v1/contract.md",
+  "contractSHA256": "165a29298ad5f6aae275278d1616e6d897fd665762e77eb9f102283f987a41ca",
+  "approvedForImplementation": true,
+  "corrections": [
+    "Desktop: reuse existing navigation; remove fake counters and unsupported role/location object creation, drag handles and version promises. Explicit scene/shot editing must follow the contract.",
+    "Mobile: use stacked title, action and duration rows from v2; 390px actual layout and 44px targets remain to be measured. Scene02 must be selected if summary includes its shots; derive counts from draft.",
+    "Review page fields are read-only; editing returns to draft and invalidates preview. Do not render image's contradictory directly-editable review hint.",
+    "Unknown result copy says original request was saved before sending, not that saving is still in progress. No automatic retry or invented cause.",
+    "Use flat existing design tokens, no generated glow/texture/gradient/slogan, no decorative empty-panel artwork dominating workflow.",
+    "All examples are fictional mock content, never real provider evidence. Model and business unknown are distinct; successful write means script and shot objects, never complete media."
+  ],
+  "requiredAdditionalComponentStates": ["local persistence failure preserves input without sending", "service unavailable retains draft and links settings", "invalid outline remains editable with exact validation", "scope conflict retains draft and requires new preview", "whole group undo conflict shows changed objects"],
+  "productImplemented": false,
+  "browserVerified": false
+}

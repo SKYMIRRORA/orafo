@@ -1,0 +1,21 @@
+{
+  "status": "SELF_REVIEWED_ROOT_REVIEW_PENDING",
+  "generator": "built-in imagegen",
+  "files": [
+    {
+      "path": "design/story-method-ui-20261005-v1/workflow-board-v1.png",
+      "sha256": "e1fc0edef460a1584cf1644333d3e36683e2043925a2697eeee36efc606009d7",
+      "bytes": 1830414
+    },
+    {
+      "path": "design/story-method-ui-20261005-v1/workflow-board-v2.png",
+      "sha256": "36de9b8ec6792af825d89a81cad499171b1c280e809d0b2a9ed13736b360f24a",
+      "bytes": 1826650
+    },
+    {
+      "path": "design/story-method-ui-20261005-v1/design-notes-v1.md",
+      "sha256": "5a9f61dd743731703dbee39c14f3bad4e24e64899616a8cbb2496c980a9f115c",
+      "bytes": 2756
+    }
+  ]
+}

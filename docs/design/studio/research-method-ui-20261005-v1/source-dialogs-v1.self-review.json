@@ -1,0 +1,16 @@
+{
+  "image": {
+    "path": "source-dialogs-v1.original.png",
+    "sha256": "02258885b8f8e7d40b89af4ae86d0a6bcc58430d675daaa1389eb021924742dc"
+  },
+  "generator": "builtin image_gen",
+  "actuallyViewed": true,
+  "status": "ready-for-root",
+  "notes": [
+    "Rename generated 文件名称（自定义） control to 资料标签; never rename immutable original Asset identity.",
+    "Range/count examples are illustrative; derive Unicode scalar offsets and hash from exact original bytes.",
+    "100% uploaded is transferred only, never verified or usable until actual server validation.",
+    "Selected source stays unselected until explicit action."
+  ],
+  "rootApproval": false
+}

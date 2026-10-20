@@ -1,0 +1,10 @@
+{
+  "status": "APPROVED_WITH_IMPLEMENTATION_CORRECTIONS",
+  "reviewer": "/root",
+  "actualGeneratedPixelsReviewed": true,
+  "image": "reference-mobile-v1.png",
+  "accepted": ["Ordered reference rows with source inspection and up/down controls", "Focused mobile page without desktop sidebar", "Visible scene prompt and clear next step"],
+  "requiredCorrections": ["Use opaque charcoal backgrounds; generated dark transparent artifacts are not product styling", "Compact reference rows so prompt remains reachable at 390x844", "Do not implement invented 16/500 counter", "Use actual original project images, never these specimen thumbnails", "Every interactive target is at least 44 CSS pixels", "Exact ordered inputs and content changes invalidate review", "Only new explicit story-short 0.2.5 plans can use multiple semantic references"],
+  "businessQualityApproval": false,
+  "liveChanged": false
+}

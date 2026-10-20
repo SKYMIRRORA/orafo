@@ -1,0 +1,16 @@
+{
+  "reviewedBy": "/root",
+  "recordedBy": "/root/story_backend_finish",
+  "reviewSource": "Root explicit message after actual pixel review",
+  "status": "APPROVED_LAYOUT_WITH_IMPLEMENTATION_CONSTRAINTS",
+  "image": "package-complete-mobile-v3.png",
+  "sha256": "0f56a8a731e2da6867bba3f02222b9c9aff311087db14745ef84f3c09b84a6e8",
+  "actualPixelsReviewed": true,
+  "constraints": [
+    "Full white rectangular original photograph remains intact",
+    "Stacked mobile manifest and separate PNG/source ZIP downloads",
+    "At actual 390px use 15px body, 13px helper, 44px targets; do not scale the entire mock image",
+    "Use actual package status, file list and fixed PNG bytes; this image is no proof of runtime package success"
+  ],
+  "productImplementationOrAcceptance": false
+}

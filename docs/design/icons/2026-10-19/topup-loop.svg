@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" role="img" aria-labelledby="title desc" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+  <title id="title">持续创作</title>
+  <desc id="desc">2026-10-19。从 web/components/billing-marks.tsx TopupMark loop 抽出的设计原件。改这一份不会自动改界面。</desc>
+  <path d="M16 11c-3.8-6.3-12-3.6-12 3 0 8 9.5 9.5 15 1 4.4-6.8 9-4.3 9 1.3 0 6.2-8 9.9-12 3.7"/>
+  <path d="m22 7 4 1-1 4" opacity=".6"/>
+  <path d="m10 25-4-1 1-4" opacity=".6"/>
+</svg>

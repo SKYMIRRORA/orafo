@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "reviewedBy": "/root",
+  "image": "design/story-subject-lifecycle-20261005-v1/desktop-mobile-v1.png",
+  "sha256": "ec763a9ce6f7a84a4b47b27c22c3db8a69583cfd6c7ff10c4e3eabc2ad084b4f",
+  "actualImageViewed": true,
+  "status": "APPROVED_WITH_IMPLEMENTATION_CORRECTIONS",
+  "accepted": ["quiet teal and warm neutral palette matching existing workspace", "subject list, current description, selectable real shot associations", "explicit retained and removed association review", "unchecked review confirmation", "mobile single scroll body with visible action footer"],
+  "corrections": ["Use actual project/entity text, types, association counts and source requirements; mock image text is not product data.", "Do not add invented global navigation, account avatar, OS status bar or slogan.", "Do not add the illustrated edit-entity button until it is wired to the original entity command lifecycle; this slice updates and removes only explicit script associations.", "Remove association preserves original entity and assets; show any other actual remaining references truthfully.", "Use existing icon system, not the image's decorative character icon.", "Required reason must be an explicit author field and retained across local recovery."]
+}

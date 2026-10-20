@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "id": "orafo.series-adaptation",
+  "version": "1.0.0",
+  "files": [
+    {
+      "path": "SKILL.md",
+      "sha256": "f5f9715b13461223ab221fd7e1c63038fc1332ba7f1860ed5132065d2ac3a558",
+      "bytes": 1307
+    },
+    {
+      "path": "prompts/adaptation.md",
+      "sha256": "9249c4ecd3cfecc94c3757440e829a56aec27e56249b20e0f023a650030fcefb",
+      "bytes": 509
+    },
+    {
+      "path": "prompts/translation.md",
+      "sha256": "4b7948f536bc7f1547e6a89f6074ea62e7120e7717f40232079c9ccc24491176",
+      "bytes": 422
+    },
+    {
+      "path": "resources/protection-rules.md",
+      "sha256": "b59e5a1d7f5b062ec9c9a128d6bec797537d38626f7d7a940a4e3ad8014aef08",
+      "bytes": 549
+    },
+    {
+      "path": "resources/recovery.md",
+      "sha256": "186be13df94c0a9ae5b2ede50cca8a0310232038a7c3a279dc8a94abded613d6",
+      "bytes": 469
+    },
+    {
+      "path": "schemas/alignment-v1.json",
+      "sha256": "0d4f06003fb1745e3b42be3792cfe3d2cc091230172b3cc22734d7cdc291569b",
+      "bytes": 1542
+    },
+    {
+      "path": "schemas/budget-v1.json",
+      "sha256": "310f3d0ac119f35626f5c4e0d42730d66edcc42a7f61a5e1538ed44f06ffb7f9",
+      "bytes": 1541
+    },
+    {
+      "path": "schemas/input-v1.json",
+      "sha256": "3da5961157dd279f29390350bf04a8a8fd523972b55ee3850512d1d14f20ef19",
+      "bytes": 1154
+    },
+    {
+      "path": "schemas/matrix-v1.json",
+      "sha256": "c7d82e3de5d031c57d6a68ae267c46ac8136183278c7a357b472affa2f16cef0",
+      "bytes": 3217
+    },
+    {
+      "path": "schemas/output-v1.json",
+      "sha256": "8c894512fa2334af08eb77552bdfb2b7695e837707abacebdc634b132e649029",
+      "bytes": 1324
+    },
+    {
+      "path": "schemas/source-v1.json",
+      "sha256": "4576e5fd1fd288da1eb0453d955c14cac937a443a34a366d46c9e5ea550e9283",
+      "bytes": 7034
+    },
+    {
+      "path": "schemas/time-map-v1.json",
+      "sha256": "2dee78f1b9555a16f0e939f7af4fd9948f65bcd7ff693fd22e5cec6e34f03ad6",
+      "bytes": 1400
+    },
+    {
+      "path": "skill.yaml",
+      "sha256": "a77265ae00fdeb7628112ee489f39675dfb9d399783d8bd4a2f0be29b9c07eef",
+      "bytes": 2296
+    },
+    {
+      "path": "templates/package-manifest.md",
+      "sha256": "f31598226867d46dc3cafbc4bdb82b656582de93804a1b18ef900a1a20297d03",
+      "bytes": 447
+    },
+    {
+      "path": "templates/variant-review.md",
+      "sha256": "725843803e2c969a573e4436b892057561d753d6eef245997ba7f2f06801bfb1",
+      "bytes": 372
+    }
+  ]
+}

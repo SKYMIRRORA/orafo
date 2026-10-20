@@ -1,0 +1,14 @@
+{
+  "reviewer": "Root",
+  "actualImageViewed": true,
+  "sha256": "034d0de9d86c065d84db48d7ab26c64ea0d7a932dd01a37739ac53cd851f9143",
+  "status": "approved-with-implementation-conditions",
+  "conditions": [
+    "理由必填并按真实Unicode限制",
+    "最后8秒段按真实时长比例",
+    "独立拆分控件，不复用播放",
+    "390px步号+当前标题，可横向访问全部四步",
+    "请求与实际原帧按原PTS证据，解释不晚于边界取帧，秒数不是精确原件替代",
+    "底栏不得遮确认或键盘输入"
+  ]
+}

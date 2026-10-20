@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-labelledby="title desc" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
+  <title id="title">御风 · 线稿</title>
+  <desc id="desc">2026-10-19。从 web/components/billing-marks.tsx TierMark yufeng 抽出的设计原件。改这一份不会自动改界面。</desc>
+  <path d="M5 15.5c10.7-8 20.2 1.8 29-3.5 2.4-1.4 2.9-4.2 1.2-6"/>
+  <path d="M4 26c12.2-12 23.5 3.5 35.5-6.5 3-2.5 3.6-6.4 1.8-8.9"/>
+  <path d="M8 36c9.5-10 19.5 2.7 27.5-3.8 2.5-2 2.3-5.2.5-6.6"/>
+  <path d="M17 41.5h9" opacity=".45"/>
+</svg>

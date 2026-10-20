@@ -1,0 +1,1 @@
+Use case: text-localization. Change ONLY the small supporting sentence beneath "01 整理设定" in the MIDDLE column current-stage card. Replace the old "从「海岸设定」生成1条候选文稿" with exact "按填写的原始设定，生成1份文稿候选". Keep every other pixel, label, status and control in this entire three-column recovery board unchanged.

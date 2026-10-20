@@ -1,0 +1,15 @@
+{
+  "reviewer": "/root",
+  "actualPixelsReviewed": true,
+  "status": "APPROVED_LAYOUT_WITH_IMPLEMENTATION_CONSTRAINTS",
+  "image": "input-desktop-v1.png",
+  "sha256": "b0657e7cf14ba60aabca26cd2f010f255cbca44fa6164f4473855735501d8a95",
+  "constraints": [
+    "Reuse current project shell; remove invented account/avatar/version/slogan",
+    "90 seconds explicitly single-operation maximum",
+    "No source verified/audio/duration claims before actual probe",
+    "Unicode character count from actual goal",
+    "Range maps actual PTS/timebase; original video full aspect",
+    "Real44px minimum targets"
+  ]
+}

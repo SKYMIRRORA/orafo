@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "Root",
+  "source": "Parent actual image review, 2026-10-04",
+  "approvedImage": {
+    "path": "design/film-caption-resegment-v1/saved-undo-v1/original.png",
+    "sha256": "1bbfc90560d626c9b447cf20161155e5f60a383b7bf529b14d818ea154f1871f",
+    "bytes": 1483058
+  },
+  "quote": "Root亲审saved-undo-v1/original.png（1bbfc905…871f）批准。恢复的字幕原标记必须从真实before分别显示，不能套写待复核；设计中尚未写入/已保存边界清楚。请实施服务器分句撤回。",
+  "implementationAuthorized": true,
+  "actualBrowserAcceptance": false,
+  "selfReview": [
+    "已保存和撤回预览状态清楚分开。",
+    "本机撤销不会撤回服务器版本。",
+    "后续修改阻断，未知只读原提交。",
+    "实现使用真实还原组显示各字幕原needsReview，不套用图中示例标记。"
+  ]
+}

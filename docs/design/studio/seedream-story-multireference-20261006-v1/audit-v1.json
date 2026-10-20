@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "kind": "seedream-story-multireference-readonly-proposal",
+  "status": "WAITING_ROOT_CONTRACT_REVIEW",
+  "parentManifest": {
+    "path": ".local/backend-build-story-candidate-import-v1/source-manifest.json",
+    "sha256": "28c3f6535c0e5657c46083abb3f52d515aa64bd45f53f79a93d0614fe0b0048a"
+  },
+  "inspectedSourceFiles": [
+    {
+      "path": "internal/gateway/seedream_edit.go",
+      "sha256": "3c45590818ad702034d469d13352a90912919aa8497f258fd7b685fb53915242",
+      "bytes": 11290
+    },
+    {
+      "path": "internal/gateway/reference_inputs.go",
+      "sha256": "a81fe133e42ae53cc83b6702be30991e3f33f111e56be1909daafbba24148d28",
+      "bytes": 3841
+    },
+    {
+      "path": "internal/gateway/domain_method_configuration.go",
+      "sha256": "6acd5d54988bdfe0a9ae6f6016dda7c316a1175d52e49f844d15b61bb20675d5",
+      "bytes": 2460
+    },
+    {
+      "path": "internal/gateway/method_configuration.go",
+      "sha256": "2349eb41bd7b5488bff9cc199d791a15a37ffd02f1ec5e3b3806de504f3d34b3",
+      "bytes": 2231
+    },
+    {
+      "path": "internal/gateway/gateway.go",
+      "sha256": "1f735318b82403eb9ab00f167ad18d93f2076b8372043cac9f17e16cefd29b4c",
+      "bytes": 16057
+    },
+    {
+      "path": "internal/harness/film_runtime.go",
+      "sha256": "32f61fdc6e378e5d387922f6bc1544cc2679126403591f6603ba040a86a1c58e",
+      "bytes": 9136
+    },
+    {
+      "path": "internal/harness/story_method_media_types.go",
+      "sha256": "22ac7172ba21ba2153cd0f42057bf271f10eae0ac76df1f9c1b621426082017e",
+      "bytes": 6742
+    },
+    {
+      "path": "internal/harness/story_method_media_runtime.go",
+      "sha256": "5d993af4ac6e59eefb1c0983d6efdc8c145b863b9cfdc939673e0e779e6bf10f",
+      "bytes": 6705
+    },
+    {
+      "path": "internal/harness/story_method_media_repository.go",
+      "sha256": "87d8071b4098ed4d4ee4f1d594426c4e32e9fa13fa21114e9e05740bdb553f52",
+      "bytes": 18861
+    },
+    {
+      "path": "internal/harness/story_visual_v3.go",
+      "sha256": "4c440d739bd3239af2969fd67630466ff0c247a8afc064929f1b190f66158cd7",
+      "bytes": 3537
+    },
+    {
+      "path": "internal/harness/activities.go",
+      "sha256": "b23aa889714b5300b9790b44bcc6c9afe7ce1e2aacd11489ef69fd90fc908f42",
+      "bytes": 27924
+    },
+    {
+      "path": "internal/harness/repository.go",
+      "sha256": "3e148341380951c1e1be21c053b8dbe1ec986a7d627549674b5d5c16f97cd270",
+      "bytes": 36737
+    },
+    {
+      "path": "internal/data/story_method_media_source.go",
+      "sha256": "684eedf3dc23db3f2b6fef2307cbe349cee0d68f13b29c06afc737c6a054f4dc",
+      "bytes": 6247
+    },
+    {
+      "path": "internal/data/story_method_direction_reference.go",
+      "sha256": "a3136f96666fdd8cfa902715761466669dfe704f2993353db156554152dc169b",
+      "bytes": 5708
+    },
+    {
+      "path": "internal/data/film_source.go",
+      "sha256": "3501de4100ddc700bdc499658e0dc43615eacb4c941903ffad879afc14c7525a",
+      "bytes": 19874
+    },
+    {
+      "path": "internal/domain/story_method_media.go",
+      "sha256": "7b663c56a241c00d01debbea8af97893f12e674c2a2580116a8722ca0f4bfbd6",
+      "bytes": 1039
+    }
+  ],
+  "proposal": {
+    "path": "design/seedream-story-multireference-20261006-v1/contract-proposal-v1.md",
+    "sha256": "267abed162dfec5ffcec559adf1db2ba93d121519655216913ad71223c2984bb"
+  },
+  "officialSources": [
+    {
+      "url": "https://docs.volcengine.com/docs/ark/image-generation-api?lang=zh&redirect=1",
+      "verification": "Official indexed content returned by web search after direct HTML returned JavaScript shell.",
+      "facts": [
+        "Pro 260628 accepts 1–10 references and one generated output.",
+        "Pro does not accept sequential_image_generation group generation.",
+        "Base64 input and b64_json PNG output are supported.",
+        "Explicit output pixels 921600–4624220 and aspect ratio 1:16–16:1.",
+        "Provider image usage fields are distinct evidence; preserve values."
+      ]
+    },
+    {
+      "url": "https://docs.volcengine.com/docs/ark/seedream-4-0-5-0?lang=zh",
+      "verification": "Official indexed capability table confirms precise Pro model snapshot and single/multi-image capability."
+    }
+  ],
+  "proposedProductLimit": {
+    "references": 3,
+    "inputs": [
+      "PNG",
+      "JPEG"
+    ],
+    "oneOutput": true,
+    "oldVersionsUnchanged": true,
+    "existingDedicatedChannelReusedOnlyByNewExplicitProfile": true
+  },
+  "realProviderCalls": 0,
+  "credentialsRead": false,
+  "productionChanged": false,
+  "environmentChanged": false,
+  "provenQuality": false,
+  "testedImplementation": false,
+  "recordedAt": "2026-10-05T22:11:22.444732+00:00"
+}

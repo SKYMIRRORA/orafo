@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "reviewedBy": "/root",
+  "status": "LAYOUT_ACCEPTED_IMPLEMENTATION_CONTRACT_PENDING",
+  "kind": "image-generated-concept-only",
+  "image": "design/story-start-20261004/desktop-v1.png",
+  "prompt": "design/story-start-20261004/prompts/desktop-v1.txt",
+  "generation": "built-in image_gen",
+  "reference": "design/libtv-oiioii-reference-20260922.md",
+  "accepted": [
+    "Charcoal panels and mint action hierarchy match the accepted ORAFO reference direction.",
+    "Original idea stays visible beside the editable outline and grouped shots.",
+    "Five unequal shot durations total 45 seconds; scene subtotals are 14 and 31 seconds.",
+    "Characters and locations are visibly pending media production.",
+    "A single explicit create action distinguishes proposed story from committed project content.",
+    "The footer does not cover the last scene and character rows in the generated layout."
+  ],
+  "requiredImplementationCorrections": [
+    "Generated character counters 24/500 and 41/300 do not match actual Chinese text. Omit unneeded counters or compute them from actual input; never hardcode the image values.",
+    "Use the existing ORAFO navigation and icon components rather than inventing the mock's new inspiration destination or branding slogan.",
+    "Do not promise preserving a regenerated version, drag reordering, or a character/location write until the agreed command and recovery contract implements that control.",
+    "Render actual model availability, persisted user edits, source versions and task states; all story text shown here is explicitly fictional design data.",
+    "Mobile layout and generation/unknown/conflict states still need image design and review before implementation."
+  ],
+  "productImplementationApproved": false,
+  "wholeProductComplete": false
+}

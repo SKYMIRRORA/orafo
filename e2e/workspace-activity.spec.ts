@@ -1,0 +1,47 @@
+import { expect, test } from '@playwright/test';
+import { card, projectSnapshot, signIn } from './helpers';
+
+test('创作记录从真实保存回执定位节点，刷新不重放操作', async ({ page }) => {
+ const modelPosts: string[] = [];
+ await page.route(/\/api\/v1\/runtime\/runs(?:\?.*)?$/, async route => {
+  if (route.request().method() !== 'POST') return route.continue();
+  modelPosts.push(route.request().postDataJSON()?.modality ?? 'unknown');
+  await route.abort('blockedbyclient');
+ });
+ await signIn(page);
+ await page.getByRole('tab', { name: '图像', exact: true }).click();
+ await page.getByLabel('你的创作想法', { exact: true }).fill(`[验收] 创作记录 ${Date.now()}`);
+ await page.getByRole('button', { name: '开始创作', exact: true }).click();
+ await page.getByRole('tab', { name: '工作流', exact: true }).click();
+ await expect(page.locator('article.graph-shot').first()).toBeVisible();
+ const projectId = await page.evaluate(() => location.hash.slice('#editor/'.length));
+ const before = await projectSnapshot(page, projectId);
+ const main = before.entities.find((entity: { type: string }) => entity.type === 'design');
+ expect(main).toBeTruthy();
+ await card(page, main.id).locator('.free-frame').click({ position: { x: 12, y: 12 } });
+ await page.getByRole('tab', { name: 'Prompt', exact: true }).click();
+ const revision = '阴天的旧工厂，道具放在门旁，保持人物进入方向与前镜一致。';
+ await page.getByLabel('提示词', { exact: true }).fill(revision);
+ await expect.poll(async () => (await projectSnapshot(page, projectId)).entities.find((entity: { id: string }) => entity.id === main.id)?.content).toBe(revision);
+ const commands: string[] = [];
+ page.on('request', request => { if (request.method() === 'POST' && new URL(request.url()).pathname === `/api/v1/projects/${projectId}/commands`) commands.push(request.postData() ?? ''); });
+ await page.getByRole('tab', { name: '创作记录', exact: true }).click();
+ const activity = page.getByRole('region', { name: '创作记录', exact: true });
+ await expect(activity.getByText('最近 50 条', { exact: false })).toBeVisible();
+ const edit = activity.locator('article').filter({ hasText: '修改内容' }).first();
+ await expect(edit).toContainText('已保存');
+ await edit.locator('summary').click();
+ await edit.getByRole('button', { name: main.title, exact: true }).click();
+ await expect(page.getByRole('tab', { name: '工作流', exact: true })).toHaveAttribute('aria-selected', 'true');
+ await expect(card(page, main.id)).toHaveClass(/free-node-selected/);
+ await page.getByRole('tab', { name: '创作记录', exact: true }).click();
+ await activity.getByRole('button', { name: '刷新记录', exact: true }).click();
+ await expect(activity.locator('article').filter({ hasText: '修改内容' }).first()).toContainText('已保存');
+ await page.reload();
+ await expect(page.locator('article.graph-shot').first()).toBeVisible();
+ await page.getByRole('tab', { name: '创作记录', exact: true }).click();
+ await expect(activity.locator('article').filter({ hasText: '修改内容' }).first()).toBeVisible();
+ expect(commands).toEqual([]);
+ expect(modelPosts).toEqual([]);
+ expect((await projectSnapshot(page, projectId)).entities.find((entity: { id: string }) => entity.id === main.id)?.content).toBe(revision);
+});

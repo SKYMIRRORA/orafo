@@ -1,0 +1,8 @@
+Use case: ui-mockup
+Generate a polished Chinese ORAFO UI state board, 1600x1100 landscape with SIX distinct clearly numbered cards, 3 columns by2 rows. Each is a separate independent example, never all alerts together on one screen. White cards, pale warm gray-green canvas, dark navy typography, restrained teal/amber/red accents. Title “剧本与覆盖 · 独立状态示例”. Professional production UI, minimal icons, readable text, no fake numerical progress.
+Card1 “导入原文待分类”. Source quote “岸边灯亮了。阿岚：天亮前回来。” Ambiguous raw text in intact monospace block. Badge “保留原文”. Element select “暂不分类”. Actions “标为动作” and “确认分类”. Note “只应用明确选择；不自动创建人物或镜头。”
+Card2 “场次已有新修订”. Show columns “服务器 修订 5” / “我的草稿 基于修订 4”, short differing lines. Amber “草稿仍保留，尚未提交”. Buttons “查看差异” primary, “复制草稿” secondary. Disabled “应用提案”. Note “不会自动覆盖或重新建立基线。”
+Card3 “镜头已移除”. Requirement “观众看清钥匙交接”. Former link “镜头 03 · 已删除” muted struck label but source preserved. Status “出现覆盖缺口”. Buttons “关联已有镜头”, “保留缺口”. Note “历史证据保留；不会自动重拍或删除剪辑。”
+Card4 “素材变化，确认待复核”. Requirement “听清返回期限”. Original “固定素材版本 2”, current “对象已采用版本 3”. Amber “原确认仅适用于版本 2”. Buttons “查看原依据” and “核对新素材”. Do not show green enough check or auto switch. Note “旧确认保留，更新须明确决定。”
+Card5 “提交结果尚未确认”. Show “新增镜头并关联” operation, amber “连接中断，服务器结果待核验”. Single primary “核验本次操作”; disabled “再次新增镜头”. Note “沿用原操作身份；不重新创建。” No fake saved/failed terminal claim.
+Card6 “离线与只读（两个独立控件状态）”. Clearly separated two small panels: A “离线草稿” text remains editable, disabled “保存到服务器”, enabled “复制草稿”, note “本机保留；联网后核对原基线”; B “只读” source text selectable, badge “无编辑权限”, enabled “查看原文”, disabled “修改覆盖”. Each action at least44px nominal. Do not put contradictory editing rights in one state. No unimplemented AI suggest button, no optimistic success.

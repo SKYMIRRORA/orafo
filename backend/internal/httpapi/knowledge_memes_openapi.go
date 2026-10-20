@@ -1,0 +1,51 @@
+package httpapi
+
+import "orafo/internal/domain"
+
+func registerKnowledgeMemesOpenAPI(paths, schemas domain.Row) {
+	text := func(max int) domain.Row { return domain.Row{"type": "string", "maxLength": max} }
+	stamp := domain.Row{"type": "string", "format": "date-time"}
+	list := func(item domain.Row, max int) domain.Row {
+		return domain.Row{"type": "array", "items": item, "maxItems": max}
+	}
+	strings := list(text(500), 16)
+	sourceProperties := domain.Row{"title": text(200), "url": domain.Row{"type": "string", "format": "uri", "maxLength": 2048}, "publishedAt": stamp, "checkedAt": stamp}
+	schemas["MemeSource"] = obj(sourceProperties, "title", "url")
+	inputSource := domain.Row{"title": text(200), "url": domain.Row{"type": "string", "format": "uri", "maxLength": 2048}, "publishedAt": stamp}
+	schemas["MemeSourceInput"] = obj(inputSource, "title", "url")
+	properties := domain.Row{"id": UUIDSchema(), "title": text(120), "summary": text(2000), "observedAt": stamp, "expiresAt": stamp, "tags": strings, "mechanism": text(1000), "characters": strings, "uses": strings, "pitfalls": strings, "sources": list(ref("MemeSourceInput"), 8)}
+	schemas["KnowledgeMemeInput"] = obj(properties, "id", "title", "observedAt", "expiresAt", "sources")
+	output := domain.Row{}
+	for key, value := range properties {
+		output[key] = value
+	}
+	output["sources"] = list(ref("MemeSource"), 8)
+	output["status"] = domain.Row{"type": "string", "enum": []string{"candidate", "verified", "expired", "archived"}}
+	output["verifiedAt"] = stamp
+	output["lastObservedAt"] = stamp
+	output["revision"] = domain.Row{"type": "integer", "minimum": 1}
+	schemas["KnowledgeMeme"] = obj(output, "id", "title", "summary", "observedAt", "expiresAt", "tags", "mechanism", "characters", "uses", "pitfalls", "sources", "status", "revision")
+	schemas["MemeFeedStatus"] = obj(domain.Row{"id": text(80), "title": text(200), "url": text(2048), "enabled": boolSchema(), "intervalMinutes": domain.Row{"type": "integer", "const": 30}, "lastAttemptAt": stamp, "lastSuccessAt": stamp, "lastError": text(500), "itemCount": domain.Row{"type": "integer", "minimum": 0}, "sourceUpdatedAt": stamp, "freshness": domain.Row{"type": "string", "enum": []string{"current", "observed_only", "stale", "unavailable"}}}, "id", "title", "url", "enabled", "intervalMinutes", "itemCount", "freshness")
+	schemas["MemeRefreshStatus"] = obj(domain.Row{"state": domain.Row{"type": "string", "enum": []string{"idle", "running", "failed", "completed"}}, "lastAttemptAt": stamp, "lastSuccessAt": stamp, "message": text(500)}, "state", "message")
+	schemas["MemeAutomation"] = obj(domain.Row{"enabled": boolSchema(), "intervalMinutes": domain.Row{"type": "integer", "const": 30}, "nextRefreshAt": stamp}, "enabled", "intervalMinutes")
+	schemas["KnowledgeMemes"] = obj(domain.Row{"items": list(ref("KnowledgeMeme"), 500), "updatedAt": stamp, "refresh": ref("MemeRefreshStatus"), "automation": ref("MemeAutomation"), "sources": list(ref("MemeFeedStatus"), 2), "truncated": boolSchema()}, "items", "updatedAt", "refresh", "automation", "sources", "truncated")
+	schemas["PatchKnowledgeMeme"] = obj(domain.Row{"expectedRevision": domain.Row{"type": "integer", "minimum": 1}, "status": domain.Row{"type": "string", "enum": []string{"candidate", "verified", "archived"}}, "content": ref("KnowledgeMemeInput")}, "expectedRevision", "status")
+	schemas["SetMemeAutomation"] = obj(domain.Row{"enabled": boolSchema()}, "enabled")
+	operation := func(summary, input, output, code string) domain.Row {
+		content := func(name string) domain.Row { return domain.Row{"application/json": domain.Row{"schema": ref(name)}} }
+		out := domain.Row{"summary": summary, "responses": domain.Row{code: domain.Row{"description": "Current workspace knowledge; public feed leads remain unverified; errors never renew old evidence", "content": content(output)}, "default": domain.Row{"description": "Structured error", "content": content("Error")}}}
+		if input != "" {
+			out["requestBody"] = domain.Row{"required": true, "content": content(input)}
+		}
+		return out
+	}
+	schemas["MemeRefreshRequest"] = obj(domain.Row{})
+	get := operation("Search current workspace memes; expiry is evaluated at read time; filters run before the 500-item limit", "", "KnowledgeMemes", "200")
+	get["parameters"] = []domain.Row{{"name": "q", "in": "query", "schema": text(200)}, {"name": "status", "in": "query", "schema": domain.Row{"type": "string", "enum": []string{"candidate", "verified", "expired", "archived"}}}, {"name": "mechanism", "in": "query", "schema": text(1000)}}
+	paths["/knowledge/memes"] = domain.Row{"get": get}
+	paths["/knowledge/memes/refresh"] = domain.Row{"post": operation("Editor checks fixed public Douyin/Bilibili sources; durable lease, one-minute cooldown, bounded requests; no model calls or automatic verification", "MemeRefreshRequest", "KnowledgeMemes", "200")}
+	paths["/knowledge/memes/import"] = domain.Row{"post": operation("Editor imports a sourced candidate with stable UUID; exact retries return current record, differing bodies conflict; server does not fetch submitted URLs", "KnowledgeMemeInput", "KnowledgeMeme", "201")}
+	paths["/knowledge/memes/{id}"] = domain.Row{"parameters": []domain.Row{{"name": "id", "in": "path", "required": true, "schema": UUIDSchema()}}, "patch": operation("Editor updates with revision CAS; human verification requires source, mechanism, uses, pitfalls and unexpired observation", "PatchKnowledgeMeme", "KnowledgeMeme", "200")}
+	paths["/knowledge/memes/{id}"].(domain.Row)["get"] = operation("Read one workspace meme by UUID and evaluate expiry for creation-time revalidation", "", "KnowledgeMeme", "200")
+	paths["/knowledge/memes/automation"] = domain.Row{"post": operation("Editor opts this workspace into or out of server collection every 30 minutes; disabled by default, restarts preserve consent", "SetMemeAutomation", "KnowledgeMemes", "200")}
+}

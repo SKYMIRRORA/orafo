@@ -1,0 +1,68 @@
+import { randomBytes } from "node:crypto";
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseEnvFile, serializeEnvFile } from "./lib/env-file.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+export const envPath = path.join(root, "backend", ".env.local");
+
+const MODEL_PREFIXES = ["ORAFO_TEXT_", "ORAFO_IMAGE_", "ORAFO_VIDEO_", "ORAFO_TTS_", "ORAFO_ASR_"];
+const MODEL_EXTRA = ["ORAFO_ALLOW_HTTP_PROVIDER"];
+
+function containerEnv(name) {
+  const result = spawnSync("docker", ["inspect", name, "--format", "{{json .Config.Env}}"], { encoding: "utf8" });
+  if (result.status !== 0) return {};
+  try {
+    const list = JSON.parse(result.stdout.trim());
+    return parseEnvFile(list.join("\n"));
+  } catch {
+    return {};
+  }
+}
+
+function isModelKey(key) {
+  return MODEL_EXTRA.includes(key) || MODEL_PREFIXES.some((prefix) => key.startsWith(prefix));
+}
+
+export function initLocalEnv({ force = false } = {}) {
+  if (existsSync(envPath) && !force) return { created: false, models: 0 };
+  const password = randomBytes(32).toString("base64url");
+  const dataDir = path.join(root, "backend", ".data", "assets");
+  const values = {
+    POSTGRES_PASSWORD: password,
+    DATABASE_URL: `postgres://orafo:${password}@127.0.0.1:55432/orafo?sslmode=disable`,
+    TEMPORAL_ADDRESS: "127.0.0.1:7240",
+    TEMPORAL_NAMESPACE: "default",
+    ORAFO_API_ADDR: "127.0.0.1:8790",
+    ORAFO_ALLOWED_ORIGINS: "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174",
+    ORAFO_DATA_DIR: dataDir,
+  };
+  const studio = containerEnv("orafo-studio-api-1");
+  const graphic = containerEnv("orafo-private-graphic-v31-20261011-api");
+  let models = 0;
+  for (const [key, value] of Object.entries(studio)) {
+    if (!isModelKey(key) || key.startsWith("ORAFO_IMAGE_EDIT_")) continue;
+    values[key] = value;
+    models += 1;
+  }
+  for (const [key, value] of Object.entries(graphic)) {
+    if (!key.startsWith("ORAFO_IMAGE_EDIT_")) continue;
+    values[key] = value;
+    models += 1;
+  }
+  writeFileSync(envPath, "# Local secrets for the Go backend. Never commit this file.\n" + serializeEnvFile(values), { encoding: "utf8" });
+  return { created: true, models };
+}
+
+export function readLocalEnv() {
+  return parseEnvFile(readFileSync(envPath, "utf8"));
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const force = process.argv.includes("--force");
+  const result = initLocalEnv({ force });
+  if (result.created) console.log(`已写入 backend/.env.local，复制了 ${result.models} 个模型变量。`);
+  else console.log("backend/.env.local 已存在，未改动。需要重新生成时加 --force。");
+}

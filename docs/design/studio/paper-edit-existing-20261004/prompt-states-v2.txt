@@ -1,0 +1,6 @@
+Edit the supplied four-panel ORAFO state board. Preserve all charcoal/mint styling,2x2layout, statesCunknownandDaccepted-local-savefailure, distinct GET-only versus originalretrybuttons, frozen scope and readable controltargets. Correct exact limited items:
+1. PanelB right-captioncomparison has a wronglabel "源时间00:24–00:26". Change it to "作品时间00:24–00:26". Source is00:04–00:06 everywhere.
+2. All interview thumbnail transport duration must be00:12(originalsource), not00:08. Consistent sampleoriginalis12seconds.
+3. PanelA timeline must show true shortening, not merely a highlighted block moving. BEFORE:20–24 retainedleft,24–26 redhatched proposeddeletion,26–32 retainedright. AFTER:20–24 retainedleft,24–30 retainedright;30–32 faint ghostempty. Use uniform 2second ruler20,22,24,26,28,30,32. Label afterline "草案收紧后". Downstreamrow "后续片段00:32→00:30" remains. The deletedbar is absentfromafter, notshiftedto22. Sharedsource/programlabels andkeepB-rollabsolute23–28 remain.
+4. Do not invent different source content as a semantic result. All miniature thumbnails can use same paused adult workshopinterviewface; no neednewcontent. No new controls.
+5. All proposed impact sentences in panelsA/B reflect notsubmitted state. C must neverclaimapplied/notapplied. D stays confirmed eveniflocalcleanupfailed. Keepoutputadesignmockup, no testclaims.

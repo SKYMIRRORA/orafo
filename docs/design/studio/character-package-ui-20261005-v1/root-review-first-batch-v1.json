@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "root",
+  "actualVisualReview": true,
+  "manifest": "first-batch-manifest-v1.json",
+  "status": "NINE_APPROVED_ONE_REVISION_REQUIRED",
+  "approvedImageSha256": [
+    "a55b5bdb8d406e94cf6044a4c31aba05b8136dacd5c09f8f4569883b1dd8e737",
+    "532213effa523c48635ac9746377da5be46ebecce15f564fa17406be8283cb4f",
+    "deb48b7814f22cd3ff4111552906f37525ff39c32109ae6f8d823b9f52f5445f",
+    "00c5b62c985081043ef253ebfa97557a45e972c2496d3c48b3b424b2bf7b5146",
+    "920ead0a50fa7804789c0996f2ffd8c8b3e0d3a7352a44e38964bb93693df30d",
+    "1555dbfd2a9716a1ed22c1e897d5df7d49519227d800e8c7ec25b4cdadc71c77",
+    "46884e46feb164c2012406172c1c37e0e9d208a2a4814f89df560930f8663bc2",
+    "89fae5d3b7db50705a801d5f0b14663c21bc69552f38b73f19ce01ca28b7face",
+    "5f19cb7f493472a2cd74c3509d98ce5813957bff27511b34d67a343aa86ddaa4"
+  ],
+  "revision": {
+    "path": "consistency-mobile-v2.png",
+    "sha256": "e336999fa3b75856b752a707d10c5a5830df5ecd75c339f5d176834bb69169f5",
+    "reason": "The initial visible option is already selected. Visibility and QC judgments must begin unanswered; only a human selection reveals the matching branch."
+  },
+  "implementationConstraints": [
+    "Existing generated directions cannot silently change when the count or list is edited.",
+    "Disable first and last reorder controls at their actual boundaries.",
+    "Unknown-result gates follow the actual backend task scope, including operations on other slots.",
+    "Render original image aspect ratios and actual media, identifiers, dates, budgets and package metadata.",
+    "Keep engineering source identifiers inside optional detail panels.",
+    "Illustrations are layout references only; completion depends on actual backend receipts.",
+    "Measure contrast, mobile overflow and touch targets in the actual browser."
+  ],
+  "featureImplemented": false
+}

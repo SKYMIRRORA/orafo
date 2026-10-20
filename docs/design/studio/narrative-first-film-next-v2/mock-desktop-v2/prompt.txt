@@ -1,0 +1,8 @@
+Use case: ui-mockup.
+Edit target: the attached ORAFO desktop screenshot. Keep the existing charcoal/mint media-centered layout, exact project title, robot film example, navigation, row selection, source thumbnail, typography, spacing and one mint review CTA. Retain the amber “设计示例” badge and explicit design-example disclaimer. This is an iteration of a design mockup, not a real application screenshot.
+Make only these four product-design corrections, with fluent accurate Chinese:
+1. Add a small clear breadcrumb/page locator “继续制作短片” above the central preview, integrated subtly into the workspace, without shrinking the media dramatically or adding a huge banner.
+2. Beside “全部镜头”, show “已选 1 项” as plain text only. Remove the checked square immediately before that count. Keep the checked checkbox in the selected second shot row.
+3. Remove “支持 1–36 镜” from the bottom of the shot list. Replace the whole footer with “按当前故事逐项制作”. Do not expose internal item limits.
+4. The current shot is unreviewed, so do not expose enabled trim/adopt/insert actions. Replace the right heading “可选操作” with “审看之后”. Replace the three outlined buttons by quiet disabled future-step rows with text “确认采用后，再调整使用范围”, “按实际时长调整预演”, “不满意时，仅重做这个试样”. Add concise text “尚未采用，不会插入时间线”. Keep “下一步”, the sole mint button “审看这个试样”, and quiet “保留候选，稍后继续”. This screen must unambiguously require actual review before adoption or insertion; future steps are explanatory, not clickable active actions.
+Keep all other content and composition unchanged. One single polished desktop image, no collage, no mobile inset, no browser chrome.

@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "status": "PROPOSED_CONTRACT_NOT_RUNTIME_WIRE",
+  "bounds": {
+    "backgrounds": [
+      1,
+      4
+    ],
+    "redo": [
+      0,
+      4
+    ],
+    "outputs": [
+      1,
+      3
+    ],
+    "deadlineSeconds": [
+      1,
+      86400
+    ]
+  },
+  "fixed": {
+    "imageRequestSize": "1024x1024",
+    "imagesPerProviderOperation": 1,
+    "runtimeTokenAllocationPerImageRun": 1000,
+    "outputSizes": {
+      "square": [
+        1080,
+        1080
+      ],
+      "portrait": [
+        1080,
+        1350
+      ],
+      "landscape": [
+        1920,
+        1080
+      ]
+    }
+  },
+  "formulas": {
+    "providerOperations": "B+R",
+    "maxImages": "B+R",
+    "maxSteps": "B+R",
+    "maxOutputTokens": "(B+R)*1000",
+    "finalFiles": "S PNG + 1 source ZIP",
+    "localOperations": "actual audited count; not a fake fixed provider budget"
+  },
+  "notes": [
+    "Generation and background mask-edit share the same R pool.",
+    "Provider native image wire does not emit maxOutputTokens; this positive allocation is inherited Runtime/Production accounting compatibility, not a fee/token claim.",
+    "Deadline includes review/waiting; redo does not extend it.",
+    "No text model call in this first slice.",
+    "Examples are synthetic arithmetic only, never production records."
+  ],
+  "examples": [
+    {
+      "backgrounds": 4,
+      "redo": 2,
+      "outputs": 3,
+      "maxExternalImageOperations": 6,
+      "maxSteps": 6,
+      "maxImages": 6,
+      "runtimeTokenAllocation": 6000,
+      "maxAudio": 0,
+      "maxVideos": 0,
+      "finalPNGCount": 3,
+      "finalSourceZIPCount": 1,
+      "modelTextCalls": 0,
+      "actualUsage": "not_inferred"
+    },
+    {
+      "backgrounds": 1,
+      "redo": 0,
+      "outputs": 1,
+      "maxExternalImageOperations": 1,
+      "maxSteps": 1,
+      "maxImages": 1,
+      "runtimeTokenAllocation": 1000,
+      "maxAudio": 0,
+      "maxVideos": 0,
+      "finalPNGCount": 1,
+      "finalSourceZIPCount": 1,
+      "modelTextCalls": 0,
+      "actualUsage": "not_inferred"
+    },
+    {
+      "backgrounds": 4,
+      "redo": 4,
+      "outputs": 3,
+      "maxExternalImageOperations": 8,
+      "maxSteps": 8,
+      "maxImages": 8,
+      "runtimeTokenAllocation": 8000,
+      "maxAudio": 0,
+      "maxVideos": 0,
+      "finalPNGCount": 3,
+      "finalSourceZIPCount": 1,
+      "modelTextCalls": 0,
+      "actualUsage": "not_inferred"
+    }
+  ]
+}

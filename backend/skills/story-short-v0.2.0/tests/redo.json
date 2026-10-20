@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "kind": "declarative-checklist",
+  "rules": [
+    "仅已知失败条目显式新代次",
+    "保留其他已确认结果"
+  ],
+  "actualEvidenceRequired": true
+}

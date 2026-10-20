@@ -1,0 +1,57 @@
+import { mkdir } from 'node:fs/promises';
+import { expect, test } from '@playwright/test';
+import { signIn } from './helpers';
+
+test('personal menu follows the reference and opens existing destinations',async({page})=>{
+ await mkdir('evidence/personal-center-20261017',{recursive:true});
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/api/v1/billing',route=>route.fulfill({json:{plans:[{id:'yufeng',name:'御风',credits:600000,monthFen:66000,yearFen:756000}],paymentReady:false,balance:320000,subscriptionCredits:200000,topupCredits:120000,subscription:{tier:'yufeng',cycle:'month',monthlyCredits:600000,startsAt:'2026-10-01T00:00:00Z',endsAt:'2026-11-01T00:00:00Z'},orders:[]}}));
+ await signIn(page);
+ await page.setViewportSize({width:1440,height:1200});
+ await page.getByRole('button',{name:'打开个人中心',exact:true}).click();
+ const panel=page.getByLabel('个人中心菜单',{exact:true});
+ await expect(panel.getByText('御风会员',{exact:true})).toBeVisible();
+ await expect(panel.getByText('320,000',{exact:true})).toBeVisible();
+ await expect(panel.getByRole('button',{name:'工作室成员'})).toBeEnabled();
+ await panel.getByRole('button',{name:'Access key',exact:true}).click();
+ await expect(page.getByRole('dialog',{name:'Access key'})).toBeVisible();
+ await page.keyboard.press('Escape');
+ await page.getByRole('button',{name:'打开个人中心',exact:true}).click();
+ await panel.getByRole('button',{name:'工作室成员'}).click();
+ await expect(page.getByRole('dialog',{name:'工作室成员'})).toBeVisible();
+ await page.keyboard.press('Escape');
+ await page.getByRole('button',{name:'打开个人中心',exact:true}).click();
+ await expect(panel.getByRole('button',{name:/权益兑换/})).toBeDisabled();
+ await page.screenshot({animations:'disabled',path:'evidence/personal-center-20261017/desktop-1440.png'});
+ await panel.getByRole('button',{name:'充值',exact:true}).click();
+ await expect(panel).toHaveCount(0);
+ await expect(page.getByRole('dialog',{name:'会员与积分中心'})).toBeVisible();
+ await expect(page.getByText('通用积分卡',{exact:true})).toBeVisible();
+ await page.keyboard.press('Escape');
+ await page.getByRole('button',{name:'打开个人中心',exact:true}).click();
+ await panel.getByRole('button',{name:'订阅与订单',exact:true}).click();
+ await expect(page.getByText('订阅与积分管理',{exact:true})).toBeVisible();
+ await page.keyboard.press('Escape');
+ await page.getByRole('button',{name:'打开个人中心',exact:true}).click();
+ await panel.getByRole('button',{name:'个人中心',exact:true}).click();
+ await expect(page.locator('.account-settings')).toBeVisible();
+ await page.keyboard.press('Escape');
+ await page.getByRole('button',{name:'打开个人中心',exact:true}).click();
+ await panel.getByRole('button',{name:'管理资产',exact:true}).click();
+ await expect(page).toHaveURL(/#explore$/);
+ for(const width of [390,320]){
+  await page.setViewportSize({width,height:844});
+  await page.getByRole('button',{name:'打开个人中心',exact:true}).click();
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('.personal-identity')).toBeInViewport();
+  await expect(page.locator('.personal-trigger>.personal-avatar')).toBeVisible();
+  expect(await panel.evaluate(el=>getComputedStyle(el).paddingLeft)).toBe('13px');
+  const bounds=await panel.boundingBox();expect(bounds!.x).toBeGreaterThanOrEqual(0);expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(width);
+  expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+  await page.screenshot({animations:'disabled',path:`evidence/personal-center-20261017/mobile-${width}.png`});
+  await panel.getByRole('button',{name:'退出登录',exact:true}).scrollIntoViewIfNeeded();
+  await expect(panel.getByRole('button',{name:'退出登录',exact:true})).toBeInViewport();
+  await page.keyboard.press('Escape');
+ }
+ expect(errors).toEqual([]);
+});

@@ -1,0 +1,48 @@
+Create a Chinese ORAFO component design board, ui-mockup, about1700×1180. Three separate equal-width white panels side by side, light gray overall canvas, dark navy typography, teal outlinedbuttons, blue info panels, thin borders, matching attached real ORAFO style. Heading "使用与替换影响 · 明细控件". This is a readable control specification, not a full mobile viewport. Body16px, secondary14px min, actionbuttons50px min. All panes shouldbe comfortably readable. No write commands or fakeverifiedbadge.
+
+LEFT PANEL header "覆盖说明" with44px closeX.
+A blue notice: "当前类型已读取" and "仅说明下列当前记录，不代表全部历史影响。".
+Compact readable data table with columns "类型", "已读/可查", "匹配", "无效":
+原件库存 2/2 2 0
+Take版本 4/4 4 0
+时间线片段 3/3 3 0
+画布展示 2/2 2 0
+设计图层 1/1 1 0
+确认输入 1/1 1 0
+保存转录 0/0 0 0
+Plain note "实际位置 6 · 输入依赖 1 · 库存 6".
+Subheading "本次未扫描" and a simple readable bullet list:
+品牌固定包与来源证明
+字幕、集合
+历史、交付与检查点快照
+派生关系、外部下载副本
+Softgrayinfo "原件在线状态未探测；不能据此判断可删除。"
+Onefullwidth50px outlinedbutton "关闭". Do notinventeligiblecounts beyondtable, donot saywholeworkspaceallcovered.
+
+MIDDLE PANEL header "本页原件与版本库存 · 6". Explainer "库存记录不等于使用位置。已采用版本也保留在库存中。".
+Group "夏日发布 / 主方案" and4rows:
+"原件 8f2a…" / "原件库存 · 当前原件"
+"镜头 01 · Take修订 2" / badge "候选"
+"镜头 01 · Take修订 3" / badge "未采用"
+"镜头 01 · Take修订 4" / badge "当前采用"
+Group "门店短片 / 竖屏版" and2rows:
+"原件 b713…" / "原件库存 · 同字节独立原件"
+"镜头 03 · Take修订 1" / badge "当前采用"
+Each row can expand into savedidentity andshouldbe50pxhigh. Do notputcheckboxes or replacebutton. Endnote "版本的修订号不是候选排列序号。".
+One50px outlinedbutton "返回位置与依赖".
+
+RIGHT PANEL header "精确时间与身份". Context "夏日发布 / 主方案". Title "镜头 01 · 片段 c41d…". Badge "固定引用". Keyfacts:
+"节目起点 12000 tick"
+"节目时长 3000 tick"
+"节目时基 1000"
+separator
+"源入点 5000 tick"
+"源出点分子 8000"
+"源出点分母 1"
+"源时基 1000"
+"速率 1 / 1"
+Mono values. Readable note "源出点按精确分数保存，显示秒数不替代原值。".
+Secondsmallblock "Clip修订 6" / "Take修订 3" / "项目修订 42 · 方案修订 17". Identityexample row "Clip ID c41d…", with50px "查看完整标识". Footer50px outlined "返回位置详情".
+Do notnameTakevN, notmakeupCliptitle, notapproximatefraction, no playbackorwrite. No brandproofcontrol (notScanned). Crisp preciseChinese and generouslyspaced controls.
+
+IMPORTANT ASSET SCOPE: in the middlepanel use project-only header "夏日发布", then its Assetinventoryrow. ONLY then show nested "主方案" subheader for3Take rows. Likewise use "门店短片", then itsAssetrow, then nested "竖屏版" forTake row. Assets are project-owned, never a branch-owned record. This distinction mustbevisible. The middlepanel has6records total despite the extra groupheaders.

@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "scope": "Only approved core controls; source picker/budget detail reuse existing controls and must be reviewed if new interaction is introduced.",
+  "minimumBodyCSSPx": 13,
+  "minimumTouchCSSPx": 44,
+  "actualBrowserStillRequired": true,
+  "controls": [
+    {
+      "page": "matrix",
+      "images": [
+        "desktop-matrix-v3.png",
+        "mobile-matrix-light-v1.png"
+      ],
+      "items": [
+        "固定原作品及来源详情",
+        "按稳定身份选择/添加/移除版本",
+        "纳入交付复选框独立于编辑行选择",
+        "名称/宽高/语言/时长/音频字幕政策输入",
+        "规格来源/核验日期详情",
+        "硬保护列表及添加保护项",
+        "保存草稿与阶段导航"
+      ],
+      "guards": [
+        "纳入数量来自真实included rows",
+        "准入后修改矩阵需明确新计划，不静默扩大任务",
+        "固定原件权限/hash核验"
+      ]
+    },
+    {
+      "page": "reframe",
+      "images": [
+        "desktop-reframe-v1.png"
+      ],
+      "items": [
+        "画面/内容时长/语言声音页签",
+        "双轴适合/100%/安全区显示",
+        "当前真实源帧与分段定位",
+        "完整画面或重构图单选",
+        "安全区与最小字体输入",
+        "编辑标题和图层",
+        "查看保护项与返回内容取舍",
+        "保存本版取舍"
+      ],
+      "guards": [
+        "布局预览不伪装成合成成片",
+        "真实几何/字体测量",
+        "短版硬保护时间范围不能被删"
+      ]
+    },
+    {
+      "page": "language",
+      "images": [
+        "desktop-language-v1.png"
+      ],
+      "items": [
+        "一源多目标/多源一目标译文单元",
+        "保护术语",
+        "逐单元意思与事实核对",
+        "选择源片段及本版时间",
+        "声音策略与真实声音选择",
+        "候选独占试听",
+        "压缩文稿或明确延长",
+        "字幕换行/安全区",
+        "保存译文与生成新试听"
+      ],
+      "guards": [
+        "编辑过期关联review",
+        "不沿用旧词时间",
+        "无分轨不能假去原声",
+        "图稿小波形不入产品"
+      ]
+    },
+    {
+      "page": "sample-review",
+      "images": [
+        "desktop-review-v1.png",
+        "mobile-review-dark-v1.png"
+      ],
+      "items": [
+        "选择试样",
+        "并排/单版",
+        "原声/本版声音互斥",
+        "分段source-target映射",
+        "适合/100%/全屏",
+        "真实技术报告",
+        "人工三个分项与意见",
+        "保存审看/退回/明确接收"
+      ],
+      "guards": [
+        "播放进度不替代人工决定",
+        "未满足必要review不可接收",
+        "技术报告必须真实完成"
+      ]
+    },
+    {
+      "page": "production",
+      "images": [
+        "desktop-production-v1.png"
+      ],
+      "items": [
+        "逐版实际状态与预览",
+        "来源与差异",
+        "具体错误定位",
+        "修改本版/明确只重做本版",
+        "分类额度",
+        "明确制作待开始版",
+        "部分结果下载",
+        "暂停/结束保留成果"
+      ],
+      "guards": [
+        "未知不重做",
+        "成功但不满意保持原Run成功",
+        "其它已采用版本不重发",
+        "缩字不越minimum"
+      ]
+    },
+    {
+      "page": "package",
+      "images": [
+        "desktop-package-v2.png"
+      ],
+      "items": [
+        "固定包清单",
+        "逐版查看/来源差异",
+        "字幕/样式",
+        "源工程/原件/字体/映射",
+        "完整ZIP/单文件/可编辑源下载",
+        "明确下一组/历史"
+      ],
+      "guards": [
+        "actual required全部ready才complete",
+        "实际源工程roundtrip",
+        "各版独立字幕",
+        "发布状态不推断"
+      ]
+    },
+    {
+      "page": "recovery",
+      "images": [
+        "recovery-states-v1.png"
+      ],
+      "items": [
+        "unknown只GET核对",
+        "known accepted补本机",
+        "strict not_found手动原内容retry",
+        "known failed/quality rejected区别",
+        "新head旧原件仍可读取",
+        "原件损坏/撤权阻断",
+        "dirty保存/重新人审",
+        "ending真实settle/历史"
+      ],
+      "guards": [
+        "所有cards互斥按事实投影",
+        "保留原ID/原payload",
+        "不借用foreign actor proof",
+        "本机接受后失败不降unknown"
+      ]
+    }
+  ]
+}

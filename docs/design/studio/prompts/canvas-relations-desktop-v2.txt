@@ -1,0 +1,7 @@
+Edit this ORAFO UI mockup carefully, preserve overall layout, white/teal palette, wording, three-state strip, all canvas positions, and right inspector. Fix only these contract mistakes:
+1. In the main graph and all three bottom crops, the three highlighted connections are ONE-WAY incoming arrows: 客厅光线参考 → 镜头03; 角色·林 → 镜头03; 对白段02 → 镜头03. Arrowheads ONLY at 镜头03. No arrows at source endpoints, no two-headed connectors. Corresponding relationship rows must match.
+2. Remove the plus icon next to “关联关系 3” in the inspector; this is a read-only source viewer, not an add-relation feature.
+3. In the small More menu retain checked “关系线” with its explanation and retain unchecked “网格吸附”. Remove “对齐辅助线” entirely; it is outside scope.
+4. The lower center crop “低缩放·28%” must show no selected teal outline and no labels; only ordinary gray paths. Lower right crop has the one selected teal target and readable white labels.
+5. Keep the “正常缩放·100%” crop with readable labels on all its visible paths and clear source→target direction.
+No new controls, no approval icons, no AI or performance promises. Keep “设计提案 · 性能收益待实测” footer. This edited image is v2 design only.

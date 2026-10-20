@@ -1,0 +1,123 @@
+.xiaopai-avatar {
+  --xiaopai-mint: var(--seal, #bdf7d0);
+  --xiaopai-face: #202a25;
+  --xiaopai-eye: #f3f8f4;
+  display: inline-flex;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  vertical-align: middle;
+  pointer-events: none;
+  user-select: none;
+}
+
+.xiaopai-avatar[data-size="32"] {
+  width: 32px;
+  height: 32px;
+}
+
+.xiaopai-avatar[data-size="48"] {
+  width: 48px;
+  height: 48px;
+}
+
+.xiaopai-avatar svg {
+  display: block;
+  overflow: visible;
+  flex: none;
+}
+
+.xiaopai-avatar__pose {
+  transform-box: view-box;
+  transform-origin: center;
+  transition: transform 180ms ease-out;
+}
+
+.xiaopai-launcher:is(:hover, :focus-visible) .xiaopai-avatar[data-state="idle"] .xiaopai-avatar__pose {
+  transform: translateY(-2px) rotate(-4deg);
+}
+
+.xiaopai-launcher:active .xiaopai-avatar[data-state="idle"] .xiaopai-avatar__pose {
+  transform: translateY(0) scale(0.96);
+}
+
+.xiaopai-avatar[data-state="thinking"] .xiaopai-avatar__pose {
+  transform: rotate(-3deg);
+}
+
+.xiaopai-avatar[data-state="working"] .xiaopai-avatar__pose {
+  transform: rotate(-5deg);
+}
+
+.xiaopai-avatar__body {
+  fill: var(--xiaopai-mint);
+}
+
+.xiaopai-avatar__feet {
+  fill: var(--xiaopai-mint);
+  filter: brightness(0.9);
+}
+
+.xiaopai-avatar__fold {
+  fill: #e0ffe8;
+}
+
+.xiaopai-avatar__highlight {
+  stroke: #e0ffe8;
+}
+
+.xiaopai-avatar__face {
+  fill: var(--xiaopai-face);
+}
+
+.xiaopai-avatar__eyes {
+  fill: var(--xiaopai-eye);
+}
+
+.xiaopai-avatar[data-state="idle"] .xiaopai-avatar__eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: xiaopai-blink 7.2s ease-in-out infinite;
+}
+
+.xiaopai-avatar__cheeks {
+  fill: #f0beaf;
+  opacity: 0.58;
+}
+
+.xiaopai-avatar__smile {
+  stroke: var(--xiaopai-eye);
+  opacity: 0.82;
+}
+
+.xiaopai-avatar__expression {
+  stroke: var(--xiaopai-eye);
+}
+
+.xiaopai-avatar__attention {
+  fill: #e1c98c;
+}
+
+.xiaopai-avatar__attention-mark {
+  stroke: var(--xiaopai-face);
+}
+
+.xiaopai-avatar__attention-dot {
+  fill: var(--xiaopai-face);
+}
+
+@keyframes xiaopai-blink {
+  0%, 43%, 47%, 100% { transform: scaleY(1); }
+  45% { transform: scaleY(0.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xiaopai-avatar__pose {
+    transition: none;
+    transform: none !important;
+  }
+
+  .xiaopai-avatar__eyes {
+    animation: none !important;
+  }
+}

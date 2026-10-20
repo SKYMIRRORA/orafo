@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-10-05T11:20:59.653Z",
+  "image": "design/product-background-crop-20261005-v1/controls-v1.original.png",
+  "sha256": "7fc9f5c5972c4a1050b7a030442b28bc0b0b8f3cc8d3ab4be8278ef7f5fddaa8",
+  "actuallyViewed": true,
+  "decision": "accept-control-layout-with-corrections",
+  "corrections": [
+    "Keep existing real five workflow steps and source/photo. Mock product photo is not an asset or business evidence.",
+    "Keep actual 400-character reason limit, original two-step preview/confirm, no invented save badge or extra navigation.",
+    "Mock example bounds do cover board: show coverage error only when real guard fails.",
+    "Background only: four existing numeric controls become editable, scaling remains proportional to original background, original immutable asset/opacity/order/coverage guard retained.",
+    "Use current accessible desktop/mobile form and typography; actual browser verification required."
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "rootApproved": [
+    "input-desktop-v1",
+    "input-mobile-v2",
+    "source-dialogs-v1",
+    "evidence-desktop-v1",
+    "input-review-recovery-v2"
+  ],
+  "pendingRoot": [
+    "outline-desktop-v2",
+    "draft-desktop-v1",
+    "check-translate-desktop-v2",
+    "package-desktop-mobile-v1"
+  ],
+  "rejected": [
+    "outline-desktop-v1",
+    "check-translate-desktop-v1"
+  ],
+  "frontendImplemented": false
+}

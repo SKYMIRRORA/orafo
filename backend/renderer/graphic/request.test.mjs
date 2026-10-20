@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {validateRequest} from './request.mjs';import {validateRequest as original} from '../request.mjs';
+const id=n=>`81000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
+const profile={digest:'a'.repeat(64),fonts:[{id:'noto-sans-sc-v1',sha256:'b'.repeat(64),ranges:[[0,0x10ffff]]}]};
+const value=()=>({schemaVersion:1,renderId:id(1),profileDigest:profile.digest,board:{width:720,height:1280,background:'transparent',elements:[{id:id(2),type:'text',x:40,y:900,width:640,height:80,opacity:1,rotation:0,text:'真实标题',fontId:'noto-sans-sc-v1',fontSize:40,fontWeight:600,letterSpacing:0,lineHeight:1.25,color:'#ffffff'}]},images:[],fonts:[{fontId:'noto-sans-sc-v1',sha256:'b'.repeat(64)}],protectedImages:[]});
+test('transparent protocol does not weaken original opaque Canvas contract',()=>{const input=value(),raw=JSON.stringify(input);assert.throws(()=>original(input,profile),/ARTBOARD_INPUT_INVALID/);validateRequest(input,profile);assert.equal(JSON.stringify(input),raw);});
+test('graphic reuses original resource, exact identity and glyph validation',()=>{for(const edit of [v=>v.board.elements[0].fontId='unavailable',v=>v.profileDigest='c'.repeat(64),v=>v.board.elements[0].opacity=2,v=>v.board.elements[0].url='https://invalid.test/image.png',v=>v.board.background='rgba(0,0,0,0.5)',v=>v.schemaVersion=2]){const input=value();edit(input);assert.throws(()=>validateRequest(input,profile));}});
+test('solid boards remain explicit and no absent board is silently introduced',()=>{const input=value();input.board.background='#112233';validateRequest(input,profile);assert.throws(()=>validateRequest({...input,board:undefined},profile));});

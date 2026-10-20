@@ -1,0 +1,16 @@
+Edit attached real ORAFO320×740 mobile viewport into ONE single identity detail screen. Preserve exact320:740 aspect ratio, flat front view, no second frame or decorative exterior. Same white and pale gray ORAFO, darknavy text and teal actions. Native page already scrolled so workspace topbar is offscreen; retain bottomnav full width as reference. Do not put giant desktop margins.
+
+Every control MUST have a64 CSS px high touch area; visually substantialbuttons, not32 or40. Secondarytext14CSS, body16CSS, headings22CSS. It is okay for facts after the SHA tobe belowfold. No attempttofitalltextbyshrinking.
+
+Vertical content with14px side padding: big64px back row "返回清单". Title "原件身份". Noninteractive lavender pill "同字节独立原件". Filename "红色包装_正面.mp4" can wrap. Scope "门店短片 / 竖屏版".
+Label "Asset ID", then readable monospace14px UUID in2lines:
+b71359da-08a1-4e22-
+9b37-a06dc370c900
+Fullwidth teal outlined button "复制原件 ID" height64CSS.
+Label "登记 SHA256", followed by readable four monospace lines:
+7a8321f7da632709b
+02bef1af6d0f83a6e
+dc532a82f260c7849
+b85449f7db52c0000
+Fullwidth outlined button "复制 SHA256" height64CSS.
+After this, small loweredge continuation text can say "向下查看字节数与核验说明" if space, but neverunderbottomnav. The precise size19293798/MIME/notice are belowfold in scrollingcontent, so notnecessaryvisible. Light scrollbar makesverticalscroll clear. Do not change UUID characters or pretend thissamebyteidentityimplies shared authorization. No copy-all/replace/delete/download/onlineverified controls. Keep bottomnav as inactualreference with 素材库 active, preserve Chinese icons and labels. Allapptextunclipped and highcontrast.

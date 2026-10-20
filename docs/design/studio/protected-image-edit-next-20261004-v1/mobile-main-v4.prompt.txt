@@ -1,0 +1,15 @@
+Use case: ui-mockup.
+Make one professional MOBILE screen for ORAFO's protected local image editor. A flat390x844logical pixel app screen, raster high resolution, no phone frame. Reference is DESKTOP styling only; use its charcoal and mint theme, bottle photo and Chinese labels but a completely new MOBILE composition.
+Most important: oversized touch controls. Every outlined button, tab, numeric input and main CTA must be visibly at least52logical pixels tall. Use the full width390 efficiently. The PHOTO MUST be a small LANDSCAPE viewport only160logical pixels high, less than one fifth of screen height. Fit the whole upright bottle inside that viewport with dark horizontal letterboxing; do not enlarge the photo to occupy half screen. Do not crop the bottle cap or base. This lets large touch controls fit. The screenshot must show the entire usable screen and footer.
+Top52px: back arrow, "局部修改", small "设计样例", menu icon. Source row32px: "产品特写 · 版本 2" and "已保存".
+Next52px segmented tabs: "区域" selected mint, "要求", disabled "对比".
+Next photo viewport160px: same small amber bottle with "ORAFO" cream label on stone, mint mask over only plain beige background, untinted bottle and pedestal. Clearly a small fit-to-view canvas.
+Below, zoom row52px: "适合窗口", "-", "100%", "+".
+Below, brush toolbar52px: "画笔" mint selected, "擦除", undo icon, redo icon.
+Below brush size row56px: "大小" and slider and48 input.
+Below small legend24px: mint "涂色可改", outline "未涂保留".
+Below instruction card80px: "修改要求" chevron, "换成森林背景，保留瓶身与标签。"
+Below main mint CTA56px: "制作局部候选".
+Below quiet note24px: "先对比，再由你采用".
+Below secondary full-width outlined52px button: "保留草稿，稍后继续".
+Small regular8pxgaps keep whole height within844logical. All Chinese text readable14-16logicalpx; no huge headers. Surfaces #101214,#171A1D,#20252A, mint #75DCCA, white #F2F4F6, secondary #ABB3BE, thin borders12pxcorners. No extra text. No sidebars. No tiny controls. No forest in original masked image yet.

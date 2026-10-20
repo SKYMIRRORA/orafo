@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/StoryMethodSourceSelectionV1",
+  "$defs": {
+    "StoryMethodSourceSelectionV1": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "outline-script",
+              "type": "string"
+            },
+            "originOutlineCommandId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "scriptDocumentId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "scriptRevision": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "scriptDocumentId",
+            "scriptRevision",
+            "originOutlineCommandId"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "saved-script",
+              "type": "string"
+            },
+            "scriptDocumentId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "scriptRevision": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "scriptDocumentId",
+            "scriptRevision"
+          ],
+          "type": "object"
+        }
+      ]
+    }
+  }
+}

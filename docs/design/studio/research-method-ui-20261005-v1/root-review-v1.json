@@ -1,0 +1,21 @@
+{
+  "scope": "input-desktop-v1 only",
+  "image": {
+    "path": "input-desktop-v1.original.png",
+    "sha256": "625974e674057ffa622944cadc22cb5bc6ca0e96e6ea45ec50b5546de1bdb292"
+  },
+  "reviewer": "Root",
+  "actuallyViewed": true,
+  "approved": "layout direction, typography and selects",
+  "implementationRequirements": [
+    "Use existing ORAFO shell.",
+    "One complete source list; right side shows the currently selected source.",
+    "Distinguish fixed actual input, estimates and author-authorized budget; estimates are not editable controls.",
+    "All actual budget fields visible.",
+    "Original text opens the actual complete selected range and context.",
+    "Explicitly resolve no-sources selection versus existing sources; never silently discard them.",
+    "Counts and limits come from actual contract, not mock 500.",
+    "Mobile footer must not cover content.",
+    "Source selection/range, preview/confirmation and local persistence failure controls require reviewed mockups before implementation."
+  ]
+}

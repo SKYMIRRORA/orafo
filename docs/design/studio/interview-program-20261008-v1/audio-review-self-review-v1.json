@@ -1,0 +1,15 @@
+{
+  "reviewer": "interview_finish",
+  "decision": "rejected",
+  "tool": "built-in image_gen",
+  "promptPath": "audio-review-prompt-v1.txt",
+  "imagePath": "audio-review-v1.png",
+  "acceptedLayoutIdeas": ["Compact full programme and excerpt selector", "Source and programme ranges side by side", "Independent whole-file and per-cut acknowledgements", "Mobile original-task recovery action"],
+  "blockingFindings": [
+    "Unknown-submission mobile state falsely presents an actual playable completed file and an already-generated duration; only the requested output duration is currently known.",
+    "Unconfigured targets are labelled not passed; absence of targets must not become a failed check.",
+    "Light canvas deviates from the established graphite workspace requested in the prompt."
+  ],
+  "uiImplementationAuthorized": false,
+  "rootReviewPending": true
+}

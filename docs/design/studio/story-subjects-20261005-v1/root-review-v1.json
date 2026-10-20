@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "Root",
+  "reviewedAt": "2026-10-05",
+  "tool": "built-in image_gen",
+  "status": "approved-layout-with-listed-implementation-corrections",
+  "scope": "Subject editor, preview, original-receipt recovery controls; new behavior implemented only after backend contract.",
+  "images": [
+    {
+      "path": "desktop-v1.png",
+      "sha256": "6229195df92d0719d1cce9b4b429fdc52145630caa31f0650b7e4a8d3edb65db",
+      "review": "Three-column hierarchy readable, actual subject types visible, no fabricated reference imagery. Remove extra native window chrome, marketing text, oversized placeholder; use current six-stage app shell."
+    },
+    {
+      "path": "mobile-review-v1.png",
+      "sha256": "e1908d3937c753ad1f8cc7735144c4be584d0544fc04778c06e89e40b3386824",
+      "review": "Approve change-preview hierarchy and unchecked human confirmation; reject tall editor as mobile viewport reference. Remove invented author identity, OS/bottom navigation and unsupported counter."
+    },
+    {
+      "path": "mobile-v2.png",
+      "sha256": "da489b19296c1ea7b473bc98e0b7c879015960c985d98da9c98ca75cd7430e73",
+      "review": "Approve compact editable type/name/description and per-shot checkbox layout. Reject fabricated hedgehog portrait and arbitrary character counter; use repo-native entity-type icon, actual validated limit. Footer sticky, scroll content must remain reachable at390x844."
+    }
+  ],
+  "requirements": [
+    "No default subject selection or inferred automatic confirmation; author selects exact shots.",
+    "Only actual existing adopted reference image is displayed; absent reference uses icon and label.",
+    "Type, name, appearance, shot mapping, add and remove-draft controls all real and reversible before submit.",
+    "Change preview comes from server-bound plan and exact current source. Confirm checkbox initially false.",
+    "Explicit redo/reopen required for accepted structure. Preserve previous confirmations and outputs. No silent source refresh.",
+    "Pending/lost response recovers same action ID with GET; no new ID automatically.",
+    "Theme and layout reviewed in real browser before source promotion."
+  ]
+}

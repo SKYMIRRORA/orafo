@@ -1,0 +1,9 @@
+Use case: ui-mockup. Create one high fidelity ORAFO professional creative production UI screenshot in Simplified Chinese, 1536x1024 landscape. Design proposal only, small label 设计样例. Calm charcoal #101214 workspace, panels #171A1D, overlay #20252A, main text #F2F4F6, secondary #ABB3BE, one mint accent #75DCCA. Thin borders,12px corners,24px spacing. Precise legible Chinese sans serif,15px body,13px helper,44px controls. No scores, invented hashes, prices, timestamps, automatic consistency verdict, glow or decorative gradients. Slim 140px ORAFO left navigation 创作/素材/方法/交付. Project 苔光邮局, character 小刺猬邮差. Header 角色资产包, four grouped stages 1 识别特征 / 2 选择方向 / 3 制作视图 / 4 检查与登记. Artwork is soft hand-painted rounded dark-brown hedgehog forest postman, indigo scarf, tan crossbody bag, warm ivory backdrop. Refined working tool, artwork central, not marketing slide.
+Stage3active, title 先列清视图，再确认预算. Main 840px plan and right 300px budgetpanel. Baseline compact strip with small characterthumbnail 固定方向 · 克制手绘, 已确认身份, 查看原图. Plan heading 视图计划 · 5个槽 with secondarybuttons 添加表情 / 添加姿态. Explicit caption 需包含正面、侧面、背面，并至少一张表情和一张姿态；最多12张. Five compact rows:
+正面 | 转面·正面 | 站立正视，双手自然下垂 | 保持圆润体形与短四肢
+侧面 | 转面·侧面 | 左侧全身，邮袋结构清楚 | 保持头身比例与背刺轮廓
+背面 | 转面·背面 | 全身背视，围巾与邮袋位置一致 | 保持深棕色背刺
+好奇 | 表情 | 微微抬眉，目光专注 | 保持眼鼻与面部比例
+挥手 | 姿态 | 右手挥手，重心稳定 | 保持短四肢与整体比例
+Visible column labels 图槽 / 类型 / 本图要画什么 / 必须保持什么. Each row has a clear 编辑 button, small up/downcontrols with44pxhitregions; no deletecontrols on3requiredviews. No multiple identical ID/hashes. Underlistquiettext 调整顺序不会改变图槽身份。尺寸固定 1024 × 1024。
+Rightpanel 预算上限, arithmetic exactly 方向图 2 / 必需视图 5 / 重做预留 2 / 图片合计 9. Numericstepper for重做预留2, helper 0–12次，需明确重做才使用. Separaterows Provider操作上限 9; 身份草拟 本次未启用; 总输出token 0; 本地操作上限 32; 总时长上限 30分钟. Theseareuserdeclaredlimitsnotcost. Note 已生成方向也计入本次完整计划。所有数值是上限，不代表已消耗。 Footer uncheckedcheckbox 我已检查视图范围与预算; secondary 保存草稿; disabledmintbutton 确认计划. Do notwrite auto retry.

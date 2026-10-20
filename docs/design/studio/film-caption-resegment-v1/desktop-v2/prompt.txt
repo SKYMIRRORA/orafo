@@ -1,0 +1,6 @@
+Edit the provided ORAFO desktop subtitle mockup with only these exact wording changes, preserving layout, typography, row controls, audio player, colors and all unselected checkboxes.
+1. Replace the reference section heading "查看原转录 · 修订 1 · 1 段" with "供应商原始结果 · 1 段 · 只读". It must be clearly different from the current saved corrected version.
+2. Replace the status line "本机草稿已保存 · 尚未提交" with "基于校正版修订 1 · 本机草稿已保存 · 尚未提交".
+3. In the right inspector replace the data label "原转录" with "供应商原始结果"; replace "时间基准 原件完整时长" row with "允许区间 原请求 0.00–20.00 秒".
+4. Replace button "恢复已保存的转录" with "恢复当前校正版". Preserve the separate "撤销上次编辑" button. These are local draft actions only.
+5. Keep design-example badge and no server success claims. Do not introduce any new widgets or change times. Keep all confirmation checkboxes empty.

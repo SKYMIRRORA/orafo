@@ -1,0 +1,13 @@
+{
+  "image": {
+    "path": "outline-desktop-v1.original.png",
+    "sha256": "f50893adda5baf7f19ccebd590bc078a97e41088277379ff52269f97a65b9843"
+  },
+  "generator": "builtin image_gen",
+  "actuallyViewed": true,
+  "status": "rejected",
+  "notes": [
+    "C2 simultaneously assigned and unassigned; corrected v2."
+  ],
+  "rootApproval": false
+}

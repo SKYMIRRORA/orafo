@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "status": "READ_ONLY_PROPOSAL_NOT_IMPLEMENTED",
+  "invocationId": "63359976-cf59-4321-9475-4c3b64fb667a",
+  "runId": "f93a7810-3fe3-44bb-8a3c-933b7402182e",
+  "attempts": 1,
+  "state": "succeeded",
+  "outcome": "confirmed_succeeded",
+  "productionStates": [
+    {
+      "taskId": "5a367bc2-f395-4491-8c78-fcb3c45f5ff2",
+      "runId": "473e82c0-efa1-4a76-a836-b328f48b730f",
+      "state": "queued",
+      "generation": 1
+    },
+    {
+      "taskId": "961a6c05-9f85-4b01-a01d-f840d8e27dc3",
+      "runId": "f93a7810-3fe3-44bb-8a3c-933b7402182e",
+      "state": "delivered",
+      "generation": 1
+    }
+  ],
+  "outputCounts": {
+    "unicodeCodePoints": 572,
+    "han": 481,
+    "withinOld300to500HanTarget": true
+  },
+  "requestFindings": {
+    "authorAllowsUnder300": true,
+    "authorExcludesExpansion": true,
+    "defaultTargetRole": [
+      "user"
+    ],
+    "systemEnforces300to500": false,
+    "sourceSentVerbatim": true
+  },
+  "humanReviewExamples": [
+    {
+      "phrase": "陶釉岁月痕迹",
+      "inOutput": true,
+      "inSource": false,
+      "classification": "specific elaboration beyond author source; source fidelity judgment, not provider transport error"
+    },
+    {
+      "phrase": "奶油色手工纸",
+      "inOutput": true,
+      "inSource": false,
+      "classification": "specific elaboration beyond author source; source fidelity judgment, not provider transport error"
+    },
+    {
+      "phrase": "织物柔软",
+      "inOutput": true,
+      "inSource": false,
+      "classification": "specific elaboration beyond author source; source fidelity judgment, not provider transport error"
+    },
+    {
+      "phrase": "末端自然垂落",
+      "inOutput": true,
+      "inSource": false,
+      "classification": "specific elaboration beyond author source; source fidelity judgment, not provider transport error"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "evidence/skill-invocation-ui-20261005-v1/root-browser-v1/v102-thinking-text-review/capture.json",
+      "sha256": "c8ef7017ee420f35c28dbf310928792498c890f5236c1f03c257e47930e46eeb",
+      "bytes": 1182
+    },
+    {
+      "path": "evidence/skill-invocation-ui-20261005-v1/root-browser-v1/v102-thinking-text-review/admission.json",
+      "sha256": "f29b8e109a41c7c816787b4627c4ba30835a18b394fbd6214c7c3bc4c01c6828",
+      "bytes": 18207
+    },
+    {
+      "path": "evidence/skill-invocation-ui-20261005-v1/root-browser-v1/v102-thinking-text-review/run-setting.json",
+      "sha256": "9cf301b62dd0f998e09d877115d46035d8446e45f50af4f548c27d2a60b7ad6f",
+      "bytes": 8426
+    },
+    {
+      "path": "evidence/skill-invocation-ui-20261005-v1/root-browser-v1/v102-thinking-text-review/attempts-setting.json",
+      "sha256": "ff37c3fa0bcfff5618bc83202f294797541f8bccf839508d2c022166ac52d9ad",
+      "bytes": 9851
+    },
+    {
+      "path": "evidence/skill-invocation-ui-20261005-v1/root-browser-v1/v102-thinking-text-review/invocation.json",
+      "sha256": "590ca75fb04123b34019316cf5d5099da7570e52064292229626fa0296fd61da",
+      "bytes": 30165
+    },
+    {
+      "path": "evidence/skill-invocation-ui-20261005-v1/root-browser-v1/v102-thinking-text-review/attempts-picture.json",
+      "sha256": "ee838ee86f23f7a65617b16c4b72dd9c66d78602feb98182266c8fc07ef68997",
+      "bytes": 90
+    }
+  ],
+  "code": [
+    {
+      "path": ".local/backend-build-core-methods-candidate-v1/internal/harness/builtin_setting_image.go",
+      "sha256": "a0ec1b9612e37eb276109a6acccfca7a30f31431db4d3cfee6d035ce493d58d0",
+      "bytes": 4397
+    },
+    {
+      "path": ".local/backend-build-core-methods-candidate-v1/internal/harness/builtin_setting_image_v101.go",
+      "sha256": "0d1800925c110af039b30f0eee8e81c62f16bf27ffd701d9a3eb6e0db8b6fb72",
+      "bytes": 1064
+    },
+    {
+      "path": ".local/backend-build-core-methods-candidate-v1/internal/harness/builtin_setting_image_v102.go",
+      "sha256": "04e94de1a128cd0837d69f0cb91e7e3327144451b80a28c55df8094572ec0d82",
+      "bytes": 1267
+    },
+    {
+      "path": ".local/backend-build-core-methods-candidate-v1/internal/harness/skill_invocation_compile.go",
+      "sha256": "85325141fda67c5c2f90045a3a95fc9e089ee99f50575f4ba45bf3ca41ad3504",
+      "bytes": 11231
+    }
+  ],
+  "proposal": {
+    "path": "design/setting-image-source-fidelity-20261005-v1/proposal-v103.md",
+    "sha256": "e1629346185b834de109827e39c8a6e9eb891ceb83b65125e13e7b1cea7db363",
+    "bytes": 5349
+  },
+  "limitations": [
+    "No live GET/provider request or production mutation performed.",
+    "Evidence is the original captured state; no claim about subsequent Root actions.",
+    "No provider reasoning or credential copied.",
+    "Prompt correction reduces contract conflict; semantic fidelity remains human-reviewed."
+  ]
+}

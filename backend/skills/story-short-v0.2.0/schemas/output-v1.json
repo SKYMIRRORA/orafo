@@ -1,0 +1,1202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/StoryMethodPackageV1",
+  "$defs": {
+    "AudioDeliveryProfileV1": {
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "type": "string"
+        },
+        "encodingPolicy": {
+          "const": "pcm-s24le-no-dither-v1",
+          "type": "string"
+        },
+        "ffmpegBuildDigest": {
+          "type": "string"
+        },
+        "ffprobeBuildDigest": {
+          "type": "string"
+        },
+        "id": {
+          "const": "ffmpeg-audio-delivery-v1",
+          "type": "string"
+        },
+        "measurementVersion": {
+          "const": "orafo-ebur128-measure-v1",
+          "type": "string"
+        },
+        "probeSchemaVersion": {
+          "const": 1,
+          "type": "integer"
+        },
+        "rendererVersion": {
+          "const": "orafo-ffmpeg-audio-delivery-v1",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "rendererVersion",
+        "probeSchemaVersion",
+        "ffmpegBuildDigest",
+        "ffprobeBuildDigest",
+        "measurementVersion",
+        "encodingPolicy",
+        "digest"
+      ],
+      "type": "object"
+    },
+    "AudioDeliveryReportV1": {
+      "additionalProperties": false,
+      "properties": {
+        "bitsPerSample": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "channelLayout": {
+          "type": "string"
+        },
+        "channels": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "decodedSamples": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "durationTick": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "encoderDelaySamples": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "intendedSamples": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "kind": {
+          "const": "audio-delivery-report",
+          "type": "string"
+        },
+        "loudness": {
+          "additionalProperties": false,
+          "properties": {
+            "integratedLufs": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "integratedStatus": {
+              "enum": [
+                "measured",
+                "silent",
+                "too-short",
+                "below-gate"
+              ],
+              "type": "string"
+            },
+            "loudnessRangeLu": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "peakStatus": {
+              "enum": [
+                "measured",
+                "silent"
+              ],
+              "type": "string"
+            },
+            "rangeStatus": {
+              "enum": [
+                "measured",
+                "silent",
+                "too-short",
+                "below-gate"
+              ],
+              "type": "string"
+            },
+            "samplePeakDbfs": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "state": {
+              "enum": [
+                "measured",
+                "silent",
+                "too-short",
+                "below-gate"
+              ],
+              "type": "string"
+            },
+            "truePeakDbtp": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "version": {
+              "const": "orafo-ebur128-measure-v1",
+              "type": "string"
+            }
+          },
+          "required": [
+            "version",
+            "state",
+            "integratedLufs",
+            "loudnessRangeLu",
+            "samplePeakDbfs",
+            "truePeakDbtp",
+            "integratedStatus",
+            "rangeStatus",
+            "peakStatus"
+          ],
+          "type": "object"
+        },
+        "output": {
+          "additionalProperties": false,
+          "properties": {
+            "codec": {
+              "type": "string"
+            },
+            "container": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": "string"
+            },
+            "size": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "sha256",
+            "size",
+            "codec",
+            "container"
+          ],
+          "type": "object"
+        },
+        "paddingSamples": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "planDigest": {
+          "type": "string"
+        },
+        "profile": {
+          "$ref": "#/$defs/AudioDeliveryProfileV1"
+        },
+        "sampleRate": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "schemaVersion": {
+          "const": 1,
+          "type": "integer"
+        },
+        "snapshotDigest": {
+          "type": "string"
+        },
+        "sourceStreams": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "timebase": {
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "schemaVersion",
+        "planDigest",
+        "snapshotDigest",
+        "profile",
+        "output",
+        "sampleRate",
+        "channels",
+        "channelLayout",
+        "bitsPerSample",
+        "intendedSamples",
+        "decodedSamples",
+        "encoderDelaySamples",
+        "paddingSamples",
+        "durationTick",
+        "timebase",
+        "sourceStreams",
+        "loudness"
+      ],
+      "type": "object"
+    },
+    "AudioDeliveryTargetCheck": {
+      "additionalProperties": false,
+      "description": "Compare raw measurement decimals with fixed request targets. pending/indeterminate/not-configured are never pass. Does not certify third-party platform compliance.",
+      "properties": {
+        "integratedLufs": {
+          "additionalProperties": false,
+          "properties": {
+            "measured": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "status": {
+              "enum": [
+                "not-configured",
+                "pending",
+                "indeterminate",
+                "pass",
+                "fail"
+              ],
+              "type": "string"
+            },
+            "target": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "tolerance": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "measured",
+            "target",
+            "tolerance"
+          ],
+          "type": "object"
+        },
+        "overall": {
+          "enum": [
+            "not-configured",
+            "pending",
+            "indeterminate",
+            "pass",
+            "fail"
+          ],
+          "type": "string"
+        },
+        "truePeakDbtp": {
+          "additionalProperties": false,
+          "properties": {
+            "measured": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "status": {
+              "enum": [
+                "not-configured",
+                "pending",
+                "indeterminate",
+                "pass",
+                "fail"
+              ],
+              "type": "string"
+            },
+            "target": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "tolerance": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "measured",
+            "target",
+            "tolerance"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "overall",
+        "integratedLufs",
+        "truePeakDbtp"
+      ],
+      "type": "object"
+    },
+    "AudioDeliveryTargetSource": {
+      "additionalProperties": false,
+      "properties": {
+        "briefId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "briefRevision": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "kind": {
+          "const": "brief",
+          "type": "string"
+        },
+        "requirementId": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "briefId",
+        "briefRevision",
+        "requirementId"
+      ],
+      "type": "object"
+    },
+    "AudioDeliveryTargets": {
+      "additionalProperties": false,
+      "description": "Fixed user checks only; never normalization. All three keys are required and nullable. integratedLufs and toleranceLu must both be numbers or both null; no NaN/Infinity. A selected targetSource identifies the exact Brief revision and requirement.",
+      "oneOf": [
+        {
+          "properties": {
+            "integratedLufs": {
+              "type": "null"
+            },
+            "toleranceLu": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "properties": {
+            "integratedLufs": {
+              "type": "number"
+            },
+            "toleranceLu": {
+              "type": "number"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "integratedLufs": {
+          "anyOf": [
+            {
+              "maximum": 0,
+              "minimum": -70,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maxTruePeakDbtp": {
+          "anyOf": [
+            {
+              "maximum": 0,
+              "minimum": -20,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "toleranceLu": {
+          "anyOf": [
+            {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "integratedLufs",
+        "toleranceLu",
+        "maxTruePeakDbtp"
+      ],
+      "type": "object"
+    },
+    "DeliveryAudioProof": {
+      "additionalProperties": false,
+      "properties": {
+        "planDigest": {
+          "type": "string"
+        },
+        "profileDigest": {
+          "type": "string"
+        },
+        "report": {
+          "$ref": "#/$defs/AudioDeliveryReportV1"
+        },
+        "reportDigest": {
+          "type": "string"
+        },
+        "snapshotDigest": {
+          "type": "string"
+        },
+        "targetCheck": {
+          "$ref": "#/$defs/AudioDeliveryTargetCheck"
+        },
+        "targetSource": {
+          "$ref": "#/$defs/AudioDeliveryTargetSource"
+        },
+        "targets": {
+          "$ref": "#/$defs/AudioDeliveryTargets"
+        }
+      },
+      "required": [
+        "planDigest",
+        "snapshotDigest",
+        "profileDigest",
+        "reportDigest",
+        "report",
+        "targetSource",
+        "targets",
+        "targetCheck"
+      ],
+      "type": "object"
+    },
+    "DeliveryFile": {
+      "additionalProperties": false,
+      "properties": {
+        "approverId": {
+          "type": "string"
+        },
+        "assetId": {
+          "type": "string"
+        },
+        "audio": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DeliveryAudioProof"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "audioRenderId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "captionMode": {
+          "type": "string"
+        },
+        "captions": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "durationMs": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "height": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "languageSource": {
+          "type": "string"
+        },
+        "mimeType": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "prepared": {
+          "type": "boolean"
+        },
+        "quality": {
+          "type": "string"
+        },
+        "renderId": {
+          "type": "string"
+        },
+        "renderProjectRevision": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "requirementId": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "size": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "assets": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "durationMs": {
+                        "format": "int64",
+                        "type": "integer"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "mimeType": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "sha256": {
+                        "type": "string"
+                      },
+                      "size": {
+                        "format": "int64",
+                        "type": "integer"
+                      },
+                      "usages": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "durationTick": {
+                              "format": "int64",
+                              "type": "integer"
+                            },
+                            "id": {
+                              "type": "string"
+                            },
+                            "sourceInTick": {
+                              "format": "int64",
+                              "type": "integer"
+                            },
+                            "sourceOutTick": {
+                              "format": "int64",
+                              "type": "integer"
+                            },
+                            "sourceTimebase": {
+                              "format": "int64",
+                              "type": "integer"
+                            },
+                            "startTick": {
+                              "format": "int64",
+                              "type": "integer"
+                            },
+                            "timebase": {
+                              "format": "int64",
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "sourceInTick",
+                            "sourceOutTick",
+                            "sourceTimebase",
+                            "startTick",
+                            "durationTick",
+                            "timebase"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "mimeType",
+                      "size",
+                      "sha256",
+                      "durationMs",
+                      "usages"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "captionCount": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "entityCount": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "excludedAuxiliaryCount": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "originalBytes": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "snapshotSha256": {
+                  "type": "string"
+                },
+                "usageCount": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "useRecordsDigest": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "snapshotSha256",
+                "useRecordsDigest",
+                "entityCount",
+                "usageCount",
+                "captionCount",
+                "assets",
+                "excludedAuxiliaryCount",
+                "originalBytes"
+              ],
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "width": {
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "requirementId",
+        "title",
+        "kind",
+        "path",
+        "assetId",
+        "sha256",
+        "size",
+        "mimeType",
+        "width",
+        "height",
+        "durationMs",
+        "language",
+        "languageSource",
+        "approverId",
+        "quality"
+      ],
+      "type": "object"
+    },
+    "FilmIdentityV1": {
+      "additionalProperties": false,
+      "properties": {
+        "branchId": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "workspaceId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "workspaceId",
+        "projectId",
+        "branchId"
+      ],
+      "type": "object"
+    },
+    "FilmResourceVersionV1": {
+      "additionalProperties": false,
+      "properties": {
+        "resourceId": {
+          "type": "string"
+        },
+        "resourceType": {
+          "type": "string"
+        },
+        "revision": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "resourceType",
+        "resourceId",
+        "revision",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "StoryMethodDeliveryProofV1": {
+      "additionalProperties": false,
+      "properties": {
+        "briefId": {
+          "type": "string"
+        },
+        "briefRevision": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "deliveryManifestSha256": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "string"
+        },
+        "editing": {
+          "$ref": "#/$defs/StoryMethodEditCheckV1"
+        },
+        "files": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/DeliveryFile"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "identity": {
+          "$ref": "#/$defs/FilmIdentityV1"
+        },
+        "output": {
+          "additionalProperties": false,
+          "properties": {
+            "audioSampleCount": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "container": {
+              "type": "string"
+            },
+            "frameCount": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "frameRate": {
+              "additionalProperties": false,
+              "properties": {
+                "denominator": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "numerator": {
+                  "format": "int64",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "numerator",
+                "denominator"
+              ],
+              "type": "object"
+            },
+            "height": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "mode": {
+              "type": "string"
+            },
+            "outputDurationTick": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "pixelFormat": {
+              "type": "string"
+            },
+            "programDurationTick": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "timebase": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "videoCodec": {
+              "type": "string"
+            },
+            "width": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "mode",
+            "width",
+            "height",
+            "frameRate",
+            "pixelFormat",
+            "container",
+            "videoCodec",
+            "programDurationTick",
+            "timebase",
+            "frameCount",
+            "outputDurationTick",
+            "audioSampleCount"
+          ],
+          "type": "object"
+        },
+        "renderPlanDigest": {
+          "type": "string"
+        },
+        "renderSnapshotDigest": {
+          "type": "string"
+        },
+        "renderVersion": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "schemaVersion": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "sealCommandId": {
+          "type": "string"
+        },
+        "sealRequestHash": {
+          "type": "string"
+        },
+        "selection": {
+          "$ref": "#/$defs/StoryMethodDeliverySelectionV1"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "identity",
+        "selection",
+        "briefId",
+        "briefRevision",
+        "deliveryManifestSha256",
+        "sealCommandId",
+        "sealRequestHash",
+        "renderVersion",
+        "renderPlanDigest",
+        "renderSnapshotDigest",
+        "output",
+        "editing",
+        "files",
+        "digest"
+      ],
+      "type": "object"
+    },
+    "StoryMethodDeliverySelectionV1": {
+      "additionalProperties": false,
+      "properties": {
+        "deliveryId": {
+          "type": "string"
+        },
+        "packageId": {
+          "type": "string"
+        },
+        "renderId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "deliveryId",
+        "packageId",
+        "renderId"
+      ],
+      "type": "object"
+    },
+    "StoryMethodEditCheckV1": {
+      "additionalProperties": false,
+      "properties": {
+        "blockers": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "digest": {
+          "type": "string"
+        },
+        "durationTick": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "identity": {
+          "$ref": "#/$defs/FilmIdentityV1"
+        },
+        "invocationId": {
+          "type": "string"
+        },
+        "itemId": {
+          "type": "string"
+        },
+        "ready": {
+          "type": "boolean"
+        },
+        "resources": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/FilmResourceVersionV1"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "schemaVersion": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "sound": {
+          "type": "string"
+        },
+        "timelineId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "identity",
+        "invocationId",
+        "itemId",
+        "sound",
+        "timelineId",
+        "durationTick",
+        "resources",
+        "blockers",
+        "ready",
+        "digest"
+      ],
+      "type": "object"
+    },
+    "StoryMethodPackageFileCheckV1": {
+      "additionalProperties": false,
+      "properties": {
+        "assetId": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "size": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "verifiedOriginals": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "video": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "audioPcmSha256": {
+                  "type": "string"
+                },
+                "audioStreams": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "decodedAudioSamples": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "decodedFrames": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "durationMs": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "height": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "width": {
+                  "format": "int64",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "width",
+                "height",
+                "durationMs",
+                "decodedFrames",
+                "audioStreams"
+              ],
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "assetId",
+        "sha256",
+        "size",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "StoryMethodPackageV1": {
+      "additionalProperties": false,
+      "properties": {
+        "delivery": {
+          "$ref": "#/$defs/StoryMethodDeliveryProofV1"
+        },
+        "files": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/StoryMethodPackageFileCheckV1"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "groupResults": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "identity": {
+          "$ref": "#/$defs/FilmIdentityV1"
+        },
+        "invocationId": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "manifestSha256": {
+          "type": "string"
+        },
+        "schemaVersion": {
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "kind",
+        "id",
+        "invocationId",
+        "identity",
+        "delivery",
+        "files",
+        "groupResults",
+        "manifestSha256"
+      ],
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "baselineCapturedAtUtc": "2026-10-18T06:22:02.409001Z",
+  "observedAtUtc": "2026-10-18T06:31:50.6498449Z",
+  "interpretation": "Concurrent worktree changes observed after design sampling; no runtime or completion claim",
+  "observedChanges": [
+    "personal_agent.go now composes profile and memory reads and rejects legacy PUT",
+    "Harness personal run ownership, compile, prepare, child image and route branches are being added"
+  ],
+  "changedBaselineFiles": [
+    {
+      "path": "backend/internal/harness/types.go",
+      "baselineSha256": "7807ab9778b4ef5baeb463103dbdc3c206d16414483dcc791b8ac3ea2603cf4e",
+      "observedSha256": "8840351c73fb98dd817f59b2e6d41a2812574ca4c1accf85e63991974f1b177a",
+      "lastWriteUtc": "2026-10-18T06:28:21.4609910Z"
+    },
+    {
+      "path": "backend/internal/harness/activities.go",
+      "baselineSha256": "777dd859b2ace583420ce2f1d4efbbe59ba6e2d84740b8240713083fa9fc51ce",
+      "observedSha256": "eb118e6059c63be4aab2d625af86cd654c932ce78f4e936e6ccfb1e93e6530bf",
+      "lastWriteUtc": "2026-10-18T06:27:36.7658298Z"
+    },
+    {
+      "path": "backend/internal/harness/repository.go",
+      "baselineSha256": "f251cfce7b1173d5f4ba23171cf2d69e2ff61d1378549f2653f28a6e576d6076",
+      "observedSha256": "c9e26d7ab8f477b36fc1d7b1ea7824c185265247b75fa526c0df78edee9f0597",
+      "lastWriteUtc": "2026-10-18T06:28:55.1471082Z"
+    },
+    {
+      "path": "backend/internal/harness/http.go",
+      "baselineSha256": "42033cd69f953b8960f731d88050b1632e380e7baf4890eff35de417fb76771d",
+      "observedSha256": "752d712408e520891818e89323afb31fc0a3948d7769ab11b23f702affae039c",
+      "lastWriteUtc": "2026-10-18T06:28:21.4637616Z"
+    },
+    {
+      "path": "backend/internal/data/personal_agent.go",
+      "baselineSha256": "c51ac0e579a7d0411e8525559db343b539d15e5bc63b057626f51169475694bb",
+      "observedSha256": "562f9df7a698672e77656264bebc8fc7528f5f39fd71420f5f7222dc5aed29a8",
+      "lastWriteUtc": "2026-10-18T06:27:43.7681216Z"
+    }
+  ],
+  "personalSourceInventory": [
+    {
+      "path": "backend/migrations/084_personal_memories.sql",
+      "bytes": 2807,
+      "lastWriteUtc": "2026-10-18T06:25:25.8839553Z"
+    },
+    {
+      "path": "backend/migrations/083_personal_runtime.sql",
+      "bytes": 2319,
+      "lastWriteUtc": "2026-10-18T06:28:55.1452422Z"
+    },
+    {
+      "path": "backend/migrations/082_personal_agent.sql",
+      "bytes": 362,
+      "lastWriteUtc": "2026-10-18T05:43:39.0924858Z"
+    },
+    {
+      "path": "backend/internal/harness/personal_repository.go",
+      "bytes": 13537,
+      "lastWriteUtc": "2026-10-18T06:31:05.9896640Z"
+    },
+    {
+      "path": "backend/internal/harness/personal_proposals.go",
+      "bytes": 10014,
+      "lastWriteUtc": "2026-10-18T06:28:47.9504694Z"
+    },
+    {
+      "path": "backend/internal/harness/personal_http.go",
+      "bytes": 10314,
+      "lastWriteUtc": "2026-10-18T06:28:47.9303104Z"
+    },
+    {
+      "path": "backend/internal/harness/personal_runtime_test.go",
+      "bytes": 13330,
+      "lastWriteUtc": "2026-10-18T06:30:26.5821666Z"
+    },
+    {
+      "path": "backend/internal/harness/personal_runtime.go",
+      "bytes": 13745,
+      "lastWriteUtc": "2026-10-18T06:31:05.9906814Z"
+    },
+    {
+      "path": "backend/internal/harness/personal_types.go",
+      "bytes": 2554,
+      "lastWriteUtc": "2026-10-18T06:31:05.9887885Z"
+    },
+    {
+      "path": "backend/internal/data/personal_agent_memory.go",
+      "bytes": 17395,
+      "lastWriteUtc": "2026-10-18T06:31:28.6433578Z"
+    },
+    {
+      "path": "backend/internal/data/personal_agent.go",
+      "bytes": 5671,
+      "lastWriteUtc": "2026-10-18T06:27:43.7681216Z"
+    },
+    {
+      "path": "backend/internal/data/personal_agent_memory_test.go",
+      "bytes": 10073,
+      "lastWriteUtc": "2026-10-18T06:31:28.6439486Z"
+    },
+    {
+      "path": "backend/internal/data/personal_agent_test.go",
+      "bytes": 4241,
+      "lastWriteUtc": "2026-10-18T06:27:43.7686668Z"
+    }
+  ]
+}

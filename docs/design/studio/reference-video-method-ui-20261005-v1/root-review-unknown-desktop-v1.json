@@ -1,0 +1,16 @@
+{
+  "image": "unknown-desktop-v1.png",
+  "sha256": "7437f646290be7ff20d366d53628f788a15b21814270ed4439d4f3ce10d062f5",
+  "reviewer": "Root",
+  "actualViewed": true,
+  "decision": "approved_with_implementation_conditions",
+  "conditions": [
+    "作者时长独立秒数；来源区间与实际帧PTS分开",
+    "查询后的处理默认折叠，不能视为当前结果",
+    "不存在的按钮全部省略",
+    "仅authoritative not_found+当前权限重新核验可明确原ID原内容retry，不把无可见记录当未提交",
+    "作者实际actor名，样例镜头名不作作者",
+    "权限变化不可显示无权服务端原件",
+    "深浅和手机实际验证另做"
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "kind": "creative-decisions-ui-design-candidate",
+  "status": "PENDING_ROOT_REVIEW",
+  "selectedImages": [
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/question-editor-v2.png",
+      "sha256": "aa2a84544568d70af7bb93ec23a8533058a882b870af85c431881a63e30b64ff",
+      "bytes": 1303221
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/desktop-decisions-v2.png",
+      "sha256": "66b60cb344380922567243813ac4cd335835a1807d54a5e2ff278c027b97e2b7",
+      "bytes": 1344133
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/mobile-decisions-v2.png",
+      "sha256": "0cd7805204a653799d41354bf2ddde2e1c960f7ceaa1e0c72bc2ee585542fa18",
+      "bytes": 1411845
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/recovery-states-v2.png",
+      "sha256": "cabcc332cfac313915be4b7bebb945a2fc8583911c0989793a0ca1141b8e3d8f",
+      "bytes": 1404522
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/management-controls-v2.png",
+      "sha256": "89a4dde442c886c4b9ecd0de3bf3a31cfe49a4d38ab3e2f424dba4e124565bdb",
+      "bytes": 1399379
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/cancel-and-storage-v2.png",
+      "sha256": "903063ce195f026b18d91a1c43c7952c7cfd63404b9e99bb5adc039f4115c6a8",
+      "bytes": 1382478
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/decision-book-v4.png",
+      "sha256": "6744bdbb271c3f542ef096b8d23574f988ef32d08558e2a2015de87d65fe3616",
+      "bytes": 1404567
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/plan-required-matters-v2.png",
+      "sha256": "e6db71aa23ec2f5c9a6358707f12e60aeee391aee40ba8dbaa7750e9b70d1ef7",
+      "bytes": 1408546
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/controls-and-behavior-draft-v1.md",
+      "sha256": "82e1df157afc2a07979250c6476cc5da9d665334e935571d5130be9ce6078f00",
+      "bytes": 16813
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/generation-provenance-v1.json",
+      "sha256": "d9e5e9f68293a548604b803d400199871ceec733f161eebb4c167839dce98f2a",
+      "bytes": 15192
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/existing-components-audit-v1.json",
+      "sha256": "13d26d46295ef93856589cda8a26142b36bceb1cec02098cb8089d9eef23422f",
+      "bytes": 6239
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/self-review-v1.json",
+      "sha256": "631f3d9350894dd8ea972fff975f8031c7d1cdaeec9e5ca01159e8cad04e86fc",
+      "bytes": 5122
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/seal-design-v1.mjs",
+      "sha256": "ef63e40d52f20d9563b5701cf1c017b2a71fd5d50a47c607f9691a2697e07723",
+      "bytes": 11404
+    }
+  ],
+  "allPromptFiles": [
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/desktop-decisions-v1.prompt.txt",
+      "sha256": "e4e3716521dceec20469e36b624b6e4768e8d01d5a3ded1ac345fca36063889c",
+      "bytes": 3811
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/question-editor-v1.prompt.txt",
+      "sha256": "7e50d47bc95dc5b386b4e5761f93f5c059a6a024015ebe03e26d7ed7660a3089",
+      "bytes": 3005
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/question-editor-v2.prompt.txt",
+      "sha256": "2b818a977d9ef42590ed2cc2eb14f05abe8d0b3e2e8d8477bbc0f9f17fcacb82",
+      "bytes": 1240
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/decision-book-v1.prompt.txt",
+      "sha256": "4b685d6e58d2580aece0069cc6cd99e786eb01b2dd0622ca0c004efd8946dc3f",
+      "bytes": 3068
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/mobile-decisions-v1.prompt.txt",
+      "sha256": "2671483342639686e98a20f2e249da12752ba5b4fd68f5648a0c3420d3982d28",
+      "bytes": 3076
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/recovery-states-v1.prompt.txt",
+      "sha256": "050d2c02ca92beeebef26f0304123e5b278ce9229d2f4eeea0790cbd597d0b7c",
+      "bytes": 2973
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/management-controls-v1.prompt.txt",
+      "sha256": "b2853590f9e151683057eb49472292e17dca193784cf05682ea92b6ad06d6eaa",
+      "bytes": 2585
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/desktop-decisions-v2.prompt.txt",
+      "sha256": "8161fd7d911936e485f229418afbfe989426d98a4deb01e35868496f0b39531d",
+      "bytes": 537
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/mobile-decisions-v2.prompt.txt",
+      "sha256": "5cf7bbea451f428e2d72e7133e92c78e0b3d3043d7821091409d5ed4f88a3be2",
+      "bytes": 734
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/decision-book-v2.prompt.txt",
+      "sha256": "d447ffebf0a92450e0785f1ad7a5ca544607eac7ed2761730ecc9dca73963ada",
+      "bytes": 646
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/recovery-states-v2.prompt.txt",
+      "sha256": "55a92bb210b0a6872fd2720fa2e79c774d9aa13f8952b72244b92e08fd70169d",
+      "bytes": 717
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/management-controls-v2.prompt.txt",
+      "sha256": "af90fe5827ea6a6dff1ba5f350241fa46d813065df0f849de9f0bfd18d8424d3",
+      "bytes": 583
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/cancel-and-storage-v1.prompt.txt",
+      "sha256": "8c95c30ae9247699ebfc1cf54354471f8221e49966796a2ab4ceccd61fbd110f",
+      "bytes": 2572
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/plan-required-matters-v1.prompt.txt",
+      "sha256": "167abb1ab0e47b0a1bc2ec20dc2e4c963f9d705699c174a5e4f5ae50f23580b4",
+      "bytes": 2573
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/decision-book-v3.prompt.txt",
+      "sha256": "0488143f6572e8118bee06f29d0cd1e76b41c67d72fd300a791915dd1dc313c9",
+      "bytes": 373
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/cancel-and-storage-v2.prompt.txt",
+      "sha256": "6580a96421dddc35904eee7966a5cdfe814c8f0c6f30520a4b18eac3b977cec7",
+      "bytes": 637
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/decision-book-v4.prompt.txt",
+      "sha256": "a119974318cf98d1624a429cf6dcfe1db38c731619b49e1bf05b7179a253c035",
+      "bytes": 327
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/plan-required-matters-v2.prompt.txt",
+      "sha256": "01a8048205f03f26cae73e8b28944f88cca6b47b93c28c8a94fdface3697a638",
+      "bytes": 279
+    }
+  ],
+  "notImplemented": true,
+  "wholeProductComplete": false
+}

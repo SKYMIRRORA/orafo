@@ -1,0 +1,8 @@
+Use case: ui-mockup. Asset type: ORAFO method install controls and exception board, 1920x1440. Six INDEPENDENT panels in2x3grid on a FULLY OPAQUE clean solid white canvas. Every panel has solid white fill; NO transparency, NO alpha holes, NO noise, NO glass, NO shadows inside cards, NO sketch marks or colored pixel artifacts. Professional flat clean UI., clear panel labels, white backgrounds, navy Chinese, petrol teal, readable18px-equivalent,44px targets, no global shell. Title 方法启用 · 六个独立状态. Each panel complete, no fake images or data.
+Panel1 停用确认: 在海岸短片停用开场文稿？ explanation 阻止新的派发；已发请求保留原回执，未知结果不重复提交。已有作品不删除. buttons 返回 / 确认停用. No cancel-all promise.
+Panel2 移除确认: 从此项目移除方法？ explanation 移除项目引用，保留方法版本、历史制作与作品；重新添加仍需核对依赖. buttons 保留 / 确认移除. No hard-delete claims.
+Panel3 版本已变化: amber 当前项目设置已被另一位成员修改. selected target1.1.0 remains readonlyfield, action 重新读取并核对差异. Primary 切换版本 disabled. Note 本机选择保留，不能直接覆盖当前版本.
+Panel4 原操作回执待核验: text 尚未收到服务器回应。只读取原启用操作，未查到不等于没有执行. Collapsed 原操作身份. One outlined button 仅核验原回执. No resubmit/retry/duplicate-start button or spinner percentage.
+Panel5 只读权限: title 当前可查看，不能修改项目方法. fixedversion1.0.0 and status 已停用 readonly. 启用 and 切换版本 disabled; 查看原回执 enabled. No promise setting bypasses rights.
+Panel6 旧制作待核对方法: label 升级前已接纳 · 尚未派发; readonly 原方法 开场文稿1.0.0; note 未保存安装锁，实际派发记录确认尚未发出。保留原固定版和原剩余预算，核对后仅绑定一次，不追加预算、不重置次数. button 查看原制作核对. NOT resume automatically, NOT create new Run, no fake remainingbudget figure. Gray note 已发、未知、撤权或已撤销版本不能借此继续；阻塞不自动取消或重试.
+Footer 设计示意；实际权限、状态与原回执由服务端返回. Do not use a reversible enable toggle in the unknown panel. Clear semantic distinctions: installed versus enabled versus dispatched.

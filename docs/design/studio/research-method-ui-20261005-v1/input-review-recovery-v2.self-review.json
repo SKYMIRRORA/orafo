@@ -1,0 +1,18 @@
+{
+  "image": {
+    "path": "input-review-recovery-v2.original.png",
+    "sha256": "ca8087b78acb1a16b746b251646c91063b0f8032a098d9d9c29b751e4a4e85bf"
+  },
+  "generator": "builtin image_gen",
+  "actuallyViewed": true,
+  "status": "ready-for-root",
+  "notes": [
+    "Synthetic TXT/Script examples only, no PDF or imaginary external citations.",
+    "Fixed source sizes are actual exact bytes, not estimates; correct generated approximate-label in implementation.",
+    "All six authorized budget controls and media-zero scope shown.",
+    "Local save failure retains current input and blocks submit; copy is complete.",
+    "Unknown submitted result only permits GET of original request; no new ID or second generation.",
+    "Confirmation starts false and invalidates if the prepared request changes."
+  ],
+  "rootApproval": false
+}

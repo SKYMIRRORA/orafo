@@ -1,0 +1,10 @@
+Use case: ui-mockup
+Create a crisp Chinese ORAFO asset collection member-control board with three tall, readable UI panels side by side on neutral light gray. Attached desktop image provides style only: white cards, dark ink, deep teal actions, clear separators, genuine polished app UI. Do not show global navigation or device frames. Labels outside panels: 选择加入范围 / 加入预览 / 移出预览. These are distinct moments, not concurrent dialogs. All footer buttons44px minimum.
+
+LEFT: title “加入素材”, back arrow and close. Fixed target “海边镜头参考 · 主方案 · 修订7”, helper “从本项目素材库选择，不创建作品对象。” Search field “搜索素材”. Visible scope “已选3份 · 固定原件范围”. Three checked media rows: 海岸_清晨.jpg / 图片 · 原件A7C2 with sunrise thumbnail and badge “已在集合 · 保持”; 海岸_清晨.jpg / 图片 · 原件E5G7 with a visibly different shoreline thumbnail and badge “将加入”; 海风_远处.wav / 声音00:16 · 原件F6H8 with waveform badge “将加入”. Same filenames remain distinguishable by fixed identity and thumbnails. An info line “同名不代表同一原件；提交只处理这3份。” Footer “取消” and primary “核对加入3份”. No select-all that silently includes hidden records.
+
+CENTER: title “核对加入”, target “海边镜头参考 · 修订7”, baseline badge “当前成员4份”. Clear summary “新增2份 · 保持1份”. Read-only exact scope rows: A7C2 海岸_清晨.jpg → 保持; E5G7 海岸_清晨.jpg → 加入; F6H8 海风_远处.wav → 加入. Show “成员数 4 → 6”, helper “新增成员按已选顺序追加；原有顺序保持。” Teal-tinted info “不改原件、素材资料、画布或已有使用。” Footer “返回选择” and “加入2份”. Exact scope is3, writes only2; never show3added or7members. Small hint “选择或服务器修订变化后，需要重新核对。”
+
+RIGHT: title “核对移出”, target “海边镜头参考 · 修订7”, summary “本次仅移出2份”. Exact rows: A7C2 海岸_清晨.jpg → 移出; B8D1 逆光人物.png → 移出. Show “成员数 4 → 2”. Below, compact “保留成员与顺序” list: 1 海浪推进.mp4 · C9E3; 2 清晨海风.wav · D4F6. Calm amber notice with DARK text “仅解除这2份与本集合的成员关系。原件及已有使用保持不变。” Footer “返回选择” and dark burnt orange #9A3412 “移出2份”. Small hint “记录保留精确成员撤销，不覆盖后续无关新增。” No trash/delete language or file deletion icon.
+
+Keep all IDs, counts and before/after semantics exact. Every list corresponds to fixed assets, not generated fake live data. Clear text hierarchy and enough whitespace; do not invent AI/dynamic rules, extra metadata edits, replacement, archive, or automatic application.

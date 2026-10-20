@@ -1,0 +1,5 @@
+Use case: ui-mockup
+Edit the exact attached three-phone ORAFO mobile sorting board. Keep phones1and2 entirely unchanged. On phone3 “原提交结果待核验” change only TWO text areas.
+1. Replace amber notice with exact Chinese: “服务器暂未查到原提交。原提交身份和草稿仍保留，本次核验没有重新提交。” Wrap cleanly with readable text. Never claim a receipt already exists in this unknown404state.
+2. Remove the invented “提交时间：2024-07-16 14:22” line. In that same space show “保存顺序 · 结果待核验”. Keep original command C82A and baseline revision7.
+Preserve the exact four-member frozen order C9E3,A7C2,B8D1,D4F6, all buttons, white/teal style, safe-area footer and readable single-column phone layout. Do not add controls or dates.

@@ -1,0 +1,3210 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from 'react';
+import { Clapperboard, History, Image as ImageIcon, Images, Keyboard, Layers3, PanelsTopLeft, Pause, Play, Sparkles, UserRound, Workflow } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Slider } from '@/components/ui/slider';
+import { toast } from 'sonner';
+import { CanvasComposer, GenerateCountDialog } from '@/components/canvas/canvas-composer';
+import { CanvasFilmstrip } from '@/components/canvas/canvas-filmstrip';
+import { BoardModuleDialog } from '@/components/canvas/board-modules';
+import { SmartEditDialog } from '@/components/canvas/smart-edit';
+import { CanvasBoardSwitch, CanvasHelpMenu, CanvasPlaceMenu, CanvasProjectBar, CanvasSelectionBar, CanvasToolDock, CanvasTopActions, CanvasZoom, type CanvasAddAction } from '@/components/canvas/canvas-chrome';
+import { CanvasFinder } from '@/components/canvas/canvas-finder';
+import DirectorConsole from '@/components/director/director-console';
+import { CanvasTutorialDialog, type CanvasTutorialAction } from '@/components/canvas/canvas-tutorial';
+import { ProgressDrawer, ProgressPill } from '@/components/canvas/canvas-progress';
+import { CanvasNode, type NodeTry } from '@/components/canvas/canvas-node';
+import { PosterEditor } from '@/components/canvas/poster-editor';
+import { PosterRepaint } from '@/components/canvas/poster-repaint';
+import { ScriptEditor } from '@/components/canvas/script-editor';
+import { WorkspaceAssistant } from '@/components/canvas/workspace-assistant';
+import { CanvasAgentActions, CanvasMediaObservations, type CanvasAgentActionReceipt } from '@/components/canvas/canvas-agent-actions';
+import type { MediaComposeRequest, MediaKind } from '@/lib/orafo/model-catalog';
+import { boardFace, emptyPictureLayout, stickerCardLayout, typefaceCardLayout } from '@/lib/orafo/board-modules';
+import { addSticker, STUDIO_FONTS, STUDIO_STICKERS, type StudioFontId, type StudioStickerId } from '@/lib/orafo/studio-packs';
+import { batchAdOpenings, type SmartEditMode } from '@/lib/orafo/smart-edit';
+import { isAudioNode, isEditNode, isTextNode, nodeStudioKind } from '@/lib/orafo/node-studio';
+import { shownError } from '@/lib/orafo/shown-error';
+import { CanvasStart } from '@/components/canvas/canvas-start';
+import { CanvasAssetDrawer } from '@/components/canvas/canvas-asset-drawer';
+import { CanvasShortcutPanel, CharacterLookDialog, GenerationHistoryDialog } from '@/components/canvas/canvas-utility-panels';
+import { createCanvasShortcutGuard } from '@/lib/orafo/canvas-shortcuts';
+import { CanvasDotField } from '@/components/canvas/canvas-dot-field';
+import { dropBlankPlaceholder, hiddenBlankShot, isCanvasStart, scriptCardVisible } from '@/lib/orafo/canvas-start';
+import { activeCanvasId, addCanvas, assignNodeCanvas, canvasBoards, nodeOnCanvas, selectCanvas } from '@/lib/orafo/canvas-boards';
+import { AudioReferenceBanner, NodePrompt } from '@/components/canvas/node-prompt';
+import { Film600CoverageError } from '@/lib/orafo/film-600-coverage';
+import { hasFilmContinuity } from '@/lib/orafo/film-prompt';
+import { generationQuoteDetail, generationQuoteLabel, imageQuoteItems, quoteError, quoteGeneration, sameGenerationQuote, type GenerationQuote } from '@/lib/orafo/generation-quote';
+import { FilmContinuityEditor } from '@/components/canvas/film-continuity-editor';
+import { useXiaopaiWorkspace } from '@/components/assistant/xiaopai';
+import { xiaopaiFingerprint } from '@/lib/orafo/xiaopai-protocol';
+import { CandidatePreview } from '@/components/canvas/candidate-preview';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { WorkspaceAssets } from '@/components/canvas/workspace-assets';
+import { WorkspaceActivity } from '@/components/canvas/workspace-activity';
+import { WorkspaceAnchors } from '@/components/canvas/workspace-anchors';
+import { ScriptPreparation } from '@/components/canvas/script-preparation';
+import { NovelWorkspace } from '@/components/canvas/novel-workspace';
+import { AuxiliaryCanvas, AuxiliaryInspector } from '@/components/canvas/auxiliary-canvas';
+import { auxiliaryLabels, collectAuxiliaryNodes, type AuxiliaryNode } from '@/lib/orafo/auxiliary-canvas';
+import { WorkspaceTextTasks } from '@/components/canvas/workspace-text-tasks';
+import { isTextTaskActive, textTaskHistory, type TextTaskRecord } from '@/lib/orafo/text-task-history';
+import '@/components/canvas/canvas-tokens.css';
+import '@/components/canvas/workspace-shell.css';
+import '@/components/canvas/canvas-surfaces.css';
+import { asksForCurrentPicture, asksForScriptPreparation, creationStarted, markCreationStarted, resolveCreation, type CreationStart } from '@/lib/orafo/creation-brief';
+import { parseScriptReply, requestScriptReply, type CreativeMode, type ScriptTask } from '@/lib/orafo/script-assistant';
+import { extractScriptSection } from '@/lib/orafo/script-source';
+import { canvasAssistantFingerprint, canvasToolProgressFromRun, parseCanvasReply, requestCanvasReply, type CanvasToolProgress } from '@/lib/orafo/canvas-assistant';
+import { canvasAgentActionsFromRun, canvasMediaObservationsFromRun, type CanvasAgentAction, type CanvasImageGenerationAction, type CanvasMediaObservation } from '@/lib/orafo/canvas-agent-actions';
+import { confirmCanvasGeneration, readCanvasGeneration, canvasGenerationJournal } from '@/lib/orafo/canvas-agent-generation';
+import { workspaceContext, workspaceContextHash, workspaceSession, withWorkspaceSession } from '@/lib/orafo/workspace-sessions';
+import { currentConversationId, listConversations, resumeConversation, startConversation, touchConversation } from '@/lib/orafo/conversation-history';
+import { StudioModules } from '@/components/studio-modules';
+import { type AiAction, type AiJob } from '@/lib/ai-contract';
+import { AiTasks } from '@/lib/ai-jobs';
+import { prepareImageUpload, prepareReferenceImage, REFERENCE_REJECT_MESSAGE } from '@/lib/orafo/images';
+import type { Candidate } from '@/lib/orafo/mapping';
+import type { ProjectProduction } from '@/lib/orafo/production';
+import { getSnapshot, stillFrameOffered } from '@/lib/orafo/projects';
+import type { PlannedCommand } from '@/lib/orafo/diff';
+import type { FilmTimelineView } from '@/lib/orafo/timeline';
+import { FilmTimeline } from '@/components/timeline/film-timeline';
+import { FilmProduction, type FilmProductionSelection } from '@/components/canvas/film-production';
+import { FilmExportDialog } from '@/components/timeline/film-export-dialog';
+import { useSession } from '@/components/auth-gate';
+import { filmPlanJobs, isActiveFilmPlanJob } from '@/lib/orafo/film-run';
+import { createCanvasLog, runCanvasAction, type CanvasLog, type CanvasStep } from '@/lib/orafo/canvas-log';
+import { audioNote, readRecipe, recipeReferenceIds, spokenAudioText, writeAudioNote } from '@/lib/orafo/node-look';
+import { getComposerModels, getServerComposerModels, subscribeComposerModels } from '@/lib/orafo/composer-picks';
+import { cancelRun, createSpeechRun, getRun, generationBlocker, getUsage, imageCandidateReadiness, imageEditBlocked, IMAGE_PROVIDER_IDS, imagePrompt, imageSize, speechBlocked, TERMINAL_STATES, type Capability, type ImageCapabilityId, type ImageProviderId, type UsageTotals } from '@/lib/orafo/runtime';
+import { useProductionVersion } from '@/lib/orafo/use-production';
+import { downloadFilmSubtitles } from '@/lib/orafo/film-export';
+import { posterExportFile, posterExportPages, requestPosterExport } from '@/lib/orafo/poster-export';
+import { agentNames, alignMove, alignSelection, arrangePipeline, boxFromPoints, canLinkNodes, canvasNodeIds, captureNodeClipboard, collectGraph, displayTitle, distributeSelection, duplicateNodes, edgePath, emptyImageIds, facingAnchors, fillMissingPositions, findNode, formatDuration, graphEdges, layoutCharacter, layoutScene, linkRefusal, movedFar, neighborShot, nextCardPosition, nextShotPosition, NODE_CLIPBOARD_MARKER, NODE_SIZE, nodeAnchor, nodeLabels, nodesInBox, normalizeProject, parseImportedProject, pasteNodeClipboard, placeNodes, relatedEdges, removeNodes, reorderShots, shotNodeSize, linkSequence, unlinkSequence, toggleNodeLink, updateNode, visualStyles, type Asset, type AlignEdge, type GraphNode, type GuideLine, type NodeClipboard, type Point, type PosterLayout, type Project, type Shot } from '@/lib/studio';
+
+type DragState = { kind: 'pan' | 'node' | 'link' | 'marquee'; id?: string; ids?: string[]; side?: 'left' | 'right'; start: Point; origin: Point; current: Point; scale: number; origins?: Record<string, Point> };
+
+function scriptContextFingerprint(project: Project, includeShots = true) {
+ const card = ({ id, title, prompt }: { id: string; title: string; prompt: string }) => ({ id, title, prompt });
+ return JSON.stringify({
+  title: project.title, style: project.style, ratio: project.ratio, idea: project.prompt,
+  mode: project.script.scriptStudio?.mode ?? null, section: project.script.scriptStudio?.section ?? 'outline',
+  recentMessages: project.script.messages?.slice(-8) ?? [],
+  script: card(project.script), characters: project.characters.map(card), scenes: project.scenes.map(card),
+  ...(includeShots ? { shots: project.shots.map(shot => ({ ...card(shot), duration: shot.duration, movement: shot.movement, characters: shot.characters, scenes: shot.scenes })) } : {}),
+ });
+}
+
+function storedChatLayout(project: Project): { open: boolean; form: 'dock' | 'float' } {
+ try {
+  const value = JSON.parse(sessionStorage.getItem(`orafo.workspace.chat.${project.id}`) ?? 'null');
+  if (typeof value?.open === 'boolean' && (value.form === 'dock' || value.form === 'float')) return value;
+ } catch { /* 私密浏览只保留当前页面的展示方式 */ }
+ return { open: !isCanvasStart(project), form: 'float' };
+}
+
+export function Choice({ value, onChange, options, label }: { value: string; onChange: (v: string) => void; options: string[]; label: string }) {
+ return <Select value={value} onValueChange={onChange}><SelectTrigger aria-label={label} className="studio-select"><SelectValue /></SelectTrigger><SelectContent className="canvas-menu">{options.map(item => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectContent></Select>;
+}
+
+export default function Workbench({ project, onUpdate, onBack, onHome, onCreateProject, onDeleteProject, assets, onSkills, onImport, production, capabilities, onNewWork, onUpload, onUploadMask, onAddReference, onRemoveReference, onEnsureCard, onSave, onStillFrame, onAdoptSpeech, onEditCaption, onRefresh, onRecoverFilmPlan, onRetryFilmPlan, onContinueFilmPlan, onRepairFilmPlan, onRebuildFilmPlan, onReviewFilmImage, branchId, onAssembleFilm, onEditFilm }: { project: Project; onUpdate: (p: Project) => void; onBack: () => void; onHome?: () => void; onCreateProject?: () => void; onDeleteProject?: () => void; assets: Asset[]; onAddAsset?: (asset: Asset) => void; onSkills?: () => void; onImport?: (project: Project) => void; production?: ProjectProduction; capabilities?: Capability[]; onNewWork?: (brief: CreationStart) => void; onUpload?: (cardId: string, file: File) => Promise<{ takeId: string; url: string }>; onUploadMask?: (sourceAssetId: string, file: File) => Promise<{ assetId: string }>; onAddReference?: (file: File) => Promise<void>; onRemoveReference?: (entityId: string) => Promise<void>; onEnsureCard?: (cardId: string) => Promise<void>; onSave?: () => Promise<Project>; onStillFrame?: (shotId: string, capabilities?: Capability[]) => Promise<boolean>; onAdoptSpeech?: (shotId: string, takeId: string) => Promise<"caption" | "written" | "no-duration" | "unwritten" | "missing" | "unsent" | "caption-failed">; onEditCaption?: (shotId: string, next: { text: string; startTick: number; endTick: number }) => Promise<boolean>; onRefresh?: () => Promise<void>; onRecoverFilmPlan?: () => Promise<string>; onRetryFilmPlan?: () => Promise<string>; onContinueFilmPlan?: () => Promise<string>; onRepairFilmPlan?: () => Promise<string>; onRebuildFilmPlan?: () => Promise<string>; onReviewFilmImage?: (takeId: string, decision: "approved" | "rejected", issues: string[]) => Promise<void>; branchId?: string; onAssembleFilm?: () => Promise<FilmTimelineView | null>; onEditFilm?: (commands: PlannedCommand[]) => Promise<FilmTimelineView | null> }) {
+ const draft = normalizeProject(project);
+ const { session } = useSession();
+ const [filmProductionOpen, setFilmProductionOpen] = useState(false);
+ const [filmProductionSelection, setFilmProductionSelection] = useState<FilmProductionSelection>();
+ const [filmExportOpen, setFilmExportOpen] = useState(false);
+ const [selectedIds, setSelectedIds] = useState<string[]>([draft.shots[0]?.id ?? draft.script.id]);
+ const [zoom, setZoom] = useState(72);
+ const [pan, setPan] = useState<Point>({ x: 80, y: 90 });
+ const [tool, setTool] = useState<'select' | 'hand'>('select');
+ const [space, setSpace] = useState(false);
+ const [positions, setPositions] = useState<Record<string, Point>>({});
+ const [composeTab, setComposeTab] = useState<'agent' | 'prompt'>('agent');
+ type WorkspaceView = 'dialogue' | 'workflow' | 'assets' | 'anchors' | 'activity';
+ const storedWorkspaceView = (projectId: string): WorkspaceView => {
+  try {
+   const value = sessionStorage.getItem(`orafo.workspace.view.${projectId}`);
+   if (value === 'dialogue' || value === 'workflow' || value === 'assets' || value === 'anchors' || value === 'activity') return value;
+  } catch { /* 私密浏览不保留视图 */ }
+  return 'dialogue';
+ };
+ const [workspaceView, setWorkspaceViewState] = useState<WorkspaceView>('dialogue');
+ const [assistantFocus, setAssistantFocus] = useState(0);
+ const workspaceViewRef = useRef(workspaceView);
+ workspaceViewRef.current = workspaceView;
+ const setWorkspaceView = (view: WorkspaceView) => {
+  if (view !== 'workflow') { setDescriptionActive(false); setAssetDrawer(false); }
+  workspaceViewRef.current = view;
+  setWorkspaceViewState(view);
+  try { sessionStorage.setItem(`orafo.workspace.view.${draft.id}`, view); } catch { /* 视图仍在本次页面内生效 */ }
+ };
+ const [chatOpen, setChatOpen] = useState(() => storedChatLayout(draft).open);
+ const [chatForm, setChatForm] = useState<'dock' | 'float'>(() => storedChatLayout(draft).form);
+ useEffect(() => {
+  try { sessionStorage.setItem(`orafo.workspace.chat.${project.id}`, JSON.stringify({ open: chatOpen, form: chatForm })); } catch { /* 本次页面仍可切换 */ }
+ }, [project.id, chatOpen, chatForm]);
+ const [assetsCollapsed, setAssetsCollapsed] = useState(false);
+ const [assetDrawer, setAssetDrawer] = useState(false);
+ const [audioRefFor, setAudioRefFor] = useState<string | null>(null);
+ useEffect(() => {
+  if (!audioRefFor) return;
+  const onKey = (event: KeyboardEvent) => {
+   if (event.key !== 'Escape') return;
+   const target = event.target;
+   if (target instanceof HTMLElement && target.closest('.canvas-asset-drawer')) return;
+   setAudioRefFor(null);
+   setAssetDrawer(false);
+  };
+  window.addEventListener('keydown', onKey);
+  return () => window.removeEventListener('keydown', onKey);
+ }, [audioRefFor]);
+ const [assetPreview, setAssetPreview] = useState(false);
+ const [narrow, setNarrow] = useState(false);
+ const [mobilePane, setMobilePane] = useState<'chat' | 'assets'>('chat');
+ const [preparationOpen, setPreparationOpen] = useState(false);
+ const [novelOpen, setNovelOpen] = useState(false);
+ const [auxiliaryNodes, setAuxiliaryNodes] = useState<AuxiliaryNode[]>([]);
+ const auxiliaryNodesRef = useRef<AuxiliaryNode[]>([]);
+ const saveRef = useRef(onSave);
+ saveRef.current = onSave;
+ const canvasLogRef = useRef<CanvasLog | null>(null);
+ if (!canvasLogRef.current) canvasLogRef.current = createCanvasLog();
+ const nodeClipboardRef = useRef<NodeClipboard | null>(null);
+ const clipboardOnSystemRef = useRef(false);
+ const pasteArmRef = useRef(0);
+ const lastNodePasteAt = useRef(0);
+ const copySelectionRef = useRef<(ids: string[]) => void>(() => {});
+ const pasteClipboardRef = useRef<() => void>(() => {});
+ const [clipboardReady, setClipboardReady] = useState(false);
+ const [auxiliarySelectedId, setAuxiliarySelectedId] = useState('');
+ const auxiliarySelectedRef = useRef(auxiliarySelectedId);
+ auxiliarySelectedRef.current = auxiliarySelectedId;
+ const [anchorSelectionId, setAnchorSelectionId] = useState('');
+ const receiveAuxiliaryNodes = useCallback((nodes: AuxiliaryNode[]) => {
+  auxiliaryNodesRef.current = nodes;
+  setAuxiliaryNodes(current => JSON.stringify(current) === JSON.stringify(nodes) ? current : nodes);
+ }, []);
+ const selectedAuxiliary = auxiliaryNodes.find(node => node.id === auxiliarySelectedId);
+ const [descriptionActive, setDescriptionActive] = useState(false);
+ const workflowLayoutRef = useRef({ chatOpen, descriptionActive, chatDocked: false });
+ const [assistant, setAssistantState] = useState('');
+	const [canvasToolProgress, setCanvasToolProgress] = useState<Record<string, CanvasToolProgress>>({});
+	const [canvasAgentDetails, setCanvasAgentDetails] = useState<Record<string, { actions: CanvasAgentAction[]; observations: CanvasMediaObservation[] }>>({});
+	const [canvasActionReceipts, setCanvasActionReceipts] = useState<Record<string, CanvasAgentActionReceipt>>({});
+	const [canvasActionBusy, setCanvasActionBusy] = useState(false);
+	const canvasActionLock = useRef(false);
+ const [locatedId, setLocatedId] = useState('');
+ const locateTimer = useRef(0);
+ const assistantDrafts = useRef<Record<string, string>>({});
+ const assistantNodeRef = useRef(draft.shots[0]?.id ?? draft.script.id);
+ function setAssistantForNode(id: string, value: string) {
+  assistantDrafts.current[id] = value;
+  if (isCanvasStart(projectRef.current)) {
+   try {
+    const key = `orafo.canvas.startDraft.${projectRef.current.id}`;
+    if (value) sessionStorage.setItem(key, value); else sessionStorage.removeItem(key);
+   } catch { /* 输入仍留在当前画布中 */ }
+  }
+  if (assistantNodeRef.current !== id) return;
+  assistantRef.current = value;
+  setAssistantState(value);
+ }
+ function setAssistant(value: string) { setAssistantForNode(assistantNodeRef.current, value); }
+ function clearSentAssistant(id: string, instruction: string) {
+  if (assistantDrafts.current[id]?.trim() === instruction) setAssistantForNode(id, '');
+ }
+ const [jobs, setJobs] = useState<Record<string, AiJob>>({});
+ const [textTaskVersion, setTextTaskVersion] = useState(0);
+ const [textReview, setTextReview] = useState<{ task: TextTaskRecord; reply: string; eligible: boolean } | null>(null);
+ useEffect(() => textTaskHistory.subscribe(() => setTextTaskVersion(value => value + 1)), []);
+ useEffect(() => {
+  const view = storedWorkspaceView(project.id);
+  workspaceViewRef.current = view;
+  setWorkspaceViewState(view);
+  try { sessionStorage.setItem(`orafo.workspace.view.${project.id}`, view); } catch { /* 当前视图仍可使用 */ }
+  if (isCanvasStart(project)) {
+   try {
+    const value = sessionStorage.getItem(`orafo.canvas.startDraft.${project.id}`);
+    if (value && value.length <= 2000) setAssistantForNode(assistantNodeRef.current, value);
+   } catch { /* 私密浏览只保留当前页面草稿 */ }
+  }
+ }, [project.id]);
+ useEffect(() => {
+  const query = window.matchMedia('(max-width: 800px)');
+  const apply = () => setNarrow(query.matches);
+  apply();
+  query.addEventListener('change', apply);
+  return () => query.removeEventListener('change', apply);
+ }, []);
+ useEffect(() => {
+  const refresh = () => { void textTaskHistory.refresh(project.id); };
+  refresh();
+  const timer = setInterval(refresh, 1500);
+  return () => clearInterval(timer);
+ }, [project.id]);
+ const [preview, setPreview] = useState(false);
+ const [timelineOpen, setTimelineOpen] = useState(false);
+ const [timelineView, setTimelineView] = useState<FilmTimelineView | null>(null);
+ const [timelineBusy, setTimelineBusy] = useState(false);
+ const [playheadShot, setPlayheadShot] = useState<string | null>(null);
+ const timelineRef = useRef(false);
+ const timelineRequest = useRef(0);
+ const timelineApi = useRef<{ toggle: () => void; seek: (delta: number) => void } | null>(null);
+ const closeTimelineRef = useRef<() => void>(() => {});
+ const [playing, setPlaying] = useState(false);
+ const [playIndex, setPlayIndex] = useState(0);
+ const [elapsed, setElapsed] = useState(0);
+ const [chooseAsset, setChooseAsset] = useState(false);
+ const [settings, setSettings] = useState(false);
+ const [projectUsage, setProjectUsage] = useState<UsageTotals | 'error' | null>(null);
+ useEffect(() => {
+  if (!settings) return;
+  let cancelled = false;
+  setProjectUsage(null);
+  getUsage(project.id).then(
+   usage => { if (!cancelled) setProjectUsage(usage.project ?? 'error'); },
+   () => { if (!cancelled) setProjectUsage('error'); },
+  );
+  return () => { cancelled = true; };
+ }, [settings, project.id]);
+ const [modules, setModules] = useState(false);
+ const [showComposer, setShowComposer] = useState(true);
+ const [posterEditId, setPosterEditId] = useState<string | null>(null);
+ const [scriptOpen, setScriptOpen] = useState(false);
+ const scriptOpenRef = useRef(scriptOpen);
+ scriptOpenRef.current = scriptOpen;
+ const scriptReturn = useRef<{ projectId: string; view: WorkspaceView; selectedIds: string[]; auxiliaryId: string } | null>(null);
+ const [scriptInstruction, setScriptInstruction] = useState('');
+ const [scriptSeed, setScriptSeed] = useState('');
+ const [scriptBusy, setScriptBusy] = useState(false);
+ const [scriptError, setScriptError] = useState('');
+ const scriptTask = useRef<AbortController | null>(null);
+ useEffect(() => () => { scriptTask.current?.abort(); }, []);
+ const [repaintId, setRepaintId] = useState<string | null>(null);
+ const [repaintBusy, setRepaintBusy] = useState(false);
+ const [repaintError, setRepaintError] = useState('');
+ const [repaintPhase, setRepaintPhase] = useState('');
+ const [exportingPoster, setExportingPoster] = useState(false);
+ const [linkLine, setLinkLine] = useState<{ from: Point; to: Point } | null>(null);
+ const [linkTarget, setLinkTarget] = useState<string | null>(null);
+ const [linkReject, setLinkReject] = useState<string | null>(null);
+ const [finderOpen, setFinderOpen] = useState(false);
+ const [gesture, setGesture] = useState<'pan' | 'node' | 'marquee' | null>(null);
+ const [dragIds, setDragIds] = useState<string[]>([]);
+ const [guides, setGuides] = useState<GuideLine[]>([]);
+ const [marquee, setMarquee] = useState<{ from: Point; to: Point } | null>(null);
+ const [help, setHelp] = useState(false);
+ const shortcutTrigger = useRef<HTMLButtonElement>(null);
+ const [generationOpen, setGenerationOpen] = useState(false);
+ const [looksOpen, setLooksOpen] = useState(false);
+ const [tutorialOpen, setTutorialOpen] = useState(false);
+ const [directorOpen, setDirectorOpen] = useState(false);
+ const [boardModule, setBoardModule] = useState<'sticker' | 'font' | null>(null);
+ const [smartEditOpen, setSmartEditOpen] = useState(false);
+ const boardPoint = useRef<Point | undefined>(undefined);
+ const directorOpenRef = useRef(false);
+ directorOpenRef.current = directorOpen;
+ const [assetQueryFocus, setAssetQueryFocus] = useState(0);
+ const utilityOpenRef = useRef(false);
+ utilityOpenRef.current = help || generationOpen || looksOpen || tutorialOpen || boardModule !== null || smartEditOpen;
+ const [placeMenu, setPlaceMenu] = useState<{ x: number; y: number; world: Point; fromId?: string; side?: 'left' | 'right' } | null>(null);
+ const [composerFocus, setComposerFocus] = useState(0);
+ const [mediaStudio, setMediaStudio] = useState<MediaKind | null>(null);
+ const [historyTick, setHistoryTick] = useState(0);
+ const [count, setCount] = useState(2);
+ const [pendingGenerate, setPendingGenerate] = useState<{ ids: string[]; count: number; useReferences?: boolean; imageCapabilityId?: ImageCapabilityId; imageProvider?: ImageProviderId } | null>(null);
+ const savedComposerModels = useSyncExternalStore(subscribeComposerModels, getComposerModels, getServerComposerModels);
+ const quotedImageModel = IMAGE_PROVIDER_IDS.find(id => id === savedComposerModels.image);
+ const [pendingQuote, setPendingQuote] = useState<GenerationQuote | null>(null);
+ const [pendingQuoteError, setPendingQuoteError] = useState<string | null>(null);
+ const [pendingQuoteLoading, setPendingQuoteLoading] = useState(false);
+ const [imageQuote, setImageQuote] = useState<GenerationQuote | null>(null);
+ const [imageQuoteError, setImageQuoteError] = useState<string | null>(null);
+ const [imageQuoteLoading, setImageQuoteLoading] = useState(false);
+ const [uploadingIds, setUploadingIds] = useState<string[]>([]);
+ const [progressOpen, setProgressOpen] = useState(false);
+ const [xiaopaiCandidate, setXiaopaiCandidate] = useState<Candidate | null>(null);
+ const [xiaopaiDelete, setXiaopaiDelete] = useState<string | null>(null);
+ const [xiaopaiScriptDraft, setXiaopaiScriptDraft] = useState<{before:string;after:string} | null>(null);
+ const xiaopaiGenerateBasis = useRef<string | null>(null);
+ const productionVersion = useProductionVersion(production);
+ const [speechBusy, setSpeechBusy] = useState(false);
+ const speechWatch = useRef(0);
+ const videoWatch = useRef(0);
+ useEffect(() => () => { speechWatch.current += 1; videoWatch.current += 1; }, []);
+ const workspaceRoot = useRef<HTMLElement>(null);
+ const [assistantInsets, setAssistantInsets] = useState({ bottom: 0, right: 0 });
+ useEffect(() => {
+  const root = workspaceRoot.current;
+  if (!root) return;
+  const panels = Array.from(root.querySelectorAll<HTMLElement>('.workspace-assistant, .workspace-legacy-dock'));
+  const measure = () => {
+   const visible = (element: HTMLElement) => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden';
+   const panel = panels.find(visible);
+   const rootBox = root.getBoundingClientRect();
+   const box = panel?.getBoundingClientRect();
+   const floating = workspaceView === 'workflow' && panel?.classList.contains('is-floating');
+   const floatingBottomDock = !!box && floating && narrow && box.width >= rootBox.width * 0.8 && Math.abs(rootBox.bottom - box.bottom) <= 12;
+   const coversPage = !!box && box.width > rootBox.width * 0.9 && box.height > rootBox.height * 0.45;
+   const onLeft = !!box && !coversPage && box.left <= rootBox.left + 8 && box.right < rootBox.right - 80;
+   const bottomDock = !!box && !coversPage && box.height < rootBox.height * 0.55 && box.bottom >= rootBox.bottom - 8 && box.left <= rootBox.left + 1 && box.right >= rootBox.right - 1;
+   const rightDock = !!box && !onLeft && !bottomDock && !coversPage && box.right >= rootBox.right - (floating && !narrow ? 24 : 8);
+   const next = floatingBottomDock ? { bottom: Math.ceil(rootBox.bottom - box.top + 12), right: 0 } : bottomDock ? { bottom: Math.ceil(box.height), right: 0 } : rightDock ? { bottom: 0, right: Math.ceil(floating ? Math.max(box.width, rootBox.right - box.left + 12) : box.width) } : { bottom: 0, right: 0 };
+   const compose = Array.from(root.querySelectorAll<HTMLElement>('.workspace-chat-compose')).find(visible)?.getBoundingClientRect();
+   if (compose && compose.width > 0 && compose.right > rootBox.right - 72 && compose.bottom > rootBox.bottom - 24 && compose.top < rootBox.bottom) next.bottom = Math.max(next.bottom, Math.ceil(rootBox.bottom - compose.top + 12));
+   setAssistantInsets(previous => previous.bottom === next.bottom && previous.right === next.right ? previous : next);
+  };
+  const observer = new ResizeObserver(measure);
+  observer.observe(root);
+  panels.forEach(panel => observer.observe(panel));
+  window.addEventListener('resize', measure);
+  root.addEventListener('scroll', measure, { passive: true });
+  measure();
+  return () => { observer.disconnect(); window.removeEventListener('resize', measure); root.removeEventListener('scroll', measure); };
+ }, [descriptionActive, workspaceView, auxiliarySelectedId, chatOpen, narrow, chatForm]);
+ const stage = useRef<HTMLDivElement>(null);
+ const fileRef = useRef<HTMLInputElement>(null);
+ const uploadPictureRef = useRef<(file?: File, targetId?: string) => Promise<void>>(async () => undefined);
+ const uploadingRef = useRef(new Set<string>());
+ const referenceBusy = useRef(false);
+ const importRef = useRef<HTMLInputElement>(null);
+ const drag = useRef<DragState | null>(null);
+ const posterClick = useRef<{ id: string; at: number } | null>(null);
+ const tasks = useRef(new AiTasks());
+ const assetTarget = useRef<string | undefined>(undefined);
+ const undoStack = useRef<Project[]>([]);
+ const redoStack = useRef<Project[]>([]);
+ const projectRef = useRef(draft);
+ projectRef.current = draft;
+ const camera = useRef({ zoom, pan });
+ camera.current = { zoom, pan };
+ const positionsRef = useRef(positions);
+ positionsRef.current = positions;
+ const placeMenuRef = useRef(placeMenu);
+ placeMenuRef.current = placeMenu;
+ const selectedRef = useRef(selectedIds);
+ selectedRef.current = selectedIds;
+ /** Arrow-key moves inside this window join one undo step. */
+ const nudgeUntil = useRef(0);
+ const subjectRef = useRef(draft.shots[0]?.id ?? draft.script.id);
+ const descriptionActiveRef = useRef(descriptionActive);
+ descriptionActiveRef.current = descriptionActive;
+ const gestureRef = useRef(gesture);
+ gestureRef.current = gesture;
+ const composeTabRef = useRef(composeTab);
+ composeTabRef.current = composeTab;
+ const assistantRef = useRef(assistant);
+ assistantRef.current = assistant;
+ const jobsRef = useRef(jobs);
+ jobsRef.current = jobs;
+ const productionRef = useRef(production);
+ productionRef.current = production;
+ const creationGuard = useRef(new Set<string>());
+ useEffect(() => {
+  const studio = project.script.scriptStudio;
+  if (!studio) return;
+  const pending = studio.pendingInstruction?.trim() ?? '';
+  const paint = studio.paintFirst === true;
+  const reveal = studio.reveal === true;
+  if (!pending && !paint && !reveal) return;
+  const scriptKey = `${project.id}:script`;
+  const paintKey = `${project.id}:paint`;
+  // Strict Mode runs this effect twice and throws the first instance away. Marking
+  // or sending in that pass would consume the one-shot before the live page can write.
+  let cancelled = false;
+  const timer = window.setTimeout(() => {
+   if (cancelled) return;
+   const scriptFresh = !!pending && !creationStarted(project.id, 'script') && !creationGuard.current.has(scriptKey);
+   const paintFresh = paint && !creationStarted(project.id, 'paint') && !creationGuard.current.has(paintKey);
+   if (pending) { creationGuard.current.add(scriptKey); markCreationStarted(project.id, 'script'); }
+   if (paint) { creationGuard.current.add(paintKey); markCreationStarted(project.id, 'paint'); }
+   const nextStudio = { ...studio };
+   delete nextStudio.pendingInstruction;
+   delete nextStudio.paintFirst;
+   delete nextStudio.reveal;
+   publish({ ...projectRef.current, script: { ...projectRef.current.script, scriptStudio: nextStudio }, updatedAt: Date.now() });
+   if (reveal || scriptFresh) setScriptOpen(true);
+   if (scriptFresh) void sendScriptInstruction(pending, nextStudio.mode, undefined, true);
+   if (paintFresh) {
+    const card = projectRef.current.shots.find(shot => shot.kind === 'poster' && shot.prompt.trim());
+    if (!card || !productionRef.current) { toast.message('画面描述已经写在主图上，可以点生成'); return; }
+    runImages([card.id], 1);
+   }
+  }, 0);
+  return () => { cancelled = true; window.clearTimeout(timer); };
+ }, [project.id, project.script.scriptStudio?.pendingInstruction, project.script.scriptStudio?.paintFirst, project.script.scriptStudio?.reveal]);
+ const countRef = useRef(count);
+ countRef.current = count;
+ const pendingRef = useRef<{ ids: string[]; count: number; useReferences?: boolean; imageCapabilityId?: ImageCapabilityId; imageProvider?: ImageProviderId } | null>(null);
+ const confirming = useRef(false);
+ const referenceItems = productionVersion >= 0 && production ? production.references() : [];
+ const summary = productionVersion >= 0 && production ? production.summary() : { running: 0, failed: 0, waiting: 0, items: [] };
+ const canvasStart = isCanvasStart(draft) && !summary.items.length && !auxiliaryNodes.length;
+ const initialView = canvasStart && (workspaceView === 'workflow' || workspaceView === 'dialogue');
+ const chatDocked = workspaceView === 'workflow' && !narrow && chatOpen && chatForm === 'dock';
+ workflowLayoutRef.current = { chatOpen, descriptionActive, chatDocked };
+ const timelineCandidates = productionVersion >= 0 && production ? production.timelineCandidates() : [];
+ const referenceCount = referenceItems.length;
+ const generateBlocked = generationBlocker(capabilities, { references: referenceCount });
+ const canDictate = !!capabilities?.some(item => item.id === 'audio.dictate' && item.available);
+ const editBlocked = imageEditBlocked(capabilities);
+ const blockedRef = useRef(generateBlocked);
+ blockedRef.current = generateBlocked;
+ const previewRef = useRef(preview);
+ previewRef.current = preview;
+ const graph = collectGraph(draft).map(node => ({ ...node, position: positions[node.id] ?? node.position }));
+ const shown = graph.filter(node => {
+  if (node.kind === 'script') return scriptCardVisible(draft) && nodeOnCanvas(draft, node.id);
+  const shot = draft.shots.find(item => item.id === node.id);
+  if (shot && hiddenBlankShot(draft, shot)) return false;
+  return nodeOnCanvas(draft, node.id);
+ });
+ const liveIds = selectedIds.filter(id => shown.some(node => node.id === id));
+ const directImageCards = liveIds.flatMap(id => {
+  const node = findNode(draft, id);
+  if (!node || node.kind === 'script' || skipsPicture(id)) return [];
+  return [{ ...node, id }];
+ });
+ const adoptedAsset = (cardId: string) => production?.card(cardId).candidates.find(item => item.selected && (!item.mimeType || item.mimeType.startsWith('image/')))?.assetId ?? '';
+ const directRecipeRefs = directImageCards.length === 1 ? recipeReferenceIds({ prompt: directImageCards[0].prompt, ownAssetId: adoptedAsset(directImageCards[0].id), linkedAssetIds: [...(draft.shots.find(item => item.id === directImageCards[0].id)?.characters ?? []), ...(draft.shots.find(item => item.id === directImageCards[0].id)?.scenes ?? [])].map(adoptedAsset), base: referenceItems.slice(-3).map(item => item.assetId) }).length : Math.min(3, referenceCount);
+ const directQuoteKey = hasFilmContinuity(draft) || generateBlocked || !directImageCards.length ? '' : JSON.stringify({ ratio: draft.ratio, count, refs: directRecipeRefs, kinds: directImageCards.map(node => node.kind), model: quotedImageModel ?? '' });
+ useEffect(() => {
+  if (!directQuoteKey) { setImageQuote(null); setImageQuoteError(null); setImageQuoteLoading(false); return; }
+  let cancelled = false;
+  setImageQuoteLoading(true);
+  setImageQuoteError(null);
+  const items = imageQuoteItems({ ratio: draft.ratio, count, referenceImages: directRecipeRefs, cards: directImageCards.map(node => ({ kind: node.kind })), ...(quotedImageModel ? { model: quotedImageModel } : {}) });
+  void quoteGeneration(items).then(quote => { if (!cancelled) { setImageQuote(quote); setImageQuoteLoading(false); } }, error => { if (!cancelled) { setImageQuote(null); setImageQuoteError(quoteError(error)); setImageQuoteLoading(false); } });
+  return () => { cancelled = true; };
+ }, [directQuoteKey]);
+ useEffect(() => {
+  if (!pendingGenerate) { setPendingQuote(null); setPendingQuoteError(null); setPendingQuoteLoading(false); return; }
+  let cancelled = false;
+  setPendingQuote(null);
+  setPendingQuoteLoading(true);
+  setPendingQuoteError(null);
+  const cards = pendingGenerate.ids.map(id => findNode(projectRef.current, id)).filter((node): node is NonNullable<typeof node> => !!node && node.kind !== 'script');
+  const refs = pendingGenerate.useReferences === false ? 0 : Math.min(3, productionRef.current?.references().length ?? 0);
+  let items;
+  try { items = imageQuoteItems({ ratio: projectRef.current.ratio, count: pendingGenerate.count, referenceImages: refs, cards, ...(pendingGenerate.imageProvider ? { model: pendingGenerate.imageProvider } : {}) }); }
+  catch (error) { setPendingQuoteError(quoteError(error)); setPendingQuoteLoading(false); return; }
+  void quoteGeneration(items).then(quote => { if (!cancelled) { setPendingQuote(quote); setPendingQuoteLoading(false); } }, error => { if (!cancelled) { setPendingQuoteError(quoteError(error)); setPendingQuoteLoading(false); } });
+  return () => { cancelled = true; };
+ }, [pendingGenerate]);
+ const hoverIds = marquee ? nodesInBox(shown, marquee.from, marquee.to) : [];
+ if (liveIds.length) subjectRef.current = liveIds[liveIds.length - 1];
+ const remembered = graph.some(node => node.id === subjectRef.current) ? subjectRef.current : '';
+ const primaryId = liveIds[liveIds.length - 1] ?? (remembered || graph[0]?.id) ?? draft.script.id;
+ assistantNodeRef.current = primaryId;
+ const selectedNode = graph.find(node => node.id === primaryId) ?? graph[0];
+ const selectedMeta = findNode(draft, selectedNode.id) ?? findNode(draft, draft.script.id)!;
+ const selectedContinuity = [...draft.characters, ...draft.scenes, ...draft.shots].find(item => item.id === selectedNode.id)?.filmContinuity;
+ const selectedShot = draft.shots.find(item => item.id === selectedNode.id);
+ const selectedLinks = selectedShot ? [...draft.characters.filter(card => selectedShot.characters?.includes(card.id)).map(card => ({ id: card.id, title: displayTitle(card.title) || '未命名', kind: 'character' as const, image: card.image, text: card.prompt })), ...draft.scenes.filter(card => selectedShot.scenes?.includes(card.id)).map(card => ({ id: card.id, title: displayTitle(card.title) || '未命名', kind: 'scene' as const, image: card.image, text: card.prompt }))] : [];
+ const materialLinks = auxiliaryNodes.flatMap(node => {
+  if (!node.anchor && !node.media) return [];
+  const kind = node.anchor ? (node.type === 'audio' ? 'voice' : node.type === 'prop' ? 'prop' : 'pose') : node.media?.kind === 'audio' ? 'audio' : node.media?.kind === 'video' ? 'video' : 'image';
+  return [{ id: node.id, title: node.title || auxiliaryLabels[node.type], kind, image: node.media?.kind === 'image' ? node.media.url : '', text: node.description }];
+ });
+ const nodeLinks = [{ id: draft.script.id, title: displayTitle(draft.script.title) || '剧本', kind: 'script' as const, image: '', text: draft.script.prompt }, ...selectedLinks, ...materialLinks.filter(link => link.id !== draft.script.id && !selectedLinks.some(item => item.id === link.id))];
+ const nodeStudio = nodeStudioKind({ kind: selectedMeta.kind, poster: selectedShot?.kind === 'poster', title: selectedMeta.title });
+ const selectedSession = workspaceSession(draft, selectedNode.id);
+ const selectedJob = jobs[selectedNode.id];
+ const textRecords = textTaskVersion >= 0 ? textTaskHistory.list(draft.id) : [];
+ const activeText = textRecords.find(task => task.cardId === selectedNode.id && isTextTaskActive(task));
+ const blockedConversationCards = [...new Set([...textRecords.filter(isTextTaskActive).map(task => task.cardId), ...Object.entries(jobs).filter(([, job]) => job.status === 'running').map(([id]) => id), ...(scriptBusy ? [draft.script.id] : [])])];
+ const shot = draft.shots.find(item => item.id === selectedNode.id) ?? draft.shots.at(0);
+ const posterCard = posterEditId ? draft.shots.find(item => item.id === posterEditId && item.kind === 'poster') : undefined;
+ const repaintCard = repaintId ? draft.shots.find(item => item.id === repaintId && item.kind === 'poster') : undefined;
+ const selectedIsPoster = !!shot && shot.kind === 'poster' && shot.id === selectedNode.id;
+ const total = draft.shots.reduce((sum, item) => sum + item.duration, 0);
+ const visibleEdge = (edge: { from: string; to: string }) => shown.some(node => node.id === edge.from) && shown.some(node => node.id === edge.to);
+ const boardEdges = graphEdges(draft).filter(visibleEdge);
+ const edges = liveIds.length ? boardEdges.filter(edge => liveIds.includes(edge.from) || liveIds.includes(edge.to)) : [];
+ const restingEdges = boardEdges.filter(edge => !edges.some(active => active.from === edge.from && active.to === edge.to));
+
+ function locate(node: GraphNode) { return positions[node.id] ?? node.position; }
+ function currentGraph() {
+  return collectGraph(projectRef.current).map(node => ({ ...node, position: positionsRef.current[node.id] ?? node.position }));
+ }
+ function toWorld(clientX: number, clientY: number): Point {
+  const bounds = stage.current?.getBoundingClientRect();
+  const view = camera.current;
+  const scale = view.zoom / 100;
+  return { x: (clientX - (bounds?.left ?? 0) - view.pan.x) / scale, y: (clientY - (bounds?.top ?? 0) - view.pan.y) / scale };
+ }
+ function setJob(id: string, job?: AiJob) {
+  const next = { ...jobsRef.current };
+  if (job) next[id] = job; else delete next[id];
+  jobsRef.current = next;
+  setJobs(next);
+ }
+ function cancelJob(id: string, message = '已取消生成') {
+  if (id === projectRef.current.script.id && scriptTask.current) { cancelScript(); return; }
+  const task = tasks.current.cancel(id);
+  if (task) setJob(id, { status: 'cancelled', message, instruction: task.instruction, action: task.action });
+  else {
+   const saved = textTaskHistory.list(projectRef.current.id).find(task => task.cardId === id && isTextTaskActive(task));
+   if (saved) void cancelTextTask(saved);
+  }
+ }
+ function cancelAll() { for (const id of [...tasks.current.pending.keys()]) cancelJob(id); if (scriptTask.current) cancelScript(); }
+ function publish(next: Project) {
+  if (next.script.scriptStudio?.canvasStarted === false && !isCanvasStart(next)) {
+   next = { ...next, script: { ...next.script, scriptStudio: { ...next.script.scriptStudio, canvasStarted: true } } };
+  }
+  if (projectRef.current.script.scriptStudio?.canvasStarted === false && next.script.scriptStudio?.canvasStarted === true) {
+   try { sessionStorage.removeItem(`orafo.canvas.startDraft.${next.id}`); } catch { /* 不影响正文保存 */ }
+  }
+  projectRef.current = next;
+  for (const task of [...tasks.current.pending.values()]) {
+   const node = findNode(next, task.nodeId);
+   if (!node || canvasAssistantFingerprint(workspaceContext(next, task.nodeId), task.nodeId) !== task.fingerprint) cancelJob(task.nodeId, '内容已修改，已取消旧请求');
+  }
+  onUpdate(next);
+ }
+ function commit(next: Project) {
+  if (next === projectRef.current) return;
+  undoStack.current.push(projectRef.current);
+  if (undoStack.current.length > 40) undoStack.current.shift();
+  redoStack.current = [];
+  setHistoryTick(value => value + 1);
+  publish(next);
+ }
+ function undo() {
+  const prev = undoStack.current.pop();
+  if (!prev) return;
+  cancelAll();
+  redoStack.current.push(projectRef.current);
+  if (isCanvasStart(prev)) {
+   setDescriptionActive(false);
+   setChatOpen(true);
+   setAuxiliarySelectedId('');
+   setPlaceMenu(null);
+  }
+  setPositions({});
+  setHistoryTick(value => value + 1);
+  publish(prev);
+ }
+ function redo() {
+  const next = redoStack.current.pop();
+  if (!next) return;
+  cancelAll();
+  undoStack.current.push(projectRef.current);
+  setPositions({});
+  setHistoryTick(value => value + 1);
+  publish(next);
+ }
+ function workflowViewport() {
+  const root = workspaceRoot.current;
+  const rootBox = root?.getBoundingClientRect();
+  const width = rootBox?.width || window.innerWidth;
+  const height = rootBox?.height || window.innerHeight;
+  const mobile = width <= 800;
+  const layout = workflowLayoutRef.current;
+  const header = mobile ? 94 : parseFloat(root ? getComputedStyle(root).getPropertyValue('--workspace-header-height') : '') || 54;
+  const left = mobile ? 72 : 24;
+  const nav = root?.querySelector<HTMLElement>('.workspace-mobile-nav')?.getBoundingClientRect();
+  const top = mobile ? Math.max(16, (nav?.bottom ?? (rootBox?.top ?? 0) + 140) - (rootBox?.top ?? 0) - header + 16, !layout.chatOpen ? 210 - header : 0) : 24;
+  const dockWidth = Math.min(520, Math.max(360, Math.round(width * 0.22)));
+  const right = mobile ? 16 : 24 + (layout.descriptionActive ? 380 : !layout.chatOpen ? 0 : layout.chatDocked ? dockWidth : (width > 1100 ? 480 : 330) + 16);
+  const bottom = mobile ? 16 + (layout.descriptionActive ? window.innerHeight * 0.45 : layout.chatOpen ? Math.min(420, window.innerHeight * 0.52) + 8 : 0) : 24;
+  return { left, top, width: Math.max(80, width - left - right), height: Math.max(64, height - header - top - bottom) };
+ }
+ function locateMention(id: string) {
+  setLocatedId(id);
+  window.clearTimeout(locateTimer.current);
+  locateTimer.current = window.setTimeout(() => setLocatedId(current => current === id ? '' : current), 2600);
+  const node = currentGraph().find(item => item.id === id);
+  if (!node) return;
+  if (workspaceView === 'workflow') {
+   frameAt(positionsRef.current[id] ?? node.position, node.width, node.height);
+   return;
+  }
+  if (assetsCollapsed) setAssetsCollapsed(false);
+  window.setTimeout(() => {
+   const card = document.querySelector<HTMLElement>(`[data-rail-card="${CSS.escape(id)}"]`);
+   if (card) { card.scrollIntoView({ block: 'nearest', inline: 'nearest' }); return; }
+   toast.message('故事板右侧还没有这个节点的素材');
+  }, 40);
+ }
+ function frameAt(position: Point, width: number, height = 240) {
+  const viewport = workflowViewport();
+  const nextZoom = Math.max(25, Math.floor(Math.min(camera.current.zoom / 100, viewport.width / width, viewport.height / height) * 100));
+  const scale = nextZoom / 100;
+  const nextPan = { x: viewport.left + (viewport.width - width * scale) / 2 - position.x * scale, y: viewport.top + Math.min(96, (viewport.height - height * scale) / 2) - position.y * scale };
+  camera.current = { zoom: nextZoom, pan: nextPan };
+  setZoom(nextZoom);
+  setPan(nextPan);
+ }
+ function fitCanvas() {
+  if (!workspaceRoot.current) return;
+  if (isCanvasStart(projectRef.current) && !auxiliaryNodesRef.current.length) {
+   camera.current = { zoom: 100, pan: { x: 0, y: 0 } };
+   setZoom(100);
+   setPan({ x: 0, y: 0 });
+   return;
+  }
+  const nodes = [...collectGraph(projectRef.current).map(node => ({ ...node, position: positionsRef.current[node.id] ?? node.position })), ...auxiliaryNodesRef.current];
+  if (!nodes.length) return;
+  const minX = Math.min(...nodes.map(node => node.position.x));
+  const maxX = Math.max(...nodes.map(node => node.position.x + node.width));
+  const minY = Math.min(...nodes.map(node => node.position.y));
+  const maxY = Math.max(...nodes.map(node => node.position.y + node.height));
+  const viewport = workflowViewport();
+  const nextZoom = Math.max(25, Math.floor(Math.min(1, viewport.width / Math.max(320, maxX - minX), viewport.height / Math.max(240, maxY - minY)) * 100));
+  const scale = nextZoom / 100;
+  const nextPan = { x: viewport.left + (viewport.width - (maxX - minX) * scale) / 2 - minX * scale, y: viewport.top + Math.min(72, (viewport.height - (maxY - minY) * scale) / 2) - minY * scale };
+  camera.current = { zoom: nextZoom, pan: nextPan };
+  setZoom(nextZoom);
+  setPan(nextPan);
+ }
+ useEffect(() => {
+  const surface = workspaceRoot.current;
+  if (!surface) return;
+  let { width, height } = surface.getBoundingClientRect();
+  const observer = new ResizeObserver(() => {
+   const bounds = surface.getBoundingClientRect();
+   if (bounds.width === width && bounds.height === height) return;
+   width = bounds.width; height = bounds.height;
+   fitCanvas();
+  });
+  observer.observe(surface);
+  return () => observer.disconnect();
+ }, []);
+ useEffect(() => {
+  const current = normalizeProject(project);
+  if (!current.script.position || current.characters.some(card => !card.position) || current.scenes.some(card => !card.position) || current.shots.some(item => !item.position)) publish(fillMissingPositions(current));
+  fitCanvas();
+  try {
+   const saved = JSON.parse(sessionStorage.getItem('orafo.ai.pending') || 'null');
+   if (saved?.projectId === projectRef.current.id && typeof saved.nodeId === 'string' && findNode(projectRef.current, saved.nodeId) && typeof saved.instruction === 'string') {
+    setAssistantForNode(saved.nodeId, saved.instruction.slice(0, 2000)); setSelectedIds([saved.nodeId]); setComposeTab('agent');
+    sessionStorage.removeItem('orafo.ai.pending');
+   }
+  } catch { /* A blocked session store must not prevent canvas use. */ }
+  const registry = tasks.current;
+  return () => { registry.clear(); };
+ }, []);
+ useEffect(() => {
+  const value = assistantDrafts.current[primaryId] ?? '';
+  assistantRef.current = value;
+  setAssistantState(value);
+ }, [primaryId]);
+ useEffect(() => {
+  if (!production) return;
+  void production.start();
+ }, [production]);
+ useEffect(() => {
+  if (primaryId) production?.markSeen(primaryId);
+ }, [production, primaryId]);
+ useEffect(() => {
+  try {
+   const saved = Number(localStorage.getItem('orafo:count'));
+   if (saved === 1 || saved === 2 || saved === 3 || saved === 4) {
+    countRef.current = saved;
+    setCount(saved);
+   }
+  } catch { /* A saved count is optional. */ }
+ }, []);
+ useEffect(() => {
+  const zoomBy = (delta: number) => {
+   const view = camera.current;
+   const nextZoom = Math.max(25, Math.min(150, view.zoom + delta));
+   const surface = stage.current;
+   const centre = { x: (surface?.clientWidth || 1000) / 2, y: (surface?.clientHeight || 700) / 2 };
+   const ratio = nextZoom / view.zoom;
+   const nextPan = { x: centre.x - (centre.x - view.pan.x) * ratio, y: centre.y - (centre.y - view.pan.y) * ratio };
+   camera.current = { zoom: nextZoom, pan: nextPan };
+   setZoom(nextZoom);
+   setPan(nextPan);
+  };
+  const shortcutGuard = createCanvasShortcutGuard(document);
+  const down = (event: KeyboardEvent) => {
+   if (directorOpenRef.current) return;
+   if (shortcutGuard.blocked(event)) return;
+   const target = event.target as HTMLElement;
+   const tag = target?.tagName;
+   if (previewRef.current) {
+    if (event.code === 'Space') { event.preventDefault(); setPlaying(value => !value); }
+    if (event.key === 'ArrowRight') setElapsed(value => value + 1);
+    if (event.key === 'ArrowLeft') setElapsed(value => Math.max(0, value - 1));
+    if (event.key === 'Escape') { event.preventDefault(); setPreview(false); setPlaying(false); }
+    return;
+   }
+   if (timelineRef.current) {
+    const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag);
+    if (!typing && event.code === 'Space') { event.preventDefault(); timelineApi.current?.toggle(); }
+    if (!typing && event.key === 'ArrowRight') { event.preventDefault(); timelineApi.current?.seek(1000); }
+    if (!typing && event.key === 'ArrowLeft') { event.preventDefault(); timelineApi.current?.seek(-1000); }
+    if (event.key === 'Escape') { event.preventDefault(); closeTimelineRef.current(); }
+    return;
+   }
+   if (workspaceViewRef.current !== 'workflow') return;
+   if (event.key === 'Escape' && target?.closest('.node-prompt, .canvas-composer, .workspace-chat-compose')) {
+    event.preventDefault();
+    (target as HTMLElement).blur();
+    return;
+   }
+   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || target?.isContentEditable) return;
+   if (target?.closest('audio,video')) return;
+   if (event.key === '?' || (event.key === '/' && event.shiftKey)) { event.preventDefault(); setHelp(open => !open); return; }
+   if (utilityOpenRef.current) return;
+   if ((event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'f') {
+    event.preventDefault();
+    setFinderOpen(true);
+    return;
+   }
+   if ((event.metaKey || event.ctrlKey) && !event.altKey && (event.key === '+' || event.key === '=' || event.code === 'NumpadAdd' || event.key === 'Add')) {
+    event.preventDefault();
+    zoomBy(10);
+    return;
+   }
+   if ((event.metaKey || event.ctrlKey) && !event.altKey && (event.key === '-' || event.key === '_' || event.code === 'NumpadSubtract' || event.key === 'Subtract')) {
+    event.preventDefault();
+    zoomBy(-10);
+    return;
+   }
+   if (auxiliarySelectedRef.current) {
+    if (event.key === 'Escape') { event.preventDefault(); setAuxiliarySelectedId(''); return; }
+    const fit = event.key.toLowerCase() === 'f' || (event.ctrlKey || event.metaKey) && event.key === '0';
+    if (!fit) {
+     if (['Delete', 'Backspace', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', '/', '[', ']'].includes(event.key) || ['g', 'n'].includes(event.key.toLowerCase()) || event.ctrlKey || event.metaKey) event.preventDefault();
+     return;
+    }
+   }
+   if (target?.closest('[role=dialog],[role=menu],[role=slider]')) return;
+   if (isCanvasStart(projectRef.current) && ['Delete', 'Backspace', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', '[', ']'].includes(event.key)) return;
+   if (event.code === 'Space') { event.preventDefault(); setSpace(true); }
+   if (event.key === 'Escape') {
+    event.preventDefault();
+    if (placeMenuRef.current) { setPlaceMenu(null); return; }
+    if (drag.current?.kind === 'node') { abortNodeDrag(drag.current); return; }
+    if (drag.current?.kind === 'link' || drag.current?.kind === 'marquee') { drag.current = null; setLinkLine(null); setLinkTarget(null); setLinkReject(null); setMarquee(null); setGuides([]); setGesture(null); gestureRef.current = null; return; }
+    if (descriptionActiveRef.current) { setDescriptionActive(false); return; }
+    if (selectedRef.current.length) { setSelectedIds([]); setShowComposer(false); return; }
+    setShowComposer(false);
+    return;
+   }
+   if (event.key === '/' && !event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey) {
+    event.preventDefault();
+    setShowComposer(true);
+    const id = selectedRef.current.at(-1);
+    const node = id ? findNode(projectRef.current, id) : null;
+    if (composeTabRef.current === 'prompt') {
+     if (id && node && !node.prompt.trim()) patch(id, { prompt: '/' }, false);
+    } else if (!assistantRef.current.trim()) setAssistant('/');
+    setComposerFocus(value => value + 1);
+    return;
+   }
+   if (!event.metaKey && !event.ctrlKey && !event.altKey && (event.key === 'v' || event.key === 'V')) setTool('select');
+   if (event.key === 'h' || event.key === 'H') setTool('hand');
+   if (event.key === 'f' || event.key === 'F') { event.preventDefault(); fitCanvas(); }
+   if ((event.metaKey || event.ctrlKey) && event.key === '0') { event.preventDefault(); fitCanvas(); }
+   if (event.key === 'n' || event.key === 'N') { event.preventDefault(); addShot(); }
+   if (event.key === 'g' || event.key === 'G') { event.preventDefault(); generateSelection(); }
+   if (event.key === '[' || event.key === ']') {
+    event.preventDefault();
+    const next = neighborShot(projectRef.current, selectedRef.current[selectedRef.current.length - 1] ?? '', event.key === ']' ? 1 : -1);
+    if (next) focusNode(next);
+   }
+   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
+    event.preventDefault();
+    const step = event.shiftKey ? 48 : 16;
+    const delta = event.key === 'ArrowLeft' ? { x: -step, y: 0 } : event.key === 'ArrowRight' ? { x: step, y: 0 } : event.key === 'ArrowUp' ? { x: 0, y: -step } : { x: 0, y: step };
+    nudge(delta);
+   }
+   if ((event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'c') {
+    event.preventDefault();
+    copySelectionRef.current(selectedRef.current);
+    return;
+   }
+   if ((event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'v') {
+    if (!nodeClipboardRef.current?.items.length) return;
+    if (!clipboardOnSystemRef.current) {
+     event.preventDefault();
+     pasteClipboardRef.current();
+     return;
+    }
+    const stamp = ++pasteArmRef.current;
+    window.setTimeout(() => { if (pasteArmRef.current === stamp) pasteClipboardRef.current(); }, 30);
+    return;
+   }
+   if (event.key === 'Delete' || event.key === 'Backspace') { event.preventDefault(); if (selectedRef.current.length) deleteSelection(selectedRef.current); return; }
+   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'a') { event.preventDefault(); setSelectedIds(currentGraph().map(node => node.id)); return; }
+   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
+    event.preventDefault();
+    const save = saveRef.current;
+    if (!save) {
+     traceCanvas('project.save', undefined, step => step.refuse({ code: 'SAVE_UNREADY', shown: '保存还没接上' }));
+     toast.info('保存还没接上');
+     return;
+    }
+    const opened = canvasLogRef.current?.begin({ name: 'project.save', scope: canvasScope() });
+    void save().then(() => {
+     if (opened?.ok) { canvasLogRef.current?.accept(opened.actionId); canvasLogRef.current?.end(opened.actionId); }
+     toast.success('已保存');
+    }).catch(error => {
+     const shown = `保存失败：${shownError(error, '请再试一次')}`;
+     if (opened?.ok) {
+      const logged = canvasLogRef.current?.outcome(opened.actionId, { status: 'local', fault: { code: 'LOCAL', shown: shown.length <= 160 ? shown : '保存失败：请再试一次' } });
+      if (logged && !logged.ok) canvasLogRef.current?.refuse(opened.actionId, { code: 'LOCAL', shown: '保存失败：请再试一次' });
+      canvasLogRef.current?.end(opened.actionId);
+     }
+     toast.error(shown);
+    });
+   }
+   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z') { event.preventDefault(); if (event.shiftKey) redo(); else undo(); }
+   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'y') { event.preventDefault(); redo(); }
+   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'd') { event.preventDefault(); duplicateSelection(selectedRef.current); }
+   if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') { event.preventDefault(); submitComposer(); }
+  };
+  const up = (event: KeyboardEvent) => { if (event.code === 'Space') setSpace(false); };
+  const blur = () => {
+   setSpace(false);
+   const current = drag.current;
+   if (current?.kind === 'node' && current.ids) finishNodeDrag(current);
+   drag.current = null;
+   gestureRef.current = null;
+   setGesture(null);
+   setDragIds([]);
+   setGuides([]);
+   setLinkLine(null);
+   setLinkTarget(null);
+   setLinkReject(null);
+   setMarquee(null);
+  };
+  const paste = (event: ClipboardEvent) => {
+   if (directorOpenRef.current) return;
+   if (shortcutGuard.blocked(event)) return;
+   pasteArmRef.current += 1;
+   const text = event.clipboardData?.getData('text/plain') ?? '';
+   if (text === NODE_CLIPBOARD_MARKER) {
+    event.preventDefault();
+    const target = event.target as HTMLElement;
+    const typing = ['INPUT', 'TEXTAREA'].includes(target?.tagName) || !!target?.isContentEditable;
+    if (!typing && workspaceViewRef.current === 'workflow' && !target?.closest('[role=dialog]')) pasteClipboardRef.current();
+    return;
+   }
+   const target = event.target as HTMLElement;
+   if (workspaceViewRef.current !== 'workflow' || target?.closest('[role=dialog]')) return;
+   if (['INPUT', 'TEXTAREA'].includes(target?.tagName) || target?.isContentEditable) return;
+   const item = [...event.clipboardData?.items ?? []].find(entry => entry.type.startsWith('image/'));
+   if (!item) return;
+   event.preventDefault();
+   void uploadPictureRef.current(item.getAsFile() ?? undefined, selectedRef.current.at(-1));
+  };
+  window.addEventListener('keydown', shortcutGuard.capture, true);
+  window.addEventListener('keydown', down);
+  window.addEventListener('keyup', up);
+  window.addEventListener('blur', blur);
+  window.addEventListener('paste', paste);
+  return () => { window.removeEventListener('keydown', shortcutGuard.capture, true); window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', blur); window.removeEventListener('paste', paste); };
+ }, []);
+ useEffect(() => {
+  const surface = stage.current;
+  if (!surface) return;
+  const wheel = (event: WheelEvent) => {
+   event.preventDefault();
+   const view = camera.current;
+   if (event.ctrlKey || event.metaKey) {
+    const nextZoom = Math.max(25, Math.min(150, view.zoom - event.deltaY * 0.08));
+    const bounds = surface.getBoundingClientRect();
+    const focus = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+    const ratio = nextZoom / view.zoom;
+    setPan({ x: focus.x - (focus.x - view.pan.x) * ratio, y: focus.y - (focus.y - view.pan.y) * ratio });
+    setZoom(Math.round(nextZoom));
+   } else setPan(point => ({ x: point.x - event.deltaX, y: point.y - event.deltaY }));
+  };
+  surface.addEventListener('wheel', wheel, { passive: false });
+  return () => surface.removeEventListener('wheel', wheel);
+ }, []);
+ useEffect(() => {
+  if (!playing || !preview) return;
+  const clock = setInterval(() => setElapsed(value => value + 1), 1000);
+  return () => clearInterval(clock);
+ }, [playing, preview]);
+ useEffect(() => {
+  let passed = 0;
+  const index = draft.shots.findIndex(item => { passed += item.duration; return elapsed < passed; });
+  if (index < 0) { setPlaying(false); setPlayIndex(0); setElapsed(0); } else setPlayIndex(index);
+ }, [elapsed, draft.shots]);
+
+ function beginPan(event: ReactPointerEvent<HTMLDivElement>) {
+  // React portal events still bubble through the canvas tree; only capture actual canvas content.
+  if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return;
+  if (placeMenuRef.current) setPlaceMenu(null);
+  if (drag.current?.kind === 'link') return;
+  if ((event.target as HTMLElement).closest('.free-node') && tool !== 'hand' && !space) return;
+  setAuxiliarySelectedId('');
+  if (event.button !== 0 && event.button !== 1) return;
+  event.preventDefault();
+  if (tool === 'select' && !space && event.button === 0) {
+   const origin = toWorld(event.clientX, event.clientY);
+   drag.current = { kind: 'marquee', start: { x: event.clientX, y: event.clientY }, origin, current: origin, scale: 1 };
+   gestureRef.current = 'marquee';
+   setGesture('marquee');
+   event.currentTarget.setPointerCapture(event.pointerId);
+   return;
+  }
+  drag.current = { kind: 'pan', start: { x: event.clientX, y: event.clientY }, origin: pan, current: pan, scale: 1 };
+  gestureRef.current = 'pan';
+  setGesture('pan');
+  event.currentTarget.setPointerCapture(event.pointerId);
+ }
+ function chooseSelection(nodeId: string, shift: boolean) {
+  const current = selectedRef.current;
+  if (shift) {
+   if (current.includes(nodeId) && current.length > 1) return current.filter(id => id !== nodeId);
+   return [...current.filter(id => id !== nodeId), nodeId];
+  }
+  if (current.includes(nodeId) && current.length > 1) return current;
+  return [nodeId];
+ }
+ function beginNode(event: ReactPointerEvent<HTMLElement>, node: GraphNode) {
+  if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return;
+  if (event.button !== 0 || tool === 'hand' || space) return;
+  if ((event.target as HTMLElement).closest('.context-tools, .node-port, .node-run, .node-add, .node-try')) return;
+  if (audioRefFor && node.id !== audioRefFor && citeAudioReference(node.id)) {
+   event.preventDefault();
+   event.stopPropagation();
+   return;
+  }
+  event.preventDefault();
+  event.stopPropagation();
+  setAuxiliarySelectedId('');
+  const poster = projectRef.current.shots.some(item => item.id === node.id && item.kind === 'poster');
+  if (poster || node.kind === 'script') {
+   const now = event.timeStamp;
+   const last = posterClick.current;
+   if (last && last.id === node.id && now > last.at && now - last.at < 500) {
+    posterClick.current = null;
+    setSelectedIds([node.id]);
+    openNodeEditor(node.id, poster);
+    return;
+   }
+   posterClick.current = { id: node.id, at: now };
+  }
+  const ids = chooseSelection(node.id, event.shiftKey);
+  setSelectedIds(ids);
+  setShowComposer(true);
+  const origins: Record<string, Point> = {};
+  for (const id of ids) {
+   const item = currentGraph().find(entry => entry.id === id);
+   if (item) origins[id] = positionsRef.current[id] ?? item.position;
+  }
+  drag.current = { kind: 'node', id: node.id, ids, start: { x: event.clientX, y: event.clientY }, origin: origins[node.id] ?? locate(node), current: origins[node.id] ?? locate(node), scale: zoom / 100, origins };
+  event.currentTarget.setPointerCapture(event.pointerId);
+ }
+ function portNodeAt(clientX: number, clientY: number, selfId?: string) {
+  const stack = document.elementsFromPoint?.(clientX, clientY) ?? [document.elementFromPoint(clientX, clientY)].filter((item): item is Element => !!item);
+  for (const item of stack) {
+   const id = item.closest('.node-port')?.closest('[data-node]')?.getAttribute('data-node');
+   if (id && id !== selfId) return id;
+  }
+  return null;
+ }
+ function beginLink(event: ReactPointerEvent<HTMLButtonElement>, node: GraphNode, side: 'left' | 'right' = 'right') {
+  if (event.button !== 0 || tool === 'hand' || space) return;
+  event.preventDefault();
+  event.stopPropagation();
+  setSelectedIds([node.id]);
+  const from = nodeAnchor(node, side);
+  const cursor = toWorld(event.clientX, event.clientY);
+  drag.current = { kind: 'link', id: node.id, side, start: { x: event.clientX, y: event.clientY }, origin: from, current: cursor, scale: zoom / 100 };
+  setLinkLine({ from, to: cursor });
+  event.currentTarget.closest('.free-node')?.setPointerCapture(event.pointerId);
+ }
+ function movePointer(event: ReactPointerEvent<HTMLElement>) {
+  const current = drag.current;
+  if (!current) return;
+  if (current.kind === 'link') {
+   const next = toWorld(event.clientX, event.clientY);
+   current.current = next;
+   setLinkLine({ from: current.origin, to: next });
+   const hit = portNodeAt(event.clientX, event.clientY, current.id);
+   setLinkTarget(hit);
+   setLinkReject(null);
+   return;
+  }
+  if (current.kind === 'marquee') {
+   const next = toWorld(event.clientX, event.clientY);
+   current.current = next;
+   if (movedFar(current.origin, next, 8)) setMarquee({ from: current.origin, to: next });
+   return;
+  }
+  let dx = (event.clientX - current.start.x) / current.scale;
+  let dy = (event.clientY - current.start.y) / current.scale;
+  let locked: 'x' | 'y' | null = null;
+  if (current.kind === 'node' && event.shiftKey) {
+   if (Math.abs(dx) >= Math.abs(dy)) { dy = 0; locked = 'y'; }
+   else { dx = 0; locked = 'x'; }
+  }
+  if (current.kind === 'node' && current.ids && current.origins) {
+   if (movedFar({ x: 0, y: 0 }, { x: dx, y: dy }, 4)) {
+    const graphNow = currentGraph();
+    const moving = current.ids.flatMap(id => {
+     const node = graphNow.find(item => item.id === id);
+     const origin = current.origins?.[id];
+     if (!node || !origin) return [];
+     return [{ x: origin.x + dx, y: origin.y + dy, w: node.width, h: node.height }];
+    });
+    const still = graphNow.filter(node => !current.ids?.includes(node.id)).map(node => ({ x: node.position.x, y: node.position.y, w: node.width, h: node.height }));
+    const aligned = alignMove(moving, still, Math.max(4, 800 / Math.max(zoom, 25)));
+    if (locked !== 'x') dx += aligned.dx;
+    if (locked !== 'y') dy += aligned.dy;
+    setGuides(aligned.guides.filter(guide => guide.axis !== locked));
+    if (gestureRef.current !== 'node') { gestureRef.current = 'node'; setGesture('node'); setDragIds(current.ids); }
+   } else setGuides([]);
+  }
+  const next = { x: current.origin.x + dx, y: current.origin.y + dy };
+  current.current = next;
+  if (current.kind === 'pan') setPan(next);
+  else if (current.origins) {
+   const map: Record<string, Point> = {};
+   for (const [id, origin] of Object.entries(current.origins)) map[id] = { x: origin.x + dx, y: origin.y + dy };
+   setPositions(prev => ({ ...prev, ...map }));
+  }
+ }
+ function canvasScope(nodeId?: string) {
+  const view = workspaceViewRef.current === 'dialogue' ? 'storyboard' as const : workspaceViewRef.current === 'workflow' ? 'workflow' as const : undefined;
+  return { projectId: projectRef.current.id, ...(nodeId ? { nodeId } : {}), ...(view ? { view } : {}) };
+ }
+ function traceCanvas(name: string, nodeId: string | undefined, apply: (step: CanvasStep) => void) {
+  const log = canvasLogRef.current;
+  if (!log) return;
+  try { runCanvasAction(log, { name, scope: canvasScope(nodeId) }, apply); } catch { /* 记录失败不改变这次操作 */ }
+ }
+ function finishNodeDrag(current: DragState) {
+  const moved = !!(current.ids && current.origins && movedFar(current.origin, current.current));
+  if (moved && current.ids && current.origins) {
+   const map: Record<string, Point> = {};
+   const delta = { x: current.current.x - current.origin.x, y: current.current.y - current.origin.y };
+   for (const [id, origin] of Object.entries(current.origins)) map[id] = { x: origin.x + delta.x, y: origin.y + delta.y };
+   commit(placeNodes(projectRef.current, map));
+  }
+  if (current.ids?.length) {
+   const count = current.ids.length;
+   traceCanvas('node.drag', current.ids[0], step => {
+    step.decide({ moved, count });
+    if (!moved) return;
+    step.accept({ count });
+    step.command({ command: 'board.move' });
+   });
+  }
+  setPositions(prev => {
+   const copy = { ...prev };
+   for (const id of Object.keys(current.origins ?? {})) delete copy[id];
+   return copy;
+  });
+ }
+ /** Esc during a drag puts every card back where the drag started. Nothing is committed. */
+ function abortNodeDrag(current: DragState) {
+  if (current.ids?.length) traceCanvas('node.drag', current.ids[0], step => { step.decide({ aborted: true }); });
+  setPositions(prev => {
+   const copy = { ...prev };
+   for (const id of Object.keys(current.origins ?? {})) delete copy[id];
+   return copy;
+  });
+  drag.current = null;
+  gestureRef.current = null;
+  setGesture(null);
+  setDragIds([]);
+  setGuides([]);
+ }
+ function releaseBoardSelection() {
+  setAudioRefFor(null);
+  setSelectedIds([]);
+  setShowComposer(false);
+  const active = document.activeElement;
+  if (active instanceof HTMLElement && active.closest('.node-prompt, .canvas-composer')) active.blur();
+ }
+ function endPointer(event: ReactPointerEvent<HTMLElement>) {
+  const current = drag.current;
+  if (!current) return;
+  if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+  if (current.kind === 'link' && current.id) {
+   const tapped = !movedFar(current.start, { x: event.clientX, y: event.clientY }, 8);
+   if (tapped && current.side) openPlaceMenu(event.clientX, event.clientY, { id: current.id, side: current.side });
+   const target = tapped ? null : portNodeAt(event.clientX, event.clientY, current.id);
+   if (target && current.side) {
+    const from = current.side === 'left' ? target : current.id;
+    const to = current.side === 'left' ? current.id : target;
+    const next = linkSequence(projectRef.current, from, to);
+    if (next === projectRef.current) toast.info('这两张卡已经连上');
+    else {
+     commit(next);
+     toast.success('已连线');
+     traceCanvas('node.link', current.id, step => { step.accept(); step.command({ command: 'relation.create' }); });
+    }
+   }
+  } else if (current.kind === 'marquee') {
+   if (movedFar(current.origin, current.current, 8)) {
+    const ids = nodesInBox(currentGraph(), current.origin, current.current);
+    if (ids.length) setSelectedIds(event.shiftKey ? [...new Set([...selectedRef.current, ...ids])] : ids);
+    else if (!event.shiftKey && !descriptionActive) releaseBoardSelection();
+   } else if (!event.shiftKey && !descriptionActive) releaseBoardSelection();
+  } else if (current.kind === 'node') {
+   finishNodeDrag(current);
+   if (current.id && !event.shiftKey && !movedFar(current.origin, current.current, 4)) {
+    setSelectedIds([current.id]);
+    setShowComposer(true);
+    if (descriptionActive) setComposerFocus(value => value + 1);
+   }
+  }
+  drag.current = null;
+  gestureRef.current = null;
+  setGesture(null);
+  setDragIds([]);
+  setGuides([]);
+  setLinkLine(null);
+  setLinkTarget(null);
+  setLinkReject(null);
+  setMarquee(null);
+ }
+ function changeZoom(delta: number) {
+  const next = Math.max(25, Math.min(150, zoom + delta));
+  const centre = { x: (stage.current?.clientWidth || 1000) / 2, y: (stage.current?.clientHeight || 700) / 2 };
+  setPan({ x: centre.x - (centre.x - pan.x) * next / zoom, y: centre.y - (centre.y - pan.y) * next / zoom });
+  setZoom(next);
+ }
+ function focusNode(id: string) {
+  setWorkspaceView('workflow');
+  const node = currentGraph().find(item => item.id === id);
+  if (!node) {
+   const projectId = projectRef.current.id;
+   const locate = (nodes: AuxiliaryNode[]) => {
+    if (projectRef.current.id !== projectId) return;
+    const auxiliary = nodes.find(item => item.id === id);
+    if (!auxiliary) { setAnchorSelectionId(id); setWorkspaceView('anchors'); return; }
+    receiveAuxiliaryNodes(nodes);
+    setDescriptionActive(false);
+    setSelectedIds([]);
+    setAuxiliarySelectedId(id);
+    frameAt(auxiliary.position, auxiliary.width, auxiliary.height);
+   };
+   const saved = auxiliaryNodesRef.current.find(item => item.id === id);
+   if (saved) locate(auxiliaryNodesRef.current);
+   else void getSnapshot(projectId).then(snapshot => locate(collectAuxiliaryNodes(snapshot))).catch(() => toast.error('节点暂时无法定位，请刷新后再试。'));
+   return;
+  }
+  setAuxiliarySelectedId('');
+  setSelectedIds([id]);
+  setShowComposer(true);
+  setComposerFocus(value => value + 1);
+  if (!node) return;
+  frameAt(positionsRef.current[id] ?? node.position, node.width, node.height);
+ }
+ function conversationBlocked(cardId: string) {
+  return tasks.current.pending.has(cardId) || cardId === projectRef.current.script.id && !!scriptTask.current || textTaskHistory.list(projectRef.current.id).some(task => task.cardId === cardId && isTextTaskActive(task));
+ }
+ function newConversation() {
+  const current = projectRef.current;
+  const id = selectedNode.id;
+  if (conversationBlocked(id)) return;
+  setJob(id);
+  if (id === current.script.id) { setScriptError(''); setScriptInstruction(''); }
+  setAssistantForNode(id, '');
+  commit(startConversation(current, id));
+  setAssistantFocus(value => value + 1);
+ }
+ function openConversation(entryId: string) {
+  const current = projectRef.current;
+  const entry = listConversations(current).find(item => item.id === entryId);
+  if (!entry || !findNode(current, entry.cardId) || conversationBlocked(entry.cardId)) return false;
+  commit(resumeConversation(current, entryId));
+  setJob(entry.cardId);
+  if (entry.cardId === current.script.id) setScriptError('');
+  setSelectedIds([entry.cardId]);
+  setAuxiliarySelectedId('');
+  setDescriptionActive(false);
+  setMediaStudio(null);
+  setChatOpen(true);
+  setMobilePane('chat');
+  if (workspaceView !== 'workflow' && workspaceView !== 'dialogue') setWorkspaceView('workflow');
+  return true;
+ }
+ function nudge(delta: Point) {
+  const ids = selectedRef.current;
+  if (!ids.length) return;
+  const map: Record<string, Point> = {};
+  for (const id of ids) {
+   const node = currentGraph().find(item => item.id === id);
+   if (!node) continue;
+   const origin = positionsRef.current[id] ?? node.position;
+   map[id] = { x: origin.x + delta.x, y: origin.y + delta.y };
+  }
+  // Holding an arrow key should undo as one move, not forty separate ones.
+  const now = Date.now();
+  const grouped = now < nudgeUntil.current;
+  nudgeUntil.current = now + 700;
+  applyPositions(placeNodes(projectRef.current, map), grouped);
+ }
+ function applyPositions(next: Project, grouped = false) {
+  if (next === projectRef.current) return;
+  if (grouped) { publish(next); return; }
+  commit(next);
+ }
+ function alignNow(edge: AlignEdge) {
+  const map = alignSelection(projectRef.current, selectedRef.current, edge);
+  if (!Object.keys(map).length) return;
+  commit(placeNodes(projectRef.current, map));
+ }
+ function distributeNow(axis: 'x' | 'y') {
+  const map = distributeSelection(projectRef.current, selectedRef.current, axis);
+  if (!Object.keys(map).length) { toast.info('等距至少要选中三个节点'); return; }
+  commit(placeNodes(projectRef.current, map));
+ }
+ function citeAudioReference(nodeId: string) {
+  const hostId = audioRefFor;
+  if (!hostId || nodeId === hostId) return false;
+  const host = projectRef.current.shots.find(item => item.id === hostId);
+  const other = findNode(projectRef.current, nodeId);
+  if (!host || !isAudioNode({ title: host.title, poster: host.kind === 'poster' }) || !other) return false;
+  const title = (displayTitle(other.title) || other.title || '未命名').trim();
+  const token = `@${title}`;
+  if (host.prompt.includes(token)) { toast.info('这个引用已经在描述里'); return true; }
+  const next = host.prompt.trim() ? `${host.prompt.trim()} ${token}` : token;
+  if (Array.from(next).length > 2000) { toast.info('描述写满了，这条引用没有写进去'); return true; }
+  patch(hostId, { prompt: next });
+  toast.success(`已引用 ${title}`);
+  return true;
+ }
+ function skipsPicture(id: string) {
+  const shot = projectRef.current.shots.find(item => item.id === id);
+  const title = shot?.title ?? findNode(projectRef.current, id)?.title;
+  const poster = shot?.kind === 'poster';
+  return isTextNode({ title, poster }) || isAudioNode({ title, poster }) || isEditNode({ title, poster });
+ }
+ function patch(id: string, change: Partial<Shot>, record = true) {
+  const next = updateNode(projectRef.current, id, change);
+  if (record) commit(next); else publish(next);
+ }
+ function patchFilmText(id: string, text: string) {
+  const card = [...projectRef.current.characters, ...projectRef.current.scenes, ...projectRef.current.shots].find(item => item.id === id);
+  const design = card?.filmContinuity;
+  if (design?.kind === "character") patch(id, { filmContinuity: { ...design, identity: text } });
+  else if (design?.kind === "scene") patch(id, { filmContinuity: { ...design, layout: text } });
+  else if (design?.kind === "shot") patchFilmMovement(id, text);
+  else patch(id, { prompt: text }, false);
+ }
+ function patchFilmMovement(id: string, movement: string) {
+  const current = projectRef.current.shots.find(item => item.id === id);
+  patch(id, current?.filmContinuity?.kind === 'shot' ? { movement, filmContinuity: { ...current.filmContinuity, camera: { ...current.filmContinuity.camera, movement } } } : { movement });
+ }
+ function startedProject() {
+  const current = projectRef.current;
+  const studio = current.script.scriptStudio;
+  if (studio?.canvasStarted !== false) return current;
+  return { ...current, script: { ...current.script, scriptStudio: { ...studio, canvasStarted: true } }, updatedAt: Date.now() };
+ }
+ function openFromBlank(project: Project) {
+  const cleared = dropBlankPlaceholder(project);
+  const studio = cleared.script.scriptStudio;
+  if (studio?.canvasStarted !== false) return cleared;
+  return { ...cleared, script: { ...cleared.script, scriptStudio: { ...studio, canvasStarted: true } }, updatedAt: Date.now() };
+ }
+ function revealScript() {
+  let current = openFromBlank(projectRef.current);
+  const studio = current.script.scriptStudio ?? { mode: 'general' as const, section: 'outline', issues: [] as string[] };
+  if (!studio.onCanvas) current = { ...current, script: { ...current.script, scriptStudio: { ...studio, onCanvas: true } }, updatedAt: Date.now() };
+  if (current !== projectRef.current) commit(current);
+ }
+ function startCanvas() {
+  const next = startedProject();
+  if (next !== projectRef.current) commit(next);
+ }
+ function prepareVideo() {
+  setChatOpen(true);
+  setMediaStudio('video');
+  if (projectRef.current.script.scriptStudio?.mode !== 'general') scriptSettings({ mode: 'general', task: null });
+  if (!assistantRef.current.trim()) setAssistant('我想创作一段视频，内容是：');
+  setAssistantFocus(value => value + 1);
+ }
+ function startScript(task: ScriptTask = 'original') {
+  revealScript();
+  setMediaStudio(null);
+  scriptSettings({ mode: 'screenwriter', task });
+  openScript();
+ }
+ function startPicture() {
+  setChatOpen(true);
+  setMediaStudio('image');
+  const prompt = projectRef.current.shots[0]?.prompt.trim();
+  if (!assistantRef.current.trim() && prompt) setAssistant(prompt);
+  setAssistantFocus(value => value + 1);
+ }
+ function startAudio() {
+  setChatOpen(true);
+  setMediaStudio('audio');
+  setAssistantFocus(value => value + 1);
+ }
+ function placeStartNode(kind: 'image' | 'video' | 'audio' | 'script' | 'edit') {
+  setMediaStudio(null);
+  setChatOpen(false);
+  if (kind === 'script') {
+   revealScript();
+   const id = projectRef.current.script.id;
+   setSelectedIds([id]);
+   setAuxiliarySelectedId('');
+   setDescriptionActive(false);
+   setShowComposer(true);
+   setComposeTab('prompt');
+   const node = currentGraph().find(item => item.id === id);
+   if (node) frameAt(node.position, node.width, node.height);
+   return;
+  }
+  if (kind === 'edit') {
+   const count = projectRef.current.shots.filter(item => isEditNode({ title: item.title, poster: item.kind === 'poster' })).length + 1;
+   addBoard(`智能剪辑节点 ${count}`, '', emptyPictureLayout());
+   return;
+  }
+  addFromMenu(kind);
+ }
+ function addShot(at?: Point, prompt = '', linkNeighbors = true) {
+  const current = openFromBlank(projectRef.current);
+  const id = crypto.randomUUID();
+  const graphNow = currentGraph();
+  const origin = graphNow.find(node => node.id === selectedRef.current.at(-1)) ?? graphNow.find(node => node.kind === 'shot');
+  const occupied = current.shots.map((item, index) => graphNow.find(node => node.id === item.id)?.position ?? item.position ?? { x: index * 330, y: 724 });
+  const position = at ?? nextShotPosition(origin?.position ?? occupied[0] ?? { x: 24, y: 724 }, occupied, current.ratio);
+  const next: Shot = { id, title: String(current.shots.length + 1).padStart(2, '0'), prompt, duration: 5, movement: '固定镜头', image: '', position, messages: [], characters: linkNeighbors && current.characters[0] ? [current.characters[0].id] : [], scenes: linkNeighbors && current.scenes[0] ? [current.scenes[0].id] : [] };
+  commit(assignNodeCanvas({ ...current, shots: [...current.shots, next], updatedAt: Date.now() }, id));
+  setSelectedIds([id]);
+  setComposeTab('agent');
+  setDescriptionActive(false);
+  setShowComposer(true);
+  setComposerFocus(value => value + 1);
+  frameAt(position, shotNodeSize(current.ratio).width, currentGraph().find(node => node.id === id)?.height);
+  return id;
+ }
+ function addCard(kind: 'character' | 'scene', at?: Point) {
+  const current = openFromBlank(projectRef.current);
+  const id = crypto.randomUUID();
+  const list = kind === 'character' ? current.characters : current.scenes;
+  const occupied = list.map((card, index) => card.position ?? (kind === 'character' ? layoutCharacter(index) : layoutScene(index)));
+  const position = at ?? nextCardPosition(kind, occupied);
+  const card = { id, title: `${kind === 'character' ? '人物' : '场地'} ${list.length + 1}`, prompt: '', image: '', position, messages: [] };
+  const added = kind === 'character' ? { ...current, characters: [...current.characters, card], updatedAt: Date.now() } : { ...current, scenes: [...current.scenes, card], updatedAt: Date.now() };
+  commit(assignNodeCanvas(added, id));
+  setSelectedIds([id]);
+  setComposeTab('agent');
+  setDescriptionActive(false);
+  setShowComposer(true);
+  setComposerFocus(value => value + 1);
+  frameAt(position, kind === 'character' ? 168 : 220, currentGraph().find(node => node.id === id)?.height);
+  return id;
+ }
+ function deleteSelection(ids: string[]) {
+  if (!ids.length) return;
+  const current = projectRef.current;
+  const targets = canvasNodeIds(current, ids);
+  if (!targets.length) { toast.info(ids.includes(current.script.id) ? '故事还要留着' : '没有可删的节点'); return; }
+  const next = removeNodes(current, targets);
+  if (next === current) { toast.info('没有可删的节点'); return; }
+  commit(next);
+  const keep = selectedRef.current.filter(id => findNode(next, id));
+  const fallback = next.shots.find(shot => !hiddenBlankShot(next, shot))?.id ?? next.script.id;
+  const nextIds = keep.length ? keep : [fallback];
+  setSelectedIds(nextIds);
+  if (!keep.length) {
+   const node = collectGraph(next).find(item => item.id === nextIds[0]);
+   if (node) frameAt(node.position, node.width, node.height);
+  }
+  if (targets.length > 1) toast.success(`已删除 ${targets.length} 个节点`);
+  traceCanvas('node.delete', targets[0], step => {
+   step.decide({ count: targets.length });
+   step.accept({ count: targets.length });
+   step.command({ command: 'board.delete' });
+  });
+ }
+ function duplicateSelection(ids: string[]) {
+  if (!ids.length) { toast.info('先点中要复制的节点'); return; }
+  const { project: next, created } = duplicateNodes(projectRef.current, ids);
+  if (!created.length) { toast.info('故事只需一份'); return; }
+  commit(next);
+  setSelectedIds(created);
+  setShowComposer(true);
+  const node = collectGraph(next).find(item => item.id === created[0]);
+  if (node) frameAt(node.position, node.width, node.height);
+ }
+ function idsFor(id: string) {
+  return liveIds.includes(id) && liveIds.length > 1 ? liveIds : [id];
+ }
+ function removeNode(id: string) {
+  deleteSelection(idsFor(id));
+ }
+ function duplicateNode(id: string) {
+  duplicateSelection(idsFor(id));
+ }
+ function copySelection(ids: string[]) {
+  const captured = captureNodeClipboard(projectRef.current, ids);
+  if (!captured) { toast.info(ids.includes(projectRef.current.script.id) ? '故事只需一份' : '先点中要复制的节点'); return; }
+  nodeClipboardRef.current = captured;
+  clipboardOnSystemRef.current = false;
+  setClipboardReady(true);
+  const copied = captured;
+  void navigator.clipboard?.writeText(NODE_CLIPBOARD_MARKER).then(() => {
+   if (nodeClipboardRef.current === copied) clipboardOnSystemRef.current = true;
+  }, () => {
+   if (nodeClipboardRef.current === copied) clipboardOnSystemRef.current = false;
+  });
+  traceCanvas('node.copy', captured.items[0].sourceId, step => {
+   step.decide({ count: captured.items.length });
+   step.accept({ count: captured.items.length });
+  });
+  toast.success(captured.items.length > 1 ? `已复制 ${captured.items.length} 个节点` : '已复制节点');
+ }
+ function pasteClipboard() {
+  const now = Date.now();
+  if (now - lastNodePasteAt.current < 80) return;
+  const current = nodeClipboardRef.current;
+  if (!current?.items.length) { toast.info('还没有复制节点'); return; }
+  const { project: next, created, clipboard } = pasteNodeClipboard(projectRef.current, current);
+  if (!created.length) { toast.info('没有可粘贴的节点'); return; }
+  lastNodePasteAt.current = now;
+  nodeClipboardRef.current = clipboard;
+  commit(next);
+  setSelectedIds(created);
+  setAuxiliarySelectedId('');
+  setDescriptionActive(false);
+  setShowComposer(true);
+  const node = collectGraph(next).find(item => item.id === created[0]);
+  if (node) frameAt(node.position, node.width, node.height);
+  traceCanvas('node.paste', created[0], step => {
+   step.decide({ count: created.length });
+   step.accept({ count: created.length });
+   step.command({ command: 'board.paste' });
+  });
+  toast.success(created.length > 1 ? `已粘贴 ${created.length} 个节点` : '已粘贴节点');
+ }
+ copySelectionRef.current = copySelection;
+ pasteClipboardRef.current = pasteClipboard;
+ function openDescription(id: string) {
+  const node = findNode(projectRef.current, id);
+  if (!node) return;
+  if (node.kind === 'script') { openScript(); return; }
+  const writing = projectRef.current.shots.find(item => item.id === id);
+  if (isTextNode({ title: writing?.title, poster: writing?.kind === 'poster' })) { focusNodeComposer(id); return; }
+  startCanvas();
+  setWorkspaceView('workflow');
+  setAuxiliarySelectedId('');
+  setSelectedIds([id]);
+  setComposeTab('prompt');
+  setDescriptionActive(true);
+  setShowComposer(true);
+  setComposerFocus(value => value + 1);
+ }
+ /**
+  * Double-click and Enter open the same thing for every card: the document for
+  * the script, the poster editor for a picture, the description for the rest.
+  * A card that only selected on double-click looked broken next to the others.
+  */
+ function openNodeEditor(id: string, poster: boolean) {
+  const shot = projectRef.current.shots.find(item => item.id === id);
+  if (isAudioNode({ title: shot?.title, poster: shot?.kind === 'poster' })) { focusNodeComposer(id); return; }
+  if (isEditNode({ title: shot?.title, poster: shot?.kind === 'poster' })) { focusNodeComposer(id); return; }
+  if (findNode(projectRef.current, id)?.kind === 'script') { setSelectedIds([id]); openScript(); return; }
+  const writing = projectRef.current.shots.find(item => item.id === id);
+  if (isTextNode({ title: writing?.title, poster: writing?.kind === 'poster' })) { focusNodeComposer(id); return; }
+  if (poster) { setSelectedIds([id]); setPosterEditId(id); return; }
+  openDescription(id);
+ }
+ function openScript() {
+  startCanvas();
+  if (!scriptOpenRef.current) scriptReturn.current = { projectId: projectRef.current.id, view: workspaceViewRef.current, selectedIds: [...selectedRef.current], auxiliaryId: auxiliarySelectedRef.current };
+  setAuxiliarySelectedId('');
+  setSelectedIds([projectRef.current.script.id]);
+  scriptOpenRef.current = true;
+  setScriptOpen(true);
+ }
+ function openPreparation(announce = false) {
+  const current = projectRef.current;
+  const section = current.script.scriptStudio?.section ?? 'outline';
+  try {
+   extractScriptSection(current.script.prompt ?? '', section);
+  } catch (error) {
+   toast.info(error instanceof Error && error.message ? error.message : '当前章节还没有正文，请先在剧本里写好这一章。');
+   openScript();
+   return;
+  }
+  startCanvas();
+  setPreparationOpen(true);
+  if (announce) toast.info('先按当前章节做制作准备。人物、场景和道具要核对后才建立，这一步不出图。');
+ }
+ function closeScript() {
+  scriptOpenRef.current = false;
+  setScriptOpen(false);
+  const origin = scriptReturn.current;
+  scriptReturn.current = null;
+  if (!origin || origin.projectId !== projectRef.current.id) return;
+  const ids = origin.selectedIds.filter(id => findNode(projectRef.current, id));
+  if (ids.length || origin.auxiliaryId) setSelectedIds(ids);
+  setAuxiliarySelectedId(origin.auxiliaryId);
+  setWorkspaceView(origin.view);
+ }
+ async function applyPreparedShots(changes: { id: string; prompt: string; characters?: string[]; scenes?: string[]; expectedPromptHash?: string }[]) {
+  await onSave?.();
+  const current = projectRef.current;
+  const ids = new Set<string>();
+  const characters = new Set(current.characters.map(card => card.id));
+  const scenes = new Set(current.scenes.map(card => card.id));
+  for (const change of changes) {
+   const shot = current.shots.find(card => card.id === change.id && card.kind !== 'poster');
+   if (!shot || ids.has(change.id) || !change.prompt.trim() || change.prompt.length > 24000 || change.characters?.some(id => !characters.has(id)) || change.scenes?.some(id => !scenes.has(id))) throw new Error('准备方案的目标或引用已改变，请重新核对。');
+   if (change.expectedPromptHash && await workspaceContextHash(shot.prompt) !== change.expectedPromptHash) throw new Error('分镜描述已改变，准备方案没有覆盖新稿。');
+   ids.add(change.id);
+  }
+  if (!changes.length) return;
+  if (projectRef.current !== current) throw new Error('相关内容正在更新，请重新核对准备方案。');
+  const byId = new Map(changes.map(change => [change.id, change]));
+  commit({ ...current, shots: current.shots.map(shot => {
+   const change = byId.get(shot.id);
+   return change ? { ...shot, prompt: change.prompt, ...(change.characters ? { characters: [...new Set(change.characters)] } : {}), ...(change.scenes ? { scenes: [...new Set(change.scenes)] } : {}) } : shot;
+  }), updatedAt: Date.now() });
+  await onSave?.();
+  await onRefresh?.();
+ }
+ function scriptSettings(change: { mode?: CreativeMode; section?: string; issues?: string[]; task?: ScriptTask | null }) {
+  const current = projectRef.current;
+  if (scriptTask.current && (change.mode !== undefined && change.mode !== (current.script.scriptStudio?.mode ?? 'screenwriter') || change.section !== undefined && change.section !== (current.script.scriptStudio?.section ?? 'outline'))) cancelScript();
+  const { task, ...rest } = change;
+  const studio = { mode: 'screenwriter' as CreativeMode, section: 'outline', issues: [] as string[], ...current.script.scriptStudio, ...rest };
+  if ((rest.mode && rest.mode !== 'screenwriter') || task === null) delete studio.task;
+  else if (task) studio.task = task;
+  publish({ ...current, script: { ...current.script, scriptStudio: studio }, updatedAt: Date.now() });
+ }
+ function cancelScript() {
+  scriptTask.current?.abort();
+  scriptTask.current = null;
+  setScriptBusy(false);
+  setScriptError('已停止等待，这次结果不会写入正文');
+  setJob(projectRef.current.script.id);
+ }
+ async function sendScriptInstruction(instruction: string, requestedMode?: CreativeMode, resumedTask?: TextTaskRecord, ignoreShotChanges = false) {
+  if (!instruction.trim() || scriptTask.current) return;
+  const current = projectRef.current;
+  if (!resumedTask && textTaskHistory.list(current.id).some(task => task.cardId === current.script.id && isTextTaskActive(task))) { toast.info('这个节点已有文字任务，请先在文字创作记录核对状态'); return; }
+  const controller = new AbortController();
+  scriptTask.current = controller;
+  setScriptBusy(true);
+  setScriptError('');
+  setJob(current.script.id, { status: 'running', instruction, action: 'node' });
+  const original = scriptContextFingerprint(current, !ignoreShotChanges);
+  const mode = requestedMode ?? current.script.scriptStudio?.mode ?? 'screenwriter';
+  const section = current.script.scriptStudio?.section ?? 'outline';
+  let runId = resumedTask?.runId;
+  try {
+   const sourceHash = await workspaceContextHash(original);
+   if (controller.signal.aborted) return;
+   if (resumedTask && sourceHash !== resumedTask.sourceHash) { setScriptError('相关内容已修改，原回复保留在文字创作记录中'); setJob(current.script.id); return; }
+   await onEnsureCard?.(current.script.id);
+   if (controller.signal.aborted) return;
+   const result = await requestScriptReply({ project: current, instruction, mode, section, task: current.script.scriptStudio?.task, signal: controller.signal, resumeId: resumedTask?.runId, onRunPrepared: id => {
+    runId = id;
+    textTaskHistory.put({ runId: id, projectId: current.id, cardId: current.script.id, kind: 'script', instruction, mode, section, sourceHash, createdAt: Date.now(), state: 'submitting' });
+   }, onRunRejected: id => textTaskHistory.update(id, { state: 'failed' }), onRunStarted: id => {
+    runId = id;
+    textTaskHistory.put({ runId: id, projectId: current.id, cardId: current.script.id, kind: 'script', instruction, mode, section, sourceHash, createdAt: Date.now(), state: 'queued' });
+   } });
+   if (runId) textTaskHistory.update(runId, { state: 'succeeded', reply: result.reply });
+   if (controller.signal.aborted || scriptTask.current !== controller) return;
+   const latest = projectRef.current;
+   if (latest.id !== current.id || latest.script.id !== current.script.id || original !== scriptContextFingerprint(latest, !ignoreShotChanges)) {
+    setScriptError('正文已修改，这次结果没有写入，请按新稿继续对话');
+    setJob(current.script.id);
+    return;
+   }
+   commit(touchConversation({ ...latest, script: {
+    ...latest.script,
+    prompt: result.document != null && result.issues.length === 0 ? result.document : latest.script.prompt,
+    messages: [...latest.script.messages ?? [], { role: 'user' as const, text: instruction }, { role: 'agent' as const, text: result.reply }].slice(-40),
+    scriptStudio: { mode, section, ...latest.script.scriptStudio, issues: result.issues },
+   }, updatedAt: Date.now() }, current.script.id));
+   setScriptInstruction(value => value.trim() === instruction.trim() ? '' : value);
+   setJob(current.script.id);
+   clearSentAssistant(current.script.id, instruction);
+  } catch (error) {
+   if (controller.signal.aborted || scriptTask.current !== controller) {
+    if (error instanceof Error && error.name === 'ScriptAssistantError' && error.message === '取消没有发出，可以再试一次') setScriptError(error.message);
+    return;
+   }
+   // Only our assistant's fixed messages are suitable for the interface.
+   const message = error instanceof Error && error.name === 'ScriptAssistantError' ? error.message : '创作没有完成，可以再试一次';
+   setScriptError(message);
+   setJob(current.script.id, { status: 'failed', message, instruction, action: 'node' });
+  } finally {
+   if (scriptTask.current === controller) { scriptTask.current = null; setScriptBusy(false); }
+   void textTaskHistory.refresh(current.id);
+  }
+ }
+ async function runAi(id: string, instruction: string, action: AiAction, resumedTask?: TextTaskRecord) {
+  const current = projectRef.current;
+  const node = findNode(current, id);
+  if (!node || !instruction.trim()) return;
+  if (node.kind === 'script') { await sendScriptInstruction(instruction, resumedTask?.mode ?? current.script.scriptStudio?.mode ?? 'general', resumedTask); return; }
+  if (!resumedTask && textTaskHistory.list(current.id).some(task => task.cardId === id && isTextTaskActive(task))) { toast.info('这个节点已有文字任务，请先在文字创作记录核对状态'); return; }
+  const context = workspaceContext(current, id);
+  const task = { requestId: crypto.randomUUID(), projectId: current.id, nodeId: id, instruction, action, fingerprint: canvasAssistantFingerprint(context, id), controller: new AbortController() };
+  if (!tasks.current.begin(task)) { toast.info('请等待当前生成完成，或先取消生成'); return; }
+  setJob(id, { status: 'running', instruction, action });
+  setCanvasToolProgress(previous => ({ ...previous, [`${current.id}:${id}`]: { calls: [], completedSteps: 0, visionAvailable: false } }));
+  let runId = resumedTask?.runId;
+  let receivedActions: CanvasAgentAction[] = [];
+  setCanvasAgentDetails(previous => ({ ...previous, [`${current.id}:${id}`]: { actions: [], observations: [] } }));
+  try {
+   if (!resumedTask) {
+    await onEnsureCard?.(id);
+    const saved = await onSave?.();
+    if (!tasks.current.isCurrent(task)) return;
+    const latest = projectRef.current;
+    if (latest.id !== current.id || canvasAssistantFingerprint(workspaceContext(latest, id), id) !== task.fingerprint || saved && canvasAssistantFingerprint(workspaceContext(saved, id), id) !== task.fingerprint) {
+     cancelJob(id, '相关内容在保存时变化，请核对后重新发送'); return;
+    }
+   }
+   const sourceHash = await workspaceContextHash(task.fingerprint);
+   if (!tasks.current.isCurrent(task)) return;
+   if (resumedTask && sourceHash !== resumedTask.sourceHash) { setJob(id, { status: 'failed', instruction, action, message: '相关内容已修改，原回复保留在文字创作记录中' }); return; }
+   const mode = resumedTask?.mode ?? current.script.scriptStudio?.mode ?? 'general';
+   const result = await requestCanvasReply({ project: context, branchId, cardId: id, instruction, mode, task: mode === 'screenwriter' ? current.script.scriptStudio?.task : undefined, signal: task.controller.signal, resumeId: resumedTask?.runId, onToolProgress: progress => {
+    if (tasks.current.isCurrent(task)) setCanvasToolProgress(previous => ({ ...previous, [`${current.id}:${id}`]: progress }));
+   }, onActionProposals: actions => {
+    receivedActions = actions;
+    if (tasks.current.isCurrent(task)) setCanvasAgentDetails(previous => ({ ...previous, [`${current.id}:${id}`]: { actions, observations: previous[`${current.id}:${id}`]?.observations ?? [] } }));
+   }, onMediaObservations: observations => {
+    if (tasks.current.isCurrent(task)) setCanvasAgentDetails(previous => ({ ...previous, [`${current.id}:${id}`]: { actions: previous[`${current.id}:${id}`]?.actions ?? [], observations } }));
+   }, onRunPrepared: run => {
+    runId = run;
+    textTaskHistory.put({ runId: run, projectId: current.id, cardId: id, kind: 'node', instruction, mode, sourceHash, createdAt: Date.now(), state: 'submitting' });
+   }, onRunRejected: run => textTaskHistory.update(run, { state: 'failed' }), onRunStarted: run => {
+    runId = run;
+    textTaskHistory.put({ runId: run, projectId: current.id, cardId: id, kind: 'node', instruction, mode, sourceHash, createdAt: Date.now(), state: 'queued' });
+   } });
+   if (runId) textTaskHistory.update(runId, { state: 'succeeded', reply: result.reply });
+   if (!tasks.current.isCurrent(task)) return;
+   const latest = projectRef.current;
+   if (latest.id !== task.projectId || !findNode(latest, id) || canvasAssistantFingerprint(workspaceContext(latest, id), id) !== task.fingerprint) {
+    cancelJob(id, '内容已修改，旧结果未写入'); return;
+   }
+   const session = { messages: [...workspaceSession(latest, id).messages, { role: 'user' as const, text: instruction }, { role: 'agent' as const, text: result.reply }].slice(-40), issues: result.issues };
+   let next = withWorkspaceSession(latest, id, session);
+   if (result.proposal) {
+    const sourceHash = await workspaceContextHash(canvasAssistantFingerprint(workspaceContext(next, id), id));
+    if (!tasks.current.isCurrent(task)) return;
+    const newest = projectRef.current;
+    if (canvasAssistantFingerprint(workspaceContext(newest, id), id) !== task.fingerprint) { cancelJob(id, '内容已修改，旧结果未写入'); return; }
+    next = withWorkspaceSession(newest, id, { ...session, proposal: { ...result.proposal, sourceHash } });
+   }
+   tasks.current.finish(task);
+   setJob(id);
+   commit(touchConversation(next, id));
+   if (receivedActions.length) {
+    const hash = await workspaceContextHash(canvasAssistantFingerprint(workspaceContext(next, id), id));
+    for (const proposal of receivedActions) try { localStorage.setItem(canvasActionContextKey(proposal), hash); } catch { /* Missing durable context keeps a later confirmation closed. */ }
+   }
+   clearSentAssistant(id, instruction);
+  } catch (error) {
+   if (!tasks.current.isCurrent(task)) {
+    if (error instanceof Error && error.name === 'CanvasAssistantError' && error.message === '取消没有发出，可以再试一次') toast.error(error.message);
+    return;
+   }
+   const message = error instanceof Error && error.name === 'CanvasAssistantError' ? error.message : '创作没有完成，可以再试一次';
+   setJob(id, { status: 'failed', message, instruction, action });
+   toast.error(message);
+  } finally { tasks.current.finish(task); void textTaskHistory.refresh(current.id); }
+ }
+ async function cancelTextTask(task: TextTaskRecord) {
+  if (tasks.current.pending.has(task.cardId) || task.kind === 'script' && scriptTask.current) { cancelJob(task.cardId); return; }
+  try {
+   const run = await getRun(task.runId);
+   if (run.id !== task.runId || run.modality !== 'text' || run.scope.projectId !== task.projectId || run.scope.objectIds?.length !== 1 || run.scope.objectIds[0] !== task.cardId) throw new Error('scope');
+   if (!TERMINAL_STATES.includes(run.state)) await cancelRun(run);
+   await textTaskHistory.refresh(task.projectId);
+  } catch { toast.error('取消没有发出，可以再试一次'); }
+ }
+ function canvasActionContextKey(action: CanvasAgentAction) { return `orafo:canvas-action-context:${action.projectId}:${action.branchId}:${action.targetObjectId}:${action.parentRunId}`; }
+ function restoreCanvasAgentDetails(run: unknown, key: string) {
+  const actions = canvasAgentActionsFromRun(run), observations = canvasMediaObservationsFromRun(run);
+  setCanvasAgentDetails(previous => ({ ...previous, [key]: { actions, observations } }));
+  for (const action of actions) if (action.kind === 'image_generation') {
+   try { const journal = canvasGenerationJournal(action);
+    if (journal) setCanvasActionReceipts(previous => ({ ...previous, [action.id]: { state: journal.state === 'submitted' ? 'submitted' : journal.state === 'rejected' ? 'rejected' : 'unknown', runId: action.childRunId } }));
+   } catch { setCanvasActionReceipts(previous => ({ ...previous, [action.id]: { state: 'unknown', runId: action.childRunId } })); }
+  }
+ }
+ async function confirmCanvasAction(action: CanvasImageGenerationAction) {
+  if (canvasActionLock.current) return;
+  const current = projectRef.current;
+  if (current.id !== action.projectId || branchId !== action.branchId || !findNode(current, action.targetObjectId)) return;
+  canvasActionLock.current = true; setCanvasActionBusy(true);
+  try {
+   if (!canvasGenerationJournal(action)) {
+    let reviewedHash = ''; try { reviewedHash = localStorage.getItem(canvasActionContextKey(action)) ?? ''; } catch { /* Confirmation requires the original local review context. */ }
+    const fingerprint = canvasAssistantFingerprint(workspaceContext(current, action.targetObjectId), action.targetObjectId);
+    if (!reviewedHash || await workspaceContextHash(fingerprint) !== reviewedHash) { toast.info('相关内容已更新或原审阅记录缺失，请重新提出生成要求'); return; }
+    await onSave?.();
+    const latest = projectRef.current;
+    if (latest.id !== current.id || canvasAssistantFingerprint(workspaceContext(latest, action.targetObjectId), action.targetObjectId) !== fingerprint) { toast.info('保存时内容发生变化，请重新提出生成要求'); return; }
+   }
+   setCanvasActionReceipts(previous => ({ ...previous, [action.id]: { state: 'submitting', runId: action.childRunId } }));
+   const receipt = await confirmCanvasGeneration(action);
+   setCanvasActionReceipts(previous => ({ ...previous, [action.id]: { state: receipt.state === 'submitted' ? 'submitted' : receipt.state === 'unknown' ? 'unknown' : 'rejected', runId: receipt.runId } }));
+   if (receipt.state === 'submitted') { toast.success('已提交原图片任务，结果进入候选后再采用'); await productionRef.current?.start(); }
+   else if (receipt.state === 'unknown') toast.info('结果待核对，保留原任务，没有重新生成');
+   else toast.info('这份提案未提交，请按当前节点和报价重新提出生成要求');
+  } catch { setCanvasActionReceipts(previous => ({ ...previous, [action.id]: { state: 'unknown', runId: action.childRunId } })); toast.info('原任务待核对，没有自动重发'); }
+  finally { canvasActionLock.current = false; setCanvasActionBusy(false); }
+ }
+ async function viewCanvasActionRun(runId: string) {
+  const current = projectRef.current;
+  const action = Object.values(canvasAgentDetails).flatMap(value => value.actions).find((value): value is CanvasImageGenerationAction => value.kind === 'image_generation' && value.childRunId === runId && value.projectId === current.id && value.branchId === branchId);
+  if (!action) return;
+  const receipt = await readCanvasGeneration(action);
+  setCanvasActionReceipts(previous => ({ ...previous, [action.id]: { state: receipt.state === 'submitted' ? 'submitted' : receipt.state === 'rejected' ? 'rejected' : 'unknown', runId: receipt.runId } }));
+  if (receipt.run) { await productionRef.current?.start(); if (TERMINAL_STATES.includes(receipt.run.state)) await onRefresh?.(); toast.info(TERMINAL_STATES.includes(receipt.run.state) ? '已核对原任务，请在候选与生成历史查看结果' : '原任务仍在进行，未重复提交'); }
+  else toast.info('原任务结果仍待核对，没有重新生成');
+ }
+ async function reviewTextTask(task: TextTaskRecord) {
+  try {
+   const run = await getRun(task.runId);
+   if (run.id !== task.runId || run.state !== 'succeeded' || run.modality !== 'text' || run.scope.projectId !== task.projectId || run.scope.objectIds?.length !== 1 || run.scope.objectIds[0] !== task.cardId) throw new Error('scope');
+   if (task.kind !== 'script') restoreCanvasAgentDetails(run, `${task.projectId}:${task.cardId}`);
+   if (task.kind !== 'script') {
+    const progress = canvasToolProgressFromRun(run);
+    setCanvasToolProgress(previous => {
+     const next = { ...previous }; const key = `${task.projectId}:${task.cardId}`;
+     if (progress) next[key] = progress; else delete next[key];
+     return next;
+    });
+   }
+   const reply = task.kind === 'script' ? parseScriptReply(run.result?.text ?? '') : parseCanvasReply(run.result?.text ?? '');
+   const current = projectRef.current;
+   const raw = task.kind === 'script' ? scriptContextFingerprint(current) : findNode(current, task.cardId) ? canvasAssistantFingerprint(workspaceContext(current, task.cardId), task.cardId) : '';
+   const eligible = !!raw && await workspaceContextHash(raw) === task.sourceHash;
+   setTextReview({ task, reply: reply.reply, eligible });
+  } catch { toast.error('这次文字回复无法核对，原稿没有改动'); }
+ }
+ async function applyWorkspaceProposal(id: string) {
+  const current = projectRef.current;
+  const session = workspaceSession(current, id);
+  if (!session.proposal || session.issues.length || tasks.current.pending.has(id)) return;
+  const fingerprint = canvasAssistantFingerprint(workspaceContext(current, id), id);
+  const hash = await workspaceContextHash(fingerprint);
+  const latest = projectRef.current;
+  if (tasks.current.pending.has(id) || workspaceSession(latest, id).issues.length) return;
+  if (!findNode(latest, id) || JSON.stringify(workspaceSession(latest, id).proposal) !== JSON.stringify(session.proposal) || hash !== session.proposal.sourceHash || canvasAssistantFingerprint(workspaceContext(latest, id), id) !== fingerprint) {
+   toast.info('相关内容已修改，请按新稿重新提出修改要求');
+   return;
+  }
+  const next = updateNode(latest, id, { title: session.proposal.title, prompt: session.proposal.prompt });
+  commit(withWorkspaceSession(next, id, { messages: session.messages, issues: [] }));
+  toast.success('已采用修改');
+ }
+ function chooseCount(next: number) {
+  countRef.current = next;
+  setCount(next);
+  try { localStorage.setItem('orafo:count', String(next)); } catch { /* A saved count is optional. */ }
+ }
+ function mediaPlanReady() {
+  if (!branchId) return true;
+  try {
+   if (!filmPlanJobs({ session, projectId: projectRef.current.id, branchId }).some(isActiveFilmPlanJob)) return true;
+   toast.info('原文字方案尚未通过核对与保存，请先处理文字方案');
+  } catch { toast.info('原文字方案记录暂不可核对，没有制作媒体'); }
+  setFilmProductionSelection(undefined); setFilmProductionOpen(true); return false;
+ }
+ function pictureCapability(ids: string[], capability?: ImageCapabilityId) {
+  if (!capability) return undefined;
+  if (ids.some(id => projectRef.current.shots.some(item => item.id === id && item.kind !== 'poster'))) return undefined;
+  return capability;
+ }
+ function runImages(ids: string[], n: number, useReferences = true, imageCapabilityId?: ImageCapabilityId, imageProvider?: ImageProviderId) {
+  if (!mediaPlanReady()) return;
+  if (hasFilmContinuity(projectRef.current)) {
+   const first = ids[0]; if (!first) return;
+   const reference = [...projectRef.current.characters, ...projectRef.current.scenes].some(card => card.id === first);
+   setFilmProductionSelection({ kind: reference ? "reference" : "keyframe", ids: ids.filter(id => reference === [...projectRef.current.characters, ...projectRef.current.scenes].some(card => card.id === id)) });
+   setFilmProductionOpen(true);
+   traceCanvas('node.generate', first, step => step.accept({ film: true }));
+   return;
+  }
+  if (blockedRef.current && useReferences) { toast.info(blockedRef.current); return; }
+  const currentProduction = productionRef.current;
+  if (!currentProduction) return;
+  const current = projectRef.current;
+  const references = useReferences ? currentProduction.references().slice(-3).map(item => item.assetId) : [];
+  const capability = pictureCapability(ids, imageCapabilityId);
+  if (!useReferences && !capabilities?.some(item => item.id === 'image.generate' && item.available)) {
+   const shown = '出图模型还没有配置：在 backend/.env.local 填好 ORAFO_IMAGE_* 后重新运行 npm run dev';
+   toast.info(shown);
+   traceCanvas('node.generate', ids[0], step => step.refuse({ code: 'LOCAL', shown }));
+   return;
+  }
+  for (const id of ids) {
+   const node = findNode(current, id);
+   if (!node || node.kind === 'script') continue;
+   if (skipsPicture(id)) continue;
+   const picture = current.shots.find(item => item.id === id);
+   const goal = imagePrompt(current, id);
+   if (!goal) { toast.info('先写画面描述'); traceCanvas('node.generate', id, step => step.refuse({ code: 'LOCAL', shown: '先写画面描述' })); continue; }
+   const adopted = (cardId: string) => currentProduction.card(cardId).candidates.find(item => item.selected && (!item.mimeType || item.mimeType.startsWith('image/')))?.assetId ?? '';
+   const linked = [...(picture?.characters ?? []), ...(picture?.scenes ?? [])].map(adopted);
+   const recipe = readRecipe(node.prompt);
+   const sentReferences = recipeReferenceIds({ prompt: node.prompt, ownAssetId: adopted(id), linkedAssetIds: linked, base: references });
+   if (recipe?.source === 'picture' && !adopted(id)) toast.info('还没有采用的画面，这一项只按描述生成');
+   void currentProduction.generate({ cardId: id, goal, size: imageSize(current.ratio, node.kind), referenceAssetIds: sentReferences, count: n, ...(imageProvider ? { imageProvider } : capability ? { imageCapabilityId: capability } : {}) }).then(() => {
+    toast.success(sentReferences.length ? `已开始用参考图生成 ${n} 张` : `已开始生成 ${n} 张`);
+   }, error => {
+    toast.info(error instanceof Error && error.message ? error.message : '这次没有提交出图');
+   });
+   traceCanvas('node.generate', id, step => {
+    step.accept({ count: n, references: sentReferences.length });
+    step.command({ command: 'runtime.run', fields: { route: imageProvider ?? capability ?? (sentReferences.length ? 'image.multireference' : 'image.generate') } });
+   });
+  }
+ }
+ async function speak(id: string) {
+  if (!mediaPlanReady()) return;
+  if (speechBlocked(capabilities) || !branchId) return;
+  const current = projectRef.current;
+  const card = current.shots.find(item => item.id === id && item.kind !== 'poster');
+  if (!card) return;
+  if (!onSave || !onRefresh || !onAdoptSpeech) { toast.info('制作面板尚未就绪，未提交配音'); return; }
+  setFilmProductionSelection({ kind: 'speech', ids: [id] });
+  setFilmProductionOpen(true);
+  traceCanvas('node.generate', id, step => step.accept({ speech: true }));
+ }
+ async function startVideo(id: string, goal: string, modelId?: string) {
+  if (!mediaPlanReady()) return;
+  if (!branchId) { toast.info('分支还没准备好，可以再试一次'); return; }
+  const current = projectRef.current;
+  const shot = current.shots.find(item => item.id === id && item.kind !== 'poster');
+  if (!shot) { toast.info('先选一个分镜'); return; }
+  if (!onSave || !onRefresh || !onAdoptSpeech) { toast.info('制作面板尚未就绪，未提交视频'); return; }
+  if (shot.filmContinuity?.kind === "shot") { if (shot.filmContinuity.camera.movement !== goal) patchFilmMovement(id, goal); }
+  else if (shot.prompt !== goal) patch(id, { prompt: goal });
+  setFilmProductionSelection({ kind: 'video', ids: [id], ...(modelId ? { videoModelId: modelId } : {}) });
+  setFilmProductionOpen(true);
+  traceCanvas('node.generate', id, step => step.accept({ video: true }));
+ }
+ async function followRun(runId: string, token: number, watch: { current: number }, success: string, failure: string, attempts = 80) {
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+   await new Promise(resolve => setTimeout(resolve, 2000));
+   if (watch.current !== token) return;
+   try {
+    const run = await getRun(runId);
+    if (run.id !== runId || !TERMINAL_STATES.includes(run.state)) continue;
+    if (run.state === 'succeeded') { await onRefresh?.(); toast.success(success); }
+    else toast.error(failure);
+    return;
+   } catch { /* A missed status read is not the outcome. */ }
+  }
+ }
+ async function followSpeech(runId: string, token: number) {
+  for (let attempt = 0; attempt < 80; attempt += 1) {
+   await new Promise(resolve => setTimeout(resolve, 1500));
+   if (speechWatch.current !== token) return;
+   try {
+    const run = await getRun(runId);
+    if (run.id !== runId || !TERMINAL_STATES.includes(run.state)) continue;
+    if (run.state === 'succeeded') { await onRefresh?.(); toast.success('配音已经回到这张卡上'); }
+    else toast.error('配音没有完成，可以再试一次');
+    return;
+   } catch { /* A missed status read is not the outcome. */ }
+  }
+ }
+ async function adoptSpeechTake(takeId: string) {
+  if (!onAdoptSpeech || !shot || speechBusy) return;
+  setSpeechBusy(true);
+  try {
+   const outcome = await onAdoptSpeech(shot.id, takeId);
+   if (outcome === 'caption') toast.success('已采用这句配音');
+   else if (outcome === 'written') toast.success('字幕已写上');
+   else if (outcome === 'no-duration') toast.info('已采用这句配音，没有读到时长，字幕没有写上');
+   else if (outcome === 'unwritten') toast.info('没有读到时长，字幕没有写上');
+   else if (outcome === 'missing') toast.info('这句配音还没有出现，可以再试一次');
+   else toast.error('字幕没有写上，可以再试一次');
+  } catch {
+   toast.error('配音没有采用，可以再试一次');
+  } finally {
+   setSpeechBusy(false);
+  }
+ }
+ async function saveShotCaption(next: { text: string; startTick: number; endTick: number }) {
+  if (!onEditCaption || !shot) return;
+  try {
+   const saved = await onEditCaption(shot.id, next);
+   if (saved) toast.success('字幕已更新');
+   else toast.error('字幕没有改成，可以再试一次');
+  } catch {
+   toast.error('字幕没有改成，可以再试一次');
+  }
+ }
+ async function placeStill(id: string) {
+  const shot = projectRef.current.shots.find(item => item.id === id);
+  if (!shot || !stillFrameOffered({ poster: shot.kind === 'poster', takeId: shot.takeId, capabilities })) return;
+  if (!onStillFrame) return;
+  try {
+   const placed = await onStillFrame(id, capabilities);
+   if (!placed) throw new Error('still');
+   toast.success('已放上静帧');
+  } catch { toast.error('静帧没有放上，可以再试一次'); }
+ }
+ function askOrGenerate(ids: string[]) {
+  const pictures = ids.filter(id => {
+   const shot = projectRef.current.shots.find(item => item.id === id);
+   return !isTextNode({ title: shot?.title, poster: shot?.kind === 'poster' });
+  });
+  if (!pictures.length) return;
+  ids = pictures;
+  if (blockedRef.current) { toast.info(blockedRef.current); return; }
+  const n = countRef.current;
+  if (ids.length * n > 4) {
+   const pending = { ids: [...ids], count: n };
+   pendingRef.current = pending;
+   setPendingGenerate(pending);
+   return;
+  }
+  runImages(ids, n);
+ }
+ function xiaopaiSource(cardId: string) {
+  const current=projectRef.current;const p=productionRef.current;
+  return xiaopaiFingerprint({page:'editor',projects:[],project:current,selectedId:cardId,referenceIds:p?.references().map(item=>item.assetId)??[],candidateIds:Object.fromEntries([current.script,...current.characters,...current.scenes,...current.shots].map(card=>[card.id,p?.card(card.id).candidates.map(item=>item.takeId)??[]])),runIds:p?.summary().items.flatMap(item=>item.runIds)??[]});
+ }
+ async function confirmGenerate() {
+  if (xiaopaiGenerateBasis.current) {
+   const candidate = pendingRef.current ?? pendingGenerate;
+   const current = projectRef.current;
+   const signature = candidate ? JSON.stringify({count:candidate.count,source:xiaopaiSource(candidate.ids[0])}) : '';
+   const valid = signature === xiaopaiGenerateBasis.current;
+   xiaopaiGenerateBasis.current = null;
+   if (!valid) { pendingRef.current=null;setPendingGenerate(null);toast.info('内容已改变，请重新确认生成参数');return; }
+  }
+  const pending = pendingRef.current ?? pendingGenerate;
+  if (!pending || !pendingQuote) return;
+  const cards = pending.ids.map(id => findNode(projectRef.current, id)).filter((node): node is NonNullable<typeof node> => !!node && node.kind !== 'script');
+  const refs = pending.useReferences === false ? 0 : Math.min(3, productionRef.current?.references().length ?? 0);
+  try {
+   const fresh = await quoteGeneration(imageQuoteItems({ ratio: projectRef.current.ratio, count: pending.count, referenceImages: refs, cards, ...(pending.imageProvider ? { model: pending.imageProvider } : {}) }));
+   if (!sameGenerationQuote(pendingQuote, fresh)) { setPendingQuote(fresh); toast.info('价目已更新，请再看一次积分后确认'); return; }
+  } catch (error) { setPendingQuoteError(quoteError(error)); return; }
+  confirming.current = true;
+  pendingRef.current = null;
+  setPendingGenerate(null);
+  runImages(pending.ids, pending.count, pending.useReferences !== false, pending.imageCapabilityId, pending.imageProvider);
+ }
+ function generate(id: string) {
+  const node = findNode(projectRef.current, id);
+  if (!node) return;
+  if (node.kind === 'script') {
+   openScript();
+   return;
+  }
+  if (skipsPicture(id)) return;
+  askOrGenerate([id]);
+ }
+ function sendPictures(id: string, n: number, useReferences: boolean, imageCapabilityId?: ImageCapabilityId, imageProvider?: ImageProviderId) {
+  if (n > 4) {
+   const pending = { ids: [id], count: n, useReferences, imageCapabilityId, imageProvider };
+   pendingRef.current = pending;
+   setPendingGenerate(pending);
+   return;
+  }
+  runImages([id], n, useReferences, imageCapabilityId, imageProvider);
+ }
+ async function speakAudioCard(id: string | undefined, text: string, audio: NonNullable<MediaComposeRequest['audio']>) {
+  if (!id) return;
+  const spoken = spokenAudioText(text);
+  if (!spoken) { toast.info('先写下要生成的声音。@ 引用不会送进模型。'); return; }
+  if (Array.from(spoken).length > 2000) { toast.info('音频描述最多 2000 字'); return; }
+  if (!branchId) { toast.info('分支还没准备好，可以再试一次'); return; }
+  try {
+   await onEnsureCard?.(id);
+   await onSave?.();
+   const run = await createSpeechRun({ id: crypto.randomUUID(), projectId: projectRef.current.id, branchId, shots: [{ id, line: spoken }], shotId: id, capabilities: capabilities ?? [], language: audio.language, model: audio.model, sampleRate: audio.sampleRate, format: audio.format });
+   if (!run) { toast.info('这个音频模型还没有配上密钥，未发送请求。'); return; }
+   toast.success('已交给所选音频模型');
+   void followSpeech(run.id, ++speechWatch.current);
+  } catch (error) {
+   toast.error(error instanceof Error && error.message.trim() ? error.message : '音频没有发出，可以再试一次');
+  }
+ }
+ function submitMedia(request: MediaComposeRequest) {
+  const text = request.text.trim();
+  if (!text) return;
+  const id = request.cardId || projectRef.current.shots[0]?.id;
+  const node = id ? findNode(projectRef.current, id) : undefined;
+  const canWrite = !!node && node.kind !== 'script' && request.canFocus !== false;
+  if (request.modality === 'image') {
+   if (id && skipsPicture(id)) return;
+   if (canWrite && id && node && node.prompt !== text) patchFilmText(id, text);
+   if (request.ready && request.modelId && IMAGE_PROVIDER_IDS.includes(request.modelId as ImageProviderId)) {
+    if (!canWrite || !id) { toast.info('先选一张可以出图的卡片'); return; }
+    if (!request.cardId) { assistantRef.current = ''; setAssistant(''); setMediaStudio(null); }
+    sendPictures(id, request.cardId ? Math.max(1, countRef.current || 1) : 1, true, undefined, request.modelId as ImageProviderId);
+    return;
+   }
+   if (request.ready && request.capability === 'image.generate') {
+    if (!canWrite || !id) { toast.info('先选一张可以出图的卡片'); return; }
+    if (!request.cardId) { assistantRef.current = ''; setAssistant(''); setMediaStudio(null); }
+    sendPictures(id, request.cardId ? Math.max(1, countRef.current || 1) : 1, false, 'image.generate');
+    return;
+   }
+   if (request.ready && request.capability === 'image.multireference') {
+    if (!canWrite || !id) { toast.info('先选一张可以出图的卡片'); return; }
+    const references = productionRef.current?.references() ?? [];
+    if (!references.length) { toast.info('Seedream 需要至少一张参考图。没有参考图时改用 image-01。'); return; }
+    sendPictures(id, request.cardId ? Math.max(1, countRef.current || 1) : 1, true, 'image.multireference');
+    return;
+   }
+   if (request.ready && request.capability === 'image.edit') {
+    if (id) openRepaint(id);
+    return;
+   }
+   toast.info(`${request.modelName} 已记录，生成通道还没接上。`);
+   return;
+  }
+  if (request.modality === 'audio' && request.audio?.speech && id && isAudioNode({ title: node?.title, poster: projectRef.current.shots.find(item => item.id === id)?.kind === 'poster' })) {
+   if (canWrite && node && node.prompt !== text) patch(id, { prompt: text }, false);
+   void speakAudioCard(id, text, request.audio);
+   return;
+  }
+  if (request.modality === 'audio' && id && isAudioNode({ title: node?.title, poster: projectRef.current.shots.find(item => item.id === id)?.kind === 'poster' })) {
+   if (canWrite && node && node.prompt !== text) patch(id, { prompt: text }, false);
+   toast.info(`${request.modelName} 已记录，生成通道还没接上。语种、采样率和格式留在这张卡上，发送时不会交给模型。`);
+   return;
+  }
+  if (request.modality === 'audio' && request.ready && request.capability === 'audio.tts') {
+   const shot = projectRef.current.shots.find(item => item.id === id && item.kind !== 'poster') ?? (request.cardId ? undefined : projectRef.current.shots.find(item => item.kind !== 'poster'));
+   if (!shot) { toast.info('先选一个分镜'); return; }
+   if (Array.from(text).length > 600) { toast.info('配音一句最多 600 字'); return; }
+   if ((shot.notes ?? '') !== text) patch(shot.id, { notes: text });
+   void speak(shot.id);
+   return;
+  }
+  if (request.modality === 'video' && request.ready && request.capability === 'video.generate') {
+   const shot = projectRef.current.shots.find(item => item.id === id && item.kind !== 'poster');
+   if (!shot) { toast.info('先选一个分镜'); return; }
+   void startVideo(shot.id, text, request.modelId);
+   return;
+  }
+  toast.info(`${request.modelName} 已记录，生成通道还没接上。`);
+ }
+ function openRepaint(id: string) {
+  if (imageEditBlocked(capabilities)) return;
+  const card = projectRef.current.shots.find(item => item.id === id && item.kind === 'poster');
+  const adopted = productionRef.current?.card(id).candidates.find(candidate => candidate.selected && candidate.takeId === card?.takeId);
+  if (!card?.image || !card.takeId || !adopted) {
+   toast.info('先采用一张画面');
+   return;
+  }
+  setRepaintError('');
+  setRepaintPhase('');
+  setRepaintId(id);
+ }
+ async function submitRepaint(file: File, size: string) {
+  const id = repaintId;
+  const current = productionRef.current;
+  if (repaintBusy) return;
+  if (!id || !current || imageEditBlocked(capabilities)) { setRepaintError('局部重绘暂时不可用，请保留涂抹后稍后再试。'); return; }
+  const card = projectRef.current.shots.find(item => item.id === id && item.kind === 'poster');
+  const adopted = current.card(id).candidates.find(candidate => candidate.selected && candidate.takeId === card?.takeId);
+  if (!card?.image || !card.takeId || !adopted) {
+   setRepaintError('原图的采用状态已改变，请关闭后重新选择画面。');
+   return;
+  }
+  if (!onUploadMask) {
+   setRepaintError('蒙版暂时无法上传，请保留当前涂抹后再试。');
+   return;
+  }
+  setRepaintError('');
+  setRepaintPhase('正在上传蒙版');
+  setRepaintBusy(true);
+  let uploadedMask = false;
+  try {
+   const uploaded = await onUploadMask(adopted.assetId, file);
+   uploadedMask = true;
+   setRepaintPhase('正在提交重绘');
+   const goal = imagePrompt(projectRef.current, id) || '修改涂抹的区域';
+   const started = await current.repaint({ cardId: id, goal, size, capabilities, imageEdit: { sourceAssetId: adopted.assetId, sourceTakeId: adopted.takeId, maskAssetId: uploaded.assetId } });
+   if (!started) { setRepaintError('还没收到重绘确认，请到制作进度核对原任务。'); return; }
+   setRepaintId(null);
+   toast.success('已开始局部重绘');
+  } catch (error) {
+   setRepaintError(shownError(error, uploadedMask ? '重绘提交未完成，请到制作进度核对原任务。' : '蒙版上传失败，当前涂抹已保留，可以再试一次。'));
+  } finally {
+   setRepaintBusy(false);
+   setRepaintPhase('');
+  }
+ }
+ function generateSelection() {
+  const current = projectRef.current;
+  const targets = selectedRef.current.filter(id => findNode(current, id));
+  if (!targets.length) { toast.info('先点中要生成的节点'); return; }
+  if (targets.length === 1) { generate(targets[0]); return; }
+  for (const id of targets) if (findNode(current, id)?.kind === 'script') generate(id);
+  askOrGenerate(targets.filter(id => findNode(current, id)?.kind !== 'script'));
+ }
+ async function exportPoster(layout: PosterLayout) {
+  if (!posterCard || exportingPoster) return;
+  const pages = posterExportPages(projectRef.current.shots, posterCard.id, layout);
+  setExportingPoster(true);
+  try {
+   const file = posterExportFile(pages.length);
+   const blob = await requestPosterExport(projectRef.current.id, pages);
+   const url = URL.createObjectURL(blob);
+   const link = document.createElement('a');
+   link.href = url;
+   link.download = file.filename;
+   link.click();
+   setTimeout(() => URL.revokeObjectURL(url), 1000);
+   toast.success('图文已导出');
+  } catch {
+   toast.error('导出没有完成，可以再试一次');
+  } finally {
+   setExportingPoster(false);
+  }
+ }
+ function exportProject() {
+  const blob = new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${draft.title.replace(/[<>:"/\\|?*]/g, '_') || '未命名项目'}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast.success('项目文件已导出');
+ }
+ async function importProject(file?: File) {
+  if (!file) return;
+  try {
+   const imported = parseImportedProject(await file.text());
+   onImport?.(imported);
+   toast.success(`已导入「${imported.title}」`);
+  } catch (error) {
+   toast.error(error instanceof Error ? error.message : '无法导入这个文件');
+  }
+ }
+ function generateEmpty() {
+  const ids = emptyImageIds(projectRef.current).filter(id => {
+   const shot = projectRef.current.shots.find(item => item.id === id);
+   return !isAudioNode({ title: shot?.title, poster: shot?.kind === 'poster' });
+  });
+  if (!ids.length) { toast.info('没有空画面'); return; }
+  askOrGenerate(ids);
+ }
+ async function adoptCandidate(candidate: Candidate) {
+  const current = projectRef.current;
+  const card = [current.script, ...current.characters, ...current.scenes, ...current.shots].find(item => item.id === candidate.entityId);
+  if (!card || (card.takeId === candidate.takeId && (card.image === candidate.url || ('video' in card && card.video === candidate.url)))) return;
+  commit(updateNode(current, candidate.entityId, candidate.mimeType?.startsWith('video/') ? { takeId: candidate.takeId, image: '', video: candidate.url } : { takeId: candidate.takeId, image: candidate.url, video: undefined }));
+  await onSave?.();
+  await onRefresh?.();
+  toast.success('已采用');
+ }
+ function clearPicture(id: string) {
+  const current = projectRef.current;
+  const card = [current.script, ...current.characters, ...current.scenes, ...current.shots].find(item => item.id === id);
+  if (!card?.image && !card?.takeId) return;
+  commit(updateNode(current, id, { takeId: '', image: '' }));
+ }
+ function retryFailed(cardId: string) {
+  const view = productionRef.current?.card(cardId);
+  if (!view) return;
+  for (const failure of view.failures) void productionRef.current?.retry(failure.runId);
+ }
+ function cancelRuns(cardId: string) {
+  void productionRef.current?.cancel(cardId).catch(() => { toast.error('取消没有发出，可以再试一次'); });
+ }
+ function cardTakeId(id: string) {
+  return [draft.script, ...draft.characters, ...draft.scenes, ...draft.shots].find(card => card.id === id)?.takeId ?? '';
+ }
+ function dropFiles(event: React.DragEvent<HTMLDivElement>) {
+  event.preventDefault();
+  const file = event.dataTransfer.files[0];
+  if (!file) return;
+  const hit = (event.target as HTMLElement).closest('[data-node]')?.getAttribute('data-node') ?? undefined;
+  if (!hit) {
+   toast.info('把图片拖到一张卡片上');
+   return;
+  }
+  setSelectedIds([hit]);
+  void uploadPicture(file, hit);
+ }
+ function toggleLink(kind: 'characters' | 'scenes', id: string) {
+  if (selectedMeta.kind !== 'shot' || !shot) return;
+  commit(toggleNodeLink(projectRef.current, shot.id, id));
+ }
+ function submitComposer() {
+  if (composeTabRef.current === 'agent') {
+   const text = assistantRef.current.trim();
+   if (!text) return;
+   void runAi(selectedRef.current.at(-1) ?? projectRef.current.script.id, text, 'node');
+   return;
+  }
+  generateSelection();
+ }
+ async function copyPrompt(id: string) {
+  const node = findNode(projectRef.current, id);
+  if (!node?.prompt) { toast.info('还没有提示词'); return; }
+  try { await navigator.clipboard.writeText(node.prompt); toast.success('已复制'); }
+  catch { toast.error('无法访问剪贴板'); }
+ }
+ async function uploadPicture(file: File | undefined, targetId?: string) {
+  if (!file) return;
+  const meta = targetId ? findNode(projectRef.current, targetId) : null;
+  const writing = targetId ? projectRef.current.shots.find(item => item.id === targetId) : undefined;
+  if (!targetId || !meta || meta.kind === 'script' || isTextNode({ title: writing?.title, poster: writing?.kind === 'poster' })) {
+   toast.info(meta?.kind === 'script' ? '剧本卡片不放图片' : isTextNode({ title: writing?.title, poster: writing?.kind === 'poster' }) ? '文本节点不放图片' : '把图片拖到一张卡片上');
+   return;
+  }
+  if (uploadingRef.current.has(targetId)) return;
+  let prepared: File;
+  try {
+   prepared = await prepareImageUpload(file);
+  } catch (error) {
+   toast.error(error instanceof Error ? error.message : '上传失败，可以重试');
+   return;
+  }
+  if (!onUpload) {
+   toast.error('上传失败，可以重试');
+   return;
+  }
+  const id = targetId;
+  uploadingRef.current.add(id);
+  setUploadingIds(ids => ids.includes(id) ? ids : [...ids, id]);
+  setChooseAsset(false);
+  try {
+   const uploaded = await onUpload(id, prepared);
+   const current = findNode(projectRef.current, id);
+   if (!current || current.kind === 'script') return;
+   if (current.image) toast.success('已加入候选');
+   else commit(updateNode(projectRef.current, id, { takeId: uploaded.takeId, image: uploaded.url }));
+  } catch {
+   toast.error('上传失败，可以重试');
+  } finally {
+   uploadingRef.current.delete(id);
+   setUploadingIds(ids => ids.filter(item => item !== id));
+  }
+ }
+ uploadPictureRef.current = uploadPicture;
+ async function reusePicture(url: string, targetId?: string) {
+  let file: File;
+  try {
+   const response = await fetch(url);
+   if (!response.ok) throw new Error('fetch');
+   const blob = await response.blob();
+   const type = (response.headers.get('content-type') || blob.type || 'image/png').split(';')[0].trim() || 'image/png';
+   const ext = type === 'image/jpeg' ? 'jpg' : type === 'image/gif' ? 'gif' : type === 'image/webp' ? 'webp' : type === 'image/avif' ? 'avif' : 'png';
+   file = new File([blob], `画面.${ext}`, { type });
+  } catch {
+   toast.error('上传失败，可以重试');
+   return;
+  }
+  await uploadPicture(file, targetId);
+ }
+ async function addReferenceFile(file?: File) {
+  if (!file || referenceBusy.current) return;
+  if ((productionRef.current?.references().length ?? 0) >= 3) {
+   toast.info('最多 3 张参考图');
+   return;
+  }
+  referenceBusy.current = true;
+  try {
+   let prepared: File;
+   try {
+    prepared = await prepareReferenceImage(file);
+   } catch {
+    toast.error(REFERENCE_REJECT_MESSAGE);
+    return;
+   }
+   if (!onAddReference) {
+    toast.error('参考图没有更新，可以重试');
+    return;
+   }
+   await onAddReference(prepared);
+   toast.success('参考图已更新');
+  } catch {
+   toast.error('参考图没有更新，可以重试');
+  } finally {
+   referenceBusy.current = false;
+  }
+ }
+ async function removeReference(entityId: string) {
+  if (!onRemoveReference || referenceBusy.current) {
+   if (!onRemoveReference) toast.error('参考图没有更新，可以重试');
+   return;
+  }
+  referenceBusy.current = true;
+  try {
+   await onRemoveReference(entityId);
+   toast.success('参考图已更新');
+  } catch {
+   toast.error('参考图没有更新，可以重试');
+  } finally {
+   referenceBusy.current = false;
+  }
+ }
+ function pictureChoices() {
+  if (productionVersion < 0 || !production) return [];
+  const seen = new Set<string>();
+  const list: { assetId: string; url: string }[] = [];
+  for (const card of [draft.script, ...draft.characters, ...draft.scenes, ...draft.shots]) {
+   for (const candidate of production.card(card.id).candidates) {
+    if (!candidate.assetId || seen.has(candidate.assetId)) continue;
+    seen.add(candidate.assetId);
+    list.push({ assetId: candidate.assetId, url: candidate.url });
+   }
+  }
+  return list;
+ }
+ function linkedCards(node: GraphNode) {
+  if (node.kind !== 'shot') return [];
+  const item = draft.shots.find(shotItem => shotItem.id === node.id);
+  if (!item) return [];
+  return [...draft.characters.filter(card => item.characters?.includes(card.id)), ...draft.scenes.filter(card => item.scenes?.includes(card.id))];
+ }
+ function openPlaceMenu(clientX: number, clientY: number, from?: { id: string; side: 'left' | 'right' }) {
+  const bounds = stage.current?.getBoundingClientRect();
+  const x = clientX - (bounds?.left ?? 0);
+  const y = clientY - (bounds?.top ?? 0);
+  setPlaceMenu({
+   x: (stage.current?.offsetLeft ?? 0) + Math.min(Math.max(12, x), Math.max(12, (bounds?.width ?? 400) - 360)),
+   y: (stage.current?.offsetTop ?? 0) + Math.min(Math.max(12, y), Math.max(12, (bounds?.height ?? 400) - 520)),
+   world: toWorld(clientX, clientY),
+   fromId: from?.id,
+   side: from?.side,
+  });
+ }
+ function placeNode(kind: 'shot' | 'character' | 'scene', at?: Point) {
+  const point = at ?? placeMenuRef.current?.world;
+  setPlaceMenu(null);
+  const width = kind === 'shot' ? shotNodeSize(projectRef.current.ratio).width : NODE_SIZE[kind].width;
+  const position = point ? { x: Math.round(point.x - width / 2), y: Math.round(point.y - 20) } : undefined;
+  if (kind === 'shot') return addShot(position);
+  return addCard(kind, position);
+ }
+ function addBoard(title: string, prompt: string, layout: PosterLayout, at?: Point, typeface?: string) {
+  const current = openFromBlank(projectRef.current);
+  const id = crypto.randomUUID();
+  const graphNow = currentGraph();
+  const origin = graphNow.find(node => node.id === selectedRef.current.at(-1)) ?? graphNow.find(node => node.kind === 'shot');
+  const occupied = current.shots.map((item, index) => graphNow.find(node => node.id === item.id)?.position ?? item.position ?? { x: index * 330, y: 724 });
+  const position = at ?? nextShotPosition(origin?.position ?? occupied[0] ?? { x: 24, y: 724 }, occupied, current.ratio);
+  const next: Shot = { id, title, prompt, duration: 5, movement: '固定镜头', image: '', position, messages: [], characters: [], scenes: [], kind: 'poster', layout };
+  const workbook = typeface ? { design: '', film: '', comic: '', method: '', ...current.workbook, typeface } : current.workbook;
+  commit(assignNodeCanvas({ ...current, ...(workbook ? { workbook } : {}), shots: [...current.shots, next], updatedAt: Date.now() }, id));
+  setSelectedIds([id]);
+  setComposeTab('prompt');
+  setDescriptionActive(false);
+  setShowComposer(true);
+  frameAt(position, shotNodeSize(current.ratio).width, currentGraph().find(node => node.id === id)?.height);
+  return id;
+ }
+ function addFromMenu(action: CanvasAddAction, at?: Point) {
+  if (action === 'video') return placeNode('shot', at);
+  if (action === 'scene') return placeNode('scene', at);
+  if (action === 'image') {
+   const point = at ?? placeMenuRef.current?.world;
+   setPlaceMenu(null);
+   const count = projectRef.current.shots.filter(item => item.kind === 'poster' && item.title.startsWith('图片节点')).length + 1;
+   const cardW = shotNodeSize(projectRef.current.ratio).width;
+   return addBoard(`图片节点 ${count}`, '', emptyPictureLayout(), point ? { x: Math.round(point.x - cardW / 2), y: Math.round(point.y - 40) } : undefined);
+  }
+  if (action === 'sticker' || action === 'font') {
+   boardPoint.current = at ?? placeMenuRef.current?.world;
+   setPlaceMenu(null);
+   setBoardModule(action);
+   return;
+  }
+  setPlaceMenu(null);
+  if (action === 'text') {
+   const point = at ?? placeMenuRef.current?.world;
+   const textW = shotNodeSize(projectRef.current.ratio).width;
+   const count = projectRef.current.shots.filter(item => isTextNode({ title: item.title, poster: item.kind === 'poster' })).length + 1;
+   return addBoard(`文本节点 ${count}`, '', emptyPictureLayout(), point ? { x: Math.round(point.x - textW / 2), y: Math.round(point.y - 40) } : undefined);
+  }
+  if (action === 'script') { revealScript(); openScript(); return; }
+  if (action === 'script-original') { startScript('original'); return; }
+  if (action === 'script-adapt') { startScript('adaptation'); return; }
+  if (action === 'edit') { setSmartEditOpen(true); return; }
+  if (action === 'director') { openDirector(); return; }
+  if (action === 'frames') { void openTimeline(); return; }
+  if (action === 'audio') {
+   const point = at ?? placeMenuRef.current?.world;
+   const cardW = shotNodeSize(projectRef.current.ratio).width;
+   const count = projectRef.current.shots.filter(item => isAudioNode({ title: item.title, poster: item.kind === 'poster' })).length + 1;
+   addBoard(`音频节点 ${count}`, '', emptyPictureLayout(), point ? { x: Math.round(point.x - cardW / 2), y: Math.round(point.y - 40) } : undefined);
+   return;
+  }
+  if (action === 'library') { setAssetDrawer(false); setWorkspaceView('assets'); return; }
+  if (action === 'assets') { setAssetDrawer(true); return; }
+  if (action === 'history') { setGenerationOpen(true); return; }
+  const id = selectedRef.current.at(-1);
+  const node = id ? findNode(projectRef.current, id) : undefined;
+  const writing = id ? projectRef.current.shots.find(item => item.id === id) : undefined;
+  if (!id || !node || node.kind === 'script' || isTextNode({ title: writing?.title, poster: writing?.kind === 'poster' })) { toast.info('先点中一张图片或一段视频，再上传画面。'); return; }
+  assetTarget.current = id;
+  setChooseAsset(true);
+ }
+ function focusNodeComposer(id: string) {
+  startCanvas();
+  setWorkspaceView('workflow');
+  setAuxiliarySelectedId('');
+  setSelectedIds([id]);
+  setDescriptionActive(false);
+  setShowComposer(true);
+  setComposeTab('prompt');
+  window.setTimeout(() => document.querySelector<HTMLTextAreaElement>('section.node-prompt textarea')?.focus(), 0);
+ }
+ function runSmartEdit(mode: SmartEditMode) {
+  if (mode === 'ads') return;
+  setSmartEditOpen(false);
+  if (mode === 'talk') {
+   const shot = projectRef.current.shots.find(item => item.id === selectedRef.current.at(-1) && item.kind !== 'poster') ?? projectRef.current.shots.find(item => item.kind !== 'poster');
+   if (shot) { setSelectedIds([shot.id]); setShowComposer(true); setComposeTab('prompt'); }
+   startAudio();
+   toast.info('在台词里写要对着镜头说的话。');
+   return;
+  }
+  if (!timelineRef.current) void openTimeline();
+  if (mode === 'explain') toast.info('时间线里改字幕，让讲解对上已有画面。');
+  if (mode === 'mix') toast.info('只用已经采用的画面调整顺序。');
+ }
+ function writeAdOpenings() {
+  const current = projectRef.current;
+  const sourceId = selectedRef.current.find(id => current.shots.some(shot => shot.id === id && shot.kind !== 'poster')) ?? current.shots.find(shot => shot.kind !== 'poster' && shot.prompt.trim())?.id ?? '';
+  const result = batchAdOpenings(current.shots.map(shot => ({ id: shot.id, prompt: shot.prompt, kind: shot.kind })), sourceId);
+  if (!result.filled) { toast.info(result.reason); return; }
+  const prompts = new Map(result.shots.map(shot => [shot.id, shot.prompt]));
+  commit({ ...current, shots: current.shots.map(shot => prompts.get(shot.id) === shot.prompt ? shot : { ...shot, prompt: prompts.get(shot.id) ?? shot.prompt }), updatedAt: Date.now() });
+  toast.success(`已写入 ${result.filled} 个空镜`);
+  setSmartEditOpen(false);
+ }
+ function openVideoMake(id: string) {
+  if (!mediaPlanReady()) return;
+  if (!branchId) { toast.info('分支还没准备好，可以再试一次'); return; }
+  const shot = projectRef.current.shots.find(item => item.id === id && item.kind !== 'poster');
+  if (!shot) { toast.info('先选一个分镜'); return; }
+  if (!onSave || !onRefresh || !onAdoptSpeech) { toast.info('制作面板尚未就绪，未提交视频'); return; }
+  setFilmProductionSelection({ kind: 'video', ids: [id] });
+  setFilmProductionOpen(true);
+  traceCanvas('node.generate', id, step => step.accept({ video: true }));
+ }
+ function tryNode(id: string, intent: NodeTry) {
+  if (intent === 'edit-timeline') { setSelectedIds([id]); void openTimeline(); return; }
+  if (intent === 'edit-talk') {
+   const shot = projectRef.current.shots.find(item => item.kind !== 'poster');
+   if (!shot) { toast.info('先放一个视频节点，再写台词'); return; }
+   setSelectedIds([shot.id]);
+   setShowComposer(true);
+   setComposeTab('prompt');
+   toast.info('在这一镜下面的台词里写要对着镜头说的话。');
+   return;
+  }
+  if (intent === 'edit-ads') { writeAdOpenings(); return; }
+  if (intent === 'smart-edit') { setSelectedIds([id]); setSmartEditOpen(true); return; }
+  if (intent === 'edit-image') {
+   assetTarget.current = id;
+   setSelectedIds([id]);
+   setAuxiliarySelectedId('');
+   fileRef.current?.click();
+   return;
+  }
+  if (intent === 'long-video') {
+   focusNodeComposer(id);
+   toast.info('单段视频是 4 到 15 秒。五分钟成片要在时间线里把多段接起来。');
+   return;
+  }
+  if (intent === 'basic-video') {
+   focusNodeComposer(id);
+   const shot = projectRef.current.shots.find(item => item.id === id && item.kind !== 'poster');
+   if (shot?.prompt.trim()) openVideoMake(id);
+   return;
+  }
+  if (intent === 'bridge-video') {
+   focusNodeComposer(id);
+   const shot = projectRef.current.shots.find(item => item.id === id && item.kind !== 'poster');
+   if (shot?.takeId || shot?.image) openVideoMake(id);
+   else toast.info('首尾帧用这一镜已经采用的画面当开头。先采用画面，再在下面写下视频怎么动。');
+   return;
+  }
+  if (intent === 'hd-image') {
+   const card = [...projectRef.current.characters, ...projectRef.current.scenes, ...projectRef.current.shots].find(item => item.id === id);
+   const text = '提高清晰度，主体和构图保持不变。';
+   if (card?.filmContinuity) {
+    focusNodeComposer(id);
+    toast.info('这张卡的描述在下面。当前没有单独的高清模型。');
+    return;
+   }
+   if (card && !card.prompt.includes(text)) {
+    const next = card.prompt.trim() ? `${card.prompt.trim()}\n${text}` : text;
+    if (next.length <= 2000) patch(id, { prompt: next }, false);
+   }
+  focusNodeComposer(id);
+  toast.info('已写进描述。当前没有单独的高清模型，发送时按这段要求出图。');
+  return;
+ }
+ if (intent === 'script-write') { setSelectedIds([id]); openScript(); return; }
+ if (intent === 'script-from-play') {
+  focusNodeComposer(id);
+  setScriptSeed('把这段故事写成可拍的分镜脚本。每一镜写清景别、人物、动作和台词。\n');
+  toast.info('在下面补上故事，再发送。结果会写进文稿。');
+  return;
+ }
+ if (intent === 'script-from-cast') {
+  focusNodeComposer(id);
+  const names = projectRef.current.characters.map(item => item.title.trim()).filter(Boolean);
+  if (!names.length) { toast.info('还没有角色。先添加角色，再按角色写分镜脚本。'); return; }
+  setScriptSeed(`根据角色${names.join('、')}，写成可拍的分镜脚本。每一镜写清谁在场、景别、动作和台词。`);
+  return;
+ }
+ if (intent === 'write-text') { focusNodeComposer(id); return; }
+ if (intent === 'text-video') {
+  const source = projectRef.current.shots.find(item => item.id === id);
+  const text = source?.prompt.trim() ?? '';
+  if (!text) { focusNodeComposer(id); toast.info('先在下面写下这段内容'); return; }
+  const node = currentGraph().find(item => item.id === id);
+  addShot(node ? { x: node.position.x + node.width + 48, y: node.position.y } : undefined, text, false);
+  setComposeTab('prompt');
+  toast.info('视频节点在旁边，用下面的视频框生成');
+  return;
+ }
+ if (intent === 'reverse-prompt') { focusNodeComposer(id); toast.info('先把画面说明写在下面。这里还没有单独的反推模型。'); return; }
+ if (intent === 'text-music') { focusNodeComposer(id); toast.info('先把要变成音乐的话写在下面。音乐仍从音频入口做。'); return; }
+ if (intent === 'audio-video') {
+  focusNodeComposer(id);
+  const source = projectRef.current.shots.find(item => item.id === id);
+  const text = source?.prompt.trim() ?? '';
+  if (!text) { toast.info('先在下面写下音频效果。当前还不能直接把音频做成视频。'); return; }
+  const node = currentGraph().find(item => item.id === id);
+  addShot(node ? { x: node.position.x + node.width + 48, y: node.position.y } : undefined, text, false);
+  setComposeTab('prompt');
+  const heard = productionRef.current?.speechOffers(id).some(offer => offer.url);
+  toast.info(heard ? '视频节点在旁边。描述已经带过去。这段配音还不能作为视频的声音输入。' : '视频节点在旁边。当前视频通道还不能直接读取音频文件，描述已经带过去。');
+  return;
+ }
+ focusNodeComposer(id);
+ }
+ function openDirector() {
+  setPlaceMenu(null);
+  setDirectorOpen(true);
+ }
+ function onStageDoubleClick(event: React.MouseEvent<HTMLDivElement>) {
+  if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return;
+  if ((event.target as HTMLElement).closest('.free-node, .canvas-place')) return;
+  openPlaceMenu(event.clientX, event.clientY);
+ }
+ function onStageContextMenu(event: React.MouseEvent<HTMLDivElement>) {
+  if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return;
+  if ((event.target as HTMLElement).closest('.free-node, [data-slot=context-menu]')) return;
+  event.preventDefault();
+  openPlaceMenu(event.clientX, event.clientY);
+ }
+
+ const candidateGroups = Object.fromEntries([draft.script, ...draft.characters, ...draft.scenes, ...draft.shots].map(card => [card.id, production?.card(card.id).candidates ?? []]));
+ const xiaopai = useXiaopaiWorkspace({
+  project, branchId, selectedId: auxiliarySelectedId || primaryId, scriptOpen, editorOpen: Boolean(posterEditId), bottomInset: assistantInsets.bottom, rightInset: assistantInsets.right,
+  candidateIds: Object.fromEntries(Object.entries(candidateGroups).map(([id, candidates]) => [id, candidates.map(candidate => candidate.takeId)])),
+  summary:{running:summary.running,failed:summary.failed,waiting:summary.waiting},
+  runIds: summary.items.flatMap(item => item.runIds), referenceIds: referenceItems.map(item=>item.assetId), version: productionVersion,
+  ensure:async cardId=>{await onEnsureCard?.(cardId)},
+  cancelPending:()=>{if(xiaopaiGenerateBasis.current){xiaopaiGenerateBasis.current=null;pendingRef.current=null;setPendingGenerate(null)}},
+  execute: async step => {
+   const current = projectRef.current;
+   const target = (id: string) => document.querySelector<HTMLElement>(`[data-node="${id}"]`);
+   const painted = () => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+   if (step.action === 'open_script') { openScript(); await painted();const element=document.querySelector<HTMLElement>('.script-editor-document');if(!element)throw new Error('not-open');return {message:'已打开剧本，正文未改动。',target:element}; }
+   if (step.action === 'open_progress') { setScriptOpen(false);setProgressOpen(true); await painted();const element=document.querySelector<HTMLElement>('.progress-drawer');if(!element)throw new Error('not-open');return {message:'已打开真实制作进度。',target:element}; }
+   if (step.action === 'select_card') { focusNode(step.cardId); await painted();const element=target(step.cardId);if(!element)throw new Error('not-found');return {message:`已定位「${findNode(current,step.cardId)?.title}」。`,target:element}; }
+   if (step.action === 'open_editor') {
+    focusNode(step.cardId);
+    openNodeEditor(step.cardId, current.shots.some(card => card.id === step.cardId && card.kind === 'poster'));
+    await painted();return {message:'已打开这张卡的编辑入口。',target:target(step.cardId)};
+   }
+   if (step.action === 'open_candidates') { focusNode(step.cardId);setWorkspaceView('assets');await painted();return {message:'已打开项目素材，可以查看这张卡的候选。',target:document.querySelector<HTMLElement>('.workspace-assets')}; }
+   if (step.action === 'prepare_script') {
+    openScript(); xiaopai.setExpanded(false);
+    if (scriptInstruction.trim()) setXiaopaiScriptDraft({before:scriptInstruction,after:step.text});
+    else setScriptInstruction(step.text);
+    await painted();return {message:'写作问题已准备到原创作入口，点「发送创作指令」后才开始写作。',target:document.querySelector<HTMLElement>('.script-chat-compose')};
+   }
+   if (step.action === 'preview_candidate') {
+    const candidate=productionRef.current?.card(step.cardId).candidates.find(item=>item.takeId===step.takeId);
+    if(!candidate)throw new Error('candidate');setScriptOpen(false);setXiaopaiCandidate(candidate);return {message:'已打开候选预览，采用需要你明确点击。'};
+   }
+   if (step.action === 'open_delete') { if(!findNode(current,step.cardId)||step.cardId===current.script.id)throw new Error('target');setScriptOpen(false);setXiaopaiDelete(step.cardId);return {message:'删除确认已打开，最后一下需要你来按。'}; }
+   if (step.action === 'cancel_run') {
+    if(!productionRef.current?.summary().items.some(item=>item.runIds.includes(step.runId)))throw new Error('run');
+    const run=await getRun(step.runId);if(run.scope.projectId!==current.id)throw new Error('scope');await cancelRun(run);
+    return {message:'已发送指定运行的取消请求，最终状态请查看制作进度。',runIds:[run.id]};
+   }
+   throw new Error('unavailable');
+  },
+  apply: async (proposal, original) => {
+   const current=projectRef.current;const node=findNode(current,proposal.cardId);const before=findNode(original,proposal.cardId);
+   if(!node||!before||current.id!==original.id||node.kind==='script'||node.title!==before.title||node.prompt!==before.prompt)throw new Error('stale');
+   if(proposal.kind==='edit') {
+    const next=updateNode(current,proposal.cardId,{title:proposal.title,prompt:proposal.prompt});commit(next);
+    const saved=await onSave?.();const persisted=saved&&findNode(saved,proposal.cardId);
+    if(!persisted||persisted.title!==proposal.title||persisted.prompt!==proposal.prompt)throw new Error('save');
+    return {message:'文字已保存，可以从画布撤销。',target:document.querySelector<HTMLElement>(`[data-node="${proposal.cardId}"]`)};
+   }
+   if(blockedRef.current||!productionRef.current)throw new Error('unavailable');
+   const goal=imagePrompt(current,proposal.cardId);if(!goal)throw new Error('empty');
+   if(proposal.count>4) {
+    const pending={ids:[proposal.cardId],count:proposal.count};
+    xiaopaiGenerateBasis.current=JSON.stringify({count:pending.count,source:xiaopaiSource(proposal.cardId)});
+    setScriptOpen(false);pendingRef.current=pending;setPendingGenerate(pending);return {message:'已打开原有数量确认，确认后才开始制作。'};
+   }
+   const receipts=await productionRef.current.generate({cardId:proposal.cardId,goal,size:imageSize(current.ratio,node.kind),referenceAssetIds:productionRef.current.references().slice(-3).map(item=>item.assetId),count:proposal.count});
+   const accepted=receipts.filter((row):row is NonNullable<typeof row>=>Boolean(row));
+   if(accepted.length!==proposal.count) return {message:`已核实提交 ${accepted.length} 项，其余项需在制作进度核对；没有自动重试。`,runIds:accepted.map(row=>row.id)};
+   return {message:`${accepted.length} 张图已提交，完成后会进入这张卡的候选。`,runIds:accepted.map(row=>row.id)};
+  },
+ });
+ function closeTimeline() {
+  timelineRequest.current += 1;
+  timelineRef.current = false;
+  setTimelineOpen(false);
+  setTimelineView(null);
+  setPlayheadShot(null);
+  setTimelineBusy(false);
+ }
+ closeTimelineRef.current = closeTimeline;
+ async function openTimeline() {
+  if (timelineRef.current) { closeTimeline(); return; }
+  if (!onAssembleFilm) { toast.error('时间线没有写上，可以再试一次'); return; }
+  const request = timelineRequest.current + 1;
+  timelineRequest.current = request;
+  timelineRef.current = true;
+  setTimelineOpen(true);
+  setTimelineBusy(true);
+  setPreview(false);
+  setPlaying(false);
+  try {
+   const next = await onAssembleFilm();
+   if (request !== timelineRequest.current) return;
+   if (!next) { timelineRef.current = false; setTimelineOpen(false); setPlayheadShot(null); toast.error('时间线没有写上，可以再试一次'); return; }
+   setTimelineView(next);
+  } catch (error) {
+   if (request !== timelineRequest.current) return;
+   if (error instanceof Film600CoverageError) {
+    toast.error(error.message);
+    // Read existing usages for repair; do not assemble or hide a short source.
+    const inspection = await onEditFilm?.([]).catch(() => null);
+    if (request !== timelineRequest.current) return;
+    if (inspection) { setTimelineView(inspection); return; }
+   }
+   timelineRef.current = false;
+   setTimelineOpen(false);
+   setTimelineView(null);
+   setPlayheadShot(null);
+   toast.error('时间线没有写上，可以再试一次');
+  } finally {
+   if (request === timelineRequest.current) setTimelineBusy(false);
+  }
+ }
+ return <main ref={workspaceRoot} data-view={workspaceView} className={`free-workspace workspace-v2${initialView ? ' workspace-start' : ''}${workspaceView === 'workflow' && !narrow ? (chatDocked ? ' chat-dock' : ' chat-float') : ''}${workspaceView === 'dialogue' ? ' workspace-dialogue' : ''}${workspaceView === 'workflow' ? ' workspace-workflow' : ''}${workspaceView === 'workflow' && !chatOpen ? ' chat-collapsed' : ''}${narrow && workspaceView === 'dialogue' ? ` is-mobile-${canvasStart ? 'chat' : mobilePane}` : ''}${workspaceView === 'dialogue' && !canvasStart && !narrow && assetsCollapsed ? ' assets-collapsed' : ''}${assetPreview && workspaceView === 'dialogue' && !canvasStart ? ' asset-preview' : ''}${descriptionActive ? ' workspace-description-active' : ''}${timelineOpen ? ' timeline-open' : ''}${assetDrawer ? ' asset-drawer-open' : ''}`}>
+  <div className="workspace-main">
+  <div ref={stage} style={{ visibility: workspaceView === 'workflow' ? 'visible' : 'hidden' }} aria-hidden={workspaceView !== 'workflow'} className={`free-stage ${tool === 'hand' || space ? 'pan-mode' : ''}${linkLine ? ' is-linking' : ''}${gesture === 'pan' ? ' is-panning' : ''}${gesture === 'node' ? ' is-dragging' : ''}${gesture === 'marquee' ? ' is-selecting' : ''}`} onPointerDown={beginPan} onPointerMove={movePointer} onPointerUp={endPointer} onPointerCancel={endPointer} onDoubleClick={onStageDoubleClick} onContextMenu={onStageContextMenu} onDragOver={event => event.preventDefault()} onDrop={dropFiles}>
+   <CanvasDotField pan={pan} zoom={zoom} active={workspaceView === 'workflow'} tone={canvasStart && !descriptionActive ? 'start' : 'work'} />
+   <div className="canvas-world" aria-hidden={canvasStart || undefined} style={{ visibility: canvasStart ? 'hidden' : undefined, transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom / 100})` }}>
+    <svg className="graph-edges" aria-hidden="true">
+     {restingEdges.map(edge => {
+      const from = shown.find(node => node.id === edge.from);
+      const to = shown.find(node => node.id === edge.to);
+      if (!from || !to) return null;
+      const anchors = facingAnchors(from, to);
+      return <path key={`rest-${edge.from}-${edge.to}`} className="is-resting" d={edgePath(anchors.start, anchors.end)} />;
+     })}
+     {edges.map(edge => {
+      const from = shown.find(node => node.id === edge.from);
+      const to = shown.find(node => node.id === edge.to);
+      if (!from || !to) return null;
+      const anchors = facingAnchors(from, to);
+      return <path key={`${edge.from}-${edge.to}`} d={edgePath(anchors.start, anchors.end)} />;
+     })}
+     {linkLine && <path className="link-preview" d={edgePath(linkLine.from, linkLine.to)} />}
+    </svg>
+    {marquee && <div className="canvas-marquee" style={((box) => ({ left: box.x, top: box.y, width: box.w, height: box.h }))(boxFromPoints(marquee.from, marquee.to))} />}
+    {guides.map(guide => guide.axis === 'x'
+     ? <div key={`x-${guide.at}`} className="canvas-align-x" style={{ left: guide.at, top: guide.from, height: Math.max(1, guide.to - guide.from) }} />
+     : <div key={`y-${guide.at}`} className="canvas-align-y" style={{ top: guide.at, left: guide.from, width: Math.max(1, guide.to - guide.from) }} />)}
+    {shown.map(node => {
+     const item = draft.shots.find(shotItem => shotItem.id === node.id);
+     const actionIds = idsFor(node.id);
+     const batchCount = canvasNodeIds(draft, actionIds).length;
+     return <CanvasNode
+      key={node.id}
+      node={node}
+      active={liveIds.includes(node.id) && node.id === selectedNode.id}
+      located={node.id === locatedId}
+      picked={(liveIds.includes(node.id) && node.id !== selectedNode.id) || hoverIds.includes(node.id)}
+      dropTarget={linkTarget === node.id}
+      reject={linkReject === node.id}
+      dragging={dragIds.includes(node.id)}
+      ratio={draft.ratio}
+      tab={node.id === selectedNode.id ? composeTab : undefined}
+      job={jobs[node.id]}
+      onCancel={() => cancelJob(node.id)}
+      linked={linkedCards(node)}
+      duration={item?.kind === 'poster' ? undefined : item?.duration}
+      canDelete={batchCount > 0}
+      deleteLabel={batchCount > 1 ? `删除 ${batchCount} 个节点` : '删除'}
+      canCopy={batchCount > 0}
+      canPaste={clipboardReady}
+      onPointerDown={event => beginNode(event, node)}
+      onPointerMove={movePointer}
+      onPointerUp={endPointer}
+      onSelect={() => { if (tool === 'hand' || space) return; setShowComposer(true); }}
+      onDoubleClick={event => { event.preventDefault(); event.stopPropagation(); openNodeEditor(node.id, !!item?.kind && item.kind === 'poster'); }}
+      onOpenEditor={() => openNodeEditor(node.id, !!item?.kind && item.kind === 'poster')}
+      onUnlink={item && item.kind !== 'poster' ? cardId => {
+       const next = toggleNodeLink(projectRef.current, node.id, cardId);
+       if (next === projectRef.current) return;
+       commit(next);
+       toast.success('已解除关联');
+      } : undefined}
+      onGenerate={() => generate(node.id)}
+      poster={item?.kind === 'poster'}
+      face={item?.kind === 'poster' && !item.image ? boardFace(item.layout) : null}
+      audioClip={item && isAudioNode({ title: item.title, poster: item.kind === 'poster' }) ? (() => { const offers = production?.speechOffers(node.id) ?? []; const offer = offers.find(row => row.selected && row.url) ?? offers.find(row => row.url); return offer?.url ? { url: offer.url, durationMs: offer.durationMs } : null; })() : null}
+      editBlocked={item?.kind === 'poster' ? editBlocked : undefined}
+      onRepaint={() => openRepaint(node.id)}
+      stillFrame={!!item && !isTextNode({ title: item.title, poster: item.kind === 'poster' }) && !isAudioNode({ title: item.title, poster: item.kind === 'poster' }) && stillFrameOffered({ poster: item.kind === 'poster', takeId: item.takeId, capabilities })}
+      onStillFrame={() => { void placeStill(node.id); }}
+      onAgent={() => { setSelectedIds([node.id]); setAuxiliarySelectedId(''); setComposeTab('agent'); setDescriptionActive(false); setChatOpen(true); setAssistantFocus(value => value + 1); setShowComposer(true); setComposerFocus(value => value + 1); }}
+      onPrompt={() => openDescription(node.id)}
+      onReference={() => { assetTarget.current = node.id; setSelectedIds([node.id]); setChooseAsset(true); }}
+      onDuplicate={() => duplicateNode(node.id)}
+      onCopyNodes={() => copySelection(actionIds)}
+      onPasteNodes={() => pasteClipboard()}
+      onDelete={() => removeNode(node.id)}
+      onCopyPrompt={() => { void copyPrompt(node.id); }}
+      onClearImage={() => clearPicture(node.id)}
+      onLinkStart={beginLink}
+      wires={(draft.script.scriptStudio?.sequence ?? []).flatMap(link => {
+       const other = link.from === node.id ? link.to : link.to === node.id ? link.from : '';
+       if (!other) return [];
+       return [{ id: other, title: displayTitle(graph.find(item => item.id === other)?.title ?? '') || '节点' }];
+      })}
+      onUnwire={otherId => { const next = unlinkSequence(projectRef.current, node.id, otherId); if (next !== projectRef.current) { commit(next); toast.success('已断开连线'); } }}
+      onTry={intent => tryNode(node.id, intent)}
+      view={production?.card(node.id)}
+      takeId={cardTakeId(node.id)}
+      isOld={candidate => imageCandidateReadiness(draft, node.id, candidate.prompt).old}
+      onAdopt={adoptCandidate}
+      onRetryFailed={() => retryFailed(node.id)}
+      onCancelRuns={() => cancelRuns(node.id)}
+      generateBlocked={generateBlocked}
+      uploading={uploadingIds.includes(node.id)}
+      timelineActive={timelineOpen && playheadShot === node.id && item?.kind !== 'poster'}
+     />;
+    })}
+    <AuxiliaryCanvas projectId={draft.id} version={productionVersion} zoom={zoom} selectedId={auxiliarySelectedId} onSelect={id => { setSelectedIds([]); setAuxiliarySelectedId(id); setDescriptionActive(false); }} onOpenAnchor={id => { setAnchorSelectionId(id); setWorkspaceView('anchors'); }} onNodes={receiveAuxiliaryNodes} onRefresh={onRefresh} targets={graph} />
+   </div>
+  </div>
+  {(workspaceView === 'assets' || (workspaceView === 'dialogue' && !canvasStart)) && <WorkspaceAssets variant={workspaceView === 'dialogue' ? 'rail' : 'page'} railCollapsed={workspaceView === 'dialogue' && !narrow && assetsCollapsed} onToggleRail={workspaceView === 'dialogue' && !narrow ? () => setAssetsCollapsed(value => !value) : undefined} project={draft} candidates={candidateGroups} cancelledRunIds={Object.fromEntries(Object.keys(candidateGroups).map(id => [id, production?.card(id).cancelledRunIds ?? []]))} selectedId={selectedNode.id} locatedId={locatedId} onFocus={focusNode} onAdopt={adoptCandidate} onOpenScript={openScript} onOpenPoster={setPosterEditId} onRefresh={onRefresh} onPreviewChange={setAssetPreview} ratio={draft.ratio} onRatio={ratio => commit({ ...projectRef.current, ratio, updatedAt: Date.now() })} onCompose={submitMedia} canDictate={canDictate} />}
+  {workspaceView === 'workflow' && liveIds.length > 0 && !canvasStart && !selectedAuxiliary && !descriptionActive && !assetDrawer && (!narrow || !chatOpen) && <NodePrompt nodeId={selectedNode.id} title={selectedMeta.title} kind={selectedMeta.kind} onLocate={locateMention} canDictate={canDictate} layoutToken={`${pan.x}:${pan.y}:${zoom}:${positions[selectedNode.id]?.x ?? ''}:${positions[selectedNode.id]?.y ?? ''}`} onGenerate={() => generate(selectedNode.id)} generateBlocked={generateBlocked} quoteLabel={directQuoteKey && imageQuote ? generationQuoteLabel(imageQuote) : null} quotePending={!!directQuoteKey && imageQuoteLoading} quoteBlocked={directQuoteKey ? imageQuoteError : null} onOpenScript={openScript} updatedAt={draft.updatedAt} onUpload={selectedMeta.kind === 'script' ? undefined : () => { assetTarget.current = selectedNode.id; setChooseAsset(true); }} onDuplicate={() => duplicateNode(selectedNode.id)} onCopy={() => { void copyPrompt(selectedNode.id); }} onClear={selectedMeta.image && selectedMeta.kind !== 'script' ? () => clearPicture(selectedNode.id) : undefined} onStill={shot && shot.id === selectedNode.id && stillFrameOffered({ poster: shot.kind === 'poster', takeId: shot.takeId, capabilities }) ? () => { void placeStill(selectedNode.id); } : undefined} onRepaint={selectedIsPoster && nodeStudio === 'image' ? () => openRepaint(selectedNode.id) : undefined} repaintBlocked={selectedIsPoster && nodeStudio === 'image' ? editBlocked : null} onOpenStoryboard={() => setWorkspaceView('dialogue')} poster={selectedShot?.kind === 'poster'} text={isTextNode({ title: selectedShot?.title, poster: selectedShot?.kind === 'poster' })} textModel={capabilities?.find(item => item.id === 'text.generate' && item.available)?.model} scriptAsk={scriptSeed} scriptBusy={scriptBusy} onScriptAsk={text => { void sendScriptInstruction(text); }} image={selectedMeta.image} links={nodeLinks} ratio={draft.ratio} onRatio={ratio => commit({ ...projectRef.current, ratio, updatedAt: Date.now() })} count={count} onCount={chooseCount} projectStyle={draft.style} onProjectStyle={style => commit({ ...projectRef.current, style, updatedAt: Date.now() })} styleLocked={!!selectedContinuity} movement={nodeStudio === 'video' ? selectedShot?.filmContinuity?.kind === 'shot' ? selectedShot.filmContinuity.camera.movement : selectedShot?.movement : undefined} onMovement={nodeStudio === 'video' && selectedShot ? value => patchFilmMovement(selectedShot.id, value) : undefined} duration={nodeStudio === 'video' ? selectedShot?.duration : undefined} onDuration={nodeStudio === 'video' && selectedShot ? seconds => patch(selectedShot.id, { duration: seconds }) : undefined} suggestion={selectedSession.proposal?.prompt} onUseSuggestion={() => { void applyWorkspaceProposal(selectedNode.id); }} onOpenTimeline={selectedShot && selectedShot.kind !== 'poster' ? () => { void openTimeline(); } : undefined} notes={selectedShot?.notes ?? ''} onNotes={selectedShot ? value => patch(selectedShot.id, { notes: value }, false) : undefined} referencePicking={audioRefFor === selectedNode.id} onReferencePick={() => setAudioRefFor(current => current === selectedNode.id ? null : selectedNode.id)} mentions={shown.filter(node => node.id !== selectedNode.id).map(node => ({ id: node.id, title: displayTitle(node.title) || '未命名', kind: nodeLabels[node.kind] }))} audioOutput={audioNote(selectedShot?.notes)} onAudioOutput={next => { if (selectedShot && isAudioNode({ title: selectedShot.title, poster: selectedShot.kind === 'poster' })) patch(selectedShot.id, { notes: writeAudioNote(selectedShot.notes, next) }, false); }} speechReady={!speechBlocked(capabilities)} onDispatch={submitMedia} valueLimit={selectedContinuity?.kind === "shot" ? 160 : selectedContinuity ? 180 : undefined} valueHint={selectedContinuity?.kind === "shot" ? "此处只改运镜；角色、动作和起止状态在镜头连续性中编辑。" : selectedContinuity?.kind === "character" ? "此处修改角色身份与材质；轮廓、脸眼和配色在角色造型约束中编辑。" : selectedContinuity?.kind === "scene" ? "此处修改空间布局；灯具位置与状态在场景布局约束中编辑。" : undefined} continuity={(() => { const card = [...draft.characters, ...draft.scenes, ...draft.shots].find(item => item.id === selectedNode.id); return card?.filmContinuity ? <FilmContinuityEditor nodeId={card.id} value={card.filmContinuity} project={draft} onSave={(value, metadata) => patch(card.id, { ...metadata, filmContinuity: value })} /> : undefined; })()} value={selectedContinuity?.kind === 'shot' ? selectedContinuity.camera.movement : selectedContinuity?.kind === 'character' ? selectedContinuity.identity : selectedContinuity?.kind === 'scene' ? selectedContinuity.layout : selectedMeta.prompt} onChange={value => patchFilmText(selectedNode.id, value)} />}
+  {workspaceView === 'anchors' && <WorkspaceAnchors project={draft} selectedId={anchorSelectionId || selectedNode.id} branchId={branchId ?? ''} onBeforeMutation={async () => { await onSave?.(); }} onRefresh={onRefresh} onFocus={focusNode} />}
+  {workspaceView === 'activity' && <WorkspaceActivity projectId={draft.id} branchId={branchId ?? ''} onFocus={focusNode} />}
+  {workspaceView === 'workflow' && <>
+   {canvasStart && <CanvasStart onImage={() => placeStartNode('image')} onVideo={() => placeStartNode('video')} onAudio={() => placeStartNode('audio')} onScript={() => placeStartNode('script')} onEdit={() => placeStartNode('edit')} />}
+   <button type="button" className="canvas-asset-toggle" aria-pressed={assetDrawer} aria-label="资产管理" onClick={() => setAssetDrawer(open => !open)}><Images size={16} /><span className="canvas-asset-toggle-label">资产管理</span></button>
+   <CanvasAssetDrawer open={assetDrawer} project={draft} candidates={candidateGroups} selectedId={selectedNode.id} selectedIds={liveIds} canvasStart={canvasStart} queryFocus={assetQueryFocus} onClose={() => setAssetDrawer(false)} onFocus={id => { if (audioRefFor) { if (id !== audioRefFor) citeAudioReference(id); return; } focusNode(id); }} onDelete={id => deleteSelection([id])} onCopy={() => copySelection(liveIds)} onPaste={() => pasteClipboard()} canPaste={clipboardReady} onDeleteSelected={() => deleteSelection(liveIds)} onOpenLibrary={() => { setAssetDrawer(false); setWorkspaceView('assets'); }} onInspect={() => { setAssetDrawer(false); xiaopai.openPersonal(true); }} />
+   <CanvasToolDock tool={tool} onTool={setTool} onAdd={addFromMenu} extras={<><span /><button type="button" className={generationOpen ? 'selected-tool' : ''} aria-label="生成历史" title="生成历史" onClick={() => setGenerationOpen(true)}><History size={16} /></button><button type="button" className={looksOpen ? 'selected-tool' : ''} aria-label="角色造型" title="角色造型" onClick={() => setLooksOpen(true)}><UserRound size={16} /></button><button type="button" ref={shortcutTrigger} className={help ? 'selected-tool' : ''} aria-label="画布快捷键" aria-haspopup="dialog" aria-expanded={help} title="快捷键" onClick={() => setHelp(open => !open)}><Keyboard size={16} /></button><CanvasHelpMenu onTutorial={() => setTutorialOpen(true)} onShortcuts={() => setHelp(true)} onActivity={canvasStart ? () => setWorkspaceView('activity') : undefined} /></>} />
+   <CanvasZoom zoom={zoom} onZoom={changeZoom} onFit={fitCanvas} />
+   {liveIds.length > 1 && <CanvasSelectionBar
+    count={liveIds.length}
+    onAlign={alignNow}
+    onDistribute={distributeNow}
+    onCopy={() => copySelection(selectedRef.current)}
+    onPaste={() => pasteClipboard()}
+    canPaste={clipboardReady}
+    onDelete={() => deleteSelection(selectedRef.current)}
+    onClear={() => setSelectedIds([])}
+   />}
+   {placeMenu && <CanvasPlaceMenu x={placeMenu.x} y={placeMenu.y} onPick={action => {
+    const menu = placeMenu;
+    setPlaceMenu(null);
+    const source = menu.fromId ? currentGraph().find(node => node.id === menu.fromId) : undefined;
+    let at = menu.world;
+    if (source && menu.side && (action === 'image' || action === 'text' || action === 'video' || action === 'scene')) {
+     const width = action === 'scene' ? NODE_SIZE.scene.width : shotNodeSize(projectRef.current.ratio).width;
+     const gap = 80;
+     const left = menu.side === 'right' ? source.position.x + source.width + gap : source.position.x - width - gap;
+     at = { x: left + width / 2, y: source.position.y + (action === 'image' || action === 'text' ? 40 : 20) };
+    }
+    const created = addFromMenu(action, at);
+    if (created && source) {
+     const forward = menu.side === 'left' ? linkSequence(projectRef.current, created, source.id) : linkSequence(projectRef.current, source.id, created);
+     const linked = canLinkNodes(forward, source.id, created) ? toggleNodeLink(forward, source.id, created) : forward;
+     if (linked !== projectRef.current) commit(linked);
+    }
+   }} onClose={() => setPlaceMenu(null)} />}
+  </>}
+  {timelineOpen && <FilmTimeline view={timelineView} shots={draft.shots} candidates={timelineCandidates} busy={timelineBusy} apiRef={timelineApi} onClose={closeTimeline} onShot={setPlayheadShot} onExport={() => setFilmExportOpen(true)} onSubtitles={async captionCount => { if (!branchId) return; await downloadFilmSubtitles({ projectId: projectRef.current.id, branchId, captionCount }); }} onEdit={async commands => {
+   if (!onEditFilm) { toast.error('时间线没有写上，可以再试一次'); return; }
+   const request = timelineRequest.current;
+   setTimelineBusy(true);
+   try {
+    const next = await onEditFilm(commands);
+    if (request !== timelineRequest.current) return;
+    if (!next) { closeTimeline(); toast.error('时间线没有写上，可以再试一次'); return; }
+    setTimelineView(next);
+   } catch {
+    if (request !== timelineRequest.current) return;
+    toast.error('时间线没有写上，可以再试一次');
+   }
+   finally { if (request === timelineRequest.current) setTimelineBusy(false); }
+  }} />}
+  </div>
+
+  <div className="workspace-header">
+  <div className="workspace-navigation" role="group" aria-label="画布与显示方式">
+  <div className="workspace-view-switch" role="tablist" aria-label="画布显示方式">
+   <button type="button" role="tab" aria-label="工作流" title="工作流" aria-selected={workspaceView === 'workflow'} onClick={() => setWorkspaceView('workflow')}><Workflow size={13} /><span>工作流</span></button>
+   <button type="button" role="tab" aria-label="故事板" title="故事板" aria-selected={workspaceView === 'dialogue'} onClick={() => setWorkspaceView('dialogue')}><PanelsTopLeft size={13} /><span>故事板</span></button>
+  </div>
+  {!canvasStart && <CanvasBoardSwitch boards={canvasBoards(draft)} activeId={activeCanvasId(draft)} onSelect={id => { const next = selectCanvas(projectRef.current, id); if (next !== projectRef.current) { commit(next); setSelectedIds([]); } }} onAdd={() => { const next = addCanvas(projectRef.current); if (!next) { toast.info('最多 12 张画布'); return; } commit(next); setSelectedIds([]); }} />}
+  </div>
+  <div className="workspace-view-extra" role="tablist" aria-label="更多工作区">
+   <button type="button" role="tab" aria-selected={workspaceView === 'assets'} aria-label="项目素材" onClick={() => setWorkspaceView('assets')}><Images size={15} /></button>
+   <button type="button" role="tab" aria-selected={workspaceView === 'anchors'} aria-label="创作锚点" onClick={() => setWorkspaceView('anchors')}><Layers3 size={15} /></button>
+   <button type="button" role="tab" aria-selected={workspaceView === 'activity'} aria-label="创作记录" onClick={() => setWorkspaceView('activity')}><History size={15} /></button>
+  </div>
+
+  <CanvasProjectBar
+   title={draft.title}
+   onBack={onBack}
+   onHome={onHome}
+   onCreate={onCreateProject}
+   onDelete={onDeleteProject}
+   onTitle={title => publish({ ...projectRef.current, title, updatedAt: Date.now() })}
+   onSettings={() => setSettings(true)}
+   onModules={() => setModules(true)}
+   onArrange={() => { commit(arrangePipeline(draft)); setPositions({}); requestAnimationFrame(() => { positionsRef.current = {}; fitCanvas(); }); }}
+   onUndo={undo}
+   onRedo={redo}
+   canUndo={historyTick >= 0 && undoStack.current.length > 0}
+   canRedo={redoStack.current.length > 0}
+   onGenerateEmpty={generateEmpty}
+   onHelp={() => setHelp(true)}
+   onTutorial={() => setTutorialOpen(true)}
+   onImport={() => importRef.current?.click()}
+   onExport={exportProject}
+  />
+  <CanvasTopActions progress={<>{(draft.kind === 'agent' || draft.kind === 'video') && <button type="button" className="personal-agent-canvas-entry" aria-label="制作短剧" title="制作短剧 · 首帧、视频、配音与交付" onClick={() => { setFilmProductionSelection(undefined); setFilmProductionOpen(true); }}><Clapperboard size={17} /></button>}<button type="button" className="personal-agent-canvas-entry" aria-label="打开个人智能体工作区" title="小拍 · 当前项目与选中对象" onClick={() => xiaopai.openPersonal()}><Sparkles size={17} /></button><ProgressPill summary={summary} onOpen={() => setProgressOpen(true)} /></>} onPreview={() => { if (draft.kind === 'video' || draft.kind === 'agent') { void openTimeline(); return; } setPreview(true); setPlaying(false); setElapsed(0); }} onExport={() => { if (draft.kind === 'video' || draft.kind === 'agent') { void openTimeline(); return; } exportProject(); }} />
+  </div>
+  {audioRefFor && <AudioReferenceBanner onAssets={() => setAssetDrawer(true)} onBack={() => { const id = audioRefFor; setAudioRefFor(null); setAssetDrawer(false); focusNode(id); }} onClose={() => { setAudioRefFor(null); setAssetDrawer(false); }} />}
+  {filmProductionOpen && branchId && onSave && onRefresh && onAdoptSpeech && <FilmProduction initialSelection={filmProductionSelection} project={draft} branchId={branchId} capabilities={capabilities ?? []} production={production} onClose={() => setFilmProductionOpen(false)} onRecoverFilmPlan={onRecoverFilmPlan} onRetryFilmPlan={onRetryFilmPlan} onContinueFilmPlan={onContinueFilmPlan} onRepairFilmPlan={onRepairFilmPlan} onRebuildFilmPlan={onRebuildFilmPlan} onReviewFilmImage={onReviewFilmImage} onSave={onSave} onRefresh={onRefresh} onAdopt={adoptCandidate} onAdoptSpeech={onAdoptSpeech} onProgress={() => { setFilmProductionOpen(false); setProgressOpen(true); }} onTimeline={() => { setFilmProductionOpen(false); void openTimeline(); }} onFocus={id => { setFilmProductionOpen(false); focusNode(id); }} />}
+  {filmExportOpen && branchId && onSave && <FilmExportDialog project={draft} branchId={branchId} onSave={onSave} onClose={() => setFilmExportOpen(false)} />}
+  <ProgressDrawer
+   open={progressOpen}
+   onOpenChange={setProgressOpen}
+   summary={summary}
+   cardTitle={id => displayTitle(findNode(draft, id)?.title ?? '')}
+   cardImage={id => findNode(draft, id)?.image ?? ''}
+   onFocus={id => { focusNode(id); productionRef.current?.markSeen(id); }}
+   onCancel={id => productionRef.current?.cancel(id)}
+   onRetry={id => productionRef.current?.retry(id)}
+   onDismiss={id => { productionRef.current?.dismiss(id); }}
+  />
+  {workspaceView === 'workflow' && selectedAuxiliary && <AuxiliaryInspector node={selectedAuxiliary} onClose={() => setAuxiliarySelectedId('')} onOpenAnchor={id => { setAnchorSelectionId(id); setWorkspaceView('anchors'); }} />}
+  {workspaceView === 'workflow' && !chatOpen && <button type="button" className={`workspace-chat-reopen${canvasStart ? ' is-initial' : ''}`} aria-label="打开创作对话" title="打开创作对话" onClick={() => { setChatOpen(true); setAssistantFocus(value => value + 1); }}>{canvasStart ? <span className="workspace-start-orb" aria-hidden="true" /> : '打开创作对话'}</button>}
+  {narrow && <div className="workspace-mobile-nav"><div className="workspace-mobile-modes" role="group" aria-label="画布显示方式"><button type="button" aria-pressed={workspaceView === 'workflow'} onClick={() => setWorkspaceView('workflow')}>工作流</button><button type="button" aria-pressed={workspaceView === 'dialogue'} onClick={() => { setMobilePane('chat'); setWorkspaceView('dialogue'); }}>故事板</button></div>{!canvasStart && <button type="button" aria-label="故事板项目素材" aria-pressed={workspaceView === 'dialogue' && mobilePane === 'assets'} onClick={() => { setMobilePane('assets'); setWorkspaceView('dialogue'); }}>项目素材</button>}</div>}
+  <div hidden={workspaceView === 'workflow' && (!!selectedAuxiliary || !chatOpen)}><WorkspaceAssistant
+   initial={initialView}
+   focusToken={assistantFocus}
+   onSkills={onSkills}
+   onStartScript={startScript}
+   projectTitle={draft.title}
+   projectId={draft.id} branchId={branchId}
+   documents={[{ id: draft.script.id, title: draft.script.title || '剧本文稿', onOpen: openScript }]}
+   mentions={canvasStart ? [] : graph.map(node => ({ id: node.id, title: displayTitle(node.title) || '未命名', kind: node.kind }))}
+   references={selectedLinks}
+   onMention={locateMention}
+   floating={workspaceView === 'workflow' && !chatDocked && !narrow}
+   chatFloating={workspaceView === 'workflow' && !chatDocked && !narrow}
+   onChatForm={workspaceView === 'workflow' && !narrow ? () => setChatForm(chatDocked ? 'float' : 'dock') : undefined}
+   onCollapse={workspaceView === 'workflow' ? () => setChatOpen(false) : undefined}
+   onOpenWorkflow={workspaceView === 'dialogue' ? () => setWorkspaceView('workflow') : undefined}
+   title={displayTitle(selectedMeta.title) || '未命名'} kind={selectedMeta.kind} prompt={selectedMeta.prompt} image={selectedMeta.image}
+   mode={draft.script.scriptStudio?.mode ?? 'general'} task={draft.script.scriptStudio?.task} canDictate={canDictate} onMode={(mode, task) => scriptSettings({ mode, task: mode === 'screenwriter' ? task ?? 'original' : null })}
+   instruction={assistant} onInstruction={value => { assistantRef.current = value; setAssistant(value); }}
+   messages={selectedMeta.kind === 'script' ? draft.script.messages ?? [] : selectedSession.messages}
+   conversations={listConversations(draft)} activeConversationId={currentConversationId(draft, selectedNode.id)} scriptId={draft.script.id} blockedConversationCards={blockedConversationCards} onConversation={openConversation}
+   busy={!!activeText || (selectedMeta.kind === 'script' ? scriptBusy : jobs[selectedNode.id]?.status === 'running')}
+   toolProgress={selectedMeta.kind === 'script' ? undefined : canvasToolProgress[`${draft.id}:${selectedNode.id}`]}
+   toolActivity={selectedMeta.kind === 'script' ? undefined : <><CanvasMediaObservations observations={canvasAgentDetails[`${draft.id}:${selectedNode.id}`]?.observations ?? []} /><CanvasAgentActions actions={(canvasAgentDetails[`${draft.id}:${selectedNode.id}`]?.actions ?? []).filter(action => action.kind === 'image_generation')} targetTitle={selectedMeta.title} busy={canvasActionBusy || !!activeText} receipts={canvasActionReceipts} onConfirmGeneration={action => { void confirmCanvasAction(action); }} onDiscard={action => setCanvasAgentDetails(previous => ({ ...previous, [`${draft.id}:${selectedNode.id}`]: { actions: (previous[`${draft.id}:${selectedNode.id}`]?.actions ?? []).filter(value => value.id !== action.id), observations: previous[`${draft.id}:${selectedNode.id}`]?.observations ?? [] } }))} onViewRun={id => { void viewCanvasActionRun(id); }} /></>}
+   error={selectedMeta.kind === 'script' ? scriptError : selectedJob && 'message' in selectedJob ? selectedJob.message : undefined}
+   proposal={selectedSession.proposal} issues={selectedMeta.kind === 'script' ? draft.script.scriptStudio?.issues ?? [] : selectedSession.issues}
+   onSend={() => {
+    const text = assistantRef.current.trim();
+    const mode = projectRef.current.script.scriptStudio?.mode ?? 'general';
+    if (asksForScriptPreparation(text)) {
+     assistantRef.current = '';
+     setAssistant('');
+     openPreparation(true);
+     return;
+    }
+    if (mode === 'general' && onNewWork && canvasStart) {
+     const brief = resolveCreation({ text, choice: { mode: 'general' }, style: projectRef.current.style, ratio: projectRef.current.ratio });
+     if (brief && !brief.hold && brief.explicit) {
+      assistantRef.current = '';
+      setAssistant('');
+      void onNewWork(brief);
+      return;
+     }
+    }
+    startCanvas();
+    void runAi(selectedNode.id, text, 'node');
+   }} onCancel={() => cancelJob(selectedNode.id)}
+   onApply={() => { void applyWorkspaceProposal(selectedNode.id); }}
+   onDiscard={() => commit(withWorkspaceSession(projectRef.current, selectedNode.id, { messages: workspaceSession(projectRef.current, selectedNode.id).messages, issues: [] }))}
+   onReset={newConversation}
+   onEdit={() => openDescription(selectedNode.id)}
+   onOpenScript={openScript} onPrepare={() => openPreparation()} onFocus={() => focusNode(selectedNode.id)} onGenerate={() => generate(selectedNode.id)} generateBlocked={generateBlocked}
+   studio={initialView || workspaceView === 'workflow' ? mediaStudio ?? undefined : undefined} onExitStudio={() => setMediaStudio(null)} onStudioSubmit={submitMedia} ratio={draft.ratio} onRatio={ratio => commit({ ...projectRef.current, ratio, updatedAt: Date.now() })}
+   summary={{ ...summary, items: summary.items.map(item => ({ ...item, title: findNode(draft, item.cardId)?.title })) }} onProgress={() => setProgressOpen(true)} onFocusTask={id => { focusNode(id); productionRef.current?.markSeen(id); }}
+   activity={textRecords.length > 0 ? <WorkspaceTextTasks records={textRecords} cardTitle={id => findNode(draft, id)?.title ?? ''} onFocus={focusNode} onReview={reviewTextTask} onCancel={cancelTextTask} onRefresh={() => textTaskHistory.refresh(draft.id)} /> : undefined}
+  /></div>
+
+  <div className="canvas-dock workspace-legacy-dock">
+   <div className="canvas-sheet">
+    {selectedMeta.kind === 'shot' && !selectedIsPoster && <CanvasFilmstrip
+     shots={draft.shots}
+     selectedId={selectedNode.id}
+     selectedIds={liveIds}
+     onSelect={focusNode}
+     onAdd={addShot}
+     onReorder={(source, target) => commit({ ...draft, shots: reorderShots(draft.shots, source, target), updatedAt: Date.now() })}
+    />}
+    {showComposer ? <CanvasComposer
+     tab={composeTab}
+     kind={selectedMeta.kind}
+     canDictate={canDictate}
+     title={selectedMeta.title}
+     prompt={selectedMeta.prompt}
+     assistant={assistant}
+     messages={selectedSession.messages}
+     image={selectedMeta.image}
+     style={draft.style}
+     ratio={draft.ratio}
+     movement={selectedMeta.kind === 'shot' && !selectedIsPoster ? shot?.movement : undefined}
+     duration={selectedMeta.kind === 'shot' && !selectedIsPoster ? shot?.duration : undefined}
+     characters={draft.characters}
+     scenes={draft.scenes}
+     linkedCharacters={shot?.characters ?? []}
+     linkedScenes={shot?.scenes ?? []}
+     job={jobs[selectedNode.id]}
+     onCancel={() => cancelJob(selectedNode.id)}
+     onRetry={() => { const job = jobsRef.current[selectedNode.id]; if (job) void runAi(selectedNode.id, job.instruction, job.action); }}
+     onSignIn={() => {
+      const job = jobsRef.current[selectedNode.id];
+      try { if (job) sessionStorage.setItem('orafo.ai.pending', JSON.stringify({ projectId: projectRef.current.id, nodeId: selectedNode.id, instruction: job.instruction })); }
+      catch { toast.error('无法保存待发送内容，请复制后再登录'); return; }
+      const returnTo = `${location.pathname}${location.search}${location.hash}`;
+      location.assign(`/signin-with-chatgpt?return_to=${encodeURIComponent(returnTo)}`);
+     }}
+     selectionCount={liveIds.length}
+     onPrompt={value => patch(selectedNode.id, { prompt: value }, false)}
+     onAssistant={value => { assistantRef.current = value; setAssistant(value); }}
+     onSubmit={submitComposer}
+     onAttach={() => { assetTarget.current = selectedNode.id; setChooseAsset(true); }}
+     onClearImage={() => clearPicture(selectedNode.id)}
+     references={referenceItems}
+     onAddReference={file => { void addReferenceFile(file); }}
+     onRemoveReference={id => { void removeReference(id); }}
+     count={count}
+     onCount={chooseCount}
+     generateBlocked={generateBlocked}
+     quoteLabel={directQuoteKey && imageQuote ? generationQuoteLabel(imageQuote) : null}
+     quotePending={!!directQuoteKey && imageQuoteLoading}
+     quoteBlocked={directQuoteKey ? imageQuoteError : null}
+     onMovement={shot && !selectedIsPoster ? movement => patchFilmMovement(shot.id, movement) : undefined}
+     onDuration={shot && !selectedIsPoster ? duration => patch(shot.id, { duration }) : undefined}
+     line={selectedMeta.kind === 'shot' && !selectedIsPoster ? shot?.notes ?? '' : undefined}
+     onLine={!shot || selectedIsPoster || selectedMeta.kind !== 'shot' ? undefined : value => patch(shot.id, { notes: value }, false)}
+     speechBlocked={selectedMeta.kind === 'shot' && !selectedIsPoster ? speechBlocked(capabilities) : undefined}
+     onSpeech={!shot || selectedIsPoster || selectedMeta.kind !== 'shot' ? undefined : () => { void speak(shot.id); }}
+     speechOffers={productionVersion >= 0 && production && shot && selectedMeta.kind === 'shot' && !selectedIsPoster ? production.speechOffers(shot.id) : []}
+     speechBusy={speechBusy}
+     onAdoptSpeech={!shot || selectedIsPoster || selectedMeta.kind !== 'shot' ? undefined : takeId => { void adoptSpeechTake(takeId); }}
+     caption={productionVersion >= 0 && production && shot && selectedMeta.kind === 'shot' && !selectedIsPoster ? production.captionOf(shot.id) : null}
+     onCaption={!shot || selectedIsPoster || selectedMeta.kind !== 'shot' ? undefined : next => { void saveShotCaption(next); }}
+     onToggleLink={toggleLink}
+     onTitle={value => patch(selectedNode.id, { title: value }, false)}
+     onSkill={text => {
+      const id = selectedRef.current.at(-1) ?? '';
+      if (composeTab === 'prompt') { patch(id, { prompt: text }, false); return; }
+      void runAi(id, text, 'node');
+      setShowComposer(true);
+     }}
+     onLibrary={onSkills}
+     onSettings={() => setSettings(true)}
+     onCollapse={() => { setDescriptionActive(false); setComposeTab('agent'); }}
+     onTab={tab => { if (tab === 'prompt') { openDescription(selectedNode.id); return; } setComposeTab(tab); setDescriptionActive(false); setComposerFocus(value => value + 1); }}
+     onJump={focusNode}
+     onOpenScript={openScript}
+     focusToken={composerFocus}
+    /> : <button className="reopen-composer" onClick={() => { setShowComposer(true); setComposerFocus(value => value + 1); }}>
+     <span className="composer-thumb">{selectedMeta.image ? <img src={selectedMeta.image} alt="" /> : <i>{selectedMeta.title.slice(0, 1)}</i>}</span>
+     跟{agentNames[selectedMeta.kind]}说…
+    </button>}
+   </div>
+  </div>
+
+  <input className="sr-only" ref={fileRef} type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" tabIndex={-1} onChange={event => { const file = event.target.files?.[0]; const target = assetTarget.current; event.target.value = ''; void uploadPicture(file, target); }} />
+  <input className="sr-only" ref={importRef} type="file" accept="application/json,.json" tabIndex={-1} onChange={event => { void importProject(event.target.files?.[0]); event.target.value = ''; }} />
+  <Dialog open={preparationOpen} onOpenChange={setPreparationOpen}><DialogContent className="workspace-preparation-dialog canvas-surface" style={{ translate: 'none', transform: 'none' }}><DialogHeader><DialogTitle>剧本制作准备</DialogTitle><DialogDescription>先读当前章节，整理人物、场景和道具。核对后再写入已有分镜，这一步不出图。</DialogDescription></DialogHeader><ScriptPreparation project={draft} branchId={branchId ?? ''} section={draft.script.scriptStudio?.section ?? 'outline'} onBeforeMutation={async () => { await onSave?.(); }} onRefresh={onRefresh} onFocus={id => { setPreparationOpen(false); setScriptOpen(false); focusNode(id); }} onApplyShots={applyPreparedShots} /></DialogContent></Dialog>
+  <Dialog open={novelOpen} onOpenChange={open => { setNovelOpen(open); if (!open) setScriptOpen(true); }}><DialogContent className="novel-workspace-dialog canvas-surface" showCloseButton={false} style={{ translate: 'none', transform: 'none' }}><DialogTitle className="sr-only">小说改编工作区</DialogTitle><DialogDescription className="sr-only">核对原著章节、梳理全书资料、设置改编目标、编排并编辑全部分集，逐集交给制作。</DialogDescription>{novelOpen && <NovelWorkspace project={draft} branchId={branchId ?? ''} onBeforeMutation={async () => { await onSave?.(); }} onRefresh={onRefresh} onClose={() => { setNovelOpen(false); setScriptOpen(true); }} />}</DialogContent></Dialog>
+  <ScriptEditor
+   onNovel={() => { void (async () => { try { await onSave?.(); setScriptOpen(false); setNovelOpen(true); } catch { toast.error('剧本暂未保存，请保存后再打开小说改编'); } })(); }}
+   onPreparation={() => setPreparationOpen(true)}
+   assistantLauncher={<div className="xiaopai-script-launcher">{xiaopai.trigger}</div>}
+   assistantSlot={xiaopai.panel}
+   assistantOpen={xiaopai.expanded}
+   onAssistantChange={xiaopai.setExpanded}
+   open={scriptOpen}
+   project={draft}
+   mode={draft.script.scriptStudio?.mode ?? 'screenwriter'}
+   onMode={(mode, task) => scriptSettings({ mode, task: mode === 'screenwriter' ? task ?? 'original' : null })}
+   section={draft.script.scriptStudio?.section ?? 'outline'}
+   onSection={section => scriptSettings({ section })}
+   instruction={scriptInstruction}
+   onInstruction={setScriptInstruction}
+   messages={draft.script.messages ?? []}
+   busy={scriptBusy || textRecords.some(task => task.cardId === draft.script.id && isTextTaskActive(task))}
+   error={scriptError}
+   issues={draft.script.scriptStudio?.issues ?? []}
+   task={draft.script.scriptStudio?.task} canDictate={canDictate} onSend={text => { void sendScriptInstruction(text ?? scriptInstruction); }}
+   onCancel={() => cancelJob(draft.script.id)}
+   activity={textRecords.length > 0 ? <WorkspaceTextTasks records={textRecords} cardTitle={id => findNode(draft, id)?.title ?? ''} onFocus={id => { setScriptOpen(false); focusNode(id); }} onReview={reviewTextTask} onCancel={cancelTextTask} onRefresh={() => textTaskHistory.refresh(draft.id)} /> : undefined}
+   onClose={closeScript}
+   onDocument={prompt => {
+    const current = projectRef.current;
+    commit({ ...current, script: { ...current.script, prompt }, updatedAt: Date.now() });
+   }}
+   onTitle={title => patch(projectRef.current.script.id, { title }, false)}
+   onUndo={undo}
+   onRedo={redo}
+   canUndo={historyTick >= 0 && undoStack.current.length > 0}
+   canRedo={redoStack.current.length > 0}
+   onMedia={kind => {
+    const current = projectRef.current;
+    const target = current.shots.find(card => card.kind !== 'poster') ?? current.shots[0];
+    if (!target) return;
+    setScriptOpen(false);
+    focusNode(target.id);
+    openDescription(target.id);
+    if (kind === 'video') toast.info('选中分镜后继续制作视频');
+   }}
+  />
+  {xiaopaiCandidate && <CandidatePreview candidate={production?.card(xiaopaiCandidate.entityId).candidates.find(item=>item.takeId===xiaopaiCandidate.takeId)??xiaopaiCandidate} adopted={cardTakeId(xiaopaiCandidate.entityId)===xiaopaiCandidate.takeId} old={imageCandidateReadiness(draft,xiaopaiCandidate.entityId,xiaopaiCandidate.prompt).old} cancelled={Boolean(xiaopaiCandidate.runId&&production?.card(xiaopaiCandidate.entityId).cancelledRunIds.includes(xiaopaiCandidate.runId))} onOpenChange={open=>{if(!open)setXiaopaiCandidate(null)}} onAdopt={()=>{const candidate=productionRef.current?.card(xiaopaiCandidate.entityId).candidates.find(item=>item.takeId===xiaopaiCandidate.takeId);if(candidate)adoptCandidate(candidate);setXiaopaiCandidate(null)}} />}
+  <AlertDialog open={xiaopaiDelete!==null} onOpenChange={open=>{if(!open)setXiaopaiDelete(null)}}><AlertDialogContent className="canvas-surface canvas-modal canvas-confirm-dialog"><AlertDialogHeader><AlertDialogTitle>删除这张卡？</AlertDialogTitle><AlertDialogDescription>将删除「{xiaopaiDelete&&findNode(draft,xiaopaiDelete)?.title}」。这一步需要你自己确认。</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>保留</AlertDialogCancel><AlertDialogAction className="canvas-danger" onClick={()=>{if(xiaopaiDelete)deleteSelection([xiaopaiDelete]);setXiaopaiDelete(null)}}>确认删除</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+  <Dialog open={xiaopaiScriptDraft!==null} onOpenChange={open=>{if(!open)setXiaopaiScriptDraft(null)}}><DialogContent className="canvas-surface canvas-modal"><DialogHeader><DialogTitle>已有未发送的写作问题</DialogTitle><DialogDescription>原问题已保留，选择替换或追加后仍需在原创作入口发送。</DialogDescription></DialogHeader><p className="canvas-draft-copy">{xiaopaiScriptDraft?.after}</p><div className="canvas-modal-actions"><button className="primary-button" onClick={()=>{if(xiaopaiScriptDraft&&scriptInstruction===xiaopaiScriptDraft.before)setScriptInstruction(xiaopaiScriptDraft.after);setXiaopaiScriptDraft(null)}}>替换草稿</button><button className="secondary-button" onClick={()=>{if(xiaopaiScriptDraft&&scriptInstruction===xiaopaiScriptDraft.before)setScriptInstruction(`${xiaopaiScriptDraft.before}\n${xiaopaiScriptDraft.after}`);setXiaopaiScriptDraft(null)}}>追加草稿</button></div></DialogContent></Dialog>
+  <Dialog open={textReview !== null} onOpenChange={open => { if (!open) setTextReview(null); }}><DialogContent className="canvas-settings-dialog canvas-surface canvas-modal" style={{ zIndex: 110 }}><DialogHeader><DialogTitle>文字创作回复</DialogTitle><DialogDescription>{textReview?.task.instruction}</DialogDescription></DialogHeader><p style={{ whiteSpace: 'pre-wrap', maxHeight: '50dvh', overflow: 'auto', lineHeight: 1.8 }}>{textReview?.reply}</p>{textReview?.eligible ? <button type="button" className="primary-button" onClick={() => {
+   const task = textReview.task;
+   setTextReview(null);
+   setSelectedIds([task.cardId]);
+   setDescriptionActive(false);
+   if (task.kind === 'script') void sendScriptInstruction(task.instruction, task.mode, task);
+   else void runAi(task.cardId, task.instruction, 'node', task);
+  }}>恢复到当前对话</button> : <p style={{ color: '#999', fontSize: 12 }}>回复已合并或上下文已更新，仅查看，不会覆盖当前内容。</p>}</DialogContent></Dialog>
+  <Dialog open={modules} onOpenChange={setModules}>
+   <DialogContent className="canvas-settings-dialog canvas-surface canvas-modal">
+    <DialogHeader className="settings-head">
+     <DialogTitle className="settings-title">制作</DialogTitle>
+     <DialogDescription>{displayTitle(draft.title)}</DialogDescription>
+    </DialogHeader>
+    <div className="canvas-modal-body"><StudioModules project={draft} assets={assets} onChange={commit} /></div>
+   </DialogContent>
+  </Dialog>
+  <Dialog open={settings} onOpenChange={open => { setSettings(open); if (open) setProjectUsage(null); }}>
+   <DialogContent className="canvas-settings-dialog canvas-surface canvas-modal is-project-settings">
+    <DialogHeader className="settings-head">
+     <DialogTitle className="settings-title">项目设置</DialogTitle>
+     <DialogDescription>{displayTitle(draft.title)}</DialogDescription>
+    </DialogHeader>
+    <div className="canvas-settings-body">
+    <label className="settings-block">
+     <span>{nodeLabels[selectedMeta.kind]}</span>
+     <input aria-label="当前卡片名称" value={selectedMeta.title} maxLength={50} onChange={event => patch(selectedNode.id, { title: event.target.value }, false)} />
+    </label>
+    <label className="settings-block">
+     <span>故事</span>
+     <textarea aria-label="故事" value={draft.prompt} maxLength={4000} onChange={event => patch(projectRef.current.script.id, { prompt: event.target.value }, false)} />
+    </label>
+    <div className="settings-block">
+     <span>画幅</span>
+     <div className="settings-ratio" role="radiogroup" aria-label="画面比例">
+      {[{ id: '16:9', w: 32, h: 18 }, { id: '9:16', w: 18, h: 32 }, { id: '1:1', w: 22, h: 22 }, { id: '2.35:1', w: 36, h: 15 }].map(item => (
+       <button type="button" key={item.id} role="radio" aria-checked={draft.ratio === item.id} className={draft.ratio === item.id ? 'is-on' : ''} onClick={() => commit({ ...draft, ratio: item.id, updatedAt: Date.now() })}>
+        <i className="settings-frame" style={{ width: item.w, height: item.h }} />
+        {item.id}
+       </button>
+      ))}
+     </div>
+    </div>
+    <div className="settings-block">
+     <span>风格</span>
+     <div className="settings-styles" role="radiogroup" aria-label="视觉风格">
+      {visualStyles.map(item => (
+       <button type="button" key={item} role="radio" aria-checked={draft.style === item} className={draft.style === item ? 'is-on' : ''} onClick={() => commit({ ...draft, style: item, updatedAt: Date.now() })}>{item}</button>
+      ))}
+     </div>
+    </div>
+    {projectUsage === 'error' ? <p className="project-usage">用量暂时取不到，可以再打开一次</p> : projectUsage ? <p className="project-usage">本项目用量：图片 {projectUsage.images} 张 · 视频 {projectUsage.videoSeconds} 秒 · 配音 {projectUsage.speechSeconds} 秒 · 文本 {projectUsage.textTokens} tokens</p> : null}
+    </div>
+    <div className="settings-foot"><button className="primary-button" onClick={() => setSettings(false)}>完成</button></div>
+   </DialogContent>
+  </Dialog>
+  <Dialog open={chooseAsset} onOpenChange={open => { setChooseAsset(open); if (!open) assetTarget.current = undefined; }}><DialogContent className="asset-picker-dialog canvas-surface"><DialogHeader><DialogTitle>画面</DialogTitle><DialogDescription>{selectedMeta.title}</DialogDescription></DialogHeader><div className="asset-picker-toolbar"><button className="secondary-button" onClick={() => fileRef.current?.click()}>上传图片</button></div><div className="asset-picker-grid">{pictureChoices().length === 0 && <div className="canvas-picker-empty"><ImageIcon size={30} strokeWidth={1.2} /><p>还没有可选的画面</p><span>上传图片后，即可在这里复用</span></div>}{pictureChoices().map((picture, index) => <button type="button" aria-label={`选用画面 ${index + 1}`} key={picture.assetId} onClick={() => { const target = assetTarget.current; void reusePicture(picture.url, target); }}><img src={picture.url} alt="" /></button>)}</div></DialogContent></Dialog>
+  <Dialog open={preview} onOpenChange={open => { setPreview(open); if (!open) setPlaying(false); }}><DialogContent className="preview-dialog canvas-surface"><DialogHeader><DialogTitle>{draft.title}</DialogTitle><DialogDescription>按分镜顺序播放参考静帧</DialogDescription></DialogHeader><div className="preview-stage" style={{ aspectRatio: draft.ratio.replace(':', '/') }}>{draft.shots[playIndex]?.image ? <img src={draft.shots[playIndex].image} alt={draft.shots[playIndex].title} /> : <div className="empty-preview"><Clapperboard size={40} /><p>为这个镜头添加参考画面</p></div>}<span>{draft.shots[playIndex]?.title}</span></div><div className="preview-controls"><button aria-label={playing ? '暂停序列' : '播放序列'} onClick={() => setPlaying(!playing)}>{playing ? <Pause size={20} /> : <Play size={20} />}</button><span>{formatDuration(elapsed)} / {formatDuration(total)}</span><Slider aria-label="分镜预览进度" value={[elapsed]} min={0} max={Math.max(1, total - 1)} step={1} onValueChange={([value]) => setElapsed(value)} /><small>{playIndex + 1} / {draft.shots.length}</small></div></DialogContent></Dialog>
+  <GenerateCountDialog open={pendingGenerate !== null} cards={pendingGenerate?.ids.length ?? 0} count={pendingGenerate?.count ?? count} quote={pendingQuote ? generationQuoteDetail(pendingQuote) : null} pending={pendingQuoteLoading} blocked={pendingQuoteError} onOpenChange={open => { if (open) return; setPendingGenerate(null); if (!confirming.current) { pendingRef.current = null; xiaopaiGenerateBasis.current = null; } confirming.current = false; }} onConfirm={() => { void confirmGenerate(); }} />
+  {posterCard && <PosterEditor key={`${project.id}:${posterCard.id}`} canDictate={canDictate} typeface={draft.workbook?.typeface} assistantTarget={{ projectId: project.id, cardId: posterCard.id }} assistantSlot={xiaopai.surface} title={posterCard.title} image={posterCard.image} layout={posterCard.layout ?? { width: 1080, height: 1080, background: '#141414', elements: [] }} layouts={posterCard.layouts} onApply={({ layout, layouts }) => patch(posterCard.id, { layout, layouts })} onExport={layout => { void exportPoster(layout); }} exporting={exportingPoster} onClose={() => setPosterEditId(null)} />}
+  {repaintCard?.image && <PosterRepaint image={repaintCard.image} busy={repaintBusy} error={repaintError} status={repaintPhase} onClose={() => { if (!repaintBusy) setRepaintId(null); }} onPaint={submitRepaint} />}
+  <CanvasShortcutPanel open={help} onOpenChange={setHelp} anchorRef={shortcutTrigger} workspaceRef={workspaceRoot} />
+  {workspaceView === 'workflow' && <CanvasFinder open={finderOpen} nodes={graph} onOpenChange={setFinderOpen} onFocus={focusNode} />}
+  <CanvasTutorialDialog open={tutorialOpen} onOpenChange={setTutorialOpen} onAction={(action: CanvasTutorialAction) => {
+   if (action === 'storyboard') { setWorkspaceView('dialogue'); return; }
+   if (action === 'assets') { setWorkspaceView('assets'); return; }
+   setWorkspaceView('workflow');
+   if (action === 'history') setGenerationOpen(true);
+   else if (action === 'characters') setLooksOpen(true);
+   else if (action === 'shortcuts') setHelp(true);
+  }} />
+  <GenerationHistoryDialog open={generationOpen} onOpenChange={setGenerationOpen} project={draft} candidates={candidateGroups} onOpenAsset={asset => { if (asset.canFocus === false || !asset.cardId) { toast.info('这条结果还没挂在画布节点上'); return; } setGenerationOpen(false); focusNode(asset.cardId); }} />
+  <CharacterLookDialog open={looksOpen} onOpenChange={setLooksOpen} project={draft} candidates={candidateGroups} shotId={!canvasStart && selectedMeta.kind === 'shot' ? selectedNode.id : undefined} onFocus={id => { setLooksOpen(false); focusNode(id); }} onCreate={() => { setLooksOpen(false); addCard('character'); }} onUse={id => { if (selectedMeta.kind !== 'shot') return; const linked = shot?.characters?.includes(id); toggleLink('characters', id); toast.success(linked ? '已从当前镜头拿下' : '已放进当前镜头'); }} />
+  {directorOpen && <DirectorConsole overlay launch="latest" onClose={() => setDirectorOpen(false)} onAddReference={onAddReference} />}
+  <SmartEditDialog open={smartEditOpen} shotCount={draft.shots.filter(shot => shot.kind !== 'poster').length} videoCount={draft.shots.filter(shot => shot.kind !== 'poster' && (shot.video || shot.image)).length} selectedTitle={draft.shots.find(shot => shot.id === selectedNode.id && shot.kind !== 'poster')?.title ?? ''} canBatch={batchAdOpenings(draft.shots.map(shot => ({ id: shot.id, prompt: shot.prompt, kind: shot.kind })), draft.shots.find(shot => shot.id === selectedNode.id && shot.kind !== 'poster')?.id ?? draft.shots.find(shot => shot.kind !== 'poster' && shot.prompt.trim())?.id ?? '').filled > 0} batchReason={batchAdOpenings(draft.shots.map(shot => ({ id: shot.id, prompt: shot.prompt, kind: shot.kind })), draft.shots.find(shot => shot.id === selectedNode.id && shot.kind !== 'poster')?.id ?? draft.shots.find(shot => shot.kind !== 'poster' && shot.prompt.trim())?.id ?? '').reason} onOpenChange={setSmartEditOpen} onMode={runSmartEdit} onBatch={writeAdOpenings} />
+  <BoardModuleDialog kind={boardModule} onOpenChange={open => { if (!open) setBoardModule(null); }} onSticker={(id: StudioStickerId) => {
+   const sticker = STUDIO_STICKERS.find(item => item.id === id);
+   if (!sticker) return;
+   const point = boardPoint.current;
+   setBoardModule(null);
+   const current = startedProject();
+   const selectedId = selectedRef.current.at(-1);
+   const selected = current.shots.find(item => item.id === selectedId && item.kind === 'poster' && item.layout);
+   if (selected?.layout) {
+    commit({ ...current, shots: current.shots.map(item => item.id === selected.id ? { ...item, layout: addSticker(selected.layout!, sticker.id, crypto.randomUUID()) } : item), updatedAt: Date.now() });
+    setSelectedIds([selected.id]);
+    return;
+   }
+   addBoard(`表情 ${sticker.label}`, sticker.label, stickerCardLayout(sticker.id, crypto.randomUUID()), point ? { x: Math.round(point.x - shotNodeSize(projectRef.current.ratio).width / 2), y: Math.round(point.y - 20) } : undefined);
+  }} onTypeface={(id: StudioFontId, text: string) => {
+   const face = STUDIO_FONTS.find(item => item.id === id);
+   if (!face) return;
+   const point = boardPoint.current;
+   setBoardModule(null);
+   const sample = text.trim() || face.sample;
+   addBoard(`字体 ${face.label}`, sample, typefaceCardLayout(face.id, crypto.randomUUID(), sample), point ? { x: Math.round(point.x - shotNodeSize(projectRef.current.ratio).width / 2), y: Math.round(point.y - 20) } : undefined, face.id);
+  }} />
+ </main>;
+}

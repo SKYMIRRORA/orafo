@@ -1,0 +1,47 @@
+{
+  "passed": true,
+  "providerCalls": 0,
+  "productAcceptance": false,
+  "sourceSHA256": "9c2e8963c99ddc508a69d12618c854fac326c5516f3d4dafdc088ee1a135ad44",
+  "fixtureSHA256": "dc29288397e49408d1485a94daa9c5f976c970e91d9409dec875f3c453e8f77c",
+  "decodedAudioSHA256": "5944482e8a8ebd5535a3d52686e71f5d7eda7a0cda8a29c3e4ae84e6cb0c4b5a",
+  "decodedAudioSamples": 576000,
+  "allAudioSamplesMatchOriginalUtterancesAndPadding": true,
+  "frameBoundaries": [
+    {
+      "frame": 99,
+      "time": 3.96,
+      "color": "opening"
+    },
+    {
+      "frame": 100,
+      "time": 4,
+      "color": "deleted"
+    },
+    {
+      "frame": 149,
+      "time": 5.96,
+      "color": "deleted"
+    },
+    {
+      "frame": 150,
+      "time": 6,
+      "color": "ending"
+    }
+  ],
+  "actualRGB": [
+    23,
+    75,
+    114,
+    212,
+    139,
+    55,
+    212,
+    139,
+    55,
+    40,
+    108,
+    83
+  ],
+  "transcriptIsAuthoredTestData": true
+}

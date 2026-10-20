@@ -1,0 +1,366 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Aperture, Archive, ArchiveRestore, AudioLines, Bell, BookOpen, Clapperboard, Copy, Film, FolderOpen, Heart, Image as ImageIcon, LogOut, Mail, MoreHorizontal, Plus, Search, Settings2, Upload, X, Zap } from 'lucide-react';
+import { SidebarTrigger } from '@/components/ui/sidebar';
+import { StudioShell, StudioSidebar } from '@/components/studio-sidebar';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Toaster } from '@/components/ui/sonner';
+import { toast } from 'sonner';
+import Workbench, {Choice} from '@/components/workbench';
+import StudioHome from '@/components/studio-home';
+import { referenceIdeas } from '@/lib/reference-design';
+import SkillLibrary from '@/components/skill-library';
+import SkillDetail from '@/components/skill-detail';
+import { useSession } from '@/components/auth-gate';
+import { prepareReferenceImage, REFERENCE_REJECT_MESSAGE } from '@/lib/orafo/images';
+import { createStore, type NewProjectInput, type ProjectStore } from '@/lib/orafo/store';
+import { ModelStatus } from '@/components/model-status';
+import { HooksSettings } from '@/components/hooks-settings';
+import { hookEnablementLabel } from '@/lib/orafo/agent-hooks';
+import { VoiceInput } from '@/components/voice-input';
+import { ComposerMic } from '@/components/canvas/composer-mic';
+import { insertDictationText } from '@/lib/orafo/dictation';
+import { XiaopaiProvider, XiaopaiPersonalSettings, useXiaopaiHost } from '@/components/assistant/xiaopai';
+import { snapshotCandidates, snapshotToProject } from '@/lib/orafo/mapping';
+import { resumeLabel, resumeMarks, type ResumeLabel } from '@/lib/orafo/resume-work';
+import { projectListState } from '@/lib/orafo/project-list-state';
+import { shownError } from '@/lib/orafo/shown-error';
+import { FILM_PLAN_REJECT } from '@/lib/orafo/film';
+import type { CreationStart } from '@/lib/orafo/creation-brief';
+import { fillFilmPlan, filmPlanJobs, isActiveFilmPlanJob, markFilmPlanApplied, recoverFilmPlan, retryFilmPlanAfterConfirmedFailure, repairInvalidFilmPlan, rebuildFilmPlanAfterPreDispatchFailure } from '@/lib/orafo/film-run';
+import { fillLongFilm, isLongFilm, longFilmProgress } from '@/lib/orafo/film-long';
+import { POSTER_PLAN_REJECT } from '@/lib/orafo/poster';
+import { fillPosterPlan } from '@/lib/orafo/poster-run';
+import { getCapabilities, getUsage, listRuns, type Capability, type Usage } from '@/lib/orafo/runtime';
+import PlatformConsole from '@/components/platform-console';
+import PlatformMessages, { useMessageUnread } from '@/components/platform-messages';
+import Council from '@/components/council';
+import KnowledgeLibrary from '@/components/knowledge-library';
+import DirectorConsole from '@/components/director/director-console';
+import { ActivityNotices } from '@/components/activity-notices';
+import { navigateHash } from '@/lib/orafo/community-routing';
+import BillingCenter from '@/components/billing-center';
+import { assetList, composeSkillPrompt, curateProjects, displayTitle, filters, formatDuration, getSkill, ideas, relatedSkills, modeNames, relativeTime, skillFilters, skills, visualStyles, type Asset, type Idea, type Mode, type Project, type Skill } from '@/lib/studio';
+
+type View='home'|'projects'|'explore'|'editor'|'skills'|'skill'|'console'|'knowledge'|'director'|'messages'|'council';
+const viewNames:Record<View,string>={home:'首页',projects:'项目',explore:'灵感',editor:'画布',skills:'技能',skill:'技能',console:'参数台',knowledge:'创作知识库',director:'3D导演台',messages:'消息',council:'智囊团'};
+async function fileFromDataUrl(dataUrl:string,filename:string){
+ const response=await fetch(dataUrl);
+ if(!response.ok)throw new Error('unreadable');
+ const blob=await response.blob();
+ const type=blob.type||'image/png';
+ const ext=type==='image/jpeg'?'jpg':type==='image/gif'?'gif':type==='image/webp'?'webp':type==='image/avif'?'avif':'png';
+ const base=(filename||'参考图').replace(/\.[^.]+$/,'')||'参考图';
+ return new File([blob],`${base}.${ext}`,{type});
+}
+const inspirationIdeas:Idea[]=[...referenceIdeas,...ideas];
+const libraryFilters=[...filters,{id:'mine',name:'我的'}];
+const toolList=[{icon:Clapperboard,title:'故事成片',text:'一句灵感，一段完整故事',tag:'AGENT',color:'orange',mode:'agent'},{icon:ImageIcon,title:'图像创作',text:'让每一帧，都有电影质感',tag:'IMAGE',color:'purple',mode:'image'},{icon:Film,title:'让画面动起来',text:'从静态画面到生动镜头',tag:'VIDEO',color:'blue',mode:'video'},{icon:AudioLines,title:'声音工作室',text:'让声音，为故事注入情绪',tag:'AUDIO',color:'green',mode:'audio'}] as const;
+function ProjectPreview({project}:{project:Project}){
+ const images=[...new Set([project.cover,...project.shots.map(s=>s.image)].filter(Boolean))].slice(0,3);
+ return images.length ? <div className="project-mosaic">{images.map((image,i)=><img key={image} src={image} alt="" style={images.length===1?{gridColumn:'1 / -1'}:images.length===2&&i===1?{gridRow:'span 2'}:undefined}/>)}</div> : null;
+}
+function HomeContent(){
+ const [view,setView]=useState<View>('home');const [mode,setMode]=useState<Mode>('image');const [draftMode,setDraftMode]=useState<Mode>('agent');const [prompt,setPrompt]=useState('');
+ const {session,signOut}=useSession();const storeRef=useRef<ProjectStore|null>(null);const [capabilities,setCapabilities]=useState<Capability[]|undefined>();
+ const [projects,setProjects]=useState<Project[]>([]);const [archived,setArchived]=useState<Project[]>([]);const [activeList,setActiveList]=useState<'loading'|'error'|'ready'>('loading');const [archivedList,setArchivedList]=useState<'loading'|'error'|'ready'>('loading');const [ready,setReady]=useState(false);const [activeId,setActiveId]=useState('');const [resumeLabels,setResumeLabels]=useState<Record<string,ResumeLabel>>({});
+ const resumeVisit=useRef(0);const activeAttempt=useRef(0);const archivedAttempt=useRef(0);
+ const [assets,setAssets]=useState<Asset[]>(assetList);const [newOpen,setNewOpen]=useState(false);const [draftTitle,setDraftTitle]=useState('');const [draftPrompt,setDraftPrompt]=useState('');const draftPromptBox=useRef<HTMLTextAreaElement>(null);const [draftStyle,setDraftStyle]=useState('电影写实');const [draftRatio,setDraftRatio]=useState('16:9');const [draftCover,setDraftCover]=useState('');
+ const [filter,setFilter]=useState('all');const [query,setQuery]=useState('');const [projectFilter,setProjectFilter]=useState('all');const [skillFilter,setSkillFilter]=useState('all');
+ const [detail,setDetail]=useState<Idea|null>(null);const [deleteId,setDeleteId]=useState<string|null>(null);const [renameId,setRenameId]=useState<string|null>(null);const [renameValue,setRenameValue]=useState('');const [info,setInfo]=useState<'guide'|'pro'|'account'|'notifications'|null>(null);const [accountModel,setAccountModel]=useState<{capabilities:Capability[];usage:Usage}|'error'|null>(null);const [settingsPane,setSettingsPane]=useState<'studio'|'hooks'|'personal'>('studio');const [reference,setReference]=useState<Asset|null>(null);
+ const [activeSkillId,setActiveSkillId]=useState<string|null>(null);const [starredSkills,setStarredSkills]=useState<string[]>([]);const [directorPreset,setDirectorPreset]=useState<string|null>(null);const messageUnread=useMessageUnread();
+ const openAssets=()=>{setView('explore');setFilter('mine');setQuery('');navigateHash('assets')};
+ const uploadRef=useRef<HTMLInputElement>(null);const referenceRef=useRef<HTMLInputElement>(null);const projectRef=useRef(projects);projectRef.current=projects;
+ useEffect(()=>{
+  const replace=(p:Project)=>{setProjects(prev=>prev.map(item=>item.id===p.id?p:item));setArchived(prev=>prev.map(item=>item.id===p.id?p:item))};
+  const store=createStore({session,onRemote:replace,onError:message=>toast.error(message)});
+  storeRef.current=store;
+  let navigation=0;
+  const handleHash=()=>{
+   const turn=++navigation;
+   const hash=location.hash.slice(1);
+   if(hash.startsWith('editor/')){const id=hash.slice(7);if(projectRef.current.some(p=>p.id===id)){setActiveId(id);setView('editor')}else if(/^[a-f0-9-]{36}$/i.test(id)){void store.load(id).then(project=>{if(cancelled||turn!==navigation)return;projectRef.current=[project,...projectRef.current.filter(item=>item.id!==id)];setProjects(prev=>[project,...prev.filter(item=>item.id!==id)]);setActiveId(id);setView('editor')}).catch(()=>{if(!cancelled&&turn===navigation){setView('projects');toast.error('项目暂时无法打开，可以重试')}})}else setView('projects')}
+   else if(hash.startsWith('skill/')){const id=hash.slice(6);if(skills.some(s=>s.id===id)){setActiveSkillId(id);setView('skill')}else{setActiveSkillId(null);setView('skills')}}
+   else if(hash==='assets'){setActiveSkillId(null);setView('explore');setFilter('mine')}
+   else if(hash==='examples'){setActiveSkillId(null);setView('explore');setFilter('all')}
+   else if(['home','projects','explore','skills','console','knowledge','director','messages','council'].includes(hash)){setActiveSkillId(null);setView(hash as View)}
+   else setView('home');
+  };
+  window.addEventListener('hashchange',handleHash);window.addEventListener('popstate',handleHash);
+  const flush=()=>store.flushNow();window.addEventListener('pagehide',flush);
+  let cancelled=false;
+  (async()=>{
+   const attempt=++activeAttempt.current;
+   const opening=location.hash.match(/^#editor\/([a-f0-9-]{36})$/i)?.[1];
+   try{
+    if(opening){try{const project=await store.load(opening);if(cancelled)return;projectRef.current=[project];setProjects([project]);setReady(true);handleHash()}catch{if(!cancelled)toast.error('项目暂时无法打开，可以重试')}}
+    const list=await store.list('active',opening?[opening]:[]);if(cancelled||attempt!==activeAttempt.current)return;
+    const current=new Map(projectRef.current.map(project=>[project.id,project]));
+    const merged=curateProjects([...current.values(),...list.filter(project=>!current.has(project.id))]);
+    projectRef.current=merged;setProjects(merged);setActiveList('ready');
+   }
+   catch(error){if(!cancelled&&attempt===activeAttempt.current){setActiveList('error');const failed=projectListState({phase:'error',count:0,query:'',message:error instanceof Error?error.message:undefined});if(failed)toast.error(failed.title)}}
+   finally{if(!cancelled){setReady(true);handleHash()}}
+  })();
+  return()=>{cancelled=true;window.removeEventListener('hashchange',handleHash);window.removeEventListener('popstate',handleHash);window.removeEventListener('pagehide',flush);void store.flushAll().finally(()=>store.dispose())};
+ },[]);
+ useEffect(()=>{storeRef.current?.resumeAll()},[session]);
+ useEffect(()=>{
+  let cancelled=false;
+  const load=()=>{getCapabilities().then(list=>{if(!cancelled)setCapabilities(list)}).catch(()=>undefined)};
+  load();
+  window.addEventListener('focus',load);
+  return()=>{cancelled=true;window.removeEventListener('focus',load)};
+ },[session.user.id]);
+ useEffect(()=>{
+  if(info!=='account')return;
+  let cancelled=false;
+  setAccountModel(null);
+  Promise.all([getCapabilities(),getUsage()]).then(([capabilities,usage])=>{if(!cancelled)setAccountModel({capabilities,usage})},()=>{if(!cancelled)setAccountModel('error')});
+  return()=>{cancelled=true};
+ },[info]);
+ useEffect(()=>{if(projectFilter!=='archived'||!storeRef.current)return;const store=storeRef.current;const attempt=++archivedAttempt.current;setArchivedList('loading');void store.list('archived').then(list=>{if(attempt!==archivedAttempt.current)return;setArchived(list);setArchivedList('ready')}).catch(error=>{if(attempt!==archivedAttempt.current)return;setArchivedList('error');const failed=projectListState({phase:'error',count:0,query:'',message:error instanceof Error?error.message:undefined});if(failed)toast.error(failed.title)});return()=>{archivedAttempt.current+=1}},[projectFilter]);
+ useEffect(()=>{try{const raw=localStorage.getItem('orafo.skills.starred');if(!raw)return;const parsed=JSON.parse(raw);if(Array.isArray(parsed)&&parsed.every(item=>typeof item==='string'))setStarredSkills(parsed.filter(id=>skills.some(skill=>skill.id===id)))}catch{}},[]);
+ useEffect(()=>{if(!ready)return;try{localStorage.setItem('orafo.skills.starred',JSON.stringify(starredSkills))}catch{}},[starredSkills,ready]);
+ useEffect(()=>{
+  if(!ready||view!=='home')return;
+  const store=storeRef.current;if(!store)return;
+  const visit=++resumeVisit.current;
+  const pending=projectRef.current.flatMap(project=>{
+   const snapshot=store.snapshot(project.id);
+   const branchId=snapshot?.project.branchId;
+   if(!snapshot||!branchId)return [];
+   return [{project,snapshot,branchId}];
+  });
+  if(pending.length)void (async()=>{
+   const settled=await Promise.all(pending.map(async({project,snapshot,branchId})=>{
+    try{
+     const runs=await listRuns(project.id,branchId);
+     return {id:project.id,ok:true as const,label:resumeLabel({runs,candidates:Object.values(snapshotCandidates(snapshot)).flat(),cards:[project.script,...project.characters,...project.scenes,...project.shots].map(card=>card.id),...resumeMarks(project.id,localStorage)})};
+    }catch{return {id:project.id,ok:false as const}}
+   }));
+   if(visit!==resumeVisit.current)return;
+   setResumeLabels(prev=>{
+    if(visit!==resumeVisit.current)return prev;
+    const next={...prev};let changed=false;
+    for(const item of settled){
+     if(!item.ok)continue;
+     if(item.label){if(next[item.id]!==item.label){next[item.id]=item.label;changed=true}}
+     else if(next[item.id]){delete next[item.id];changed=true}
+    }
+    return changed?next:prev;
+   });
+  })();
+  return()=>{resumeVisit.current+=1};
+ },[ready,view]);
+ const navigate=(next:View)=>{setView(next);setQuery('');if(next!=='editor'&&next!=='skill'){setActiveSkillId(null);history.pushState(null,'',`#${next}`);window.scrollTo({top:0,behavior:'smooth'})}};
+ const startNew=(nextMode:Mode=mode,idea?:Idea)=>{setDraftMode(nextMode);setDraftTitle(idea?.title||'');setDraftPrompt(idea?.prompt||prompt);setDraftStyle(idea?.category==='anime'?'手绘动画':idea?.category==='fantasy'?'超现实':idea?.category==='ad'?'商业广告':'电影写实');setDraftRatio('16:9');setDraftCover(idea?.image||reference?.image||'');setNewOpen(true)};
+ const openCreated=useCallback((p:Project,message:string)=>{setProjects(prev=>[p,...prev.filter(item=>item.id!==p.id)]);setActiveId(p.id);setView('editor');history.pushState(null,'',`#editor/${p.id}`);toast.success(message)},[]);
+ const commitNew=useCallback(async(input:NewProjectInput, notice?: string, prepare?: (project: Project) => Project, planning: 'automatic' | 'manual' = 'automatic')=>{
+  const store=storeRef.current;if(!store)return undefined;
+  const attached=input.cover?.startsWith('data:')?input.cover:'';
+  const creating=attached?{...input,cover:''}:input;
+  const pending=toast.loading(creating.blank?'正在打开画布…':'正在创建项目…');
+  try{
+   const p=await store.create(creating);
+   if(attached){
+    let prepared:File|null=null;
+    try{prepared=await prepareReferenceImage(await fileFromDataUrl(attached,reference?.image===attached?reference.name:'参考图'))}
+    catch{toast.error(REFERENCE_REJECT_MESSAGE)}
+    if(prepared){
+     try{
+      await store.addReference(p.id,prepared);
+      toast.success('参考图已更新');
+     }catch{
+      toast.error('参考图没有更新，可以重试');
+     }
+    }
+   }
+   openCreated(p,notice||(creating.blank?'已打开':'已创建'));setNewOpen(false);setPrompt('');setReference(null);toast.dismiss(pending);
+   const mergeScript=(live:Project|undefined,incoming:Project)=>!live||(live.script.prompt?.length??0)<=(incoming.script.prompt?.length??0)?incoming:{...incoming,script:{...incoming.script,prompt:live.script.prompt,messages:live.script.messages??incoming.script.messages,scriptStudio:live.script.scriptStudio??incoming.script.scriptStudio}};
+   const adopt=async(incoming:Project)=>{const saved=mergeScript(projectRef.current.find(item=>item.id===incoming.id),incoming);projectRef.current=[saved,...projectRef.current.filter(item=>item.id!==saved.id)];setProjects(prev=>[saved,...prev.filter(item=>item.id!==saved.id)]);current=saved;store.update(saved);await store.flushAll()};
+   let current=p;
+   if(prepare){current=prepare(p);setProjects(prev=>prev.map(item=>item.id===current.id?current:item));projectRef.current=projectRef.current.map(item=>item.id===current.id?current:item);store.update(current)}
+   if(planning==='manual')return current;
+   try{
+    const outcome=await fillPosterPlan({project:p,branchId:store.snapshot(p.id)?.project.branchId??'',latest:()=>projectRef.current.find(item=>item.id===p.id)??p});
+    if(outcome.notice)toast(outcome.notice);
+    if(outcome.wrote)await adopt(outcome.project);
+   }catch{toast(POSTER_PLAN_REJECT)}
+   try{
+    const branchId=store.snapshot(p.id)?.project.branchId??'';
+    if(isLongFilm(current)&&!creating.remake){
+     const film=await fillLongFilm({project:current,branchId,latest:()=>projectRef.current.find(item=>item.id===p.id)??current,journal:{session},persist:adopt,onSegment:count=>toast.message(`十分钟分镜已保存 ${count}/10 段`)});
+     if(film.notice)toast(film.notice);
+    }else{
+     const film=await fillFilmPlan({project:current,branchId,latest:()=>projectRef.current.find(item=>item.id===p.id)??current,remake:!!creating.remake,journal:{session}});
+     if(film.notice)toast(film.notice);
+     if(film.wrote)await adopt(film.project);
+     if(film.runId&&film.job?.state==='ready'&&!film.notice&&!film.conflicts?.length)markFilmPlanApplied({session,projectId:p.id,branchId},film.runId);
+    }
+   }catch{toast(FILM_PLAN_REJECT)}
+   return current;
+  }
+  catch(error){toast.error(shownError(error,'创建失败，可以再试一次'));return undefined}
+  finally{toast.dismiss(pending)}
+ },[openCreated,reference,session]);
+ const importProject=async(imported:Project)=>{const store=storeRef.current;if(!store)return;try{openCreated(await store.importProject(imported),'已导入项目')}catch(error){toast.error(shownError(error,'导入失败，可以再试一次'))}};
+ const duplicate=async(p:Project)=>{const store=storeRef.current;if(!store)return;try{const copy=await store.duplicate(p.id);setProjects(prev=>[copy,...prev]);toast.success('已创建项目副本')}catch(error){toast.error(shownError(error,'复制失败，可以再试一次'))}};
+ const setProjectArchived=async(id:string,value:boolean)=>{const store=storeRef.current;if(!store)return false;try{await store.setArchived(id,value);if(value){setProjects(prev=>prev.filter(p=>p.id!==id));if(view==='editor'&&activeId===id)navigate('projects');toast.success('项目已移到已归档，可随时恢复')}else{setArchived(prev=>prev.filter(p=>p.id!==id));const restored=await store.load(id);setProjects(prev=>curateProjects([restored,...prev.filter(p=>p.id!==id)]));toast.success('项目已恢复')}return true}catch(error){toast.error(shownError(error,'操作失败，可以再试一次'));return false}};
+ useEffect(()=>{type Tool={name:string;title:string;description:string;inputSchema:object;annotations:{readOnlyHint:boolean};execute:(input:unknown)=>unknown};const context=(document as Document&{modelContext?:{registerTool:(tool:Tool,options:{signal:AbortSignal})=>void|Promise<void>}}).modelContext;if(!context?.registerTool)return;const lifecycle=new AbortController();const register=(tool:Tool)=>{try{Promise.resolve(context.registerTool(tool,{signal:lifecycle.signal})).catch(()=>{})}catch{}};
+ register({name:'list_local_projects',title:'查看本机创作项目',description:'读取本机工作室里的 ORAFO 项目摘要。',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true},execute:()=>projectRef.current.map(p=>({id:p.id,title:p.title,kind:p.kind,shots:p.shots.length}))});
+ register({name:'create_local_project',title:'创建本机创作项目',description:'在本机工作室创建一个项目并打开画布，不调用生成服务。',inputSchema:{type:'object',properties:{title:{type:'string',minLength:1,maxLength:60},prompt:{type:'string',maxLength:4000},kind:{type:'string',enum:['agent','video','image','audio']}},required:['title','prompt','kind'],additionalProperties:false},annotations:{readOnlyHint:false},execute:async input=>{if(!input||typeof input!=='object')throw Error('需要项目参数');const p=input as Record<string,unknown>;if(typeof p.title!=='string'||!p.title.trim()||p.title.length>60||typeof p.prompt!=='string'||p.prompt.length>4000||typeof p.kind!=='string'||!Object.keys(modeNames).includes(p.kind))throw Error('项目参数无效');const created=await commitNew({title:p.title,prompt:p.prompt,kind:p.kind as Mode,style:'电影写实',ratio:'16:9'});if(!created)throw Error('项目创建失败');return{id:created.id,title:created.title,status:'created',view:'editor'}}});return()=>lifecycle.abort()},[commitNew]);
+ const updateProject=(p:Project)=>{projectRef.current=projectRef.current.map(item=>item.id===p.id?p:item);setProjects(prev=>prev.map(item=>item.id===p.id?p:item));storeRef.current?.update(p)};
+ const recoverOriginalFilmPlan=async(projectId:string)=>{
+  const store=storeRef.current;if(!store)throw new Error('项目尚未就绪');
+  await store.flushAll();
+  const branchId=store.snapshot(projectId)?.project.branchId;
+  const current=projectRef.current.find(item=>item.id===projectId);
+  if(!current||!branchId)throw new Error('原项目或分支尚未就绪');
+  if(isLongFilm(current)){const outcome=await fillLongFilm({project:current,branchId,journal:{session},recoveryOnly:true,latest:()=>projectRef.current.find(item=>item.id===projectId)??current,persist:async incoming=>{updateProject(incoming);await store.flushAll();await store.refresh(projectId)}});return outcome.notice||'原分段已核对并保存，没有提交新的分段。'}
+  const jobs=filmPlanJobs({session,projectId,branchId}).filter(isActiveFilmPlanJob);
+  if(!jobs.length)return '没有待恢复的原文字方案；未重新生成。';
+  const notices:string[]=[];
+  for(const job of jobs){
+   const outcome=await recoverFilmPlan({session,job,project:current,branchId,latest:()=>projectRef.current.find(item=>item.id===projectId)??current});
+   if(outcome.wrote||(outcome.runId&&outcome.job?.state==='ready'&&!outcome.notice&&!outcome.conflicts?.length)){updateProject(outcome.project);await store.flushAll();await store.refresh(projectId)}
+   if(outcome.runId&&outcome.job?.state==='ready'&&!outcome.notice&&!outcome.conflicts?.length){markFilmPlanApplied({session,projectId,branchId},outcome.runId);notices.push('原文字方案已核对并保存。')}
+   else notices.push(outcome.notice||'原方案仍需核对，未重新生成。');
+  }
+  return notices.join(' ');
+ };
+ const continueLongFilmPlan=async(projectId:string)=>{
+  const store=storeRef.current;if(!store)throw new Error('项目尚未就绪');
+  await store.flushAll();
+  const branchId=store.snapshot(projectId)?.project.branchId;
+  const current=projectRef.current.find(item=>item.id===projectId);
+  if(!current||!branchId||!isLongFilm(current))throw new Error('十分钟原作品尚未就绪');
+  const outcome=await fillLongFilm({project:current,branchId,journal:{session},latest:()=>projectRef.current.find(item=>item.id===projectId)??current,persist:async incoming=>{updateProject(incoming);await store.flushAll();await store.refresh(projectId)},onSegment:count=>toast.message(`十分钟分镜已保存 ${count}/10 段`)});
+  return outcome.notice||'十段分镜已保存，可逐段制作和重做。';
+ };
+ const retryOriginalFilmPlan=async(projectId:string)=>{
+  const store=storeRef.current;if(!store)throw new Error('项目尚未就绪');
+  await store.flushAll();
+  const branchId=store.snapshot(projectId)?.project.branchId;
+  const current=projectRef.current.find(item=>item.id===projectId);
+  if(!current||!branchId)throw new Error('原项目或分支尚未就绪');
+  const job=filmPlanJobs({session,projectId,branchId}).find(job=>isActiveFilmPlanJob(job)&&job.state==='rejected'&&job.failure?.code==='OUTPUT_INCOMPLETE'&&job.failure.finishReason==='length');
+  if(!job)throw new Error('尚未核实原文字方案截断失败，请先核对原任务。');
+  if(isLongFilm(current))longFilmProgress(current,filmPlanJobs({session,projectId,branchId}));
+  const outcome=await retryFilmPlanAfterConfirmedFailure({session,project:current,branchId,range:job.range,failedRunId:job.runId,confirmNewPlan:true,latest:()=>projectRef.current.find(item=>item.id===projectId)??current});
+  if(outcome.wrote||(outcome.runId&&outcome.job?.state==='ready'&&!outcome.notice&&!outcome.conflicts?.length)){updateProject(outcome.project);await store.flushAll();await store.refresh(projectId)}
+  if(outcome.runId&&outcome.job?.state==='ready'&&!outcome.notice&&!outcome.conflicts?.length){markFilmPlanApplied({session,projectId,branchId},outcome.runId);return '新的文字方案已生成并保存，原失败记录保留。'}
+  return outcome.notice||'新文字方案已保留原任务身份，请核对原运行。';
+ };
+ const repairOriginalFilmPlan=async(projectId:string)=>{
+  const store=storeRef.current;if(!store)throw new Error('项目尚未就绪');
+  await store.flushAll();
+  const branchId=store.snapshot(projectId)?.project.branchId;
+  const current=projectRef.current.find(item=>item.id===projectId);
+  if(!current||!branchId)throw new Error('原项目或分支尚未就绪');
+  const jobs=filmPlanJobs({session,projectId,branchId});
+  const job=jobs.find(job=>isActiveFilmPlanJob(job)&&!job.failure);
+  if(!job)throw new Error('没有可核对的原文字输出');
+  if(isLongFilm(current))longFilmProgress(current,jobs);
+  const outcome=await repairInvalidFilmPlan({session,project:current,branchId,range:job.range,originalRunId:job.runId,confirmNewPlan:true,latest:()=>projectRef.current.find(item=>item.id===projectId)??current});
+  if(outcome.wrote||(outcome.runId&&outcome.job?.state==='ready'&&!outcome.notice&&!outcome.conflicts?.length)){updateProject(outcome.project);await store.flushAll();await store.refresh(projectId)}
+  if(outcome.runId&&outcome.job?.state==='ready'&&!outcome.notice&&!outcome.conflicts?.length){markFilmPlanApplied({session,projectId,branchId},outcome.runId);return '修复方案已保存，原文字输出和用量记录保留。'}
+  return outcome.notice||'修复方案已保留原任务身份，请核对原运行。';
+ };
+ const rebuildOriginalFilmPlan=async(projectId:string)=>{
+  const store=storeRef.current;if(!store)throw new Error('项目尚未就绪');
+  await store.flushAll();
+  const branchId=store.snapshot(projectId)?.project.branchId;
+  const current=projectRef.current.find(item=>item.id===projectId);
+  if(!current||!branchId)throw new Error('原项目或分支尚未就绪');
+  const jobs=filmPlanJobs({session,projectId,branchId});
+  const job=jobs.find(isActiveFilmPlanJob);
+  if(!job)throw new Error('没有可核对的原文字任务');
+  if(isLongFilm(current))longFilmProgress(current,jobs);
+  const outcome=await rebuildFilmPlanAfterPreDispatchFailure({session,project:current,branchId,range:job.range,originalRunId:job.runId,confirmNewPlan:true,latest:()=>projectRef.current.find(item=>item.id===projectId)??current});
+  if(outcome.wrote||(outcome.runId&&outcome.job?.state==='ready'&&!outcome.notice&&!outcome.conflicts?.length)){updateProject(outcome.project);await store.flushAll();await store.refresh(projectId)}
+  if(outcome.runId&&outcome.job?.state==='ready'&&!outcome.notice&&!outcome.conflicts?.length){markFilmPlanApplied({session,projectId,branchId},outcome.runId);return '文字方案已保存，原派发前失败记录保留。'}
+  return outcome.notice||'新候选已保留原任务身份，请核对原运行。';
+ };
+ const beginCreation=async(brief:CreationStart)=>{
+  if(brief.hold)return;
+  const studioNow=brief.mode!=='general'||!!brief.task||!!brief.scriptInstruction||!!brief.paintFirst;
+  const created=await commitNew({title:brief.title,prompt:brief.prompt,kind:brief.kind,style:brief.style,ratio:brief.ratio,...(brief.cover?{cover:brief.cover}:{}),...(brief.kind==='image'&&brief.count?{count:brief.count}:{}),...((brief.kind==='video'||brief.kind==='agent')&&brief.duration?{duration:brief.duration}:{})},brief.notice,studioNow?project=>({...project,script:{...project.script,scriptStudio:{mode:brief.mode,section:'outline',issues:[],...(brief.task?{task:brief.task}:{}),...(brief.scriptInstruction?{pendingInstruction:brief.scriptInstruction,reveal:true}:{}),...(brief.paintFirst?{paintFirst:true}:{})}}}):undefined);
+  if(!created)return;
+  setMode(brief.kind);
+ };
+ const openProject=(p:Project)=>{setActiveId(p.id);setView('editor');history.pushState(null,'',`#editor/${p.id}`);window.scrollTo(0,0)};
+ const openSkill=(skill:Skill)=>{
+  setActiveSkillId(skill.id);
+  setView('skill');
+  const next=`#skill/${skill.id}`;
+  if(location.hash!==next){
+   const url=new URL(location.href);
+   url.hash=`skill/${skill.id}`;
+   history.pushState(history.state,'',url);
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+ };
+ const toggleSkillStar=(id:string)=>{setStarredSkills(prev=>prev.includes(id)?prev.filter(item=>item!==id):[...prev,id]);toast.success(starredSkills.includes(id)?'已取消收藏':'已收藏技能')};
+ const useSkill=async(skill:Skill,idea:string)=>{try{return await commitNew({title:(idea.trim()||skill.name).slice(0,18),prompt:composeSkillPrompt(skill,idea),kind:skill.kind,style:skill.style,ratio:skill.ratio,cover:reference?.image,remake:!!skill.remake},'已带入技能，可在画布中继续创作',undefined,'manual')}catch{toast.error('创作要求过长，请精简后再使用');return undefined}};
+ const toggleFavorite=(p:Project)=>{updateProject({...p,favorite:!p.favorite});toast.success(p.favorite?'已取消收藏':'已收藏项目')};
+ const active=projects.find(p=>p.id===activeId);
+ useXiaopaiHost({page:view==='console'||view==='knowledge'||view==='director'||view==='messages'||view==='council'?'home':view,namespace:`${session.workspace.id}:${session.user.id}`,projects,homeDraft:prompt,capabilities,navigate:next=>{if(next==='settings'){setAccountModel(null);setInfo('account')}else navigate(next)},openProject:id=>{const found=projectRef.current.find(p=>p.id===id);if(found)openProject(found)},prepareDraft:setPrompt});
+ const activeSkill=activeSkillId?getSkill(activeSkillId):null;
+ const visibleIdeas=filter==='mine'?[]:inspirationIdeas.filter(i=>(filter==='all'||i.category===filter)&&`${i.title}${i.label}${i.prompt}`.toLowerCase().includes(query.toLowerCase()));
+ const visibleProjects=(projectFilter==='archived'?archived:projects).filter(p=>(projectFilter==='all'||projectFilter==='archived'||(projectFilter==='starred'?p.favorite:p.kind===projectFilter))&&`${p.title} ${displayTitle(p.title)}`.toLowerCase().includes(query.toLowerCase())).sort((a,b)=>b.updatedAt-a.updatedAt);
+ const projectEmpty=projectListState({phase:projectFilter==='archived'?archivedList:activeList,count:visibleProjects.length,query});
+ function retryProjectList(){const store=storeRef.current;if(!store)return;const note=(error:unknown)=>{const failed=projectListState({phase:'error',count:0,query:'',message:error instanceof Error?error.message:undefined});if(failed)toast.error(failed.title)};if(projectFilter==='archived'){const attempt=++archivedAttempt.current;setArchivedList('loading');void store.list('archived').then(list=>{if(attempt!==archivedAttempt.current)return;setArchived(list);setArchivedList('ready')}).catch(error=>{if(attempt!==archivedAttempt.current)return;setArchivedList('error');note(error)});return}const attempt=++activeAttempt.current;setActiveList('loading');void store.list('active').then(list=>{if(attempt!==activeAttempt.current)return;const current=new Map(projectRef.current.map(project=>[project.id,project]));const merged=curateProjects([...current.values(),...list.filter(project=>!current.has(project.id))]);projectRef.current=merged;setProjects(merged);setActiveList('ready')}).catch(error=>{if(attempt!==activeAttempt.current)return;setActiveList('error');note(error)})}
+ function applyProjectEmpty(action?:string){if(action==='再试一次'){retryProjectList();return}if(action==='清除搜索'){setQuery('');return}startNew('agent')}
+ const resumeRank:Record<ResumeLabel,number>={'生成中':0,'失败':1,'待选':2};
+ const unfinished=projects.flatMap(project=>{const label=resumeLabels[project.id];return label?[{project,label}]:[]}).sort((a,b)=>resumeRank[a.label]-resumeRank[b.label]||b.project.updatedAt-a.project.updatedAt);
+ const visibleUploads=filter==='mine'?assets.filter(a=>a.uploaded&&a.name.toLowerCase().includes(query.toLowerCase())):[];
+ async function upload(file:File|undefined,asReference=false){if(!file)return;if(!['image/jpeg','image/png','image/webp','image/avif'].includes(file.type)){toast.error('请选择 JPG、PNG、WebP 或 AVIF 图片');return}if(file.size>2*1024*1024){toast.error('当前预览支持 2 MB 以内的图片');return}try{const image=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result as string);reader.onerror=reject;reader.readAsDataURL(file)});await new Promise<void>((resolve,reject)=>{const check=new window.Image();check.onload=()=>resolve();check.onerror=reject;check.src=image});const a:Asset={id:crypto.randomUUID(),name:file.name,image,category:'上传',uploaded:true};setAssets(prev=>[a,...prev]);if(asReference){setReference(a);setDraftCover(image)}else openAssets();toast.success(asReference?'参考图已添加':'素材已导入当前会话')}catch{toast.error('无法读取图片，请选择有效的图片文件')}}
+ function ProjectCard({project:p}:{project:Project}){const title=displayTitle(p.title);const mark=title==='未命名项目'?'':(title.match(/[\p{L}\p{N}]/u)||[])[0]||'';const KindIcon=p.kind==='image'?ImageIcon:p.kind==='audio'?AudioLines:p.kind==='video'?Film:Clapperboard;return <article className="project-card" data-kind={p.kind}><button className="project-open" onClick={()=>openProject(p)}><div className="project-art" style={{backgroundImage:p.cover?`url("${p.cover}")`:undefined}}><ProjectPreview project={p}/>{!(p.cover||p.shots.some(s=>s.image))&&<span className="text-cover">{p.prompt&&p.prompt!==title?<em>{p.prompt}</em>:mark?<b aria-hidden="true">{mark}</b>:null}</span>}<span className="project-type"><KindIcon size={12}/>{modeNames[p.kind]}</span>{p.favorite&&<Heart className="project-favorite" size={15} fill="currentColor"/>}<span className="duration">{formatDuration(p.shots.reduce((n,s)=>n+s.duration,0))}</span></div><div className="project-info"><div><h3>{title}</h3><p>{p.shots.filter(s=>s.image).length} 个画面 · {relativeTime(p.updatedAt)}</p></div></div></button><DropdownMenu><DropdownMenuTrigger asChild><button className="project-menu" aria-label={`${p.title}的项目操作`}><MoreHorizontal size={18}/></button></DropdownMenuTrigger><DropdownMenuContent align="end">{projectFilter==='archived'?<DropdownMenuItem onSelect={()=>{void setProjectArchived(p.id,false)}}><ArchiveRestore/>恢复项目</DropdownMenuItem>:<><DropdownMenuItem onSelect={()=>toggleFavorite(p)}><Heart/>{p.favorite?'取消收藏':'收藏项目'}</DropdownMenuItem><DropdownMenuItem onSelect={()=>{setRenameId(p.id);setRenameValue(p.title)}}><Settings2/>重命名</DropdownMenuItem><DropdownMenuItem onSelect={()=>{void duplicate(p)}}><Copy/>创建副本</DropdownMenuItem><DropdownMenuItem variant="destructive" onSelect={()=>setDeleteId(p.id)}><Archive/>归档项目</DropdownMenuItem></>}</DropdownMenuContent></DropdownMenu></article>}
+ function BlankProject(){return <button className="blank-project" onClick={()=>startNew('agent')}><span className="blank-project-art"><Plus size={18}/></span><span className="blank-project-label"><strong>新建项目</strong><small>从空白画布开始</small></span></button>}
+ function IdeaCard({idea}:{idea:Idea}){return <button className="inspiration-card" onClick={()=>setDetail(idea)}><span className="inspiration-art" style={{backgroundImage:`url("${idea.image}")`}}><span className="inspiration-kind">{idea.label}</span></span><h3>{idea.title}</h3><span className="inspiration-credit"><span className="creator-initial">O</span>{idea.author}<small>创意示例</small></span></button>}
+ function SearchInput(){return <div className="search-field"><Search size={15}/><input aria-label="搜索" placeholder={view==='projects'?'搜索项目':view==='skills'?'搜索技能':'搜索灵感'} value={query} onChange={e=>setQuery(e.target.value)}/>{query&&<button aria-label="清除搜索" onClick={()=>setQuery('')}><X size={13}/></button>}</div>}
+ return <StudioShell className={`app-shell${view==='editor'?' is-editor':''}${view==='home'?' is-home':''}${view==='director'?' is-director':''}${view==='projects'||view==='explore'||view==='skills'||view==='skill'||view==='console'||view==='knowledge'||view==='messages'||view==='council'?' is-library':''}`}><Toaster theme="dark" position="bottom-center" closeButton/><VoiceInput available={!!capabilities?.some(item => item.id === 'audio.dictate' && item.available)} />
+ <StudioSidebar owner={session.role==='owner'} view={view} unreadMessages={messageUnread} onNavigate={next=>{navigate(next);if(next==='explore')setFilter('all')}} onNew={()=>startNew('agent')} onHelp={()=>setInfo('guide')} onAccount={()=>{setAccountModel(null);setInfo('account')}} onAssets={openAssets} assetView={view==='explore'&&filter==='mine'} workspaceName={session.workspace.name} onCanvas={()=>{void commitNew({title:'未命名项目',prompt:'',kind:'image',style:'电影写实',ratio:'16:9',blank:true})}}/>
+ <div className="app-main"><header className="topbar"><div className="topbar-start"><SidebarTrigger className="mobile-trigger"/>{view==='home'&&<span className="home-breadcrumb"><Aperture size={16}/><i/>创作空间</span>}{view!=='home'&&<strong>{view==='explore'&&filter==='mine'?'素材':view==='skill'&&activeSkill?activeSkill.name:viewNames[view]}</strong>}</div><div className="topbar-tools">{view==='projects'&&<Tabs value={projectFilter} onValueChange={value=>{setProjectFilter(value);if(value==='archived')setArchivedList('loading')}}><TabsList className="filter-tabs"><TabsTrigger value="all">全部</TabsTrigger><TabsTrigger value="starred">收藏</TabsTrigger><TabsTrigger value="agent">故事</TabsTrigger><TabsTrigger value="image">图像</TabsTrigger><TabsTrigger value="video">视频</TabsTrigger><TabsTrigger value="audio">声音</TabsTrigger><TabsTrigger value="archived">已归档</TabsTrigger></TabsList></Tabs>}{view==='explore'&&filter!=='mine'&&<Tabs value={filter} onValueChange={setFilter}><TabsList className="filter-tabs">{libraryFilters.map(f=><TabsTrigger key={f.id} value={f.id}>{f.name}</TabsTrigger>)}</TabsList></Tabs>}{view==='skills'&&<Tabs value={skillFilter} onValueChange={setSkillFilter}><TabsList className="filter-tabs">{skillFilters.map(f=><TabsTrigger key={f.id} value={f.id}>{f.name}</TabsTrigger>)}</TabsList></Tabs>}{(view==='projects'||view==='explore'||view==='skills')&&SearchInput()}</div><div className="top-actions"><button type="button" className="message-entry" aria-label={messageUnread?`消息，${messageUnread} 条未读`:'消息'} onClick={()=>navigate('messages')}><Mail size={16}/>{messageUnread>0&&<i/>}</button><BillingCenter key={session.workspace.id} owner={session.role==='owner'} profile={{session,onSettings:()=>{setAccountModel(null);setInfo('account')},onAssets:openAssets,onNotifications:()=>setInfo('notifications'),onMessages:()=>navigate('messages'),messageUnread,onHelp:()=>setInfo('guide'),onSignOut:async()=>{await storeRef.current?.flushAll();await signOut()}}}/>{view==='projects'&&<button className="primary-button" onClick={()=>startNew('agent')}><Plus size={15}/>新建</button>}{view==='explore'&&<button className="primary-button" onClick={()=>uploadRef.current?.click()}><Upload size={15}/>上传</button>}</div></header>
+ {view==='editor'&&active?<Workbench key={active.id} project={active} onUpdate={updateProject} onBack={()=>navigate('projects')} onHome={()=>navigate('home')} onCreateProject={()=>startNew('agent')} onDeleteProject={()=>active&&setDeleteId(active.id)} assets={assets} onAddAsset={a=>setAssets(prev=>[a,...prev])} onSkills={()=>navigate('skills')} onImport={imported=>{void importProject(imported)}} onSave={async()=>{const store=storeRef.current;if(!store)throw new Error("save");return store.save(active.id)}} onEnsureCard={cardId=>{const store=storeRef.current;if(!store)return Promise.reject(new Error('save'));return store.ensureCard(active.id,cardId)}} production={storeRef.current?.production(active.id)} capabilities={capabilities} onNewWork={beginCreation} onUpload={(cardId,file)=>{const store=storeRef.current;if(!store)return Promise.reject(new Error('upload'));return store.uploadToCard(active.id,cardId,file)}} onAddReference={file=>{const store=storeRef.current;if(!store)return Promise.reject(new Error('reference'));return store.addReference(active.id,file)}} onRemoveReference={entityId=>{const store=storeRef.current;if(!store)return Promise.reject(new Error('reference'));return store.removeReference(active.id,entityId)}} onUploadMask={(sourceAssetId,file)=>{const store=storeRef.current;if(!store)return Promise.reject(new Error('upload'));return store.uploadMask(active.id,sourceAssetId,file)}} branchId={storeRef.current?.snapshot(active.id)?.project.branchId ?? ''} onRecoverFilmPlan={()=>recoverOriginalFilmPlan(active.id)} onRetryFilmPlan={()=>retryOriginalFilmPlan(active.id)} onContinueFilmPlan={()=>continueLongFilmPlan(active.id)} onRepairFilmPlan={()=>repairOriginalFilmPlan(active.id)} onRebuildFilmPlan={()=>rebuildOriginalFilmPlan(active.id)} onRefresh={()=>{const store=storeRef.current;return store?store.refresh(active.id):Promise.resolve()}} onReviewFilmImage={(takeId,decision,issues)=>{const store=storeRef.current;if(!store)return Promise.reject(new Error('review'));return store.reviewFilmImage(active.id,takeId,decision,issues)}} onAdoptSpeech={(shotId,takeId)=>{const store=storeRef.current;if(!store)return Promise.reject(new Error('speech'));return store.adoptSpeech(active.id,shotId,takeId)}} onEditCaption={(shotId,next)=>{const store=storeRef.current;if(!store)return Promise.reject(new Error('caption'));return store.editCaption(active.id,shotId,next)}} onStillFrame={(shotId,caps)=>{const store=storeRef.current;if(!store)return Promise.reject(new Error('still'));return store.stillFrame(active.id,shotId,caps)}} onAssembleFilm={()=>{const store=storeRef.current;if(!store)return Promise.reject(new Error('timeline'));return store.assembleFilm(active.id)}} onEditFilm={commands=>{const store=storeRef.current;if(!store)return Promise.reject(new Error('timeline'));return store.editFilm(active.id,commands)}}/>:<main className="dashboard">
+ {view==='council'&&<Council key={`${session.workspace.id}:${session.user.id}`} owner={session.role==='owner'} namespace={`${session.workspace.id}:${session.user.id}`}/>}
+ {view==='knowledge'&&<KnowledgeLibrary key={`${session.workspace.id}:${session.user.id}`} namespace={`${session.workspace.id}:${session.user.id}`} onCreate={beginCreation} canManage={session.role==='owner'||session.role==='editor'}/>}
+ {view==='messages'&&<PlatformMessages owner={session.role==='owner'} onOpen={action=>{if(action==='membership'){window.dispatchEvent(new Event('orafo:open-membership'));return}if(action==='home'||action==='projects'||action==='skills'||action==='knowledge'||action==='explore'||action==='director'||action==='console')navigate(action)}}/>}
+ {view==='console'&&<PlatformConsole onOpenProject={id=>{const found=projectRef.current.find(p=>p.id===id);if(found)openProject(found);else{history.pushState(null,'',`#editor/${id}`);window.dispatchEvent(new PopStateEvent('popstate'))}}}/>}
+ {view==='director'&&<DirectorConsole initialPreset={directorPreset} onConsumePreset={()=>setDirectorPreset(null)} onClose={()=>navigate('home')} />}
+ {view==='home'&&<StudioHome mode={mode} setMode={setMode} prompt={prompt} setPrompt={setPrompt} reference={reference} onUpload={()=>referenceRef.current?.click()} onRemoveReference={()=>setReference(null)} onStart={beginCreation} canDictate={!!capabilities?.some(item => item.id === 'audio.dictate' && item.available)} onBlank={()=>commitNew({title:'未命名项目',prompt:'',kind:'image',style:'电影写实',ratio:'16:9',blank:true})} onRemake={()=>commitNew({title:reference?`拉片复刻 · ${reference.name.replace(/\.[^.]+$/,'').slice(0,18)}`:'拉片复刻',prompt:prompt.trim()||skills.find(item=>item.id==='remake')!.prompt,kind:'agent',style:'电影写实',ratio:'16:9',cover:reference?.image,remake:true})} onUseSkill={useSkill} projects={projects} resumeWork={unfinished} onProject={openProject} onProjects={()=>navigate('projects')} ideas={inspirationIdeas} onIdea={setDetail} onExplore={()=>navigate('explore')} skills={skills} onSkill={openSkill} onSkills={()=>navigate('skills')} onOpenDirector={preset=>{setDirectorPreset(preset);navigate('director')}}/>}
+ {view==='skills'&&<SkillLibrary skills={skills} filter={skillFilter} query={query} starred={starredSkills} onOpen={openSkill} onTry={skill=>useSkill(skill,'')} onStar={toggleSkillStar}/>}
+ {view==='skill'&&activeSkill&&<SkillDetail key={activeSkill.id} skill={activeSkill} related={relatedSkills(activeSkill,skills,4)} starred={starredSkills.includes(activeSkill.id)} onBack={()=>navigate('skills')} onStar={()=>toggleSkillStar(activeSkill.id)} onOpen={openSkill} onUse={(skill,idea)=>useSkill(skill??activeSkill,idea??'')}/>}
+ {view==='projects'&&<>{visibleProjects.length>0&&<><section className="project-resume"><div className="project-resume-copy"><small><Film size={13}/>继续上次创作</small><h2>{displayTitle([...visibleProjects].sort((a,b)=>b.updatedAt-a.updatedAt)[0].title)}</h2><p>{relativeTime([...visibleProjects].sort((a,b)=>b.updatedAt-a.updatedAt)[0].updatedAt)}</p><button className="primary-button" onClick={()=>openProject([...visibleProjects].sort((a,b)=>b.updatedAt-a.updatedAt)[0])}>继续创作</button></div><div className="project-resume-art"><ProjectPreview project={[...visibleProjects].sort((a,b)=>b.updatedAt-a.updatedAt)[0]}/></div></section><div className="project-collection-heading"><h2>全部项目</h2><span>{visibleProjects.length} 个项目</span></div></>}{visibleProjects.length?<div className="project-grid library-grid">{visibleProjects.map(p=><ProjectCard key={p.id} project={p}/>)}<BlankProject/></div>:<div className="empty-state"><FolderOpen size={36}/><h2>{projectEmpty?.title??'正在读取项目'}</h2>{projectEmpty?.action&&<button className="primary-button" onClick={()=>applyProjectEmpty(projectEmpty.action)}>{projectEmpty.action}</button>}</div>}</>}
+ {view==='explore'&&<div className="explore-content" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();void upload(e.dataTransfer.files[0])}}><section className="explore-intro"><div><h1>{filter==='mine'?'我的素材':'灵感'}</h1><p>{filter==='mine'?'点一张，带进新的图片项目。':'点一张参考，带到画布里继续做。'}</p></div><span className="explore-total">{filter==='mine'?visibleUploads.length:visibleIdeas.length}<small>{filter==='mine'?'份素材':'个灵感'}</small></span></section>{visibleUploads.length||visibleIdeas.length?<div className="inspiration-grid explore-grid">{visibleUploads.map(a=><article className="asset-card" key={a.id}><button className="inspiration-card" onClick={()=>{setDraftCover(a.image);setDraftMode('image');setDraftTitle(a.name.replace(/\.[^.]+$/,'').slice(0,18));setDraftPrompt('');setDraftStyle('电影写实');setDraftRatio('16:9');setNewOpen(true)}}><span className="inspiration-art" style={{backgroundImage:`url("${a.image}")`}} /><h3>{a.name.replace(/\.[^.]+$/,'')}</h3></button><button className="asset-remove" aria-label={`删除 ${a.name}`} onClick={()=>setAssets(prev=>prev.filter(item=>item.id!==a.id))}><X size={12}/></button></article>)}{visibleIdeas.map(i=><IdeaCard idea={i} key={i.id}/>)}</div>:<div className="empty-state">{filter==='mine'?<ImageIcon size={32}/>:<Search size={32}/>}<h2>{filter==='mine'&&!query?'拖入图片，或点上传':'还没找到这个灵感'}</h2>{filter==='mine'&&!query?<button className="primary-button" onClick={()=>uploadRef.current?.click()}>选择图片</button>:<button className="secondary-button" onClick={()=>{setQuery('');setFilter('all')}}>查看全部</button>}</div>}</div>}
+ </main>}</div>
+ <input className="sr-only" ref={uploadRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" tabIndex={-1} onChange={e=>{void upload(e.target.files?.[0]);e.target.value=''}}/><input className="sr-only" ref={referenceRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" tabIndex={-1} onChange={e=>{void upload(e.target.files?.[0],true);e.target.value=''}}/>
+ <Dialog open={newOpen} onOpenChange={setNewOpen}><DialogContent className="create-dialog"><DialogHeader><div className="dialog-symbol"><Aperture size={27}/></div><DialogTitle>新建</DialogTitle><DialogDescription>先写下名字和想法。</DialogDescription></DialogHeader><form onSubmit={e=>{e.preventDefault();try{commitNew({title:draftTitle,prompt:draftPrompt,kind:draftMode,style:draftStyle,ratio:draftRatio,cover:draftCover})}catch(error){toast.error(shownError(error,'创建失败，可以再试一次'))}}}><Tabs value={draftMode} onValueChange={v=>setDraftMode(v as Mode)}><TabsList className="creation-mode-tabs">{toolList.map(t=><TabsTrigger key={t.mode} value={t.mode}><t.icon size={14}/>{t.mode==='agent'?'故事':t.mode==='image'?'图片':t.mode==='video'?'视频':'声音'}</TabsTrigger>)}</TabsList></Tabs><label>项目名称<input autoFocus required maxLength={60} value={draftTitle} onChange={e=>setDraftTitle(e.target.value)} placeholder="给你的下一部作品取个名字"/></label><label>{draftMode==='audio'?'声音设计需求':'故事灵感'}<span className="create-voice"><textarea ref={draftPromptBox} data-voice-ignore value={draftPrompt} maxLength={4000} onChange={e=>setDraftPrompt(e.target.value)} placeholder={draftMode==='audio'?'希望是什么情绪？有什么乐器、节奏或环境音？':'画面里有谁？故事在哪里发生？你希望它带来什么感受？'}/><ComposerMic available={!!capabilities?.some(item=>item.id==='audio.dictate'&&item.available)} onText={text=>{const field=draftPromptBox.current;const next=insertDictationText(draftPrompt,field?.selectionStart??draftPrompt.length,field?.selectionEnd??draftPrompt.length,4000,text);if(next.status==='full'){toast.error('这里已经写满了，语音没有写进去');return;}setDraftPrompt(next.value);requestAnimationFrame(()=>field?.setSelectionRange(next.caret,next.caret));}}/></span></label><div className="form-columns"><label>视觉风格<Choice value={draftStyle} onChange={setDraftStyle} options={visualStyles} label="新项目视觉风格"/></label><label>画面比例<Choice value={draftRatio} onChange={setDraftRatio} options={['16:9','9:16','1:1','2.35:1']} label="新项目画面比例"/></label></div>{draftCover&&<div className="draft-reference"><img src={draftCover} alt="项目参考图"/><span>已添加参考画面</span><button type="button" aria-label="移除参考图" onClick={()=>setDraftCover('')}><X size={14}/></button></div>}<p className="form-note">先创建草稿，进入画布后可用 Agent 完善剧本和分镜。</p><button className="primary-button full-button" type="submit" disabled={!draftTitle.trim()}>进入创作工作台</button></form></DialogContent></Dialog>
+ <Dialog open={!!detail} onOpenChange={v=>{if(!v)setDetail(null)}}><DialogContent className="idea-dialog">{detail&&<>
+ <div className="idea-visual-column"><div className="idea-detail-image"><img src={detail.image} alt={detail.title}/><span>{detail.label} / 创意示例</span></div><div className="idea-visual-caption"><h2>{detail.title}</h2><p>{detail.author} · {detail.label}</p></div><span className="idea-related-title">继续探索</span><div className="idea-related-grid">{inspirationIdeas.filter(item=>item.id!==detail.id).slice(0,3).map(item=><button key={item.id} onClick={()=>setDetail(item)}><img src={item.image} alt={item.title}/><small>{item.title}</small></button>)}</div></div>
+ <div className="idea-detail-body"><DialogHeader><DialogTitle>创作配方</DialogTitle><DialogDescription>从参考画面开始，建立自己的故事与分镜。</DialogDescription></DialogHeader>
+ <div className="idea-recipe-step"><span>01</span><h3>画面与灵感</h3><p>{detail.prompt}</p><img src={detail.image} alt="灵感参考图"/></div>
+ <div className="idea-recipe-step"><span>02</span><h3>建立创作画布</h3><p>带入这张参考图和创作描述，在画布里组织人物、场景与分镜。</p></div>
+ <div className="idea-recipe-step"><span>03</span><h3>继续你的创作</h3><p>选中画面，调整提示词，或与创作助手一起完善细节。</p></div>
+ <div className="idea-detail-actions"><button className="primary-button" onClick={()=>{startNew('agent',detail);setDetail(null)}}><Plus size={15}/>以此开始创作</button><button className="secondary-button" onClick={async()=>{try{await navigator.clipboard.writeText(detail.prompt);toast.success('创作描述已复制')}catch{toast.error('无法访问剪贴板，可选中上方文本复制')}}}><Copy size={15}/>复制创作描述</button></div><p className="recipe-note">参考图与描述会带入新项目，创建后可继续编辑。</p>
+ </div></>}</DialogContent></Dialog>
+ <Dialog open={!!renameId} onOpenChange={v=>{if(!v)setRenameId(null)}}><DialogContent><DialogHeader><DialogTitle>给项目一个新名字</DialogTitle><DialogDescription>项目中的镜头和素材会完整保留。</DialogDescription></DialogHeader><form className="rename-form" onSubmit={e=>{e.preventDefault();const target=projects.find(p=>p.id===renameId);if(!renameValue.trim()||!target)return;updateProject({...target,title:renameValue.trim(),updatedAt:Date.now()});setRenameId(null);toast.success('项目已重命名')}}><label>项目名称<input autoFocus required maxLength={60} value={renameValue} onChange={e=>setRenameValue(e.target.value)}/></label><button className="primary-button" disabled={!renameValue.trim()}>保存名称</button></form></DialogContent></Dialog>
+ <AlertDialog open={!!deleteId} onOpenChange={v=>{if(!v)setDeleteId(null)}}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>归档「{projects.find(p=>p.id===deleteId)?.title}」？</AlertDialogTitle><AlertDialogDescription>项目会移到“已归档”，里面的镜头、素材和生成结果都会保留，可随时恢复。</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>保留项目</AlertDialogCancel><AlertDialogAction className="delete-confirm" onClick={()=>{if(deleteId)void setProjectArchived(deleteId,true);setDeleteId(null)}}>归档项目</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+ <Dialog open={!!info} onOpenChange={v=>{if(!v){setInfo(null);setSettingsPane('studio')}}}><DialogContent className={info==='account'?`account-settings${settingsPane==='hooks'?' is-hooks':settingsPane==='personal'?' is-personal':''}`:'info-dialog'}>{info==='account'?<>
+ <DialogHeader className="settings-head"><DialogTitle className="settings-title">{session.workspace.name}</DialogTitle><DialogDescription className="sr-only">工作室、模型、个人智能体和 Hooks。</DialogDescription></DialogHeader>
+ <div className="settings-panes" role="tablist" aria-label="设置分区"><button type="button" role="tab" aria-selected={settingsPane==='studio'} className={settingsPane==='studio'?'is-on':''} onClick={()=>setSettingsPane('studio')}>工作室</button><button type="button" role="tab" aria-selected={settingsPane==='personal'} className={settingsPane==='personal'?'is-on':''} onClick={()=>setSettingsPane('personal')}>个人智能体</button><button type="button" role="tab" aria-selected={settingsPane==='hooks'} className={settingsPane==='hooks'?'is-on':''} onClick={()=>setSettingsPane('hooks')}>Hooks</button></div>
+ {settingsPane==='hooks'?<HooksSettings/>:settingsPane==='personal'?<XiaopaiPersonalSettings onOpenTask={()=>setInfo(null)} />:<>
+ <div className="settings-identity"><span className="settings-seal">{session.user.name.slice(0,1)}</span><div><strong>{session.user.name}</strong><small>本机账户</small></div></div>
+ {accountModel==='error'?<p className="model-status-miss">用量暂时取不到，可以再打开一次</p>:accountModel?<ModelStatus capabilities={accountModel.capabilities} usage={accountModel.usage}/>:null}
+ <dl className="settings-rows"><div><dt>项目</dt><dd>{projects.length}</dd></div><div><dt>素材</dt><dd>{assets.length}</dd></div><div><dt>Hooks</dt><dd><button type="button" className="settings-hook-link" onClick={()=>setSettingsPane('hooks')}>{hookEnablementLabel()}</button></dd></div><div><dt>外观</dt><dd>炭黑 · 薄荷绿</dd></div></dl>
+ <p className="settings-note">项目和文稿在这台机器的工作室里。画布里改过的会留下，没改过的跟着原文更新。</p></>}
+ <div className="settings-foot"><button className="secondary-button" onClick={()=>{setInfo(null);void storeRef.current?.flushAll().finally(()=>signOut())}}><LogOut size={15}/>退出登录</button><button className="primary-button" onClick={()=>{setInfo(null);navigate('projects')}}>打开项目</button></div>
+</>:<><DialogHeader><div className="dialog-symbol">{info==='guide'?<BookOpen/>:info==='pro'?<Zap/>:<Bell/>}</div><DialogTitle>{info==='guide'?'从灵感，到你的第一个镜头':info==='pro'?'给创作，更多可能':'创作动态'}</DialogTitle><DialogDescription>{info==='guide'?'ORAFO 创作入门':info==='pro'?'Pro 方案预览':'所有创作进度，都在这里'}</DialogDescription></DialogHeader>{info==='guide'?<div className="guide-steps">{[['写一句','在首页写下画面或故事，也可以拉片。'],['点开一张图','画布上点谁，就改谁。'],['再说具体一点','用 Agent 改，或自己改 Prompt。']].map(([title,body],i)=><div key={title}><span>0{i+1}</span><div><h3>{title}</h3><p>{body}</p></div></div>)}<p className="form-note">快捷操作：Ctrl / ⌘ + Enter 开始创作；空格拖动画布。出图、配音和视频会交给已经接上的模型。</p></div>:info==='pro'?<div className="info-content"><h3>订阅在个人中心</h3><p>右上角头像里可以看会员、积分和订单。</p></div>:<div className="info-content notification-content"><ActivityNotices onOpen={id=>{setInfo(null);const found=projectRef.current.find(p=>p.id===id);if(found)openProject(found);else{history.pushState(null,'',`#editor/${id}`);window.dispatchEvent(new PopStateEvent('popstate'))}}} onCreate={()=>{setInfo(null);startNew('agent')}} /></div>}</>}</DialogContent></Dialog>
+ </StudioShell>;
+}
+
+export default function Home(){return <XiaopaiProvider><HomeContent/></XiaopaiProvider>;}

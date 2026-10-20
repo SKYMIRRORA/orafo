@@ -1,0 +1,1 @@
+{"schemaVersion":1,"image":"sound-desktop-v1.png","sha256":"f079b30348ce06fb471f4fdeb8647e2d36036147f3d9645027f8f9449039d298","reviewer":"Root","actualImageViewed":true,"layoutApproved":true,"implementationConditions":["播放器分母使用真实整片时长，所选回放区间独立显示","已有ASR记录以恢复/核对原记录为主；重新识别须明确另建计划，不常显第二次开始","原只读转录与人工编辑校正分区域","没有伪FPS或样例条数/字符限制，全部按实际原件和DTO","遵循sound-desktop-v1-self-review.json的其余修正"]}

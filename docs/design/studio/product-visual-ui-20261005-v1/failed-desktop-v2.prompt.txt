@@ -1,0 +1,7 @@
+Use case: ui-mockup edit. Edit the supplied approved ORAFO known-failure desktop image, preserve its layout, full rectangular sage ceramic mug photograph, and all existing navigation/cards.
+Only revise these exact controls and states:
+1. Top progress step 1 is completed with a check mark, step 2 remains current.
+2. In 本方向重做, remove the premature budget consumption checkbox entirely. Replace the disabled button with an enabled mint primary “核对重做计划”. This button only opens a read-only plan preview, performs no external generation and consumes no quota.
+3. Immediately above it display “本次仅核对计划，不开始制作。” and below/near it a compact helper “下一步确认后，才使用 1 次重做额度。” The remaining approved quota may remain illustrative 2 次 but must not imply spent already. Rename 本次将使用1次 to “确认开始后使用 1 次”.
+4. Retain 暂不重做 secondary, all original failure details and candidate read-only view, unchanged source photo and fixed plan. Remove duplicated long helper from header (keep one concise explanation).
+5. Flat solid dark surfaces, high contrast, minimum 44px buttons, no gradients. Footer/buttons fully visible. Everything else unchanged. One professional desktop screen only, no second mockup.

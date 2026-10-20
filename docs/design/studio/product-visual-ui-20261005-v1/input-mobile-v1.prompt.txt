@@ -1,0 +1,12 @@
+Use case: ui-mockup
+Asset type: ORAFO 商品视觉移动端高保真界面，一张单独页面，390px 手机逻辑宽度，长纵向画面，不要手机外壳。
+Reference image: approved input-desktop-v1.png is visual style and rectangular mug-photo reference only. Reorganize for a true single-column mobile page; do not copy desktop sidebar, profile/avatar, bell or invented search.
+Primary request: draw a polished professional Chinese dark creative-workstation web page. Flat charcoal surfaces #11191d and #182328, near-white main text, readable grey auxiliary text, restrained mint accent #65ddc7. No gradients, glows or decorative shadows. 15px logical body, 13px helper, minimum44px hit targets, generous clear spacing.
+Header: compact back arrow, ORAFO, 商品视觉. Small unobtrusive label 示例项目 · 设计稿. Step label 1 / 5 资料与保护, a simple horizontal progress line, not five cramped buttons.
+Main title 核对本次商品来源, helper 保留已确认的资料，未知项保持未知。
+First full-width compact source selector card: 商品原件, 青釉陶瓷杯 · 固定版本, action 查看来源. A clearly intact rectangular photograph of a pale sage ceramic mug on plain white background, handle fully visible. This is the source photo, not a cutout; no invented label/logo on mug. Under photo: 原图完整保留 and 打开原件 as a 44px button. Do not invent exact file hashes/dimensions.
+Next section 本次资料: three stacked readable rows, no tiny table: 容量 / 350 mL / 已确认 · 作者资料; 材质 / 陶瓷 / 已确认 · 作者资料; 包装文字 / 未知 / 不作为已确认卖点. Each known row has subtle 查看来源 link. Unknown row neutral amber indicator, no green check or fake confirmed value.
+Next section 原图保护: selected radio 完整矩形原图; helper 保留原照片边界，背景另行制作。 Below two checked author selections 保留外形与比例 and 保留表面、标识与包装字. These are explicit author selections in a saved local draft, not machine quality claims. No automatic 抠图 button.
+Next section 固定品牌: 未选择（可选）, bordered 选择已固定品牌 button.
+Bottom visible non-overlapping action panel, small 本机草稿 · 尚未提交, secondary 保存草稿 and primary 预览本次计划. All needed content is visible in the tall page; do not make action panel cover last row.
+Constraints: high-end flat dark software UI consistent with reference, dense but readable, complete rectangle mug photo, no extra product, no brand fabrication, no PSD/AI/export success, no model result or semantic assurance. Render Chinese labels crisply. One mobile page only.

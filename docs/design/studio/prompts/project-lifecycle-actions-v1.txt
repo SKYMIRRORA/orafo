@@ -1,0 +1,7 @@
+Use case ui-mockup: ORAFO Chinese project lifecycle action dialogs design board,1536x1024,three clearly separate dialogs side-by-side or clean balancedgrid. Whitebackground,navy16px readabletext,tealbuttons,blueinfo,amberwarnings,thinborders,12pxradius. Heading “方案依据、重开与提供记录更正 · 独立状态”. No fake wholeproject progress, no unsolicited sideeffects.
+
+Panel A realdialog “更换阶段依据的方案” withcloseX. Text “负责人和截止是项目级；审核和交付按下列指定方案显示。” Row“当前指定方案 主方案”. Selectfield“新指定方案” selected“竖版探索”. Readonlyfactsbox “该方案：简报3 · 尚无固定交付包”. Amberinfo “主方案的D1和提供记录仍保留；切换不会合并作品，也不会把旧批准带入新方案。” Requiredreason textarea“后续交付以竖版探索方案为准。” checkboxunchecked “已核对新方案的资料和未完成事项”. Footer“返回” anddisabled“确认更换”.
+
+Panel B realdialog “重新开始修改” withcloseX. Currentrecord“已提供 D1 · 主方案 · 简报7”. Info “保留原文件、审核与提供记录。新工作进入修改中，不发送撤回消息。” Requiredreason textarea“新增竖版成片，需要重新制作和送审。” Readonly row“当前指定方案 主方案”. Footeroutline “查看旧固定包” andteal“重开修改”. Belowindependent smallsubstate labeled “已归档项目” withtext“先恢复项目；恢复后重新核对当前基线，不生成新的交付事实。” outlinebutton“恢复项目”.
+
+Panel C realdialog “更正提供记录” closeX. Immutableanchor“原记录：D2 · 主方案 · 2026-09-16 15:30（UTC+8）”. Select“更正类型” chosen“修正提供信息”. Labeledinput“实际提供时间” filled“2026-09-16 15:25（UTC+8）”. Labeledinput“接收对象” filled“品牌项目组 · 林女士”. Select“提供方式” filled“操作者另行提供”. Requiredreasontextarea“核对记录后，实际提供时间应为15:25。” Helper“固定文件包保持D2；本次追加更正，保留原字段与更正原因。” Separate textnotaction “若原提供并未发生，应选择‘撤销这条提供记录’并说明原因。” Footer “返回” andteal“保存更正”. NO overwritehistory or actuallysendbutton; note below “撤销记录只改变站内事实有效性，不撤回外部文件。” Allbuttons44pxminimum, noscrollclipping, no invented500counter.

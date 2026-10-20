@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "orafo.interview-program",
+  "version": "0.1.0",
+  "domainAdapter": "interview-program-v1",
+  "inputs": "InterviewMethodInputV1",
+  "proposal": "InterviewMethodProposalV1",
+  "authorAction": "InterviewMethodActionV1",
+  "adoption": "interview.program.apply",
+  "capabilities": [
+    "text.generate"
+  ],
+  "existingSourceDependencies": [
+    "original-transcript",
+    "actual-recording-probe",
+    "original-transcript-correction-and-speaker-confirmation"
+  ],
+  "providerOperations": 1,
+  "maxSegments": 120,
+  "maxSourceDurationTick": 3600000,
+  "maxSourceBytes": 2097152,
+  "compiler": "orafo-interview-program-v1",
+  "tool": "interview_program_candidate",
+  "permissions": "original-project-current-author",
+  "verification": "adapter_implemented_live_unverified",
+  "pending": [
+    "dedicated-sound-stage",
+    "rendered-cover-and-package-stage",
+    "real-provider-quality",
+    "human-listening"
+  ]
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\fixtures\\comic-paper-boat-20261006-v1\\panel-1.png",
+    "sha256": "cd4f673ccdf3360ff8c882728ba715fc674601a23cc069ca334b3a61394fd45e",
+    "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0a3a4-b27d-7410-9319-5f89461e6fb1\\exec-81b45f0d-bad3-4556-bb1f-ed69b6e1983e.png",
+    "bytes": 2559450,
+    "panel": 1
+  },
+  {
+    "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\fixtures\\comic-paper-boat-20261006-v1\\panel-2.png",
+    "sha256": "2efd046ac28a81aecb95575004fcc647ca85a54320272254812dd658cb9f15bc",
+    "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0a3a4-b27d-7410-9319-5f89461e6fb1\\exec-517f36da-0223-446c-b456-3e22e21014c2.png",
+    "bytes": 2754574,
+    "panel": 2
+  },
+  {
+    "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\fixtures\\comic-paper-boat-20261006-v1\\panel-3.png",
+    "sha256": "4a0668e5a0d19bfe0f06ba8e705c4d559791ae7f6c01717e98e9296ad31beb17",
+    "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0a3a4-b27d-7410-9319-5f89461e6fb1\\exec-e4f84af7-17aa-4b38-935a-61ecc545c979.png",
+    "bytes": 2538527,
+    "panel": 3
+  },
+  {
+    "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\fixtures\\comic-paper-boat-20261006-v1\\panel-4.png",
+    "sha256": "42beedbe1f9010ab6cfd71d8ec6fc9de608b6904efb9a60cbdf365817d75de2e",
+    "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0a3a4-b27d-7410-9319-5f89461e6fb1\\exec-fcb1bda6-d512-4969-983e-228dec19b091.png",
+    "bytes": 2624437,
+    "panel": 4
+  },
+  {
+    "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\fixtures\\comic-paper-boat-20261006-v1\\panel-5.png",
+    "sha256": "1dee3dafc1c2145c22521f0d3f44e7658be0180965f745f9a73baf3bd1140dac",
+    "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0a3a4-b27d-7410-9319-5f89461e6fb1\\exec-75966efb-8122-4692-b9d9-92f650c539d3.png",
+    "bytes": 2741775,
+    "panel": 5
+  },
+  {
+    "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\fixtures\\comic-paper-boat-20261006-v1\\panel-6.png",
+    "sha256": "8434a40d0714d50ea1916326b6aca695c5e1c2cbc0227da3e094eb25615db111",
+    "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0a3a4-b27d-7410-9319-5f89461e6fb1\\exec-391611a5-5d7a-47c3-9265-a37958124641.png",
+    "bytes": 2717093,
+    "panel": 6
+  }
+]

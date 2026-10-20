@@ -1,0 +1,13 @@
+{
+  "image": {
+    "path": "input-review-recovery-v1.original.png",
+    "sha256": "f250700d8edc61895676e107d05853aedbc9c8d3f413a22e45a091e947edbb43"
+  },
+  "generator": "builtin image_gen",
+  "actuallyViewed": true,
+  "status": "rejected",
+  "notes": [
+    "Unsupported PDF and invented real-world citations; corrected in v2."
+  ],
+  "rootApproval": false
+}

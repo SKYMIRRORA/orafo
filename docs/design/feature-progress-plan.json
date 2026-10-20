@@ -1,0 +1,760 @@
+{
+  "schemaVersion": 1,
+  "notice": "模块分组、优先级和阶段归属为本轮设计建议；R1–R6、M0–M4顺序沿用已定规格。阶段不是日期，未承诺开始或完成日期。进度仍以原文五档为准。",
+  "source": {
+    "path": "docs/design/2026-10-20-feature-progress-module.md",
+    "line": 220
+  },
+  "priorities": [
+    {
+      "id": "P0",
+      "label": "P0 关键阻断与门禁",
+      "meaning": "先核对普通文件交付缺口、计费正确性和派发门禁；不表示获准解除门禁。",
+      "order": 0
+    },
+    {
+      "id": "P1",
+      "label": "P1 当前版核心能力",
+      "meaning": "完成并保持R1普通创作链可用，已能走的条目继续维护，不等于待开发。",
+      "order": 1
+    },
+    {
+      "id": "P2",
+      "label": "P2 体验与专项",
+      "meaning": "改进体验与效率，推进单独提出的专项；不自动扩大R1验收范围。",
+      "order": 2
+    },
+    {
+      "id": "P3",
+      "label": "P3 后续版本",
+      "meaning": "R2到R6范围按已定版本门禁逐版实施，库中已有能力不等于版本已交付。",
+      "order": 3
+    },
+    {
+      "id": "out",
+      "label": "范围外，不排优先级",
+      "meaning": "明确不做，先改变范围才能实施。",
+      "order": 4
+    }
+  ],
+  "phases": [
+    {
+      "id": "M0",
+      "label": "M0 打通基础",
+      "order": 0,
+      "version": "R1",
+      "note": "登录、项目和画布持久化。阶段归属不是完成状态；未排日期。"
+    },
+    {
+      "id": "M1",
+      "label": "M1 单卡生成",
+      "order": 1,
+      "version": "R1",
+      "note": "模型、报价、派发、素材、候选与恢复。未排日期。"
+    },
+    {
+      "id": "M2",
+      "label": "M2 图文链",
+      "order": 2,
+      "version": "R1",
+      "note": "方案、多图、编辑、PNG与ZIP；普通文件交付仍有边界。未排日期。"
+    },
+    {
+      "id": "M3",
+      "label": "M3 短剧视听链",
+      "order": 3,
+      "version": "R1",
+      "note": "沿用规格M3短片阶段，当前界面作品叫短剧；首帧、音轨、时间线和MP4门禁继续守住。未排日期。"
+    },
+    {
+      "id": "M4",
+      "label": "M4 验收与收尾",
+      "order": 4,
+      "version": "R1",
+      "note": "错误态、无模型路径、真实文件、工程检查与文档；所有R1验收通过后才开R2。未排日期。"
+    },
+    {
+      "id": "R2",
+      "label": "R2 商品与角色资产",
+      "order": 5,
+      "version": "R2",
+      "note": "须前一版全部验收通过；当前没有整版交付入口。未排日期。"
+    },
+    {
+      "id": "R3",
+      "label": "R3 拉片与再剪辑",
+      "order": 6,
+      "version": "R3",
+      "note": "转录、文字剪辑、长视频再剪、访谈与声音。未排日期。"
+    },
+    {
+      "id": "R4",
+      "label": "R4 漫画、MV与包装",
+      "order": 7,
+      "version": "R4",
+      "note": "按前版验收门禁推进。未排日期。"
+    },
+    {
+      "id": "R5",
+      "label": "R5 课程、游戏与系列",
+      "order": 8,
+      "version": "R5",
+      "note": "含多语言、分层动画和口型。未排日期。"
+    },
+    {
+      "id": "R6",
+      "label": "R6 平台与专业深度",
+      "order": 9,
+      "version": "R6",
+      "note": "作者台、方法平台、多卡自动化、专业剪辑等；已有CLI或助手切片不代表R6完成。未排日期。"
+    },
+    {
+      "id": "special",
+      "label": "单独授权的专项",
+      "order": 10,
+      "version": "专项",
+      "note": "社区、助手等按各自现行授权推进，不替代R1收尾或R6整版验收。未排日期。"
+    },
+    {
+      "id": "novel",
+      "label": "小说改编新增规划",
+      "order": 11,
+      "version": "待排期",
+      "note": "只定规则，尚未确定插入哪个交付版本；先全书解析与资料再整剧。不因图中排列而自动排在R2之前。"
+    },
+    {
+      "id": "out",
+      "label": "明确不做",
+      "order": 12,
+      "version": "范围外",
+      "note": "不列交付日期，不因低优先级自行开工。"
+    }
+  ],
+  "groups": [
+    {
+      "id": "project",
+      "label": "项目与工程",
+      "sourceGroups": [
+        "账号、项目、版本",
+        "工程功能与需求监督"
+      ],
+      "order": 0
+    },
+    {
+      "id": "creation",
+      "label": "创作与生成",
+      "sourceGroups": [
+        "首页与创作",
+        "一次生成"
+      ],
+      "order": 1
+    },
+    {
+      "id": "visual",
+      "label": "图文、画布与素材",
+      "sourceGroups": [
+        "图文",
+        "画布",
+        "素材、进度、对话"
+      ],
+      "order": 2
+    },
+    {
+      "id": "drama",
+      "label": "短剧与视听",
+      "sourceGroups": [
+        "短剧"
+      ],
+      "order": 3
+    },
+    {
+      "id": "agent",
+      "label": "助手、知识与社区",
+      "sourceGroups": [
+        "助手",
+        "知识库与社区"
+      ],
+      "order": 4
+    },
+    {
+      "id": "operations",
+      "label": "经营与开放能力",
+      "sourceGroups": [
+        "会员、参数台、获客、CLI"
+      ],
+      "order": 5
+    },
+    {
+      "id": "future",
+      "label": "未开页面的专业能力",
+      "sourceGroups": [
+        "未开页面的能力"
+      ],
+      "order": 6
+    },
+    {
+      "id": "excluded",
+      "label": "明确不做的范围",
+      "sourceGroups": [
+        "明确不做"
+      ],
+      "order": 7
+    }
+  ],
+  "defaults": [
+    {
+      "sourceGroup": "账号、项目、版本",
+      "priorityId": "P1",
+      "phaseId": "M0",
+      "reason": "基础读写与版本身份支撑后续创作；已能用的功能保持可用。"
+    },
+    {
+      "sourceGroup": "首页与创作",
+      "priorityId": "P1",
+      "phaseId": "M1",
+      "reason": "使用户能从输入与明确生成权限进入现有创作链。R-1020-37品牌概念归在现有首页模块供查阅，其评阅操作独立只定规则，不建立与生成、采用或积分的业务依赖。"
+    },
+    {
+      "sourceGroup": "一次生成",
+      "priorityId": "P1",
+      "phaseId": "M1",
+      "reason": "生成、候选与恢复属于当前版基础链。"
+    },
+    {
+      "sourceGroup": "图文",
+      "priorityId": "P1",
+      "phaseId": "M2",
+      "reason": "对齐R1图文链，必须把编辑和实际文件交付分开验收。"
+    },
+    {
+      "sourceGroup": "短剧",
+      "priorityId": "P1",
+      "phaseId": "M3",
+      "reason": "对齐R1短剧视听链；当前进度和普通文件交付仍由原文决定。"
+    },
+    {
+      "sourceGroup": "画布",
+      "priorityId": "P2",
+      "phaseId": "M0",
+      "reason": "画布是创作承载，交互打磨不代替下游真实出片。"
+    },
+    {
+      "sourceGroup": "素材、进度、对话",
+      "priorityId": "P2",
+      "phaseId": "M1",
+      "reason": "素材、进度与对话提供创作支持；专项消息与体验不扩大成片承诺。"
+    },
+    {
+      "sourceGroup": "助手",
+      "priorityId": "P2",
+      "phaseId": "special",
+      "reason": "沿用各助手与沙箱专项授权，现有切片不代表R6整版完成。"
+    },
+    {
+      "sourceGroup": "知识库与社区",
+      "priorityId": "P2",
+      "phaseId": "special",
+      "reason": "按知识库与社区专项验收，不替代普通成片验收。"
+    },
+    {
+      "sourceGroup": "会员、参数台、获客、CLI",
+      "priorityId": "P2",
+      "phaseId": "special",
+      "reason": "沿用已授权经营与开放能力，按真实入口和边界维护。"
+    },
+    {
+      "sourceGroup": "工程功能与需求监督",
+      "priorityId": "P1",
+      "phaseId": "M4",
+      "reason": "现状、变更与需求同步关系到当前版验收口径，本轮新增脑图监督。"
+    },
+    {
+      "sourceGroup": "未开页面的能力",
+      "priorityId": "P3",
+      "phaseId": "R6",
+      "reason": "默认只作后续专业能力归类；逐项版本覆盖见下表，不能据此升级五档。"
+    },
+    {
+      "sourceGroup": "明确不做",
+      "priorityId": "out",
+      "phaseId": "out",
+      "reason": "现行范围明确排除，不排实施时间。"
+    }
+  ],
+  "overrides": [
+    {
+      "name": "Markdown文档查看器 R-1020-38",
+      "priorityId": "P2",
+      "phaseId": "M0",
+      "reason": "R-1020-38统一多页面Markdown阅读基础组件，按体验改进推进；阶段为展示规划，不是新增业务交付承诺，原生成与采用门禁不变。"
+    },
+    {
+      "name": "报价与冻结",
+      "priorityId": "P0",
+      "phaseId": "M1",
+      "reason": "逐项计费、报价版本和无价拒绝是付费派发前必须守住的门禁；不表示目前有已确认漏洞。"
+    },
+    {
+      "name": "派发与恢复",
+      "priorityId": "P0",
+      "phaseId": "M1",
+      "reason": "必须核对未知回执不重发及运行服务版本，避免重复付费与卡住。"
+    },
+    {
+      "name": "排版",
+      "priorityId": "P0",
+      "phaseId": "M2",
+      "reason": "普通PNG/JPG/ZIP交付仍停住，是R1图文闭环的关键缺口。"
+    },
+    {
+      "name": "首帧视频",
+      "priorityId": "P0",
+      "phaseId": "M3",
+      "reason": "已采用首帧、绑定和摘要是视频提交前提；专项链不能冒充普通入口开放。"
+    },
+    {
+      "name": "成片导出",
+      "priorityId": "P0",
+      "phaseId": "M3",
+      "reason": "普通MP4文件交付未完成，必须经正式渲染计划和文件验收，不自行解除拒绝。"
+    },
+    {
+      "name": "版本平面",
+      "priorityId": "P1",
+      "phaseId": "M4",
+      "reason": "验收必须区分源码、正在运行服务和已发布版本。"
+    },
+    {
+      "name": "模型选择",
+      "priorityId": "P1",
+      "phaseId": "M1",
+      "reason": "真实模型能力与价目是生成前提。"
+    },
+    {
+      "name": "听写",
+      "priorityId": "P2",
+      "phaseId": "M1",
+      "reason": "输入效率改进，仍需浏览器真人录音复测。"
+    },
+    {
+      "name": "故事板与工作流",
+      "priorityId": "P1",
+      "phaseId": "M0",
+      "reason": "画布与保存支撑后续全部创作，视觉评阅另外记录。"
+    },
+    {
+      "name": "素材与使用位置",
+      "priorityId": "P1",
+      "phaseId": "M1",
+      "reason": "上传和引用完整性影响采用与后续生成。"
+    },
+    {
+      "name": "进度、取消与撤销",
+      "priorityId": "P1",
+      "phaseId": "M1",
+      "reason": "取消和恢复支撑真实生成链，状态显示不代替完成回执。"
+    },
+    {
+      "name": "整本小说导入与章节梳理 R-1020-08",
+      "priorityId": "P2",
+      "phaseId": "novel",
+      "reason": "新增规划先处理原文、章界与全文覆盖；尚未排入具体版本。"
+    },
+    {
+      "name": "小说人物、背景、场景与道具资料 R-1020-09",
+      "priorityId": "P2",
+      "phaseId": "novel",
+      "reason": "依赖全书来源与证据，不能用单章准备代替。"
+    },
+    {
+      "name": "小说到分集短剧 R-1020-10",
+      "priorityId": "P2",
+      "phaseId": "novel",
+      "reason": "先全书资料再总纲、全部分集剧本与整季；尚未排入具体版本。"
+    },
+    {
+      "name": "商品视觉",
+      "phaseId": "R2",
+      "reason": "规格R2商品视觉范围，前版验收通过后开工。"
+    },
+    {
+      "name": "品牌母版",
+      "phaseId": "R2",
+      "reason": "规格R2品牌母版范围。"
+    },
+    {
+      "name": "角色资产包",
+      "phaseId": "R2",
+      "reason": "规格R2角色资产包范围。"
+    },
+    {
+      "name": "调整栈、重打光与全景",
+      "phaseId": "R2",
+      "reason": "按R2调整栈作建议归属，完整全景仍需专门界定。"
+    },
+    {
+      "name": "拉片",
+      "phaseId": "R3",
+      "reason": "规格R3参考视频拆解范围。"
+    },
+    {
+      "name": "转录与文字剪辑",
+      "phaseId": "R3",
+      "reason": "规格R3文字剪辑范围。"
+    },
+    {
+      "name": "长视频再剪",
+      "phaseId": "R3",
+      "reason": "规格R3长视频再剪范围。"
+    },
+    {
+      "name": "访谈与播客",
+      "phaseId": "R3",
+      "reason": "规格R3访谈切片范围。"
+    },
+    {
+      "name": "声音分离、混音与控制材料",
+      "phaseId": "R3",
+      "reason": "混音属R3；组合条目中的控制材料不是自动获准接入，后续需拆分。"
+    },
+    {
+      "name": "宫格",
+      "phaseId": "R4",
+      "reason": "规格R4分镜网格范围，现有首页技能不等于这套能力。"
+    },
+    {
+      "name": "漫画",
+      "phaseId": "R4",
+      "reason": "规格R4漫画范围。"
+    },
+    {
+      "name": "音乐 MV",
+      "phaseId": "R4",
+      "reason": "规格R4音乐MV范围。"
+    },
+    {
+      "name": "动态包装",
+      "phaseId": "R4",
+      "reason": "规格R4包装范围。"
+    },
+    {
+      "name": "课程与讲解",
+      "phaseId": "R5",
+      "reason": "规格R5课程范围。"
+    },
+    {
+      "name": "系列正史与多语言",
+      "phaseId": "R5",
+      "reason": "规格R5系列正史和多语言范围。"
+    },
+    {
+      "name": "游戏素材",
+      "phaseId": "R5",
+      "reason": "规格R5游戏范围。"
+    },
+    {
+      "name": "分层动画与口型",
+      "phaseId": "R5",
+      "reason": "规格R5分层动画与口型范围。"
+    },
+    {
+      "name": "旁白方法",
+      "phaseId": "R6",
+      "reason": "方法平台归R6；短剧逐句配音仍在R1，不混为一条。"
+    },
+    {
+      "name": "提示词作者台与实验",
+      "phaseId": "R6",
+      "reason": "规格R6作者台与实验范围。"
+    },
+    {
+      "name": "制作方法与 Skill",
+      "phaseId": "R6",
+      "reason": "规格R6方法平台范围。"
+    },
+    {
+      "name": "记忆与上下文",
+      "phaseId": "R6",
+      "reason": "规格R6完整上下文平台；现有个人记忆单列维护。"
+    },
+    {
+      "name": "创作决定与评议",
+      "phaseId": "R6",
+      "reason": "规格R6评议范围。"
+    },
+    {
+      "name": "自动化与多卡助手",
+      "phaseId": "R6",
+      "reason": "规格R6自主规划范围，手动生成约束不变。"
+    },
+    {
+      "name": "三维导演台与外部往返",
+      "phaseId": "R6",
+      "reason": "规格R6三维平台，现有浏览器片场不等于完整交付。"
+    },
+    {
+      "name": "专业剪辑",
+      "phaseId": "R6",
+      "reason": "规格R6专业剪辑范围。"
+    },
+    {
+      "name": "备份、恢复与性能",
+      "phaseId": "R6",
+      "reason": "完整备份恢复归R6；R1基础性能仍需M4验收，不因此后移。"
+    },
+    {
+      "name": "AI 原生整包",
+      "phaseId": "R6",
+      "reason": "开放方法与自主多卡平台归R6，现有切片分别记进度。"
+    },
+    {
+      "name": "项目智囊团 R-1020-31",
+      "priorityId": "P2",
+      "phaseId": "special",
+      "reason": "R-1020-31明确要求设计并实施持续改进智囊团，按独立专项推进；新观察工具以版本固定只读范围、预算和真实回执，旧日报不扩权，讨论与观察不放开自动生产修改、采用或成片门禁。"
+    },
+    {
+      "name": "技能与热门模板",
+      "priorityId": "P2",
+      "phaseId": "M1",
+      "reason": "R-1020-33改善当前静态技能的选择、内容理解与显式建工程边界；作者平台仍在R6，不因阅读模板而提前开放。"
+    }
+  ],
+  "dependencies": [
+    {
+      "id": "markdown-viewer-skill-display",
+      "from": "Markdown文档查看器 R-1020-38",
+      "to": "技能与热门模板",
+      "type": "sequence",
+      "reason": "先统一正文渲染与查看器，再让Skill完整指令和模板接入同一阅读方式；这是展示层接入顺序，不是技能读取、创建工程或生成的业务硬前置。",
+      "source": {
+        "path": "docs/design/2026-10-20-markdown-viewer.md",
+        "line": 9,
+        "anchor": "首批接入候选为 Skill 详情的完整指令与创作模板、平台消息正文。保持原字段和已有交互，不改 Skill 的创建工程后停止、600 字本次要求、同源指令、付费确认、生成、采用或发布权限。业务文稿专用编辑器继续负责编辑和保存，查看器没有写回接口。"
+      }
+    },
+    {
+      "id": "markdown-viewer-message-display",
+      "from": "Markdown文档查看器 R-1020-38",
+      "to": "平台消息",
+      "type": "sequence",
+      "reason": "平台消息正文复用相同语义渲染与排版；只是展示接入顺序，既有消息发布、可见期和已读权限不以新查看器作为业务前置。",
+      "source": {
+        "path": "docs/design/2026-10-20-markdown-viewer.md",
+        "line": 9,
+        "anchor": "首批接入候选为 Skill 详情的完整指令与创作模板、平台消息正文。保持原字段和已有交互，不改 Skill 的创建工程后停止、600 字本次要求、同源指令、付费确认、生成、采用或发布权限。业务文稿专用编辑器继续负责编辑和保存，查看器没有写回接口。"
+      }
+    },
+    {
+      "id": "auth-project",
+      "from": "账号与会话",
+      "to": "项目",
+      "type": "required",
+      "reason": "有有效会话和工作室授权，才能读写项目。",
+      "source": {
+        "path": "docs/superpowers/specs/2026-10-13-orafo-v1-design.md",
+        "line": 282
+      }
+    },
+    {
+      "id": "project-canvas",
+      "from": "项目",
+      "to": "故事板与工作流",
+      "type": "required",
+      "reason": "卡片摆放与对象写入属于项目与分支，不能用本机临时图冒充持久保存。",
+      "source": {
+        "path": "docs/superpowers/specs/2026-10-13-orafo-v1-design.md",
+        "line": 309
+      }
+    },
+    {
+      "id": "model-quote",
+      "from": "模型选择",
+      "to": "报价与冻结",
+      "type": "required",
+      "reason": "已配置能力与有效单价先核对，没有单价不发送。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 45
+      }
+    },
+    {
+      "id": "quote-dispatch",
+      "from": "报价与冻结",
+      "to": "派发与恢复",
+      "type": "required",
+      "reason": "报价、确认和逐项冻结在供应商调用之前，确认失败按项退回。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 46
+      }
+    },
+    {
+      "id": "dispatch-recovery",
+      "from": "派发与恢复",
+      "to": "中断后继续",
+      "type": "required",
+      "reason": "沿用原运行编号和回执；未知结果先核对，不换编号重发。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 49
+      }
+    },
+    {
+      "id": "dispatch-image",
+      "from": "派发与恢复",
+      "to": "图文方案与出图",
+      "type": "required",
+      "reason": "真实出图依赖可派发的模型运行，成功先成为候选。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 48
+      }
+    },
+    {
+      "id": "image-layout",
+      "from": "图文方案与出图",
+      "to": "排版",
+      "type": "sequence",
+      "reason": "图文内容先准备候选并由人采用，再编辑布局和导出；编辑器本身也能先做文字。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 92
+      }
+    },
+    {
+      "id": "script-shots",
+      "from": "剧本与制作准备",
+      "to": "分镜与连续性",
+      "type": "sequence",
+      "reason": "制作流程先核剧本与对象，再组织分镜和连续性；不表示全部分镜只能从剧本自动生成。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 120
+      }
+    },
+    {
+      "id": "assets-reference",
+      "from": "素材与使用位置",
+      "to": "参考引用",
+      "type": "required",
+      "reason": "已采用、可读取的角色或场景素材才能用于参考，文件与引用身份必须真实。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 122
+      }
+    },
+    {
+      "id": "assets-video",
+      "from": "素材与使用位置",
+      "to": "首帧视频",
+      "type": "required",
+      "reason": "这里专指已采用首帧素材、绑定和摘要一致的门禁，不能单送adaptive；不要求必须先使用可选的人物/场景参考。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 148
+      }
+    },
+    {
+      "id": "video-timeline",
+      "from": "首帧视频",
+      "to": "时间线",
+      "type": "sequence",
+      "reason": "真视频链先产出并采用素材，再装配时间线；时间线还可用静帧，不能当作全局硬依赖。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 152
+      }
+    },
+    {
+      "id": "voice-subtitles",
+      "from": "配音",
+      "to": "字幕",
+      "type": "sequence",
+      "reason": "跟随配音的字幕依赖音轨时间，这是待完成的目标关系；手写字幕不以配音为前提。",
+      "source": {
+        "path": "docs/superpowers/specs/2026-10-13-orafo-v1-design.md",
+        "line": 270
+      }
+    },
+    {
+      "id": "timeline-export",
+      "from": "时间线",
+      "to": "成片导出",
+      "type": "required",
+      "reason": "时间线与所需媒体经检查后，还要有冻结渲染计划、可用渲染器和真实文件验收。缺任一项都不放行。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 154
+      }
+    },
+    {
+      "id": "novel-source-canon",
+      "from": "整本小说导入与章节梳理 R-1020-08",
+      "to": "小说人物、背景、场景与道具资料 R-1020-09",
+      "type": "sequence",
+      "reason": "建设方案先保留全书原文、章界与处理覆盖，再形成能回原文的全书资料，均只定规则。",
+      "source": {
+        "path": "docs/design/2026-10-20-novel-to-drama.md",
+        "line": 182
+      }
+    },
+    {
+      "id": "novel-canon-drama",
+      "from": "小说人物、背景、场景与道具资料 R-1020-09",
+      "to": "小说到分集短剧 R-1020-10",
+      "type": "sequence",
+      "reason": "全书资料→改编总纲→全剧分集→全部目标集剧本→一集试样→连续三集→整季文件；仍为建设规划。",
+      "source": {
+        "path": "docs/design/2026-10-20-novel-to-drama.md",
+        "line": 183
+      }
+    },
+    {
+      "id": "supervise-overview",
+      "from": "需求同步与监督 R-1020-13",
+      "to": "功能与进度文档总览 R-1020-12",
+      "type": "sequence",
+      "reason": "登记需求和更新源文档后生成快照，再检查后阅读脑图；CI尚未接入。",
+      "source": {
+        "path": "docs/design/2026-10-20-feature-progress-module.md",
+        "line": 113
+      }
+    },
+    {
+      "id": "project-council-scope",
+      "from": "项目",
+      "to": "项目智囊团 R-1020-31",
+      "type": "sequence",
+      "reason": "模型讨论沿现有Runtime需要当前工作室可访问的工程与分支身份；规则巡检和产品工程观察不要求先建创作工程，报告不写入工程正文。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 62,
+        "anchor": "项目内统计仅覆盖后端实际授权和查询到的工程、分支、记录与采样时点；报告写清范围。缺失、权限拒绝、超出采样上限、归档项目和上游不可用均需可见，不把局部统计说成全仓库或全部用户状态。"
+      }
+    },
+    {
+      "id": "council-requirement-loop",
+      "from": "需求同步与监督 R-1020-13",
+      "to": "项目智囊团 R-1020-31",
+      "type": "sequence",
+      "reason": "智囊团建议被认领成需求时继续沿既有台账同步纪律，不另开可手改需求权威账。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 81,
+        "anchor": "推荐优先级需要展示影响、信心、投入和前置，避免精确分数伪装客观结论。严重错误可以优先于新功能。需求认领后按现有 R 编号进入原台账，不能让日报另开一份权威需求正文。"
+      }
+    },
+    {
+      "id": "skill-to-project-manual",
+      "from": "技能与热门模板",
+      "to": "项目",
+      "type": "sequence",
+      "reason": "R-1020-33详情使用将完整指令与本次要求带入新工程后停止；这是用户选择的创作流程，不是读取技能详情的硬前置。",
+      "source": {
+        "path": "docs/design/2026-10-20-skill-detail-redesign.md",
+        "line": 100
+      }
+    }
+  ]
+}

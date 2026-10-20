@@ -1,0 +1,49 @@
+{
+  "tool": "built-in imagegen",
+  "date": "2026-10-13",
+  "purpose": "Reference-matched static creative showcase; original generations, no user project media replaced",
+  "images": [
+    {
+      "name": "rain-city",
+      "source": "C:\\Users\\qianye\\.codex\\generated_images\\01a133f3-755f-7841-9480-6e928a440181\\exec-ad69d260-81d8-4b7d-848f-c04e2314584f.png",
+      "output": "web\\public\\images\\reference-v2\\rain-city.webp",
+      "prompt": "Cinematic rainy Hong Kong night, red tram, umbrellas, blue and orange neon reflected in wet streets. Portrait 4:5, no UI.",
+      "bytes": 409602
+    },
+    {
+      "name": "spring-perfume",
+      "source": "C:\\Users\\qianye\\.codex\\generated_images\\01a133f3-755f-7841-9480-6e928a440181\\exec-a0661210-9fec-44c6-a21e-f08d907b91a8.png",
+      "output": "web\\public\\images\\reference-v2\\spring-perfume.webp",
+      "prompt": "Premium blush-pink crystal perfume bottle among cherry blossom petals and a softly framed woman, soft natural light. Portrait 4:5.",
+      "bytes": 202688
+    },
+    {
+      "name": "imagination-cat",
+      "source": "C:\\Users\\qianye\\.codex\\generated_images\\01a133f3-755f-7841-9480-6e928a440181\\exec-2e98e626-808e-42e8-941b-1865faa35ac4.png",
+      "output": "web\\public\\images\\reference-v2\\imagination-cat.webp",
+      "prompt": "White fluffy blue-eyed 3D kitten with star charm in magical blue and sage forest. Portrait 4:5.",
+      "bytes": 238984
+    },
+    {
+      "name": "future-mobility",
+      "source": "C:\\Users\\qianye\\.codex\\generated_images\\01a133f3-755f-7841-9480-6e928a440181\\exec-a47d11ba-3740-4354-ac98-915531e63aa2.png",
+      "output": "web\\public\\images\\reference-v2\\future-mobility.webp",
+      "prompt": "Sculptural white futuristic electric coupe in white minimalist palm-tree courtyard. Photoreal portrait 4:5, no brand.",
+      "bytes": 227406
+    },
+    {
+      "name": "orbital-anime",
+      "source": "C:\\Users\\qianye\\.codex\\generated_images\\01a133f3-755f-7841-9480-6e928a440181\\exec-6a7702c7-26c2-489a-8cac-33734ba9dc5f.png",
+      "output": "web\\public\\images\\reference-v2\\orbital-anime.webp",
+      "prompt": "Anime female astronaut in orange suit and cream headphones, orange clouds against deep blue sky, tiny planet. Portrait 4:5.",
+      "bytes": 245024
+    },
+    {
+      "name": "move-further",
+      "source": "C:\\Users\\qianye\\.codex\\generated_images\\01a133f3-755f-7841-9480-6e928a440181\\exec-7c31f7cd-8935-4070-915b-c3c1a55db7e1.png",
+      "output": "web\\public\\images\\reference-v2\\move-further.webp",
+      "prompt": "Black and white runner on rocky coastal incline with bold MOVE FURTHER type. Portrait 4:5, no brand.",
+      "bytes": 132584
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+"use client";
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, Paperclip, Play, X } from 'lucide-react';
+import { toast } from 'sonner';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { ComposerMic } from '@/components/canvas/composer-mic';
+import { CreationModeMenu } from '@/components/canvas/creation-mode-menu';
+import { resolveCreation, type CreationStart } from '@/lib/orafo/creation-brief';
+import { takeCampaignEntry } from '@/lib/orafo/campaign';
+import { insertDictationText } from '@/lib/orafo/dictation';
+import type { CreativeMode, ScriptTask } from '@/lib/orafo/script-assistant';
+import type { ResumeLabel } from '@/lib/orafo/resume-work';
+import { displayTitle, modeNames, visualStyles, type Asset, type Idea, type Mode, type PosterCount, type Project, type Skill, relativeTime } from '@/lib/studio';
+import { HotTemplates } from '@/components/director/hot-templates';
+import type { HotFilter } from '@/lib/orafo/hot-templates';
+interface StudioHomeProps {
+ mode: Mode; setMode: (m: Mode) => void; prompt: string; setPrompt: (v: string) => void;
+ reference: Asset | null; onRemoveReference: () => void; onUpload: () => void;
+ onStart: (brief: CreationStart) => void; canDictate: boolean; onBlank: () => void; onRemake: () => void;
+ onUseSkill: (skill: Skill, idea: string) => void;
+ projects: Project[]; resumeWork: { project: Project; label: ResumeLabel }[]; onProject: (p: Project) => void; onProjects: () => void;
+ ideas: Idea[]; onIdea: (i: Idea) => void; onExplore: () => void;
+ skills: Skill[]; onSkill: (s: Skill) => void; onSkills: () => void;
+ onOpenDirector: (preset: string) => void;
+}
+export default function StudioHome(props: StudioHomeProps) {
+ const [style, setStyle] = useState('电影写实');
+ const [ratio, setRatio] = useState('16:9');
+ const [count, setCount] = useState<PosterCount>(1);
+ const [duration, setDuration] = useState<30 | 60 | 90 | 600>(30);
+ useEffect(() => {
+  const entry = takeCampaignEntry();
+  if (!entry) return;
+  props.setMode(entry.mode);
+  if (entry.duration === 90) setDuration(90);
+ }, [props.setMode]);
+ const [creative, setCreative] = useState<CreativeMode>('general');
+ const [scriptTask, setScriptTask] = useState<ScriptTask | undefined>();
+ const [skill, setSkill] = useState<Skill | null>(null);
+ const [filter, setFilter] = useState('all');
+ const [templateFilter, setTemplateFilter] = useState<HotFilter>('recommend');
+ const input = useRef<HTMLTextAreaElement>(null);
+ const recent = [...props.projects].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 4);
+ const fit = (el: HTMLTextAreaElement) => { el.style.height = '0'; el.style.height = `${Math.min(200, Math.max(56, el.scrollHeight))}px`; };
+ const choice = { mode: creative, task: scriptTask };
+ const preview = props.prompt.trim() ? resolveCreation({ text: props.prompt, choice, style, ratio, count, duration }) : null;
+ const kindHint = preview && !preview.hold ? preview.kind : props.mode === 'video' || props.mode === 'agent' || props.mode === 'image' ? props.mode : 'agent';
+ const chooseMode = (mode: Mode) => { setSkill(null); props.setMode(mode); if (mode !== 'image' && ratio === '3:4') setRatio('16:9'); input.current?.focus(); };
+ const pickSkill = (id: string) => {
+  const next = props.skills.find(item => item.id === id);
+  if (!next) { props.onSkills(); return; }
+  setSkill(next); props.setMode(next.kind); setStyle(next.style); setRatio(next.ratio); input.current?.focus();
+ };
+ const ratios = kindHint === 'image' ? ['16:9', '9:16', '1:1', '3:4', '2.35:1'] : ['16:9', '9:16', '1:1', '2.35:1'];
+ const posterCounts: PosterCount[] = [1, 4, 6, 9];
+ const start = (text = props.prompt) => {
+  if (skill) { props.onUseSkill(skill, text.trim() || skill.example); return; }
+  const brief = resolveCreation({ text, choice, style, ratio, count, duration });
+  if (!brief) return;
+  if (brief.hold) { toast.message(brief.notice); return; }
+  props.onStart({ ...brief, cover: props.reference?.image });
+ };
+ const spoken = (text: string) => {
+  const next = insertDictationText(props.prompt, props.prompt.length, props.prompt.length, 4000, text);
+  if (next.status === 'full') { toast.error('这里已经写满了，语音没有写进去'); return; }
+  props.setPrompt(next.value);
+  if (!props.prompt.trim()) start(next.value);
+ };
+ const placeholder = scriptTask === 'adaptation' ? '讲一下要改编的故事，或点麦克风说一句…' : creative === 'screenwriter' ? '用一句话讲你的原创故事，或点麦克风说一句…' : creative === 'director' ? '说你想导的场面，或一句话开始一部短片…' : '说一句话：短剧、广告、图片、视频或电影…';
+ const visibleIdeas = props.ideas.filter(item => filter === 'all' || item.category === filter).slice(0, 5);
+ const tools = [
+  { name: '图片生成', art: 'prints' },
+  { name: '视频生成', art: 'video' },
+  { name: '品牌设计', art: 'brand' },
+  { name: '分镜创作', art: 'storyboard' },
+  { name: '拉片复刻', art: 'timeline' },
+ ];
+ return <div className="new-studio-home concept-home">
+  <section className="studio-start">
+   <h1 className="home-greeting">写一句话，做成图片、短片或短剧</h1>
+   <div className="studio-composer"><div className="prompt-surface">
+    {(props.reference || skill) && <div className="prompt-attachments">
+     {props.reference && <div className="prompt-reference"><img src={props.reference.image} alt="参考图片" /><button aria-label="移除参考图片" onClick={props.onRemoveReference}><X size={12} /></button></div>}
+     {skill && <div className="prompt-skill-chip"><button type="button" onClick={() => props.onSkill(skill)}><span className="skill-capsule-art"><img src={skill.image} alt="" /></span><span>{skill.name}</span></button><button type="button" aria-label="取消技能" onClick={() => setSkill(null)}><X size={11} /></button></div>}
+    </div>}
+    <textarea className="home-idea" data-voice-ignore ref={el => { input.current = el; if (el) fit(el); }} value={props.prompt} onChange={event => { props.setPrompt(event.target.value); fit(event.target); }} onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.nativeEvent.isComposing) { event.preventDefault(); start(); } }} maxLength={4000} aria-label="你的创作想法" placeholder={skill ? skill.example : placeholder} />
+    <div className="prompt-dock">
+     {preview && !preview.hold && <p className="home-brief">说完这句，将开始{preview.summary}</p>}
+     <div className="prompt-controls">
+      <div className="prompt-options prompt-side prompt-side-start">
+       <CreationModeMenu mode={creative} task={scriptTask} onChange={(mode, task) => { setCreative(mode); setScriptTask(mode === 'screenwriter' ? task : undefined); input.current?.focus(); }} />
+       <ComposerMic available={props.canDictate} onText={spoken} />
+       <button className="reference-control" aria-label="上传参考图片" onClick={props.onUpload}><Paperclip size={16} /><span>添加参考</span></button>
+      </div>
+      <div className="prompt-options prompt-side prompt-side-end">
+       <DropdownMenu><DropdownMenuTrigger className="picker-pill">{style}<ChevronDown size={12} /></DropdownMenuTrigger><DropdownMenuContent>{visualStyles.map(item => <DropdownMenuItem key={item} onSelect={() => setStyle(item)}>{item}</DropdownMenuItem>)}</DropdownMenuContent></DropdownMenu>
+       <DropdownMenu><DropdownMenuTrigger className="picker-pill ratio-picker">{ratio}<ChevronDown size={12} /></DropdownMenuTrigger><DropdownMenuContent>{ratios.map(item => <DropdownMenuItem key={item} onSelect={() => setRatio(item)}>{item}</DropdownMenuItem>)}</DropdownMenuContent></DropdownMenu>
+       {kindHint === 'image' && <DropdownMenu><DropdownMenuTrigger className="picker-pill" aria-label="张数">{`张数 ${count}`}<ChevronDown size={12} /></DropdownMenuTrigger><DropdownMenuContent>{posterCounts.map(item => <DropdownMenuItem key={item} onSelect={() => setCount(item)}>{item}</DropdownMenuItem>)}</DropdownMenuContent></DropdownMenu>}
+       {kindHint === 'agent' && <DropdownMenu><DropdownMenuTrigger className="picker-pill" aria-label="时长">{duration === 600 ? '10分钟' : `时长 ${duration}秒`}<ChevronDown size={12} /></DropdownMenuTrigger><DropdownMenuContent>{([30, 60, 90, 600] as const).map(item => <DropdownMenuItem key={item} onSelect={() => setDuration(item)}>{item === 600 ? '10分钟 · 60镜' : `${item}秒`}</DropdownMenuItem>)}</DropdownMenuContent></DropdownMenu>}
+       <button className="prompt-submit" disabled={!skill && !props.prompt.trim()} onClick={() => start()} aria-label="开始创作"><span>开始创作</span></button>
+      </div>
+     </div>
+    </div>
+   </div></div>
+  </section>
+  <section className="creation-paths" aria-label="创作起点">
+   <button className="creation-path path-imagine" onClick={() => { chooseMode('image'); props.setPrompt('一只蓝眼睛的白色小猫，戴着星星吊坠，在发光的森林里寻找一封信。'); }}><img src="/images/reference-v2/imagination-cat.webp" alt="" /><span><h2>图片</h2><p>把这句填进输入框</p></span></button>
+   <button className="creation-path path-product" onClick={() => pickSkill('product-ad')}><img src="/images/reference-v2/spring-perfume.webp" alt="" /><span><h2>商品图</h2><p>用一张参考延展画面</p></span></button>
+   <button className="creation-path path-film" onClick={() => pickSkill('story-short')}><img src="/images/reference-v2/rain-city.webp" alt="" /><span><h2>短片</h2><p>用一个故事做成分镜</p></span></button>
+  </section>
+  <section className="creative-tools" aria-label="创作工具">{tools.map(item => <button className={`creative-tool tool-${item.art}`} key={item.name} onClick={() => { if (item.art === 'prints') chooseMode('image'); else if (item.art === 'video') chooseMode('video'); else if (item.art === 'brand') pickSkill('product-ad'); else if (item.art === 'storyboard') pickSkill('grid'); else props.onRemake(); }}>
+   <span className={`tool-visual visual-${item.art}`} aria-hidden="true">
+    {item.art === 'prints' && <><img src="/images/desert.jpg" alt="" /><img src="/images/ocean.jpg" alt="" /><i>+</i></>}
+    {item.art === 'video' && <><img src="/images/reference-v2/rain-city.webp" alt="" /><Play size={18} /></>}
+    {item.art === 'brand' && <><b>Aa</b><img src="/images/reference-v2/spring-perfume.webp" alt="" /><i /><i /><i /></>}
+    {item.art === 'storyboard' && ['rain-city', 'orbital-anime', 'spring-perfume'].map(name => <img key={name} src={`/images/reference-v2/${name}.webp`} alt="" />)}
+    {item.art === 'timeline' && <><span /><span /><span /><i /></>}
+   </span><strong>{item.name}</strong>
+  </button>)}</section>
+  <section className="studio-discover"><div className="section-row"><div className="discovery-heading"><h2>灵感现场</h2><div className="discovery-filters" aria-label="灵感分类">{[{ id: 'all', name: '推荐' }, { id: 'film', name: '影片' }, { id: 'ad', name: '设计' }, { id: 'fantasy', name: '图像' }].map(item => <button key={item.id} aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}>{item.name}</button>)}</div></div><button onClick={props.onExplore}>查看全部</button></div>
+   <div className="editorial-gallery">{visibleIdeas.map(idea => <button className="editorial-item" key={idea.id} onClick={() => props.onIdea(idea)}><div className="editorial-image"><img src={idea.image} alt={idea.title} loading="lazy" /><span className="idea-category">{idea.label}</span></div><div className="editorial-caption"><h3>{idea.title}</h3><small><span className="creator-initial">{idea.author.slice(0, 1)}</span>{idea.author}</small></div></button>)}</div>
+  </section>
+  {props.resumeWork.length > 0 && <section className="resume-strip"><div className="section-row"><h2>继续上次工作</h2></div><div className="resume-rail">{props.resumeWork.map(item => <button className="resume-card" key={item.project.id} onClick={() => props.onProject(item.project)}>{item.project.cover ? <img src={item.project.cover} alt="" /> : <span className="resume-placeholder" />}<span className="resume-meta"><strong>{displayTitle(item.project.title)}</strong><small>{item.label}</small></span></button>)}</div></section>}
+  {recent.length > 0 && <section className="resume-strip"><div className="section-row"><h2>继续创作</h2><button onClick={props.onProjects}>所有项目</button></div><div className="resume-rail">{recent.map(project => <button className="resume-card" key={project.id} onClick={() => props.onProject(project)}>{project.cover ? <img src={project.cover} alt="" /> : <span className="resume-placeholder" />}<span className="resume-meta"><strong>{displayTitle(project.title)}</strong><small>{modeNames[project.kind]} · {relativeTime(project.updatedAt)}</small></span></button>)}</div></section>}
+  <HotTemplates filter={templateFilter} onFilter={setTemplateFilter} onSkill={id => { const next = props.skills.find(item => item.id === id); if (next) props.onUseSkill(next, ''); }} onDirector={props.onOpenDirector} />
+ </div>;
+}
+

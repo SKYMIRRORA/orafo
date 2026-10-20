@@ -1,0 +1,13 @@
+{
+  "image": "design\\reference-video-method-ui-20261005-v1\\observations-mobile-v1.png",
+  "sha256": "dab88faa0c9893c7b149ec69903ea629963944253e3526eb003199f924ed01e4",
+  "layoutAcceptedForRootReview": true,
+  "rootApprovalPending": true,
+  "implementationCorrections": [
+    "核对说明按合同必填，不复制图中可选或500计数；真实Unicode上限绑定DTO",
+    "原片播放器总时长必须完整原视频，不把本段末8秒作全片时长；回放本段单独标范围",
+    "移动字15/13与44px实测，四步仅步号和当前标题也可用",
+    "无声来自实际audioStreams；未确定允许空文字但仍需明确选择state",
+    "未保存继续必须保存并继续，三个折叠维度都须可见未回答状态；确认默认未勾"
+  ]
+}

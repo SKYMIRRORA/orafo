@@ -1,0 +1,20 @@
+{
+  "image": "input-desktop-v1.png",
+  "sha256": "b0657e7cf14ba60aabca26cd2f010f255cbca44fa6164f4473855735501d8a95",
+  "generator": "built-in imagegen",
+  "selfReviewed": true,
+  "status": "READY_FOR_ROOT_PIXEL_REVIEW",
+  "observed": [
+    "flat dark app shell with source, range, goal and bounded local budget",
+    "entire16:9 reference image/player visible",
+    "confirmation unchecked and start disabled",
+    "no Run/analysis success or human review fabricated"
+  ],
+  "implementationConstraints": [
+    "mock file/title/timestamps/goal/count/source-check all bind actual DTO/local input, never hardcode18/500",
+    "no-audio badge only from actual probe; source playback full aspect contain",
+    "singlewall90 is hard maximum; more restrictions expose actual fixed budgets",
+    "permission/error/unknown handled by separate reviewed states; this screenshot is only source-ready draft",
+    "verify real15/13px text, contrast and44px hit targets in browser"
+  ]
+}

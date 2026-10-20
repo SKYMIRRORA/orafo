@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "id": "orafo.series-adaptation",
+  "version": "1.0.0",
+  "title": "系列内容适配",
+  "status": "published",
+  "description": "固定主作品，逐版核对规格、语言、构图与内容取舍，经真实试样和人工审看后交付可编辑多版包。",
+  "whenToUse": [
+    "同一已存主作品需要明确的横竖版、封面、图文或语言版本。",
+    "希望保留主作品与已采用版本，仅返工当前不合格版本。"
+  ],
+  "whenNotToUse": [
+    "希望自动发布或将未核验规格当作平台合规证明。",
+    "固定原件不可读取、原未知任务尚未核对或本次超过24个版本。",
+    "依赖未具备的分层文字、干净声轨或视频主体跟踪，却要求自动补齐这些事实。"
+  ],
+  "possibleCapabilities": [
+    "text.generate",
+    "audio.tts",
+    "audio.asr"
+  ],
+  "outputKind": "multiversion-editable-package",
+  "maxVariants": 24,
+  "maxSourceMilliseconds": 500000,
+  "stages": [
+    {
+      "id": "source",
+      "title": "固定主作品",
+      "output": "frozen-master",
+      "dependsOn": [],
+      "requiresReview": true
+    },
+    {
+      "id": "matrix",
+      "title": "规格矩阵",
+      "output": "confirmed-variant-matrix",
+      "dependsOn": [
+        "source"
+      ],
+      "requiresReview": true
+    },
+    {
+      "id": "adaptation",
+      "title": "差异与取舍",
+      "output": "confirmed-adaptation-plans",
+      "dependsOn": [
+        "matrix"
+      ],
+      "requiresReview": true
+    },
+    {
+      "id": "sample",
+      "title": "试样审看",
+      "output": "accepted-actual-samples",
+      "dependsOn": [
+        "adaptation"
+      ],
+      "requiresReview": true
+    },
+    {
+      "id": "production",
+      "title": "逐版制作",
+      "output": "adopted-variant-outputs",
+      "dependsOn": [
+        "sample"
+      ],
+      "requiresReview": true
+    },
+    {
+      "id": "package",
+      "title": "多版交付",
+      "output": "fixed-editable-multiversion-package",
+      "dependsOn": [
+        "production"
+      ],
+      "requiresReview": true
+    }
+  ],
+  "inputSchema": "schemas/input-v1.json",
+  "outputSchema": "schemas/output-v1.json",
+  "alignmentSchema": "schemas/alignment-v1.json",
+  "timeMapSchema": "schemas/time-map-v1.json"
+}

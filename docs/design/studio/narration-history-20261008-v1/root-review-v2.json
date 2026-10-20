@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "state": "accepted-layout-with-explicit-content-corrections",
+  "reviewer": "/root",
+  "reviewedBeforeImplementation": true,
+  "image": "mock-v2.png",
+  "sha256": "f00bac6048e5ef6a2cf7ed93ec740f96c9219c8279b993a37da2777c3f7d3db9",
+  "tool": "image_gen.imagegen",
+  "source": "C:/Users/qianye/.codex/generated_images/01a0a3a4-b27d-7410-9319-5f89461e6fb1/exec-0c7b6bd6-bcf2-4d51-8e0b-979600bc5971.png",
+  "designBrief": "Full-screen ORAFO narration server history, preserve local draft before opening an original production; desktop and mobile; original dark teal method studio.",
+  "accepted": [
+    "Readable record cards with source, creation time, state and operation counts.",
+    "Explicit local draft preservation and original production comparison before switching.",
+    "Single-column mobile layout and separate read-only historical result view."
+  ],
+  "implementationConstraints": [
+    "Project and branch labels must come from the actual current project snapshot; the mock incorrectly repeats the output title as branch.",
+    "All transcript text, times, duration and operation counts must come from original typed server records; the illustrative 00:15 exceeds the 10.24-second example and must never be copied.",
+    "Expired, ended, foreign-author or disabled-install records are read-only. Display availability from the server, never infer permission from a saved draft.",
+    "No speculative publication/team navigation, no new provider dispatch while browsing or switching records."
+  ],
+  "previousRejected": "review-v1.json"
+}

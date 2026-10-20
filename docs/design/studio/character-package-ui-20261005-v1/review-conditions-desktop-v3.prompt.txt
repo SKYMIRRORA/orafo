@@ -1,0 +1,1 @@
+Edit ONLY the middle panel's 人工判断 row: remove the newly invented “符合” radio button entirely. Keep only the neutral selected “不适用” option, because visibility is 非视觉说明. Preserve every other pixel and all source values, the red empty reason error, the left unselected pass/fail/unknown, right unknown source and footer rules. Do not add options or data.

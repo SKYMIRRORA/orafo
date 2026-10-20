@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "reviewedBy": "/root",
+  "mode": "built-in imagegen",
+  "versions": [
+    {"file":"mock-v1.png","passed":false,"reason":"Wrong page count and recovery copy could suggest sending another undo after an unknown result."},
+    {"file":"mock-v2.png","passed":false,"reason":"Mobile undo-after image still contained the balloon; desktop semantics were corrected."},
+    {"file":"mock-v3.png","passed":true,"reason":"Desktop and mobile compare current balloon with plain caption after undo; clear unchecked acknowledgement, disabled confirmation, retained record, separate original-result query state. Quiet dark hierarchy and readable controls fit the established studio."}
+  ],
+  "implementationConstraints": [
+    "Use exact repository Chinese strings; generated illustrative caption has minor glyph errors.",
+    "Show query/retry only in pending-result state, never alongside an enabled initial confirmation.",
+    "Use real server plan and source-verified saved Panel previews for comparisons; no generated mock artwork in product results.",
+    "Only original actor and correct project/branch may initiate the dedicated original Comic undo command.",
+    "Reuse existing original command queue, edit leases, exact preview, persistent intent and receipts.",
+    "Current unknown request is recovered by its original ID; no automatic POST or new undo ID.",
+    "Maintain 44px mobile controls and scrolling body with visible footer."
+  ],
+  "workingApplicationAcceptance": false,
+  "newUIImplementationStartedBeforePassingReview": false
+}

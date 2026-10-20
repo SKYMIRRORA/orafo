@@ -1,0 +1,8 @@
+// Isolated test only: this is not part of the input protocol or runtime CLI.
+import http from 'node:http';import {createRequire} from 'node:module';import {fileURLToPath} from 'node:url';import path from 'node:path';import {readProfile} from './render.mjs';import {restrictedContext} from './browser-context.mjs';
+const require=createRequire(import.meta.url),{chromium}=require('playwright-core'),dir=path.dirname(fileURLToPath(import.meta.url)),p=readProfile(dir);let hits=0;const server=http.createServer((req,res)=>{hits++;res.end('must never be reached');});server.on('upgrade',()=>{hits++;});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const port=server.address().port,url='http://127.0.0.1:'+port;
+const browser=await chromium.launch({executablePath:p.browserExecutable,headless:true,args:['--disable-gpu']});
+try{const {context,page,blocked}=await restrictedContext(browser);try{await page.goto(url,{timeout:2000});}catch{}
+const plain=await context.newPage();await plain.evaluate(async url=>{await Promise.allSettled([fetch(url),new Promise(resolve=>{const img=new Image();img.onerror=resolve;img.onload=resolve;img.src=url+'/image';}),new Promise(resolve=>{const s=new WebSocket(url.replace('http','ws')+'/socket');s.onclose=resolve;s.onerror=resolve;setTimeout(resolve,1500);})]);},url);
+await context.close();if(hits!==0||!blocked.some(b=>b.kind==='request')||!blocked.some(b=>b.kind==='websocket'))throw Error('network probe failed');process.stdout.write(JSON.stringify({serverRequests:hits,blockedKinds:blocked.map(b=>b.kind),scope:'actual localhost HTTP/WebSocket probe; no external provider or production request'})+'\n');
+}finally{await browser.close();await new Promise(resolve=>server.close(resolve));}

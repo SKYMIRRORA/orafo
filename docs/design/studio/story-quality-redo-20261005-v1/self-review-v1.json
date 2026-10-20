@@ -1,0 +1,7 @@
+{
+  "status": "pass_with_implementation_corrections",
+  "reviewed": "controls-v1.original.png",
+  "pass": ["generation success is separate from human quality", "explicit reject reason and original image entry", "unchecked human confirmation", "390px readable recovery card"],
+  "corrections": ["retain real six-group navigation; generated left navigation is illustrative only", "omit fabricated 25/200 counter; actual reason limit is UTF-8 8000 bytes", "unknown state shows original GET recovery only; hide or disable confirmation action in that state", "use actual original candidate image, never this illustrative teapot", "labels derive actual target; no hardcoded scene or claim of accepted siblings unless actual"],
+  "implementationStarted": false
+}

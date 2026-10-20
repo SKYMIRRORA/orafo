@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "entries": [],
+  "requiredEntryFields": [
+    "sourceBlockIds",
+    "entityId",
+    "entityRevision",
+    "knownFields",
+    "assumptions",
+    "referenceBindings",
+    "review"
+  ],
+  "emptyMeaning": "Only an explicit author-confirmed no-character/no-location case may complete an empty direction set."
+}

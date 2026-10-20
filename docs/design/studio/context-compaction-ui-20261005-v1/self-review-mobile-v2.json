@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "asset": "mock-mobile-v2/original.png",
+  "sha256": "56800f672903a63ccf257f0ed5a4a7814111c28f656ecffe43583e373994f19a",
+  "status": "ready-for-root-review",
+  "reviewer": "context_ui_finish",
+  "findings": [],
+  "passed": [
+    "已移除虚构字数限制、时间、三点菜单和错误步骤范围。",
+    "原任务运行中与压缩记录固定分开，右侧明确为另任务示例。",
+    "当前创建预算最多 4 步与右侧第 7 步示例区分。",
+    "原文保留、估算不是账单、只读结果动作清楚；底部按钮未覆盖说明。",
+    "剩余数量提示为向下查看，没有额外生成动作；实际浏览器尺寸仍须验收。"
+  ],
+  "rootApproval": false,
+  "productionImplemented": false,
+  "browserVerified": false
+}

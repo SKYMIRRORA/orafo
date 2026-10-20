@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "Root",
+  "source": "Parent message, direct image inspection 2026-10-04",
+  "quote": "Root已亲看desktop-v2/mobile-v1/states-v1三张原图，批准实施；信息层级与暗色既有Film一致。特别保留供应商原始/当前校正版/本机草稿三个不同状态，拆合无自动时间；invalid禁人审，改text/time撤销勾选；明确拒绝可保留草稿但unknown需锁原提交GET。桌面实际1280x720需可滚动完整触达，移动>=44px触摸与>=13px说明字体；不要照mock把4行硬塞一屏。",
+  "approvedImages": [
+    {
+      "path": "design/film-caption-resegment-v1/desktop-v2/original.png",
+      "sha256": "699c749d017c14587452dd16113b130f3159913894a69ec95c85c423922e95ac",
+      "bytes": 1473246
+    },
+    {
+      "path": "design/film-caption-resegment-v1/mobile-v1/original.png",
+      "sha256": "76c6e57021de6b381b03a0241344699a942d21b43aa4d9e552c9a7363917daec",
+      "bytes": 1357856
+    },
+    {
+      "path": "design/film-caption-resegment-v1/states-v1/original.png",
+      "sha256": "1cc7a434bce9b1839ca564773b93c0ec0aadfc2e40a7a7ae3188ee8690103e8f",
+      "bytes": 1509731
+    }
+  ],
+  "implementationAuthorized": true,
+  "actualBrowserAcceptance": false
+}

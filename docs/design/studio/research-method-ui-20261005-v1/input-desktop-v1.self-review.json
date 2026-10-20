@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "tool": "built-in image_gen",
+  "useCase": "ui-mockup",
+  "image": {
+    "path": "design/research-method-ui-20261005-v1/input-desktop-v1.original.png",
+    "sha256": "625974e674057ffa622944cadc22cb5bc6ca0e96e6ea45ec50b5546de1bdb292"
+  },
+  "prompt": {
+    "path": "design/research-method-ui-20261005-v1/input-desktop-v1.prompt.txt",
+    "sha256": "4e708f0539384f2f60db39456647f7bd73655ce98875a6c165ff6a516d6b7464"
+  },
+  "actualInspected": true,
+  "layout": "acceptable for Root review",
+  "passed": [
+    "Readable source rows and exact readonly origin/range entry",
+    "One sage primary preview action; no auto-start or checked review",
+    "Visible no-materials option and unverified semantics",
+    "Six actual method groups, balanced desktop typography"
+  ],
+  "implementationCorrections": [
+    "Keep existing application shell and actual method version from server; no hardcoded mock project/avatar/nav",
+    "Right generated numeric budget values are examples only. Real input byte/character estimates read-only; editable fields must be actual provider operations/output tokens/local operations/duration/redo budget. Do not implement an editable estimated-input-char field or equate output characters with tokens.",
+    "Do not hardcode generated 39/500 counter or suggested 800–1500 length; actual DTO constraints will govern.",
+    "Avoid duplicating both complete source lists at desktop; sidebar may summarize counts/selected bytes while source rows own view/remove actions.",
+    "Title/footer pinned inside actual viewport; tab order and below-fold source checkbox must remain reachable.",
+    "No sources checkbox is mutually exclusive with bound materials and requires explicit draft state change with input preservation."
+  ],
+  "rootReviewPending": true,
+  "uiImplemented": false
+}

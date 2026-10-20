@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "scope": "G02 story method packaging",
+  "productEdits": false,
+  "newMockups": false,
+  "providerCalls": 0,
+  "serviceChanges": false,
+  "wholeProductComplete": false,
+  "summary": {
+    "implementedButNotG02": "Existing independent Story/Film/media/edit/delivery functions; G01 scalar text/image example has separate real-provider acceptance in progress.",
+    "missingImplementation": [
+      "versioned story-short domain package and typed adapter",
+      "manual/native ScriptDocument source union and required shot/requirement resolver",
+      "Production stage-group/item to original domain operation links and durable action receipts",
+      "domain result package with server technical checks and real human judgments",
+      "method UI return context and local-item revision/redo recovery"
+    ],
+    "existingEvidence": "Limited Story release and actual Film final MP4/source-roundtrip proof; none is an end-to-end story Skill Invocation."
+  },
+  "rootDirection": {
+    "approved": true,
+    "quote": "G02 方向批准独立 domainExecution adapter，不混 G01/Film metadata；请补完精确 citations 再封合同。现有手工剧本入口需完整实现/明确建依赖，不能将只支持已有 outline 偷记整项完成。",
+    "fullDetailedContractApproved": false
+  },
+  "implementationSlices": [
+    {
+      "id": 1,
+      "name": "Source and method contract",
+      "scope": "Typed domainExecution, resources and Brief/idea/manual+outline script source; exact receipts; old G01 untouched."
+    },
+    {
+      "id": 2,
+      "name": "Structure and direction integration",
+      "scope": "Original Story/Script/EntityDetails/reference transactions and stable human review; no new scheduler."
+    },
+    {
+      "id": 3,
+      "name": "Shot/voice item execution",
+      "scope": "Original Film Run/Attempt budget/source, ordered shots, stable speech items, local redo and usage isolation."
+    },
+    {
+      "id": 4,
+      "name": "Checked package and UI",
+      "scope": "Actual render/export/required files, server checks, approved UI, full new-story and both old-script entry evidence."
+    }
+  ],
+  "requirements": [
+    "13.3",
+    "13.4 故事短片",
+    "K01",
+    "AI09"
+  ],
+  "citations": {
+    "path": "design/story-method-package-20261005-v1/source-evidence-v1.json",
+    "sha256": "536308e2b86050aeb63b8a1798e5a037651853e73ea451e6c15f7f82acc33a37"
+  }
+}

@@ -1,0 +1,46 @@
+.canvas-agent-actions { display: grid; gap: 16px; margin: 16px 0; }
+.canvas-agent-action { min-width: 0; border: 1px solid var(--canvas-line-strong, #ffffff29); border-radius: var(--canvas-radius-panel, 12px); background: var(--canvas-panel, #212121); overflow: hidden; }
+.canvas-agent-action > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 14px 16px; border-bottom: 1px solid var(--canvas-line, #ffffff14); }
+.canvas-agent-action > header > span { display: flex; align-items: center; gap: 8px; color: var(--canvas-text, #f0f0f0); font-size: 13px; font-weight: 400; }
+.canvas-agent-action > header > small { color: var(--canvas-muted, #a0a0a0); font-size: 12px; }
+.canvas-agent-action-body { padding: 16px; }
+.canvas-agent-action-body > h3 { margin: 0 0 16px; color: var(--canvas-text, #f0f0f0); font-size: 16px; font-weight: 400; line-height: 1.6; overflow-wrap: anywhere; }
+.canvas-agent-action-facts { display: grid; gap: 8px; margin: 0; font-size: 13px; font-weight: 400; line-height: 1.6; }
+.canvas-agent-action-facts > div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; }
+.canvas-agent-action-facts dt { color: var(--canvas-muted, #a0a0a0); }
+.canvas-agent-action-facts dd { margin: 0; color: var(--canvas-text, #f0f0f0); overflow-wrap: anywhere; }
+.canvas-agent-action-title { margin: 0 0 12px; color: var(--canvas-text, #f0f0f0); font-size: 16px; line-height: 1.7; overflow-wrap: anywhere; }
+.canvas-agent-action-quote, .canvas-agent-action-before { margin: 12px 0; color: var(--canvas-muted, #a0a0a0); font-size: 12px; line-height: 1.6; }
+.canvas-agent-action-quote > summary, .canvas-agent-action-before > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; list-style: none; cursor: pointer; }
+.canvas-agent-action-quote > summary::-webkit-details-marker, .canvas-agent-action-before > summary::-webkit-details-marker { display: none; }
+.canvas-agent-action-quote[open] > summary > svg, .canvas-agent-action-before[open] > summary > svg { transform: rotate(180deg); }
+.canvas-agent-action-quote > p { margin: 4px 0; overflow-wrap: anywhere; }
+.canvas-agent-action-before > p { max-height: 180px; margin: 8px 0; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 16px; line-height: 1.75; }
+.canvas-agent-action-prompt { margin-top: 16px; }
+.canvas-agent-action-prompt > span { color: var(--canvas-muted, #a0a0a0); font-size: 12px; }
+.canvas-agent-action-prompt > p { max-height: min(320px, 45dvh); margin: 8px 0 0; overflow-y: auto; color: var(--canvas-text, #f0f0f0); font-size: 16px; font-weight: 400; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+.canvas-agent-action-note { margin: 16px 0 0; color: var(--canvas-muted, #a0a0a0); font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+.canvas-agent-action-run { display: grid; gap: 8px; margin-top: 16px; color: var(--canvas-muted, #a0a0a0); font-size: 12px; }
+.canvas-agent-action-run > code { color: var(--canvas-text, #f0f0f0); font-family: inherit; font-size: 12px; overflow-wrap: anywhere; }
+.canvas-agent-action-run > button { justify-self: start; min-height: 36px; padding: 0 10px; border: 1px solid var(--canvas-line-strong, #ffffff29); border-radius: var(--canvas-radius-control, 8px); color: var(--canvas-text, #f0f0f0); background: transparent; font: inherit; cursor: pointer; }
+.canvas-agent-action > footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 16px 16px; }
+.canvas-agent-action > footer > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; max-width: 100%; padding: 8px 12px; border: 0; border-radius: var(--canvas-radius-control, 8px); font-family: inherit; font-size: 13px; font-weight: 400; line-height: 1.5; text-align: center; cursor: pointer; }
+.canvas-agent-action > footer > .canvas-agent-action-discard { background: transparent; color: var(--canvas-muted, #a0a0a0); }
+.canvas-agent-action > footer > .canvas-agent-action-confirm { background: var(--canvas-accent, #aaf5d9); color: var(--canvas-accent-ink, #14281f); }
+.canvas-agent-action > footer > button:disabled { opacity: .45; cursor: not-allowed; }
+.canvas-agent-action :is(button, summary):focus-visible, .canvas-agent-observations > summary:focus-visible { outline: var(--canvas-focus-ring, 2px solid #d9d9d9); outline-offset: 3px; }
+.canvas-agent-observations { margin: 16px 0; border: 1px solid var(--canvas-line, #ffffff14); border-radius: var(--canvas-radius-panel, 12px); color: var(--canvas-text, #f0f0f0); }
+.canvas-agent-observations > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; padding: 10px 16px; font-size: 13px; font-weight: 400; list-style: none; cursor: pointer; }
+.canvas-agent-observations > summary::-webkit-details-marker { display: none; }
+.canvas-agent-observations[open] > summary > svg { transform: rotate(180deg); }
+.canvas-agent-observations > ul { max-height: min(400px, 50dvh); margin: 0; padding: 0 16px 16px; list-style: none; overflow-y: auto; }
+.canvas-agent-observations > ul > li { padding: 12px 0; border-top: 1px solid var(--canvas-line, #ffffff14); }
+.canvas-agent-observations li > header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 12px; font-size: 13px; }
+.canvas-agent-observations li > header > small { color: var(--canvas-muted, #a0a0a0); font-size: 12px; }
+.canvas-agent-observations li > p { margin: 8px 0 0; font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }
+.canvas-agent-observations li > .canvas-agent-observation-format, .canvas-agent-observations li > ul { color: var(--canvas-muted, #a0a0a0); font-size: 12px; line-height: 1.7; }
+.canvas-agent-observations li > ul { margin: 8px 0 0; padding-left: 18px; }
+@media (max-width: 440px), (pointer: coarse) {
+ .canvas-agent-action > footer > button, .canvas-agent-action-run > button, .canvas-agent-action-quote > summary, .canvas-agent-action-before > summary { min-height: 44px; }
+ .canvas-agent-action > footer > .canvas-agent-action-confirm { flex: 1 1 180px; }
+}

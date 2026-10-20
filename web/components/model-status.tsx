@@ -1,0 +1,109 @@
+"use client";
+
+import { deskSections, useModelCatalog, useModelDesk } from '@/lib/orafo/model-catalog';
+import type { Capability, Usage } from '@/lib/orafo/runtime';
+
+const ROWS: { label: string; id: string; env: string; hint?: string; sub?: { label: string; id: string; env: string } }[] = [
+ { label: '文本', id: 'text.generate', env: 'TEXT' },
+ // 参考图出图走已配置的 Seedream 编辑通道，所以未配置时提示 ORAFO_IMAGE_EDIT_*。
+ { label: '图片', id: 'image.generate', env: 'IMAGE', sub: { label: '参考图出图', id: 'image.multireference', env: 'IMAGE_EDIT' } },
+ { label: '图像编辑', id: 'image.edit', env: 'IMAGE_EDIT' },
+ { label: '视频', id: 'video.generate', env: 'VIDEO' },
+ { label: '配音', id: 'audio.tts', env: 'TTS' },
+ { label: '识别', id: 'audio.asr', env: 'ASR' },
+ { label: '语音输入', id: 'audio.dictate', env: 'TTS', hint: '语音输入走千问识别，默认共用 ORAFO_TTS_*，也可单独填写 ORAFO_DICTATION_*。修改后重新运行 npm run dev' },
+];
+
+function capabilityById(capabilities: Capability[], id: string) {
+ return capabilities.find(item => item.id === id);
+}
+
+function statusText(capability: Capability | undefined) {
+ if (!capability?.available) return '未就绪';
+ const model = capability.model?.trim();
+ return model ? `已配置 · ${model}` : '已配置';
+}
+
+function configureHint(env: string) {
+ return `检查 backend/.env.local 中的 ORAFO_${env}_* 配置与模型支持情况，修改后重新运行 npm run dev`;
+}
+
+function speechMinutes(seconds: number) {
+ const minutes = seconds / 60;
+ const whole = Math.round(minutes);
+ if (Math.abs(minutes - whole) < 1e-9) return String(whole);
+ return (Math.round(minutes * 10) / 10).toFixed(1);
+}
+
+function hasMeasurement(usage: Usage, key: keyof Usage['used'], policy: string, unit: string, certainty: string) {
+ const measurement = usage.measurements?.[key];
+ return measurement?.countingPolicy === policy && measurement.unit === unit && measurement.certainty === certainty
+  && Number.isFinite(usage.used[key]) && usage.used[key] >= 0;
+}
+
+function measuredSeconds(usage: Usage, key: 'videoSeconds' | 'speechSeconds') {
+ if (usage.measurements?.[key]?.countingPolicy === 'not_collected') return '暂未采集';
+ if (!hasMeasurement(usage, key, 'provider_reported_only', 'second', 'reported')) return '统计口径未提供';
+ return key === 'speechSeconds' ? `${speechMinutes(usage.used[key])} 分钟（仅已报告）` : `${usage.used[key]} 秒（仅已报告）`;
+}
+
+function StatusLine({ label, capability, env, hint, sub }: { label: string; capability: Capability | undefined; env: string; hint?: string; sub?: boolean }) {
+ const missing = !capability?.available;
+ return <>
+  <div className={sub ? 'model-status-sub' : 'model-status-row'}>
+   <span>{label}</span>
+   <span className={missing ? 'is-missing' : 'is-ready'}>{statusText(capability)}</span>
+  </div>
+  {missing ? <p className={sub ? 'model-status-hint is-sub' : 'model-status-hint'}>{hint ?? configureHint(env)}</p> : null}
+ </>;
+}
+
+export function ModelStatus({ capabilities, usage }: { capabilities: Capability[]; usage: Usage }) {
+ const models = useModelCatalog();
+ const desk = useModelDesk();
+ const sections = desk ? deskSections(desk) : [];
+ const used = usage.used;
+ const imageCallsRecorded = hasMeasurement(usage, 'images', 'pre_dispatch_reservation', 'image', 'reserved');
+ const cap = imageCallsRecorded
+  ? usage.caps.images === null ? `图片额度记录：${used.images} 张（服务端未设限制）` : `开发期图片额度记录：${used.images} / ${usage.caps.images} 张`
+  : usage.caps.images === null ? '图片用量：统计口径未提供' : `图片用量：统计口径未提供，开发期上限 ${usage.caps.images} 张`;
+ const text = hasMeasurement(usage, 'textTokens', 'provider_reported_only', 'token', 'reported')
+  ? `${used.textTokens} tokens（仅供应商已报告）` : usage.measurements?.textTokens?.countingPolicy === 'not_collected' ? '暂未采集' : '统计口径未提供';
+ const total = `视频：${measuredSeconds(usage, 'videoSeconds')} · 配音：${measuredSeconds(usage, 'speechSeconds')} · 文本：${text}`;
+ return <section className="model-status">
+  <h2 className="model-status-title">模型能力</h2>
+  <ul className="model-status-list">
+   {ROWS.map(row => <li key={row.id}>
+    <StatusLine label={row.label} capability={capabilityById(capabilities, row.id)} env={row.env} hint={row.hint} />
+    {row.sub ? <StatusLine label={row.sub.label} capability={capabilityById(capabilities, row.sub.id)} env={row.sub.env} sub /> : null}
+   </li>)}
+  </ul>
+  <p className="model-status-usage">{cap}</p>
+  {imageCallsRecorded ? <p className="model-status-hint">额度在联系模型前计入，可能包含未实际发出的项目，不代表实际计费或成功出图；失败和未知项目也可能计入，未记录的历史调用需另计。</p> : null}
+  {usage.caps.images === null ? <p className="model-status-hint">仍按已授权的开发额度执行。</p> : null}
+  <p className="model-status-usage">{total}</p>
+  {desk ? <>
+   <h2 className="model-status-title">模型</h2>
+   {sections.map(section => <div key={section.id}>
+    <h3 className="model-status-title">{section.name}</h3>
+    <ul className="model-status-list">
+     {section.models.map(model => <li key={model.id}>
+      <div className="model-status-row"><span>{model.name}</span><span className={model.ready ? 'is-ready' : 'is-missing'}>{model.ready ? '已接入' : '已记录'}</span></div>
+      {model.ready && model.boundChannels[0] ? <p className="model-status-hint">{model.boundChannels[0].name} · {model.boundChannels[0].type}{model.upstream ? ` · ${model.upstream}` : ''}</p> : null}
+     </li>)}
+    </ul>
+   </div>)}
+   {desk.missing.length > 0 && <>
+    <h3 className="model-status-title">通道上还没有资料</h3>
+    <ul className="model-status-list">{desk.missing.map(name => <li className="model-status-row" key={name}><span>{name}</span><span className="is-missing">未登记</span></li>)}</ul>
+   </>}
+   <p className="model-status-hint">已记录只表示菜单里有这个名字。已接入表示当前通道对上了上游模型。密钥和地址不在这里。</p>
+  </> : models.length > 0 && <>
+   <h2 className="model-status-title">已记录的模型</h2>
+   <ul className="model-status-list">
+    {models.map(model => <li className="model-status-row" key={model.id}><span>{model.name}</span><span className={model.ready ? 'is-ready' : 'is-missing'}>{model.ready ? '已接入' : '已记录'}</span></li>)}
+   </ul>
+   <p className="model-status-hint">目录记于 2026-10-18。已记录只表示菜单里有这个名字，生成仍走已经接上的通道。</p>
+  </>}
+ </section>;
+}

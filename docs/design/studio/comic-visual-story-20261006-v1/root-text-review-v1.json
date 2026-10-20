@@ -1,0 +1,12 @@
+{
+  "reviewedBy": "/root",
+  "image": "text-desktop-v1.png",
+  "tool": "built-in imagegen",
+  "prompt": "../comic-visual-story-text-prompt-v1.txt",
+  "status": "approved-layout-for-implementation",
+  "rootViewedActualPixels": true,
+  "accepted": ["Selected panel has room for balloon and explicit speaker-anchor geometry.","Text, balloon, sound-effect text and imported image are separate editable layers.","Human tail alignment remains pending; no automatic approval is implied by the mock.","Font/size/shape/stroke remain concrete controls with visible current values."],
+  "implementationCorrections": ["Use画格03 consistently, not mock label面板03.","Curve shown while selected is a control overlay; actual exported tail must match the implemented filled/stroked geometry. Do not export mint handles, anchor labels or selection guides.","Blank source remains blank; mock sample art and advisory states never become seed data or fake results.","Exact anchor-mouth alignment requires real source review; this image only approves the editor organization.","Text bounds and target sizes must be measured in actual browser; preserve 44px actions and no automatic font shrink.","Saving linked text and balloon edits uses one compiled scoped mutation while their content remains independently editable."],
+  "actualUIAcceptance": false,
+  "comicMethodComplete": false
+}

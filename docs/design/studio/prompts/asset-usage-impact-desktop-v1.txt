@@ -1,0 +1,23 @@
+Create a high-fidelity Chinese desktop web application UI mockup, ui-mockup category. Use the attached real ORAFO screenshot ONLY as a style reference: retain its white 216px left sidebar, white top bar, very light gray workspace, dark navy text, muted bluegray secondary text, thin gray borders, teal primary actions, restrained 10px corner radii. Replace the entire page content with this new read-only page. Render one flat front-on desktop app viewport, approximately 1536 by 1024. No device bezel, no perspective, no poster captions, no charts or decorative artwork.
+
+Page is "使用与替换影响". This is a reference/impact inspection page, NOT a replacement tool. No checkboxes, replace buttons, bulk actions, destructive actions, uploads or AI buttons. Top left breadcrumb button "返回素材详情". Page title "使用与替换影响", subtitle "当前工作区内可访问项目的已保存引用". Keep ordinary ORAFO sidebar: 工作台, 项目, 素材库 (active), 工具与方法, 创作中心.
+
+At top of content, a modest white identity strip: small generic film icon, "红色包装_正面.mp4", second line "当前原件 8f2a… · 夏日发布 · video/mp4 · 18.4 MB"; outlined button "原件身份" with chevron. Do not show any video playback. Next row has a plain sentence "2 个项目 · 2 份原件 · 2 个方案" and three clearly separated noninteractive count groups "当前采用 2", "固定引用 5", "候选版本 1". This is NOT a combined usage total.
+Immediately below, a light blue visible coverage bar: "当前记录已读取" and "未扫描：交付快照、历史版本、集合与外部副本", with outlined "覆盖说明" button. This is essential and must not be hidden.
+
+Main area: two columns with 62% width for list, 38% for selected usage details. Both white with thin borders, calm readable spacing. Left heading "按项目与方案查看".
+First expanded group header "夏日发布", neutral badge "当前原件", secondary "Asset 8f2a…". Nested header "主方案 · 修订 17". Rows with tiny category icon and two-line labels, each row a min44px target:
+1 "镜头 01 · 画布展示" subtitle "当前采用 · Take v4"
+2 SELECTED with very light teal background and teal left border: "片头 · 片段 02" subtitle "固定引用 · Take v3 · 节目 00:12–00:15"; right arrow.
+3 "产品特写 · 片段 05" subtitle "固定引用 · Take v3"
+4 "分镜说明 · 参考输入" subtitle "固定输入 · 已确认"
+5 "镜头 01 · Take v2" subtitle "候选版本 · 未采用"
+Below a second expanded group header "门店短片", pale purple neutral badge "同字节独立原件"; secondary "Asset b713… · 不会自动同步"; nested header "竖屏版".
+Rows:
+"镜头 03 · 画布展示" subtitle "当前采用 · Take v1"
+"包装近景 · 片段 01" subtitle "固定引用 · Take v1"
+"封面 · 产品图层" subtitle "固定引用 · 图层 03".
+All eight row summaries must fit vertically through reasonable 48-50px rows. Do not omit the second project. Bottom small count text "当前页 8 条记录" and no misleading unlimited/full history claim.
+
+Right details: header "位置详情", title "片头 · 片段 02", pill "固定引用". Context line "夏日发布 / 主方案" with full readable names. Summary facts "对象 镜头 01", "原件 8f2a…", "固定版本 Take v3", "片段修订 6". Two small distinct light-gray time blocks labeled "节目区间" with "00:12.000 → 00:15.000", and "源素材区间" with "00:05.000 → 00:08.000". Under these "速率 1× · 时基 1000". Then a concise info note in light blue: "此片段固定引用 Take v3。更改对象的默认采用，不会改变此片段。". Outlined disclosure "更多身份与修订". At the bottom a teal 44px-high button "在时间线定位", and secondary text "仅打开此位置，不修改内容".
+No fake waveform, timeline editor, automatic replacement, licenses or verified source badges. All labels must be exactly Chinese as specified. Text around 14–16px at viewport scale, title 28px. Use crisp legible typography, excellent contrast, no text spilling, no squashed cards, no visible implementation terms such as DTO/cursor/API.

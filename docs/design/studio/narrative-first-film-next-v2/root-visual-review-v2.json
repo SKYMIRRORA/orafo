@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "Root",
+  "source": "Direct parent-agent review messages received in this task on 2026-10-04",
+  "quotes": [
+    "Root已亲看mock-desktop-v2/original.png，v1四项纠正落实，视觉批准；实施时右侧“审看之后”3条若纯说明应呈说明卡而非可点disabled按钮，避免误导。",
+    "Root已亲看direction-risk-v2和mobile-core-v1原PNG，层级/媒体主导/来源与建议vs实际时长/明确审看CTA通过。批准进入实施设计基线，暂不授权产品代码（等当前story正式父版本）。移动实际实现须压缩顶部品牌+说明高度（设计示例标记仅mock非真实产品），可滚动镜头清单与底部CTA不能遮住最后行，点按≥44、长标题不挤编号。原图可能不是390像素真页面，别称移动验收通过。请存本Root图审原话和你逐图自评。",
+    "Root已亲看delivery-v1，批准视觉基线：成片中心、固定版本与当前变化分开、作者审看待确认和技术检查分开、MP4/SRT/封面原图/可编辑工程四项清楚。实际实现绿勾必须来自固定版本真实检查，字幕时间/内容已核对需有人工决定或明确技术范围；设计中“可编辑工程含媒体引用清单”不能仅提供缺素材不可恢复JSON。请留入Root图审。",
+    "Root亲看voice-v2/local-redo-v2。局部返工图通过：U1单次替换、U2/原件保护、4.80源仅取4.46范围清楚；实施撤销文案别保证覆盖后续修改，改“如有后续修改，先核对再撤销”。Voice需一处控件消歧：两候选卡均“尚未采用”，没有选中标记，“试听当前候选”不知指谁。请窄改voice-v3用radio/边框+“当前试听”明确所选候选；未制作句选中时主动作“制作这一句”，可在异常/状态板呈现。其余voice布局通过。",
+    "Root亲看animatic-v3通过视觉结构：清楚标预演画格、8秒使用 vs4.46源短3.54、不会自动延长、保留其它使用、跟随开关与播放线区分。无需再为生图像素比例重做；明确实际轨道宽度/播放头/声音起点由真实时间计算，图不作为配时证明。当前最后只待voice-v3与两状态板。",
+    "Root亲看voice-v3通过，选中radio+mint边框+当前试听已消歧。批准视觉基线，实际声线/停顿单位据现有API支持，不增加假能力。只剩两状态板Root查看，已通过主图无需再生成。"
+  ],
+  "implementationAuthorized": false,
+  "actualBrowserAcceptance": false,
+  "reason": "Next first-film implementation waits for current story formal parent and explicit Root implementation scope."
+}

@@ -1,0 +1,9 @@
+{
+  "reviewedBy": "/root",
+  "status": "APPROVED_LAYOUT_WITH_IMPLEMENTATION_CONSTRAINTS",
+  "image": "package-desktop-v2.png",
+  "prompt": "package-desktop-v2.prompt.txt",
+  "mode": "builtin imagegen edit, actual pixels reviewed",
+  "approved": ["Three selected delivery previews, manifest and focused package settings", "Product kept inside visibly intact rectangular source photograph", "ORAFO source project ZIP without unsupported Adobe formats", "Unconfirmed package creation disabled and empty version history explicit"],
+  "implementationConstraints": ["Use original app navigation and actual account controls; omit invented notifications and profile", "Preview actual frozen PNG objects with correct 1:1, 4:5 and 16:9 aspect ratios; illustration here is not pixel or ratio evidence", "Reuse exact source photo bytes in each artboard; generated mock previews do not prove source equality", "Package count and file descriptions must derive from actual manifest, not static mock numbers", "Render flat theme tokens, readable helpers and 44px controls; no decorative image gradients", "Only mark checked sizes after the actual required review answers are saved", "Mobile, failure, pending and completed-package states require their own design review"]
+}

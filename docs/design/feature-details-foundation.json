@@ -1,0 +1,5181 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "id": "D-MDV-001",
+      "parentName": "Markdown文档查看器 R-1020-38",
+      "title": "按统一语义阅读Markdown正文",
+      "progress": "只定规则",
+      "intent": "在需要Markdown的页面获得清晰、安全、一致的正文阅读体验",
+      "inputs": [
+        "当前页面已经有权读取的Markdown字符串"
+      ],
+      "outputs": [
+        "中文黑体16/400的安全GFM正文，含标题、列表、引用、表格、代码与只读任务项"
+      ],
+      "preconditions": [
+        "宿主页面已经完成原有权限检查，并向共用组件传入真实正文"
+      ],
+      "acceptance": [
+        "标准语义保持、原始HTML与危险协议不可执行，长代码与表格在自身区域滚动"
+      ],
+      "boundary": "设计已登记，实现和验证进行中；首批拟接Skill完整指令/模板与平台消息，不新增写回接口或业务权限。",
+      "basis": "按R-1020-38本轮新需求独立登记，当前只定规则，不继承任何首批宿主模块的进度。",
+      "source": {
+        "path": "docs/design/2026-10-20-markdown-viewer.md",
+        "line": 28,
+        "anchor": "| 阅读 Markdown | 当前页面已获准读取的 Markdown 字符串 | 正确的正文语义、层级和排版 | 同一来源不另造展示正文；已有页面权限仍由宿主负责 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-MDV-002",
+          "type": "sequence",
+          "reason": "同一正文的阅读与原文两种显示方式一并设计，切换不形成新业务正文。"
+        },
+        {
+          "targetId": "D-MDV-004",
+          "type": "required",
+          "reason": "目录只能从实际解析正文的标题生成，并定位到该次渲染内的真实标题。"
+        }
+      ]
+    },
+    {
+      "id": "D-MDV-002",
+      "parentName": "Markdown文档查看器 R-1020-38",
+      "title": "切换阅读正文与原文",
+      "progress": "只定规则",
+      "intent": "既能顺畅阅读，也能核对完整Markdown原文",
+      "inputs": [
+        "同一Markdown字符串和用户选择的阅读或原文页签"
+      ],
+      "outputs": [
+        "渲染后的正文或可选择的完整原文"
+      ],
+      "preconditions": [
+        "宿主需要完整查看器并提供当前同一来源字符串"
+      ],
+      "acceptance": [
+        "切换不清空、不截断、不写回原文，键盘可操作且当前显示状态明确"
+      ],
+      "boundary": "设计已登记，实现和验证进行中；原文模式只读，不代替专用文稿编辑器。",
+      "basis": "原文切换是本轮查看器设计选择，不作为用户单独指定功能另造需求编号。",
+      "source": {
+        "path": "docs/design/2026-10-20-markdown-viewer.md",
+        "line": 29,
+        "anchor": "| 切换阅读与原文 | 同一字符串与页签选择 | 渲染正文或可选取的原文 | 切换不清空内容，不保存、不改稿、不触发模型 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-MDV-003",
+          "type": "sequence",
+          "reason": "核对原文后可复制同一完整字符串，复制操作不依赖先切换页签。"
+        }
+      ]
+    },
+    {
+      "id": "D-MDV-003",
+      "parentName": "Markdown文档查看器 R-1020-38",
+      "title": "复制完整Markdown原文",
+      "progress": "只定规则",
+      "intent": "让用户将当前内容准确带到需要的地方",
+      "inputs": [
+        "当前完整Markdown字符串和明确的复制点击"
+      ],
+      "outputs": [
+        "系统剪贴板中的原文及成功或失败反馈"
+      ],
+      "preconditions": [
+        "浏览器剪贴板权限可用或能明确反馈复制失败"
+      ],
+      "acceptance": [
+        "写入值与当前源字符串逐字一致，复制失败不伪报成功"
+      ],
+      "boundary": "设计已登记，实现和验证进行中；测试回调不能冒充系统剪贴板逐字验收。",
+      "basis": "复制行为同源约束沿用既有Skill边界，本轮复用查看器不会放开内容发布或生成调用。",
+      "source": {
+        "path": "docs/design/2026-10-20-markdown-viewer.md",
+        "line": 30,
+        "anchor": "| 复制原文 | 当前完整字符串与用户点击 | 写入系统剪贴板并显示成功或失败反馈 | 只复制原字符串；失败可知，测试回调不冒充系统剪贴板逐字验收 |"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-MDV-004",
+      "parentName": "Markdown文档查看器 R-1020-38",
+      "title": "从长文目录定位真实标题",
+      "progress": "只定规则",
+      "intent": "快速找到长文的对应章节并保留手机阅读空间",
+      "inputs": [
+        "当前正文实际标题和用户选中的目录项"
+      ],
+      "outputs": [
+        "当前查看器内目标标题处于可读位置"
+      ],
+      "preconditions": [
+        "正文包含足够标题且宿主启用长文目录"
+      ],
+      "acceptance": [
+        "中文与重复标题锚点唯一；同屏多个查看器不串定位；320px/390px目录及正文末尾可达，键盘焦点可见"
+      ],
+      "boundary": "设计已登记，实现和验证进行中；目录不凭空补章节，也不作为内容已完成或业务已验收证据。",
+      "basis": "目录为长文可达性的本轮设计选择，进度按实际定位和窄屏证据单独判断。",
+      "source": {
+        "path": "docs/design/2026-10-20-markdown-viewer.md",
+        "line": 31,
+        "anchor": "| 按目录定位长文 | 正文内真实标题与用户点击 | 定位到对应标题 | 中文和重复标题锚点稳定且唯一，不能跳到另一篇文档的同名标题；手机上目录收拢，键盘可操作 |"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-BASE-001",
+      "parentName": "账号与会话",
+      "title": "首次设置本机账户",
+      "progress": "能走",
+      "intent": "建立首次使用的所有者身份",
+      "inputs": [
+        "未初始化的本机工作室与账户信息"
+      ],
+      "outputs": [
+        "可以登录的账户和工作室"
+      ],
+      "preconditions": [
+        "系统尚未完成首次设置"
+      ],
+      "acceptance": [
+        "设置完成后可以进入工作台；后续访问改走登录"
+      ],
+      "boundary": "不包含新建第二个工作室或公网账户服务。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 420,
+        "anchor": "| C-01 账号 | 首次设置、登录、退出后会话失效。开发档另有自动登录，生产和测试构建没有 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-BASE-002",
+          "type": "sequence",
+          "reason": "首次设置建立账户后进入登录流程；已有账户不需重复设置。"
+        }
+      ]
+    },
+    {
+      "id": "D-BASE-002",
+      "parentName": "账号与会话",
+      "title": "登录后进入受保护工作台",
+      "progress": "能走",
+      "intent": "使用有效身份读取当前工作室工程",
+      "inputs": [
+        "账户凭据"
+      ],
+      "outputs": [
+        "已认证会话与当前工作室"
+      ],
+      "preconditions": [
+        "已有有效账户"
+      ],
+      "acceptance": [
+        "登录后可访问自己的工作台；未登录访问被拦截"
+      ],
+      "boundary": "本轮未重新逐项运行账号验收，依据现行账号记录。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 420,
+        "anchor": "| C-01 账号 | 首次设置、登录、退出后会话失效。开发档另有自动登录，生产和测试构建没有 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-BASE-003",
+          "type": "required",
+          "reason": "退出针对已经建立的当前会话。"
+        }
+      ]
+    },
+    {
+      "id": "D-BASE-003",
+      "parentName": "账号与会话",
+      "title": "退出并使旧会话失效",
+      "progress": "能走",
+      "intent": "结束当前登录权限",
+      "inputs": [
+        "当前会话的退出操作"
+      ],
+      "outputs": [
+        "当前会话不再可用"
+      ],
+      "preconditions": [
+        "存在有效会话"
+      ],
+      "acceptance": [
+        "退出后使用原会话请求不继续获得授权"
+      ],
+      "boundary": "不等于撤销全部设备或全部访问密钥。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 420,
+        "anchor": "| C-01 账号 | 首次设置、登录、退出后会话失效。开发档另有自动登录，生产和测试构建没有 |"
+      }
+    },
+    {
+      "id": "D-BASE-004",
+      "parentName": "账号与会话",
+      "title": "开发构建恢复开发账户会话",
+      "progress": "有边界",
+      "intent": "开发时刷新或过期后继续保存",
+      "inputs": [
+        "开发构建中的既有开发账户"
+      ],
+      "outputs": [
+        "恢复会话后的继续操作"
+      ],
+      "preconditions": [
+        "当前运行开发构建"
+      ],
+      "acceptance": [
+        "开发档可恢复；生产与独立测试仍要求正常登录"
+      ],
+      "boundary": "开发自动登录只适用于开发构建，不能扩展到生产和测试。",
+      "source": {
+        "path": "docs/design/2026-10-20-module-progress.md",
+        "line": 21,
+        "anchor": "| 账号与会话 | 能走 | 首次设置、登录、退出后旧会话失效。开发构建可以自动登录 | 生产和独立测试没有自动登录 |"
+      }
+    },
+    {
+      "id": "D-BASE-005",
+      "parentName": "项目",
+      "title": "从创作要求建立项目",
+      "progress": "能走",
+      "intent": "将一次创作归属到独立工程",
+      "inputs": [
+        "创作要求或空白项目"
+      ],
+      "outputs": [
+        "项目、分支和可继续编辑的初始内容"
+      ],
+      "preconditions": [
+        "有效会话和当前工作室写入权限"
+      ],
+      "acceptance": [
+        "新项目出现在列表，打开后仍可读取"
+      ],
+      "boundary": "不把问候与纯提问误建为项目。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 58,
+        "anchor": "创作框在 `#home`。正文在上。底部左侧是模式、麦克风、参考图。右侧是风格、画幅、张数或时长，然后是「开始创作」。Ctrl / Cmd + Enter 同样开始。问候和纯提问不新建项目。"
+      },
+      "relations": [
+        {
+          "targetId": "D-BASE-007",
+          "type": "required",
+          "reason": "创建副本需要有可读取的原项目。"
+        },
+        {
+          "targetId": "D-BASE-008",
+          "type": "required",
+          "reason": "归档和恢复针对已经存在的项目。"
+        }
+      ]
+    },
+    {
+      "id": "D-BASE-006",
+      "parentName": "项目",
+      "title": "在列表搜索、筛选并管理项目名称与收藏",
+      "progress": "能走",
+      "intent": "定位并整理已有项目",
+      "inputs": [
+        "搜索词、类型或收藏筛选、名称修改"
+      ],
+      "outputs": [
+        "匹配列表及更新后的名称或收藏状态"
+      ],
+      "preconditions": [
+        "已有当前工作室项目"
+      ],
+      "acceptance": [
+        "筛选结果对应条件，重新打开保留改名与收藏"
+      ],
+      "boundary": "页面不把分支切换当日常项目操作。",
+      "source": {
+        "path": "docs/design/2026-10-20-module-progress.md",
+        "line": 22,
+        "anchor": "| 项目 | 能走 | 搜索、筛选、收藏、改名、复制、归档、删除。修订对不上就拒绝 | 页面不把分支当日常操作 |"
+      }
+    },
+    {
+      "id": "D-BASE-007",
+      "parentName": "项目",
+      "title": "创建副本并重映射内部对象身份",
+      "progress": "能走",
+      "intent": "在独立副本上继续修改",
+      "inputs": [
+        "现有项目的创建副本操作"
+      ],
+      "outputs": [
+        "新项目、新对象编号及副本内人物场景引用"
+      ],
+      "preconditions": [
+        "可以读取原项目并创建项目"
+      ],
+      "acceptance": [
+        "副本有新项目编号，分镜人物场地关联指向副本对象"
+      ],
+      "boundary": "复制会清掉旧图片评阅与重映射会话元数据；本轮未再运行复制端到端验收。",
+      "source": {
+        "path": "web/lib/studio.ts",
+        "line": 1270,
+        "anchor": "export function duplicateProject(project: Project, suffix = '副本'): Project {"
+      }
+    },
+    {
+      "id": "D-BASE-008",
+      "parentName": "项目",
+      "title": "归档项目并按需恢复",
+      "progress": "能走",
+      "intent": "将暂时不用的工程移出活动列表",
+      "inputs": [
+        "项目归档或恢复操作"
+      ],
+      "outputs": [
+        "归档列表或恢复后的活动项目"
+      ],
+      "preconditions": [
+        "具有项目管理权限"
+      ],
+      "acceptance": [
+        "归档后进入归档列表，恢复后可以继续编辑"
+      ],
+      "boundary": "归档项目不能开始新制作；已有运行状态另查。",
+      "source": {
+        "path": "docs/design/2026-10-20-module-progress.md",
+        "line": 22,
+        "anchor": "| 项目 | 能走 | 搜索、筛选、收藏、改名、复制、归档、删除。修订对不上就拒绝 | 页面不把分支当日常操作 |"
+      }
+    },
+    {
+      "id": "D-BASE-009",
+      "parentName": "项目",
+      "title": "删除项目内仍被引用对象时拦截",
+      "progress": "能走",
+      "intent": "避免留下断开的素材或对象引用",
+      "inputs": [
+        "对象删除请求和使用位置"
+      ],
+      "outputs": [
+        "引用占用提示或删除拒绝"
+      ],
+      "preconditions": [
+        "能完整检查对象引用"
+      ],
+      "acceptance": [
+        "仍被引用时拒绝删除；引用未读全不能当作无引用"
+      ],
+      "boundary": "这是对象引用保护，不意味着删除卡片会删除素材文件。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 34,
+        "anchor": "4. 删除仍被引用的对象，后端拒绝。使用位置读不完整时，不能认定没有引用。"
+      }
+    },
+    {
+      "id": "D-BASE-010",
+      "parentName": "项目",
+      "title": "修订不一致时拒绝旧版本写入",
+      "progress": "能走",
+      "intent": "保护并行编辑后的最新工程",
+      "inputs": [
+        "带预期修订的保存或命令"
+      ],
+      "outputs": [
+        "修订冲突及保留的待核对输入"
+      ],
+      "preconditions": [
+        "目标对象或项目已有修订"
+      ],
+      "acceptance": [
+        "旧修订写入被拒绝，不覆盖当前内容"
+      ],
+      "boundary": "页面不自动替用户解决冲突。",
+      "source": {
+        "path": "docs/design/2026-10-20-module-progress.md",
+        "line": 22,
+        "anchor": "| 项目 | 能走 | 搜索、筛选、收藏、改名、复制、归档、删除。修订对不上就拒绝 | 页面不把分支当日常操作 |"
+      }
+    },
+    {
+      "id": "D-BASE-011",
+      "parentName": "版本平面",
+      "title": "读取统一发行号和构建身份",
+      "progress": "有边界",
+      "intent": "辨认当前运行的工程版本",
+      "inputs": [
+        "VERSION与健康版本探针"
+      ],
+      "outputs": [
+        "发行号、提交及工作区差异标记"
+      ],
+      "preconditions": [
+        "服务实现GET /health/version"
+      ],
+      "acceptance": [
+        "参数台能显示发行号和提交；缺失字段不伪造"
+      ],
+      "boundary": "当前0.4.0没有正式标签，未提交工作区不能算已交付。",
+      "source": {
+        "path": "docs/design/2026-10-19-version-management.md",
+        "line": 3,
+        "anchor": "2026-10-19。发行身份这一层已经接到代码：仓库根 `VERSION` 是 `0.4.0`，五处常量与它相同，`GET /health/version` 和参数台运维页会读它。还没有 `v0.4.0` 标签。工作区不干净时显示串带 `.dirty`，这一版不能写成已交付。作品修订、迁移校验、价目冻结和方法哈希仍走原来的协议，冲突码没有改。"
+      }
+    },
+    {
+      "id": "D-BASE-012",
+      "parentName": "版本平面",
+      "title": "对照网页与API提交",
+      "progress": "能走",
+      "intent": "发现网页和服务运行版本不一致",
+      "inputs": [
+        "网页构建身份与API启动身份"
+      ],
+      "outputs": [
+        "一致或不一致说明"
+      ],
+      "preconditions": [
+        "两端可提供各自身份"
+      ],
+      "acceptance": [
+        "提交不同时页面明确显示不一致"
+      ],
+      "boundary": "提交和dirty只在启动时读取，之后改文件需要重启才能反映。",
+      "source": {
+        "path": "docs/design/2026-10-19-version-management.md",
+        "line": 5,
+        "anchor": "核对时改过四点。`/health/version` 留在 `/health` 下，不进 `/api/v1`，所以 CLI 目录的操作数不变。数据库读不到时 `migration` 为 `unavailable`，`migrationHead` 留空，不把仓库里最新的迁移文件名填进去。`dirty` 和 `commit` 只在进程启动时看一次，之后改文件要重启才变；打标签以 `npm run release:check` 当时的 git 状态为准。网页和 API 各自报自己的提交，参数台在两边不一致时写出来。"
+      }
+    },
+    {
+      "id": "D-BASE-013",
+      "parentName": "版本平面",
+      "title": "数据库不可读时保留迁移头未知",
+      "progress": "能走",
+      "intent": "避免把仓库文件误当已执行迁移",
+      "inputs": [
+        "健康版本读取和数据库可达性"
+      ],
+      "outputs": [
+        "migration unavailable及空迁移头"
+      ],
+      "preconditions": [
+        "版本探针可应答"
+      ],
+      "acceptance": [
+        "数据库不可读时不填仓库最新迁移文件名"
+      ],
+      "boundary": "这项不证明库中业务迁移已经全部执行。",
+      "source": {
+        "path": "docs/design/2026-10-19-version-management.md",
+        "line": 5,
+        "anchor": "核对时改过四点。`/health/version` 留在 `/health` 下，不进 `/api/v1`，所以 CLI 目录的操作数不变。数据库读不到时 `migration` 为 `unavailable`，`migrationHead` 留空，不把仓库里最新的迁移文件名填进去。`dirty` 和 `commit` 只在进程启动时看一次，之后改文件要重启才变；打标签以 `npm run release:check` 当时的 git 状态为准。网页和 API 各自报自己的提交，参数台在两边不一致时写出来。"
+      }
+    },
+    {
+      "id": "D-BASE-014",
+      "parentName": "版本平面",
+      "title": "发布前核对版本和工作区",
+      "progress": "有边界",
+      "intent": "区分开发快照与可发布身份",
+      "inputs": [
+        "release:check及VERSION相关常量"
+      ],
+      "outputs": [
+        "发布检查结果"
+      ],
+      "preconditions": [
+        "在准备发布的实际工作区执行检查"
+      ],
+      "acceptance": [
+        "版本不一致或工作区有差异时不宣称可打正式标签"
+      ],
+      "boundary": "当前未打v0.4.0，不自动提交或打标签。",
+      "source": {
+        "path": "docs/design/2026-10-19-version-management.md",
+        "line": 29,
+        "anchor": "权威文件是仓库根的 `VERSION`，内容一行，形如 `0.4.0`。下面五处必须与它相同，发布检查不一致就拒绝打标签。"
+      }
+    },
+    {
+      "id": "D-BASE-015",
+      "parentName": "首页、作品类型与创作条",
+      "title": "填写创作要求并明确开始",
+      "progress": "能走",
+      "intent": "从输入进入一次可追踪创作",
+      "inputs": [
+        "正文、模式、风格、画幅与数量或时长"
+      ],
+      "outputs": [
+        "新工程及已选择的创作条件"
+      ],
+      "preconditions": [
+        "点击开始创作或Ctrl/Cmd+Enter"
+      ],
+      "acceptance": [
+        "问候和纯提问不创建项目，开始动作才进入创作"
+      ],
+      "boundary": "并排视觉尺寸仍未完成最终评阅。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 58,
+        "anchor": "创作框在 `#home`。正文在上。底部左侧是模式、麦克风、参考图。右侧是风格、画幅、张数或时长，然后是「开始创作」。Ctrl / Cmd + Enter 同样开始。问候和纯提问不新建项目。"
+      }
+    },
+    {
+      "id": "D-BASE-016",
+      "parentName": "首页、作品类型与创作条",
+      "title": "按单图或多图要求分流",
+      "progress": "能走",
+      "intent": "区分直接出图与先写方案",
+      "inputs": [
+        "一张或4、6、9张的要求"
+      ],
+      "outputs": [
+        "单图生成或多页画面描述"
+      ],
+      "preconditions": [
+        "已明确图片数量"
+      ],
+      "acceptance": [
+        "一张不额外调文字模型；多图先保存方案不自动出图"
+      ],
+      "boundary": "多图方案完成不等于图片或导出文件完成。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 66,
+        "anchor": "| 一张图、海报、封面 | 图像项目。1 张时直接用这句话出图，不另调文本模型 |"
+      }
+    },
+    {
+      "id": "D-BASE-017",
+      "parentName": "首页、作品类型与创作条",
+      "title": "将短剧和视频时长映射为镜头计划",
+      "progress": "能走",
+      "intent": "给制作建立明确镜数与段长",
+      "inputs": [
+        "短剧30/60/90秒、电影或视频要求"
+      ],
+      "outputs": [
+        "6×5、12×5、15×6或4×4的计划"
+      ],
+      "preconditions": [
+        "所选创作类型已明确"
+      ],
+      "acceptance": [
+        "短剧、电影与点名视频按各自规则建立镜头"
+      ],
+      "boundary": "四镜视频规则不因点名15秒而改成精确15秒交付承诺。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 68,
+        "anchor": "| 短剧 30 / 60 / 90 秒 | 6 镜×5 秒、12 镜×5 秒、15 镜×6 秒 |"
+      }
+    },
+    {
+      "id": "D-BASE-018",
+      "parentName": "首页、作品类型与创作条",
+      "title": "从空白建立故事板",
+      "progress": "能走",
+      "intent": "开始没有预填内容的工程",
+      "inputs": [
+        "空白创建操作"
+      ],
+      "outputs": [
+        "全宽故事板与空白项目"
+      ],
+      "preconditions": [
+        "具有新建项目权限"
+      ],
+      "acceptance": [
+        "空白工程没有擅自填入故事正文"
+      ],
+      "boundary": "切换工作流后的具体节点行为另属画布模块。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 72,
+        "anchor": "| 空白 | 不带正文的项目。新空白先是全宽故事板 |"
+      }
+    },
+    {
+      "id": "D-BASE-019",
+      "parentName": "首页、作品类型与创作条",
+      "title": "选择既有项目风格",
+      "progress": "能走",
+      "intent": "让创作沿用工程的风格约定",
+      "inputs": [
+        "十种项目风格之一"
+      ],
+      "outputs": [
+        "随工程保留的风格选择"
+      ],
+      "preconditions": [
+        "使用现有风格菜单"
+      ],
+      "acceptance": [
+        "只提供现有十种风格，不编造作者或完播数据"
+      ],
+      "boundary": "没有社区风格广场。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 60,
+        "anchor": "风格是项目里的十种：电影写实、手绘动画、3D 动画、超现实、商业广告、吉卜力、水墨国风、赛璐璐、粘土定格、像素游戏。没有社区风格广场，也不编作者和完播数据。"
+      }
+    },
+    {
+      "id": "D-BASE-020",
+      "parentName": "听写",
+      "title": "在创作输入使用千问听写",
+      "progress": "有边界",
+      "intent": "将真人口述转为可编辑输入",
+      "inputs": [
+        "浏览器麦克风录音"
+      ],
+      "outputs": [
+        "当前创作输入中的识别文字"
+      ],
+      "preconditions": [
+        "已登录且千问听写能力可用"
+      ],
+      "acceptance": [
+        "听写结果写入输入，供用户继续编辑"
+      ],
+      "boundary": "浏览器麦克风还没有再录一次真人，不宣称实录验收通过。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 74,
+        "anchor": "听写走千问，录音不入库。浏览器麦克风还没有再录一次真人。素材转录仍走原来的识别，和创作框听写分开。"
+      }
+    },
+    {
+      "id": "D-BASE-021",
+      "parentName": "听写",
+      "title": "录音不作为工程素材保存",
+      "progress": "能走",
+      "intent": "限制创作听写的录音留存范围",
+      "inputs": [
+        "本次创作框听写录音"
+      ],
+      "outputs": [
+        "识别文字而非新增录音素材"
+      ],
+      "preconditions": [
+        "使用创作框听写路径"
+      ],
+      "acceptance": [
+        "工程中不因听写新增录音文件"
+      ],
+      "boundary": "不适用于用户主动上传的音频素材。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 74,
+        "anchor": "听写走千问，录音不入库。浏览器麦克风还没有再录一次真人。素材转录仍走原来的识别，和创作框听写分开。"
+      }
+    },
+    {
+      "id": "D-BASE-022",
+      "parentName": "听写",
+      "title": "区分听写与素材转录通道",
+      "progress": "有边界",
+      "intent": "避免把素材转录状态当创作听写能力",
+      "inputs": [
+        "创作框录音或已有音视频素材"
+      ],
+      "outputs": [
+        "对应通道的能力和不可用说明"
+      ],
+      "preconditions": [
+        "确认输入来源"
+      ],
+      "acceptance": [
+        "创作听写走千问；素材转录不借听写名义绕过能力限制"
+      ],
+      "boundary": "asr-1.0没有公开单价，不发给供应商。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 74,
+        "anchor": "听写走千问，录音不入库。浏览器麦克风还没有再录一次真人。素材转录仍走原来的识别，和创作框听写分开。"
+      }
+    },
+    {
+      "id": "D-BASE-023",
+      "parentName": "技能与热门模板",
+      "title": "选技能后写入创作输入",
+      "progress": "能走",
+      "intent": "复用已登记的创作提示词",
+      "inputs": [
+        "当前静态技能目录中的一条技能"
+      ],
+      "outputs": [
+        "填入输入的提示词"
+      ],
+      "preconditions": [
+        "打开创作条或节点的技能选择器"
+      ],
+      "acceptance": [
+        "选择只填输入，不自动发送或另调生成器"
+      ],
+      "boundary": "选择器只填输入；详情的「创建项目并使用」单独按R-1020-33核对，不把原使用链写成绝无文字生成。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 76,
+        "anchor": "现有20条静态技能由 `web/lib/studio.ts` 与 `web/lib/orafo/replica-skills.ts` 组成。创作条选技能只写入输入；详情的原使用链会建工程，并可能继续隐式提交文字规划。R-1020-33已将详情改为明确「创建项目并使用」，带入最多600字本次要求后创建工程并停止，不隐式启动Run；这项manual保护已源码核对，实际HTTP落库与无Run本轮尚待验证。实际生成继续沿原确认入口，不能把静态技能当已发布方法或SkillInvocation。"
+      }
+    },
+    {
+      "id": "D-BASE-024",
+      "parentName": "技能与热门模板",
+      "title": "点击热门模板进入对应创作",
+      "progress": "能走",
+      "intent": "用已有模板作为工程起点",
+      "inputs": [
+        "模板墙中的模板"
+      ],
+      "outputs": [
+        "对应技能输入或创作项目"
+      ],
+      "preconditions": [
+        "模板属于本仓库入口"
+      ],
+      "acceptance": [
+        "推荐、短漫剧、电影等分栏模板可以整张点击"
+      ],
+      "boundary": "不是参考站商业模板库，也不保证模板题材的成片质量。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 86,
+        "anchor": "热门模板墙按推荐、短漫剧、电影、商业广告、创意玩法、音乐分栏。导演台模板打开本机片场。其余模板走上面这些技能。这批模板是本仓库里的入口，不是参考站的商业模板库。"
+      }
+    },
+    {
+      "id": "D-BASE-025",
+      "parentName": "技能与热门模板",
+      "title": "用导演台模板打开本机片场",
+      "progress": "能走",
+      "intent": "从模板进入构图预演",
+      "inputs": [
+        "导演台类型的模板"
+      ],
+      "outputs": [
+        "浏览器本机片场"
+      ],
+      "preconditions": [
+        "当前浏览器支持片场"
+      ],
+      "acceptance": [
+        "点击导演台模板进入片场而不是直接生成图片"
+      ],
+      "boundary": "片场不自动成为项目场景文档。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 86,
+        "anchor": "热门模板墙按推荐、短漫剧、电影、商业广告、创意玩法、音乐分栏。导演台模板打开本机片场。其余模板走上面这些技能。这批模板是本仓库里的入口，不是参考站的商业模板库。"
+      }
+    },
+    {
+      "id": "D-BASE-026",
+      "parentName": "技能与热门模板",
+      "title": "按剧本内容推荐最多三条既有技能",
+      "progress": "有边界",
+      "intent": "帮助从剧本意图挑选现有工具入口",
+      "inputs": [
+        "剧本正文和当前输入"
+      ],
+      "outputs": [
+        "最多三条匹配的既有技能"
+      ],
+      "preconditions": [
+        "剧本编辑器中存在可判断的内容"
+      ],
+      "acceptance": [
+        "对得上技能自己的名称或使用场景才推荐，选择后只写入输入"
+      ],
+      "boundary": "对不上原文不硬配。不包含社区推荐或插件市场。",
+      "source": {
+        "path": "docs/design/2026-10-20-module-progress.md",
+        "line": 31,
+        "anchor": "| 技能与热门模板 | 有边界 | R-1020-33的20条指南/三视图/同源指令与创作标准保持，600字/manual及超限保留草稿不变。第五轮重新实看LibTV并量化DOM，Miora登录详情未实测，只核公开市场/官方组件CSS/docs；已校准960px内容、24px标题、16/28正文、标记对齐和留白，说明12/18、按钮44。17项相关测试及390px/320px离线输入/阅读/末尾/焦点、桌面sticky已核，最终构建通过（tsc/Vite）。R-1020-22仍最多推荐3条 | 前四版均未认可，第五版仍待用户评阅。复制逐字、实际HTTP落库及无Run、主外壳整页手机仍未验，组件夹具不冒充接口。未跑真实模型/媒体，不伪造实测、作者、版本或执行进度。作者编辑、导入、发布及普通SkillInvocation未接；不自动生成/扣费/采用，不改社区推荐，不开插件市场。见[详情设计](2026-10-20-skill-detail-redesign.md)及[创作标准](2026-10-20-skill-authoring-standard.md) |"
+      }
+    },
+    {
+      "id": "D-BASE-027",
+      "parentName": "模型选择",
+      "title": "查看供应商、已接入和缺失模型",
+      "progress": "能走",
+      "intent": "区分菜单资料与真实可用能力",
+      "inputs": [
+        "账户模型台与modelDesk"
+      ],
+      "outputs": [
+        "供应商分栏、通道和上游名字"
+      ],
+      "preconditions": [
+        "服务提供模型台信息"
+      ],
+      "acceptance": [
+        "已接入行给出通道和上游名，缺失资料单列"
+      ],
+      "boundary": "密钥和基址不返回页面。",
+      "source": {
+        "path": "docs/design/2026-10-20-model-management.md",
+        "line": 95,
+        "anchor": "账户设置里的「已记录的模型」按供应商分栏。已接入的行写出通道中文名、类型和上游名字。缺失名字单独一栏。密钥和地址不出现。"
+      }
+    },
+    {
+      "id": "D-BASE-028",
+      "parentName": "模型选择",
+      "title": "共用创作条和节点的本机选择",
+      "progress": "有边界",
+      "intent": "减少同一浏览器内模型选择不一致",
+      "inputs": [
+        "图片、视频或音频模型选择"
+      ],
+      "outputs": [
+        "本机记住的当前选择"
+      ],
+      "preconditions": [
+        "使用同一浏览器"
+      ],
+      "acceptance": [
+        "创作条与节点输入读取既有选择"
+      ],
+      "boundary": "浏览器记住名字不代表模型具备可用适配器。",
+      "source": {
+        "path": "docs/design/2026-10-20-module-progress.md",
+        "line": 32,
+        "anchor": "| 模型选择 | 有边界 | 图片、视频、音频菜单记在这台浏览器，节点和创作条共用。账户设置按供应商看已接入、已记录和缺失名字。一条已配置的视频通道同时列出该适配器认识的型号，选中后短剧确认按这个上游名字报价并写入 `video.model` | 停用、改说明、给缺失名字补资料还没有写入接口。Lib Image、General Image 没有适配器。万相 Prime 和 Vidu 没有公开单价，报价拒绝。Seed、MiniMax 语音、Eleven、Mureka 要各自的密钥，没配就只留在菜单 |"
+      }
+    },
+    {
+      "id": "D-BASE-029",
+      "parentName": "模型选择",
+      "title": "将所选视频上游型号写入本次请求",
+      "progress": "能走",
+      "intent": "使报价和实际调用使用同一型号",
+      "inputs": [
+        "已配置通道中所选上游型号"
+      ],
+      "outputs": [
+        "本次报价型号及video.model"
+      ],
+      "preconditions": [
+        "适配器认识该上游名字"
+      ],
+      "acceptance": [
+        "确认框报价与请求video.model相符"
+      ],
+      "boundary": "无公开单价或缺少独立密钥时仍拒绝派发。",
+      "source": {
+        "path": "docs/design/2026-10-20-model-management.md",
+        "line": 72,
+        "anchor": "能力由活着的通道公布。一条视频通道配好之后，这个适配器认识的每个上游名字都可以选。万相标准版和 Prime、Seedance 2.5 和 2.0、MiniMax H3 和 H3 Max 共用同一把密钥。请求里的 `video.model` 指定这次用哪一个；不写就用环境变量里的默认模型。对上之后，绑定通道只记类型和中文名。"
+      }
+    },
+    {
+      "id": "D-BASE-030",
+      "parentName": "模型选择",
+      "title": "无适配器或单价时说明不可发送",
+      "progress": "有边界",
+      "intent": "阻止把菜单名称当真实生成能力",
+      "inputs": [
+        "未接入或未标价模型"
+      ],
+      "outputs": [
+        "通道缺失或无价拒绝"
+      ],
+      "preconditions": [
+        "用户选择已有菜单名字"
+      ],
+      "acceptance": [
+        "未配置不假装出图，无单价不借用其他模型计价"
+      ],
+      "boundary": "Lib Image、General Image无适配器；万相Prime和Vidu无公开单价。",
+      "source": {
+        "path": "docs/design/2026-10-20-module-progress.md",
+        "line": 32,
+        "anchor": "| 模型选择 | 有边界 | 图片、视频、音频菜单记在这台浏览器，节点和创作条共用。账户设置按供应商看已接入、已记录和缺失名字。一条已配置的视频通道同时列出该适配器认识的型号，选中后短剧确认按这个上游名字报价并写入 `video.model` | 停用、改说明、给缺失名字补资料还没有写入接口。Lib Image、General Image 没有适配器。万相 Prime 和 Vidu 没有公开单价，报价拒绝。Seed、MiniMax 语音、Eleven、Mureka 要各自的密钥，没配就只留在菜单 |"
+      }
+    },
+    {
+      "id": "D-BASE-031",
+      "parentName": "模型选择",
+      "title": "停用模型与修改资料",
+      "progress": "只定规则",
+      "intent": "为模型管理提供明确后续写入范围",
+      "inputs": [
+        "拟修改的状态、说明或缺失资料"
+      ],
+      "outputs": [
+        "规划中的资料变更和能力重算"
+      ],
+      "preconditions": [
+        "未来提供受授权的资料写入接口"
+      ],
+      "acceptance": [
+        "状态修改不清掉说明和标签，不带回密钥"
+      ],
+      "boundary": "当前未提供停用、改说明和补资料的写入接口。",
+      "source": {
+        "path": "docs/design/2026-10-20-model-management.md",
+        "line": 97,
+        "anchor": "停用、改说明、给缺失名字新建资料，下一版再写入。写入只改资料，保存后按 new-api 的办法重算能力，不把密钥带回响应。只改状态时不能清掉说明和标签。`sync_official` 为 0 的行不参与以后的官方覆盖。"
+      }
+    },
+    {
+      "id": "D-BASE-032",
+      "parentName": "生成权限",
+      "title": "在手动模式明确发起生成",
+      "progress": "能走",
+      "intent": "将生成意图限制在用户操作范围",
+      "inputs": [
+        "手动生成选择和发送动作"
+      ],
+      "outputs": [
+        "明确发起的一次生成"
+      ],
+      "preconditions": [
+        "模型能力与本次条件已核对"
+      ],
+      "acceptance": [
+        "选择手动后仍由用户点击发送"
+      ],
+      "boundary": "手动选择不取代批次、视频或整片的既有确认。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 88,
+        "anchor": "模型、技能、生成权限在创作条上，也在节点输入上，选择记在这台浏览器。没接上的模型可以选，发送时不会假装已经出图。生成权限停在手动。自动生成会不经确认扣积分，这条链接上之前保持不可选。"
+      }
+    },
+    {
+      "id": "D-BASE-033",
+      "parentName": "生成权限",
+      "title": "保持自动生成不可选",
+      "progress": "能走",
+      "intent": "避免未完成预算与确认链时自动扣分",
+      "inputs": [
+        "自动生成菜单状态"
+      ],
+      "outputs": [
+        "禁用状态及可见说明"
+      ],
+      "preconditions": [
+        "使用现有创作条或节点输入"
+      ],
+      "acceptance": [
+        "自动生成不可进入可执行状态"
+      ],
+      "boundary": "不包含持续自动创作和自动采用。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 88,
+        "anchor": "模型、技能、生成权限在创作条上，也在节点输入上，选择记在这台浏览器。没接上的模型可以选，发送时不会假装已经出图。生成权限停在手动。自动生成会不经确认扣积分，这条链接上之前保持不可选。"
+      }
+    },
+    {
+      "id": "D-BASE-034",
+      "parentName": "生成权限",
+      "title": "超过阈值时保留数量确认",
+      "progress": "能走",
+      "intent": "在付费批次前明确本次范围",
+      "inputs": [
+        "超过四张图片、任何视频或整片批量"
+      ],
+      "outputs": [
+        "带数量与积分的原确认流程"
+      ],
+      "preconditions": [
+        "本次生成触发Q7条件"
+      ],
+      "acceptance": [
+        "点击生成权限不会跳过数量和积分确认"
+      ],
+      "boundary": "聊天中的点头不替代正式批次确认。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 45,
+        "anchor": "2. 生成按钮写出这次将冻结的积分。超过 4 张、任何视频、整片批量，仍用原来那一次确认，确认文案带积分和价目版本 `api-cost-2026-10-19`。报价走 `POST /api/v1/billing/quote`，和工人冻结时用的是同一本价目、同一个已配置模型。价目变了会先显示新数字，人再确认才发送。配音标明这是按字符的预估。没有单价的模型保持不可用。"
+      }
+    },
+    {
+      "id": "D-BASE-035",
+      "parentName": "报价与冻结",
+      "title": "按当前模型和价目获取报价",
+      "progress": "能走",
+      "intent": "在生成前知道本次积分",
+      "inputs": [
+        "模型、数量及本次生成参数"
+      ],
+      "outputs": [
+        "报价积分和价目版本"
+      ],
+      "preconditions": [
+        "已配置模型且有有效单价"
+      ],
+      "acceptance": [
+        "quote与工人冻结使用同一本价目和同一模型"
+      ],
+      "boundary": "音视频项目用量还未按秒按句完整采集。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 45,
+        "anchor": "2. 生成按钮写出这次将冻结的积分。超过 4 张、任何视频、整片批量，仍用原来那一次确认，确认文案带积分和价目版本 `api-cost-2026-10-19`。报价走 `POST /api/v1/billing/quote`，和工人冻结时用的是同一本价目、同一个已配置模型。价目变了会先显示新数字，人再确认才发送。配音标明这是按字符的预估。没有单价的模型保持不可用。"
+      },
+      "relations": [
+        {
+          "targetId": "D-BASE-036",
+          "type": "sequence",
+          "reason": "触发数量确认的请求先取得可展示报价。"
+        }
+      ]
+    },
+    {
+      "id": "D-BASE-036",
+      "parentName": "报价与冻结",
+      "title": "在数量确认内显示本次积分",
+      "progress": "能走",
+      "intent": "让用户针对具体付费范围确认",
+      "inputs": [
+        "批次数量、模态与报价"
+      ],
+      "outputs": [
+        "含数量、积分和价目的确认内容"
+      ],
+      "preconditions": [
+        "超过四张图片、任何视频或整片批量"
+      ],
+      "acceptance": [
+        "确认前能看见本次冻结积分"
+      ],
+      "boundary": "单卡范围不套额外聊天确认。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 45,
+        "anchor": "2. 生成按钮写出这次将冻结的积分。超过 4 张、任何视频、整片批量，仍用原来那一次确认，确认文案带积分和价目版本 `api-cost-2026-10-19`。报价走 `POST /api/v1/billing/quote`，和工人冻结时用的是同一本价目、同一个已配置模型。价目变了会先显示新数字，人再确认才发送。配音标明这是按字符的预估。没有单价的模型保持不可用。"
+      },
+      "relations": [
+        {
+          "targetId": "D-BASE-038",
+          "type": "sequence",
+          "reason": "需确认的付费请求在用户确认后逐项冻结。"
+        }
+      ]
+    },
+    {
+      "id": "D-BASE-037",
+      "parentName": "报价与冻结",
+      "title": "价目变化后重新显示新数字",
+      "progress": "能走",
+      "intent": "避免按已过期报价扣分",
+      "inputs": [
+        "旧报价与当前价目版本"
+      ],
+      "outputs": [
+        "新报价及重新确认"
+      ],
+      "preconditions": [
+        "本次价目发生变化"
+      ],
+      "acceptance": [
+        "新数字显示后再发送，旧报价不继续派发"
+      ],
+      "boundary": "不是锁定所有未来生成的长期价格。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 45,
+        "anchor": "2. 生成按钮写出这次将冻结的积分。超过 4 张、任何视频、整片批量，仍用原来那一次确认，确认文案带积分和价目版本 `api-cost-2026-10-19`。报价走 `POST /api/v1/billing/quote`，和工人冻结时用的是同一本价目、同一个已配置模型。价目变了会先显示新数字，人再确认才发送。配音标明这是按字符的预估。没有单价的模型保持不可用。"
+      },
+      "relations": [
+        {
+          "targetId": "D-BASE-036",
+          "type": "sequence",
+          "reason": "价目变更后确认应看到更新后的数字。"
+        }
+      ]
+    },
+    {
+      "id": "D-BASE-038",
+      "parentName": "报价与冻结",
+      "title": "按生成项冻结并优先使用早到期额度",
+      "progress": "能走",
+      "intent": "把费用精确归到每张图每句音频等项目",
+      "inputs": [
+        "已确认的生成项与可用额度"
+      ],
+      "outputs": [
+        "billing_holds和逐桶冻结切片"
+      ],
+      "preconditions": [
+        "报价成功且额度满足"
+      ],
+      "acceptance": [
+        "每项有独立冻结数，早到期额度先使用"
+      ],
+      "boundary": "这一记录不等于供应商最终成本分录。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 46,
+        "anchor": "3. 服务端按价目版本 `api-cost-2026-10-19` 建 `billing_holds`。冻结数按一项记。积分从先到期的额度里划走，记在 `billing_hold_slices`。同时进行的路数记在 `billing_inflight`。不够、或这一档的同时受理已满，这一次不派发给供应商。"
+      },
+      "relations": [
+        {
+          "targetId": "D-BASE-041",
+          "type": "required",
+          "reason": "供应商派发以通过受理和逐项冻结为前提。"
+        }
+      ]
+    },
+    {
+      "id": "D-BASE-039",
+      "parentName": "报价与冻结",
+      "title": "额度或同时受理不足时停止派发",
+      "progress": "有边界",
+      "intent": "在调用供应商前拒绝超额请求",
+      "inputs": [
+        "本次积分和在途名额"
+      ],
+      "outputs": [
+        "未派发的失败记录及释放占用"
+      ],
+      "preconditions": [
+        "服务运行对应拒绝修复的代码"
+      ],
+      "acceptance": [
+        "拒绝时供应商没有收到新请求，释放后同镜可再生成"
+      ],
+      "boundary": "正在运行的旧8790未重启前仍可能保留旧行为。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 47,
+        "anchor": "4. 2026-10-19 起，这种拒绝按未派发结算为失败，并释放占用。同一镜头可以再生成。专项 PostgreSQL 测试通过。正在跑的开发接口 `8790` 和它的工人进程仍是旧程序，重启前这台开发服务还是旧行为：尝试会停在派发中，恢复必失败，这一镜不能再发。"
+      }
+    },
+    {
+      "id": "D-BASE-040",
+      "parentName": "报价与冻结",
+      "title": "缺少公开单价时拒绝生成",
+      "progress": "能走",
+      "intent": "避免用不明确费率受理付费任务",
+      "inputs": [
+        "未标价的已配置模型"
+      ],
+      "outputs": [
+        "无价提示和未派发结果"
+      ],
+      "preconditions": [
+        "查价目确认没有该型号"
+      ],
+      "acceptance": [
+        "不借其他模型单价，不发送供应商请求"
+      ],
+      "boundary": "模型已接入也不能跳过报价拒绝。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 45,
+        "anchor": "2. 生成按钮写出这次将冻结的积分。超过 4 张、任何视频、整片批量，仍用原来那一次确认，确认文案带积分和价目版本 `api-cost-2026-10-19`。报价走 `POST /api/v1/billing/quote`，和工人冻结时用的是同一本价目、同一个已配置模型。价目变了会先显示新数字，人再确认才发送。配音标明这是按字符的预估。没有单价的模型保持不可用。"
+      }
+    },
+    {
+      "id": "D-BASE-041",
+      "parentName": "派发与恢复",
+      "title": "派发后记录原请求和供应商回执",
+      "progress": "有边界",
+      "intent": "让运行结果可以按原任务追踪",
+      "inputs": [
+        "已受理的生成项"
+      ],
+      "outputs": [
+        "runtime_attempts中的请求、渲染说明和回执"
+      ],
+      "preconditions": [
+        "本次已通过报价、冻结与能力检查"
+      ],
+      "acceptance": [
+        "能按原运行核对真实请求和回执"
+      ],
+      "boundary": "历史缺失字段显示未记录，不能补造供应商任务号。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 48,
+        "anchor": "5. 派发出去之后，工人把请求、渲染说明和回执写入 `runtime_attempts`。成功则新建 asset 和 candidate take，原采用保持不动。"
+      },
+      "relations": [
+        {
+          "targetId": "D-BASE-042",
+          "type": "sequence",
+          "reason": "收到并保存真实成功结果后才创建候选。"
+        },
+        {
+          "targetId": "D-BASE-045",
+          "type": "sequence",
+          "reason": "已派发而结果未确定时转核对原任务，不重派。"
+        },
+        {
+          "targetId": "D-BASE-044",
+          "type": "sequence",
+          "reason": "只有确认失败后才能按项释放冻结和退回。"
+        }
+      ]
+    },
+    {
+      "id": "D-BASE-042",
+      "parentName": "派发与恢复",
+      "title": "成功生成素材和未采用候选",
+      "progress": "能走",
+      "intent": "保留旧采用并让用户挑选结果",
+      "inputs": [
+        "供应商成功结果"
+      ],
+      "outputs": [
+        "asset与candidate take"
+      ],
+      "preconditions": [
+        "原任务成功且结果可保存"
+      ],
+      "acceptance": [
+        "新结果进入候选，旧采用与手改内容不被覆盖"
+      ],
+      "boundary": "供应商已受理或模型口头完成都不等于候选已保存。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 48,
+        "anchor": "5. 派发出去之后，工人把请求、渲染说明和回执写入 `runtime_attempts`。成功则新建 asset 和 candidate take，原采用保持不动。"
+      },
+      "relations": [
+        {
+          "targetId": "D-BASE-043",
+          "type": "required",
+          "reason": "采用针对已保存且可读取的候选。"
+        }
+      ]
+    },
+    {
+      "id": "D-BASE-043",
+      "parentName": "派发与恢复",
+      "title": "显式采用并可撤销恢复原版",
+      "progress": "能走",
+      "intent": "由用户决定哪条候选成为当前作品",
+      "inputs": [
+        "候选选择或撤销采用"
+      ],
+      "outputs": [
+        "take.select或command.undo后的选中状态"
+      ],
+      "preconditions": [
+        "候选已存在且属于目标对象"
+      ],
+      "acceptance": [
+        "采用后当前版本更新；撤销后恢复之前采用"
+      ],
+      "boundary": "不自动把新候选替换进每个时间线使用位置。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 50,
+        "anchor": "7. 人点采用，才写 `take.select`。撤销采用走 `command.undo`，恢复原先选中的 take。"
+      }
+    },
+    {
+      "id": "D-BASE-044",
+      "parentName": "派发与恢复",
+      "title": "确认失败后只退对应生成项",
+      "progress": "有边界",
+      "intent": "让成功项与失败项分别结算",
+      "inputs": [
+        "已确认失败项及其原冻结数"
+      ],
+      "outputs": [
+        "该项冻结释放和一次返还"
+      ],
+      "preconditions": [
+        "供应商失败或未派发失败已确定"
+      ],
+      "acceptance": [
+        "只返还原项原数，同一项不会重复返还"
+      ],
+      "boundary": "一卡四张只失败一张的专项积分演示仍未留下验收记录。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 49,
+        "anchor": "6. 确认失败：冻结释放，按当时记下的数额退回，同一项只退一次。结果未知：保持 `waiting_external`，冻结先不退，只能核对原运行。运行停在中断、工作流已经关闭时，明确继续用原编号再启动一次执行。已经记下来的尝试不重新发给供应商。"
+      }
+    },
+    {
+      "id": "D-BASE-045",
+      "parentName": "派发与恢复",
+      "title": "未知结果只核对原运行",
+      "progress": "能走",
+      "intent": "防止未知受理被当失败重复付费",
+      "inputs": [
+        "waiting_external状态与原运行编号"
+      ],
+      "outputs": [
+        "原结果查询及保留的冻结"
+      ],
+      "preconditions": [
+        "供应商是否成功仍未确定"
+      ],
+      "acceptance": [
+        "不换编号重发，不把未知改成确认失败或先退积分"
+      ],
+      "boundary": "没有回执不能凭等待时间宣称失败。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 49,
+        "anchor": "6. 确认失败：冻结释放，按当时记下的数额退回，同一项只退一次。结果未知：保持 `waiting_external`，冻结先不退，只能核对原运行。运行停在中断、工作流已经关闭时，明确继续用原编号再启动一次执行。已经记下来的尝试不重新发给供应商。"
+      },
+      "relations": [
+        {
+          "targetId": "D-BASE-047",
+          "type": "sequence",
+          "reason": "查明后确认为可继续的中断才允许原编号继续；未知时本关系不放行。"
+        }
+      ]
+    },
+    {
+      "id": "D-BASE-046",
+      "parentName": "派发与恢复",
+      "title": "查看实际模型与目标修订记录",
+      "progress": "有边界",
+      "intent": "辨认本次生成依据与供应商身份",
+      "inputs": [
+        "图片运行和历史记录"
+      ],
+      "outputs": [
+        "模型、通道、请求号、目标修订及失败摘要"
+      ],
+      "preconditions": [
+        "对应记录已采集"
+      ],
+      "acceptance": [
+        "已采集字段可查，旧记录缺失明确显示未记录"
+      ],
+      "boundary": "音视频秒数与逐句用量仍未完整进入项目用量。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 52,
+        "anchor": "图片会记下实际模型、通道、请求号、目标修订和失败摘要。历史里缺这些字段时显示未记录。音视频用量还没有按秒、按句采集进项目用量。"
+      }
+    },
+    {
+      "id": "D-BASE-047",
+      "parentName": "中断后继续",
+      "title": "由人继续同一个中断运行",
+      "progress": "能走",
+      "intent": "在不重复付费调用的前提下恢复执行",
+      "inputs": [
+        "中断运行与继续操作"
+      ],
+      "outputs": [
+        "同一运行编号补启动"
+      ],
+      "preconditions": [
+        "运行处于可继续的中断状态"
+      ],
+      "acceptance": [
+        "继续后仍使用原编号和已有执行记录"
+      ],
+      "boundary": "结果未知不能按继续。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 49,
+        "anchor": "6. 确认失败：冻结释放，按当时记下的数额退回，同一项只退一次。结果未知：保持 `waiting_external`，冻结先不退，只能核对原运行。运行停在中断、工作流已经关闭时，明确继续用原编号再启动一次执行。已经记下来的尝试不重新发给供应商。"
+      }
+    },
+    {
+      "id": "D-BASE-048",
+      "parentName": "中断后继续",
+      "title": "重启后跳过已记下的尝试",
+      "progress": "能走",
+      "intent": "避免恢复过程重复派发",
+      "inputs": [
+        "原runtime_attempts及恢复动作"
+      ],
+      "outputs": [
+        "已执行部分不再发送"
+      ],
+      "preconditions": [
+        "原运行和尝试记录仍在"
+      ],
+      "acceptance": [
+        "已记录的供应商尝试不会重发"
+      ],
+      "boundary": "缺失回执要查询原运行，不能清记录重建任务。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 49,
+        "anchor": "6. 确认失败：冻结释放，按当时记下的数额退回，同一项只退一次。结果未知：保持 `waiting_external`，冻结先不退，只能核对原运行。运行停在中断、工作流已经关闭时，明确继续用原编号再启动一次执行。已经记下来的尝试不重新发给供应商。"
+      }
+    },
+    {
+      "id": "D-BASE-049",
+      "parentName": "中断后继续",
+      "title": "未知运行保留查询路径",
+      "progress": "能走",
+      "intent": "分清可继续与只能核对的任务",
+      "inputs": [
+        "结果未知运行"
+      ],
+      "outputs": [
+        "原任务的核对入口"
+      ],
+      "preconditions": [
+        "运行状态为waiting_external"
+      ],
+      "acceptance": [
+        "界面不把未知运行标成可重新启动"
+      ],
+      "boundary": "本项不承诺供应商一定能补回缺失结果。",
+      "source": {
+        "path": "docs/design/2026-10-20-module-progress.md",
+        "line": 43,
+        "anchor": "| 中断后继续 | 能走 | 人点继续才用原运行编号补启动。已记下的尝试不重发 | 结果未知只能核对 |"
+      }
+    },
+    {
+      "id": "D-BASE-050",
+      "parentName": "小拍",
+      "title": "打开页面并定位已有对象",
+      "progress": "有边界",
+      "intent": "让助手帮助用户找到当前工作",
+      "inputs": [
+        "已登记的页面或对象目标"
+      ],
+      "outputs": [
+        "对应页面或对象位置"
+      ],
+      "preconditions": [
+        "动作在小拍登记清单中"
+      ],
+      "acceptance": [
+        "通过既有动作到达目标，不按坐标代点击"
+      ],
+      "boundary": "小拍不在画布常驻，不控制任意页面。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 234,
+        "anchor": "能做的是：打开对应页面、定位到对象、改当前卡文字、对当前卡发起图片生成、查询或取消指定任务、改当前图文的文字层和排版。视频、字幕、时间线和成片不代做。超过 4 张、任何视频、整片批量，仍用那一次数量确认。"
+      }
+    },
+    {
+      "id": "D-BASE-051",
+      "parentName": "小拍",
+      "title": "修改当前卡或图文文字",
+      "progress": "有边界",
+      "intent": "协助局部文字与确定性排版",
+      "inputs": [
+        "当前对象与明确修改要求"
+      ],
+      "outputs": [
+        "当前卡文字或图文文字层变更"
+      ],
+      "preconditions": [
+        "已有选定目标和相应编辑权限"
+      ],
+      "acceptance": [
+        "变化限于当前目标，未指定对象不扩大范围"
+      ],
+      "boundary": "不因此获得跨卡任意写入或删除最终确认权限。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 234,
+        "anchor": "能做的是：打开对应页面、定位到对象、改当前卡文字、对当前卡发起图片生成、查询或取消指定任务、改当前图文的文字层和排版。视频、字幕、时间线和成片不代做。超过 4 张、任何视频、整片批量，仍用那一次数量确认。"
+      }
+    },
+    {
+      "id": "D-BASE-052",
+      "parentName": "小拍",
+      "title": "对当前卡准备图片生成",
+      "progress": "有边界",
+      "intent": "将明确单卡生成意图交给既有链",
+      "inputs": [
+        "当前卡与图片要求"
+      ],
+      "outputs": [
+        "现有生成流程中的图片运行"
+      ],
+      "preconditions": [
+        "图片能力和目标范围已核对"
+      ],
+      "acceptance": [
+        "仍经过既有报价和必要数量确认"
+      ],
+      "boundary": "视频、字幕、时间线和成片不代做。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 234,
+        "anchor": "能做的是：打开对应页面、定位到对象、改当前卡文字、对当前卡发起图片生成、查询或取消指定任务、改当前图文的文字层和排版。视频、字幕、时间线和成片不代做。超过 4 张、任何视频、整片批量，仍用那一次数量确认。"
+      }
+    },
+    {
+      "id": "D-BASE-053",
+      "parentName": "小拍",
+      "title": "查询或取消指定任务",
+      "progress": "有边界",
+      "intent": "在已知任务上查看和停止后续工作",
+      "inputs": [
+        "用户指定的任务身份"
+      ],
+      "outputs": [
+        "原任务状态或取消请求"
+      ],
+      "preconditions": [
+        "任务属于当前授权范围"
+      ],
+      "acceptance": [
+        "查询取消针对指定任务，不新开运行"
+      ],
+      "boundary": "取消不抹掉已完成候选，也不替代结果未知的核对。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 234,
+        "anchor": "能做的是：打开对应页面、定位到对象、改当前卡文字、对当前卡发起图片生成、查询或取消指定任务、改当前图文的文字层和排版。视频、字幕、时间线和成片不代做。超过 4 张、任何视频、整片批量，仍用那一次数量确认。"
+      }
+    },
+    {
+      "id": "D-BASE-054",
+      "parentName": "小拍",
+      "title": "限制工具动作与删除确认",
+      "progress": "能走",
+      "intent": "避免助手超出已登记动作",
+      "inputs": [
+        "小拍动作请求"
+      ],
+      "outputs": [
+        "允许动作或明确拒绝"
+      ],
+      "preconditions": [
+        "动作登记与用户授权范围明确"
+      ],
+      "acceptance": [
+        "未登记动作不执行，删除的最后确认不代按"
+      ],
+      "boundary": "不能把小拍协议当通用桌面操作或CLI工具。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 232,
+        "anchor": "小拍在首页、项目页、全屏剧本和图文编辑器里。画布不常驻。它只执行已经登记的动作，不按坐标点击，也不代按删除的最后一下。"
+      }
+    },
+    {
+      "id": "D-BASE-055",
+      "parentName": "个人智能体",
+      "title": "在本人私有范围续聊",
+      "progress": "能走",
+      "intent": "保留跨轮讨论而不泄露其他用户资料",
+      "inputs": [
+        "工作室、用户与会话"
+      ],
+      "outputs": [
+        "本人私有对话和执行记录"
+      ],
+      "preconditions": [
+        "当前用户有有效会话"
+      ],
+      "acceptance": [
+        "可以无项目续聊，个人记录按工作室和用户隔离"
+      ],
+      "boundary": "无项目聊天不授权访问任意项目。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 238,
+        "anchor": "设置里单独一页。对话、个人记忆、原执行记录分开存，按工作室和用户私有。可以说「记住：内容」，也可以查看、更正、停用和遗忘。个人资料是低可信偏好。只有明确说按自己的偏好，才取最近的已确认记忆。"
+      },
+      "relations": [
+        {
+          "targetId": "D-BASE-056",
+          "type": "required",
+          "reason": "个人记忆在当前工作室和本人私有范围内保存。"
+        },
+        {
+          "targetId": "D-BASE-058",
+          "type": "required",
+          "reason": "生成提案仍需明确当前用户可访问的工程和对象。"
+        }
+      ]
+    },
+    {
+      "id": "D-BASE-056",
+      "parentName": "个人智能体",
+      "title": "显式记住并查看个人偏好",
+      "progress": "有边界",
+      "intent": "将用户明确要保留的偏好保存",
+      "inputs": [
+        "记住指令与待确认偏好"
+      ],
+      "outputs": [
+        "个人记忆记录"
+      ],
+      "preconditions": [
+        "用户明确要求记住"
+      ],
+      "acceptance": [
+        "偏好与对话和执行记录分开，可查看"
+      ],
+      "boundary": "资料低可信；只有明确按自己偏好时才取已确认记忆。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 238,
+        "anchor": "设置里单独一页。对话、个人记忆、原执行记录分开存，按工作室和用户私有。可以说「记住：内容」，也可以查看、更正、停用和遗忘。个人资料是低可信偏好。只有明确说按自己的偏好，才取最近的已确认记忆。"
+      }
+    },
+    {
+      "id": "D-BASE-057",
+      "parentName": "个人智能体",
+      "title": "更正、停用或遗忘记忆",
+      "progress": "能走",
+      "intent": "让用户管理已有长期偏好",
+      "inputs": [
+        "指定记忆与更正或遗忘要求"
+      ],
+      "outputs": [
+        "更新、停用或遗忘后的记忆状态"
+      ],
+      "preconditions": [
+        "目标记忆属于本人"
+      ],
+      "acceptance": [
+        "更正或停用后不继续当作当前已确认偏好"
+      ],
+      "boundary": "不把个人记忆改写成项目正史。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 238,
+        "anchor": "设置里单独一页。对话、个人记忆、原执行记录分开存，按工作室和用户私有。可以说「记住：内容」，也可以查看、更正、停用和遗忘。个人资料是低可信偏好。只有明确说按自己的偏好，才取最近的已确认记忆。"
+      }
+    },
+    {
+      "id": "D-BASE-058",
+      "parentName": "个人智能体",
+      "title": "选择工程和对象后审阅单图提案",
+      "progress": "有边界",
+      "intent": "让图片生成有清楚作用范围",
+      "inputs": [
+        "项目、对象和本轮图片要求"
+      ],
+      "outputs": [
+        "可审阅的一张图提案"
+      ],
+      "preconditions": [
+        "目标已选定且本句允许准备图片"
+      ],
+      "acceptance": [
+        "用户确认后才生成，返回未采用候选"
+      ],
+      "boundary": "不表示海报通道或商业画面质量已验收。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 240,
+        "anchor": "它能无项目续聊，也能在选定项目和对象后准备一张图的提案。确认才生成。结果是未采用候选。刷新后如果运行还在，显示未知，只核对原运行，不恢复可执行提案，也不重派。运行停在中断时可以继续同一运行。结果未知不能点继续。规则在 [中断后继续原运行](2026-10-19-closed-run-resume.md)。"
+      }
+    },
+    {
+      "id": "D-BASE-059",
+      "parentName": "个人智能体",
+      "title": "刷新后仅核对原图片运行",
+      "progress": "能走",
+      "intent": "避免重建可执行提案重复派发",
+      "inputs": [
+        "刷新后的会话与原运行"
+      ],
+      "outputs": [
+        "未知状态和原运行查询"
+      ],
+      "preconditions": [
+        "之前已有图片运行"
+      ],
+      "acceptance": [
+        "不恢复可执行提案，不重新派发"
+      ],
+      "boundary": "运行中断才能继续；未知运行不能继续。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 240,
+        "anchor": "它能无项目续聊，也能在选定项目和对象后准备一张图的提案。确认才生成。结果是未采用候选。刷新后如果运行还在，显示未知，只核对原运行，不恢复可执行提案，也不重派。运行停在中断时可以继续同一运行。结果未知不能点继续。规则在 [中断后继续原运行](2026-10-19-closed-run-resume.md)。"
+      }
+    },
+    {
+      "id": "D-BASE-060",
+      "parentName": "个人智能体",
+      "title": "区分专项流程和整仓质量结论",
+      "progress": "有边界",
+      "intent": "给个人助手验收保留可核对范围",
+      "inputs": [
+        "本轮当前固定源码与个人助手完整验收记录",
+        "原14条件跳过的精确名字、前提与可补证据"
+      ],
+      "outputs": [
+        "逐项通过或剩余条件、源码边界和自有环境清理的可追查报告"
+      ],
+      "preconditions": [
+        "读取对应专项报告"
+      ],
+      "acceptance": [
+        "流程通过不写成商业质量或整仓一次全绿"
+      ],
+      "boundary": "R-1020-35正在重新实际验收；原件、收费模型、真实runsc与600秒各自核实，不将旧通过或替代夹具写成本轮通过，不放开普通生成/采用/交付。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 242,
+        "anchor": "三个使用流程和后来的六项失败都做过专项复验，见 [个人智能体复验](../testing/2026-10-18-personal-agent-reacceptance.md)。那次通过不等于商业模型画面质量，也不等于整仓一次测试全绿。"
+      }
+    },
+    {
+      "id": "D-BASE-061",
+      "parentName": "画布智能体工具扩展 R-1020-15",
+      "title": "canvas.project.read 读取项目与方案简报",
+      "progress": "有边界",
+      "intent": "让画布助手依据当前工程的真实身份、修订和简报开展讨论",
+      "inputs": [
+        "原画布运行固定的项目、方案和作者身份，以及空参数对象"
+      ],
+      "outputs": [
+        "项目名称、状态、项目及方案修订，简报目标、受众、渠道、风格、画幅和时长",
+        "各文本字段的长度截断标志及实际读取时间"
+      ],
+      "preconditions": [
+        "当前作者仍有项目访问权限，原运行具有服务器创建的画布绑定和该工具许可"
+      ],
+      "acceptance": [
+        "读取当前项目与方案的真实数据库记录；撤销成员权限后拒绝读取",
+        "说明简报的长度边界，不把项目简介当作已读完全部节点"
+      ],
+      "boundary": "只读且有长度边界，不读取全部节点或结构化文稿，不授予修改、生成和采用权限。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-agent-tools.md",
+        "line": 15,
+        "anchor": "| `canvas.project.read` | 项目、当前方案和简报 | 有长度边界，不代表读完全部节点 |"
+      },
+      "basis": "backend/internal/harness/canvas_agent_tools.go 的 canvasProjectRead 已接真实简报查询；完整迁移的隔离 PostgreSQL 专项验证了项目修订回读、当前方案范围和成员撤权，不继承父模块进度。"
+    },
+    {
+      "id": "D-BASE-062",
+      "parentName": "画布智能体工具扩展 R-1020-15",
+      "title": "视频分段抽帧与音频内容观察",
+      "progress": "只定规则",
+      "intent": "让后续视频与音频内容判断具有明确时段、真实帧或转写依据",
+      "inputs": [
+        "项目内可访问的视频或音频原件，以及需要核对的时段或内容"
+      ],
+      "outputs": [
+        "规划中的视频分段帧、音频内容或转写证据，以及实际覆盖范围和未观察部分"
+      ],
+      "preconditions": [
+        "未来另行接入受限的视频分段抽帧和音频内容观察能力，并核对原件身份与访问权限"
+      ],
+      "acceptance": [
+        "按真实提供的时段、帧和音频内容声明覆盖，不把文件元数据或单一首帧当作全片观察",
+        "将观察证据、转写内容与模型推断分开，缺少内容观察能力时明确保留缺口"
+      ],
+      "boundary": "视频分段抽帧与音频内容理解继续只定规则。第二批项目内图片像素输入单列为 D-BASE-136；保存的元数据读取不等于看过视频或听过声音，旧沙箱首帧接触表不代表全片覆盖。",
+      "basis": "第二批实现范围明确限定项目内图片，canvas.media.probe 只读保存的技术元数据；方案明确保留视频分段与音频内容观察缺口，不把已经实现的图片输入混入未来能力。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-agent-wave2.md",
+        "line": 29,
+        "anchor": "本批先支持项目内图片，不能把素材文件名、文字描述或尺寸当作看过像素。旧沙箱接触表只取视频首帧，不作为视频分段抽帧或全片覆盖。音频内容理解另行接入。"
+      }
+    },
+    {
+      "id": "D-BASE-063",
+      "parentName": "画布智能体工具扩展 R-1020-15",
+      "title": "精确编辑与交付工具编排",
+      "progress": "只定规则",
+      "intent": "将未来确定性编辑和交付限定在明确对象",
+      "inputs": [
+        "对象、差异与拟执行工具步骤"
+      ],
+      "outputs": [
+        "规划中的待审编辑和交付步骤"
+      ],
+      "preconditions": [
+        "未来实现工具许可与执行记录"
+      ],
+      "acceptance": [
+        "保留付费确认、候选采用、首帧与渲染门禁"
+      ],
+      "boundary": "研究方案不是可调用的新工具，现行范围R-1018-16不变。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 266,
+        "anchor": "当前档为有边界，独立数据库、工人和页面验收不等于共享主服务已更新。标题和描述只形成当前目标待审提案，经原有“采用修改”和版本检查应用；讨论不改稿。结果未知时保留原 ID 查询，重复准入不重新派单。真实媒体观察、跨卡写入、媒体执行、确定性剪辑与交付编排尚未接入，R-1018-16、付费、首帧、候选采用及普通成片闸门继续有效。个人工具、旧小拍页面协议和外部 CLI/MCP 仍按各自范围计数。"
+      }
+    },
+    {
+      "id": "D-BASE-064",
+      "parentName": "工作细节单",
+      "title": "逐句编译目标和锁定项",
+      "progress": "有边界",
+      "intent": "把本轮要求变成可检查范围",
+      "inputs": [
+        "本句用户原文"
+      ],
+      "outputs": [
+        "本轮目标、锁定项和默认值"
+      ],
+      "preconditions": [
+        "个人助手开始新一轮"
+      ],
+      "acceptance": [
+        "历史对话不改写本轮编译出的要求单"
+      ],
+      "boundary": "已接入但还没有在浏览器逐项点过。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 246,
+        "anchor": "2026-10-19 接到个人助手。每一轮先从这一句原文编译一张单子，再允许模型说话和调用工具。历史对话不改写这张单。方案在 [工作细节](2026-10-19-agent-work-details.md)。"
+      },
+      "relations": [
+        {
+          "targetId": "D-BASE-065",
+          "type": "sequence",
+          "reason": "先从本句形成要求单，再确定是否存在唯一待问。"
+        },
+        {
+          "targetId": "D-BASE-066",
+          "type": "required",
+          "reason": "工具许可由本轮工作细节裁剪。"
+        }
+      ]
+    },
+    {
+      "id": "D-BASE-065",
+      "parentName": "工作细节单",
+      "title": "保留最多一个待问并停止图片提案",
+      "progress": "有边界",
+      "intent": "避免在关键条件不明时生成",
+      "inputs": [
+        "本轮歧义与待问"
+      ],
+      "outputs": [
+        "一个待问及被暂停的图片提案"
+      ],
+      "preconditions": [
+        "要求单识别出待问"
+      ],
+      "acceptance": [
+        "有待问时不创建图片提案"
+      ],
+      "boundary": "不从库里猜站位、左右手和灯。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 248,
+        "anchor": "单子写明：这一轮要验收的结果、已经写明的锁定项、最多一个待问、没写时用的默认、做完后要核对的回执。有待问时不准备图片提案。`image_propose` 只在要出图且没有待问时交给模型。`sandbox_inspect` 只在这一句确实要检查素材时交给模型。被拒绝的调用不创建提案，也不新开检查。"
+      }
+    },
+    {
+      "id": "D-BASE-066",
+      "parentName": "工作细节单",
+      "title": "按本句意图裁剪图片和检查工具许可",
+      "progress": "有边界",
+      "intent": "避免模型自己扩大可用工具",
+      "inputs": [
+        "本句出图或检查素材意图"
+      ],
+      "outputs": [
+        "image_propose或sandbox_inspect许可"
+      ],
+      "preconditions": [
+        "图片无待问，或本句确实要求检查素材"
+      ],
+      "acceptance": [
+        "被拒工具不创建提案，也不新建检查"
+      ],
+      "boundary": "不是每轮固定提供全部七种工具。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 248,
+        "anchor": "单子写明：这一轮要验收的结果、已经写明的锁定项、最多一个待问、没写时用的默认、做完后要核对的回执。有待问时不准备图片提案。`image_propose` 只在要出图且没有待问时交给模型。`sandbox_inspect` 只在这一句确实要检查素材时交给模型。被拒绝的调用不创建提案，也不新开检查。"
+      },
+      "relations": [
+        {
+          "targetId": "D-BASE-058",
+          "type": "required",
+          "reason": "个人图片提案只有本句许可且无待问时可准备。"
+        },
+        {
+          "targetId": "D-BASE-068",
+          "type": "required",
+          "reason": "由个人助手新建素材检查时需本句工具许可；独立任务仍保留自身权限。"
+        }
+      ]
+    },
+    {
+      "id": "D-BASE-067",
+      "parentName": "工作细节单",
+      "title": "按原运行回执核对完成",
+      "progress": "有边界",
+      "intent": "区分计划、受理和真实结果",
+      "inputs": [
+        "本轮要求单及原运行回执"
+      ],
+      "outputs": [
+        "可核对的结果状态"
+      ],
+      "preconditions": [
+        "存在对应原运行"
+      ],
+      "acceptance": [
+        "排队、已受理和模型说完成不写成做成"
+      ],
+      "boundary": "图文海报、跨镜灯光站位和自动采用未做。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 250,
+        "anchor": "排队、已受理、模型说完成，都不算做成。核对的是原运行的回执。图文海报通道、跨镜灯光和站位、自动采用，这一刀没做。Go 专项和前端 20 条例句通过。还没有在浏览器里点过。"
+      }
+    },
+    {
+      "id": "D-BASE-068",
+      "parentName": "素材检查",
+      "title": "对已选音视频做无网检查",
+      "progress": "有边界",
+      "intent": "在隔离环境读取真实媒体属性",
+      "inputs": [
+        "选定项目的视频或音频"
+      ],
+      "outputs": [
+        "独立检查运行"
+      ],
+      "preconditions": [
+        "单独部署Linux runsc且订阅允许新建"
+      ],
+      "acceptance": [
+        "检查在无网络环境执行，不读取宿主密钥"
+      ],
+      "boundary": "不能以普通宿主进程或通用代码执行代替runsc。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 254,
+        "anchor": "选定项目里的视频或音频后，可以在 Linux runsc 里做一次无网络检查。检查不创建 take，不采用，也不拿宿主上的密钥。报告是运行的资源，内容是文件身份、摘要、类型、字节、时长、宽高、音视频流数量和接触表。码率、编码、帧率、响度、转录、剧情和配音分配不在这份报告里。说成已经核对，就是假帮助。"
+      }
+    },
+    {
+      "id": "D-BASE-069",
+      "parentName": "素材检查",
+      "title": "获取文件身份和接触表报告",
+      "progress": "有边界",
+      "intent": "用可观察文件事实辅助判断",
+      "inputs": [
+        "检查运行与媒体文件"
+      ],
+      "outputs": [
+        "摘要、类型、字节、时长、宽高、流数量及接触表"
+      ],
+      "preconditions": [
+        "检查已受理并取得文件"
+      ],
+      "acceptance": [
+        "报告不创建take，不自动采用"
+      ],
+      "boundary": "报告不含码率、编码、帧率、响度、转录或剧情核对。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 254,
+        "anchor": "选定项目里的视频或音频后，可以在 Linux runsc 里做一次无网络检查。检查不创建 take，不采用，也不拿宿主上的密钥。报告是运行的资源，内容是文件身份、摘要、类型、字节、时长、宽高、音视频流数量和接触表。码率、编码、帧率、响度、转录、剧情和配音分配不在这份报告里。说成已经核对，就是假帮助。"
+      }
+    },
+    {
+      "id": "D-BASE-070",
+      "parentName": "素材检查",
+      "title": "来源授权撤回后拒绝新准备",
+      "progress": "有边界",
+      "intent": "防止继续使用撤回的素材授权",
+      "inputs": [
+        "源素材代次与授权状态"
+      ],
+      "outputs": [
+        "拒绝新的检查准备"
+      ],
+      "preconditions": [
+        "再次准备时重新读取来源"
+      ],
+      "acceptance": [
+        "授权撤回后下一次准备被拒绝"
+      ],
+      "boundary": "已经受理的独立检查要按其原任务管理。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 256,
+        "anchor": "来源素材有代次。发布之后撤回，下一次准备会拒绝。停止、暂停、继续核对沿用原任务。父对话里说停止后续，不会级联停掉已经受理的独立检查，要到任务页停。"
+      }
+    },
+    {
+      "id": "D-BASE-071",
+      "parentName": "素材检查",
+      "title": "到原任务暂停、停止或继续核对",
+      "progress": "有边界",
+      "intent": "控制已受理的独立检查生命周期",
+      "inputs": [
+        "原检查任务和控制动作"
+      ],
+      "outputs": [
+        "原任务暂停、停止或核对状态"
+      ],
+      "preconditions": [
+        "已有独立检查任务"
+      ],
+      "acceptance": [
+        "停止父对话不假装已经停止独立检查，需到任务页操作"
+      ],
+      "boundary": "证书轮换、故障转移和部分空挂载场景仍未在真实runsc复测。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 256,
+        "anchor": "来源素材有代次。发布之后撤回，下一次准备会拒绝。停止、暂停、继续核对沿用原任务。父对话里说停止后续，不会级联停掉已经受理的独立检查，要到任务页停。"
+      }
+    },
+    {
+      "id": "D-BASE-072",
+      "parentName": "片场",
+      "title": "摆放素模、几何体和机位",
+      "progress": "有边界",
+      "intent": "用本机预演表达空间构图",
+      "inputs": [
+        "片场对象和机位"
+      ],
+      "outputs": [
+        "浏览器内的摆位场景"
+      ],
+      "preconditions": [
+        "进入#director"
+      ],
+      "acceptance": [
+        "移动、旋转、缩放改变片场对象位置"
+      ],
+      "boundary": "片场不是项目场景文档，不自动生成图片。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 339,
+        "anchor": "`#director` 是浏览器里的摆位，不是成片编辑器，也不是项目里的场景文档。左边清单，中间导演视角和机位视角，右边属性和轨迹。素模、几何体、群众和机位可以移动、旋转、缩放，可以摆姿势、打组、画轨迹。截图是素模站位参考，可以下载。从画布打开时，还可以放进当前项目参考。它不自动出图。"
+      }
+    },
+    {
+      "id": "D-BASE-073",
+      "parentName": "片场",
+      "title": "设置姿势、打组和手绘轨迹",
+      "progress": "有边界",
+      "intent": "在预演中表达姿态和运动意图",
+      "inputs": [
+        "已选素模和轨迹输入"
+      ],
+      "outputs": [
+        "片场姿势、组与轨迹"
+      ],
+      "preconditions": [
+        "已创建片场对象"
+      ],
+      "acceptance": [
+        "对应预演控件改变本机片场"
+      ],
+      "boundary": "这不是模型已接受的姿态或视频控制端口。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 339,
+        "anchor": "`#director` 是浏览器里的摆位，不是成片编辑器，也不是项目里的场景文档。左边清单，中间导演视角和机位视角，右边属性和轨迹。素模、几何体、群众和机位可以移动、旋转、缩放，可以摆姿势、打组、画轨迹。截图是素模站位参考，可以下载。从画布打开时，还可以放进当前项目参考。它不自动出图。"
+      }
+    },
+    {
+      "id": "D-BASE-074",
+      "parentName": "片场",
+      "title": "下载截图或放入当前项目参考",
+      "progress": "有边界",
+      "intent": "将构图预演交给实际创作",
+      "inputs": [
+        "片场视角截图"
+      ],
+      "outputs": [
+        "下载图或当前项目参考图"
+      ],
+      "preconditions": [
+        "从片场截图；放入项目需从画布打开"
+      ],
+      "acceptance": [
+        "截图可下载，从画布打开时可放入当前项目参考"
+      ],
+      "boundary": "截图为素模站位参考，不是已生成成片。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 339,
+        "anchor": "`#director` 是浏览器里的摆位，不是成片编辑器，也不是项目里的场景文档。左边清单，中间导演视角和机位视角，右边属性和轨迹。素模、几何体、群众和机位可以移动、旋转、缩放，可以摆姿势、打组、画轨迹。截图是素模站位参考，可以下载。从画布打开时，还可以放进当前项目参考。它不自动出图。"
+      }
+    },
+    {
+      "id": "D-BASE-075",
+      "parentName": "片场",
+      "title": "上传模型和保存完整场景版本",
+      "progress": "只定规则",
+      "intent": "补齐真正三维导演台的资产与版本能力",
+      "inputs": [
+        "未来的模型文件、全景背景与场景修订"
+      ],
+      "outputs": [
+        "规划中的场景资产和版本"
+      ],
+      "preconditions": [
+        "未来实现模型上传和场景版本协议"
+      ],
+      "acceptance": [
+        "需具备场景版本及相关控制材料失效规则"
+      ],
+      "boundary": "当前上传和全景背景未接，片场不进入项目快照。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 343,
+        "anchor": "R6 规格里的导演台还要求场景版本、第二个机位只让相关控制材料过期、深度和预演来自同一版本。现在这个片场没有这些。"
+      }
+    },
+    {
+      "id": "D-BASE-076",
+      "parentName": "热梗知识库",
+      "title": "搜索并查看真实来源和时效",
+      "progress": "有边界",
+      "intent": "区分可用梗与待核验热榜标题",
+      "inputs": [
+        "关键词、来源与时效筛选"
+      ],
+      "outputs": [
+        "知识库条目及来源时间"
+      ],
+      "preconditions": [
+        "访问#knowledge"
+      ],
+      "acceptance": [
+        "可查看来源与时效；热榜标题只进待核验"
+      ],
+      "boundary": "R-1020-07本轮真实完整链已出固定MP4/SRT并通过技术/抽样视觉与音轨来源一致性检查；主观听感和用户视觉/创意评阅未验，普通成片门禁不改。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 322,
+        "anchor": "`#knowledge` 搜索、筛选、看来源和时效。热榜标题只进待核验。可用的一条要有来源、时间、人物适配、剧情机制、用法和避坑。导入后可以拆解、核验、归档。最多选 3 条梗，或一条常青机制，进入现有短剧创建。创建前按编号重读，并固定修订、来源和时间。"
+      },
+      "relations": [
+        {
+          "targetId": "D-BASE-077",
+          "type": "sequence",
+          "reason": "先看来源与时效，再核验候选机制。"
+        }
+      ]
+    },
+    {
+      "id": "D-BASE-077",
+      "parentName": "热梗知识库",
+      "title": "拆解、核验并归档材料",
+      "progress": "有边界",
+      "intent": "使热梗有可用剧情机制与适配说明",
+      "inputs": [
+        "导入候选材料与来源"
+      ],
+      "outputs": [
+        "核验条目或归档状态"
+      ],
+      "preconditions": [
+        "有可回查来源"
+      ],
+      "acceptance": [
+        "可用条目写明来源、时间、人物适配、机制、用法和避坑"
+      ],
+      "boundary": "抓取成功不等于出处核验通过。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 322,
+        "anchor": "`#knowledge` 搜索、筛选、看来源和时效。热榜标题只进待核验。可用的一条要有来源、时间、人物适配、剧情机制、用法和避坑。导入后可以拆解、核验、归档。最多选 3 条梗，或一条常青机制，进入现有短剧创建。创建前按编号重读，并固定修订、来源和时间。"
+      },
+      "relations": [
+        {
+          "targetId": "D-BASE-078",
+          "type": "required",
+          "reason": "进入短剧时只采用满足当前核验与时效条件的材料。"
+        }
+      ]
+    },
+    {
+      "id": "D-BASE-078",
+      "parentName": "热梗知识库",
+      "title": "固定最多三条梗后进入短剧创建",
+      "progress": "有边界",
+      "intent": "把有效材料交给现有创作链",
+      "inputs": [
+        "最多三条热梗或一条常青机制",
+        "故事想法、时长、受众与明确选择的画幅和视觉风格"
+      ],
+      "outputs": [
+        "固定修订、来源、时间的完整新项目要求及一致的结构化画幅和视觉风格"
+      ],
+      "preconditions": [
+        "创建前按编号重读所选材料"
+      ],
+      "acceptance": [
+        "过期或归档材料不能作为有效热梗继续创建"
+      ],
+      "boundary": "选梗不自动出图，项目建好不等于剧本与文件完成。R-1020-07本轮已留下真实固定MP4/SRT并通过技术与抽样视觉，主观听感未验；独立新S6授权不释放原未知冻结，专项不开放普通成片按钮。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 331,
+        "anchor": "| 核验拆解并选梗进入短剧 | 所选编号、修订、来源和时效的快照，以及新项目里的完整创作要求 | 创建前重新读取，拒绝已过期或归档的材料；标题与候选状态不能冒充已核验的情节机制 |"
+      }
+    },
+    {
+      "id": "D-BASE-079",
+      "parentName": "热梗知识库",
+      "title": "来源失败时保留上次成功信息",
+      "progress": "有边界",
+      "intent": "避免失败刷新制造新鲜度",
+      "inputs": [
+        "固定抖音或B站来源刷新结果"
+      ],
+      "outputs": [
+        "保留的上次成功结果及失败说明"
+      ],
+      "preconditions": [
+        "使用已登记固定来源"
+      ],
+      "acceptance": [
+        "失联不覆盖旧成功时间，不将热榜写成已核实"
+      ],
+      "boundary": "一千条汇编未导入，不能当作知识库可用梗。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 324,
+        "anchor": "抖音和 B 站是两个固定来源。失联时保留上一次成功结果，不把热榜写成已核实梗。这台机器走隧道时，要显式设置 `ORAFO_KNOWLEDGE_ALLOW_TUNNEL_DNS=1`，只放行这两个来源。视觉还等你评阅。方案在 [热梗知识库](2026-10-18-drama-trend-knowledge.md)。"
+      }
+    },
+    {
+      "id": "D-BASE-080",
+      "parentName": "社区资料与作品",
+      "title": "填写公开社区资料",
+      "progress": "有边界",
+      "intent": "建立公开作者身份",
+      "inputs": [
+        "公开句柄、显示名和简介"
+      ],
+      "outputs": [
+        "community_profiles资料"
+      ],
+      "preconditions": [
+        "当前社区账户可编辑本人资料"
+      ],
+      "acceptance": [
+        "没有公开资料时不能发布作品"
+      ],
+      "boundary": "资料路由已接，尚未用隔离账号走完整发布流程。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 299,
+        "anchor": "| `community_profiles` | 公开句柄、显示名、简介。没有资料不能发 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-BASE-081",
+          "type": "required",
+          "reason": "无公开资料不能发布。"
+        }
+      ]
+    },
+    {
+      "id": "D-BASE-081",
+      "parentName": "社区资料与作品",
+      "title": "发布与私有工程分开的公开副本",
+      "progress": "有边界",
+      "intent": "对外展示经过授权的作品内容",
+      "inputs": [
+        "待发布工程内容与源素材授权"
+      ],
+      "outputs": [
+        "公开作品副本及发布状态"
+      ],
+      "preconditions": [
+        "公开资料完整且具有源授权"
+      ],
+      "acceptance": [
+        "公开正文与私有正文分开，原工程不变公开可写"
+      ],
+      "boundary": "发布到推荐的真实隔离账号整链尚未完成。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 300,
+        "anchor": "| `community_posts` | 草稿、审核中、已发布、拒绝、撤回、隐藏。公开正文和私有正文分开 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-BASE-082",
+          "type": "sequence",
+          "reason": "发布后的公开可用性受撤回和来源授权约束。"
+        }
+      ]
+    },
+    {
+      "id": "D-BASE-082",
+      "parentName": "社区资料与作品",
+      "title": "撤回作品或源素材授权",
+      "progress": "有边界",
+      "intent": "让公开内容服从作者撤回与授权变化",
+      "inputs": [
+        "已发布作品或源授权撤回"
+      ],
+      "outputs": [
+        "公开副本不再可用"
+      ],
+      "preconditions": [
+        "当前用户有撤回权限"
+      ],
+      "acceptance": [
+        "撤回后不可继续获取原公开副本；源素材删除提高代次"
+      ],
+      "boundary": "撤回不等于删除私有源工程。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 301,
+        "anchor": "| `community_publication_grants` | 源素材授权。撤回后公开副本不再可用。源素材删除会抬高代次 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-BASE-091",
+          "type": "sequence",
+          "reason": "公开状态变化会影响作者当前公开作品合计。"
+        }
+      ]
+    },
+    {
+      "id": "D-BASE-083",
+      "parentName": "社区资料与作品",
+      "title": "查看作品和作者并保留原示例墙",
+      "progress": "有边界",
+      "intent": "明确真实社区与原示例灵感入口",
+      "inputs": [
+        "社区作品、作者或原#explore入口"
+      ],
+      "outputs": [
+        "社区页面或原示例墙"
+      ],
+      "preconditions": [
+        "对应页面已注册"
+      ],
+      "acceptance": [
+        "#community展示公开副本，首页灵感现场和#explore仍为示例"
+      ],
+      "boundary": "不把示例做同款当作社区真实发布作品。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 293,
+        "anchor": "2026-10-19 授权在同一套 Go 和 PostgreSQL 里做真实多账号社区。首页「灵感现场」和 `#explore` 保持原来的示例墙。「做同款」仍用示例描述新建项目。社区用 `#community`。原来的通知弹窗不加社区按钮。"
+      }
+    },
+    {
+      "id": "D-BASE-084",
+      "parentName": "评论、点赞与收藏",
+      "title": "在作品修订下评论和回复",
+      "progress": "有边界",
+      "intent": "让讨论关联明确公开内容版本",
+      "inputs": [
+        "作品修订与评论正文"
+      ],
+      "outputs": [
+        "独立评论和回复"
+      ],
+      "preconditions": [
+        "有可评论作品且评论未关闭"
+      ],
+      "acceptance": [
+        "评论挂具体修订，不混入项目私有审核记录"
+      ],
+      "boundary": "支持置顶和关闭的现行记录存在，隔离账号完整评论流程未走完。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 302,
+        "anchor": "| `community_comments` | 独立评论，挂在作品的某一修订上。可以回复、置顶、关闭评论 |"
+      }
+    },
+    {
+      "id": "D-BASE-085",
+      "parentName": "评论、点赞与收藏",
+      "title": "点赞后可取消",
+      "progress": "有边界",
+      "intent": "保留可逆的作品支持操作",
+      "inputs": [
+        "公开作品的点赞或取消动作"
+      ],
+      "outputs": [
+        "有效点赞关系或关系取消"
+      ],
+      "preconditions": [
+        "当前用户可访问作品"
+      ],
+      "acceptance": [
+        "取消后点赞不继续计数"
+      ],
+      "boundary": "作者给自己点赞不进人气，专项整链仍待验收。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 303,
+        "anchor": "| `community_post_likes` | 点赞。取消后不再算 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-BASE-091",
+          "type": "sequence",
+          "reason": "有效点赞或取消后更新其人气贡献；没有点赞仍可按阅读和内容采用计分。"
+        }
+      ]
+    },
+    {
+      "id": "D-BASE-086",
+      "parentName": "评论、点赞与收藏",
+      "title": "将作品放入私人收藏夹",
+      "progress": "有边界",
+      "intent": "私下整理作品而不扩大公开数字",
+      "inputs": [
+        "作品和私人收藏夹"
+      ],
+      "outputs": [
+        "community_bookmarks及私人归类"
+      ],
+      "preconditions": [
+        "当前用户已登录"
+      ],
+      "acceptance": [
+        "收藏夹只对本人，不进入公开收藏数字"
+      ],
+      "boundary": "不是项目列表的收藏，也不是公开作品人气。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 304,
+        "anchor": "| `community_bookmarks` / folders | 私人多收藏夹。不进入公开数字 |"
+      }
+    },
+    {
+      "id": "D-BASE-087",
+      "parentName": "关注、屏蔽、通知与推荐",
+      "title": "关注作者并查看关注内容",
+      "progress": "有边界",
+      "intent": "持续查看所关注作者的公开作品",
+      "inputs": [
+        "作者关注动作和关注页签"
+      ],
+      "outputs": [
+        "关注关系与关注内容"
+      ],
+      "preconditions": [
+        "当前用户可访问作者"
+      ],
+      "acceptance": [
+        "关注页签按当前关系提供内容"
+      ],
+      "boundary": "隔离账号关注至推荐流程未完整验收。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 305,
+        "anchor": "| `community_follows` / `community_blocks` | 关注和屏蔽 |"
+      }
+    },
+    {
+      "id": "D-BASE-088",
+      "parentName": "关注、屏蔽、通知与推荐",
+      "title": "屏蔽或不感兴趣后隐藏内容",
+      "progress": "有边界",
+      "intent": "控制个人看到的作者与内容",
+      "inputs": [
+        "屏蔽对象或不感兴趣反馈"
+      ],
+      "outputs": [
+        "隐藏后的广场内容"
+      ],
+      "preconditions": [
+        "可识别当前作品或作者"
+      ],
+      "acceptance": [
+        "相应内容从后续个人展示中隐藏"
+      ],
+      "boundary": "推荐权重仍待校准，不保证主观推荐质量。",
+      "source": {
+        "path": "docs/design/2026-10-20-module-progress.md",
+        "line": 113,
+        "anchor": "| 关注、屏蔽、通知与推荐 | 有边界 | 广场有推荐、关注、最新、人气。屏蔽和不感兴趣会隐藏 | 权重仍待校准。不进原来的通知弹窗 |"
+      }
+    },
+    {
+      "id": "D-BASE-089",
+      "parentName": "关注、屏蔽、通知与推荐",
+      "title": "在社区通知查看互动",
+      "progress": "有边界",
+      "intent": "将公开互动与创作动态分开",
+      "inputs": [
+        "社区评论、点赞或关注互动"
+      ],
+      "outputs": [
+        "community_notifications互动通知"
+      ],
+      "preconditions": [
+        "有可接收的社区事件"
+      ],
+      "acceptance": [
+        "通知在社区入口查看，不塞进原创作通知弹窗"
+      ],
+      "boundary": "不包含离开页面后的系统推送。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 306,
+        "anchor": "| `community_notifications` | 互动通知。和项目里的创作动态不是同一张表 |"
+      }
+    },
+    {
+      "id": "D-BASE-090",
+      "parentName": "关注、屏蔽、通知与推荐",
+      "title": "切换推荐并调整偏好",
+      "progress": "有边界",
+      "intent": "让推荐有明确可重置的个人条件",
+      "inputs": [
+        "推荐偏好、排除话题和广场页签"
+      ],
+      "outputs": [
+        "推荐结果及可重置偏好"
+      ],
+      "preconditions": [
+        "已登录且来源作品可公开"
+      ],
+      "acceptance": [
+        "推荐、关注、最新和人气区分，偏好可重置"
+      ],
+      "boundary": "权重阈值为待校准参数，接线路由不等于真实推荐整链已验收。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 307,
+        "anchor": "| `community_preferences` | 推荐偏好、排除话题。可以重置 |"
+      }
+    },
+    {
+      "id": "D-BASE-091",
+      "parentName": "人气",
+      "title": "按有效他人互动计算公开整数",
+      "progress": "能走",
+      "intent": "让公开人气有稳定可解释规则",
+      "inputs": [
+        "有效点赞、阅读与内容采用"
+      ],
+      "outputs": [
+        "3、1、8权重形成的人气值"
+      ],
+      "preconditions": [
+        "互动满足有效性条件"
+      ],
+      "acceptance": [
+        "没有记录显示0；本人操作、未登录浏览、收藏评论举报不计"
+      ],
+      "boundary": "不将人气叠加为推荐质量分。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 312,
+        "anchor": "人气是公开整数。他人仍有效的点赞计 3，有效阅读计 1，写成自己的内容计 8。作者自己的操作、未登录浏览、收藏、评论、举报不计。没有记录就是 0。近 7 日人气用同一套权重，只算这 7 天里新发生的。作者页是当前仍公开的作品合计。撤回后这份作品退出合计。重新公开后，原来的真实记录还在。"
+      }
+    },
+    {
+      "id": "D-BASE-092",
+      "parentName": "人气",
+      "title": "按近七日人气排序",
+      "progress": "能走",
+      "intent": "比较近期真实互动表现",
+      "inputs": [
+        "近七日有效互动"
+      ],
+      "outputs": [
+        "广场人气顺序"
+      ],
+      "preconditions": [
+        "作品当前仍可公开"
+      ],
+      "acceptance": [
+        "同一作者多件作品保留该排序，不人为打散"
+      ],
+      "boundary": "登录后的广场人气页仍未再点击验收。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 314,
+        "anchor": "广场有推荐、关注、最新、人气。人气页按近 7 日排序，同一作者的多件作品保留这个顺序，不打散。推荐质量分不叠加人气，避免同一批互动算两遍。规则在 [人气值](2026-10-19-popularity.md)，推荐规则在 [社区与推荐](2026-10-18-community-recommendation.md)。"
+      }
+    },
+    {
+      "id": "D-BASE-093",
+      "parentName": "人气",
+      "title": "撤回作品时退出作者合计",
+      "progress": "能走",
+      "intent": "让作者人气服从公开作品范围",
+      "inputs": [
+        "公开状态变化与既有互动"
+      ],
+      "outputs": [
+        "当前公开作品人气合计"
+      ],
+      "preconditions": [
+        "作品有现有互动记录"
+      ],
+      "acceptance": [
+        "撤回退出合计，重新公开保留真实记录"
+      ],
+      "boundary": "不通过重新发布伪造新增互动。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 312,
+        "anchor": "人气是公开整数。他人仍有效的点赞计 3，有效阅读计 1，写成自己的内容计 8。作者自己的操作、未登录浏览、收藏、评论、举报不计。没有记录就是 0。近 7 日人气用同一套权重，只算这 7 天里新发生的。作者页是当前仍公开的作品合计。撤回后这份作品退出合计。重新公开后，原来的真实记录还在。"
+      }
+    },
+    {
+      "id": "D-BASE-094",
+      "parentName": "价目与扣分",
+      "title": "按购买方式展示积分单价",
+      "progress": "有边界",
+      "intent": "区分买积分价格和生成扣分",
+      "inputs": [
+        "零售、月付或年付选择"
+      ],
+      "outputs": [
+        "120%、110%或105%的购买倍率"
+      ],
+      "preconditions": [
+        "读取现行价目"
+      ],
+      "acceptance": [
+        "同一次生成不因会员档位少扣积分"
+      ],
+      "boundary": "退款与实际外部支付适配器未完成。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 272,
+        "anchor": "五档是澄怀、遗世、御风、凌虚、羽化。购买倍率是零售 120%、月付 110%、年付 105%。会员改变的是买积分的单价，同一次生成不因档位少扣。月费按 31 天发放。年付是 12 个周期，不是一次发完全年。到期前不能换档，不自动续费。"
+      }
+    },
+    {
+      "id": "D-BASE-095",
+      "parentName": "价目与扣分",
+      "title": "订单经签名与金额核对后发放",
+      "progress": "有边界",
+      "intent": "防止未支付订单产生可用额度",
+      "inputs": [
+        "订单和支付回调"
+      ],
+      "outputs": [
+        "待支付、已支付或已取消订单及发放记录"
+      ],
+      "preconditions": [
+        "回调签名和金额核对通过"
+      ],
+      "acceptance": [
+        "未配置收银台只保存待支付订单"
+      ],
+      "boundary": "仓库没有支付宝、微信或银行卡适配器。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 274,
+        "anchor": "订单状态是待支付、已支付、已取消。签名回调核对金额之后才发放。仓库没有支付宝、微信或银行卡适配器。未配置收银台时只保存待支付订单。开发档有羽化赠送，不从会员积分倒推开发期的调用次数上限。"
+      }
+    },
+    {
+      "id": "D-BASE-096",
+      "parentName": "价目与扣分",
+      "title": "按周期发会员积分并保留额度桶",
+      "progress": "有边界",
+      "intent": "区分不同期限和来源的额度",
+      "inputs": [
+        "会员周期、加油包及额度来源"
+      ],
+      "outputs": [
+        "会员、加油包、每日和体验额度桶"
+      ],
+      "preconditions": [
+        "对应发放条件成立"
+      ],
+      "acceptance": [
+        "月费31天，年付12周期；加油包到账后24个月有效"
+      ],
+      "boundary": "每日和体验未按价目自动发给普通账户。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 276,
+        "anchor": "额度桶有会员、加油包、每日、体验。每日和体验的发放规则在表约束里，还没有按价目自动发给普通账户。加油包到账后 24 个月有效。"
+      }
+    },
+    {
+      "id": "D-BASE-097",
+      "parentName": "价目与扣分",
+      "title": "申请退还未使用积分",
+      "progress": "只定规则",
+      "intent": "明确退款未来只处理未使用部分",
+      "inputs": [
+        "退款申请和未使用额度"
+      ],
+      "outputs": [
+        "规划中的退款结果"
+      ],
+      "preconditions": [
+        "未来实现退款和支付结算协议"
+      ],
+      "acceptance": [
+        "退款应只处理未用部分，不与失败项退回混算"
+      ],
+      "boundary": "退款功能还没做。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 289,
+        "anchor": "出图按钮、超过 4 张的确认、短剧本批确认和局部重绘写出本次冻结的积分和价目版本。配音在确认里标明按字符预估，实扣仍以供应商计费字符为准。退款只退没用掉的部分，还没做。"
+      }
+    },
+    {
+      "id": "D-BASE-098",
+      "parentName": "会员档位",
+      "title": "按档位限制邀请角色",
+      "progress": "能走",
+      "intent": "使成员邀请符合当前会员能力",
+      "inputs": [
+        "当前会员档位和被邀请角色"
+      ],
+      "outputs": [
+        "允许邀请或拒绝"
+      ],
+      "preconditions": [
+        "用户具备邀请管理权限"
+      ],
+      "acceptance": [
+        "未订阅和澄怀不能邀请，遗世不能邀请编辑"
+      ],
+      "boundary": "不包含所有权移交。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 281,
+        "anchor": "| 邀请成员 | 不能 | 不能 | 可以，无编辑 | 可以 | 可以 | 可以 |"
+      }
+    },
+    {
+      "id": "D-BASE-099",
+      "parentName": "会员档位",
+      "title": "按档位限制访问密钥读写",
+      "progress": "能走",
+      "intent": "避免低档位获得未提供的写权限",
+      "inputs": [
+        "档位与密钥scope"
+      ],
+      "outputs": [
+        "允许签发的读或写范围"
+      ],
+      "preconditions": [
+        "所有者发起密钥签发"
+      ],
+      "acceptance": [
+        "澄怀和遗世仅只读，其他档位按权限表"
+      ],
+      "boundary": "未订阅不能把可写密钥当会员权益。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 282,
+        "anchor": "| 访问密钥 | 不能把可写密钥当权益 | 只读 | 只读 | 可写 | 可写 | 可写 |"
+      }
+    },
+    {
+      "id": "D-BASE-100",
+      "parentName": "会员档位",
+      "title": "按订阅决定能否新建素材检查",
+      "progress": "能走",
+      "intent": "把独立检查能力限制在现行权益内",
+      "inputs": [
+        "订阅状态和检查创建请求"
+      ],
+      "outputs": [
+        "新建允许或明确拒绝"
+      ],
+      "preconditions": [
+        "有素材检查部署与素材访问权限"
+      ],
+      "acceptance": [
+        "未订阅不能新建，已订阅仍需素材和运行条件"
+      ],
+      "boundary": "会员资格不能代替runsc部署或文件授权。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 283,
+        "anchor": "| 新建素材检查 | 不能 | 可以 | 可以 | 可以 | 可以 | 可以 |"
+      }
+    },
+    {
+      "id": "D-BASE-101",
+      "parentName": "会员档位",
+      "title": "按本机空间和同时生成上限受理",
+      "progress": "有边界",
+      "intent": "限制当前部署的资源占用",
+      "inputs": [
+        "档位空间、上传配置和并发请求"
+      ],
+      "outputs": [
+        "较小空间上限及受理结果"
+      ],
+      "preconditions": [
+        "读取实际本机配置和当前用量"
+      ],
+      "acceptance": [
+        "空间取档位与本机上限较小值，超额受理被拒绝"
+      ],
+      "boundary": "批量提交前整批拦截未做，羽化仍受6路和60次/10分钟约束。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 285,
+        "anchor": "空间取档位上限和本机 `ORAFO_UPLOAD_WORKSPACE_BYTES` 的较小值。缺省天花板 100 GiB。羽化同时生成仍是 6 路、60 次 / 10 分钟。批量提交前的整批拦截还没做，超额的后续受理会被拒绝。"
+      }
+    },
+    {
+      "id": "D-BASE-102",
+      "parentName": "成员邀请与密钥",
+      "title": "由所有者按档位邀请成员",
+      "progress": "能走",
+      "intent": "让工作室增加获准的成员角色",
+      "inputs": [
+        "邀请角色与有效期"
+      ],
+      "outputs": [
+        "邀请记录与一次性接受入口"
+      ],
+      "preconditions": [
+        "所有者身份和会员容量允许"
+      ],
+      "acceptance": [
+        "非所有者不能创建邀请，角色受当前档位限制"
+      ],
+      "boundary": "所有权移交与外部审阅链接不做。",
+      "source": {
+        "path": "docs/design/2026-10-20-module-progress.md",
+        "line": 124,
+        "anchor": "| 成员邀请与密钥 | 能走 | 按档位邀请和签发密钥 | 所有权移交、外部审阅链接不做 |"
+      }
+    },
+    {
+      "id": "D-BASE-103",
+      "parentName": "成员邀请与密钥",
+      "title": "所有者签发明确读写范围的密钥",
+      "progress": "能走",
+      "intent": "向受控客户端提供访问权限",
+      "inputs": [
+        "密钥名称与read/write scope"
+      ],
+      "outputs": [
+        "有限期的访问密钥及记录"
+      ],
+      "preconditions": [
+        "所有者且不是只读Token调用，容量允许"
+      ],
+      "acceptance": [
+        "签发校验scope和当前所有者身份，明文仅本次响应"
+      ],
+      "boundary": "创建令牌不会获得超过会员权益或主体权限的能力。",
+      "source": {
+        "path": "backend/internal/data/auth.go",
+        "line": 210,
+        "anchor": "func (s *Store) IssueToken(ctx context.Context, p Principal, name, scope string) (domain.Row, error) {"
+      }
+    },
+    {
+      "id": "D-BASE-104",
+      "parentName": "成员邀请与密钥",
+      "title": "查看成员与邀请管理边界",
+      "progress": "有边界",
+      "intent": "区分成员可见信息和所有者管理动作",
+      "inputs": [
+        "当前工作室成员或邀请列表"
+      ],
+      "outputs": [
+        "成员列表与按权限显示的管理入口"
+      ],
+      "preconditions": [
+        "有效当前工作室身份"
+      ],
+      "acceptance": [
+        "成员可见性与邀请管理按服务端权限分开"
+      ],
+      "boundary": "本轮未逐项重跑成员管理页面，不能靠隐藏按钮代替服务端权限。",
+      "source": {
+        "path": "backend/internal/data/members.go",
+        "line": 53,
+        "anchor": "func (s *Store) Members(ctx context.Context, p Principal) ([]domain.Row, error) {"
+      }
+    },
+    {
+      "id": "D-BASE-105",
+      "parentName": "参数台",
+      "title": "查看运行、用量、能力与健康",
+      "progress": "能走",
+      "intent": "判断当前服务和已有运行状态",
+      "inputs": [
+        "参数台打开或刷新"
+      ],
+      "outputs": [
+        "运行、能力、用量与健康投影"
+      ],
+      "preconditions": [
+        "当前用户具有相应查询权限"
+      ],
+      "acceptance": [
+        "读取已有事实，不展示作品正文和密钥"
+      ],
+      "boundary": "队列耗时、worker心跳、备份时间点和单次费用未采集。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 353,
+        "anchor": "`#console` 只读运行、用量、能力和健康检查。运维页同时读 `GET /health/version`，写出发行号、提交、进程启动时工作区是否有未提交差异、迁移头和价目。这条探针在 `/health` 下，不进 `/api/v1`，也不进 CLI 目录。正在跑的旧进程要重启后才有这份记录。管理员看状态和下一步。开发人员另看模型、通道和供应商任务号。正文、台词和密钥不进这一页。结果未知只能查原任务。队列耗时、工人心跳、备份时间点、单次费用写明未采集。"
+      }
+    },
+    {
+      "id": "D-BASE-106",
+      "parentName": "参数台",
+      "title": "在运维页对照网页和API版本",
+      "progress": "能走",
+      "intent": "发现运行程序落后于源码",
+      "inputs": [
+        "GET /health/version及网页构建信息"
+      ],
+      "outputs": [
+        "发行号、提交、dirty、迁移头和价目"
+      ],
+      "preconditions": [
+        "探针与网页版本可读取"
+      ],
+      "acceptance": [
+        "两端提交不一致明确写出，不用仓库头代替运行身份"
+      ],
+      "boundary": "旧进程要重启才有新探针和启动身份。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 353,
+        "anchor": "`#console` 只读运行、用量、能力和健康检查。运维页同时读 `GET /health/version`，写出发行号、提交、进程启动时工作区是否有未提交差异、迁移头和价目。这条探针在 `/health` 下，不进 `/api/v1`，也不进 CLI 目录。正在跑的旧进程要重启后才有这份记录。管理员看状态和下一步。开发人员另看模型、通道和供应商任务号。正文、台词和密钥不进这一页。结果未知只能查原任务。队列耗时、工人心跳、备份时间点、单次费用写明未采集。"
+      }
+    },
+    {
+      "id": "D-BASE-107",
+      "parentName": "参数台",
+      "title": "展开开发诊断字段",
+      "progress": "能走",
+      "intent": "给排错提供模型与任务身份",
+      "inputs": [
+        "管理员或开发人员查看深度"
+      ],
+      "outputs": [
+        "模型、通道、供应商任务号或简化状态"
+      ],
+      "preconditions": [
+        "相关运行已记录字段"
+      ],
+      "acceptance": [
+        "切换深度只改变显示，不展开正文台词和密钥"
+      ],
+      "boundary": "查看深度不是开发者权限，不授权读取隐藏工程文档。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 353,
+        "anchor": "`#console` 只读运行、用量、能力和健康检查。运维页同时读 `GET /health/version`，写出发行号、提交、进程启动时工作区是否有未提交差异、迁移头和价目。这条探针在 `/health` 下，不进 `/api/v1`，也不进 CLI 目录。正在跑的旧进程要重启后才有这份记录。管理员看状态和下一步。开发人员另看模型、通道和供应商任务号。正文、台词和密钥不进这一页。结果未知只能查原任务。队列耗时、工人心跳、备份时间点、单次费用写明未采集。"
+      }
+    },
+    {
+      "id": "D-BASE-108",
+      "parentName": "参数台",
+      "title": "查询原未知运行并保留未采集项",
+      "progress": "能走",
+      "intent": "避免排错操作重复触发付费",
+      "inputs": [
+        "结果未知运行与查询操作"
+      ],
+      "outputs": [
+        "原任务查询结果及未采集说明"
+      ],
+      "preconditions": [
+        "原运行身份已知"
+      ],
+      "acceptance": [
+        "这里只查询原任务，不重发未知请求"
+      ],
+      "boundary": "不能从这一页发起备份恢复或推断单次真实费用。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 353,
+        "anchor": "`#console` 只读运行、用量、能力和健康检查。运维页同时读 `GET /health/version`，写出发行号、提交、进程启动时工作区是否有未提交差异、迁移头和价目。这条探针在 `/health` 下，不进 `/api/v1`，也不进 CLI 目录。正在跑的旧进程要重启后才有这份记录。管理员看状态和下一步。开发人员另看模型、通道和供应商任务号。正文、台词和密钥不进这一页。结果未知只能查原任务。队列耗时、工人心跳、备份时间点、单次费用写明未采集。"
+      }
+    },
+    {
+      "id": "D-BASE-109",
+      "parentName": "获客",
+      "title": "按场景展示可宣传的现有能力",
+      "progress": "有边界",
+      "intent": "让获客文案符合当前交付边界",
+      "inputs": [
+        "/lp/story30场景"
+      ],
+      "outputs": [
+        "允许宣传的句子与结构示意"
+      ],
+      "preconditions": [
+        "使用已登记获客场景"
+      ],
+      "acceptance": [
+        "页面只渲染允许宣传内容，不添加付款开通承诺"
+      ],
+      "boundary": "普通成片未交付不写成可直接购买的成片能力。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 355,
+        "anchor": "获客页是 `/lp/story30`。只渲染允许宣传的句子。作品槽仍是结构示意。没有开通按钮。价目在单独的视图里。"
+      }
+    },
+    {
+      "id": "D-BASE-110",
+      "parentName": "获客",
+      "title": "在窄屏和桌面阅读落地页",
+      "progress": "能走",
+      "intent": "让获客内容在同一网页适配常见宽度",
+      "inputs": [
+        "320、390或1440宽度"
+      ],
+      "outputs": [
+        "不产生整页横向滚动的内容"
+      ],
+      "preconditions": [
+        "打开现有获客页面"
+      ],
+      "acceptance": [
+        "对应宽度内容完整可读且无整页横溢出"
+      ],
+      "boundary": "该记录只覆盖列出的宽度，不代表所有媒体素材已验收。",
+      "source": {
+        "path": "docs/design/2026-10-20-module-progress.md",
+        "line": 126,
+        "anchor": "| 获客 | 有边界 | `/lp/story30` 按场景渲染允许宣传的句子。320、390、1440 无横向滚动 | 作品槽还不是本账号已采用的画面。小红书扩批未做 |"
+      }
+    },
+    {
+      "id": "D-BASE-111",
+      "parentName": "获客",
+      "title": "将作品槽替换为本账号真实采用画面",
+      "progress": null,
+      "intent": "用真实作品支撑宣传示例",
+      "inputs": [
+        "当前账号已采用画面"
+      ],
+      "outputs": [
+        "真实作品槽或明确结构示意"
+      ],
+      "preconditions": [
+        "存在可用于宣传的真实采用画面"
+      ],
+      "acceptance": [
+        "没有画面时仍写结构示意，不用别人的图冒充成果"
+      ],
+      "boundary": "当前作品槽仍是结构示意；替换流程未逐项核对，小红书扩批未做。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 445,
+        "anchor": "6. 获客作品槽改用本账号已采用的画面。没有画面就保持结构示意，并写明还没有可放入的画面。"
+      }
+    },
+    {
+      "id": "D-BASE-112",
+      "parentName": "CLI 与 MCP",
+      "title": "离线发现和检索已注册API",
+      "progress": "有边界",
+      "intent": "让外部客户端知道可调用操作",
+      "inputs": [
+        "CLI离线目录或MCP发现请求"
+      ],
+      "outputs": [
+        "操作、路径和schema目录"
+      ],
+      "preconditions": [
+        "使用当前生成目录"
+      ],
+      "acceptance": [
+        "目录覆盖已注册/api/v1并能翻页发现"
+      ],
+      "boundary": "643操作不等于每条真实写入已验收，更不等于画布助手可直接调用。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 349,
+        "anchor": "2026-10-20 已按当前路由重新生成离线目录，652 个操作、597 条路径、1768 个 schema，补项和未注册都是 0。平台消息占其中 8 个操作。社区写入只接受登录 Cookie，同一请求带着 Access key 时客户端不会再附 Cookie。目录覆盖不等于每一条业务都做过真实写入。首帧、画板配置、MP4 和积分边界仍按上面各节。浏览器小拍不通过 CLI 执行。说明在 [CLI 文档](../../packages/cli/README.md)。"
+      }
+    },
+    {
+      "id": "D-BASE-113",
+      "parentName": "CLI 与 MCP",
+      "title": "通过既有API生成、等待和采用",
+      "progress": "有边界",
+      "intent": "复用服务端执行而非另打供应商",
+      "inputs": [
+        "有权限的API调用和运行身份"
+      ],
+      "outputs": [
+        "候选、原运行结果或显式采用"
+      ],
+      "preconditions": [
+        "身份与目标范围满足服务端权限"
+      ],
+      "acceptance": [
+        "CLI自己不打供应商，结果先成候选，采用另执行"
+      ],
+      "boundary": "首帧、画板配置、MP4和积分门禁全部保留。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 347,
+        "anchor": "`packages/cli` 的包版本收进发行基线 `0.4.0`，与仓库根 `VERSION` 相同。0.3.0 仍是 10 月 18 日那份契约的名字。CLI、Node 客户端和 MCP 的五个工具覆盖已注册的 `/api/v1`。生成、等待、采用可以调用。CLI 自己不打供应商。生成先成为候选。dry-run 不派发。未知写入保留原编号。JSON 落盘会脱敏，下载的文件保留原字节。"
+      }
+    },
+    {
+      "id": "D-BASE-114",
+      "parentName": "CLI 与 MCP",
+      "title": "dry-run与未知写入保留原身份",
+      "progress": "有边界",
+      "intent": "避免预演或网络不明造成重复执行",
+      "inputs": [
+        "dry-run请求或未知写入"
+      ],
+      "outputs": [
+        "无派发的预演或原编号后续核对"
+      ],
+      "preconditions": [
+        "调用模式和原身份明确"
+      ],
+      "acceptance": [
+        "dry-run不派发，未知写入不换编号重试"
+      ],
+      "boundary": "JSON输出脱敏不改下载文件原始字节。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 347,
+        "anchor": "`packages/cli` 的包版本收进发行基线 `0.4.0`，与仓库根 `VERSION` 相同。0.3.0 仍是 10 月 18 日那份契约的名字。CLI、Node 客户端和 MCP 的五个工具覆盖已注册的 `/api/v1`。生成、等待、采用可以调用。CLI 自己不打供应商。生成先成为候选。dry-run 不派发。未知写入保留原编号。JSON 落盘会脱敏，下载的文件保留原字节。"
+      }
+    },
+    {
+      "id": "D-BASE-115",
+      "parentName": "CLI 与 MCP",
+      "title": "用支持WebMCP的浏览器发现本机项目",
+      "progress": null,
+      "intent": "界定浏览器MCP入口的验证范围",
+      "inputs": [
+        "支持WebMCP的浏览器"
+      ],
+      "outputs": [
+        "list_local_projects或create_local_project能力"
+      ],
+      "preconditions": [
+        "浏览器真实支持WebMCP"
+      ],
+      "acceptance": [
+        "需要真实兼容浏览器执行后才能判定可用"
+      ],
+      "boundary": "当前没有可验证的WebMCP浏览器，未逐项核对。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 357,
+        "anchor": "`POST /mcp` 也挂在项目接口上。支持 WebMCP 的浏览器还有 `list_local_projects` 和 `create_local_project`。当前没有可验证的 WebMCP 浏览器，不把这条写成已经验过。"
+      }
+    },
+    {
+      "id": "D-BASE-116",
+      "parentName": "图标",
+      "title": "将新图稿放到新日期目录",
+      "progress": "能走",
+      "intent": "保留旧稿供回溯",
+      "inputs": [
+        "新图标文件与日期目录"
+      ],
+      "outputs": [
+        "新目录中的独立图稿"
+      ],
+      "preconditions": [
+        "按现行文件归档约定保存"
+      ],
+      "acceptance": [
+        "新图稿不覆盖旧文件"
+      ],
+      "boundary": "归档文件不自动更新页面引用。",
+      "source": {
+        "path": "docs/design/2026-10-20-module-progress.md",
+        "line": 128,
+        "anchor": "| 图标 | 能走 | 新稿放进新的日期目录，不覆盖旧文件 | 改 SVG 不自动改界面。R-1020-34 的开源对照未接入界面 |"
+      }
+    },
+    {
+      "id": "D-BASE-117",
+      "parentName": "图标",
+      "title": "为模型和供应商使用浅色标识",
+      "progress": null,
+      "intent": "让暗色界面中的模型身份可辨认",
+      "inputs": [
+        "已有浅色标或缺失标识"
+      ],
+      "outputs": [
+        "浅色标或六边形兜底方案"
+      ],
+      "preconditions": [
+        "核对供应商真实标识资源"
+      ],
+      "acceptance": [
+        "有现成标用现成标，无现成标才用六边形"
+      ],
+      "boundary": "现行需求标待评阅，本细项未逐项核对页面引用。",
+      "source": {
+        "path": "docs/design/2026-10-需求台账.md",
+        "line": 54,
+        "anchor": "| R-1020-06 | 10-20 | 平台用苹方、冬青黑体、微软雅黑 UI、Noto Sans SC。字距为 0。要读的正文 16px、字重 400。节点名和底栏芯片 13px。模型和供应商用各自的浅色标，没有现成标的用六边形 | 待评阅 | 改图标文件不会自动改界面上的旧引用。视觉还等看过页面 |"
+      }
+    },
+    {
+      "id": "D-BASE-118",
+      "parentName": "图标",
+      "title": "核对页面实际使用的新图标",
+      "progress": null,
+      "intent": "确保图稿变更真的呈现在入口",
+      "inputs": [
+        "新SVG和页面旧引用"
+      ],
+      "outputs": [
+        "已更新引用或仍需替换的清单"
+      ],
+      "preconditions": [
+        "定位实际页面引用"
+      ],
+      "acceptance": [
+        "打开对应页面确认资源指向新稿"
+      ],
+      "boundary": "改SVG不会自动改旧引用，未逐项核对全部界面。",
+      "source": {
+        "path": "docs/design/2026-10-20-module-progress.md",
+        "line": 128,
+        "anchor": "| 图标 | 能走 | 新稿放进新的日期目录，不覆盖旧文件 | 改 SVG 不自动改界面。R-1020-34 的开源对照未接入界面 |"
+      }
+    },
+    {
+      "id": "D-BASE-142",
+      "parentName": "图标",
+      "title": "打开开源控件图标对照",
+      "progress": "只定规则",
+      "intent": "先并排看较新的开源控件图标，再决定画布要不要换",
+      "inputs": [
+        "本机对照页和按套保存的 SVG"
+      ],
+      "outputs": [
+        "可见的六套对照，尚未选定样式"
+      ],
+      "preconditions": [
+        "文件放在参考目录，许可写在同一页"
+      ],
+      "acceptance": [
+        "打开预览能看到五个入口尺寸和 40px 图标格，Solar 的署名要求写在页上"
+      ],
+      "boundary": "未接入画布，未替换现有图标。Lucide 未收入。用 Solar 到界面前要署名。",
+      "basis": "对照页和原文件已放下，打开可见；这不是产品入口。",
+      "source": {
+        "path": "docs/design/refs/2026-10-20-ai-control-icons/README.md",
+        "line": 3,
+        "anchor": "2026-10-20，R-1020-34。这一页是下载来对照的参考，自绘原件仍在图标目录。打开 index.html 可以并排查看。"
+      }
+    },
+    {
+      "id": "D-BASE-119",
+      "parentName": "功能与进度文档总览 R-1020-12",
+      "title": "按模块与五档搜索现行记录",
+      "progress": "有边界",
+      "intent": "集中查看当前工程有哪些能力和停止条件",
+      "inputs": [
+        "关键词、模块与五档筛选"
+      ],
+      "outputs": [
+        "匹配记录和当前边界"
+      ],
+      "preconditions": [
+        "打开独立功能文档预览"
+      ],
+      "acceptance": [
+        "可清空筛选，空结果能恢复，全量和当前匹配数区分"
+      ],
+      "boundary": "正式工作台入口和服务端权限尚未接入。",
+      "source": {
+        "path": "docs/design/2026-10-20-feature-progress-module.md",
+        "line": 48,
+        "anchor": "每行保留功能名、五档、现在能做什么、还停着什么、显式关联的需求编号。来源只有模块级总结时就叫模块记录，不把它假装成已经拆完的全部原子功能。搜索覆盖名称、编号、当前行为和边界。支持按模块、五档筛选和清空筛选；无结果显示如何恢复。"
+      }
+    },
+    {
+      "id": "D-BASE-120",
+      "parentName": "功能与进度文档总览 R-1020-12",
+      "title": "查看需求、改口和进度前进",
+      "progress": "有边界",
+      "intent": "知道当前要求怎样形成",
+      "inputs": [
+        "需求编号或变更日期"
+      ],
+      "outputs": [
+        "原决定、新决定及来源"
+      ],
+      "preconditions": [
+        "台账已登记对应记录"
+      ],
+      "acceptance": [
+        "改口与同一目标前进分开，历史改口不重复算现行需求"
+      ],
+      "boundary": "历史对话未登记的改动不能由机械检查自动补齐。",
+      "source": {
+        "path": "docs/design/2026-10-20-feature-progress-module.md",
+        "line": 60,
+        "anchor": "区分「改口」和「进度前进」，显示日期、关联编号、原决定、新决定或本次前进、仍然停着什么。按日期倒序，同一天保留来源顺序，不伪造没有记过的具体时间或操作者。"
+      }
+    },
+    {
+      "id": "D-BASE-121",
+      "parentName": "功能与进度文档总览 R-1020-12",
+      "title": "展开脑图检查时间和建议重要度",
+      "progress": "有边界",
+      "intent": "同时理解模块层级、阶段和依赖",
+      "inputs": [
+        "脑图模式、分支和搜索"
+      ],
+      "outputs": [
+        "模块、阶段、重要度或依赖视图"
+      ],
+      "preconditions": [
+        "已生成当前文档快照和展示配置"
+      ],
+      "acceptance": [
+        "阶段顺序与真实日期分开，建议优先级不写成已批准排期"
+      ],
+      "boundary": "没有开始日或截止日不猜日期，视觉仍待评阅。",
+      "source": {
+        "path": "docs/design/2026-10-20-feature-progress-module.md",
+        "line": 194,
+        "anchor": "时间视图分别显示阶段树和需求提出日。关联需求提出日、变更日来自台账，不能冒充功能创建日、完成日或上线日。53条普通模块目前没有显式需求编号，日期显示未记录。没有开始日、截止日或预计工期，就写未排日期，不从状态推算。生成时间只表示这次文档投影的时间。"
+      }
+    },
+    {
+      "id": "D-BASE-122",
+      "parentName": "功能与进度文档总览 R-1020-12",
+      "title": "打开来源和未记录字段",
+      "progress": "有边界",
+      "intent": "让状态结论可回到真实文档",
+      "inputs": [
+        "选中的功能或待核对项"
+      ],
+      "outputs": [
+        "原文、行号及显式缺项"
+      ],
+      "preconditions": [
+        "快照附有来源定位"
+      ],
+      "acceptance": [
+        "缺五档、缺需求关联或缺证据显出，不填默认完成"
+      ],
+      "boundary": "来源为模块总结时仍称模块记录，不假装已穷尽全部按钮。",
+      "source": {
+        "path": "docs/design/2026-10-20-feature-progress-module.md",
+        "line": 50,
+        "anchor": "详情保留完整原文、源文件行号和关联需求。目标设计还要展示普通入口、下一步、最近变化和验收说明。原文未记录的字段显示「未记录」，不能从测试数量、文件存在或模型说完成推断。当前预览不编造这些缺项。"
+      }
+    },
+    {
+      "id": "D-BASE-123",
+      "parentName": "需求同步与监督 R-1020-13",
+      "title": "同次工作登记新需求和改口",
+      "progress": "有边界",
+      "intent": "避免口头要求在后续工作中丢失",
+      "inputs": [
+        "本轮用户需求与现有编号"
+      ],
+      "outputs": [
+        "新需求行或旧行改口及变更"
+      ],
+      "preconditions": [
+        "逐条核对本轮对话"
+      ],
+      "acceptance": [
+        "编号不复用，目标改变保留旧决定，同目标前进另留记录"
+      ],
+      "boundary": "机械工具不知道尚未写入仓库的对话。",
+      "source": {
+        "path": "docs/design/需求与进度规范.md",
+        "line": 51,
+        "anchor": "1. 台账追加一行，或把旧行标成「被改口」并在变更表加一行。变更行写日期、旧编号、原先的决定、新的决定、新编号。"
+      },
+      "relations": [
+        {
+          "targetId": "D-BASE-124",
+          "type": "sequence",
+          "reason": "登记当前要求后同步受影响模块与同号协作文档。"
+        }
+      ]
+    },
+    {
+      "id": "D-BASE-124",
+      "parentName": "需求同步与监督 R-1020-13",
+      "title": "同步模块和三份协作文档",
+      "progress": "有边界",
+      "intent": "让需求正文与日常协作入口一致",
+      "inputs": [
+        "新增或更新需求编号"
+      ],
+      "outputs": [
+        "台账、模块及README/CLAUDE/AGENTS同号记录"
+      ],
+      "preconditions": [
+        "已确定本轮现行需求"
+      ],
+      "acceptance": [
+        "README写用法和边界，两份清单写必须守住的行为"
+      ],
+      "boundary": "对象或门禁改变时还需同步对象闸门文档，历史缺关联继续显出。",
+      "source": {
+        "path": "docs/design/需求与进度规范.md",
+        "line": 52,
+        "anchor": "2. 这条要求改变了某个模块能走到哪，就改模块进度里对应的一行。对象或闸门变了，再改功能与进度。"
+      },
+      "relations": [
+        {
+          "targetId": "D-BASE-125",
+          "type": "sequence",
+          "reason": "源文档更新完成后再生成并检查投影。"
+        }
+      ]
+    },
+    {
+      "id": "D-BASE-125",
+      "parentName": "需求同步与监督 R-1020-13",
+      "title": "生成并检查文档快照",
+      "progress": "有边界",
+      "intent": "使预览与来源保持可核对一致",
+      "inputs": [
+        "features:build和features:check"
+      ],
+      "outputs": [
+        "HTML、JSON及检查结果"
+      ],
+      "preconditions": [
+        "本轮源文档和必要规划配置已更新"
+      ],
+      "acceptance": [
+        "重复生成稳定，过期投影、非法状态或缺号记录被拒绝"
+      ],
+      "boundary": "命令尚未接CI或发布阻断。",
+      "source": {
+        "path": "docs/design/2026-10-20-feature-progress-module.md",
+        "line": 124,
+        "anchor": "生成器为 `scripts/feature-progress.mjs`，模板为 `scripts/templates/feature-progress.html`，输出为 `docs/design/feature-progress/index.html` 与 `snapshot.json`。双击 HTML 可离线查看，浏览器无需访问模型或登录。"
+      }
+    },
+    {
+      "id": "D-BASE-126",
+      "parentName": "需求同步与监督 R-1020-13",
+      "title": "保留历史缺项并人工核对漏记",
+      "progress": "有边界",
+      "intent": "避免用检查通过冒充需求已无遗漏",
+      "inputs": [
+        "缺关联、缺五档与本轮对话"
+      ],
+      "outputs": [
+        "待核对列表及人工补记结果"
+      ],
+      "preconditions": [
+        "能回查台账与原话"
+      ],
+      "acceptance": [
+        "不批量填假关联，不把脚本通过写成业务完成"
+      ],
+      "boundary": "无法仅靠机械检查判断未登记聊天或作品目标是否实现。",
+      "source": {
+        "path": "docs/design/2026-10-20-feature-progress-module.md",
+        "line": 115,
+        "anchor": "真正的监督由两层组成。代理逐条核对本轮对话有没有漏记；机械检查确认已登记内容结构正确、关联存在、文档摘要与预览相符。机械检查不能知道还没有写入仓库的聊天，也不能自动判断目标是否实现。不得把「检查通过」写成所有对话已无遗漏。"
+      }
+    },
+    {
+      "id": "D-BASE-127",
+      "parentName": "画布智能体工具扩展 R-1020-15",
+      "title": "canvas.objects.list 分页查找画布节点",
+      "progress": "有边界",
+      "intent": "让助手按真实标题、正文和类型找到同方案的相关节点",
+      "inputs": [
+        "页起点 offset、每页 limit，可选 query 和 kind"
+      ],
+      "outputs": [
+        "当前项目和方案内的节点身份、类型、修订、标题与正文预览",
+        "总数、截断状态、下一页起点及项目和方案修订"
+      ],
+      "preconditions": [
+        "原画布运行获准使用该工具，作者和当前方案的访问权限仍有效"
+      ],
+      "acceptance": [
+        "每页最多二十项，按实际分页读取其余节点，其他项目和方案的节点不进入总数",
+        "脚本 envelope 只按可见正文搜索和预览，嵌入的聊天及界面状态不返回、不参与检索"
+      ],
+      "boundary": "预览有长度上限，一页不表示全工程；工程变化后应重新从第一页核对。仅查找，不创建或修改节点。",
+      "basis": "backend/internal/harness/canvas_agent_tools.go 的 canvasList 已接只读一致性事务与正文投影；隔离 PostgreSQL 专项验证了多页对象、文字检索、跨方案排除和 envelope 聊天哨兵不可检索。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-agent-tools.md",
+        "line": 16,
+        "anchor": "| `canvas.objects.list` | 按类型、标题或正文查找并分页列出节点 | 当前项目与方案，每页最多二十项 |"
+      }
+    },
+    {
+      "id": "D-BASE-128",
+      "parentName": "画布智能体工具扩展 R-1020-15",
+      "title": "canvas.object.read 读取任意同方案节点正文",
+      "progress": "有边界",
+      "intent": "在保持当前提案目标不变的同时核对其他节点的真实原文",
+      "inputs": [
+        "当前方案内的 objectId、Unicode 字符页起点 offset 和每页 limit"
+      ],
+      "outputs": [
+        "节点身份、类型、修订、标题及正文字符页",
+        "正文总字符数、下一页起点、截断状态及内容格式说明"
+      ],
+      "preconditions": [
+        "对象确实属于原运行固定的项目和方案，作者仍有访问权限"
+      ],
+      "acceptance": [
+        "可以读取当前提案目标以外的同方案节点；跨项目或方案的身份被拒绝",
+        "每页一到四千个 Unicode 字符，表情和补充平面汉字不被拆断",
+        "orafo-script-v1 只解包 text 正文，普通花括号开头的非 JSON 文字照常读取"
+      ],
+      "boundary": "不读取嵌入会话、界面元数据、任意 properties 或独立结构化剧本及配音文档；不能据此声称看过媒体。",
+      "basis": "backend/internal/harness/canvas_agent_tools.go 的 canvasObjectRead 已用数据库 Unicode 分页和安全 envelope 投影；隔离 PostgreSQL 专项覆盖异节点原文、跨范围拒绝、正文总数及畸形 envelope 保护。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-agent-tools.md",
+        "line": 17,
+        "anchor": "| `canvas.object.read` | 目标身份、修订和正文页 | 同方案任意节点，按 Unicode 字符分页 |"
+      }
+    },
+    {
+      "id": "D-BASE-129",
+      "parentName": "画布智能体工具扩展 R-1020-15",
+      "title": "canvas.relations.list 核对节点关联",
+      "progress": "有边界",
+      "intent": "让助手依据已保存的有向关系核对节点间的连接",
+      "inputs": [
+        "页起点 offset、每页 limit，可选同方案 objectId"
+      ],
+      "outputs": [
+        "关系身份、来源与目标节点、关系类型、角色、版本策略和修订",
+        "总数、截断状态和下一页起点"
+      ],
+      "preconditions": [
+        "当前项目与方案权限有效；指定对象时该对象必须属于同一范围"
+      ],
+      "acceptance": [
+        "依据真实关联表分页返回；指定节点时同时查找其入边和出边",
+        "不存在的连线不补造，显式空身份、未知字段和越界分页参数被拒绝"
+      ],
+      "boundary": "仅包含当前方案已保存的关系，每页最多二十项；不推断隐含关系，也不添加、删除或改写连线。",
+      "basis": "backend/internal/harness/canvas_agent_tools.go 的 canvasList 关联分支已接带范围条件的真实查询；隔离 PostgreSQL 专项核对了实际有向关系，严格参数测试覆盖错误对象身份和跨工具字段。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-agent-tools.md",
+        "line": 18,
+        "anchor": "| `canvas.relations.list` | 指定节点或方案内的关联 | 分页返回，不编造不存在的连线 |"
+      }
+    },
+    {
+      "id": "D-BASE-130",
+      "parentName": "画布智能体工具扩展 R-1020-15",
+      "title": "canvas.assets.list 查询项目原件库",
+      "progress": "有边界",
+      "intent": "让助手找到真实素材身份并区分项目共享原件与当前方案的使用记录",
+      "inputs": [
+        "页起点 offset 和每页 limit"
+      ],
+      "outputs": [
+        "按新到旧排列的原件身份、名称、媒体类型、字节数、摘要、尺寸和时长",
+        "当前方案是否存在对应 take，以及原件总数和分页状态"
+      ],
+      "preconditions": [
+        "作者仍有当前项目访问权限，原件归属该项目"
+      ],
+      "acceptance": [
+        "项目内尚未放入当前方案的原件仍可查到，当前方案使用标记只依据真实 take",
+        "每页最多二十项，结果不含存储路径、原始 metadata 或供应商来源正文"
+      ],
+      "boundary": "原件在项目内共享，当前方案标记仅覆盖 take；其他使用位置须另查。元数据不表示实际看过图像、视频或听过音频。",
+      "basis": "backend/internal/harness/canvas_agent_tools.go 的 canvasList 原件分支已投影真实 assets 和当前分支 takes；隔离 PostgreSQL 专项验证了未使用原件分页、总数和存储及来源哨兵不泄露。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-agent-tools.md",
+        "line": 19,
+        "anchor": "| `canvas.assets.list` | 项目原件库和当前方案的采用记录 | 项目原件共享，使用位置另查 |"
+      }
+    },
+    {
+      "id": "D-BASE-131",
+      "parentName": "画布智能体工具扩展 R-1020-15",
+      "title": "canvas.asset.uses 查询素材使用位置",
+      "progress": "有边界",
+      "intent": "核对某个真实原件在当前方案中的候选、时间线片段和参考绑定位置",
+      "inputs": [
+        "项目原件 assetId、页起点 offset 和每页 limit"
+      ],
+      "outputs": [
+        "take、时间线片段和参考绑定的真实身份及位置",
+        "采用状态、参考绑定是否确认、修订、总数及分页状态"
+      ],
+      "preconditions": [
+        "原件属于当前项目，作者和当前方案的读取权限仍有效"
+      ],
+      "acceptance": [
+        "对同一原件分别查到真实 take、片段和参考绑定，未确认的绑定明确返回未确认",
+        "空结果仍声明扫描范围，不能推成原件在所有文档和历史中均未使用"
+      ],
+      "boundary": "只覆盖当前方案的 take、相关片段和当前或固定版本参考绑定；不扫描所有文档内部、历史、冻结快照和导出引用，不执行替换或清理。",
+      "basis": "backend/internal/harness/canvas_agent_tools.go 的 canvasList 使用位置分支已联合查询三类真实记录；完整迁移的隔离 PostgreSQL 专项实证三类位置及 confirmed=false，不依赖父模块状态。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-agent-tools.md",
+        "line": 20,
+        "anchor": "| `canvas.asset.uses` | 当前方案内 take、片段及参考绑定的使用位置 | 空结果不表示在所有历史或文档中均未使用 |"
+      }
+    },
+    {
+      "id": "D-BASE-132",
+      "parentName": "画布智能体工具扩展 R-1020-15",
+      "title": "canvas.runs.list 查找原任务与状态",
+      "progress": "有边界",
+      "intent": "找回已有运行身份并根据真实状态继续核对原任务",
+      "inputs": [
+        "原样传递的 cursor 和每页 limit；第一页 cursor 为空"
+      ],
+      "outputs": [
+        "当前项目和方案内可见原任务的身份、状态、模态、修订及记录时间",
+        "下一页 cursor 和截断状态"
+      ],
+      "preconditions": [
+        "作者的当前项目与方案权限有效；私有记录还须满足原作者读取规则"
+      ],
+      "acceptance": [
+        "先过滤无权读取的任务，再形成页容量和 cursor，隐藏任务不占用可见页",
+        "其他作者的私有画布对话和个人对话不出现；使用同一个原任务身份继续核对"
+      ],
+      "boundary": "每页最多二十项，只读当前可见任务；状态观察不表示媒体质量通过，也不会重试、恢复供应商执行或新建替代任务。",
+      "basis": "backend/internal/harness/canvas_agent_tools.go 的 canvasRunsList 复用 ListBranchPage 并施加 canvasRunVisible；隔离 PostgreSQL 专项验证逐页无重复、其他方案及私有任务排除，绑定回读缺口修复后反例通过。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-agent-tools.md",
+        "line": 21,
+        "anchor": "| `canvas.runs.list` | 可见的原任务与状态 | 当前项目与方案，私有对话按原作者过滤 |"
+      }
+    },
+    {
+      "id": "D-BASE-133",
+      "parentName": "画布智能体工具扩展 R-1020-15",
+      "title": "canvas.run.read 核对原任务结果",
+      "progress": "有边界",
+      "intent": "读取已有任务的真实文本结果与可验证候选身份，避免结果未知时另开任务",
+      "inputs": [
+        "runId、Unicode 字符页起点 offset 和每页 limit"
+      ],
+      "outputs": [
+        "原任务身份、状态、修订、文本结果页及总字符数",
+        "当前方案中经真实 take 和原件记录核对的候选引用"
+      ],
+      "preconditions": [
+        "原任务属于当前项目与方案，并满足当前作者及任务类型的可见性规则"
+      ],
+      "acceptance": [
+        "结果页来自同一原运行，不把未知状态改成失败或新建操作",
+        "只返回真实当前方案候选身份；跨方案及私有任务拒读，供应商票据、原始错误和任意文件路径不返回"
+      ],
+      "boundary": "文本每页最多四千个 Unicode 字符，候选引用最多二十项；不读取媒体像素，不生成、重试或采用产物。",
+      "basis": "backend/internal/harness/canvas_agent_tools.go 的 canvasRunRead 已按原 Run 回读文本并查验候选归属；隔离 PostgreSQL 专项核对原文、实际 take 引用和私有拒读，存储路径、供应商及原始错误哨兵未泄露。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-agent-tools.md",
+        "line": 22,
+        "anchor": "| `canvas.run.read` | 原任务状态、文本结果页及真实候选引用 | 不重试、不生成，不输出供应商票据 |"
+      }
+    },
+    {
+      "id": "D-BASE-134",
+      "parentName": "画布智能体工具扩展 R-1020-15",
+      "title": "canvas.tools.read 查看本轮工具目录",
+      "progress": "有边界",
+      "intent": "让助手依据本轮真实授予的工具与执行上限说明自己能做什么",
+      "inputs": [
+        "原画布运行固定的工具许可，以及空参数对象"
+      ],
+      "outputs": [
+        "按原绑定版本冻结的工具定义和参数：V1 十个读取工具，V2 在原十个上增加图片输入、元数据及三个受审动作相关工具",
+        "固定步骤、每步调用上限与当前版本的提案和执行边界；目录发现本身不授予媒体执行权"
+      ],
+      "preconditions": [
+        "服务器创建的原画布绑定有效，作者仍具有当前工程的读取权限"
+      ],
+      "acceptance": [
+        "目录来自当前注册定义和固定许可，普通 goal 标记或自带工具参数不能取得授权",
+        "目录读取不增加写入、生成、采用、Shell、浏览器或外部服务权限"
+      ],
+      "boundary": "按原运行的版本和许可发现目录：V1 保留原十个，V2 共十五个；不把 HTTP API 目录当调用权，也不因目录显示单图提案就自动生成或采用。",
+      "basis": "backend/internal/harness/canvas_agent.go 的 canvasDefinitionsForVersion 和 executeCanvasAgentTool 按冻结绑定返回实际目录，V1 不追加第二批五工具；专用 HTTP 准入和隔离 PostgreSQL 回归拒绝自授工具及预算，普通文字标记不能建立画布绑定。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-agent-tools.md",
+        "line": 23,
+        "anchor": "| `canvas.tools.read` | 本轮确实授予的工具目录 | 发现目录不增加权限 |"
+      }
+    },
+    {
+      "id": "D-BASE-135",
+      "parentName": "画布智能体工具扩展 R-1020-15",
+      "title": "canvas.capabilities.read 查询模型能力",
+      "progress": "有边界",
+      "intent": "核对服务器当前配置的适配器能力和参数，避免编造可用模型或把配置当成执行许可",
+      "inputs": [
+        "当前服务器适配器配置，以及空参数对象"
+      ],
+      "outputs": [
+        "当前 Gateway 的模型能力和适配器参数",
+        "旧版绑定固定 generationAllowed=false、visionAvailable=false；第二版仍 generationAllowed=false，visionAvailable 取实际 M3 图片输入配置，generationProposalAvailable=true"
+      ],
+      "preconditions": [
+        "原画布运行具有该读取许可，当前作者的项目及方案访问权限有效"
+      ],
+      "acceptance": [
+        "能力信息从当前 Gateway.Capabilities 读取，不能用报告、按钮或模型名称猜测可用能力",
+        "旧任务不因升级获得视觉或新增提案权限；第二版按真实配置报告图片输入可用性，准备像素与送模结果仍须另查实际观察记录",
+        "生成提案可用不等于自动执行，媒体生成继续由作者明确确认和独立 Runtime 准入决定"
+      ],
+      "boundary": "该工具自身只查询能力，不报价、读取像素、生成、抽帧或转录。第二版可用的 M3 图片输入及单图提案须分别调用对应工具，提案不自动派发、收费或采用。",
+      "basis": "backend/internal/harness/canvas_agent.go 的 executeCanvasAgentTool 保留 V1 固定 false；V2 调用 Gateway.VisionAvailable 核对实际 M3 视觉配置，并返回 generationProposalAvailable=true，generationAllowed 仍为 false。模型配置、提案与人工确认执行分开，不据父模块进度推定媒体验收完成。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-agent-tools.md",
+        "line": 24,
+        "anchor": "| `canvas.capabilities.read` | 当前模型适配器的能力和参数 | 能力已配置不表示本轮可以制作媒体 |"
+      }
+    },
+    {
+      "id": "D-BASE-136",
+      "parentName": "画布智能体工具扩展 R-1020-15",
+      "title": "canvas.image.inspect 读取真实图片像素",
+      "progress": "有边界",
+      "intent": "让助手依据可核对的项目原件像素观察当前图片，而非依据名称或文字猜测画面",
+      "inputs": [
+        "当前项目 PNG 或 JPEG 原件的 assetId，以及第二版画布运行的真实图片输入许可"
+      ],
+      "outputs": [
+        "经真实字节校验的原件身份、SHA256、格式、解码尺寸、使用版本和来源代次",
+        "待下一模型步骤输入的低细节像素，以及 prepared 或 sent_to_model 的实际状态、覆盖和限制"
+      ],
+      "preconditions": [
+        "当前作者仍有项目权限，原件可用且摘要、字节、使用记录和来源代次可核对",
+        "第二版绑定授予该工具，实际 M3 文字通道支持图片输入；每张不超过 4MiB 和 1600 万像素，本轮最多三张"
+      ],
+      "acceptance": [
+        "依据真实原件字节验证格式、摘要和尺寸，下一次派发前再核来源仍可用，失效来源阻止送模",
+        "只有下一模型请求真实成功并携带该摘要时标为 sent_to_model，准备成功不写成模型已接收",
+        "页面可回读实际覆盖和限制，模型视觉解读留在回复中，不编造未提供的画面或观察百分比"
+      ],
+      "boundary": "仅项目内 PNG/JPEG，低细节输入最长边 1024，不保证完整 OCR；不覆盖视频时段、声音或其他候选，不自动改稿、生成或采用。图片 token 以实际回执为准。",
+      "basis": "backend/internal/harness/canvas_agent_media.go 已实现字节与来源复核、图片材料组装和实际送模投影；隔离 PostgreSQL/HTTP 专项覆盖真实图片请求结构及撤销来源阻止后续派发，前端严格区分准备和送模。专项不代替共享主服务更新或作品质量验收。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-agent-wave2.md",
+        "line": 18,
+        "anchor": "| `canvas.image.inspect` | 校验项目 PNG/JPEG 的真实字节、摘要、解码尺寸、使用版本与来源代次，供下一模型步骤输入 | 最多三张、每张4MiB/1600万像素、低细节、最长边1024；准备成功与送模成功分别记录，不保证完整OCR |"
+      }
+    },
+    {
+      "id": "D-BASE-137",
+      "parentName": "画布智能体工具扩展 R-1020-15",
+      "title": "canvas.media.probe 回读原件技术元数据",
+      "progress": "有边界",
+      "intent": "核对原件入库时保存的技术信息，并明确这次没有新测量或内容观察",
+      "inputs": [
+        "当前项目仍可用原件的 assetId"
+      ],
+      "outputs": [
+        "原件保存的 MIME、字节数、SHA256、宽高、时长和来源记录",
+        "metadata_only 状态，以及未新解码、抽帧、检查画面或声音的明确覆盖说明"
+      ],
+      "preconditions": [
+        "第二版画布运行获准使用该工具，当前作者权限、原件使用记录和来源代次有效"
+      ],
+      "acceptance": [
+        "返回当前项目真实入库字段，不用文件名或文字填补缺失值",
+        "结果与页面均明确只读保存的技术元数据，不宣称运行新 FFprobe、看过像素或听过音频"
+      ],
+      "boundary": "不进行新 FFprobe 测量、视频分段抽帧、音频转写或媒体质量判断，不把保存的尺寸和时长当作内容理解。",
+      "basis": "backend/internal/harness/canvas_agent_media.go 的 canvas.media.probe 查询真实 assets、使用记录与来源代次，并输出 saved_metadata/metadata_only；隔离 PG/HTTP 专项和前端观察协议验证元信息与像素覆盖分开。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-agent-wave2.md",
+        "line": 19,
+        "anchor": "| `canvas.media.probe` | 读取仍可用原件保存的MIME、大小、尺寸、时长和摘要 | 只读入库元数据，不伪装为新FFprobe测量、抽帧或听过声音 |"
+      }
+    },
+    {
+      "id": "D-BASE-138",
+      "parentName": "画布智能体工具扩展 R-1020-15",
+      "title": "canvas.object.propose 提出当前节点改稿",
+      "progress": "有边界",
+      "intent": "将明确要求的当前节点文字修改保存为可审阅工具回执，再交作者采用",
+      "inputs": [
+        "完整新标题和完整新描述，以及原运行固定的当前目标身份和修订"
+      ],
+      "outputs": [
+        "绑定原父运行、工具调用和当前目标版本的 object_text 待审提案，written=false",
+        "接回既有最终 proposal 的标题与描述，进入原有采用修改和 sourceHash 检查流程"
+      ],
+      "preconditions": [
+        "第二版运行获准提案，当前作者有效且本轮明确要求文字修改",
+        "当前目标与原固定目标一致，标题不超过 120 字符、描述不超过 24000 字符，相关创作源未变化"
+      ],
+      "acceptance": [
+        "讨论、否定或缺少明确修改意图时拒绝提案；目标变化不写入旧提案",
+        "真正落库工具回执接回原审阅卡，只有作者点击采用且版本检查通过后才写入当前节点",
+        "刷新后依据当前目标近期对话和全工程创作源核对 sourceHash，迟到结果不覆盖新稿"
+      ],
+      "boundary": "只形成当前目标标题和描述提案，不跨卡修改，不改剧本或采用媒体；工具返回成功不等于正文已写入。",
+      "basis": "backend/internal/harness/canvas_agent_actions.go 已实现原目标权限、明确意图和版本校验；finalizer 将原 object_text 回执接回旧 proposal，前端保留既有指纹与人审采用。PG 动作专项及画布会话回归覆盖未确认不写入和迟到提案保护。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-agent-wave2.md",
+        "line": 20,
+        "anchor": "| `canvas.object.propose` | 当前目标完整标题/描述待审提案，真正工具回执进入原文字采用流程 | 讨论、否定与目标已变化会阻止提案；不跨卡写入 |"
+      }
+    },
+    {
+      "id": "D-BASE-139",
+      "parentName": "画布智能体工具扩展 R-1020-15",
+      "title": "canvas.generation.quote 查询单张无参考图片报价",
+      "progress": "有边界",
+      "intent": "让助手先核对实际可用模型的单张费用，作者可以据此决定是否准备生成提案",
+      "inputs": [
+        "当前目标的完整图片描述、实际模型编号和输出尺寸"
+      ],
+      "outputs": [
+        "单次、单张图片的价目版本、模型、积分明细、总积分及报价摘要",
+        "当前目标和简报修订，以及 referencesConsumed=false、creditsReserved=false、generationStarted=false"
+      ],
+      "preconditions": [
+        "第二版运行具有报价许可，目标是支持普通出图的画面、图文、人物或场景节点",
+        "所选普通 image-01 或具名千问通道实际可用、配置与单价可核对，本次明确无参考图"
+      ],
+      "acceptance": [
+        "复用现有平台 QuotePreview 和实际通道参数核对单张报价，不另造收费规则或用菜单名称代替模型编号",
+        "报价动作不冻结积分、不创建图片运行、不调用生成或消费参考图片；缺通道或单价时拒绝报价"
+      ],
+      "boundary": "本批只报价单张无参考普通图片，不冒充图生图、局部重绘、视频或配音报价；询价不授予执行权限。",
+      "basis": "backend/internal/harness/canvas_agent_actions.go 的报价分支复用 buildCanvasImageProposal 和 QuotePreview，仅返回 image_quote；PG 动作专项验证普通 image-01 与具名千问实际报价，未确认前零媒体运行。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-agent-wave2.md",
+        "line": 21,
+        "anchor": "| `canvas.generation.quote` | 用当前实际通道与原计价函数核对单张无参考图片报价 | 不冻结积分，不创建生成运行，不消费参考图片 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-BASE-140",
+          "type": "sequence",
+          "reason": "独立询价可用于决定是否准备提案；提案内部仍会重新核对报价，并不要求先单独调用询价工具。"
+        }
+      ]
+    },
+    {
+      "id": "D-BASE-140",
+      "parentName": "画布智能体工具扩展 R-1020-15",
+      "title": "canvas.generation.propose 保存单张图片生成提案",
+      "progress": "有边界",
+      "intent": "把作者明确要求的单张无参考图片生成变成固定参数、固定原任务身份的待确认建议",
+      "inputs": [
+        "完整图片描述、实际模型编号与尺寸，以及原父运行固定的当前目标"
+      ],
+      "outputs": [
+        "落库 image_generation 待确认回执，含完整请求、目标和简报修订、模型配置摘要、原报价及报价摘要",
+        "固定 childRunId，与 request.id、sessionId 一致；requiresConfirmation=true、generationStarted=false、referencesConsumed=false"
+      ],
+      "preconditions": [
+        "本轮明确要求生成一张图片，原运行获准提案，当前目标及实际通道可核对",
+        "目标、简报、模型配置、完整报价和无参考普通图片请求可冻结，同一父请求尚未形成另一份单图提案"
+      ],
+      "acceptance": [
+        "同一父请求最多一份单图提案与一个固定子运行，不能换工具调用身份绕过单图边界",
+        "页面完整显示描述、模型、尺寸、原报价和未消费参考图，作者确认前不创建图片运行、不冻结费用、不采用候选",
+        "前端严格核对提案与完整请求的原 ID、范围、描述、尺寸、单张预算和报价，畸形或跨范围回执不提供确认按钮"
+      ],
+      "boundary": "本批固定单张、无参考，不支持 video、speech、图片变体或受保护重绘；保存提案不等于图片已生成。",
+      "basis": "backend/internal/harness/canvas_agent_actions.go 已冻结原文请求、配置、完整报价和稳定 childRunId，PG 专项覆盖持久回执与未确认零派发；web/lib/orafo/canvas-agent-actions.ts 和审阅组件严格解析、展示并仅回调确认，不自行拼接生成参数。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-agent-wave2.md",
+        "line": 22,
+        "anchor": "| `canvas.generation.propose` | 保存单张无参考图片的完整参数、原报价、固定子运行ID和报价摘要 | 同一父请求最多一份单图提案与一个子运行；作者确认前不派发、不采用 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-BASE-141",
+          "type": "required",
+          "reason": "人工确认必须从这份原落库完整提案读取固定请求，不能用浏览器重组参数替代。"
+        }
+      ]
+    },
+    {
+      "id": "D-BASE-141",
+      "parentName": "画布智能体工具扩展 R-1020-15",
+      "title": "确认原图片提案并沿原图片子任务恢复",
+      "progress": "有边界",
+      "intent": "在作者明确确认积分和单张内容后，依据原落库请求调用既有 Runtime，并持续保留唯一子任务身份",
+      "inputs": [
+        "原父运行 URL，以及固定 childRunId、projectId、proposalId 和 quoteToken 四个确认字段",
+        "作者明确点击的单张图片确认，以及确认前当前创作源与本机记录的核对结果"
+      ],
+      "outputs": [
+        "同一个原图片子运行及 canvasGeneration 审批绑定，实际产物沿原生成链进入当前节点候选",
+        "已提交、明确拒绝、尚未发送或结果未知状态；未知仍保留固定原 ID，只允许查询原任务"
+      ],
+      "preconditions": [
+        "原父任务与已落库完整提案可核对，作者、项目、方案、当前目标及简报版本仍有效",
+        "当前模型配置和完整报价与冻结内容一致，人工确认已完成，原图片子任务身份先持久保存后再发送"
+      ],
+      "acceptance": [
+        "确认接口只收四个字段，不接收浏览器自带的描述、模型、预算或参考图；服务端从原回执取得固定请求并重核报价，工人派发前再次核原价目",
+        "同 ID 返回原任务；前端核对图片子任务范围与七字段审批绑定，错误回执按未知保留原 ID",
+        "先写入并回读本机 submitting 记录再发唯一 POST；刷新、失联、坏响应和服务端 5xx 只 GET 原图片子任务，GET 404 不作为可以重发的证明",
+        "生成成功只形成新候选，不自动采用，不改变已有画面或普通成片闸门"
+      ],
+      "boundary": "只确认原单张无参考图片提案；未知不另开任务、不换参数或重 POST。参考图、重绘、视频首帧、配音、自动采用及普通成片继续走原专用门禁。",
+      "basis": "backend/internal/harness/canvas_agent_confirm.go、canvas_agent_actions.go 已按原落库提案复核并接既有 Runtime 和派发报价 fence；PG/HTTP 专项核对单一原图片子运行。web/lib/orafo/canvas-agent-generation.ts 的持久记录、错范围及七字段绑定、未知恢复和并发确认共 39 项测试通过，不把专项计为共享主服务或作品交付通过。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-agent-wave2.md",
+        "line": 23,
+        "anchor": "| `POST /runtime/canvas-agent/runs/{runID}/confirm` | 从原落库提案取固定请求，重核作者、目标/简报版本、模型配置和报价后走已有Runtime | 浏览器只能传固定ID/项目/提案ID/报价摘要；同ID回原任务；工人派发前再次核原报价；生成候选不自动采用 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-BASE-133",
+          "type": "sequence",
+          "reason": "受理或结果未知后可读取同一个原图片子任务的状态和真实候选身份，不另开替代运行。"
+        }
+      ]
+    },
+    {
+      "id": "D-CNL-001",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "查看七名成员与运行边界",
+      "progress": "能走",
+      "intent": "了解各成员关注与当前执行能力",
+      "inputs": [
+        "智囊团入口"
+      ],
+      "outputs": [
+        "七种职责、最近监测与讨论状态"
+      ],
+      "preconditions": [
+        "当前工作室登录有效"
+      ],
+      "acceptance": [
+        "七种职责可分别阅读，真实执行状态明确"
+      ],
+      "boundary": "角色名不代表七个模型或已完成讨论。",
+      "basis": "隔离API18889真实页面十六项断言核对七名真实配置成员、入口和执行边界，live-ui-qa.json通过；该细项只评价查看分工，不把角色目录当思考质量。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 116,
+        "anchor": "| CNL-01 | 打开智囊团并查看七名成员 | 每名成员职责与关注不同，明确是否实际运行模型 | 视觉与真实推理质量分别验收 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-CNL-002",
+          "type": "sequence",
+          "reason": "先了解团队和执行边界，再配置实际观察范围。"
+        }
+      ]
+    },
+    {
+      "id": "D-CNL-002",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "保存当前工作室的监测设置",
+      "progress": "有边界",
+      "intent": "让后台按明确日程观察当前工作室",
+      "inputs": [
+        "启用状态、日报整点、时区、AI开关与调用及输出上限"
+      ],
+      "outputs": [
+        "持久化监测配置"
+      ],
+      "preconditions": [
+        "当前为工作室所有者，保存前读取配置修订"
+      ],
+      "acceptance": [
+        "刷新回读相同设置，非所有者及非法时间拒绝，旧修订不覆盖新配置"
+      ],
+      "boundary": "没有单项目选择；后台服务停止期间无法监测，调用与tokens上限不等于金额硬上限。",
+      "basis": "隔离PG验证owner权限、CAS与有效范围，首版页面保存刷新通过；主配置修订3真实保存enabled/AI=true、09:00 Asia/Singapore、16次/4000tokens。最终主页面日程显示明天09，14项整页刷新一致；今天原报告Config14不回填，新工作室仍默认关闭。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 117,
+        "anchor": "| CNL-02 | 保存当前工作室的监测设置 | 刷新后设置不丢，非所有者拒绝，非法时间和时区拒绝 | 单项目范围选择未接入；跨实例和权限撤销分别核对 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-CNL-003",
+          "type": "sequence",
+          "reason": "先明确监测配置再核对观察范围；手动查看健康可以沿有效默认配置执行，不强制先保存。"
+        },
+        {
+          "targetId": "D-CNL-006",
+          "type": "required",
+          "reason": "实际采样及日程执行需要持久化有效配置。"
+        }
+      ]
+    },
+    {
+      "id": "D-CNL-003",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "核对项目真实状态与采样覆盖",
+      "progress": "有边界",
+      "intent": "从原记录发现失败、未知与待处理风险",
+      "inputs": [
+        "当前工作室与采样时点"
+      ],
+      "outputs": [
+        "工程数量、未结束任务、24小时创建且当前失败任务、真正unknown_outcome任务汇总"
+      ],
+      "preconditions": [
+        "配置范围及当前权限有效"
+      ],
+      "acceptance": [
+        "状态来自工作室数据库，unknown_outcome与正常dispatching/accepted_pending分开，排除智囊团自身，范围及采样时间可查"
+      ],
+      "boundary": "当前只读工作室数据库汇总，不读取逐节点或素材清单，不证明作品质量，不代表ORAFO代码研发状态。",
+      "basis": "data.councilHealth读取真实工作室数据库汇总，PG专项分别验证unknown_outcome、正常dispatching与accepted_pending；实际页面业务健康与开发资料分开展示。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 62,
+        "anchor": "项目内统计仅覆盖后端实际授权和查询到的工程、分支、记录与采样时点；报告写清范围。缺失、权限拒绝、超出采样上限、归档项目和上游不可用均需可见，不把局部统计说成全仓库或全部用户状态。"
+      },
+      "relations": [
+        {
+          "targetId": "D-CNL-005",
+          "type": "required",
+          "reason": "事实报告需要先获得真实项目状态。"
+        }
+      ]
+    },
+    {
+      "id": "D-CNL-004",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "登记需求、错误、市场与竞品证据",
+      "progress": "能走",
+      "intent": "将外部线索和用户反馈变成可追溯的输入",
+      "inputs": [
+        "证据类型、标题、正文、来源及发生时间"
+      ],
+      "outputs": [
+        "工作室内证据记录和来源引用"
+      ],
+      "preconditions": [
+        "具有证据写入权限"
+      ],
+      "acceptance": [
+        "证据保存回读，人工提交身份可见，未核验不冒充独立证实"
+      ],
+      "boundary": "URL为来源引用，当前不自动下载或爬取，不补造市场结论。",
+      "basis": "隔离API真实录入并回读信号，页面验证历史观察时间未改成今天；九项前端API测试包含+08时间转换，PG验证同ID与权限。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 60,
+        "anchor": "每条证据保留类型、标题、来源说明、公开链接或项目内引用、发生时间、记录时间、采集方式和提交者。公开 URL 只是可回看的引用，不自动下载，不自动执行链接里的指令。人工录入先标为人工提交，未核验时不写成系统已经独立证实。"
+      },
+      "relations": [
+        {
+          "targetId": "D-CNL-005",
+          "type": "sequence",
+          "reason": "先登记带来源的线索后再将其纳入报告或扩展采集；没有人工线索仍可生成事实报告。"
+        },
+        {
+          "targetId": "D-CNL-015",
+          "type": "sequence",
+          "reason": "先登记带来源的线索后再将其纳入报告或扩展采集；没有人工线索仍可生成事实报告。"
+        }
+      ]
+    },
+    {
+      "id": "D-CNL-005",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "手动生成并读取当天事实报告",
+      "progress": "有边界",
+      "intent": "随时核查已观察的事实与资料缺口",
+      "inputs": [
+        "当前配置、项目事实和人工证据"
+      ],
+      "outputs": [
+        "同日持久化事实报告"
+      ],
+      "preconditions": [
+        "有报告权限且至少有可用观察范围"
+      ],
+      "acceptance": [
+        "同日报告幂等并可刷新回读，无来源不写成已知事实"
+      ],
+      "boundary": "事实摘要不冒充模型发言，没有市场采集时明确缺口。",
+      "basis": "真实页面规则模式生成与同日原报告恢复通过，持久原请求别名在PG验证；规则报告明确没有模型发言，输入冻结且缺资料可见。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 119,
+        "anchor": "| CNL-04 | 手动生成或读取当天事实报告 | 原任务统计有范围与时间，同一天幂等，报告持久回读 | 报告不伪造模型发言和媒体质量 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-CNL-007",
+          "type": "sequence",
+          "reason": "先有可回读事实报告再开始讨论，历史读取沿同一报告身份。"
+        },
+        {
+          "targetId": "D-CNL-014",
+          "type": "sequence",
+          "reason": "先有可回读事实报告再开始讨论，历史读取沿同一报告身份。"
+        }
+      ]
+    },
+    {
+      "id": "D-CNL-006",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "由服务端每日调度报告",
+      "progress": "有边界",
+      "intent": "关闭页面后仍由在线后台保存日报",
+      "inputs": [
+        "已启用配置、当地日期与到期时间"
+      ],
+      "outputs": [
+        "当天报告及调度状态"
+      ],
+      "preconditions": [
+        "后端服务在线并拥有数据库互斥或租约"
+      ],
+      "acceptance": [
+        "重复tick与两实例竞争不生成两份同日报告，重启沿原身份恢复"
+      ],
+      "boundary": "停机有空窗，站内留存不等于邮件或操作系统推送。",
+      "basis": "PG/编排验证30秒扫描、固定每日UUID、时区/互斥/恢复与第102待报公平性；主原日报由server due真实触发。daily-scheduler-verification在最后成稿后4分多仍1当日AI报告/16Run/16attempt/0非终态，daily UUID与原report和alias一致，未来09/SG配置保持开。明日实际时点未到，未宣称跨日或连续多天实测。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 120,
+        "anchor": "| CNL-05 | 在后台按当地日期出日报 | 两实例竞争不重复，重启沿原身份恢复，失败可见 | 停机空窗和时区边界不能漏写 |"
+      }
+    },
+    {
+      "id": "D-CNL-007",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "显式开启有限模型讨论",
+      "progress": "有边界",
+      "intent": "将有预算的讨论与零模型事实报告分开",
+      "inputs": [
+        "AI开关、允许模型和讨论调用上限"
+      ],
+      "outputs": [
+        "有身份、阶段和授权范围的讨论"
+      ],
+      "preconditions": [
+        "具有管理权限且满足现有Runtime准入与费用规则"
+      ],
+      "acceptance": [
+        "默认关闭，界面解释基础十四次文字调用及预算内最多两次修订，运行不取得媒体和写入工具"
+      ],
+      "boundary": "调用与tokens上限不是积分/金额硬预算；既有计量准入保持，相同模型分角色可能共同误读，成稿需审阅。",
+      "basis": "首版隔离无模型环境验证不可用和费用提示；本轮真实原14次结算194，最多2修订另41+37，总272且该报告held0。16Run/attempt全部成功结算，无工具/媒体/候选，原Config14及独立追加Auth保留，后续配置16不回填旧授权。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 108,
+        "anchor": "本轮智能讨论的具体编排是十四次现有文字 Runtime。首轮七名成员各看独立上下文与同一冻结证据包；随后六名成员各进行交叉质询；综合主持人读取原稿与质询做一次综合。角色之间不是共享一条无限增长的聊天。每个阶段使用由报告、阶段和成员确定的稳定 UUID，失败恢复或未知时继续查询原 Run；只有前置阶段成功才创建下一阶段。模型没有项目写入、媒体或外部网页工具。设置默认不开启监测和 AI，服务端仅在显式配置后按当地日期调度。当前固定十四次调用上限不等于任意金额已被用户批准。"
+      },
+      "relations": [
+        {
+          "targetId": "D-CNL-008",
+          "type": "required",
+          "reason": "独立首轮须先获得明确的AI准入。"
+        }
+      ]
+    },
+    {
+      "id": "D-CNL-008",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "分别读取七份独立首轮意见",
+      "progress": "有边界",
+      "intent": "使成员先形成自己的判断",
+      "inputs": [
+        "同一冻结证据包、当前目标与各职责提示词"
+      ],
+      "outputs": [
+        "七份独立原稿及各自原Run"
+      ],
+      "preconditions": [
+        "AI讨论已获准，前置记录可回读"
+      ],
+      "acceptance": [
+        "首轮输入不包含其他成员答案，每次输出保留真实任务身份"
+      ],
+      "boundary": "同一模型多角色可能有共同偏差，不宣称七个独立模型。",
+      "basis": "编排及真实输入核对七首轮opinions均空，同一冻结事实与各职责提示词，无工具/媒体；原稿均可回读。真实原文既有不同关注也有范围误读和无效指标，互盲只证明隔离，不保证事实可靠或七模型独立。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 108,
+        "anchor": "本轮智能讨论的具体编排是十四次现有文字 Runtime。首轮七名成员各看独立上下文与同一冻结证据包；随后六名成员各进行交叉质询；综合主持人读取原稿与质询做一次综合。角色之间不是共享一条无限增长的聊天。每个阶段使用由报告、阶段和成员确定的稳定 UUID，失败恢复或未知时继续查询原 Run；只有前置阶段成功才创建下一阶段。模型没有项目写入、媒体或外部网页工具。设置默认不开启监测和 AI，服务端仅在显式配置后按当地日期调度。当前固定十四次调用上限不等于任意金额已被用户批准。"
+      },
+      "relations": [
+        {
+          "targetId": "D-CNL-009",
+          "type": "required",
+          "reason": "首轮完成后才能进行交叉质询。"
+        }
+      ]
+    },
+    {
+      "id": "D-CNL-009",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "查看交叉质询与原稿分歧",
+      "progress": "有边界",
+      "intent": "让重要建议接受不同关注点的反证",
+      "inputs": [
+        "已完成的七份原稿和原证据"
+      ],
+      "outputs": [
+        "六份质询与被质疑观点"
+      ],
+      "preconditions": [
+        "七份首轮均成功完成"
+      ],
+      "acceptance": [
+        "质询引用具体主张并允许同意或保留异议，失败不补假发言"
+      ],
+      "boundary": "有不同角色不保证一定产生有效反驳，需真实模型专项核验。",
+      "basis": "七份首轮成功后才入六challenge，每份只见七独立稿。真实原文核对市场撤回虚假可用率、体验质疑无证全面暂停、工程维护计费采用闸门；同时保留误读和无效实验，不把有异议写成观点全正确。见original-discussion-semantic-review.json及final-discussion-semantic-review.json。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 108,
+        "anchor": "本轮智能讨论的具体编排是十四次现有文字 Runtime。首轮七名成员各看独立上下文与同一冻结证据包；随后六名成员各进行交叉质询；综合主持人读取原稿与质询做一次综合。角色之间不是共享一条无限增长的聊天。每个阶段使用由报告、阶段和成员确定的稳定 UUID，失败恢复或未知时继续查询原 Run；只有前置阶段成功才创建下一阶段。模型没有项目写入、媒体或外部网页工具。设置默认不开启监测和 AI，服务端仅在显式配置后按当地日期调度。当前固定十四次调用上限不等于任意金额已被用户批准。"
+      },
+      "relations": [
+        {
+          "targetId": "D-CNL-010",
+          "type": "required",
+          "reason": "综合报告依赖已完成的质询。"
+        }
+      ]
+    },
+    {
+      "id": "D-CNL-010",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "阅读综合结论与少数意见",
+      "progress": "有边界",
+      "intent": "帮助用户评估建议及未解争议",
+      "inputs": [
+        "完整原稿、质询及证据包"
+      ],
+      "outputs": [
+        "综合报告、优先建议、反方和待补证项"
+      ],
+      "preconditions": [
+        "前置讨论成功且证据版本固定"
+      ],
+      "acceptance": [
+        "综合可追溯原稿和质询，不用多数票替代证据"
+      ],
+      "boundary": "独立成员逐条回应与跨日报回访仍未完整接；最后成稿已生成待审，摘要缺记录只指冻结观察未采集，不代表项目未接入。",
+      "basis": "原综合供应商成功但严格JSON/引用失败，首修订结构通过但语义被明确评议；最后06749ac4成稿77字/2发现/2行动/2真实异议，八项主要误判已删除或纠正，原稿/评议保留。独立内容核对仍记范围歧义，未当用户认可或产品已改善。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 122,
+        "anchor": "| CNL-07 | 查看不同成员的独立初稿与质疑 | 首轮互不可见，质疑具体，可见原稿、质询与综合保留意见 | 有编排代码不等于已用真实模型验收观点质量；独立回应修订为完整目标，是否增加阶段另行评估 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-CNL-012",
+          "type": "sequence",
+          "reason": "建议明确后由用户决定是否列进行动。"
+        },
+        {
+          "targetId": "D-CNL-018",
+          "type": "sequence",
+          "reason": "综合失败时可以申请有限追加修订；成功报告不需要该步骤，也不能自动重跑原讨论。"
+        }
+      ]
+    },
+    {
+      "id": "D-CNL-011",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "继续核对原讨论任务",
+      "progress": "有边界",
+      "intent": "在结果未知时保留原收费与执行身份",
+      "inputs": [
+        "报告阶段、成员和原RunId"
+      ],
+      "outputs": [
+        "原阶段状态和原结果"
+      ],
+      "preconditions": [
+        "该报告和原Run属于当前授权范围"
+      ],
+      "acceptance": [
+        "重复调度复用稳定UUID，未知阻止后续新阶段，不另开替代任务"
+      ],
+      "boundary": "读取原任务不保证供应商即刻恢复，不把unknown写成失败。",
+      "basis": "稳定child UUID先保存，原Run优先读取，未知阻止下一阶段；PG/编排隐私及关闭AI迟到结算专项通过。本轮16个不同原Run和attempt无重复，原14/15稿及输入结果未变；共享首次更新6任务/held340+2500、后两次各5任务/held340按各自窗口保持，不混写全程不变。实际没有为验未知重派收费。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 108,
+        "anchor": "本轮智能讨论的具体编排是十四次现有文字 Runtime。首轮七名成员各看独立上下文与同一冻结证据包；随后六名成员各进行交叉质询；综合主持人读取原稿与质询做一次综合。角色之间不是共享一条无限增长的聊天。每个阶段使用由报告、阶段和成员确定的稳定 UUID，失败恢复或未知时继续查询原 Run；只有前置阶段成功才创建下一阶段。模型没有项目写入、媒体或外部网页工具。设置默认不开启监测和 AI，服务端仅在显式配置后按当地日期调度。当前固定十四次调用上限不等于任意金额已被用户批准。"
+      }
+    },
+    {
+      "id": "D-CNL-012",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "接受报告中的待处理行动",
+      "progress": "有边界",
+      "intent": "让报告产生可跟踪的后续工作",
+      "inputs": [
+        "报告生成的行动、原建议与验收标准"
+      ],
+      "outputs": [
+        "已接受行动及原报告引用"
+      ],
+      "preconditions": [
+        "为当前工作室所有者，报告含待处理行动"
+      ],
+      "acceptance": [
+        "接受后回读保留状态与原建议，不自动认定需求获批"
+      ],
+      "boundary": "未提供手工新建与负责人分配；行动不是代码执行命令，需求认领仍进原台账。",
+      "basis": "PG专项验证accepted及CAS，前端接口映射通过。首版浏览器规则报告无行动；本轮真实最后日报有2条proposed/revision1，未为演示而接受，用户仍决定取舍。running只读与旧ID拒绝由后端/前端专项验证。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 79,
+        "anchor": "行动与原报告、原证据绑定。建议可进入待处理，完整目标是填写负责人、目标与验证标准后开始；首版由报告生成待处理行动，所有者依次接受、实施、记录验证，也可暂缓或驳回，已验证必须附实际验证说明。每次状态变更在服务端保存前后状态、验证说明、操作人和时间。独立负责人分配、手工新建行动、强制驳回原因与跨日报自动回访仍需后续补齐，完整历史视图另按实际页面核对。失败、证据过期或复发应允许有依据地重开，历史保留。此处「修正」首版是记录修正决定和验证结果；修改代码、需求正文、生产配置、工程内容或模型目录各自继续通过原有工作流。"
+      },
+      "relations": [
+        {
+          "targetId": "D-CNL-013",
+          "type": "sequence",
+          "reason": "行动建立后才能推进或验证。"
+        }
+      ]
+    },
+    {
+      "id": "D-CNL-013",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "推进、暂缓或驳回行动",
+      "progress": "有边界",
+      "intent": "记录实际取舍及修正进展",
+      "inputs": [
+        "行动、状态、理由与验证说明"
+      ],
+      "outputs": [
+        "状态及核验记录"
+      ],
+      "preconditions": [
+        "行动存在且有当前写入权限"
+      ],
+      "acceptance": [
+        "proposed到accepted到in_progress到verified，verified必须附实际验证说明；可暂缓驳回并回读"
+      ],
+      "boundary": "服务端保留变更记录，页面只显示当前状态和验证说明，完整历史视图及跨日报自动回访未接；实际浏览器行动链未验，不自动改变产品五档。",
+      "basis": "PG验证accepted→in_progress→verified和实际验证文本必填，保存from/to/验证说明/actor/time；前端接口专项通过。本轮2行动仍proposed，尚未实际实施验证，不宣称浏览器全链；完整历史视图与跨日报自动回访未接。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 124,
+        "anchor": "| CNL-09 | 接受、驳回或证伪一项建议 | 记录理由与实际验证，后续日报读取既有结果 | 不以角色投票或分数替用户决策 |"
+      }
+    },
+    {
+      "id": "D-CNL-014",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "回读历史日报与资料缺口",
+      "progress": "有边界",
+      "intent": "持续对照上次结论和行动结果",
+      "inputs": [
+        "工作室可见报告及日期"
+      ],
+      "outputs": [
+        "原日报、生成时间、范围与缺口"
+      ],
+      "preconditions": [
+        "当前仍有报告读取权限"
+      ],
+      "acceptance": [
+        "重新打开可读持久报告，失败和缺席显式展示"
+      ],
+      "boundary": "历史报告不能扩大当前权限，媒体质量仍需独立验收。",
+      "basis": "主真实浏览器最后成稿刷新14项完全一致：原14稿、2修订、授权、评议、2行动、异议、校验与日程均保留，第三修订表单0；原14及首修订原文不变。摘要与两句采样范围提示同屏实读，接口仍限最近30完整报告，不宣称全量分页或用户已审。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 125,
+        "anchor": "| CNL-10 | 在关页后获取新报告 | 服务器继续保存日报，重新打开可查 | 邮件、系统推送另行接入和授权 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-CNL-016",
+          "type": "sequence",
+          "reason": "主动送达独立于站内报告保存。"
+        }
+      ]
+    },
+    {
+      "id": "D-CNL-015",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "自动采集外部市场和竞品变化",
+      "progress": "只定规则",
+      "intent": "减少重复收集且保留可验证来源",
+      "inputs": [
+        "经授权连接器、来源范围与采样频率"
+      ],
+      "outputs": [
+        "有日期和来源的外部变化记录"
+      ],
+      "preconditions": [
+        "连接器、来源权限和合规采集已配置"
+      ],
+      "acceptance": [
+        "采集失败和资料过期可见，事实推断分开"
+      ],
+      "boundary": "当前未接入，人工来源登记不代表自动联网监控。",
+      "basis": "旧v1 externalMonitoring=false，市场与竞品只有人工来源。用户本轮要求新增只读工具与公开采集，当前正在实现；独立HTTP探测5feed/5HTML和Miora/HN只证明研究时可读，未当自动监控已接。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 123,
+        "anchor": "| CNL-08 | 阅读每日市场和竞品变化 | 来源可回看、日期明确、事实推断假设分开 | 无连接器和真实采集时保持资料缺口 |"
+      }
+    },
+    {
+      "id": "D-CNL-016",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "通过邮件或系统推送送达日报",
+      "progress": "只定规则",
+      "intent": "让用户在页面关闭后主动收到通知",
+      "inputs": [
+        "收件目标、通知授权和报告"
+      ],
+      "outputs": [
+        "可追踪的送达回执"
+      ],
+      "preconditions": [
+        "已配置通知通道及明确用户授权"
+      ],
+      "acceptance": [
+        "送达失败可见且去重，不把已生成当已送达"
+      ],
+      "boundary": "当前未接入；每日站内保存与主动推送分别报进度。",
+      "basis": "当前只有服务端保存站内日报与模块历史，没有邮件或操作系统推送适配器、送达回执和收件配置；该项仅为后续规则。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 125,
+        "anchor": "| CNL-10 | 在关页后获取新报告 | 服务器继续保存日报，重新打开可查 | 邮件、系统推送另行接入和授权 |"
+      }
+    },
+    {
+      "id": "D-CNL-017",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "核对ORAFO工程资料与工作树摘要",
+      "progress": "有边界",
+      "intent": "让智囊团观察产品自身开发现状并区分业务创作运行",
+      "inputs": [
+        "运维配置的固定仓库与功能进度快照"
+      ],
+      "outputs": [
+        "有来源和时间的工作树变化数量、需求模块汇总与资料缺口"
+      ],
+      "preconditions": [
+        "仅使用运维固定白名单，当前所有者具有模块读取权限"
+      ],
+      "acceptance": [
+        "证据在讨论前冻结，不执行用户任意命令，不把未运行的构建测试说成已通过"
+      ],
+      "boundary": "只读开发资料概要，不自动研究任意代码，不构建或测试，不代表市场需求已被验证。",
+      "basis": "DevelopmentSource固定环境绑定单工作室，读取白名单快照/七原文hash与tracked Git数量，专项验证跨工作室拒绝与过期缺口；真实页面开发资料独立显示，未自动运行构建或测试。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 126,
+        "anchor": "| CNL-11 | 核对ORAFO产品工程观察 | 固定仓库和进度资料有来源、时间及缺口，讨论开始前冻结 | 只读概要不当实时自动运行构建、测试或访问所有项目代码 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-CNL-005",
+          "type": "sequence",
+          "reason": "配置了固定工程观察后先保存开发证据再纳入报告；未配置时应明确缺口，仍可生成业务规则报告。"
+        }
+      ]
+    },
+    {
+      "id": "D-SKL-001",
+      "parentName": "技能与热门模板",
+      "title": "打开详情核对用途与真实来源",
+      "progress": "能走",
+      "intent": "判断这条技能是否适合当前任务",
+      "inputs": [
+        "当前技能身份和指南"
+      ],
+      "outputs": [
+        "一句结果、适用任务、来源与使用入口"
+      ],
+      "preconditions": [
+        "打开当前技能详情"
+      ],
+      "acceptance": [
+        "没有虚构作者、人数、版本或视频结果"
+      ],
+      "boundary": "不包含公开作者主页或来源自动核验。",
+      "basis": "第五轮重新量化LibTV实际详情、核Miora公开组件CSS后校准字体/留白与比例，20条指南/同源正文保持；17项相关测试、390px/320px离线阅读及桌面sticky已核，最终构建通过（tsc/Vite）。前四版已否定，第五版待用户评阅；只证明组件阅读，不含HTTP、主外壳手机或真实生成。",
+      "source": {
+        "path": "docs/design/2026-10-20-skill-detail-redesign.md",
+        "line": 93,
+        "anchor": "| SKL-01 | 打开详情看用途与来源 | 首屏有一句结果、适用任务、真实来源及使用入口 | 不显示虚构作者、人数、版本或视频结果 | 公开作者主页、来源自动核验 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-SKL-002",
+          "type": "sequence",
+          "reason": "看清用途后可用示例判断输入与结果粒度。"
+        }
+      ]
+    },
+    {
+      "id": "D-SKL-002",
+      "parentName": "技能与热门模板",
+      "title": "对照说明性示例的输入与输出",
+      "progress": "能走",
+      "intent": "理解需要怎样开口及会获得什么文字结构",
+      "inputs": [
+        "当前技能说明性示例"
+      ],
+      "outputs": [
+        "分开显示的输入与文字输出结构"
+      ],
+      "preconditions": [
+        "已打开技能详情"
+      ],
+      "acceptance": [
+        "示例对应该技能，明确说明性，不冒充模型实测或成片"
+      ],
+      "boundary": "没有收费实测案例库。",
+      "basis": "第五轮重新量化LibTV实际详情、核Miora公开组件CSS后校准字体/留白与比例，20条指南/同源正文保持；17项相关测试、390px/320px离线阅读及桌面sticky已核，最终构建通过（tsc/Vite）。前四版已否定，第五版待用户评阅；只证明组件阅读，不含HTTP、主外壳手机或真实生成。",
+      "source": {
+        "path": "docs/design/2026-10-20-skill-detail-redesign.md",
+        "line": 94,
+        "anchor": "| SKL-02 | 看示例输入与输出 | 两块文字明确分开，并标说明性 | 示例结果结构对应该技能，不冒充实测媒体 | 收费实测案例库 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-SKL-003",
+          "type": "sequence",
+          "reason": "示例帮助确认任务，准备材料仍依本技能必填可选规则。"
+        }
+      ]
+    },
+    {
+      "id": "D-SKL-003",
+      "parentName": "技能与热门模板",
+      "title": "核对必填和可选材料",
+      "progress": "能走",
+      "intent": "在使用前发现会阻塞任务的缺项",
+      "inputs": [
+        "本技能准备材料"
+      ],
+      "outputs": [
+        "必填、可选及缺失后的处理方式"
+      ],
+      "preconditions": [
+        "已打开技能详情"
+      ],
+      "acceptance": [
+        "可选参考不被改成所有任务硬前置"
+      ],
+      "boundary": "不含本轮未接的文件上传与参数表单。",
+      "basis": "第五轮重新量化LibTV实际详情、核Miora公开组件CSS后校准字体/留白与比例，20条指南/同源正文保持；17项相关测试、390px/320px离线阅读及桌面sticky已核，最终构建通过（tsc/Vite）。前四版已否定，第五版待用户评阅；只证明组件阅读，不含HTTP、主外壳手机或真实生成。",
+      "source": {
+        "path": "docs/design/2026-10-20-skill-detail-redesign.md",
+        "line": 95,
+        "anchor": "| SKL-03 | 核对准备材料 | 必填、可选和缺失处理可见 | 不把可选参考变成全部任务硬前置 | 文件上传与参数表单 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-SKL-004",
+          "type": "sequence",
+          "reason": "材料是流程说明的输入，实际执行仍由用户发起。"
+        }
+      ]
+    },
+    {
+      "id": "D-SKL-004",
+      "parentName": "技能与热门模板",
+      "title": "阅读步骤与人工决定点",
+      "progress": "能走",
+      "intent": "知道每一步做什么以及何时需要自己决定",
+      "inputs": [
+        "本技能工作步骤"
+      ],
+      "outputs": [
+        "按顺序可读的动作与停点"
+      ],
+      "preconditions": [
+        "已打开技能详情"
+      ],
+      "acceptance": [
+        "步骤不假称系统已经自动执行"
+      ],
+      "boundary": "不包含多阶段执行器入口。",
+      "basis": "第五轮重新量化LibTV实际详情、核Miora公开组件CSS后校准字体/留白与比例，20条指南/同源正文保持；17项相关测试、390px/320px离线阅读及桌面sticky已核，最终构建通过（tsc/Vite）。前四版已否定，第五版待用户评阅；只证明组件阅读，不含HTTP、主外壳手机或真实生成。",
+      "source": {
+        "path": "docs/design/2026-10-20-skill-detail-redesign.md",
+        "line": 96,
+        "anchor": "| SKL-04 | 顺序阅读工作步骤 | 每步有动作与人审停点 | 步骤描述不暗示系统已自动执行 | 多阶段执行器入口 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-SKL-005",
+          "type": "sequence",
+          "reason": "流程与最终检查一起说明做到哪里结束。"
+        }
+      ]
+    },
+    {
+      "id": "D-SKL-005",
+      "parentName": "技能与热门模板",
+      "title": "核对完成标准与能力边界",
+      "progress": "能走",
+      "intent": "判断文字结果是否覆盖任务并避免误认媒体交付",
+      "inputs": [
+        "本技能完成检查和禁区"
+      ],
+      "outputs": [
+        "可检查的验收项、不适用情况及当前停点"
+      ],
+      "preconditions": [
+        "已打开技能详情"
+      ],
+      "acceptance": [
+        "区分文字准备、候选、采用和成片"
+      ],
+      "boundary": "不放开媒体生成和普通交付。",
+      "basis": "第五轮重新量化LibTV实际详情、核Miora公开组件CSS后校准字体/留白与比例，20条指南/同源正文保持；17项相关测试、390px/320px离线阅读及桌面sticky已核，最终构建通过（tsc/Vite）。前四版已否定，第五版待用户评阅；只证明组件阅读，不含HTTP、主外壳手机或真实生成。",
+      "source": {
+        "path": "docs/design/2026-10-20-skill-detail-redesign.md",
+        "line": 97,
+        "anchor": "| SKL-05 | 检查结果与能力边界 | 本技能验收项、不适用与当前停点 | 能区分文字准备、候选、采用和成片 | 放开媒体与普通交付 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-SKL-006",
+          "type": "sequence",
+          "reason": "核清规则后再阅读完整指令和需要定制的部分。"
+        }
+      ]
+    },
+    {
+      "id": "D-SKL-006",
+      "parentName": "技能与热门模板",
+      "title": "预览原文并复制完整指令",
+      "progress": "有边界",
+      "intent": "获取与实际使用一致的创作方法正文",
+      "inputs": [
+        "本技能同源完整指令"
+      ],
+      "outputs": [
+        "可读预览、原文及剪贴板内容"
+      ],
+      "preconditions": [
+        "当前指南已配置，复制需浏览器剪贴板可用"
+      ],
+      "acceptance": [
+        "三种表示来自同一正文，不隐藏能力扩权"
+      ],
+      "boundary": "复制不等于运行方法；完整复制的剪贴板逐字比对未完成，不含脚本或工具授权。",
+      "basis": "第五轮同源完整指令逻辑未改，17项专项通过，最终构建通过（tsc/Vite）；320px离线组件已看阅读/原文，1749字、栏宽283.2、html宽315，无横溢。复制逐字仍未验，前四版均否定、第五版待用户评阅。",
+      "source": {
+        "path": "docs/design/2026-10-20-skill-detail-redesign.md",
+        "line": 98,
+        "anchor": "| SKL-06 | 切换并复制完整指令 | 预览、原文、复制对应同一正文 | 复制包含可用规则，使用读取相同真源 | 任意脚本、工具扩权 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-SKL-008",
+          "type": "sequence",
+          "reason": "同源正文随后用于本次建工程，不表示已发起Run。"
+        }
+      ]
+    },
+    {
+      "id": "D-SKL-007",
+      "parentName": "技能与热门模板",
+      "title": "阅读并复制Skill创作定制模板",
+      "progress": "有边界",
+      "intent": "按可执行内容标准整理自己的方法",
+      "inputs": [
+        "页面创作模板"
+      ],
+      "outputs": [
+        "可读且可复制的作用、输入、结果、步骤与检查模板"
+      ],
+      "preconditions": [
+        "展开创作标准"
+      ],
+      "acceptance": [
+        "模板覆盖来源与边界，不伪造执行权限"
+      ],
+      "boundary": "作者保存、导入、校验与发布页面未开放；模板复制字节未逐字核对，组件末尾可达不当主外壳整页手机验收。",
+      "basis": "第五轮320x568离线真实组件规范末尾可达，长文约16/28.8、模板bottom约367.5<568，见visual-v5/04-mobile-320-standard-end.jpg；17项专项通过，最终构建通过（tsc/Vite）。复制逐字、主外壳整页手机和用户视觉认可不在证明范围。",
+      "source": {
+        "path": "docs/design/2026-10-20-skill-detail-redesign.md",
+        "line": 99,
+        "anchor": "| SKL-07 | 展开并复制创作模板 | 目的、输入、产出、步骤、检查等模板可读可复制 | 模板不给出虚假运行与授权字段 | 可发布的作者编辑器 |"
+      }
+    },
+    {
+      "id": "D-SKL-008",
+      "parentName": "技能与热门模板",
+      "title": "填写本次要求并创建项目后停止",
+      "progress": "有边界",
+      "intent": "把当前方法与具体任务带入工程并保留后续人工发送",
+      "inputs": [
+        "选中技能、最多600字本次要求或填入的示例"
+      ],
+      "outputs": [
+        "原路径创建的工程和方法正文"
+      ],
+      "preconditions": [
+        "由作者点击「创建项目并使用」"
+      ],
+      "acceptance": [
+        "填入示例只改输入；创建后没有隐式文字规划或Runtime提交"
+      ],
+      "boundary": "组件回调不证明实际建工程HTTP落库、无隐式Run或主外壳整页手机；这些仍未验，后续生成、报价、采用各走原入口，不接普通SkillInvocation。",
+      "basis": "第五轮320px离线组件填21字示例、maxlength600、聚焦真实输入，唯一onUse原样回调；按钮44px、bottom359.6<568、白灰焦点，390px输入标记32宽24高单行。17项专项通过，最终构建通过（tsc/Vite）。仅fixture未建工程，不证明HTTP落库/无Run；第五版待用户评阅。",
+      "source": {
+        "path": "docs/design/2026-10-20-skill-detail-redesign.md",
+        "line": 100,
+        "anchor": "| SKL-08 | 填本次要求并创建项目 | 最多600字要求与完整指令进入新工程，创建后停止 | 填入示例只改文本；无隐式文字规划、Runtime提交、扣费或采用 | SkillInvocation普通入口 |"
+      }
+    },
+    {
+      "id": "D-CNL-018",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "授权同日报告的有限合成修订",
+      "progress": "有边界",
+      "intent": "在不改原14稿与费用的情况下明确追加一次有限修订工作",
+      "inputs": [
+        "原报告ID、所有者、原修订请求ID、最多2次追加额度及授权原因"
+      ],
+      "outputs": [
+        "附属于原报告的追加授权与上限记录"
+      ],
+      "preconditions": [
+        "当前工作室所有者有AI执行权限，原综合已确认输出并符合服务端修订资格"
+      ],
+      "acceptance": [
+        "原报告Config14及原14Run不改，重复授权请求复用原记录，跨工作室或无权请求拒绝"
+      ],
+      "boundary": "原Config14不改，两次追加授权均真实执行后额度耗尽；未来配置16只预留最多2次格式修订，次数/tokens不是金额硬预算。成稿仍待审，无第三次。",
+      "basis": "repair-accepted、semantic-review-accepted与两份独立授权audit确认Auth7adb不变，内容评议124b独立保存，原14/15稿和冻结输入不变。两次真实Run各一次执行，原13讨论不重跑。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 199,
+        "anchor": "今天原报告冻结 `maxModelCalls=14`，不得回头改成16来掩盖原授权。所有者对同一报告另行POST确认最多两次追加合成调用，保存授权人、时间、原报告身份、追加额度与请求身份；不重跑原13份讨论，也不覆盖原失败综合。新增阶段为 `synthesis_repair_1`、`synthesis_repair_2`，每个阶段有自己的固定Run、固定输入、执行状态、校验结果和实际费用。追加授权是有限的新工作，不是对unknown结果换ID重派；已经受理或结果未知的修订只回读原ID。"
+      },
+      "relations": [
+        {
+          "targetId": "D-CNL-019",
+          "type": "required",
+          "reason": "追加合成调用必须先取得当前报告的有限授权或未来日报已冻结的预留额度。"
+        }
+      ]
+    },
+    {
+      "id": "D-CNL-019",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "沿原修订Run恢复并核对追加费用",
+      "progress": "有边界",
+      "intent": "让合成修订在中断或未知时保持唯一执行身份和受限成本",
+      "inputs": [
+        "原报告、synthesis_repair_1或2、已登记原修订Run"
+      ],
+      "outputs": [
+        "原修订结果、状态、校验与实际账本"
+      ],
+      "preconditions": [
+        "有有效有限修订额度，前一未知结果尚未解除时不得开下一次"
+      ],
+      "acceptance": [
+        "原13份讨论不重跑，固定阶段ID先保存；重复请求/双实例不多派，unknown仅查询原ID，耗尽上限保留失败"
+      ],
+      "boundary": "两修订各41/37积分，合计原194共272、该报告held0；原两稿仍可读，repair_limit_reached后不再新增调用。未知只查原ID，不为验收而付费重派。",
+      "basis": "readonly-repair-audit-final 50执行检查全过，16Run/16attempt全部成功结算且0本报告hold，原14/15文本与Runtime输入/结果不变；两修订按固定ID恢复，原报告和Auth未换。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 199,
+        "anchor": "今天原报告冻结 `maxModelCalls=14`，不得回头改成16来掩盖原授权。所有者对同一报告另行POST确认最多两次追加合成调用，保存授权人、时间、原报告身份、追加额度与请求身份；不重跑原13份讨论，也不覆盖原失败综合。新增阶段为 `synthesis_repair_1`、`synthesis_repair_2`，每个阶段有自己的固定Run、固定输入、执行状态、校验结果和实际费用。追加授权是有限的新工作，不是对unknown结果换ID重派；已经受理或结果未知的修订只回读原ID。"
+      },
+      "relations": [
+        {
+          "targetId": "D-CNL-020",
+          "type": "sequence",
+          "reason": "取得真实修订输出后检查结构与语义，不以供应商成功代替成稿验收。"
+        }
+      ]
+    },
+    {
+      "id": "D-CNL-020",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "核对合成修订的引用、异议与实验方法",
+      "progress": "有边界",
+      "intent": "避免只修JSON而把原有错误判断包装成有效日报",
+      "inputs": [
+        "原冻结事实、13份讨论、原失败综合、校验错误和修订输出"
+      ],
+      "outputs": [
+        "严格JSON校验、范围与引用支持核对、明确的未通过项"
+      ],
+      "preconditions": [
+        "真实修订输出存在，原稿和评议仍可回查"
+      ],
+      "acceptance": [
+        "去掉缺证当否定、模块需求混算、哈希盲猜和安全闸门缺陷论；保留实际撤回与条件性意见，引用支持实际结论"
+      ],
+      "boundary": "结构校验不证明观点真实或用户认可，未通过不能写成日报完成；不自动采用或修改需求五档/生产。",
+      "basis": "已独立通读最后06749ac4全文并回核market003118c5、empathy789aa07a。最终77字/2发现/2行动/2异议，八项主要问题已删或纠正；summary缺记录及finding本次未测仍必须限冻结观察/观察器，final-discussion-semantic-review明确保留质量边界，不称用户认可。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 205,
+        "anchor": "最小验收是同报告身份不变、原14个Run/账本/Config14/冻结材料不变，追加额度与每次原修订Run可查；重复请求或两实例并发不多派，unknown只查询、失败有上限；JSON无重复键和未知字段、必需数组齐全、引用为实际登记ID、发现与行动数量受限。结构通过后仍须独立阅读内容，核对来源是否支持结论、实际异议是否被正确保留、实验是否有效。修订不直接改变需求五档、代码、生产配置或采用内容。"
+      },
+      "relations": [
+        {
+          "targetId": "D-CNL-012",
+          "type": "sequence",
+          "reason": "只有来源与内容核对后，用户才决定是否接受报告行动；不因修订成功自动采用。"
+        },
+        {
+          "targetId": "D-CNL-021",
+          "type": "sequence",
+          "reason": "独立核对发现结构已过但内容错误时，才能明确评议并决定是否消费尚余修订额度；不自动触发。"
+        }
+      ]
+    },
+    {
+      "id": "D-CNL-021",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "评议已生成稿并使用剩余一次修订",
+      "progress": "有边界",
+      "intent": "对结构通过而内容有误的候选稿明确提出有限再修订，保留旧稿与旧行动身份",
+      "inputs": [
+        "当前成功综合Run、原报告修订、新请求UUID、必填内容评议和已授权剩余次数"
+      ],
+      "outputs": [
+        "owner_review_rejected与独立RepairReviews事件、被替代行动完整元数据、原额度内下一修订Run"
+      ],
+      "preconditions": [
+        "原Run确定成功且无未知待核，全部行动仍proposed/修订1/历史为空，当前所有者有权限且原授权仍有余额"
+      ],
+      "acceptance": [
+        "原Auth/14稿/冻结输入不改，旧行动ID与元数据可回查，running期间行动更新拒绝，新成稿ID防旧页误接受，最多两修订无第三次"
+      ],
+      "boundary": "主API已真实受理并使用原授权剩余最后一次，额度耗尽，无第三次。程序保护经专项和只读记录验证；普通页面用户最终内容接受与行动实施未验。未来自动仍仅处理确认格式失败。",
+      "basis": "真实主API受理内容评议124b，8notes/旧5行动完整、原Auth/15稿/冻结输入不变，最后06749ac4成功且新2行动ID不复用旧5；主页面评议与14项刷新一致。前端30专项含3SSR、PG running写拒绝与并发/ABA保护通过；未抓到真实running短窗，不称浏览器实看。成稿仍待所有者审阅。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 203,
+        "anchor": "若上一修订结构已通过、独立内容核对仍发现问题，可用新请求身份和当前修订号提交 `reviewRunId`，明确指向当前那份已成功综合，且必须写评议。服务端记录 `owner_review_rejected`，不能把内容问题冒充JSON失败；独立 `repairReviews` 保存 `{requestId, targetRunId, actorId, reviewedAt, reviewNotes, previousActions}`。旧授权与第一轮评议不改，最多五条被替代行动的完整旧ID、原状态、修订与元数据保留；仍只消费原授权剩余次数，不增加第三次调用，也不自动为日后日报语义打分和反复付费。"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-CNL-022",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "由成员读取授权任务运行记录",
+      "progress": "库里有",
+      "intent": "让讨论依据真实原任务而非仅总数推断",
+      "inputs": [
+        "服务端冻结的工作室/作者可见范围、有限筛选与原Run身份"
+      ],
+      "outputs": [
+        "有限原任务编号、状态、模态、步骤和时间的真实回执"
+      ],
+      "preconditions": [
+        "新版本有该只读工具许可且当前权限仍有效"
+      ],
+      "acceptance": [
+        "详细任务限冻结project/branch及原作者，不读prompt/goal/对象正文或他人当前讨论，原身份与范围/时间可查，截断缺口明确"
+      ],
+      "boundary": "运行汇总与详情均限冻结工程/分支/作者，排除personal/Council；不含模型参数、结果正文或媒体原件，旧16次/272日报无工具，读取不派发或采用。",
+      "basis": "v2固定只读合同已落盘。隔离原Run d6458608两步真实MiniMax-M3取得运行汇总/费用/历史/公开HTML共4持久回执，第二步沿原callId/id/hash安全节选分析；最终主部署/23额度/实际新页面和后端权限专项仍待验，不把隔离专项升成普通入口完整可用。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 254,
+        "anchor": "| 读取任务运行记录 | 当前授权范围内Run、状态、模态、步骤和时间 | 哪些登记任务未结束、成功或失败，是否有可读任务 | 不含结果正文、媒体原件或实际模型参数，active不等于正在执行 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-CNL-023",
+          "type": "sequence",
+          "reason": "发现失败、在途或未知后再核原attempt与错误，不能凭计数重派。"
+        },
+        {
+          "targetId": "D-CNL-024",
+          "type": "sequence",
+          "reason": "费用核查须绑定已知原任务和登记账本身份。"
+        }
+      ]
+    },
+    {
+      "id": "D-CNL-023",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "由成员核对错误与未明回执",
+      "progress": "库里有",
+      "intent": "区分失败、正常在途和真正结果未知",
+      "inputs": [
+        "授权原Run与原attempt/operation身份"
+      ],
+      "outputs": [
+        "有限脱敏错误分类、回执状态、原Run与待核缺口"
+      ],
+      "preconditions": [
+        "当前工具许可和原任务读取权限有效"
+      ],
+      "acceptance": [
+        "unknown与dispatching/accepted_pending分开，缺记录不编造错误、同原ID可回查"
+      ],
+      "boundary": "不读provider job、原始错误、prompt或goal，不暴露密钥；只读错误不触发重试，详情限冻结project/branch/actor。",
+      "basis": "原任务与attempt脱敏只读SQL已实现并注册v2白名单，当前实际模型专项未选此工具；不把其他4工具调用冒充错误记录已被真实模型读取。最终PG权限/非空错误与主部署待验。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 255,
+        "anchor": "| 核对错误与未明回执 | attempt状态、脱敏错误分类与原Run身份 | 失败和正常在途分开，保留unknown原身份与待核缺口 | unknown0不等于无待核，不读原始错误/供应商job，不重发原未知任务 |"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-CNL-024",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "由成员核对原任务费用与用量",
+      "progress": "库里有",
+      "intent": "让资源建议有实际账本依据",
+      "inputs": [
+        "授权原Run与有限时间范围"
+      ],
+      "outputs": [
+        "预留/结算/释放、held、实际token与未知费用回执"
+      ],
+      "preconditions": [
+        "账本记录属于当前授权作用域"
+      ],
+      "acceptance": [
+        "原账单与任务对应，未知费用明确未知，不将无记录写成免费"
+      ],
+      "boundary": "token和调用次数不是金额硬预算；工具不能改积分、释放hold或重发付费任务。",
+      "basis": "v2固定只读合同已落盘。隔离原Run d6458608两步真实MiniMax-M3取得运行汇总/费用/历史/公开HTML共4持久回执，第二步沿原callId/id/hash安全节选分析；最终主部署/23额度/实际新页面和后端权限专项仍待验，不把隔离专项升成普通入口完整可用。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 256,
+        "anchor": "| 核对费用与用量 | 原Run对应预留/结算/释放、实际token及供应商记载 | 账本实际发生多少、仍held多少、哪些费用未知 | token/call不是金额硬预算，缺记录不当免费 |"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-CNL-025",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "由成员回读历史日报和行动结果",
+      "progress": "库里有",
+      "intent": "让新建议参考原有取舍与实际验证",
+      "inputs": [
+        "当前可读历史日报、来源与行动范围"
+      ],
+      "outputs": [
+        "早于当前日期的有限日报摘要、行动状态及验证记录是否存在"
+      ],
+      "preconditions": [
+        "同工作室同作者的可见历史，日期早于当前日报，不读当前/同日其他报告或Discussion"
+      ],
+      "acceptance": [
+        "原文/当时采样与当前状态分开，未接受和未验证不能写完成"
+      ],
+      "boundary": "首批只给摘要/状态/验证有无，不代表已核验证全文或改进效果；不改旧报告、状态或权威需求账。",
+      "basis": "v2固定只读合同已落盘。隔离原Run d6458608两步真实MiniMax-M3取得运行汇总/费用/历史/公开HTML共4持久回执，第二步沿原callId/id/hash安全节选分析；最终主部署/23额度/实际新页面和后端权限专项仍待验，不把隔离专项升成普通入口完整可用。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 257,
+        "anchor": "| 回读历史与行动 | 允许历史日报的有限摘要、行动状态与验证记录是否存在 | 上次建议处于什么登记状态，哪些验证仍缺材料 | 验证字段存在不等于已核内容，proposed不当已实施 |"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-CNL-026",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "读取允许的公开观察来源目录",
+      "progress": "库里有",
+      "intent": "让成员知道可查范围和实际不可用项",
+      "inputs": [
+        "服务端固定sourceId目录与来源类型"
+      ],
+      "outputs": [
+        "允许来源、格式、范围及能力缺口"
+      ],
+      "preconditions": [
+        "只读工具版本和源目录由服务端固定"
+      ],
+      "acceptance": [
+        "只能使用登记sourceId，不接受任意URL或以项目正文拼外部查询"
+      ],
+      "boundary": "目录存在不等于已抓取，公网探测研究不当主采集器已接入。",
+      "basis": "v2固定只读合同已落盘。隔离原Run d6458608两步真实MiniMax-M3取得运行汇总/费用/历史/公开HTML共4持久回执，第二步沿原callId/id/hash安全节选分析；最终主部署/23额度/实际新页面和后端权限专项仍待验，不把隔离专项升成普通入口完整可用。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 258,
+        "anchor": "| 读取允许的公开来源目录 | 固定来源ID、地址、类型与采样规则 | 本次可查哪些官方站点与资料，哪些不可用 | 来源目录不等于已抓取，不接受任意URL |"
+      },
+      "relations": [
+        {
+          "targetId": "D-CNL-027",
+          "type": "required",
+          "reason": "RSS/Atom读取只能选择固定允许来源。"
+        },
+        {
+          "targetId": "D-CNL-028",
+          "type": "required",
+          "reason": "公开页面读取也须来自固定允许目录，不能任意URL。"
+        }
+      ]
+    },
+    {
+      "id": "D-CNL-027",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "采集公开RSS或Atom并核对日期",
+      "progress": "库里有",
+      "intent": "提供有原URL和发布时间的更新线索",
+      "inputs": [
+        "固定sourceId、条目上限与本地筛选词"
+      ],
+      "outputs": [
+        "有限条目、发布时间/观察时间、来源hash和真实HTTP回执"
+      ],
+      "preconditions": [
+        "来源被允许且网络读取安全检查有效"
+      ],
+      "acceptance": [
+        "XML真实解析、条目身份可回读、正文/条目有上限，失败和截断显式记录"
+      ],
+      "boundary": "官方公告/状态不等于本项目受影响或实际效果；不能把pubDate当观察时间，不发送项目数据。",
+      "basis": "固定RSS/Atom解析与只读读取器已实现，external-live实测多个feed有限条目；隔离真实模型本次只选Lovart HTML，未让模型读所有feed。主部署/未来配置与实际日报调用范围待验。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 259,
+        "anchor": "| 采集RSS/Atom | 真实HTTP回执、条目原URL、发布时间、观察时间和有限摘要 | 官方发布或状态更新记录及其时效 | 官方宣传不是实际效果，发表时间不当观察时间 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-CNL-029",
+          "type": "sequence",
+          "reason": "采集结果必须通过真实回执供报告追溯。"
+        }
+      ]
+    },
+    {
+      "id": "D-CNL-028",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "读取允许公开页面的有限正文",
+      "progress": "库里有",
+      "intent": "让竞品与官方说明有可核对材料",
+      "inputs": [
+        "固定sourceId、有限公开页面与本地筛选"
+      ],
+      "outputs": [
+        "有限正文、最终URL、抓取时间、内容hash与缺口"
+      ],
+      "preconditions": [
+        "无凭据公共来源，协议/DNS/重定向/大小均通过限制"
+      ],
+      "acceptance": [
+        "去script/style等无关内容，空壳不当文档全文，失败限流/过大/格式不支持可见"
+      ],
+      "boundary": "不运行JS、不登录、不采任意URL；Miora本次仅通用壳，不能伪报已读功能正文。",
+      "basis": "v2固定只读合同已落盘。隔离原Run d6458608两步真实MiniMax-M3取得运行汇总/费用/历史/公开HTML共4持久回执，第二步沿原callId/id/hash安全节选分析；最终主部署/23额度/实际新页面和后端权限专项仍待验，不把隔离专项升成普通入口完整可用。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 260,
+        "anchor": "| 读取公开页面 | 登记公共URL、最终URL、内容类型、有限正文及hash | 页面本次可读取的文字及具体缺口 | 不运行网页脚本、不登录、不把JS壳当正文 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-CNL-029",
+          "type": "sequence",
+          "reason": "公开正文与不足均须落真实工具回执。"
+        }
+      ]
+    },
+    {
+      "id": "D-CNL-029",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "查看成员实际观察工具回执",
+      "progress": "库里有",
+      "intent": "区分工具定义、采集器执行和模型实际调用",
+      "inputs": [
+        "报告/阶段原Run与已保存工具调用身份"
+      ],
+      "outputs": [
+        "版本、scope、参数摘要、时间、结果/失败/截断和证据ID"
+      ],
+      "preconditions": [
+        "回执属于当前可见报告与版本"
+      ],
+      "acceptance": [
+        "未调用不写成功，真实receipt可回查且首轮不泄露他人意见；顶层observed仅调用发生，data.status无正文/无匹配/不可用与gaps须分开展示"
+      ],
+      "boundary": "有来源ID或HTTP200不代表语义支持结论；旧无工具版不补造调用，新工具不扩写权限。",
+      "basis": "v2固定只读合同已落盘。隔离原Run d6458608两步真实MiniMax-M3取得运行汇总/费用/历史/公开HTML共4持久回执，第二步沿原callId/id/hash安全节选分析；最终主部署/23额度/实际新页面和后端权限专项仍待验，不把隔离专项升成普通入口完整可用。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 261,
+        "anchor": "| 查看工具回执 | 本次实际工具调用、来源、范围、错误、截断与结果 | 模型依据的观察可回查，未执行与失败可见 | 有工具定义不当本次调用，有回执不当语义全正确 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-CNL-010",
+          "type": "sequence",
+          "reason": "实际工具依据可追溯后再阅读综合结论，但仍须独立语义核对。"
+        }
+      ]
+    },
+    {
+      "id": "D-CNL-030",
+      "parentName": "项目智囊团 R-1020-31",
+      "title": "通过另行配置的连接器搜索外部信息",
+      "progress": "只定规则",
+      "intent": "在固定来源以外取得可继续核对的公开线索",
+      "inputs": [
+        "已配置搜索连接器、经允许查询与范围"
+      ],
+      "outputs": [
+        "候选URL、时间和搜索回执"
+      ],
+      "preconditions": [
+        "连接器真实配置且有相应授权/预算"
+      ],
+      "acceptance": [
+        "未配置显示不可用，搜索摘要与原正文分开，不发送未授权项目数据"
+      ],
+      "boundary": "本轮固定HN公开AI故事查询及query本地筛选不等于全网搜索；此项仍只定规则，无任意URL能力。",
+      "basis": "用户本轮要求已登记，版本化只读工具与真实回执正在实现；当前仅设计和公开源独立探测，不把本项写成已接入、真实模型已调用或主服务已部署。",
+      "source": {
+        "path": "docs/design/2026-10-20-project-council.md",
+        "line": 262,
+        "anchor": "| 可选外部搜索 | 已配置搜索连接器、查询、结果URL与日期 | 找到可继续核对的候选来源 | 搜索摘要不当正文，缺连接器不假装实时搜索 |"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-BASE-143",
+      "parentName": "首页、作品类型与创作条",
+      "title": "评阅ET瞳影AI品牌方向与精修稿",
+      "progress": "只定规则",
+      "intent": "围绕ET瞳影AI和创造你眼中的世界形成有创意的品牌识别方向",
+      "inputs": [
+        "用户给出的ET、瞳影AI和创造你眼中的世界主题，以及首案更简洁高级的图标与更精致字体/排版要求"
+      ],
+      "outputs": [
+        "保留原三案历史，继续精修用户选定的ET瞳影AI首案"
+      ],
+      "preconditions": [
+        "图像生成完成后才可作为实际候选交给用户评阅"
+      ],
+      "acceptance": [
+        "口号原样保留，首案图标更简洁、名字字体与排版更精致；方向选择不当上一稿成品认可，精修稿仍由用户评阅"
+      ],
+      "boundary": "原三张PNG保留，用户已选ET瞳影方向；当前精修制作中，成品待评阅，不再深化另两案。没有品牌采用入口，不替换产品名称、界面图标或品牌母版；说明性应用不当SVG交付或16/24px实测，未做商标与名称可用性核验。",
+      "basis": "独立按本次用户主题登记概念评阅操作，未继承首页模块的能走档位。评阅与本仓库生成、采用和积分接口之间不建立业务依赖。",
+      "source": {
+        "path": "docs/design/2026-10-20-et-brand-concepts.md",
+        "line": 7,
+        "anchor": "用户最新要求是「第一个 ET 瞳影的方向继续优化，图标再简洁高级一点，名字的字体和排版也再精致一些。」"
+      },
+      "relations": []
+    }
+  ]
+}

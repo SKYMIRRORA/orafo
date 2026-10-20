@@ -1,0 +1,13 @@
+Create a new high-fidelity screenshot of a VERY NARROW mobile screenplay editing page, ORAFO. Portrait aspect ratio EXACTLY2:5, desired output768x1920, representing320x800 CSS pixels at2.4x. This is one coherent screenshot at a vertical scroll position WITHIN the screenplay. The project header, page tabs and scene list are above the current scroll position; DO NOT show them here. No outer device frame, no desktop layout, no mockup board, no invented sticky navigation. Full page width is320logical pixels. Content width296px with12px side padding. Logical text14px (34px output), headings20px (48px output), control height44px (106px output). These big clear controls force a truly narrow layout. No font shrinking.
+
+Professional charcoal theme: #101214 canvas, #171A1D block surfaces, #20252A input surfaces,1px #32383E borders, #F2F4F6 primary text, #ABB3BE secondary and restrained #75DCCA accents.12px corners. The screen shows existing controls only, no richly decorated dashboard cards.
+
+At top, main document heading "可执行剧本" and beneath it a44logical-px high outline button "添加块". Then a scene block: the first row has44px type select "场次" and44px small number input "1"; second row shows saved scene text "外景 · 渡口 · 清晨" as a readable textarea. Subtle "块修订1" can appear plain at bottom. The scene is still a real editable block, not a single flattened decorative heading.
+
+Next, selected action block with thin teal border,12px padding.44px type select "动作" and plain small "块修订2". A large textarea with the exact visible text wrapped on three separate lines:
+阿岚把钥匙放进阿哲掌心。
+远处传来汽笛声，
+两个人都没有说话。
+Text must remain14logical px, not9px. Show full existing action controls BELOW the text: one full-width44px outlined "设为覆盖要求". Then a row of two44px-square up and down icon buttons. Then a separate full-width44px dark quiet "删除当前块" button. This narrow wrap is intentional. No overflowing horizontal control group and no three-dot menu. Coverage is enabled because this source block is saved. Only selection uses teal; the add/delete/coverage buttons stay secondary.
+
+At the very bottom show the start of the next existing character block, with44px "人物" selector and name "阿岚", only if space permits. The rest continues below the fold. The screenshot is an honest scrolled content region: do not invent a fixed save bar, drawer, breadcrumbs or shortened hidden actions. No version menu, rich text toolbar, counters, AI generation, SequenceItem synchronization or new behavior. Crisp correctly written Chinese and generous readable mobile target geometry.

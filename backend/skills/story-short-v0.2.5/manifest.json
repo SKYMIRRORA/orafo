@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "id": "orafo.story-short",
+  "version": "0.2.5",
+  "files": [
+    {
+      "path": "SKILL.md",
+      "sha256": "15a96b8ce8d3be80188323a589feb21f0e19b6ab69206002b5fba94634f5ca72",
+      "bytes": 4088
+    },
+    {
+      "path": "assets/README.md",
+      "sha256": "1ea5d8a11fce6142df8bd2707e11309b1a78e32d5c56f09efe571f8279fe7f8e",
+      "bytes": 135
+    },
+    {
+      "path": "prompts/shot-v1.md",
+      "sha256": "f2b76997004935ef13b34ba01ec4afb6040c085d090d0524f24f84ffefdab842",
+      "bytes": 669
+    },
+    {
+      "path": "prompts/structure-v1.md",
+      "sha256": "8c5982ef811a898456d0761fcd4aebd9f8589f34617fefeb28009f91d66f583d",
+      "bytes": 619
+    },
+    {
+      "path": "prompts/visual-direction-v1.md",
+      "sha256": "e5a0ff07f0714f3c42e8b76a2319b7dbde22245076e019a493befacd09b72639",
+      "bytes": 344
+    },
+    {
+      "path": "prompts/voice-cues-v1.md",
+      "sha256": "4bf4068760fd7bf17aaccc2175ec19cedee101ad6a98d2664cbb3ccecb2feaf3",
+      "bytes": 335
+    },
+    {
+      "path": "references/production-rules.md",
+      "sha256": "fc1c4f0bca4cbefa1d94e4c659a00766a27fe10f722d110a127c9080c52a4743",
+      "bytes": 882
+    },
+    {
+      "path": "schemas/input-v1.json",
+      "sha256": "bffe8dfe46f07c8890ae388e00cb690fdd7f29ab413518eadf8a8c32cb4a17eb",
+      "bytes": 5664
+    },
+    {
+      "path": "schemas/output-v1.json",
+      "sha256": "627020731aee204911eae995c66dd01a9bdf7273aaf7b6a2b6c52c553aa01979",
+      "bytes": 30362
+    },
+    {
+      "path": "schemas/source-v1.json",
+      "sha256": "2e6b36264b15fe7f3544584177bfb5c52c85f7bb0ae07e467436cb984b98a140",
+      "bytes": 1561
+    },
+    {
+      "path": "schemas/stage-action-v1.json",
+      "sha256": "38b5e7dddb15890a0a4e7aab93903afa3646f501f0d3c56716ccf55cb59dca6a",
+      "bytes": 71076
+    },
+    {
+      "path": "skill.yaml",
+      "sha256": "2bfdd72349fc42dc276680bd22eb2fdaa4f876c0dce1cf50eb03cd5783de63f1",
+      "bytes": 2668
+    },
+    {
+      "path": "templates/coverage-checklist-v1.json",
+      "sha256": "6f83c289f92dffecdb9f8300ee98e4b6bb6d6a71acb0c1b29d6b143180ee50dd",
+      "bytes": 239
+    },
+    {
+      "path": "templates/direction-sheet-v1.json",
+      "sha256": "59930650499b2b0e80b46d48183d08399171d1d56c88966838f32ccf9e10ae4c",
+      "bytes": 237
+    },
+    {
+      "path": "templates/result-package-v1.json",
+      "sha256": "26a35f55f9ffaff04e3e8da0b3be187e6780bd4f68edf3ee060f803e13cd2328",
+      "bytes": 263
+    },
+    {
+      "path": "tests/existing-script.json",
+      "sha256": "83cdd5a755b058370ada24b737769e01518df71a1b987f728899baa3f825a403",
+      "bytes": 194
+    },
+    {
+      "path": "tests/negative.json",
+      "sha256": "32173d1008903505756375514c0f829aa5fd1ebf85c3d5bab9fb038dcd436160",
+      "bytes": 232
+    },
+    {
+      "path": "tests/output.json",
+      "sha256": "87c675d9e6955ad701a7201c53f34885496c6b15826201a0d90430c5bd02d00f",
+      "bytes": 202
+    },
+    {
+      "path": "tests/positive.json",
+      "sha256": "9a0d41846ad68b7cef5f28064b2da0844aa62e5a74cc67e50f668e0a5112e491",
+      "bytes": 196
+    },
+    {
+      "path": "tests/recovery.json",
+      "sha256": "96d0b5c39065b0305d7b5e34ddc83581f4c68ba6a5ff8ae24fb25ee6142122e5",
+      "bytes": 251
+    },
+    {
+      "path": "tests/redo.json",
+      "sha256": "2caa3dafad03fb96bfa4b32b5b2f1ea9f6f0a3b7fe67515088cf554da025c227",
+      "bytes": 199
+    }
+  ]
+}

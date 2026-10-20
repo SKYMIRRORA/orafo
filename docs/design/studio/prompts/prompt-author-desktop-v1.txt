@@ -1,0 +1,25 @@
+Use case: ui-mockup. Create one refined, feasible Chinese ORAFO desktop Prompt author workspace, 1920×1200 flat application screenshot, no device mockup. Visual family: white and very pale blue-gray, navy typography, deep petrol teal primary buttons, fine gray dividers, 8px rhythm, compact 6px radius. This is an editable professional authoring tool inspired by LangSmith's prompt/input split and immutable version history and Langfuse's distinct version vs default pointer; it is original ORAFO UI, no third party logo.
+
+Full page chrome is restrained: 64px left icon rail, top breadcrumb “工具与方法 / Prompt 模板”, project dropdown “雾岛短片 · 主方案”, page title “Prompt 作者工作台”. Beneath show three true columns: 250px template and version history; 700px editor; remaining width compile/input inspector. No Skill or Memory controls, no fake execution progress.
+
+Left: search “查找模板”, secondary “新建模板”. Selected template “人物定妆图”. Version list clearly differentiates “草稿 v4 · 当前编辑”, “发布 v3”, “发布 v2 · 新任务默认”. Small footer “本机草稿（2）”. Historical published content is immutable.
+
+Editor top shows “人物定妆图”, muted “已保存草稿 v4 · 来自发布 v3”; small status “有可用预览”. Header actions: outlined “保存新修订”; teal “发布此草稿”. Explanation “发布不改变新任务默认版本，也不改变进行中的制作。”
+Visible section cards: 
+“适用任务” field “根据已确认人物身份制作新的定妆候选。”
+“目标与表达 · 用户内容” textarea with full natural Chinese expression: “在 {{task.scene}} 中拍摄人物定妆照。服装使用 {{task.outfit}}，保留已确认身份。” Render variables as subtle teal chips inside plain editable text, no syntax clutter.
+“输入变量” with two clean stacked rows: “task.scene · 文本 · 必填”, filled “室内柔和侧光”; “task.outfit · 文本 · 必填”, filled “深蓝棉布外套”. Show source label “本次测试输入”. “添加变量” is real secondary button.
+“参考输入” card: small portrait thumbnail of an ordinary fictional adult Chinese female actor with neutral clothes; text “人物身份 · 人物 林岚 / Take v2”, policy “固定此版本”, provenance “已确认整体正向引用”; tiny “查看原件与绑定”. Do NOT suggest arbitrary style/product/pose preservation. A clear gray note “当前能力只支持一张人物身份参考。实际效果仍需选稿。”
+“专业参数” compact size dropdown “1536 × 1024”; model read-only “image-01 · 参数来自当前能力”.
+
+Right: tabs “测试输入” / “编译预览” with compile selected. Header “已冻结预览” with neutral badge “未调用模型”. Teal secondary outlined “重新编译”. A small summary “草稿 v4 / image-01 / 1 个媒体附件”; source hash shorthand no fabricated price or timer.
+Box “实际消息” shows resolved full expression “在室内柔和侧光中拍摄人物定妆照。服装使用深蓝棉布外套，保留已确认身份。” Selected “深蓝棉布外套” highlighted with source card “task.outfit → 测试输入”.
+Below “来源与媒体” three clear rows:
+“消息 1 · 表达段落 r2”
+“尺寸 · 1536×1024 → 本次参数”
+“附件 1 · 人物身份 → Take v2 / 原件 SHA”
+A visible detail line “subject_reference[0].image_file” in small monospace developer detail only, not the main action.
+Notice “平台确认发送内容，不保证模型一定遵从。”
+Footer right is outlined “查看固定快照”; NO model run button, NO fake image result.
+
+Carefully legible Chinese. Keep all important buttons within viewport and real-sized. No freeform system-role toggle, no auto-generated fake defaults, no gradient or decorative charts. Small bottom note “设计示意 · 实际版本、来源与数量由服务返回”. Design must distinguish draft, published version and independent default pointer.

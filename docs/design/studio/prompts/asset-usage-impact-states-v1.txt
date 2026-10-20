@@ -1,0 +1,14 @@
+Create a Chinese ORAFO UI component-state design board, ui-mockup category, approx1536×1152. Use attached desktop app ONLY for colors/fonts/panel style: white cards, gray canvas, dark navy text, teal44px buttons, mutedbluegray text, rounded10px borders. No whole app shell necessary. Six equal cards in3columns by2rows with generous margins, each card is a readable miniature state panel, NOT a phone. Main board heading "使用与替换影响 · 读取状态". Secondary "查看与定位均为只读". Each card's inner controls50px high and body16px minimum. Crisp exact Chinese.
+
+Top-left card labeled "01 · 正在读取". Inside smallspinner icon + title "正在读取使用记录". Body "正在核对当前工作区内的可访问项目。" Gray skeleton lines/rows, no assetname, no0count and no percentages. Outlined50px button "返回素材详情". Do not usefakeprogressnumbers.
+
+Top-middle "02 · 部分结果". Softamber topbanner with dark brown text "部分记录未能读取". Body "已核实 4 条记录；2 条记录无法解析。" Under a white example verified row "夏日发布 / 主方案" / "片头 · 片段 02" / "固定引用". Note "品牌来源、字幕、历史等未扫描". Two stacked or side-by-side50px buttons "查看覆盖说明" and "重新读取". No "全部安全" or guessed unseen count.
+
+Top-right "03 · 位置为空". Search/list outline icon. Heading "已扫描范围内未发现使用位置". Body "实际位置 0 · 输入依赖 0" then separate emphasized "库存仍有 1 份原件、2 个版本". Note "品牌来源、字幕、历史等尚未扫描。" Only an outlined50px "查看库存与覆盖" button. Do not sayunusedasset/noimpact/safetodelete.
+
+Bottom-left "04 · 清单已过期". Softamber box with title "使用记录已变化" and "请重新读取完整清单，避免混用不同版本。". Beneath show one prior row "旧数据 · 夏日发布 / 主方案" / "片头 · 片段 02" in visibly-mutedbordered container (still legible). Gray disabled50px button "在时间线定位". Teal50px button "重新读取清单". Do not allow nextpage on stale.
+
+Bottom-middle "05 · 当前不可访问". Verypale red/neutralnotice; iconshield/lock. Heading "当前无法访问此素材". Body "权限或素材状态已变化。已清除先前读取的内容。". The rest ofcard MUST contain NO file/projectname, thumbnail, count, hash, oldroworhint ofhiddenproject. One50px outlinedbutton "返回素材库". This is revoked403/404andnotaneterror.
+
+Bottom-right "06 · 连接中断". Grayblueinfobox "尚未完成当前核验". Subtitle "显示上次读取的记录 · 20:05". A priorrow "上次读取 · 夏日发布 / 主方案" / "片头 · 片段 02", visuallyoldbutreadable. Gray disabled50px "在时间线定位". Teal50px "重试本次读取". Smalltext "恢复连接后重新核验；未提交任何修改。". Do notshowcompletedverificationorautosend.
+No replace/apply/checkbox/writes. Allsixstatesmustfitwithoutoverlaporclipping, labelsstraight, no giantillustrations. These are component designs notvalidatedrealHTTPscreens; do not include PASS markings or tests.

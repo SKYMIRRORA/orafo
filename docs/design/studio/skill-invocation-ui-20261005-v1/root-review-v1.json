@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "/root",
+  "status": "APPROVED_FOR_IMPLEMENTATION",
+  "manifestSHA256": "3f3dda7a9d35533058b9256451b5820bc098c90acf1c5d8ed9e56de774ebda60",
+  "actualImagesViewed": ["desktop-inputs-v4.png", "desktop-studio-v3.png", "mobile-studio-v2.png", "recovery-states-v4.png", "preview-results-v2.png", "controls-states-v3.png"],
+  "findingsResolved": ["Explicit original-setting scalar separates model input from output target", "Confirmed count distinguishes acceptance from generated files", "Uncertain admission, received input and known failed stage have distinct recovery actions"],
+  "implementationRequirements": ["Use real schema-driven slots, fixed installed version, exact generated API types and full original receipts", "Technical green checks need actual artifact evidence; no synthetic design image is a production result", "Maintain readable responsive typography and 44px minimum controls, with 48px targets", "Plan stage cards require sufficient padding and scrolling; do not copy the design sheet's tight lower crop", "Fit, 1:1 and fullscreen controls must work; unavailable browser fullscreen uses a closeable large-image dialog", "Unknown outcomes keep original identity; received is never rendered as applied", "No automatic adoption or replacement of current project content"],
+  "browserValidationPending": true,
+  "wholeProductComplete": false
+}

@@ -1,0 +1,48 @@
+{
+  "generatedAt": "2026-10-18T09:17:02.647Z",
+  "status": "passed",
+  "scope": "Documentation links, JSON syntax, whitespace, established story state and finite design-model report only; no product sandbox or business regression executed.",
+  "files": [
+    {
+      "name": "00-architecture.md",
+      "sha256": "4f9211431d1292f50a26ed5a65a0d21e7142587ac929f4ea34f05d8928c391a1"
+    },
+    {
+      "name": "01-sandbox-protocol.md",
+      "sha256": "929f10ede9a9ebd815b293c699f9fd6ee0d72a7379cacc09003a0c4a4402ffb7"
+    },
+    {
+      "name": "02-delivery-and-evaluation.md",
+      "sha256": "eccea4cafb2d8f57648d31cb8cc101946c9d62117d25d05d48d1f66c206d29a2"
+    },
+    {
+      "name": "current-agent.md",
+      "sha256": "bca7ce11be772faa50a247c3f64c8d11e01f8c9ec0734086a1593e3fdde3fcf9"
+    },
+    {
+      "name": "current-sandbox.md",
+      "sha256": "62a536fa079d29e935c6884c7bbd7e8c859fd0cd22d317975fffc72f1d5a8f31"
+    },
+    {
+      "name": "manus-research.md",
+      "sha256": "e50d0e9e4c98955ecef55bcbf70d13b9d895975cdefaa3907390c3d5019d0a24"
+    },
+    {
+      "name": "protocol-model-report.json",
+      "sha256": "3832fa195bcd1e5b5ce18317bc08cf3e281994eebce7d32cda2f4c39f5bfb83b"
+    },
+    {
+      "name": "protocol-model.mjs",
+      "sha256": "a9c95423644c800e83c72ec5a9e90753e78d6a3ca4b812bbd0677929a1237a52"
+    }
+  ],
+  "localLinks": 15,
+  "jsonExamples": 1,
+  "jsonFiles": 1,
+  "model": {
+    "states": 192,
+    "edges": 515,
+    "ablations": 8
+  },
+  "errors": []
+}

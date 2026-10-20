@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORAFO 获客活动设计预览</title>
+<style>
+  :root {
+    --bg: #101213;
+    --elev: #17191b;
+    --surface: #1b1e20;
+    --surface-2: #24282b;
+    --text: #f1f4f3;
+    --text-2: #ced3d1;
+    --text-3: #9aa5a1;
+    --text-4: #78837e;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-strong: rgba(255, 255, 255, 0.16);
+    --seal: #a9f3d5;
+    --ink: #112a20;
+    --warm: #e6c27a;
+    --danger: #ffb4a8;
+    --ok: #b7e7c8;
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); }
+  body { min-width: 320px; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--seal); outline-offset: 3px; }
+  .chrome {
+    position: sticky; top: 0; z-index: 5;
+    display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+    padding: 10px 16px; background: #0c0e0f; border-bottom: 1px solid var(--line);
+  }
+  .chrome p { margin: 0; color: var(--text-3); font-size: 13px; }
+  .chrome-switch { display: flex; gap: 4px; margin-left: auto; padding: 3px; border: 1px solid var(--line-strong); border-radius: 999px; }
+  .chrome-switch button {
+    border: 0; background: transparent; color: var(--text-2);
+    min-height: 36px; padding: 0 14px; border-radius: 999px;
+  }
+  .chrome-switch button[aria-pressed="true"] { background: var(--seal); color: var(--ink); }
+  .view[hidden] { display: none !important; }
+
+  .top {
+    max-width: 1120px; margin: 0 auto; padding: 18px 24px 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; letter-spacing: 0.12em; font-size: 13px; }
+  .mark {
+    width: 22px; height: 14px; border: 3px solid var(--text); transform: skewX(-18deg); display: block;
+  }
+  .top-cta, .cta {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0;
+    background: var(--seal); color: var(--ink); font-weight: 650; text-decoration: none;
+  }
+  .top-cta { min-height: 40px; }
+  .hero {
+    max-width: 1120px; margin: 0 auto; padding: 48px 24px 28px;
+    display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
+    gap: 48px; align-items: start;
+  }
+  .kicker { margin: 0 0 16px; color: var(--seal); font-size: 13px; letter-spacing: 0.08em; }
+  h1 { margin: 0; font-size: clamp(36px, 5vw, 64px); font-weight: 560; letter-spacing: -0.035em; line-height: 1.08; max-width: 9em; }
+  .lede { margin: 18px 0 0; max-width: 18em; color: var(--text-2); font-size: 18px; line-height: 1.55; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: center; margin-top: 28px; }
+  .meta { margin: 0; color: var(--text-3); font-size: 14px; line-height: 1.5; max-width: 22em; }
+  .stage { display: grid; justify-items: center; }
+  .phone {
+    width: min(100%, 300px); aspect-ratio: 9 / 16; padding: 12px;
+    border-radius: 28px; border: 1px solid var(--line-strong); background: #0c0e0f;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .frame { position: relative; flex: 1; border-radius: 8px; overflow: hidden; background: #1a1e20; min-height: 0; }
+  .frame span {
+    position: absolute; left: 8px; bottom: 6px; font-size: 11px; letter-spacing: 0.04em; color: var(--text-2);
+  }
+  .frame b { position: absolute; left: 28px; right: 8px; bottom: 6px; font-weight: 450; font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; }
+  .f1 { background: radial-gradient(circle at 50% 72%, rgba(230,194,122,0.9) 0 3px, rgba(230,194,122,0.25) 4px 18px, transparent 19px), linear-gradient(#14181a, #101416); }
+  .f2 { background: radial-gradient(circle at 50% 68%, rgba(230,194,122,0.95) 0 7px, rgba(230,194,122,0.2) 8px 36px, transparent 40px), linear-gradient(#161412, #101416); }
+  .f3 { background: linear-gradient(#121618, #121618 58%, rgba(230,194,122,0.35) 59%, #0e1214 62%, #0c1012); }
+  .f4 { background: radial-gradient(circle at 42% 64%, rgba(230,194,122,0.85) 0 3px, transparent 16px), linear-gradient(#1b1a18, #101416); }
+  .f5 { background: repeating-linear-gradient(108deg, transparent 0 10px, rgba(255,255,255,0.05) 10px 11px), linear-gradient(#101416, #181614); }
+  .f6 { background: radial-gradient(circle at 32% 70%, rgba(230,194,122,0.7) 0 2px, transparent 14px), linear-gradient(#101416, #0c0e0f); }
+  .poster {
+    width: min(100%, 320px); aspect-ratio: 4 / 5; border-radius: 18px; border: 1px solid var(--line-strong);
+    background:
+      linear-gradient(180deg, transparent 0 62%, rgba(16,18,19,0.2) 100%),
+      radial-gradient(circle at 50% 46%, rgba(169,243,213,0.16), transparent 42%),
+      #17191b;
+    display: flex; align-items: flex-end; padding: 18px;
+  }
+  .poster strong { font-size: 22px; font-weight: 560; letter-spacing: -0.03em; }
+  .strip { width: min(100%, 520px); display: grid; gap: 6px; }
+  .strip.cols-15 { grid-template-columns: repeat(15, 1fr); }
+  .strip.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .tick { aspect-ratio: 3 / 4; border-radius: 4px; background: #1b1e20; border: 1px solid var(--line); position: relative; }
+  .tick.on { background: linear-gradient(#242826, #17191b); }
+  .tick em { position: absolute; left: 4px; bottom: 3px; font-style: normal; font-size: 10px; color: var(--text-3); }
+  .note { margin: 8px 0 0; color: var(--text-4); font-size: 12px; text-align: center; }
+
+  .band { max-width: 1120px; margin: 0 auto; padding: 12px 24px 64px; }
+  .band h2 { margin: 36px 0 8px; font-size: 22px; font-weight: 560; letter-spacing: -0.03em; }
+  .opens, .alt { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 0; }
+  .opens li, .alt a {
+    display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 8px;
+    padding: 18px 0; border-top: 1px solid var(--line); text-decoration: none; color: inherit; min-height: 44px;
+  }
+  .opens span, .alt span { color: var(--text-4); font-size: 13px; padding-top: 2px; }
+  .opens strong, .alt strong { display: block; font-weight: 560; margin-bottom: 6px; }
+  .opens p, .alt p { margin: 0; color: var(--text-3); line-height: 1.55; }
+  .alt { margin-top: 8px; }
+  @media (min-width: 801px) {
+    .alt { grid-template-columns: repeat(3, 1fr); gap: 32px; }
+    .alt a { grid-template-columns: 1fr; }
+  }
+  .close { padding: 28px 0 12px; display: flex; justify-content: space-between; gap: 18px; align-items: center; }
+  footer { max-width: 1120px; margin: 0 auto; padding: 8px 24px 48px; color: var(--text-4); font-size: 13px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  footer button { border: 0; background: transparent; color: var(--text-2); min-height: 44px; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+
+  .price { max-width: 760px; margin: 0 auto; padding: 48px 24px 72px; }
+  .price h1, .price .lede { max-width: 16em; font-size: clamp(32px, 4vw, 48px); }
+  .price .lede { font-size: 18px; }
+  .tiers { display: grid; gap: 10px; margin-top: 22px; }
+  .tier { display: grid; grid-template-columns: 72px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); color: var(--text-2); }
+  .tier b { color: var(--text); font-weight: 560; }
+  .warn { color: var(--warm); }
+  .keep { white-space: nowrap; }
+
+  .desk { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 22px; }
+  .desk h1 { font-size: 28px; max-width: none; }
+  .panel { border: 1px solid var(--line); border-radius: 16px; background: var(--elev); padding: 16px; }
+  .panel h2 { margin: 0 0 12px; font-size: 15px; font-weight: 560; }
+  .fact { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.45; }
+  .tag { flex: none; height: 22px; padding: 0 8px; border-radius: 999px; display: inline-flex; align-items: center; font-size: 12px; }
+  .tag.ok { background: #1c3328; color: var(--ok); }
+  .tag.mid { background: #332c1c; color: var(--warm); }
+  .tag.no { background: #3a2422; color: var(--danger); }
+  .claims { display: grid; gap: 8px; }
+  .claims button, .reject {
+    text-align: left; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); padding: 12px; min-height: 44px;
+  }
+  .claims button[aria-pressed="true"] { border-color: var(--seal); }
+  .reject { color: var(--danger); }
+  .reject small, .claims small, .row small { display: block; color: var(--text-3); margin-top: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 8px; border-top: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+  table { table-layout: fixed; }
+  th { color: var(--text-3); font-weight: 500; }
+  .row-bad td { color: var(--danger); }
+  .safe { width: 120px; aspect-ratio: 9 / 16; border-radius: 10px; border: 1px solid var(--line-strong); position: relative; overflow: hidden; background: #121416; }
+  .safe i { position: absolute; left: 0; right: 0; height: 12%; background: rgba(255, 180, 168, 0.28); font-style: normal; font-size: 10px; color: var(--danger); display: flex; align-items: center; justify-content: center; }
+  .safe i.bot { bottom: 0; }
+  .safe i.top { top: 0; }
+  .safe b { position: absolute; inset: 18% 10% auto; font-size: 12px; font-weight: 450; }
+  label { display: block; margin: 14px 0 6px; color: var(--text-3); font-size: 13px; }
+  input[type="text"] {
+    width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid var(--line-strong);
+    background: var(--bg); padding: 0 12px;
+  }
+  .pass { margin-top: 14px; }
+  .pass:disabled, .ghost:disabled { background: #2a2e30; color: var(--text-3); cursor: not-allowed; }
+  .ghost { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: transparent; }
+  .pack-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+  input.bad { border-color: var(--danger); }
+  .bad { color: var(--danger); }
+  .status-line { margin: 8px 0 0; color: var(--text-3); font-size: 13px; }
+
+  @media (max-width: 800px) {
+    .hero, .desk { grid-template-columns: 1fr; }
+    .top-cta { display: none; }
+    footer { flex-direction: column; align-items: flex-start; }
+    .hero { padding-top: 28px; gap: 28px; }
+    .close { flex-direction: column; align-items: flex-start; }
+    .chrome-switch { margin-left: 0; }
+    .phone { width: min(100%, 240px); }
+    .strip.cols-15 { grid-template-columns: repeat(5, 1fr); width: min(100%, 280px); }
+    table, thead, tbody, tr, th, td { display: block; width: auto; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    tr { padding: 10px 0; }
+    td { border-top: 0; padding: 2px 0; }
+  }
+</style>
+</head>
+<body>
+  <div class="chrome">
+    <p>设计预览 · 未上线 · 未改产品页面</p>
+    <div class="chrome-switch" role="group" aria-label="预览内容">
+      <button type="button" data-view="visit" aria-pressed="true">获客页</button>
+      <button type="button" data-view="price" aria-pressed="false">价目页</button>
+      <button type="button" data-view="desk" aria-pressed="false">活动台</button>
+    </div>
+  </div>
+
+  <div id="visit" class="view">
+    <header class="top">
+      <div class="brand"><span class="mark" aria-hidden="true"></span> ORAFO</div>
+      <button type="button" class="top-cta" id="top-cta">开一条三十秒的</button>
+    </header>
+    <section class="hero">
+      <div>
+        <p class="kicker" id="kicker">短剧 · 三十秒</p>
+        <h1 id="title">一句想法，开成六个镜头</h1>
+        <p class="lede" id="lede">每镜五秒。你改其中一镜，其余五镜留在原处。</p>
+        <div class="hero-actions">
+          <button type="button" class="cta" id="cta">开一条三十秒的</button>
+          <p class="meta" id="meta">体验 3,000 积分，7 天内可用。够 1 段 <span class="keep">Seedance 2.0</span> 五秒 480P，或 120 张 <span class="keep">image-01</span>。</p>
+        </div>
+      </div>
+      <div class="stage" id="stage"></div>
+    </section>
+    <section class="band">
+      <h2>打开之后</h2>
+      <ol class="opens">
+        <li><span>01</span><div><strong>这句话留在剧本里</strong><p>你写的那一句还在，不会被方案换成另一段故事。</p></div></li>
+        <li><span>02</span><div><strong id="open-mid">六个镜头排开</strong><p id="open-mid-body">画面描述先空着，等你写。</p></div></li>
+        <li><span>03</span><div><strong>改一镜，留住其余</strong><p>改其中一个镜头的描述，不把其他镜头重写掉。</p></div></li>
+      </ol>
+      <h2>另外三种开头</h2>
+      <div class="alt" id="alts"></div>
+      <div class="close">
+        <p class="meta" id="close-copy">三十秒，六个镜头，每镜五秒。</p>
+        <button type="button" class="cta" id="close-cta">开一条三十秒的</button>
+      </div>
+    </section>
+    <footer>
+      <span>会员价格写在价目页。两列上限不能相加。</span>
+      <button type="button" data-jump="price">查看价目</button>
+    </footer>
+  </div>
+
+  <div id="price" class="view" hidden>
+    <article class="price">
+      <p class="kicker">价目 · 只在这一页</p>
+      <h1>澄怀，每月 110 元</h1>
+      <p class="lede">100,000 积分。大约 43 段 <span class="keep">Seedance 2.0</span> 五秒 480P，或 4,000 张 <span class="keep">image-01</span>。</p>
+      <p class="warn">两列都是把积分全部花在这一种上的上限，不能相加。余数不够再做下一段。</p>
+      <div class="tiers">
+        <div class="tier"><b>遗世</b><span>200,000 积分</span><span>220 元/月</span></div>
+        <div class="tier"><b>御风</b><span>600,000 积分</span><span>660 元/月</span></div>
+        <div class="tier"><b>凌虚</b><span>1,200,000 积分</span><span>1,320 元/月</span></div>
+        <div class="tier"><b>羽化</b><span>2,400,000 积分</span><span>2,640 元/月</span></div>
+      </div>
+      <div class="hero-actions">
+        <button type="button" class="cta" data-jump="visit">先用体验积分做一条</button>
+      </div>
+      <p class="meta">每日 25 积分等于 1 张 <span class="keep">image-01</span>，不够 1 秒 H3。</p>
+    </article>
+  </div>
+
+  <div id="desk" class="view" hidden>
+    <div class="desk">
+      <aside class="panel">
+        <h2>事实包 · 2026-10-16</h2>
+        <div class="fact"><span>短剧 30 秒 = 6 镜 × 5 秒</span><span class="tag ok">可宣传</span></div>
+        <div class="fact"><span>静帧 1 张会出图。4 / 6 / 9 张只出方案</span><span class="tag ok">可宣传</span></div>
+        <div class="fact"><span>电影 90 秒 = 15 镜 × 6 秒</span><span class="tag ok">可宣传</span></div>
+        <div class="fact"><span>视频 = 4 镜 × 4 秒</span><span class="tag ok">可宣传</span></div>
+        <div class="fact"><span>体验 3,000 积分，7 天</span><span class="tag ok">可宣传</span></div>
+        <div class="fact"><span>澄怀 110 元，43 段或 4,000 张</span><span class="tag mid">只在价目页</span></div>
+        <div class="fact"><span>成片 MP4 导出</span><span class="tag no">不可宣传</span></div>
+        <div class="fact"><span>付款开通</span><span class="tag no">不可宣传</span></div>
+        <div class="fact"><span>0.46 元/秒、187 段、都在用</span><span class="tag no">不可宣传</span></div>
+      </aside>
+      <div>
+        <section class="panel">
+          <h1>活动 · 桥洞</h1>
+          <p class="meta" id="query-note">未带 s，用短剧 30 秒。</p>
+          <p class="meta">模型起草主张。人留一条。禁句进拒绝记录，不进页面。</p>
+          <div class="claims" id="claims" style="margin-top:14px"></div>
+          <label for="draft">试一句主张</label>
+          <input id="draft" type="text" value="可灵也能从分镜到成片" maxlength="80">
+          <button type="button" class="ghost" id="try-draft">送去闸门</button>
+          <p class="status-line" id="draft-note"></p>
+          <div id="rejected"></div>
+        </section>
+        <section class="panel" style="margin-top:16px">
+          <h2>物料行</h2>
+          <p class="meta">试样是朋友圈和抖音。两行都没溢出，才能放开小红书。</p>
+          <label for="moment-title">朋友圈标题 · 限 14 字</label>
+          <input id="moment-title" type="text" value="六个镜头，改一镜" maxlength="40">
+          <p class="status-line" id="moment-count"></p>
+          <div style="display:flex;gap:18px;align-items:center;margin-top:16px;flex-wrap:wrap">
+            <div class="safe" aria-label="抖音安全区">
+              <i class="top">平台界面</i>
+              <b id="safe-copy">前 3 秒是桥洞里的灯</b>
+              <i class="bot">平台界面</i>
+            </div>
+            <p class="meta">抖音 9:16 上下各 12% 不放字。前 3 秒用镜头，不用标志。</p>
+          </div>
+          <table>
+            <thead><tr><th>渠道</th><th>文案</th><th>状态</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <div class="pack-actions">
+            <button type="button" class="cta pass" id="pass">试样通过，放开扩批</button>
+            <button type="button" class="ghost" id="download" disabled>下载发布包</button>
+          </div>
+          <p class="status-line" id="pack">发布包还没有生成。</p>
+          <pre id="release-pack" hidden></pre>
+        </section>
+      </div>
+    </div>
+  </div>
+<script src="./campaign.js"></script>
+<script>
+const { buildPack, gateCopy, resolveScene } = globalThis.OrafoCampaign;
+
+const scenes = {
+  story30: {
+    kicker: "短剧 · 三十秒",
+    title: "一句想法，开成六个镜头",
+    lede: "每镜五秒。你改其中一镜，其余五镜留在原处。",
+    cta: "开一条三十秒的",
+    close: "三十秒，六个镜头，每镜五秒。",
+    mid: "六个镜头排开",
+    midBody: "画面描述先空着，等你写。",
+    kind: "phone"
+  },
+  poster: {
+    kicker: "广告 · 静帧",
+    title: "一句卖点，先做一张主图",
+    lede: "一张会直接出图。要四张、六张或九张时，先给你方案。",
+    cta: "做一张主图",
+    close: "先做一张主图。",
+    mid: "一张主图",
+    midBody: "四张、六张、九张停在方案，不自动出图。",
+    kind: "poster"
+  },
+  film90: {
+    kicker: "电影 · 九十秒",
+    title: "一句故事，拆成十五个镜头",
+    lede: "每镜六秒。你改其中一镜，其余镜头留在原处。",
+    cta: "开一条九十秒的",
+    close: "九十秒，十五个镜头，每镜六秒。",
+    mid: "十五个镜头排开",
+    midBody: "镜头按顺序排开，画面描述先空着。",
+    kind: "strip15"
+  },
+  video4: {
+    kicker: "视频 · 四镜",
+    title: "四个镜头，每镜四秒",
+    lede: "每镜四秒。你改其中一镜，其余三镜留在原处。",
+    cta: "开四个镜头",
+    close: "四个镜头，每镜四秒。",
+    mid: "四个镜头排开",
+    midBody: "每镜四秒，描述可以逐镜改。",
+    kind: "strip4"
+  }
+};
+const sceneLinks = {
+  story30: ["三十秒短剧", "六个镜头，每镜五秒。"],
+  poster: ["一张主图", "广告静帧。一张出图，多张先出方案。"],
+  film90: ["九十秒短片", "十五个镜头，每镜六秒。"],
+  video4: ["四个镜头", "点名视频时的规格。每镜四秒。"]
+};
+const requested = new URLSearchParams(location.search).get("s");
+const initial = resolveScene(requested);
+let scene = initial.id;
+let passed = false;
+let titleOverride = "";
+const extraRejected = [];
+let pack = null;
+
+function renderStage(kind) {
+  const stage = document.getElementById("stage");
+  if (kind === "phone") {
+    const lines = ["桥洞", "灯芯", "积水", "石头", "雨线", "人走远"];
+    stage.innerHTML = '<div class="phone">' + lines.map((line, i) =>
+      `<div class="frame f${i + 1}"><span>0${i + 1}</span><b>${line}</b></div>`).join("") +
+      '</div><p class="note">版式试样。正式页换成项目里的画面。</p>';
+    return;
+  }
+  if (kind === "poster") {
+    stage.innerHTML = '<div class="poster"><strong>一张主图</strong></div><p class="note">4:5 试样。正式页换成已采用的静帧。</p>';
+    return;
+  }
+  const count = kind === "strip15" ? 15 : 4;
+  const cells = Array.from({ length: count }, (_, i) =>
+    `<div class="tick${i < 6 ? " on" : ""}"><em>${String(i + 1).padStart(2, "0")}</em></div>`).join("");
+  stage.innerHTML = `<div class="strip cols-${count}">${cells}</div><p class="note">分镜格只说明结构。</p>`;
+}
+
+function currentPage() {
+  const data = scenes[scene];
+  return {
+    kicker: data.kicker,
+    title: titleOverride || data.title,
+    lede: data.lede,
+    cta: data.cta,
+    close: data.close
+  };
+}
+
+function renderVisit() {
+  const data = scenes[scene];
+  const page = currentPage();
+  document.getElementById("kicker").textContent = page.kicker;
+  document.getElementById("title").textContent = page.title;
+  document.getElementById("lede").textContent = page.lede;
+  document.getElementById("close-copy").textContent = page.close;
+  document.getElementById("open-mid").textContent = data.mid;
+  document.getElementById("open-mid-body").textContent = data.midBody;
+  for (const id of ["cta", "top-cta", "close-cta"]) document.getElementById(id).textContent = page.cta;
+  renderStage(data.kind);
+  document.getElementById("alts").innerHTML = Object.entries(sceneLinks).filter(([id]) => id !== scene).map(([id, [name, copy]], index) =>
+    `<a href="?s=${id}" data-scene="${id}"><span>0${index + 1}</span><div><strong>${name}</strong><p>${copy}</p></div></a>`).join("");
+  const raw = new URLSearchParams(location.search).get("s");
+  const resolved = resolveScene(raw);
+  const note = document.getElementById("query-note");
+  if (resolved.fallback) note.textContent = `s=${raw} 不在这四条里，页面用短剧 30 秒。`;
+  else if (!raw) note.textContent = "未带 s，用短剧 30 秒。";
+  else note.textContent = `s=${resolved.id}`;
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+
+function renderRejected() {
+  const items = [{ text: "从分镜到成片，全搞定", fact: "成片导出" }, ...extraRejected];
+  document.getElementById("rejected").innerHTML = items.map((item) =>
+    `<div class="reject" style="margin-top:8px">${escapeHtml(item.text)}<small>已拒绝。用到了不可宣传事实「${escapeHtml(item.fact)}」。</small></div>`).join("");
+}
+
+function show(view) {
+  for (const name of ["visit", "price", "desk"]) {
+    document.getElementById(name).hidden = name !== view;
+  }
+  document.querySelectorAll(".chrome-switch button").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.view === view));
+  });
+}
+
+const claimChoices = [
+  ["一句想法，开成六个镜头", "选用。这是页面标题。"],
+  ["凌晨的桥洞，先把灯点上", "可留作朋友圈正文，不改页面标题。"]
+];
+
+function renderClaims() {
+  document.getElementById("claims").innerHTML = claimChoices.map(([text, note], index) =>
+    `<button type="button" ${index === 0 ? 'data-apply="title"' : ""} data-claim="${text}" aria-pressed="${index === 0 && !titleOverride}">${text}<small>${note}</small></button>`).join("");
+}
+
+function momentState() {
+  const value = document.getElementById("moment-title").value.trim();
+  const count = [...value].length;
+  const overflow = count > 14 || count === 0;
+  document.getElementById("moment-title").classList.toggle("bad", overflow);
+  document.getElementById("moment-count").classList.toggle("bad", overflow);
+  return { value, count, overflow };
+}
+
+function renderRows() {
+  const moment = momentState();
+  document.getElementById("moment-count").textContent = `${moment.count} / 14 字`;
+  const sampleOk = !moment.overflow;
+  const rows = [
+    ["微信朋友圈 1:1", moment.value || "（空）", moment.overflow ? "溢出" : "试样"],
+    ["抖音 9:16", "前 3 秒是桥洞里的灯", "试样"],
+    ["小红书 3:4", "桥洞里点起一盏灯", passed && sampleOk ? "扩批" : "待扩批"]
+  ];
+  document.getElementById("rows").innerHTML = rows.map(([channel, copy, status]) =>
+    `<tr class="${status === "溢出" ? "row-bad" : ""}"><td>${channel}</td><td>${copy}</td><td>${status}</td></tr>`).join("");
+  pack = buildPack({
+    passed: passed && sampleOk,
+    scene,
+    page: currentPage(),
+    momentTitle: moment.value,
+    extraRejected
+  });
+  const pass = document.getElementById("pass");
+  const download = document.getElementById("download");
+  pass.disabled = !sampleOk;
+  pass.textContent = pack ? "试样已通过" : "试样通过，放开扩批";
+  download.disabled = !pack;
+  document.getElementById("release-pack").textContent = pack ? JSON.stringify(pack) : "";
+  document.getElementById("pack").textContent = !sampleOk
+    ? "朋友圈标题超出 14 字，发布包不能生成。"
+    : pack
+      ? "发布包已生成。里面有这一页、三条物料和拒绝记录。投放仍在渠道后台。"
+      : "发布包还没有生成。";
+}
+
+document.body.addEventListener("click", (event) => {
+  const view = event.target.closest("[data-view]");
+  if (view) show(view.dataset.view);
+  const jump = event.target.closest("[data-jump]");
+  if (jump) show(jump.dataset.jump);
+  const next = event.target.closest("[data-scene]");
+  if (next) {
+    event.preventDefault();
+    scene = next.dataset.scene;
+    titleOverride = "";
+    const url = new URL(location.href);
+    url.searchParams.set("s", scene);
+    history.replaceState(null, "", url);
+    renderVisit();
+    renderClaims();
+    show("visit");
+  }
+  const claim = event.target.closest("[data-apply=title]");
+  if (claim) {
+    titleOverride = "";
+    passed = false;
+    renderClaims();
+    renderVisit();
+    renderRows();
+  }
+  if (event.target.id === "pass" && !event.target.disabled) {
+    passed = true;
+    renderRows();
+  }
+  if (event.target.id === "try-draft") {
+    const text = document.getElementById("draft").value.trim();
+    const note = document.getElementById("draft-note");
+    const result = text ? gateCopy(text) : { ok: false, hits: [] };
+    if (!text) {
+      note.textContent = "先写一句再送。";
+      return;
+    }
+    if (result.ok) {
+      note.textContent = "这句话没有撞上禁句。页面标题仍用已经留下的那一条。";
+      return;
+    }
+    if (!extraRejected.some((item) => item.text === text)) {
+      extraRejected.push({ text, fact: result.hits.map((item) => item.fact).join("、") });
+    }
+    note.textContent = "已放进拒绝记录，没有写进页面。";
+    passed = false;
+    renderRejected();
+    renderRows();
+  }
+  if (event.target.id === "download" && pack) {
+    const file = new Blob([JSON.stringify(pack, null, 2)], { type: "application/json" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(file);
+    link.download = "camp_qiaodong-release.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+  }
+});
+document.getElementById("moment-title").addEventListener("input", () => {
+  passed = false;
+  renderRows();
+});
+renderVisit();
+renderClaims();
+renderRejected();
+renderRows();
+</script>
+</body>
+</html>

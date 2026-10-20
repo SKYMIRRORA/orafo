@@ -1,0 +1,1 @@
+Use case: text-localization. Preserve this entire supplied three-panel recovery board, and ONLY replace the "原始目标" row text in each of the three panels with exactly "按本次填写的原始设定整理文稿，再制作灯塔图像候选". This is explicit user scalar input, not automatically loaded target document content. Keep all status badges, GET-only recovery actions, checkbox and other copy unchanged.

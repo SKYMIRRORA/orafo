@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "kind": "declarative-checklist",
+  "rules": [
+    "发送前保留完整原请求",
+    "掉答后仅 GET 原 receipt",
+    "accepted 后本机失败仍保留已受理事实"
+  ],
+  "actualEvidenceRequired": true
+}

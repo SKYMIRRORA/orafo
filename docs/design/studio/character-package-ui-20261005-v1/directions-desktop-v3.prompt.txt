@@ -1,0 +1,1 @@
+Correct ONLY the three small image-view button labels below the A, B and C artwork. Each must read exactly “查看原图” (last character 图, picture), not “查看原因”. Preserve all other pixels, selection state, typography, collapsed source row, disabled plus and disabled footer. Do not add or alter any data.

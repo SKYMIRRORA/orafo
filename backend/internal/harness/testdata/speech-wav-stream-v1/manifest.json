@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "kind": "real-provider-audio-fixtures",
+  "containsCredentials": false,
+  "containsPersonalIdentity": false,
+  "content": "Synthesized fictional story sentences; RIFF/fmt/data and PCM only, no user/account/provider metadata.",
+  "files": [
+    {
+      "file": "line-1.wav",
+      "sha256": "3252c3cc67a3effde9a759981877be913e57d08503e5ea3851b4adbf9b07f416",
+      "bytes": 145964,
+      "pcmSHA256": "d5d1b365930442384d4e58ea77e49ca1afdb3cd853c7aac471dbf7a0778c1a65",
+      "normalizedSHA256": "92e1c95689acfd909937665805de999f1532da8be952310d7ebc3f60b1822569",
+      "frames": 72960,
+      "durationMs": 3040
+    },
+    {
+      "file": "line-2.wav",
+      "sha256": "5f8bb40384d740a2573ff9e2a0c25cd3fa9c4ddd2f54972d4c00d06b87cadd8f",
+      "bytes": 138284,
+      "pcmSHA256": "99ed8efcde2ace078348920d3d6d0d7698dbcc2c6e66c38895048ee7d50f72cd",
+      "normalizedSHA256": "f80f92018e2e660eea1dfb6275687dd2849ab4308facc1925b473df770cd4a07",
+      "frames": 69120,
+      "durationMs": 2880
+    },
+    {
+      "file": "line-3.wav",
+      "sha256": "253aa09359ac4436118f2a02435d1614d18816695cebb34b4509e215e139d079",
+      "bytes": 138284,
+      "pcmSHA256": "aecf50eafa0785c645c0dd9dd178fa6ad8b3b76040cf5610a03bd39b16f51d30",
+      "normalizedSHA256": "aaedced6af2429c7ccb857a0957dd3282ba9260a43d71f992340632eb90d37b9",
+      "frames": 69120,
+      "durationMs": 2880
+    }
+  ]
+}

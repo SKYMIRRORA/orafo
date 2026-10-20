@@ -1,0 +1,27 @@
+{
+  "requirementId": "C08",
+  "baseStatus": "partial",
+  "baseEntrySHA256": "a1dd1e382b32df301a36f16e24a589fdce0b29807079f33beeee528f4ab8cbcd",
+  "instruction": "Root合入字段delta；保留其他代理新增证据，status必须partial，不将正确性当性能达标。",
+  "set": {
+    "status": "partial",
+    "actual": "生产033/034千对象同脚本复测：1000项/3000关系/200 Take共用1份微小PNG，选中p95 63.2ms、输入10.8ms、暖进入1923.3ms，默认平移/拖动20.9/12.5ms、全部关系41.7/25.0ms；20客户端200次CAS p95 200.3ms，1次全量GET，真实拖动回执/输入/版本审计通过。生产1000真实事件单轮98.1ms补齐、UI187.6ms且顺序唯一，无重复POST。独立30分钟测量完整1804.539秒、226轮1795采样，192图+8视频全部200独立720p原件实读，16次约3秒视频1220帧0丢帧，原快照保持，0页面/写请求错误。JS采样峰85.17MiB、embedder200.92MiB、DOM37454、监听器15439；CDP wrapper158创建/158销毁，峰13不等于解码器。30分钟仅默认邻接0/6条。首轮25分钟脚本缩放下限失败独立保留。关系portal遮挡修复于2026-09-21 13:58正式部署，生产14px多缩放、原遮挡重叠点击穿透、390关系抽屉及根审通过，图谱SHA保持、0模型。实际生产profile32选择与6/426边平移完成，见初挂尺寸读取触发的大布局、Textarea自动测高、EdgeWrapper可见性检查热点，不当旧新版受控A/B。旧版5000压力暖进入6439ms/选中108.1ms/全部关系拖动91.7ms及真实审计保留。 16:47独立前端发布关系键盘焦点修复，生产五缩放18288命中采样、原路径/marker/20单位命中、2.5失焦原DOM复原、真实窗口焦点恢复与跨项目清理、390完整159字14px标签均通过；实际Workbench-BcaKmKvf.js SHA256 94467597adbb0564f49f801b1b10449af0e83b685d68221c0698684c67c1d4bf。以上为正确性验收，没有性能收益声明。共享SVG隔离ABBA因A漂移明显且B无稳定Paint下降而拒绝，未进入产品；整viewport/仅edge合成提示也未采用。嵌套Paint事件不能简单相加归因为全部边。",
+    "remaining": "独立4vCPU/8GiB资源资格、GPU精确纹理/活动解码器峰值、媒体worker并行压力和目标平台仍未完成。30分钟堆低水位26.92→31.77MiB，不能完全排除长期增长；该轮不代表3000关系全部绘制或媒体转码/音频混合。全部关系平移41.7ms仍超33ms，选中和默认平移比旧版变慢，现有profile需进一步优化和同环境验证。portal遮挡与键盘焦点正确性已生产复验；390底部工具条及帮助裁切仍需独立修复，不能据焦点通过判整页手机可用。5000项压力不满足交互目标。C08保持partial，全部剩余属于当前交付。"
+  },
+  "appendUnique": {
+    "implementation": [
+      "studio/src/canvasRelationFocus.ts"
+    ],
+    "evidence": [
+      "evidence/canvas-relations-production-portal-2026-09-21T05-59-24-262Z/README.md",
+      "evidence/canvas-relation-focus-2026-09-21T08-48-09-396Z/README.md",
+      "evidence/canvas-relation-focus-2026-09-21T08-49-29-493Z/result.json",
+      "evidence/canvas-relation-focus-2026-09-21T08-41-22-502Z/source-manifest.json",
+      "docs/canvas-shared-svg-proposal.md",
+      "evidence/performance/relation-shared-svg-2026-09-21T07-42-28-967Z/README.md",
+      "evidence/canvas-mobile-toolbar-baseline-2026-09-21T08-54-15-380Z/result.json"
+    ]
+  },
+  "originalSortedKeyBaseSHA256": "a082fc074b4ce75afdef8451fefa0525cbbd0870320015ddbbdd21b1c93cc003",
+  "baseEntrySHA256Algorithm": "SHA256(UTF8(JSON.stringify(entry))) with original property order, no indentation"
+}

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="140" viewBox="0 0 240 140" role="img" aria-labelledby="title desc" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title id="title">羽化 · 场景</title>
+  <desc id="desc">2026-10-19。从 web/components/billing-marks.tsx TierArtwork yuhua 抽出的设计原件。改这一份不会自动改界面。</desc>
+  <defs>
+      <linearGradient id="light" x1="52" y1="20" x2="184" y2="119" gradientUnits="userSpaceOnUse"><stop stop-color="#eedab0"/><stop offset="1" stop-color="#9e7940"/></linearGradient>
+      <linearGradient id="shade" x1="120" y1="28" x2="120" y2="126" gradientUnits="userSpaceOnUse"><stop stop-color="#eedab0" stop-opacity=".32"/><stop offset="1" stop-color="#9e7940" stop-opacity=".015"/></linearGradient>
+      <radialGradient id="haze"><stop stop-color="#eedab0" stop-opacity=".1"/><stop offset="1" stop-color="#eedab0" stop-opacity="0"/></radialGradient>
+    </defs>
+    <ellipse cx="120" cy="76" rx="99" ry="68" fill="url(#haze)"/>
+    <g stroke="#eedab0" stroke-width=".5" opacity=".22">
+      <path d="m120 119-82-45m82 45-66-72m66 72L86 24m34 95V13m0 106 34-95m-34 95 66-72m-66 72 82-45"/>
+      <path d="M44 109a83 83 0 0 1 152 0" stroke-dasharray="1 6"/>
+    </g>
+    <g fill="url(#shade)" stroke="url(#light)" stroke-width=".95">
+      <path d="M120 121C95 99 91 56 120 17c29 39 25 82 0 104Z"/>
+      <path d="M120 121C85 111 62 80 66 37c34 20 56 48 54 84Z"/>
+      <path d="M120 121c35-10 58-41 54-84-34 20-56 48-54 84Z"/>
+      <path d="M120 121C80 124 51 106 38 74c36 3 66 19 82 47Z" opacity=".8"/>
+      <path d="M120 121c40 3 69-15 82-47-36 3-66 19-82 47Z" opacity=".8"/>
+    </g>
+    <g stroke="#eedab0" stroke-width=".6" opacity=".55">
+      <path d="M120 29v89M74 49l45 70m47-70-45 70M48 80l69 39m75-39-69 39"/>
+      <path d="m120 51 10-10m-10 23 16-15m-16 28 20-16m-20 30 20-15m-20 30 18-14" opacity=".55"/>
+    </g>
+    <path d="M113 128h14m-9 4h4" stroke="#eedab0" stroke-width=".8" opacity=".7"/>
+    <circle cx="120" cy="8" r="1.4" fill="#eedab0" opacity=".8"/>
+    <path d="M42 40v7m-3.5-3.5h7M198 42v7m-3.5-3.5h7" stroke="#eedab0" stroke-width=".65" opacity=".5"/>
+</svg>

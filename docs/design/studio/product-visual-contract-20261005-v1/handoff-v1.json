@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "status": "CONTRACT_READY_FOR_ROOT_REVIEW",
+  "implemented": false,
+  "contract": {
+    "path": "design/product-visual-contract-20261005-v1/contract-draft-v1.md",
+    "sha256": "7960ff21d75cea8d3509ce46dc83fab16aa7ec50b1f6c5d8c6b6ac0f536d908b",
+    "bytes": 26176
+  },
+  "codeEvidence": {
+    "path": "design/product-visual-contract-20261005-v1/code-evidence-v1.json",
+    "sha256": "e7a4be5bf2daab4283e449db70ea3575a3ec2355b122dc283631cbe8cac2597b",
+    "bytes": 20410
+  },
+  "gapTable": {
+    "path": "design/product-visual-contract-20261005-v1/gap-table-v1.json",
+    "sha256": "845f1fadb3d6383c046b3702fdfb7a6581ead1d224d8e519e1dde79edf48973b",
+    "bytes": 7277
+  },
+  "budgetModel": {
+    "path": "design/product-visual-contract-20261005-v1/budget-model-v1.json",
+    "sha256": "2201a161b793b9224735414d164ef7755dd3f954eb4543776815919475d4a14f",
+    "bytes": 2396
+  },
+  "productionSourceWrites": 0,
+  "routesRegistered": 0,
+  "migrationsCreated": 0,
+  "realProviderCalls": 0,
+  "serviceOperations": 0,
+  "decision": "Review fixed single-product source/plan/review/package boundary plus controlled Canvas render prerequisite before implementation.",
+  "otherCompletedHandoff": {
+    "path": "evidence/creative-contrast-test-20261005-v1/handoff-v1.json",
+    "sha256": "98b07c25dcf4010aa4c7b80d431b987ac7a91aae93d5ddd1b79c3aabc437b6db",
+    "bytes": 2565
+  }
+}

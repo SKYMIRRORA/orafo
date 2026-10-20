@@ -1,0 +1,16 @@
+Use case: ui-mockup
+Asset type: desktop product UI mockup for ORAFO existing Film subtitle editor. This is a DESIGN EXAMPLE ONLY, not an actual product screenshot.
+Create one polished professional Chinese desktop interface, approximately 1440x1100. Existing aesthetic: near-black charcoal #101719 background, quiet thin gray panel borders, warm-white readable Chinese typography, restrained mint #56dfd0 focus/primary actions, amber for incomplete fields. Flat utilitarian studio editor, generous spacing, no decorative image thumbnails, no gradients/glow/glass, no huge branding.
+Keep the existing simple Film workspace layout: compact top bar "继续制作短片 / 字幕核对", small outlined amber badge "设计示例"; main 72% left editing column, 28% right inspector.
+Main title "对照声音，手动分句". Subtext "原转录保留。拆分或合并后，请重新填写时间并逐句核对。"
+Native-style audio player at top, label "当前声音原件 · 20.00 秒（示例）", play button, scrubber, volume.
+Collapsed reference panel "查看原转录 · 修订 1 · 1 段" with visible text snippet "雨停后，他推开了门。街角的灯还亮着。她把旧钟交给他。他们一起走向车站。". Below small mint status "本机草稿已保存 · 尚未提交".
+Toolbar: outline buttons "撤销上次编辑" and "恢复已保存的转录". No global adopt button.
+Show three clean stacked editable sentence cards and partial fourth continuing naturally below. Each numbered card has text textarea, a small inline pair of buttons "在光标处拆句" and "与下一句合并", two equally sized labeled number input boxes "原件开始（秒）" and "原件结束（秒）", and unchecked checkbox "我已对照声音核对本句文字与时间".
+Card 01 textarea "雨停后，他推开了门。" time inputs 0.000 and 3.040, unchecked.
+Card 02 selected mint border, textarea "街角的灯还亮着。" with a visible text caret between two words; start/end blank with placeholders "请填写", subtle amber inline message "拆分后的时间尚未填写"; checkbox unchecked and visibly disabled until complete.
+Card 03 textarea "她把旧钟交给他。" times 10.000 and 12.880, unchecked.
+Partial card04 textarea "他们一起走向车站。" below fold; never imply last row hidden by sticky UI.
+Right inspector title "本次分句". Data rows "原转录 1 段", "本地编辑 4 句", "时间基准 原件完整时长". Quiet notice "时间由你填写，不会按文字长度自动分配。" Second note "拆句和合并仅修改本机草稿；保存前不会生成字幕。". Primary action rendered disabled with readable explanation: "核对并保存分句", underneath "还有时间未填写，且尚未逐句确认". Secondary outline "查询原转录与字幕"; text link "返回声画预演".
+Bottom unobtrusive note "输入时间为设计中的手填示例；真实范围以当前原件为准。"
+All controls look actionable only where appropriate, target sizes >=44 px conceptually. Clear visible distinction between local draft and submitted result. No auto alignment, no checked confirmations, no auto-generated timing, no fabricated waveform accuracy, no server-success banners. Exact Chinese text legible. Do not invent capabilities.

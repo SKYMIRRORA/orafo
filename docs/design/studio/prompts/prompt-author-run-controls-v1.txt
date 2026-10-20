@@ -1,0 +1,14 @@
+Use case: ui-mockup. One ORAFO Prompt-to-Run confirmation CONTROL BOARD, two independent panels on an opaque white landscape1440×1100 canvas. Left is desktop620px-wide confirmation, right is a tall390px mobile modal shown full length. Match existing ORAFO white/lightgray, navy, darkteal buttons, understated borders, mature document editor. Chinese readable16px, generous spacing. Label outside panels “使用发布版制作 · 桌面与390控件”. This is a companion to alreadyapproved Prompt authorworkbench, not a new dashboard.
+
+Both panels show same core reviewed facts:
+Title “使用这份预览制作候选”.
+Context “人物定妆图 · 发布 v3” and neutral badge “预览已编译，尚未制作”.
+Actual-style fieldset “版本选择”: radio1 “固定发布 v3” selected; radio2 “新任务默认（当前 v2）” unselected. Explain “选择默认后需重新编译 v2；不会用 v3 的预览直接发送。” Radio changing versions does NOT submit.
+Read-only rows “项目与方案：雾岛短片 · 主方案”, “目标：林岚人物对象”, “能力：image-01 · 人物参考”, “原件：固定 Take v2”, “输出：1张候选图 · 1536×1024”. Values clearlydesignexamples, actualsource only.
+Compact folded “查看完整消息与来源” which opens immutablepreview, neverplaceholdercontent.
+Budgetline “本次最多1次生成；执行期限15分钟” explicitly actualserverbudget, no fake price and no time-to-completion promise.
+Informational paragraph “会调用已配置的模型。结果需要人工比较，不会自动采用、替换原图或修改已有制作。” One unchecked real permission checkbox? DO NOT add checkbox, explicit primarybutton is authorization.
+Buttons “返回预览” outlined and “制作1张候选” dark teal. Atmobile eachfulltext fits44px min and actionswraporstack. Not publishing.
+Below right mobile modal draw a SEPARATE clean mini-state card (not merged with readyconfirmation) heading “提交回执未确认” amber. Text “本机已发出原请求；尚未确认服务器接收。保留原RunID与整份输入。” Only activebutton “只读查询原运行”, disabledgray “再次制作”; text “404仍保留原身份，不重新POST”。 A returned confirmedRun may open only exactRunID.
+
+No fakeprogress, nofees, no providerqualityguarantee, no decorative photos or filmstrip, no arbitrary500characterlimit. Footer “设计示意。身份、版本、预算与来源必须来自实际冻结快照。”

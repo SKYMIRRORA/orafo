@@ -1,0 +1,239 @@
+import { useEffect, useState } from "react";
+import { api } from "./http";
+
+export type MediaKind = "image" | "video" | "audio";
+
+export type CatalogModel = {
+  id: string;
+  modality: MediaKind;
+  name: string;
+  summary: string;
+  wait: string;
+  capability?: string;
+  ready: boolean;
+  configuredModel?: string;
+  recordedOn: string;
+};
+
+export type MediaComposeRequest = {
+  modality: MediaKind;
+  text: string;
+  modelId: string;
+  modelName: string;
+  ready: boolean;
+  capability?: string;
+  configuredModel?: string;
+  cardId?: string;
+  canFocus?: boolean;
+  /** Speech is the wired voice. Music models leave this false. */
+  audio?: { language: "Chinese" | "English"; speech: boolean; model?: string; sampleRate?: number; format?: string };
+};
+
+export const MODEL_CATALOG_RECORDED_ON = "2026-10-18";
+
+export const STUDIO_LIMIT: Record<MediaKind, number> = { image: 2000, video: 2000, audio: 600 };
+
+export const IMAGE_INTENTS = [
+  { id: "texture", label: "质感", text: "加强材质和表面细节，保持主体不变。" },
+  { id: "wide", label: "全景", text: "改成更完整的全景，主体仍留在画面里。" },
+  { id: "angles", label: "多角度", text: "给出同一主体的几个清晰角度。" },
+  { id: "light", label: "打光", text: "调整光线方向和明暗，不改主体。" },
+  { id: "grid", label: "九宫格", text: "排成九宫格，每格是同一主体的一种变化。" },
+] as const;
+
+export const VIDEO_INTENTS = [
+  { id: "cut", label: "剪辑", text: "按这一段的动作重新组织镜头。" },
+  { id: "hd", label: "高清", text: "在现有画面上提高清晰度。" },
+] as const;
+
+const FALLBACK: CatalogModel[] = [
+  ["seedance-2.5", "video", "Seedance 2.5", "全能参考，音画同步最长约 30 秒", "2min"],
+  ["seedance-2.5-sample", "video", "Seedance 2.5 样片", "样片模式", "1min"],
+  ["seedance-2.0", "video", "Seedance 2.0", "音画同步最长约 15 秒", "2min"],
+  ["wan-3.0", "video", "Wan 3.0", "视频生成", "3min"],
+  ["wan-3.0-prime", "video", "Wan 3.0 Prime", "视频生成", "1min"],
+  ["vidu-q4", "video", "Vidu Q4 Preview", "预览通道", "3min"],
+  ["minimax-h3", "video", "Minimax H3", "当前视频通道", "2min"],
+  ["minimax-h3-max", "video", "Minimax H3 Max", "更长的动作和 480P", "2min"],
+  ["lib-image-2.5-pro", "image", "Lib Image 2.5 Pro", "精准生成与编辑，复杂指令稳定还原", "30s"],
+  ["lib-image-2.5-fast", "image", "Lib Image 2.5 Fast", "更快的出图", "20s"],
+  ["lib-image", "image", "Lib Image", "通用出图", "60s"],
+  ["general-image-pro", "image", "General Image Pro", "通用出图", "50s"],
+  ["general-image-v2.1", "image", "General Image V2.1", "通用出图", "25s"],
+  ["general-image-v2", "image", "General Image V2", "通用出图", "25s"],
+  ["seedream-5.0-pro", "image", "Seedream 5.0 Pro", "参考图与局部编辑", "20s"],
+  ["image-01", "image", "image-01", "当前文字出图", ""],
+  ["image-01-live", "image", "image-01-live", "MiniMax 参考图生图", "20s"],
+  ["qwen-image-3.0-pro", "image", "千问图像 3.0 Pro", "文字出图和最多 3 张参考图", "40s"],
+  ["qwen-image-3.0", "image", "千问图像 3.0", "更快的文字出图和参考图", "25s"],
+  ["qwen-image-2.1", "image", "千问图像 2.1 Turbo 本机", "这台电脑上的文生图和图生图，长边 1024", "1min"],
+  ["seed-audio-1.0", "audio", "Seed Audio 1.0", "多模态音频生成，支持人声、音效、音乐一体化创作", ""],
+  ["minimax-speech-2.8-hd", "audio", "Minimax-speech-2.8-hd", "语音", ""],
+  ["minimax-speech-2.8-turbo", "audio", "Minimax-speech-2.8-turbo", "语音", ""],
+  ["eleven-v3", "audio", "Eleven V3", "语音", ""],
+  ["eleven-music-v3", "audio", "Eleven Music V3", "音乐", ""],
+  ["mureka-v8", "audio", "Mureka V8", "音乐", ""],
+  ["qwen3-tts", "audio", "千问配音", "当前配音", ""],
+].map(([id, modality, name, summary, wait]) => ({ id, modality: modality as MediaKind, name, summary, wait, ready: false, recordedOn: MODEL_CATALOG_RECORDED_ON }));
+
+export function fallbackCatalog() {
+  return FALLBACK.map(item => ({ ...item }));
+}
+
+// Fallback only. The managed list is the server catalog: a metadata row stays
+// on the menu, and ready follows a live channel ability.
+const WIRED: Record<string, { capability: string; models: string[] }[]> = {
+  "image-01": [{ capability: "image.generate", models: ["image-01"] }],
+  "image-01-live": [{ capability: "image.live", models: ["image-01-live"] }],
+  "qwen-image-3.0-pro": [{ capability: "image.qwen-pro", models: ["qwen-image-3.0-pro"] }],
+  "qwen-image-3.0": [{ capability: "image.qwen", models: ["qwen-image-3.0"] }],
+  "qwen-image-2.1": [{ capability: "image.local", models: ["qwen-image-2.1"] }],
+  "minimax-h3": [{ capability: "video.generate", models: ["MiniMax-H3"] }],
+  "minimax-h3-max": [{ capability: "video.generate", models: ["MiniMax-H3-Max"] }],
+  "wan-3.0": [{ capability: "video.generate", models: ["wan3.0-video"] }],
+  "wan-3.0-prime": [{ capability: "video.generate", models: ["wan3.0-video-prime"] }],
+  "seedance-2.5": [{ capability: "video.generate", models: ["doubao-seedance-2-5-260628"] }],
+  "seedance-2.0": [{ capability: "video.generate", models: ["doubao-seedance-2-0-260128"] }],
+  "vidu-q4": [{ capability: "video.generate", models: ["viduq4-preview"] }],
+  "seedream-5.0-pro": [{ capability: "image.multireference", models: ["doubao-seedream-5-0-pro-260628"] }, { capability: "image.edit", models: ["doubao-seedream-5-0-pro-260628"] }],
+  "qwen3-tts": [{ capability: "audio.tts", models: ["qwen3-tts-flash"] }],
+  "seed-audio-1.0": [{ capability: "audio.seed", models: ["seed-audio-1.0"] }],
+  "minimax-speech-2.8-hd": [{ capability: "audio.minimax-hd", models: ["speech-2.8-hd"] }],
+  "minimax-speech-2.8-turbo": [{ capability: "audio.minimax-turbo", models: ["speech-2.8-turbo"] }],
+  "eleven-v3": [{ capability: "audio.eleven", models: ["eleven_v3"] }],
+  "eleven-music-v3": [{ capability: "audio.eleven-music", models: ["music_v2_5"] }],
+  "mureka-v8": [{ capability: "audio.mureka", models: ["mureka-8"] }],
+};
+
+export function applyCatalog(remote: CatalogModel[] | undefined | null, capabilities?: { id?: string; model?: string; available?: boolean }[]): CatalogModel[] {
+  const list = (remote ?? []).filter(item => item?.id && (item.modality === "image" || item.modality === "video" || item.modality === "audio"));
+  const base = (list.length ? list : fallbackCatalog()).map(item => ({ ...item, summary: item.summary ?? "", wait: item.wait ?? "", ready: !!item.ready, recordedOn: item.recordedOn || MODEL_CATALOG_RECORDED_ON }));
+  if (base.some(item => item.ready) || !capabilities?.length) return base;
+  const next = base.map(item => {
+    for (const check of WIRED[item.id] ?? []) {
+      const capability = capabilities.find(entry => entry.id === check.capability && entry.available && entry.model && check.models.includes(entry.model));
+      if (capability?.id && capability.model) return { ...item, ready: true, capability: capability.id, configuredModel: capability.model };
+    }
+    return item;
+  });
+  for (const extra of [
+    { modality: "image" as const, capability: "image.generate", id: "configured-image", summary: "当前已接入的出图模型" },
+    { modality: "video" as const, capability: "video.generate", id: "configured-video", summary: "当前已接入的视频模型" },
+    { modality: "audio" as const, capability: "audio.tts", id: "configured-audio", summary: "当前已接入的配音模型" },
+  ]) {
+    const capability = capabilities.find(entry => entry.id === extra.capability && entry.available && entry.model);
+    if (!capability?.model || next.some(item => item.ready && item.capability === extra.capability && item.configuredModel === capability.model)) continue;
+    const row: CatalogModel = { id: extra.id, modality: extra.modality, name: capability.model, summary: extra.summary, wait: "", ready: true, capability: extra.capability, configuredModel: capability.model, recordedOn: MODEL_CATALOG_RECORDED_ON };
+    let last = -1;
+    next.forEach((item, index) => { if (item.modality === extra.modality) last = index; });
+    next.splice(last + 1, 0, row);
+  }
+  return next;
+}
+
+export const AUDIO_CARD_IDS = ["seed-audio-1.0", "minimax-speech-2.8-hd", "minimax-speech-2.8-turbo", "eleven-v3", "eleven-music-v3", "mureka-v8"] as const;
+
+const AUDIO_CARD_SUMMARY: Record<string, string> = {
+  "seed-audio-1.0": "多模态音频生成，支持人声、音效、音乐一体化创作",
+};
+
+/** The six names on an audio card. Wired speech stays on the shot line, not in this menu. */
+export function audioCardModels(models: CatalogModel[]) {
+  const fallback = new Map(fallbackCatalog().filter(item => item.modality === "audio").map(item => [item.id, item]));
+  const live = new Map(models.filter(item => item.modality === "audio").map(item => [item.id, item]));
+  return AUDIO_CARD_IDS.flatMap(id => {
+    const item = live.get(id) ?? fallback.get(id);
+    if (!item) return [];
+    const summary = AUDIO_CARD_SUMMARY[id] ?? item.summary;
+    return [summary === item.summary ? item : { ...item, summary }];
+  });
+}
+
+export function pickModel(models: CatalogModel[], modality: MediaKind, selectedId?: string) {
+  const list = models.filter(item => item.modality === modality);
+  return list.find(item => item.id === selectedId) ?? list.find(item => item.ready) ?? list[0];
+}
+
+export function toggleIntent(draft: string, text: string, on: boolean, limit: number) {
+  const rows = draft.split("\n");
+  const has = rows.some(row => row.trim() === text);
+  let next = draft;
+  if (on && !has) next = draft.trim() ? `${text}\n${draft.trim()}` : text;
+  else if (!on && has) next = rows.filter(row => row.trim() !== text).join("\n").trim();
+  return Array.from(next).slice(0, limit).join("");
+}
+
+export function activeIntents(draft: string, intents: readonly { id: string; text: string }[]) {
+  const rows = draft.split("\n").map(row => row.trim());
+  return intents.filter(item => rows.includes(item.text)).map(item => item.id);
+}
+
+export function studioHint(model: CatalogModel | undefined) {
+  if (!model) return "";
+  if (!model.ready) return "这个模型已记录，生成通道还没接上。发送只会留下这句话。";
+  if (model.capability === "image.generate" || model.capability === "image.qwen" || model.capability === "image.qwen-pro") return "发送后按这句话出图。有参考图时一并带上。";
+  if (model.capability === "image.live") return "发送后按这句话和一张参考图出图。";
+  if (model.capability === "image.local") return "发送后用这台电脑上的千问图像 2.1 Turbo 出图。有参考图时按图生图。";
+  if (model.capability === "image.multireference" || model.capability === "image.edit") return "发送后写入描述。参考图和局部编辑走这条通道。";
+  if (model.capability === "video.generate") return "发送后用已接入的视频模型做这一段。";
+  if (model.capability === "audio.tts") return "发送后用千问配音读这句台词。";
+  if (model.capability?.startsWith("audio.")) return "发送后用已接入的这个音频模型。没有公开单价时不会发出。";
+  return "这个模型已记录。";
+}
+
+export type ModelDesk = {
+  vendors: { id: string; name: string; count: number }[];
+  models: ManagedModel[];
+  missing: string[];
+};
+
+export type ManagedModel = CatalogModel & {
+  vendor: string;
+  tags: string;
+  nameRule: number;
+  status: number;
+  syncOfficial: number;
+  endpoints: string[];
+  upstream?: string;
+  boundChannels: { name: string; type: string }[];
+  missing: boolean;
+};
+
+export function readyUpstream(models: CatalogModel[], id?: string) {
+  return models.find(item => item.id === id && item.ready && item.configuredModel)?.configuredModel;
+}
+
+export function deskSections(desk: ModelDesk) {
+  return desk.vendors.map(vendor => ({ ...vendor, models: desk.models.filter(model => model.vendor === vendor.id && !model.missing) })).filter(section => section.models.length > 0);
+}
+
+export function useModelCatalog() {
+  const [models, setModels] = useState<CatalogModel[]>([]);
+  useEffect(() => {
+    let alive = true;
+    void loadModelCatalog().then(list => { if (alive) setModels(list); });
+    return () => { alive = false; };
+  }, []);
+  return models;
+}
+
+let capabilitiesRequest: Promise<{ models?: CatalogModel[]; capabilities?: { id?: string; model?: string; available?: boolean }[]; modelDesk?: ModelDesk }> | null = null;
+
+export function loadCapabilitiesPayload() {
+  capabilitiesRequest ??= api.request<{ models?: CatalogModel[]; capabilities?: { id?: string; model?: string; available?: boolean }[]; modelDesk?: ModelDesk }>("GET", "/runtime/capabilities").then(body => body ?? {}, () => ({}));
+  return capabilitiesRequest;
+}
+
+export function loadModelCatalog() {
+  return loadCapabilitiesPayload().then(body => applyCatalog(body.models, body.capabilities));
+}
+
+export function useModelDesk() {
+  const [desk, setDesk] = useState<ModelDesk | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void loadCapabilitiesPayload().then(body => { if (alive) setDesk(body.modelDesk ?? null); });
+    return () => { alive = false; };
+  }, []);
+  return desk;
+}

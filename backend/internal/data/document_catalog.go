@@ -1,0 +1,191 @@
+package data
+
+import "strings"
+
+const (
+	planeDocument  = "document"
+	planeHistory   = "history"
+	planeRuntime   = "runtime"
+	planeAccount   = "account"
+	planeCommunity = "community"
+	planePersonal  = "personal"
+	planeKnowledge = "knowledge"
+	planeSandbox   = "sandbox"
+	planeSystem    = "system"
+)
+
+// explicitPlanes holds tables whose name does not already say which plane
+// they belong to. Prefixed families are classified by automaticPlane.
+var explicitPlanes = map[string]string{
+	"access_tokens":                    planeAccount,
+	"asset_metadata":                   planeDocument,
+	"asset_use_record_events":          planeHistory,
+	"asset_use_records":                planeHistory,
+	"assets":                           planeDocument,
+	"board_items":                      planeDocument,
+	"boards":                           planeDocument,
+	"branch_identities":                planeHistory,
+	"branches":                         planeDocument,
+	"brand_kit_revisions":              planeDocument,
+	"brand_kits":                       planeDocument,
+	"brief_revisions":                  planeHistory,
+	"briefs":                           planeDocument,
+	"captions":                         planeDocument,
+	"checkpoints":                      planeDocument,
+	"clips":                            planeDocument,
+	"collection_asset_member_versions": planeHistory,
+	"commands":                         planeHistory,
+	"constraints":                      planeDocument,
+	"creative_collections":             planeDocument,
+	"creative_entities":                planeDocument,
+	"delivery_drafts":                  planeDocument,
+	"delivery_packages":                planeHistory,
+	"delivery_revisions":               planeHistory,
+	"delivery_use_decisions":           planeHistory,
+	"domain_events":                    planeHistory,
+	"entity_detail_decisions":          planeDocument,
+	"entity_detail_documents":          planeDocument,
+	"entity_detail_versions":           planeDocument,
+	"entity_revisions":                 planeHistory,
+	"media_exports":                    planeHistory,
+	"memberships":                      planeAccount,
+	"platform_message_reads":           planeAccount,
+	"platform_messages":                planeAccount,
+	"outbox":                           planeHistory,
+	"paper_edits":                      planeDocument,
+	"project_brand_kit_pins":           planeDocument,
+	"project_imports":                  planeHistory,
+	"project_lifecycle_events":         planeHistory,
+	"projects":                         planeDocument,
+	"pronunciation_dictionaries":       planeDocument,
+	"reference_bindings":               planeDocument,
+	"relations":                        planeDocument,
+	"requirement_changes":              planeHistory,
+	"review_comments":                  planeDocument,
+	"review_decisions":                 planeHistory,
+	"review_rounds":                    planeDocument,
+	"reviewer_requirements":            planeHistory,
+	"script_documents":                 planeDocument,
+	"script_revisions":                 planeHistory,
+	"speech_documents":                 planeDocument,
+	"speech_revisions":                 planeHistory,
+	"takes":                            planeDocument,
+	"timelines":                        planeDocument,
+	"tracks":                           planeDocument,
+	"transcript_revisions":             planeHistory,
+	"transcripts":                      planeDocument,
+	"users":                            planeAccount,
+	"workspace_audit":                  planeAccount,
+	"workspace_invitations":            planeAccount,
+	"workspaces":                       planeAccount,
+}
+
+type snapshotTable struct {
+	Name        string
+	ProjectWide bool
+}
+
+// snapshotDocumentTables is the live editor read, in the order the snapshot
+// has always returned. Project-wide rows are shared by every branch.
+var snapshotDocumentTables = []snapshotTable{
+	{"project_brand_kit_pins", false},
+	{"creative_entities", false},
+	{"board_items", false},
+	{"relations", false},
+	{"reference_bindings", false},
+	{"paper_edits", false},
+	{"transcripts", false},
+	{"script_documents", false},
+	{"assets", true},
+	{"takes", false},
+	{"tracks", false},
+	{"clips", false},
+	{"captions", false},
+	{"review_comments", false},
+	{"checkpoints", false},
+	{"constraints", false},
+	{"review_rounds", false},
+	{"asset_metadata", true},
+	{"brand_kits", false},
+	{"brand_kit_revisions", false},
+	{"speech_documents", false},
+	{"pronunciation_dictionaries", false},
+	{"creative_collections", false},
+	{"entity_detail_documents", false},
+	{"entity_detail_versions", false},
+	{"entity_detail_decisions", false},
+}
+
+// snapshotSingletons are read as the one current row, not as a detail list.
+var snapshotSingletons = []string{"briefs", "timelines"}
+
+// documentOutsideSnapshot explains document tables that are not detail rows.
+// Changing this list is a product decision: import and branch copy follow it.
+var documentOutsideSnapshot = map[string]string{
+	"projects":        "项目头写在快照的 project 字段",
+	"branches":        "打开的分支由请求决定，不作为明细列表",
+	"boards":          "画板随分支复制；快照用项目上的 boardId 和画板条目",
+	"delivery_drafts": "未冻结的交付草稿不进工程快照，也不随分支复制",
+}
+
+// documentNotCopied explains document tables a new branch does not duplicate.
+var documentNotCopied = map[string]string{
+	"projects":            "项目只有一行",
+	"branches":            "新分支是新的头，不复制旧头",
+	"assets":              "素材按项目共享",
+	"asset_metadata":      "素材说明跟着项目里的素材",
+	"review_comments":     "意见留在提出它的分支",
+	"review_rounds":       "审核轮次留在原分支",
+	"checkpoints":         "检查点留在原分支",
+	"brand_kits":          "品牌母版留在原分支，新分支只复制引用钉",
+	"brand_kit_revisions": "品牌版本留在母版所在的分支",
+	"delivery_drafts":     "未冻结交付草稿不带进新分支",
+}
+
+func tablePlane(name string) (string, bool) {
+	if plane, ok := explicitPlanes[name]; ok {
+		return plane, true
+	}
+	if plane, ok := automaticPlane(name); ok {
+		return plane, true
+	}
+	return "", false
+}
+
+func automaticPlane(name string) (string, bool) {
+	switch {
+	case strings.HasPrefix(name, "council_"):
+		return planeRuntime, true
+	case strings.HasPrefix(name, "community_"), name == "source_publication_generations":
+		return planeCommunity, true
+	case strings.HasPrefix(name, "personal_"):
+		return planePersonal, true
+	case strings.HasPrefix(name, "knowledge_"):
+		return planeKnowledge, true
+	case strings.HasPrefix(name, "sandbox_"):
+		return planeSandbox, true
+	case strings.HasPrefix(name, "billing_"), strings.HasPrefix(name, "auth_"):
+		return planeAccount, true
+	case name == "schema_migrations":
+		return planeSystem, true
+	case strings.HasPrefix(name, "runtime_"):
+		return planeRuntime, true
+	}
+	for _, prefix := range []string{
+		"character_method_", "comic_method_", "interview_method_", "long_video_method_",
+		"narration_method_", "product_visual_", "reference_video_", "research_method_",
+		"series_adaptation_", "story_method_", "skill_invocation_", "production_",
+		"render_plan_", "creative_decision_", "edit_lease", "edit_takeover",
+		"upload_", "import_batch", "asset_organization", "text_revision_",
+		"audio_delivery_", "clip_replacement_",
+	} {
+		if strings.HasPrefix(name, prefix) {
+			return planeRuntime, true
+		}
+	}
+	switch name {
+	case "transcription_jobs", "provider_usage":
+		return planeRuntime, true
+	}
+	return "", false
+}

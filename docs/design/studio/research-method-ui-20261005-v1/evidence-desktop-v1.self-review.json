@@ -1,0 +1,17 @@
+{
+  "image": {
+    "path": "evidence-desktop-v1.original.png",
+    "sha256": "995719dafe43e273ca57cb18677f4a3a8e44cb5cfa9f177b773b538581dea89f"
+  },
+  "generator": "builtin image_gen",
+  "actuallyViewed": true,
+  "status": "ready-for-root",
+  "notes": [
+    "Original app shell only.",
+    "Generated names, dates and claim IDs are examples.",
+    "Distinguish proposed conflict from authenticated saved human review.",
+    "Confirmation is initially empty and binds current claim/source digests.",
+    "No external fact verification is claimed."
+  ],
+  "rootApproval": false
+}

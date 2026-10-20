@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "orafo.narration-caption",
+  "version": "1.0.0",
+  "title": "旁白与字幕",
+  "status": "published",
+  "description": "固定文稿或实际音轨，逐句配音与对齐，经人工试听后交付真实音频与字幕包。",
+  "whenToUse": [
+    "将完整文稿制作为逐句可修改的旁白与字幕。",
+    "固定音视频中的明确音轨范围，校正转录并保留原声或明确配音。"
+  ],
+  "whenNotToUse": [
+    "要求自动克隆声音、翻译或完成视频成片。",
+    "无法访问固定原件或未知请求尚未核对。",
+    "超过120句或单次固定原音轨超过500秒，不会截断。"
+  ],
+  "requiredCapabilities": [
+    "audio.tts",
+    "audio.asr"
+  ],
+  "outputKind": "audio-subtitle",
+  "maxSentences": 120,
+  "maxSourceMilliseconds": 500000,
+  "stages": [
+    {
+      "id": "source",
+      "title": "原文与说话人",
+      "output": "confirmed-source-sentences",
+      "dependsOn": [],
+      "requiresReview": true
+    },
+    {
+      "id": "reading",
+      "title": "读音与声音",
+      "output": "confirmed-reading-and-voices",
+      "dependsOn": [
+        "source"
+      ],
+      "requiresReview": true
+    },
+    {
+      "id": "audition",
+      "title": "逐句试听",
+      "output": "selected-sentence-audio",
+      "dependsOn": [
+        "reading"
+      ],
+      "requiresReview": true
+    },
+    {
+      "id": "alignment-mix",
+      "title": "字幕与混音",
+      "output": "confirmed-alignment-and-mix",
+      "dependsOn": [
+        "audition"
+      ],
+      "requiresReview": true
+    },
+    {
+      "id": "package",
+      "title": "固定结果包",
+      "output": "fixed-audio-subtitle-package",
+      "dependsOn": [
+        "alignment-mix"
+      ],
+      "requiresReview": true
+    }
+  ],
+  "inputSchema": "schemas/input-v1.json",
+  "outputSchema": "schemas/output-v1.json",
+  "actionSchema": "schemas/action-v1.json"
+}

@@ -1,0 +1,57 @@
+{
+  "rootApproved": [
+    {
+      "name": "input-desktop-v1",
+      "sha256": "625974e674057ffa622944cadc22cb5bc6ca0e96e6ea45ec50b5546de1bdb292"
+    },
+    {
+      "name": "input-mobile-v2",
+      "sha256": "872755bf22c72d17e06c4f667b5d14de0b8e1838de746f1c8fbef8ec2e9a2fab"
+    },
+    {
+      "name": "source-dialogs-v1",
+      "sha256": "02258885b8f8e7d40b89af4ae86d0a6bcc58430d675daaa1389eb021924742dc"
+    },
+    {
+      "name": "evidence-desktop-v1",
+      "sha256": "995719dafe43e273ca57cb18677f4a3a8e44cb5cfa9f177b773b538581dea89f"
+    },
+    {
+      "name": "input-review-recovery-v2",
+      "sha256": "ca8087b78acb1a16b746b251646c91063b0f8032a098d9d9c29b751e4a4e85bf"
+    },
+    {
+      "name": "outline-desktop-v2",
+      "sha256": "5cbb2569455fe37e41063415d7aac080b2ad7c90dd560f33855c2c209844af39"
+    },
+    {
+      "name": "draft-desktop-v1",
+      "sha256": "20ba1d97c2f565245385afb95f0ac864a8a937ef5647a5cc36c09eb27bbdc0e1"
+    },
+    {
+      "name": "check-translate-desktop-v2",
+      "sha256": "ed26a75865e0bb6c66ae24e025244e9b3f25621124772b08dcbeb7d563df02e6"
+    },
+    {
+      "name": "package-desktop-mobile-v1",
+      "sha256": "c72259f75cd0aa484ce401320b04a4fb325f6d92d7f769b6f1c55f02f1a26e44"
+    },
+    {
+      "name": "shot-controls-v2",
+      "sha256": "419758d9244b662878a409d7f0578c1c0a2443570eb7420976e8fcae887508fa"
+    },
+    {
+      "name": "refresh-import-controls-v1",
+      "sha256": "a306f156dfa39b27490a1c282bb8bf8ccbdb9313924bfab6408358fb6d4775f7"
+    }
+  ],
+  "rootRecords": [
+    "root-review-v1.json",
+    "root-review-v2.json",
+    "root-review-v3.json",
+    "root-review-v4.json",
+    "root-review-v5.json"
+  ],
+  "frontendImplemented": false,
+  "pendingRoot": []
+}

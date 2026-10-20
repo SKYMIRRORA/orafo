@@ -1,0 +1,318 @@
+package harness
+
+import (
+	"context"
+	"errors"
+	"github.com/go-chi/chi/v5"
+	"github.com/jackc/pgx/v5"
+	"io"
+	"net/http"
+	"orafo/internal/domain"
+	"orafo/internal/gateway"
+	"strings"
+)
+
+func (s *Service) personalIdentity(r *http.Request) (Scope, error) {
+	workspace, actor, e := s.identity(r)
+	return Scope{WorkspaceID: workspace, ActorID: actor}, e
+}
+
+func decodePersonalJSON(w http.ResponseWriter, r *http.Request, dst any, required []string) error {
+	raw, e := io.ReadAll(http.MaxBytesReader(w, r.Body, 64<<10))
+	if e != nil {
+		return personalError("PERSONAL_INPUT_INVALID", "个人请求超出读取范围")
+	}
+	if e = domain.StrictFilmJSON(raw, dst, required); e != nil {
+		return personalError("PERSONAL_INPUT_INVALID", "个人请求必须是完整单一JSON对象，不能含重复或未知字段")
+	}
+	return nil
+}
+func (s *Service) personalChildAccess(r *http.Request, run Run) error {
+	if run.PersonalImageProposalID == "" {
+		return nil
+	}
+	current, actor, e := s.identity(r)
+	if e != nil {
+		return e
+	}
+	if current != run.Scope.WorkspaceID || actor != run.Scope.ActorID {
+		return pgx.ErrNoRows
+	}
+	return nil
+}
+func (s *Service) personalRoutes(router chi.Router) {
+	router.Get("/personal/conversations", func(w http.ResponseWriter, r *http.Request) {
+		scope, e := s.personalIdentity(r)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		items, e := s.Repo.PersonalConversations(r.Context(), scope)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		writeJSON(w, 200, map[string]any{"conversations": items})
+	})
+	router.Post("/personal/conversations", func(w http.ResponseWriter, r *http.Request) {
+		scope, e := s.personalIdentity(r)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		var in struct {
+			ID    string `json:"id"`
+			Title string `json:"title,omitempty"`
+		}
+		if e = decodePersonalJSON(w, r, &in, []string{"id"}); e != nil {
+			writeError(w, e)
+			return
+		}
+		if in.Title == "" {
+			in.Title = "新对话"
+		}
+		conversation, created, e := s.Repo.CreatePersonalConversation(r.Context(), scope, in.ID, in.Title)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		status := 200
+		if created {
+			status = 201
+		}
+		writeJSON(w, status, map[string]any{"conversation": conversation})
+	})
+	router.Get("/personal/conversations/{conversationID}", func(w http.ResponseWriter, r *http.Request) {
+		scope, e := s.personalIdentity(r)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		id := chi.URLParam(r, "conversationID")
+		conversation, e := s.Repo.PersonalConversation(r.Context(), scope, id)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		turns, e := s.Repo.PersonalTurns(r.Context(), scope, id)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		writeJSON(w, 200, map[string]any{"conversation": conversation, "turns": turns})
+	})
+	router.Post("/personal/conversations/{conversationID}/messages", func(w http.ResponseWriter, r *http.Request) {
+		scope, e := s.personalIdentity(r)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		var in PersonalMessageRequest
+		if e = decodePersonalJSON(w, r, &in, []string{"id", "runId", "text"}); e != nil {
+			writeError(w, e)
+			return
+		}
+		run, _, e := s.Repo.CreatePersonalTurn(r.Context(), scope, chi.URLParam(r, "conversationID"), in)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		turn := PersonalTurn{ID: in.ID, Text: run.Goal, Run: run, CreatedAt: run.CreatedAt, Proposals: []PersonalProposal{}}
+		turn.Proposals, e = s.Repo.personalProposals(r.Context(), run.ID)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		writeJSON(w, 202, map[string]any{"turn": turn})
+	})
+	router.Post("/personal/conversations/{conversationID}/proposals/{proposalID}/confirm", func(w http.ResponseWriter, r *http.Request) { s.personalProposalInput(w, r, "confirm") })
+	router.Post("/personal/conversations/{conversationID}/proposals/{proposalID}/reject", func(w http.ResponseWriter, r *http.Request) { s.personalProposalInput(w, r, "reject") })
+}
+
+func (s *Service) personalProposalInput(w http.ResponseWriter, r *http.Request, kind string) {
+	scope, e := s.personalIdentity(r)
+	if e != nil {
+		writeError(w, e)
+		return
+	}
+	var in struct {
+		MessageID        string `json:"messageId"`
+		ExpectedRevision int64  `json:"expectedRevision"`
+		QuoteToken       string `json:"quoteToken"`
+	}
+	if e = decodePersonalJSON(w, r, &in, []string{"messageId", "expectedRevision"}); e != nil {
+		writeError(w, e)
+		return
+	}
+	if !personalID(in.MessageID) || in.ExpectedRevision < 1 {
+		writeError(w, personalError("PERSONAL_INPUT_INVALID", "请提供原提案修订和稳定消息身份"))
+		return
+	}
+	conversation := chi.URLParam(r, "conversationID")
+	if _, e = s.Repo.PersonalConversation(r.Context(), scope, conversation); e != nil {
+		writeError(w, e)
+		return
+	}
+	// The ordinary Brief loader may borrow its own transaction. Read it before
+	// opening our transaction; admission and dispatch still fence its revisions.
+	var childBrief *domain.BriefInputSnapshot
+	if kind == "confirm" {
+		seed, _, err := scanPersonalProposal(s.Repo.Pool.QueryRow(r.Context(), `SELECT `+personalProposalColumns+` FROM personal_agent_proposals WHERE id=$1 AND conversation_id=$2`, chi.URLParam(r, "proposalID"), conversation))
+		if err != nil {
+			writeError(w, err)
+			return
+		}
+		if seed.State == "pending" {
+			childBrief, e = s.Repo.freezeBrief(r.Context(), Scope{WorkspaceID: scope.WorkspaceID, ActorID: scope.ActorID, ProjectID: seed.ProjectID, BranchID: seed.BranchID, ObjectIDs: []string{seed.TargetObjectID}})
+			if e != nil {
+				writeError(w, e)
+				return
+			}
+		}
+	}
+	tx, e := s.Repo.Pool.Begin(r.Context())
+	if e != nil {
+		writeError(w, e)
+		return
+	}
+	defer tx.Rollback(r.Context())
+	if e = personalAuthority(r.Context(), tx, scope, true); e != nil {
+		writeError(w, e)
+		return
+	}
+	if _, e = tx.Exec(r.Context(), `SELECT pg_advisory_xact_lock(hashtextextended($1,837215))`, in.MessageID); e != nil {
+		writeError(w, e)
+		return
+	}
+	p, f, e := scanPersonalProposal(tx.QueryRow(r.Context(), `SELECT `+personalProposalColumns+` FROM personal_agent_proposals WHERE id=$1 AND conversation_id=$2`, chi.URLParam(r, "proposalID"), conversation))
+	if e != nil {
+		writeError(w, e)
+		return
+	}
+	var oldProposal, oldKind string
+	var oldRevision int64
+	e = tx.QueryRow(r.Context(), `SELECT proposal_id,kind,expected_revision FROM personal_agent_proposal_inputs WHERE message_id=$1`, in.MessageID).Scan(&oldProposal, &oldKind, &oldRevision)
+	replay := e == nil
+	if replay && (oldProposal != p.ID || oldKind != kind || oldRevision != in.ExpectedRevision) {
+		writeError(w, personalError("IDEMPOTENCY_CONFLICT", "原消息身份已用于另一决定"))
+		return
+	}
+	if e != nil && !errors.Is(e, pgx.ErrNoRows) {
+		writeError(w, e)
+		return
+	}
+	// Domain admission locks project before proposal; keep the same order.
+	if !replay && kind == "confirm" {
+		if e = projectAuthoringAuthority(r.Context(), tx, Scope{WorkspaceID: scope.WorkspaceID, ActorID: scope.ActorID, ProjectID: p.ProjectID, BranchID: p.BranchID}); e != nil {
+			writeError(w, e)
+			return
+		}
+	}
+	p, f, e = scanPersonalProposal(tx.QueryRow(r.Context(), `SELECT `+personalProposalColumns+` FROM personal_agent_proposals WHERE id=$1 AND conversation_id=$2 FOR UPDATE`, p.ID, conversation))
+	if e != nil {
+		writeError(w, e)
+		return
+	}
+	if !replay {
+		if p.Revision != in.ExpectedRevision || p.State != "pending" {
+			writeError(w, personalError("PERSONAL_PROPOSAL_CONFLICT", "提案已处理或已更新，请重新读取"))
+			return
+		}
+		parent, e := scanRun(tx.QueryRow(r.Context(), `SELECT `+runColumns+` FROM runtime_runs WHERE id=$1`, p.RunID))
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		if kind == "confirm" {
+			if in.QuoteToken == "" || in.QuoteToken != p.QuoteToken || checkPersonalFrozenQuote(s.Gateway, f, gateway.Request{Modality: "image", Count: 1, Size: p.Size, MaxOutputTokens: 4000}) != nil {
+				writeError(w, personalQuoteConflict())
+				return
+			}
+			if parent.State != Succeeded || parent.Control != "" {
+				writeError(w, personalError("PERSONAL_PROPOSAL_CONFLICT", "请等本轮答复完成后核对提案；已停止任务不能继续制作"))
+				return
+			}
+			if s.Gateway == nil {
+				writeError(w, personalError("CAPABILITY_UNAVAILABLE", "图片服务尚未就绪"))
+				return
+			}
+			_, configuration, e := s.Gateway.MethodConfiguration("image.generate")
+			if e != nil || configuration != f.Configuration {
+				writeError(w, personalError("PERSONAL_PROPOSAL_CONFLICT", "图片服务已变化，请重新准备提案"))
+				return
+			}
+			var rev, brief int64
+			if e = tx.QueryRow(r.Context(), `SELECT e.revision,b.revision FROM creative_entities e JOIN briefs b ON b.project_id=e.project_id AND b.branch_id=e.branch_id WHERE e.id::text=$1 AND e.project_id::text=$2 AND e.branch_id::text=$3 FOR SHARE OF e,b`, p.TargetObjectID, p.ProjectID, p.BranchID).Scan(&rev, &brief); e != nil {
+				writeError(w, e)
+				return
+			}
+			if rev != p.TargetRevision || brief != f.BriefRevision {
+				writeError(w, personalError("PERSONAL_TARGET_CONFLICT", "目标或项目画幅已变化，请重新准备提案"))
+				return
+			}
+		}
+		if _, e = tx.Exec(r.Context(), `INSERT INTO personal_agent_proposal_inputs(message_id,proposal_id,kind,expected_revision) VALUES($1,$2,$3,$4)`, in.MessageID, p.ID, kind, in.ExpectedRevision); e != nil {
+			writeError(w, e)
+			return
+		}
+		p.State = "rejected"
+		if kind == "confirm" {
+			p.State = "confirmed"
+		}
+		p.Revision++
+		if _, e = tx.Exec(r.Context(), `UPDATE personal_agent_proposals SET state=$2,revision=$3 WHERE id=$1`, p.ID, p.State, p.Revision); e != nil {
+			writeError(w, e)
+			return
+		}
+		if kind == "confirm" {
+			child := Run{ID: p.ChildRunID, SessionID: conversation, PersonalImageProposalID: p.ID, Scope: Scope{WorkspaceID: scope.WorkspaceID, ActorID: scope.ActorID, ProjectID: p.ProjectID, BranchID: p.BranchID, ObjectIDs: []string{p.TargetObjectID}, AllowedTools: []string{}, AllowGeneration: true}, Goal: p.Prompt, Modality: "image", Mode: "delegate", State: Queued, Revision: 1, PlanRevision: 1, Size: p.Size, Budget: Budget{MaxSteps: 1, MaxImages: 1, MaxOutputTokens: 4000, MaxDurationSeconds: 900}, TargetSnapshot: &TargetSnapshot{SchemaVersion: 1, EntityID: p.TargetObjectID, Revision: p.TargetRevision}}
+			child.Brief = childBrief
+			if e = s.Repo.createRunTx(r.Context(), tx, child); e != nil {
+				writeError(w, e)
+				return
+			}
+		}
+	}
+	if replay && kind == "confirm" && in.QuoteToken != p.QuoteToken {
+		writeError(w, personalQuoteConflict())
+		return
+	}
+	if e = tx.Commit(r.Context()); e != nil {
+		writeError(w, e)
+		return
+	}
+	if e = s.Repo.projectPersonalProposal(r.Context(), &p); e != nil {
+		writeError(w, e)
+		return
+	}
+	writeJSON(w, 200, map[string]any{"proposal": p})
+}
+
+func (a *Activities) checkPersonalChildDispatch(ctx context.Context, run Run) error {
+	if run.PersonalImageProposalID == "" {
+		return nil
+	}
+	p, f, e := scanPersonalProposal(a.Repo.Pool.QueryRow(ctx, `SELECT `+personalProposalColumns+` FROM personal_agent_proposals WHERE child_run_id=$1`, run.ID))
+	if errors.Is(e, pgx.ErrNoRows) {
+		return nil
+	}
+	if e != nil {
+		return e
+	}
+	if a.Gateway == nil {
+		return personalError("CAPABILITY_UNAVAILABLE", "图片服务尚未就绪")
+	}
+	_, configuration, e := a.Gateway.MethodConfiguration("image.generate")
+	if e != nil || configuration != f.Configuration {
+		return personalError("PERSONAL_PROPOSAL_CONFLICT", "原图片服务已变化，没有重新派发")
+	}
+	if p.State != "confirmed" {
+		return personalError("CONTROL_PENDING", "图片提案尚未确认")
+	}
+	return nil
+}
+
+// Prevent private child statuses from leaking through a project-scoped read tool.
+func personalChildFilterSQL() string {
+	return strings.TrimSpace(`NOT EXISTS(SELECT 1 FROM personal_agent_proposals pp JOIN personal_agent_conversations pc ON pc.id=pp.conversation_id WHERE pp.child_run_id=runtime_runs.id AND pc.actor_id<>$4)`)
+}

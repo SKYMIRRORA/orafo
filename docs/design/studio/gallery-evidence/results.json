@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "kind": "Local HTML artifact check; no app login, API calls, project mutations or model calls",
+  "checks": [
+    "Every registered design, actual image, review and evidence resource matches its current SHA256; surface identities remain unique",
+    "Prompt and revision register is linked to the existing local source document",
+    "Every registered source/actual main image decodes through its relative file path",
+    "All 50 registered category filters, including the19 originally required, select the correct review records",
+    "Isolated component fixture screenshot has an explicit label distinct from backend integration evidence",
+    "Generated/actual labels remain distinct; image enlargement and Escape return work",
+    "Search includes known gaps and has a true empty result",
+    "Two Conflict records pair reviewed generated designs with actual two-client browser evidence",
+    "Four ScriptCoverage records retain historical Script separately; current script gallery desktop and 390 images captured without overflow",
+    "Three ScriptFiles records distinguish original byte download, checked current export and explicit import outcomes; desktop and390 remain readable",
+    "Six VoiceStudio records separate genuine Qwen candidate/playback evidence, deterministic fixtures, readonly receipts, immutable voice configuration, independent drafts and archived originals with source-only disclosure;390 gallery stays within viewport",
+    "Three CaptionLayout records distinguish real FFmpeg glyph previews/formal frames, original-size mobile crop and bounded state evidence; complete-product flags stay false",
+    "Six Pronunciation records separate ordinary text adaptation, actual two-client receipts/CAS, historical withdrawal and local-only draft disposal;390 gallery remains within viewport, no acoustic quality implied",
+    "Two ProjectStages records distinguish same-source actual summaries, explicit per-item network fixture and cached exact-branch navigation; complete-product flags stay false",
+    "1680 and 390 layouts have readable controls and no horizontal page overflow",
+    "Five BrandKits entries distinguish generated Logo concepts from actual pixel original, per-project fixed revisions, exact PNG composition and scoped receipt/draft evidence;390 fits and full-product flags remain false",
+    "Four Collections and one LocalDrafts entry retain explicit native/fixture/real-provider boundaries, exact receipt identity and pending deployment;390 has no page overflow and complete-product flags remain false",
+    "Six EntityDetails entries retain actual native-only scope, fixed source identity, exact binding preview, explicit high-viewport supplement, and pending full-device/concurrency coverage;390 stays within page bounds",
+    "Five PromptAuthoring designs pair separately with actual reviewed desktop/390 evidence; false/zero, fixed versions, original receipts, loopback mock and pending full installation/media scope stay explicit",
+    "Five PromptExperiments entries retain actual loopback mock and native-only scope, independent result storage, permanent blind reveal, unknown receipts/cost and pending full AI02 breadth;390 fits without claiming full-product completion",
+    "Six AssetOrganization records pair six approved designs with actual metadata/collection and import evidence, including full mobile duplicate decisions; desktop/390 fit and partial-product flags remain explicit"
+  ],
+  "pageErrors": [],
+  "externalRequests": []
+}

@@ -1,0 +1,233 @@
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUp, Brain, Check, ChevronLeft, Expand, ExternalLink, FileCheck2, History, LoaderCircle, MessageSquare, Pause, Play, Plus, RefreshCw, Square, Workflow, X } from 'lucide-react';
+import { personalImageQuote, personalRunActive, personalRunLabels, personalTurnActive, type PersonalImageProposal, type PersonalRun, type PersonalRuntimeScope, type PersonalTurn } from '@/lib/orafo/personal-agent-runtime';
+import { inspectionEventLabel } from '@/lib/orafo/sandbox-inspection';
+import { turnMemoryNote } from '@/lib/orafo/personal-archive';
+import { compileWorkSheet } from '@/lib/orafo/work-details';
+import type { PersonalAgentRuntimeController } from '@/lib/orafo/use-personal-agent-runtime';
+import { XiaopaiAvatar } from './xiaopai-avatar';
+import { SandboxInspection } from './sandbox-inspection';
+import './personal-agent-workspace.css';
+
+export type PersonalAgentWorkspaceProps = {
+  controller: PersonalAgentRuntimeController; projects: { id: string; title: string }[];
+  namespace?: string | null;
+  inspectionRequest?: number;
+  name?: string;
+  context?: PersonalRuntimeScope; compact?: boolean;
+  beforeSend?: (scope?: PersonalRuntimeScope) => Promise<void>;
+  onMemoryIntent?: (text: string, scope?: PersonalRuntimeScope) => boolean;
+  draft?: string; onDraftChange?: (value: string) => void;
+  onExpand?: () => void;
+  onOpenProject?: (projectId: string) => void; onClose?: () => void; onSettings?: () => void;
+};
+const deliveryLabels: Record<PersonalImageProposal['deliveryState'], string> = {
+  waiting_approval: '等待你审阅', producing: '图片制作中', candidate_ready: '候选已准备好', failed: '图片制作未完成',
+  unknown: '图片结果待核对', cancelled: '图片制作已停止', rejected: '已保留原内容',
+};
+function proposalStatus(proposal: PersonalImageProposal) {
+  const child = proposal.childRun;
+  if (child?.control === 'cancel' && personalRunActive(child)) return '正在停止后续制作';
+  const waiting: Record<string, string> = { paused: '图片制作已暂停', pausing: '正在暂停后续制作', waiting_input: '图片制作等待补充', waiting_approval: '图片制作等待审阅', cancel_requested: '正在停止后续制作' };
+  return waiting[child?.state ?? ''] ?? deliveryLabels[proposal.deliveryState] ?? '请重新核对提案';
+}
+function time(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+function eventLabel(type: string) {
+  const known: Record<string, string> = {
+    'run.created': '请求已接收', 'run.accepted': '请求已接收', 'run.started': '开始处理', 'run.queued': '进入处理队列', 'run.state_changed': '原运行进度已更新',
+    'run.succeeded': '本轮处理完成', 'run.failed': '本轮未完成', 'run.cancelled': '已停止后续处理',
+    'run.paused': '执行已暂停', 'run.resumed': '继续处理', 'tool.started': '开始读取或处理资料',
+    'tool.completed': '这一步已完成', 'tool.succeeded': '这一步已完成', 'tool.failed': '这一步需要处理',
+    'step.started': '开始下一步', 'step.completed': '这一步已完成', 'personal.context.bound': '核对本步使用依据',
+    'attempt.intent_saved': '本步请求与原编号已保存', 'attempt.succeeded': '模型或制作通道已返回结果', 'attempt.failed': '本步未完成，回执已保留', 'attempt.unknown': '本步结果尚待核对',
+    'input.received': '已收到你的执行指令', 'input.applied': '执行指令已生效', 'input.rejected': '执行指令未生效', 'personal.image.proposed': '单张图片提案已保存，等待审阅',
+  };
+  return known[type] ?? (/tool/i.test(type) ? '工具执行记录' : /approval/i.test(type) ? '审阅记录' : /context|memory/i.test(type) ? '读取依据记录' : '任务状态已更新');
+}
+function eventEvidence(event: { eventType: string; payload?: unknown }) {
+  if (event.eventType !== 'personal.context.bound' || !event.payload || typeof event.payload !== 'object') return '';
+  const value = event.payload as Record<string, unknown>;
+  const entries = value.memorySources && typeof value.memorySources === 'object' && !Array.isArray(value.memorySources) ? Object.entries(value.memorySources) : [];
+  const memories = entries.filter((entry): entry is [string, number] => /^[0-9a-f-]{36}$/i.test(entry[0]) && Number.isSafeInteger(entry[1])).map(([id, revision]) => `${id.slice(0, 8)} · 版本 ${revision}`);
+  return value.memoryEnabled === false ? '本步未读取个人资料和记忆。' : `个人资料版本 ${Number.isSafeInteger(value.profileRevision) ? value.profileRevision : '待核对'}；${memories.length ? `已读记忆 ${memories.join('、')}` : '尚未读取长期记忆'}${Array.isArray(value.excluded) && value.excluded.length ? `；已排除 ${value.excluded.length} 条撤回的历史来源` : ''}。`;
+}
+
+function RunControls({ run, turnId, controller, child }: { run: PersonalRun; turnId: string; controller: PersonalAgentRuntimeController; child?: boolean }) {
+  const pending = controller.pendingRunIds.includes(run.id);
+  const invoke = (kind: 'pause' | 'resume' | 'cancel') => void controller.controlRun(turnId, kind, child ? run.id : undefined).catch(() => undefined);
+  const active = personalRunActive(run), paused = run.state === 'paused' && run.control !== 'cancel';
+  const exhausted = paused && /MAX_STEPS_REACHED|BUDGET_BLOCKED/u.test(run.reason ?? '');
+  return <div className="paw-run-actions">
+    {active && run.control !== 'cancel' && !['pausing', 'cancel_requested'].includes(run.state) && <button type="button" disabled={controller.working || pending} onClick={() => invoke('pause')}><Pause size={13} />暂停后续</button>}
+    {paused && !exhausted && <button type="button" disabled={controller.working || pending} onClick={() => invoke('resume')}><Play size={13} />继续</button>}
+    {run.state === 'interrupted' && run.control !== 'cancel' && <button type="button" disabled={controller.working || pending} onClick={() => invoke('resume')}><Play size={13} />继续同一运行</button>}
+    {exhausted && <p className="paw-subtle">本轮已到步骤或预算上限。停止原轮后，可明确提出后续请求。</p>}
+    {(active || paused || ['waiting_input', 'waiting_approval', 'waiting_external', 'interrupted'].includes(run.state)) && <button type="button" disabled={controller.working || run.state === 'cancel_requested' || run.control === 'cancel'} onClick={() => invoke('cancel')}><Square size={12} />停止后续</button>}
+    {['waiting_external', 'interrupted', 'failed'].includes(run.state) && <button type="button" disabled={controller.refreshing} onClick={() => void controller.refresh()}><RefreshCw size={13} />核对原运行</button>}
+  </div>;
+}
+
+function ImageProposal({ proposal, turn, controller, onOpenProject, projectTitle }: {
+  proposal: PersonalImageProposal; turn: PersonalTurn; controller: PersonalAgentRuntimeController;
+  onOpenProject?: (projectId: string) => void; projectTitle: string;
+}) {
+  const assetRefs = proposal.artifactRefs.filter(ref => /^asset:[0-9a-f-]{36}$/i.test(ref));
+  const quote = personalImageQuote(proposal);
+  const awaitingReceipt = controller.unknownSubmission?.kind === 'proposal' && controller.unknownSubmission.proposalId === proposal.id;
+  const readyToConfirm = turn.run.state === 'succeeded' && !turn.run.control && !!quote && !awaitingReceipt;
+  return <section className={`paw-proposal is-${proposal.deliveryState}`} aria-label="图片制作提案">
+    <div className="paw-proposal-head"><span><Workflow size={14} />制作 1 张图片</span><small>{proposalStatus(proposal)}</small></div>
+    <p className="paw-proposal-target">{projectTitle} · {proposal.targetTitle || `指定卡片 ${proposal.targetObjectId.slice(0, 8)}`} · {proposal.size}</p>
+    <p className="paw-proposal-prompt">{proposal.prompt}</p>
+    {quote && <dl className="paw-proposal-quote" role="group" aria-label="本次图片费用"><div><dt>模型</dt><dd>{proposal.model}</dd></div><div><dt>数量与尺寸</dt><dd>{proposal.count} 张 · {proposal.size}</dd></div><div><dt>本次冻结</dt><dd><strong>{quote.credits} 积分</strong></dd></div><div><dt>价目版本</dt><dd>{quote.version}</dd></div></dl>}
+    {proposal.state === 'pending' && <><p className="paw-subtle">{!quote ? '原提案没有完整报价，暂不能确认。请保留原内容，重新提出图片请求。' : awaitingReceipt ? '原审批回执还需核对。请重新读取原提案，不会再次提交或制作。' : '确认后冻结积分，制作 1 张候选，不自动采用。未派发失败释放冻结；结果未知保留原请求核对。'}{turn.run.state !== 'succeeded' && '请先等本轮答复完成；已停止的原轮需重新提出请求。'}</p><div className="paw-proposal-actions"><button className="paw-primary" type="button" disabled={controller.working || !readyToConfirm} onClick={() => void controller.reviewProposal(turn.id, proposal.id, 'confirm').catch(() => undefined)}>{quote ? `确认制作 1 张 · 冻结 ${quote.credits} 积分` : '报价未就绪'}</button><button type="button" disabled={controller.working || awaitingReceipt} onClick={() => void controller.reviewProposal(turn.id, proposal.id, 'reject').catch(() => undefined)}>保留原内容</button></div></>}
+    {proposal.deliveryState === 'candidate_ready' && <div className="paw-candidates">{assetRefs.map(ref => <a key={ref} href={`/api/v1/assets/${ref.slice(6)}/file`} target="_blank" rel="noreferrer" aria-label="预览图片候选"><img src={`/api/v1/assets/${ref.slice(6)}/file`} alt="本次生成的图片候选" loading="lazy" /></a>)}<p>候选已保存，尚未采用。</p></div>}
+    {proposal.childRun && <RunControls run={proposal.childRun} turnId={turn.id} controller={controller} child />}
+    {(proposal.deliveryState === 'failed' || proposal.deliveryState === 'unknown' && (!proposal.childRun || ['waiting_external', 'interrupted'].includes(proposal.childRun.state))) && <p className="paw-subtle">保留原请求与结果记录，重新读取可核对当前状态。</p>}
+    {onOpenProject && proposal.state !== 'pending' && <button type="button" className="paw-project-link" onClick={() => onOpenProject(proposal.projectId)}><ExternalLink size={13} />在原项目查看</button>}
+  </section>;
+}
+
+function WorkSheetNote({ text }: { text: string }) {
+  const sheet = compileWorkSheet(text);
+  const quiet = sheet.kind === 'discuss' && sheet.locked.length === 0 && sheet.ask.length === 0;
+  return <section className={`paw-sheet${quiet ? ' is-quiet' : ''}`} aria-label="这一轮的工作细节">
+    <p className="paw-sheet-outcome">{sheet.outcome}</p>
+    {sheet.locked.map((item) => <p key={`${item.label}-${item.value}`}><span>{item.label}</span>{item.value}</p>)}
+    {sheet.ask.map((item) => <p key={item.label} className="is-ask"><span>先问</span>{item.value}</p>)}
+    {sheet.defaults.map((item) => <p key={item.label}><span>{item.label}</span>{item.value}</p>)}
+    <p className="paw-sheet-next">{sheet.next}</p>
+    {!quiet && <ul>{sheet.checks.map((item) => <li key={item}>{item}</li>)}</ul>}
+  </section>;
+}
+
+function Turn({ turn, controller, projects, taskView, onOpenProject }: {
+  turn: PersonalTurn; controller: PersonalAgentRuntimeController; projects: { id: string; title: string }[];
+  taskView: boolean; onOpenProject?: (projectId: string) => void;
+}) {
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const projectId = turn.run.personalAgent?.projectId || turn.run.scope.projectId;
+  const projectTitle = projects.find(project => project.id === projectId)?.title || (projectId ? '原项目' : '工作室');
+  const active = personalTurnActive(turn), events = controller.events[turn.run.id] ?? [];
+  const delivered = turn.proposals.find(proposal => proposal.deliveryState === 'producing' || proposal.deliveryState === 'unknown' || proposal.deliveryState === 'waiting_approval') ?? turn.proposals.at(-1);
+  const statusLabel = delivered ? proposalStatus(delivered) : turn.run.control === 'cancel' && personalRunActive(turn.run) ? '正在停止' : personalRunLabels[turn.run.state] ?? '状态待核对';
+  return <article className={`paw-turn${taskView ? ' is-task' : ''}`} aria-label="智能体请求">
+    <div className="paw-turn-meta"><span>{projectTitle}{turn.run.personalAgent?.targetObjectId || turn.run.scope.objectIds?.length ? ' · 指定对象' : ''}</span><time dateTime={turn.createdAt}>{time(turn.createdAt)}</time></div>
+    <div className="paw-user-message">{turn.text}</div>
+    <WorkSheetNote text={turn.text} />
+    <div className="paw-reply">
+      <div className="paw-task-status" role={active ? 'status' : undefined}>{active ? <LoaderCircle className="paw-spin" size={14} /> : (delivered?.deliveryState === 'candidate_ready' || !delivered && turn.run.state === 'succeeded') ? <Check size={14} /> : <span className="paw-state-dot" />}<span>{statusLabel}</span>{turn.run.step ? <small>执行步骤 {turn.run.step}</small> : null}</div>
+      {turn.run.result?.text && <p className="paw-reply-text">{turn.run.result.text}</p>}
+      {!turn.run.result?.text && ['queued', 'running'].includes(turn.run.state) && <p className="paw-subtle">正在整理上下文并处理请求，离开页面后仍可回来看进度。</p>}
+      {turn.run.state === 'waiting_external' && <p className="paw-subtle">请求已发出，结果尚未核实。先查询原运行。</p>}
+      {turn.run.state === 'interrupted' && <p className="paw-subtle">执行已中断。可以继续同一运行；已经发出的请求只核对，不会再发一次。</p>}
+      {turn.run.state === 'failed' && <p className="paw-subtle">这轮没有完成。原请求和已返回的结果保留在这里。</p>}
+      <RunControls run={turn.run} turnId={turn.id} controller={controller} />
+      {controller.pendingRunIds.includes(turn.run.id) && <p className="paw-subtle" role="status">正在核对原操作回执，执行状态以服务端为准。</p>}
+      {turn.proposals.map(proposal => <ImageProposal key={proposal.id} proposal={proposal} turn={turn} controller={controller} projectTitle={projects.find(project => project.id === proposal.projectId)?.title || '原项目'} onOpenProject={onOpenProject} />)}
+      <button type="button" className="paw-details-toggle" aria-expanded={detailsOpen} onClick={() => { setDetailsOpen(open => !open); if (!detailsOpen) void controller.loadEvents(turn.run.id); }}>{detailsOpen ? '收起执行经过' : '查看执行经过'}</button>
+      {detailsOpen && <div className="paw-execution"><p>来自原运行的执行记录</p>{events.length ? <ol>{events.map(event => <li key={event.seq}><span>{inspectionEventLabel(event) ?? eventLabel(event.eventType)}{eventEvidence(event) && <small className="paw-evidence">{eventEvidence(event)}</small>}</span><time>{time(event.occurredAt)}</time></li>)}</ol> : <p className="paw-subtle">暂时没有更多记录，可重新读取。</p>}<button type="button" onClick={() => void controller.loadEvents(turn.run.id)}><RefreshCw size={12} />读取最新经过</button></div>}
+    </div>
+  </article>;
+}
+
+export function PersonalAgentWorkspace({ controller, projects, namespace = null, inspectionRequest = 0, name = '小拍', context, compact = false, beforeSend, onMemoryIntent, draft, onDraftChange, onExpand, onOpenProject, onClose, onSettings }: PersonalAgentWorkspaceProps) {
+  const [tab, setTab] = useState<'chat' | 'tasks'>('chat');
+  const [inspectionOpen, setInspectionOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(() => !compact && typeof window !== 'undefined' && window.innerWidth > 760);
+  const [search, setSearch] = useState('');
+  const [localInput, setLocalInput] = useState('');
+  const input = draft ?? localInput;
+  const inputRef = useRef(input); inputRef.current = input;
+  const setInput = (value: string | ((previous: string) => string)) => {
+    const next = typeof value === 'function' ? value(inputRef.current) : value;
+    inputRef.current = next;
+    if (onDraftChange) onDraftChange(next); else setLocalInput(next);
+  };
+  const [chosenScope, setChosenScope] = useState<PersonalRuntimeScope | undefined>(() => context ? { ...context } : undefined);
+  useEffect(() => { if (inspectionRequest > 0) { setTab('tasks'); setInspectionOpen(true); if (context) setChosenScope({ ...context }); } }, [inspectionRequest]);
+  useEffect(() => {
+    if (!namespace) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem(`orafo:inspection-view:v1:${namespace}`) || 'null');
+      if (saved && projects.some(project => project.id === saved.projectId)) {
+        if (!context) setChosenScope({ projectId: saved.projectId, ...(typeof saved.branchId === 'string' ? { branchId: saved.branchId } : {}) });
+        if (saved.open) { setTab('tasks'); setInspectionOpen(true); }
+      }
+    } catch { /* Server history can still be opened by selecting its project. */ }
+  }, [namespace]);
+  useEffect(() => {
+    if (!namespace || !chosenScope?.projectId || !inspectionOpen) return;
+    try { localStorage.setItem(`orafo:inspection-view:v1:${namespace}`, JSON.stringify({ projectId: chosenScope.projectId, branchId: chosenScope.branchId, open: tab === 'tasks' })); } catch { /* View preferences are optional. */ }
+  }, [namespace, chosenScope?.projectId, chosenScope?.branchId, tab, inspectionOpen]);
+  const scopeId = chosenScope?.projectId ?? '';
+  const [preparing, setPreparing] = useState(false);
+  const preparingRef = useRef(false);
+  const [useMemories, setUseMemories] = useState(true);
+  const [localNotice, setLocalNotice] = useState('');
+  const scroll = useRef<HTMLDivElement>(null);
+  const viewedConversation = useRef<string | undefined>(undefined);
+  const followLatest = useRef(true);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const currentContext = useRef(context); currentContext.current = context;
+  const turns = controller.detail?.turns ?? [];
+  const active = turns.some(personalTurnActive);
+  const unknown = controller.unknownSubmission?.conversationId === controller.currentConversationId;
+  const disabled = preparing || controller.working || controller.loading || active || unknown || controller.pendingRunIds.length > 0;
+  const currentTitle = controller.detail?.conversation.title || '新的对话';
+  const histories = controller.conversations.filter(row => !search.trim() || row.title.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
+  useEffect(() => {
+    const element = scroll.current;
+    if (!element) return;
+    const conversationId = controller.detail?.conversation.id;
+    if (conversationId && viewedConversation.current !== conversationId) {
+      viewedConversation.current = conversationId; followLatest.current = true;
+    }
+    // Reopening a conversation and submitting a new request follows its latest
+    // result. A reader who scrolls back keeps their own position during polling.
+    if (followLatest.current) element.scrollTo({ top: tab === 'tasks' ? 0 : element.scrollHeight });
+  }, [controller.detail?.conversation.id, turns.length, turns.at(-1)?.run.updatedAt, tab]);
+  const send = async () => {
+    const text = input.trim();
+    if (!text || disabled || preparingRef.current) return;
+    setLocalNotice('');
+    if (scopeId && !projects.some(project => project.id === scopeId)) { setLocalNotice('原项目已不在当前列表，请重新选择本次范围。'); return; }
+    const scope = chosenScope ? { ...chosenScope } : undefined;
+    if (onMemoryIntent?.(text, scope)) return;
+    followLatest.current = true;
+    preparingRef.current = true; setPreparing(true);
+    try { await beforeSend?.(scope); await controller.send({ text, scope, useMemories }); setInput(value => value.trim() === text ? '' : value); }
+    catch { setLocalNotice('请求内容已保留。请查看上方状态，再决定下一步。'); }
+    finally { preparingRef.current = false; setPreparing(false); }
+  };
+  const newConversation = async () => {
+    setLocalNotice('');
+    try { await controller.newConversation(); setHistoryOpen(false); setTab('chat'); field.current?.focus(); }
+    catch { /* The shared controller presents the verified failure. */ }
+  };
+  return <section className={`personal-agent-workspace${compact ? ' is-compact' : ''}${historyOpen ? ' is-history-open' : ''}`} aria-label="小拍个人智能体工作区" onKeyDown={event => event.stopPropagation()} onPointerDown={event => event.stopPropagation()}>
+    <header className="paw-header"><div className="paw-identity"><XiaopaiAvatar size={32} state={active ? 'working' : unknown ? 'attention' : 'idle'} /><div><strong>{name}</strong><small>一起把想法做成作品</small></div></div><div className="paw-header-actions"><button type="button" aria-label={historyOpen ? '关闭对话历史' : '打开对话历史'} aria-expanded={historyOpen} onClick={() => setHistoryOpen(value => !value)}><History size={17} /></button><button type="button" aria-label="新建个人对话" title="新建对话" disabled={controller.working || controller.loading || preparing} onClick={() => void newConversation()}><Plus size={18} /></button>{onSettings && !(compact && onExpand) && <button type="button" aria-label="个人资料与记忆" onClick={onSettings}><Brain size={17} /></button>}{compact && onExpand && <button type="button" aria-label="打开个人智能体工作区" title="打开完整工作区" onClick={onExpand}><Expand size={17} /></button>}{onClose && <button type="button" aria-label="收起个人智能体" onClick={onClose}><X size={17} /></button>}</div></header>
+    <div className="paw-body">
+      <aside className="paw-history" aria-label="个人对话历史"><div className="paw-history-title"><strong>对话历史</strong><button type="button" className="paw-history-back" onClick={() => setHistoryOpen(false)}><ChevronLeft size={15} />返回</button></div><input type="search" aria-label="搜索个人对话" placeholder="搜索对话" value={search} onChange={event => setSearch(event.target.value)} /><nav>{controller.unresolvedSubmissions.filter(pending => !controller.conversations.some(row => row.id === pending.conversationId)).map(pending => <button key={pending.conversationId} type="button" disabled={controller.working || preparing} onClick={() => { setHistoryOpen(false); void controller.openConversation(pending.conversationId); }}><span>待核对的原请求</span><small>接收结果尚未核实</small></button>)}{histories.length ? histories.map(row => <button type="button" key={row.id} className={row.id === controller.currentConversationId ? 'is-current' : ''} disabled={controller.working || preparing} onClick={() => { setHistoryOpen(false); setLocalNotice(''); void controller.openConversation(row.id); }}><span>{row.title || '未命名对话'}</span><small>{controller.unresolvedSubmissions.some(pending => pending.conversationId === row.id) ? '有请求待核对' : time(row.updatedAt)}</small></button>) : <p className="paw-subtle">{search ? '没有匹配的对话。' : controller.loading ? '正在读取…' : '你的对话会保存在这里。'}</p>}</nav></aside>
+      <main className="paw-main"><div className="paw-toolbar"><div className="paw-tabs" role="tablist" aria-label="个人智能体视图"><button id={`paw-chat-${compact ? 'compact' : 'full'}`} type="button" role="tab" aria-selected={tab === 'chat'} onClick={() => setTab('chat')}><MessageSquare size={14} />对话</button><button type="button" role="tab" aria-selected={tab === 'tasks'} onClick={() => setTab('tasks')}><Workflow size={14} />任务{active && <i />}</button></div><button type="button" className="paw-refresh" aria-label="检查项目素材" title="检查项目素材" onClick={() => { setTab('tasks'); setInspectionOpen(true); }}><FileCheck2 size={16} /></button><button className="paw-refresh" type="button" aria-label="重新读取原对话与运行" disabled={controller.refreshing || controller.loading} onClick={() => void controller.refresh()}><RefreshCw className={controller.refreshing ? 'paw-spin' : ''} size={14} /></button></div>
+        <div ref={scroll} className="paw-thread" role="tabpanel" aria-label={tab === 'chat' ? '个人对话' : '原任务进度'} onScroll={event => { const element = event.currentTarget; followLatest.current = tab === 'tasks' ? element.scrollTop < 200 : element.scrollHeight - element.scrollTop - element.clientHeight < 200; }}>
+          {!compact && <h2 className="paw-conversation-title">{currentTitle}</h2>}
+          {tab === 'tasks' && <SandboxInspection key={`${namespace}:${chosenScope?.projectId ?? ''}:${chosenScope?.branchId ?? ''}`} namespace={namespace} scope={chosenScope} projectTitle={projects.find(project => project.id === scopeId)?.title} open={inspectionOpen} onToggle={() => setInspectionOpen(value => !value)} beforePrepare={beforeSend} />}
+          {controller.error && <div role="alert" className="paw-error"><p>{controller.error}</p><button type="button" disabled={controller.refreshing} onClick={() => void controller.refresh()}><RefreshCw size={13} />{unknown ? '核对原请求' : '重新读取'}</button></div>}
+          {unknown && !controller.error && <div role="status" className="paw-error"><p>上一次请求的接收结果还需核对。原编号已保留。</p><button type="button" onClick={() => void controller.refresh()}>核对原请求</button></div>}
+          {controller.loading && !turns.length ? <div className="paw-loading" role="status"><LoaderCircle className="paw-spin" size={18} />正在读取对话</div> : turns.length ? (tab === 'tasks' ? [...turns].reverse() : turns).map(row => <Turn key={row.id} turn={row} controller={controller} projects={projects} taskView={tab === 'tasks'} onOpenProject={onOpenProject} />) : <div className="paw-welcome"><XiaopaiAvatar size={56} state="idle" /><h3>从一个想法开始。</h3><p>聊聊创作方向，或选一个项目一起推进。对话与执行进度会保存在这里。</p><div><button type="button" disabled={disabled} onClick={() => { setInput('帮我梳理一个创作想法，先和我讨论。'); field.current?.focus(); }}>一起理清想法</button><button type="button" disabled={disabled} onClick={() => { setInput('先看看当前项目，告诉我下一步可以做什么。'); field.current?.focus(); }}>看看下一步</button></div></div>}
+        </div>
+        <form className="paw-compose" onSubmit={event => { event.preventDefault(); void send(); }}>
+          <div className="paw-scope-row"><label><span>本次范围</span><select aria-label="个人智能体本次范围" value={scopeId} disabled={controller.working || preparing} onChange={event => { const projectId = event.target.value; setChosenScope(projectId ? currentContext.current?.projectId === projectId ? { ...currentContext.current } : { projectId } : undefined); }}><option value="">工作室 · 自由讨论</option>{projects.map(project => <option key={project.id} value={project.id}>{project.title}{chosenScope?.projectId === project.id && chosenScope.targetObjectId ? ' · 已选对象' : ''}</option>)}</select></label><label className="paw-memory-toggle"><input type="checkbox" checked={useMemories} disabled={controller.working || preparing} onChange={event => setUseMemories(event.target.checked)} /><span>使用个人记忆</span></label></div>
+          <p className="paw-memory-note">{turnMemoryNote(useMemories)}</p>
+          {context && (context.projectId !== chosenScope?.projectId || context.branchId !== chosenScope?.branchId || context.targetObjectId !== chosenScope?.targetObjectId) && <button className="paw-use-context" type="button" disabled={controller.working || preparing} onClick={() => setChosenScope({ ...context })}>使用当前项目与选中对象</button>}
+          <div className="paw-input-shell"><textarea ref={field} aria-label="给个人智能体的请求" placeholder={active ? '这轮正在处理，可以查看任务进度' : unknown ? '先核对上一条请求的接收结果' : '想一起完成什么？'} rows={2} maxLength={4000} value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) { event.preventDefault(); void send(); } }} /><div className="paw-compose-bottom"><small>{preparing ? '正在保存并核对项目内容' : !useMemories ? '本次不读取个人资料和记忆' : scopeId ? '使用已保存的项目内容' : '个人对话 · 自动保留'}</small><button type="submit" className="paw-send" aria-label="发送给个人智能体" disabled={disabled || !input.trim()}>{controller.working || preparing ? <LoaderCircle className="paw-spin" size={16} /> : <ArrowUp size={17} />}</button></div></div>
+          {localNotice && <p className="paw-compose-notice" role="status">{localNotice}</p>}
+        </form>
+      </main>
+    </div>
+  </section>;
+}

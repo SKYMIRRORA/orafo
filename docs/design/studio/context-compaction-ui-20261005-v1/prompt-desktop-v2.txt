@@ -1,0 +1,21 @@
+Use case: ui-mockup. Edit the provided ORAFO desktop mockup. Preserve its professional dark charcoal / restrained mint look, panel widths, spacing, typography, original retention card, all four resource rows, exact before/after numbers, and page controls. This is a DESIGN EXAMPLE only.
+
+Make only these corrections:
+1. Remove the unsupported “21 / 2000” character counter completely. Leave the task textarea clean.
+2. Remove the invented search field, bell, and avatar in the global header. Keep only ORAFO / 项目助手 and the amber “设计示例” badge.
+3. Add a small muted label “新建设置” above the left panel heading, and “运行后检查 · 另一任务示例” above the center heading. This deliberately compares two different states; the creation panel's budget of 4 steps is unrelated to the example inspected task's step 7.
+4. Replace ALL JSON currently displayed in the right resource pane. It must not contain invented query/result/source-title/normalizedQuery/memory snippet fields. Show ONLY the following exact excerpt with these field names and values, readable in a monospaced block. No additional JSON fields or explanatory summary. Small label above the block: “原结果片段 · 示例”. The ellipsis is a visual continuation marker outside the JSON block, not invented data.
+{
+  "schemaVersion": 1,
+  "kind": "memory-retrieval",
+  "id": "5f0f4d0b-420b-5976-a479-b208a18c8b6e",
+  "scope": {
+    "workspaceId": "d8051e0c-5522-41f2-918c-1573567b6d03",
+    "projectId": "cc437f38-ab00-58f6-95f2-3ab79857c02e",
+    "branchId": "83676aa6-78e5-5e4d-870c-6ee5cadc00cc",
+    "actorId": "33fc307f-f590-4031-9ce2-824fd2b0ba88"
+  }
+}
+Long UUID lines may wrap; do not invent shortened IDs or new keys. Beneath this excerpt, show a quiet continuation ellipsis with “原文继续，向下滚动”. The production UI will show the exact original page; this bitmap only demonstrates the readable opening excerpt.
+
+Keep pagination exactly “0–2048 / 10939 码点”, disabled first-page previous and enabled next. Preserve the requirement wording “姓名林岚，发音已纠正；拒绝红色。待办：核对来源，未审不能采用。” Preserve all other approved content and controls. No success tick, no semantic summary, no new controls.

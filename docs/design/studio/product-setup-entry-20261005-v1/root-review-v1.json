@@ -1,0 +1,19 @@
+{
+  "at": "2026-10-05T09:15:50.693844+00:00",
+  "reviewer": "Root",
+  "actualViewed": [
+    "desktop-v1.original.png",
+    "mobile-v2.original.png",
+    "states-v2.original.png"
+  ],
+  "approved": true,
+  "constraints": [
+    "Preserve original shell and five G04 steps; no invented navigation or hardcoded figures.",
+    "Mobile card heading 商品资料与保护; only current readiness step primary.",
+    "100% transferred never means verified; original upload state retained.",
+    "Unknown creation only original GET; new ID only explicit subsequent new product after known terminal result.",
+    "Reuse original identity save/confirm; unsaved fields remain editable.",
+    "Optional close/export hook must verify actual persisted input; failed storage retains editor and supports copy.",
+    "Independent WORK only, meaningful tests and actual mobile/light/dark browser review."
+  ]
+}

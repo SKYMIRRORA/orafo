@@ -1,0 +1,7 @@
+Use case: ui-mockup. Create one high fidelity Chinese mobile ORAFO project overview as a SINGLE scrollable page, 390 logical pixels wide, rendered sharp at768x2048. No phoneframe, no desktopsidebar, no secondphone. White page, navy readable16px text, tealbuttons, grayborders, lightblueinfo and amberwarnings. Verticaldocumentflow,44px minimumtouchbuttons; no fixedfooter or overlay coveringcontent. Compact topbar backarrow “项目总览”, “项目操作” textbutton. Projecttitle “雾岛 · 春日短片” and chip“修改中”; subtitle“阶段依据：主方案”. Tabscompact “总览” active “简报” “画布” “时间线”.
+
+Singlecolumn card “项目安排”: three rows“负责人 林予”，“截止日期 2026-09-20”，“运行安排 未暂停”; fullwidthoutlined“修改安排”. Ambercardtitle“当前清单有新要求” text“简报8新增竖版。旧D1对应简报7，不表示新要求已完成。” outlined “查看简报变更”.
+
+Cardtitle“下一步”: row1 “竖版成片” small“尚未绑定9:16输出” fullwidthteal“去交付清单”. row2 “当前方案” small“修改后尚未建立新审核轮” fullwidthoutline“打开固定审核”. No percentages,no estimatedfinishdate.
+Lowercardtitle“历史固定版本”. “D1 · 主方案 · 简报7” bluechip“已提供，待接收确认”; threefactlines “人工记录：林予”，“提供时间：09-15 16:30（UTC+8）”，“接收对象：品牌项目组”. Plainhelper“旧文件与原批准保持，不沿用至新要求。” Fullwidthoutlinedbuttons “查看固定包” and “查看提供记录” each44px stacked.
+Bottomdocumentflow fullwidthteal“进入画布”. Smallfootnote“本页不发送文件或消息；没有客户接收确认记录。” Ensurelastbuttonandfootnotevisibleandnohorizontaloverflow. Avoid decorativeavatars, successchecks or inventednavigation. Dates/members are explicitly conceptsample content.

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" role="img" aria-labelledby="title desc" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+  <title id="title">账本</title>
+  <desc id="desc">2026-10-19。从 web/components/billing-marks.tsx LedgerMark 抽出的设计原件。改这一份不会自动改界面。</desc>
+  <path d="M6 4.5h9.5L19 8v11.5H6z"/>
+  <path d="M15 4.5V8h4"/>
+  <path d="M9 12h6M9 15.5h4"/>
+</svg>

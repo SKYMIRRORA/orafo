@@ -1,0 +1,15 @@
+Use case: ui-mockup. Create a single ORAFO Prompt author CONTROL DESIGN BOARD, wide1920×1200, six independent neatly aligned panels in a2×3grid, not one confused app state. Fully opaque white/light gray, navy text, deep petrol teal, crisp Chinese 16px-equivalent UI text. Label top “Prompt 作者控件 · 六个独立状态”. No portrait, no fake finished art. Each dialog has accessible44pxcontrols and complete actions.
+
+Panel1 “01 新建变量” form: display label “场景”, namespacedname “task.scene”, type select “文本”, checked “必填” toggle; optional default toggle off “不设默认值”. Explain “未绑定时提示填写，不自动填入样例”. Buttons 取消 / 添加变量. Fields humanlabelsprimary.
+
+Panel2 “02 有类型的测试输入” stacked examples showing three distinct bindingstates: “时长 · number-with-unit” number “5” paired unit “seconds”; helper “单位来自schema，不做隐式换算”; “保留环境声 · boolean” select “未绑定 / 是 / 否” with “否” selected; helper “否是有效值，与未填写不同”; “镜头标签 · list” item chips “海岸”“晨光” and additemaction. Do not show inventedmax500 or assume these variabledata are productionparameters. No spurious model API.
+
+Panel3 “03 参考绑定” form: selectexisting confirmedbinding “林岚 · 人物身份”, role readonly “人物identity · 整体 · 正向”; a read-only version policy “固定 Take v2（来自此参考绑定）”; a nearby informational row “当前采用策略需要选择已采用该策略的参考绑定，不在此偷偷改变原绑定”； exact currentoriginal “Take v2 · PNG · 1536×1024”; source detailslink. Below amber “图像风格 / 商品 / 区域参考：当前适配不支持”，no enabledroute to falsely send them. Clear footer “此处只配置模板输入，不修改原参考”。 Buttons 取消 / 确认绑定.
+
+Panel4 “04 发布版本” confirmationdialog: “发布已保存的草稿 v4？” Checklist is deterministic only, notmodelquality: “输入与引用检查通过”“正常/缺项编译检查通过”“内容与预览快照一致”. Neutralnote “发布后仍以 v2 作为新任务默认。进行中的制作不变。” Buttons 返回编辑 / 发布此版本. NOdefault checkbox.
+
+Panel5 “05 回退新任务默认” explicitconfirmation: heading “把新任务默认从 v3 改为 v2？” Two versioncardswith shortplain difference “v3：柔和侧光”“v2：自然光”. Note “只影响之后接受的新任务。已接收任务继续使用各自固定版本。” Optional count OMIT whenunknown; no invented in-flightcounts. Reasontextfield “恢复已验证的表达版本”. Buttons 取消 / 确认回退默认. Do not callit revertallorrollbackRun.
+
+Panel6 “06 固定快照来源” detailpopup: highlighted renderedmessagepiece “深蓝棉布外套”; sourcemapping “输入 task.outfit → 测试值 → 消息1片段”; separate rows “尺寸：本次参数 /1536×1024” and “媒体附件1：人物身份 / 固定Take v2 / SHA...”. Folded developerpathrow “查看请求字段”. Note “预览已编译但未发送；历史不会随输入改变。” Action 查看旧快照 / 关闭. No paidrerun.
+
+Visual style matches mature document tools: concise hierarchy, ample whitespace, no huge shadow, no decorative spinner or analytics. Small footer “设计示意；实际字段、单位、版本和数量以服务端为准”.

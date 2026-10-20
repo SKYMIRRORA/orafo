@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-09-21T12:59:17.182Z",
+  "scope": "PF18.4/PX18 current usage impact UI design; design approvals do not certify behavior, geometry, accessibility, or all PF18.4 scope.",
+  "references": [
+    {
+      "title": "Frame.io Panel Overview",
+      "url": "https://help.frame.io/en/articles/9101032-panel-overview",
+      "use": "list/detail panels preserve context"
+    },
+    {
+      "title": "Adobe source clips",
+      "url": "https://helpx.adobe.com/premiere/desktop/collaborate-with-others/collaborate-using-productions/find-and-edit-source-clips-in-a-production.html",
+      "use": "explicit source/project locating, separate from editing"
+    },
+    {
+      "title": "W3C Reflow",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
+      "use": "320px single-column natural scrolling"
+    },
+    {
+      "title": "W3C Target Size Enhanced",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html",
+      "use": "product minimum44px action targets"
+    }
+  ],
+  "images": [
+    {
+      "name": "desktop-v1",
+      "status": "superseded",
+      "review": "旧计数语义，已由实施DTO要求的locations/dependencies/inventory代替",
+      "tool": "image_gen.imagegen built-in",
+      "originalPath": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-99ae1879-3967-4f9b-8e3f-6ce899fb8821.png",
+      "path": "design/generated/asset-usage-impact-desktop-v1.png",
+      "sha256": "451e72a44853e955649592fff8c86386a1537b70ae02fc3391fd4197a87ccde0",
+      "width": 1536,
+      "height": 1024,
+      "promptPath": "design/prompts/asset-usage-impact-desktop-v1.txt",
+      "promptSHA256": "c6008caaf282e4101e052a6d6bbf2bb72a37f875d238c3c639b62190dbf26704",
+      "originalSHA256": "451e72a44853e955649592fff8c86386a1537b70ae02fc3391fd4197a87ccde0"
+    },
+    {
+      "name": "mobile390-v1",
+      "status": "rejected",
+      "review": "画板偏矮、部分按钮折算约40px，且旧计数语义",
+      "tool": "image_gen.imagegen built-in",
+      "originalPath": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-58eb3189-8139-4590-8de6-b75c2182b2a2.png",
+      "path": "design/generated/asset-usage-impact-mobile390-v1.png",
+      "sha256": "cd8a2c8c6750d1fa9447d3c1fd696a2cba9bb866c9c35ea266f9833a9464330e",
+      "width": 1330,
+      "height": 1183,
+      "promptPath": "design/prompts/asset-usage-impact-mobile390-v1.txt",
+      "promptSHA256": "0c8129c2d31dca3d32326bc16a10d724f39da0fdc8af2766c552aea0e958ec6f",
+      "originalSHA256": "cd8a2c8c6750d1fa9447d3c1fd696a2cba9bb866c9c35ea266f9833a9464330e"
+    },
+    {
+      "name": "mobile390-v2",
+      "status": "superseded",
+      "review": "触控改善，但旧计数语义需重绘",
+      "tool": "image_gen.imagegen built-in",
+      "originalPath": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-67987f93-ec87-4004-b806-66faa14d9562.png",
+      "path": "design/generated/asset-usage-impact-mobile390-v2.png",
+      "sha256": "cdce31b247601a87bcada38d585a5f80d0996f24a8c36621db17bf16fea1f6b0",
+      "width": 1205,
+      "height": 1305,
+      "promptPath": "design/prompts/asset-usage-impact-mobile390-v2.txt",
+      "promptSHA256": "6c42210c346fb8828337dc17b96547087f021240a7d028a9e48eeb8ae3d6f08c",
+      "originalSHA256": "cdce31b247601a87bcada38d585a5f80d0996f24a8c36621db17bf16fea1f6b0"
+    },
+    {
+      "name": "mobile320-v1",
+      "status": "rejected",
+      "review": "双屏稿折算按钮约40px，强塞全部正文",
+      "tool": "image_gen.imagegen built-in",
+      "originalPath": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-e542d3e7-1e8b-4364-9ce6-a553edb025b4.png",
+      "path": "design/generated/asset-usage-impact-mobile320-v1.png",
+      "sha256": "a4cf6e804b91e74c0a6e81461fde313802e67d126bd48c044dfbadf804f44a00",
+      "width": 1145,
+      "height": 1374,
+      "promptPath": "design/prompts/asset-usage-impact-mobile320-v1.txt",
+      "promptSHA256": "0cc110751621b3640b849eac1571970dc0a334dc95b2e4cb1b550dfc2bdc7551",
+      "originalSHA256": "a4cf6e804b91e74c0a6e81461fde313802e67d126bd48c044dfbadf804f44a00"
+    },
+    {
+      "name": "desktop-v2",
+      "status": "root-approved-layout",
+      "review": "Root已亲看；计数/页内分组/固定范围通过。实施修订Take与Clip真实字段并强制44px，不能用生成图证明DOM几何",
+      "tool": "image_gen.imagegen built-in",
+      "originalPath": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-16cbe10a-2be9-4a44-8a19-dd10f63f7dc3.png",
+      "path": "design/generated/asset-usage-impact-desktop-v2.png",
+      "sha256": "83f2c7adb91b8c5831d4a8793f852aa22af11b3916a04d414f89a148b331ec1d",
+      "width": 1536,
+      "height": 1024,
+      "promptPath": "design/prompts/asset-usage-impact-desktop-v2.txt",
+      "promptSHA256": "e4641c864ac34ca48d26007fd12219b282c8d8d3300059aebe13e54383ce174e",
+      "originalSHA256": "83f2c7adb91b8c5831d4a8793f852aa22af11b3916a04d414f89a148b331ec1d"
+    },
+    {
+      "name": "mobile390-v3",
+      "status": "root-approved-layout",
+      "review": "Root已亲看；清单/详情独立单列。图板比例不作390×844实机证据，真实页面自然滚动",
+      "tool": "image_gen.imagegen built-in",
+      "originalPath": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-d3a3ba5c-e90c-4c03-b93d-9e53b84095d2.png",
+      "path": "design/generated/asset-usage-impact-mobile390-v3.png",
+      "sha256": "5cfe61799bbc647a883af963f17d7f5d8e221757a1cb7dfd50ed4ce92c176818",
+      "width": 1311,
+      "height": 1200,
+      "promptPath": "design/prompts/asset-usage-impact-mobile390-v3.txt",
+      "promptSHA256": "0638d08dd31a49dbda7b69cf105d2612d3f66df7e0fb6beaf1aeec24fea6b30a",
+      "originalSHA256": "5cfe61799bbc647a883af963f17d7f5d8e221757a1cb7dfd50ed4ce92c176818"
+    },
+    {
+      "name": "mobile320-v2",
+      "status": "rejected",
+      "review": "复合图比例仍不准确，改用单一320真实截图参考生成v3",
+      "tool": "image_gen.imagegen built-in",
+      "originalPath": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-a635e785-a6ea-49c5-8851-98a54bc16926.png",
+      "path": "design/generated/asset-usage-impact-mobile320-v2.png",
+      "sha256": "2ad6da5f036615d173259791576d1c0a48eec98388c8d384ee63b155e93ea19b",
+      "width": 1536,
+      "height": 1024,
+      "promptPath": "design/prompts/asset-usage-impact-mobile320-v2.txt",
+      "promptSHA256": "9df98c687d34653b6be58895a4a9ae271f8a16bde77323129c0ad30781c82e94",
+      "originalSHA256": "2ad6da5f036615d173259791576d1c0a48eec98388c8d384ee63b155e93ea19b"
+    },
+    {
+      "name": "mobile320-v3",
+      "status": "root-approved-layout",
+      "review": "Root已亲看；320:740单屏清单片段，同字节独立身份可读，不代表完整顶部身份验收",
+      "tool": "image_gen.imagegen built-in",
+      "originalPath": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-fa09eebe-a595-4319-a30a-02f10aa5966a.png",
+      "path": "design/generated/asset-usage-impact-mobile320-v3.png",
+      "sha256": "6a078d2b441f156b590e1bf0142bdf6cd3b51c61ea501d66217fa036d6540816",
+      "width": 824,
+      "height": 1908,
+      "promptPath": "design/prompts/asset-usage-impact-mobile320-v3.txt",
+      "promptSHA256": "fbc68f6fef5d4c63933b0b30df7dc5e06a53a2cc11b230544343d170de1bfda2",
+      "originalSHA256": "6a078d2b441f156b590e1bf0142bdf6cd3b51c61ea501d66217fa036d6540816"
+    },
+    {
+      "name": "identity320-v1",
+      "status": "root-approved-layout",
+      "review": "Root已亲看；完整UUID与64位SHA分行，独立复制。原件归属项目，分支必须标当前查看分支",
+      "tool": "image_gen.imagegen built-in",
+      "originalPath": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-226591cc-1155-46b2-84ea-ca07b5b72a3f.png",
+      "path": "design/generated/asset-usage-impact-identity320-v1.png",
+      "sha256": "acff1cc3a25956ba64865059d17b92a459c5f41a9bfc499cdfb1d4e17b3c0984",
+      "width": 824,
+      "height": 1908,
+      "promptPath": "design/prompts/asset-usage-impact-identity320-v1.txt",
+      "promptSHA256": "9b1762f69f0ba73cd8af95d942163ac776a3c3d4ba70320c87bbbb40204c4c3e",
+      "originalSHA256": "acff1cc3a25956ba64865059d17b92a459c5f41a9bfc499cdfb1d4e17b3c0984"
+    },
+    {
+      "name": "states-v1",
+      "status": "root-approved-layout",
+      "review": "Root已亲看；六种状态/失效禁定位/撤权清数据通过；示例旧片段名实施改真实身份",
+      "tool": "image_gen.imagegen built-in",
+      "originalPath": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-36e45a57-91a6-40a0-9d22-c4b049fbeef3.png",
+      "path": "design/generated/asset-usage-impact-states-v1.png",
+      "sha256": "aeea6494544036c93969b8c97b140847f51c77a5ebd2a0f9c8e14a1d2770266d",
+      "width": 1448,
+      "height": 1086,
+      "promptPath": "design/prompts/asset-usage-impact-states-v1.txt",
+      "promptSHA256": "26c32e4592b944d43eca5f463abc6cc7f2d5c91333c8b7c940908e7257fb7f54",
+      "originalSHA256": "aeea6494544036c93969b8c97b140847f51c77a5ebd2a0f9c8e14a1d2770266d"
+    },
+    {
+      "name": "controls-v1",
+      "status": "root-approved-layout",
+      "review": "Root已亲看；coverage/库存/精确时间通过。实际coverage还含branch行，UI必须显示方案",
+      "tool": "image_gen.imagegen built-in",
+      "originalPath": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-7d96300c-62ae-49bc-b436-fae587174e66.png",
+      "path": "design/generated/asset-usage-impact-controls-v1.png",
+      "sha256": "32d583f2fe501a6bb02fd13f8fce1e89cb065bb6229bb352ad47b0d4e55cc284",
+      "width": 1504,
+      "height": 1046,
+      "promptPath": "design/prompts/asset-usage-impact-controls-v1.txt",
+      "promptSHA256": "17e45794aef4d5c97af67ca417690351f664d1f6c3a1b042a0824c24ff2e1da7",
+      "originalSHA256": "32d583f2fe501a6bb02fd13f8fce1e89cb065bb6229bb352ad47b0d4e55cc284"
+    },
+    {
+      "name": "location-session-v1",
+      "status": "root-approved-local-banner",
+      "review": "Root已亲看，只批窄横幅/移动纵排/三态。参考背景选中对象和仍亮的旧导出按钮不采纳；Entity实施真实只读门闩",
+      "tool": "image_gen.imagegen built-in",
+      "originalPath": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-4b373743-18ba-4fda-889f-493013ef137f.png",
+      "path": "design/generated/asset-usage-impact-location-session-v1.png",
+      "sha256": "e270dcbc2eaaa545bd413c07597ebd57de08e57388753b58fe619a80785adede",
+      "width": 1448,
+      "height": 1086,
+      "promptPath": "design/prompts/asset-usage-impact-location-session-v1.txt",
+      "promptSHA256": "d55daed032585100436176788184bf48a6ccb5405905046a20c5fce18827bced",
+      "originalSHA256": "e270dcbc2eaaa545bd413c07597ebd57de08e57388753b58fe619a80785adede"
+    }
+  ]
+}

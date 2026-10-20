@@ -1,0 +1,24 @@
+.personal-memory-intent { min-width: 0; color: #e5ece7; font-size: 13px; line-height: 1.65; }
+.personal-memory-intent header { display: flex; align-items: flex-start; gap: 11px; margin-bottom: 18px; }
+.personal-memory-intent header > svg { margin-top: 3px; color: #b9d9c3; flex-shrink: 0; }
+.personal-memory-intent h3 { margin: 0 0 3px; font-size: 16px; font-weight: 500; }
+.personal-memory-intent header p, .pmi-note, .pmi-field small { margin: 0; color: #929f97; font-size: 12px; }
+.pmi-original { padding: 10px 12px; margin: 0 0 18px; color: #9ba89f; background: #ffffff04; border-radius: 9px; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pmi-field { display: grid; gap: 7px; margin-top: 14px; color: #c9d4cc; font-size: 12px; }
+.personal-memory-intent textarea, .personal-memory-intent select { width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid #ffffff14; border-radius: 9px; background: #282d29; color: #e5ece7; font: inherit; }
+.personal-memory-intent textarea { resize: vertical; max-height: 240px; font-size: 14px; }
+.personal-memory-intent select { text-overflow: ellipsis; }
+.pmi-selected, .pmi-confirm { margin-top: 15px; padding: 13px; background: #ffffff04; border: 1px solid #ffffff0c; border-radius: 10px; }
+.pmi-selected small { color: #899a8f; font-size: 11px; }
+.pmi-selected p, .pmi-confirm p { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pmi-confirm strong { font-size: 13px; font-weight: 500; }
+.pmi-confirm p { color: #a8b8ad; font-size: 12px; }
+.pmi-note { margin-top: 12px; }
+.pmi-error { color: #d0bbd7; font-size: 12px; margin: 14px 0 0; }
+.pmi-done { display: flex; align-items: flex-start; gap: 8px; color: #c3dfcc; overflow-wrap: anywhere; }
+.pmi-done svg { margin-top: 3px; flex-shrink: 0; }
+.pmi-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.personal-memory-intent button { min-height: 38px; padding: 8px 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid #ffffff15; border-radius: 9px; background: #ffffff04; color: #c7d1ca; font-size: 12px; cursor: pointer; }
+.personal-memory-intent button.pmi-primary { background: #c8e7d2; color: #24392b; border-color: transparent; }
+.personal-memory-intent button:disabled { opacity: .4; cursor: default; }
+@media(max-width:767px) { .personal-memory-intent textarea, .personal-memory-intent select { font-size: 16px; } .personal-memory-intent button, .personal-memory-intent select { min-height: 44px; } .pmi-actions { gap: 7px; } }

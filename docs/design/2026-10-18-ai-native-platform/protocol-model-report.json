@@ -1,0 +1,115 @@
+{
+  "model": "orafo-design-protocol-v2",
+  "scope": "Finite abstraction only: one effect, two epochs, one concurrent source edit, two budget consumers",
+  "notVerified": [
+    "production code",
+    "real database isolation",
+    "Temporal execution",
+    "network delivery",
+    "provider idempotency",
+    "privacy deletion",
+    "liveness under failures"
+  ],
+  "execution": {
+    "safe": true,
+    "states": 282,
+    "edges": 574
+  },
+  "budget": {
+    "safe": true,
+    "states": 53,
+    "edges": 82
+  },
+  "mutationResults": {
+    "omit_send_fence": {
+      "safe": false,
+      "states": 39,
+      "edges": 60,
+      "failure": "new send commitment after cancellation",
+      "trace": [
+        "prepare",
+        "cancel_barrier_commit",
+        "send_commit"
+      ]
+    },
+    "resend_unknown": {
+      "safe": false,
+      "states": 66,
+      "edges": 112,
+      "failure": "unknown outcome caused repeated external submission",
+      "trace": [
+        "prepare",
+        "send_commit",
+        "physical_send",
+        "response_lost",
+        "unsafe_retry_original_effect"
+      ]
+    },
+    "omit_candidate_unique": {
+      "safe": false,
+      "states": 99,
+      "edges": 189,
+      "failure": "same result registered twice",
+      "trace": [
+        "prepare",
+        "send_commit",
+        "physical_send",
+        "observe_original_receipt",
+        "register_candidate",
+        "register_candidate"
+      ]
+    },
+    "omit_application_recheck": {
+      "safe": false,
+      "states": 196,
+      "edges": 397,
+      "failure": "application ignored cancellation, epoch, or source revision",
+      "trace": [
+        "prepare",
+        "send_commit",
+        "physical_send",
+        "observe_original_receipt",
+        "register_candidate",
+        "user_approves_exact_candidate",
+        "prepare_application_intent",
+        "user_edits_document",
+        "domain_transaction_apply"
+      ]
+    },
+    "split_check_reserve": {
+      "safe": false,
+      "states": 33,
+      "edges": 42,
+      "failure": "concurrent reservations exceeded parent budget",
+      "trace": [
+        "a:read_free",
+        "b:read_free",
+        "a:reserve_commit",
+        "b:reserve_commit"
+      ]
+    }
+  },
+  "existenceWitnesses": {
+    "physicalSendAfterCancel": {
+      "reachable": true,
+      "trace": [
+        "prepare",
+        "send_commit",
+        "cancel_barrier_commit",
+        "physical_send"
+      ]
+    },
+    "oldEpochReceipt": {
+      "reachable": true,
+      "trace": [
+        "prepare",
+        "send_commit",
+        "physical_send",
+        "observe_workflow_closed",
+        "recover_with_new_epoch",
+        "observe_original_receipt"
+      ]
+    }
+  },
+  "pass": true
+}

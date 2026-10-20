@@ -1,0 +1,33 @@
+Use case: ui-mockup
+Asset type: ORAFO pronunciation dictionary important-state design board, 1536x1024 landscape, flat production application UI, not marketing.
+Primary request: four large realistic state cards in a restrained 2x2 layout showing actual safeguards. White cool-gray surface, navy Chinese text, teal actionable controls, amber warnings and red blocked reasons, professional spacious typography. Header "发音词典 · 关键状态" and small "设计示例". No device, no waveform, no happy green successful pronunciation badges.
+Top left state card:
+Title "当前模型不支持此控制"; amber badge "仅阻止命中句段".
+Rule "ORAFO · v3" and "适配方式：音素 / IPA".
+"读音说明仍保留，但不会作为普通文字发送。"
+"qwen3-tts-flash 无可用的原生音素适配，不能忽略此要求后继续制作。"
+Outlined enabled action "编辑送读文字替换" (opens edit, no generation); disabled action "确认本句送读文本".
+Bottom small "未命中句段可继续原工作。"
+Top right:
+Title "词条命中范围交叠"; badge "需要修改词条".
+Full original "欢迎来到 ORAFO Studio。" with the two overlapping match regions represented clearly by separate small match rows:
+"ORAFO · v2 → 欧拉佛 · 码点 [5,10)"
+"ORAFO Studio · v1 → 欧拉佛工作室 · 码点 [5,17)"
+"不会按长度或顺序猜测优先级。修改规则后重新核对。"
+Button "返回词条编辑". Disabled "确认本句".
+Bottom left:
+Title "核对后来源已变化"; amber badge "选择已保留".
+Small "上次核对：ORAFO v2 → 欧拉佛"
+"当前保存：ORAFO v3 → 欧拉福"
+"原文与声线也会重新核对，当前不能提交旧确认。"
+Checked checkbox label "本机原选择保留 · 尚未重新确认"
+Button "重新读取影响" and disabled "确认所选". Quiet "重新读取不会生成声音，也不会自动接受新文字。"
+Bottom right:
+Title "接收结果尚未确认"; amber badge "保留本机输入".
+"本机已发出确认请求，尚未取得服务器回执。"
+"提交 ID 84ab…19d2" monospaced.
+"仅查询原提交" teal outlined enabled button with refresh/search icon.
+"只读身份也可查询；查询不到仍保留原 ID，不会再次提交。"
+Small neutral note "404 / 网络错误：保留草稿与核对选择。" No retry POST button.
+Constraints: this is a state board, no invisible controls, no unsupported actual generation button pretending supported, no server-received claim when uncertain. Original terminology and reading replacements distinct. Preserve default-no-selection meaning outside stale preserved selections. Correct Unicode sample offsets if included: Chinese欢迎来到 counts4 plus space1 => start5, ORAFO5end10, ORAFO Studio12end17. Plain_text alternative requires explicit editing/reconfirmation, never auto-switch voice/model.
+

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "/root",
+  "status": "APPROVED_WITH_IMPLEMENTATION_CORRECTIONS",
+  "actualImageViewed": true,
+  "tool": "built-in imagegen",
+  "image": "reference-desktop-v1.png",
+  "prompt": "reference-desktop-prompt-v1.txt",
+  "approved": ["Ordered three-image cards make figure-index correspondence clear", "Original image inspection remains separate from model request", "Explicit output count and size, quiet warning, complete-prompt disclosure", "Controlled charcoal/mint palette and media-led production layout"],
+  "corrections": ["Keep actual ORAFO existing navigation and stage names; do not introduce generated slogans or example project identity", "Generated thumbnails are UI specimens only, never real reference assets or quality proof", "Only eligible fixed bindings from the actual target can appear; no arbitrary file picker or implicit selection", "Reorder buttons at least44px; first up/last down disabled and all labels accessible", "Use real prompt length/limit from versioned backend; do not implement the invented23/500 counter", "Role/name/dimensions and budget consumption come from actual records; full submitted prompt and ordered image source pins are inspectable", "Changing image order or input invalidates the preview and acknowledgement", "Do not expose new provider for0.2.4; new0.2.5 requires explicit plan and preserves old result history", "Ready interface and multi-reference capability do not prove generated character consistency"]
+}

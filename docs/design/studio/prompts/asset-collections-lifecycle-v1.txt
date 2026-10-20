@@ -1,0 +1,16 @@
+Use case: ui-mockup
+Create one high-resolution ORAFO Chinese UI control-state board with six spacious modal or sheet examples in a clear 3-column by 2-row arrangement. Use the attached desktop collection page only for white/cool gray/deep teal visual style. Each card is a polished production UI component with a title, close X, readable form or preview and full-width reachable footer actions. Neutral background and small numbered labels OUTSIDE cards. No global rail, no device mockup, no unrelated navigation. This board shows separate moments, not six simultaneous dialogs.
+
+Card1 新建空集合: title “新建素材集合”. Scope text “主方案 · 成员来自本项目素材库”. Label “集合名称” field containing “海边镜头参考”; label “说明（可选）” textarea containing “开场海岸、逆光人物与海浪声音”. Helper “先创建空集合，保存后再选择素材加入。” Footer “取消” and “核对创建”. No member picker and no automatic file import.
+
+Card2 创建预览: title “核对创建”. Read-only summary: 名称 海边镜头参考; 方案 主方案; 初始成员 0份; 说明 开场海岸、逆光人物与海浪声音. Subtle info “只创建空集合，不改变原件或画布。” Footer “返回编辑” and primary “创建空集合”. Do not claim it is already saved.
+
+Card3 编辑资料: title “编辑名称与说明”. Badge “基线修订7”. Name field “海边开场参考”; description field “开场海岸、逆光人物与海浪声音”. Helper “只修改集合资料，成员和顺序保持不变。” Footer “取消” and “核对资料更改”. Show visible keyboard focus outline on the name field without red error. Do not show member editing.
+
+Card4 资料更改预览: title “核对资料更改”. Badge “海边镜头参考 · 修订7”. Two clearly labeled stacked rows “修改前” 海边镜头参考 and “修改后” 海边开场参考; second group “说明” 保持不变. Summary “成员4份，顺序保持不变。” Footer “返回编辑” and “保存资料”. Add small text “提交后如有后续修改，原记录不能直接撤销。” No misleading unconditional undo promise.
+
+Card5 归档确认: title “归档素材集合”. Collection name “海边镜头参考”; badge “主方案 · 修订7”; strong question “将此集合移到已归档？” Text “保留4份成员、顺序与历史。原件及其已有使用保持不变。” Helper “已归档集合不能继续编辑，可在列表中恢复。” Footer “取消” and clearly readable restrained orange “归档集合”. This is reversible archive, never deletion or trash.
+
+Card6 恢复确认: title “恢复素材集合”. Name “海边镜头参考”; badge “已归档 · 修订8”. Text “恢复原集合，继续使用4份成员及原顺序。” Helper “集合身份、原件与历史保持不变。” Footer “取消” and teal “恢复集合”. No new collection ID or copy operation.
+
+Typography: legible Simplified Chinese, crisp labels, input heights44px+, comfortable padding, strong dark text contrast on disabled/helper regions, correct exact counts. All previews are clearly distinct from input forms. Match existing minimal ORAFO visual language. These are design examples only and not real product data. Do not invent dynamic rules, AI operations, destructive delete, extra quotas or navigation.

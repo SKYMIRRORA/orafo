@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "kind": "declarative-checklist",
+  "rules": [
+    "两个来源同时填写",
+    "没有任何镜头却接收结构",
+    "未知外部结果直接重做"
+  ],
+  "actualEvidenceRequired": true
+}

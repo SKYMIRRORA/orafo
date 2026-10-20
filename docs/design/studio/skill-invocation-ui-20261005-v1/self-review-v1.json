@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "status": "CANDIDATE_SELF_REVIEWED_AWAITING_ROOT",
+  "reviewer": "material_release_and_paper_ui",
+  "mode": "built-in imagegen; all raster edits through imagegen",
+  "productCodeChanged": false,
+  "providerCalls": 0,
+  "servicesChanged": false,
+  "formalChanges": false,
+  "finalImages": [
+    "desktop-inputs-v4.png",
+    "desktop-studio-v3.png",
+    "mobile-studio-v2.png",
+    "recovery-states-v4.png",
+    "preview-results-v2.png",
+    "controls-states-v3.png"
+  ],
+  "checks": [
+    "All final images visually inspected after generation.",
+    "Explicit original-setting scalar input is separate from existing output targets.",
+    "Accepted counts require applied human acceptance; received is not applied.",
+    "Unknown GET-only recovery and strict not_found manual retry are separate states.",
+    "Stage2 known failure redo preserves accepted upstream.",
+    "Technical asset checks make no creative-quality claim.",
+    "Every proposed control has a row in controls-and-states-v1.md.",
+    "Main copy avoids internal profiles and UUIDs.",
+    "No three-domain Skill completion claim."
+  ],
+  "rejectedIterations": {
+    "desktopInputs": [
+      "v1 unsupported counter and cost estimate promise",
+      "v2 existing target implied source",
+      "v3 preserved old source copy and changed numeric budget"
+    ],
+    "desktopStudio": [
+      "v1 duplicate result tab and unsupported image-content completeness",
+      "v2 wrong source/collected count"
+    ],
+    "mobile": [
+      "v1 less compact stage selector and different generic photo; v2 is the proposed responsive reference"
+    ],
+    "recovery": [
+      "v1 received/applied ambiguity and unsupported counter",
+      "v2 target as source",
+      "v3 lingering middle-card target-source line"
+    ],
+    "previewResults": [
+      "v1 unchecked box with active start and missing explicit input summary"
+    ],
+    "controls": [
+      "v1 unchecked human review with enabled accept, missing running pause",
+      "v2 output target introductory copy implied input"
+    ]
+  },
+  "limitations": [
+    "These are generated raster mockups, not browser screenshots, CSS pixel measurements or product tests.",
+    "Mobile implementation must enforce >=13px helper and >=44px hit areas (target48) irrespective of raster scale. Imagegen did not guarantee requested exact3x dimensions.",
+    "Photo in illustrative result card is a concept sample, not a provider output or exact media identity proof.",
+    "State boards contain mutually exclusive panels; do not implement simultaneous contradictory controls.",
+    "preview-results stage02 lower edge is tight; actual layout needs padding/scroll without clipping.",
+    "Final approval is exclusively Root actual image review; self-review does not authorize implementation."
+  ]
+}

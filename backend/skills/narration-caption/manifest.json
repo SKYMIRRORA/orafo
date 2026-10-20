@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "id": "orafo.narration-caption",
+  "version": "1.0.0",
+  "files": [
+    {
+      "path": "SKILL.md",
+      "sha256": "d47fd15c2b42125aca625f87bcf4db6eac6d23f9189d28795d634efccd4141b3",
+      "bytes": 1671
+    },
+    {
+      "path": "prompts/alignment-review.md",
+      "sha256": "d4dc66dfce0b4be0071b7298cb8b2111c99a0ebcf08d7e62df534d3209ef1274",
+      "bytes": 194
+    },
+    {
+      "path": "prompts/reading-review.md",
+      "sha256": "66b1915a2d4f643cc5af744368fd724c18f9666331101eb01769d4c800ffec18",
+      "bytes": 140
+    },
+    {
+      "path": "references/limits.md",
+      "sha256": "582115e319908015f43d89a0e7804df1278ce24755ed018ca12356bd1f988941",
+      "bytes": 175
+    },
+    {
+      "path": "references/recovery.md",
+      "sha256": "d48ed0ce2f45812c927c7aa0e7caebab9b6a8edbb3d4061eb57be7a5671b399e",
+      "bytes": 172
+    },
+    {
+      "path": "schemas/action-v1.json",
+      "sha256": "559dc662306ebe1c3155b01e6067135f3f73773908984dcbe7489cf8d3f2ee98",
+      "bytes": 20666
+    },
+    {
+      "path": "schemas/input-v1.json",
+      "sha256": "ca5d8d3ee598ba0e83e58b73fb706af954fbf56e2f8ee2f18fb1ebe7add3c940",
+      "bytes": 4429
+    },
+    {
+      "path": "schemas/output-v1.json",
+      "sha256": "bb06012fabfa54357562618a98df091457be5045b595260af2d214a5e28b6a8b",
+      "bytes": 2956
+    },
+    {
+      "path": "schemas/source-v1.json",
+      "sha256": "4e3827d553b7da4ab06abf5d7d79d306f88f24892d126f57998847dfbb75cf9c",
+      "bytes": 3715
+    },
+    {
+      "path": "skill.yaml",
+      "sha256": "7ffe43974da256f7579556005922c0965773d1d0ed8433b8270d53dda7f4334a",
+      "bytes": 2004
+    },
+    {
+      "path": "templates/package-files.json",
+      "sha256": "03876da612d39d0840cdd6ee803649a8d2b7f8b3cdb6029d072a3ae8e979f5bb",
+      "bytes": 461
+    },
+    {
+      "path": "tests/manuscript.json",
+      "sha256": "b985478bd353f3ecb2bd0cc2ee920d14455785057483c34e39e3c12764a28c07",
+      "bytes": 205
+    },
+    {
+      "path": "tests/negative.json",
+      "sha256": "9a9a92f75da456d1b2faa8c39f11309f23d6c4cea1e372b03ba0f1b8aa52d27d",
+      "bytes": 298
+    },
+    {
+      "path": "tests/recovery.json",
+      "sha256": "3cdf2cbecf4dab38a9c32fe461554fdbe5e8ee4e259783db3e86367d6157e3d8",
+      "bytes": 247
+    }
+  ]
+}

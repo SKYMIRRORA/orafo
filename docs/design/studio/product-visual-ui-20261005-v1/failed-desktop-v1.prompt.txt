@@ -1,0 +1,8 @@
+Use case: ui-mockup
+Asset type: one ORAFO professional dark desktop product-visual known-failure page1600x1000.
+Reference unknown-desktop-v1.png for same layout/navigation/style/full rectangular ceramic-mug photograph. This new page is a DISTINCT KNOWN FAILURE state after original result has been read; do not retain unknown warning or imply a guess.
+Header breadcrumb 商品视觉 / 青釉陶瓷杯 / 示例项目 · 设计稿. Step2背景方向. Title 这一方向未生成可用图片. Most prominent amber panel 方向02 · 已知失败. Explanation 已读取原操作结果，没有可用的候选图片；原记录仍保留。 No fake raw API errorcode/date/cost, no hallucinated image.
+Main area left about65percent: 原操作结果 card, rows 方向 森林深色;结果 已确认失败;候选 无可用图片;外部请求 无待确认结果. Small collapsed 失败详情 to preserve original reason, not rewriting receipt. Under card 已有候选仍保留 with one compact card Direction01柔光留白 showing only empty pale wall/studio surface background (no mug), status 待审看, read-only 查看候选.
+Main middle/lower large author form 本方向重做. Text 本次重做会保留旧记录，使用新的制作次数。. Textarea label 本次明确调整 with entered author note 减少背景杂物，保留中央留白；不绘制商品或文字。. Small helper 只修改背景方向，不改变固定商品原件。 Budget row 已批准重做额度 剩余2次;本次将使用1次. Empty unchecked explicit checkbox 我确认使用1次重做额度. Disabled primary 预览本方向重做 until checkbox is checked, secondary 暂不重做. No automatic retry or same-ID repost implied; preview then explicit execution later.
+Right sidebar fixed原件 photo same pale sage mug, full handle white rectangle intact; 打开原件. Card 固定计划: 初始方向4张,预留重做2张,图片操作上限6次. Small 本次重做不会扩充预算. No guessed monetary cost.
+Footer 保存的计划与原记录保留; disabled进入图层编排 until usable direction explicitly selected. High contrast15px/13px,44px controls, flat solid surfaces, no gradients/glow/avatar/bell. All text is plain Chinese user language. Do not show completion, generated packing or failure-as-unknown. One screen only.

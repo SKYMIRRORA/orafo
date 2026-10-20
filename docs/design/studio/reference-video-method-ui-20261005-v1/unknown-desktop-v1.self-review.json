@@ -1,0 +1,13 @@
+{
+  "image": "unknown-desktop-v1.png",
+  "sha256": "7437f646290be7ff20d366d53628f788a15b21814270ed4439d4f3ce10d062f5",
+  "selfViewed": true,
+  "decision": "layout_ready_for_root_review",
+  "implementationCorrections": [
+    "作者时长仅显示3.0秒等独立数值，不显示暗示剪辑时间线的起止区间",
+    "下方不存在的调整参考帧/重新生成按钮完全省略；只禁用真实采用和相关编辑",
+    "原帧用contain，示意图内缩略图比例不得照抄",
+    "说明查询后处理是静态说明；只有真实GET结果才能出现恢复动作",
+    "原图与请求内容仅当前读权限有效时显示；固定样例ID/标题/版本不进入产品"
+  ]
+}

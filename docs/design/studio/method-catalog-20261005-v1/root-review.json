@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "reviewedBy": "/root",
+  "design": "design/method-catalog-20261005-v1/library-review-v1.png",
+  "sha256": "67a4c1c70882cffdc807060c5ec7f8500740a0c3cd68ba0a245bdb3c70d15845",
+  "generation": "Built-in image_gen; generated UI review board for grouped methods and exact read-only version selector, dark desktop and light mobile.",
+  "approved": ["One row per method identity; published versions remain individually reachable", "Read-only method detail, exact version picker, explicit project management action", "Existing charcoal/teal theme, minimum 13px captions and 44px controls"],
+  "implementationConditions": ["All names, descriptions, counts and versions come from actual API definitions", "Do not implement the illustration's promotional copy, fake version counts or desktop/device chrome", "Browsing a method version does not change a project installation or start a provider request", "Keep generic authoring and copy functionality available; domain definitions use their actual dedicated workflow"],
+  "browserAcceptance": "pending",
+  "wholeProductComplete": false
+}

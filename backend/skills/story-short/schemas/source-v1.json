@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orafo.local/skills/story-short/0.1.0/source-v1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "outline-script"
+        },
+        "scriptDocumentId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "scriptRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "originOutlineCommandId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "kind",
+        "scriptDocumentId",
+        "scriptRevision",
+        "originOutlineCommandId"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "saved-script"
+        },
+        "scriptDocumentId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "scriptRevision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "kind",
+        "scriptDocumentId",
+        "scriptRevision"
+      ]
+    }
+  ]
+}

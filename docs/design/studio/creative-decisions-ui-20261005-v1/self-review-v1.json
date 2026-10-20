@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "/root/story_backend_finish",
+  "status": "READY_FOR_ROOT_VISUAL_REVIEW",
+  "rootApproved": false,
+  "implemented": false,
+  "browserValidated": false,
+  "selectedImages": [
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/question-editor-v2.png",
+      "sha256": "aa2a84544568d70af7bb93ec23a8533058a882b870af85c431881a63e30b64ff",
+      "bytes": 1303221
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/desktop-decisions-v2.png",
+      "sha256": "66b60cb344380922567243813ac4cd335835a1807d54a5e2ff278c027b97e2b7",
+      "bytes": 1344133
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/mobile-decisions-v2.png",
+      "sha256": "0cd7805204a653799d41354bf2ddde2e1c960f7ceaa1e0c72bc2ee585542fa18",
+      "bytes": 1411845
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/recovery-states-v2.png",
+      "sha256": "cabcc332cfac313915be4b7bebb945a2fc8583911c0989793a0ca1141b8e3d8f",
+      "bytes": 1404522
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/management-controls-v2.png",
+      "sha256": "89a4dde442c886c4b9ecd0de3bf3a31cfe49a4d38ab3e2f424dba4e124565bdb",
+      "bytes": 1399379
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/cancel-and-storage-v2.png",
+      "sha256": "903063ce195f026b18d91a1c43c7952c7cfd63404b9e99bb5adc039f4115c6a8",
+      "bytes": 1382478
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/decision-book-v4.png",
+      "sha256": "6744bdbb271c3f542ef096b8d23574f988ef32d08558e2a2015de87d65fe3616",
+      "bytes": 1404567
+    },
+    {
+      "path": "design/creative-decisions-ui-20261005-v1/plan-required-matters-v2.png",
+      "sha256": "e6db71aa23ec2f5c9a6358707f12e60aeee391aee40ba8dbaa7750e9b70d1ef7",
+      "bytes": 1408546
+    }
+  ],
+  "actualImagesViewed": [
+    "design/creative-decisions-ui-20261005-v1/desktop-decisions-v1.png",
+    "design/creative-decisions-ui-20261005-v1/question-editor-v1.png",
+    "design/creative-decisions-ui-20261005-v1/question-editor-v2.png",
+    "design/creative-decisions-ui-20261005-v1/decision-book-v1.png",
+    "design/creative-decisions-ui-20261005-v1/mobile-decisions-v1.png",
+    "design/creative-decisions-ui-20261005-v1/recovery-states-v1.png",
+    "design/creative-decisions-ui-20261005-v1/management-controls-v1.png",
+    "design/creative-decisions-ui-20261005-v1/desktop-decisions-v2.png",
+    "design/creative-decisions-ui-20261005-v1/mobile-decisions-v2.png",
+    "design/creative-decisions-ui-20261005-v1/decision-book-v2.png",
+    "design/creative-decisions-ui-20261005-v1/recovery-states-v2.png",
+    "design/creative-decisions-ui-20261005-v1/management-controls-v2.png",
+    "design/creative-decisions-ui-20261005-v1/cancel-and-storage-v1.png",
+    "design/creative-decisions-ui-20261005-v1/plan-required-matters-v1.png",
+    "design/creative-decisions-ui-20261005-v1/decision-book-v3.png",
+    "design/creative-decisions-ui-20261005-v1/cancel-and-storage-v2.png",
+    "design/creative-decisions-ui-20261005-v1/decision-book-v4.png",
+    "design/creative-decisions-ui-20261005-v1/plan-required-matters-v2.png"
+  ],
+  "resolvedFindings": [
+    "Removed generated wording that falsely suggested offer-options makes extra provider results.",
+    "Removed invented text limits/counters and kept optional description optional.",
+    "Removed sequential connector between independent question writes.",
+    "Removed fabricated landscape thumbnails from options with no evidence Take.",
+    "Removed source-open button for absent candidate and unknown total-page count.",
+    "Unified disabled permission rows and separated typed-not-found retry from unknown GET-only state.",
+    "Replaced destructive-looking trash icon for cancel with history-preserving minus icon.",
+    "Corrected color-question delegation example and defer task-waiting wording.",
+    "Removed noisy image backgrounds and corrected original receipt copy label."
+  ],
+  "requiredImplementationConstraints": [
+    "Mode changes must open explicit reason/default confirmation; cards do not write immediately.",
+    "Preserve original task operations, budget, requiresReview, immutable method inputs and one canonical source of truth.",
+    "Resolved or cancelled records cannot directly choose/delegate/defer/cancel; only allowed reopen/configure and final server gates.",
+    "Exact actor-bound journal and complete Go canonical bytes; no silent same-ID mutation, no ordinary-404 rePOST.",
+    "Historical accepted receipt and current effective invalidation are separate.",
+    "Only show available actual source and receipt payload; missing historic body or original messageId is explicit.",
+    "390px layout, min44px hit area, target48px; preserve focus, local draft and safe-area footer.",
+    "Raster examples contain illustrative values, occasional fine glyph differences and no runtime proof; use explicit text in behavior draft during implementation."
+  ],
+  "reviewScope": "Visual and contract correspondence self-review, not independent approval, not implementation tests",
+  "testsRun": []
+}

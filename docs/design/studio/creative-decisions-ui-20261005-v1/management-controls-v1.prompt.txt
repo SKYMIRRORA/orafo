@@ -1,0 +1,9 @@
+Use case: ui-mockup. Create a professional ORAFO high fidelity UI control/state sheet 1700x1200, with four generous dialog panels in a 2x2 grid. Dark navy teal #08151b background, panels #101f28, warm-white Simplified Chinese sans serif, cool slate borders, mint accent, subtle amber warning. Each dialog is a distinct mutually exclusive state. Header “本题管理 · 每次只确认一项动作” and amber “设计样例”. No marketing, no decorative imagery. Precisely readable labels, 48px touch-sized controls, comfortable whitespace.
+
+Top left dialog “否决指定选项”, subtitle “海岸主画面 / 色彩方向”. Two option check rows: unchecked “A 低饱和冷灰”, checked “B 温暖暮色”. Per selected option, textarea labeled “否决理由” text “整体太暖，不符合海岸的安静气氛。” and textarea “重新讨论的条件” text “仅当主画面转为黄昏时再讨论。” Notice “未选择的选项不记为否决。此动作不会自动选中其他项。” Buttons “返回保留原稿” and primary “记录本次否决”.
+
+Top right dialog “转交这道题”, readonly line “当前决定人：你”. Searchable dropdown labeled “新的决定人” with “林青 · 编辑者”, helper “仅当前项目有编辑权限的成员”. Textarea “转交理由” value “请从摄影方向核对光线。” Notice “转交后由对方逐项选择；不扩大制作权限。” Buttons “返回” and primary “确认转交”.
+
+Bottom left dialog “暂缓回答”, readonly “色彩方向 · 问题 v2”. Required textarea “暂缓理由” value “等导演确认海岸的时间氛围。” Notice “本任务继续等候这道题；其他无依赖任务按原计划执行。” Buttons “返回” and primary “记录暂缓”. Small local status “草稿已保存”.
+
+Bottom right dialog “重新打开本题”, readonly original summary “原选择：A 低饱和冷灰”. Amber box “仅在本题尚未被制作使用时可操作。原选择与否决将清除，历史回执保留。” Textarea “重新讨论的理由” value “重新审看两种色彩的表达。” Unchecked checkbox “我已核对，将清除本题当前选择与否决”. Buttons “返回” and disabled primary “确认重新打开”. Footer small secondary link “作废本题…” with note “作废不会取消原任务的必要决定要求”. No recursive undo, no remove-history, no blanket authorizations. This board illustrates controls for current supported backend actions only.

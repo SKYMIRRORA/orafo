@@ -1,0 +1,4734 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "id": "D-PROD-001",
+      "parentName": "图文方案与出图",
+      "title": "用一句话直接生成一张图",
+      "progress": "能走",
+      "intent": "快速取得单图候选",
+      "inputs": [
+        "一句画面描述、画幅"
+      ],
+      "outputs": [
+        "一张图文卡和图片候选"
+      ],
+      "preconditions": [
+        "图片能力可用且报价通过"
+      ],
+      "acceptance": [
+        "只产生图片运行，不为单图额外生成多页方案"
+      ],
+      "boundary": "普通图片生成可走；不代表PNG成品已导出。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 99,
+        "anchor": "| 方案 | 4、6、9 张时，文本运行写下各页描述 | 能走完。1 张不走文本模型 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-002",
+      "parentName": "图文方案与出图",
+      "title": "先为四张、六张或九张图写每页描述",
+      "progress": "能走",
+      "intent": "审阅多图叙事后再出图",
+      "inputs": [
+        "原始要求、目标张数"
+      ],
+      "outputs": [
+        "各页独立画面描述"
+      ],
+      "preconditions": [
+        "文本能力可用"
+      ],
+      "acceptance": [
+        "页数对应目标张数，描述可改且没有自动出图"
+      ],
+      "boundary": "方案文字完成不等于全部画面已生成。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 99,
+        "anchor": "| 方案 | 4、6、9 张时，文本运行写下各页描述 | 能走完。1 张不走文本模型 |"
+      },
+      "basis": "现状文档",
+      "relations": [
+        {
+          "targetId": "D-PROD-003",
+          "type": "sequence",
+          "reason": "多图先审阅各页描述再出图；单图不以多页方案为硬前提。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-003",
+      "parentName": "图文方案与出图",
+      "title": "对指定图文卡生成一到四张候选",
+      "progress": "能走",
+      "intent": "在同一页比较方案",
+      "inputs": [
+        "该卡描述、张数、已接入模型"
+      ],
+      "outputs": [
+        "该卡的一到四条候选"
+      ],
+      "preconditions": [
+        "图片能力与额度满足本次请求"
+      ],
+      "acceptance": [
+        "候选归属正确卡片，当前采用图保持不变"
+      ],
+      "boundary": "不把供应商受理状态当成候选文件。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 100,
+        "anchor": "| 出图 | 每张卡 1 到 4 条候选 take | 能走完。原采用不动 |"
+      },
+      "basis": "现状文档",
+      "relations": [
+        {
+          "targetId": "D-PROD-004",
+          "type": "required",
+          "reason": "该候选先成功形成真实结果，才可成为本次采用目标。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-004",
+      "parentName": "图文方案与出图",
+      "title": "采用选中的图片候选",
+      "progress": "能走",
+      "intent": "明确当前使用的画面",
+      "inputs": [
+        "目标卡、真实候选编号"
+      ],
+      "outputs": [
+        "当前采用切换到该候选"
+      ],
+      "preconditions": [
+        "候选已成功并可读取"
+      ],
+      "acceptance": [
+        "采用后卡片引用该候选，其他卡不变"
+      ],
+      "boundary": "采用和生成分别执行，不自动采用新结果。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 50,
+        "anchor": "7. 人点采用，才写 `take.select`。撤销采用走 `command.undo`，恢复原先选中的 take。"
+      },
+      "basis": "现状文档",
+      "relations": [
+        {
+          "targetId": "D-PROD-005",
+          "type": "required",
+          "reason": "需要原采用命令，才能撤销并恢复此前采用身份。"
+        },
+        {
+          "targetId": "D-PROD-020",
+          "type": "required",
+          "reason": "局部重绘以真实已采用画面为输入，不从空卡发起。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-005",
+      "parentName": "图文方案与出图",
+      "title": "撤销刚才的图片采用",
+      "progress": "能走",
+      "intent": "恢复上一版画面",
+      "inputs": [
+        "原采用命令"
+      ],
+      "outputs": [
+        "恢复原先选中的take"
+      ],
+      "preconditions": [
+        "原命令仍可撤销"
+      ],
+      "acceptance": [
+        "撤销后采用身份回到原值，不额外生成媒体"
+      ],
+      "boundary": "不等于所有画布操作都已支持撤销。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 50,
+        "anchor": "7. 人点采用，才写 `take.select`。撤销采用走 `command.undo`，恢复原先选中的 take。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-006",
+      "parentName": "图文方案与出图",
+      "title": "让参考图进入这次图片请求",
+      "progress": "能走",
+      "intent": "按已选参考生成",
+      "inputs": [
+        "参考图身份、图文描述"
+      ],
+      "outputs": [
+        "带真实参考的生成请求与制作记录"
+      ],
+      "preconditions": [
+        "参考可读、数量与模型约束满足"
+      ],
+      "acceptance": [
+        "请求实际包含选定参考，记录可查模型及请求号"
+      ],
+      "boundary": "引用进入请求不保证商业画面质量。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 392,
+        "anchor": "| A-05 参考图进入请求和制作记录 | 可以。图片来源记下模型和请求号 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-007",
+      "parentName": "图文方案与出图",
+      "title": "核对一批四张中仅失败一张的积分退回",
+      "progress": "有边界",
+      "intent": "确认按失败项退积分",
+      "inputs": [
+        "四张候选运行及冻结账"
+      ],
+      "outputs": [
+        "失败一项的退回记录"
+      ],
+      "preconditions": [
+        "有隔离的三成功一失败场景"
+      ],
+      "acceptance": [
+        "只退失败项，刷新不重复扣还，成功三项不退"
+      ],
+      "boundary": "计费已接；这条积分演示尚未单列验收记录。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 391,
+        "anchor": "| A-04 失败只退那一张 | 冻结和退回已接。出图按钮和确认框写出本次积分。一卡四张里只失败一张的积分演示，还没有作为验收记录留下 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-008",
+      "parentName": "排版",
+      "title": "单独编辑文字层和色块",
+      "progress": "能走",
+      "intent": "修改版式而不重新出图",
+      "inputs": [
+        "当前文字层、文字或颜色"
+      ],
+      "outputs": [
+        "可继续编辑的图层草稿"
+      ],
+      "preconditions": [
+        "打开图文编辑器并选中可编辑层"
+      ],
+      "acceptance": [
+        "文字及色块独立变化，没有新增图片运行"
+      ],
+      "boundary": "保存仍走编辑器应用动作，不以聊天回复代替。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 92,
+        "anchor": "对象类型在库里是 `design`。页面上是图文卡。双击进入排版。文字层、色块和生成图分开，文字不烧进图里。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-009",
+      "parentName": "排版",
+      "title": "裁剪图片显示区域",
+      "progress": null,
+      "intent": "调整图片在版面内的取景",
+      "inputs": [
+        "图片层、期望裁剪区域"
+      ],
+      "outputs": [
+        "可保存的裁剪结果（待核对）"
+      ],
+      "preconditions": [
+        "需要独立裁剪控件与保存字段"
+      ],
+      "acceptance": [
+        "应能改取景并在重开后恢复，不改变原媒体"
+      ],
+      "boundary": "已查看组件图片分支，未发现独立裁剪控件；尚未逐项核定，不认定已完成。",
+      "source": {
+        "path": "web/components/canvas/poster-editor.tsx",
+        "line": 238,
+        "anchor": "if (element.type === 'image' && element.url) {"
+      },
+      "basis": "源码核查"
+    },
+    {
+      "id": "D-PROD-010",
+      "parentName": "排版",
+      "title": "分别调整多个尺寸的排版",
+      "progress": "能走",
+      "intent": "让不同画幅各自适配",
+      "inputs": [
+        "目标尺寸、各自图层布局"
+      ],
+      "outputs": [
+        "每个尺寸独立布局"
+      ],
+      "preconditions": [
+        "已有图文卡和布局"
+      ],
+      "acceptance": [
+        "修改一种尺寸后另一种尺寸的独立编辑仍保留"
+      ],
+      "boundary": "多个布局存在不表示多个成品文件已导出。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 103,
+        "anchor": "| 换尺寸 | 按安全区重排，每个尺寸还能再改 | 能走完 |"
+      },
+      "basis": "现状文档",
+      "relations": [
+        {
+          "targetId": "D-PROD-012",
+          "type": "sequence",
+          "reason": "先定各尺寸布局再验真实文件；画板配置门禁仍保留。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-011",
+      "parentName": "排版",
+      "title": "从画布导出可编辑草稿JSON",
+      "progress": "能走",
+      "intent": "保留当前工程草稿",
+      "inputs": [
+        "当前项目草稿"
+      ],
+      "outputs": [
+        "JSON下载文件"
+      ],
+      "preconditions": [
+        "当前图文项目已打开"
+      ],
+      "acceptance": [
+        "下载内容是草稿JSON，文案不冒充PNG/JPG/MP4"
+      ],
+      "boundary": "叙事或视频顶栏可能转到时间线；此项只指图文草稿。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 108,
+        "anchor": "画布顶栏「导出」下载的是当前草稿 JSON，不是海报文件。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-012",
+      "parentName": "排版",
+      "title": "导出与编辑器一致的PNG文件",
+      "progress": "有边界",
+      "intent": "交付可用静态成品",
+      "inputs": [
+        "固定图文布局、媒体、目标尺寸"
+      ],
+      "outputs": [
+        "真实PNG文件（当前停住）"
+      ],
+      "preconditions": [
+        "本机有合法画板渲染配置"
+      ],
+      "acceptance": [
+        "文件尺寸、文字和布局与编辑器一致"
+      ],
+      "boundary": "缺renderer-profile时返回失败；不得生成配置或截图冒充。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 105,
+        "anchor": "| 导出 PNG、JPG 或 ZIP | 请求已接到 `poster-export` | 本机没有 `backend/renderer/renderer-profile.json` 时返回失败，没有文件。不在仓库里生成这份配置，也不用别的图冒充 |"
+      },
+      "basis": "现状文档",
+      "relations": [
+        {
+          "targetId": "D-PROD-014",
+          "type": "sequence",
+          "reason": "先有真实文件再打包；JPG也可作来源，PNG不是唯一硬前提。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-013",
+      "parentName": "排版",
+      "title": "导出JPG成品文件",
+      "progress": "有边界",
+      "intent": "交付指定静态格式",
+      "inputs": [
+        "固定布局、目标JPG格式"
+      ],
+      "outputs": [
+        "真实JPG文件（当前停住）"
+      ],
+      "preconditions": [
+        "合法画板渲染配置已就绪"
+      ],
+      "acceptance": [
+        "下载文件真实为JPG且所选布局完整"
+      ],
+      "boundary": "有导出请求不等于已有文件，当前受画板配置阻断。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 105,
+        "anchor": "| 导出 PNG、JPG 或 ZIP | 请求已接到 `poster-export` | 本机没有 `backend/renderer/renderer-profile.json` 时返回失败，没有文件。不在仓库里生成这份配置，也不用别的图冒充 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-014",
+      "parentName": "排版",
+      "title": "按页序把多图导出为ZIP",
+      "progress": "有边界",
+      "intent": "一次交付整组图文",
+      "inputs": [
+        "各页固定布局、顺序、导出格式"
+      ],
+      "outputs": [
+        "含顺序文件的ZIP（当前停住）"
+      ],
+      "preconditions": [
+        "每页真实文件均可成功渲染"
+      ],
+      "acceptance": [
+        "六张以上文件齐全且命名顺序正确"
+      ],
+      "boundary": "当前PNG/JPG文件链停住，不能用草稿JSON打包冒充。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 105,
+        "anchor": "| 导出 PNG、JPG 或 ZIP | 请求已接到 `poster-export` | 本机没有 `backend/renderer/renderer-profile.json` 时返回失败，没有文件。不在仓库里生成这份配置，也不用别的图冒充 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-015",
+      "parentName": "字体与表情",
+      "title": "为选中文字切换已授权字体",
+      "progress": "能走",
+      "intent": "改变当前文字的字体",
+      "inputs": [
+        "选中文字、无衬线或衬线选项"
+      ],
+      "outputs": [
+        "该文字层字体属性"
+      ],
+      "preconditions": [
+        "存在可编辑文字层"
+      ],
+      "acceptance": [
+        "所选层切到Noto无衬线或衬线，其他层不受连带修改"
+      ],
+      "boundary": "只有两套已授权字体，不宣称可用任意商用字体。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 94,
+        "anchor": "一张图文可以有多份尺寸排版，记在这张卡的 layouts 里。元素有位置、大小、透明度、旋转、字号、字重、字距、行高、颜色、对齐。字体只有已授权的无衬线 Noto Sans SC 和衬线 Noto Serif SC。表情是这两套字体里的十个符号，存成文字层。项目默认字体记在 workbook 的 typeface 上，只影响之后新加的文字。已有文字要在「制作」里再点一次「用到这张图文的文字」。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-016",
+      "parentName": "字体与表情",
+      "title": "为项目设置新文字默认字体",
+      "progress": "能走",
+      "intent": "统一之后添加的文字",
+      "inputs": [
+        "项目默认字体选择"
+      ],
+      "outputs": [
+        "workbook默认字体"
+      ],
+      "preconditions": [
+        "打开项目制作设置"
+      ],
+      "acceptance": [
+        "新加文字采用默认，已有文字不自动替换"
+      ],
+      "boundary": "更改默认与替换已有文字是两种动作。",
+      "source": {
+        "path": "docs/design/2026-10-20-module-progress.md",
+        "line": 51,
+        "anchor": "| 字体与表情 | 能走 | 无衬线和衬线两套已授权字体。十个符号放成文字层。项目默认只影响新文字 | 彩色表情不用 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-017",
+      "parentName": "字体与表情",
+      "title": "显式替换当前图文已有文字的字体",
+      "progress": "能走",
+      "intent": "统一这一张图文的既有文字",
+      "inputs": [
+        "当前图文、目标字体"
+      ],
+      "outputs": [
+        "该图文文字层更新"
+      ],
+      "preconditions": [
+        "点击用到这张图文的文字"
+      ],
+      "acceptance": [
+        "只修改当前图文已有文字，能与仅改默认区分"
+      ],
+      "boundary": "不会因为选了默认就静默改完旧文字。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 94,
+        "anchor": "一张图文可以有多份尺寸排版，记在这张卡的 layouts 里。元素有位置、大小、透明度、旋转、字号、字重、字距、行高、颜色、对齐。字体只有已授权的无衬线 Noto Sans SC 和衬线 Noto Serif SC。表情是这两套字体里的十个符号，存成文字层。项目默认字体记在 workbook 的 typeface 上，只影响之后新加的文字。已有文字要在「制作」里再点一次「用到这张图文的文字」。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-018",
+      "parentName": "字体与表情",
+      "title": "把授权符号放成可编辑文字层",
+      "progress": "能走",
+      "intent": "在图文中添加表情符号",
+      "inputs": [
+        "十个字体符号之一"
+      ],
+      "outputs": [
+        "独立文字层"
+      ],
+      "preconditions": [
+        "当前图文可编辑"
+      ],
+      "acceptance": [
+        "符号加入后仍能编辑文字层颜色和字体属性"
+      ],
+      "boundary": "符号来自现有字体，不是彩色图片表情素材库。",
+      "source": {
+        "path": "docs/design/2026-10-20-module-progress.md",
+        "line": 51,
+        "anchor": "| 字体与表情 | 能走 | 无衬线和衬线两套已授权字体。十个符号放成文字层。项目默认只影响新文字 | 彩色表情不用 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-019",
+      "parentName": "字体与表情",
+      "title": "使用彩色表情素材",
+      "progress": "不做",
+      "intent": "明确表情素材范围",
+      "inputs": [
+        "彩色表情请求"
+      ],
+      "outputs": [
+        "当前范围不提供"
+      ],
+      "preconditions": [
+        "先改变现行素材范围"
+      ],
+      "acceptance": [
+        "页面不虚构彩色表情库存或授权"
+      ],
+      "boundary": "当前只使用已授权字体里的十个符号。",
+      "source": {
+        "path": "docs/design/2026-10-20-module-progress.md",
+        "line": 51,
+        "anchor": "| 字体与表情 | 能走 | 无衬线和衬线两套已授权字体。十个符号放成文字层。项目默认只影响新文字 | 彩色表情不用 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-020",
+      "parentName": "局部重绘",
+      "title": "在已采用画面上绘制重绘蒙版",
+      "progress": "有边界",
+      "intent": "指定只重做的局部",
+      "inputs": [
+        "已采用图片、涂抹区域"
+      ],
+      "outputs": [
+        "可提交的蒙版"
+      ],
+      "preconditions": [
+        "图像编辑能力已配置"
+      ],
+      "acceptance": [
+        "蒙版对应原图尺寸，未选区域可辨认"
+      ],
+      "boundary": "需要真实已采用画面，不能从空卡直接重绘。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 102,
+        "anchor": "| 局部重绘 | 涂抹区外像素保持。结果仍是未采用候选 | 图像编辑没配置时按钮停用。独立验收里保护区逐像素差为 0，那次用的是夹具，不是收费模型的画面质量 |"
+      },
+      "basis": "现状文档",
+      "relations": [
+        {
+          "targetId": "D-PROD-021",
+          "type": "required",
+          "reason": "图像编辑请求需要与原图匹配的蒙版和准入合同。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-021",
+      "parentName": "局部重绘",
+      "title": "提交带准入版本的局部重绘",
+      "progress": "有边界",
+      "intent": "安全受理一次图像编辑",
+      "inputs": [
+        "原图、蒙版、重绘要求、报价"
+      ],
+      "outputs": [
+        "同一次重绘运行"
+      ],
+      "preconditions": [
+        "图像编辑配置可用且报价确认"
+      ],
+      "acceptance": [
+        "请求按封闭准入合同受理，不使用缺admissionVersion旧正文"
+      ],
+      "boundary": "本轮文档拆解不执行收费模型。",
+      "source": {
+        "path": "web/lib/orafo/runtime.ts",
+        "line": 31,
+        "anchor": "? { admissionVersion: 1, id, sessionId: crypto.randomUUID().toLowerCase(), projectId, branchId, targetObjectId, goal, modality: \"image\", mode: \"delegate\", budget: { maxSteps: 1, maxImages: 1, maxAudio: 0, maxVideos: 0, maxOutputTokens: 500, maxDurationSeconds: 900 }, size, imageEdit: edit }"
+      },
+      "basis": "源码核查",
+      "relations": [
+        {
+          "targetId": "D-PROD-022",
+          "type": "required",
+          "reason": "取得对应真实编辑结果后，才能与原图比较保护区。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-022",
+      "parentName": "局部重绘",
+      "title": "核对重绘区外像素保持",
+      "progress": "有边界",
+      "intent": "保护未要求修改的部分",
+      "inputs": [
+        "原图、蒙版、重绘结果"
+      ],
+      "outputs": [
+        "保护区差异比较"
+      ],
+      "preconditions": [
+        "已有可读取的结果图片"
+      ],
+      "acceptance": [
+        "按同尺寸逐像素比较保护区，不用肉眼印象代替"
+      ],
+      "boundary": "现有差为0来自夹具；真实收费模型画面质量另验。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 102,
+        "anchor": "| 局部重绘 | 涂抹区外像素保持。结果仍是未采用候选 | 图像编辑没配置时按钮停用。独立验收里保护区逐像素差为 0，那次用的是夹具，不是收费模型的画面质量 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-023",
+      "parentName": "局部重绘",
+      "title": "先查看重绘候选再决定采用",
+      "progress": "能走",
+      "intent": "避免重绘直接覆盖成品",
+      "inputs": [
+        "成功重绘候选"
+      ],
+      "outputs": [
+        "未采用候选及明确采用动作"
+      ],
+      "preconditions": [
+        "结果已成功保存"
+      ],
+      "acceptance": [
+        "新结果仍为候选，原采用保持，用户采用后才替换"
+      ],
+      "boundary": "保护区验收与视觉质量验收分开。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 102,
+        "anchor": "| 局部重绘 | 涂抹区外像素保持。结果仍是未采用候选 | 图像编辑没配置时按钮停用。独立验收里保护区逐像素差为 0，那次用的是夹具，不是收费模型的画面质量 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-024",
+      "parentName": "局部重绘",
+      "title": "图像编辑未配置时阻止重绘",
+      "progress": "能走",
+      "intent": "给出可行动的缺能力原因",
+      "inputs": [
+        "能力配置状态"
+      ],
+      "outputs": [
+        "停用按钮与中文原因"
+      ],
+      "preconditions": [
+        "读取到当前能力状态"
+      ],
+      "acceptance": [
+        "未配置时没有供应商调用，补能力后仍沿原项目继续"
+      ],
+      "boundary": "不可使用普通文生图假装完成局部编辑。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 102,
+        "anchor": "| 局部重绘 | 涂抹区外像素保持。结果仍是未采用候选 | 图像编辑没配置时按钮停用。独立验收里保护区逐像素差为 0，那次用的是夹具，不是收费模型的画面质量 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-025",
+      "parentName": "可见角标与隐式标识",
+      "title": "导出时写入AI生成隐式元数据",
+      "progress": "只定规则",
+      "intent": "让交付保留生成标识",
+      "inputs": [
+        "真实导出文件、生成服务名称"
+      ],
+      "outputs": [
+        "文件内隐式标识"
+      ],
+      "preconditions": [
+        "导出文件链先可用"
+      ],
+      "acceptance": [
+        "PNG/JPG/MP4在对应元数据内可核对标识"
+      ],
+      "boundary": "规格已定，当前没有完成对应实现。",
+      "source": {
+        "path": "docs/superpowers/specs/2026-10-13-orafo-v1-design.md",
+        "line": 376,
+        "anchor": "13. 导出的 PNG/JPG 写入 XMP 与 PNG 文本块、MP4 写入容器元数据，内容为“AI 生成”标识和生成服务名称（Q10）。"
+      },
+      "basis": "规划文档"
+    },
+    {
+      "id": "D-PROD-026",
+      "parentName": "可见角标与隐式标识",
+      "title": "默认导出不叠可见水印",
+      "progress": "只定规则",
+      "intent": "保持画面默认外观",
+      "inputs": [
+        "导出设置、固定画面"
+      ],
+      "outputs": [
+        "无可见水印的成品"
+      ],
+      "preconditions": [
+        "先具备真实导出与标识实现"
+      ],
+      "acceptance": [
+        "默认画面不叠水印，但隐式元数据仍保留"
+      ],
+      "boundary": "不能用未导出文件证明默认行为已经实现。",
+      "source": {
+        "path": "docs/superpowers/specs/2026-10-13-orafo-v1-design.md",
+        "line": 330,
+        "anchor": "| Q10 | AI 生成标识 | 导出文件写入元数据里的隐式标识，不加可见水印；设置里可以打开可见角标 |"
+      },
+      "basis": "规划文档"
+    },
+    {
+      "id": "D-PROD-027",
+      "parentName": "可见角标与隐式标识",
+      "title": "在设置里显式打开可见角标",
+      "progress": "只定规则",
+      "intent": "让用户主动选择可见标记",
+      "inputs": [
+        "可见角标设置"
+      ],
+      "outputs": [
+        "带角标的真实导出"
+      ],
+      "preconditions": [
+        "设置及导出链完成实施"
+      ],
+      "acceptance": [
+        "开关开启才叠角标，关闭后不叠"
+      ],
+      "boundary": "功能仍是规格，不把个人中心停用开关算成完成。",
+      "source": {
+        "path": "docs/superpowers/specs/2026-10-13-orafo-v1-design.md",
+        "line": 330,
+        "anchor": "| Q10 | AI 生成标识 | 导出文件写入元数据里的隐式标识，不加可见水印；设置里可以打开可见角标 |"
+      },
+      "basis": "规划文档"
+    },
+    {
+      "id": "D-PROD-028",
+      "parentName": "剧本与制作准备",
+      "title": "在全屏剧本中按目录阅读与编辑正文",
+      "progress": "能走",
+      "intent": "就地处理完整文稿",
+      "inputs": [
+        "当前剧本文稿"
+      ],
+      "outputs": [
+        "目录、正文、右侧对话工作区"
+      ],
+      "preconditions": [
+        "已有项目与剧本入口"
+      ],
+      "acceptance": [
+        "目录只列已有正文，修改仍落在同一文稿"
+      ],
+      "boundary": "空栏目不为凑目录预先铺出来。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 118,
+        "anchor": "全屏剧本是目录、正文、右侧对话。模式有全能创作、原创剧本、故事改编、导演执导。剧本编导听需求时，边听边写故事大纲、人物设定、背景、场景、道具和分集。还没写到的栏目不预铺空目录。问句和纯讨论不改文稿。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-029",
+      "parentName": "剧本与制作准备",
+      "title": "只讨论或提问而不改正文",
+      "progress": "能走",
+      "intent": "把讨论与写作区分",
+      "inputs": [
+        "问题或纯讨论"
+      ],
+      "outputs": [
+        "对话回复"
+      ],
+      "preconditions": [
+        "当前剧本文稿已保存"
+      ],
+      "acceptance": [
+        "回复后正文修订与镜头描述不被自动更改"
+      ],
+      "boundary": "不从问句推定用户授权重写。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 118,
+        "anchor": "全屏剧本是目录、正文、右侧对话。模式有全能创作、原创剧本、故事改编、导演执导。剧本编导听需求时，边听边写故事大纲、人物设定、背景、场景、道具和分集。还没写到的栏目不预铺空目录。问句和纯讨论不改文稿。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-030",
+      "parentName": "剧本与制作准备",
+      "title": "逐步编写大纲、人物、背景与分集",
+      "progress": "能走",
+      "intent": "让剧本资料随需求形成",
+      "inputs": [
+        "明确写作请求、已知设定"
+      ],
+      "outputs": [
+        "已写部分的正文与目录"
+      ],
+      "preconditions": [
+        "文本能力已配置"
+      ],
+      "acceptance": [
+        "只添加本轮实际写到的栏目，结果可继续编辑"
+      ],
+      "boundary": "不是整本小说分析或整剧自动编排。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 118,
+        "anchor": "全屏剧本是目录、正文、右侧对话。模式有全能创作、原创剧本、故事改编、导演执导。剧本编导听需求时，边听边写故事大纲、人物设定、背景、场景、道具和分集。还没写到的栏目不预铺空目录。问句和纯讨论不改文稿。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-031",
+      "parentName": "剧本与制作准备",
+      "title": "采用制作准备中的镜头描述和人物场地关联",
+      "progress": "能走",
+      "intent": "把文稿变成可制作镜头",
+      "inputs": [
+        "制作准备建议、目标镜头"
+      ],
+      "outputs": [
+        "镜头描述及人物场地引用"
+      ],
+      "preconditions": [
+        "建议已审阅且目标修订有效"
+      ],
+      "acceptance": [
+        "采用只写承诺的字段，不覆盖已保护内容"
+      ],
+      "boundary": "站位与声线仍是建议，不计入已能控制生成。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 120,
+        "anchor": "制作准备采用时，只写镜头描述，以及人物、场地关联。道具可以单独建对象。这条采用路径不建立道具和分镜的引用。站位和声线在建议里，不计入「已经能控制生成」。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-032",
+      "parentName": "剧本与制作准备",
+      "title": "为制作资料单独建立道具对象",
+      "progress": "能走",
+      "intent": "保存需要追踪的道具",
+      "inputs": [
+        "道具名称与设定"
+      ],
+      "outputs": [
+        "独立道具对象"
+      ],
+      "preconditions": [
+        "当前项目有写权限"
+      ],
+      "acceptance": [
+        "道具可作为对象保存，身份可追踪"
+      ],
+      "boundary": "对象存在不等于已能连到分镜。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 120,
+        "anchor": "制作准备采用时，只写镜头描述，以及人物、场地关联。道具可以单独建对象。这条采用路径不建立道具和分镜的引用。站位和声线在建议里，不计入「已经能控制生成」。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-033",
+      "parentName": "剧本与制作准备",
+      "title": "把道具直接引用到分镜",
+      "progress": "只定规则",
+      "intent": "在镜头中追踪道具使用",
+      "inputs": [
+        "道具身份、目标分镜"
+      ],
+      "outputs": [
+        "道具到镜头引用（未实施）"
+      ],
+      "preconditions": [
+        "需要道具引用合同与页面"
+      ],
+      "acceptance": [
+        "引用能保存并随生成消费后才算完成"
+      ],
+      "boundary": "当前制作准备采用路径和连线都未建立此引用。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 120,
+        "anchor": "制作准备采用时，只写镜头描述，以及人物、场地关联。道具可以单独建对象。这条采用路径不建立道具和分镜的引用。站位和声线在建议里，不计入「已经能控制生成」。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-034",
+      "parentName": "整本小说导入与章节梳理 R-1020-08",
+      "title": "导入整本TXT、Markdown或粘贴小说",
+      "progress": "有边界",
+      "intent": "保留完整原著来源",
+      "inputs": [
+        "UTF-8文本或文件"
+      ],
+      "outputs": [
+        "私有小说来源与原件摘要"
+      ],
+      "preconditions": [
+        "独立小说来源接口完成"
+      ],
+      "acceptance": [
+        "原字节与规范化文本分别保存，不静默丢正文"
+      ],
+      "boundary": "已支持UTF-8 TXT/Markdown/Fountain/粘贴、双hash与完整保存；限8MiB、百万Unicode字符，真实长书模型分析未验。",
+      "source": {
+        "path": "docs/design/2026-10-20-novel-libtv-implementation.md",
+        "line": 11,
+        "anchor": "| 原著与章节 | 选择本地 UTF-8 文件或粘贴，先预览，再保存；章节可改名、相邻合并或按字符位置拆开 | 原文、规范化全文、双 SHA256、换行/BOM 映射、Unicode scalar 区间、章界修订、完整分块 | 格式、编码、字节/字符上限、空文和非法区间拒绝；无明确标题提示手动分章 |"
+      },
+      "basis": "本轮实施、确定性/mocked内容合同与真实本机保存验收；真实模型/媒体/整季未验",
+      "relations": [
+        {
+          "targetId": "D-PROD-035",
+          "type": "sequence",
+          "reason": "小说建设规划先固定原件，再调整目录而不修改原件。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-035",
+      "parentName": "整本小说导入与章节梳理 R-1020-08",
+      "title": "预览并调整卷章边界",
+      "progress": "有边界",
+      "intent": "纠正自动目录",
+      "inputs": [
+        "识别的卷章、用户合并拆分操作"
+      ],
+      "outputs": [
+        "新目录修订"
+      ],
+      "preconditions": [
+        "原文已保存且锚点可定位"
+      ],
+      "acceptance": [
+        "重复章名、序章、番外和无标题段可处理，原件不被修改"
+      ],
+      "boundary": "可识别卷章、区分书名前言、改名及相邻合并拆分；异常目录仍需人工确认，不补写缺章。",
+      "source": {
+        "path": "docs/design/2026-10-20-novel-libtv-implementation.md",
+        "line": 11,
+        "anchor": "| 原著与章节 | 选择本地 UTF-8 文件或粘贴，先预览，再保存；章节可改名、相邻合并或按字符位置拆开 | 原文、规范化全文、双 SHA256、换行/BOM 映射、Unicode scalar 区间、章界修订、完整分块 | 格式、编码、字节/字符上限、空文和非法区间拒绝；无明确标题提示手动分章 |"
+      },
+      "basis": "本轮实施、确定性/mocked内容合同与真实本机保存验收；真实模型/媒体/整季未验",
+      "relations": [
+        {
+          "targetId": "D-PROD-036",
+          "type": "sequence",
+          "reason": "建设规划按章段边界分块并保留原件映射。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-036",
+      "parentName": "整本小说导入与章节梳理 R-1020-08",
+      "title": "将超长章按原文位置分块",
+      "progress": "有边界",
+      "intent": "让长书进入有限上下文",
+      "inputs": [
+        "章段正文、模型实际预算"
+      ],
+      "outputs": [
+        "稳定章段ID与原件映射"
+      ],
+      "preconditions": [
+        "章节边界已确定"
+      ],
+      "acceptance": [
+        "块范围可回原文，Unicode位置不混同字节或token"
+      ],
+      "boundary": "已按章段和字符/字节双预算分块，百万字符长段无截断；尚非按不同模型自动适配token预算。",
+      "source": {
+        "path": "docs/design/2026-10-20-novel-libtv-implementation.md",
+        "line": 11,
+        "anchor": "| 原著与章节 | 选择本地 UTF-8 文件或粘贴，先预览，再保存；章节可改名、相邻合并或按字符位置拆开 | 原文、规范化全文、双 SHA256、换行/BOM 映射、Unicode scalar 区间、章界修订、完整分块 | 格式、编码、字节/字符上限、空文和非法区间拒绝；无明确标题提示手动分章 |"
+      },
+      "basis": "本轮实施、确定性/mocked内容合同与真实本机保存验收；真实模型/媒体/整季未验",
+      "relations": [
+        {
+          "targetId": "D-PROD-037",
+          "type": "sequence",
+          "reason": "建设规划汇总每块实际范围和回执，不只数成功请求。"
+        },
+        {
+          "targetId": "D-PROD-041",
+          "type": "sequence",
+          "reason": "建设规划逐块提取并保留原文位置，重叠按位置去重。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-037",
+      "parentName": "整本小说导入与章节梳理 R-1020-08",
+      "title": "查看全书已处理与未处理范围",
+      "progress": "有边界",
+      "intent": "知道是否真的读完整本",
+      "inputs": [
+        "各块状态与正文范围"
+      ],
+      "outputs": [
+        "全文覆盖与失败范围"
+      ],
+      "preconditions": [
+        "分块结果绑定真实分析产物"
+      ],
+      "acceptance": [
+        "任一失败或未处理范围都显示未完成"
+      ],
+      "boundary": "已显示已保存分析数、总块数和原任务；覆盖不全不形成资料，逐块失败范围的完整浏览仍欠缺。",
+      "source": {
+        "path": "docs/design/2026-10-20-novel-libtv-implementation.md",
+        "line": 11,
+        "anchor": "| 原著与章节 | 选择本地 UTF-8 文件或粘贴，先预览，再保存；章节可改名、相邻合并或按字符位置拆开 | 原文、规范化全文、双 SHA256、换行/BOM 映射、Unicode scalar 区间、章界修订、完整分块 | 格式、编码、字节/字符上限、空文和非法区间拒绝；无明确标题提示手动分章 |"
+      },
+      "basis": "本轮实施、确定性/mocked内容合同与真实本机保存验收；真实模型/媒体/整季未验",
+      "relations": [
+        {
+          "targetId": "D-PROD-049",
+          "type": "sequence",
+          "reason": "全书分析与资料覆盖在总纲前核对；仍是建设顺序。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-038",
+      "parentName": "整本小说导入与章节梳理 R-1020-08",
+      "title": "关闭重开后仅继续未完成章节",
+      "progress": "有边界",
+      "intent": "恢复长书分析",
+      "inputs": [
+        "固定来源修订、逐章检查点"
+      ],
+      "outputs": [
+        "原任务继续及已完成结果"
+      ],
+      "preconditions": [
+        "服务端保存原运行与检查点"
+      ],
+      "acceptance": [
+        "已完成块不重复派发，未知结果保留原身份核对"
+      ],
+      "boundary": "服务端保存分块与原Run，重进跳过已完成块，未知只查原ID；真实长书模型刷新恢复未验。",
+      "source": {
+        "path": "docs/design/2026-10-20-novel-libtv-implementation.md",
+        "line": 11,
+        "anchor": "| 原著与章节 | 选择本地 UTF-8 文件或粘贴，先预览，再保存；章节可改名、相邻合并或按字符位置拆开 | 原文、规范化全文、双 SHA256、换行/BOM 映射、Unicode scalar 区间、章界修订、完整分块 | 格式、编码、字节/字符上限、空文和非法区间拒绝；无明确标题提示手动分章 |"
+      },
+      "basis": "本轮实施、确定性/mocked内容合同与真实本机保存验收；真实模型/媒体/整季未验"
+    },
+    {
+      "id": "D-PROD-039",
+      "parentName": "整本小说导入与章节梳理 R-1020-08",
+      "title": "分别验收EPUB、DOCX及异常文件",
+      "progress": "只定规则",
+      "intent": "支持真实长书格式",
+      "inputs": [
+        "EPUB或DOCX原件"
+      ],
+      "outputs": [
+        "解析结果或可解释拒绝"
+      ],
+      "preconditions": [
+        "对应格式适配器完成"
+      ],
+      "acceptance": [
+        "格式错误可定位，加密损坏不产伪正文"
+      ],
+      "boundary": "EPUB/DOCX/PDF/OCR解析未接，当前明确拒绝这些格式。",
+      "source": {
+        "path": "docs/design/2026-10-20-novel-to-drama.md",
+        "line": 48,
+        "anchor": "首个实现切片支持 UTF-8 TXT、Markdown 和粘贴；EPUB、DOCX 在同一导入阶段分别完成格式验收。可提取文字的 PDF 放在后续格式扩展，扫描 PDF 的 OCR 单列能力与费用。加密、损坏或识别不可靠时提供原因和转换办法。"
+      },
+      "basis": "规划文档"
+    },
+    {
+      "id": "D-PROD-040",
+      "parentName": "整本小说导入与章节梳理 R-1020-08",
+      "title": "核对十万字与百万字容量上限",
+      "progress": "有边界",
+      "intent": "明确实际可用的长书规模",
+      "inputs": [
+        "不同字数、文件体积与token压力样本"
+      ],
+      "outputs": [
+        "已验证容量与超限拒绝"
+      ],
+      "preconditions": [
+        "短篇到长篇分阶段验收"
+      ],
+      "acceptance": [
+        "超限明确拒绝，首中尾可回查且不截尾"
+      ],
+      "boundary": "百万Unicode字符本地解析、分块和超限拒绝已测，不代表百万字保存/全书模型分析/耗时已验。",
+      "source": {
+        "path": "docs/design/2026-10-20-novel-libtv-implementation.md",
+        "line": 11,
+        "anchor": "| 原著与章节 | 选择本地 UTF-8 文件或粘贴，先预览，再保存；章节可改名、相邻合并或按字符位置拆开 | 原文、规范化全文、双 SHA256、换行/BOM 映射、Unicode scalar 区间、章界修订、完整分块 | 格式、编码、字节/字符上限、空文和非法区间拒绝；无明确标题提示手动分章 |"
+      },
+      "basis": "本轮实施、确定性/mocked内容合同与真实本机保存验收；真实模型/媒体/整季未验"
+    },
+    {
+      "id": "D-PROD-041",
+      "parentName": "小说人物、背景、场景与道具资料 R-1020-09",
+      "title": "为抽取的人物和事实保留原文证据",
+      "progress": "有边界",
+      "intent": "让资料可核对",
+      "inputs": [
+        "章节块、事实与来源位置"
+      ],
+      "outputs": [
+        "带证据的事实陈述"
+      ],
+      "preconditions": [
+        "完整来源及稳定章段锚点"
+      ],
+      "acceptance": [
+        "点击陈述能回到对应原文，重叠块不重复计同一证据"
+      ],
+      "boundary": "引文逐字核验绝对Unicode区间，可展开查看；尚无点击跳转原文章，事实语义准确率未验。",
+      "source": {
+        "path": "docs/design/2026-10-20-novel-libtv-implementation.md",
+        "line": 12,
+        "anchor": "| 全书资料 | 显式开始全书分析，逐块保存再分层汇总；查看人物、背景、场景、道具、事件与引文 | 每块分析和原 Run；全书资料、覆盖 ID、问题及人工解决说明 | 假引文、遗漏块、错来源、保存未确认不算完成；同名默认不当同人 |"
+      },
+      "basis": "本轮实施、确定性/mocked内容合同与真实本机保存验收；真实模型/媒体/整季未验",
+      "relations": [
+        {
+          "targetId": "D-PROD-042",
+          "type": "sequence",
+          "reason": "建设规划先有证据提及，再跨章消歧身份与别名。"
+        },
+        {
+          "targetId": "D-PROD-045",
+          "type": "sequence",
+          "reason": "建设规划在来源陈述上标类型，不把推断当原文事实。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-042",
+      "parentName": "小说人物、背景、场景与道具资料 R-1020-09",
+      "title": "区分同名人物并核对别名合并",
+      "progress": "有边界",
+      "intent": "避免人物被错误并在一起",
+      "inputs": [
+        "姓名、称呼、时点和关系"
+      ],
+      "outputs": [
+        "人物身份及候选别名关系"
+      ],
+      "preconditions": [
+        "跨章提及带证据"
+      ],
+      "acceptance": [
+        "歧义时保留两个身份，不能只凭名字相似合并"
+      ],
+      "boundary": "同名默认分开，明确依据后可合并同类同名，保留原ID、全部证据和时点描述；异名消歧仍需后续设计。",
+      "source": {
+        "path": "docs/design/2026-10-20-novel-libtv-implementation.md",
+        "line": 12,
+        "anchor": "| 全书资料 | 显式开始全书分析，逐块保存再分层汇总；查看人物、背景、场景、道具、事件与引文 | 每块分析和原 Run；全书资料、覆盖 ID、问题及人工解决说明 | 假引文、遗漏块、错来源、保存未确认不算完成；同名默认不当同人 |"
+      },
+      "basis": "本轮实施、确定性/mocked内容合同与真实本机保存验收；真实模型/媒体/整季未验"
+    },
+    {
+      "id": "D-PROD-043",
+      "parentName": "小说人物、背景、场景与道具资料 R-1020-09",
+      "title": "分别整理世界背景与拍摄场景",
+      "progress": "有边界",
+      "intent": "让设定与具体地点各有用途",
+      "inputs": [
+        "时代、组织、规则、地点陈设"
+      ],
+      "outputs": [
+        "背景资料及场景资料"
+      ],
+      "preconditions": [
+        "抽取结果可回原文"
+      ],
+      "acceptance": [
+        "世界规则不混作一处片场，场景有日夜和陈设版本"
+      ],
+      "boundary": "已分背景/场景类型并支持资料编辑和引文；日夜、陈设及空间版本未结构化。",
+      "source": {
+        "path": "docs/design/2026-10-20-novel-libtv-implementation.md",
+        "line": 12,
+        "anchor": "| 全书资料 | 显式开始全书分析，逐块保存再分层汇总；查看人物、背景、场景、道具、事件与引文 | 每块分析和原 Run；全书资料、覆盖 ID、问题及人工解决说明 | 假引文、遗漏块、错来源、保存未确认不算完成；同名默认不当同人 |"
+      },
+      "basis": "本轮实施、确定性/mocked内容合同与真实本机保存验收；真实模型/媒体/整季未验"
+    },
+    {
+      "id": "D-PROD-044",
+      "parentName": "小说人物、背景、场景与道具资料 R-1020-09",
+      "title": "追踪道具持有人和状态变化",
+      "progress": "只定规则",
+      "intent": "保持后续镜头因果一致",
+      "inputs": [
+        "道具出现、转移、损坏和恢复证据"
+      ],
+      "outputs": [
+        "随时点变化的道具状态"
+      ],
+      "preconditions": [
+        "原著事实与事件已定位"
+      ],
+      "acceptance": [
+        "可查首次出现和每次状态转移，不用最新状态覆盖全部历史"
+      ],
+      "boundary": "目前仅提示模型在事件描述记录道具流转，未有可查询、验证的持有人和状态转移账。",
+      "source": {
+        "path": "docs/design/2026-10-20-novel-to-drama.md",
+        "line": 36,
+        "anchor": "人物不能只有一段小传。还要有别名、外貌是否有原文依据、目标、关系变化、在何时得知什么、在哪些章节和分集出现。道具要记录首次出现、持有人、转移、损坏、隐藏、复原以及能做什么，才足以用于后续镜头。"
+      },
+      "basis": "规划文档"
+    },
+    {
+      "id": "D-PROD-045",
+      "parentName": "小说人物、背景、场景与道具资料 R-1020-09",
+      "title": "分开原著事实、推断与改编新增",
+      "progress": "只定规则",
+      "intent": "让改写有清楚来源",
+      "inputs": [
+        "陈述、来源类型、适用时点"
+      ],
+      "outputs": [
+        "分层资料与采用状态"
+      ],
+      "preconditions": [
+        "原著与屏幕版本独立"
+      ],
+      "acceptance": [
+        "原文明确、推断、改编新增、用户指定、待决定可区分"
+      ],
+      "boundary": "原著资料与改编决定分开，尚无五种来源类型、传闻视角及采用状态的逐条模型。",
+      "source": {
+        "path": "docs/design/2026-10-20-novel-to-drama.md",
+        "line": 76,
+        "anchor": "每条陈述记录来源类型、证据、适用时点、修订和采用状态。来源类型至少有原文明确、分析推断、改编新增、用户指定、待决定。模型自报置信度只作排查线索，不能代替证据核验。原文中人物撒谎、传闻和不可靠叙述，要记录说话人或视角，不能都升为世界事实。"
+      },
+      "basis": "规划文档"
+    },
+    {
+      "id": "D-PROD-046",
+      "parentName": "小说人物、背景、场景与道具资料 R-1020-09",
+      "title": "记录故事时间与人物何时知情",
+      "progress": "只定规则",
+      "intent": "避免分集提前泄露信息",
+      "inputs": [
+        "事件发生、叙述和知情时点"
+      ],
+      "outputs": [
+        "时间线与人物知识状态"
+      ],
+      "preconditions": [
+        "事件和人物身份可定位"
+      ],
+      "acceptance": [
+        "倒叙时仍区分三种顺序，第一集人物不知后续秘密"
+      ],
+      "boundary": "时间与知情要求仍是文字约束，未建叙述/发生/知情三类时点及跨集知识校验。",
+      "source": {
+        "path": "docs/design/2026-10-20-novel-to-drama.md",
+        "line": 78,
+        "anchor": "必须同时保存原文叙述顺序、故事发生顺序、人物或观众得知信息的时点。倒叙、隐藏身份、诈死和失忆都依赖这三种顺序；知道全书结局的模型写第一集时，也只能让人物使用当时已知的信息。"
+      },
+      "basis": "规划文档"
+    },
+    {
+      "id": "D-PROD-047",
+      "parentName": "小说人物、背景、场景与道具资料 R-1020-09",
+      "title": "修改原文或资料后标出受影响内容",
+      "progress": "有边界",
+      "intent": "控制修订传播范围",
+      "inputs": [
+        "新来源修订、章界或事实更正"
+      ],
+      "outputs": [
+        "待复核摘要、分集和制作包"
+      ],
+      "preconditions": [
+        "来源依赖关系已保存"
+      ],
+      "acceptance": [
+        "只标受影响结果，保留旧修订及未受影响集"
+      ],
+      "boundary": "来源、章界、资料和目标变化会使下游过期；当前粗粒度失效，尚不能仅标受影响集。",
+      "source": {
+        "path": "docs/design/2026-10-20-novel-libtv-implementation.md",
+        "line": 12,
+        "anchor": "| 全书资料 | 显式开始全书分析，逐块保存再分层汇总；查看人物、背景、场景、道具、事件与引文 | 每块分析和原 Run；全书资料、覆盖 ID、问题及人工解决说明 | 假引文、遗漏块、错来源、保存未确认不算完成；同名默认不当同人 |"
+      },
+      "basis": "本轮实施、确定性/mocked内容合同与真实本机保存验收；真实模型/媒体/整季未验"
+    },
+    {
+      "id": "D-PROD-048",
+      "parentName": "小说到分集短剧 R-1020-10",
+      "title": "锁定改编目标、集数和保留范围",
+      "progress": "有边界",
+      "intent": "决定本季到底改什么",
+      "inputs": [
+        "集数时长、忠实程度、保护项和预算"
+      ],
+      "outputs": [
+        "可审阅的改编目标"
+      ],
+      "preconditions": [
+        "全书资料可查"
+      ],
+      "acceptance": [
+        "容量不足给分季或延长选择，不悄悄删锁定剧情"
+      ],
+      "boundary": "可保存方向、集数、时长及保留项；保留项仍为文本约束，预算/容量冲突及分季建议未完成。",
+      "source": {
+        "path": "docs/design/2026-10-20-novel-libtv-implementation.md",
+        "line": 14,
+        "anchor": "| 改编设定 | 选择浓缩/扩写/强化冲突/强化钩子，集数、单集时长、受众、题材、时代、风格、结构及保留项 | 独立改编目标与摘要 | 目标变化使旧总纲和当前正文完成计数失效，旧内容仍保留 |"
+      },
+      "basis": "本轮实施、确定性/mocked内容合同与真实本机保存验收；真实模型/媒体/整季未验",
+      "relations": [
+        {
+          "targetId": "D-PROD-049",
+          "type": "sequence",
+          "reason": "建设规划先确认本季容量与保护项，再组织主线和删改。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-049",
+      "parentName": "小说到分集短剧 R-1020-10",
+      "title": "制定全剧主线和改编总纲",
+      "progress": "有边界",
+      "intent": "建立统一的全剧骨架",
+      "inputs": [
+        "主角目标、冲突、人物弧线和结局"
+      ],
+      "outputs": [
+        "全剧总纲与删改理由"
+      ],
+      "preconditions": [
+        "原著证据及采用的屏幕设定"
+      ],
+      "acceptance": [
+        "关键因果有去处，人物合并有映射与理由"
+      ],
+      "boundary": "已接全部目标集总纲、删改说明和来源覆盖校验；因果、人物弧线与合并质量需人工审阅。",
+      "source": {
+        "path": "docs/design/2026-10-20-novel-libtv-implementation.md",
+        "line": 15,
+        "anchor": "| 全剧分集 | 先生成全部目标集总纲，再显式写全部集数；已写当前集跳过，可逐集编辑 | 每集真正的 ScriptDocument；note 仅存身份、来源、文档引用、运行与交接元数据 | 少集、跳号、未知实体、无说明遗漏、过期总纲、空或标点正文拒绝 |"
+      },
+      "basis": "本轮实施、确定性/mocked内容合同与真实本机保存验收；真实模型/媒体/整季未验",
+      "relations": [
+        {
+          "targetId": "D-PROD-050",
+          "type": "sequence",
+          "reason": "建设规划先固定全剧骨架，再编各集目标及原著归属。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-050",
+      "parentName": "小说到分集短剧 R-1020-10",
+      "title": "编排每集目标和原著对应",
+      "progress": "有边界",
+      "intent": "形成可调整的全剧分集表",
+      "inputs": [
+        "总纲、事件与目标集数"
+      ],
+      "outputs": [
+        "逐集目标、冲突、收尾和来源"
+      ],
+      "preconditions": [
+        "重要事件已标保留或删改"
+      ],
+      "acceptance": [
+        "集数齐全，可查各集人物场地、时长与原著归属"
+      ],
+      "boundary": "已校验连续集号、全部目标集、来源块与实体；逐集场地、道具、成本等细字段及质量未齐。",
+      "source": {
+        "path": "docs/design/2026-10-20-novel-libtv-implementation.md",
+        "line": 15,
+        "anchor": "| 全剧分集 | 先生成全部目标集总纲，再显式写全部集数；已写当前集跳过，可逐集编辑 | 每集真正的 ScriptDocument；note 仅存身份、来源、文档引用、运行与交接元数据 | 少集、跳号、未知实体、无说明遗漏、过期总纲、空或标点正文拒绝 |"
+      },
+      "basis": "本轮实施、确定性/mocked内容合同与真实本机保存验收；真实模型/媒体/整季未验",
+      "relations": [
+        {
+          "targetId": "D-PROD-051",
+          "type": "sequence",
+          "reason": "建设规划按分集和前集交接写作，不以前三集冒充全剧。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-051",
+      "parentName": "小说到分集短剧 R-1020-10",
+      "title": "写完全部目标集的可拍正文",
+      "progress": "有边界",
+      "intent": "交付整剧剧本而非开头样章",
+      "inputs": [
+        "分集骨架、本集来源与前集交接"
+      ],
+      "outputs": [
+        "全部目标集正文与状态交接"
+      ],
+      "preconditions": [
+        "已锁定设定及实际文本预算"
+      ],
+      "acceptance": [
+        "每集有场次动作对白，全部目标集完成才报写作完成"
+      ],
+      "boundary": "已接全部目标集写作、逐集保存及唯一ScriptDocument；非空正文不当可拍质量或跨集连续性通过。",
+      "source": {
+        "path": "docs/design/2026-10-20-novel-libtv-implementation.md",
+        "line": 15,
+        "anchor": "| 全剧分集 | 先生成全部目标集总纲，再显式写全部集数；已写当前集跳过，可逐集编辑 | 每集真正的 ScriptDocument；note 仅存身份、来源、文档引用、运行与交接元数据 | 少集、跳号、未知实体、无说明遗漏、过期总纲、空或标点正文拒绝 |"
+      },
+      "basis": "本轮实施、确定性/mocked内容合同与真实本机保存验收；真实模型/媒体/整季未验",
+      "relations": [
+        {
+          "targetId": "D-PROD-052",
+          "type": "sequence",
+          "reason": "建设规划以已采用剧本修订交单集制作，正文与媒体分别验收。"
+        },
+        {
+          "targetId": "D-PROD-055",
+          "type": "sequence",
+          "reason": "已有逐集修订后才做局部差异，受影响后续集仅标待复核。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-052",
+      "parentName": "小说到分集短剧 R-1020-10",
+      "title": "先制作一集并核对固定版本",
+      "progress": "只定规则",
+      "intent": "验证一集能接到现有制作链",
+      "inputs": [
+        "本集剧本修订、共用资产和声线"
+      ],
+      "outputs": [
+        "一集制作包及试样文件"
+      ],
+      "preconditions": [
+        "仍须报价、首帧、采用与渲染门禁"
+      ],
+      "acceptance": [
+        "原文到文稿到媒体引用可查，实际看画面听声音"
+      ],
+      "boundary": "已接文稿与独立制作项目交接前置；小说样片镜头、资产、媒体和固定版本看画听声未验。",
+      "source": {
+        "path": "docs/design/2026-10-20-novel-to-drama.md",
+        "line": 112,
+        "anchor": "本集剧本转为真实 `ScriptDocument` 修订，保留到小说原文的来源链，再接 `StoryMethod` 的 saved-script 入口。复用结构与时长、角色与场景定向、首个试样、覆盖分镜、声音与剪辑、固定结果包六阶段及其已有逐组人工确认。全剧调度只负责编排各集，不另造一套逐镜 Run 和积分账。"
+      },
+      "basis": "规划文档",
+      "relations": [
+        {
+          "targetId": "D-PROD-053",
+          "type": "sequence",
+          "reason": "建设规划先做代表集，再检连续三集，失败先修共享设定。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-053",
+      "parentName": "小说到分集短剧 R-1020-10",
+      "title": "连看三集检查跨集连续性",
+      "progress": "只定规则",
+      "intent": "阻止共享错误扩散",
+      "inputs": [
+        "三集实际画面、声音与字幕"
+      ],
+      "outputs": [
+        "角色场景道具声线问题单"
+      ],
+      "preconditions": [
+        "一集试样已评阅且引用固定"
+      ],
+      "acceptance": [
+        "检查换脸、场景漂移、道具、声线及字幕对白同步"
+      ],
+      "boundary": "未取得连续三集真实媒体，跨集人物、场景、道具和声线验收未做。",
+      "source": {
+        "path": "docs/design/2026-10-20-novel-to-drama.md",
+        "line": 116,
+        "anchor": "先做一集，再连看三集，检查同一人物是否换脸、场景是否漂移、道具是否连续、声线是否稳定、对白和字幕是否合拍。最后一集还要检查主线和伏笔是否在已选范围内完成。通不过先修共享设定或样片，避免把错误扩散到全季。"
+      },
+      "basis": "规划文档",
+      "relations": [
+        {
+          "targetId": "D-PROD-054",
+          "type": "sequence",
+          "reason": "建设规划三集成立后扩到目标全季，仍逐集和跨集验收。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-054",
+      "parentName": "小说到分集短剧 R-1020-10",
+      "title": "交付整季逐集文件与清单",
+      "progress": "只定规则",
+      "intent": "完成一部短剧的目标交付",
+      "inputs": [
+        "全部目标集视频字幕及固定引用"
+      ],
+      "outputs": [
+        "通过的单集文件与整季清单"
+      ],
+      "preconditions": [
+        "真实渲染回执和逐集跨集质量均过关"
+      ],
+      "acceptance": [
+        "目标集齐全，时长音轨字幕可核对，未完成集显出"
+      ],
+      "boundary": "未完成小说整季媒体与逐集文件验收，正文齐全或项目齐全不当整季交付。",
+      "source": {
+        "path": "docs/design/2026-10-20-novel-to-drama.md",
+        "line": 118,
+        "anchor": "导出使用服务端已冻结的 render-plan、真实渲染回执和对应文件，逐集核验时长、分辨率、音轨、字幕、素材引用与固定版本；整季交付只收录通过的集。小说规划不授权临时编译渲染计划、伪造配置或绕过首帧绑定。"
+      },
+      "basis": "规划文档"
+    },
+    {
+      "id": "D-PROD-055",
+      "parentName": "小说到分集短剧 R-1020-10",
+      "title": "只改第三集并提示后续受影响集",
+      "progress": "只定规则",
+      "intent": "让局部修改可控",
+      "inputs": [
+        "第三集当前修订、修改要求"
+      ],
+      "outputs": [
+        "该集候选差异及依赖集提示"
+      ],
+      "preconditions": [
+        "对应集及采用版本已固定"
+      ],
+      "acceptance": [
+        "其他集正文不被自动覆盖，修订冲突保留用户编辑"
+      ],
+      "boundary": "可手改单集并防覆盖冲突；单集AI修改差异与后续受影响集提示尚未接入。",
+      "source": {
+        "path": "docs/design/2026-10-20-novel-to-drama.md",
+        "line": 106,
+        "anchor": "用户只要求改第三集时，以该集当前修订为基准生成差异。其他集保留；若第三集改变了后续条件，列出依赖集并标待复核，不自动重写它们。已经采用的文稿与新候选分开，修订冲突时保留用户编辑。"
+      },
+      "basis": "规划文档"
+    },
+    {
+      "id": "D-PROD-056",
+      "parentName": "分镜与连续性",
+      "title": "按所选短剧时长建立空分镜",
+      "progress": "能走",
+      "intent": "把时长拆成具体镜头",
+      "inputs": [
+        "30/60/90秒或电影、视频选择"
+      ],
+      "outputs": [
+        "固定数量与时长的分镜"
+      ],
+      "preconditions": [
+        "明确选择作品规格"
+      ],
+      "acceptance": [
+        "分别为6×5、12×5、15×6秒；点名视频仍4×4秒"
+      ],
+      "boundary": "不等于对应时长的实际视频已生成。",
+      "source": {
+        "path": "docs/design/2026-10-20-module-progress.md",
+        "line": 63,
+        "anchor": "| 分镜与连续性 | 有边界 | 30 秒 6 镜、60 秒 12 镜、90 秒或电影 15 镜、点名视频 4 镜。重排不改身份，`filmContinuity` 不完整拒绝；专项新工程四张参考已审阅采用，按真实档位单项派发 | 原30秒文件创意连续性未过，新30秒六镜与仅C3仍复验中；旧三未知待核账。600秒十段与技术合成有专项，真实10分钟作品未通过 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-057",
+      "parentName": "分镜与连续性",
+      "title": "重排镜头时保留镜头身份",
+      "progress": "能走",
+      "intent": "调整叙事顺序",
+      "inputs": [
+        "镜头身份、目标位置"
+      ],
+      "outputs": [
+        "新顺序与原镜头ID"
+      ],
+      "preconditions": [
+        "项目修订允许写入"
+      ],
+      "acceptance": [
+        "顺序变化但镜头ID不重新编号，原引用不串到别镜"
+      ],
+      "boundary": "镜序不是引用对象的唯一身份。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 114,
+        "anchor": "对外就叫短剧。一条普通短剧在库里同时有剧本、人物、场地、分镜、关系、take、时间线片段和字幕。镜头重排不改镜头身份。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-058",
+      "parentName": "分镜与连续性",
+      "title": "校验人物、场景和镜头连续性字段",
+      "progress": "能走",
+      "intent": "先拦住结构不完整计划",
+      "inputs": [
+        "filmContinuity计划"
+      ],
+      "outputs": [
+        "字段通过或可定位拒绝"
+      ],
+      "preconditions": [
+        "计划进入现有结构校验"
+      ],
+      "acceptance": [
+        "人物场景或起终态缺失时拒绝应用"
+      ],
+      "boundary": "结构校验通过不能当作画面连续性通过。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 128,
+        "anchor": "2026-10-18 之后，短剧计划里的 `filmContinuity` 是人物、场景和镜头的权威描述。摘要提示词不控制生成。字段在 `web/lib/orafo/film-continuity.ts`，不完整会在应用前被拒绝。"
+      },
+      "basis": "现状文档",
+      "relations": [
+        {
+          "targetId": "D-PROD-059",
+          "type": "sequence",
+          "reason": "字段完整后检查首帧和视频各自消费范围，仍须实际看画面。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-059",
+      "parentName": "分镜与连续性",
+      "title": "分别维护首帧起态与视频动作终态",
+      "progress": "有边界",
+      "intent": "让首帧和视频消费正确信息",
+      "inputs": [
+        "镜头起态、动作、终态、运镜"
+      ],
+      "outputs": [
+        "首帧构图与视频动作描述"
+      ],
+      "preconditions": [
+        "连续性字段完整"
+      ],
+      "acceptance": [
+        "首帧只消费起态构图，只改运镜不让首帧失效"
+      ],
+      "boundary": "真实角色造型和场景仍可能漂移，需要看结果。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 134,
+        "anchor": "| 镜头 | 场景、起态、终态、动作、手、阶段、景别、运镜、屏幕方向 | 首帧只用起态和构图。视频才用动作、终态和运镜。只改运镜不使首帧失效 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-060",
+      "parentName": "分镜与连续性",
+      "title": "检查手部、道具和跨镜状态",
+      "progress": "有边界",
+      "intent": "发现剧情动作前后冲突",
+      "inputs": [
+        "人物动作、道具控制关系、镜头画面"
+      ],
+      "outputs": [
+        "状态问题与修订依据"
+      ],
+      "preconditions": [
+        "动作主体、对象和阶段有明确字段"
+      ],
+      "acceptance": [
+        "能指出谁对什么做了什么及哪次状态不连续"
+      ],
+      "boundary": "30秒专项曾出现手、灯和门廊漂移，创意质量未过。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 136,
+        "anchor": "动作要写谁、做什么、对谁或对哪个道具、用哪只手、处于准备、进行、完成还是保持。道具可以声明控制另一个道具，例如开关控制灯。时间跳跃必须写原因。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-061",
+      "parentName": "分镜与连续性",
+      "title": "核对旧30秒未知首帧并区分新项目",
+      "progress": "有边界",
+      "intent": "避免重复付费或伪造完成",
+      "inputs": [
+        "原运行编号、供应商回执状态"
+      ],
+      "outputs": [
+        "原单查询与未完成范围"
+      ],
+      "preconditions": [
+        "保留三条waiting_external身份"
+      ],
+      "acceptance": [
+        "未知结果不本地改失败，不换新编号重发"
+      ],
+      "boundary": "三笔未知属于旧30秒连续性项目，仍保留待核账；新持久化项目已获明确新增费用授权但不改判旧单。十分钟真实作品未通过，技术合成片不能替代。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 166,
+        "anchor": "真实 30 秒项目 `72172fe9-756b-5e4d-bd00-b7df3305621a` 上，26 次运行里 22 次成功，1 次在派发前失败，3 次首帧停在 `waiting_external`。这三次没有供应商请求号，不能在本地改成失败，也不能换新编号重发。第 6 镜的开关灯动作有一次真实视频通过并采用。完整 30 秒重出、其余五段视频、三句配音、第二版 MP4 和最终压缩包还没做完。说明在 [连续性验收](../testing/2026-10-18-film-continuity-and-ten-minute-acceptance.md)。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-062",
+      "parentName": "参考引用",
+      "title": "把已采用人物图或场景图加入分镜参考",
+      "progress": "能走",
+      "intent": "把角色场景视觉送入下一次生成",
+      "inputs": [
+        "分镜、已采用参考图"
+      ],
+      "outputs": [
+        "可见的参考关联"
+      ],
+      "preconditions": [
+        "来源图已采用且可读取"
+      ],
+      "acceptance": [
+        "引用显示在卡片上且总数不超过三张"
+      ],
+      "boundary": "人物场景参考是可选项，不是首帧视频的必需绑定。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 122,
+        "anchor": "已采用的人物图和场景图可以进分镜参考，最多 3 张，卡片上能看见引用。解除引用之后，下一次生成不再带这张图。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-063",
+      "parentName": "参考引用",
+      "title": "解除某一张分镜参考",
+      "progress": "能走",
+      "intent": "停止沿用不需要的画面",
+      "inputs": [
+        "目标分镜、已关联参考"
+      ],
+      "outputs": [
+        "更新后的引用集合"
+      ],
+      "preconditions": [
+        "分镜存在该引用"
+      ],
+      "acceptance": [
+        "解除后下一次生成不再携带该图"
+      ],
+      "boundary": "已发出的请求继续沿提交时固定输入执行。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 122,
+        "anchor": "已采用的人物图和场景图可以进分镜参考，最多 3 张，卡片上能看见引用。解除引用之后，下一次生成不再带这张图。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-064",
+      "parentName": "参考引用",
+      "title": "接受智能引用建议后再绑定",
+      "progress": "有边界",
+      "intent": "让建议变成明确引用",
+      "inputs": [
+        "人物场景建议、用户接受动作"
+      ],
+      "outputs": [
+        "被接受的真实关联"
+      ],
+      "preconditions": [
+        "建议中的实体和采用画面可核对"
+      ],
+      "acceptance": [
+        "未接受的建议不自动写成正式绑定"
+      ],
+      "boundary": "开启智能引用不允许猜站位或伪造不存在的素材。",
+      "source": {
+        "path": "docs/design/2026-10-20-module-progress.md",
+        "line": 64,
+        "anchor": "| 参考引用 | 有边界 | 已采用人物图和场景图最多 3 张，可以解除。智能引用要人接受才绑定 | 道具连不到分镜。蒙版、深度、姿态、尾帧还没有端口 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-065",
+      "parentName": "参考引用",
+      "title": "让已连接的人物场景进入本次发送",
+      "progress": "能走",
+      "intent": "使画布连线实际影响生成",
+      "inputs": [
+        "连接关系、智能引用开关"
+      ],
+      "outputs": [
+        "带关联描述及参考的请求"
+      ],
+      "preconditions": [
+        "已连接对象可解析且符合上限"
+      ],
+      "acceptance": [
+        "打开后发送含该卡已连接对象，关闭按原输入处理"
+      ],
+      "boundary": "不是蒙版、深度或姿态控制端口。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 140,
+        "anchor": "节点底栏上的成片方式、摄像机和配方，只写进没有连续性约束的自由描述。连续性卡片仍只改自己的字段。画质、清晰度、背景不能单独改，底栏上只展示。智能引用打开后，发送要带上这张卡已经连上的人物和场景。风格用上面那十种，并写明各自是什么。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-066",
+      "parentName": "参考引用",
+      "title": "向分镜绑定道具或控制材料",
+      "progress": "只定规则",
+      "intent": "明确现有引用的扩展缺口",
+      "inputs": [
+        "道具、蒙版、深度、姿态或尾帧"
+      ],
+      "outputs": [
+        "有类型的输入引用（未实现）"
+      ],
+      "preconditions": [
+        "相应端口合同与页面需实施"
+      ],
+      "acceptance": [
+        "每类材料能独立保存并被正确模型消费后才通过"
+      ],
+      "boundary": "当前只有人物场地关系，不能把普通连线当这些端口。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 202,
+        "anchor": "| 有类型的端口、拖线绑定、`InputBundle` | 关系是人物或场地到分镜。没有蒙版、深度、姿态、尾帧这些端口 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-067",
+      "parentName": "首帧视频",
+      "title": "核对已采用首帧与绑定摘要",
+      "progress": "有边界",
+      "intent": "只以正确首帧启动视频",
+      "inputs": [
+        "目标镜头、已采用图、引用绑定"
+      ],
+      "outputs": [
+        "通过或拒绝的首帧检查"
+      ],
+      "preconditions": [
+        "首帧真实可读且绑定身份有效"
+      ],
+      "acceptance": [
+        "图摘要、目标镜头和本次绑定一致"
+      ],
+      "boundary": "是专项与代码门禁，不表示普通成片按钮已放开。",
+      "source": {
+        "path": "docs/design/2026-10-20-module-progress.md",
+        "line": 65,
+        "anchor": "| 首帧视频 | 有边界 | 有已采用首帧、绑定和摘要一致时，可以提交 `adaptive`。选中的视频型号写入这次请求。没有首帧不发。单独送 `adaptive` 不发 | 普通入口不能把这条写成已经放开的成片按钮。30 秒授权链不能当成日常按钮 |"
+      },
+      "basis": "现状文档",
+      "relations": [
+        {
+          "targetId": "D-PROD-070",
+          "type": "required",
+          "reason": "已采用首帧、绑定及摘要一致是此类视频提交的真实门禁。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-068",
+      "parentName": "首帧视频",
+      "title": "阻止无首帧或单独adaptive请求",
+      "progress": "能走",
+      "intent": "避免绕过视频准入",
+      "inputs": [
+        "缺少首帧或绑定的请求"
+      ],
+      "outputs": [
+        "拒绝与下一步原因"
+      ],
+      "preconditions": [
+        "进入视频请求校验"
+      ],
+      "acceptance": [
+        "没有已采用首帧不发，改单独16:9不能绕过此路径"
+      ],
+      "boundary": "普通菜单视频段与首帧视频链不能混报。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 148,
+        "anchor": "| 用已采用首帧出视频 | 停住 | 网关只在带上已核对的首帧绑定时接受画幅 `adaptive`。普通创建单独送 `adaptive`，或改成 `16:9` 蒙过去，都不会发出。视频菜单按项目画幅发的一段，不是这条路径 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-069",
+      "parentName": "首帧视频",
+      "title": "把选中视频型号用于报价与请求",
+      "progress": "有边界",
+      "intent": "使菜单选择真的进入本轮生成",
+      "inputs": [
+        "已配置视频通道、选中型号"
+      ],
+      "outputs": [
+        "该型号报价与video.model"
+      ],
+      "preconditions": [
+        "型号有密钥、能力和有效单价"
+      ],
+      "acceptance": [
+        "菜单上游名同时进入报价及首帧运行，时长满足该型号下限"
+      ],
+      "boundary": "这条接线尚未在登录后浏览器完整点击验收。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-progress.md",
+        "line": 64,
+        "anchor": "| 视频 | 选中的菜单 id 经 `videoModelId` 进短剧面板，再查目录里的上游名字。报价和 `startFirstFrameVideoRun` 带上这个名字。时长用 `videoControls` 抬到该型号的下限 | 没有已采用首帧不发。这一条还没有在登录后的浏览器里点过 |"
+      },
+      "basis": "现状文档",
+      "relations": [
+        {
+          "targetId": "D-PROD-070",
+          "type": "required",
+          "reason": "本次视频须使用有配置和有效单价的实际型号报价并提交。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-070",
+      "parentName": "首帧视频",
+      "title": "提交经核对的adaptive首帧视频",
+      "progress": "有边界",
+      "intent": "把固定首帧交给真实视频通道",
+      "inputs": [
+        "绑定首帧、描述、时长、确认"
+      ],
+      "outputs": [
+        "原视频运行与真实回执"
+      ],
+      "preconditions": [
+        "首帧及报价准入均通过"
+      ],
+      "acceptance": [
+        "同一运行保留请求身份，成功才出现可读候选"
+      ],
+      "boundary": "授权链出过文件，不据此开放普通入口或解除门禁。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 148,
+        "anchor": "| 用已采用首帧出视频 | 停住 | 网关只在带上已核对的首帧绑定时接受画幅 `adaptive`。普通创建单独送 `adaptive`，或改成 `16:9` 蒙过去，都不会发出。视频菜单按项目画幅发的一段，不是这条路径 |"
+      },
+      "basis": "现状文档",
+      "relations": [
+        {
+          "targetId": "D-PROD-071",
+          "type": "required",
+          "reason": "只有取得对应真实候选文件，才可核对角色场景和动作质量。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-071",
+      "parentName": "首帧视频",
+      "title": "审阅视频候选并检查创意连续性",
+      "progress": "有边界",
+      "intent": "区分技术文件成功和作品可用",
+      "inputs": [
+        "真实视频文件、首帧与连续性要求"
+      ],
+      "outputs": [
+        "逐镜质量判断与明确采用"
+      ],
+      "preconditions": [
+        "候选文件真实可播放"
+      ],
+      "acceptance": [
+        "看角色、场景、左右手和道具状态后再决定采用"
+      ],
+      "boundary": "旧30秒文件链过、创意连续性未过，不能直接写通过。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 162,
+        "anchor": "没过的是画面：第 2 镜机器人换型，第 4 到第 6 镜门廊和灯具漂移，左右手和道具状态不连续，第 5 镜开始时灯已经亮。默认声线没有按角色分开。听感和口型没验。所以这是文件链通过，创作质量失败。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-072",
+      "parentName": "静帧推拉",
+      "title": "视频不可用时用已有画面做静帧推拉",
+      "progress": "能走",
+      "intent": "获得可播放的保底片段",
+      "inputs": [
+        "已采用图片、镜头时长"
+      ],
+      "outputs": [
+        "静帧推拉片段"
+      ],
+      "preconditions": [
+        "视频能力不可用且已有画面"
+      ],
+      "acceptance": [
+        "无需真视频模型也可得到静帧运动方案"
+      ],
+      "boundary": "没有画面时不能凭空生成，亦不替代真实视频。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 149,
+        "anchor": "| 静帧推拉 | 视频能力不可用、且已有画面时可以做 | 成片上标明这是静帧 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-073",
+      "parentName": "静帧推拉",
+      "title": "在片段上识别静帧来源",
+      "progress": "能走",
+      "intent": "让用户知道片段的制作方式",
+      "inputs": [
+        "静帧推拉片段"
+      ],
+      "outputs": [
+        "明确的静帧标注"
+      ],
+      "preconditions": [
+        "该片段由静态画面制作"
+      ],
+      "acceptance": [
+        "播放或结果说明明确标为静帧，不混报真视频"
+      ],
+      "boundary": "可播放并不表示模型视频已成功。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 149,
+        "anchor": "| 静帧推拉 | 视频能力不可用、且已有画面时可以做 | 成片上标明这是静帧 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-074",
+      "parentName": "静帧推拉",
+      "title": "将静帧片段用于粗剪",
+      "progress": null,
+      "intent": "确认保底片段能进入目标时间线",
+      "inputs": [
+        "静帧片段、目标使用位置"
+      ],
+      "outputs": [
+        "可定位的时间线引用（待核对）"
+      ],
+      "preconditions": [
+        "片段与时间线引用有效"
+      ],
+      "acceptance": [
+        "应核对指定位置播放与时长，保留静帧标识"
+      ],
+      "boundary": "源文写明静帧可做，但本项装配未逐项核定，不推定已验收。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 149,
+        "anchor": "| 静帧推拉 | 视频能力不可用、且已有画面时可以做 | 成片上标明这是静帧 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-075",
+      "parentName": "配音",
+      "title": "逐句选择声线、试听和生成",
+      "progress": "能走",
+      "intent": "为对白建立独立声音候选",
+      "inputs": [
+        "一句台词、声线、字符报价"
+      ],
+      "outputs": [
+        "该句音频候选"
+      ],
+      "preconditions": [
+        "配音能力与单价可用"
+      ],
+      "acceptance": [
+        "改一句只重做这一句，其他句文件不变"
+      ],
+      "boundary": "默认声线尚未按角色分开。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 150,
+        "anchor": "| 逐句配音 | 选声线、试听、重做、采用 | 改一句只重做这一句。整轨采用、上传自己的配音，还没按短剧交付验收 |"
+      },
+      "basis": "现状文档",
+      "relations": [
+        {
+          "targetId": "D-PROD-076",
+          "type": "sequence",
+          "reason": "将逐句声音结果交给字幕动作，不能让音频采用清掉已有画面。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-076",
+      "parentName": "配音",
+      "title": "已有采用画面时仅写上字幕",
+      "progress": "能走",
+      "intent": "保住画面采用",
+      "inputs": [
+        "镜头已采用画面、该句配音结果"
+      ],
+      "outputs": [
+        "字幕更新且原画面保留"
+      ],
+      "preconditions": [
+        "目标镜头已有采用画面"
+      ],
+      "acceptance": [
+        "操作不选择音频take清掉画面，成功文案符合字幕动作"
+      ],
+      "boundary": "不把写字幕当成整轨音频已经采用。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 124,
+        "anchor": "台词写在镜头备注里。有台词的分镜不再被画成音频框，画面和台词分开切换。已有采用画面时，一句配音只写字幕，不改那张画面。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-077",
+      "parentName": "配音",
+      "title": "为同一角色固定默认声线",
+      "progress": null,
+      "intent": "避免跨镜声音变化",
+      "inputs": [
+        "角色身份、已确认声线"
+      ],
+      "outputs": [
+        "角色默认声线（待核对）"
+      ],
+      "preconditions": [
+        "需要角色级声线保存与消费"
+      ],
+      "acceptance": [
+        "同角色多句默认一致，单句例外不改其他角色"
+      ],
+      "boundary": "文档明确尚未按角色分开，未核定具体实现。",
+      "source": {
+        "path": "docs/design/2026-10-20-module-progress.md",
+        "line": 67,
+        "anchor": "| 配音 | 有边界 | 一句一项。已有画面时只写字幕。确认按字符预估 | 默认声线还没按角色分开。整轨采用和上传自己的配音还没按短剧交付 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-078",
+      "parentName": "配音",
+      "title": "核对单句配音失败只退该句积分",
+      "progress": "有边界",
+      "intent": "确认音频按句结算",
+      "inputs": [
+        "失败台词运行、冻结和退回记录"
+      ],
+      "outputs": [
+        "该句一次退回"
+      ],
+      "preconditions": [
+        "隔离的单句失败与其他成功句"
+      ],
+      "acceptance": [
+        "只退失败句，不重扣或重退成功句"
+      ],
+      "boundary": "计费规则已接，单句失败演示尚未单列验收。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 407,
+        "anchor": "| B-05 改一句配音只重做这一句 | 可以。失败只退这一句的积分演示还没单列成验收记录 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-079",
+      "parentName": "配音",
+      "title": "采用整轨或上传自己的成片配音",
+      "progress": null,
+      "intent": "用已有音频替代逐句流程",
+      "inputs": [
+        "整轨音频或上传文件"
+      ],
+      "outputs": [
+        "时间线上完整配音（待核对）"
+      ],
+      "preconditions": [
+        "需有时轴对齐与整轨采用支持"
+      ],
+      "acceptance": [
+        "其他画面采用不掉，音轨长度与字幕可核对"
+      ],
+      "boundary": "文档明确尚未按短剧交付验收，不能从上传素材推断完成。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 150,
+        "anchor": "| 逐句配音 | 选声线、试听、重做、采用 | 改一句只重做这一句。整轨采用、上传自己的配音，还没按短剧交付验收 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-080",
+      "parentName": "字幕",
+      "title": "导出当前短剧字幕SRT",
+      "progress": "能走",
+      "intent": "取得可用的字幕文本文件",
+      "inputs": [
+        "当前字幕条目与时间"
+      ],
+      "outputs": [
+        "SRT下载文件"
+      ],
+      "preconditions": [
+        "项目存在字幕记录"
+      ],
+      "acceptance": [
+        "条数、文字和时间与当前字幕对应"
+      ],
+      "boundary": "SRT可下载不等于MP4已导出。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 151,
+        "anchor": "| 字幕 | 可以导出 SRT | 时间跟随配音、样式可改，还没按 B-06 验收 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-081",
+      "parentName": "字幕",
+      "title": "定位超出镜头范围的字幕",
+      "progress": "能走",
+      "intent": "修正导出前时轴问题",
+      "inputs": [
+        "镜头时长、字幕起止"
+      ],
+      "outputs": [
+        "可点击定位的问题"
+      ],
+      "preconditions": [
+        "字幕与镜头引用可查"
+      ],
+      "acceptance": [
+        "点击越界条目能回到对应镜头"
+      ],
+      "boundary": "检查通过仍不自动启动普通MP4导出。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 153,
+        "anchor": "| 导出前检查 | 缺首帧、缺配音、字幕越界可以点到镜头 | 通过后仍显示成片导出还没有接上 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-082",
+      "parentName": "字幕",
+      "title": "让字幕时间跟随实际配音",
+      "progress": null,
+      "intent": "避免对白与字幕不同步",
+      "inputs": [
+        "真实配音时间、字幕文字"
+      ],
+      "outputs": [
+        "对齐的字幕起止（待核对）"
+      ],
+      "preconditions": [
+        "配音结果和字幕时间可读取"
+      ],
+      "acceptance": [
+        "改句后字幕随实际音频更新且不影响别句"
+      ],
+      "boundary": "尚未按B-06单列完成；不能只看SRT导出判通过。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 408,
+        "anchor": "| B-06 字幕跟随配音时间，文字和时间可改 | SRT 可以导出。跟随和样式还没按这条验收 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-083",
+      "parentName": "字幕",
+      "title": "编辑字幕文字、时间与样式",
+      "progress": null,
+      "intent": "调好字幕的可读性和节奏",
+      "inputs": [
+        "字幕文字、时段、样式要求"
+      ],
+      "outputs": [
+        "保存后的字幕属性（待核对）"
+      ],
+      "preconditions": [
+        "对应属性有真实入口与持久化"
+      ],
+      "acceptance": [
+        "重开仍保留文字时段和样式，预览可核对"
+      ],
+      "boundary": "文档仅确认SRT，跟随与样式尚未逐项验收。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 151,
+        "anchor": "| 字幕 | 可以导出 SRT | 时间跟随配音、样式可改，还没按 B-06 验收 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-084",
+      "parentName": "时间线",
+      "title": "拖动片段调整时间线顺序",
+      "progress": "能走",
+      "intent": "重新安排画面节奏",
+      "inputs": [
+        "目标片段、目标位置"
+      ],
+      "outputs": [
+        "新的片段顺序"
+      ],
+      "preconditions": [
+        "项目已有时间线"
+      ],
+      "acceptance": [
+        "只改变片段顺序，镜头实体身份不变"
+      ],
+      "boundary": "当前是粗剪，不是完整专业剪辑器。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 152,
+        "anchor": "| 时间线 | 排序、裁剪、拆分、删除、移动、淡入淡出 | 同一分镜有两段时，换成候选只改点中的那一段。生成期间改时间线，新视频进候选，不改时间线 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-085",
+      "parentName": "时间线",
+      "title": "裁剪片段入点和持续时间",
+      "progress": "能走",
+      "intent": "只使用素材的一段",
+      "inputs": [
+        "目标片段、裁剪区间"
+      ],
+      "outputs": [
+        "保存后的时间线裁剪"
+      ],
+      "preconditions": [
+        "源媒体可读且区间合法"
+      ],
+      "acceptance": [
+        "播放使用所选区间，原媒体不被截断重写"
+      ],
+      "boundary": "不把镜头描述里的时长当实际源视频时长。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 152,
+        "anchor": "| 时间线 | 排序、裁剪、拆分、删除、移动、淡入淡出 | 同一分镜有两段时，换成候选只改点中的那一段。生成期间改时间线，新视频进候选，不改时间线 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-086",
+      "parentName": "时间线",
+      "title": "将一个片段拆成两个使用位置",
+      "progress": "能走",
+      "intent": "分别编辑同一素材的前后部分",
+      "inputs": [
+        "片段、拆分时间点"
+      ],
+      "outputs": [
+        "两个独立时间线片段"
+      ],
+      "preconditions": [
+        "拆分点在合法区间内"
+      ],
+      "acceptance": [
+        "两段来源明确，拆分后可分别操作与撤销"
+      ],
+      "boundary": "片段与分镜实体不是同一种对象。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 152,
+        "anchor": "| 时间线 | 排序、裁剪、拆分、删除、移动、淡入淡出 | 同一分镜有两段时，换成候选只改点中的那一段。生成期间改时间线，新视频进候选，不改时间线 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-087",
+      "parentName": "时间线",
+      "title": "只替换同一分镜被点中的那一处",
+      "progress": "能走",
+      "intent": "避免误改重复使用的片段",
+      "inputs": [
+        "片段身份、该镜候选take"
+      ],
+      "outputs": [
+        "指定位置的新引用"
+      ],
+      "preconditions": [
+        "该候选可用且目标片段修订有效"
+      ],
+      "acceptance": [
+        "同镜两处仅目标处变化，另一处保持原样"
+      ],
+      "boundary": "新视频文件仍受首帧与生成门禁约束。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 152,
+        "anchor": "| 时间线 | 排序、裁剪、拆分、删除、移动、淡入淡出 | 同一分镜有两段时，换成候选只改点中的那一段。生成期间改时间线，新视频进候选，不改时间线 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-088",
+      "parentName": "时间线",
+      "title": "为片段设置淡入淡出",
+      "progress": "能走",
+      "intent": "改善镜头衔接",
+      "inputs": [
+        "片段、合法淡入淡出范围"
+      ],
+      "outputs": [
+        "时间线过渡属性"
+      ],
+      "preconditions": [
+        "片段有足够时长"
+      ],
+      "acceptance": [
+        "保存并播放可核对过渡，撤销恢复原值"
+      ],
+      "boundary": "不据此宣称已实现J/L切或多机位。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 152,
+        "anchor": "| 时间线 | 排序、裁剪、拆分、删除、移动、淡入淡出 | 同一分镜有两段时，换成候选只改点中的那一段。生成期间改时间线，新视频进候选，不改时间线 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-089",
+      "parentName": "时间线",
+      "title": "调节片段音量",
+      "progress": null,
+      "intent": "控制背景和对白响度",
+      "inputs": [
+        "目标音轨片段、音量"
+      ],
+      "outputs": [
+        "保存后的音量（待核对）"
+      ],
+      "preconditions": [
+        "可定位音频片段"
+      ],
+      "acceptance": [
+        "应核对播放和导出一致且只影响目标片段"
+      ],
+      "boundary": "文档列为尚未单列完成，未逐项核定。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 409,
+        "anchor": "| B-07 时间线粗剪可撤销 | 排序、裁剪、拆分、删除、淡入淡出可以。音量和播放时高亮当前分镜，还没按短剧验收单列完成 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-090",
+      "parentName": "时间线",
+      "title": "播放时高亮当前分镜",
+      "progress": null,
+      "intent": "快速知道正在播哪一镜",
+      "inputs": [
+        "当前播放时间、片段对应镜头"
+      ],
+      "outputs": [
+        "对应画布节点高亮（待核对）"
+      ],
+      "preconditions": [
+        "播放时钟与使用位置映射可靠"
+      ],
+      "acceptance": [
+        "跨镜跳播时高亮及时且不改变选中编辑内容"
+      ],
+      "boundary": "原文明确尚未单列完成，不能由时间线可播放推断。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 409,
+        "anchor": "| B-07 时间线粗剪可撤销 | 排序、裁剪、拆分、删除、淡入淡出可以。音量和播放时高亮当前分镜，还没按短剧验收单列完成 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-091",
+      "parentName": "时间线",
+      "title": "撤销或重做时间线修订",
+      "progress": "能走",
+      "intent": "恢复最近的粗剪操作",
+      "inputs": [
+        "已提交时间线命令"
+      ],
+      "outputs": [
+        "撤销或重做后的时间线"
+      ],
+      "preconditions": [
+        "命令具备有效撤销身份"
+      ],
+      "acceptance": [
+        "排序、裁剪、拆分等恢复到原修订，不重复造媒体"
+      ],
+      "boundary": "全部画布手势可撤销仍未逐项验收。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 224,
+        "anchor": "采用可以撤销。时间线上的修订可以撤销。全部画布操作都能撤销，还没有按一项验收列完。刷新或重启后，运行状态和已完成结果还在。开发档会话过期会自动恢复并继续保存。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-092",
+      "parentName": "成片导出",
+      "title": "导出前检查缺镜、缺音与字幕越界",
+      "progress": "能走",
+      "intent": "先找出作品不能交付的原因",
+      "inputs": [
+        "时间线、画面音轨和字幕"
+      ],
+      "outputs": [
+        "可定位的缺项清单"
+      ],
+      "preconditions": [
+        "当前项目数据可读取"
+      ],
+      "acceptance": [
+        "缺项能定位到镜头，读不到资料不冒充已齐全"
+      ],
+      "boundary": "通过检查不代表真实MP4链已经可用。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 153,
+        "anchor": "| 导出前检查 | 缺首帧、缺配音、字幕越界可以点到镜头 | 通过后仍显示成片导出还没有接上 |"
+      },
+      "basis": "现状文档",
+      "relations": [
+        {
+          "targetId": "D-PROD-094",
+          "type": "required",
+          "reason": "交付前须解除缺项，检查通过后仍须合法冻结计划和可用渲染器。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-093",
+      "parentName": "成片导出",
+      "title": "检查通过后保留成片尚未接通提示",
+      "progress": "能走",
+      "intent": "诚实呈现普通入口边界",
+      "inputs": [
+        "已通过的检查结果"
+      ],
+      "outputs": [
+        "明确中文边界说明"
+      ],
+      "preconditions": [
+        "仍未具备普通渲染交付条件"
+      ],
+      "acceptance": [
+        "不伪造下载文件，不自行编译计划或补渲染配置"
+      ],
+      "boundary": "不能因旧专项出过片就显示普通按钮已开放。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 153,
+        "anchor": "| 导出前检查 | 缺首帧、缺配音、字幕越界可以点到镜头 | 通过后仍显示成片导出还没有接上 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-094",
+      "parentName": "成片导出",
+      "title": "用冻结渲染计划请求真实MP4",
+      "progress": "库里有",
+      "intent": "复用已有导出代码与接口",
+      "inputs": [
+        "服务端冻结计划、固定素材引用"
+      ],
+      "outputs": [
+        "渲染回执与文件（普通链待验）"
+      ],
+      "preconditions": [
+        "合法计划与可用渲染器"
+      ],
+      "acceptance": [
+        "真实请求绑定计划身份，缺计划或渲染器明确拒绝"
+      ],
+      "boundary": "源码已有代码与对话框，不代表普通文件交付验收完成。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 179,
+        "anchor": "本轮源码对照发现 `film-export.ts` 已有服务端冻结计划、渲染、原编号查询，`workbench.tsx` 已挂导出对话框。它们是后续可复用的代码，不据此改写第 5.3 节所记的普通交付验收结论，也不将旧文「完全没接」当作源码事实。StoryMethod 有六阶段和逐组审阅；既有 SeriesAdaptation 为固定主作品多规格、多语言适配，不是小说新剧集创作器。"
+      },
+      "basis": "现状文档",
+      "relations": [
+        {
+          "targetId": "D-PROD-095",
+          "type": "required",
+          "reason": "创建原导出身份后才能查询该导出，刷新不重复创建。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-095",
+      "parentName": "成片导出",
+      "title": "沿原导出编号查询状态和文件",
+      "progress": "库里有",
+      "intent": "避免刷新后重复创建导出",
+      "inputs": [
+        "原导出身份"
+      ],
+      "outputs": [
+        "同一导出的状态和固定文件"
+      ],
+      "preconditions": [
+        "原导出记录属于当前项目"
+      ],
+      "acceptance": [
+        "原编号可查询，不换编号伪造重试完成"
+      ],
+      "boundary": "代码复用点已有；当前普通入口与部署仍需验收。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 179,
+        "anchor": "本轮源码对照发现 `film-export.ts` 已有服务端冻结计划、渲染、原编号查询，`workbench.tsx` 已挂导出对话框。它们是后续可复用的代码，不据此改写第 5.3 节所记的普通交付验收结论，也不将旧文「完全没接」当作源码事实。StoryMethod 有六阶段和逐组审阅；既有 SeriesAdaptation 为固定主作品多规格、多语言适配，不是小说新剧集创作器。"
+      },
+      "basis": "现状文档",
+      "relations": [
+        {
+          "targetId": "D-PROD-096",
+          "type": "required",
+          "reason": "必须取得原导出的真实文件，才能进行技术与创作质量验收。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-096",
+      "parentName": "成片导出",
+      "title": "用真实MP4核对技术参数与视听质量",
+      "progress": "有边界",
+      "intent": "确认交出的文件和作品都合格",
+      "inputs": [
+        "实际MP4、SRT与目标时长"
+      ],
+      "outputs": [
+        "技术核对及画面声音评阅"
+      ],
+      "preconditions": [
+        "有真实渲染文件与固定来源"
+      ],
+      "acceptance": [
+        "时长分辨率音轨合格后仍核角色场景道具及对白"
+      ],
+      "boundary": "旧30秒技术文件过、创意质量未过；普通入口仍停。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 160,
+        "anchor": "**30 秒链跑完了文件，创意连续性没过。** 授权范围是一句话到真实计划、10 张图、6 段首帧视频、3 句配音、一条 30 秒 MP4，再只重做第 3 镜得到第二版。两版都是 30.000 秒、1920×1080、H.264、25 帧、AAC。第 3 镜首帧摘要相同。证据在 `evidence/creation-chain-20261018/live/`。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-097",
+      "parentName": "画布控件与前端设计规范（R-1020-11）",
+      "title": "按统一字级阅读节点和菜单",
+      "progress": "有边界",
+      "intent": "保证内容可读",
+      "inputs": [
+        "节点正文、标签及辅助说明"
+      ],
+      "outputs": [
+        "16/400正文、13标签、12说明"
+      ],
+      "preconditions": [
+        "控件引用共享字体与token"
+      ],
+      "acceptance": [
+        "中文黑体零字距，正文不靠缩小塞进容器"
+      ],
+      "boundary": "代表视口已检查，完整媒体矩阵与视觉评阅仍待完成。",
+      "source": {
+        "path": "docs/design/2026-10-20-module-progress.md",
+        "line": 76,
+        "anchor": "| 画布控件与前端设计规范（R-1020-11） | 有边界 | 顶栏分组、工具条、节点输入与菜单、对话、资产和辅助面板统一共享 token；正文16px、标签13px、说明12px，窄屏独立滚动与触控目标见 [规范](2026-10-20-canvas-frontend-design.md) | 桌面、390px与320px代表状态已检查；完整媒体内容矩阵和用户视觉评阅尚待完成。未开放新的生成或成片能力 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-098",
+      "parentName": "画布控件与前端设计规范（R-1020-11）",
+      "title": "在窄屏切换显示方式和当前画布",
+      "progress": "有边界",
+      "intent": "让两个顶栏功能都能使用",
+      "inputs": [
+        "窄屏视口、显示及画布控件"
+      ],
+      "outputs": [
+        "互不重叠的可达操作"
+      ],
+      "preconditions": [
+        "顶栏共用布局轨道"
+      ],
+      "acceptance": [
+        "320/390宽下两组控件不互盖，首尾操作可达"
+      ],
+      "boundary": "代表检查不等于全部短屏与内容组合均通过。",
+      "source": {
+        "path": "docs/design/2026-10-20-module-progress.md",
+        "line": 76,
+        "anchor": "| 画布控件与前端设计规范（R-1020-11） | 有边界 | 顶栏分组、工具条、节点输入与菜单、对话、资产和辅助面板统一共享 token；正文16px、标签13px、说明12px，窄屏独立滚动与触控目标见 [规范](2026-10-20-canvas-frontend-design.md) | 桌面、390px与320px代表状态已检查；完整媒体内容矩阵和用户视觉评阅尚待完成。未开放新的生成或成片能力 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-099",
+      "parentName": "画布控件与前端设计规范（R-1020-11）",
+      "title": "滚动长输入而保持发送和关闭可达",
+      "progress": "有边界",
+      "intent": "不中断长内容编辑",
+      "inputs": [
+        "长提示、短屏和弹窗"
+      ],
+      "outputs": [
+        "独立正文滚动与固定动作区"
+      ],
+      "preconditions": [
+        "输入与Portal使用共享规范"
+      ],
+      "acceptance": [
+        "文字区滚动后发送、关闭和参数仍能操作"
+      ],
+      "boundary": "不得把外层全部锁死后只剩一条缝。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-frontend-design.md",
+        "line": 153,
+        "anchor": "内部顺序固定为参考与展开、正文、参数与辅助动作、报价及发送。正文 16px / 400，常态提供至少约 3 行阅读空间；展开后使用可用视口，长内容在正文区域滚动。输入焦点通过容器 `focus-within` 表现，取消 textarea 自带轮廓时必须保留等效焦点提示。"
+      },
+      "basis": "规划文档"
+    },
+    {
+      "id": "D-PROD-100",
+      "parentName": "画布控件与前端设计规范（R-1020-11）",
+      "title": "用键盘识别焦点与当前选择",
+      "progress": "有边界",
+      "intent": "让键盘操作可见",
+      "inputs": [
+        "Tab、Enter及已选中节点"
+      ],
+      "outputs": [
+        "白灰焦点环与原选中态"
+      ],
+      "preconditions": [
+        "控件保留有效键盘行为"
+      ],
+      "acceptance": [
+        "焦点不只靠薄荷选中颜色，Portal焦点也可见"
+      ],
+      "boundary": "已检查代表控件，完整键盘矩阵还未逐项通过。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-frontend-design.md",
+        "line": 139,
+        "anchor": "| 键盘焦点 | 独立的 2px 白灰焦点环，与选中可同时成立 | Tab 可到达，Enter 走该节点已有编辑目标 |"
+      },
+      "basis": "规划文档"
+    },
+    {
+      "id": "D-PROD-101",
+      "parentName": "画布控件与前端设计规范（R-1020-11）",
+      "title": "对当前视觉方案完成用户评阅",
+      "progress": null,
+      "intent": "区分自动检查和审美认可",
+      "inputs": [
+        "桌面及窄屏真实页面"
+      ],
+      "outputs": [
+        "明确的用户评阅意见"
+      ],
+      "preconditions": [
+        "用户实际看过本轮页面"
+      ],
+      "acceptance": [
+        "得到具体认可或修改意见后才更新视觉评阅状态"
+      ],
+      "boundary": "尚待用户评阅；截图或自动检查不能替代认可。",
+      "source": {
+        "path": "docs/design/2026-10-20-module-progress.md",
+        "line": 76,
+        "anchor": "| 画布控件与前端设计规范（R-1020-11） | 有边界 | 顶栏分组、工具条、节点输入与菜单、对话、资产和辅助面板统一共享 token；正文16px、标签13px、说明12px，窄屏独立滚动与触控目标见 [规范](2026-10-20-canvas-frontend-design.md) | 桌面、390px与320px代表状态已检查；完整媒体内容矩阵和用户视觉评阅尚待完成。未开放新的生成或成片能力 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-102",
+      "parentName": "故事板与工作流",
+      "title": "新建空白项目先进入全宽故事板",
+      "progress": "能走",
+      "intent": "提供默认创作起点",
+      "inputs": [
+        "空白项目"
+      ],
+      "outputs": [
+        "宽对话与分类素材的故事板"
+      ],
+      "preconditions": [
+        "当前项目创建成功"
+      ],
+      "acceptance": [
+        "初始显示故事板，不错误铺成默认工作流"
+      ],
+      "boundary": "故事板不是按行业词义猜成镜头墙。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-progress.md",
+        "line": 13,
+        "anchor": "`workbench.tsx` 里 `workspaceView` 有 `dialogue` 和 `workflow`。故事板是宽对话加右侧素材。工作流是点阵上的节点，舞台在故事板时仍然挂着，只是隐藏。新空白默认故事板。切换看法不调用 `arrangePipeline`，也不触发生成。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-103",
+      "parentName": "故事板与工作流",
+      "title": "切换故事板和工作流而保留工程",
+      "progress": "能走",
+      "intent": "换一种看法继续工作",
+      "inputs": [
+        "显示方式选择"
+      ],
+      "outputs": [
+        "同一项目的另一种视图"
+      ],
+      "preconditions": [
+        "当前项目已加载"
+      ],
+      "acceptance": [
+        "切换不改节点坐标、不调用重排、不触发生成"
+      ],
+      "boundary": "两种看法不是两个独立工程副本。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-progress.md",
+        "line": 13,
+        "anchor": "`workbench.tsx` 里 `workspaceView` 有 `dialogue` 和 `workflow`。故事板是宽对话加右侧素材。工作流是点阵上的节点，舞台在故事板时仍然挂着，只是隐藏。新空白默认故事板。切换看法不调用 `arrangePipeline`，也不触发生成。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-104",
+      "parentName": "故事板与工作流",
+      "title": "点五个空白入口只放下对应节点",
+      "progress": "能走",
+      "intent": "从空画布直接选内容类型",
+      "inputs": [
+        "图片、视频、音频、剧本或智能剪辑"
+      ],
+      "outputs": [
+        "一个对应节点"
+      ],
+      "preconditions": [
+        "空白工作流可见"
+      ],
+      "acceptance": [
+        "新增对应节点且不打开右侧对话"
+      ],
+      "boundary": "入口视觉仍待评阅，放节点不等于生成媒体。",
+      "source": {
+        "path": "docs/design/2026-10-20-module-progress.md",
+        "line": 77,
+        "anchor": "| 故事板与工作流 | 能走 | 新空白默认全宽故事板。空白工作流五个入口放下对应节点，不打开右侧对话。切换看法不改坐标、不触发生成。点空白或 Esc 取消选择，不跳到第一张卡。各块走到哪看 [画布各部分进度](2026-10-20-canvas-progress.md) | 10 月 18 日的视觉还等评阅 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-105",
+      "parentName": "故事板与工作流",
+      "title": "点空白或Esc取消节点选择",
+      "progress": "能走",
+      "intent": "退出当前节点编辑",
+      "inputs": [
+        "空白区域点击或Esc"
+      ],
+      "outputs": [
+        "取消选择或先退出描述编辑"
+      ],
+      "preconditions": [
+        "当前存在选中节点"
+      ],
+      "acceptance": [
+        "不跳到第一张卡，编辑描述时Esc先退出描述"
+      ],
+      "boundary": "取消选择不是删除节点或取消已受理任务。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-progress.md",
+        "line": 59,
+        "anchor": "`NodePrompt` 贴在选中节点下。点空白或 Esc 在没改描述时取消选择。`descriptionActive` 时，Esc 先退出描述。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-106",
+      "parentName": "故事板与工作流",
+      "title": "平移、锁轴拖动并取消未落定拖动",
+      "progress": "能走",
+      "intent": "准确摆放节点",
+      "inputs": [
+        "空格平移、Shift拖动、Esc"
+      ],
+      "outputs": [
+        "新位置或原位置"
+      ],
+      "preconditions": [
+        "当前手势作用于工作流"
+      ],
+      "acceptance": [
+        "吸附参考线可见，拖动中Esc不产生命令"
+      ],
+      "boundary": "大规模200卡500线的帧时长仍未测量。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-progress.md",
+        "line": 31,
+        "anchor": "| 平移、缩放、拖动 | `workbench.tsx` 的 `DragState` | 空格平移。Shift 锁轴。吸附。拖到一半 Esc 走 `abortNodeDrag`，不产生命令。方向键 700 毫秒内合成一步 | 200 张卡、500 条线的帧时长还没测 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-107",
+      "parentName": "故事板与工作流",
+      "title": "新增并切换多块画布",
+      "progress": "有边界",
+      "intent": "组织同一工程的不同画板",
+      "inputs": [
+        "画布名称、当前画布选择"
+      ],
+      "outputs": [
+        "最多12块画布及所属节点"
+      ],
+      "preconditions": [
+        "项目scriptStudio可保存画布信息"
+      ],
+      "acceptance": [
+        "新节点落当前块，未指定节点留第一块"
+      ],
+      "boundary": "同一对象不能同时出现在多块画板上。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-progress.md",
+        "line": 20,
+        "anchor": "| 多块画布 | `canvas-boards.ts`，顶栏「当前画布」 | 最多 12 块，记在剧本的 `scriptStudio.boards`。没指定的节点留在第一块。一块上新建的节点记到当前块 | 同一对象不能同时出现在多块画板上。换浏览器不另有一份服务端画板文档 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-108",
+      "parentName": "故事板与工作流",
+      "title": "框选节点后对齐或等距分布",
+      "progress": "能走",
+      "intent": "整齐安排多张卡片",
+      "inputs": [
+        "框选区域、对齐或等距动作"
+      ],
+      "outputs": [
+        "选中集合及新位置"
+      ],
+      "preconditions": [
+        "对齐至少两张，等距至少三张"
+      ],
+      "acceptance": [
+        "只修改所选节点，数量不足时禁用对应动作"
+      ],
+      "boundary": "框选后没有独立打组。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-progress.md",
+        "line": 53,
+        "anchor": "多选条在 `canvas-chrome.tsx`：两张以上对齐，三张以上等距，另有复制、粘贴、删除。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-109",
+      "parentName": "节点底栏与添加节点",
+      "title": "从添加菜单放下不同内容节点",
+      "progress": "能走",
+      "intent": "把需要的内容加入画布",
+      "inputs": [
+        "文本、图片、视频或脚本等菜单项"
+      ],
+      "outputs": [
+        "相应类型的真实节点或既有入口"
+      ],
+      "preconditions": [
+        "项目可写"
+      ],
+      "acceptance": [
+        "图片是空图文卡，文本是文字卡，视频是分镜"
+      ],
+      "boundary": "菜单存在不代表导演台等后续专业能力已完整实现。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-progress.md",
+        "line": 38,
+        "anchor": "添加菜单在 `canvas-chrome.tsx`：文本、图片、视频、智能剪辑、导演台、逐帧拉片、音频、脚本（打开剧本、原创、改编）、素材库、上传、从生成历史选择。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-110",
+      "parentName": "节点底栏与添加节点",
+      "title": "把图片模型、画幅和张数写入发送",
+      "progress": "能走",
+      "intent": "使可见参数真正影响本轮图片",
+      "inputs": [
+        "节点描述、已接入型号、画幅张数"
+      ],
+      "outputs": [
+        "带对应参数的图片请求"
+      ],
+      "preconditions": [
+        "模型已配置且报价有效"
+      ],
+      "acceptance": [
+        "请求值对应底栏，出图张数不被另一套默认覆盖"
+      ],
+      "boundary": "无适配器的Lib/General图像型号不能伪装生成。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-progress.md",
+        "line": 63,
+        "anchor": "| 图片 | 底栏的模型、画幅和张数会发出。已接入的 image-01、参考图、千问和本机千问按各自通道走。局部重绘要已采用画面，并配置图像编辑 | 画质、清晰度、背景只展示。Lib Image、General Image 没有适配器 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-111",
+      "parentName": "节点底栏与添加节点",
+      "title": "选择画面方案并写入描述",
+      "progress": "能走",
+      "intent": "表达宫格、机位或设定图意图",
+      "inputs": [
+        "画面菜单选项、作者描述"
+      ],
+      "outputs": [
+        "替换后的画面方案文字"
+      ],
+      "preconditions": [
+        "对应节点输入可编辑"
+      ],
+      "acceptance": [
+        "只替换上一项方案说明，不吞掉作者正文"
+      ],
+      "boundary": "宫格是一张图的布局，不拆成多张文件或可拖全景。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 195,
+        "anchor": "节点底栏有模型、画幅、张数或时长、配方、摄像机语言、运镜和项目风格。节点出图用底栏选的张数。画面上的方格按钮打开两列画面菜单，左列是分镜叙事和质感，右列是空间机位和设定图，选中的句子写进描述。复制节点、回到故事板不在这张菜单里。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-112",
+      "parentName": "节点底栏与添加节点",
+      "title": "用摄像机、运镜和项目风格补充描述",
+      "progress": "能走",
+      "intent": "明确画面表达要求",
+      "inputs": [
+        "摄像机语言、运动、十种项目风格"
+      ],
+      "outputs": [
+        "当前请求的描述补充"
+      ],
+      "preconditions": [
+        "不覆盖已锁定连续性字段"
+      ],
+      "acceptance": [
+        "自由描述才追加通用方案，连续性卡按自身字段消费"
+      ],
+      "boundary": "描述参数不是物理相机或强制一致性保证。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 140,
+        "anchor": "节点底栏上的成片方式、摄像机和配方，只写进没有连续性约束的自由描述。连续性卡片仍只改自己的字段。画质、清晰度、背景不能单独改，底栏上只展示。智能引用打开后，发送要带上这张卡已经连上的人物和场景。风格用上面那十种，并写明各自是什么。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-113",
+      "parentName": "节点底栏与添加节点",
+      "title": "识别画质、清晰度和背景的展示边界",
+      "progress": "能走",
+      "intent": "避免误以为未接参数已发送",
+      "inputs": [
+        "节点底栏展示项"
+      ],
+      "outputs": [
+        "当前发送档位说明"
+      ],
+      "preconditions": [
+        "当前节点类型可显示参数"
+      ],
+      "acceptance": [
+        "未接项不产生独立参数或虚假的不同清晰度请求"
+      ],
+      "boundary": "不能把只展示控件算作调整栈已实现。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-progress.md",
+        "line": 63,
+        "anchor": "| 图片 | 底栏的模型、画幅和张数会发出。已接入的 image-01、参考图、千问和本机千问按各自通道走。局部重绘要已采用画面，并配置图像编辑 | 画质、清晰度、背景只展示。Lib Image、General Image 没有适配器 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-114",
+      "parentName": "节点底栏与添加节点",
+      "title": "从空脚本节点进入自己编写",
+      "progress": "能走",
+      "intent": "开始写真实文稿",
+      "inputs": [
+        "脚本节点的自己编写入口"
+      ],
+      "outputs": [
+        "同一项目的文稿编辑器"
+      ],
+      "preconditions": [
+        "脚本节点已加入"
+      ],
+      "acceptance": [
+        "无章节正文时打开文稿，不提前铺空分镜"
+      ],
+      "boundary": "另外两条尝试只是填入要求，发送后才调用文本模型。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-progress.md",
+        "line": 67,
+        "anchor": "| 剧本 | 空卡三条尝试。自己编写开文稿 | 章节没正文时打开剧本，不铺空镜头 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-115",
+      "parentName": "节点底栏与添加节点",
+      "title": "在音频节点核对能力和报价后生成",
+      "progress": "有边界",
+      "intent": "使用实际配置的声音通道",
+      "inputs": [
+        "音频描述、所选音频型号"
+      ],
+      "outputs": [
+        "本卡音频结果或明确停用原因"
+      ],
+      "preconditions": [
+        "各自密钥与有效单价齐全"
+      ],
+      "acceptance": [
+        "无单价报价拒绝，未配密钥不伪造结果"
+      ],
+      "boundary": "音乐通道缺密钥不生成，卡上播放不等于进入成片音轨。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-progress.md",
+        "line": 65,
+        "anchor": "| 音频节点 | 配了各自密钥才标已接入。没单价则报价拒绝 | 音乐模型没配密钥时不生成 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-116",
+      "parentName": "智能剪辑",
+      "title": "用默认、讲解或混剪进入已有时间线",
+      "progress": "能走",
+      "intent": "继续编辑项目已存在的片段",
+      "inputs": [
+        "智能剪辑模式选择"
+      ],
+      "outputs": [
+        "已有时间线面板"
+      ],
+      "preconditions": [
+        "当前项目有相应编辑上下文"
+      ],
+      "acceptance": [
+        "打开现有时间线，没有新增模型运行"
+      ],
+      "boundary": "不自动生成新的成片。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-progress.md",
+        "line": 44,
+        "anchor": "| 智能剪辑 | `smart-edit.ts` | 默认、讲解、混剪打开时间线。口播切到台词。批量广告用 `batchAdOpenings` 把当前主体写入空镜，已写过的不动 | 对话框写明不会新生成成片。不按台词自动粗剪 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-117",
+      "parentName": "智能剪辑",
+      "title": "用口播模式切到台词编辑",
+      "progress": "能走",
+      "intent": "直接处理口播内容",
+      "inputs": [
+        "口播入口、当前镜头"
+      ],
+      "outputs": [
+        "台词编辑目标"
+      ],
+      "preconditions": [
+        "目标节点可写台词"
+      ],
+      "acceptance": [
+        "进入台词而非创建另一段视频或自动配完整音轨"
+      ],
+      "boundary": "不是按台词自动粗剪。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-progress.md",
+        "line": 44,
+        "anchor": "| 智能剪辑 | `smart-edit.ts` | 默认、讲解、混剪打开时间线。口播切到台词。批量广告用 `batchAdOpenings` 把当前主体写入空镜，已写过的不动 | 对话框写明不会新生成成片。不按台词自动粗剪 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-118",
+      "parentName": "智能剪辑",
+      "title": "批量广告只补空镜的主体开场",
+      "progress": "能走",
+      "intent": "减少重复填写",
+      "inputs": [
+        "当前主体、空镜头集合"
+      ],
+      "outputs": [
+        "空镜补入主体说明"
+      ],
+      "preconditions": [
+        "目标镜头原描述为空"
+      ],
+      "acceptance": [
+        "已写镜头不改，只给空镜补对应开场"
+      ],
+      "boundary": "文本补充不表示已生成广告视频。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-progress.md",
+        "line": 44,
+        "anchor": "| 智能剪辑 | `smart-edit.ts` | 默认、讲解、混剪打开时间线。口播切到台词。批量广告用 `batchAdOpenings` 把当前主体写入空镜，已写过的不动 | 对话框写明不会新生成成片。不按台词自动粗剪 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-119",
+      "parentName": "智能剪辑",
+      "title": "按台词自动粗剪出成片",
+      "progress": "只定规则",
+      "intent": "明确智能剪辑的下一层目标",
+      "inputs": [
+        "台词与实际媒体时间"
+      ],
+      "outputs": [
+        "自动粗剪结果（未实施）"
+      ],
+      "preconditions": [
+        "需真实对齐、剪辑规则和验收"
+      ],
+      "acceptance": [
+        "输出可编辑片段并逐处核对后才能报告可用"
+      ],
+      "boundary": "当前入口不做台词自动粗剪，也不新生成成片。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-progress.md",
+        "line": 44,
+        "anchor": "| 智能剪辑 | `smart-edit.ts` | 默认、讲解、混剪打开时间线。口播切到台词。批量广告用 `batchAdOpenings` 把当前主体写入空镜，已写过的不动 | 对话框写明不会新生成成片。不按台词自动粗剪 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-120",
+      "parentName": "制作卡、端口与五种批量",
+      "title": "把制作卡与内容卡及结果集合分开",
+      "progress": "只定规则",
+      "intent": "分清制作动作与最终内容",
+      "inputs": [
+        "内容卡、制作参数、候选集合"
+      ],
+      "outputs": [
+        "独立制作与结果对象（未实现）"
+      ],
+      "preconditions": [
+        "对应对象合同和页面完成"
+      ],
+      "acceptance": [
+        "结果不靠混写内容卡状态冒充制作记录"
+      ],
+      "boundary": "当前只有内容卡与卡上候选，没有独立结果集合。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 201,
+        "anchor": "| 制作卡、结果集合、和内容卡分开的组 | 只有内容卡。候选挂在卡片上，不另开结果集合 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-121",
+      "parentName": "制作卡、端口与五种批量",
+      "title": "按类型连接蒙版、深度、姿态或尾帧端口",
+      "progress": "只定规则",
+      "intent": "表达可验证的控制材料",
+      "inputs": [
+        "各类控制材料及目标端口"
+      ],
+      "outputs": [
+        "类型匹配的输入绑定"
+      ],
+      "preconditions": [
+        "端口类型与模型消费规则实施"
+      ],
+      "acceptance": [
+        "类型不兼容时拒绝，引用版本可追溯"
+      ],
+      "boundary": "当前关系只有人物场地到分镜。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 202,
+        "anchor": "| 有类型的端口、拖线绑定、`InputBundle` | 关系是人物或场地到分镜。没有蒙版、深度、姿态、尾帧这些端口 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-122",
+      "parentName": "制作卡、端口与五种批量",
+      "title": "提交前展开实际发给模型的输入",
+      "progress": "只定规则",
+      "intent": "检查真实请求而非界面摘要",
+      "inputs": [
+        "本次描述、引用及固定修订"
+      ],
+      "outputs": [
+        "可读的实际InputBundle对照"
+      ],
+      "preconditions": [
+        "服务端解析与页面对照入口实施"
+      ],
+      "acceptance": [
+        "展示对应本次发送的版本，不从摘要推测"
+      ],
+      "boundary": "服务端提示词渲染已有，不代表页面已有对照。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 203,
+        "anchor": "| 提交前展开「实际发给模型的输入」 | 人看到的是描述和引用。服务端有提示词渲染，页面没有这份对照 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-123",
+      "parentName": "制作卡、端口与五种批量",
+      "title": "按指定次序执行有序批量",
+      "progress": "只定规则",
+      "intent": "让上一项顺序成为批处理规则",
+      "inputs": [
+        "有序内容项与提交范围"
+      ],
+      "outputs": [
+        "带顺序的批量制作记录"
+      ],
+      "preconditions": [
+        "批处理合同与实际输入预览实施"
+      ],
+      "acceptance": [
+        "顺序明确，失败范围和已受理身份可追溯"
+      ],
+      "boundary": "当前普通数量确认不能当五种批处理已实现。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 204,
+        "anchor": "| 五种批处理：单张、有序、广播、按键配对、组合实验 | 普通批量仍是一次数量确认。没有 SKU 配对和笛卡尔积 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-124",
+      "parentName": "制作卡、端口与五种批量",
+      "title": "把同一输入广播到多个目标",
+      "progress": "只定规则",
+      "intent": "可控复用共用输入",
+      "inputs": [
+        "一个源输入、多个目标"
+      ],
+      "outputs": [
+        "逐目标广播输入与结果"
+      ],
+      "preconditions": [
+        "广播规则及目标版本检查实施"
+      ],
+      "acceptance": [
+        "每个目标对应明确输入，不静默覆盖采用"
+      ],
+      "boundary": "当前没有独立广播批处理页面。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 204,
+        "anchor": "| 五种批处理：单张、有序、广播、按键配对、组合实验 | 普通批量仍是一次数量确认。没有 SKU 配对和笛卡尔积 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-125",
+      "parentName": "制作卡、端口与五种批量",
+      "title": "按键配对商品或素材后批量提交",
+      "progress": "只定规则",
+      "intent": "避免商品图和文案错配",
+      "inputs": [
+        "带键的素材与目标条目"
+      ],
+      "outputs": [
+        "可检查的键配对清单"
+      ],
+      "preconditions": [
+        "稳定配对键与冲突规则实施"
+      ],
+      "acceptance": [
+        "缺键重键明确提示，每对实际输入可查"
+      ],
+      "boundary": "当前没有SKU配对能力，不按数量自动猜对应。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 204,
+        "anchor": "| 五种批处理：单张、有序、广播、按键配对、组合实验 | 普通批量仍是一次数量确认。没有 SKU 配对和笛卡尔积 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-126",
+      "parentName": "制作卡、端口与五种批量",
+      "title": "显式展开组合实验再确认",
+      "progress": "只定规则",
+      "intent": "控制多条件组合成本",
+      "inputs": [
+        "多个输入维度、组合范围"
+      ],
+      "outputs": [
+        "完整组合数与逐项输入"
+      ],
+      "preconditions": [
+        "笛卡尔积与预算检查实施"
+      ],
+      "acceptance": [
+        "确认前可见组合总数，超限不默默删组合"
+      ],
+      "boundary": "当前没有组合实验页面或完整制作卡。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 204,
+        "anchor": "| 五种批处理：单张、有序、广播、按键配对、组合实验 | 普通批量仍是一次数量确认。没有 SKU 配对和笛卡尔积 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-127",
+      "parentName": "画布日志",
+      "title": "按一次手势查看动作与命令轨迹",
+      "progress": "有边界",
+      "intent": "定位画布操作在哪一步失败",
+      "inputs": [
+        "拖动、连线、保存或生成的动作身份"
+      ],
+      "outputs": [
+        "同一actionId的决定命令及结果"
+      ],
+      "preconditions": [
+        "动作已接入traceCanvas"
+      ],
+      "acceptance": [
+        "同一手势各步身份一致，未发命令不伪记command"
+      ],
+      "boundary": "只覆盖已接入的手势，不是全部用户动作审计。",
+      "source": {
+        "path": "docs/design/2026-10-20-canvas-progress.md",
+        "line": 47,
+        "anchor": "画布日志 `traceCanvas` 已经接在保存、拖动、连线、删除、复制、粘贴和生成上。不进数据库，不记提示词和密钥。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-128",
+      "parentName": "画布日志",
+      "title": "按节点和动作名过滤失败日志",
+      "progress": "库里有",
+      "intent": "缩小本机排查范围",
+      "inputs": [
+        "nodeId、动作名"
+      ],
+      "outputs": [
+        "本地失败记录与trace副本"
+      ],
+      "preconditions": [
+        "开发侧可使用日志查询函数"
+      ],
+      "acceptance": [
+        "只返回匹配失败，顺序按seq而非不可靠时钟"
+      ],
+      "boundary": "库函数已有，未做普通用户日志页面。",
+      "source": {
+        "path": "docs/design/2026-10-19-canvas-log.md",
+        "line": 78,
+        "anchor": "测试用 `createCanvasLog({ now, ids, capacity })`。查失败用 `log.failures({ nodeId, name })`，查整条用 `log.trace(actionId)`。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-129",
+      "parentName": "画布日志",
+      "title": "导出脱敏的最近操作记录",
+      "progress": "库里有",
+      "intent": "在不泄露创作正文时排错",
+      "inputs": [
+        "当前日志缓冲、导出查询"
+      ],
+      "outputs": [
+        "不含提示词密钥和媒体的副本"
+      ],
+      "preconditions": [
+        "日志字段通过白名单校验"
+      ],
+      "acceptance": [
+        "敏感字段被拒，最多保留配置容量，丢失开头标partial"
+      ],
+      "boundary": "默认最近200条；不入库，刷新后日志消失。",
+      "source": {
+        "path": "docs/design/2026-10-19-canvas-log.md",
+        "line": 44,
+        "anchor": "默认留下最近 200 条，容量只能是 1 到 1000 的整数。再写就丢掉最旧的一条，`dropped` 加一。开始那条已经被丢掉时，动作还在，但 `partial` 为真。这个动作在缓冲里的最后一条也被丢掉后，它从动作列表消失。导出的是副本，改导出结果不会改日志本身。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-130",
+      "parentName": "画布日志",
+      "title": "核对屏幕中文与失败轨迹一致",
+      "progress": "有边界",
+      "intent": "让日志能解释用户看到的错误",
+      "inputs": [
+        "refused/outcome及界面文案"
+      ],
+      "outputs": [
+        "对应的中文fault.shown"
+      ],
+      "preconditions": [
+        "相关手势记录已接入"
+      ],
+      "acceptance": [
+        "失败轨迹保留当时固定中文，不归档地址和英文原报错"
+      ],
+      "boundary": "日志失败不应改变操作结果，也不代替页面错误提示。",
+      "source": {
+        "path": "docs/design/2026-10-19-canvas-log.md",
+        "line": 80,
+        "anchor": "连不上时，失败那条应是 `phase: \"outcome\"` 或 `phase: \"refused\"`，`fault.shown` 等于当时那句中文，导出的 JSON 里没有提示词和地址。缓冲只有两行时，更早的开始会被标成 `partial`，失败那条还在。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-131",
+      "parentName": "素材与使用位置",
+      "title": "上传图片、视频或音频到素材库",
+      "progress": "能走",
+      "intent": "把自己的媒体带进工程",
+      "inputs": [
+        "合法媒体文件"
+      ],
+      "outputs": [
+        "真实素材记录和可读文件"
+      ],
+      "preconditions": [
+        "登录且满足类型容量权限"
+      ],
+      "acceptance": [
+        "上传后能读到素材身份和预览，不只生成本机临时URL"
+      ],
+      "boundary": "上传成功不等于已被采用或放入成片。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 218,
+        "anchor": "上传图片、视频、音频。大文件走断点续传。生成结果自动进素材库。预览里可以搜索、采用、定位，并查看实际使用位置。200 张卡、500 条连线的帧时间还没有测量记录。500 MB 中断后续传只留下一个素材，这条验收还没有留下记录。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-132",
+      "parentName": "素材与使用位置",
+      "title": "大文件中断后继续同一次上传",
+      "progress": "有边界",
+      "intent": "避免网络中断从头重传",
+      "inputs": [
+        "原上传身份、剩余分块"
+      ],
+      "outputs": [
+        "同一素材的续传结果"
+      ],
+      "preconditions": [
+        "断点记录和分块身份有效"
+      ],
+      "acceptance": [
+        "500MB中断续传后仅一个素材且内容一致"
+      ],
+      "boundary": "机制在；500MB这条完整验收尚无记录。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 218,
+        "anchor": "上传图片、视频、音频。大文件走断点续传。生成结果自动进素材库。预览里可以搜索、采用、定位，并查看实际使用位置。200 张卡、500 条连线的帧时间还没有测量记录。500 MB 中断后续传只留下一个素材，这条验收还没有留下记录。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-133",
+      "parentName": "素材与使用位置",
+      "title": "在素材预览里搜索并采用",
+      "progress": "能走",
+      "intent": "找到想用的真实结果",
+      "inputs": [
+        "搜索词、素材或候选身份"
+      ],
+      "outputs": [
+        "匹配项和明确采用结果"
+      ],
+      "preconditions": [
+        "当前素材可读且属于目标项目"
+      ],
+      "acceptance": [
+        "搜索不改变采用，采用后才更新目标引用"
+      ],
+      "boundary": "侧栏会话我的不是当前画布素材库。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 218,
+        "anchor": "上传图片、视频、音频。大文件走断点续传。生成结果自动进素材库。预览里可以搜索、采用、定位，并查看实际使用位置。200 张卡、500 条连线的帧时间还没有测量记录。500 MB 中断后续传只留下一个素材，这条验收还没有留下记录。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-134",
+      "parentName": "素材与使用位置",
+      "title": "从素材使用位置回到对应对象",
+      "progress": "能走",
+      "intent": "知道媒体到底用在哪里",
+      "inputs": [
+        "素材身份、使用位置查询"
+      ],
+      "outputs": [
+        "实际对象或时间线位置"
+      ],
+      "preconditions": [
+        "引用查询可完整读取"
+      ],
+      "acceptance": [
+        "列表对应真实引用，定位到正确对象而非同名项"
+      ],
+      "boundary": "使用位置读不全时不能显示为完全未引用。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 218,
+        "anchor": "上传图片、视频、音频。大文件走断点续传。生成结果自动进素材库。预览里可以搜索、采用、定位，并查看实际使用位置。200 张卡、500 条连线的帧时间还没有测量记录。500 MB 中断后续传只留下一个素材，这条验收还没有留下记录。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-135",
+      "parentName": "素材与使用位置",
+      "title": "删除素材前拦住仍被引用的文件",
+      "progress": "能走",
+      "intent": "保护已采用和已引用内容",
+      "inputs": [
+        "待删素材身份、引用状态"
+      ],
+      "outputs": [
+        "删除成功或明确拒绝"
+      ],
+      "preconditions": [
+        "服务端能核对完整引用"
+      ],
+      "acceptance": [
+        "仍在用的删除被拒，不能因当前页没显示就判断无引用"
+      ],
+      "boundary": "不以本机缓存为空代替服务端引用核对。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 34,
+        "anchor": "4. 删除仍被引用的对象，后端拒绝。使用位置读不完整时，不能认定没有引用。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-136",
+      "parentName": "素材与使用位置",
+      "title": "区分画布素材抽屉和会话我的",
+      "progress": "能走",
+      "intent": "进入正确的素材范围",
+      "inputs": [
+        "左下资产管理或侧栏素材入口"
+      ],
+      "outputs": [
+        "当前画布/资产抽屉或会话我的"
+      ],
+      "preconditions": [
+        "当前入口可访问"
+      ],
+      "acceptance": [
+        "画布抽屉分画布与资产，侧栏进入#assets会话我的"
+      ],
+      "boundary": "不是两套数据被偷偷合并成同一画布库。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 208,
+        "anchor": "左下角资产管理从左边滑出，分「画布」和「资产」。完整库另开。`#assets` 是会话里的「我的」，侧栏「素材」进这里，不是画布素材库。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-137",
+      "parentName": "进度、取消与撤销",
+      "title": "查看卡片及全局制作状态并回到卡片",
+      "progress": "能走",
+      "intent": "找到正在处理或待选的内容",
+      "inputs": [
+        "项目运行与候选状态"
+      ],
+      "outputs": [
+        "排队、生成中、失败、待选分组"
+      ],
+      "preconditions": [
+        "真实运行状态可读取"
+      ],
+      "acceptance": [
+        "点击全局项回正确卡片，候选未采用不显示交付完成"
+      ],
+      "boundary": "顶栏计数和卡片角标不能替代文件成功回执。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 220,
+        "anchor": "卡片角标表示排队、生成中、失败、有新候选。全局面板按进行中、失败、待选分组，点回去对应卡片，可以取消和重试。取消后不再发起新的付费调用。取消前已经成功的结果留成候选，不退那一项。还没有可用结果的项，按自己冻结的数额退回。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-138",
+      "parentName": "进度、取消与撤销",
+      "title": "取消任务后停止新的付费派发",
+      "progress": "能走",
+      "intent": "控制后续消费",
+      "inputs": [
+        "原任务编号、取消动作"
+      ],
+      "outputs": [
+        "原运行的取消控制与后续停止"
+      ],
+      "preconditions": [
+        "取消目标身份明确"
+      ],
+      "acceptance": [
+        "取消后不再发起新的付费调用，保留原身份查询"
+      ],
+      "boundary": "已受理请求仍按实际回执收尾。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 220,
+        "anchor": "卡片角标表示排队、生成中、失败、有新候选。全局面板按进行中、失败、待选分组，点回去对应卡片，可以取消和重试。取消后不再发起新的付费调用。取消前已经成功的结果留成候选，不退那一项。还没有可用结果的项，按自己冻结的数额退回。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-139",
+      "parentName": "进度、取消与撤销",
+      "title": "取消时保留已成功候选并按项结算",
+      "progress": "能走",
+      "intent": "保留已花费取得的真实结果",
+      "inputs": [
+        "取消前的成功结果与冻结记录"
+      ],
+      "outputs": [
+        "成功候选及其他项退回"
+      ],
+      "preconditions": [
+        "每项有独立冻结身份"
+      ],
+      "acceptance": [
+        "成功项不退，未得到可用结果的项按原数额退回"
+      ],
+      "boundary": "不能把全批取消当成全部积分都退。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 220,
+        "anchor": "卡片角标表示排队、生成中、失败、有新候选。全局面板按进行中、失败、待选分组，点回去对应卡片，可以取消和重试。取消后不再发起新的付费调用。取消前已经成功的结果留成候选，不退那一项。还没有可用结果的项，按自己冻结的数额退回。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-140",
+      "parentName": "进度、取消与撤销",
+      "title": "只重试明确失败的制作项",
+      "progress": "有边界",
+      "intent": "避免重发其他成功或未知项",
+      "inputs": [
+        "失败项身份和原因"
+      ],
+      "outputs": [
+        "针对该项的重试"
+      ],
+      "preconditions": [
+        "服务端明确失败且允许重试"
+      ],
+      "acceptance": [
+        "重试只作用于失败目标，成功候选保持"
+      ],
+      "boundary": "结果未知先核原单，不换编号假装一次普通失败。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 220,
+        "anchor": "卡片角标表示排队、生成中、失败、有新候选。全局面板按进行中、失败、待选分组，点回去对应卡片，可以取消和重试。取消后不再发起新的付费调用。取消前已经成功的结果留成候选，不退那一项。还没有可用结果的项，按自己冻结的数额退回。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-141",
+      "parentName": "进度、取消与撤销",
+      "title": "刷新或重启后恢复制作状态",
+      "progress": "能走",
+      "intent": "中断页面后继续工作",
+      "inputs": [
+        "原项目和运行身份"
+      ],
+      "outputs": [
+        "原状态、已完成结果与待选候选"
+      ],
+      "preconditions": [
+        "服务端已有持久运行记录"
+      ],
+      "acceptance": [
+        "刷新后能回读原结果，不重复提交已完成尝试"
+      ],
+      "boundary": "恢复状态不等于未知供应商回执已解决。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 224,
+        "anchor": "采用可以撤销。时间线上的修订可以撤销。全部画布操作都能撤销，还没有按一项验收列完。刷新或重启后，运行状态和已完成结果还在。开发档会话过期会自动恢复并继续保存。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-142",
+      "parentName": "进度、取消与撤销",
+      "title": "检查所有画布手势的撤销覆盖",
+      "progress": null,
+      "intent": "明确哪些操作能恢复",
+      "inputs": [
+        "各类已提交画布操作"
+      ],
+      "outputs": [
+        "逐项撤销范围（待核对）"
+      ],
+      "preconditions": [
+        "需列清命令与纯本地手势"
+      ],
+      "acceptance": [
+        "每类操作分别核对撤销重做，不用一个按钮代替全部证明"
+      ],
+      "boundary": "采用和时间线已可撤销，全部画布操作尚未逐项验收。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 224,
+        "anchor": "采用可以撤销。时间线上的修订可以撤销。全部画布操作都能撤销，还没有按一项验收列完。刷新或重启后，运行状态和已完成结果还在。开发档会话过期会自动恢复并继续保存。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-143",
+      "parentName": "历史对话",
+      "title": "从顶栏搜索历史话题",
+      "progress": "能走",
+      "intent": "找回此前讨论",
+      "inputs": [
+        "搜索词、当前节点历史"
+      ],
+      "outputs": [
+        "匹配的话题消息"
+      ],
+      "preconditions": [
+        "当前节点历史可读取"
+      ],
+      "acceptance": [
+        "搜索仅筛历史，不改文稿或生成媒体"
+      ],
+      "boundary": "历史不是跨项目全部消息的全局检索。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 212,
+        "anchor": "历史对话是顶栏里的搜索弹层。新建先归档当前话题。恢复旧话题只带回消息，清掉未采用提案，不改文稿和节点描述。同一节点有文字任务在途时不能切换。最多 20 段、20 万字符。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-144",
+      "parentName": "历史对话",
+      "title": "新建话题时先归档当前对话",
+      "progress": "能走",
+      "intent": "开始一轮新的讨论",
+      "inputs": [
+        "当前话题、新建动作"
+      ],
+      "outputs": [
+        "已归档旧话题与新对话"
+      ],
+      "preconditions": [
+        "当前无禁止切换的在途文字任务"
+      ],
+      "acceptance": [
+        "旧消息可恢复，不因新建直接丢失"
+      ],
+      "boundary": "对话归档不等于工程或文稿归档。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 212,
+        "anchor": "历史对话是顶栏里的搜索弹层。新建先归档当前话题。恢复旧话题只带回消息，清掉未采用提案，不改文稿和节点描述。同一节点有文字任务在途时不能切换。最多 20 段、20 万字符。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-145",
+      "parentName": "历史对话",
+      "title": "恢复旧话题而不回滚正文",
+      "progress": "能走",
+      "intent": "只找回对话上下文",
+      "inputs": [
+        "归档话题身份"
+      ],
+      "outputs": [
+        "原消息与清理后的未采用提案"
+      ],
+      "preconditions": [
+        "旧话题仍在保留范围"
+      ],
+      "acceptance": [
+        "只恢复消息，不改文稿和节点描述，清掉旧未采用提案"
+      ],
+      "boundary": "不能把恢复聊天当作恢复旧版作品。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 212,
+        "anchor": "历史对话是顶栏里的搜索弹层。新建先归档当前话题。恢复旧话题只带回消息，清掉未采用提案，不改文稿和节点描述。同一节点有文字任务在途时不能切换。最多 20 段、20 万字符。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-146",
+      "parentName": "历史对话",
+      "title": "文字任务在途时阻止切换话题",
+      "progress": "能走",
+      "intent": "避免把回复写到错误上下文",
+      "inputs": [
+        "当前节点任务状态、切换动作"
+      ],
+      "outputs": [
+        "保留当前话题与原因"
+      ],
+      "preconditions": [
+        "存在未完成文字任务"
+      ],
+      "acceptance": [
+        "同一节点在途不切换，任务结束后可正常操作"
+      ],
+      "boundary": "规则针对当前节点文字任务，不臆测整个工程都锁死。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 212,
+        "anchor": "历史对话是顶栏里的搜索弹层。新建先归档当前话题。恢复旧话题只带回消息，清掉未采用提案，不改文稿和节点描述。同一节点有文字任务在途时不能切换。最多 20 段、20 万字符。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-147",
+      "parentName": "历史对话",
+      "title": "识别历史保留数量和字符上限",
+      "progress": "有边界",
+      "intent": "知道能够找回多少消息",
+      "inputs": [
+        "节点历史记录"
+      ],
+      "outputs": [
+        "保留范围内最多20段消息"
+      ],
+      "preconditions": [
+        "历史记录未超保留策略"
+      ],
+      "acceptance": [
+        "可查历史范围，不承诺无限保存"
+      ],
+      "boundary": "文档上限20段、20万字符，非跨项目永久档案。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 212,
+        "anchor": "历史对话是顶栏里的搜索弹层。新建先归档当前话题。恢复旧话题只带回消息，清掉未采用提案，不改文稿和节点描述。同一节点有文字任务在途时不能切换。最多 20 段、20 万字符。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-148",
+      "parentName": "快捷键、生成历史、角色与教程",
+      "title": "打开快捷键帮助并执行列出的按键",
+      "progress": "能走",
+      "intent": "学习真实可用操作",
+      "inputs": [
+        "帮助入口与快捷键"
+      ],
+      "outputs": [
+        "按键说明及对应动作"
+      ],
+      "preconditions": [
+        "处于支持该键的画布上下文"
+      ],
+      "acceptance": [
+        "只列真实响应的键，编辑文字时不误触全局动作"
+      ],
+      "boundary": "不按图稿增加尚未实现的快捷键。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 210,
+        "anchor": "快捷键只列画布真正响应的键。生成历史是本画布的图片、视频、音频，按日期排，密度滑条改每行数量。角色造型用项目里的人物，官方角色库是空态，没有成组和跨项目历史。教程五个主题，阅读进度在本机，试用会跳到真实入口，本身不生成。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-149",
+      "parentName": "快捷键、生成历史、角色与教程",
+      "title": "按日期查看当前画布生成历史",
+      "progress": "能走",
+      "intent": "找回本画布已生成媒体",
+      "inputs": [
+        "图片视频音频历史、日期"
+      ],
+      "outputs": [
+        "按日期排列的真实结果"
+      ],
+      "preconditions": [
+        "当前画布有生成记录"
+      ],
+      "acceptance": [
+        "结果身份与本画布一致，空态不造素材"
+      ],
+      "boundary": "不是跨项目角色或全账户无限历史。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 210,
+        "anchor": "快捷键只列画布真正响应的键。生成历史是本画布的图片、视频、音频，按日期排，密度滑条改每行数量。角色造型用项目里的人物，官方角色库是空态，没有成组和跨项目历史。教程五个主题，阅读进度在本机，试用会跳到真实入口，本身不生成。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-150",
+      "parentName": "快捷键、生成历史、角色与教程",
+      "title": "调整生成历史每行显示数量",
+      "progress": "能走",
+      "intent": "选择合适的浏览密度",
+      "inputs": [
+        "密度滑条"
+      ],
+      "outputs": [
+        "每行不同数量的结果卡"
+      ],
+      "preconditions": [
+        "生成历史面板可见"
+      ],
+      "acceptance": [
+        "滑条改变布局密度，不改媒体内容或日期归属"
+      ],
+      "boundary": "密度变化不重新生成也不合并素材。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 210,
+        "anchor": "快捷键只列画布真正响应的键。生成历史是本画布的图片、视频、音频，按日期排，密度滑条改每行数量。角色造型用项目里的人物，官方角色库是空态，没有成组和跨项目历史。教程五个主题，阅读进度在本机，试用会跳到真实入口，本身不生成。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-151",
+      "parentName": "快捷键、生成历史、角色与教程",
+      "title": "查看项目角色造型和官方库空态",
+      "progress": "能走",
+      "intent": "知道角色素材从哪来",
+      "inputs": [
+        "当前项目人物、官方库页签"
+      ],
+      "outputs": [
+        "项目造型或真实空态"
+      ],
+      "preconditions": [
+        "当前人物资料可读取"
+      ],
+      "acceptance": [
+        "项目人物可追踪，官方无库存就明确空态"
+      ],
+      "boundary": "没有成组和跨项目角色历史，不编造公共角色包。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 210,
+        "anchor": "快捷键只列画布真正响应的键。生成历史是本画布的图片、视频、音频，按日期排，密度滑条改每行数量。角色造型用项目里的人物，官方角色库是空态，没有成组和跨项目历史。教程五个主题，阅读进度在本机，试用会跳到真实入口，本身不生成。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-152",
+      "parentName": "快捷键、生成历史、角色与教程",
+      "title": "阅读教程、记进度并跳到真实入口",
+      "progress": "能走",
+      "intent": "边学边进入已有功能",
+      "inputs": [
+        "五主题教程、试用动作"
+      ],
+      "outputs": [
+        "本机阅读进度及真实入口"
+      ],
+      "preconditions": [
+        "对应入口确实存在"
+      ],
+      "acceptance": [
+        "试用导航自身不生成，不因阅读就消耗积分"
+      ],
+      "boundary": "阅读进度存在本机，不是跨设备课程系统。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 210,
+        "anchor": "快捷键只列画布真正响应的键。生成历史是本画布的图片、视频、音频，按日期排，密度滑条改每行数量。角色造型用项目里的人物，官方角色库是空态，没有成组和跨项目历史。教程五个主题，阅读进度在本机，试用会跳到真实入口，本身不生成。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-153",
+      "parentName": "创作通知",
+      "title": "开启浏览器提醒和提示音",
+      "progress": "能走",
+      "intent": "及时知道当前项目的结果",
+      "inputs": [
+        "通知权限、提示音设置"
+      ],
+      "outputs": [
+        "本页面的提醒开关"
+      ],
+      "preconditions": [
+        "浏览器允许相应通知能力"
+      ],
+      "acceptance": [
+        "设置可开关，提醒内容只针对当前项目"
+      ],
+      "boundary": "不扩为站外持续推送或后台自动生成。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 214,
+        "anchor": "创作助手的全局设置里，浏览器通知和提示音可用，并且只在这个页面开着时提醒本项目的文字、图片、视频、配音完成或失败。首次打开历史不响。取消和首次未知不通知。连续自动生成、积分预算和阈值编辑保持禁用。离开工作台后不推送。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-154",
+      "parentName": "创作通知",
+      "title": "为文字图片视频配音完成或失败发提醒",
+      "progress": "能走",
+      "intent": "区分成功和失败结果",
+      "inputs": [
+        "真实运行终态、项目身份"
+      ],
+      "outputs": [
+        "对应完成或失败提示"
+      ],
+      "preconditions": [
+        "页面保持打开且提醒开启"
+      ],
+      "acceptance": [
+        "四类运行按真实终态提示，排队不宣称做完"
+      ],
+      "boundary": "模型说完成与供应商受理都不是成功终态。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 214,
+        "anchor": "创作助手的全局设置里，浏览器通知和提示音可用，并且只在这个页面开着时提醒本项目的文字、图片、视频、配音完成或失败。首次打开历史不响。取消和首次未知不通知。连续自动生成、积分预算和阈值编辑保持禁用。离开工作台后不推送。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-155",
+      "parentName": "创作通知",
+      "title": "首次打开历史时保持安静",
+      "progress": "能走",
+      "intent": "避免旧结果重复打扰",
+      "inputs": [
+        "已有历史结果、首次读取"
+      ],
+      "outputs": [
+        "没有旧历史提示音"
+      ],
+      "preconditions": [
+        "这是本页面首次加载历史"
+      ],
+      "acceptance": [
+        "加载旧成功失败项不响，不重复宣布早已完成"
+      ],
+      "boundary": "此项不改变未读候选或历史保存。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 214,
+        "anchor": "创作助手的全局设置里，浏览器通知和提示音可用，并且只在这个页面开着时提醒本项目的文字、图片、视频、配音完成或失败。首次打开历史不响。取消和首次未知不通知。连续自动生成、积分预算和阈值编辑保持禁用。离开工作台后不推送。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-156",
+      "parentName": "创作通知",
+      "title": "取消和首次未知时不发完成通知",
+      "progress": "能走",
+      "intent": "避免不确定结果误报",
+      "inputs": [
+        "取消或首次未知状态"
+      ],
+      "outputs": [
+        "静默保留原任务状态"
+      ],
+      "preconditions": [
+        "真实运行尚未形成对应终态"
+      ],
+      "acceptance": [
+        "不把取消当成功，不把未知当失败完成"
+      ],
+      "boundary": "未知仍需沿原单核对，不自动重发。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 214,
+        "anchor": "创作助手的全局设置里，浏览器通知和提示音可用，并且只在这个页面开着时提醒本项目的文字、图片、视频、配音完成或失败。首次打开历史不响。取消和首次未知不通知。连续自动生成、积分预算和阈值编辑保持禁用。离开工作台后不推送。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-157",
+      "parentName": "创作通知",
+      "title": "离开页面后继续站外推送",
+      "progress": "不做",
+      "intent": "明确当前提醒边界",
+      "inputs": [
+        "关闭页面或离开工作台"
+      ],
+      "outputs": [
+        "当前范围不持续推送"
+      ],
+      "preconditions": [
+        "若扩展需先改变现行范围"
+      ],
+      "acceptance": [
+        "离开后没有伪称持续在线的提醒承诺"
+      ],
+      "boundary": "连续自动生成、积分预算和阈值编辑也保持禁用。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 214,
+        "anchor": "创作助手的全局设置里，浏览器通知和提示音可用，并且只在这个页面开着时提醒本项目的文字、图片、视频、配音完成或失败。首次打开历史不响。取消和首次未知不通知。连续自动生成、积分预算和阈值编辑保持禁用。离开工作台后不推送。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-158",
+      "parentName": "平台消息",
+      "title": "在统一消息入口阅读当前有效公告",
+      "progress": "能走",
+      "intent": "集中阅读平台发给工作室的消息",
+      "inputs": [
+        "侧栏、信封或个人消息入口"
+      ],
+      "outputs": [
+        "#messages收件箱及正文"
+      ],
+      "preconditions": [
+        "当前用户是有效工作室成员"
+      ],
+      "acceptance": [
+        "仅见已发出、已开始、尚未结束的消息"
+      ],
+      "boundary": "不混进创作通知或社区互动通知。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 351,
+        "anchor": "平台消息是所有者写给当前工作室成员的信，不是创作动态，也不是社区互动。类型是上新、下架、折扣、活动和公告。成员在 `#messages` 只看见已经发出、已经开始、还没结束的。打开未读就写下这个人的已读。折扣和活动要有结束时间，上新和下架要写模型编号。写出一条消息不改模型能否选用，也不改价目。还不能点名发给某一个成员，离开页面后也不推送。规则在 [平台消息](2026-10-20-platform-messages.md)。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-159",
+      "parentName": "平台消息",
+      "title": "由所有者发送五种平台消息",
+      "progress": "能走",
+      "intent": "告知模型变化、折扣或公告",
+      "inputs": [
+        "消息类型、标题摘要正文"
+      ],
+      "outputs": [
+        "当前工作室消息"
+      ],
+      "preconditions": [
+        "有效所有者会话"
+      ],
+      "acceptance": [
+        "可写上新、下架、折扣、活动和公告，其他成员只读"
+      ],
+      "boundary": "发消息不改模型目录或价目，也不能点名发单个成员。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 351,
+        "anchor": "平台消息是所有者写给当前工作室成员的信，不是创作动态，也不是社区互动。类型是上新、下架、折扣、活动和公告。成员在 `#messages` 只看见已经发出、已经开始、还没结束的。打开未读就写下这个人的已读。折扣和活动要有结束时间，上新和下架要写模型编号。写出一条消息不改模型能否选用，也不改价目。还不能点名发给某一个成员，离开页面后也不推送。规则在 [平台消息](2026-10-20-platform-messages.md)。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-160",
+      "parentName": "平台消息",
+      "title": "打开未读消息后按当前用户标已读",
+      "progress": "能走",
+      "intent": "保留个人阅读状态",
+      "inputs": [
+        "当前可见未读消息编号"
+      ],
+      "outputs": [
+        "该用户的已读记录"
+      ],
+      "preconditions": [
+        "消息当前对该成员可见"
+      ],
+      "acceptance": [
+        "同一消息甲已读不让乙自动已读"
+      ],
+      "boundary": "只读密钥不能冒充用户标已读。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 351,
+        "anchor": "平台消息是所有者写给当前工作室成员的信，不是创作动态，也不是社区互动。类型是上新、下架、折扣、活动和公告。成员在 `#messages` 只看见已经发出、已经开始、还没结束的。打开未读就写下这个人的已读。折扣和活动要有结束时间，上新和下架要写模型编号。写出一条消息不改模型能否选用，也不改价目。还不能点名发给某一个成员，离开页面后也不推送。规则在 [平台消息](2026-10-20-platform-messages.md)。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-161",
+      "parentName": "平台消息",
+      "title": "先存草稿再校验后发出",
+      "progress": null,
+      "intent": "允许未写齐时继续编辑",
+      "inputs": [
+        "消息草稿、模型编号、开始结束时间"
+      ],
+      "outputs": [
+        "草稿或通过校验的发布（待核对）"
+      ],
+      "preconditions": [
+        "需所有者管理接口与表单"
+      ],
+      "acceptance": [
+        "折扣活动缺结束、上新下架缺模型编号应拒发"
+      ],
+      "boundary": "设计已规定，草稿与逐类发出校验未在本次逐项核定。",
+      "source": {
+        "path": "docs/design/2026-10-20-platform-messages.md",
+        "line": 29,
+        "anchor": "草稿可以先缺模型编号或结束时间。点发出时才按上表拒绝。已归档不能再改、不能再发出。已发出的消息不能改类型。改标题、摘要或正文会清掉所有人的已读，让人再看一遍。只改结束时间、动作或置顶，已读保留。"
+      },
+      "basis": "规划文档"
+    },
+    {
+      "id": "D-PROD-162",
+      "parentName": "平台消息",
+      "title": "修改正文后清除旧已读状态",
+      "progress": null,
+      "intent": "让成员重新看到重要修订",
+      "inputs": [
+        "已发消息、标题摘要或正文修改"
+      ],
+      "outputs": [
+        "修订消息与已读重置（待核对）"
+      ],
+      "preconditions": [
+        "所有者有权修改且消息未归档"
+      ],
+      "acceptance": [
+        "改正文等清已读，仅改结束或置顶保留已读"
+      ],
+      "boundary": "源方案有规则，本次未独立核对这些编辑分支。",
+      "source": {
+        "path": "docs/design/2026-10-20-platform-messages.md",
+        "line": 29,
+        "anchor": "草稿可以先缺模型编号或结束时间。点发出时才按上表拒绝。已归档不能再改、不能再发出。已发出的消息不能改类型。改标题、摘要或正文会清掉所有人的已读，让人再看一遍。只改结束时间、动作或置顶，已读保留。"
+      },
+      "basis": "规划文档"
+    },
+    {
+      "id": "D-PROD-163",
+      "parentName": "平台消息",
+      "title": "限制同时置顶并归档结束消息",
+      "progress": null,
+      "intent": "控制收件箱重点与过时内容",
+      "inputs": [
+        "消息置顶或归档操作"
+      ],
+      "outputs": [
+        "最多三条发出中置顶（待核对）"
+      ],
+      "preconditions": [
+        "所有者管理权限有效"
+      ],
+      "acceptance": [
+        "第四条有效置顶被拒，归档后不再出现在成员收件箱"
+      ],
+      "boundary": "置顶上限与归档规则未在本轮逐项复验，不从父模块推通过。",
+      "source": {
+        "path": "docs/design/2026-10-20-platform-messages.md",
+        "line": 27,
+        "anchor": "| 置顶 | 一个工作室同时最多三条「发出中」的消息 |"
+      },
+      "basis": "规划文档"
+    },
+    {
+      "id": "D-PROD-164",
+      "parentName": "平台消息",
+      "title": "为成员拒绝跨工作室或停用状态的消息读取",
+      "progress": null,
+      "intent": "保护工作室消息范围",
+      "inputs": [
+        "消息身份、当前成员及工作室"
+      ],
+      "outputs": [
+        "拒绝或当前可见正文（待核对）"
+      ],
+      "preconditions": [
+        "服务端会话和成员身份核验"
+      ],
+      "acceptance": [
+        "别的工作室、停用成员与不存在记录均不泄露消息"
+      ],
+      "boundary": "设计要求已明，但本次没有做真实越权读取验收。",
+      "source": {
+        "path": "docs/design/2026-10-20-platform-messages.md",
+        "line": 11,
+        "anchor": "停用的成员读不到。别的工作室读不到，接口对不存在和无权使用同一种「找不到」，不透露那条消息在不在。"
+      },
+      "basis": "规划文档"
+    },
+    {
+      "id": "D-PROD-165",
+      "parentName": "Hooks",
+      "title": "单独开启或关闭真实支持的时机",
+      "progress": "能走",
+      "intent": "控制本机已接线的记录事件",
+      "inputs": [
+        "十种活动事件及开关"
+      ],
+      "outputs": [
+        "本机启用状态"
+      ],
+      "preconditions": [
+        "设置页中的事件确实在ACTIVE_HOOKS内"
+      ],
+      "acceptance": [
+        "开关只改变对应事件，未支持事件不能被启用"
+      ],
+      "boundary": "不会因此跳过删除确认、付费确认或执行外部命令。",
+      "source": {
+        "path": "web/lib/orafo/agent-hooks.ts",
+        "line": 185,
+        "anchor": "export function setHookEnabled(event: ActiveHookEvent, enabled: boolean) {"
+      },
+      "basis": "源码核查"
+    },
+    {
+      "id": "D-PROD-166",
+      "parentName": "Hooks",
+      "title": "关闭总开关后保留单项选择",
+      "progress": "能走",
+      "intent": "临时停用而不重配每项",
+      "inputs": [
+        "总开关、各事件原选择"
+      ],
+      "outputs": [
+        "总停用状态与保留的单项值"
+      ],
+      "preconditions": [
+        "本机设置可保存"
+      ],
+      "acceptance": [
+        "总开关重开后恢复原来各项选择"
+      ],
+      "boundary": "状态保存在当前浏览器，不是服务端自动化配置。",
+      "source": {
+        "path": "web/lib/orafo/agent-hooks.ts",
+        "line": 191,
+        "anchor": "export function setHooksDisabled(disabled: boolean) {"
+      },
+      "basis": "源码核查"
+    },
+    {
+      "id": "D-PROD-167",
+      "parentName": "Hooks",
+      "title": "查看另外二十三个未接线时机",
+      "progress": "能走",
+      "intent": "清楚识别可用与仅展示事件",
+      "inputs": [
+        "休眠事件列表"
+      ],
+      "outputs": [
+        "只读的未支持时机说明"
+      ],
+      "preconditions": [
+        "Hooks设置可打开"
+      ],
+      "acceptance": [
+        "二十三项只展示且不能打开，不冒充已触发"
+      ],
+      "boundary": "列表与Claude事件名一致不代表本工程全部实现。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 260,
+        "anchor": "设置里的 Hooks 只保存开关。走得到的 10 个时机可以单独启用。另外 23 个 Claude 时机只展示。关掉 Hook 不跳过删除确认和出图，也不执行外部命令。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-168",
+      "parentName": "Hooks",
+      "title": "通过Hooks运行外部命令",
+      "progress": "不做",
+      "intent": "守住本机开关的实际范围",
+      "inputs": [
+        "外部命令执行请求"
+      ],
+      "outputs": [
+        "当前没有执行能力"
+      ],
+      "preconditions": [
+        "要扩展执行范围需另行设计"
+      ],
+      "acceptance": [
+        "开关不能执行shell，也不能代按删除最后一下"
+      ],
+      "boundary": "Hooks目前只保存开关和既有事件记录。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 260,
+        "anchor": "设置里的 Hooks 只保存开关。走得到的 10 个时机可以单独启用。另外 23 个 Claude 时机只展示。关掉 Hook 不跳过删除确认和出图，也不执行外部命令。"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-169",
+      "parentName": "时间线",
+      "title": "只删除选中的片段使用位置",
+      "progress": "能走",
+      "intent": "移除本次粗剪里不需要的一段",
+      "inputs": [
+        "当前时间线、选中的clip身份与修订"
+      ],
+      "outputs": [
+        "该clip移除后的时间线，分镜和源素材保持"
+      ],
+      "preconditions": [
+        "目标片段属于当前时间线且命令修订有效"
+      ],
+      "acceptance": [
+        "只移除指定clip；同一分镜的其他使用位置、分镜实体、源媒体与采用保持",
+        "撤销删除可恢复原使用位置，不重新生成媒体"
+      ],
+      "boundary": "删除时间线使用位置不同于删除分镜或素材；全部画布删除操作的撤销仍未逐项验收。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 152,
+        "anchor": "| 时间线 | 排序、裁剪、拆分、删除、移动、淡入淡出 | 同一分镜有两段时，换成候选只改点中的那一段。生成期间改时间线，新视频进候选，不改时间线 |"
+      },
+      "basis": "现状文档"
+    },
+    {
+      "id": "D-PROD-170",
+      "parentName": "分镜与连续性",
+      "title": "按真实工作室容量核对本批制作数量",
+      "progress": "有边界",
+      "intent": "确认前让批次符合当前档位及已有在途占用",
+      "inputs": [
+        "本次目标、工作室有效operation slots、项目在途及未知原ID、本地已受理占位"
+      ],
+      "outputs": [
+        "去重后的可用数量、真实本批数量与积分确认，或明确拒绝新派发"
+      ],
+      "preconditions": [
+        "提案、确认与每项派发前均成功鲜读容量，字段完整，原生成与计费门禁满足"
+      ],
+      "acceptance": [
+        "工作室槽与项目原ID并集去重，不重复占用，也不遗漏Run列表短暂未显的已受理项",
+        "档位为1时只确认并派发一项；缺字段、读失败或已知派发失败后不自动派后项",
+        "不提升档位、不修改价格、不因等待而自动换ID"
+      ],
+      "boundary": "本轮41项前端与3项真实隔离PG检查、实际页面单项确认已核；已有真实首帧退回与2/6采用，不代表全部媒体或作品通过。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 508,
+        "anchor": "| 采用、首帧、视频及入片 | 实际Take/Asset/SHA、审阅决定、单selected槽、固定binding与clip usage；工作室实际slot与项目在途原ID并集 | 结构、视觉审阅、采用、固定输入与入片逐关核对；提案、确认、每项前鲜读容量，失败或缺字段拒新派发并保留原GET恢复 | 至19:05首帧采用2/6，S3新候选未审阅、S4修复在途；视频0、配音0，无新MP4 |"
+      },
+      "basis": "本轮复验与容量专项记录",
+      "relations": [
+        {
+          "targetId": "D-PROD-171",
+          "type": "sequence",
+          "reason": "请求受理后沿已保存的原任务查询，不能因页面或服务恢复重新制作。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-171",
+      "parentName": "分镜与连续性",
+      "title": "服务恢复后继续查询原制作任务",
+      "progress": "有边界",
+      "intent": "保留已受理任务身份、输入和费用关系",
+      "inputs": [
+        "持久化项目、分支、原Run ID、固定输入与工作流namespace"
+      ],
+      "outputs": [
+        "原任务的最新状态、实际候选或仍待核对的未知结果"
+      ],
+      "preconditions": [
+        "原任务和持久化环境身份可核对，不将空库当作恢复"
+      ],
+      "acceptance": [
+        "只取回原任务，不因服务或页面恢复自动新POST、重建任务或换ID",
+        "unknown继续占用并保留待核账；回执捕获完整与任务终态、作品完成分别判定"
+      ],
+      "boundary": "本轮专用worker恢复后原第一镜从queued进入running已留证；旧临时库丢失不等于整工程恢复，旧三未知不改判。",
+      "source": {
+        "path": "docs/testing/2026-10-20-continuity-reverification.md",
+        "line": 62,
+        "anchor": "容量机制更新后，真实页面已显示当前档位最多1项。本轮GUI已明确确认第一镜首帧单项340积分，原Run为 `caeb220b-af99-49d1-a8a3-337921b30835`；其余项目没有自动派发。专用worker退出后，以相同持久库、namespace及冻结二进制恢复，原Run从queued进入running，未再POST或换ID，停止原因未证。`receipts-keyframe-001` 的观察时点为2026-10-20 18:06新加坡时间，共10个Run：1 running、6 succeeded、3 failed/not_dispatched。这里不据此宣称已有图片、已扣费结算或通过视觉审阅。"
+      },
+      "basis": "本轮原Run回执与恢复观察"
+    },
+    {
+      "id": "D-PROD-172",
+      "parentName": "分镜与连续性",
+      "title": "查看过期场景依赖并明确修正镜头状态",
+      "progress": "有边界",
+      "intent": "场景词表变化后保留可编辑旧稿，阻止错误输入继续制作",
+      "inputs": [
+        "当前场景物件与允许状态、镜头保存的原状态、原候选与审阅采用事实"
+      ],
+      "outputs": [
+        "精确依赖诊断、保持原文的旧选项，以及用户明确选定后的修订"
+      ],
+      "preconditions": [
+        "只读资产判断与严格生成编译分开，镜头属于当前工程"
+      ],
+      "acceptance": [
+        "依赖过期时页面仍可读取和编辑，保留原Take、URL、selected与旧状态原文",
+        "旧状态不按数组位置映射、不自动选新词；必须明确修改才保存",
+        "新首帧和视频仍拒绝不匹配状态，状态修复也不跳过已过期参考的重新审阅"
+      ],
+      "boundary": "实际工程CUA已核旧值可见可改和C3生成前阻断，组合84项含auth/capacity回归；不代表连续性作品或普通成片通过。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 510,
+        "anchor": "| 修正过期场景依赖 | 旧状态原文、精确诊断、原Take/URL/采用事实与明确状态修订 | 只读不调用严格生成编译器；旧值保留且不能自动换成新选项，生成仍严格校验 | 实际旧稿可编辑、生成前拒发已核；明确修正依赖后仍须重建并审阅过期参考 |"
+      },
+      "basis": "本轮真实白屏反例、专项回归与CUA截图",
+      "relations": [
+        {
+          "targetId": "D-PROD-170",
+          "type": "sequence",
+          "reason": "明确修正依赖和参考后，新制作仍要重新核对实际容量及本次费用。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-173",
+      "parentName": "分镜与连续性",
+      "title": "会话过期时保留制作草稿并重新登录",
+      "progress": "有边界",
+      "intent": "使登录提示可操作，并保留原制作任务与具体错误",
+      "inputs": [
+        "当前制作面板、未发送草稿、原任务ID与会话过期反馈"
+      ],
+      "outputs": [
+        "可聚焦的重新登录模态、保留的制作面板、独立操作与轮询反馈"
+      ],
+      "preconditions": [
+        "会话确实过期，登录仍走现有认证"
+      ],
+      "acceptance": [
+        "使用真正模态与焦点管理，不能只提升z-index后仍被原Portal遮蔽",
+        "登录与关闭模态不清制作草稿，不自动重建或重发供应商任务",
+        "后台轮询消息不能覆盖具体操作的401或失败反馈，恢复后沿原ID查询"
+      ],
+      "boundary": "修复已部署专项页面，30项源回归含capacity；完整实际浏览器登录、模态及焦点回返矩阵仍未逐项完成。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 511,
+        "anchor": "| 重新登录后继续制作 | 原制作面板与草稿、具体操作错误及单独轮询反馈 | 真正模态和焦点管理，登录不代替原任务查询、不自动重发生成 | 已部署专项页面；30项源回归不代表完整真实浏览器登录和焦点回返矩阵 |"
+      },
+      "basis": "本轮重新登录与轮询反馈修复专项",
+      "relations": [
+        {
+          "targetId": "D-PROD-171",
+          "type": "sequence",
+          "reason": "登录恢复后先查询已受理的原任务，不将重新登录当作重发授权。"
+        }
+      ]
+    }
+  ]
+}

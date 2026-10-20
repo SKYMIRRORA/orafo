@@ -1,0 +1,161 @@
+package gateway
+
+import (
+	"encoding/json"
+	"slices"
+	"strings"
+	"testing"
+)
+
+func TestModelCatalogRecordsThe20261018MenuWithoutCredentials(t *testing.T) {
+	g := &Gateway{Image: Channel{Endpoint: "https://example.test/image", Model: "image-01", APIKey: "secret-key", AllowHTTP: false}, ImageProtocol: "minimax"}
+	raw, err := json.Marshal(g.ModelCatalog())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(raw), "secret-key") || strings.Contains(string(raw), "example.test") {
+		t.Fatal(string(raw))
+	}
+	ids := map[string]bool{}
+	for _, item := range g.ModelCatalog() {
+		ids[item.ID] = true
+		if item.RecordedOn != ModelCatalogRecordedOn {
+			t.Fatal(item)
+		}
+	}
+	for _, id := range []string{"seedance-2.5", "seedance-2.5-sample", "seedance-2.0", "wan-3.0", "wan-3.0-prime", "vidu-q4", "minimax-h3", "lib-image-2.5-pro", "lib-image-2.5-fast", "lib-image", "general-image-pro", "general-image-v2.1", "general-image-v2", "seedream-5.0-pro", "image-01", "image-01-live", "qwen-image-3.0-pro", "qwen-image-3.0", "qwen-image-2.1", "seed-audio-1.0", "minimax-speech-2.8-hd", "minimax-speech-2.8-turbo", "eleven-v3", "eleven-music-v3", "mureka-v8", "qwen3-tts"} {
+		if !ids[id] {
+			t.Fatal(id)
+		}
+	}
+}
+
+func TestModelCatalogReadyFollowsConfiguredAdapter(t *testing.T) {
+	image := (&Gateway{Image: Channel{Endpoint: "https://example.test/image", Model: "image-01", APIKey: "k", AllowHTTP: false}}).ModelCatalog()
+	if !ready(t, image, "image-01") || ready(t, image, "lib-image-2.5-pro") || ready(t, image, "seedance-2.5") {
+		t.Fatal(image)
+	}
+	custom := (&Gateway{Image: Channel{Endpoint: "https://example.test/image", Model: "studio-image", APIKey: "k", AllowHTTP: false}}).ModelCatalog()
+	if ready(t, custom, "image-01") || !ready(t, custom, "configured-image") {
+		t.Fatal(custom)
+	}
+	video := (&Gateway{Video: Channel{Endpoint: "https://example.test/video", Model: "MiniMax-H3-Max", APIKey: "k", AllowHTTP: false}, VideoProtocol: "minimax"}).ModelCatalog()
+	item := findCatalog(t, video, "minimax-h3-max")
+	if !item.Ready || item.ConfiguredModel != "MiniMax-H3-Max" || item.Capability != "video.generate" || !ready(t, video, "minimax-h3") {
+		t.Fatal(item)
+	}
+	speech := (&Gateway{Speech: Channel{Endpoint: "https://example.test/speech", Model: "qwen3-tts-flash", APIKey: "k", AllowHTTP: false}, SpeechProtocol: "dashscope"}).ModelCatalog()
+	if !ready(t, speech, "qwen3-tts") || ready(t, speech, "seed-audio-1.0") || ready(t, speech, "eleven-v3") {
+		t.Fatal(speech)
+	}
+	seedream := (&Gateway{ImageEditProtocol: SeedreamEditProtocol, ImageEditModel: SeedreamEditModel, ImageEditEndpoint: "https://example.test/images/generations", ImageEditAPIKey: "k"}).ModelCatalog()
+	edit := findCatalog(t, seedream, "seedream-5.0-pro")
+	if !edit.Ready || edit.ConfiguredModel != SeedreamEditModel {
+		t.Fatal(edit)
+	}
+	if slices.ContainsFunc(seedream, func(item CatalogModel) bool { return item.ID == "configured-image" }) {
+		t.Fatal(seedream)
+	}
+}
+
+func TestModelNameRuleMatchesTheChannelModel(t *testing.T) {
+	caps := []Capability{{ID: "video.generate", Model: "MiniMax-H3-Max", Available: true}}
+	exact := modelMeta{endpoints: []string{"video.generate"}, rule: nameExact, patterns: []string{"MiniMax-H3", "MiniMax-H3-Max"}}
+	if cap, ok := (&Gateway{}).matchAbility(caps, exact); !ok || cap.Model != "MiniMax-H3-Max" {
+		t.Fatal(cap, ok)
+	}
+	prefix := modelMeta{endpoints: []string{"video.generate"}, rule: namePrefix, patterns: []string{"MiniMax-H3"}}
+	if _, ok := (&Gateway{}).matchAbility(caps, prefix); !ok {
+		t.Fatal("prefix")
+	}
+	suffix := modelMeta{endpoints: []string{"video.generate"}, rule: nameSuffix, patterns: []string{"-Max"}}
+	if _, ok := (&Gateway{}).matchAbility(caps, suffix); !ok {
+		t.Fatal("suffix")
+	}
+	containsRule := modelMeta{endpoints: []string{"video.generate"}, rule: nameContains, patterns: []string{"H3-Max"}}
+	if _, ok := (&Gateway{}).matchAbility(caps, containsRule); !ok {
+		t.Fatal("contains")
+	}
+	miss := modelMeta{endpoints: []string{"video.generate"}, rule: nameExact, patterns: []string{"MiniMax-H3"}}
+	if _, ok := (&Gateway{}).matchAbility(caps, miss); ok {
+		t.Fatal("exact miss")
+	}
+}
+
+func TestDisabledModelMetadataStaysOffTheMenu(t *testing.T) {
+	meta := officialModels()[0]
+	meta.status = 0
+	if len(catalogFrom(&Gateway{}, []modelMeta{meta})) != 0 {
+		t.Fatal("disabled metadata was listed")
+	}
+}
+
+func TestCatalogAudioReadyFollowsTheChannelAbility(t *testing.T) {
+	seed := (&Gateway{AudioSeed: Channel{Endpoint: "https://example.test/seed", Model: "seed-audio-1.0", APIKey: "k"}}).ModelCatalog()
+	item := findCatalog(t, seed, "seed-audio-1.0")
+	if !item.Ready || item.Capability != "audio.seed" || item.ConfiguredModel != "seed-audio-1.0" || ready(t, seed, "mureka-v8") || ready(t, seed, "qwen3-tts") {
+		t.Fatal(item)
+	}
+	speech := (&Gateway{AudioMinimax: Channel{Endpoint: "https://example.test/speech", Model: "speech-2.8-hd", APIKey: "k"}}).ModelCatalog()
+	if !ready(t, speech, "minimax-speech-2.8-hd") || !ready(t, speech, "minimax-speech-2.8-turbo") || ready(t, speech, "eleven-v3") {
+		t.Fatal(speech)
+	}
+}
+
+func TestModelDeskSeparatesMetadataFromChannelAbilities(t *testing.T) {
+	image := &Gateway{Image: Channel{Endpoint: "https://example.test/image", Model: "image-01", APIKey: "secret-key"}}
+	raw, err := json.Marshal(image.ModelDesk())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(raw), "secret-key") || strings.Contains(string(raw), "example.test") {
+		t.Fatal(string(raw))
+	}
+	row := findManaged(t, image.ModelDesk(), "image-01")
+	if !row.Ready || row.Vendor != "minimax" || row.SyncOfficial != 1 || row.NameRule != nameExact || row.Missing || row.Upstream != "image-01" || len(row.BoundChannels) != 1 || row.BoundChannels[0].Type != "image" {
+		t.Fatal(row)
+	}
+	if findManaged(t, image.ModelDesk(), "lib-image").Ready || len(image.ModelDesk().Missing) != 0 {
+		t.Fatal(image.ModelDesk())
+	}
+	custom := (&Gateway{Image: Channel{Endpoint: "https://example.test/image", Model: "studio-image", APIKey: "k"}}).ModelDesk()
+	if len(custom.Missing) != 1 || custom.Missing[0] != "studio-image" || !findManaged(t, custom, "configured-image").Missing {
+		t.Fatal(custom)
+	}
+	draft := (&Gateway{Video: Channel{Endpoint: "https://example.test/api/v3", Model: "doubao-seedance-2-5-260628", APIKey: "k"}, VideoProtocol: "seedance", VideoDraft: true}).ModelDesk()
+	if findManaged(t, draft, "seedance-2.5").Ready || !findManaged(t, draft, "seedance-2.5-sample").Ready || len(draft.Missing) != 0 || findManaged(t, draft, "seedance-2.5-sample").BoundChannels[0].Type != "seedance" {
+		t.Fatal(draft)
+	}
+	seed := (&Gateway{AudioSeed: Channel{Endpoint: "https://example.test/seed", Model: "seed-audio-1.0", APIKey: "k"}}).ModelDesk()
+	audio := findManaged(t, seed, "seed-audio-1.0")
+	if !audio.Ready || audio.Vendor != "bytedance" || audio.BoundChannels[0].Type != "seed" || findManaged(t, seed, "mureka-v8").Ready {
+		t.Fatal(audio)
+	}
+}
+
+func findManaged(t *testing.T, desk ModelDesk, id string) ManagedModel {
+	t.Helper()
+	for _, item := range desk.Models {
+		if item.ID == id {
+			return item
+		}
+	}
+	t.Fatal(id)
+	return ManagedModel{}
+}
+
+func findCatalog(t *testing.T, list []CatalogModel, id string) CatalogModel {
+	t.Helper()
+	for _, item := range list {
+		if item.ID == id {
+			return item
+		}
+	}
+	t.Fatal(id)
+	return CatalogModel{}
+}
+
+func ready(t *testing.T, list []CatalogModel, id string) bool {
+	t.Helper()
+	return findCatalog(t, list, id).Ready
+}

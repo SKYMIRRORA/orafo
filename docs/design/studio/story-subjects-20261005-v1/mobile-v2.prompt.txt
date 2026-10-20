@@ -1,0 +1,12 @@
+Use case: ui-mockup
+Asset type: single mobile application screenshot, exact portrait viewport aspect ratio 390:844. NOT a long page. NO device frame, status bar or bottom app navigation.
+Primary request: ORAFO 人物、场景与道具 form, practical responsive UI for professional film studio. Dark charcoal background #10191e, panel #17252c, restrained mint #75dcca accents. Absolutely no gradients and no large empty thumbnail. Chinese typography 15px body equivalent.
+Fit in ONE realistic viewport with this compact vertical layout, total 844 pixels:
+Top app header 56px: 返回 | 故事短片.
+Compact page heading 60px: 人物、场景与道具, subtitle 明确哪些主体需要保持一致.
+Subject row 48px: select 棕色小刺猬 · 人物 and + 添加.
+Form: single-row type selector 类型 人物 (44px), name field 名称 with 棕色小刺猬 (44px), textarea 外观与保护项 88px containing 棕色毛毡身体，墨绿色围巾，浅棕色邮袋。
+A thin inline empty-state row (40px) with outline icon and 尚未制作参考图, NO picture rectangle.
+Heading 出现在哪些镜头 then three compact checkbox rows 44px each labeled 01 发现信, 02 走向邮筒, 03 投信.
+Footer 80px fixed bottom with summary 1 个主体 · 3 个镜头 and primary 核对保存内容. Scrolling area ends above footer. 16px side margins.
+Use subtle borders and aligned labels. Do not add any other panels, explanatory banners, big logos, story illustrations, duplicate navigation, large headings, invented author names, decorative metrics. Controls must be real looking, legible and comfortably clickable.

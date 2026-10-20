@@ -1,0 +1,106 @@
+{
+  "status": "design_root_approved_p1_release_before_implementation",
+  "createdAt": "2026-09-21",
+  "tool": "built-in imagegen",
+  "records": [
+    {
+      "key": "skill-install-desktop-v1",
+      "promptFile": "design/prompts/skill-install-desktop-v1.txt",
+      "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0c1c3-8c49-7c03-9dc4-af33b04f7606\\exec-a9786345-fe8d-483c-8005-8c46ea6551f0.png",
+      "copy": "design/generated/skill-install-desktop-v1.png",
+      "sha256": "96d5ca9f2eafe4a7a7918b9a354aae694294c2379661b8a02ec992fa3a64b39d",
+      "authorReview": "superseded_not_approved",
+      "rootReview": "not_submitted"
+    },
+    {
+      "key": "skill-install-desktop-v2",
+      "promptFile": "design/prompts/skill-install-desktop-v2.txt",
+      "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0c1c3-8c49-7c03-9dc4-af33b04f7606\\exec-121031dc-73a1-44b6-9551-451c75dbbf4f.png",
+      "copy": "design/generated/skill-install-desktop-v2.png",
+      "sha256": "e31941cdcdce69ab1d915cf258e0ed10f1eafb116d69db80e291322e46e99d11",
+      "authorReview": "approved_limited_design",
+      "rootReview": "approved_by_root_2026-09-21_existing_shell_actual_service_values_only"
+    },
+    {
+      "key": "skill-install-mobile-v1",
+      "promptFile": "design/prompts/skill-install-mobile-v1.txt",
+      "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0c1c3-8c49-7c03-9dc4-af33b04f7606\\exec-8c1e4c5d-527b-4473-b9f8-47c3714f1ab0.png",
+      "copy": "design/generated/skill-install-mobile-v1.png",
+      "sha256": "72db3d3e0148878eeb07b8cce7d7230deae92957213e128203113da0a590b2e2",
+      "authorReview": "superseded_not_approved",
+      "rootReview": "not_submitted"
+    },
+    {
+      "key": "skill-install-mobile-v2",
+      "promptFile": "design/prompts/skill-install-mobile-v2.txt",
+      "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0c1c3-8c49-7c03-9dc4-af33b04f7606\\exec-78c4caf3-a3b2-452d-aa3b-c5b9044a931d.png",
+      "copy": "design/generated/skill-install-mobile-v2.png",
+      "sha256": "8dde0c4fa3dc13254333c944861ceb186fb6610d38650f56411e0646c74a15ee",
+      "authorReview": "approved_limited_design",
+      "rootReview": "approved_by_root_2026-09-21_existing_shell_actual_service_values_only"
+    },
+    {
+      "key": "skill-install-dependency-v1",
+      "promptFile": "design/prompts/skill-install-dependency-v1.txt",
+      "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0c1c3-8c49-7c03-9dc4-af33b04f7606\\exec-ee326b21-facc-4b7b-a34a-34edb2f18f94.png",
+      "copy": "design/generated/skill-install-dependency-v1.png",
+      "sha256": "2580fc40d96c3ea66f1b7f0e5bdb8280e7ba24087507994df75a3aa549f2bdd1",
+      "authorReview": "approved_limited_design",
+      "rootReview": "approved_by_root_2026-09-21_existing_shell_actual_service_values_only"
+    },
+    {
+      "key": "skill-install-upgrade-v1",
+      "promptFile": "design/prompts/skill-install-upgrade-v1.txt",
+      "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0c1c3-8c49-7c03-9dc4-af33b04f7606\\exec-5cf458e2-b331-40ce-89c8-85a29f727493.png",
+      "copy": "design/generated/skill-install-upgrade-v1.png",
+      "sha256": "3a9ea57fcf658279eb7e3c8f0a4a6efee04e0fab2ab7a6705dd06cad85da44ff",
+      "authorReview": "superseded_not_approved",
+      "rootReview": "not_submitted"
+    },
+    {
+      "key": "skill-install-upgrade-v2",
+      "promptFile": "design/prompts/skill-install-upgrade-v2.txt",
+      "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0c1c3-8c49-7c03-9dc4-af33b04f7606\\exec-ba68a914-ebee-434e-b5dc-f572ff5ec940.png",
+      "copy": "design/generated/skill-install-upgrade-v2.png",
+      "sha256": "12df2ee575fd4bda6a4236883b2c5f1c11f0cdea987d939eb415fdb196f85e87",
+      "authorReview": "approved_limited_design",
+      "rootReview": "approved_by_root_2026-09-21_existing_shell_actual_service_values_only"
+    },
+    {
+      "key": "skill-install-states-v1",
+      "promptFile": "design/prompts/skill-install-states-v1.txt",
+      "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0c1c3-8c49-7c03-9dc4-af33b04f7606\\exec-ee80f1a5-89fc-4f4c-b4a0-86531f67393e.png",
+      "copy": "design/generated/skill-install-states-v1.png",
+      "sha256": "4de10885531a04b8851798d4161054a1d2096757c211941bad3a6316ccc4f9d0",
+      "authorReview": "superseded_not_approved",
+      "rootReview": "not_submitted"
+    },
+    {
+      "key": "skill-install-states-v2",
+      "promptFile": "design/prompts/skill-install-states-v2.txt",
+      "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0c1c3-8c49-7c03-9dc4-af33b04f7606\\exec-438ebbe7-5daa-4092-b539-a30939dbbdd7.png",
+      "copy": "design/generated/skill-install-states-v2.png",
+      "sha256": "7c3d8c104c953fd1567fac6e743f32f0d07cf909743ae036fcdbbac8a7b2261c",
+      "authorReview": "approved_limited_design",
+      "rootReview": "approved_by_root_2026-09-21_existing_shell_actual_service_values_only"
+    },
+    {
+      "key": "skill-install-legacy-confirm-v1",
+      "promptFile": "design/prompts/skill-install-legacy-confirm-v1.txt",
+      "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0c1c3-8c49-7c03-9dc4-af33b04f7606\\exec-a085b780-ea6a-4590-89b2-68de716bf86c.png",
+      "copy": "design/generated/skill-install-legacy-confirm-v1.png",
+      "sha256": "e43ae0b8a732c50e29f8d6b403b1ce5ce7a8776738406ed82ae4524edb292be6",
+      "authorReview": "superseded_toggle_and_transparent_background",
+      "rootReview": "not_submitted"
+    },
+    {
+      "key": "skill-install-legacy-confirm-v2",
+      "promptFile": "design/prompts/skill-install-legacy-confirm-v2.txt",
+      "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0c1c3-8c49-7c03-9dc4-af33b04f7606\\exec-d023463e-2f04-46ca-984b-b1b9b28d5ad1.png",
+      "copy": "design/generated/skill-install-legacy-confirm-v2.png",
+      "sha256": "69291043902565daff91fbcf98b9e8866339ac54266ee50978eef53cc520cbba",
+      "authorReview": "approved_limited_design",
+      "rootReview": "approved_by_root_2026-09-21_actual_ttl_and_budget_dimensions_required"
+    }
+  ]
+}

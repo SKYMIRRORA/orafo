@@ -1,0 +1,27 @@
+Create one high-fidelity, implementation-ready desktop UI screenshot, 1536 x 1024, for ORAFO, a serious Chinese film and video creation application. Depict its existing structured screenplay editor and narrative shot-coverage sidebar in one coherent screen. This is a real software UI, not a marketing poster, mockup board, dashboard or camera storyboard. No device frame or perspective. Crisp simplified Chinese typography.
+
+VISUAL SYSTEM: Original ORAFO charcoal creative workstation. Base #101214, panels #171A1D, raised/input #20252A, 1px borders #32383E, primary text #F2F4F6, secondary #ABB3BE, restrained pale teal accent #75DCCA. 14px body text, film-script text can be17px for comfortable reading. Plain small field labels, never pill-shaped labels everywhere. 12px module corners. Spacing8/12/16/24. All tabs, buttons, select controls and icon actions at least44px high or44px square. Professional restraint, quiet hierarchy, no white paper pasted on dark background, no exaggerated glow or gradients. Status may use a small amber dot for pending review and neutral grey for unplanned, never green license/permission claims.
+
+SHELL: 64px narrow global rail with ORAFO monogram and neutral simple icons; 176px project navigation headed "渡口 · 短片", subtitle "主方案". Nav "画布", "创作简报", "结构化剧本", "时间线", "素材", "交付"; ONLY "结构化剧本" active. A slim56px top bar supplies project context. No invented global model picker or generate button.
+
+EDITOR HEADER: small eyebrow "剧本工作台", title "渡口 · 剧本". Two actual tabs, active "分块编辑" and "镜头覆盖 3". On right a neutral state "已保存 · 修订 4", 44px buttons "文稿文件" and "导出". Do not add a revision dropdown. Header and bottom save bar remain visible.
+
+THREE REAL WORKING COLUMNS BELOW: narrow scene list180px, a generous central structured document650px, right inspector about300px. Column borders are subtle and continuous. No separate fake screenshot or split before/after view.
+
+LEFT SCENE LIST: heading "场次 2". Row "全部文稿" with secondary "8 块". Selected scene "1" with "外景 · 渡口 · 清晨". Second scene "2" with "内景 · 候船室 · 清晨". All rows44px or taller. Small calm help text: "场号只用于显示。原文和镜头依据保留稳定身份。" Quiet44px button "查看原始文稿" at bottom of this column. Do NOT add "添加场次"; scenes are created through existing block types.
+
+CENTRAL EDITOR: top "可执行剧本", smaller helper "按场次、动作与对白整理。" and a44px "添加块" button. A continuous dark document with generous reading margins and subtle separators shows actual editable blocks. No rich-text B/I/font toolbar.
+1) Scene block: actual compact44px kind select "场次", small field "1", secondary "块修订 1"; text "外景 · 渡口 · 清晨" in a visible plain textarea treatment.
+2) Selected action block with a thin muted-teal outline and quiet left marker.44px kind select "动作", secondary "块修订 2"; textarea text "阿岚把钥匙放进阿哲掌心。远处传来汽笛声，两个人都没有说话。". Below, actual actions on one row:44px outlined "设为覆盖要求",44px up-arrow and down-arrow icon buttons,44px quiet "删除当前块". Current document is saved, so coverage action is enabled. No text-selection popover or auto-generated coverage label.
+3) Character block: kind select "人物", text "阿岚"; below quiet actual association field "人物对象" with select value "阿岚".
+4) Dialogue block: kind select "对白", text "天亮前回来。"; below actual association field "对应人物块" select value "阿岚". Further content exists below the natural document scrollbar; do not cram all8 blocks into the screen. Keep the selected action and its controls fully visible. The scene list is a navigation list, not a shot sequence timeline.
+
+RIGHT INSPECTOR, actual default state titled "本稿覆盖": helper "保存的原文与独立镜头建立可追溯关系。" and quieter second line "生成完成不会自动变成人工确认。" Display a modest count "3 项叙事要求". Then three full-width44px-plus selectable requirement rows, each with text and a clear discrete status, separated by fine lines:
+ "交代两人之间的信任" / "已关联 · 待复核"
+ "让告别的约定清楚可见" / "未规划"
+ "保留清晨渡口的环境感" / "已关联 · 人工确认"
+No thumbnails, no invented Take selectors in this default index panel. These are links to the existing coverage matrix. A full-width44px outlined button "查看覆盖矩阵" is the only final inspector action. No overall coverage percentage, AI guarantee, automatic camera plan, or auto-adopt button.
+
+BOTTOM FOOTER: fine top border, dark raised surface. Left bold small "已保存的独立剧本修订", secondary "保存剧本不改素材采用与剪辑。" Right buttons "导出本机文字" and a visibly DISABLED "保存剧本" because the state is saved with no new local edits. The action to establish a coverage requirement stays available because the source block is already saved. Buttons are44px or taller.
+
+STRICT IMPLEMENTATION BOUNDARIES: No "同步到分镜" or SequenceItem controls; that workflow does not yet exist. No auto-generate shot button. No timeline creation, adopting Takes, video playback, combined coverage-edit panel, or unimplemented keyboard shortcuts. Do not depict a filmstrip below the script. No invented model names or fake rich text toolbar. Only these supported controls. Legible accurate Chinese, no decorative filler or giant heading. Illustrative screenplay content is a design example, not an assertion of production data.

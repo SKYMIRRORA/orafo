@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import { access, mkdtemp, mkdir, realpath, readFile, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+
+const exec = promisify(execFile);
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const pkg = JSON.parse(await readFile(join(root, 'packages/cli/package.json'), 'utf8'));
+let npmCli;
+for (const candidate of [process.env.npm_execpath, join(dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js')].filter(Boolean)) {
+  try { await access(candidate); npmCli = candidate; break; } catch {}
+}
+assert.ok(npmCli, 'A local npm CLI is required.');
+const temporaryRoot = await realpath(tmpdir());
+const temporary = await mkdtemp(join(temporaryRoot, 'orafo-cli-package-'));
+const destination = join(root, '.local/cli-complete-package');
+await mkdir(destination, { recursive: true });
+const invoke = (args, cwd = temporary) => exec(process.execPath, args, {
+  cwd, windowsHide: true, timeout: 120000, maxBuffer: 1024 * 1024,
+  env: { ...process.env, ORAFO_API_TOKEN: '', ORAFO_BASE_URL: 'http://127.0.0.1:1', ORAFO_SESSION_FILE: join(temporary, 'no-session.json') },
+});
+try {
+  const packed = await invoke([npmCli, 'pack', './packages/cli', '--pack-destination', destination, '--json', '--ignore-scripts'], root);
+  const manifest = JSON.parse(packed.stdout)[0];
+  const archive = join(destination, manifest.filename);
+  await writeFile(join(temporary, 'package.json'), '{"private":true,"type":"module"}\n');
+  await invoke([npmCli, 'install', archive, '--offline', '--ignore-scripts', '--no-audit', '--no-fund', '--prefix', temporary]);
+  const bin = join(temporary, 'node_modules/@orafo/cli/bin/orafo.mjs');
+  const version = JSON.parse((await invoke([bin, '--version'])).stdout);
+  assert.equal(version.data.version, pkg.version);
+  const dryRun = JSON.parse((await invoke([bin, 'api', 'call', 'post.billing.orders', '--data', '{"requestKey":"11111111-1111-4111-8111-111111111111","kind":"subscription","tier":"chenghuai","cycle":"month"}', '--dry-run'])).stdout);
+  assert.equal(dryRun.data.dryRun, true);
+  assert.equal(dryRun.data.request.path, '/api/v1/billing/orders');
+  const exports = JSON.parse((await invoke(['--input-type=module', '-e', "import {mcpTools} from '@orafo/cli/mcp';import {prepareOperationRequest} from '@orafo/cli/contracts';import {commandDefinitions} from '@orafo/cli/commands';import {operations,catalogInfo} from '@orafo/cli/catalog'; const call=mcpTools.find(t=>t.name==='orafo_call'),read=mcpTools.find(t=>t.name==='orafo_read'); console.log(JSON.stringify({tools:mcpTools.length,commands:commandDefinitions.length,method:prepareOperationRequest('get.auth.status').method,allOpenAPI:operations.every(o=>o.source==='openapi'&&o.registeredRoute),fileArguments:['form','files','bodyFile','contentType','output','dryRun'].every(k=>Object.hasOwn(call.inputSchema.properties,k)),readOnly:read.annotations.readOnlyHint&&!Object.hasOwn(read.inputSchema.properties,'output'),catalogInfo}));"])).stdout);
+  assert.equal(exports.tools, 5);
+  assert.equal(exports.method, 'GET');
+  assert.ok(exports.commands > 30);
+  assert.equal(exports.allOpenAPI, true);
+  assert.equal(exports.fileArguments, true);
+  assert.equal(exports.readOnly, true);
+  const result = { package: manifest.name, version: manifest.version, archive, bytes: manifest.size, entries: manifest.entryCount, installedOutsideWorkspace: true, offlineInstall: true, generationRequests: 0, catalog: exports.catalogInfo, checks: ['version', 'complete offline catalog', 'formerly undocumented billing schema dry-run', 'MCP file-transfer contract', 'read-only tool has no local output', 'MCP/contracts/commands/catalog exports'], result: 'passed' };
+  const evidence = join(root, 'evidence/cli-complete-20261018');
+  await mkdir(evidence, { recursive: true });
+  await writeFile(join(evidence, 'package-verification.json'), `${JSON.stringify(result, null, 2)}\n`);
+  console.log(JSON.stringify(result));
+} finally {
+  assert.equal(dirname(resolve(temporary)), resolve(temporaryRoot));
+  assert.ok(temporary.startsWith(join(temporaryRoot, 'orafo-cli-package-')));
+  await rm(temporary, { recursive: true, force: true });
+}

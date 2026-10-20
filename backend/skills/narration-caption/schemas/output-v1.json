@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "adoptedMix": {
+      "$ref": "#/$defs/NarrationAcceptedMixV1"
+    },
+    "files": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/NarrationPackageFileV1"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "invocationId": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "outputKind": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "format": "int64",
+      "type": "integer"
+    },
+    "scope": {
+      "$ref": "#/$defs/NarrationMethodScopeV1"
+    },
+    "sourceDigest": {
+      "type": "string"
+    },
+    "subtitleDigest": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "kind",
+    "invocationId",
+    "scope",
+    "outputKind",
+    "sourceDigest",
+    "adoptedMix",
+    "subtitleDigest",
+    "files"
+  ],
+  "type": "object",
+  "$defs": {
+    "NarrationAcceptedMixV1": {
+      "additionalProperties": false,
+      "properties": {
+        "commandId": {
+          "type": "string"
+        },
+        "messageId": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "planDigest": {
+          "type": "string"
+        },
+        "takeId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "operationId",
+        "takeId",
+        "planDigest",
+        "messageId",
+        "commandId"
+      ],
+      "type": "object"
+    },
+    "NarrationPackageFileV1": {
+      "additionalProperties": false,
+      "properties": {
+        "assetId": {
+          "type": "string"
+        },
+        "mimeType": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "size": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "mimeType",
+        "sha256",
+        "size"
+      ],
+      "type": "object"
+    },
+    "NarrationMethodScopeV1": {
+      "additionalProperties": false,
+      "properties": {
+        "actorId": {
+          "type": "string"
+        },
+        "branchId": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "workspaceId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "workspaceId",
+        "projectId",
+        "branchId",
+        "actorId"
+      ],
+      "type": "object"
+    }
+  }
+}

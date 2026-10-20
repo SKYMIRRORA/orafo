@@ -1,0 +1,125 @@
+{
+  "status": "implemented_subset_native_mock_verified",
+  "createdAt": "2026-09-21",
+  "tool": "built-in imagegen",
+  "records": [
+    {
+      "key": "prompt-experiment-setup-v1",
+      "promptFile": "design/prompts/prompt-experiment-setup-v1.txt",
+      "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0c1c3-8c49-7c03-9dc4-af33b04f7606\\exec-6f88edce-70a1-40e3-9f8b-34041eda50e4.png",
+      "copy": "design/generated/prompt-experiment-setup-v1.png",
+      "sha256": "e2ed5edec0e821f03bb19f7dec7ac70fa03b4dab0345f9699998a7dc82de1b93",
+      "authorReview": "superseded_not_approved"
+    },
+    {
+      "key": "prompt-experiment-results-v1",
+      "promptFile": "design/prompts/prompt-experiment-results-v1.txt",
+      "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0c1c3-8c49-7c03-9dc4-af33b04f7606\\exec-72147063-b4b7-437a-87b9-791ebf6f1190.png",
+      "copy": "design/generated/prompt-experiment-results-v1.png",
+      "sha256": "965cbe0a1d6f6afb25a710c56a93ff4f0c43be4caafd937be48c745dc33cfc3a",
+      "authorReview": "superseded_not_approved"
+    },
+    {
+      "key": "prompt-experiment-mobile-v1",
+      "promptFile": "design/prompts/prompt-experiment-mobile-v1.txt",
+      "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0c1c3-8c49-7c03-9dc4-af33b04f7606\\exec-e9260b02-a07b-43d6-852b-eff5b5c70ab6.png",
+      "copy": "design/generated/prompt-experiment-mobile-v1.png",
+      "sha256": "dd38c6a4a101b88bcf0a7f4ccd4759c359b7ebb904a492a87a4a45c35913e962",
+      "authorReview": "approved_limited_design",
+      "rootReview": "approved_2026-09-21",
+      "scopeNote": "Final approved layout. Actual desktop/390 flow reviewed separately; mobile-v1 only its white confirmation panel, existing shell retained. Current bounds and mock/native evidence are explicit in prompt-experiment-review.md."
+    },
+    {
+      "key": "prompt-experiment-controls-v1",
+      "promptFile": "design/prompts/prompt-experiment-controls-v1.txt",
+      "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0c1c3-8c49-7c03-9dc4-af33b04f7606\\exec-d7004536-8eaf-4063-8b7e-271b51165ec8.png",
+      "copy": "design/generated/prompt-experiment-controls-v1.png",
+      "sha256": "af3e0feaa7a3cb4a6a244239fd6cd4dfbade328c57d65f9283beed42f453abb2",
+      "authorReview": "superseded_not_approved"
+    },
+    {
+      "key": "prompt-experiment-states-v1",
+      "promptFile": "design/prompts/prompt-experiment-states-v1.txt",
+      "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0c1c3-8c49-7c03-9dc4-af33b04f7606\\exec-d4d978c2-0a3f-4845-aa77-ea674025787c.png",
+      "copy": "design/generated/prompt-experiment-states-v1.png",
+      "sha256": "b3c7a72a77aae433edd2a913831e07b30298073d171f14aeb1e1011b86b0a45f",
+      "authorReview": "superseded_not_approved"
+    },
+    {
+      "key": "prompt-experiment-setup-v2",
+      "promptFile": "design/prompts/prompt-experiment-setup-v2.txt",
+      "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0c1c3-8c49-7c03-9dc4-af33b04f7606\\exec-3ed0cc89-67ad-492a-b1fc-e5a812cee8ad.png",
+      "copy": "design/generated/prompt-experiment-setup-v2.png",
+      "sha256": "c22504ef7a3755d6d8c33eb44f3de848d18a5cfac7b1b7912b20aab9f457c88f",
+      "authorReview": "approved_limited_design",
+      "rootReview": "approved_2026-09-21",
+      "scopeNote": "Final approved layout. Actual desktop/390 flow reviewed separately; mobile-v1 only its white confirmation panel, existing shell retained. Current bounds and mock/native evidence are explicit in prompt-experiment-review.md."
+    },
+    {
+      "key": "prompt-experiment-results-v2",
+      "promptFile": "design/prompts/prompt-experiment-results-v2.txt",
+      "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0c1c3-8c49-7c03-9dc4-af33b04f7606\\exec-3f7af18c-3cfc-435a-8b67-b5ca9dcd299d.png",
+      "copy": "design/generated/prompt-experiment-results-v2.png",
+      "sha256": "6c525999863938c761e4721d440f72152933ac8c482ede7ec417662d0e12270b",
+      "authorReview": "superseded_not_approved"
+    },
+    {
+      "key": "prompt-experiment-controls-v2",
+      "promptFile": "design/prompts/prompt-experiment-controls-v2.txt",
+      "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0c1c3-8c49-7c03-9dc4-af33b04f7606\\exec-766b6ab1-7b3d-484b-899e-fa935d01c69a.png",
+      "copy": "design/generated/prompt-experiment-controls-v2.png",
+      "sha256": "e51b6b9ccfcb06b9ec32736ba202eb28c53be88fe1b55eb90dca396f400c6106",
+      "authorReview": "superseded_root_requested_revision"
+    },
+    {
+      "key": "prompt-experiment-states-v2",
+      "promptFile": "design/prompts/prompt-experiment-states-v2.txt",
+      "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0c1c3-8c49-7c03-9dc4-af33b04f7606\\exec-e9159717-61d2-4b19-b1ae-5cffe5457593.png",
+      "copy": "design/generated/prompt-experiment-states-v2.png",
+      "sha256": "3344183eb0629d5ff2c6bc5ef049fe2a55234aca989e8f2451cb72ac2e4a6c3d",
+      "authorReview": "approved_limited_design",
+      "rootReview": "approved_2026-09-21",
+      "scopeNote": "Final approved layout. Actual desktop/390 flow reviewed separately; mobile-v1 only its white confirmation panel, existing shell retained. Current bounds and mock/native evidence are explicit in prompt-experiment-review.md."
+    },
+    {
+      "key": "prompt-experiment-results-v3",
+      "promptFile": "design/prompts/prompt-experiment-results-v3.txt",
+      "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0c1c3-8c49-7c03-9dc4-af33b04f7606\\exec-b1dd4b73-ada0-4833-bf60-75593b12091d.png",
+      "copy": "design/generated/prompt-experiment-results-v3.png",
+      "sha256": "4f38be92549db2951611f38a154e50d0eb71fc59873ba0f2f35befc259957dfa",
+      "authorReview": "superseded_root_requested_revision"
+    },
+    {
+      "key": "prompt-experiment-results-v4",
+      "promptFile": "design/prompts/prompt-experiment-results-v4.txt",
+      "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0c1c3-8c49-7c03-9dc4-af33b04f7606\\exec-1b67f110-6b9b-4d74-9f00-b9fb1530c503.png",
+      "copy": "design/generated/prompt-experiment-results-v4.png",
+      "sha256": "4440efa08ce1c26bc5502a4fc7dacff3bde1d33c5f21649e42c328029727dbc4",
+      "authorReview": "approved_limited_design",
+      "rootReview": "approved_2026-09-21",
+      "scopeNote": "Final approved layout. Actual desktop/390 flow reviewed separately; mobile-v1 only its white confirmation panel, existing shell retained. Current bounds and mock/native evidence are explicit in prompt-experiment-review.md."
+    },
+    {
+      "key": "prompt-experiment-controls-v3",
+      "promptFile": "design/prompts/prompt-experiment-controls-v3.txt",
+      "original": "C:\\Users\\qianye\\.codex\\generated_images\\01a0c1c3-8c49-7c03-9dc4-af33b04f7606\\exec-7bdbfe37-eb96-414c-ad42-45ea4b9776ca.png",
+      "copy": "design/generated/prompt-experiment-controls-v3.png",
+      "sha256": "08c95c74a4d850a68e54564e88bad5683a7168470ee9c4dddc7391a7cab57065",
+      "authorReview": "approved_limited_design",
+      "rootReview": "approved_2026-09-21",
+      "scopeNote": "Final approved layout. Actual desktop/390 flow reviewed separately; mobile-v1 only its white confirmation panel, existing shell retained. Current bounds and mock/native evidence are explicit in prompt-experiment-review.md."
+    }
+  ],
+  "actualReview": {
+    "mainFive": "root_personally_viewed_approved_2026-09-21",
+    "pointedFixes": "root_personally_viewed_approved_2026-09-21",
+    "evidence": [
+      "evidence/prompt-experiments-live/README.md",
+      "evidence/prompt-experiments-native/README.md",
+      "evidence/prompt-experiments-review/README.md",
+      "evidence/prompt-experiments-production/README.md"
+    ],
+    "limit": "同定义文字双版局部实现；实际模型链仅loopback HTTP mock；8089只验证无模型路径，完整AI02与真实费用尚未验收。",
+    "production": "root_personally_viewed_four_no_provider_call_screens_2026-09-21"
+  }
+}

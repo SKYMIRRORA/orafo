@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-10-05T22:51:00Z",
+  "reviewer": "root-agent",
+  "status": "approved-with-implementation-corrections",
+  "images": [
+    "desktop-v1.png",
+    "mobile-v1.png"
+  ],
+  "observed": [
+    "Desktop compact toolbar and three editing columns improve first-screen working area.",
+    "Mobile navigation, failure summary and visible review fields preserve useful hierarchy."
+  ],
+  "requiredCorrections": [
+    "Use actual project name, source text, selected offsets and runtime state; image content and fabricated paper metadata are not evidence.",
+    "Remove invented 500-character limits and preselected review results; existing byte limits and explicit choices remain.",
+    "Use flat opaque product colors; do not reproduce mottled image-generation texture.",
+    "Preserve original failed requests and usage; display failure in normal workflow without automatic retry.",
+    "Keep 44px controls, keyboard focus and horizontal navigation on small screens.",
+    "Maintain source access and original local drafts; compact styling must not alter requests, source anchors or author decisions."
+  ],
+  "boundaries": "Root visually reviewed both generated raster images. This approves the corrected design direction, not implemented browser pixels or full product acceptance."
+}

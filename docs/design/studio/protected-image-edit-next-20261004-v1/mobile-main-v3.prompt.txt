@@ -1,0 +1,14 @@
+Use case: ui-mockup. Generate a NEW mobile re-layout based on this image's visual style, Chinese vocabulary and bottle subject, but do not preserve its oversized photograph or its vertical proportions. A flat app screenshot exactly390logical wide x844logical high, high-resolution raster. No hardware frame. Primary request: make minimum44px mobile controls possible by a SIGNIFICANTLY SHORTER viewer. Respect these logical y coordinates tightly:
+0-56 header: back, 局部修改, small 设计样例 badge, more.
+56-96 source/status row: 产品特写 · 版本2 ; 草稿已保存.
+96-148 three tabs: 区域 selected, 要求, 对比 disabled. TAB RECTANGLES ARE52logicalpx HIGH.
+156-352 image viewport196logicalpx HIGH, FIT the entire product photo with dark letterboxing left/right if necessary. It is perfectly acceptable for bottle to look smaller than in reference. Preserve cap, full bottle/label, pedestal; crop neither bottle nor cap. Flat mint mask over original beige backdrop only; subject unmasked; no forest yet.
+360-412 zoom row52logicalpx high: 适合窗口, minus,100%,plus.
+420-472 tools row52logicalpx high: 画笔 selected mint, 擦除, undo arrow, disabled redo arrow. Full width divided into4 generous targets.
+480-536 brush size row: label 笔刷大小, slider,48 input52logicalpx high.
+544-570 one-line legend: 涂色可改 ; 未涂保留 with mint/outline swatches.
+578-664 summary card86logicalpx high: 修改要求 chevron, second line 换成清晨森林背景，保留瓶身、标签与台面。
+688-744 mint main button56logicalpx HIGH: 制作局部候选.
+752-774 small centred note: 先对比，再由你采用.
+784-836 full-width quiet secondary text button52logicalpx HIGH: 保留草稿，稍后继续.
+Use #101214 background,#171A1D surfaces,#20252A controls,#75DCCA mint,#F2F4F6 text,#ABB3BEsecondary. Crisp typography14-16logicalpx,12px corners, ample controlled padding. These y coordinates are design guidance, DO NOT PRINT measurement numbers on screen. Every tool is comfortably tappable; entire page fits390x844with no footer overlap. Do not add any other elements.

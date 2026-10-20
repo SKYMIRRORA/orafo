@@ -1,0 +1,14 @@
+{
+  "scenario": "accepted reply lost",
+  "requiredEvidence": [
+    "same original sourceId GET",
+    "no second POST",
+    "full canonical original request",
+    "current permission checked"
+  ],
+  "forbidden": [
+    "new ID on HTTP error",
+    "accepted from recent-history heuristic"
+  ],
+  "runtimeExecuted": false
+}

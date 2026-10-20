@@ -1,0 +1,20 @@
+{
+  "reviewer": "root",
+  "actualImagesViewed": true,
+  "status": "APPROVED_LAYOUT_WITH_IMPLEMENTATION_CORRECTIONS",
+  "images": [
+    {"file":"generation-desktop-v1.png","sha256":"73a09a8427c07a9141e2f0b853078976d3dc8bf381e91670b05335a7fed3ff10"},
+    {"file":"unknown-desktop-v1.png","sha256":"abd7e045e1b144899c4b85519632a5f5ccf5a2b79f9220eb57632f3ff9ba0481"},
+    {"file":"failed-desktop-v1.png","sha256":"c448ed4eeef2528f5ac2c18fe6f3aff197c60b847b4fdb184e7be7cbeae038f8"}
+  ],
+  "requirements": [
+    "All state, original operation result, counts and remaining budgets come from actual DTOs",
+    "Unknown result offers GET of the original ID only; no inferred failure or second generation",
+    "Known failure remains distinct from unknown; prior candidates and original failure remain available",
+    "Read-only redo preview does not require spending confirmation; label it 核对重做计划 and confirm at actual submit",
+    "If the shown button dispatches, label it 开始这次重做 and explicitly confirm that action",
+    "Stage one must display completed when actual stage two is active",
+    "Use flat application theme and verify 44px targets and unclipped footers"
+  ],
+  "scope": "Generated design review only; no implemented UI or actual model result claim"
+}

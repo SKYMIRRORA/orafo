@@ -1,0 +1,6 @@
+{
+  "schemaVersion":1,"reviewer":"Root","actualImageViewed":true,"status":"APPROVED_WITH_IMPLEMENTATION_CORRECTIONS","image":"recovery-desktop-v1.png",
+  "scope":"Unknown-result recovery, concurrent edit and readonly state controls; not end-to-end recovery acceptance",
+  "approved":["Draft/current summary comparison","Dedicated lookup action rather than duplicate submission","Operation details folded","Draft retained through changed permission"],
+  "corrections":["Show only the relevant state, never all design specimens at once","Use waiting-to-check text unless a lookup is really in flight","No cloud checkmark or saved badge for a result not verified","Draft retained claim requires successful local persistence; failure offers copy/download and blocks sending","Conflicting draft cannot be silently rebased; compare explicit fields before a new preview","Use established dark dialog token styles and44px controls; no additional ratios or drag crop controls from decorative background","Close/return may expose the read-only draft but cannot clear pending-operation protection"]
+}

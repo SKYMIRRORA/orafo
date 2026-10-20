@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "requirements": [],
+  "orderedShotIds": [],
+  "checks": [
+    "all-active-requirements-accounted-for",
+    "source-anchors-current",
+    "each-shot-explicit-target",
+    "fixed-take-reviewed",
+    "omissions-have-reason"
+  ],
+  "emptyMeaning": "Empty requirements or shot list never counts as ready for shot production."
+}

@@ -1,0 +1,13 @@
+{
+  "image": {
+    "path": "input-mobile-v1.original.png",
+    "sha256": "e90d4de5050545da6bf9dba9d8279b991653a294e94cd12796743bfb0e9dc121"
+  },
+  "generator": "builtin image_gen",
+  "actuallyViewed": true,
+  "status": "rejected",
+  "notes": [
+    "Unsupported webpage and image source claims; corrected in mobile-v2."
+  ],
+  "rootApproval": false
+}

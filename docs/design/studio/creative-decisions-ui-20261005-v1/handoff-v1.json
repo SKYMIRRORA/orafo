@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "kind": "creative-decisions-ui-visual-handoff",
+  "status": "READY_FOR_ROOT_REVIEW",
+  "manifest": {
+    "path": "design/creative-decisions-ui-20261005-v1/design-manifest-v1.json",
+    "sha256": "76d836fbae1834a7b4ddb5a9fa31bf53152e3a377aeb3c84f765576f704dc695",
+    "bytes": 6586
+  },
+  "behaviorDraft": {
+    "path": "design/creative-decisions-ui-20261005-v1/controls-and-behavior-draft-v1.md",
+    "sha256": "82e1df157afc2a07979250c6476cc5da9d665334e935571d5130be9ce6078f00",
+    "bytes": 16813
+  },
+  "selfReview": {
+    "path": "design/creative-decisions-ui-20261005-v1/self-review-v1.json",
+    "sha256": "631f3d9350894dd8ea972fff975f8031c7d1cdaeec9e5ca01159e8cad04e86fc",
+    "bytes": 5122
+  },
+  "sourceAudit": {
+    "path": "design/creative-decisions-ui-20261005-v1/existing-components-audit-v1.json",
+    "sha256": "13d26d46295ef93856589cda8a26142b36bceb1cec02098cb8089d9eef23422f",
+    "bytes": 6239
+  },
+  "generatedImageCount": 18,
+  "finalImageCount": 8,
+  "productionEdited": false,
+  "servicesChanged": false,
+  "implementationAwaitingRootReview": true
+}

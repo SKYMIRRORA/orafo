@@ -1,0 +1,528 @@
+{
+  "schemaVersion": 1,
+  "status": "READ_ONLY_AUDIT_NOT_IMPLEMENTATION",
+  "bases": {
+    "be": {
+      "path": ".local/backend-build-core-methods-candidate-v1/source-manifest.json",
+      "sha256": "e1aafc3c518302aa3afaa5a0eaae78fb1e26e7adc9cd5cadb513da06a594e915",
+      "bytes": 131893
+    },
+    "fe": {
+      "path": ".local/frontend-build-narrative-film-candidate-v24/source-manifest.json",
+      "sha256": "6a00bdefe2ec1b3c5383bdc23c27361c0b7952fccdc57c9023d5f8e491e8f28c",
+      "bytes": 285527
+    }
+  },
+  "code": [
+    {
+      "id": "details-domain",
+      "path": ".local/backend-build-core-methods-candidate-v1/internal/domain/entity_details.go",
+      "sha256": "378c882917ad44200174f2181636ff76a4f2355409c0dae204df8f12a98aaa7e",
+      "bytes": 6763,
+      "sourceBase": "be",
+      "anchors": [
+        {
+          "line": 14,
+          "needle": "type DetailValue struct",
+          "excerpt": "type DetailValue struct {"
+        },
+        {
+          "line": 26,
+          "needle": "type DetailPin struct",
+          "excerpt": "type DetailPin struct {"
+        },
+        {
+          "line": 50,
+          "needle": "case \"product\":",
+          "excerpt": "case \"product\":"
+        },
+        {
+          "line": 63,
+          "needle": "case \"product:productVariant\":",
+          "excerpt": "case \"product:productVariant\":"
+        },
+        {
+          "line": 122,
+          "needle": "func DetailContentHash",
+          "excerpt": "func DetailContentHash(kind string, b DetailBody, source Row) string {"
+        }
+      ]
+    },
+    {
+      "id": "details-data",
+      "path": ".local/backend-build-core-methods-candidate-v1/internal/data/entity_details.go",
+      "sha256": "8129d0142bc4903af310ac685f706bb6e7406ecefdcb5ad5036e6772105a789c",
+      "bytes": 12319,
+      "sourceBase": "be",
+      "anchors": [
+        {
+          "line": 75,
+          "needle": "func (x *commandTx) saveEntityDetails",
+          "excerpt": "func (x *commandTx) saveEntityDetails() error {"
+        },
+        {
+          "line": 158,
+          "needle": "func (x *commandTx) decideEntityDetails",
+          "excerpt": "func (x *commandTx) decideEntityDetails(withdraw bool) error {"
+        },
+        {
+          "line": 212,
+          "needle": "body.SourceNature",
+          "excerpt": "if body.SourceNature == \"unspecified\" || strings.TrimSpace(body.SourceNote) == \"\" {"
+        },
+        {
+          "line": 212,
+          "needle": "body.SourceNote",
+          "excerpt": "if body.SourceNature == \"unspecified\" || strings.TrimSpace(body.SourceNote) == \"\" {"
+        }
+      ]
+    },
+    {
+      "id": "brief",
+      "path": ".local/backend-build-core-methods-candidate-v1/internal/domain/brief.go",
+      "sha256": "c8f5e303fbb84c02c25a52ea260aabf805b83bd66e330c273e7bedbddcbdddd0",
+      "bytes": 5343,
+      "sourceBase": "be",
+      "anchors": [
+        {
+          "line": 27,
+          "needle": "type BriefFact struct",
+          "excerpt": "type BriefFact struct {"
+        },
+        {
+          "line": 19,
+          "needle": "type BriefSource struct",
+          "excerpt": "type BriefSource struct {"
+        }
+      ]
+    },
+    {
+      "id": "recipe-domain",
+      "path": ".local/backend-build-core-methods-candidate-v1/internal/domain/project_recipe.go",
+      "sha256": "b5ab0facde325d204028b040b2a29c6b0e8e71ba36980aabab08dc351f676e61",
+      "bytes": 9822,
+      "sourceBase": "be",
+      "anchors": [
+        {
+          "line": 101,
+          "needle": "func ProductCardRecipe",
+          "excerpt": "func ProductCardRecipe() ProjectRecipeDescriptor {"
+        },
+        {
+          "line": 129,
+          "needle": "func CompileProjectRecipe",
+          "excerpt": "func CompileProjectRecipe(scope ProjectRecipeScope, r ProjectRecipeRequest, source ProjectRecipeSource) (ProjectRecipePlan, error) {"
+        },
+        {
+          "line": 103,
+          "needle": "fontFamily",
+          "excerpt": "definition := Row{\"id\": \"product-card\", \"version\": 1, \"compiler\": ProjectRecipeCompiler, \"sizes\": []string{\"square\", \"portrait\", \"landscape\"}, \"mimeTypes\": []string{\"image/png\", \"image/jpeg\"}, \"fit\": \"contain\", \"marginRatio\": 0.055, \"titleHeightRatio\": 0.21, \"titleGapRatio\": 0.025, \"fontSizeRatio\": 0.048, \"fontFamily\": \"Microsoft YaHei\", \"fontWeight\": 500, \"lineHeight\": 1.3, \"letterSpacing\": 0, \"color\": \"#19372f\", \"maxTitleCharacters\": 120, \"background\": \"#ffffff\", \"requiresProvider\": false}"
+        }
+      ]
+    },
+    {
+      "id": "recipe-data",
+      "path": ".local/backend-build-core-methods-candidate-v1/internal/data/project_recipe.go",
+      "sha256": "886d320b388e15b5578a74d78a1317a6880c79b76951d15b21ced2e8c9c02fdd",
+      "bytes": 8720,
+      "sourceBase": "be",
+      "anchors": [
+        {
+          "line": 62,
+          "needle": "func (s *Store) PreviewProjectRecipe",
+          "excerpt": "func (s *Store) PreviewProjectRecipe(ctx context.Context, p Principal, project string, r domain.ProjectRecipeRequest) (ProjectRecipePreview, error) {"
+        },
+        {
+          "line": 119,
+          "needle": "func (x *commandTx) instantiateProjectRecipe",
+          "excerpt": "func (x *commandTx) instantiateProjectRecipe() error {"
+        },
+        {
+          "line": 167,
+          "needle": "guardProjectRecipeUndo",
+          "excerpt": "func (x *commandTx) guardProjectRecipeUndo(kind string, changes []domain.Change) error {"
+        }
+      ]
+    },
+    {
+      "id": "design-domain",
+      "path": ".local/backend-build-core-methods-candidate-v1/internal/domain/validate.go",
+      "sha256": "ad00f1d265bf5f0a4713f79e01666dc36f19c4f736680a343f716ecde78ad760",
+      "bytes": 9551,
+      "sourceBase": "be",
+      "anchors": [
+        {
+          "line": 169,
+          "needle": "func validateLayer",
+          "excerpt": "func validateLayer(el Row) error {"
+        },
+        {
+          "line": 170,
+          "needle": "\"brandRef\"",
+          "excerpt": "if e := knownFields(el, \"id\", \"type\", \"x\", \"y\", \"width\", \"height\", \"opacity\", \"rotation\", \"text\", \"fontSize\", \"fontFamily\", \"fontWeight\", \"letterSpacing\", \"lineHeight\", \"color\", \"assetId\", \"url\", \"hidden\", \"brandRef\"); e != nil {"
+        }
+      ]
+    },
+    {
+      "id": "brand-domain",
+      "path": ".local/backend-build-core-methods-candidate-v1/internal/domain/brand_kit.go",
+      "sha256": "63485c131dbb223c9e32273730663b8b370d9fa98667bac0dae7eef0c70e1506",
+      "bytes": 10371,
+      "sourceBase": "be",
+      "anchors": [
+        {
+          "line": 87,
+          "needle": "type BrandPin struct",
+          "excerpt": "type BrandPin struct {"
+        },
+        {
+          "line": 95,
+          "needle": "type BrandLayerRef struct",
+          "excerpt": "type BrandLayerRef struct {"
+        }
+      ]
+    },
+    {
+      "id": "brand-data",
+      "path": ".local/backend-build-core-methods-candidate-v1/internal/data/brand_kit.go",
+      "sha256": "c2f60c581c0d47a6baabf4b30807fe7bbd33171337a7272ccb46b7c70084af24",
+      "bytes": 23893,
+      "sourceBase": "be",
+      "anchors": [
+        {
+          "line": 331,
+          "needle": "func (x *commandTx) placeBrandLogo",
+          "excerpt": "func (x *commandTx) placeBrandLogo() error {"
+        },
+        {
+          "line": 428,
+          "needle": "func (x *commandTx) guardBrandLayers",
+          "excerpt": "func (x *commandTx) guardBrandLayers() error {"
+        }
+      ]
+    },
+    {
+      "id": "brand-proof",
+      "path": ".local/backend-build-core-methods-candidate-v1/internal/data/brand_proof.go",
+      "sha256": "06ce011941e9e3be0ca28029de37d4f3d8f083f56076648f0bfdf64c92595f47",
+      "bytes": 2455,
+      "sourceBase": "be",
+      "anchors": [
+        {
+          "line": 28,
+          "needle": "func (s *Store) BrandCommandAssets",
+          "excerpt": "func (s *Store) BrandCommandAssets(ctx context.Context, p Principal, c domain.Command) ([]domain.BrandAssetRef, error) {"
+        },
+        {
+          "line": 21,
+          "needle": "source_unverified",
+          "excerpt": "return domain.E(\"source_unverified\", \"品牌原件须通过鉴权与真实字节校验入口\")"
+        }
+      ]
+    },
+    {
+      "id": "production",
+      "path": ".local/backend-build-core-methods-candidate-v1/internal/harness/production_types.go",
+      "sha256": "5bd992252793f533234de4cfead7dc8a7ccdb686f671be0e295c7b55d84683bb",
+      "bytes": 10080,
+      "sourceBase": "be",
+      "anchors": [
+        {
+          "line": 197,
+          "needle": "ROLE_RECIPE_SINGLE_STEP_REQUIRED",
+          "excerpt": "return errors.New(\"ROLE_RECIPE_SINGLE_STEP_REQUIRED: each version-1 specialist has one output operation\")"
+        },
+        {
+          "line": 200,
+          "needle": "ROLE_RECIPE_SINGLE_IMAGE_REQUIRED",
+          "excerpt": "return errors.New(\"ROLE_RECIPE_SINGLE_IMAGE_REQUIRED\")"
+        },
+        {
+          "line": 216,
+          "needle": "TASK_ALLOCATIONS_EXCEED_PLAN_BUDGET",
+          "excerpt": "return errors.New(\"TASK_ALLOCATIONS_EXCEED_PLAN_BUDGET\")"
+        }
+      ]
+    },
+    {
+      "id": "attempt",
+      "path": ".local/backend-build-core-methods-candidate-v1/internal/harness/repository.go",
+      "sha256": "157f88d11a32f1937f5498a61455668e3b33e4807d54fd2b821f513f4c5b3094",
+      "bytes": 30726,
+      "sourceBase": "be",
+      "anchors": [
+        {
+          "line": 437,
+          "needle": "func (r *Repository) PrepareAttempt",
+          "excerpt": "func (r *Repository) PrepareAttempt(ctx context.Context, run Run, a Attempt) (bool, error) {"
+        },
+        {
+          "line": 681,
+          "needle": "INSERT INTO runtime_budget",
+          "excerpt": "_, e = tx.Exec(ctx, `INSERT INTO runtime_budget(operation_id,run_id,images,token_limit,status) VALUES($1,$2,$3,$4,'reserved')`, a.OperationID, run.ID, images, a.Request.MaxOutputTokens)"
+        }
+      ]
+    },
+    {
+      "id": "protected-admission",
+      "path": ".local/backend-build-core-methods-candidate-v1/internal/harness/run_admission.go",
+      "sha256": "2640fbcd97a140a0494a36c3ebbfa949dd7ce9fe8bf91930a43ff9bd11fd640c",
+      "bytes": 17121,
+      "sourceBase": "be",
+      "anchors": [
+        {
+          "line": 241,
+          "needle": "func (s *Service) createProtectedImageRun",
+          "excerpt": "func (s *Service) createProtectedImageRun(ctx context.Context, scope Scope, in ProtectedImageRunRequest) (response ProtectedImageRunResponse, resultErr error) {"
+        },
+        {
+          "line": 337,
+          "needle": "gateway.PrepareImageEdit",
+          "excerpt": "prepared, err := gateway.PrepareImageEdit(source, mask)"
+        }
+      ]
+    },
+    {
+      "id": "image-wire",
+      "path": ".local/backend-build-core-methods-candidate-v1/internal/gateway/minimax_image.go",
+      "sha256": "4e39fe7fe12a1ba55e301178c4626d978300f9c131c4bbd12e3f788045b9f415",
+      "bytes": 2193,
+      "sourceBase": "be",
+      "anchors": [
+        {
+          "line": 12,
+          "needle": "func miniMaxImageBody",
+          "excerpt": "func miniMaxImageBody(model, prompt, size string) map[string]any {"
+        },
+        {
+          "line": 13,
+          "needle": "\"n\": 1",
+          "excerpt": "body := map[string]any{\"model\": model, \"prompt\": prompt, \"n\": 1, \"response_format\": \"base64\", \"prompt_optimizer\": false}"
+        }
+      ]
+    },
+    {
+      "id": "receipt",
+      "path": ".local/backend-build-core-methods-candidate-v1/internal/data/command_receipt.go",
+      "sha256": "22242a35a8e18c7020c16a76ba4fe8ea333f0c60c22f1645fdb6f408b212b4c5",
+      "bytes": 11581,
+      "sourceBase": "be",
+      "anchors": [
+        {
+          "line": 13,
+          "needle": "func completeCommandCovered",
+          "excerpt": "func completeCommandCovered(ctx context.Context, q querier, c domain.Command) (bool, error) {"
+        },
+        {
+          "line": 14,
+          "needle": "c.Type == \"take.select\"",
+          "excerpt": "if c.Type == \"take.select\" {"
+        },
+        {
+          "line": 17,
+          "needle": "c.Type != \"command.undo\"",
+          "excerpt": "if c.Type != \"command.undo\" {"
+        }
+      ]
+    },
+    {
+      "id": "archive",
+      "path": ".local/backend-build-core-methods-candidate-v1/internal/httpapi/export.go",
+      "sha256": "21c3e27690a694ad02324314e4ccd553bd53f326be7f2cefce4c2bf3ca7a6b53",
+      "bytes": 8278,
+      "sourceBase": "be",
+      "anchors": [
+        {
+          "line": 22,
+          "needle": "func (s *Server) createExport",
+          "excerpt": "func (s *Server) createExport(w http.ResponseWriter, r *http.Request) {"
+        },
+        {
+          "line": 117,
+          "needle": "func (s *Server) buildArchiveFile",
+          "excerpt": "func (s *Server) buildArchiveFile(ctx context.Context, p data.Principal, v domain.Snapshot, audit domain.Row, createdAt any) (*os.File, error) {"
+        }
+      ]
+    },
+    {
+      "id": "delivery-source",
+      "path": ".local/backend-build-core-methods-candidate-v1/internal/httpapi/delivery.go",
+      "sha256": "2bded67ae5527a062595e45d28ad4dc3569a723bd3009095cf691deff6a0c8f1",
+      "bytes": 12102,
+      "sourceBase": "be",
+      "anchors": [
+        {
+          "line": 187,
+          "needle": "func (s *Server) stageDeliverySource",
+          "excerpt": "func (s *Server) stageDeliverySource(ctx context.Context, p data.Principal, f domain.DeliveryFile, snap domain.Snapshot, summary domain.DeliverySourceSummary, audit domain.Row) (domain.Row, error) {"
+        }
+      ]
+    },
+    {
+      "id": "archive-import",
+      "path": ".local/backend-build-core-methods-candidate-v1/internal/data/archive.go",
+      "sha256": "1d4e9295bf47f0f2a5d396fe3a152a4bb47a387f26df4865e345847b0404e5dc",
+      "bytes": 27856,
+      "sourceBase": "be",
+      "anchors": [
+        {
+          "line": 27,
+          "needle": "ValidateArchiveGraph",
+          "excerpt": "// ValidateArchiveGraph validates the complete editable graph before staging bytes."
+        }
+      ]
+    },
+    {
+      "id": "caption-renderer",
+      "path": ".local/backend-build-core-methods-candidate-v1/internal/media/caption_layout.go",
+      "sha256": "2df214754f35115a9f8d4387c3ef0830621bc29096b744e56ac74849cd9e7b1a",
+      "bytes": 12218,
+      "sourceBase": "be",
+      "anchors": [
+        {
+          "line": 165,
+          "needle": "func RenderCaptionLayout",
+          "excerpt": "func RenderCaptionLayout(ctx context.Context, text string, start, end int64, style *domain.CaptionStyle, width, height int) (CaptionLayout, error) {"
+        },
+        {
+          "line": 226,
+          "needle": "subtitles=filename=captions.ass",
+          "excerpt": "args := []string{\"-hide_banner\", \"-loglevel\", \"warning\", \"-y\", \"-threads\", \"1\", \"-f\", \"lavfi\", \"-i\", fmt.Sprintf(\"color=c=black@0:s=%dx%d:r=25:d=0.04,format=rgba\", rasterWidth, rasterHeight), \"-vf\", \"subtitles=filename=captions.ass:charenc=UTF-8:fontsdir=fonts:alpha=1\", \"-frames:v\", \"1\", \"-threads\", \"1\", \"-c:v\", \"png\", \"-pix_fmt\", \"rgba\", \"layer.png\"}"
+        }
+      ]
+    },
+    {
+      "id": "design-ui",
+      "path": ".local/frontend-build-narrative-film-candidate-v24/studio/src/editors.tsx",
+      "sha256": "7b2daafe01eed812001d5f3996df261567e698d325cfc1c6bb09bcd5da7f6d7a",
+      "bytes": 60015,
+      "sourceBase": "fe",
+      "anchors": [
+        {
+          "line": 51,
+          "needle": "export async function renderArtboard",
+          "excerpt": "export async function renderArtboard(board: Artboard): Promise<HTMLCanvasElement> {"
+        },
+        {
+          "line": 12,
+          "needle": "artboardTextLayout",
+          "excerpt": "import { artboardTextLayout } from './artboardTextLayout';"
+        },
+        {
+          "line": 164,
+          "needle": "const name =",
+          "excerpt": "if (dirty) await persist(); const result = await toBlob(await renderArtboard(board)); const name = `${safeName(entity.title)}.png`;"
+        }
+      ]
+    },
+    {
+      "id": "text-layout",
+      "path": ".local/frontend-build-narrative-film-candidate-v24/studio/src/artboardTextLayout.ts",
+      "sha256": "b2d880fe448729605b82b2a8deebc1b746092e48c916aab86f34d9a2c8235f4a",
+      "bytes": 2580,
+      "sourceBase": "fe",
+      "anchors": [
+        {
+          "line": 3,
+          "needle": "export function artboardTextLayout",
+          "excerpt": "export function artboardTextLayout(context:CanvasRenderingContext2D,element:ArtboardText){"
+        }
+      ]
+    }
+  ],
+  "docs": [
+    {
+      "id": "main",
+      "path": "../ORAFO-完全重构开发命令.md",
+      "sha256": "72db45f35975fc2fc6149f49fd1d24c1c506accb50d7bf6d260e8440b4050d9c",
+      "bytes": 325408,
+      "anchors": [
+        {
+          "line": 1898,
+          "needle": "13.4",
+          "excerpt": "### 13.4 首批可运行 Skill"
+        },
+        {
+          "line": 2541,
+          "needle": "P03",
+          "excerpt": "| P03 | 商品视觉 | 参考商品、四个候选、局部修改、可编辑文字与导出 | 核心 |"
+        },
+        {
+          "line": 1904,
+          "needle": "商品视觉",
+          "excerpt": "| 商品视觉 | 商品资料、品牌约束、用途 | 核对事实、选构图与光线、保护商品、分离文案层、尺寸适配 | 可编辑视觉、多尺寸输出；包装文字和产品特征逐项检查 |"
+        }
+      ]
+    },
+    {
+      "id": "user-deep",
+      "path": "../docs/design/ORAFO-用户需求与产品版图深设计.md",
+      "sha256": "e920cc077b353dfdc1666ed2ce8740f906ee071b5629af06fe444a67c6029e96",
+      "bytes": 74202,
+      "anchors": [
+        {
+          "line": 37,
+          "needle": "商品",
+          "excerpt": "| E03 同上，MV/电商/游戏分类 | E：MV 区分叙事、视觉与表演方向；商品展示、带货和序列帧等是独立任务入口 | 不证明其中每个生成或导出配置有效 | O：音乐优先、商品优先、引擎规格优先需要不同任务模板 |"
+        }
+      ]
+    },
+    {
+      "id": "canvas-deep",
+      "path": "../docs/design/ORAFO-画布与制作工具深设计.md",
+      "sha256": "ac85e2e0d3b0d57b123f50f723cee4dfa7961886d8aede3f4546e5d9eb98989a",
+      "bytes": 79553,
+      "anchors": [
+        {
+          "line": 121,
+          "needle": "商品",
+          "excerpt": "| 广播 | 一个品牌包用于十个商品 | 广播项清晰可见；共享素材不复制十份逻辑对象 |"
+        }
+      ]
+    },
+    {
+      "id": "harness-deep",
+      "path": "../docs/design/ORAFO-提示词智能体Skill记忆Harness深设计.md",
+      "sha256": "e77d87dd8bcd12815007be8bc2687b259630889e482538b817dc15166407f819",
+      "bytes": 108707,
+      "anchors": [
+        {
+          "line": 71,
+          "needle": "商品",
+          "excerpt": "| 项目事实 | 设定集、商品资料、正史 | 角色身份、产品规格、价格 | 经权限和版本校验的字段引用 |"
+        }
+      ]
+    },
+    {
+      "id": "brand-contract",
+      "path": "docs/brand-kit-contract.md",
+      "sha256": "be32f5acd962c820d9d0ef7d8219e46b6406d7a3670223d7de1245747f1e1bb8",
+      "bytes": 10941,
+      "anchors": [
+        {
+          "line": 7,
+          "needle": "BrandKit",
+          "excerpt": "已读主文4.6–4.10、27.6、PF11.2；产品版图J3的权威产品层/行级检查；画布第10.3和路径A的确定性合成/局部影响；Harness第5.1–5.5的事实权威与范围冲突。品牌事实写BrandKitRevision，Memory只索引，生成候选不自动成为已发布事实。"
+        }
+      ]
+    }
+  ],
+  "reviewedUIDesigns": [
+    {
+      "path": "design/product-visual-ui-20261005-v1/root-review-input-v1.json",
+      "sha256": "1c126de7b0e3d7e3384faad8a8201b579cf948e02cb454275c06d646201c570d",
+      "bytes": 1034
+    },
+    {
+      "path": "design/product-visual-ui-20261005-v1/root-review-direction-v1.json",
+      "sha256": "ae5903f427dd77f480da6a2f72d08dff461a2a9ed7c75f189c354b126b26ee51",
+      "bytes": 1087
+    }
+  ],
+  "limitations": [
+    "Anchored source audit, not exhaustive existing capability certification.",
+    "No provider call, production service change or schema migration.",
+    "Proposed DTOs and route names have no generated or real HTTP wire yet.",
+    "The current frontend PNG renderer is real but does not establish trusted backend composition proof."
+  ]
+}

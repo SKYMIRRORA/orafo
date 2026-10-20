@@ -1,0 +1,10 @@
+Use case: ui-mockup
+Asset type: ORAFO bounded context-record exception-control state board.
+Generate a clear professional dark UI design board, landscape 3:2. Header “ORAFO · 上下文记录” and small amber badge “设计示例”. Six large legible notice cards in a tidy 2-column by 3-row grid, generous space, #101517 charcoal background, #171e22 cards, soft borders, warm white Chinese sans-serif, readable secondary gray, restrained amber/red for problems and mint outlined real actions. This is a control-state board, not a product dashboard. Each card is one mutually exclusive state, with a concise icon, exact title, concise explanation and no more than two buttons. Do not invent additional controls.
+Card 1 amber: title “无法安全缩减”. Body “必需原文已保留；未发出下一步模型请求。” second line “相同输入不会重复压缩。” Actions “查看原任务” and “返回助手”. No retry compression button.
+Card 2 amber: title “原材料已变化”. Body “固定来源或记忆已变化，当前任务不能派发新步骤。” Action “查看原任务”. Caption “新任务需明确创建”. No one-click regeneration.
+Card 3 neutral amber: title “原请求结果待核对”. Body “保留原任务和请求身份，先读取原记录。” Primary “核对原任务”. Small footer “仅查询 · 不重新生成”. Never label this accepted or success.
+Card 4 muted gray with lock: title “原文已遗忘”. Body “无法完整重建，原结果与摘录已清除。” Tiny neutral identity field “记录标识仍保留”. Disabled button “原结果不可读取”, enabled “关闭面板”. No old text or restorative actions.
+Card 5 amber: title “暂时无法读取”. Body “保留原身份与页码，稍后读取同一记录。” Primary “重新读取”. Small footer “仅查询 · 不重新执行工具”. No body excerpt displayed.
+Card 6 muted gray with lock: title “没有当前访问权限”. Body “内容已清空，请确认当前账户与项目权限。” Single neutral outlined button “关闭面板”. Do not show hidden content, source titles, or a new generation CTA.
+Use consistent existing-notice visual language and 44px-equivalent buttons. Avoid green approval ticks, semantic summary cards, model-learning claims, prose about implementation frameworks, terminal styling, or small unreadable paragraphs. Six states must be visually distinguishable through labels as well as icons/color.

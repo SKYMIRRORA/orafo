@@ -1,0 +1,14 @@
+{
+  "image": "refresh-import-controls-v1.original.png",
+  "sha256": "a306f156dfa39b27490a1c282bb8bf8ccbdb9313924bfab6408358fb6d4775f7",
+  "rootActuallyViewed": true,
+  "approved": true,
+  "constraints": [
+    "手机按钮写 查看完整原请求，只看原请求不二次提交",
+    "导入成本/余额来自实际",
+    "所有点击区域至少44px，单状态不混用",
+    "原编辑器与方法内固定稿两边都要能打开完整原文",
+    "窄屏新旧稿上下排列，底栏不遮挡映射项",
+    "保留self-review全部实施修正"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "at": "2026-10-05T12:09:46.440Z",
+  "reviewer": "Root",
+  "actualImageViewed": true,
+  "tool": "built-in imagegen",
+  "image": {
+    "path": "design/product-source-reopen-20261005-v1/font-control-v1.original.png",
+    "sha256": "9f7aefea149cda3d8c159aed561aa1082f5c75981dd7fab23963ce5faa74ef3a"
+  },
+  "decision": "approved-with-corrections",
+  "scope": [
+    "existing font selector fixed font labels",
+    "honest preview loading/error/retry",
+    "preserve existing editor"
+  ],
+  "corrections": [
+    "Mock cup, ORAFO label, English decorations and added navigation are not implementation assets; preserve actual MOSS bytes and current controls.",
+    "Actual canvas is 1080x1080 for this source, not mock1440.",
+    "Reuse original pinned font bytes/SHA loader; keep stored stable font ID and load before preview/export.",
+    "No saved claim unless exact local readback; do not relax image scope or explicit URL checks.",
+    "Error state only on real resource failure and no stale canvas; retry current preview only."
+  ]
+}

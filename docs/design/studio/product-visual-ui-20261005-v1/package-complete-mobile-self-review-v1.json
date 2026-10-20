@@ -1,0 +1,20 @@
+{
+  "reviewer": "/root/story_backend_finish",
+  "kind": "actual-pixel-design-self-review",
+  "imageGeneration": "built-in imagegen; local prompts retained",
+  "candidates": [
+    {"image":"package-complete-mobile-v1.png","status":"REJECTED","reason":"Desktop-sized progress labels and two-column manifest list become too dense when interpreted as a 390px viewport"},
+    {"image":"package-complete-mobile-v2.png","status":"REJECTED","reason":"Generator removed the original rectangular white photo background and invented a cutout onto moss"},
+    {"image":"package-complete-mobile-v3.png","status":"READY_FOR_ROOT_LAYOUT_REVIEW","reason":"Compact mobile steps, stacked manifest rows, full rectangular studio photograph preserved, distinct PNG/source-ZIP actions and complete page footer"}
+  ],
+  "implementationConstraints": [
+    "This is a proposed completed state, not a real package receipt or implemented download route",
+    "Current scope currently has a controlled renderer and candidate-only Activity; package publication and G04 QC remain later work",
+    "Real outputs must use actual PNG bytes at their true aspect ratio, and only a verified source ZIP may enable its download button",
+    "Package name, version, status, dimensions and number of files must come from fixed current records",
+    "Measure actual 390px UI at 15px body/13px helper and minimum44px interactive targets; raster composition alone does not prove CSS accessibility",
+    "Use flat tokens; do not copy the faint gradient introduced by image generation",
+    "No cutout, PSD/AI, invented brand, fake hashes or timestamps"
+  ],
+  "rootApproved": false
+}

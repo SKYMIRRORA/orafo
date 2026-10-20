@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28" role="img" aria-labelledby="title desc" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4">
+  <title id="title">品牌 · 套叠菱形</title>
+  <desc id="desc">2026-10-19。从 web/components/billing-center.tsx 抽出的设计原件。改这一份不会自动改界面。</desc>
+  <path d="m14 2 11 12-11 12L3 14 14 2Z"/>
+  <path d="m14 7 6 7-6 7-6-7 6-7Z"/>
+</svg>

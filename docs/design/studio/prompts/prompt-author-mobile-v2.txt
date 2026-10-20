@@ -1,0 +1,8 @@
+Use case: ui-mockup. Edit this supplied mobile ORAFO Prompt author screenshot, preserving the entire readable single-column form and two footer actions. Fix only these precise review defects:
+- The whole app including header, blank gaps and footer must be FULLY OPAQUE white or very pale gray. Absolutely no transparent pixels, black holes, noise, cyan halos or texture. A crisp flat normal screenshot.
+- Remove the invented character counters “0/500” and “6/200” completely. There are no such limits in the current schema. Do not substitute any other numeric counter.
+- The technical label below “服装” must be exactly “task.outfit”, not task.clothing.
+- “选择已确认参考” must look enabled: white outlined button, dark petrol text and border,44px target, not gray disabled.
+- Error summary still says2missing requiredinputs, source and outfit text preserved, old preview explicitlystale, save doesn't run model.
+- Preserve full text, originalnotfakechecked reference and two reachable footer buttons. Do not remove the required-variable summary links. Do not add more panels.
+Output a clean opaque portrait screenshot, 390×844 equivalent.

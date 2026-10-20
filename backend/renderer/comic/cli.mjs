@@ -1,0 +1,5 @@
+import path from 'node:path';import {fileURLToPath} from 'node:url';import {readProfile,render} from './render.mjs';
+const dir=path.dirname(fileURLToPath(import.meta.url)),abort=new AbortController();for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>abort.abort());
+try{if(process.argv.length===3&&process.argv[2]==='--profile'){const p=readProfile(dir);process.stdout.write(JSON.stringify({schemaVersion:1,rendererVersion:p.rendererVersion,digest:p.digest,baseProfileDigest:p.baseProfileDigest,nodeVersion:p.nodeVersion,browserVersion:p.browserVersion,moduleSHA256:p.moduleSHA256,fonts:p.fonts.map(f=>({id:f.id,sha256:f.sha256}))})+'\n');}
+else if(process.argv.length===2){const chunks=[];let size=0;for await(const c of process.stdin){size+=c.length;if(size>150*1024*1024)throw Error('COMIC_INPUT_TOO_LARGE');chunks.push(c);}const raw=Buffer.concat(chunks);process.stdout.write(JSON.stringify(await render(dir,JSON.parse(raw),raw,abort.signal))+'\n');}else throw Error('COMIC_ARGUMENT_INVALID');}
+catch(e){const code=String(e?.message??'').match(/COMIC_[A-Z_]+/)?.[0]??'COMIC_RENDER_FAILED';process.stderr.write(JSON.stringify({code})+'\n');process.exitCode=1;}

@@ -1,0 +1,134 @@
+{
+  "recordedAt": "2026-09-21T10:43:24.267Z",
+  "owner": "entity_details",
+  "purpose": "Design mockups; fictional source data is not a runtime fixture",
+  "referenceDocumentation": "design/asset-search-contract.md",
+  "records": [
+    {
+      "variant": "desktop",
+      "version": 1,
+      "tool": "built-in image_gen",
+      "source": "C:/Users/qianye/.codex/generated_images/01a0c1c3-5d52-7801-b8d3-59a802cc5962/exec-2bbb1856-c9b8-489c-a793-cedafcc00b6a.png",
+      "image": "design/generated/asset-search-desktop-v1.png",
+      "imageSHA256": "e6e8ed380f027a211e1265ecdbadaec69f3207edb0fa4711953f19291d89752f",
+      "sourceSHA256": "e6e8ed380f027a211e1265ecdbadaec69f3207edb0fa4711953f19291d89752f",
+      "width": 1586,
+      "height": 992,
+      "prompt": "design/prompts/asset-search-desktop-v1.txt",
+      "promptSHA256": "9da5fd4c43b25f3ef2424dc3ccaee6b97dad3baafc1b81d5fa3ab7eb4f51851f",
+      "status": "rejected",
+      "review": "design/asset-search-review.md",
+      "designBasisImages": []
+    },
+    {
+      "variant": "desktop",
+      "version": 2,
+      "tool": "built-in image_gen",
+      "source": "C:/Users/qianye/.codex/generated_images/01a0c1c3-5d52-7801-b8d3-59a802cc5962/exec-0e44a807-cccc-4e67-8649-a0fd37adf3ae.png",
+      "image": "design/generated/asset-search-desktop-v2.png",
+      "imageSHA256": "0f5a3e2a25cc249ab25bb47a0ca713e7db5da2534c820cd489dca6e356c53213",
+      "sourceSHA256": "0f5a3e2a25cc249ab25bb47a0ca713e7db5da2534c820cd489dca6e356c53213",
+      "width": 1586,
+      "height": 992,
+      "prompt": "design/prompts/asset-search-desktop-v2.txt",
+      "promptSHA256": "d6c66bc4d01dc8b77bb765706dd0a36312bb7183235c0828c0094ceed1e247b6",
+      "status": "root-approved",
+      "review": "design/asset-search-review.md",
+      "designBasisImages": [
+        "design/generated/asset-search-desktop-v1.png"
+      ]
+    },
+    {
+      "variant": "mobile",
+      "version": 1,
+      "tool": "built-in image_gen",
+      "source": "C:/Users/qianye/.codex/generated_images/01a0c1c3-5d52-7801-b8d3-59a802cc5962/exec-bbc9f88b-994a-4749-95bd-a6b38f60d4aa.png",
+      "image": "design/generated/asset-search-mobile-v1.png",
+      "imageSHA256": "620a7745c66d435afa97ef976e69c5b68ed6b59bf53b557b6fede61fde84a894",
+      "sourceSHA256": "620a7745c66d435afa97ef976e69c5b68ed6b59bf53b557b6fede61fde84a894",
+      "width": 1476,
+      "height": 1066,
+      "prompt": "design/prompts/asset-search-mobile-v1.txt",
+      "promptSHA256": "7678affda744d33abe900352083c4deccf030bcfe7a932557b857b80220db241",
+      "status": "rejected",
+      "review": "design/asset-search-review.md",
+      "designBasisImages": [
+        "design/generated/asset-search-desktop-v2.png"
+      ]
+    },
+    {
+      "variant": "mobile",
+      "version": 2,
+      "tool": "built-in image_gen",
+      "source": "C:/Users/qianye/.codex/generated_images/01a0c1c3-5d52-7801-b8d3-59a802cc5962/exec-39ccd647-2b29-4999-8c05-60b6aa7fa0ef.png",
+      "image": "design/generated/asset-search-mobile-v2.png",
+      "imageSHA256": "88f2884336827ffc77f85587f658faa81a4c9d46fb2a25ce7136074c1194de85",
+      "sourceSHA256": "88f2884336827ffc77f85587f658faa81a4c9d46fb2a25ce7136074c1194de85",
+      "width": 1476,
+      "height": 1066,
+      "prompt": "design/prompts/asset-search-mobile-v2.txt",
+      "promptSHA256": "37e0a9e8b4a821845f17c1c32b0aabd2da34c1e76b2c6f81b1863893e5d2fec1",
+      "status": "root-approved",
+      "review": "design/asset-search-review.md",
+      "designBasisImages": [
+        "design/generated/asset-search-mobile-v1.png"
+      ]
+    },
+    {
+      "variant": "states",
+      "version": 1,
+      "tool": "built-in image_gen",
+      "source": "C:/Users/qianye/.codex/generated_images/01a0c1c3-5d52-7801-b8d3-59a802cc5962/exec-34c5035b-5347-4f56-bbac-265cf819176a.png",
+      "image": "design/generated/asset-search-states-v1.png",
+      "imageSHA256": "eeb6115099a6f40096e1621a4197d1617e707318efcd227c9b4ea8754fcc8776",
+      "sourceSHA256": "eeb6115099a6f40096e1621a4197d1617e707318efcd227c9b4ea8754fcc8776",
+      "width": 1448,
+      "height": 1086,
+      "prompt": "design/prompts/asset-search-states-v1.txt",
+      "promptSHA256": "3ceb1f94cb969e49671a056f55e61f4df244f06213a23bb0dcd63d4c4e84cc93",
+      "status": "rejected",
+      "review": "design/asset-search-review.md",
+      "designBasisImages": [
+        "design/generated/asset-search-desktop-v2.png"
+      ]
+    },
+    {
+      "variant": "states",
+      "version": 2,
+      "tool": "built-in image_gen",
+      "source": "C:/Users/qianye/.codex/generated_images/01a0c1c3-5d52-7801-b8d3-59a802cc5962/exec-c527d2e9-c3dc-4d5b-adf8-f53eafa417d4.png",
+      "image": "design/generated/asset-search-states-v2.png",
+      "imageSHA256": "7568e532ee0814a019c4bc3d37f5f65c72ddc2290970f6578c2c78e975f6ac1c",
+      "sourceSHA256": "7568e532ee0814a019c4bc3d37f5f65c72ddc2290970f6578c2c78e975f6ac1c",
+      "width": 1448,
+      "height": 1086,
+      "prompt": "design/prompts/asset-search-states-v2.txt",
+      "promptSHA256": "bc68b701c6f70e2ac94bb9c10146e7cafce32f22f803d8a87e09d4701b994ca4",
+      "status": "root-approved",
+      "review": "design/asset-search-review.md",
+      "designBasisImages": [
+        "design/generated/asset-search-states-v1.png"
+      ]
+    },
+    {
+      "variant": "mobile-states",
+      "version": 1,
+      "tool": "built-in image_gen",
+      "source": "C:/Users/qianye/.codex/generated_images/01a0c1c3-5d52-7801-b8d3-59a802cc5962/exec-30f96e3e-4e5e-490f-a674-9da45ac51dce.png",
+      "image": "design/generated/asset-search-mobile-states-v1.png",
+      "imageSHA256": "e208b1402842fe8fda6cbf85d5aaad4068d843bb7817722aea3c935779d5ad47",
+      "sourceSHA256": "e208b1402842fe8fda6cbf85d5aaad4068d843bb7817722aea3c935779d5ad47",
+      "width": 1704,
+      "height": 923,
+      "prompt": "design/prompts/asset-search-mobile-states-v1.txt",
+      "promptSHA256": "47df2f7fd6063a7955a0b9cf8d485537842b50b019d7bf2a986fed4a3672587c",
+      "status": "root-approved",
+      "review": "design/asset-search-review.md",
+      "designBasisImages": [
+        "design/generated/asset-search-mobile-v2.png",
+        "design/generated/asset-search-states-v2.png"
+      ]
+    }
+  ],
+  "note": "designBasisImages records the reviewed visual basis; exact tool arguments were not exported as a separate raw log."
+}

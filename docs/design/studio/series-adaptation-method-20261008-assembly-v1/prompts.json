@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "tool": "built-in image_gen",
+  "date": "2026-10-08",
+  "prompts": [
+    {
+      "version": 1,
+      "prompt": "Use case: ui-mockup. Generate a professional high fidelity UI design board for the ORAFO Chinese creative editing product, continuing the attached reference's dark charcoal, restrained cyan/mint, fine divider lines and clear Chinese typography. Reference is style only, not edit target. Product principle: paid per-sentence speech has already been adopted and manually timed; this screen creates and reviews a deterministic local assembled audio track, then explicitly selects it for the video.\nCanvas: one clean 1440x1000 desktop screen plus a 390px narrow mobile panel on the right; all text and controls legible. Desktop main header \"完整音轨\" and small scope label \"英文竖版 · 4 秒\". Left 65% shows chronological source list with two sentence rows: \"01 · The rain has stopped.\" showing 0.000–1.120 seconds and original sentence playback button, then visible 200 ms pause, then \"02 · Let's open the shop.\" showing 1.320–3.560 seconds and sentence playback button. Each row has adopted / timing checked indicators. Below explicit checkbox \"在尾部保留静音，使音轨与本版时长一致\", small summary original sound / pauses / tail durations, followed by primary action \"核对本地拼接\". Right desktop panel titled \"已保存的完整候选\" with accessible audio player actual waveform, play/pause, 0:00 / 0:04, download-original control, candidacy label \"尚未用于视频\", and a single confirmation checkbox \"我已完整试听并确认停顿与字幕时点\". Footer primary \"核对用于本版视频\"; disabled until the checkbox is checked. Bottom small recovery example band: amber \"保存结果待核对\" with button \"核对原任务\" and accompanying copy \"原输入已保留\"; no regenerate button. Mobile design uses same order, one column, 44px minimum controls, clearly grouped sections, no data tables squeezed across screen.\nText is verbatim where specified. Use precise plausible data as schematic sample, not a fake completed production claim. Do not add unrelated widgets, gradients, rounded floating cards everywhere, fake timestamps, duplicated primary actions, AI robots, developer hashes, marketing text or generic dashboard charts. Professional editorial workspace, restrained spacing and strong hierarchy."
+    },
+    {
+      "version": 2,
+      "prompt": "Edit the supplied ORAFO UI design board only: replace the desktop candidate filename '英文竖版_完整音轨_20240414.wav' with exact text '本版逐句拼接.wav', removing every date from the audio filename. Keep the desktop and mobile layout, all existing controls, color, spacing, original-sentence rows, numeric time ranges, checkboxes, pending-result band, and disabled video button unchanged. This is a professional schematic design, not production evidence. Do not add any new elements."
+    }
+  ]
+}

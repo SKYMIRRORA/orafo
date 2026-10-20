@@ -1,0 +1,27 @@
+{
+  "status": "SELF_REVIEWED_AWAITING_ROOT",
+  "generator": "built-in image_gen",
+  "images": [
+    {
+      "path": "received-recovery-desktop-v1.png",
+      "sha256": "b8205557210c576c2b12a581450f6163ff36eb2794c04988fc66d58179e34d54",
+      "promptSHA256": "b3869a43b86acfccdab469440a1d40d7c524a887310b6ce075a9c86e39ac1147"
+    },
+    {
+      "path": "received-recovery-desktop-v2.png",
+      "sha256": "6c7d89e585b746f24ab3cf0415bbf7b42451bcec5de692b616424450479773c8",
+      "promptSHA256": "4cb3ccf44ba96723592bd225747c51568fc3e06066befe3f5f4db840d87e83b7"
+    }
+  ],
+  "chosen": "received-recovery-desktop-v2.png",
+  "v1Rejected": "Known-state buttons enabled despite unchecked confirmations; corrected in generated v2.",
+  "inspection": "Actually viewed both generated outputs. v2 keeps unknown read-only recovery and known original-local-save continuation distinct; both enabled known controls have visibly checked confirmation. Desktop/mobile spacing and control hierarchy match existing reviewed styles.",
+  "copyCorrection": "v2 unknown badge contains one generated Chinese glyph error. Code must use exact 原回执暂不可读取; no image text is used as production asset.",
+  "implementationBoundaries": [
+    "Fresh GET must prove received for identity/package local operation only, same exact persisted request and original ID.",
+    "No retry of unknown provider or unknown/404/503 request; query only.",
+    "Do not auto-check confirmation or auto-continue. Clear checkbox when action identity or request changes.",
+    "Initial 16 images personally viewed in this continuation; their authoring controls apply only before admission, frozen plan is readonly after admission.",
+    "Derived-image reuse offers reviewed package entries only; direction baseline lacks six checks and is not eligible."
+  ]
+}

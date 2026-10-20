@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "image": "identity-review-desktop-v1.png",
+  "generator": "built-in image_gen",
+  "reviewer": "root",
+  "status": "DESKTOP_IDENTITY_DIRECTION_APPROVED_WITH_IMPLEMENTATION_CONSTRAINTS",
+  "actualVisualReview": true,
+  "accepted": [
+    "Readable source, editable identity and reference hierarchy",
+    "Knowledge states explicit; clothing and props separated from stable identity",
+    "Human review unchecked and primary continuation disabled",
+    "Quiet current-stage navigation and restrained production-tool styling"
+  ],
+  "implementationConstraints": [
+    "Generated example portraits and descriptions are design placeholders only; render actual project sources",
+    "Avoid duplicate reference rendering on narrower desktop: left source thumbnail may collapse while right remains usable",
+    "Unknown detail notes derive only from actual input and accepted data, never invent an unseen trait",
+    "Use actual source nature and source version labels; no automatic provenance claims",
+    "Draft-save availability and durable confirmation must follow the final backend contract",
+    "Measure AA text contrast and 44px targets in actual light/dark and mobile browser"
+  ],
+  "remainingDesign": [
+    "Input/empty/missing-reference and recovery states",
+    "Direction selection",
+    "View plan, processing and targeted redo",
+    "Per-view consistency review",
+    "Version registration, reusable sources and downloadable package",
+    "Mobile layouts"
+  ],
+  "featureImplemented": false
+}

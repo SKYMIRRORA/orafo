@@ -1,0 +1,15 @@
+{
+  "kind": "self-review",
+  "image": "design\\reference-video-method-ui-20261005-v1\\segments-mobile-v1.png",
+  "sha256": "034d0de9d86c065d84db48d7ab26c64ea0d7a932dd01a37739ac53cd851f9143",
+  "layoutAcceptedForRootReview": true,
+  "implementationCorrections": [
+    "调整原因是必填，按真实 DTO 上限，不照抄选填/200",
+    "Timeline末段8秒必须严格为4秒段两倍，此图比例仍偏短",
+    "使用已批准桌面拆分控件，不把从此处播放当拆分",
+    "390px四步可横向滚动/短标签，实际15/13px+44px触区，不能整图缩字",
+    "实际视频contain与请求/实际PTS来自固定结果；未保存不显示新帧",
+    "确认默认未勾，核对重新取帧默认disabled；键盘与页脚不得遮末项"
+  ],
+  "rootApprovalPending": true
+}

@@ -1,0 +1,8 @@
+{
+  "imageSHA256":"09bb0c6aadd7fae737602e92c54353bca2081c979940d7327fd3fff654943013",
+  "reviewer":"interview_finish",
+  "decision":"layout suitable for Root visual review, not approval of literal generated text or sample media",
+  "strengths":["Consistent dark professional studio, compact readable left navigation and workflow stages","Source transcript table retains exact original intervals with contextual inspector","Chapter list, per-sentence editable retention decisions, reason field and separate excerpt choice are visibly distinct","Independent context checkbox stays unchecked; saved author draft and model suggestion remain separate"],
+  "requiredImplementationCorrections":["Image B second source interval mistakenly shows 00:00–00:04; actual DTO is 00:02–00:04. Never copy sample times.","Use DTO original speaker identities and saved author corrections, never automatic ASR pass or invented speaker count.","Waveform is image mock decoration only. Product uses real fetched/verified waveform and complete physical audio bytes.","Chapter time display must use actual retained source intervals and derived programme duration, never imply a contiguous six-second source span when there is a cut.","Excerpt context is required by actual schema; remove generated optional label.","All actual review acknowledgements start unchecked and cannot be set by playback start alone.","Full source and author-edit UI still requires Root actual review before implementation."],
+  "completeMethod":false
+}

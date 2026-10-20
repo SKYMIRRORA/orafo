@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" role="img" aria-labelledby="title desc" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+  <title id="title">项目启动</title>
+  <desc id="desc">2026-10-19。从 web/components/billing-marks.tsx TopupMark start 抽出的设计原件。改这一份不会自动改界面。</desc>
+  <path d="m4 15 24-10-9.6 23-4.3-10.2L4 15Z"/>
+  <path d="m14.1 17.8 7.6-7.6" opacity=".6"/>
+  <path d="M5 23v5m-2.5-2.5h5" stroke-width="1.2"/>
+</svg>

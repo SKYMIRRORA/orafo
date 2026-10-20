@@ -1,0 +1,2 @@
+.model-brand-mark { display: block; width: 16px; height: 16px; object-fit: contain; }
+.model-brand-mark.is-knockout { mix-blend-mode: screen; }

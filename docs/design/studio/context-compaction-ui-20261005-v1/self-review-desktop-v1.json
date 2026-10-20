@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "asset": "mock-desktop-v1/original.png",
+  "sha256": "0687b371c3845aef6af0e9893768d483b8957c1c6fda5d215515ed1dc8b2798d",
+  "status": "revise",
+  "reviewer": "story_design_review",
+  "findings": [
+    "原结果区添加了实际 wire 不存在的 normalizedQuery/results/meta.source 等字段，必须替换为真实原文片段。",
+    "任务文本框 21/2000 上限无实现依据，移除。",
+    "移除未要求的全局搜索/通知控件，并标明两栏为不同任务状态。"
+  ],
+  "passed": [
+    "层级、暗色对比、原文保留与 before/after 数字清楚。",
+    "默认关闭的 opt-in 与创建后固定可辨。",
+    "分页与只读动作清楚。"
+  ],
+  "rootApproval": false
+}

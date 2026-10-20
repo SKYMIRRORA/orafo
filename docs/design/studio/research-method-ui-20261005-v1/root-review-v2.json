@@ -1,0 +1,18 @@
+{
+  "reviewer": "Root",
+  "actuallyViewed": true,
+  "images": ["input-mobile-v2.original.png", "source-dialogs-v1.original.png", "evidence-desktop-v1.original.png", "input-review-recovery-v2.original.png"],
+  "hashes": "Exact image hashes are recorded in each matching self-review.json; those originals are immutable.",
+  "approval": "Layouts and controls may enter implementation with the following corrections.",
+  "requirements": [
+    "Mobile save-local-draft control at least 44px; reserve scrolling clearance for footer.",
+    "Source dialog editable field is 资料标签, never original file name.",
+    "100% transferred but not verified is neutral pending state, not a whole-row red error; original-reader disabled until verified.",
+    "Selected character ranges and highlights use exact Unicode scalar offsets, never illustrative 48–92.",
+    "Evidence list distinguishes proposed support/conflict from authenticated author review.",
+    "Dirty edits must stop showing the prior saved review as current.",
+    "Preview byte counts exact, no approximate prefix; display all actual manifest budget limits.",
+    "Local persistence failure retains input; submitted unknown state queries only original request.",
+    "Under 1200px stack or use a drawer so the three-column source comparison remains fully readable."
+  ]
+}

@@ -1,0 +1,10 @@
+{
+ "reviewer":"root",
+ "actualVisualReview":true,
+ "image":"initial-plan-desktop-v2.png",
+ "sha256":"83a615e44080cfdaff82b7ebbff7f38774ee411f39f72b64631110a76c0457cf",
+ "status":"APPROVED_FOR_IMPLEMENTATION_AGAINST_ACTUAL_CONTRACT",
+ "findings":["Complete direction, slot, redo and budget scope is visible before initial admission", "No generated results are claimed before generation", "Human scope confirmation begins unchecked", "Concurrency limits are separate from total budget"],
+ "implementationConstraints":["Render actual source thumbnail only when a readable source asset exists", "No visual placeholder is represented as a generated or selected asset", "Disable increment/decrement controls at actual boundaries", "Unknown submission retains the exact initial scope and original identity", "Optional identity-draft output budget is charged only when explicitly enabled"],
+ "featureImplemented":false
+}

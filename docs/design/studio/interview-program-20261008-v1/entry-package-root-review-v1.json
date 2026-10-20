@@ -1,0 +1,9 @@
+{
+  "image": "entry-package-v1.png",
+  "sha256": "1f9e4eea32faee26d26dcbd9862c75fd59cab8f12ec8e98baac3f6d7a13ea917",
+  "reviewer": "/root",
+  "actualImageViewed": true,
+  "layoutAccepted": true,
+  "implementationConstraints": ["删除PSD、CSV及虚构版本、预算、时长建议", "使用Canvas源JSON、原工程ZIP及原话映射JSON", "封面独立审核不能放在声音核对列", "所有完成状态只能来自原回执和实际文件", "手机原句表格添加左右滑动提示"],
+  "source": "Root collaboration message 2026-10-08; technical UI approval only"
+}

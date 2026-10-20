@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "Root",
+  "source": "Direct parent-agent message received 2026-10-04",
+  "previousReview": {
+    "path": "root-visual-review-v2.json",
+    "sha256": "b555343cf48ac1ca834edf23629340af136be6c7f32d7d8418de271acbcab5b8"
+  },
+  "quote": "Root 已实际看过两张状态板原图，批准 mock-states-recovery-v1 与 mock-states-making-v2。约束：同步已确认记录只能读服务端并本地持久，不能重放业务 POST；已受理只能用于 known accepted，真正未知必须写结果待核对。请追加 review-v3/handoff-v2 最终封件，不改旧封件。所有主图/状态图批准为下一批视觉基线，实际布局时间比例和真实能力仍须实现验收。请继续独立只读检查最终 v6 release-source-bridge 和 exact nginx dist/static pins，向 Root 报告，不运行业务。",
+  "decision": "ALL_NINE_SELECTED_IMAGES_APPROVED_AS_NEXT_BATCH_VISUAL_BASELINE",
+  "approvedImages": [
+    "desktop-v2",
+    "direction-risk-v2",
+    "mobile-core-v1",
+    "voice-v3",
+    "animatic-v3",
+    "local-redo-v2",
+    "delivery-v1",
+    "states-making-v2",
+    "states-recovery-v1"
+  ],
+  "implementationAuthorized": false,
+  "actualBrowserAcceptance": false,
+  "wholeProductComplete": false,
+  "constraints": [
+    "Synchronization of an accepted record performs read-only server lookup and local persistence; no business POST replay",
+    "Known accepted label requires an accepted receipt; unresolved admission/outcome is labeled result awaiting verification",
+    "True layout, timeline geometry, supported capabilities and interaction must be verified during implementation",
+    "Product implementation scope still waits for current story formal parent and explicit Root delegation"
+  ]
+}

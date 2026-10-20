@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "implementing agent; not Root approval",
+  "status": "READY_FOR_ROOT_IMAGE_REVIEW",
+  "images": [
+    "desktop-source-v4.png",
+    "desktop-voice-v2.png",
+    "desktop-alignment-v2.png",
+    "desktop-mix-package-v3.png",
+    "mobile-main-v2.png",
+    "recovery-states-v1.png",
+    "local-controls-v1.png",
+    "constraints-states-v1.png"
+  ],
+  "issuesCorrected": [
+    "Source cross-type total removed; individual synthesis/alignment/local limits only",
+    "Current adopted and audition candidate visually distinct; adoption is explicit",
+    "Unknown only GET inspection, known failure local redo, accepted storage failure remains accepted",
+    "SRT carries text/time only; style saved separately and stated visibly",
+    "Unrendered mix playback and unchecked listening disabled; actual measurements blank",
+    "Completion card marked separate state, never coexists as current partial and complete",
+    "Mobile dark/light and full-width stage menu; no tiny five-stage text or automatic checkbox adoption"
+  ],
+  "implementationConditions": [
+    "No raster sample waveform, duration, name or text becomes product data. All measurements/media from actual source.",
+    "Small generated illustrative text differences do not define DTO or limits. Body >=13px and buttons >=44px verified in browser at390/1280 later.",
+    "Local-controls unchecked confirmation buttons must be disabled until the stated human checkbox is true, even if generated sample mint appearance implies enabled.",
+    "Voice audition button plays only an existing actual audio source fixed to that voice version. If no actual preview exists, disable with explanation; no hidden synthesis/provider call. Explicit sentence generation is stage03 and counts its own budget.",
+    "Source alternate media strip and result completion inset are separate design states; actual page renders only current state.",
+    "Constraints-board decorative slogan is not product copy. Stage/header words use approved five groups.",
+    "All guard details use real receipts/current permission/configuration; neither empty projection nor network error implies failed."
+  ],
+  "scope": "Only image design plus separately sealed history race fix. No new narration UI or provider/runtime calls."
+}

@@ -1,0 +1,12 @@
+[
+  "internal/domain/asset_collections_management.go",
+  "internal/data/asset_collections_management.go",
+  "internal/data/asset_collections_management_test.go",
+  "internal/data/commands.go",
+  "internal/data/collections.go",
+  "internal/httpapi/asset_collections_management.go",
+  "internal/httpapi/asset_collections_management_test.go",
+  "internal/httpapi/asset_collections_management_openapi.go",
+  "internal/httpapi/collections.go",
+  "internal/httpapi/collections_openapi.go"
+]

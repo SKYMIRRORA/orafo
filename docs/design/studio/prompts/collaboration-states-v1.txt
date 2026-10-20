@@ -1,0 +1,10 @@
+Use case: ui-mockup
+Asset type: Chinese ORAFO collaborative editor control state sheet. 1600x1100 composition. This is a UI concept sheet.
+Style: precise professional desktop control catalogue, quiet off-white canvas, white panels, near black headings, muted gray supporting copy, petrol teal #21645e primary, amber warnings, subtle red for ownership revocation. Flat thin gray border, 6px radii, real readable Chinese, no gradients, no artwork behind panels. Strict aligned 3-column grid, two rows with equal cells and ample whitespace; above each cell a small muted state name. Each cell is ONE complete interaction state, not chopped fragments.
+Cell1 label '持有人 · 有人申请': heading '周然希望接管主时间线'; body '对方已发送接管申请。让出前请先保存本机修改。'; gray meta '申请人：周然'; secondary button '暂不让出', primary '让出编辑'. Show no immediate destructive automatic takeover.
+Cell2 label '申请人 · 等待回应': lock card heading '接管申请已送达'; body '林岚仍在编辑主时间线。你可以继续播放预览。'; quiet disabled button '等待对方让出'; text button '撤回申请'.
+Cell3 label '申请人 · 已让出': green-tinted card heading '对方已让出编辑'; body '领取编辑权后继续制作。'; primary '开始编辑'. It must not yet claim ownership.
+Cell4 label '所有者 · 强制接管': heading '接管主时间线'; warning '当前由林岚编辑。接管后，对方未提交的修改将无法直接写入。'; textarea labeled '接管原因（必填）', field contains '需要完成本次交付'; secondary '取消', amber action '确认接管'. This is owner-specific visible permission only, not normal editor.
+Cell5 label '断线 · 编辑权待核验': warning heading '连接中断，编辑权待核验'; body '本机输入已保留。重新连接并核验后才能提交。'; disabled save button '等待连接'; button '重新连接'. Never imply draft was saved to server.
+Cell6 label '过期或被接管': warning heading '编辑权已变更'; body '林岚正在编辑主时间线。你的本机输入仍保留，请核验新版本后继续。'; buttons '查看最新版本' and '申请接管'. Do not promise automatic merge or overwrite.
+Top title '协作现场 / 编辑占用与接管' and smaller subtitle '控件状态设计 · 示例姓名'. Content has at least 14px-looking body, not dense. Distinct states with no fake countdown percentages, no API terms, no cryptographic token IDs, no arbitrary saves. Ensure all texts fit.

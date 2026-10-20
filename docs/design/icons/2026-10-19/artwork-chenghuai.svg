@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="140" viewBox="0 0 240 140" role="img" aria-labelledby="title desc" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title id="title">澄怀 · 场景</title>
+  <desc id="desc">2026-10-19。从 web/components/billing-marks.tsx TierArtwork chenghuai 抽出的设计原件。改这一份不会自动改界面。</desc>
+  <defs>
+      <linearGradient id="light" x1="52" y1="20" x2="184" y2="119" gradientUnits="userSpaceOnUse"><stop stop-color="#c5e8e2"/><stop offset="1" stop-color="#518c83"/></linearGradient>
+      <linearGradient id="shade" x1="120" y1="28" x2="120" y2="126" gradientUnits="userSpaceOnUse"><stop stop-color="#c5e8e2" stop-opacity=".32"/><stop offset="1" stop-color="#518c83" stop-opacity=".015"/></linearGradient>
+      <radialGradient id="haze"><stop stop-color="#c5e8e2" stop-opacity=".1"/><stop offset="1" stop-color="#c5e8e2" stop-opacity="0"/></radialGradient>
+    </defs>
+    <ellipse cx="120" cy="78" rx="100" ry="62" fill="url(#haze)"/>
+    <g stroke="#c5e8e2" stroke-width=".7">
+      <ellipse cx="120" cy="106" rx="91" ry="21" opacity=".09"/>
+      <ellipse cx="120" cy="105" rx="69" ry="15.5" opacity=".17"/>
+      <ellipse cx="120" cy="104" rx="45" ry="10" opacity=".35"/>
+      <path d="M99 102c0-3.4 9.4-6.1 21-6.1s21 2.7 21 6.1-9.4 6.1-21 6.1" opacity=".75"/>
+    </g>
+    <path d="M120 22c-9.6 16.5-23 28-23 40.5a23 23 0 1 0 46 0c0-12.5-13.4-24-23-40.5Z" fill="url(#shade)" stroke="url(#light)" stroke-width="1.35"/>
+    <path d="M120 32c-7.2 12.5-16.5 22-16.5 31a16.4 16.4 0 0 0 7 13.5" stroke="#c5e8e2" stroke-width=".75" opacity=".36"/>
+    <path d="M118 92v8m4-7v5" stroke="#c5e8e2" stroke-width=".75" opacity=".5"/>
+    <circle cx="120" cy="15" r="1.5" fill="#c5e8e2" opacity=".8"/>
+    <path d="M37 89h11m-5.5-5.5v11M189 68h7m-3.5-3.5v7" stroke="#c5e8e2" stroke-width=".65" opacity=".38"/>
+    <circle cx="174" cy="38" r="1" fill="#c5e8e2" opacity=".4"/>
+</svg>

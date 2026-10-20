@@ -1,0 +1,15 @@
+{
+  "image": "input-mobile-v1.png",
+  "sha256": "86f3c4f1a4cb52d1f281332d8d9189434ded347c313acfe0c86f5799e4131b26",
+  "reviewer": "Root",
+  "actualViewed": true,
+  "decision": "approved_with_implementation_conditions",
+  "conditions": [
+    "实际390px正文15/辅助13/44px触区，不缩放整图",
+    "第一步当前，未做步骤不是通过",
+    "未probe只preview，不显示已核对",
+    "开始/结束禁用说明可见",
+    "声音节奏后续ASR仅实际有音轨，人工观察不冒称AI语义",
+    "90秒只读单次上限，不填假预算"
+  ]
+}

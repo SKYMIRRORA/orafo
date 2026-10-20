@@ -1,0 +1,1 @@
+Use case: text-localization. Make one tiny edit to the supplied read-only ORAFO decision book. Right panel beneath the receipt summary table: the button with clipboard icon must have only the two large Chinese characters “复制”, centered, no other characters. Preserve every other element and every other word unchanged.

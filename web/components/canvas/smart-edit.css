@@ -1,0 +1,11 @@
+.smart-edit { display: flex; flex-direction: column; gap: 14px; }
+.smart-edit > p, .smart-edit-batch p, .smart-edit-modes small { color: #a3a3a3; font-size: 13px; line-height: 1.6; }
+.smart-edit-modes { display: grid; gap: 8px; }
+.smart-edit-modes button { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 64px; padding: 12px 14px; border: 1px solid #ffffff14; border-radius: 12px; background: #1c1c1c; color: #f2f2f2; text-align: left; }
+.smart-edit-modes strong { font-size: 15px; font-weight: 550; }
+.smart-edit-batch { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.smart-edit-batch .primary-button { flex: none; min-height: 44px; }
+@media (max-width: 720px) {
+  .smart-edit-batch { align-items: stretch; flex-direction: column; }
+  .smart-edit-modes button { min-height: 44px; }
+}

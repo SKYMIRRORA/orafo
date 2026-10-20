@@ -1,0 +1,1 @@
+Use case: text-localization. Preserve this supplied six-panel control/state board exactly, and only change the small introductory sentence after "01 选择已有目标" to "选择新候选的保存位置，已有内容保持。" Existing objects are OUTPUT destinations only; no copy must imply reading existing target content as input. Do not change any other labels or controls.

@@ -1,0 +1,14 @@
+{
+  "scenario": "one shot known failed",
+  "requiredEvidence": [
+    "same upstream accepted revision",
+    "one explicit new item generation",
+    "other shot and U2 unchanged",
+    "late old reply cannot overwrite"
+  ],
+  "forbidden": [
+    "redo external unknown",
+    "full outline reapply over human edits"
+  ],
+  "runtimeExecuted": false
+}

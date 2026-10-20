@@ -1,0 +1,12 @@
+Edit the attached actual 320×740 pixel ORAFO mobile screenshot into a new read-only "使用与替换影响" scrolled list design. One single narrow320×740 CSS viewport, preserve EXACT2.3125 height-to-width aspect ratio and existing bottomnav height. Upscale uniformly if desired. No second viewport, no phone bezel, no title outside, no surrounding poster. The app page is scrolled, so the top workspace header is offscreen exactly like reference. This is crucial: do NOT squeeze in a new desktop header or long top summary. Existing ORAFO white cards, gray background, navy text and teal action color. Keep16px body,14px secondary text atCSSscale, all text wraps with no horizontal overflow. AtCSSscale every actionable row/button is at least48px high.
+
+At very top inside16px sidepadding a48px back row "返回素材详情", then smaller22px title "使用与替换影响". A collapsed white currentproject row "夏日发布" with small "当前原件" pill and nextline "主方案 · 本页 4 个位置与依赖". This row can be80px high.
+Next expanded white card "门店短片", purple noninteractive label on ownline "同字节独立原件". Smaller secondline "Asset b713…". A brief14px two-line explanation "字节相同，原件身份独立。" / "不会随当前原件自动更新。".
+Branchheader "竖屏版".
+Three actual location rows, each at least64CSSpx, at least14px subtitle, thin separator:
+"镜头 03 · 画布展示" / "当前采用 · Take v1" rightchevron;
+"包装近景 · 片段 01" / "固定引用 · Take v1" rightchevron;
+"封面 · 产品图层" / "固定引用 · 图层 03" rightchevron.
+Then fullwidth48px outlined button "查看此原件身份".
+The coverage block "品牌来源、字幕、历史等未扫描" is BELOW THE FOLD; if no room, do not cram it into viewport. Show a subtle scrollbar and cut at natural scroll boundary just ABOVE separate bottomnav. No essentialbutton undernav. Preserve bottomnavicons/work台 projects asset active etc exactlylike reference.
+There is no fake video, no direct replace, no checkbox or batchwrite. Correct exact Chinese and calm usable layout. Do not invent extra total counts. Mainpurpose: clearly readable exact vs independent original in a real narrow viewport with large touch targets.

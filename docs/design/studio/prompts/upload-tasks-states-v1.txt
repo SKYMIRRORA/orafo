@@ -1,0 +1,9 @@
+Use case: ui-mockup. Create a high fidelity ORAFO upload recovery design state board, 1536x1024 landscape, six clearly separated white interface cards in a 3 columns by 2 rows grid on pale gray-green background. This is a UI state reference board, not one live application screen. Title "ORAFO / 上传恢复与校验状态", small subtitle "原件完整，才进入制作". Match existing reference teal/navy/white thin-border 8px-radius style. Use beautiful, readable Simplified Chinese with consistent typography. Each card includes a tiny generic media icon, real filename, status, a plain explanation and only truthful actions.
+Card A title "网络中断": file 海岸长镜头.mp4, "已确认 64 / 160 MiB", paused progress 40%, message "连接恢复后继续上传，已确认部分保留。", disabled teal "继续上传", secondary "取消上传".
+Card B title "刷新后继续": file 采访原声.wav, amber label "等待原文件", "已保留 96 / 180 MiB", message "请重新选择同一原文件。校验一致后，从已确认位置继续。", primary "选择原文件继续", secondary "取消上传".
+Card C title "选择了不同文件": red outline file 产品正面-修改版.png, message "文件内容与本次上传不一致，已保留部分未改变。", primary "重新选择原文件", no override/force option.
+Card D title "完成结果待核验": file 海岸长镜头.mp4, all160MiB transferred, amber message "没有收到完成回执。先查询这次上传结果。", primary "核验本次上传", small text "不会创建另一份上传任务。"; no arbitrary percentage, no success check.
+Card E title "媒体检查失败": file 损坏视频.mp4, red status "无法读取媒体", message "传输已完成，但文件内容无法解码。未登记可用素材。", primary "选择另一文件", secondary "查看原因"; do not show playback or thumbnail.
+Card F title "上传已取消": file 采访原声.wav, gray status "已取消", message "已停止接收新分片。临时内容将清理，原有素材不受影响。", primary "选择文件", no undo or resume canceled session.
+A slim footer below cards: two small honest notices with no extra invented action. "空间不足：请减少待上传内容，或联系工作室所有者调整额度。" and "访问权限已变更：已停止上传。本机文件不会自动提交给其他账户。"
+Avoid oversized marketing visuals, fake waveforms, fake online members, unsupported cloud drives, data-specific UUIDs, hash walls, meaningless spinners, duplicate conflicting status. Every action has a spacious 44px hit target.

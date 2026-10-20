@@ -1,0 +1,227 @@
+import { api, OrafoApiError } from "./http";
+
+export const MESSAGE_KINDS = ["model_update", "model_retire", "discount", "campaign", "notice"] as const;
+export type MessageKind = (typeof MESSAGE_KINDS)[number];
+export const MESSAGE_ACTIONS = ["none", "membership", "home", "projects", "skills", "knowledge", "explore", "director", "console"] as const;
+export type MessageAction = (typeof MESSAGE_ACTIONS)[number];
+
+export const messageKindLabel: Record<MessageKind, string> = {
+  model_update: "上新",
+  model_retire: "下架",
+  discount: "折扣",
+  campaign: "活动",
+  notice: "公告",
+};
+
+export const messageActionLabel: Record<MessageAction, string> = {
+  none: "不跳转",
+  membership: "查看会员与积分",
+  home: "回到首页",
+  projects: "打开项目",
+  skills: "打开技能",
+  knowledge: "打开知识库",
+  explore: "打开灵感广场",
+  director: "打开导演台",
+  console: "打开参数台",
+};
+
+export type InboxMessage = {
+  id: string;
+  kind: MessageKind;
+  title: string;
+  summary: string;
+  body: string;
+  modelId: string;
+  action: MessageAction;
+  pinned: boolean;
+  startsAt?: string;
+  endsAt?: string;
+  publishedAt: string;
+  read: boolean;
+  revision: number;
+};
+
+export type ManagedMessage = InboxMessage & {
+  status: "draft" | "published" | "archived";
+  readCount: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type MessageDraft = {
+  kind: MessageKind;
+  title: string;
+  summary: string;
+  body: string;
+  modelId: string;
+  action: MessageAction;
+  pinned: boolean;
+  startsAt: string;
+  endsAt: string;
+  publish: boolean;
+};
+
+export type MessageFilter = "all" | "unread" | MessageKind;
+
+const kindSet = new Set<string>(MESSAGE_KINDS);
+const actionSet = new Set<string>(MESSAGE_ACTIONS);
+
+function text(value: unknown) {
+  return typeof value === "string" ? value : "";
+}
+
+function clock(value: unknown) {
+  return typeof value === "string" && !Number.isNaN(Date.parse(value)) ? value : "";
+}
+
+export function readInboxMessage(value: unknown): InboxMessage | null {
+  if (!value || typeof value !== "object") return null;
+  const row = value as Record<string, unknown>;
+  const kind = text(row.kind);
+  const action = text(row.action) || "none";
+  const id = text(row.id);
+  const revision = row.revision;
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !kindSet.has(kind) || !actionSet.has(action) || typeof revision !== "number" || revision < 1) return null;
+  const title = text(row.title).trim();
+  const summary = text(row.summary).trim();
+  const body = text(row.body).trim();
+  if (!title || !summary || !body) return null;
+  const publishedAt = clock(row.publishedAt);
+  if (!publishedAt) return null;
+  return {
+    id,
+    kind: kind as MessageKind,
+    title,
+    summary,
+    body,
+    modelId: text(row.modelId),
+    action: action as MessageAction,
+    pinned: row.pinned === true,
+    ...(clock(row.startsAt) ? { startsAt: clock(row.startsAt) } : {}),
+    ...(clock(row.endsAt) ? { endsAt: clock(row.endsAt) } : {}),
+    publishedAt,
+    read: row.read === true,
+    revision,
+  };
+}
+
+export function readManagedMessage(value: unknown): ManagedMessage | null {
+  const base = readInboxMessage({ ...(value as object), publishedAt: text((value as { publishedAt?: unknown })?.publishedAt) || "1970-01-01T00:00:00.000Z" });
+  if (!value || typeof value !== "object" || !base) return null;
+  const row = value as Record<string, unknown>;
+  const status = text(row.status);
+  if (status !== "draft" && status !== "published" && status !== "archived") return null;
+  const readCount = row.readCount;
+  if (typeof readCount !== "number" || readCount < 0 || !clock(row.createdAt) || !clock(row.updatedAt)) return null;
+  const publishedAt = clock(row.publishedAt);
+  return { ...base, publishedAt, status, readCount, createdAt: clock(row.createdAt), updatedAt: clock(row.updatedAt) };
+}
+
+export function filterInbox(items: InboxMessage[], filter: MessageFilter) {
+  if (filter === "all") return items;
+  if (filter === "unread") return items.filter(item => !item.read);
+  return items.filter(item => item.kind === filter);
+}
+
+export function messagePhase(item: Pick<ManagedMessage, "status" | "startsAt" | "endsAt">, now = Date.now()) {
+  if (item.status === "draft") return "草稿";
+  if (item.status === "archived") return "已归档";
+  const starts = item.startsAt ? Date.parse(item.startsAt) : now;
+  const ends = item.endsAt ? Date.parse(item.endsAt) : Number.POSITIVE_INFINITY;
+  if (starts > now) return "待发出";
+  if (ends <= now) return "已结束";
+  return "发出中";
+}
+
+export function formatMessageWhen(value?: string, now = new Date()) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const sameDay = date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth() && date.getDate() === now.getDate();
+  const time = `${date.getHours()}:${String(date.getMinutes()).padStart(2, "0")}`;
+  if (sameDay) return `今天 ${time}`;
+  if (date.getFullYear() === now.getFullYear()) return `${date.getMonth() + 1}月${date.getDate()}日`;
+  return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+}
+
+export function toMessageInputValue(value?: string) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const pad = (part: number) => String(part).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+export function fromMessageInputValue(value: string) {
+  if (!value) return "";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "" : date.toISOString();
+}
+
+export function validateMessageDraft(draft: MessageDraft) {
+  const title = draft.title.trim();
+  const summary = draft.summary.trim();
+  const body = draft.body.trim();
+  if (!kindSet.has(draft.kind)) return "类型只能是上新、下架、折扣、活动或公告";
+  if (!title || [...title].length > 80 || /[\r\n]/.test(title)) return "标题用一行字，80 字以内";
+  if (!summary || [...summary].length > 160 || /[\r\n]/.test(summary)) return "摘要用一行字，160 字以内";
+  if (!body || [...body].length > 4000) return "正文用 4000 字以内，不要放控制符";
+  if (draft.modelId && !/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(draft.modelId)) return "模型编号只能用字母、数字、点、下划线和连字符";
+  if (draft.publish && (draft.kind === "model_update" || draft.kind === "model_retire") && !draft.modelId.trim()) return "上新和下架要写模型编号";
+  if (draft.publish && (draft.kind === "discount" || draft.kind === "campaign") && !draft.endsAt) return "折扣和活动要写结束时间";
+  if (draft.startsAt && draft.endsAt && Date.parse(draft.endsAt) <= Date.parse(draft.startsAt)) return "结束时间要晚于开始时间";
+  return "";
+}
+
+export function messageError(error: unknown) {
+  return error instanceof OrafoApiError ? error.message : "消息没有保存，可以再试一次";
+}
+
+function list<T>(value: unknown, read: (item: unknown) => T | null) {
+  const items = (value as { items?: unknown })?.items;
+  return Array.isArray(items) ? items.map(read).filter((item): item is T => item !== null) : [];
+}
+
+export const platformMessages = {
+  inbox: async () => {
+    const data = await api.request<{ items?: unknown; unread?: unknown; truncated?: unknown }>("GET", "/messages");
+    return { items: list(data, readInboxMessage), unread: typeof data.unread === "number" ? data.unread : 0, truncated: data.truncated === true };
+  },
+  unread: async () => {
+    const data = await api.request<{ count?: unknown }>("GET", "/messages/unread");
+    return typeof data.count === "number" ? data.count : 0;
+  },
+  read: (ids: string[]) => api.request<{ unread: number }>("POST", "/messages/read", { ids }),
+  manage: async () => {
+    const data = await api.request<{ items?: unknown; truncated?: unknown }>("GET", "/messages/manage");
+    return { items: list(data, readManagedMessage), truncated: data.truncated === true };
+  },
+  create: async (draft: MessageDraft) => readManagedMessage(await api.request("POST", "/messages", wireDraft(draft))),
+  update: async (id: string, expectedRevision: number, draft: MessageDraft) => {
+    const body = wireDraft(draft);
+    return readManagedMessage(await api.request("PATCH", `/messages/${id}`, { kind: body.kind, title: body.title, summary: body.summary, body: body.body, modelId: body.modelId, action: body.action, pinned: body.pinned, startsAt: body.startsAt, endsAt: body.endsAt, expectedRevision }));
+  },
+  publish: async (id: string, expectedRevision: number) => readManagedMessage(await api.request("POST", `/messages/${id}/publish`, { expectedRevision })),
+  archive: async (id: string, expectedRevision: number) => readManagedMessage(await api.request("POST", `/messages/${id}/archive`, { expectedRevision })),
+};
+
+function wireDraft(draft: MessageDraft) {
+  return {
+    kind: draft.kind,
+    title: draft.title.trim(),
+    summary: draft.summary.trim(),
+    body: draft.body.trim(),
+    modelId: draft.modelId.trim(),
+    action: draft.action,
+    pinned: draft.pinned,
+    startsAt: draft.startsAt,
+    endsAt: draft.endsAt,
+    publish: draft.publish,
+  };
+}
+
+export const MESSAGES_CHANGED = "orafo:messages-changed";
+
+export function notifyMessagesChanged() {
+  window.dispatchEvent(new Event(MESSAGES_CHANGED));
+}

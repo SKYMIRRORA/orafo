@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "source": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\.local\\backend-build-setting-image-builtin-candidate-v3",
+  "sourceManifestSHA256": "26c40a141e2a7ff6b38324b2da11c6b10959bb74fb0c110509d70e65a984af30",
+  "destination": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\.local\\backend-work-creative-decisions-20261005-v1",
+  "copiedFiles": 731,
+  "contract": {
+    "path": "design/creative-decisions-20261005-v1/contract-v2.md",
+    "sha256": "1eab9c4f3eec8cbf8ce262af50dc28cda15395ca8f3a04c19bec822745b13c21"
+  },
+  "status": "ISOLATED_WORK_PREPARED",
+  "productionServicesTouched": false
+}

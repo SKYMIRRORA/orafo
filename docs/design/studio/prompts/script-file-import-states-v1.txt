@@ -1,0 +1,9 @@
+Use case: ui-mockup. High fidelity ORAFO SCRIPT FILE IMPORT/EXPORT state-control board, solid OPAQUE offwhite background, 1536x1024. Navy Chinese text, white panels thin gray borders, teal buttons, amber cautions, soft red errors. No transparent pixels, no black texture or grunge, no decorative illustration. Precisely six clearly separate independent state panels in 2 columns × 3 rows, each has its own numbered heading, never appears one simultaneous app state.
+Top title "文稿文件 · 边界与恢复" small "每张卡是独立状态，不表示同一次导入".
+01 "编码无法读取": selected file "旧稿.txt"; red inline "无法按 UTF-8 读取。请在原工具中另存为 UTF-8 后重新选择。" secondary "未修改现有剧本"; main "重新选择文件"; disabled "建立剧本". No mojibake preview, no replacement-character acceptance, no automatic GBK guessing.
+02 "文件超过范围": "当前最多 1,000,000 字节"; secondary "也受 5,000 块 / 1,000 场限制。请分成较小文件。" main "重新选择"; disabled "继续". No fake upload percentage.
+03 "空稿可初始化": radio active "写入当前空稿" and unselected "新建独立剧本"; help "仅限没有正文、没有结构化稿的空对象。提交时再次核对当前修订。"; explicit unchecked checkbox "我已核对原文和保存位置"; disabled "保存原件并建立结构". Below small amber "若当前稿已改变，保留预览，重新核对。".
+04 "提交结果待核验": amber "请求可能已完成。先核验同一提交，避免重复建立剧本。"; filename shown; buttons "核验同一提交" primary, "重试同一提交" secondary; no newImport button. Footnote "只读时仅允许核验；404 不表示先前未提交。".
+05 "Fountain 导出检查": title "当前已保存修订 4"; amber "2 处内容不能保证格式保真"; list "原文块：保持文字，但不保证外部排版类型" and "孤立对白：需先关联连续人物块"; fixed output preview; disabled "下载 Fountain"; enabled "导出当前纯文本"; secondary "返回剧本核对". Help "不包含内部 ID、角色绑定、镜头覆盖或富文本样式。".
+06 "原文件与当前稿": three stacked clearly labeled buttons "下载原文件 · 字节不变" (enabled only when source exists); "导出当前纯文本 · UTF-8"; "预览当前 Fountain · 已保存修订". Small independent absent-source example "未通过文件导入，暂无原文件" next to disabled original-file action. Bottom note "重新生成的文字不是原文件；原件下载要校验已保存 hash。".
+All buttons at least44px, explanatory Chinese readable, no FDX logo, no AI extraction promise, no fake success. Good real software state design.

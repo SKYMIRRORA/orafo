@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "implementing-agent",
+  "status": "PASS_WITH_ROOT_IMPLEMENTATION_CONDITIONS",
+  "accepted": [
+    {
+      "path": "desktop-matrix-v3.png",
+      "bytes": 1444199,
+      "sha256": "1ca309c85d59d1a7301494ff26fad7c2696264a6813323e22a31b95610016965"
+    },
+    {
+      "path": "desktop-reframe-v1.png",
+      "bytes": 1502530,
+      "sha256": "ddeb2664a9b9f6d973a1bc9b72c95611d018468f794716e56bde826a40eaaec6"
+    },
+    {
+      "path": "desktop-language-v1.png",
+      "bytes": 1467310,
+      "sha256": "d20db349921b12b3ccc2f0f84163ba8d9fc8e9e7839588f63dcdf0696d0255b0"
+    },
+    {
+      "path": "desktop-review-v1.png",
+      "bytes": 1608361,
+      "sha256": "025b12aab9fbbd4f36649e0fffb57a5f09986a7334e5263bf5643dca4eb30653"
+    },
+    {
+      "path": "desktop-production-v1.png",
+      "bytes": 1482831,
+      "sha256": "2c6c3c42ce15296886e6f9739057be8223549411f6f6181d00309ae25af6814c"
+    },
+    {
+      "path": "desktop-package-v2.png",
+      "bytes": 1625540,
+      "sha256": "14f3e7fb82e14180470ebc8e4472436e05c6a0051812cd32ba0daaf274f7e8ce"
+    },
+    {
+      "path": "mobile-matrix-light-v1.png",
+      "bytes": 1165216,
+      "sha256": "a69f06068a12bfe799102dfa55c0bafe6fa3634f0d8dbb5e8114b6cc70c900a2"
+    },
+    {
+      "path": "mobile-review-dark-v1.png",
+      "bytes": 1342316,
+      "sha256": "70673b1a037f81f65b1f329d50490f9089b47e0189c59be2f39f27d241893609"
+    },
+    {
+      "path": "recovery-states-v1.png",
+      "bytes": 1388925,
+      "sha256": "bd376b973d9016f6961709c225768fd0eb3da4ad202481fee004f8c134b5bff1"
+    }
+  ],
+  "superseded": [
+    {
+      "path": "desktop-matrix-v1.png",
+      "bytes": 1360993,
+      "sha256": "6436bf380aeabe76b88059cd027c69277f2b1a794aa202f2ae7b9d1c74627523",
+      "reason": "主作品缩略比例不符，四行混合图文与封面，待决入口说明矛盾"
+    },
+    {
+      "path": "desktop-matrix-v2.png",
+      "bytes": 1394740,
+      "sha256": "af6512a182e6efa3ad5bc037dd82c05a359ccbd7b89bf0f31582af0b3eaa494a",
+      "reason": "五行/计数已修，但原件缩略图仍近方形；v3方向修正，最终实现严格contain"
+    },
+    {
+      "path": "desktop-package-v1.png",
+      "bytes": 1571162,
+      "sha256": "3fbba4078a8b5d43ca350c28fb28768d2158bcc78731886f82a7614cf23b1c76",
+      "reason": "txt/xlsx说明文件不能冒充可编辑源；两种不同时长中文版本不能共享单个SRT"
+    }
+  ],
+  "implementationConditions": [
+    "所有示例文字、商店图片、营业时间、日期、波形、时长、进度与文件数量只作为版式示例，不进入产品。",
+    "图稿内的像素比例不作为媒体事实；真实源/候选用实际metadata双轴contain。",
+    "人工核对复选框使用中性标签，未选时状态不能显示已确认。",
+    "候选质量拒绝保存独立决定，不把successful Run改成failed。",
+    "最终可编辑包必须实际roundtrip，安全区/保护检查必须实际测量。",
+    "深浅390及320最终实际DOM、键盘、focus、44px与overflow验证另行执行。"
+  ],
+  "rootReviewFiles": [
+    "root-review-matrix-v1.json",
+    "root-review-core-v1.json",
+    "root-review-final-pages-v1.json"
+  ]
+}

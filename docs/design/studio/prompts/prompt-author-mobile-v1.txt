@@ -1,0 +1,10 @@
+Use case: ui-mockup. Generate one single Chinese ORAFO Prompt author mobile screen, not a collage, in a tall portrait screenshot equivalent to390×844. No phone frame. Crisp legible typography at real mobile density, white/pale gray surfaces, navy text, deep petrol teal actions, neutral gray disabled buttons, all controls at least44px tall. Match ORAFO Prompt author's quiet professional visual family. No decorative image, statistics or navbar copied from other apps.
+
+This screen is the user fixing a real required-variable error. Header back arrow “Prompt模板”; overflow menu. Title “人物定妆图” with badge “草稿 v4”. Small line “默认：发布 v2 · 当前草稿未发布”.
+Three equal mobile tabs “表达 / 输入 / 预览”, input active. No horizontal scrolling.
+A pale red error summary “还需补充 2 项输入”, subline “未调用模型，也未发布版本。” Two actual large text links “场景（task.scene）” and “人物身份参考（reference.person）”.
+Show the focused missing field “场景 · 必填” with empty multiline input and petrol focus outline plus red error border at bottom, helper “请填写本次场景。不会使用示例自动补齐。” Include small technical variable name task.scene underlabel but keep human label primary.
+Below a filled field “服装 · 必填”, full value “深蓝棉布外套”, label “本次测试输入 · 已保留”. This value must not disappear because another field is missing.
+Next reference card “人物身份参考 · 必填”, small neutral empty image outline icon, text “尚未绑定已确认人物来源”, actual secondary button “选择已确认参考”. Note “当前能力只支持单张整体人物身份参考。”
+A folded row “已保存的上次预览” badge “输入已变化”. Explanation “可查看旧快照；需重新编译才能发布这份草稿。”
+Bottom sticky area separated by hairline: “保存不会发起制作” then two equal44px buttons: outlined “保存草稿”; solid petrol “重新编译”. Below small gray text “发布需先修复缺项并核对新预览。” Do not add paid run controls or hide error feedback aboveviewport. Layout should naturally fit the844px mobileviewport at44px minimum interactions. Small design-example caption can be tiny margin footnote but not product data. No keyboard pictured.

@@ -1,0 +1,10 @@
+{
+  "key": "domain-07-assets-mobile-v1",
+  "mode": "built-in",
+  "referenceImages": [
+    "04-assets-v1.png",
+    "00-controls-foundation-v3.png",
+    "06-create-import-states-v2.png"
+  ],
+  "prompt": "Use case: ui-mockup. Create ONE high-fidelity mobile ORAFO asset-detail screen, portrait 390×844 CSS pixels rendered sharply at large resolution. This is a responsive companion to the attached desktop asset-library reference. Use the same clean white surface, pale slate separators, dark navy Chinese typography and deep teal buttons from the reference images. Show only one mobile app screen, no phone bezel, no external presentation labels, no multiple panels.\nPrimary request: a readable full-screen asset-detail dialog for a creative workspace. Header at top has title 素材详情 and a close X with generous hit area. Below show 林间光影.jpg in a bold short heading; a small context line 主方案 · 已采用. A real cinematic preview of warm sunlit forest and a person walking occupies the upper middle, same photographic character as desktop reference. Then a two-tab strip 文件信息 and 使用位置 2, first active with teal underline.\nFile information area uses readable 2-column rows, labels left and values right: 文件格式 JPEG; 分辨率 1920 × 1080; 文件大小 2.4 MB; 导入时间 2026/09/15 14:32. Below a compact outlined belonging card labeled 所属对象, title 林间行走 and right arrow, and a small line 可在当前方案中查看作品.\nAt the bottom keep two comfortably sized accessible action buttons fixed in a white footer with a fine top border: teal primary 下载原文件 with download icon and white secondary 在项目中查看. Keep contents clear of footer. Use only supported controls, no rating, no comments, no public share, no fake more menu, no destructive button. The image preview is asset content, not a fake live player. Chinese labels must be crisp and spell exactly as given. Ref 1 is desktop layout/content reference; ref 2 controls typography/color; ref 3 overlay conventions. Preserve safe touch spacing and avoid clipping any row."
+}

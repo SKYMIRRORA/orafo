@@ -1,0 +1,345 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orafo.local/skills/story-short/0.1.0/output-v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "methodRef": {
+      "const": "orafo.story-short@0.1.0"
+    },
+    "state": {
+      "enum": [
+        "partial",
+        "checked"
+      ]
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "script-revision"
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "origin": {
+                "enum": [
+                  "generated",
+                  "reused",
+                  "human-edited"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "revision",
+              "sha256",
+              "origin"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "direction-set"
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "origin": {
+                "enum": [
+                  "generated",
+                  "reused",
+                  "human-edited"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "revision",
+              "sha256",
+              "origin"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "shot-coverage-set"
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "origin": {
+                "enum": [
+                  "generated",
+                  "reused",
+                  "human-edited"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "revision",
+              "sha256",
+              "origin"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "speech-document"
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "origin": {
+                "enum": [
+                  "generated",
+                  "reused",
+                  "human-edited"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "revision",
+              "sha256",
+              "origin"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "timeline-revision"
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "origin": {
+                "enum": [
+                  "generated",
+                  "reused",
+                  "human-edited"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "revision",
+              "sha256",
+              "origin"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "render-output"
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "origin": {
+                "enum": [
+                  "generated",
+                  "reused",
+                  "human-edited"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "revision",
+              "sha256",
+              "origin"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "fixed-delivery"
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "origin": {
+                "enum": [
+                  "generated",
+                  "reused",
+                  "human-edited"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "revision",
+              "sha256",
+              "origin"
+            ]
+          }
+        ]
+      }
+    },
+    "missingItems": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "humanReview": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourceDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "itemId",
+          "actorId",
+          "reason",
+          "sourceDigest"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "methodRef",
+    "state",
+    "results",
+    "missingItems",
+    "humanReview"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "checked"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "results": {
+            "minItems": 6
+          },
+          "humanReview": {
+            "minItems": 6
+          },
+          "missingItems": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ]
+}

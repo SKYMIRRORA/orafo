@@ -1,0 +1,36 @@
+{
+  "kind": "series-assembly-ui-design-self-review",
+  "date": "2026-10-08",
+  "tool": "built-in image_gen",
+  "version1": {
+    "path": "desktop-mobile-v1.png",
+    "sha256": "bb404acfad648a831c08eda7e81d5f6512394ab840b1f1078154c79d55c033ec",
+    "decision": "revise",
+    "reason": "The generated example filename included an invented 2024 date. Remove it before treating the board as a UI implementation guide."
+  },
+  "selected": {
+    "path": "desktop-mobile-v2.png",
+    "sha256": "c85101f775a7e134177d1926d10416e4ed9015ff6614cc17d6019d03c0faa3a6",
+    "decision": "approved_for_implementation_with_constraints"
+  },
+  "observed": [
+    "Clear source-to-candidate reading order; sentence playback, pause, tail choice and whole-track player are visually distinct.",
+    "Single assembly action and distinct disabled video-selection action; whole-track confirmation is explicit.",
+    "Saved-result uncertainty has original-task lookup and retains inputs.",
+    "Mobile follows a single column and keeps confirmations beside their action.",
+    "Existing charcoal/cyan Series typography and restrained borders are maintained.",
+    "Sample arithmetic is exact: 3.360 original + 0.200 pause + 0.440 tail = 4.000 seconds."
+  ],
+  "implementationConstraints": [
+    "All durations, sentence text, filenames and status come from the original saved source and assembly plan; none of this board's illustrative values are fixtures in the product.",
+    "Current assembly adds each explicitly saved PauseAfterMS, including the last sentence's pause; the UI must show all pauses and compute tail separately rather than copying this two-sentence example.",
+    "Only an actually decoded, hash-verified audio file may enable listening confirmation. The schematic waveform must never be copied as audio evidence.",
+    "Use actual measured waveform or existing native audio controls; no invented waveform.",
+    "At 320–390 pixels, controls have at least 44-pixel touch targets and no horizontal table squeeze.",
+    "Full listening is a human declaration; playback progress does not assert quality or silently select a candidate.",
+    "Pending lookup never automatically retries a POST or creates a new generation."
+  ],
+  "realAudioListened": false,
+  "browserAcceptance": false,
+  "completeMethod": false
+}

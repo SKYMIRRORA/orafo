@@ -1,0 +1,259 @@
+{
+  "schemaVersion": 1,
+  "method": "built-in image_gen",
+  "originalsKept": true,
+  "images": [
+    {
+      "path": "budget-storage-states-desktop-v1.png",
+      "sha256": "e90be09ae7d4717b04c344a341a1710f5d1ef0e1e8a8f2bd5d10eedcfb2da0a9",
+      "bytes": 1839769,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-c3778568-f7cc-4104-afa7-8427927cfe58.png",
+      "inherited": false
+    },
+    {
+      "path": "budget-storage-states-desktop-v2.png",
+      "sha256": "448829e6395efd32afa6ee8eef504785e37d08e3c7b2bcde077164cd23565a51",
+      "bytes": 1514739,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-75f85be1-1504-4250-b3d3-6d6769bd32b8.png",
+      "inherited": false
+    },
+    {
+      "path": "budget-storage-states-desktop-v3.png",
+      "sha256": "e3cde2c43e3e62b3d672cec8f46b7055bcbd6dc258314be5516c3c8ebf5bc309",
+      "bytes": 1615130,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-bb41a35c-057e-4dce-b562-a5e7b55b0764.png",
+      "inherited": false
+    },
+    {
+      "path": "consistency-mobile-v1.png",
+      "sha256": "f9f8419a15b4cc979157f777a8605b9174c7240273d4b177f9a95baf98bc139d",
+      "bytes": 1421568,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-155f9dfa-f3d7-4eab-b6c7-98f065965209.png",
+      "inherited": false
+    },
+    {
+      "path": "consistency-mobile-v2.png",
+      "sha256": "e336999fa3b75856b752a707d10c5a5830df5ecd75c339f5d176834bb69169f5",
+      "bytes": 1383002,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-71560b73-b154-4c9f-b6bf-4a6227f40abf.png",
+      "inherited": false
+    },
+    {
+      "path": "consistency-mobile-v3.png",
+      "sha256": "5920a580a6effed9ad109464060f5cdc66a47d49a657925d5fb75251903fbad9",
+      "bytes": 1414800,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-bedb8acf-cff9-48af-826e-c6b42e68598d.png",
+      "inherited": false
+    },
+    {
+      "path": "consistency-review-desktop-v1.png",
+      "sha256": "f613baf888c6bf4855cc6ba06f936eb35f957e553159129b39add353b5ee56b8",
+      "bytes": 1639120,
+      "originalGeneratedPath": null,
+      "inherited": true
+    },
+    {
+      "path": "consistency-review-desktop-v2.png",
+      "sha256": "21a6d59ffc318c9e015537c09af389bd3204c4df5da51e262662a2a042545d68",
+      "bytes": 1736345,
+      "originalGeneratedPath": null,
+      "inherited": true
+    },
+    {
+      "path": "consistency-review-desktop-v3.png",
+      "sha256": "f72fafa65edffcb4eefe4483cbf5d32bd743486f4c07309d2fd30a4a77e8d8d8",
+      "bytes": 1743191,
+      "originalGeneratedPath": null,
+      "inherited": true
+    },
+    {
+      "path": "directions-desktop-v1.png",
+      "sha256": "773d440fcf0c4618d95a03b5606b0fd40c5ca9d2033ac13a4b3fa6297e38b03c",
+      "bytes": 2028171,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-8c3704fc-e79f-42a7-a78c-2482da5db33d.png",
+      "inherited": false
+    },
+    {
+      "path": "directions-desktop-v2.png",
+      "sha256": "9f5580f4edb33824f343c5632efaa71b80595c980883bce2f88f41c31371d587",
+      "bytes": 2043857,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-d395bd38-84d0-42e4-ba95-897c972b8fe8.png",
+      "inherited": false
+    },
+    {
+      "path": "directions-desktop-v3.png",
+      "sha256": "deb48b7814f22cd3ff4111552906f37525ff39c32109ae6f8d823b9f52f5445f",
+      "bytes": 2035543,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-645cb039-7fda-4d8f-8e7c-49dbe01ad1ab.png",
+      "inherited": false
+    },
+    {
+      "path": "editors-desktop-v1.png",
+      "sha256": "9f351bf0bfbd5e4d59323b5daae850c7e06a308684da39ba9646518bcd9869a1",
+      "bytes": 1823280,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-55cfa25e-4896-4018-ac89-6ccad30af14b.png",
+      "inherited": false
+    },
+    {
+      "path": "editors-desktop-v2.png",
+      "sha256": "1718e5cd4830055e00e1e08b5c5f29aa473e2e80f67ea5100e68f151f4a9494b",
+      "bytes": 1462578,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-99ba0281-8ca3-4206-82d6-c996a25977c0.png",
+      "inherited": false
+    },
+    {
+      "path": "errors-recovery-desktop-v1.png",
+      "sha256": "c99a2c01a00c72a551d701f7f7f4588fd96fdb23e5494f46618a6a37e21e9227",
+      "bytes": 1563112,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-f31cbc42-5c1c-4f38-a368-b7a9c00f4cd1.png",
+      "inherited": false
+    },
+    {
+      "path": "errors-recovery-desktop-v2.png",
+      "sha256": "5f19cb7f493472a2cd74c3509d98ce5813957bff27511b34d67a343aa86ddaa4",
+      "bytes": 1563101,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-65f01144-ffd2-4a80-94a4-0fbb8daeedcf.png",
+      "inherited": false
+    },
+    {
+      "path": "fixed-reference-reuse-desktop-v1.png",
+      "sha256": "46884e46feb164c2012406172c1c37e0e9d208a2a4814f89df560930f8663bc2",
+      "bytes": 1637228,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-ac9d7125-c809-46a6-bde1-ec3406774012.png",
+      "inherited": false
+    },
+    {
+      "path": "identity-mobile-v1.png",
+      "sha256": "19a3d664e85cd60fbd1dd9b74525ba2d73616240ada1177a2dda1839e535efbe",
+      "bytes": 1392677,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-e155723b-520b-473b-8f02-e2881c2d4ead.png",
+      "inherited": false
+    },
+    {
+      "path": "identity-mobile-v2.png",
+      "sha256": "4caa67fa0aced680017108e8806349ff9cc217ca2220d7240d150aad3b9e5200",
+      "bytes": 1287069,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-3ef2c6e8-a8bf-463a-9154-2fa93b5d5900.png",
+      "inherited": false
+    },
+    {
+      "path": "identity-mobile-v3.png",
+      "sha256": "e7addcf126d6797e4f6a711b1eff458aa43ff5f6b8677de1461f8c5ae28341a8",
+      "bytes": 1271959,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-8b8792fc-8601-4301-a722-5cf2390d43a5.png",
+      "inherited": false
+    },
+    {
+      "path": "identity-mobile-v4.png",
+      "sha256": "89fae5d3b7db50705a801d5f0b14663c21bc69552f38b73f19ce01ca28b7face",
+      "bytes": 1397070,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-a170a6d2-1f38-4f48-9f18-ed10b1d88817.png",
+      "inherited": false
+    },
+    {
+      "path": "identity-review-desktop-v1.png",
+      "sha256": "219677dd14cd50619671c4c2ca04cf64a90f9448282703fc82280a8ca635ece5",
+      "bytes": 1637676,
+      "originalGeneratedPath": null,
+      "inherited": true
+    },
+    {
+      "path": "initial-plan-desktop-v1.png",
+      "sha256": "5c6e9c962803bc94b31433f14512bf1930589057ff24adf63dea923bfd8f026b",
+      "bytes": 1548362,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-124a5b79-1e87-42d9-a23d-62c60e79ca5c.png",
+      "inherited": false
+    },
+    {
+      "path": "initial-plan-desktop-v2.png",
+      "sha256": "83a615e44080cfdaff82b7ebbff7f38774ee411f39f72b64631110a76c0457cf",
+      "bytes": 1529103,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-9c22417a-1c99-4e04-9b1e-1b4b9b7884c1.png",
+      "inherited": false
+    },
+    {
+      "path": "input-desktop-v1.png",
+      "sha256": "a55b5bdb8d406e94cf6044a4c31aba05b8136dacd5c09f8f4569883b1dd8e737",
+      "bytes": 1441141,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-b47f5472-3f53-4f44-8868-57cf299a1b58.png",
+      "inherited": false
+    },
+    {
+      "path": "input-states-desktop-v1.png",
+      "sha256": "3fcf16be12b3c59770da5da1ab6ec69c2a1b6f1e1dcb3874b3da6eb3ea1f814c",
+      "bytes": 1470747,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-9cc5fdcb-56a4-487b-85f5-6f8099411980.png",
+      "inherited": false
+    },
+    {
+      "path": "input-states-desktop-v2.png",
+      "sha256": "532213effa523c48635ac9746377da5be46ebecce15f564fa17406be8283cb4f",
+      "bytes": 1566006,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-bd35efee-2617-4509-b870-11254bce1561.png",
+      "inherited": false
+    },
+    {
+      "path": "package-manifest-desktop-v1.png",
+      "sha256": "461f10cb4571e77df2833e62e7ef54c29fe88ff780900ed8d6d3f27eeff2b165",
+      "bytes": 1592821,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-ef683c48-0e0a-408d-a41e-8a686489a7a6.png",
+      "inherited": false
+    },
+    {
+      "path": "package-manifest-desktop-v2.png",
+      "sha256": "1555dbfd2a9716a1ed22c1e897d5df7d49519227d800e8c7ec25b4cdadc71c77",
+      "bytes": 1578894,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-f07018bb-4958-47ed-b909-334e8df656f2.png",
+      "inherited": false
+    },
+    {
+      "path": "plan-budget-desktop-v1.png",
+      "sha256": "cf9311260a0a34a5d2672a58438348cc1d9957682f4fef0a7828fe6bafd71cf4",
+      "bytes": 1663599,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-44b10815-7b72-4333-b07e-5c48c07d2b42.png",
+      "inherited": false
+    },
+    {
+      "path": "plan-budget-desktop-v2.png",
+      "sha256": "00c5b62c985081043ef253ebfa97557a45e972c2496d3c48b3b424b2bf7b5146",
+      "bytes": 1508112,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-7c1b5755-3ca4-4b49-b588-43e52022c9a1.png",
+      "inherited": false
+    },
+    {
+      "path": "progress-redo-desktop-v1.png",
+      "sha256": "7dbd7e84ffdc5ca501bfa162c6e6f508231112be0fa5f3913ba1883901200f1a",
+      "bytes": 1628036,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-3499ef6b-3ca1-41d1-bdac-2ee92032b451.png",
+      "inherited": false
+    },
+    {
+      "path": "progress-redo-desktop-v2.png",
+      "sha256": "920ead0a50fa7804789c0996f2ffd8c8b3e0d3a7352a44e38964bb93693df30d",
+      "bytes": 1698635,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-fd854ae1-2455-4c2e-a3c8-2e71be4d94e8.png",
+      "inherited": false
+    },
+    {
+      "path": "review-conditions-desktop-v1.png",
+      "sha256": "68d12ced72b36a5ee8afb29b3d13c91d2cfd73d97d61daa11448c3ed9cd22094",
+      "bytes": 1869297,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-9a90fb00-48be-4c3b-addb-8185fee301c1.png",
+      "inherited": false
+    },
+    {
+      "path": "review-conditions-desktop-v2.png",
+      "sha256": "f8249a40a1cbeb97b0382daada4a6822822dbb700d0000a64f33c4a2dd7d1448",
+      "bytes": 1492546,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-58be9134-4faf-4f76-b898-1287929c4a96.png",
+      "inherited": false
+    },
+    {
+      "path": "review-conditions-desktop-v3.png",
+      "sha256": "157b242bdb1d748c4dbcfa95d52276e07311d8760f018e3a9ae87f5952157dd7",
+      "bytes": 1624332,
+      "originalGeneratedPath": "C:/Users/qianye/.codex/generated_images/01a10663-aff3-75e1-9394-ea975103ac13/exec-725855f1-e05d-4cab-ae9f-8ea0eab9a706.png",
+      "inherited": false
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "status": "SELF_REVIEW_PASSED_PENDING_ROOT_REVIEW",
+  "reviewer": "material_release_and_paper_ui",
+  "notRootApproval": true,
+  "images": [
+    {
+      "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\design\\story-method-history-next-20261005-v1\\history-controls-v2.png",
+      "sha256": "715e5892cdeec098bfbe7871e162a2a60e3cc1e338c3f233eb5a26f0b6794aca",
+      "bytes": 1515291
+    },
+    {
+      "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\design\\story-method-history-next-20261005-v1\\ending-states-v1.png",
+      "sha256": "1dea1dd92f0f285dc6ffdf95261d388780d4508901c4606f78461b0318ebb2a3",
+      "bytes": 1515443
+    }
+  ],
+  "superseded": [
+    {
+      "file": {
+        "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\design\\story-method-history-next-20261005-v1\\history-controls-v1.png",
+        "sha256": "26007ac177dd1ab79a3858f9a5ef3412835068de589d9accd6ab585e1760dce5",
+        "bytes": 1625234
+      },
+      "reason": "invented sidebar and decorative thumbnails; removed in v2. Did not include parent ending flow."
+    }
+  ],
+  "checks": {
+    "matchesApprovedDarkMintSystem": true,
+    "historyUsesRealMetadataNoFakeCover": true,
+    "separatesCompletePartialUnknownEndingEnded": true,
+    "parentEndConfirmationAndReasonVisible": true,
+    "unknownBlocksNewFilm": true,
+    "knownEndedSurvivesLocalForkFailure": true,
+    "mobileSeparateReadableLayout": true
+  },
+  "implementationNotes": [
+    "Images are synthetic design state boards, not proof of backend/media success.",
+    "Panel 03 shows alternative ended and fork-failure states together for comparison; implementation shows new-film and complete-switch mutually exclusive based on persisted transition.",
+    "Character count is calculated from actual Unicode input, never hardcode the generated example 14/200. Final reason bound proposed 200 characters.",
+    "History row snippets must use actual goal; no invented story titles/content.",
+    "No thumbnails unless a future actual asset source is separately designed; current implementation uses existing film/document icon.",
+    "Only original actor with full canonical proof may resume; other collaborators keep readonly result actions.",
+    "Body >=13px and controls >=44px in actual 390 viewport; do not scale desktop mock.",
+    "Existing source/details disclosure and back navigation reuse already approved Story workspace controls; no invented left sidebar."
+  ],
+  "contract": {
+    "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\design\\story-method-history-next-20261005-v1\\contract-v1.md",
+    "sha256": "2e17cf9bd62b000f2f5933e75730c55d29d6154660db181941636e2dd1e01faf",
+    "bytes": 8590
+  },
+  "prompts": {
+    "path": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\design\\story-method-history-next-20261005-v1\\prompts-v1.json",
+    "sha256": "ae9efec2a8dbfb6bdf12b27e665c35b5e38fe62faaa9b431f91a30db7351c040",
+    "bytes": 7027
+  },
+  "productCodeWritten": false,
+  "providerCalls": 0,
+  "servicesChanged": false
+}

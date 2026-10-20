@@ -1,0 +1,18 @@
+{
+  "reviewer": "Root",
+  "date": "2026-10-08",
+  "reviewSource": "Direct trusted collaboration message from /root after viewing the saved image",
+  "imagePath": "audio-review-v2.png",
+  "imageSHA256": "686a2d4911c5b622fdb664cd196494a693655e9d4c9468546a70c8961f383a21",
+  "decision": "accepted-for-corresponding-sound-and-independent-audition-ui",
+  "constraints": [
+    "The external C subtitle falsely says generation completed and must never enter the product.",
+    "Unknown submission shows only the original pending request and query action, without inferred file or generation controls.",
+    "Original 8-second recording, retained 6-second programme, and all three source mappings are internally consistent fixture examples; all real values must use current typed DTOs.",
+    "Original quoted content and whole-file listening require independent explicit human declarations.",
+    "Unconfigured targets stay labelled unconfigured and must never be described as passed.",
+    "Historical read-only view must not offer new dispatch."
+  ],
+  "coversSourceChapterCoverOrPackageUI": false,
+  "doesNotCertifyActualProgrammeAudioOrCompletedMethod": true
+}

@@ -1,0 +1,49 @@
+.composer-pick[data-slot="popover-content"] { z-index: 80; display: flex; flex-direction: column; width: min(360px, calc(100vw - 24px)); max-height: min(520px, var(--radix-popover-content-available-height, calc(100dvh - 24px))); padding: 0; overflow: hidden; border: 1px solid #ffffff14; border-radius: var(--canvas-radius-panel); background: var(--canvas-raised); color: var(--canvas-text); box-shadow: var(--canvas-shadow-menu); color-scheme: dark; }
+.composer-pick-skill[data-slot="popover-content"] { width: min(440px, calc(100vw - 24px)); }
+.composer-pick-permission[data-slot="popover-content"] { width: min(292px, calc(100vw - 24px)); }
+.composer-pick-body { display: flex; flex-direction: column; min-height: 0; max-height: inherit; padding: 16px; }
+.composer-pick-title { margin: 0 0 10px; color: #f2f2f2; font-size: 16px; font-weight: 400; }
+.composer-model-tabs, .composer-skill-tabs { display: flex; gap: 4px; padding: 3px; border-radius: 9px; background: #1b1b1b; }
+.composer-model-tabs { margin-bottom: 10px; }
+.composer-model-tabs button, .composer-skill-tabs button { flex: 1; min-height: 40px; padding: 0 10px; border-radius: 7px; color: #a3a3a3; font-size: 13px; }
+.composer-model-tabs button[aria-selected=true], .composer-skill-tabs button[aria-selected=true] { background: #3a3a3a; color: #f3f3f3; }
+.composer-model-tabs button:hover, .composer-skill-tabs button:hover { color: #f3f3f3; }
+.composer-skill-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.composer-skill-tabs { flex: 1 1 auto; }
+.composer-skill-tabs button { flex: 0 0 auto; }
+.composer-skill-search, .composer-skill-filter { min-height: 40px; border: 0; border-radius: 8px; background: #1b1b1b; color: #ececec; font-size: 16px; }
+.composer-skill-search { flex: 1 1 140px; min-width: 0; padding: 0 10px; }
+.composer-skill-search::placeholder { color: #8d8d8d; }
+.composer-skill-filter { padding: 0 8px; }
+.composer-pick-list { display: flex; flex-direction: column; gap: 2px; min-height: 0; max-height: min(340px, 46dvh); margin: 0; padding: 0; overflow: auto; scrollbar-width: thin; }
+.composer-pick-empty { margin: 16px 4px; color: var(--canvas-muted); font-size: 16px; line-height: 1.5; }
+.composer-model-row, .composer-skill-main, .composer-permission-option { display: flex; align-items: flex-start; gap: 10px; width: 100%; border-radius: 8px; color: #ececec; text-align: left; }
+.composer-model-row, .composer-permission-option { min-height: 64px; padding: 12px; }
+.composer-model-row[data-selected=true], .composer-model-row:hover, .composer-skill-row:hover, .composer-permission-option:hover:not(:disabled) { background: var(--canvas-hover); }
+.composer-model-mark, .composer-skill-mark { display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; margin-top: 1px; border-radius: 8px; background: #343434; color: #d0d0d0; }
+.composer-model-copy, .composer-skill-copy, .composer-permission-option > span { flex: 1; min-width: 0; }
+.composer-model-copy strong, .composer-skill-copy strong, .composer-permission-option strong { display: block; font-size: 16px; font-weight: 400; }
+.composer-model-copy small, .composer-skill-copy small, .composer-permission-option small { display: block; margin-top: 3px; color: var(--canvas-muted); font-size: 12px; line-height: 1.45; }
+.composer-model-state, .composer-skill-detail-toggle { flex-shrink: 0; color: #a0a0a0; font-size: 12px; font-style: normal; }
+.composer-model-check, .composer-permission-option > svg:last-child { flex-shrink: 0; margin-top: 2px; color: var(--canvas-accent); }
+.composer-skill-row { border-radius: 8px; }
+.composer-skill-main { min-height: 64px; padding: 12px; }
+.composer-skill-detail-toggle { min-height: 36px; margin: 4px 8px 0 0; padding: 0 8px; border-radius: 7px; }
+.composer-skill-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.composer-skill-main { grid-column: 1; grid-row: 1; }
+.composer-skill-detail-toggle { grid-column: 2; grid-row: 1; align-self: center; opacity: 0; }
+.composer-skill-row:hover .composer-skill-detail-toggle, .composer-skill-row:focus-within .composer-skill-detail-toggle, .composer-skill-row[data-open=true] .composer-skill-detail-toggle { opacity: 1; }
+.composer-skill-detail { grid-column: 1 / -1; margin: 0 10px 10px 48px; color: #bdbdbd; font-size: 12px; line-height: 1.55; }
+.composer-skill-detail p, .composer-skill-detail ol { margin: 0; }
+.composer-skill-detail ol { padding-left: 1.1em; }
+.composer-skill-detail li { margin-top: 4px; }
+.composer-skill-detail li strong { font-weight: 550; color: #e8e8e8; }
+.composer-skill-library { margin-top: 8px; min-height: 40px; padding: 0 8px; border-radius: 8px; color: #d5d5d5; font-size: 12px; }
+.composer-skill-library:hover { background: #ffffff10; }
+.composer-permission-option:disabled { cursor: not-allowed; color: #8d8d8d; }
+.composer-permission-option:disabled small { color: #7d7d7d; }
+.composer-permission-option > svg:first-child { flex-shrink: 0; margin-top: 2px; color: #c8c8c8; }
+@media (max-width: 800px), (pointer: coarse) {
+  .composer-model-tabs button, .composer-skill-tabs button, .composer-skill-search, .composer-skill-filter, .composer-model-row, .composer-skill-main, .composer-skill-detail-toggle, .composer-skill-library, .composer-permission-option { min-height: 44px; }
+  .composer-skill-detail-toggle { opacity: 1; }
+}

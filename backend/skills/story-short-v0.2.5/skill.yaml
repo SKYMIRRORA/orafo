@@ -1,0 +1,100 @@
+schemaVersion: 1
+id: orafo.story-short
+version: 0.2.5
+title: 故事短片
+status: published
+executionAvailable: true
+description: 固定原话或已存剧本，逐组人工确认结构、方向、试样、覆盖、声音剪辑与实际交付包。
+whenToUse:
+- 需要按结构、试样、逐镜覆盖和声音剪辑推进一部短片。
+- 已有剧本，需要保留原稿并从缺少的制作环节继续。
+whenNotToUse:
+- 只修改标题或只处理一个标准对象命令。
+- 缺少授权来源、必需输入或实际能力依赖。
+- 长于本版本一小时上限或超过36镜的任务。
+inputSchema: schemas/input-v1.json
+outputSchema: schemas/output-v1.json
+actionSchema: schemas/stage-action-v1.json
+domainExecution:
+  schemaVersion: 1
+  kind: story-short
+  adapterVersion: story-short-v1
+  imageContext: stage-visual-seedream-reference-v1
+  ideaContext: admitted-goal-v1
+  maxShots: 36
+  maxStageGroups: 6
+  stages:
+  - id: structure
+    title: 结构与时长
+    adapter: story.outline
+    output: script-revision
+    dependsOn: []
+    requiresHumanReview: true
+  - id: direction
+    title: 角色与场景定向
+    adapter: film.direction-image
+    output: direction-set
+    dependsOn:
+    - structure
+    requiresHumanReview: true
+  - id: sample
+    title: 首个试样
+    adapter: film.shot-sample
+    output: shot-coverage-set
+    dependsOn:
+    - direction
+    requiresHumanReview: true
+  - id: coverage
+    title: 覆盖分镜
+    adapter: film.shot-items
+    output: shot-coverage-set
+    dependsOn:
+    - sample
+    requiresHumanReview: true
+  - id: sound-edit
+    title: 声音与剪辑
+    adapter: film.voice-edit
+    output: timeline-revision
+    dependsOn:
+    - coverage
+    requiresHumanReview: true
+  - id: package
+    title: 固定结果包
+    adapter: delivery.fixed
+    output: fixed-delivery
+    dependsOn:
+    - sound-edit
+    requiresHumanReview: true
+missingDependencies: []
+requiredCapabilities:
+- text.generate
+- image.multireference
+- video.first_frame
+- audio.tts
+- audio.asr
+permissions:
+- read-selected-project
+- create-reviewed-candidates
+- explicit-domain-command
+- fixed-delivery-review
+resources:
+- SKILL.md
+- assets/README.md
+- prompts/shot-v1.md
+- prompts/structure-v1.md
+- prompts/visual-direction-v1.md
+- prompts/voice-cues-v1.md
+- references/production-rules.md
+- schemas/input-v1.json
+- schemas/output-v1.json
+- schemas/source-v1.json
+- schemas/stage-action-v1.json
+- templates/coverage-checklist-v1.json
+- templates/direction-sheet-v1.json
+- templates/result-package-v1.json
+- tests/existing-script.json
+- tests/negative.json
+- tests/output.json
+- tests/positive.json
+- tests/recovery.json
+- tests/redo.json

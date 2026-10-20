@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "research-writing",
+  "version": "2.0.0",
+  "adapter": "research-writing-v1",
+  "stages": ["sources", "claims", "outline", "draft", "check-translate", "package"],
+  "sources": "explicit provided text, fixed Script revision or actual text Asset; preserve original bytes and Unicode scalar selections; export and send only selected excerpts; no-source requires an explicit declaration",
+  "claims": "separate fact, inference and opinion; supports, contradicts and context are proposals until author review; retain conflicts, unsupported claims and unknowns without asserting independent fact verification",
+  "outline": "explicit author review tied to fixed sources and reviewed claims; omitted claims require reasons",
+  "draft": "original Script and immutable revisions; explicit section saves do not imply full review; claim anchors and whole-document review expire when the text changes",
+  "translations": "optional separate spoken and shot Scripts with original article mappings; explicit whole-text review; actual Shot adoption is separately previewed and confirmed, bounded by maxShots, with stable append-only numbers",
+  "refresh": "explicit source rebase and same-invocation actual editor revision import; complete before/after preview, no silent head replacement; dependent reviews and packages cannot inherit approval",
+  "budget": "all original provider operations, output tokens, local operations, time, concurrency and redo limits are explicit; no hidden expansion, truncation or unknown-result refund",
+  "execution": "original Production parent, original Creative child Run and Attempt; one bounded typed model proposal at a time, no autonomous business commands; pause, resume and ending retain original identities and results",
+  "recovery": "original canonical request and read-only scoped receipts; actor history and revision-pinned record pages; unknown means query the original operation, received permits only explicit continuation of that exact plan",
+  "delivery": "private named fixed semantic version; deterministic actual ZIP of original TXT, readable Markdown, editable JSON, selected excerpts and evidence mappings; actual hashes, sizes and immutable package receipt; no public publication or automatic fact verification"
+}

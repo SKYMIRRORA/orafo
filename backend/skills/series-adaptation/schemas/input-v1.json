@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "sourceLanguage": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "source": {
+      "$ref": "source-v1.json"
+    },
+    "variants": {
+      "$ref": "matrix-v1.json"
+    },
+    "budget": {
+      "$ref": "budget-v1.json"
+    },
+    "outputFonts": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "fontId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "fontId",
+          "sha256"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "goal",
+    "sourceLanguage",
+    "source",
+    "variants",
+    "budget"
+  ]
+}

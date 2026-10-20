@@ -1,0 +1,9 @@
+[
+  {"release": "0.4.0", "commit": "0123456789ab", "dirty": true, "tagged": false, "display": "0.4.0-dev+0123456789ab.dirty"},
+  {"release": "0.4.0", "commit": "0123456789ab", "dirty": false, "tagged": false, "display": "0.4.0-dev+0123456789ab"},
+  {"release": "0.4.0", "commit": "0123456789ab", "dirty": false, "tagged": true, "display": "0.4.0"},
+  {"release": "0.4.0", "commit": "0123456789ab", "dirty": true, "tagged": true, "display": "0.4.0-dev+0123456789ab.dirty"},
+  {"release": "0.4.0", "commit": "", "dirty": true, "tagged": false, "display": "0.4.0-dev.dirty"},
+  {"release": "0.4.0", "commit": "", "dirty": null, "tagged": false, "display": "0.4.0-dev"},
+  {"release": "0.4.0", "commit": "0123456789ab", "dirty": null, "tagged": true, "display": "0.4.0-dev"}
+]

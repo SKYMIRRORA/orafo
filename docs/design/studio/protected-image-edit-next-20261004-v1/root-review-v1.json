@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "kind": "orafo-protected-image-edit-root-design-review",
+  "reviewer": "/root",
+  "status": "APPROVED_FOR_IMPLEMENTATION_PENDING_BROWSER_ACCEPTANCE",
+  "source": "Root message to /root/material_release_and_paper_ui in current team thread",
+  "approvedQuote": "Root已实际逐图看 desktop-main-v2/mobile-main-v4/controls-states-v4，批准作为实现基线（待实际浏览器验收）。主操作层级、原图+蒙版、明确候选采用、known/unknown区分通过。实现限制：390文案不能机械缩放图稿，小字≥13px、控件44px；绿色蒙版用半透明保持原背景可辨；未涂区域核对通过必须真实像素核验后显示。",
+  "candidateManifestSHA256": "e576015a94fadded5bb6f7841c8ad0246800b13ba6cb70e09cee496751f40fc0",
+  "images": [
+    {
+      "path": "desktop-main-v2.png",
+      "sha256": "619c3cf78b00905f17ceefcdc5896354e868ac0879a243de4e86685b382061b4"
+    },
+    {
+      "path": "mobile-main-v4.png",
+      "sha256": "eaf0b2fd5e76bf531832ba34c7957b967b87bae81204d4661b607b0bf612db6a"
+    },
+    {
+      "path": "controls-states-v4.png",
+      "sha256": "c4eba37ba459ee56ce46b376f9c937e92bdadf5788269d87d2b463107df06513"
+    }
+  ],
+  "constraints": [
+    "390 viewport text is authored responsively; small text >=13 CSS px",
+    "Every control hit target >=44 CSS px",
+    "Mint mask is translucent and original background remains distinguishable",
+    "Protected-area pass may appear only after actual pixel validation",
+    "Existing image.edit API and fixed original Take; unknown only recovers original identity",
+    "No backend expansion, no real provider calls, no changes to Root Film work/frozen versions/formal services"
+  ],
+  "implementationWorkspace": "rebuild/.local/frontend-work-protected-image-next-20261004-v1",
+  "parentFrozenSource": "rebuild/.local/frontend-build-narrative-film-candidate-v3",
+  "scope": "Image editing related files only; identify API contract gaps instead of fabricating success",
+  "browserAcceptance": "PENDING"
+}

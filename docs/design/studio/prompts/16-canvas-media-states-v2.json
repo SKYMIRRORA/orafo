@@ -1,0 +1,8 @@
+{
+  "tool": "built-in image_gen",
+  "useCase": "ui-mockup",
+  "version": 2,
+  "reference": "design/generated/16-canvas-media-states-v1.png",
+  "prompt": "Edit this ORAFO canvas media card state board only to correct the numeric semantics. Keep all six cards, all text labels and layout, photos, controls and restrained teal style. All six entity revision labels must be the integer 'v1', not decimal app versions. The paused video in card 2 must show 0:00 / 0:16, matching a real sixteen-second preview. The paused audio in card 3 must show 0:00 / 0:20. These are example durations, never invented application metadata. Remove any 0:00 / 0:00 display. Preserve current-adopted vs candidate-unadopted, empty video, true load error, and text original distinctions exactly. Correct legible Chinese; no extra features.",
+  "reviewOfV1": "不通过：实体revision被画成应用版本v1.2/v0.8，已呈现媒体的播放器总时长却均0:00；要求整数revision及明确示例时长，实际实现永远使用原件metadata。"
+}

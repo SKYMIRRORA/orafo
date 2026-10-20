@@ -1,0 +1,200 @@
+{
+  "date": "2026-09-22",
+  "tool": "builtin image_gen.imagegen",
+  "review": "design/brief-script-creative-review-20260922.md",
+  "sourceFiles": {
+    "studio/src/BriefStudio.tsx": "770377ab94f25cab780978eec8b01b608980dba309d4776de6d3f007b007da70",
+    "studio/src/ScriptStudio.tsx": "2197a3b8228272f16091690505d96d43c73a58c67f711caac97cef8946c796b7"
+  },
+  "styleReference": {
+    "path": "design/generated/creative-workbench-libtv-oiioii-v1.png",
+    "sha256": "660032a652233172808c5c0a7f7eeb8c04ad485c4a58e2195dae2c7cc0f7125b",
+    "usage": "Viewed and described in prompts; not supplied as a referenced input to the new generations."
+  },
+  "images": [
+    {
+      "path": "design/generated/brief-creative-desktop-v1.png",
+      "sha256": "d55513b5cff8057b26e997a05ab9b7aa1c2b51f5d3db07a45251eb1643e39798",
+      "prompt": "design/prompts/brief-creative-desktop-v1.txt",
+      "promptSha256": "ab05eb69ffd55ed5c6e9dc1f76d307511217e2792de41f9f6f5458dd9a0576b5",
+      "rawOutput": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-078c03b6-9013-41e7-a1f6-30402030b2c4.png",
+      "mode": "generate",
+      "size": [
+        1536,
+        1024
+      ],
+      "selfReview": "superseded; invented topbar metadata, several short controls, ornamental issue pill"
+    },
+    {
+      "path": "design/generated/brief-creative-desktop-v2.png",
+      "sha256": "6ab007eba172ce65edff41e4bfae9662e9c32a3a0162f0e9f8a4721dec28bcbc",
+      "prompt": "design/prompts/brief-creative-desktop-v2.txt",
+      "promptSha256": "8b3159d3310c90c661a8ade592bcebce556b54053c7cee10db8acef9c9cc9c98",
+      "rawOutput": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-3eccfb58-e5ec-4edf-8684-6ee9fe4a41ff.png",
+      "mode": "edit",
+      "referencedImagePaths": [
+        "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/design/generated/brief-creative-desktop-v1.png"
+      ],
+      "size": [
+        1536,
+        1024
+      ],
+      "selfReview": "passed for page layout with documented implementation limits; actual44px must be measured in DOM",
+      "rootReview": "personally viewed and approved page layout; reuse actual global shell, retain current save/proposal semantics and one emphasized primary action"
+    },
+    {
+      "path": "design/generated/script-creative-desktop-v1.png",
+      "sha256": "0a225925c3f26ece409416a1c16ea5537012dfcd5ca557db9a5095c1f02fbd9f",
+      "prompt": "design/prompts/script-creative-desktop-v1.txt",
+      "promptSha256": "beb472e8925965f302facdc6c45b7e711973f57c0364bdb758f882fd94dcdb42",
+      "rawOutput": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-8c36712e-348f-45c2-8495-022f19012d7b.png",
+      "mode": "generate",
+      "size": [
+        1536,
+        1024
+      ],
+      "selfReview": "superseded; four unsupported overflow menus, wrong confirmed status color, short select controls"
+    },
+    {
+      "path": "design/generated/script-creative-desktop-v2.png",
+      "sha256": "3d41a78d4714915346abc74e4391f9aa63dc1dcd250f05bb12a6e8776d668efa",
+      "prompt": "design/prompts/script-creative-desktop-v2.txt",
+      "promptSha256": "f0a1379388573d26e1630de9184fae9af38991a7c9cc320fe87c66b47cee6735",
+      "rawOutput": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-3219e34b-d133-473a-b23d-2641840341a5.png",
+      "mode": "edit",
+      "referencedImagePaths": [
+        "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/design/generated/script-creative-desktop-v1.png"
+      ],
+      "size": [
+        1536,
+        1024
+      ],
+      "selfReview": "passed for structured editor and supported coverage index; no SequenceItem controls; actual44px remains implementation validation",
+      "rootReview": "personally viewed and approved page hierarchy and block/coverage layout; actual global shell must be retained"
+    },
+    {
+      "path": "design/generated/brief-creative-mobile390-v1.png",
+      "sha256": "941c4139d7efada08bc5bc08485e40173be0cc403af37c6677897968291161a0",
+      "prompt": "design/prompts/brief-creative-mobile390-v1.txt",
+      "promptSha256": "3370b8fb124b340378996df7bdd51db27f707393ff8592a70e27022500263939",
+      "rawOutput": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-e94a0e5c-aa6d-4ad9-84e9-e9ba1c0c9dc5.png",
+      "mode": "generate",
+      "size": [
+        853,
+        1844
+      ],
+      "selfReview": "passed single column/tabs/footer reference; actual320 wraps buttons without shrinking text",
+      "rootReview": "personally viewed and approved"
+    },
+    {
+      "path": "design/generated/script-creative-mobile320-v1.png",
+      "sha256": "f7d377525e81deb71e9e9f98a264b16581f6ca548db2349251805e2ae5e3bd26",
+      "prompt": "design/prompts/script-creative-mobile320-v1.txt",
+      "promptSha256": "7c99bccd6f9c1978fd7988570072deb72bbf08adc193e9930db6593583b1b88d",
+      "rawOutput": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-e38c38a0-f92e-40f5-8ea2-5a0ccaa60fc9.png",
+      "mode": "generate",
+      "size": [
+        1024,
+        1536
+      ],
+      "selfReview": "superseded; raster too wide and implied logical body too small"
+    },
+    {
+      "path": "design/generated/brief-creative-controls-v1.png",
+      "sha256": "084cac554031efe2f3c88eb5070f833f7b1dfb161058cdade59bc95d2296fd2e",
+      "prompt": "design/prompts/brief-creative-controls-v1.txt",
+      "promptSha256": "cc49c5d6053c2425a9e144f7a025154a3f857be24415f1ac71f1cc64420a66b7",
+      "rawOutput": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-3633e921-2477-42db-93e0-02db533502b6.png",
+      "mode": "generate",
+      "size": [
+        1536,
+        1024
+      ],
+      "selfReview": "superseded; wrong offline source label and version styled as input"
+    },
+    {
+      "path": "design/generated/script-creative-controls-v1.png",
+      "sha256": "996f6230e9f2040acebaba6bc3f085defc6d53ffc91b11ee492cbff5da479d72",
+      "prompt": "design/prompts/script-creative-controls-v1.txt",
+      "promptSha256": "140afd8b0ab813a7ca3a353794c388a2aa54476dcbb308c29b992d9f3510af3e",
+      "rawOutput": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-5daf5c54-a847-4133-a4d2-31f106e679a2.png",
+      "mode": "generate",
+      "size": [
+        1536,
+        1024
+      ],
+      "selfReview": "superseded; invented8/200 counter and dual strong conflict actions"
+    },
+    {
+      "path": "design/generated/script-creative-mobile320-v2.png",
+      "sha256": "ecc9900ca23e00829192acae1516a7bb7fc1deae1c702edce9286eec47bfef81",
+      "prompt": "design/prompts/script-creative-mobile320-v2.txt",
+      "promptSha256": "6a7a007ee254a02ed5cca6323a26b2a8dddcc939ba222e0c1b99f3619c129e74",
+      "rawOutput": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-87fdcc92-564d-4b9f-9b11-314c21e8c381.png",
+      "mode": "edit",
+      "referencedImagePaths": [
+        "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/design/generated/script-creative-mobile320-v1.png"
+      ],
+      "size": [
+        926,
+        1699
+      ],
+      "selfReview": "superseded; logical text still too small for320"
+    },
+    {
+      "path": "design/generated/brief-creative-controls-v2.png",
+      "sha256": "dd2edbd769fd02a82174ffbf2323aeaef9e006a68cff332b40af7ff053776059",
+      "prompt": "design/prompts/brief-creative-controls-v2.txt",
+      "promptSha256": "1104992fc468bc93fc78f99be130b9db83f8b74925d96e7b7a5fa92fceaa0a0f",
+      "rawOutput": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-0f8dd878-7e91-4443-a741-01e812c65366.png",
+      "mode": "edit",
+      "referencedImagePaths": [
+        "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/design/generated/brief-creative-controls-v1.png"
+      ],
+      "size": [
+        1536,
+        1024
+      ],
+      "selfReview": "passed controls layout with static version Badge retained in product,44px real targets pending",
+      "rootReview": "personally viewed and approved existing Brief pages/controls"
+    },
+    {
+      "path": "design/generated/script-creative-controls-v2.png",
+      "sha256": "ed79ec6ed1ebeebfc39b19d6e376ebf8396062214024ba36dddad6716746c32d",
+      "prompt": "design/prompts/script-creative-controls-v2.txt",
+      "promptSha256": "bb4f084719cd2cf76642394c8e57855e314c3272dde36540cc27f14044124767",
+      "rawOutput": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-ee8635af-c356-4e36-89c4-20ec104bc0fe.png",
+      "mode": "edit",
+      "referencedImagePaths": [
+        "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/design/generated/script-creative-controls-v1.png"
+      ],
+      "size": [
+        1536,
+        1024
+      ],
+      "selfReview": "passed fixed source/conflict/readonly/export/local-draft states; no invented word cap",
+      "rootReview": "personally viewed and approved"
+    },
+    {
+      "path": "design/generated/script-creative-mobile320-v3.png",
+      "sha256": "50d1d2c91402d7f1047e58e171f4241bea1e1b12c9830a8dcabcdf3eb058479b",
+      "prompt": "design/prompts/script-creative-mobile320-v3.txt",
+      "promptSha256": "e2345135f0078f744d5f98bbab51b6cff47a8ee92e2a2b5726ca054a95360719",
+      "rawOutput": "C:/Users/qianye/.codex/generated_images/01a0c1c3-b98b-7f30-a428-c556bafdb3c3/exec-309b688b-41f2-4b48-8123-2d659596b46d.png",
+      "mode": "generate",
+      "size": [
+        793,
+        1983
+      ],
+      "selfReview": "passed scrolled screenplay-body reference; actual header/scenes must remain; no claim of full page in image",
+      "rootReview": "personally viewed and approved scrolled body segment and44px actual target requirement"
+    }
+  ],
+  "productChanged": true,
+  "implementationAuthorized": true,
+  "implementation": {
+    "freeze": "evidence/brief-script-creative-frozen-20260922/frozen-files.json",
+    "actualPixelApproval": "pending Root CUA",
+    "productionChanged": false
+  }
+}

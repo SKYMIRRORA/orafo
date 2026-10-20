@@ -1,0 +1,12 @@
+Use case: ui-mockup
+Create a polished ORAFO Chinese collection-management state board with four spacious dialogs in a2×2 grid on light cool-gray. Style reference image is desktop-v2: white panels, deep teal primary controls, dark ink labels, subtle borders and high-contrast amber feedback. No global navigation. This is four separate states, not simultaneous dialogs. Full visible44px footer actions, readable Chinese body.
+
+TOP LEFT title “核对撤销资料修改”. Subtitle “海边开场参考 · 主方案”. Badge “当前修订8 · 原提交后修订8”. Original record row “原提交 C71F · 修改名称”. Two clear before/after rows “当前名称 海边开场参考” and “将恢复为 海边镜头参考”. Summary “说明、4份成员和顺序保持不变。” Teal info “仅当集合没有后续修改时可撤销。执行前会再次核对。” Footer “取消” and primary “撤销这次资料修改”. Never show unconditional undo or restore whole project.
+
+TOP RIGHT title “无法撤销这条记录”. Subtitle “海边开场参考 · 主方案”. Amber high contrast banner “集合已有后续修改，本次未撤销。” Two readable badges “原提交后修订8” and “当前修订10”. Text “即使名称已改回原值，后续修改仍会阻止直接撤销。” Below a read-only small row “当前名称 海边开场参考” and original record C71F. Show disabled outlined button “撤销这次修改” with dark gray readable label, and enabled “查看整理记录”. Footer “关闭”. No force-undo, overwrite, retry-write or hidden bypass.
+
+BOTTOM LEFT title “集合已更新”. Subtitle “本机资料草稿仍保留”. Comparison card “编辑基线 修订7” / “服务器当前 修订8”. Two text blocks: “我的草稿 海边开场参考”; “服务器名称 海岸镜头参考”. Description unchanged. Clear text “未覆盖服务器，也未丢弃你的输入。先查看差异，再决定如何修改。” Primary “查看差异” and secondary “保留草稿并关闭”. Saving disabled, no automatic merge or rebase. A small disabled “保存资料” may be shown above footer with explanation “重新核对前不可保存”. Do not label it synchronized.
+
+BOTTOM RIGHT title “原提交结果待核验”. Subtitle “海边镜头参考 · 主方案”. Read-only receipt “原提交 C82A” and fixed operation “移出2份 · A7C2、B8D1”. Amber feedback “服务器暂未查到原提交。回执与草稿仍保留，本次核验没有重新提交。” Helper “核验只读取原回执；关闭后可回来继续核验。” Footer “关闭” and teal “核验原提交”. The only available recovery is read-only GET. No new save/retry/send/undo button while unknown. Do not show success or claim a404 proves no server write.
+
+Keep all revisions/counts/IDs consistent. All text must be legible, especially disabled labels and amber text. These are design examples, no code-level endpoint paths in product UI. No extra fields, purchase/generation operations, or global settings.

@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "tool": "image_gen.imagegen",
+  "mode": "built-in",
+  "kind": "ui-mockup",
+  "images": [
+    {
+      "path": "desktop-v1.png",
+      "bytes": 1531350,
+      "sha256": "7579fcad1da2799f655fde60afe003aa3006dbb4935abd51b9184ac70e234e60",
+      "width": 1586,
+      "height": 992,
+      "original": "C:/Users/qianye/.codex/generated_images/01a0e103-711a-7542-b023-b4afa9fa3dc1/exec-39ad148e-a00e-49ba-a170-bd1f0f539117.png",
+      "prompt": "prompt-desktop-v1.txt",
+      "generation": "generate",
+      "reference": null
+    },
+    {
+      "path": "states-v1.png",
+      "bytes": 1700315,
+      "sha256": "4a1feca782364f9e5c42a5f10805a84f82404418c5a9a3974020b17f1728b3f5",
+      "width": 1536,
+      "height": 1024,
+      "original": "C:/Users/qianye/.codex/generated_images/01a0e103-711a-7542-b023-b4afa9fa3dc1/exec-efbbdcf2-0678-49b3-b876-0c0715dd335c.png",
+      "prompt": "prompt-states-v1.txt",
+      "generation": "generate",
+      "reference": null
+    },
+    {
+      "path": "mobile-v1.png",
+      "bytes": 1631158,
+      "sha256": "7a4fe26d63a0ca8d5b905b9f7115a8341791254a3a37d2354a8ef0b5f4eb7f34",
+      "width": 1402,
+      "height": 1122,
+      "original": "C:/Users/qianye/.codex/generated_images/01a0e103-711a-7542-b023-b4afa9fa3dc1/exec-5e465cb9-66c0-4cf3-804d-730e093bdfa7.png",
+      "prompt": "prompt-mobile-v1.txt",
+      "generation": "generate",
+      "reference": null
+    },
+    {
+      "path": "desktop-v2.png",
+      "bytes": 1512975,
+      "sha256": "91b256cad2861bfb24bc841a3f8440662772b566b3e2b666c5e821517f8c5b7e",
+      "width": 1586,
+      "height": 992,
+      "original": "C:/Users/qianye/.codex/generated_images/01a0e103-711a-7542-b023-b4afa9fa3dc1/exec-96a7322d-0144-44ca-8e56-9969d40b5828.png",
+      "prompt": "prompt-desktop-v2.txt",
+      "generation": "edit",
+      "reference": "desktop-v1.png"
+    },
+    {
+      "path": "states-v2.png",
+      "bytes": 1758069,
+      "sha256": "111f1e2fe9e4219ff093353cc803f3d6667f63f44264c18a5d933e7c55d6453e",
+      "width": 1536,
+      "height": 1024,
+      "original": "C:/Users/qianye/.codex/generated_images/01a0e103-711a-7542-b023-b4afa9fa3dc1/exec-5b4d0b52-788a-44f3-97e8-cd11754851c0.png",
+      "prompt": "prompt-states-v2.txt",
+      "generation": "edit",
+      "reference": "states-v1.png"
+    },
+    {
+      "path": "mobile-v2.png",
+      "bytes": 1457559,
+      "sha256": "6399c751725db7e70113776a494d5ef474662f2c0ce35fa2ed1402ca7b217a44",
+      "width": 1402,
+      "height": 1122,
+      "original": "C:/Users/qianye/.codex/generated_images/01a0e103-711a-7542-b023-b4afa9fa3dc1/exec-9ce2e522-2279-41ef-8de0-832874d18f04.png",
+      "prompt": "prompt-mobile-v2.txt",
+      "generation": "edit",
+      "reference": "mobile-v1.png"
+    }
+  ],
+  "documents": [
+    {
+      "path": "prompt-desktop-v1.txt",
+      "bytes": 4086,
+      "sha256": "2e46057de0c4a9c3616b5977a1ef8814ffa324a6beb8fbb6d6fefe23d6e08245"
+    },
+    {
+      "path": "prompt-desktop-v2.txt",
+      "bytes": 1601,
+      "sha256": "dcc84628bfea1cf185e8a0b71b66d6fbe8efad5e53c0bdce1739b46c2186e00c"
+    },
+    {
+      "path": "prompt-mobile-v1.txt",
+      "bytes": 3142,
+      "sha256": "653b1528515a23f1abc43ffeb891fc6f80bef8ea63ee41d389e54d88bc37a84a"
+    },
+    {
+      "path": "prompt-mobile-v2.txt",
+      "bytes": 1612,
+      "sha256": "7b8ff91ea3b26d7bdd9423f1c4c2083b98efd1a948588bef133658bddc4e50ca"
+    },
+    {
+      "path": "prompt-states-v1.txt",
+      "bytes": 3581,
+      "sha256": "07505c02f895f5fb9712910a217305d4f35f3b7a2f5470564f152af9a437ef60"
+    },
+    {
+      "path": "prompt-states-v2.txt",
+      "bytes": 1400,
+      "sha256": "b3cecc3a034180d1570a6cc947b5dddd915a227337a474a7560d8e70470e22e8"
+    },
+    {
+      "path": "self-review-v2.md",
+      "bytes": 5018,
+      "sha256": "521b21944fb9961badb8001924928a3a9a69a01b703fe28cd5553168bcb33c91"
+    }
+  ],
+  "sourceContract": "evidence/paper-edit-existing-20261004/contract-v1/contract.md",
+  "sourceContractSHA256": "bd124b7977d896e03ab2f3fc7d9156ce1cd538d463bc5969e8bb72d9e6ea6dbd",
+  "status": "GENERATOR_REVIEW_WITH_MANDATORY_CORRECTIONS_PENDING_ROOT",
+  "rootApproved": false,
+  "actualBrowserQA": false,
+  "productCodeWritten": false,
+  "formalAccessed": false
+}

@@ -1,0 +1,41 @@
+# 本机依赖只包含 PostgreSQL 18 和 Temporal。API、worker 和 Vite 由 npm run dev 在宿主运行。
+# 数据卷挂在 /var/lib/postgresql。素材在宿主的 ORAFO_DATA_DIR。
+# 沙箱不在这里，见 deploy/sandbox/README.md。启动前先跑 node scripts/check-deploy.mjs。
+name: orafo-v1
+services:
+  postgres:
+    image: postgres:18.6-alpine@sha256:d3e1620b530c944afa6e887d22eb899824da68e19c52024bf98f5220c88a65b2
+    environment:
+      POSTGRES_USER: orafo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run npm run setup:env first}
+      POSTGRES_DB: orafo
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: [orafo-v1-postgres:/var/lib/postgresql]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U orafo -d orafo"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    restart: unless-stopped
+  temporal:
+    image: temporalio/auto-setup@sha256:9be7b8d98f60d00f4f2ff74731c071a17848d8182bbc8429e314a24c94ea105b
+    environment:
+      DB: postgres12
+      DB_PORT: 5432
+      POSTGRES_USER: orafo
+      POSTGRES_PWD: ${POSTGRES_PASSWORD}
+      POSTGRES_SEEDS: postgres
+      BIND_ON_IP: 0.0.0.0
+      TEMPORAL_BROADCAST_ADDRESS: 127.0.0.1
+    ports: ["127.0.0.1:7240:7233"]
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: unless-stopped
+volumes:
+  orafo-v1-postgres:
+# Docker's predefined address pools are exhausted on this machine; pin a free subnet.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 10.231.70.0/24

@@ -1,0 +1,7 @@
+Use case: ui-mockup. Edit the supplied ORAFO Prompt author desktop image. Preserve the three-column layout, version history, exact template fields, source mapping, portrait reference, petrol teal palette and all working-area proportions. Make only these corrections:
+1. Clean the entire top header and title background to solid very pale gray-white. Remove all bright white/cyan sparkle/noise/texture and thin stray black vertical marks. Crisp flat UI, no light effects.
+2. In the right preview column change heading “实际消息” to “拟发送消息”. The small explanation directly below must say exactly “已编译，尚未发送给模型。” The lower assurance note must say “来源可追溯，不代表模型已遵从。” This screen is only a zero-provider preview, never imply a network request already occurred.
+3. Replace the checkbox next to reference “固定此版本” with an outlined select labeled “版本策略” and selected value “固定此版本”. The alternative is “下次解析当前版”; no ambiguous checked/unchecked policy.
+4. Keep publication separate from default version: “发布此草稿” remains primary, default is still old published v2, do not introduce automatic default promotion or a run button.
+5. All version dates, counts and hashes are design example data. Retain the small design-example footer; do not add more fake templates, avatars or notifications.
+Everything else stays invariant. Professional legible Chinese desktop screenshot.

@@ -1,0 +1,1266 @@
+{
+  "schemaVersion": 1,
+  "kind": "creative-decisions-code-and-spec-read-audit",
+  "baselines": {
+    "backend": {
+      "path": ".local/backend-build-setting-image-builtin-candidate-v3/source-manifest.json",
+      "sha256": "26c40a141e2a7ff6b38324b2da11c6b10959bb74fb0c110509d70e65a984af30",
+      "bytes": 125471,
+      "filesVerified": 731
+    },
+    "frontend": {
+      "path": ".local/frontend-build-narrative-film-candidate-v11/source-manifest.json",
+      "sha256": "7b5eb5c087bf94eaac09b41316e24bf4732053876d12a8bfcd094bf463b8920f",
+      "bytes": 255241,
+      "filesVerified": 1293
+    },
+    "methodWork": {
+      "path": "evidence/skill-invocation-ui-20261005-v1/frontend-owned-v1/manifest.json",
+      "sha256": "111c3f9ee03fa35237a5293ac7908ec6c8073a5d67c2880a0afd411517ae7b6c",
+      "bytes": 12893,
+      "filesVerified": 52
+    },
+    "methodOwned": {
+      "path": "evidence/skill-invocation-ui-20261005-v1/frontend-owned-v1/manifest.json",
+      "sha256": "111c3f9ee03fa35237a5293ac7908ec6c8073a5d67c2880a0afd411517ae7b6c",
+      "bytes": 12893,
+      "filesVerified": 52
+    },
+    "formalStoryCanonical": {
+      "path": "evidence/story-start-20261004/release-result.json",
+      "sha256": "2046151aea22448dc01eea16b1a0852c827f6fb15b8d6e44fc0b6f771d4bcfb6",
+      "bytes": 91435
+    }
+  },
+  "roots": {
+    "spec": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo",
+    "backend": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\.local\\backend-build-setting-image-builtin-candidate-v3",
+    "frontend": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\.local\\frontend-build-narrative-film-candidate-v11",
+    "method": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\rebuild\\.local\\frontend-work-method-invocation-20261005-v1"
+  },
+  "refs": [
+    {
+      "id": "S01",
+      "root": "spec",
+      "path": "../ORAFO-完全重构开发命令.md",
+      "sha256": "72db45f35975fc2fc6149f49fd1d24c1c506accb50d7bf6d260e8440b4050d9c",
+      "bytes": 325408,
+      "claim": "PF17 five requirements and authorization separation",
+      "lineRanges": [
+        [
+          3005,
+          3021
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 3005,
+          "endLine": 3021,
+          "text": "### 27.17 PF17 · Agent 决定权、改方向与创作记忆\n\n入口为 Agent 面板的创作控制、方向调整和项目决定簿。\n\n| ID | 功能 | 必须形成的行为 | 层级 |\n|---|---|---|---|\n| PF17.1 | 决定权分配 | 按阶段/事项设置 Agent 自行决定、提供选项或等待人选；支持“配色你决定、人物我选、文案不改” | 核心 |\n| PF17.2 | 可解释语义调节 | “更克制、节奏更快、商品更突出”映射为可编辑维度与保护项；含糊要求先用示例或小试样校准 | 核心 |\n| PF17.3 | 改方向工作台 | 展示可复用、需复核、需重做和应停止项，列出已花与追加用量，允许部分切换和保留原方向 | 完整 |\n| PF17.4 | 创作决定簿 | 记录选定/否决方向、理由、范围、依据和重新讨论条件；返回项目给出近期变化、待决项和下一步 | 核心 |\n| PF17.5 | 项目经验与方法 | 将问题、有效方法、反例与作品前后对照存为 CreativeLesson，区分候选经验与已确认方法并允许停用 | 完整 |\n\n这些设置需要映射到 harness policy、ContentLock、ChangeSet 与上下文，不能只是写在聊天里的提醒。Agent 记住一条决定后，用户能够看见和修改它。\n\n创作决定权只控制如何选择方案，不能授予跨项目读取、付费制作或公开发布权限；运行的实际能力仍取当前权限、委托范围和预算的交集。改方向提案沿用第 4.6 节共同变更链路。\n\n**PX17 验收**　制作中从明快宣传调整为纪实风格，用户保留人物和信息结构，只重做视觉与声音；旧方向仍可访问，已否决配色不再被自动推荐为默认。"
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "root": "spec",
+      "path": "../ORAFO-完全重构开发命令.md",
+      "sha256": "72db45f35975fc2fc6149f49fd1d24c1c506accb50d7bf6d260e8440b4050d9c",
+      "bytes": 325408,
+      "claim": "Decision family, three decision kinds, scoped corrections and method changes",
+      "lineRanges": [
+        [
+          675,
+          684
+        ],
+        [
+          1345,
+          1347
+        ],
+        [
+          1945,
+          1945
+        ],
+        [
+          2015,
+          2015
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 675,
+          "endLine": 684,
+          "text": "| 创作决策与质量 | TasteProfile、CreativeControlProfile、CreativeDecision、CreativeLesson、QualityRubric、Criterion、Issue、SelectionRound | 已确认决定与模型建议分开，质量记录引用标准版本与作品版本 |\n| 审核与交付 | ReviewRound、ReviewerRequirement、FeedbackBatch、RevisionProposal、DeliveryRevision、PublicationRecord、Receipt | 内容审核独立于工具授权 Approval；只有实际回执或有权者确认才能形成对应交付状态 |\n| 自动化与待办 | CreativeAutomation、TriggerDefinition、AutomationRun、DraftBatch、Notification、WorkInboxItem | 自动化创建一次 WorkflowRun，通知只引用真实待处理对象 |\n| 用户与支持 | OnboardingProgress、RecentWorkContext、SessionDevice、DiagnosticBundle、ProductFeedback | 用户偏好不成为项目事实，诊断与反馈按实际授权导出 |\n| 制作与方法复用 | ProjectRecipe、ToolRecipe、InputBundle、ResultSet | 分别是模板/方法组合、冻结输入和 Job 输出投影，不另设执行队列；最终请求以 PromptRender 为权威 |\n| 学习与公开分发 | Publication、ShareManifest、RemixOrigin、VersionFeedback、ReportCase | 指定公开版本与范围；复制到新身份保留允许来源，发布/下架/举报为真实状态，不暴露未分享工程 |\n\n用户目标、验收与创作任务属于产品层；Run/Step/Attempt 属于执行层；模型 Request 属于传输层。三层之间保存明确 ID 关系，避免一项需求、一条对话、一笔任务被当成同一对象。\n\n需求变更、改创作方向和审核修订共用“变更提案 → 影响分析 → PlanRevision → ChangeSet/RevisionPackage”链路，以来源类型和入口区分。选稿决定、固定版本内容审核、外部副作用授权是三种独立决定，不能互相冒充。"
+        },
+        {
+          "startLine": 1345,
+          "endLine": 1347,
+          "text": "| 指定决定权 | 某阶段可自主推进、提供选项或必须由人选择 | CreativeControlProfile 绑定阶段/目标；已有授权中的普通制作不重复审批 |\n| 专业交接 | 在任务卡查看输入、产物、未决事项、下一位接手者 | HandoffPackage 引用对象/版本/证据，不以聊天概括代替真实成果 |\n| 争议处理 | 比较相互冲突的建议，查看依据和影响，选择或要求试样 | 形成 DecisionRequest；模型多数票不覆盖用户设定或内容批准权 |"
+        },
+        {
+          "startLine": 1945,
+          "endLine": 1945,
+          "text": "| 纠正与创作决定 | CreativeDecision、Correction/Memory 及来源 | 记录修改对象、旧/新值、适用任务与分支；保留否决原因，撤销/取代后不继续应用 |"
+        },
+        {
+          "startLine": 2015,
+          "endLine": 2015,
+          "text": "中途支持暂停、人工接管、用已有结果替代、替换后续步骤和跳过合法可选步骤。跳过前计算下游：可有缺省或有效替代输入才继续，必需输入不足仍等待；安全检查、费用授权、已承诺交付物不能靠“跳过”变成成功。当前 SkillVersion 已声明的参数、条件和替代路径可形成新的 PlanRevision；超出契约的结构变化须建立并验证新方法草稿/版本与计划，不能仍声称执行原版本。已派发步骤不被原地改写。"
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "root": "spec",
+      "path": "../ORAFO-完全重构开发命令.md",
+      "sha256": "72db45f35975fc2fc6149f49fd1d24c1c506accb50d7bf6d260e8440b4050d9c",
+      "bytes": 325408,
+      "claim": "Durable input identity, data lifecycle and complete user-decision path",
+      "lineRanges": [
+        [
+          1616,
+          1616
+        ],
+        [
+          2164,
+          2164
+        ],
+        [
+          3199,
+          3199
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 1616,
+          "endLine": 1616,
+          "text": "每条控制消息保存 messageId、targetRun/task、expectedPlanRevision、类型、接收时间、应用结果和对应事件。用户看到 API 已接纳与实际生效两个不同事实；重连后能查询原消息结果，不靠再次发送猜测是否成功。"
+        },
+        {
+          "startLine": 2164,
+          "endLine": 2164,
+          "text": "第 4.6 节的新增实体纳入上述分组及迁移追踪。重点补齐需求/制作分工、品牌/系列/SKU、叙事与覆盖、设计调整/组件、转录/词典/语言、评分卡/决定簿、审核轮次/交付回执、自动化/工作收件箱。对每组定义身份、owner、scope、版本、状态、索引、关系和删除策略；单纯派生结果无需重复建立权威表。"
+        },
+        {
+          "startLine": 3199,
+          "endLine": 3199,
+          "text": "- 用户决定权 → Agent policy → 工具/预算准入 → ChangeSet → 采纳 → 决定簿与方法沉淀。"
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "root": "spec",
+      "path": "../docs/design/ORAFO-提示词智能体Skill记忆Harness深设计.md",
+      "sha256": "e77d87dd8bcd12815007be8bc2687b259630889e482538b817dc15166407f819",
+      "bytes": 108707,
+      "claim": "Profile/request/supersession, takeover, authoritative memory and recovery",
+      "lineRanges": [
+        [
+          197,
+          222
+        ],
+        [
+          454,
+          462
+        ],
+        [
+          504,
+          510
+        ],
+        [
+          607,
+          607
+        ],
+        [
+          723,
+          735
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 197,
+          "endLine": 222,
+          "text": "### 3.4 决定权与工具授权分开\n\nCreativeControlProfile 为任务/阶段定义自主决定、提供选项、必须人选三种处理方式。每项 DecisionRequest 保存问题、候选、影响、推荐理由、决定者与对应 PlanRevision。\n\n决定可回答、延期、委派或作废。计划被替代后旧决定标记 superseded，旧答复不能推进新计划。已有明确任务授权范围内的低风险步骤继续执行，不能把每个语义选择都转成安全审批。\n\n决定“用深蓝”不等于批准增加五十个候选；选择一个 Take 不等于批准公开发布。工具授权 Approval 仍按主方案独立执行。\n\n### 3.5 中途输入的四种处理\n\n| 输入类型与入口 | 生效方式 | 作品与费用处理 |\n|---|---|---|\n| 补充材料 | mailbox 接纳，最近安全 Step 重新编译相关上下文 | 已提交制作不变；新材料进入新的输入版本 |\n| 更正事实/约束 | 形成 Correction 与必要域字段修订，计算受影响的未派发步骤 | 不相关工作继续；受影响旧结果成为待复核候选 |\n| 改方向 | 建立新 PlanRevision，展示复用/停止/重做范围 | 原计划停止准入新制作，外部已提交项独立对账 |\n| 紧急停止/接管 | 立即记录停止准入意图，随后达成安全暂停/交接 | 不再新开付费制作；不可取消请求的迟到结果不自动采纳 |\n\nUI 对每条中途输入显示已收到、已纳入下一步、影响哪些待办、哪些已提交任务无法更改。不能只显示一条聊天回声，让用户误以为正在生成的供应商请求已经换了参数。\n\n### 3.6 人工接管与交回\n\nagent.takeOver 指定 ProductionTask 或某个 PlanStep。系统产生 HandoffPackage，显示已做内容、候选、当前版本、保护条件、未决问题和建议下一步；只暂停与接管工作冲突的子任务。\n\n接管者使用同一领域命令完成编辑。agent.returnWork 提交新的对象/素材版本与完成说明；系统验证输入槽、保护条件和下游适用性，再让后续步骤继续。人工“处理完了”但没有所需录音/蒙版/候选时仍保持 waiting_input，并定位缺项。\n\n人工接管不会删除 Agent 已付费生成的产物，也不使旧 Agent 获得覆盖人工编辑的权力。Agent 按当前版本重新计算待应用 ChangeSet。"
+        },
+        {
+          "startLine": 454,
+          "endLine": 462,
+          "text": "### 5.1 每类内容放在哪里\n\n| 类别 | 权威来源 | 如何进入上下文 | 更新与保留 |\n|---|---|---|---|\n| 项目目标与决定 | BriefRevision、CreativeDecision、PlanRevision | 读取当前分支选择的版本，不依赖向量搜索猜测 | 明确修订/替代；否决决定保留适用范围 |\n| 角色/品牌/商品事实 | CanonRevision、EntityState、BrandKitRevision、SKU | 按实体、剧情时间、项目基线和显式例外精确解析 | 写相应领域字段；不另建平行“记忆事实表” |\n| 用户偏好 | 已确认的 TasteProfile/MemoryEntry | 先范围过滤，按任务维度选用 | 明确记住可直接确认，自动提取先候选 |\n| 制作经验 | CreativeLesson + 作品前后对照 | 满足适用条件才提示方法，附证据与反例 | candidate、confirmed、contested、retired |\n| 参考知识 | KnowledgeDocument/Chunk 与来源资料 | 权限内关键词/向量检索，再取原文定位 | 解析与索引版本化；资料不自动成为命令 |"
+        },
+        {
+          "startLine": 504,
+          "endLine": 510,
+          "text": "### 5.6 压缩不能吞掉产品事实\n\n压缩摘要包含目标、当前 PlanRevision、已确认与否决决定、有效纠正、产物引用、待办、交接和未知结果引用。原始精确事实仍从领域存储读取，不让摘要承担唯一存储。\n\n每次压缩记录覆盖事件范围、版本、前后用量估算、保留引用和检查结果。工具输出先缩为可分页资源，近期必须项保持；摘要没有减少压力或丢失必需引用时不发布新 ContextSnapshot。限制追加摘要尝试，失败转为拆分任务、缩小资料或更换有能力的模型建议。\n\n压缩进行时中途输入进入 mailbox，不改写摘要正在处理的范围。下一 Step 在固定摘要之上加入尚未消费的新输入；若更正使摘要某事实失效，该事实标记被替代并重新读取领域值。"
+        },
+        {
+          "startLine": 607,
+          "endLine": 607,
+          "text": "| 人工决定等待中 | DecisionRequest/Approval、版本/有效期 | 重现同一可审阅内容并等待 | 因刷新或重启自动批准 |"
+        },
+        {
+          "startLine": 723,
+          "endLine": 735,
+          "text": "| AI03 | prompt.rollbackDefault | 新任务使用旧发布版，在途任务继续原版本且可追溯 |\n| AI04 | agent.start / delegate / collect | 子任务交付结构错误时父级不假定完成，其他合格输出保留 |\n| AI05 | agent.correct / revisePlan | 修改五镜时只影响选择范围，已提交请求显示旧版本，待派发使用新计划 |\n| AI06 | agent.takeOver / returnWork | 人工交回缺产物时仍等待；齐全后使用新对象版本继续 |\n| AI07 | skill.create / validate / publish | 未删除旧客户固定内容的复用样例失败，修正后新输入可用 |\n| AI08 | skill.enable / upgrade / rollback | 依赖不兼容不能假启用，历史 Invocation 版本保持 |\n| AI09 | skill.invoke / retryItem | 局部失败仅重做选定项，Invocation 的交付状态与作品一致 |\n| AI10 | memory.retrieve / correct | 同名角色与不同故事时点不串，局部服装例外不改全局正史 |\n| AI11 | memory.disable / forget | 停用后不被新编译选用；删除传播到摘要与索引，历史标记不可重建 |\n| AI12 | context.compact | 品牌发音、姓名更正、否决方案、待处理操作在压缩后仍有效 |\n| AI13 | run.pause / resume / cancel | 资源许可释放，预留按真实在途状态保留；恢复显示具体检查结果 |\n| AI14 | tool.execute / reconcile | 接单失联不重复提交；产物接管失败只重试接管 |\n| AI15 | changeset.preview / apply | 同期音乐人工修改保留；旧图像候选不能覆盖新时间线 |"
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "root": "spec",
+      "path": "../docs/design/ORAFO-用户需求与产品版图深设计.md",
+      "sha256": "e920cc077b353dfdc1666ed2ce8740f906ee071b5629af06fe444a67c6029e96",
+      "bytes": 74202,
+      "claim": "User journey must preserve explicit decisions, current scope and outcomes",
+      "lineRanges": [
+        [
+          71,
+          73
+        ],
+        [
+          130,
+          139
+        ],
+        [
+          175,
+          181
+        ],
+        [
+          259,
+          271
+        ],
+        [
+          284,
+          292
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 71,
+          "endLine": 73,
+          "text": "发现合适的任务或案例 → 明确目标与交付 → 收齐最低必要输入 → 确认可复用资产 → 试做风险最高的部分 → 批量制作 → 编排与精修 → 审核 → 交付 → 留下资产与方法 → 开始下一次。\n\n每一步都必须同时具备：当前成果在哪里、谁需要做决定、什么阻止继续、离开后如何回来。用户看到的是作品和制作进度；模型请求、工具调用和重试在需要时展开解释。"
+        },
+        {
+          "startLine": 130,
+          "endLine": 139,
+          "text": "- 必须由人决定的内容、可由 Agent 代办的内容、试样问题与放大量产条件。\n- 交付文件、必查项目、默认尺寸/语言/时长，以及这些默认值的来源。\n- 当前环境所需能力、能力缺失时可行的替代路线。\n- 方法版本、样例、来源和复用范围。\n\n用户可中途把图文故事扩成动态漫或视频；系统先列出保留对象、新增镜头/声音、无法自动转换的内容。修改任务类型不重建项目，不丢弃现有画布与作品。\n\n#### 从任务进入后，项目里实际有什么\n\n创建项目与执行生成具有不同效果，不强制拆成两次点击：用户已明确选择“开始制作”并满足现有授权时可以连续完成。单纯选配方可创建真实可编辑的文档、时间线和输入槽；只有收到实际导入或生成结果，才登记对应媒体资产。未填输入、建议结构和示例分别标识，不能用假角色图、假波形或伪造时长填满工作台。用户选择空白项目时保持空白，并提供轻量的添加入口。"
+        },
+        {
+          "startLine": 175,
+          "endLine": 181,
+          "text": "3. 已确认背景、暂定假设、与其他设定冲突的待决项。\n4. 上集相关事件及证据定位，不自动载入无关集数全文。\n5. 本集完成的检查点、采纳结果、待决事项、失败或未知结果任务。\n\n用户可删去错误总结、纠正状态、固定某条规则或选择重新读取来源。压缩后的摘要不得覆盖正史原记录；被纠正记忆须标记失效并回查受影响计划。资料过多时说明本轮实际载入范围、遗漏项及再检索路径，不宣称“无限上下文”或“永不忘记”。\n\n系列设定更新只发布新版本与影响清单。已交付集固定旧版；未开工集可选择新版本；在制集由负责人决定哪些镜头跟进。剧情中故意矛盾、闪回与番外有显式例外。"
+        },
+        {
+          "startLine": 259,
+          "endLine": 271,
+          "text": "\n| 现场状态 | 用户首先看见什么 | 可立即做什么 | 需要保留什么 |\n|---|---|---|---|\n| 必要输入缺失 | 缺哪一项、影响哪些阶段、已有资料为什么不能直接用 | 定位输入槽、选已有素材、补传，或选择适用的替代路线 | 已填内容、原输入来源、其他独立工作 |\n| 正在导入/分析 | 真实进度或当前阶段；暂时无法判断时如实说明 | 继续编辑目标、手动标记或处理其他对象 | 文件接收记录、已完成解析、用户修正 |\n| 等待人选 | 少量需决定的候选与选择依据，显示不处理会阻塞哪里 | 比较、采纳、说明需改之处、稍后处理 | 原采用版本、全部候选、决定作用域 |\n| 制作失败/结果未知 | 失败步骤、是否已有可用结果、是否能安全重试 | 修复输入/能力、查询原任务或重做选定部分 | 原请求身份、已有结果、已花/待对账用量与人工编辑 |\n| 半途接入制作方法 | 当前输入满足了哪些阶段、缺哪些真实依赖 | 引用已有结果、补最少材料、开始下一可行阶段 | 原对象身份、版本与方法适配决定 |\n| 隔天回到项目 | 当前工作现场、离开后变化、未提交草稿、待我处理项 | 继续编辑、查看新候选、处理当前阻塞 | 查看位置与编辑选区；未发输入与已提交任务明确分开 |\n\n提示默认只给当前最有帮助的一项主要动作，并保留必要的其他路径。恢复不等于自动继续所有运行：用户应知道哪些正在执行、哪些只保存了草稿、哪些需要新的决定。过期或重复通知合并，不能用持续弹窗打断正在做的精细编辑。\n\n## 5. 六条端到端新制作旅程"
+        },
+        {
+          "startLine": 284,
+          "endLine": 292,
+          "text": "| 4 拆镜与配时 | 查看故事卡到镜头的映射，合并冗余镜头、试听对白；可先做动态分镜预演 | Shot 列表、对白段、计划时长；选择预演时建立引用真实画格/声音的预演序列 | 每个关键动作有画面，对白有合理时间；可直接改预演时长，也可在已有判断下继续制作 |\n| 5 制作与选稿 | 按镜头选候选，直接说或圈出不满意之处 | 镜头 Take、局部修改方案、采纳版本 | 一格失败可单独补做；画面完成度与调用完成状态分开 |\n| 6 编排与导出 | 在粗剪中调整节奏、字幕、音乐，选封面 | 时间线、RenderPlan、成片与封面包 | 音画可播放，导出与预览一致，清单缺项能定位补齐 |\n| 7 保存方法 | 选择保留角色、风格和故事模板，创建下次草稿 | 自有资产包、方法草稿、继续入口 | 新项目可引用已批准资产，不复制本次全部聊天 |\n\n**接续与失败**：关页再回到原镜头与待选候选；模型无结果时显示本镜头状态与继续路径；动作能力无法满足时用户可以改变表达，系统不能悄悄以静图冒充完成动画。后台新候选回到对应镜头，用户正在编辑剧本时只收到可稍后处理的提示。预演播放点亮当前镜头，保留正在编辑的另一镜头选区。\n\n**验收**：无开发者代操作完成新建至导出；用户可指出一个不满意镜头、完成局部重做并继续；记录第一次可查看试样时间、第一次可交付时间、反复解释次数和未采用生成。对应 PF01–04、06–09、12–17、22、25–26。\n"
+        }
+      ]
+    },
+    {
+      "id": "S06",
+      "root": "spec",
+      "path": "../docs/design/ORAFO-画布与制作工具深设计.md",
+      "sha256": "ac85e2e0d3b0d57b123f50f723cee4dfa7961886d8aede3f4546e5d9eb98989a",
+      "bytes": 79553,
+      "claim": "Comparison/selection, atomic adoption, local rerun and no duplicated platform",
+      "lineRanges": [
+        [
+          397,
+          397
+        ],
+        [
+          407,
+          409
+        ],
+        [
+          419,
+          431
+        ],
+        [
+          435,
+          437
+        ],
+        [
+          679,
+          679
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 397,
+          "endLine": 397,
+          "text": "从某个结果选择“派生制作”默认引用该不可变 Take 并生成新草稿。用户可展开来源面包屑回到父结果，并查看输入版本、处理步骤与派生分支；卡片折叠不隐藏这一可追溯入口。“用相同输入再做一版”冻结所选历史输入创建新候选；“按最新设定制作”重新编译当前引用，先展示变化。不能用同一个“重跑”按钮混合二者，更不能把源节点副本当成同一个 Run 的另一个提交按钮。"
+        },
+        {
+          "startLine": 407,
+          "endLine": 409,
+          "text": "画布按对象、类型、制作状态、使用位置、角色/SKU 与来源筛选；筛选是视图操作，不能改变批次冻结目标。用户可将候选临时加入比较台，不必拖到同一排，也不改变其项目归属。\n\n比较台支持统一缩放/播放头、同步范围、原始尺寸检查、差异和保护区叠加。混合时长视频按选择的对应区间比较，不能用相同播放秒数假装已对齐。选优后返回原对象与原视口，其他候选收纳而非删除。"
+        },
+        {
+          "startLine": 419,
+          "endLine": 431,
+          "text": "每行有独立结果与失败状态。默认采纳命令遵守主文原子 Command 语义，任一预期版本冲突则该命令整体不应用。批次若需要独立逐行采纳，应显式选择逐项提交模式，形成有批次聚合状态的独立命令；只有这种模式下，第 4 行版本冲突可以保留待解决并继续提交无冲突行。部分采纳不能作为原子命令的隐式降级，也不能硬覆盖冲突行。\n\n### 10.2 从操作中保存配方\n\n**入口**：统一使用“保存这次做法”。只有一项工具的设置时建议“保存预设”；有输入、步骤、检查和交付约定时建议“保存制作方法（Skill）”；复用项目初始结构时建议“保存项目模板”。入口、目录、对象工具条和 Agent 建议使用相同名称，内部配方类型不另占一类用户入口。\n\n系统提出外部输入、固定设置、可调参数与输出；用户通过步骤卡指定哪些人物/商品/品牌是参数，哪些是固定依赖。Skill/项目模板组合所需 ToolRecipe 和版本化底层定义，预览换一个输入会影响哪些步骤。保存不包含账号密钥、项目私有 URL 或未经授权的素材副本。\n\n新项目使用配方先解析依赖与能力，显示缺失、版本差异、尺寸/时间冲突和预计执行内容。升级配方不自动改正在运行的批次与旧实例；用户选择迁移，给出参数与语义变化。人工、Agent、自动化调用共用这份契约，不另造“智能体专用工具”逻辑。\n\n### 10.3 缓存、脏标记与局部重算\n\n输入内容、范围、变换或能力参数变化使对应派生节点过期；纯布局、显示名称、未参与 Prompt 的注释变化不触发媒体重算。已冻结 PromptRender 可判断实际输入是否变化，不能仅靠图上游“发生过修改”就把整条链全部重跑。"
+        },
+        {
+          "startLine": 435,
+          "endLine": 437,
+          "text": "## 11. 五条完整制作路径\n\n### 路径 A：商品图到三种画幅的广告素材"
+        },
+        {
+          "startLine": 679,
+          "endLine": 679,
+          "text": "以上新增名称均为专业文档的版本化组成、现有对象的类型或可查询投影。是否独立持久化由访问、事务与规模决定，不能因为列出了名称就逐个建立独立服务、编辑器、状态机或数据库表。"
+        }
+      ]
+    },
+    {
+      "id": "B01",
+      "root": "backend",
+      "path": ".local/backend-build-setting-image-builtin-candidate-v3/internal/data/commands.go",
+      "sha256": "6bdb23afa2d4cbdcd2096c0b446886a1a3e9a85d8ddb272861bad6a4fed25e7a",
+      "bytes": 46163,
+      "claim": "Existing scoped Take adoption and constraint command",
+      "lineRanges": [
+        [
+          887,
+          913
+        ],
+        [
+          942,
+          960
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 887,
+          "endLine": 913,
+          "text": "\tcase \"take.select\":\n\t\tr, e := payload(x.c, \"id\")\n\t\tif e != nil {\n\t\t\treturn e\n\t\t}\n\t\tb, e := x.load(\"take\", domain.String(r, \"id\"), true)\n\t\tif e != nil {\n\t\t\treturn e\n\t\t}\n\t\tif e = x.scoped(domain.String(b, \"entity_id\")); e != nil {\n\t\t\treturn e\n\t\t}\n\t\tentity, e := x.load(\"entity\", domain.String(b, \"entity_id\"), true)\n\t\tif e != nil {\n\t\t\treturn e\n\t\t}\n\t\told, e := rows(x.ctx, x.tx, `SELECT to_jsonb(t) FROM takes t WHERE entity_id=$1 AND branch_id=$2 AND selected AND id<>$3`, b[\"entity_id\"], x.c.BranchID, b[\"id\"])\n\t\tif e != nil {\n\t\t\treturn e\n\t\t}\n\t\tfor _, o := range old {\n\t\t\tif e = x.update(\"take\", o, domain.Row{\"selected\": false}); e != nil {\n\t\t\t\treturn e\n\t\t\t}\n\t\t}\n\t\tif e = x.update(\"take\", b, domain.Row{\"selected\": true, \"status\": \"accepted\"}); e != nil {\n\t\t\treturn e"
+        },
+        {
+          "startLine": 942,
+          "endLine": 960,
+          "text": "\tcase \"constraint.set\":\n\t\tr, e := payload(x.c, \"id\", \"entityId\", \"field\", \"reason\", \"enabled\")\n\t\tif e != nil {\n\t\t\treturn e\n\t\t}\n\t\tif _, e = x.load(\"entity\", domain.String(r, \"entityId\"), false); e != nil {\n\t\t\treturn e\n\t\t}\n\t\tif e = x.scoped(domain.String(r, \"entityId\")); e != nil {\n\t\t\treturn e\n\t\t}\n\t\tif strings.HasPrefix(domain.String(r, \"field\"), \"entityDetails.\") {\n\t\t\tif e = x.validateDetailConstraint(r); e != nil {\n\t\t\t\treturn e\n\t\t\t}\n\t\t} else if r[\"field\"] != \"title\" && r[\"field\"] != \"content\" && r[\"field\"] != \"properties\" {\n\t\t\treturn domain.E(\"invalid_argument\", \"只支持锁定 title/content/properties\")\n\t\t}\n\t\treturn x.upsert(\"constraint\", r)"
+        }
+      ]
+    },
+    {
+      "id": "B02",
+      "root": "backend",
+      "path": ".local/backend-build-setting-image-builtin-candidate-v3/internal/data/command_receipt.go",
+      "sha256": "22242a35a8e18c7020c16a76ba4fe8ea333f0c60c22f1645fdb6f408b212b4c5",
+      "bytes": 11581,
+      "claim": "Complete adoption/undo canonical receipt and later adoption guard",
+      "lineRanges": [
+        [
+          1,
+          55
+        ],
+        [
+          218,
+          250
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 1,
+          "endLine": 55,
+          "text": "package data\n\nimport (\n\t\"context\"\n\t\"encoding/json\"\n\t\"errors\"\n\t\"github.com/jackc/pgx/v5\"\n\t\"orafo/internal/domain\"\n\t\"reflect\"\n\t\"time\"\n)\n\nfunc completeCommandCovered(ctx context.Context, q querier, c domain.Command) (bool, error) {\n\tif c.Type == \"take.select\" {\n\t\treturn true, nil\n\t}\n\tif c.Type != \"command.undo\" {\n\t\treturn false, nil\n\t}\n\tin, e := payload(c, \"commandId\")\n\tif e != nil {\n\t\treturn false, nil\n\t}\n\tid := domain.String(in, \"commandId\")\n\tif !domain.ValidID(id) {\n\t\treturn false, nil\n\t}\n\tvar kind string\n\te = q.QueryRow(ctx, `SELECT type FROM commands WHERE id=$1 AND workspace_id=$2 AND project_id=$3 AND branch_id=$4`, id, c.WorkspaceID, c.ProjectID, c.BranchID).Scan(&kind)\n\tif errors.Is(e, pgx.ErrNoRows) {\n\t\treturn false, nil\n\t}\n\treturn kind == \"take.select\", e\n}\nfunc permanentCompleteCommandError(e error) bool {\n\tvar de *domain.Error\n\tif !errors.As(e, &de) {\n\t\treturn false\n\t}\n\tswitch de.Code {\n\tcase \"revision_conflict\", \"undo_conflict\", \"not_undoable\", \"not_found\", \"invalid_argument\", \"no_change\", \"scope_mismatch\", \"constraint_violation\":\n\t\treturn true\n\t}\n\treturn false\n}\nfunc completeCommandUnavailable() error {\n\treturn domain.E(\"command_receipt_unavailable\", \"原完整命令回执暂不可核对；请保留原身份稍后只查询\")\n}\nfunc newCommandReceipt(project, branch, id, workspace string) domain.CommandReceiptV1 {\n\treturn domain.CommandReceiptV1{Kind: \"command-receipt\", SchemaVersion: 1, Identity: domain.FilmCommandIdentityV1{WorkspaceID: workspace, ProjectID: project, BranchID: branch, CommandID: id}}\n}\nfunc completeCommandRejected(r TextRevisionRejectedReceipt) (domain.CommandReceiptV1, error) {\n\tc := r.Request\n\tout := newCommandReceipt(c.ProjectID, c.BranchID, c.CommandID, c.WorkspaceID)\n\tif r.CanonicalRequest == \"\" || Hash(r.CanonicalRequest) != r.RequestHash || c.Validate() != nil || len(c.EditLeases) != 0 || c.Actor.Kind != \"user\" || !permanentCompleteCommandError(domain.E(r.Code, r.Message)) {"
+        },
+        {
+          "startLine": 218,
+          "endLine": 250,
+          "text": "\treturn out, tx.Commit(ctx)\n}\n\n// Exact TEXT and JSONB must agree; the JSONB representation is not used to hash.\nfunc validCompleteRejectedColumns(c domain.Command, raw string) bool {\n\tvar v domain.Command\n\treturn json.Unmarshal([]byte(raw), &v) == nil && reflect.DeepEqual(v.Actor, c.Actor) && sameTextRevisionJSON(marshalJSON(v), marshalJSON(c))\n}\n\n// Value-only CAS cannot detect an explicit B→C→B choice. The narrow adoption\n// undo also checks later adoption intent and selected/status writes in history.\nfunc (x *commandTx) guardAdoptionUndo(original string, changes []domain.Change) error {\n\tvar event int64\n\tvar take string\n\tif e := x.tx.QueryRow(x.ctx, `SELECT (result->>'eventId')::bigint,payload->>'id' FROM commands WHERE id=$1`, original).Scan(&event, &take); e != nil {\n\t\treturn e\n\t}\n\tids := []string{}\n\tfor _, c := range changes {\n\t\tif c.ResourceType == \"take\" {\n\t\t\tids = append(ids, c.ResourceID)\n\t\t}\n\t}\n\tvar later bool\n\te := x.tx.QueryRow(x.ctx, `SELECT EXISTS(SELECT 1 FROM commands c WHERE c.project_id=$1 AND c.branch_id=$2 AND (c.result->>'eventId')::bigint>$3 AND ((c.type='take.select' AND EXISTS(SELECT 1 FROM takes t JOIN takes original ON original.entity_id=t.entity_id WHERE original.id=$4 AND t.id::text=c.payload->>'id')) OR (c.type='film.step.apply' AND c.payload#>>'{request,operation,kind}'='take-select' AND EXISTS(SELECT 1 FROM takes original WHERE original.id=$4 AND original.entity_id::text=c.payload#>>'{request,operation,target,entityId}')) OR EXISTS(SELECT 1 FROM jsonb_array_elements(c.changes) ch WHERE ch->>'resourceType'='take' AND ch->>'resourceId'=ANY($5::text[]) AND (ch->'fields' ?| ARRAY['selected','status','*']))))`, x.c.ProjectID, x.c.BranchID, event, take, ids).Scan(&later)\n\tif e != nil {\n\t\treturn e\n\t}\n\tif later {\n\t\treturn domain.E(\"undo_conflict\", \"原采用之后已有明确选择或状态变更；不能撤回后来确认的版本\")\n\t}\n\treturn nil\n}"
+        }
+      ]
+    },
+    {
+      "id": "B03",
+      "root": "backend",
+      "path": ".local/backend-build-setting-image-builtin-candidate-v3/internal/data/brief.go",
+      "sha256": "e9b8f1ded5b90095eb5d9fa477f32bc890ec4961adb1dff11f0c21fbfa491c45",
+      "bytes": 17418,
+      "claim": "Structured proposal and per-field human decision with CAS",
+      "lineRanges": [
+        [
+          424,
+          506
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 424,
+          "endLine": 506,
+          "text": "func (x *commandTx) proposeBriefChange() error {\n\tr, e := payload(x.c, \"id\", \"briefId\", \"document\", \"source\")\n\tif e != nil {\n\t\treturn e\n\t}\n\tb, e := x.load(\"brief\", domain.String(r, \"briefId\"), true)\n\tif e != nil {\n\t\treturn e\n\t}\n\tvar d domain.BriefDocument\n\tif e = strictValue(r[\"document\"], &d); e != nil {\n\t\treturn e\n\t}\n\tif e = validateBrief(&d); e != nil {\n\t\treturn e\n\t}\n\tsource := strings.TrimSpace(domain.String(r, \"source\"))\n\tif source == \"\" || len(source) > 2000 {\n\t\treturn domain.E(\"invalid_argument\", \"需求变更需要来源（最多2000字符）\")\n\t}\n\tsnap, e := snapshot(x.ctx, x.tx, x.c.ProjectID, x.c.BranchID)\n\tif e != nil {\n\t\treturn e\n\t}\n\timpact := briefImpact(briefDocument(b), d, snap)\n\tif len(impact) == 0 {\n\t\treturn domain.E(\"no_change\", \"提案没有需求差异\")\n\t}\n\treturn x.insert(\"requirementChange\", domain.Row{\"id\": r[\"id\"], \"brief_id\": b[\"id\"], \"base_revision\": b[\"revision\"], \"base_document\": asRow(briefDocument(b)), \"proposed_document\": asRow(d), \"source\": source, \"impact\": impact, \"actor_id\": x.p.UserID})\n}\nfunc (x *commandTx) decideBriefChange() error {\n\tr, e := payload(x.c, \"id\", \"decisions\")\n\tif e != nil {\n\t\treturn e\n\t}\n\tchange, e := x.load(\"requirementChange\", domain.String(r, \"id\"), true)\n\tif e != nil {\n\t\treturn e\n\t}\n\tb, e := x.load(\"brief\", domain.String(change, \"brief_id\"), true)\n\tif e != nil {\n\t\treturn e\n\t}\n\tvar decisions map[string]string\n\tif e = strictValue(r[\"decisions\"], &decisions); e != nil {\n\t\treturn e\n\t}\n\tif len(decisions) == 0 {\n\t\treturn domain.E(\"invalid_argument\", \"请至少选择一项接受或拒绝\")\n\t}\n\tvar base, proposed domain.BriefDocument\n\tstrictValue(change[\"base_document\"], &base)\n\tstrictValue(change[\"proposed_document\"], &proposed)\n\tvalid := map[string]bool{}\n\tfor _, key := range changedAtoms(base, proposed) {\n\t\tvalid[key] = true\n\t}\n\tprior := map[string]string{}\n\tstrictValue(change[\"decisions\"], &prior)\n\taccept := []string{}\n\ta, c := briefAtoms(base), briefAtoms(briefDocument(b))\n\tfor key, v := range decisions {\n\t\tif !valid[key] || prior[key] != \"\" || !in(v, \"accepted\", \"rejected\") {\n\t\t\treturn domain.E(\"invalid_argument\", \"只能决定尚未处理的实际变更项\")\n\t\t}\n\t\tif v == \"accepted\" {\n\t\t\tif !reflect.DeepEqual(a[key], c[key]) {\n\t\t\t\treturn domain.E(\"revision_conflict\", \"此变更字段已被其他修订更改，请以当前简报重新提出变更\")\n\t\t\t}\n\t\t\taccept = append(accept, key)\n\t\t}\n\t\tprior[key] = v\n\t}\n\tif len(accept) > 0 {\n\t\tif e = x.writeBrief(b, applyBriefAtoms(briefDocument(b), proposed, accept)); e != nil {\n\t\t\treturn e\n\t\t}\n\t}\n\tstatus := \"partial\"\n\tif len(prior) == len(valid) {\n\t\tstatus = \"decided\"\n\t}\n\treturn x.update(\"requirementChange\", change, domain.Row{\"decisions\": asRow(prior), \"status\": status})"
+        }
+      ]
+    },
+    {
+      "id": "B04",
+      "root": "backend",
+      "path": ".local/backend-build-setting-image-builtin-candidate-v3/internal/data/brief_inputs.go",
+      "sha256": "4a17f3684e58101bcb29047364f90091665cad29fa08902d81140dbdccf86e5d",
+      "bytes": 19434,
+      "claim": "Reference decision transitions with actual source checks",
+      "lineRanges": [
+        [
+          198,
+          240
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 198,
+          "endLine": 240,
+          "text": "func (x *commandTx) referenceDecision(remove bool) error {\n\tr, e := payload(x.c, \"id\", \"decision\")\n\tif e != nil {\n\t\treturn e\n\t}\n\tb, e := x.load(\"referenceBinding\", domain.String(r, \"id\"), true)\n\tif e != nil {\n\t\treturn e\n\t}\n\tvar spec domain.ReferenceSpec\n\tstrictValue(b[\"spec\"], &spec)\n\tif e = x.scoped(spec.TargetEntityID); e != nil {\n\t\treturn e\n\t}\n\tdecision := domain.String(r, \"decision\")\n\tif remove {\n\t\tdecision = \"removed\"\n\t}\n\tif !in(decision, \"confirmed\", \"rejected\", \"removed\") {\n\t\treturn domain.E(\"invalid_argument\", \"请选择确认、否认或解除\")\n\t}\n\tspec.Status = decision\n\tpatch := domain.Row{\"spec\": asRow(spec)}\n\tif decision == \"confirmed\" {\n\t\tsource, e := referenceSource(x.ctx, x.tx, x.c.ProjectID, x.c.BranchID, spec)\n\t\tif e != nil {\n\t\t\treturn e\n\t\t}\n\t\tif int64(domain.Number(source, \"entityRevision\")) != spec.SourceRevision {\n\t\t\treturn domain.E(\"source_changed\", \"建议来源已变更，请修正绑定后再确认\")\n\t\t}\n\t\tif _, e = x.load(\"entity\", spec.SourceEntityID, true); e != nil {\n\t\t\treturn e\n\t\t}\n\t\tpatch[\"source_snapshot\"] = source\n\t\tif resolved, err := validateDetailBinding(x.ctx, x.tx, x.c.ProjectID, x.c.BranchID, spec); err != nil {\n\t\t\treturn err\n\t\t} else if resolved != nil {\n\t\t\tsource[\"entityDetails\"] = asRow(*resolved)\n\t\t}\n\t\tpatch[\"confirmed_by\"] = x.p.UserID\n\t}\n\treturn x.update(\"referenceBinding\", b, patch)"
+        }
+      ]
+    },
+    {
+      "id": "B05",
+      "root": "backend",
+      "path": ".local/backend-build-setting-image-builtin-candidate-v3/internal/data/commands.go",
+      "sha256": "6bdb23afa2d4cbdcd2096c0b446886a1a3e9a85d8ddb272861bad6a4fed25e7a",
+      "bytes": 46163,
+      "claim": "Actual content field locks; no new synonymous ContentLock table needed",
+      "lineRanges": [
+        [
+          461,
+          479
+        ],
+        [
+          942,
+          960
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 461,
+          "endLine": 479,
+          "text": "func (x *commandTx) update(kind string, before, patch domain.Row) error {\n\tif len(patch) == 0 {\n\t\treturn domain.E(\"invalid_argument\", \"没有可更新字段\")\n\t}\n\tif kind == \"entity\" {\n\t\trr, e := rows(x.ctx, x.tx, `SELECT to_jsonb(c) FROM constraints c WHERE entity_id=$1 AND enabled`, before[\"id\"])\n\t\tif e != nil {\n\t\t\treturn e\n\t\t}\n\t\tfor _, c := range rr {\n\t\t\tfield := domain.String(c, \"field\")\n\t\t\tif _, ok := patch[snake(field)]; ok && !reflect.DeepEqual(patch[snake(field)], before[snake(field)]) {\n\t\t\t\treturn domain.E(\"constraint_violation\", \"字段已锁定：\"+field+\"。\"+domain.String(c, \"reason\"))\n\t\t\t}\n\t\t}\n\t}\n\tfields := []string{}\n\tfor k, v := range patch {\n\t\tif !reflect.DeepEqual(v, before[k]) {"
+        },
+        {
+          "startLine": 942,
+          "endLine": 960,
+          "text": "\tcase \"constraint.set\":\n\t\tr, e := payload(x.c, \"id\", \"entityId\", \"field\", \"reason\", \"enabled\")\n\t\tif e != nil {\n\t\t\treturn e\n\t\t}\n\t\tif _, e = x.load(\"entity\", domain.String(r, \"entityId\"), false); e != nil {\n\t\t\treturn e\n\t\t}\n\t\tif e = x.scoped(domain.String(r, \"entityId\")); e != nil {\n\t\t\treturn e\n\t\t}\n\t\tif strings.HasPrefix(domain.String(r, \"field\"), \"entityDetails.\") {\n\t\t\tif e = x.validateDetailConstraint(r); e != nil {\n\t\t\t\treturn e\n\t\t\t}\n\t\t} else if r[\"field\"] != \"title\" && r[\"field\"] != \"content\" && r[\"field\"] != \"properties\" {\n\t\t\treturn domain.E(\"invalid_argument\", \"只支持锁定 title/content/properties\")\n\t\t}\n\t\treturn x.upsert(\"constraint\", r)"
+        }
+      ]
+    },
+    {
+      "id": "B05A",
+      "root": "backend",
+      "path": ".local/backend-build-setting-image-builtin-candidate-v3/internal/data/entity_details.go",
+      "sha256": "8129d0142bc4903af310ac685f706bb6e7406ecefdcb5ad5036e6772105a789c",
+      "bytes": 12319,
+      "claim": "Version-specific confirmation and withdrawal with field constraint semantics",
+      "lineRanges": [
+        [
+          158,
+          236
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 158,
+          "endLine": 236,
+          "text": "func (x *commandTx) decideEntityDetails(withdraw bool) error {\n\tr, e := payload(x.c, \"id\", \"versionId\", \"reason\")\n\tif e != nil {\n\t\treturn e\n\t}\n\tdoc, e := x.load(\"entityDetailDocument\", domain.String(r, \"id\"), true)\n\tif e != nil {\n\t\treturn e\n\t}\n\tentityID := domain.String(doc, \"entity_id\")\n\tif e = x.scoped(entityID); e != nil {\n\t\treturn e\n\t}\n\tif _, e = x.load(\"entity\", entityID, false); e != nil {\n\t\treturn e\n\t}\n\tv, e := detailVersion(x.ctx, x.tx, x.c.ProjectID, x.c.BranchID, domain.String(r, \"versionId\"))\n\tif e != nil {\n\t\treturn e\n\t}\n\tif domain.String(v, \"document_id\") != domain.String(doc, \"id\") {\n\t\treturn domain.E(\"scope_mismatch\", \"所选版本不属于此资料\")\n\t}\n\treason := strings.TrimSpace(domain.String(r, \"reason\"))\n\tif len(reason) > 4000 {\n\t\treturn domain.E(\"invalid_argument\", \"决定说明过长\")\n\t}\n\tstate, e := detailDecision(x.ctx, x.tx, x.c.ProjectID, x.c.BranchID, domain.String(v, \"id\"))\n\tif e != nil {\n\t\treturn e\n\t}\n\taction := \"confirmed\"\n\tif withdraw {\n\t\taction = \"withdrawn\"\n\t\tif state != \"confirmed\" {\n\t\t\treturn domain.E(\"no_change\", \"此版本目前不是可引用版本\")\n\t\t}\n\t\tif reason == \"\" {\n\t\t\treturn domain.E(\"invalid_argument\", \"撤回资料确认需要原因\")\n\t\t}\n\t} else {\n\t\tif domain.String(doc, \"draft_version_id\") != domain.String(v, \"id\") {\n\t\t\treturn domain.E(\"revision_conflict\", \"只能确认当前已保存草稿；请核对所选版本\")\n\t\t}\n\t\tif state == \"confirmed\" {\n\t\t\treturn domain.E(\"no_change\", \"此资料版本已经确认\")\n\t\t}\n\t\tif state == \"withdrawn\" {\n\t\t\treturn domain.E(\"source_unconfirmed\", \"已撤回的版本不能重新批准；请更正并保存新版本\")\n\t\t}\n\t\tbody, e := detailBody(v)\n\t\tif e != nil {\n\t\t\treturn e\n\t\t}\n\t\tif body.SourceNature == \"unspecified\" || strings.TrimSpace(body.SourceNote) == \"\" {\n\t\t\treturn domain.E(\"source_unconfirmed\", \"先说明资料来源或人工创作意图，再确认可引用版本\")\n\t\t}\n\t\tsource, e := detailSource(x.ctx, x.tx, x.c.ProjectID, x.c.BranchID, entityID, body.SourceTakeID)\n\t\tif e != nil {\n\t\t\treturn e\n\t\t}\n\t\tif domain.DetailContentHash(domain.String(v, \"kind\"), body, source) != domain.String(v, \"content_hash\") {\n\t\t\treturn domain.E(\"source_changed\", \"原件证据与已保存版本不一致\")\n\t\t}\n\t}\n\tvar n int64\n\tif n, e = x.nextDetailNumber(domain.String(doc, \"id\"), \"entity_detail_decisions\", \"decision_number\"); e != nil {\n\t\treturn e\n\t}\n\tif e = x.insert(\"entityDetailDecision\", domain.Row{\"id\": domain.ID(), \"document_id\": doc[\"id\"], \"version_id\": v[\"id\"], \"entity_id\": entityID, \"action\": action, \"reason\": reason, \"actor_id\": x.p.UserID, \"decision_number\": n}); e != nil {\n\t\treturn e\n\t}\n\tpatch := domain.Row{\"updated_at\": Now()}\n\tif !withdraw {\n\t\tpatch[\"confirmed_version_id\"] = v[\"id\"]\n\t} else if doc[\"confirmed_version_id\"] == v[\"id\"] {\n\t\tpatch[\"confirmed_version_id\"] = nil\n\t}\n\treturn x.update(\"entityDetailDocument\", doc, patch)"
+        }
+      ]
+    },
+    {
+      "id": "B06",
+      "root": "backend",
+      "path": ".local/backend-build-setting-image-builtin-candidate-v3/internal/harness/production_inputs.go",
+      "sha256": "336a84ade8b9cc64d4940d6c403e60832865845b2bf58e2d5a4947cb6cc6411a",
+      "bytes": 19832,
+      "claim": "Stable input identity, actor/version fences, takeover, correct, accept and real return",
+      "lineRanges": [
+        [
+          63,
+          83
+        ],
+        [
+          104,
+          152
+        ],
+        [
+          253,
+          293
+        ],
+        [
+          325,
+          459
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 63,
+          "endLine": 83,
+          "text": "\t\treturn ProductionPlan{}, &RuntimeError{\"INPUT_ID_INVALID\", \"需要稳定的消息 UUID\"}\n\t}\n\tswitch in.Kind {\n\tcase \"pause\", \"resume\", \"cancel\", \"takeover\", \"return\", \"correct\", \"accept\":\n\tdefault:\n\t\treturn ProductionPlan{}, &RuntimeError{\"INPUT_KIND_INVALID\", \"不支持的制作输入\"}\n\t}\n\tif len(in.TaskIDs) < 1 || len(in.TaskIDs) > 16 || len(in.Text) > 8000 {\n\t\treturn ProductionPlan{}, errors.New(\"TASK_TARGETS_REQUIRED\")\n\t}\n\tin.Receipt = \"\"\n\tin.Result = nil\n\tin.ReceivedAt = time.Time{}\n\tin.AppliedAt = nil\n\tdigest := sha256.Sum256(marshal(in))\n\thash := hex.EncodeToString(digest[:])\n\tp, e := lockProduction(ctx, tx, in.PlanID)\n\tif e != nil {\n\t\treturn p, e\n\t}\n\tif e = productionAuthority(ctx, tx, p.Scope, in.ActorID, true); e != nil {"
+        },
+        {
+          "startLine": 104,
+          "endLine": 152,
+          "text": "\tif p.State.Terminal() {\n\t\treturn p, &RuntimeError{\"PLAN_CLOSED\", \"计划已经结束；请另建计划，已有产物继续保留\"}\n\t}\n\tif in.ExpectedPlanRevision != p.Revision {\n\t\treturn p, &RuntimeError{\"PLAN_REVISION_CONFLICT\", \"计划版本已变化，请重新核对后提交\"}\n\t}\n\tseen := map[string]bool{}\n\tinflight := []string{}\n\tunchanged := []string{}\n\tfor _, id := range in.TaskIDs {\n\t\tif seen[id] {\n\t\t\treturn p, errors.New(\"TASK_TARGET_DUPLICATE\")\n\t\t}\n\t\tseen[id] = true\n\t\tt, err := scanProductionTask(tx.QueryRow(ctx, `SELECT `+taskColumns+` FROM production_tasks WHERE id=$1 AND plan_id=$2 FOR UPDATE`, id, p.ID))\n\t\tif err != nil {\n\t\t\treturn p, err\n\t\t}\n\t\tif t.Revision != in.ExpectedTaskRevisions[id] {\n\t\t\treturn p, &RuntimeError{\"TASK_REVISION_CONFLICT\", \"子任务已有新状态，请重新核对\"}\n\t\t}\n\t\tif t.Control != \"\" && in.Kind != \"resume\" && in.Kind != \"return\" && in.Kind != \"correct\" && in.Kind != \"cancel\" {\n\t\t\treturn p, &RuntimeError{\"TASK_CONTROL_CONFLICT\", \"该任务已有待处理的控制输入\"}\n\t\t}\n\t\tif t.State == \"accepted\" || t.State == \"cancelled\" {\n\t\t\treturn p, &RuntimeError{\"TASK_CLOSED\", \"已验收或取消的子任务不能覆盖，请另建制作任务\"}\n\t\t}\n\t\tif t.State == \"running\" {\n\t\t\tinflight = append(inflight, id)\n\t\t}\n\t\tif in.Kind == \"takeover\" && t.AssigneeID != \"\" && t.AssigneeID != in.ActorID {\n\t\t\treturn p, &RuntimeError{\"HANDOFF_OWNED\", \"该任务由另一位创作者接管\"}\n\t\t}\n\t\tif in.Kind == \"return\" && (t.AssigneeID != in.ActorID || t.State != \"human_owned\") {\n\t\t\treturn p, &RuntimeError{\"HANDOFF_REQUIRED\", \"只能交回本人已接管的任务\"}\n\t\t}\n\t\tif in.Kind == \"correct\" {\n\t\t\tchange, ok := in.Changes[id]\n\t\t\tif !ok || change.ExpectedObjectRevision < 1 {\n\t\t\t\treturn p, errors.New(\"CORRECTION_BASE_REQUIRED\")\n\t\t\t}\n\t\t}\n\t\tif in.Kind == \"pause\" || in.Kind == \"cancel\" || in.Kind == \"takeover\" || in.Kind == \"correct\" {\n\t\t\tif _, e = tx.Exec(ctx, `UPDATE production_tasks SET control=$2,updated_at=now() WHERE id=$1`, id, in.Kind); e != nil {\n\t\t\t\treturn p, e\n\t\t\t}\n\t\t\t// Existing paid work is retained. Cancellation means no more local steps;\n\t\t\t// it is not a claim about provider billing or remote cancellation.\n\t\t\tcontrol := \"pause\""
+        },
+        {
+          "startLine": 253,
+          "endLine": 293,
+          "text": "func (r *Repository) applyProductionInput(ctx context.Context, tx pgx.Tx, p *ProductionPlan, in ProductionInput) error {\n\tif in.ExpectedPlanRevision != p.Revision {\n\t\treturn &RuntimeError{\"PLAN_REVISION_CONFLICT\", \"收到后计划再次变化，输入未应用；请重新核对\"}\n\t}\n\tif in.Kind == \"correct\" {\n\t\tp.Revision++\n\t}\n\tfor _, id := range in.TaskIDs {\n\t\tt, e := scanProductionTask(tx.QueryRow(ctx, `SELECT `+taskColumns+` FROM production_tasks WHERE id=$1 AND plan_id=$2 FOR UPDATE`, id, p.ID))\n\t\tif e != nil {\n\t\t\treturn e\n\t\t}\n\t\tstate, reason, control := t.State, \"\", \"\"\n\t\tswitch in.Kind {\n\t\tcase \"pause\":\n\t\t\tstate = \"paused\"\n\t\t\tcontrol = \"pause\"\n\t\tcase \"cancel\":\n\t\t\tstate = \"cancelled\"\n\t\t\tcontrol = \"cancel\"\n\t\tcase \"takeover\":\n\t\t\tcurrent, e := r.freezeProduction(ctx, tx, p.Scope, t.Spec)\n\t\t\tif e != nil {\n\t\t\t\treturn e\n\t\t\t}\n\t\t\tvar candidates []byte\n\t\t\tif e = tx.QueryRow(ctx, `SELECT COALESCE(jsonb_agg(to_jsonb(a) ORDER BY created_at),'[]') FROM production_artifacts a WHERE task_id=$1`, t.ID).Scan(&candidates); e != nil {\n\t\t\t\treturn e\n\t\t\t}\n\t\t\tvar actual any\n\t\t\tjson.Unmarshal(candidates, &actual)\n\t\t\tpkg := map[string]any{\"taskId\": t.ID, \"generation\": t.Generation, \"goal\": t.Spec.Goal, \"roleId\": t.Spec.RoleID, \"base\": t.Frozen, \"current\": current, \"candidates\": actual, \"checksRequired\": roleContract(t.Spec.RoleID), \"allocatedBudget\": t.Spec.Budget, \"missing\": []string{\"请交回同对象、同方案的真实候选或检查报告\"}, \"nextStep\": \"交回产物后重新核对当前作品版本；不会自动采纳\"}\n\t\t\t_, e = tx.Exec(ctx, `INSERT INTO production_handoffs(id,task_id,generation,actor_id,package) VALUES($1,$2,$3,$4,$5)`, uuid.NewString(), t.ID, t.Generation, in.ActorID, marshal(pkg))\n\t\t\tif e != nil {\n\t\t\t\treturn e\n\t\t\t}\n\t\t\tt.AssigneeID = in.ActorID\n\t\t\tstate = \"human_owned\"\n\t\t\tcontrol = \"takeover\"\n\t\tcase \"resume\":\n\t\t\tif handled, resumed, err := r.resumeInvocationStage(ctx, tx, *p, t, in); handled {"
+        },
+        {
+          "startLine": 325,
+          "endLine": 459,
+          "text": "\t\t\t\treturn e\n\t\t\t}\n\t\tcase \"correct\":\n\t\t\tchange := in.Changes[id]\n\t\t\tspec := t.Spec\n\t\t\tif strings.TrimSpace(change.Goal) != \"\" {\n\t\t\t\tspec.Goal = change.Goal\n\t\t\t}\n\t\t\tif len(spec.Goal) > 8000 {\n\t\t\t\treturn errors.New(\"TASK_GOAL_TOO_LONG\")\n\t\t\t}\n\t\t\tif change.SourceAssetID != \"\" {\n\t\t\t\tspec.SourceAssetID = change.SourceAssetID\n\t\t\t}\n\t\t\tfresh, e := r.freezeProduction(ctx, tx, p.Scope, spec)\n\t\t\tif e != nil {\n\t\t\t\treturn e\n\t\t\t}\n\t\t\tif fresh.ObjectRevision != change.ExpectedObjectRevision {\n\t\t\t\treturn &RuntimeError{\"SOURCE_REVISION_CONFLICT\", \"作品再次变化，未应用新方向\"}\n\t\t\t}\n\t\t\tvar steps, images, tokens int\n\t\t\tif e = tx.QueryRow(ctx, `SELECT COALESCE(sum((x.spec->'budget'->>'maxSteps')::int),0),COALESCE(sum((x.spec->'budget'->>'maxImages')::int),0),COALESCE(sum((x.spec->'budget'->>'maxOutputTokens')::int),0) FROM production_task_runs x JOIN production_tasks t ON t.id=x.task_id WHERE t.plan_id=$1`, p.ID).Scan(&steps, &images, &tokens); e != nil {\n\t\t\t\treturn e\n\t\t\t}\n\t\t\tif steps+spec.Budget.MaxSteps > p.Spec.Budget.MaxSteps || images+spec.Budget.MaxImages > p.Spec.Budget.MaxImages || tokens+spec.Budget.MaxOutputTokens > p.Spec.Budget.MaxOutputTokens {\n\t\t\t\treturn errors.New(\"PLAN_BUDGET_EXHAUSTED: existing generations remain charged against allocation\")\n\t\t\t}\n\t\t\tt.Generation++\n\t\t\tt.RunID = uuid.NewString()\n\t\t\tt.Spec = spec\n\t\t\tt.Frozen = fresh\n\t\t\tt.AssigneeID = \"\"\n\t\t\tstate = \"queued\"\n\t\t\tchild, err := productionProviderChildRun(ctx, tx, *p, t)\n\t\t\tif err != nil {\n\t\t\t\treturn err\n\t\t\t}\n\t\t\tif e = insertProductionRun(ctx, tx, child); e != nil {\n\t\t\t\treturn e\n\t\t\t}\n\t\t\tif _, e = tx.Exec(ctx, `INSERT INTO production_task_runs(task_id,generation,run_id,plan_revision,spec,frozen) VALUES($1,$2,$3,$4,$5,$6)`, t.ID, t.Generation, t.RunID, p.Revision, marshal(spec), marshal(fresh)); e != nil {\n\t\t\t\treturn e\n\t\t\t}\n\t\t\tfor i := range p.Spec.Tasks {\n\t\t\t\tif p.Spec.Tasks[i].LocalID == spec.LocalID {\n\t\t\t\t\tp.Spec.Tasks[i] = spec\n\t\t\t\t}\n\t\t\t}\n\t\tcase \"accept\":\n\t\t\tif t.State != \"delivered\" {\n\t\t\t\treturn errors.New(\"TASK_ARTIFACT_NOT_DELIVERED\")\n\t\t\t}\n\t\t\tfresh, e := r.freezeProduction(ctx, tx, p.Scope, t.Spec)\n\t\t\tif e != nil {\n\t\t\t\treturn e\n\t\t\t}\n\t\t\tif !sameProductionSource(fresh, t.Frozen) {\n\t\t\t\treturn &RuntimeError{\"SOURCE_REVISION_CONFLICT\", \"作品版本变化，请接管核对或修订任务，旧产物仍保留\"}\n\t\t\t}\n\t\t\tvar passed bool\n\t\t\tif e = tx.QueryRow(ctx, `SELECT contract_passed FROM production_artifacts WHERE task_id=$1 AND generation=$2`, t.ID, t.Generation).Scan(&passed); e != nil {\n\t\t\t\treturn e\n\t\t\t}\n\t\t\tif !passed {\n\t\t\t\treturn errors.New(\"ARTIFACT_CONTRACT_FAILED\")\n\t\t\t}\n\t\t\tstate = \"accepted\"\n\t\t\t_, e = tx.Exec(ctx, `UPDATE production_artifacts SET disposition='accepted' WHERE task_id=$1 AND generation=$2`, t.ID, t.Generation)\n\t\t\tif e != nil {\n\t\t\t\treturn e\n\t\t\t}\n\t\tcase \"return\":\n\t\t\tret := in.Returns[id]\n\t\t\tif t.AssigneeID != in.ActorID || t.State != \"human_owned\" {\n\t\t\t\treturn errors.New(\"HANDOFF_OWNER_REQUIRED\")\n\t\t\t}\n\t\t\tfresh, e := r.freezeProduction(ctx, tx, p.Scope, t.Spec)\n\t\t\tif e != nil {\n\t\t\t\treturn e\n\t\t\t}\n\t\t\tif fresh.ObjectRevision != ret.ExpectedObjectRevision {\n\t\t\t\treturn &RuntimeError{\"SOURCE_REVISION_CONFLICT\", \"交回所核对的作品版本已变化\"}\n\t\t\t}\n\t\t\tif fresh.Brief != nil && !fresh.Brief.Ready {\n\t\t\t\treturn &RuntimeError{\"BRIEF_INPUT_REQUIRED\", \"交回仍缺少已确认需求或必需来源，请补齐后再核对\"}\n\t\t\t}\n\t\t\tif len(ret.ArtifactRefs) == 0 {\n\t\t\t\tstate = \"human_owned\"\n\t\t\t\tcontrol = \"takeover\"\n\t\t\t\treason = \"RETURN_ARTIFACT_REQUIRED: 已收到说明，仍缺少输出合同要求的真实产物\"\n\t\t\t\tbreak\n\t\t\t}\n\t\t\tif t.Spec.Recipe == \"asset.inspect\" {\n\t\t\t\treturn errors.New(\"RETURN_REPORT_REQUIRED: technical reports must be rerun from actual bytes\")\n\t\t\t}\n\t\t\tchecks, e := checkProductionRefs(ctx, tx, p.Scope, t.Spec, ret.ArtifactRefs)\n\t\t\tif e != nil {\n\t\t\t\treturn e\n\t\t\t}\n\t\t\t// Preserve every prior output. A human return is a new generation with its\n\t\t\t// own Run and artifact, not an overwrite of a late provider result.\n\t\t\tt.Generation++\n\t\t\tt.RunID = uuid.NewString()\n\t\t\tt.Frozen = fresh\n\t\t\tif e = insertProductionRun(ctx, tx, productionChildRun(*p, t)); e != nil {\n\t\t\t\treturn e\n\t\t\t}\n\t\t\tif _, e = tx.Exec(ctx, `INSERT INTO production_task_runs(task_id,generation,run_id,plan_revision,spec,frozen) VALUES($1,$2,$3,$4,$5,$6)`, t.ID, t.Generation, t.RunID, p.Revision, marshal(t.Spec), marshal(fresh)); e != nil {\n\t\t\t\treturn e\n\t\t\t}\n\t\t\tif e = insertProductionArtifact(ctx, tx, t, ProductionArtifact{ID: uuid.NewString(), Kind: \"human_return\", Refs: ret.ArtifactRefs, Checks: checks, ContractPassed: true, Report: map[string]any{\"actorId\": in.ActorID, \"note\": ret.Note}, SourceRevision: fresh.ObjectRevision, Disposition: \"delivered\"}); e != nil {\n\t\t\t\treturn e\n\t\t\t}\n\t\t\tif e = productionRunState(ctx, tx, t.RunID, Succeeded, \"人工交回的实际候选通过技术合同，待制作验收\"); e != nil {\n\t\t\t\treturn e\n\t\t\t}\n\t\t\t_, e = tx.Exec(ctx, `UPDATE production_handoffs SET status='returned',return_message_id=$2,returned_at=now() WHERE task_id=$1 AND status='open'`, t.ID, in.MessageID)\n\t\t\tif e != nil {\n\t\t\t\treturn e\n\t\t\t}\n\t\t\tstate = \"delivered\"\n\t\t\tt.AssigneeID = \"\"\n\t\t}\n\t\t_, e = tx.Exec(ctx, `UPDATE production_tasks SET revision=revision+1,generation=$2,run_id=$3,state=$4,control=$5,reason=$6,spec=$7,frozen=$8,assignee_id=$9,updated_at=now() WHERE id=$1`, t.ID, t.Generation, t.RunID, state, control, reason, marshal(t.Spec), marshal(t.Frozen), t.AssigneeID)\n\t\tif e != nil {\n\t\t\treturn e\n\t\t}\n\t}\n\tif in.Kind == \"correct\" {\n\t\tif _, e := tx.Exec(ctx, `UPDATE production_plans SET revision=$2,spec=$3,updated_at=now() WHERE id=$1`, p.ID, p.Revision, marshal(p.Spec)); e != nil {\n\t\t\treturn e\n\t\t}\n\t\t_, e := tx.Exec(ctx, `INSERT INTO production_plan_revisions(plan_id,revision,spec,actor_id,reason) VALUES($1,$2,$3,$4,$5)`, p.ID, p.Revision, marshal(p.Spec), in.ActorID, in.Text)\n\t\treturn e"
+        }
+      ]
+    },
+    {
+      "id": "B07",
+      "root": "backend",
+      "path": ".local/backend-build-setting-image-builtin-candidate-v3/internal/harness/production_activities.go",
+      "sha256": "a53bab40899464d0e11d35b0e92148aca162515acd50bbe314749a158dec22ff",
+      "bytes": 14698,
+      "claim": "Existing scheduler boundary, old generation artifacts, requiresReview and candidate-only dispatch",
+      "lineRanges": [
+        [
+          91,
+          175
+        ],
+        [
+          201,
+          218
+        ],
+        [
+          261,
+          302
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 91,
+          "endLine": 175,
+          "text": "\t\tactive[id] = true\n\t}\n\tfor _, t := range tasks {\n\t\tstates[t.Spec.LocalID] = t.State\n\t}\n\tallowed := productionAuthority(ctx, tx, p.Scope, p.Scope.ActorID, true)\n\tif allowed == nil {\n\t\tallowed = checkProjectProduction(ctx, tx, p.Scope)\n\t}\n\tcapacity := p.Spec.MaxConcurrent - len(active)\n\taccepted, cancelled := 0, 0\n\texpired := time.Since(p.CreatedAt) > time.Duration(p.Spec.Budget.MaxDurationSeconds)*time.Second\n\tfor _, t := range tasks {\n\t\tif t.State == \"accepted\" {\n\t\t\taccepted++\n\t\t\tcontinue\n\t\t}\n\t\tif t.State == \"cancelled\" {\n\t\t\tcancelled++\n\t\t\tcontinue\n\t\t}\n\t\tif t.State != \"queued\" && t.State != \"running\" {\n\t\t\tcontinue\n\t\t}\n\t\tif active[t.RunID] && t.Control == \"\" {\n\t\t\tvar runState State\n\t\t\tvar runReason string\n\t\t\tif e = tx.QueryRow(ctx, `SELECT state,reason FROM runtime_runs WHERE id=$1`, t.RunID).Scan(&runState, &runReason); e != nil {\n\t\t\t\treturn out, e\n\t\t\t}\n\t\t\tif runState == WaitingInput || runState == WaitingExternal || runState == Paused || runState == Interrupted {\n\t\t\t\tif _, e = tx.Exec(ctx, `UPDATE production_tasks SET state=$2,reason=$3,revision=revision+1 WHERE id=$1 AND (state<>$2 OR reason<>$3)`, t.ID, string(runState), runReason); e != nil {\n\t\t\t\t\treturn out, e\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tif t.Control != \"\" || active[t.RunID] {\n\t\t\tcontinue\n\t\t}\n\t\treason := \"\"\n\t\tif allowed != nil {\n\t\t\treason = allowed.Error()\n\t\t}\n\t\tif expired {\n\t\t\treason = \"PLAN_DEADLINE_REACHED: 计划时限已到，不再派发新工作\"\n\t\t}\n\t\tif reason != \"\" {\n\t\t\tif _, e = tx.Exec(ctx, `UPDATE production_tasks SET state='blocked',reason=$2,revision=revision+1 WHERE id=$1`, t.ID, reason); e != nil {\n\t\t\t\treturn out, e\n\t\t\t}\n\t\t\tcontinue\n\t\t}\n\t\tdeps := true\n\t\tfor _, id := range t.Spec.DependsOn {\n\t\t\tdeps = deps && states[id] == \"accepted\"\n\t\t}\n\t\tif !deps || capacity <= 0 {\n\t\t\tcontinue\n\t\t}\n\t\tif e = a.Repo.prepareInvocationDependencies(ctx, tx, p, t); e != nil {\n\t\t\treturn out, e\n\t\t}\n\t\t// Same-object jobs may run only when independent candidates are requested.\n\t\t// No child is granted adoption or timeline mutation tools.\n\t\tif _, e = tx.Exec(ctx, `UPDATE production_tasks SET state='running',reason='',revision=revision+1,updated_at=now() WHERE id=$1`, t.ID); e != nil {\n\t\t\treturn out, e\n\t\t}\n\t\tout.Dispatch = append(out.Dispatch, ProductionDispatch{TaskID: t.ID, RunID: t.RunID, Generation: t.Generation, Provider: strings.HasPrefix(t.Spec.Recipe, \"provider.\")})\n\t\tcapacity--\n\t}\n\tstate := WaitingInput\n\treason := \"待任务输入、人工验收或依赖完成；已交付结果保留\"\n\tif len(out.Dispatch) > 0 || len(active) > 0 {\n\t\tstate = Running\n\t\treason = \"子任务按依赖和并发上限执行\"\n\t}\n\tif accepted+cancelled == len(tasks) && len(active) == 0 {\n\t\tout.Done = true\n\t\tif cancelled > 0 {\n\t\t\tstate = Cancelled\n\t\t\treason = \"制作计划已结束，合格兄弟结果继续保留\"\n\t\t} else {\n\t\t\tstate = Succeeded\n\t\t\treason = \"全部子目标已通过产物合同与要求的验收\"\n\t\t}"
+        },
+        {
+          "startLine": 201,
+          "endLine": 218,
+          "text": "\t\treturn ProductionTick{}, e\n\t}\n\ttask, e := a.Repo.ProductionTask(ctx, in.TaskID)\n\tif e != nil {\n\t\treturn ProductionTick{}, e\n\t}\n\t// Read the immutable generation, including when correction/return superseded it.\n\tvar raw, frozen []byte\n\tif e = a.Repo.Pool.QueryRow(ctx, `SELECT spec,frozen FROM production_task_runs WHERE task_id=$1 AND generation=$2 AND run_id=$3`, in.TaskID, in.Generation, in.RunID).Scan(&raw, &frozen); e != nil {\n\t\treturn ProductionTick{}, e\n\t}\n\told := task\n\told.Generation = in.Generation\n\told.RunID = in.RunID\n\tjson.Unmarshal(raw, &old.Spec)\n\tjson.Unmarshal(frozen, &old.Frozen)\n\trefs := run.Result.ArtifactRefs\n\tartifact := ProductionArtifact{ID: uuid.NewString(), Kind: old.Spec.Recipe, Refs: refs, SourceRevision: old.Frozen.ObjectRevision, Disposition: \"delivered\"}"
+        },
+        {
+          "startLine": 261,
+          "endLine": 302,
+          "text": "\t\terr = tx.QueryRow(ctx, `SELECT run_id FROM production_artifacts WHERE task_id=$1 AND generation=$2`, t.ID, t.Generation).Scan(&recordedRun)\n\t\tif err == nil {\n\t\t\tif recordedRun != t.RunID {\n\t\t\t\treturn out, invocationError(\"METHOD_ARTIFACT_CONFLICT\", \"原阶段产物身份不匹配\")\n\t\t\t}\n\t\t\treturn out, nil\n\t\t}\n\t\tif !errors.Is(err, pgx.ErrNoRows) {\n\t\t\treturn out, err\n\t\t}\n\t\tif current.State == \"accepted\" && current.Generation == t.Generation {\n\t\t\treturn out, invocationError(\"METHOD_ARTIFACT_CONFLICT\", \"原确认产物尚不可核验，保持原确认记录\")\n\t\t}\n\t}\n\tfresh, e := a.Repo.freezeProduction(ctx, tx, p.Scope, t.Spec)\n\tif current.Generation != t.Generation || current.RunID != t.RunID || current.Control != \"\" || e != nil || !sameProductionSource(fresh, t.Frozen) {\n\t\tartifact.Disposition = \"retained_previous_direction\"\n\t}\n\tif e = insertProductionArtifact(ctx, tx, t, artifact); e != nil {\n\t\treturn out, e\n\t}\n\tif current.Generation == t.Generation && current.RunID == t.RunID && current.Control == \"\" {\n\t\tstate := \"failed\"\n\t\tif artifact.ContractPassed {\n\t\t\tstate = \"delivered\"\n\t\t\tif !t.Spec.RequiresReview && artifact.Disposition == \"delivered\" {\n\t\t\t\tstate = \"accepted\"\n\t\t\t}\n\t\t}\n\t\tif artifact.Disposition != \"delivered\" {\n\t\t\tstate = \"blocked\"\n\t\t\treason = \"SOURCE_REVISION_CONFLICT: 旧来源产物已保留，需重新核对\"\n\t\t}\n\t\tif _, e = tx.Exec(ctx, `UPDATE production_tasks SET state=$2,reason=$3,revision=revision+1,updated_at=now() WHERE id=$1`, t.ID, state, reason); e != nil {\n\t\t\treturn out, e\n\t\t}\n\t\tif state == \"accepted\" {\n\t\t\tif _, e = tx.Exec(ctx, `UPDATE production_artifacts SET disposition='accepted' WHERE task_id=$1 AND generation=$2`, t.ID, t.Generation); e != nil {\n\t\t\t\treturn out, e\n\t\t\t}\n\t\t}\n\t}"
+        }
+      ]
+    },
+    {
+      "id": "B08",
+      "root": "backend",
+      "path": ".local/backend-build-setting-image-builtin-candidate-v3/internal/harness/repository.go",
+      "sha256": "7f6e4c60eb4350fec67230159447881e61d003b4e7f04f72832e4330d748563a",
+      "bytes": 29823,
+      "claim": "Run mailbox supersession and final attempt/budget guard",
+      "lineRanges": [
+        [
+          211,
+          281
+        ],
+        [
+          341,
+          396
+        ],
+        [
+          439,
+          466
+        ],
+        [
+          638,
+          659
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 211,
+          "endLine": 281,
+          "text": "\tdefer tx.Rollback(ctx)\n\trun, e := scanRun(tx.QueryRow(ctx, `SELECT `+runColumns+` FROM runtime_runs WHERE id=$1 FOR UPDATE`, in.RunID))\n\tif e != nil {\n\t\treturn in, e\n\t}\n\tif bound, err := invocationForRun(ctx, tx, run); err != nil {\n\t\treturn in, err\n\t} else if bound != nil {\n\t\treturn in, invocationError(\"METHOD_INVOCATION_INPUT_REQUIRED\", \"请从原方法阶段核对和操作，不能单独改写其 Run\")\n\t}\n\tvar existingRun, kind, text string\n\tvar expected int64\n\te = tx.QueryRow(ctx, `SELECT run_id,kind,text,expected_plan_revision FROM runtime_inputs WHERE message_id=$1`, in.MessageID).Scan(&existingRun, &kind, &text, &expected)\n\tif e == nil {\n\t\tif existingRun != in.RunID || kind != in.Kind || text != in.Text || expected != in.ExpectedPlanRevision {\n\t\t\treturn in, &RuntimeError{\"IDEMPOTENCY_CONFLICT\", \"Message id was already used with another payload\"}\n\t\t}\n\t\treturn r.Input(ctx, in.MessageID)\n\t}\n\tif !errors.Is(e, pgx.ErrNoRows) {\n\t\treturn in, e\n\t}\n\tif run.State.Terminal() {\n\t\treturn in, &RuntimeError{\"RUN_TERMINAL\", \"Create a follow-up run; terminal runs are immutable\"}\n\t}\n\tif in.ExpectedPlanRevision != run.PlanRevision {\n\t\treturn in, &RuntimeError{\"PLAN_SUPERSEDED\", \"Refresh the current plan before sending this input\"}\n\t}\n\tswitch in.Kind {\n\tcase \"pause\", \"resume\", \"cancel\", \"steer\", \"material\":\n\tdefault:\n\t\treturn in, &RuntimeError{\"INPUT_KIND_INVALID\", \"Use pause, resume, cancel, steer or material\"}\n\t}\n\tif (in.Kind == \"steer\" || in.Kind == \"material\") && strings.TrimSpace(in.Text) == \"\" {\n\t\treturn in, &RuntimeError{\"INPUT_REQUIRED\", \"Input text is required\"}\n\t}\n\tif (run.ProtectedImageAdmissionVersion != 0 || run.FilmSelection != nil || run.Modality == \"speech\" || run.Modality == \"video\" || run.SpeechAssembly != nil || len(run.ReferenceInputs) > 0) && (in.Kind == \"steer\" || in.Kind == \"material\") {\n\t\treturn in, &RuntimeError{\"MEDIA_INPUT_IMMUTABLE\", \"引用制作、语音和视频按冻结输入与参数执行；修改内容请明确创建新制作，原票据只用于取回原结果\"}\n\t}\n\tif in.Kind == \"resume\" || in.Kind == \"material\" || in.Kind == \"steer\" {\n\t\tif e = textRevisionReviewFence(ctx, tx, run); e != nil {\n\t\t\treturn in, e\n\t\t}\n\t}\n\tif run.StoryOutlineSelection != nil {\n\t\tif in.Kind == \"steer\" || in.Kind == \"material\" {\n\t\t\treturn in, &RuntimeError{\"STORY_OUTLINE_SELECTION_IMMUTABLE\", \"原想法、简报与预算已经固定；新意图请明确新建\"}\n\t\t}\n\t\tif in.Kind == \"resume\" {\n\t\t\tif e = storyOutlineReviewFence(ctx, tx, run); e != nil {\n\t\t\t\treturn in, e\n\t\t\t}\n\t\t}\n\t}\n\tif run.TextRevisionSelection != nil && (in.Kind == \"steer\" || in.Kind == \"material\") {\n\t\treturn in, &RuntimeError{\"TEXT_REVISION_SELECTION_IMMUTABLE\", \"文字提案按原固定选择与目的执行；新意图请创建新 Run\"}\n\t}\n\tif in.Kind == \"resume\" && run.State != Paused && run.State != WaitingInput && run.State != Interrupted {\n\t\treturn in, &RuntimeError{\"RESUME_INVALID\", \"Only paused, waiting-input or interrupted runs can resume\"}\n\t}\n\t_, e = tx.Exec(ctx, `INSERT INTO runtime_inputs(message_id,run_id,kind,text,expected_plan_revision) VALUES($1,$2,$3,$4,$5)`, in.MessageID, in.RunID, in.Kind, in.Text, in.ExpectedPlanRevision)\n\tif e != nil {\n\t\treturn in, e\n\t}\n\t// An intent stops new side effects immediately, even while Signal delivery is unavailable.\n\tif in.Kind == \"pause\" || in.Kind == \"cancel\" || in.Kind == \"steer\" {\n\t\tcontrol := in.Kind\n\t\tif run.Control == \"cancel\" {\n\t\t\tcontrol = \"cancel\"\n\t\t}\n\t\t_, e = tx.Exec(ctx, `UPDATE runtime_runs SET control=$2,revision=revision+1,updated_at=now() WHERE id=$1`, in.RunID, control)"
+        },
+        {
+          "startLine": 341,
+          "endLine": 396,
+          "text": "\t}\n\trows.Close()\n\tfor _, in := range pending {\n\t\treceipt, reason := \"applied\", \"Applied at a safe step boundary; submitted requests are unchanged.\"\n\t\tif run.State.Terminal() {\n\t\t\treceipt = \"rejected\"\n\t\t\treason = \"Run is terminal\"\n\t\t} else if in.ExpectedPlanRevision != run.PlanRevision {\n\t\t\treceipt = \"superseded\"\n\t\t\treason = \"The input targets an older plan revision\"\n\t\t} else if run.ProtectedImageAdmissionVersion != 0 && (in.Kind == \"steer\" || in.Kind == \"material\") {\n\t\t\treceipt, reason = \"rejected\", \"MEDIA_INPUT_IMMUTABLE: 原局部修图请求已经固定\"\n\t\t} else if run.StoryOutlineSelection != nil && (in.Kind == \"resume\" || in.Kind == \"material\" || in.Kind == \"steer\") && (in.Kind != \"resume\" || storyOutlineReviewFence(ctx, tx, run) != nil) {\n\t\t\treceipt, reason = \"rejected\", \"STORY_OUTLINE_REVIEW_REQUIRED: 普通输入不会确认提案或改变原意图\"\n\t\t} else if run.TextRevisionSelection != nil && (in.Kind == \"resume\" || in.Kind == \"material\" || in.Kind == \"steer\") && (in.Kind != \"resume\" || textRevisionReviewFence(ctx, tx, run) != nil) {\n\t\t\treceipt, reason = \"rejected\", \"TEXT_REVISION_REVIEW_REQUIRED: 原文字提案不能由普通输入确认\"\n\t\t} else {\n\t\t\tswitch in.Kind {\n\t\t\tcase \"cancel\":\n\t\t\t\trun.Control = \"cancel\"\n\t\t\tcase \"pause\":\n\t\t\t\tif run.Control != \"cancel\" {\n\t\t\t\t\trun.Control = \"pause\"\n\t\t\t\t}\n\t\t\tcase \"resume\":\n\t\t\t\tif run.Control != \"cancel\" {\n\t\t\t\t\trun.Control = \"\"\n\t\t\t\t\tif run.State == Paused || run.State == WaitingInput || run.State == Interrupted {\n\t\t\t\t\t\trun.State = Queued\n\t\t\t\t\t\trun.Reason = \"\"\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\tcase \"steer\":\n\t\t\t\trun.Goal = in.Text\n\t\t\t\trun.PlanRevision++\n\t\t\t\tif run.Control == \"steer\" {\n\t\t\t\t\trun.Control = \"\"\n\t\t\t\t}\n\t\t\tcase \"material\":\n\t\t\t\trun.Goal += \"\\n\\nSupplementary material: \" + in.Text\n\t\t\t}\n\t\t}\n\t\t_, e = tx.Exec(ctx, `UPDATE runtime_inputs SET receipt=$2,reason=$3,applied_at=now() WHERE message_id=$1`, in.MessageID, receipt, reason)\n\t\tif e != nil {\n\t\t\treturn run, e\n\t\t}\n\t\tif e = appendEvent(ctx, tx, id, \"input.\"+receipt, map[string]any{\"messageId\": in.MessageID, \"kind\": in.Kind, \"reason\": reason, \"planRevision\": run.PlanRevision}); e != nil {\n\t\t\treturn run, e\n\t\t}\n\t}\n\tif len(pending) > 0 {\n\t\t_, e = tx.Exec(ctx, `UPDATE runtime_runs SET data=$2,state=$3,control=$4,plan_revision=$5,revision=revision+1,reason=$6,updated_at=now() WHERE id=$1`, id, marshal(run), run.State, run.Control, run.PlanRevision, run.Reason)\n\t\tif e != nil {\n\t\t\treturn run, e\n\t\t}\n\t}"
+        },
+        {
+          "startLine": 439,
+          "endLine": 466,
+          "text": "\tif e = lockInvocationAttempt(ctx, tx, run); e != nil {\n\t\treturn false, e\n\t}\n\t// Match memory mutation lock order before locking the Run; forgetting also\n\t// purges Run payloads in the same transaction.\n\tif a.Render.MemoryRetrieval != nil || len(a.Render.MemoryHistoryRetrievals) > 0 {\n\t\tif e = memoryReadAuthority(ctx, tx, run.Scope.WorkspaceID, run.Scope.ProjectID, run.Scope.ActorID); e != nil {\n\t\t\treturn false, e\n\t\t}\n\t\tif e = lockMemoryProjectTx(ctx, tx, run.Scope.WorkspaceID, run.Scope.ProjectID); e != nil {\n\t\t\treturn false, e\n\t\t}\n\t}\n\n\tcurrent, e := scanRun(tx.QueryRow(ctx, `SELECT `+runColumns+` FROM runtime_runs WHERE id=$1 FOR UPDATE`, run.ID))\n\tif e != nil {\n\t\treturn false, e\n\t}\n\tif current.Control != \"\" || current.State != Running {\n\t\treturn false, &RuntimeError{\"CONTROL_PENDING\", \"New provider calls are stopped\"}\n\t}\n\tif current.PlanRevision != run.PlanRevision {\n\t\treturn false, &RuntimeError{\"PLAN_SUPERSEDED\", \"Recompile the updated plan\"}\n\t}\n\tif e = r.admitExperimentAttempt(ctx, tx, current, a); e != nil {\n\t\treturn false, e\n\t}\n\t// Project aggregate lock precedes entity locks, matching domain commands."
+        },
+        {
+          "startLine": 638,
+          "endLine": 659,
+          "text": "\t\treturn false, e\n\t}\n\tvar usedImages, calls int\n\te = tx.QueryRow(ctx, `SELECT COALESCE(SUM(images),0),COUNT(*) FROM runtime_budget WHERE run_id=$1 AND status<>'released'`, run.ID).Scan(&usedImages, &calls)\n\tif e != nil {\n\t\treturn false, e\n\t}\n\timages := 0\n\tif a.Request.Modality == \"image\" {\n\t\timages = a.Request.Count\n\t}\n\tif calls >= run.Budget.MaxSteps || usedImages+images > run.Budget.MaxImages {\n\t\treturn false, &RuntimeError{\"BUDGET_BLOCKED\", \"Quantity budget exhausted; existing results and unknown reservations are retained\"}\n\t}\n\t_, e = tx.Exec(ctx, `INSERT INTO runtime_attempts(operation_id,run_id,step,status,request,render) VALUES($1,$2,$3,'dispatching',$4,$5)`, a.OperationID, run.ID, a.Step, marshal(a.Request), marshal(a.Render))\n\tif e != nil {\n\t\treturn false, e\n\t}\n\t_, e = tx.Exec(ctx, `INSERT INTO runtime_budget(operation_id,run_id,images,token_limit,status) VALUES($1,$2,$3,$4,'reserved')`, a.OperationID, run.ID, images, a.Request.MaxOutputTokens)\n\tif e != nil {\n\t\treturn false, e\n\t}"
+        }
+      ]
+    },
+    {
+      "id": "B09",
+      "root": "backend",
+      "path": ".local/backend-build-setting-image-builtin-candidate-v3/internal/harness/skill_invocation_inputs.go",
+      "sha256": "6285f8b6c202e17e8a68153aa9ec4b62a9d80d607309b1839b938dd54b8e8d0b",
+      "bytes": 16253,
+      "claim": "Closed G01 actions, original canonical, generation and accepted-stage immutability",
+      "lineRanges": [
+        [
+          179,
+          208
+        ],
+        [
+          228,
+          314
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 179,
+          "endLine": 208,
+          "text": "func (r *Repository) AcceptSkillInvocationInput(ctx context.Context, scope Scope, in SkillInvocationInputV1) (SkillInvocationInputReceiptV1, error) {\n\tempty := SkillInvocationInputReceiptV1{}\n\tfor _, id := range []string{in.MessageID, in.InvocationID, in.TaskID, in.RunID} {\n\t\tif _, e := uuid.Parse(id); e != nil {\n\t\t\treturn empty, e\n\t\t}\n\t}\n\tif in.SchemaVersion != 1 || in.Generation < 1 || in.ExpectedPlanRevision < 1 || in.ExpectedTaskRevision < 1 || len(in.Text) > 8000 {\n\t\treturn empty, invocationError(\"METHOD_INPUT_INVALID\", \"阶段输入不完整\")\n\t}\n\tswitch in.Kind {\n\tcase \"accept\":\n\t\tif in.ArtifactID == \"\" || in.Ref == \"\" || in.Text != \"\" || in.ExpectedObjectRevision != 0 {\n\t\t\treturn empty, invocationError(\"METHOD_INPUT_INVALID\", \"确认需要固定的唯一候选\")\n\t\t}\n\tcase \"redo\":\n\t\tif strings.TrimSpace(in.Text) == \"\" || in.ExpectedObjectRevision < 1 || in.ArtifactID != \"\" || in.Ref != \"\" {\n\t\t\treturn empty, invocationError(\"METHOD_INPUT_INVALID\", \"重做需要明确阶段说明及当前目标版本\")\n\t\t}\n\tcase \"pause\", \"resume\", \"cancel\":\n\t\tif in.ArtifactID != \"\" || in.Ref != \"\" || in.ExpectedObjectRevision != 0 {\n\t\t\treturn empty, invocationError(\"METHOD_INPUT_INVALID\", \"控制请求不能替换候选或来源\")\n\t\t}\n\tdefault:\n\t\treturn empty, invocationError(\"METHOD_INPUT_INVALID\", \"不支持这个阶段操作\")\n\t}\n\tcanonical, hash := invocationCanonical(scope, in)\n\ttx, e := r.Pool.Begin(ctx)\n\tif e != nil {\n\t\treturn empty, e"
+        },
+        {
+          "startLine": 228,
+          "endLine": 314,
+          "text": "\t\tif oldCanonical != canonical || oldHash != hash {\n\t\t\treturn empty, invocationError(\"METHOD_INPUT_IDEMPOTENCY_CONFLICT\", \"原阶段输入身份已绑定其他内容\")\n\t\t}\n\t\t_ = tx.Rollback(ctx)\n\t\treturn r.SkillInvocationInput(ctx, scope, in.InvocationID, in.MessageID)\n\t}\n\tif !errors.Is(e, pgx.ErrNoRows) {\n\t\treturn empty, e\n\t}\n\tt, e := scanProductionTask(tx.QueryRow(ctx, `SELECT `+taskColumns+` FROM production_tasks WHERE id=$1 AND plan_id=$2 FOR UPDATE`, in.TaskID, p.ID))\n\tif e != nil {\n\t\treturn empty, e\n\t}\n\tif t.Spec.LocalID != in.StageID || t.Generation != in.Generation || t.RunID != in.RunID {\n\t\treturn empty, invocationError(\"METHOD_STAGE_CONFLICT\", \"阶段已变化，不能替换原代次\")\n\t}\n\tif t.State == \"accepted\" {\n\t\treturn empty, invocationError(\"METHOD_STAGE_ACCEPTED_IMMUTABLE\", \"已确认的上游结果保持；新的方向需要另一份方法制作\")\n\t}\n\tunresolved, e := invocationUnresolved(ctx, tx, t.RunID)\n\tif e != nil {\n\t\treturn empty, e\n\t}\n\tif (in.Kind == \"redo\" || in.Kind == \"accept\") && unresolved {\n\t\treturn empty, invocationError(\"METHOD_STAGE_UNKNOWN\", \"外部结果尚未明确，只能核对原任务\")\n\t}\n\tif in.Kind == \"redo\" {\n\t\tif t.State != \"failed\" && t.State != \"delivered\" && t.State != \"interrupted\" && t.State != \"blocked\" {\n\t\t\treturn empty, invocationError(\"METHOD_STAGE_NOT_SETTLED\", \"先等待或核对原阶段\")\n\t\t}\n\t\tvar state State\n\t\tif e = tx.QueryRow(ctx, `SELECT state FROM runtime_runs WHERE id=$1 FOR UPDATE`, t.RunID).Scan(&state); e != nil {\n\t\t\treturn empty, e\n\t\t}\n\t\tif !state.Terminal() && state != Interrupted {\n\t\t\treturn empty, invocationError(\"METHOD_STAGE_NOT_SETTLED\", \"原任务尚未明确结束\")\n\t\t}\n\t}\n\tpi := ProductionInput{MessageID: in.MessageID, PlanID: p.ID, ActorID: scope.ActorID, Kind: in.Kind, TaskIDs: []string{t.ID}, ExpectedPlanRevision: in.ExpectedPlanRevision, ExpectedTaskRevisions: map[string]int64{t.ID: in.ExpectedTaskRevision}, Text: in.Text}\n\tif in.Kind == \"redo\" {\n\t\tpi.Kind = \"correct\"\n\t\tbaseGoal := \"\"\n\t\tfor _, original := range a.Preview.Compilation.Spec.Tasks {\n\t\t\tif original.LocalID == t.Spec.LocalID {\n\t\t\t\tbaseGoal = original.Goal\n\t\t\t}\n\t\t}\n\t\tif baseGoal == \"\" || len(baseGoal)+len(in.Text)+40 > 8000 {\n\t\t\treturn empty, invocationError(\"METHOD_STAGE_CONTEXT_TOO_LARGE\", \"阶段原输入和修订说明过长，未截断原资料\")\n\t\t}\n\t\tpi.Changes = map[string]ProductionTaskChange{t.ID: {Goal: baseGoal + \"\\n\\n本阶段明确修订说明：\\n\" + in.Text, ExpectedObjectRevision: in.ExpectedObjectRevision}}\n\t}\n\tif in.Kind == \"accept\" {\n\t\tif t.State != \"delivered\" {\n\t\t\treturn empty, invocationError(\"METHOD_ARTIFACT_NOT_DELIVERED\", \"当前阶段没有待确认的合格候选\")\n\t\t}\n\t\tproof, e := selectedInvocationArtifact(ctx, tx, p, t, in.ArtifactID, in.Ref)\n\t\tif e != nil {\n\t\t\treturn empty, e\n\t\t}\n\t\tvar original []byte\n\t\te = tx.QueryRow(ctx, `SELECT proof FROM skill_invocation_selected WHERE task_id=$1 AND generation=$2`, t.ID, t.Generation).Scan(&original)\n\t\tif e == nil && string(marshal(proof)) != string(original) {\n\t\t\tvar decoded SkillInvocationResultV1\n\t\t\tif json.Unmarshal(original, &decoded) != nil || string(marshal(decoded)) != string(marshal(proof)) {\n\t\t\t\treturn empty, invocationError(\"METHOD_ARTIFACT_CONFLICT\", \"该代次已经核对另一份产物\")\n\t\t\t}\n\t\t}\n\t\tif e != nil && !errors.Is(e, pgx.ErrNoRows) {\n\t\t\treturn empty, e\n\t\t}\n\t\tif _, e = tx.Exec(ctx, `INSERT INTO skill_invocation_selected(task_id,generation,invocation_id,artifact_id,proof) VALUES($1,$2,$3,$4,$5) ON CONFLICT(task_id,generation) DO NOTHING`, t.ID, t.Generation, p.ID, in.ArtifactID, marshal(proof)); e != nil {\n\t\t\treturn empty, e\n\t\t}\n\t}\n\tif _, e = r.acceptProductionInputTx(ctx, tx, pi, true); e != nil {\n\t\treturn empty, e\n\t}\n\tif _, e = tx.Exec(ctx, `INSERT INTO skill_invocation_inputs(message_id,invocation_id,actor_id,request,canonical_request,request_hash) VALUES($1,$2,$3,$4,$5,$6)`, in.MessageID, p.ID, scope.ActorID, marshal(in), canonical, hash); e != nil {\n\t\treturn empty, e\n\t}\n\tif e = tx.Commit(ctx); e != nil {\n\t\treturn empty, e\n\t}\n\treturn r.SkillInvocationInput(ctx, scope, p.ID, in.MessageID)\n}\nfunc (r *Repository) SkillInvocationInput(ctx context.Context, scope Scope, id, message string) (SkillInvocationInputReceiptV1, error) {"
+        }
+      ]
+    },
+    {
+      "id": "B10",
+      "root": "backend",
+      "path": ".local/backend-build-setting-image-builtin-candidate-v3/internal/data/management.go",
+      "sha256": "c569f535311ac265318b577cdf750105a362293c808dfedc7c3c7e40cc22faff",
+      "bytes": 3601,
+      "claim": "Review decision requires assigned reviewer and exact reviewed version",
+      "lineRanges": [
+        [
+          68,
+          111
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 68,
+          "endLine": 111,
+          "text": "func (x *commandTx) reviewDecision() error {\n\tr, e := payload(x.c, \"roundId\", \"decision\", \"note\")\n\tif e != nil {\n\t\treturn e\n\t}\n\tround, e := x.load(\"review\", domain.String(r, \"roundId\"), true)\n\tif e != nil {\n\t\treturn e\n\t}\n\tdecision := domain.String(r, \"decision\")\n\tif decision != \"approved\" && decision != \"changes_requested\" {\n\t\treturn domain.E(\"invalid_argument\", \"审核决定需为 approved 或 changes_requested\")\n\t}\n\tvar assigned bool\n\tif e = x.tx.QueryRow(x.ctx, `SELECT EXISTS(SELECT 1 FROM reviewer_requirements WHERE round_id=$1 AND reviewer_id=$2)`, round[\"id\"], x.p.UserID).Scan(&assigned); e != nil {\n\t\treturn e\n\t}\n\tif !assigned {\n\t\treturn domain.E(\"forbidden\", \"当前身份不是本轮指定审核人\")\n\t}\n\tnote, ok := r[\"note\"].(string)\n\tif _, present := r[\"note\"]; present && (!ok || len([]rune(note)) > 500) {\n\t\treturn domain.E(\"invalid_argument\", \"审核说明最多 500 字\")\n\t}\n\tif strings.TrimSpace(note) != \"\" {\n\t\tif e = x.insert(\"comment\", domain.Row{\"round_id\": round[\"id\"], \"reviewed_revision\": round[\"reviewed_revision\"], \"author_id\": x.p.UserID, \"text\": strings.TrimSpace(note), \"anchor\": domain.Row{\"kind\": \"review-decision-note\"}}); e != nil {\n\t\t\treturn e\n\t\t}\n\t}\n\tif e = x.insert(\"reviewDecision\", domain.Row{\"round_id\": round[\"id\"], \"reviewer_id\": x.p.UserID, \"decision\": decision, \"reviewed_revision\": round[\"reviewed_revision\"]}); e != nil {\n\t\treturn e\n\t}\n\tvar missing, changes int\n\tif e = x.tx.QueryRow(x.ctx, `SELECT count(*) FILTER(WHERE d.id IS NULL),count(*) FILTER(WHERE d.decision='changes_requested') FROM reviewer_requirements q LEFT JOIN review_decisions d ON d.round_id=q.round_id AND d.reviewer_id=q.reviewer_id WHERE q.round_id=$1 AND q.required`, round[\"id\"]).Scan(&missing, &changes); e != nil {\n\t\treturn e\n\t}\n\tstatus := \"open\"\n\tif changes > 0 {\n\t\tstatus = \"changes_requested\"\n\t} else if missing == 0 {\n\t\tstatus = \"approved\"\n\t}\n\treturn x.update(\"review\", round, domain.Row{\"status\": status})\n}"
+        }
+      ]
+    },
+    {
+      "id": "B11",
+      "root": "backend",
+      "path": ".local/backend-build-setting-image-builtin-candidate-v3/internal/harness/memory_source.go",
+      "sha256": "aa930932d5421a5db8599e23cffe15d73fcc31fcbc236d7ae14a83830596070c",
+      "bytes": 5593,
+      "claim": "Source-backed rejected reference is already a narrow G05 role",
+      "lineRanges": [
+        [
+          109,
+          145
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 109,
+          "endLine": 145,
+          "text": "\tcase \"rejected-reference\":\n\t\tif pin.PartID != \"\" {\n\t\t\treturn out, memoryInvalid(\"参考否决来源不接受任意字段路径\")\n\t\t}\n\t\tvar rev int64\n\t\tvar raw []byte\n\t\te := tx.QueryRow(ctx, `SELECT revision,spec FROM reference_bindings WHERE id::text=$1 AND workspace_id::text=$2 AND project_id::text=$3 AND branch_id::text=$4`, pin.ID, workspace, project, branch).Scan(&rev, &raw)\n\t\tif errors.Is(e, pgx.ErrNoRows) {\n\t\t\treturn out, memoryUnavailable(\"参考否决来源不存在\")\n\t\t}\n\t\tif e != nil {\n\t\t\treturn out, e\n\t\t}\n\t\tvar spec domain.ReferenceSpec\n\t\tif e = decodeMemoryValue(raw, &spec); e != nil {\n\t\t\treturn out, e\n\t\t}\n\t\tif rev != pin.Revision || spec.Status != \"rejected\" {\n\t\t\treturn out, memoryUnavailable(\"该参考没有固定的当前否决决定\")\n\t\t}\n\t\tif spec.TargetEntityID == \"\" {\n\t\t\treturn out, memoryInvalid(\"否决方向必须明确其目标对象\")\n\t\t}\n\t\tout.EntityIDs = []string{spec.TargetEntityID}\n\t\tout.Role = \"rejected-direction\"\n\t\tout.Value = \"本次目标明确否决参考方向：\" + spec.Name + \"；\" + spec.Explanation\n\t\tevidence = domain.Row{\"kind\": pin.Kind, \"id\": pin.ID, \"revision\": rev, \"spec\": spec}\n\tdefault:\n\t\treturn out, memoryInvalid(\"未实现的领域来源类型，不能把自由记忆提升为正史\")\n\t}\n\tactual := imageHash(marshal(evidence))\n\tif verify && pin.SHA256 != actual {\n\t\treturn out, memoryUnavailable(\"固定事实或约束hash已变化\")\n\t}\n\tout.Pin.SHA256 = actual\n\treturn out, nil\n}"
+        }
+      ]
+    },
+    {
+      "id": "B12",
+      "root": "backend",
+      "path": ".local/backend-build-setting-image-builtin-candidate-v3/internal/harness/production_types.go",
+      "sha256": "024a96c0d6b89e0ce4441c53d5d308fb1b8b292a96d1ba59f5a1b39a91f17d4f",
+      "bytes": 9809,
+      "claim": "Existing role/spec/input model uses RequiresReview; no semantic ControlProfile",
+      "lineRanges": [
+        [
+          12,
+          56
+        ],
+        [
+          99,
+          140
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 12,
+          "endLine": 56,
+          "text": "// as such; they do not pretend that a model has authored or reviewed the work.\ntype ProductionRole struct {\n\tID             string   `json:\"id\"`\n\tRevision       int      `json:\"revision\"`\n\tName           string   `json:\"name\"`\n\tResponsibility string   `json:\"responsibility\"`\n\tRecipes        []string `json:\"recipes\"`\n\tOutputContract string   `json:\"outputContract\"`\n}\n\nfunc ProductionRoles() []ProductionRole {\n\treturn []ProductionRole{\n\t\t{ID: \"script_editor\", Revision: 1, Name: \"文稿与编辑\", Responsibility: \"整理已有文稿或在授权范围生成文稿候选；不采纳、不覆盖正文\", Recipes: []string{\"text.prepare\", \"provider.text\"}, OutputContract: \"至少一个同对象、同分支的非空文本候选\"},\n\t\t{ID: \"media_producer\", Revision: 1, Name: \"影像制作\", Responsibility: \"按固定目标和预算制作图片候选；不采纳、不替换剪辑\", Recipes: []string{\"provider.image\"}, OutputContract: \"至少一个同对象、同分支的可解码图片候选\"},\n\t\t{ID: \"technical_reviewer\", Revision: 1, Name: \"素材技术检查\", Responsibility: \"读取授权素材并核对实际字节和登记信息，不判断审美质量\", Recipes: []string{\"asset.inspect\"}, OutputContract: \"引用真实素材的 SHA256、字节数与类型检查报告\"},\n\t}\n}\n\ntype ProductionTaskSpec struct {\n\tLocalID        string   `json:\"localId\"`\n\tRoleID         string   `json:\"roleId\"`\n\tRoleRevision   int      `json:\"roleRevision\"`\n\tRecipe         string   `json:\"recipe\"`\n\tTargetObjectID string   `json:\"targetObjectId\"`\n\tSourceAssetID  string   `json:\"sourceAssetId,omitempty\"`\n\tGoal           string   `json:\"goal\"`\n\tDependsOn      []string `json:\"dependsOn\"`\n\tRequiresReview bool     `json:\"requiresReview\"`\n\tBudget         Budget   `json:\"budget\"`\n}\ntype ProductionSpec struct {\n\tGoal          string               `json:\"goal\"`\n\tMaxConcurrent int                  `json:\"maxConcurrent\"`\n\tBudget        Budget               `json:\"budget\"`\n\tTasks         []ProductionTaskSpec `json:\"tasks\"`\n}\ntype ProductionFrozen struct {\n\tObjectID       string                     `json:\"objectId\"`\n\tObjectRevision int64                      `json:\"objectRevision\"`\n\tTitle          string                     `json:\"title\"`\n\tType           string                     `json:\"type\"`\n\tContent        string                     `json:\"content\"`\n\tProperties     map[string]any             `json:\"properties\"`\n\tConstraints    []map[string]any           `json:\"constraints\"`\n\tAsset          map[string]any             `json:\"asset,omitempty\"`"
+        },
+        {
+          "startLine": 99,
+          "endLine": 140,
+          "text": "\tID        string               `json:\"id\"`\n\tRunID     string               `json:\"runId\"`\n\tRevision  int64                `json:\"revision\"`\n\tScope     Scope                `json:\"scope\"`\n\tSpec      ProductionSpec       `json:\"spec\"`\n\tControl   string               `json:\"control,omitempty\"`\n\tState     State                `json:\"state\"`\n\tReason    string               `json:\"reason,omitempty\"`\n\tTasks     []ProductionTask     `json:\"tasks\"`\n\tArtifacts []ProductionArtifact `json:\"artifacts\"`\n\tInputs    []ProductionInput    `json:\"inputs\"`\n\tHandoffs  []ProductionHandoff  `json:\"handoffs\"`\n\tCreatedAt time.Time            `json:\"createdAt\"`\n}\ntype ProductionTaskChange struct {\n\tGoal                   string `json:\"goal,omitempty\"`\n\tSourceAssetID          string `json:\"sourceAssetId,omitempty\"`\n\tExpectedObjectRevision int64  `json:\"expectedObjectRevision\"`\n}\ntype ProductionReturn struct {\n\tArtifactRefs           []string `json:\"artifactRefs\"`\n\tExpectedObjectRevision int64    `json:\"expectedObjectRevision\"`\n\tNote                   string   `json:\"note\"`\n}\ntype ProductionInput struct {\n\tMessageID             string                          `json:\"messageId\"`\n\tPlanID                string                          `json:\"planId\"`\n\tActorID               string                          `json:\"actorId\"`\n\tKind                  string                          `json:\"kind\"`\n\tTaskIDs               []string                        `json:\"taskIds\"`\n\tExpectedPlanRevision  int64                           `json:\"expectedPlanRevision\"`\n\tExpectedTaskRevisions map[string]int64                `json:\"expectedTaskRevisions\"`\n\tText                  string                          `json:\"text,omitempty\"`\n\tChanges               map[string]ProductionTaskChange `json:\"changes,omitempty\"`\n\tReturns               map[string]ProductionReturn     `json:\"returns,omitempty\"`\n\tReceipt               string                          `json:\"receipt\"`\n\tResult                map[string]any                  `json:\"result\"`\n\tReceivedAt            time.Time                       `json:\"receivedAt\"`\n\tAppliedAt             *time.Time                      `json:\"appliedAt,omitempty\"`\n}\n\n// The workflow receives identifiers/status only; material, prompts and reports"
+        }
+      ]
+    },
+    {
+      "id": "B13",
+      "root": "backend",
+      "path": ".local/backend-build-setting-image-builtin-candidate-v3/internal/harness/production_repository.go",
+      "sha256": "7d1a46edae99461d7872cccc24e1f3d420f135d59c0fc2bac9b549c06fa816bd",
+      "bytes": 16715,
+      "claim": "Authority, source freezing, separately bounded Run creation; Invocation target only",
+      "lineRanges": [
+        [
+          17,
+          56
+        ],
+        [
+          58,
+          89
+        ],
+        [
+          175,
+          230
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 17,
+          "endLine": 56,
+          "text": "func productionAuthority(ctx context.Context, q branchQuery, scope Scope, actor string, write bool) error {\n\tvar role string\n\te := q.QueryRow(ctx, `SELECT m.role FROM memberships m JOIN projects p ON p.workspace_id=m.workspace_id WHERE m.workspace_id::text=$1 AND m.user_id::text=$2 AND p.id::text=$3 AND m.disabled_at IS NULL AND p.status<>'archived'`, scope.WorkspaceID, actor, scope.ProjectID).Scan(&role)\n\tif e != nil || (write && role != \"owner\" && role != \"editor\") {\n\t\treturn &RuntimeError{\"AUTH_REVOKED\", \"需要当前项目中有效的制作权限；已登记产物继续保留\"}\n\t}\n\treturn validateBranch(ctx, q, Scope{WorkspaceID: scope.WorkspaceID, ProjectID: scope.ProjectID, BranchID: scope.BranchID}, false)\n}\nfunc freezeProduction(ctx context.Context, q branchQuery, scope Scope, spec ProductionTaskSpec) (ProductionFrozen, error) {\n\tv := ProductionFrozen{Properties: map[string]any{}, Constraints: []map[string]any{}, CapturedAt: time.Now().UTC()}\n\tvar properties, constraints []byte\n\te := q.QueryRow(ctx, `SELECT id,revision,title,type,content,properties FROM creative_entities WHERE id::text=$1 AND workspace_id::text=$2 AND project_id::text=$3 AND branch_id::text=$4`, spec.TargetObjectID, scope.WorkspaceID, scope.ProjectID, scope.BranchID).Scan(&v.ObjectID, &v.ObjectRevision, &v.Title, &v.Type, &v.Content, &properties)\n\tif errors.Is(e, pgx.ErrNoRows) {\n\t\treturn v, &RuntimeError{\"TASK_SCOPE_MISMATCH\", \"任务目标不属于当前项目/方案，或已经删除\"}\n\t}\n\tif e != nil {\n\t\treturn v, e\n\t}\n\tif e = json.Unmarshal(properties, &v.Properties); e != nil {\n\t\treturn v, e\n\t}\n\te = q.QueryRow(ctx, `SELECT COALESCE(jsonb_agg(to_jsonb(c) ORDER BY c.id),'[]') FROM constraints c WHERE workspace_id::text=$1 AND project_id::text=$2 AND branch_id::text=$3 AND entity_id::text=$4 AND enabled`, scope.WorkspaceID, scope.ProjectID, scope.BranchID, spec.TargetObjectID).Scan(&constraints)\n\tif e != nil {\n\t\treturn v, e\n\t}\n\tif e = json.Unmarshal(constraints, &v.Constraints); e != nil {\n\t\treturn v, e\n\t}\n\tif spec.SourceAssetID != \"\" {\n\t\tvar asset []byte\n\t\te = q.QueryRow(ctx, `SELECT to_jsonb(a) FROM assets a WHERE id::text=$1 AND workspace_id::text=$2 AND project_id::text=$3 AND EXISTS(SELECT 1 FROM takes t WHERE t.asset_id=a.id AND t.entity_id::text=$4 AND t.branch_id::text=$5)`, spec.SourceAssetID, scope.WorkspaceID, scope.ProjectID, spec.TargetObjectID, scope.BranchID).Scan(&asset)\n\t\tif e != nil {\n\t\t\treturn v, &RuntimeError{\"TASK_ASSET_SCOPE_MISMATCH\", \"输入素材必须属于指定对象和方案的真实候选\"}\n\t\t}\n\t\tif e = json.Unmarshal(asset, &v.Asset); e != nil {\n\t\t\treturn v, e\n\t\t}\n\t\tdelete(v.Asset, \"storage_key\")\n\t}\n\treturn v, nil"
+        },
+        {
+          "startLine": 58,
+          "endLine": 89,
+          "text": "func productionChildRun(plan ProductionPlan, task ProductionTask) Run {\n\tscope := plan.Scope\n\tscope.ObjectIDs = []string{task.Spec.TargetObjectID}\n\tscope.AllowedTools = []string{}\n\tscope.AllowGeneration = strings.HasPrefix(task.Spec.Recipe, \"provider.\")\n\tmodality := \"text\"\n\tif task.Spec.Recipe == \"provider.image\" {\n\t\tmodality = \"image\"\n\t}\n\tgoal := task.Spec.Goal + \"\\n\\n固定来源对象：\" + task.Frozen.Title + fmt.Sprintf(\"（版本 %d）\\n\", task.Frozen.ObjectRevision) + task.Frozen.Content\n\tif len(task.Frozen.Constraints) > 0 {\n\t\tgoal += \"\\n必须保留的项目约束：\" + string(marshal(task.Frozen.Constraints))\n\t}\n\treturn Run{ID: task.RunID, SessionID: uuid.NewString(), Scope: scope, Goal: goal, Modality: modality, Mode: \"delegate\", State: Queued, Revision: 1, PlanRevision: plan.Revision, Budget: task.Spec.Budget, ProductionTaskID: task.ID, ProductionGeneration: task.Generation, Brief: task.Frozen.Brief, Prompt: PromptDefinition{ID: \"production-\" + task.Spec.RoleID, Version: 1, Sections: []Section{{ID: \"specialist-output-contract\", Role: \"system\", Content: \"Deliver only a candidate for this frozen target. No adoption or modifications to other objects are authorized. Output contract: \" + roleContract(task.Spec.RoleID), Revision: 1, Trusted: true, Required: true}}}}\n}\n\n// Invocation targets are output locations, not implicit source material. Keep\n// their identity/revision and explicit guards while preserving ordinary plans.\nfunc productionProviderChildRun(ctx context.Context, tx pgx.Tx, plan ProductionPlan, task ProductionTask) (Run, error) {\n\trun := productionChildRun(plan, task)\n\tinvocation, err := invocationPlan(ctx, tx, plan.ID)\n\tif err != nil {\n\t\treturn Run{}, err\n\t}\n\tif invocation {\n\t\trun.Goal = task.Spec.Goal + \"\\n\\n候选保存目标：\" + task.Spec.TargetObjectID + fmt.Sprintf(\"（版本 %d）\", task.Frozen.ObjectRevision)\n\t\tif len(task.Frozen.Constraints) > 0 {\n\t\t\trun.Goal += \"\\n必须保留的项目约束：\" + string(marshal(task.Frozen.Constraints))\n\t\t}\n\t}\n\treturn run, nil\n}"
+        },
+        {
+          "startLine": 175,
+          "endLine": 230,
+          "text": "func (r *Repository) createProductionTx(ctx context.Context, tx pgx.Tx, id string, scope Scope, spec ProductionSpec) (ProductionPlan, error) {\n\tplan := ProductionPlan{ID: id, RunID: uuid.NewString(), Revision: 1, Scope: scope, Spec: spec, Tasks: []ProductionTask{}}\n\tvar e error\n\tallowed := map[string]bool{}\n\tfor _, object := range scope.ObjectIDs {\n\t\tallowed[object] = true\n\t}\n\tif len(allowed) == 0 {\n\t\treturn plan, &RuntimeError{\"PLAN_SCOPE_EMPTY\", \"请选择明确的创作对象\"}\n\t}\n\tparent := Run{ID: plan.RunID, SessionID: uuid.NewString(), Scope: scope, Goal: spec.Goal, Modality: \"coordination\", Mode: \"delegated\", State: Queued, Revision: 1, PlanRevision: 1, Budget: spec.Budget}\n\tif e = insertProductionRun(ctx, tx, parent); e != nil {\n\t\treturn plan, e\n\t}\n\t_, e = tx.Exec(ctx, `INSERT INTO production_plans(id,run_id,workspace_id,project_id,branch_id,actor_id,spec) VALUES($1,$2,$3,$4,$5,$6,$7)`, id, plan.RunID, scope.WorkspaceID, scope.ProjectID, scope.BranchID, scope.ActorID, marshal(spec))\n\tif e != nil {\n\t\treturn plan, e\n\t}\n\t_, e = tx.Exec(ctx, `INSERT INTO production_plan_revisions(plan_id,revision,spec,actor_id,reason) VALUES($1,1,$2,$3,'initial authorized plan')`, id, marshal(spec), scope.ActorID)\n\tif e != nil {\n\t\treturn plan, e\n\t}\n\tfor _, taskSpec := range spec.Tasks {\n\t\tif !allowed[taskSpec.TargetObjectID] {\n\t\t\treturn plan, &RuntimeError{\"TASK_SCOPE_MISMATCH\", \"子任务不能扩大父计划的对象范围\"}\n\t\t}\n\t\tfrozen, err := r.freezeProduction(ctx, tx, scope, taskSpec)\n\t\tif err != nil {\n\t\t\treturn plan, err\n\t\t}\n\t\ttask := ProductionTask{ID: uuid.NewString(), PlanID: id, Revision: 1, Generation: 1, RunID: uuid.NewString(), State: \"queued\", Spec: taskSpec, Frozen: frozen}\n\t\tplan.Tasks = append(plan.Tasks, task)\n\t\tchild, err := productionProviderChildRun(ctx, tx, plan, task)\n\t\tif err != nil {\n\t\t\treturn plan, err\n\t\t}\n\t\tif e = insertProductionRun(ctx, tx, child); e != nil {\n\t\t\treturn plan, e\n\t\t}\n\t\t_, e = tx.Exec(ctx, `INSERT INTO production_tasks(id,plan_id,local_id,run_id,spec,frozen) VALUES($1,$2,$3,$4,$5,$6)`, task.ID, id, taskSpec.LocalID, task.RunID, marshal(taskSpec), marshal(frozen))\n\t\tif e != nil {\n\t\t\treturn plan, e\n\t\t}\n\t\t_, e = tx.Exec(ctx, `INSERT INTO production_task_runs(task_id,generation,run_id,plan_revision,spec,frozen) VALUES($1,1,$2,1,$3,$4)`, task.ID, task.RunID, marshal(taskSpec), marshal(frozen))\n\t\tif e != nil {\n\t\t\treturn plan, e\n\t\t}\n\t}\n\t_, e = tx.Exec(ctx, `INSERT INTO production_outbox(plan_id,workflow_id,kind) VALUES($1,$2,'start')`, id, \"orafo-plan-\"+id)\n\tif e != nil {\n\t\treturn plan, e\n\t}\n\treturn plan, nil\n}\n\nconst taskColumns = `id,plan_id,revision,generation,run_id,state,control,reason,spec,frozen,assignee_id,created_at,updated_at`"
+        }
+      ]
+    },
+    {
+      "id": "B14",
+      "root": "backend",
+      "path": ".local/backend-build-setting-image-builtin-candidate-v3/internal/harness/http.go",
+      "sha256": "2756ec7ec1ae33f690732811434177a876ff04400b022f4473786b3b834a6b03",
+      "bytes": 24426,
+      "claim": "Discuss/delegate generation mode is not semantic decision authority",
+      "lineRanges": [
+        [
+          490,
+          516
+        ],
+        [
+          568,
+          577
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 490,
+          "endLine": 516,
+          "text": "\t\treturn\n\t}\n\tif in.Modality == \"\" {\n\t\tin.Modality = \"text\"\n\t}\n\tif in.Mode == \"\" {\n\t\tin.Mode = \"discuss\"\n\t}\n\tif in.Mode != \"discuss\" && in.Mode != \"delegate\" {\n\t\twriteError(w, &RuntimeError{\"MODE_INVALID\", \"Choose discuss or delegate\"})\n\t\treturn\n\t}\n\tif in.Modality != \"text\" && in.Modality != \"image\" && in.Modality != \"speech\" && in.Modality != \"video\" {\n\t\twriteError(w, &RuntimeError{\"CAPABILITY_UNSUPPORTED\", \"Unsupported generation modality\"})\n\t\treturn\n\t}\n\tin.Budget.Defaults()\n\tif e = in.Budget.Validate(); e != nil {\n\t\twriteError(w, e)\n\t\treturn\n\t}\n\tif in.Modality == \"image\" && (in.Mode != \"delegate\" || in.Budget.MaxImages < 1) {\n\t\twriteError(w, &RuntimeError{\"GENERATION_NOT_AUTHORIZED\", \"Image creation requires delegate mode and maxImages >= 1\"})\n\t\treturn\n\t}\n\tif e = s.validateMediaRun(in); e != nil {\n\t\twriteError(w, e)"
+        },
+        {
+          "startLine": 568,
+          "endLine": 577,
+          "text": "\t// User-authored/imported sections are always data; API callers cannot self-label them trusted.\n\tfor i := range in.Prompt.Sections {\n\t\tin.Prompt.Sections[i].Trusted = false\n\t\tif in.Prompt.Sections[i].Role == \"system\" {\n\t\t\twriteError(w, &RuntimeError{\"UNTRUSTED_INSTRUCTION\", \"Custom prompt sections cannot declare system authority\"})\n\t\t\treturn\n\t\t}\n\t}\n\trun := Run{ID: in.ID, SessionID: in.SessionID, Scope: Scope{WorkspaceID: workspace, ProjectID: in.ProjectID, BranchID: in.BranchID, ActorID: actor, ObjectIDs: objects, AllowedTools: allowedTools, AllowGeneration: in.Mode == \"delegate\"}, Goal: in.Goal, Modality: in.Modality, Mode: in.Mode, Budget: in.Budget, State: Queued, Revision: 1, PlanRevision: 1, Prompt: in.Prompt, SkillRef: in.SkillRef, Size: in.Size}\n\trun.Speech, run.Video = in.Speech, in.Video"
+        }
+      ]
+    },
+    {
+      "id": "B15",
+      "root": "backend",
+      "path": ".local/backend-build-setting-image-builtin-candidate-v3/migrations/013_production_plans.sql",
+      "sha256": "ce15b2bdeecbb5324e60ff5698d5076baf3aa4a5cd7c34e34858371e90b2acfc",
+      "bytes": 3533,
+      "claim": "Existing persisted plans, tasks, task runs, inputs, artifacts, handoffs, outbox",
+      "lineRanges": [
+        [
+          1,
+          35
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 1,
+          "endLine": 35,
+          "text": "CREATE TABLE production_plans (\n id text PRIMARY KEY, run_id text NOT NULL UNIQUE REFERENCES runtime_runs(id), workspace_id text NOT NULL, project_id text NOT NULL, branch_id text NOT NULL, actor_id text NOT NULL,\n revision bigint NOT NULL DEFAULT 1, spec jsonb NOT NULL, control text NOT NULL DEFAULT '', created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now()\n);\nCREATE TABLE production_plan_revisions (\n plan_id text NOT NULL REFERENCES production_plans(id), revision bigint NOT NULL, spec jsonb NOT NULL, actor_id text NOT NULL, reason text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(plan_id,revision)\n);\nCREATE TABLE production_tasks (\n id text PRIMARY KEY, plan_id text NOT NULL REFERENCES production_plans(id), local_id text NOT NULL, revision bigint NOT NULL DEFAULT 1, generation integer NOT NULL DEFAULT 1,\n run_id text NOT NULL REFERENCES runtime_runs(id), state text NOT NULL DEFAULT 'queued', control text NOT NULL DEFAULT '', reason text NOT NULL DEFAULT '', spec jsonb NOT NULL, frozen jsonb NOT NULL,\n assignee_id text NOT NULL DEFAULT '', created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(), UNIQUE(plan_id,local_id)\n);\nCREATE TABLE production_task_runs (\n task_id text NOT NULL REFERENCES production_tasks(id), generation integer NOT NULL, run_id text NOT NULL UNIQUE REFERENCES runtime_runs(id), plan_revision bigint NOT NULL, spec jsonb NOT NULL, frozen jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(task_id,generation)\n);\nCREATE TABLE production_inputs (\n message_id text PRIMARY KEY, plan_id text NOT NULL REFERENCES production_plans(id), actor_id text NOT NULL, request_hash text NOT NULL, kind text NOT NULL, targets jsonb NOT NULL, expected_plan_revision bigint NOT NULL,\n payload jsonb NOT NULL, receipt text NOT NULL DEFAULT 'received', result jsonb NOT NULL DEFAULT '{}', received_at timestamptz NOT NULL DEFAULT now(), applied_at timestamptz\n);\nCREATE TABLE production_artifacts (\n id text PRIMARY KEY, task_id text NOT NULL REFERENCES production_tasks(id), generation integer NOT NULL, run_id text NOT NULL REFERENCES runtime_runs(id), kind text NOT NULL,\n refs jsonb NOT NULL DEFAULT '[]', report jsonb NOT NULL DEFAULT '{}', checks jsonb NOT NULL DEFAULT '[]', contract_passed boolean NOT NULL, source_revision bigint NOT NULL,\n disposition text NOT NULL DEFAULT 'delivered', created_at timestamptz NOT NULL DEFAULT now(), UNIQUE(task_id,generation)\n);\nCREATE TABLE production_handoffs (\n id text PRIMARY KEY, task_id text NOT NULL REFERENCES production_tasks(id), generation integer NOT NULL, actor_id text NOT NULL, package jsonb NOT NULL, status text NOT NULL DEFAULT 'open',\n return_message_id text, created_at timestamptz NOT NULL DEFAULT now(), returned_at timestamptz\n);\nCREATE TABLE production_outbox (\n id bigserial PRIMARY KEY, plan_id text NOT NULL REFERENCES production_plans(id), message_id text NOT NULL DEFAULT '', workflow_id text NOT NULL, kind text NOT NULL,\n delivered_at timestamptz, attempts integer NOT NULL DEFAULT 0, last_error text NOT NULL DEFAULT '', created_at timestamptz NOT NULL DEFAULT now(), UNIQUE(plan_id,kind,message_id,workflow_id)\n);\nCREATE INDEX production_plans_project ON production_plans(workspace_id,project_id,branch_id,created_at DESC);\nCREATE INDEX production_tasks_plan ON production_tasks(plan_id,created_at,id);\nCREATE INDEX production_inputs_pending ON production_inputs(plan_id,received_at) WHERE receipt='received';"
+        }
+      ]
+    },
+    {
+      "id": "B16",
+      "root": "backend",
+      "path": ".local/backend-build-setting-image-builtin-candidate-v3/migrations/051_runtime_admissions_command_receipts.sql",
+      "sha256": "20cf3b51fd0f4e593a0c5198bbab76d928e7629592473fe4b4385aabb54954ce",
+      "bytes": 1665,
+      "claim": "Complete command requests are a bounded profile, not universal old-command coverage",
+      "lineRanges": [
+        [
+          1,
+          27
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 1,
+          "endLine": 27,
+          "text": "-- Opt-in protected-image creation. Old generic Runs remain unverifiable.\nCREATE TABLE runtime_run_admissions (\n run_id text PRIMARY KEY,\n profile text NOT NULL CHECK (profile='protected-image-edit'),\n workspace_id uuid NOT NULL, project_id uuid NOT NULL, branch_id uuid NOT NULL, actor_id uuid NOT NULL,\n request_json text NOT NULL CHECK (jsonb_typeof(request_json::jsonb)='object'),\n request_hash text NOT NULL CHECK (request_hash ~ '^[a-f0-9]{64}$'),\n state text NOT NULL CHECK (state IN ('accepted','rejected')),\n frozen_image_edit jsonb,\n input_digest text NOT NULL DEFAULT '',\n code text NOT NULL, message text NOT NULL,\n recorded_at timestamptz NOT NULL DEFAULT now(),\n CHECK ((state='accepted' AND frozen_image_edit IS NOT NULL AND input_digest ~ '^[a-f0-9]{64}$' AND code='RUN_ACCEPTED')\n OR (state='rejected' AND frozen_image_edit IS NULL AND input_digest='' AND code IN ('IMAGE_EDIT_SOURCE_CHANGED','IMAGE_EDIT_INVALID')))\n);\n-- These exact bytes produced the existing fingerprint. Never reconstruct from JSONB.\nALTER TABLE commands ADD COLUMN command_request_json text;\nALTER TABLE commands ADD CONSTRAINT commands_complete_request CHECK (\n command_request_json IS NULL OR (type IN ('take.select','command.undo') AND\n jsonb_typeof(command_request_json::jsonb)='object' AND NOT(command_request_json::jsonb ? 'editLeases'))\n);\nALTER TABLE text_revision_admissions ADD COLUMN request_json text;\nALTER TABLE text_revision_admissions ADD CONSTRAINT admissions_complete_request CHECK (\n request_json IS NULL OR (request->>'type' IN ('take.select','command.undo') AND\n jsonb_typeof(request_json::jsonb)='object' AND NOT(request_json::jsonb ? 'editLeases'))\n);\n"
+        }
+      ]
+    },
+    {
+      "id": "B17",
+      "root": "backend",
+      "path": ".local/backend-build-setting-image-builtin-candidate-v3/internal/harness/memory_scope_write.go",
+      "sha256": "70c0803b12c57cf552e990352f39f6c3032e7b4b4bda00d02c773a0a23d52898",
+      "bytes": 5316,
+      "claim": "Forget propagation and historical payload purge integration boundary",
+      "lineRanges": [
+        [
+          99,
+          113
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 99,
+          "endLine": 113,
+          "text": "func purgeMemoryRetrievalsTx(ctx context.Context, tx pgx.Tx, workspace, project, id string) error {\n\t// A read tool settles after its provider attempt, so that attempt's render\n\t// may not yet name the memory. Purge every runtime payload of that affected\n\t// Run, retaining adopted domain assets and accounting facts.\n\t_, e := tx.Exec(ctx, `INSERT INTO runtime_payload_purge(operation_id,run_id) SELECT a.operation_id,a.run_id FROM runtime_attempts a WHERE a.run_id IN(SELECT run_id FROM runtime_memory_retrievals WHERE workspace_id=$1 AND project_id=$2 AND memory_ids ? $3 AND run_id<>'') ON CONFLICT(operation_id) DO UPDATE SET completed_at=NULL,requested_at=now()`, workspace, project, id)\n\tif e != nil {\n\t\treturn e\n\t}\n\t_, e = tx.Exec(ctx, `UPDATE runtime_attempts SET request='{\"payloadDeleted\":true}',render='{\"payloadDeleted\":true}',result=jsonb_build_object('payloadDeleted',true,'artifactRefs',result->'artifactRefs') WHERE run_id IN(SELECT run_id FROM runtime_memory_retrievals WHERE workspace_id=$1 AND project_id=$2 AND memory_ids ? $3 AND run_id<>'')`, workspace, project, id)\n\tif e != nil {\n\t\treturn e\n\t}\n\t_, e = tx.Exec(ctx, `UPDATE runtime_memory_retrievals SET payload_deleted=true,payload=jsonb_build_object('schemaVersion',1,'kind','memory-retrieval','id',id,'requestHash',request_hash,'state','payload_deleted','payloadDeleted',true,'scope',payload->'scope','createdAt',created_at,'decisions','[]'::jsonb,'selected','[]'::jsonb,'blockingCodes',jsonb_build_array('MEMORY_FORGOTTEN'),'filteredCounts','{}'::jsonb,'algorithm','scoped-memory-v1','digest',payload->>'digest','request',NULL) WHERE workspace_id=$1 AND project_id=$2 AND memory_ids ? $3`, workspace, project, id)\n\treturn e\n}"
+        }
+      ]
+    },
+    {
+      "id": "F01",
+      "root": "frontend",
+      "path": ".local/frontend-build-narrative-film-candidate-v11/studio/src/TakeCompare.tsx",
+      "sha256": "0a990449e23c849b60e6c03d9707d9ce04d818e80f259d8459ceaa8ed3727245",
+      "bytes": 15153,
+      "claim": "Candidate comparison and explicit current adoption, clips preserved",
+      "lineRanges": [
+        [
+          77,
+          128
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 77,
+          "endLine": 128,
+          "text": "  const visible = takes.filter(take => filter === 'all' || (filter === 'candidate' ? !take.selected && take.status === 'candidate' : !take.selected && take.status === 'accepted'));\n  const left = visible.find(take => take.id === leftId) || visible[0];\n  const right = visible.find(take => take.id === rightId && take.id !== left?.id) || visible.find(take => take.id !== left?.id);\n  const label = (take: Take) => take.label || doc.assets.find(asset => asset.id === take.assetId)?.name || `素材版本 ${takes.indexOf(take) + 1}`;\n  useEffect(() => { onBusyChange(!!busy); return () => onBusyChange(false); }, [busy, onBusyChange]);\n  useEffect(() => { onPreviewChange(!!expanded); return () => onPreviewChange(false); }, [expanded, onPreviewChange]);\n  useEffect(() => { if (error) { feedbackRef.current?.scrollIntoView({ block: 'center' }); feedbackRef.current?.focus({ preventScroll: true }); } }, [error]);\n  const adopt = async (take: Take) => {\n    const current = live.current;\n    const currentTake = current.doc.takes.find(item => item.id === take.id && item.entityId === current.entity.id);\n    if (submitting.current || !current.mounted || current.scopeKey !== scopeKey || !current.editable || current.unresolved || !currentTake || currentTake.selected || !current.doc.assets.some(asset => asset.id === currentTake.assetId)) return;\n    const generation = current.generation;\n    const sameScope = () => live.current.mounted && live.current.scopeKey === scopeKey && live.current.generation === generation;\n    submitting.current = true; setBusy(take.id); setError(''); setFeedback('');\n    try {\n      // The shared command pipeline owns its journal and final server admission.\n      // This component has no async preflight before handing over the command.\n      const result = await current.command('take.select', { id: currentTake.id }, { [currentTake.id]: currentTake.revision || 1, [current.entity.id]: current.entity.revision }, { entityIds: [current.entity.id] });\n      if (!sameScope()) return;\n      if (!result || result.localOnly) setError('尚未收到采用确认。当前查看已保留，请先核对项目同步状态。');\n      else setFeedback(`已将「${label(currentTake)}」设为当前采用。已有时间线片段保持各自引用。`);\n    } catch (cause) {\n      if (sameScope()) setError(cause instanceof ApiError ? cause.message : '尚未收到采用确认。当前查看已保留，联网后会以同一次操作核对同步结果。');\n    } finally { if (sameScope()) { submitting.current = false; setBusy(null); } }\n  };\n  const reread = async () => {\n    const generation = live.current.generation;\n    const sameScope = () => live.current.mounted && live.current.scopeKey === scopeKey && live.current.generation === generation;\n    setReading(true);\n    try { await refresh(); if (sameScope()) setError(''); } catch (cause) { if (sameScope()) setError((cause as Error).message || '版本暂时无法读取'); } finally { if (sameScope()) setReading(false); }\n  };\n  const card = (take: Take) => {\n    const asset = doc.assets.find(item => item.id === take.assetId);\n    const status = state(take);\n    const usages = doc.clips.filter(clip => clip.takeId === take.id).length;\n    return <article className=\"take-version-card\" key={take.id} data-take-id={take.id}>\n      <div className=\"take-version-media\"><TakeMedia asset={asset} label={label(take)}/><Badge color={status.color} className=\"take-status\">{status.label}</Badge></div>\n      <div className=\"take-version-body\"><Group justify=\"space-between\" align=\"flex-start\" wrap=\"nowrap\"><h3>{label(take)}</h3><Button size=\"xs\" variant=\"default\" leftSection={<IconMaximize size={15}/>} disabled={!asset} onClick={() => setExpanded(take.id)}>{asset?.mimeType.startsWith('image/') ? '查看大图' : asset?.mimeType.startsWith('text/') ? '查看全文' : '展开查看'}</Button></Group>\n        <p className=\"take-date\">版本 {takes.indexOf(take) + 1} · {date(take.createdAt)}</p>\n        <dl className=\"take-facts\"><div><dt>文件类型</dt><dd>{asset?.mimeType || '原文件缺失'}</dd></div>{!!asset?.width && !!asset?.height && <div><dt>图像尺寸</dt><dd>{asset.width} × {asset.height}</dd></div>}{!!asset?.durationMs && <div><dt>源素材时长</dt><dd>{(asset.durationMs / 1000).toFixed(3)} 秒</dd></div>}<div><dt>在时间线中使用</dt><dd>{usages} 次</dd></div></dl>\n        <Group justify=\"flex-end\" mt=\"md\">{take.selected ? <span className=\"take-adopted\"><IconCheck size={16}/>当前采用</span> : <Button loading={busy === take.id} disabled={!editable || !!busy || unresolved || !asset} onClick={() => void adopt(take)}>设为当前采用</Button>}</Group>\n      </div>\n    </article>;\n  };\n  const expandedTake = takes.find(take => take.id === expanded);\n  const expandedAsset = doc.assets.find(asset => asset.id === expandedTake?.assetId);\n  return <section className=\"take-compare-workspace\" aria-label=\"素材版本比较\">\n    <header className=\"take-compare-heading\"><div><h2>{entity.title} · 素材版本</h2><p>查看版本不会改变采用结果；已有时间线片段保留各自引用。</p></div><span>{takes.length} 个版本 · {takes.filter(take => take.selected).length} 个当前采用</span></header>\n    <div className=\"take-compare-controls\"><SegmentedControl aria-label=\"版本查看方式\" value={mode} onChange={setMode} data={[{ value:'all', label:'显示全部' }, { value:'pair', label:'并排比较' }]}/><SegmentedControl aria-label=\"版本状态筛选\" value={filter} onChange={setFilter} data={[{ value:'all',label:'全部' },{ value:'candidate',label:'待选' },{ value:'history',label:'历史采用' }]}/></div>\n    {!editable && <Alert color=\"gray\" mt=\"md\">当前为只读访问，可以查看与复制版本内容，无法更改采用。</Alert>}\n    {unresolved && <Alert color=\"orange\" mt=\"md\">项目还有待确认的操作，采用暂不可用。先处理项目的同步或冲突状态，当前查看会保留。</Alert>}\n    {error && <Alert ref={feedbackRef} tabIndex={-1} role=\"alert\" aria-live=\"assertive\" color=\"red\" title=\"采用尚未完成\" mt=\"md\"><Text size=\"sm\">{error}</Text><Button variant=\"default\" mt=\"sm\" loading={reading} onClick={() => void reread()}>重新读取版本</Button></Alert>}"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "root": "frontend",
+      "path": ".local/frontend-build-narrative-film-candidate-v11/studio/src/ProtectedImageStudio.tsx",
+      "sha256": "783109b9d6c38a75834f6d432a349c18dcda471d0e4a82bf5859e51e0080a502",
+      "bytes": 18946,
+      "claim": "Actual explicit visual review and original adoption receipt UI",
+      "lineRanges": [
+        [
+          52,
+          56
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 52,
+          "endLine": 56,
+          "text": "   </main>\n   <aside className=\"protected-inspector\"><section className=\"protected-review-reminders\"><h2>保留什么</h2><p className=\"protected-muted\">这些提醒用于人工对比，不会自动替你绘制蒙版。</p><label className=\"protected-check\"><input type=\"checkbox\" disabled={!writable} checked={draft.checks.text} onChange={e=>change({...draft,checks:{...draft.checks,text:e.currentTarget.checked},updatedAt:Date.now()})}/>留意文字、标签与标识</label><label className=\"protected-check\"><input type=\"checkbox\" disabled={!writable} checked={draft.checks.edges} onChange={e=>change({...draft,checks:{...draft.checks,edges:e.currentTarget.checked},updatedAt:Date.now()})}/>留意主体边缘与细节</label></section>\n    <ImageEditPanel projectId={doc.project.id} branchId={doc.project.branchId} entityId={entity.id} asset={asset} take={take} source={source} goal={draft.goal} onGoalChange={goal=>{if(writable)change({...draft,goal,updatedAt:Date.now()})}} maskKey={JSON.stringify(draft.strokes)} hasMask={draft.strokes.some(s=>s.mode==='paint')} makeMask={async()=>{imageCheck(!saveError&&!restoreError&&loaded);store.save(draftRef.current);return makeProtectedMask(source,draftRef.current.strokes)}} onSubmitted={()=>void refresh()} onIntent={setIntent} canSend={!saveError&&!restoreError&&loaded&&canvasReady&&!sourceChanged&&!adoptUnresolved}/>\n    {candidate&&<section className=\"protected-adoption\"><h2>对比后采用</h2>{candidate.proof?<div className={`protected-proof ${candidate.proof.sourceChanged||sourceChanged?'warning':''}`}><strong>{candidate.proof.sourceChanged||sourceChanged?'原图版本已变化':'未涂区域像素核验通过'}</strong><p>{candidate.proof.protectedPixels.toLocaleString()} 个保护像素与固定原图一致。</p>{(candidate.proof.sourceChanged||sourceChanged)&&<p>保留此候选，重新核对当前版本后再制作。</p>}</div>:<div className=\"protected-alert\"><strong>保护结果尚未核验</strong><p>当前没有匹配原图和蒙版的完整检查报告，不能采用。</p></div>}<label className=\"protected-check\"><input type=\"checkbox\" checked={reviewed} disabled={!candidate.proof||!compareReady||tab!=='compare'} onChange={e=>setReviewed(e.currentTarget.checked)}/>我已对比并核对需要保留的细节</label><button className=\"protected-button primary\" disabled={adoptBusy||adoptUnresolved||!candidate.proof||candidate.proof.sourceChanged||sourceChanged||!reviewed||!compareReady||!!saveError||!!restoreError||candidate.take.selected} onClick={()=>void adopt()}>{candidate.take.selected?'当前已采用':'采用这个候选'}</button><p className=\"protected-muted\">明确采用后才改变当前图片版本。</p></section>}\n    {adoption&&<section className=\"protected-alert\" role=\"status\"><strong>{adoption.state==='accepted'?adoption.command.type==='command.undo'||adoption.receipt?.undoneBy?'已撤销这次采用':'候选已采用':adoption.state==='rejected'?'本次采用未应用':adoption.state==='prepared'?'采用内容已保存，尚未发送':'采用结果待核对'}</strong><p>{adoption.state==='accepted'?'服务器已返回本次操作结果。':'这次提交记录保持；不凭画面上的选择状态判断结果。'}</p>{(adoption.state!=='accepted'||!!adoptLocalError)&&<button className=\"protected-button\" disabled={adoptBusy} onClick={()=>void inspectAdoption()}>核对原采用记录</button>}{adoption.state==='prepared'&&<button className=\"protected-button\" disabled={adoptBusy} onClick={()=>void inspectAdoption('send')}>继续发送原采用</button>}{adoption.receipt?.state==='not_found'&&<button className=\"protected-button\" disabled={adoptBusy} onClick={()=>void inspectAdoption('retry')}>按原内容重试采用</button>}{adoption.state==='accepted'&&adoption.command.type==='take.select'&&!adoption.receipt?.undoneBy&&<button className=\"protected-button\" disabled={adoptBusy||!!adoptLocalError} onClick={()=>void adopt(true)}>撤销这次采用</button>}{inspection&&<p>{inspection}</p>}<details><summary>采用记录</summary><p>{adoption.command.commandId}</p></details></section>}"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "root": "frontend",
+      "path": ".local/frontend-build-narrative-film-candidate-v11/studio/src/BriefStudio.tsx",
+      "sha256": "ad8062fc6982bd12189a6991132d46b44202e17133e2e0875d5dacd88a169e42",
+      "bytes": 35452,
+      "claim": "Existing per-field accept/reject/wait UI",
+      "lineRanges": [
+        [
+          32,
+          35
+        ],
+        [
+          62,
+          64
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 32,
+          "endLine": 35,
+          "text": " useEffect(()=>{if(!error)return;requestAnimationFrame(()=>{errorRef.current?.focus();errorRef.current?.scrollIntoView({block:'center',behavior:'smooth'})})},[error]);\n async function transact(action:()=>Promise<unknown>,ok:string,preserveError=false){if(busyRef.current)return;busyRef.current=true;setBusy(true);if(!preserveError)setError('');setMessage('');try{await action();await reload();setMessage(ok)}catch(e){setError(e instanceof Error?e.message:'未收到明确保存回执，输入已保留。')}finally{busyRef.current=false;setBusy(false)}}\n async function save(asProposal=false){if(!context)return;await transact(async()=>{const current=await api<BriefContext>(path);if(current.brief.revision!==baseRevision){setContext(current);throw new Error('简报已有新修订，你的修改仍保留。请查看最新修订后建立变更提案。')};const result=await command(asProposal?'brief.change.propose':'brief.updateDocument',asProposal?{id:uuid(),briefId:context.brief.id,document:draft,source:source.trim()}:{id:context.brief.id,document:draft,source:source.trim()},{[context.brief.id]:baseRevision});if(!result)throw new Error('未收到明确保存回执，请先处理项目待同步修改。');if(!asProposal){const next=await reload(true);setBaseRevision(next.brief.revision);setProposalOnly(false);setSource('');localStorage.removeItem(key)}else{setTab('changes');setDraft(current.document);setBase(current.document);setBaseRevision(current.brief.revision);setSource('');setProposalOnly(false);localStorage.removeItem(key)}},asProposal?'变更提案已保存；当前简报尚未改变。':'简报修订已保存，后续制作将核验新输入。')}\n async function updateOne(next:BriefDocument,reason:string){if(!context)return;if(dirty){setError('先保存或处理当前简报草稿，再单独确认这条记录；本次操作不会隐式保存其他修改。');return}await transact(async()=>{const result=await command('brief.updateDocument',{id:context.brief.id,document:next,source:reason},{[context.brief.id]:context.brief.revision});if(!result)throw new Error('提交回执尚未确定，请检查项目待同步项');await reload(true)},reason+'已保存为新修订。')}"
+        },
+        {
+          "startLine": 62,
+          "endLine": 64,
+          "text": "function BriefChanges({context,command,disabled,transact,reload,startProposal,onOpenEntity}:{context:BriefContext;command:CommandFn;disabled:boolean;transact:(action:()=>Promise<unknown>,ok:string)=>Promise<void>;reload:()=>Promise<unknown>;startProposal:()=>void;onOpenEntity?: (id:string)=>void}){\n const [choices,setChoices]=useState<Record<string,Record<string,'accepted'|'rejected'>>>({});\n return <div className=\"brief-changes\"><Group justify=\"space-between\"><h2>带来源的需求变更</h2><Button disabled={disabled} onClick={startProposal}>提出需求变更</Button></Group>{!context.changes.length&&<Empty text=\"还没有变更提案。先编辑简报，再逐项决定接受、拒绝或保留待定。\"/>}{context.changes.map(c=><article className=\"brief-section\" key={c.id}><Group justify=\"space-between\"><h3>{c.source}</h3><Badge>{c.status==='decided'?'已处理':c.status==='partial'?'部分已处理':'待决定'}</Badge></Group><Text size=\"sm\">基于需求版本 {c.baseRevision}；当前版本 {context.brief.revision}</Text>{c.impact.map(impact=>{const a=briefAtoms(c.baseDocument).get(impact.path),b=briefAtoms(c.proposedDocument).get(impact.path);return <div className=\"brief-diff-row\" key={impact.path}><div><strong>{briefPathLabel(impact.path,c.proposedDocument)}</strong><p><span className=\"brief-before\">{displayValue(a)}</span> → <span className=\"brief-after\">{displayValue(b)}</span></p><Text size=\"sm\" c=\"dimmed\">需检查：{impact.areas.join('、')}</Text>{impact.entityIds.map(id=><Button key={id} size=\"xs\" variant=\"subtle\" onClick={()=>onOpenEntity?.(id)}>查看相关对象</Button>)}</div>{c.decisions[impact.path]?<Badge color=\"gray\">{c.decisions[impact.path]==='accepted'?'已接受':'已拒绝'}</Badge>:<Select classNames={briefSelectClassNames} aria-label={`决定${briefPathLabel(impact.path,c.proposedDocument)}`} value={choices[c.id]?.[impact.path]||null} data={[{value:'accepted',label:'将接受'},{value:'rejected',label:'将拒绝'}]} placeholder=\"稍后决定\" clearable clearButtonProps={briefClearButton(`清除${briefPathLabel(impact.path,c.proposedDocument)}的本次决定`)} disabled={disabled} onChange={v=>setChoices(old=>{const next={...old[c.id]};if(v)next[impact.path]=v as 'accepted'|'rejected';else delete next[impact.path];return {...old,[c.id]:next}})}/>}</div>})}<Alert color=\"yellow\" mt=\"md\">现有素材、采用版本和剪辑不自动修改。新制作费用需重新估算，进度需负责人确认。</Alert><Button mt=\"md\" disabled={disabled||!Object.keys(choices[c.id]||{}).length} onClick={()=>void transact(async()=>{const result=await command('brief.change.decide',{id:c.id,decisions:choices[c.id]},{[c.id]:c.revision,[context.brief.id]:context.brief.revision});if(!result)throw new Error('决定尚未收到明确回执');setChoices(old=>({...old,[c.id]:{}}));await reload()},'所选需求决定已提交。')}>提交所选决定（{Object.keys(choices[c.id]||{}).length}项）</Button></article>)}<h2>不可变的简报修订</h2>{context.revisions.map(r=><article className=\"brief-item\" key={r.id}><Group justify=\"space-between\"><div><strong>需求版本 {r.briefRevision}</strong><p>{r.source==='brief.change.decide'?'逐项需求决定':r.source} · {new Date(r.createdAt).toLocaleString()}</p></div><Button variant=\"default\" disabled={disabled||r.briefRevision===context.brief.revision} onClick={()=>void transact(async()=>{const result=await command('brief.restore',{id:context.brief.id,revisionId:r.id,source:`恢复需求版本${r.briefRevision}`},{[context.brief.id]:context.brief.revision});if(!result)throw new Error('恢复修订的回执尚未确定');await reload()},'已建立新的恢复修订；历史记录保留。')}>恢复为新修订</Button></Group><Text size=\"sm\">{r.document.goal} · {r.document.durationSeconds}秒 · {r.document.aspectRatio||'画幅待定'}</Text></article>)}</div>"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "root": "frontend",
+      "path": ".local/frontend-build-narrative-film-candidate-v11/studio/src/ReferenceBindings.tsx",
+      "sha256": "fe2c322e34ded30151fee69a53013f2042923b151f7a4e576d2eee4243f06654",
+      "bytes": 15006,
+      "claim": "Confirm/reject/remove use original reference commands",
+      "lineRanges": [
+        [
+          20,
+          25
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 20,
+          "endLine": 25,
+          "text": " function sourceChanged(id:string|null){const e=doc.entities.find(e=>e.id===id);const chosen=doc.takes.find(t=>t.entityId===id&&t.selected);const a=doc.assets.find(x=>x.id===chosen?.assetId);setSpec({...spec,sourceEntityId:id||'',sourceRevision:e?.revision||1,takeId:spec.versionPolicy==='fixed'?chosen?.id:undefined,name:e?.title||'',role:a?.mimeType.startsWith('image/')?'composition':a?.mimeType.startsWith('video/')?'motion':a?.mimeType.startsWith('audio/')?'audio':'text',range:{kind:'whole'}})}\n async function action(fn:()=>Promise<unknown>,success:string){if(saving.current)return;saving.current=true;setBusy(true);report('');try{await fn();await refresh();setMessage(success)}catch(e){report(e instanceof Error?e.message:'未收到引用保存回执，草稿已保留。')}finally{saving.current=false;setBusy(false)}}\n async function save(){if(!entity){report('先选择可访问的来源对象。');return}await action(async()=>{if(selected&&selected.revision!==context.bindings.find(b=>b.id===selected.id)?.revision)throw new Error('这条引用已被其他成员修改。草稿保留，请重新查看来源与当前绑定。');if(entity.revision!==spec.sourceRevision)throw new Error('来源已改版，引用草稿仍保留。请明确选择当前源版本，重新检查范围后保存。');const send={...spec};const result=await command(selected?'reference.update':'reference.bind',{id:selected?.id||crypto.randomUUID(),spec:send},{[entity.id]:entity.revision,...(selected?{[selected.id]:selected.revision}:{})},{entityIds:[entity.id,...(spec.targetEntityId?[spec.targetEntityId]:[])]});if(!result)throw new Error('未收到明确提交回执，请检查项目待同步项。');localStorage.removeItem(key);setSelected(null);setSpec(blank())},'这条引用已保存；没有改变作品采用版本。')}\n async function decide(binding:ReferenceBinding,decision:'confirmed'|'rejected'|'removed'){await action(async()=>{const source=doc.entities.find(e=>e.id===binding.spec.sourceEntityId);const result=await command(decision==='removed'?'reference.delete':'reference.confirm',{id:binding.id,...(decision==='removed'?{}:{decision})},{[binding.id]:binding.revision,...(source?{[source.id]:source.revision}:{})},{entityIds:[...(binding.spec.targetEntityId?[binding.spec.targetEntityId]:[]),...(source?[source.id]:[])]});if(!result)throw new Error('未收到明确提交回执。');if(selected?.id===binding.id){setSelected(null);setSpec(blank());localStorage.removeItem(key)}},decision==='removed'?'引用已解除，资料与已有作品仍保留。':decision==='confirmed'?'建议已明确确认。':'建议已否认。')}\n return <div className=\"reference-layout\"><aside className=\"reference-list\"><Group justify=\"space-between\"><h2>项目引用</h2><Button size=\"xs\" variant=\"light\" disabled={!editable||busy} onClick={()=>{setSelected(null);setSpec(blank());localStorage.removeItem(key)}}>新建引用</Button></Group>{context.bindings.filter(b=>b.spec.status!=='removed').sort((a,b)=>a.spec.priority-b.spec.priority||a.id.localeCompare(b.id)).map(b=>{const info=context.input.references.find(x=>x.bindingId===b.id);return <button type=\"button\" className={`reference-row ${selected?.id===b.id?'is-selected':''}`} key={b.id} onClick={()=>pick(b)}><strong>{b.spec.name}</strong><span>{roles.find(r=>r.value===b.spec.role)?.label||b.spec.role} · {b.spec.polarity==='include'?'正向':'负向'}参考</span><Badge color={info?.status==='missing'?'red':b.spec.status==='confirmed'?'teal':'gray'}>{info?.status==='missing'?'来源失效':b.spec.status==='confirmed'?'已绑定':b.spec.status==='rejected'?'已否认':'待确认'}</Badge></button>})}{!context.bindings.length&&<p className=\"brief-empty\">还没有绑定参考。纯文本提及不会自动变成制作输入。</p>}</aside>\n <div className=\"reference-detail\"><h2>{selected?'编辑参考绑定':'添加明确用途的参考'}</h2>{message&&<Text role=\"status\" className=\"brief-notice\">{message}</Text>}{live?.status==='missing'&&<Alert color=\"red\">{live.message}。请选择新来源，已有输入快照不会被改写。</Alert>}"
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "root": "frontend",
+      "path": ".local/frontend-build-narrative-film-candidate-v11/studio/src/EntityDetailsStudio.tsx",
+      "sha256": "5e17d1fbc620d03e5f27f5f80ec41e916d533fd0c357f97d2dd33c1baa733e37",
+      "bytes": 30342,
+      "claim": "Details confirmation/withdrawal/protection and local unknown recovery",
+      "lineRanges": [
+        [
+          61,
+          69
+        ],
+        [
+          78,
+          87
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 61,
+          "endLine": 69,
+          "text": " async function execute(command:PendingCommand,retry=false){if(guard.current||!online||!editable)return;guard.current=true;setBusy(true);setError('');setMissing(false);let sent=false,confirmed=false;try{store({...savedRef.current,pending:command});sent=true;await post(base+'/commands',wire(command));confirmed=true;finish(command);await load();await refresh();setNotice('此项操作已保存。原采用、已制作片段及其他引用保持。')}catch(e){setError((e as Error).message);if(confirmed){setNotice('原提交已确认，最新界面读取失败。请重新读取。')}else if(!sent){setNotice('请求尚未发送，请先处理本机保存错误。')}else if(!retry&&e instanceof ApiError&&e.status<500&&![401,403].includes(e.status)){try{store({...savedRef.current,pending:null})}catch{};setNotice('服务明确拒绝了本次新提交，草稿保留。')}else setNotice('原提交结果未知。保留同一身份，仅查询原回执，不自动重发。')}finally{guard.current=false;setBusy(false)}}\n async function submit(type:string,payload:unknown,expected:Record<string,number>,scope={entityIds:[entityId] as readonly string[]}){if(!session||blocked)return;await execute(envelope(doc.project,session,type,payload,expected,scope))}\n async function verify(){const p=savedRef.current.pending;if(!p||guard.current||!online)return;guard.current=true;setBusy(true);setError('');setMissing(false);let confirmed=false;try{const receipt=await api<{commandId:string;type:string;actorId:string}>(`${base}/entity-detail-commands/${p.commandId}${query}`);if(receipt.commandId!==p.commandId||receipt.type!==p.type||receipt.actorId!==p.actor.id)throw new Error('回执身份不符，仍保留原提交。');confirmed=true;finish(p);await load();await refresh();setNotice('已核验原提交，仅发送读取请求。')}catch(e){if(confirmed)setNotice('原提交已确认，最新界面读取失败。');else if(e instanceof ApiError&&e.status===404){setMissing(true);setNotice('尚未查到回执不等于原操作未发生；原身份及内容保留。')}else setNotice('当前无法核验原回执，不据此判断原操作失败。');setError(e instanceof ApiError&&e.status===404?'':(e as Error).message)}finally{guard.current=false;setBusy(false)}}\n async function checkLatest(){try{await load();setLatestChecked(true);setNotice('已读取最新资料。原草稿和基础修订仍保留，请逐项核对。')}catch(e){setError((e as Error).message)}}\n function adoptBaseline(){if(!draft||!document||!latestChecked)return;const current=view?.versions.find(v=>v.id===document.draftVersionId);if(!current)return;preserve({...savedRef.current,drafts:{...savedRef.current.drafts,[activeId]:{...draft,baseRevision:document.revision,baseBody:structuredClone(current.body)}}});setLatestChecked(false)}\n function updatePin(next:DetailPin){setPin(next);setPreview(null);preserve({...savedRef.current,bindingDraft:{ids:bindingIds,pin:next}})}\n async function previewBindings(){if(!bindingIds.length||!pin.identityVersionId||blocked)return;setBusy(true);setError('');setPreview(null);try{const result=await post<DetailBindingPreview>(`${base}/entity-details/${entityId}/binding-preview${query}`,{bindingIds,detailPin:pin});setPreview(result)}catch(e){setError((e as Error).message)}finally{setBusy(false)}}\n async function performAction(){if(!action||!action.reason.trim()||blocked)return;const d=action.document;if(action.type==='withdraw'){await submit('entityDetails.withdraw',{id:d.id,versionId:action.versionId,reason:action.reason},{[d.id]:d.revision});return};const field=`entityDetails.${d.id}.${action.field}`,lock=view?.constraints.find(c=>c.field===field);await submit('constraint.set',{id:lock?.id||crypto.randomUUID(),entityId,field,reason:action.reason,enabled:action.enabled},{[d.id]:d.revision,...(lock?{[lock.id]:lock.revision}:{})})}\n const confirmedVersions=view?.versions.filter(v=>detailStatus(v.id,view.decisions)==='confirmed')||[];"
+        },
+        {
+          "startLine": 78,
+          "endLine": 87,
+          "text": " {outdated&&<Alert color=\"yellow\" title=\"资料已被其他操作修改\"><p>草稿基线 {draft?.baseRevision}，当前资料修订 {document?.revision}。读取最新不会自动改变草稿基线。</p>{latestChecked&&<><h4>当前最新字段</h4>{view.definitions[kind]?.fields.map(f=>{const current=view.versions.find(v=>v.id===document?.draftVersionId);return <p key={f.key}>{f.label}：{current?valueText(current.body.fields[f.key]):'不可读取'}</p>})}</>}<Group><Button variant=\"default\" onClick={()=>void checkLatest()}>核对最新资料</Button>{latestChecked&&<Button variant=\"default\" disabled={blocked} onClick={adoptBaseline}>已核对，保留草稿并更新基线</Button>}</Group></Alert>}\n <Stack gap=\"md\"><TextInput label={kind==='identity'?'身份资料名称':'状态名称'} maxLength={100} value={body.name} readOnly={!draft} disabled={busy||!!saved.pending} onChange={e=>change({name:e.target.value})}/>\n {view.definitions[kind]?.fields.map(f=>{const lock=view.constraints.find(c=>c.field===`entityDetails.${activeId}.${f.key}`&&c.enabled),value=body.fields[f.key]||{knowledge:'unknown',value:''};return <div key={f.key} className=\"entity-details-field\"><Group justify=\"space-between\"><label>{f.label}</label>{document&&<Button size=\"xs\" variant=\"subtle\" leftSection={lock?<IconLock size={14}/>:undefined} disabled={blocked} onClick={()=>setAction({type:'lock',document,field:f.key,enabled:!lock,reason:''})}>{lock?'查看保护来源':'设置字段保护'}</Button>}</Group>{draft?<><Select aria-label={`${f.label}资料状态`} value={value.knowledge} data={knowledgeOptions} disabled={localBlocked||!!lock} onChange={v=>change({fields:{...body.fields,[f.key]:{knowledge:v as DetailValue['knowledge'],value:v==='known'?value.value:''}}})}/><Textarea aria-label={f.label} minRows={2} autosize maxRows={8} maxLength={4000} value={value.value} disabled={localBlocked||!!lock||value.knowledge!=='known'} placeholder={value.knowledge==='unknown'?'未知不会被推理为没有':value.knowledge==='none'?'明确记录为无':''} onChange={e=>change({fields:{...body.fields,[f.key]:{...value,value:e.target.value}}})}/></>:<p>{valueText(value)}</p>}{lock&&<small>受保护：{lock.reason}。需要在此来源明确解锁后才能修改。</small>}</div>})}\n <Select label=\"来源性质\" value={body.sourceNature} readOnly={!draft} disabled={busy||!!saved.pending} data={[{value:'recorded',label:'资料记载'},{value:'creative',label:'创作设定'},{value:'unspecified',label:'暂不明确'}]} onChange={v=>change({sourceNature:v as DetailBody['sourceNature']})}/><Textarea label=\"来源说明\" description=\"人工确认不等于自动验证原件全部特征。\" minRows={3} maxLength={4000} value={body.sourceNote} readOnly={!draft} disabled={busy||!!saved.pending} onChange={e=>change({sourceNote:e.target.value})}/><Select label=\"参考原件（可选）\" description=\"只选择此对象的真实图片 Take，不改变对象采用。\" clearable value={body.sourceTakeId||null} readOnly={!draft} disabled={busy||!!saved.pending} data={view.takes.filter(t=>t.asset.mimeType.startsWith('image/')).map(t=>({value:t.id,label:`${t.label}${t.selected?' · 对象已采用':' · 未采用'}`}))} onChange={v=>change({sourceTakeId:v||undefined})}/></Stack>\n {action&&<section className=\"entity-details-action\" aria-label=\"资料保护与决定\"><h3>{action.type==='withdraw'?'撤回此版确认':action.enabled?'保护字段':'保护来源与解锁'}</h3>{action.type==='lock'&&<p>{view.constraints.find(c=>c.field===`entityDetails.${action.document.id}.${action.field}`)?.reason||'保护将拒绝对此资料字段的修改及目标覆盖；不保证模型输出像素。'}</p>}<Textarea label=\"操作原因\" required value={action.reason} maxLength={2000} onChange={e=>setAction({...action,reason:e.target.value})} disabled={blocked}/><Group mt=\"md\"><Button disabled={blocked||!action.reason.trim()} onClick={()=>void performAction()}>{action.type==='withdraw'?'确认撤回此版本':action.enabled?'确认设置保护':'明确解除保护'}</Button><Button variant=\"default\" disabled={busy} onClick={()=>setAction(null)}>取消</Button></Group></section>}\n <footer className=\"entity-details-footer\"><div><strong>{draft?(dirty?`尚未保存的${detailLabels[kind]}草稿`:'编辑草稿，尚无新的修改'):'当前显示固定资料版本'}</strong><p>仅保存本份{detailLabels[kind]}，不保存其他状态，不改变固定引用。</p></div><Group>{draft&&<><Button disabled={blocked||!dirty||outdated||!body.name.trim()} onClick={()=>void submit('entityDetails.save',{id:draft.id,entityId,kind:draft.kind,body:draft.body},draft.baseRevision?{[draft.id]:draft.baseRevision}:{})}>保存{detailLabels[kind]}草稿</Button><Button variant=\"default\" disabled={busy||!!saved.pending} onClick={discard}>放弃本机此稿</Button></>}<Button variant=\"default\" disabled={blocked||dirty||!selectedVersion||selectedVersion.id!==document?.draftVersionId||status!=='draft'} onClick={()=>document&&selectedVersion&&void submit('entityDetails.confirm',{id:document.id,versionId:selectedVersion.id},{[document.id]:document.revision})}>确认为可引用版本</Button>{status==='confirmed'&&document&&<Button variant=\"subtle\" color=\"red\" disabled={blocked||!!draft} onClick={()=>setAction({type:'withdraw',document,versionId:selectedVersion?.id,reason:''})}>撤回已保存 v{selectedVersion?.versionNumber} 的确认</Button>}</Group>{draft&&status==='confirmed'&&<p>先保存或明确放弃本机草稿，再选择已保存版本撤回确认；此操作不针对未提交草稿。</p>}</footer></>}\n </article><details className=\"entity-details-card\"><summary>未整理的对象原文</summary><p className=\"entity-details-original\">{view.entity.content||'此对象没有原文。'}</p></details></main>\n <aside><article className=\"entity-details-card\"><h2>引用与影响</h2><p>保存草稿不会更新这 {view.references.length} 处引用。范围仅为当前项目方案的显式绑定。</p>{view.references.length?view.references.map(r=>{const target=doc.entities.find(e=>e.id===r.spec.targetEntityId);return <div className=\"entity-details-reference\" key={r.id}><Checkbox label={target?.title||'项目级引用'} checked={bindingIds.includes(r.id)} disabled={blocked||r.spec.status!=='confirmed'||r.spec.versionPolicy!=='fixed'} onChange={e=>{const ids=e.currentTarget.checked?[...bindingIds,r.id]:bindingIds.filter(id=>id!==r.id);setBindingIds(ids);setPreview(null);preserve({...savedRef.current,bindingDraft:{ids,pin}})}}/><p>{r.spec.name} · {r.spec.versionPolicy==='fixed'?'固定原件':'动态来源'} · {r.spec.status==='confirmed'?'绑定已确认':'绑定待确认'}</p><small>{r.spec.detailPin?[r.spec.detailPin.identityVersionId,...r.spec.detailPin.stateVersionIds].map(id=>{const v=view.versions.find(v=>v.id===id);return v?`${versionLabel(v)} · ${statusLabel[detailStatus(id,view.decisions)]}`:'资料版本不可用'}).join(' / '):'尚未绑定实体细节版本'}</small></div>}):<p className=\"entity-details-muted\">还没有显式引用。先在简报中建立指向此实体的固定引用。</p>}<Button variant=\"default\" fullWidth disabled={busy} onClick={onBrief}>查看简报与引用来源</Button>\n <hr/><h3>为所选引用核对资料</h3><Select label=\"固定身份版本\" value={pin.identityVersionId||null} data={confirmedVersions.filter(v=>v.kind==='identity').map(v=>({value:v.id,label:versionLabel(v)}))} disabled={blocked} onChange={v=>updatePin({...pin,identityVersionId:v||''})}/><MultiSelect mt=\"sm\" label=\"固定状态版本（每种维度一个）\" value={pin.stateVersionIds} data={confirmedVersions.filter(v=>v.kind!=='identity').map(v=>({value:v.id,label:versionLabel(v)}))} disabled={blocked} onChange={stateVersionIds=>updatePin({...pin,stateVersionIds,overrides:{}})}/>\n {pin.stateVersionIds.map(id=>{const v=view.versions.find(v=>v.id===id);if(!v)return null;return <details className=\"entity-details-override\" key={id}><summary>{versionLabel(v)} · 仅此目标覆盖</summary>{view.definitions[v.kind]?.fields.map(f=>{const path=`${v.kind}.${f.key}`,override=pin.overrides?.[path],inherited=v.body.fields[f.key];return <div key={f.key}><Checkbox label={`${f.label}：仅此目标覆盖`} checked={!!override} disabled={blocked||bindingIds.length!==1} onChange={e=>{const overrides={...pin.overrides};if(e.currentTarget.checked)overrides[path]={...inherited};else delete overrides[path];updatePin({...pin,overrides})}}/><p>继承：{valueText(inherited)}</p>{override&&<><Select aria-label={`${f.label}覆盖状态`} data={knowledgeOptions} value={override.knowledge} disabled={blocked} onChange={k=>updatePin({...pin,overrides:{...pin.overrides,[path]:{knowledge:k as DetailValue['knowledge'],value:k==='known'?override.value:''}}})}/><Textarea aria-label={`${f.label}本次覆盖`} value={override.value} disabled={blocked||override.knowledge!=='known'} maxLength={4000} onChange={e=>updatePin({...pin,overrides:{...pin.overrides,[path]:{...override,value:e.target.value}}})}/><Button variant=\"subtle\" onClick={()=>{const overrides={...pin.overrides};delete overrides[path];updatePin({...pin,overrides})}}>恢复继承</Button></>}</div>})}<small>只选中一个目标时可覆盖；不会另存为共用状态。</small></details>})}"
+        }
+      ]
+    },
+    {
+      "id": "F06",
+      "root": "frontend",
+      "path": ".local/frontend-build-narrative-film-candidate-v11/studio/src/ProductionStudio.tsx",
+      "sha256": "96b81c5675a403428c36e1a5cd9b237ef334ec7e50ab64e50a9de047f408f548",
+      "bytes": 50128,
+      "claim": "Production accept/takeover/return/correct UI and input recovery",
+      "lineRanges": [
+        [
+          425,
+          519
+        ],
+        [
+          1262,
+          1345
+        ],
+        [
+          1378,
+          1400
+        ],
+        [
+          1453,
+          1498
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 425,
+          "endLine": 519,
+          "text": "                  artifacts={artifacts}\n                  snapshot={snapshot.data}\n                />\n              )}\n              {!taskClosed && !terminal && (\n                <div className=\"production-actions\">\n                  {task.state === \"delivered\" && (\n                    <Button\n                      disabled={!permission || pending}\n                      onClick={() =>\n                        setAction({\n                          kind: \"accept\",\n                          task: structuredClone(task),\n                          plan: structuredClone(p),\n                        })\n                      }\n                    >\n                      验收此产物\n                    </Button>\n                  )}\n                  {task.state === \"human_owned\" ? (\n                    <Button\n                      disabled={\n                        !permission ||\n                        pending ||\n                        task.assigneeId !== cachedSession()?.user.id\n                      }\n                      onClick={() =>\n                        setAction({\n                          kind: \"return\",\n                          task: structuredClone(task),\n                          plan: structuredClone(p),\n                        })\n                      }\n                    >\n                      交回产物\n                    </Button>\n                  ) : (\n                    <Button\n                      variant=\"default\"\n                      disabled={!permission || pending}\n                      onClick={() =>\n                        setAction({\n                          kind: \"takeover\",\n                          task: structuredClone(task),\n                          plan: structuredClone(p),\n                        })\n                      }\n                    >\n                      我来接手\n                    </Button>\n                  )}\n                  {task.state === \"paused\" ? (\n                    <Button\n                      variant=\"default\"\n                      disabled={!permission || pending}\n                      onClick={() =>\n                        setAction({\n                          kind: \"resume\",\n                          task: structuredClone(task),\n                          plan: structuredClone(p),\n                        })\n                      }\n                    >\n                      继续此任务\n                    </Button>\n                  ) : (\n                    task.state !== \"human_owned\" && (\n                      <Button\n                        variant=\"default\"\n                        disabled={!permission || pending}\n                        onClick={() =>\n                          setAction({\n                            kind: \"pause\",\n                            task: structuredClone(task),\n                            plan: structuredClone(p),\n                          })\n                        }\n                      >\n                        暂停此任务\n                      </Button>\n                    )\n                  )}\n                  <Button\n                    variant=\"default\"\n                    disabled={!permission || pending}\n                    onClick={() =>\n                      setAction({\n                        kind: \"correct\",\n                        task: structuredClone(task),\n                        plan: structuredClone(p),\n                      })\n                    }\n                  >\n                    修订方向"
+        },
+        {
+          "startLine": 1262,
+          "endLine": 1345,
+          "text": "  const needsCurrent = kind === \"correct\" || kind === \"return\";\n  const locked = busy || !!unknown;\n  const refresh = async () => {\n    if (gate.current) return;\n    gate.current = true;\n    setBusy(true);\n    setChecked(false);\n    try {\n      const p = await api<ProductionPlan>(`/runtime/plans/${plan.id}`);\n      if (unknown) {\n        const receipt = p.inputs.find((i) => i.messageId === unknown);\n        if (receipt) {\n          savePending(storageKey, \"\");\n          setUnknown(\"\");\n          setError(\n            receipt.receipt === \"rejected\"\n              ? `本次输入未应用：${receipt.result.reason}`\n              : \"输入已收到，请在输入回执中查看生效范围。\",\n          );\n          onApplied();\n          if (receipt.receipt !== \"rejected\") {\n            onClose();\n            return;\n          }\n        } else {\n          setError(\"原消息仍未确认；不会重新提交。\");\n          return;\n        }\n      }\n      const t = p.tasks.find((t) => t.id === task.id);\n      if (!t) throw new Error(\"子任务已不可访问\");\n      setPlan(p);\n      setTask(t);\n      await doc.refetch();\n      setStale(false);\n      setError(\"已读取最新来源，草稿保持不变，请重新核对。\");\n    } catch (e) {\n      setError(errorText(e));\n    } finally {\n      gate.current = false;\n      setBusy(false);\n    }\n  };\n  const submit = async () => {\n    if (gate.current || locked || !permission || stale) return;\n    gate.current = true;\n    setBusy(true);\n    setError(\"\");\n    const messageId = crypto.randomUUID();\n    try {\n      if (!navigator.onLine)\n        throw new ApiError(400, {\n          message: \"离线时不提交制作输入，草稿已保留。\",\n        });\n      const payload = {\n        messageId,\n        kind,\n        taskIds: [task.id],\n        expectedPlanRevision: plan.revision,\n        expectedTaskRevisions: { [task.id]: task.revision },\n        text: note,\n        ...(kind === \"correct\"\n          ? {\n              changes: {\n                [task.id]: { goal, expectedObjectRevision: current?.revision },\n              },\n            }\n          : {}),\n        ...(kind === \"return\"\n          ? {\n              returns: {\n                [task.id]: {\n                  artifactRefs: take ? [`take:${take}`] : [],\n                  expectedObjectRevision: current?.revision,\n                  note,\n                },\n              },\n            }\n          : {}),\n      };\n      savePending(storageKey, messageId);\n      await post(`/runtime/plans/${plan.id}/inputs`, payload);\n      savePending(storageKey, \"\");\n      onApplied();"
+        },
+        {
+          "startLine": 1378,
+          "endLine": 1400,
+          "text": "        </Alert>\n        <Feedback error={error || errorTextOrEmpty(doc.error)} />\n        {kind === \"accept\" && (\n          <p className=\"production-contract\">\n            确认该任务的产物已满足约定。此操作不会采用 Take，也不会改变时间线。\n          </p>\n        )}\n        {kind === \"takeover\" && (\n          <p>\n            将停止此任务继续派发，并保存目标、旧版来源、当前版本、保护项与已有候选作为交接记录。已经发出的工作仍可能回收为旧方向产物。\n          </p>\n        )}\n        {kind === \"cancel\" && (\n          <Alert color=\"orange\">\n            此任务将结束本地推进。已发出的供应商请求是否取消、是否计费仍以原请求记录为准。\n          </Alert>\n        )}\n        {kind === \"pause\" && (\n          <p>在安全步骤边界暂停此任务，保留已发出的请求和已有产物。</p>\n        )}\n        {needsCurrent && (\n          <>\n            <section className=\"production-card\">"
+        },
+        {
+          "startLine": 1453,
+          "endLine": 1498,
+          "text": "          label={kind === \"return\" ? \"交回说明\" : \"补充说明\"}\n          value={note}\n          readOnly={locked}\n          onChange={(e) => setNote(e.currentTarget.value)}\n          minRows={2}\n        />\n        {kind === \"return\" && !take && (\n          <Alert color=\"orange\">\n            仍缺少真实候选，交回不会完成。请先在作品中准备同对象候选，再刷新当前来源。\n          </Alert>\n        )}\n        {(needsCurrent || stale || unknown) && (\n          <Button\n            variant=\"default\"\n            loading={busy}\n            onClick={() => void refresh()}\n          >\n            {unknown\n              ? \"查询原消息回执\"\n              : stale\n                ? \"重新核对任务与来源\"\n                : \"刷新当前来源\"}\n          </Button>\n        )}\n        <div className=\"production-form-footer\">\n          <Button variant=\"default\" disabled={busy} onClick={onClose}>\n            关闭\n          </Button>\n          <Button\n            loading={busy}\n            disabled={\n              locked ||\n              !permission ||\n              stale ||\n              (needsCurrent && (!current || !checked)) ||\n              (kind === \"return\" && !take) ||\n              (kind === \"correct\" && !goal.trim())\n            }\n            onClick={() => void submit()}\n          >\n            {unknown\n              ? \"结果待确认\"\n              : needsCurrent\n                ? `确认核对并${kind === \"return\" ? \"交回\" : \"修订\"}`\n                : inputNames[kind]}\n          </Button>"
+        }
+      ]
+    },
+    {
+      "id": "F07",
+      "root": "frontend",
+      "path": ".local/frontend-build-narrative-film-candidate-v11/studio/src/Runtime.tsx",
+      "sha256": "43148179fabecc06eefdfb2574cdbfe74a20b7c16f416abd424ed51eb3709bb2",
+      "bytes": 56517,
+      "claim": "Existing Run inputs and explicit lack of approval action",
+      "lineRanges": [
+        [
+          615,
+          629
+        ],
+        [
+          718,
+          741
+        ],
+        [
+          881,
+          916
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 615,
+          "endLine": 629,
+          "text": "  if (r.status === \"waiting_input\")\n    return [\n      \"这项制作需要处理输入\",\n      reason.includes(\"FINALIZATION_FAILED\") ||\n      reason.includes(\"EDIT_OUTPUT_HELD\")\n        ? \"供应商输出已保留，请检查失败原因。恢复只重试登记，不重新生成。\"\n        : \"当前输入已固定。如果缺少必填参数，请补齐参数后创建新制作；原记录保留。\",\n    ];\n  if (r.status === \"waiting_approval\")\n    return [\"等待授权\", \"此记录没有可用的网页批准操作，请查看事件与范围说明。\"];\n  if (r.status === \"interrupted\")\n    return [\n      \"执行中断\",\n      \"查看请求记录后，可以从保存的执行位置继续。外部结果不明的请求不会重复发送。\",\n    ];"
+        },
+        {
+          "startLine": 718,
+          "endLine": 741,
+          "text": "  const input = async (kind: string) => {\n    if (!live() || !canEdit(cachedSession())) return;\n    if (textProposal && !['pause', 'cancel'].includes(kind)) return;\n    setBusy(true);\n    setError(\"\");\n    const body = {\n      kind,\n      text: [\"steer\", \"material\"].includes(kind) ? message : \"\",\n      expectedPlanRevision: run.planRevision,\n    };\n    const key = `orafo-run-input:${cachedSession()?.user.id}:${run.id}:${JSON.stringify(body)}`;\n    const messageId = localStorage.getItem(key) || crypto.randomUUID();\n    localStorage.setItem(key, messageId);\n    try {\n      await api(`/runtime/runs/${run.id}/inputs`, {method:'POST',body:JSON.stringify({ ...body, messageId })},live);\n      if(!live())return;\n      localStorage.removeItem(key);\n      if (body.text) setMessage(\"\");\n      await receipts.refetch();\n      if(live())await refresh();\n    } catch (e) {\n      if(!live())return;\n      if (\n        e instanceof ApiError &&"
+        },
+        {
+          "startLine": 881,
+          "endLine": 916,
+          "text": "        ) : receipts.data?.inputs?.length ? (\n          receipts.data.inputs.map((r) => (\n            <div\n              className={`rt-receipt rt-receipt-${r.receipt}`}\n              key={r.messageId}\n            >\n              {r.receipt === \"applied\" ? (\n                <IconCheck size={17} />\n              ) : r.receipt === \"rejected\" ? (\n                <IconX size={17} />\n              ) : (\n                <IconClock size={17} />\n              )}\n              <div>\n                <strong>\n                  {inputNames[r.kind] || r.kind} ·{\" \"}\n                  {receiptsNames[r.receipt] || r.receipt}\n                </strong>\n                {r.text && <p>{r.text}</p>}\n                <small>\n                  已收到 {date(r.receivedAt)}\n                  {r.appliedAt ? ` · 处理于 ${date(r.appliedAt)}` : \"\"}\n                </small>\n                {r.reason && (\n                  <small>\n                    {(\n                      {\n                        \"Applied at a safe step boundary; submitted requests are unchanged.\":\n                          \"已在安全步骤边界生效，已提交的请求保持原输入。\",\n                        \"Run is terminal\": \"制作已结束，这条输入未生效。\",\n                        \"The input targets an older plan revision\":\n                          \"输入对应旧方向修订，已被更新的要求替代。\",\n                      } as Record<string, string>\n                    )[r.reason] || r.reason}\n                  </small>\n                )}"
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "root": "method",
+      "path": ".local/frontend-work-method-invocation-20261005-v1/studio/src/MethodInvocationViews.tsx",
+      "sha256": "81ca625f4da694bdaacb7e183c8a674b306f54cc5df60beb361400e4cd0015e1",
+      "bytes": 15692,
+      "claim": "New G01 stage human gate, redo/control and candidate-only package confirmation",
+      "lineRanges": [
+        [
+          21,
+          29
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 21,
+          "endLine": 29,
+          "text": " return <section className=\"mi-plan mi-panel mi-scroll\"><span className=\"mi-badge\">尚未开始</span><h2>核对这次制作计划</h2><h3>{skill.title} · 固定 {skill.version}</h3><p className=\"mi-preserve\">{request.goal}</p><details open><summary>本次填写的输入</summary>{Object.entries(request.bindings??{}).map(([k,v])=><div key={k}><strong>{invocationSlotLabel(skill,k)}</strong><p className=\"mi-preserve\">{typeof v.value==='boolean'?(v.value?'是':'否'):String(v.value)} {v.unit}</p></div>)}</details><ol className=\"mi-plan-stages\">{preview.compilation.spec.tasks?.map((t,i)=><li key={t.localId}><span>{String(i+1).padStart(2,'0')}</span><div><h3>{invocationStageTitle(skill,t.localId)}</h3><p>保存位置：{preview.sources?.[t.localId]?.title}</p><p>{t.recipe==='provider.text'?'生成一份文稿候选':'使用已确认上游文稿，生成一张图像候选'}</p><strong>等待你的确认后才继续</strong></div></li>)}</ol><p>最多制作 {request.budget.maxSteps} 次 · 图像最多 {request.budget.maxImages} 张 · 最长 {Math.ceil(request.budget.maxDurationSeconds/60)} 分钟</p><p className=\"mi-muted\">候选不会自动采用。金额暂无法估算。</p><label className=\"mi-check\"><input type=\"checkbox\" checked={checked} onChange={e=>onCheck(e.currentTarget.checked)}/>我已核对目标、阶段和制作上限。</label><div className=\"mi-actions\"><button onClick={onBack} disabled={disabled}>返回修改</button><button className=\"mi-primary\" disabled={disabled||!checked} onClick={onStart}>开始这次制作</button></div></section>\n}\nexport function MethodInvocationStage({skill,value,task,doc,checked,onCheck,onReady,reviewReady,onSelect,onInput,disabled,unknown,inspected,onRefresh,onResults,showRedo,setShowRedo,redo,onRedo,readOnly=false}:{skill:InvocationSkill;value:Invocation;task:InvocationTask;doc:ProjectSnapshot;checked:boolean;onCheck:(v:boolean)=>void;onReady:(v:boolean)=>void;reviewReady:boolean;onSelect:(id:string)=>void;onInput:(kind:'accept'|'pause'|'resume'|'cancel'|'redo',artifact?:InvocationArtifact,ref?:string)=>void;disabled:boolean;unknown:boolean;inspected:boolean;onRefresh:()=>void;onResults:()=>void;showRedo:boolean;setShowRedo:(v:boolean)=>void;redo:string;onRedo:(v:string)=>void;readOnly?:boolean}){\n const candidate=invocationCandidate(value,task,doc),accepted=task.state==='accepted',ended=['delivered','failed','cancelled','interrupted','blocked','waiting_input'].includes(task.state),ready=inspected&&!unknown&&!disabled&&!!task.runId;\n const count=value.results?.length??0,remaining=Math.max(0,value.plan.spec.budget.maxSteps-(value.plan.tasks??[]).reduce((n,t)=>n+t.generation,0));\n return <><div className=\"mi-tabs\"><button aria-current=\"page\">阶段制作</button><button onClick={onResults}>结果包 {count}/{skill.execution.results?.length}</button><span>已确认 {count}/{skill.execution.results?.length}</span></div><div className=\"mi-columns\"><aside className=\"mi-panel mi-scroll\"><h2>制作阶段</h2><div className=\"mi-stages\">{skill.execution.stages?.map((s,i)=>{const t=value.plan.tasks?.find(t=>t.spec.localId===s.id);return <button key={s.id} className={s.id===task.spec.localId?'is-active':''} onClick={()=>t&&onSelect(t.id)}><span>{String(i+1).padStart(2,'0')}</span><strong>{s.title}</strong><small>{invocationStateLabel(t?.state??'queued')}</small></button>})}</div><details><summary>原输入与固定版本</summary><code>{value.admission?.request?.request.skillRef??'协作者只读投影'}</code><p className=\"mi-preserve\">{value.plan.spec.goal}</p>{Object.entries(value.admission?.request?.request.bindings??{}).map(([k,v])=><p key={k}>{invocationSlotLabel(skill,k)}：{String(v.value)}</p>)}</details><details><summary>制作记录</summary>{value.plan.artifacts?.filter(a=>a.taskId===task.id).map(a=><div key={a.id}>第{a.generation}次 · {a.contractPassed?'技术检查通过':'检查未通过'}<small>{a.createdAt}</small></div>)}</details><button onClick={onRefresh}>核对原任务</button></aside>\n <section className=\"mi-panel mi-stage-content\"><header><h2>{invocationStageTitle(skill,task.spec.localId)}</h2><p>{invocationStateLabel(task.state)} · {accepted?'已加入结果包':'候选尚未采用'}</p></header>{candidate?<MethodInvocationAsset key={candidate.asset.id+candidate.asset.sha256} asset={candidate.asset} onReady={onReady}/>:<div className=\"mi-empty\"><h3>{unknown?'外部结果仍待核对':invocationStateLabel(task.state)}</h3><p>{task.reason||'阶段有实际候选后会在此呈现。'}</p>{!inspected&&<p>正在核对原任务的实际执行记录…</p>}<button onClick={onRefresh}>核对原任务</button></div>}<details><summary>来源与版本</summary><p>固定目标：{task.frozen.title} · 第{task.generation}次</p><code>{task.runId}</code>{candidate&&<p>{candidate.asset.name}<br/>{candidate.asset.sha256}</p>}<p>上游仅使用明确确认的原候选，不自动采用当前输出。</p>{(task.spec.dependsOn??[]).map(id=>{const upstream=value.plan.tasks?.find(t=>t.spec.localId===id);return upstream?<button key={id} onClick={()=>onSelect(upstream.id)}>查看已确认的{invocationStageTitle(skill,id)}</button>:null})}</details></section>\n <aside className=\"mi-panel mi-scroll mi-review\"><h2>{accepted?'这一阶段已确认':'核对此候选'}</h2>{candidate?<><ul className=\"mi-checks\"><li>✓ 素材已登记</li><li>✓ 实际文件摘要已由阶段检查</li><li>✓ 来源与当前阶段一致</li></ul><p className=\"mi-muted\">技术检查不判断内容是否符合你的意图。</p></>:<p className=\"mi-muted\">当前没有可供确认的真实候选。</p>}{readOnly?<p>原阶段只读查看，不提供确认、暂停或重做。</p>:accepted?<p>这份结果保持不变，后续阶段使用原确认版本。</p>:<>{unknown&&<div className=\"mi-alert\">外部请求结果尚未明确，只能核对原任务，不能再次制作。</div>}{candidate&&<><label className=\"mi-check\"><input type=\"checkbox\" checked={checked} onChange={e=>onCheck(e.currentTarget.checked)} disabled={!ready||!reviewReady}/>我已审看这份候选</label><button className=\"mi-primary\" disabled={!ready||!reviewReady||!checked||task.state!=='delivered'} onClick={()=>onInput('accept',candidate.artifact,candidate.ref)}>确认{task.spec.recipe==='provider.text'?'文稿，继续下一阶段':'此图，收齐结果'}</button></>}{ended&&<button disabled={!ready||remaining<=0} onClick={()=>setShowRedo(!showRedo)}>修改说明，重做此阶段</button>}{showRedo&&<div className=\"mi-redo\"><label>这次调整什么<textarea aria-label=\"这次调整什么\" value={redo} onChange={e=>onRedo(e.currentTarget.value)} rows={4}/></label><p>只重做这一阶段，上游已确认内容保持。至多还能重做 {remaining} 次，仍需核对文字上限与时限。</p><button className=\"mi-primary\" disabled={!ready||!redo.trim()||remaining<=0} onClick={()=>onInput('redo')}>只重做这一阶段</button></div>}{['running','queued'].includes(task.state)&&<button disabled={!ready} onClick={()=>onInput('pause')}>暂停此阶段</button>}{['paused','waiting_input','interrupted','blocked'].includes(task.state)&&<button disabled={!ready} onClick={()=>onInput('resume')}>继续原阶段</button>}{!['accepted','cancelled'].includes(task.state)&&<button className=\"mi-danger\" disabled={!ready} onClick={()=>onInput('cancel')}>结束此阶段</button>}</>}<p className=\"mi-muted\">确认只加入结果包，作品当前采用保持。</p></aside></div></>\n}"
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "root": "method",
+      "path": ".local/frontend-work-method-invocation-20261005-v1/studio/src/MethodInvocationClient.ts",
+      "sha256": "b8005b0c70e55548717279c7ecd1f5d6b1e5b5caec6073ec99d7d3c97d5dde93",
+      "bytes": 11123,
+      "claim": "Scoped authority, original ID GET and known-failure fork without terminal inference",
+      "lineRanges": [
+        [
+          10,
+          22
+        ],
+        [
+          33,
+          38
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 10,
+          "endLine": 22,
+          "text": " const base='/runtime/projects/'+scope.projectId,prefix=base+'/branches/'+scope.branchId;\n const guard=(live:InvocationLive)=>{if(!live()||!matches())throw new DOMException('制作所属页面或账户已变化，原记录保留。','AbortError')};\n async function authority(live:InvocationLive,edit=false){guard(live);const s=await http<Session>('/auth/session',{method:'GET',cache:'no-store'},()=>live()&&matches());guard(live);check(s.user.id===scope.actorId&&s.workspace.id===scope.workspaceId&&(!edit||canEdit(s)),'当前账户或编辑权限已变化，请保留原记录。');if(edit){const allowed=deps.dispatchAllowed?await deps.dispatchAllowed():!(await pending(scope.projectId)).some(c=>c.branchId===scope.branchId);guard(live);check(allowed,'项目有待核对的本机修改，请保留原制作。')}}\n const path=(id:string)=>prefix+'/skill-invocations/'+id;\n async function lookup(i:InvocationIntent,live:InvocationLive){const a=await http<unknown>(prefix+'/skill-invocation-admissions/'+i.create.request.invocationId,{method:'GET',cache:'no-store'},live);guard(live);return validateInvocationAdmission(a,i)}\n function retain(i:InvocationIntent,a:InvocationAdmission,live:InvocationLive){guard(live);check(a.state!=='not_found');let record:InvocationRecord={schemaVersion:1,intent:i,admission:a,inputs:[]};let old:InvocationRecord;try{old=journal.own(i)}catch(e){return{record,receipt:a,storageError:e instanceof Error?e.message:'本机记录待补存'}}if(old.admission)check(same(old.admission,a),'已确认原回执发生不一致，请保留记录。');record={...old,admission:a};try{journal.write(record,old);return{record,receipt:a,storageError:''}}catch(e){return{record,receipt:a,storageError:e instanceof Error?e.message:'本机记录待补存'}}}\n async function postOriginal(i:InvocationIntent,live:InvocationLive){await authority(live,true);const old=journal.own(i);check(!old.admission);journal.write({...old,intent:{...old.intent,state:'uncertain'}},old);guard(live);journal.own(i);let response:unknown;try{response=await http<unknown>(base+'/skill-invocations',{method:'POST',body:JSON.stringify(i.create)},live)}catch(e){guard(live);if(e instanceof ApiError&&e.status===409){try{const a=validateInvocationAdmission(e.data.admission,i);check(a.state==='rejected');return retain(i,a,live)}catch{/* A generic failure is not a durable rejection. */}}throw e}\n  guard(live);const a=validateInvocationAdmission((response as {admission?:unknown})?.admission,i);check(a.state==='accepted');return retain(i,a,live)\n }\n async function lookupInput(i:InvocationInputIntent,live:InvocationLive){const r=await http<unknown>(path(i.request.invocationId)+'/inputs/'+i.request.messageId,{method:'GET',cache:'no-store'},live);guard(live);return validateInvocationInputReceipt(r,i)}\n function inputOwn(i:InvocationInputIntent){const old=journal.read();check(old&&old.admission?.state==='accepted'&&old.intent.create.request.invocationId===i.request.invocationId);const item=old.inputs.find(x=>x.intent.request.messageId===i.request.messageId);check(item&&same({...item.intent,state:i.state},i),'原阶段消息已变化或归档。');return{old,item}}\n function retainInput(i:InvocationInputIntent,r:InvocationInputReceipt,live:InvocationLive){guard(live);check(r.state!=='not_found');let current:ReturnType<typeof inputOwn>;try{current=inputOwn(i)}catch(e){return{record:null,receipt:r,storageError:e instanceof Error?e.message:'阶段回执已收到，本机待补存'}}const{old,item}=current;if(item.receipt&&item.receipt.state!=='received')check(same(item.receipt,r),'原阶段终态回执不一致。');const record={...old,inputs:old.inputs.map(x=>x.intent.request.messageId===i.request.messageId?{...x,receipt:r}:x)};try{journal.write(record,old);return{record,receipt:r,storageError:''}}catch(e){return{record,receipt:r,storageError:e instanceof Error?e.message:'阶段回执已收到，本机待补存'}}}\n async function postInput(i:InvocationInputIntent,live:InvocationLive){await authority(live,true);const{old,item}=inputOwn(i);check(!item.receipt);journal.write({...old,inputs:old.inputs.map(x=>x===item?{...x,intent:{...x.intent,state:'uncertain'}}:x)},old);guard(live);inputOwn(i);const r=validateInvocationInputReceipt(await http<unknown>(path(i.request.invocationId)+'/inputs',{method:'POST',body:JSON.stringify(i.request)},live),i);guard(live);check(r.state!=='not_found');return retainInput(i,r,live)}"
+        },
+        {
+          "startLine": 33,
+          "endLine": 38,
+          "text": "  recoverInput:(i:InvocationInputIntent,live:InvocationLive)=>locks.request(journal.key,async()=>{await authority(live);const{old,item}=inputOwn(i),r=await lookupInput(i,live);if(r.state==='not_found'){check(!item.receipt,'阶段消息已收到，本次查询未能重新确认。');return{record:old,receipt:r,storageError:''}}return retainInput(i,r,live)}),\n  retryInput:(i:InvocationInputIntent,live:InvocationLive)=>locks.request(journal.key,async()=>{await authority(live);const{item}=inputOwn(i),r=await lookupInput(i,live);if(r.state==='not_found'){check(!item.receipt);return postInput(i,live)}return retainInput(i,r,live)}),\n  archive:(i:InvocationIntent,live:InvocationLive)=>locks.request(journal.key,async()=>{await authority(live);const active=journal.read();if(!active){const closed=journal.closed(i.create.request.invocationId);check(closed&&same({...closed.intent,state:i.state},i)&&closed.admission&&!pendingInvocationInput(closed),'原归档未能完整核验。');return}const r=journal.own(i);check(r.admission&&!pendingInvocationInput(r));if(r.admission.state==='accepted'){const v=await projection(i.create.request.invocationId,live,i);check(v.packageState==='complete','原制作尚未完整确认，请继续核对原阶段。')}guard(live);journal.archive(r)}),\n  retainForNewDraft:(i:InvocationIntent,live:InvocationLive)=>locks.request(journal.key,async()=>{await authority(live);const active=journal.read(),r=active?journal.own(i):journal.closed(i.create.request.invocationId);check(r&&same({...r.intent,state:i.state},i)&&r.admission?.state==='accepted'&&!pendingInvocationInput(r));const v=await projection(i.create.request.invocationId,live,i);for(const task of invocationForkTasks(v)){check(task.runId,'原阶段尚缺完整任务身份。');const run=await http<unknown>('/runtime/runs/'+task.runId,{method:'GET',cache:'no-store'},live);guard(live);const attempts=await http<unknown>('/runtime/runs/'+task.runId+'/attempts',{method:'GET',cache:'no-store'},live);guard(live);validateInvocationForkRun(run,attempts,task,scope)}const latest=await projection(v.id,live,i);sameInvocationForkBoundary(v,latest);guard(live);if(active)journal.archive(r)}),\n  attempts:async(id:string,live:InvocationLive)=>{guard(live);const r=await http<{attempts:{runId:string;operationId:string;status:string;error?:{certainty?:string;message?:string}}[]}>('/runtime/runs/'+id+'/attempts',{method:'GET',cache:'no-store'},live);guard(live);check(Array.isArray(r.attempts)&&r.attempts.every(a=>a.runId===id&&typeof a.status==='string'));return r.attempts}\n };"
+        }
+      ]
+    },
+    {
+      "id": "F10",
+      "root": "method",
+      "path": ".local/frontend-work-method-invocation-20261005-v1/studio/src/MethodInvocationModel.ts",
+      "sha256": "dec764b3f11d6e33580ba4832f4e53a3bea56bdfc8a02142edd9cc4aa3bc4313",
+      "bytes": 24303,
+      "claim": "Plan/source/accepted-result validation and exact closed input construction",
+      "lineRanges": [
+        [
+          77,
+          87
+        ],
+        [
+          98,
+          107
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 77,
+          "endLine": 87,
+          "text": " if(a.state==='received')assertInvocation(Array.isArray(result.affectedTaskIds)&&result.affectedTaskIds.length===1&&result.affectedTaskIds[0]===intent.request.taskId&&result.effectiveBoundary==='next_safe_step'&&!('taskResults'in result));\n if(a.state==='applied'){assertInvocation(Array.isArray(result.affectedTaskIds)&&result.affectedTaskIds.length===1&&result.affectedTaskIds[0]===intent.request.taskId&&Array.isArray(result.taskResults)&&result.taskResults.length===1);const t=invocationObject(result.taskResults[0]);assertInvocation(t.taskId===intent.request.taskId);invocationInteger(t.revision,intent.request.expectedTaskRevision+1);invocationUUID(t.runId);if(intent.request.kind==='redo')assertInvocation(t.state==='queued'&&t.generation===intent.request.generation+1&&t.runId!==intent.request.runId);else{assertInvocation(t.runId===intent.request.runId&&t.generation===intent.request.generation);const states={accept:['accepted'],pause:['paused'],cancel:['cancelled'],resume:['running','delivered']};assertInvocation(states[intent.request.kind].includes(String(t.state)))}}\n if(a.state==='rejected')assertInvocation([result.error,result.reason,result.code].some(v=>typeof v==='string'&&!!v.trim()));return clone(a)\n}\nexport function validateInvocationProjection(raw:unknown,scope:InvocationScope,id:string,intent?:InvocationIntent):Invocation{\n const v=invocationObject(raw,['schemaVersion','id','admission','plan','packageState','results'])as unknown as Invocation;assertInvocation(v.schemaVersion===1&&v.id===id&&['partial','complete','needs_review'].includes(v.packageState));const p=v.plan;assertInvocation(p&&p.id===id&&p.scope.workspaceId===scope.workspaceId&&p.scope.projectId===scope.projectId&&p.scope.branchId===scope.branchId);invocationInteger(p.revision,1);\n if(intent){assertInvocation(v.admission!==null&&validateInvocationAdmission(v.admission,intent).state==='accepted');const original=intent.preview.compilation.spec;assertInvocation(p.spec.goal===original.goal&&p.spec.maxConcurrent===original.maxConcurrent&&invocationSame(p.spec.budget,original.budget)&&p.spec.tasks?.length===original.tasks?.length);for(const t of p.spec.tasks??[]){const old=original.tasks?.find(x=>x.localId===t.localId),live=p.tasks?.find(x=>x.spec.localId===t.localId);assertInvocation(old&&invocationSame({...t,goal:old.goal},old)&&(t.goal===old.goal||(live&&live.generation>1&&t.goal.startsWith(old.goal+'\\n\\n本阶段明确修订说明：\\n'))))}}else if(v.admission!==null){assertInvocation(v.admission.scope.actorId===scope.actorId&&v.admission.state==='accepted','其他操作者的原准入证明不应展示。');const original=validateInvocationIntent({schemaVersion:1,scope,create:v.admission.request,preview:v.admission.preview,state:'uncertain'},scope);validateInvocationAdmission(v.admission,original)}\n const tasks=p.tasks;assertInvocation(Array.isArray(tasks)&&tasks.length>=2&&tasks.length<=16&&new Set(tasks.map(t=>t.id)).size===tasks.length);\n for(const t of tasks){invocationUUID(t.id);assertInvocation(t.planId===id);invocationInteger(t.revision,1);invocationInteger(t.generation,1);assertInvocation(p.spec.tasks?.some(s=>s.localId===t.spec.localId&&s.targetObjectId===t.spec.targetObjectId&&s.recipe===t.spec.recipe&&s.roleId===t.spec.roleId&&s.requiresReview===t.spec.requiresReview));if(t.runId)invocationUUID(t.runId)}\n assertInvocation(Array.isArray(p.artifacts)&&Array.isArray(v.results));for(const a of p.artifacts){assertInvocation(tasks.some(t=>t.id===a.taskId));invocationUUID(a.id);invocationUUID(a.runId);invocationInteger(a.generation,1);assertInvocation(Array.isArray(a.refs)&&Array.isArray(a.checks)&&typeof a.contractPassed==='boolean')}\n for(const r of v.results){const t=tasks.find(t=>t.spec.localId===r.stageId),a=p.artifacts.find(a=>a.id===r.artifactId);assertInvocation(t?.state==='accepted'&&a?.disposition==='accepted'&&a.contractPassed&&a.taskId===t.id&&a.runId===r.runId&&a.generation===r.generation&&a.refs?.length===1&&a.refs[0]===r.ref);invocationUUID(r.assetId);invocationSHA(r.sha256);invocationInteger(r.size,1)}"
+        },
+        {
+          "startLine": 98,
+          "endLine": 107,
+          "text": " assertInvocation(install.usable&&install.install.status==='enabled'&&install.install.selectedVersion===s.version&&install.install.skillId===s.id&&install.install.dependencyLockId,'先在此项目安装并启用这个固定方法。');invocationText(d.goal);assertInvocation(d.extra<=10&&d.minutes>=1&&d.minutes<=1440&&d.maxOutputTokens>=1&&d.maxOutputTokens<=16384,'请核对制作次数、时限和文字输出上限。');\n const bindings:NonNullable<InvocationRequest['bindings']>={};for(const slot of s.inputs??[]){const val=d.values[slot.name];if(slot.required)assertInvocation(typeof val!=='string'||!!val.trim(),'请填写'+((slot as typeof slot&{label?:string}).label??slot.name));assertInvocation(['text','enum','number-with-unit','boolean'].includes(slot.type));if(slot.type==='text'||slot.type==='enum')invocationText(val,8000,!slot.required);if(slot.type==='enum')assertInvocation(slot.enum?.includes(String(val)),'请选择'+((slot as typeof slot&{label?:string}).label??slot.name));if(slot.type==='boolean')assertInvocation(typeof val==='boolean');if(slot.type==='number-with-unit')assertInvocation(typeof val==='number'&&Number.isFinite(val));bindings[slot.name]={value:val,source:'user',revision:1,locked:false,...(slot.unit?{unit:slot.unit}:{})}}\n const targets:NonNullable<InvocationRequest['targets']>={};for(const t of s.execution.targets??[]){const e=doc.entities.find(e=>e.id===d.targets[t.key]&&e.branchId===doc.project.branchId&&t.allowedObjectTypes?.includes(e.type));assertInvocation(e,'请选择方法允许的候选保存位置。');targets[t.key]={objectId:e.id,expectedRevision:e.revision}}\n const stages=s.execution.stages??[],baseSteps=stages.reduce((n,t)=>n+t.budget.maxSteps,0),baseImages=stages.reduce((n,t)=>n+t.budget.maxImages,0),stepExtra=Math.max(...stages.map(t=>t.budget.maxSteps)),imageExtra=Math.max(...stages.map(t=>t.budget.maxImages));assertInvocation(baseSteps+d.extra*stepExtra<=32&&baseImages+d.extra*imageExtra<=32,'本方法单阶段用量较高，请降低额外重做次数。');return{schemaVersion:1,invocationId:id,branchId:doc.project.branchId,skillRef:d.skillRef,methodSelection:{installId:install.install.id,expectedRevision:install.install.revision,dependencyLockId:install.install.dependencyLockId},goal:d.goal,bindings,targets,budget:{maxSteps:baseSteps+d.extra*stepExtra,maxImages:baseImages+d.extra*imageExtra,maxAudio:0,maxVideos:0,maxOutputTokens:d.maxOutputTokens,maxDurationSeconds:d.minutes*60},maxConcurrent:1}\n}\nexport function invocationStageInput(v:Invocation,t:InvocationTask,kind:InvocationInput['kind'],id:string,extra:{artifact?:InvocationArtifact;ref?:string;text?:string;revision?:number}={}):InvocationInput{\n const base={schemaVersion:1 as const,messageId:id,invocationId:v.id,stageId:t.spec.localId,taskId:t.id,generation:t.generation,runId:t.runId,expectedPlanRevision:v.plan.revision,expectedTaskRevision:t.revision};\n assertInvocation(t.state!=='accepted','已确认阶段保持不变。');if(kind==='accept'){assertInvocation(extra.artifact&&extra.ref&&t.state==='delivered');return validateInvocationInput({...base,kind,artifactId:extra.artifact.id,ref:extra.ref},v.id)}\n if(kind==='redo')return validateInvocationInput({...base,kind,text:extra.text??'',expectedObjectRevision:extra.revision},v.id);return validateInvocationInput({...base,kind},v.id)\n}"
+        }
+      ]
+    },
+    {
+      "id": "T01",
+      "root": "backend",
+      "path": ".local/backend-build-setting-image-builtin-candidate-v3/internal/data/command_receipt_test.go",
+      "sha256": "20fa07497863dcb29ece1eb440aee65f24dbfb8265474b1d92e5e29ef49341e8",
+      "bytes": 12644,
+      "claim": "Existing later Film adoption ABA regression source; not rerun",
+      "lineRanges": [
+        [
+          265,
+          285
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 265,
+          "endLine": 285,
+          "text": "func TestCompleteCommandReceiptUndoRespectsLaterFilmAdoption(t *testing.T) {\n\tf := filmPG(t)\n\told, next := f.take(t), f.take(t)\n\tentity := f.source.Shot.EntityID\n\tif _, e := f.store.Execute(f.ctx, f.actor, completeAdopt(t, f.store, f.actor, f.project, entity, old)); e != nil {\n\t\tt.Fatal(e)\n\t}\n\toriginal := completeAdopt(t, f.store, f.actor, f.project, entity, next)\n\tif _, e := f.store.Execute(f.ctx, f.actor, original); e != nil {\n\t\tt.Fatal(e)\n\t}\n\tif e := f.store.Pool.QueryRow(f.ctx, `SELECT revision FROM creative_entities WHERE id=$1`, entity).Scan(&f.source.Shot.Revision); e != nil {\n\t\tt.Fatal(e)\n\t}\n\tbeforePreview := f.snapshot(t)\n\tfilm, preview := f.step(t, \"take-select\", *f.source.Shot, domain.FilmTakeSelectInputV1{TakeID: next})\n\tif !reflect.DeepEqual(beforePreview, f.snapshot(t)) {\n\t\tt.Fatal(\"Film preview wrote business state\")\n\t}\n\tfor _, change := range preview.Plan.Changes {\n\t\tif change.ResourceType == \"take\" {"
+        }
+      ]
+    },
+    {
+      "id": "T02",
+      "root": "backend",
+      "path": ".local/backend-build-setting-image-builtin-candidate-v3/internal/data/brief_test.go",
+      "sha256": "3920881b8670f43a7053d91aca8a4be75fe2755e2428db93d1a8dd74e7de09d2",
+      "bytes": 12417,
+      "claim": "Existing Brief partial decision/CAS/protection test source; not rerun",
+      "lineRanges": [
+        [
+          27,
+          73
+        ],
+        [
+          164,
+          184
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 27,
+          "endLine": 73,
+          "text": "func TestStructuredBriefRevisionPartialDecisionAndCAS(t *testing.T) {\n\ts, p, pr := fixture(t)\n\tctx := context.Background()\n\tb, d := currentBrief(t, s, p, pr)\n\td.Goal = \"30秒横版新品短片\"\n\td.OriginalStatement = \"客户原话\"\n\td.DurationSeconds = 30\n\td.AspectRatio = \"16:9\"\n\tsaveBriefTest(t, s, p, pr, d)\n\tstale := envelope(p, pr, \"brief.updateDocument\", domain.Row{\"id\": b[\"id\"], \"document\": asRow(d), \"source\": \"旧页面\"}, nil, map[string]int64{domain.String(b, \"id\"): 1})\n\tif _, e := s.Execute(ctx, p, stale); errorCode(e) != \"revision_conflict\" {\n\t\tt.Fatalf(\"stale accepted: %v\", e)\n\t}\n\tb, d = currentBrief(t, s, p, pr)\n\td.DurationSeconds = 15\n\td.AspectRatio = \"9:16\"\n\tid := domain.ID()\n\t_, e := s.Execute(ctx, p, envelope(p, pr, \"brief.change.propose\", domain.Row{\"id\": id, \"briefId\": b[\"id\"], \"document\": asRow(d), \"source\": \"客户需求改为15秒竖版\"}, nil, map[string]int64{domain.String(b, \"id\"): int64(domain.Number(b, \"revision\"))}))\n\tif e != nil {\n\t\tt.Fatal(e)\n\t}\n\t_, unchanged := currentBrief(t, s, p, pr)\n\tif unchanged.DurationSeconds != 30 {\n\t\tt.Fatal(\"proposal changed active brief\")\n\t}\n\t_, e = s.Execute(ctx, p, envelope(p, pr, \"brief.change.decide\", domain.Row{\"id\": id, \"decisions\": domain.Row{\"durationSeconds\": \"accepted\", \"aspectRatio\": \"rejected\"}}, nil, map[string]int64{id: 1, domain.String(b, \"id\"): int64(domain.Number(b, \"revision\"))}))\n\tif e != nil {\n\t\tt.Fatal(e)\n\t}\n\t_, now := currentBrief(t, s, p, pr)\n\tif now.DurationSeconds != 15 || now.AspectRatio != \"16:9\" || now.OriginalStatement != \"客户原话\" {\n\t\tt.Fatalf(\"partial decision corrupt: %+v\", now)\n\t}\n\tcontext, e := s.BriefContext(ctx, p, pr.ID, pr.BranchID)\n\tif e != nil {\n\t\tt.Fatal(e)\n\t}\n\tif len(context[\"revisions\"].([]domain.Row)) != 3 {\n\t\tt.Fatalf(\"immutable history missing: %#v\", context[\"revisions\"])\n\t}\n\tforeign := p\n\tforeign.WorkspaceID = domain.ID()\n\tif _, e = s.BriefContext(ctx, foreign, pr.ID, pr.BranchID); errorCode(e) != \"not_found\" {\n\t\tt.Fatal(\"cross workspace read\")\n\t}\n}\nfunc TestBriefInputsScopedQuestionsFactsAndRevocation(t *testing.T) {"
+        },
+        {
+          "startLine": 164,
+          "endLine": 184,
+          "text": "func TestBriefExactFieldProtectionAndExplicitChange(t *testing.T) {\n\ts, p, pr := fixture(t)\n\tctx := context.Background()\n\tid := createEntity(t, s, p, pr)\n\t_, d := currentBrief(t, s, p, pr)\n\td.Constraints = append(d.Constraints, domain.GoalConstraint{ID: domain.ID(), Field: \"content\", Value: \"原文\", Level: \"hard\", Status: \"active\", EntityIDs: []string{id}, Source: domain.BriefSource{Kind: \"user\", Label: \"锁定原文\"}})\n\tsaveBriefTest(t, s, p, pr, d)\n\tif _, e := s.Execute(ctx, p, envelope(p, pr, \"entity.update\", domain.Row{\"id\": id, \"content\": \"非法改文\"}, []string{id}, map[string]int64{id: 1})); errorCode(e) != \"constraint_violation\" {\n\t\tt.Fatalf(\"hard field protection bypassed: %v\", e)\n\t}\n\tif _, e := s.Execute(ctx, p, envelope(p, pr, \"entity.update\", domain.Row{\"id\": id, \"title\": \"无关改名\"}, []string{id}, map[string]int64{id: 1})); e != nil {\n\t\tt.Fatal(e)\n\t}\n\t_, d = currentBrief(t, s, p, pr)\n\td.Constraints[0].Status = \"retired\"\n\tsaveBriefTest(t, s, p, pr, d)\n\tif _, e := s.Execute(ctx, p, envelope(p, pr, \"entity.update\", domain.Row{\"id\": id, \"content\": \"明确解除后修改\"}, []string{id}, map[string]int64{id: 2})); e != nil {\n\t\tt.Fatal(e)\n\t}\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "T03",
+      "root": "backend",
+      "path": ".local/backend-build-setting-image-builtin-candidate-v3/internal/harness/production_integration_test.go",
+      "sha256": "8d3cb56094371fe8a9855ea345c3a1ccce3d40c0db96f0b535871d0287d021dd",
+      "bytes": 13879,
+      "claim": "Existing correction/late output/takeover preservation tests; not rerun",
+      "lineRanges": [
+        [
+          100,
+          113
+        ],
+        [
+          192,
+          212
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 100,
+          "endLine": 113,
+          "text": "func TestProductionCorrectionCASLateOutputAndBriefFence(t *testing.T) {\n\ta, s, p, project, create := productionFixture(t)\n\tctx := context.Background()\n\tid := create(\"冻结的旧原文\")\n\tscope := Scope{WorkspaceID: p.WorkspaceID, ProjectID: project.ID, BranchID: project.BranchID, ActorID: p.UserID, ObjectIDs: []string{id}}\n\trevision := int64(1)\n\ta.Repo.LoadBrief = func(context.Context, Scope) (domain.BriefInputSnapshot, error) {\n\t\treturn domain.BriefInputSnapshot{BriefID: \"fixture-brief\", Revision: revision, Ready: true, Text: \"确认需求\", Revisions: map[string]int64{\"brief\": revision}}, nil\n\t}\n\tplan, e := a.Repo.CreateProduction(ctx, uuid.NewString(), scope, productionSpec(id))\n\tif e != nil {\n\t\tt.Fatal(e)\n\t}\n\ttick, e := a.ProductionReconcile(ctx, ProductionTickInput{PlanID: plan.ID})"
+        },
+        {
+          "startLine": 192,
+          "endLine": 212,
+          "text": "func TestProductionPostgresParallelPreservationHandoffAndCAS(t *testing.T) {\n\ta, s, p, project, create := productionFixture(t)\n\tctx := context.Background()\n\tfirst, second, third := create(\"首段真实文稿\"), create(\"\"), create(\"尾段真实文稿\")\n\tscope := Scope{WorkspaceID: p.WorkspaceID, ProjectID: project.ID, BranchID: project.BranchID, ActorID: p.UserID, ObjectIDs: []string{first, second, third}}\n\tspec := productionSpec(first, second, third)\n\tspec.Tasks[2].DependsOn = []string{\"opening\"}\n\tplan, e := a.Repo.CreateProduction(ctx, uuid.NewString(), scope, spec)\n\tif e != nil {\n\t\tt.Fatal(e)\n\t}\n\tsame, e := a.Repo.CreateProduction(ctx, plan.ID, scope, spec)\n\tif e != nil || same.RunID != plan.RunID {\n\t\tt.Fatal(\"create replay\", e)\n\t}\n\ttick, e := a.ProductionReconcile(ctx, ProductionTickInput{PlanID: plan.ID})\n\tif e != nil || len(tick.Dispatch) != 2 {\n\t\tt.Fatalf(\"parallel dispatch %+v %v\", tick, e)\n\t}\n\tvar wg sync.WaitGroup\n\terrs := make(chan error, 2)"
+        }
+      ]
+    },
+    {
+      "id": "T04",
+      "root": "backend",
+      "path": ".local/backend-build-setting-image-builtin-candidate-v3/internal/harness/skill_invocation_boundaries_test.go",
+      "sha256": "db89741f515ca026e6b606a5eaeb846bf9ae0cf58c2fe04f6fda84f7c031e11f",
+      "bytes": 9177,
+      "claim": "Existing accepted-stage, unknown and finish-replay tests; not rerun",
+      "lineRanges": [
+        [
+          37,
+          52
+        ],
+        [
+          78,
+          92
+        ],
+        [
+          187,
+          207
+        ]
+      ],
+      "excerpts": [
+        {
+          "startLine": 37,
+          "endLine": 52,
+          "text": "func TestSkillInvocationQueuedInputsCannotChangeAcceptedStage(t *testing.T) {\n\tfor _, kind := range []string{\"redo\", \"pause\", \"cancel\"} {\n\t\tt.Run(kind, func(t *testing.T) {\n\t\t\tf, in, task := invocationDelivered(t)\n\t\t\tctx := context.Background()\n\t\t\taccept := invocationAccept(t, f, in.InvocationID, \"outline\")\n\t\t\tcompeting := SkillInvocationInputV1{SchemaVersion: 1, MessageID: uuid.NewString(), InvocationID: in.InvocationID, Kind: kind, StageID: \"outline\", TaskID: task.ID, RunID: task.RunID, Generation: task.Generation, ExpectedPlanRevision: accept.ExpectedPlanRevision, ExpectedTaskRevision: task.Revision}\n\t\t\tif kind == \"redo\" {\n\t\t\t\tcompeting.Text = \"不得替换刚确认的上游\"\n\t\t\t\tcompeting.ExpectedObjectRevision = 1\n\t\t\t}\n\t\t\tif _, e := f.a.Repo.AcceptSkillInvocationInput(ctx, f.scope, competing); e != nil {\n\t\t\t\tt.Fatal(e)\n\t\t\t}\n\t\t\tif _, e := f.a.ProductionReconcile(ctx, ProductionTickInput{PlanID: in.InvocationID}); e != nil {\n\t\t\t\tt.Fatal(e)"
+        },
+        {
+          "startLine": 78,
+          "endLine": 92,
+          "text": "func TestSkillInvocationUnknownAndGenericBypassAreBlocked(t *testing.T) {\n\tf, in, task := invocationDelivered(t)\n\tctx := context.Background()\n\tif _, e := f.a.Repo.AcceptProductionInput(ctx, ProductionInput{MessageID: uuid.NewString(), PlanID: in.InvocationID, ActorID: f.p.UserID, Kind: \"accept\", TaskIDs: []string{task.ID}, ExpectedPlanRevision: 1, ExpectedTaskRevisions: map[string]int64{task.ID: task.Revision}}); e == nil {\n\t\tt.Fatal(\"generic production bypass\")\n\t}\n\tif _, e := f.a.Repo.AcceptInput(ctx, Input{MessageID: uuid.NewString(), RunID: task.RunID, Kind: \"resume\", ExpectedPlanRevision: 1}); e == nil {\n\t\tt.Fatal(\"generic run bypass\")\n\t}\n\tfor _, state := range []string{\"dispatching\", \"accepted_pending\", \"unknown_outcome\"} {\n\t\tif _, e := f.s.Pool.Exec(ctx, `UPDATE runtime_attempts SET status=$2 WHERE run_id=$1`, task.RunID, state); e != nil {\n\t\t\tt.Fatal(e)\n\t\t}\n\t\tredo := SkillInvocationInputV1{SchemaVersion: 1, MessageID: uuid.NewString(), InvocationID: in.InvocationID, Kind: \"redo\", StageID: \"outline\", TaskID: task.ID, RunID: task.RunID, Generation: 1, ExpectedPlanRevision: 1, ExpectedTaskRevision: task.Revision, Text: \"unknown不得重做\", ExpectedObjectRevision: 1}\n\t\tif _, e := f.a.Repo.AcceptSkillInvocationInput(ctx, f.scope, redo); e == nil {"
+        },
+        {
+          "startLine": 187,
+          "endLine": 207,
+          "text": "func TestSkillInvocationFinishReplayCannotUndoHumanAcceptance(t *testing.T) {\n\tf, in, first := invocationDelivered(t)\n\tctx := context.Background()\n\tinvocationAccept(t, f, in.InvocationID, \"outline\")\n\ttick, e := f.a.ProductionReconcile(ctx, ProductionTickInput{PlanID: in.InvocationID})\n\tif e != nil || len(tick.Dispatch) != 1 {\n\t\tt.Fatal(tick, e)\n\t}\n\tbefore, e := f.a.Repo.SkillInvocation(ctx, f.scope, in.InvocationID)\n\tif e != nil {\n\t\tt.Fatal(e)\n\t}\n\traw := string(marshal(before))\n\tfor i := 0; i < 2; i++ {\n\t\tif _, e = f.a.ProductionFinish(ctx, ProductionDispatch{TaskID: first.ID, RunID: first.RunID, Generation: first.Generation, Provider: true}); e != nil {\n\t\t\tt.Fatal(e)\n\t\t}\n\t\tif e = f.a.ProductionChildFailed(ctx, ProductionDispatch{TaskID: first.ID, RunID: first.RunID, Generation: first.Generation, Provider: true}); e != nil {\n\t\t\tt.Fatal(e)\n\t\t}\n\t}"
+        }
+      ]
+    }
+  ],
+  "declarationInventory": {
+    "matches": [],
+    "interpretation": "Absence is corroborated by actual Production/Input/Run/command/domain shapes and UI paths; not keyword search alone."
+  },
+  "reviewBoundary": {
+    "productCodeChanged": false,
+    "servicesTouched": false,
+    "providerRequests": 0,
+    "testsExecuted": [],
+    "browserExecuted": false
+  }
+}

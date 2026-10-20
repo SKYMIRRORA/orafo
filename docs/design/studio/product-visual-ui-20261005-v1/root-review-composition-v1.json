@@ -1,0 +1,10 @@
+{
+  "reviewedBy": "/root",
+  "status": "APPROVED_LAYOUT_WITH_IMPLEMENTATION_CONSTRAINTS",
+  "actualImageViewed": true,
+  "image": "composition-desktop-v1.png",
+  "prompt": "composition-desktop-v1.prompt.txt",
+  "tool": "built-in image_gen",
+  "observations": ["Independent original-photo rectangle clearly visible", "Background controls and product protection remain distinct", "Canvas dominates with clear layers/inspector hierarchy", "Missing image-edit capability has an explicit disabled action"],
+  "implementationConstraints": ["Use actual workspace navigation and existing editor behavior", "Selected layer and canvas selection handles must agree; mockup background selected while text has handles must be corrected", "Solid theme tokens, remove decorative gradients and glows", "Example mug and headline never become actual facts or generated output", "Enable local background editing only when real capability/source gates pass", "Source file preservation does not imply equality of scaled composite pixels"]
+}

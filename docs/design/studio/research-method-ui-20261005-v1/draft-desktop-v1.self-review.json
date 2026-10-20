@@ -1,0 +1,17 @@
+{
+  "image": {
+    "path": "draft-desktop-v1.original.png",
+    "sha256": "20ba1d97c2f565245385afb95f0ac864a8a937ef5647a5cc36c09eb27bbdc0e1"
+  },
+  "generator": "builtin image_gen",
+  "actuallyViewed": true,
+  "status": "ready-for-root",
+  "notes": [
+    "Use original text editor and supported controls; generated rich toolbar, navigation counts, synced-scroll toggle and branding are not implementation requirements.",
+    "Distinguish changed draft coverage from independently unchanged claim-review identity.",
+    "Paragraph apply uses original TextRevision exact selected source, never entire-doc replacement.",
+    "No hardcoded 500 limit, example author text/UUID/date or balance.",
+    "Separate edit versus prepared partial-change confirmation; any edit invalidates prepared plan."
+  ],
+  "rootApproval": false
+}

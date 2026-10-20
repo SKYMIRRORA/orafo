@@ -1,0 +1,17 @@
+{
+  "rootApproved": [
+    "input-desktop-v1"
+  ],
+  "pendingRoot": [
+    "input-mobile-v2",
+    "source-dialogs-v1",
+    "evidence-desktop-v1",
+    "input-review-recovery-v2"
+  ],
+  "rejected": [
+    "input-mobile-v1",
+    "input-review-recovery-v1"
+  ],
+  "frontendImplemented": false,
+  "promptPolicy": "Each prompt and unmodified generated image retained under this directory."
+}

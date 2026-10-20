@@ -1,0 +1,967 @@
+{
+  "schemaVersion": 1,
+  "readOnly": true,
+  "baseline": {
+    "frontend": {
+      "path": ".local/frontend-build-narrative-film-candidate-v14/source-manifest.json",
+      "sha256": "d6ca139f5c24a67300d08216faa925d8a25ab7761a792026bab88c2fd8a4c1ba"
+    },
+    "backend": {
+      "path": ".local/backend-build-core-context-candidate-v1/source-manifest.json",
+      "sha256": "d56288d3b0e4251a6d770506321293c7af0d1b0de70d5964ff7c8e63c30a9367",
+      "runtimeAcceptanceClaim": false
+    }
+  },
+  "sources": [
+    {
+      "id": "R01",
+      "title": "实际方法包与固定安装依赖",
+      "path": "../ORAFO-完全重构开发命令.md",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/ORAFO-完全重构开发命令.md",
+      "sha256": "72db45f35975fc2fc6149f49fd1d24c1c506accb50d7bf6d260e8440b4050d9c",
+      "bytes": 325408,
+      "anchors": [
+        {
+          "line": 1877,
+          "needle": "### 13.3 Skill 包",
+          "excerpt": "### 13.3 Skill 包\n\n```text"
+        },
+        {
+          "line": 1890,
+          "needle": "Skill 元数据包含 ID",
+          "excerpt": "Skill 元数据包含 ID、版本、说明、触发条件、用户/模型是否可调用、输入输出 schema、所需能力、权限、预算提示、支持的项目形态、模板和示例。\n\n- 分别加载元数据、正文和资源，避免一次把所有技能塞进上下文。"
+        },
+        {
+          "line": 1894,
+          "needle": "能力安装、启用、调用授权分别管理",
+          "excerpt": "- 能力安装、启用、调用授权分别管理；展示依赖缺失、版本冲突和升级影响。\n- 匹配到创作流程类 Skill 后，必须先加载其实际说明再执行。简单改标题等标准命令不被强制套入一套 Skill 流程。\n- Skill 运行可以生成计划、创建模板对象、调用 Agent 或启动工作流；不能只把文本填进 textarea。"
+        }
+      ]
+    },
+    {
+      "id": "R02",
+      "title": "故事短片六类方法与核心完成范围",
+      "path": "../ORAFO-完全重构开发命令.md",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/ORAFO-完全重构开发命令.md",
+      "sha256": "72db45f35975fc2fc6149f49fd1d24c1c506accb50d7bf6d260e8440b4050d9c",
+      "bytes": 325408,
+      "anchors": [
+        {
+          "line": 1898,
+          "needle": "### 13.4 首批可运行 Skill",
+          "excerpt": "### 13.4 首批可运行 Skill\n\n| Skill | 必需输入 | 必须包含的方法 | 实际输出与检查 |"
+        },
+        {
+          "line": 1902,
+          "needle": "| 故事短片 | Brief 与可选参考",
+          "excerpt": "| 故事短片 | Brief 与可选参考 | 结构/时长分配、角色/场景定向、试样、覆盖分镜、声音与剪辑 | 剧本、设定、镜头和成片；检查遗漏剧情、角色引用、时长与声音 |\n| 角色资产包 | 角色描述与可选身份参考 | 提炼识别特征、定向选择、转面/表情/姿态、命名与版本登记 | 角色图与设定包；视图数量不代替人物一致性检查 |\n| 商品视觉 | 商品资料、品牌约束、用途 | 核对事实、选构图与光线、保护商品、分离文案层、尺寸适配 | 可编辑视觉、多尺寸输出；包装文字和产品特征逐项检查 |"
+        },
+        {
+          "line": 1922,
+          "needle": "故事短片、角色资产包与商品视觉在核心版完整跑通",
+          "excerpt": "故事短片、角色资产包与商品视觉在核心版完整跑通，其余表列 Skill 在完整工作室版跑通。每项提供实际方法文件、参数 schema、能力依赖、模板/示例、正反例、质量检查与端到端运行证据。相邻 Skill 可以组合共享步骤，但不得只换名称和开场 Prompt。\n\n所有 Skill 复用标准领域对象与命令。依赖未就绪的条目标明缺失能力，草稿不计入完成。首批目录不是数量目标；上表覆盖的是必须能够完成的不同制作任务。"
+        },
+        {
+          "line": 1924,
+          "needle": "所有 Skill 复用标准领域对象与命令",
+          "excerpt": "所有 Skill 复用标准领域对象与命令。依赖未就绪的条目标明缺失能力，草稿不计入完成。首批目录不是数量目标；上表覆盖的是必须能够完成的不同制作任务。\n\n### 13.5 从作品提炼模板或 Skill"
+        }
+      ]
+    },
+    {
+      "id": "R03",
+      "title": "K01 模板、能力、工作流和输出贯通",
+      "path": "../ORAFO-完全重构开发命令.md",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/ORAFO-完全重构开发命令.md",
+      "sha256": "72db45f35975fc2fc6149f49fd1d24c1c506accb50d7bf6d260e8440b4050d9c",
+      "bytes": 325408,
+      "anchors": [
+        {
+          "line": 2579,
+          "needle": "| K01 | Skill 执行",
+          "excerpt": "| K01 | Skill 执行 | 模板实例化、能力校验、Agent/工作流和输出贯通 | 核心 |\n| K02 | 模板提炼 | 私人信息排除、参数化、隔离测试后发布明确版本 | 完整 |\n| K03 | 记忆管理 | 编辑/停用/删除后下一次上下文正确更新 | 核心 |"
+        }
+      ]
+    },
+    {
+      "id": "R04",
+      "title": "方法复用领域能力、局部重做与真实作品结果",
+      "path": "../docs/design/ORAFO-提示词智能体Skill记忆Harness深设计.md",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/docs/design/ORAFO-提示词智能体Skill记忆Harness深设计.md",
+      "sha256": "e77d87dd8bcd12815007be8bc2687b259630889e482538b817dc15166407f819",
+      "bytes": 108707,
+      "anchors": [
+        {
+          "line": 242,
+          "needle": "### 4.3 作者流程与退出条件",
+          "excerpt": "### 4.3 作者流程与退出条件\n\n| 步骤 | 必须提供 | 检查与退出条件 |"
+        },
+        {
+          "line": 257,
+          "needle": "### 4.4 三组状态不可混用",
+          "excerpt": "### 4.4 三组状态不可混用\n\n| 对象 | 状态 | 原因 |"
+        },
+        {
+          "line": 273,
+          "needle": "skill.invoke 解析输入并关联 ProductionTask",
+          "excerpt": "skill.invoke 解析输入并关联 ProductionTask/RevisionPackage；skill.provideInput 补槽；skill.choose 回答内容决定；skill.retryItem 仅重做指定不合格输出；skill.cancel 取消关联在途工作；skill.inspect 查询输入、方法版本、产物与检查。\n\n成功页包含实际作品入口、哪些仍是候选、已应用的内容、检查、成本、可修改参数和复用入口。只返回“Skill 已运行”不算交付。"
+        },
+        {
+          "line": 277,
+          "needle": "### 4.6 依赖、升级与适配",
+          "excerpt": "### 4.6 依赖、升级与适配\n\n启用检查 Prompt/工具/EditRecipe/Workflow 的版本与能力，不只检查文件存在。依赖解析保存 lock；升级预览指出新增输入、改变的输出、权限/预算变化和不兼容的项目类型。"
+        },
+        {
+          "line": 729,
+          "needle": "| AI09 | skill.invoke / retryItem",
+          "excerpt": "| AI09 | skill.invoke / retryItem | 局部失败仅重做选定项，Invocation 的交付状态与作品一致 |\n| AI10 | memory.retrieve / correct | 同名角色与不同故事时点不串，局部服装例外不改全局正史 |\n| AI11 | memory.disable / forget | 停用后不被新编译选用；删除传播到摘要与索引，历史标记不可重建 |"
+        }
+      ]
+    },
+    {
+      "id": "S01",
+      "title": "G01 v1 输入/阶段/能力限制",
+      "path": ".local/backend-build-core-context-candidate-v1/internal/harness/skill_invocation_compile.go",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/backend-build-core-context-candidate-v1/internal/harness/skill_invocation_compile.go",
+      "sha256": "23b5958d00a1c99261180195c8fadd4f8e43e967db1a29203aa14fddf6af6a61",
+      "bytes": 11129,
+      "anchors": [
+        {
+          "line": 16,
+          "needle": "func validateMethodExecution",
+          "excerpt": "func validateMethodExecution(skill Skill) error {\n\tx := skill.Execution\n\tif x == nil || x.SchemaVersion != 1 || x.Kind != \"production-plan\" {"
+        },
+        {
+          "line": 21,
+          "needle": "len(x.Stages) < 2",
+          "excerpt": "\tif len(x.Stages) < 2 || len(x.Stages) > 16 || len(x.Targets) < 1 || len(x.Targets) > 16 || len(x.Results) < 1 || len(x.Results) > 16 {\n\t\treturn errors.New(\"METHOD_EXECUTION_SIZE\")\n\t}"
+        },
+        {
+          "line": 48,
+          "needle": "case \"text\", \"enum\", \"number-with-unit\", \"boolean\"",
+          "excerpt": "\t\tcase \"text\", \"enum\", \"number-with-unit\", \"boolean\":\n\t\tdefault:\n\t\t\treturn errors.New(\"METHOD_INPUT_RESOLVER_UNAVAILABLE\")"
+        },
+        {
+          "line": 73,
+          "needle": "case \"provider.text\"",
+          "excerpt": "\t\tcase \"provider.text\":\n\t\t\tif s.RoleID != \"script_editor\" || s.Output != \"text_candidate\" || s.Budget.MaxImages != 0 {\n\t\t\t\treturn errors.New(\"METHOD_STAGE_OUTPUT_MISMATCH\")"
+        },
+        {
+          "line": 79,
+          "needle": "case \"provider.image\"",
+          "excerpt": "\t\tcase \"provider.image\":\n\t\t\tif s.RoleID != \"media_producer\" || s.Output != \"image_candidate\" || s.Budget.MaxImages != 1 {\n\t\t\t\treturn errors.New(\"METHOD_STAGE_OUTPUT_MISMATCH\")"
+        },
+        {
+          "line": 91,
+          "needle": "s.Budget.MaxAudio != 0",
+          "excerpt": "\t\tif s.Budget.MaxSteps != 1 || s.Budget.MaxAudio != 0 || s.Budget.MaxVideos != 0 {\n\t\t\treturn errors.New(\"METHOD_STAGE_SINGLE_OPERATION_REQUIRED\")\n\t\t}"
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "title": "旧 Production 16-task 限制",
+      "path": ".local/backend-build-core-context-candidate-v1/internal/harness/production_types.go",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/backend-build-core-context-candidate-v1/internal/harness/production_types.go",
+      "sha256": "024a96c0d6b89e0ce4441c53d5d308fb1b8b292a96d1ba59f5a1b39a91f17d4f",
+      "bytes": 9809,
+      "anchors": [
+        {
+          "line": 154,
+          "needle": "func (s *ProductionSpec) Validate",
+          "excerpt": "func (s *ProductionSpec) Validate() error {\n\tif strings.TrimSpace(s.Goal) == \"\" || len(s.Goal) > 8000 || len(s.Tasks) < 1 || len(s.Tasks) > 16 || s.MaxConcurrent < 1 || s.MaxConcurrent > 4 {\n\t\treturn errors.New(\"PLAN_INVALID: goal and 1–16 tasks, concurrency 1–4 required\")"
+        },
+        {
+          "line": 155,
+          "needle": "len(s.Tasks) > 16",
+          "excerpt": "\tif strings.TrimSpace(s.Goal) == \"\" || len(s.Goal) > 8000 || len(s.Tasks) < 1 || len(s.Tasks) > 16 || s.MaxConcurrent < 1 || s.MaxConcurrent > 4 {\n\t\treturn errors.New(\"PLAN_INVALID: goal and 1–16 tasks, concurrency 1–4 required\")\n\t}"
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "title": "已有唯一 Production workflow 与原 Creative 子工作流",
+      "path": ".local/backend-build-core-context-candidate-v1/internal/workflows/production.go",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/backend-build-core-context-candidate-v1/internal/workflows/production.go",
+      "sha256": "7697649bed8e6ba8d8fa52dc37541c2e30b2bc6e68359100015ab73e907eaf4d",
+      "bytes": 4199,
+      "anchors": [
+        {
+          "line": 14,
+          "needle": "const ProductionWorkflowName",
+          "excerpt": "const ProductionWorkflowName = \"orafo.production.v1\"\nconst ProductionTaskWorkflowName = \"orafo.production.task.v1\"\n"
+        },
+        {
+          "line": 29,
+          "needle": "func Production(ctx",
+          "excerpt": "func Production(ctx workflow.Context, in ProductionInput) error {\n\tdb := workflow.WithActivityOptions(ctx, workflow.ActivityOptions{StartToCloseTimeout: 30 * time.Second, RetryPolicy: &temporal.RetryPolicy{MaximumAttempts: 5}})\n\tfutures := map[string]workflow.ChildWorkflowFuture{}"
+        },
+        {
+          "line": 84,
+          "needle": "workflow.ExecuteChildWorkflow(child, WorkflowName",
+          "excerpt": "\t\tif e := workflow.ExecuteChildWorkflow(child, WorkflowName, CreativeInput{RunID: in.RunID}).Get(ctx, nil); e != nil {\n\t\t\treturn e\n\t\t}"
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "title": "G01 结果为单选 Asset proof；输入固定 task/run/generation",
+      "path": ".local/backend-build-core-context-candidate-v1/internal/harness/skill_invocation_types.go",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/backend-build-core-context-candidate-v1/internal/harness/skill_invocation_types.go",
+      "sha256": "33629cb1d523f16f90a7d9e51a653dc8e82cc0baae4b0b1af97bac40ea3e909a",
+      "bytes": 6715,
+      "anchors": [
+        {
+          "line": 97,
+          "needle": "type SkillInvocationResultV1",
+          "excerpt": "type SkillInvocationResultV1 struct {\n\tKey        string `json:\"key\"`\n\tStageID    string `json:\"stageId\"`"
+        },
+        {
+          "line": 109,
+          "needle": "type SkillInvocationV1",
+          "excerpt": "type SkillInvocationV1 struct {\n\tSchemaVersion int                         `json:\"schemaVersion\"`\n\tID            string                      `json:\"id\"`"
+        },
+        {
+          "line": 117,
+          "needle": "type SkillInvocationInputV1",
+          "excerpt": "type SkillInvocationInputV1 struct {\n\tSchemaVersion          int    `json:\"schemaVersion\"`\n\tMessageID              string `json:\"messageId\"`"
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "title": "G01 人工确认及未明确外部请求 guard",
+      "path": ".local/backend-build-core-context-candidate-v1/internal/harness/skill_invocation_inputs.go",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/backend-build-core-context-candidate-v1/internal/harness/skill_invocation_inputs.go",
+      "sha256": "6285f8b6c202e17e8a68153aa9ec4b62a9d80d607309b1839b938dd54b8e8d0b",
+      "bytes": 16253,
+      "anchors": [
+        {
+          "line": 13,
+          "needle": "func invocationUnresolved",
+          "excerpt": "func invocationUnresolved(ctx context.Context, q branchQuery, runID string) (bool, error) {\n\tvar unresolved bool\n\te := q.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM runtime_attempts WHERE run_id=$1 AND status IN ('dispatching','accepted_pending','unknown_outcome'))`, runID).Scan(&unresolved)"
+        },
+        {
+          "line": 49,
+          "needle": "if t.State == \"accepted\"",
+          "excerpt": "\tif t.State == \"accepted\" {\n\t\treturn invocationError(\"METHOD_STAGE_ACCEPTED_IMMUTABLE\", \"已确认的阶段保持不变；后收到的输入未应用\")\n\t}"
+        },
+        {
+          "line": 99,
+          "needle": "SELECT a.id,a.sha256,a.mime_type,a.size",
+          "excerpt": "\te = tx.QueryRow(ctx, `SELECT a.id,a.sha256,a.mime_type,a.size FROM takes t JOIN assets a ON a.id=t.asset_id WHERE t.id::text=$1 AND t.workspace_id=$2 AND t.project_id=$3 AND t.branch_id=$4 AND t.entity_id::text=$5 FOR SHARE OF t,a`, strings.TrimPrefix(ref, \"take:\"), p.Scope.WorkspaceID, p.Scope.ProjectID, p.Scope.BranchID, t.Spec.TargetObjectID).Scan(&out.AssetID, &out.SHA256, &out.MIME, &out.Size)\n\treturn out, e\n}"
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "title": "Story Brief-only 输入与不兼容 generic Method 的原 Run 验证",
+      "path": ".local/backend-build-core-context-candidate-v1/internal/harness/story_outline_types.go",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/backend-build-core-context-candidate-v1/internal/harness/story_outline_types.go",
+      "sha256": "02c6d22926300ea8ee483c0405474ef92c5ea2355bd7f8d61f07f52409a240b5",
+      "bytes": 6508,
+      "anchors": [
+        {
+          "line": 16,
+          "needle": "type CreateStoryOutlineRunRequest",
+          "excerpt": "type CreateStoryOutlineRunRequest struct {\n\tSchemaVersion int                       `json:\"schemaVersion\"`\n\tRunID         string                    `json:\"runId\"`"
+        },
+        {
+          "line": 33,
+          "needle": "ReadReferences: []string{}",
+          "excerpt": "\treturn domain.StoryOutlineInput{SchemaVersion: v.SchemaVersion, RunID: v.RunID, SessionID: v.SessionID, BranchID: v.BranchID, Idea: v.Idea, BriefID: v.BriefID, BriefRevision: v.BriefRevision, BriefDigest: v.BriefDigest, ReadReferences: []string{}, Budget: v.Budget}\n}\n"
+        },
+        {
+          "line": 109,
+          "needle": "run.Method != nil",
+          "excerpt": "\tif f.Scope != storyOutlineIdentity(run.Scope) || f.Input.RunID != run.ID || f.Input.SessionID != run.SessionID || f.Input.Idea != run.Goal || Budget(f.Input.Budget) != run.Budget || run.Modality != \"text\" || run.Mode != \"discuss\" || run.Scope.AllowGeneration || len(run.Scope.ObjectIDs) != 0 || !reflect.DeepEqual(run.Scope.AllowedTools, []string{StoryOutlineTool}) || run.PlanRevision != 1 || run.TextRevisionSelection != nil || run.FrozenPrompt != nil || run.Method != nil || run.Brief != nil || len(run.ReferenceInputs) != 0 || run.SkillRef != \"\" {\n\t\treturn &RuntimeError{\"STORY_OUTLINE_SCOPE_CONFLICT\", \"原叙事任务身份或能力已变化\"}\n\t}"
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "title": "原话创建和双 journal 移交",
+      "path": ".local/frontend-build-narrative-film-candidate-v14/studio/src/StoryStartHost.tsx",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/frontend-build-narrative-film-candidate-v14/studio/src/StoryStartHost.tsx",
+      "sha256": "104ecba6d1fdfeca4aaecf27f9e89c197245209d2fddd04be33b4db92cc8c751",
+      "bytes": 10344,
+      "anchors": [
+        {
+          "line": 25,
+          "needle": "async function enter",
+          "excerpt": " async function enter(confirmed:ProjectCreationReceipt,generate:boolean){check(original.current&&live());const s:StoryIdentity={...identity,projectId:confirmed.projectId,branchId:confirmed.project.branchId},draftJournal=createStoryStartJournal(s);let record=draftJournal.read();if(!record){record=await draftJournal.save(emptyStoryStart(s,confirmed.request.description,confirmed.request.name),null,live);}check(record.idea===confirmed.request.description,'项目对应的故事原话不一致，请保留记录核对。');\n  if(generate&&!record.run){const client=createStoryRunClient(s),existing=client.read();if(existing){check(existing.intent.request.idea===record.idea);record=await draftJournal.save({...record,revision:record.revision+1,run:{intent:existing.intent,admission:existing.admission}},record,live);}else{const context=await client.context(live,AbortSignal.timeout(20000)),runIntent=makeStoryRun(s,context,record.idea);await client.prepare(runIntent,live);record=await draftJournal.save({...record,revision:record.revision+1,run:{intent:runIntent,admission:null}},record,live);try{const admission=await client.send(runIntent,live,AbortSignal.timeout(30000));record=await draftJournal.save({...record,revision:record.revision+1,run:{intent:runIntent,admission}},record,live);}catch{/* Project and original Run identity are durable; controller shows exact recovery. */}}}\n  // Keep the original creation until the workspace link and original Run are"
+        },
+        {
+          "line": 39,
+          "needle": "async function generate",
+          "excerpt": " async function generate(){check(writable()&&!foreign&&service==='available');if(verified.current){await enter(verified.current,true);return;}check(!sub.read(),'请先核对原项目创建结果。');const payload:ProjectCreationInput={kind:'blank',name:normalizeCreationName(journal.draft.name)||'未命名故事',description:journal.draft.description};journal.setDraft(payload);const binding=journal.flush(),saved=listLocalDrafts(scope,isCreationInput).find(r=>r.record?.id===binding.id&&r.record.revision===binding.revision)?.record;check(saved&&storySame(saved.data,payload),'本机故事原话未能可靠保存，尚未创建项目。');const value=await sub.prepare(payload,binding,writable);original.current=value;setIntent(value);await sub.sendOriginal(value,writable);check(verified.current);await enter(verified.current,true);}\n async function recover(retry=false){const v=original.current;check(v&&owned(v));setNotFound(false);try{await sub.recover(v,live);}catch(e){if(e instanceof ApiError&&e.status===404&&e.data.code==='not_found'&&e.data.retryable===false&&typeof e.data.requestId==='string'){setNotFound(true);if(retry){await sub.sendOriginal(v,writable,true);}else return;}else if(!verified.current)throw e;}if(verified.current)await enter(verified.current,false);}\n const value=intent?.payload??journal.draft,copy=()=>void navigator.clipboard.writeText(JSON.stringify({draft:value,intent,receipt:verified.current},null,2)).catch(()=>setError('复制未获允许，请手动选择原话。'));"
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "title": "原 Story 受理、人工稿、只读计划与手动回执恢复",
+      "path": ".local/frontend-build-narrative-film-candidate-v14/studio/src/StoryStartController.tsx",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/frontend-build-narrative-film-candidate-v14/studio/src/StoryStartController.tsx",
+      "sha256": "8f5c4c4a836b163acdafd35f1d6cd9f6daa184b43211369374ec3525d7b4aaa9",
+      "bytes": 24506,
+      "anchors": [
+        {
+          "line": 39,
+          "needle": "async function acceptProposal",
+          "excerpt": " async function acceptProposal(proposal:StoryProposal){const next={...current.current,proposal,draft:createStoryDraft(proposal.proposal.suggestion)};adopt(next);setPhase('editor');try{await persist(next);}catch(e){setSaveState('error');setStorageError((e as Error).message);}}\n useEffect(()=>{alive.current=true;void work(async()=>{\n  let known:StoryStartRecord;try{const saved=journal.read();if(saved){stored.current=saved;adopt(saved);setSaveState('saved');}known=current.current;}catch(e){setBlocked(true);throw e;}"
+        },
+        {
+          "line": 54,
+          "needle": "async function review",
+          "excerpt": " async function review(){storyAssert(latestEditable.current&&!blocked);await save();const value=current.current;storyAssert(value.proposal&&value.draft&&!storyDraftIssues(value.draft,value.proposal.proposal.suggestion).length&&!value.submission);const source=storyProposalSource(value.proposal),request:StoryRequest={schemaVersion:1,commandId:crypto.randomUUID(),branchId:identity.branchId,proposal:{runId:source.runId,proposalId:source.proposalId},draft:structuredClone(value.draft)};const raw=await api<unknown>(`/projects/${identity.projectId}/scripts/outline-preview`,{method:'POST',body:JSON.stringify(request),signal:AbortSignal.timeout(25000)},live);storyAssert(live()&&storySame(current.current.draft,request.draft));setPreview({request,preview:validateStoryPreview(raw,identity,request,source)});setPhase('review');}\n async function confirm(){storyAssert(latestEditable.current&&preview&&current.current.proposal&&storySame(current.current.draft,preview.request.draft));await save();const intent=makeStoryIntent(storyProposalSource(current.current.proposal),preview.request,preview.preview,identity);await storeAndSend(intent);}\n async function storeAndSend(intent:StoryIntent){await queue.store(intent,live);const next={...current.current,submission:{intent,receipt:null}};adopt(next);try{await persist(next);}catch(e){setPhase('apply-unknown');throw e;}setPhase('apply-unknown');await acceptReceipt(intent,await queue.send(intent,live,AbortSignal.timeout(30000)));}"
+        },
+        {
+          "line": 58,
+          "needle": "async function recoverCommand",
+          "excerpt": " async function recoverCommand(retry=false){const intent=current.current.submission?.intent;storyAssert(intent);const receipt=await(retry?queue.retry:queue.recover)(intent,live,AbortSignal.timeout(30000));await acceptReceipt(intent,receipt);}\n async function prepareUndo(){const row=current.current.submission;storyAssert(row?.receipt?.state==='accepted'&&row.intent.command.type==='script.outline.apply'&&!row.receipt.undoneBy);await save();const commandId=crypto.randomUUID(),raw=await api<unknown>(`/projects/${identity.projectId}/scripts/outline-undo-preview`,{method:'POST',body:JSON.stringify({schemaVersion:1,commandId,branchId:identity.branchId,originalCommandId:row.intent.command.commandId}),signal:AbortSignal.timeout(25000)},live);storyAssert(live());setUndoPreview(validateStoryUndo(raw,row.intent,row.receipt,commandId));setPhase('undo-review');}\n async function confirmUndo(){const row=current.current.submission;storyAssert(row?.receipt?.state==='accepted'&&undoPreview);const intent=makeStoryUndo(row.intent,row.receipt,undoPreview),next={...current.current,history:[...current.current.history,{intent:row.intent,receipt:row.receipt}],submission:null};adopt(next);await persist(next);await storeAndSend(intent);}"
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "title": "既有人工故事编辑器",
+      "path": ".local/frontend-build-narrative-film-candidate-v14/studio/src/StoryStartEditor.tsx",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/frontend-build-narrative-film-candidate-v14/studio/src/StoryStartEditor.tsx",
+      "sha256": "efa47a5c8543d9fa88b591e1c136a750e679755e8ae53dbfe4323115c073d2b9",
+      "bytes": 10444,
+      "anchors": [
+        {
+          "line": 11,
+          "needle": "export function StoryStartEditor",
+          "excerpt": "export function StoryStartEditor({idea,original,draft,editable,busy,saveState,saveError,serverIssues=[],onDraft,onReview,onSave,onClose,onCopy}:Props){\n const stageTitle=useStoryStageFocus('editor');\n const [tab,setTab]=useState<'idea'|'story'|'scenes'>('scenes'),[showIssues,setShowIssues]=useState(false),[notice,setNotice]=useState(''),refs=useRef(new Map<string,HTMLInputElement|HTMLTextAreaElement>());"
+        }
+      ]
+    },
+    {
+      "id": "S06",
+      "title": "结构化故事提案、原身份与 1–36 镜限制",
+      "path": ".local/backend-build-core-context-candidate-v1/internal/domain/story_outline.go",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/backend-build-core-context-candidate-v1/internal/domain/story_outline.go",
+      "sha256": "9b7bd762a254433a7a6be01d51769db69889c0c68067aea7f85f4df937057907",
+      "bytes": 19494,
+      "anchors": [
+        {
+          "line": 34,
+          "needle": "type StoryOutlineSuggestion",
+          "excerpt": "type StoryOutlineSuggestion struct {\n\tSchemaVersion int                 `json:\"schemaVersion\"`\n\tTitle         string              `json:\"title\"`"
+        },
+        {
+          "line": 74,
+          "needle": "type StoryOutlineDraft",
+          "excerpt": "type StoryOutlineDraft struct {\n\tRevision          int64                  `json:\"revision\"`\n\tSuggestion        StoryOutlineSuggestion `json:\"suggestion\"`"
+        },
+        {
+          "line": 177,
+          "needle": "len(v.Scenes) < 1",
+          "excerpt": "\tif len(v.Scenes) < 1 || len(v.Scenes) > 12 {\n\t\treturn storyError(\"scenes\", \"本批须为 1 至 12 个场次\")\n\t}"
+        },
+        {
+          "line": 180,
+          "needle": "len(v.Shots) < 1",
+          "excerpt": "\tif len(v.Shots) < 1 || len(v.Shots) > 36 {\n\t\treturn storyError(\"shots\", \"本批须为 1 至 36 个镜头建议\")\n\t}"
+        },
+        {
+          "line": 276,
+          "needle": "Editing changes words and order",
+          "excerpt": "\t// Editing changes words and order, not original local-key/source identities.\n\toriginalScenes := map[string]StoryOutlineScene{}\n\tfor _, s := range proposal.Suggestion.Scenes {"
+        },
+        {
+          "line": 378,
+          "needle": "\"shotNumber\": n + 1",
+          "excerpt": "\t\taddEntity(StoryOutlineEntity{entityID, \"shot\", s.Title, s.Description, Row{\"durationSeconds\": s.DurationSeconds, \"shotNumber\": n + 1}}, 460+float64(n%3)*360, 80+float64(n/3)*400)\n\t}\n\tif identityConflict {"
+        }
+      ]
+    },
+    {
+      "id": "S07",
+      "title": "原 outline 只读预览及完整命令回执路由",
+      "path": ".local/backend-build-core-context-candidate-v1/internal/httpapi/story_outline.go",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/backend-build-core-context-candidate-v1/internal/httpapi/story_outline.go",
+      "sha256": "e170398ca6a02e5e5af7cb68bbd155724c33d7e8de61ef4c3a52a81ce8ce7292",
+      "bytes": 2011,
+      "anchors": [
+        {
+          "line": 15,
+          "needle": "r.Post(\"/projects/{projectID}/scripts/outline-preview\"",
+          "excerpt": "\tr.Post(\"/projects/{projectID}/scripts/outline-preview\", func(w http.ResponseWriter, r *http.Request) {\n\t\tp, _ := Principal(r)\n\t\tvar in domain.StoryOutlineRequest"
+        },
+        {
+          "line": 34,
+          "needle": "r.Post(\"/projects/{projectID}/scripts/outline-undo-preview\"",
+          "excerpt": "\tr.Post(\"/projects/{projectID}/scripts/outline-undo-preview\", func(w http.ResponseWriter, r *http.Request) {\n\t\tp, _ := Principal(r)\n\t\tvar in domain.StoryOutlineUndoRequest"
+        },
+        {
+          "line": 53,
+          "needle": "r.Get(\"/projects/{projectID}/scripts/outline-commands/{commandID}\"",
+          "excerpt": "\tr.Get(\"/projects/{projectID}/scripts/outline-commands/{commandID}\", func(w http.ResponseWriter, r *http.Request) {\n\t\tp, _ := Principal(r)\n\t\tq, e := renderQuery(r, false)"
+        }
+      ]
+    },
+    {
+      "id": "S08",
+      "title": "原 Film 五类专用 Run 与 Method 排他校验",
+      "path": ".local/backend-build-core-context-candidate-v1/internal/harness/film_types.go",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/backend-build-core-context-candidate-v1/internal/harness/film_types.go",
+      "sha256": "fe4368d8851f7d6044c56f5c104f8d8a8b5bec63efacf9904346f33811c2f945",
+      "bytes": 10453,
+      "anchors": [
+        {
+          "line": 16,
+          "needle": "type FilmGenerationV1",
+          "excerpt": "type FilmGenerationV1 struct {\n\tKind                string                        `json:\"kind\"`\n\tTarget              *domain.FilmEntityRefV1       `json:\"target,omitempty\"`"
+        },
+        {
+          "line": 89,
+          "needle": "type CreateFilmRunRequest",
+          "excerpt": "type CreateFilmRunRequest struct {\n\tSchemaVersion int                          `json:\"schemaVersion\"`\n\tRunID         string                       `json:\"runId\"`"
+        },
+        {
+          "line": 230,
+          "needle": "run.Method != nil",
+          "excerpt": "\tif f.Kind != \"harness-film-selection\" || f.SchemaVersion != 1 || f.Digest == \"\" || textRevisionHash(copy) != f.Digest || f.Scope != filmIdentity(run.Scope) || f.Request.RunID != run.ID || f.Request.SessionID != run.SessionID || f.Request.BranchID != run.Scope.BranchID || f.Request.Budget != run.Budget || run.Modality != filmModality(f.Request.Generation.Kind) || run.Mode != \"delegate\" || !run.Scope.AllowGeneration || len(run.Scope.ObjectIDs) != 1 || len(run.Scope.AllowedTools) != 0 || run.PlanRevision != 1 || run.Brief != nil || run.FrozenPrompt != nil || run.Method != nil || run.ImageEdit != nil || run.Experiment != nil || run.StoryOutlineSelection != nil || run.TextRevisionSelection != nil || run.SkillRef != \"\" || f.ExecutionDigest != filmExecutionDigest(run) {\n\t\treturn &RuntimeError{\"FILM_UNAVAILABLE\", \"原制作的完整冻结身份不一致\"}\n\t}"
+        }
+      ]
+    },
+    {
+      "id": "S09",
+      "title": "明确 script/shot/usage 来源和声音/参考实际 pin",
+      "path": ".local/backend-build-core-context-candidate-v1/internal/domain/film_source.go",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/backend-build-core-context-candidate-v1/internal/domain/film_source.go",
+      "sha256": "c02f6ee14bded6f5b880aec579515a9557d3aa879748df05e3549edf57804b45",
+      "bytes": 4772,
+      "anchors": [
+        {
+          "line": 17,
+          "needle": "type FilmSourceSelectionV1",
+          "excerpt": "type FilmSourceSelectionV1 struct {\n\tSchemaVersion          int              `json:\"schemaVersion\"`\n\tScriptDocumentID       string           `json:\"scriptDocumentId\"`"
+        },
+        {
+          "line": 21,
+          "needle": "OriginOutlineCommandID",
+          "excerpt": "\tOriginOutlineCommandID string           `json:\"originOutlineCommandId\"`\n\tShot                   *FilmEntityRefV1 `json:\"shot\"`\n\tUsage                  *FilmUsageRefV1  `json:\"usage\"`"
+        },
+        {
+          "line": 25,
+          "needle": "type FilmSpeechSelectionV1",
+          "excerpt": "type FilmSpeechSelectionV1 struct {\n\tDocumentID      string `json:\"documentId\"`\n\tRevision        int64  `json:\"revision\"`"
+        },
+        {
+          "line": 50,
+          "needle": "type FrozenFilmImageV1",
+          "excerpt": "type FrozenFilmImageV1 struct {\n\tBindingID            string `json:\"bindingId\"`\n\tBindingRevision      int64  `json:\"bindingRevision\"`"
+        }
+      ]
+    },
+    {
+      "id": "S09",
+      "title": "当前 Film 必须真实 outline origin；手工稿 resolver 尚缺",
+      "path": ".local/backend-build-core-context-candidate-v1/internal/data/film_source.go",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/backend-build-core-context-candidate-v1/internal/data/film_source.go",
+      "sha256": "199b58113458cdb2092b164323662448ed2b6f6fccdfe85af3f28a1490924d12",
+      "bytes": 19226,
+      "anchors": [
+        {
+          "line": 42,
+          "needle": "func ResolveFilmSourceTx",
+          "excerpt": "func ResolveFilmSourceTx(ctx context.Context, tx pgx.Tx, p Principal, project, branch string, s domain.FilmSourceSelectionV1, deps domain.FilmSourceDependenciesV1) (domain.FrozenFilmSourceV1, error) {\n\tout := domain.FrozenFilmSourceV1{SchemaVersion: 1, Identity: domain.FilmIdentityV1{WorkspaceID: p.WorkspaceID, ProjectID: project, BranchID: branch}, Selection: s, Dependencies: deps, Blocks: []domain.ScriptBlock{}, Requirements: []domain.ScriptRequirement{}, Links: []domain.ScriptLink{}}\n\tfor _, id := range []string{p.WorkspaceID, p.UserID, project, branch, s.ScriptDocumentID, s.OriginOutlineCommandID} {"
+        },
+        {
+          "line": 44,
+          "needle": "s.OriginOutlineCommandID",
+          "excerpt": "\tfor _, id := range []string{p.WorkspaceID, p.UserID, project, branch, s.ScriptDocumentID, s.OriginOutlineCommandID} {\n\t\tif !domain.ValidProjectRecipeID(id) {\n\t\t\treturn out, filmInvalid(\"制作来源身份必须为规范 UUID\")"
+        },
+        {
+          "line": 70,
+          "needle": "type='script.outline.apply'",
+          "excerpt": "\te = tx.QueryRow(ctx, `SELECT payload,undone_by::text FROM commands WHERE id=$1 AND workspace_id=$2 AND project_id=$3 AND branch_id=$4 AND type='script.outline.apply'`, s.OriginOutlineCommandID, p.WorkspaceID, project, branch).Scan(&raw, &undone)\n\tif e != nil {\n\t\treturn out, e"
+        },
+        {
+          "line": 75,
+          "needle": "origin.Plan.ScriptDocumentID",
+          "excerpt": "\tif json.Unmarshal(raw, &origin) != nil || origin.Plan.ScriptDocumentID != s.ScriptDocumentID || origin.Plan.ScriptEntityID != out.ScriptEntityID || undone != nil {\n\t\treturn out, filmChanged(\"剧本与原起稿命令不匹配或已撤销\")\n\t}"
+        }
+      ]
+    },
+    {
+      "id": "S10",
+      "title": "Data 明确排序的镜头、声音、使用与技术 readiness",
+      "path": ".local/backend-build-core-context-candidate-v1/internal/domain/film_context.go",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/backend-build-core-context-candidate-v1/internal/domain/film_context.go",
+      "sha256": "44b9a711b78ce5e43a37fc3acfabe394b7337bb0100d024d5daeb50086935bbb",
+      "bytes": 4053,
+      "anchors": [
+        {
+          "line": 88,
+          "needle": "type FilmContextV1",
+          "excerpt": "type FilmContextV1 struct {\n\tSchemaVersion int                      `json:\"schemaVersion\"`\n\tIdentity      FilmIdentityV1           `json:\"identity\"`"
+        },
+        {
+          "line": 92,
+          "needle": "OrderedShots",
+          "excerpt": "\tOrderedShots  []FilmShotContextV1      `json:\"orderedShots\"`\n\tAuxiliary     []FilmAuxiliaryContextV1 `json:\"auxiliary\"`\n\tVoice         []FilmVoiceContextV1     `json:\"voice\"`"
+        },
+        {
+          "line": 79,
+          "needle": "type FilmReadinessV1",
+          "excerpt": "type FilmReadinessV1 struct {\n\tCanDeliver bool                  `json:\"canDeliver\"`\n\tItems      []FilmReadinessItemV1 `json:\"items\"`"
+        }
+      ]
+    },
+    {
+      "id": "S10",
+      "title": "现有 Film readiness 是有限技术检查",
+      "path": ".local/backend-build-core-context-candidate-v1/internal/data/film_context.go",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/backend-build-core-context-candidate-v1/internal/data/film_context.go",
+      "sha256": "96c05e8b3f2090f0aa91d8825230c3db30a600571c07a44b9729ac86af1c1b09",
+      "bytes": 18935,
+      "anchors": [
+        {
+          "line": 16,
+          "needle": "func (s *Store) FilmContext",
+          "excerpt": "func (s *Store) FilmContext(ctx context.Context, p Principal, project, branch, script string) (domain.FilmContextV1, error) {\n\tout := domain.FilmContextV1{SchemaVersion: 1, Identity: domain.FilmIdentityV1{WorkspaceID: p.WorkspaceID, ProjectID: project, BranchID: branch}, OrderedShots: []domain.FilmShotContextV1{}, Auxiliary: []domain.FilmAuxiliaryContextV1{}, Voice: []domain.FilmVoiceContextV1{}, Usages: []domain.FilmUsageContextV1{}, Runs: []domain.FilmRunContextV1{}, Deliveries: []domain.FilmDeliveryContextV1{}, Readiness: domain.FilmReadinessV1{Items: []domain.FilmReadinessItemV1{}, Meaning: \"当前依赖与人工确认齐备仅代表可发起固定交付，不代表叙事或声音质量满意\"}, RenderHint: domain.FilmRenderHintV1{RenderVersion: 2, PreviewKind: \"program\"}}\n\tfor _, id := range []string{project, branch, script} {"
+        },
+        {
+          "line": 409,
+          "needle": "\"pending_transcription\"",
+          "excerpt": "\t\t\tissue(\"pending_transcription\", entity, \"\", \"当前声音还有未完成的转录任务\")\n\t\t}\n\t}"
+        },
+        {
+          "line": 433,
+          "needle": "out.Readiness.CanDeliver =",
+          "excerpt": "\tout.Readiness.CanDeliver = len(out.Readiness.Items) == 0\n\tif e = s.CheckProject(ctx, p, project); e != nil {\n\t\treturn out, e"
+        }
+      ]
+    },
+    {
+      "id": "S11",
+      "title": "原严格单步 Film 操作/完整变更回执",
+      "path": ".local/backend-build-core-context-candidate-v1/internal/domain/film_step.go",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/backend-build-core-context-candidate-v1/internal/domain/film_step.go",
+      "sha256": "59e1cebaa38af5e7702e7ab89ca0c8f46e4d2451231c5b6412ecd815657bc04b",
+      "bytes": 16242,
+      "anchors": [
+        {
+          "line": 86,
+          "needle": "type FilmUsageReplaceInputV1",
+          "excerpt": "type FilmUsageReplaceInputV1 struct {\n\tUsageID   string          `json:\"usageId\"`\n\tOldTakeID string          `json:\"oldTakeId\"`"
+        },
+        {
+          "line": 92,
+          "needle": "type FilmCoverageConfirmInputV1",
+          "excerpt": "type FilmCoverageConfirmInputV1 struct {\n\tLinkID string `json:\"linkId\"`\n\tTakeID string `json:\"takeId\"`"
+        },
+        {
+          "line": 108,
+          "needle": "type FilmTranscriptCorrectInputV1",
+          "excerpt": "type FilmTranscriptCorrectInputV1 struct {\n\tTranscriptID          string                   `json:\"transcriptId\"`\n\tPatches               []TranscriptSegmentPatch `json:\"patches,omitempty\"`"
+        },
+        {
+          "line": 196,
+          "needle": "type FilmStepAcceptedReceiptV1",
+          "excerpt": "type FilmStepAcceptedReceiptV1 struct {\n\tKind          string  `json:\"kind\"`\n\tSchemaVersion int     `json:\"schemaVersion\"`"
+        },
+        {
+          "line": 449,
+          "needle": "func FilmOperationKinds",
+          "excerpt": "func FilmOperationKinds() []string {\n\treturn strings.Split(\"auxiliary-create reference-bind reference-confirm take-select speech-initialize speech-voice-create speech-save speech-reading-confirm speech-adopt usage-upsert usage-replace coverage-confirm transcript-start transcript-correct transcript-apply-captions caption-upsert usage-replacement-undo\", \" \")\n}"
+        }
+      ]
+    },
+    {
+      "id": "S11",
+      "title": "既有 Film source/step/read route",
+      "path": ".local/backend-build-core-context-candidate-v1/internal/httpapi/film.go",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/backend-build-core-context-candidate-v1/internal/httpapi/film.go",
+      "sha256": "e61059febb11a0a2050793b128c013a205a499f8d2ecb382eec89708fcc0c7ca",
+      "bytes": 1768,
+      "anchors": [
+        {
+          "line": 9,
+          "needle": "func (s *Server) registerFilm",
+          "excerpt": "func (s *Server) registerFilm(r chi.Router) {\n\tr.Post(\"/projects/{projectID}/film/step-preview\", func(w http.ResponseWriter, r *http.Request) {\n\t\tp, _ := Principal(r)"
+        },
+        {
+          "line": 48,
+          "needle": "r.Get(\"/projects/{projectID}/scripts/{scriptID}/film-context\"",
+          "excerpt": "\tr.Get(\"/projects/{projectID}/scripts/{scriptID}/film-context\", func(w http.ResponseWriter, r *http.Request) {\n\t\tp, _ := Principal(r)\n\t\tq, e := renderQuery(r, false)"
+        }
+      ]
+    },
+    {
+      "id": "S12",
+      "title": "原脚本编辑、覆盖确认、shot 创建与历史版本",
+      "path": ".local/backend-build-core-context-candidate-v1/internal/data/script.go",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/backend-build-core-context-candidate-v1/internal/data/script.go",
+      "sha256": "e0b570215137e53c9ab532e8be931c3547fbe2e64c04a68ccaf8c7c6262673f0",
+      "bytes": 17799,
+      "anchors": [
+        {
+          "line": 108,
+          "needle": "func (x *commandTx) saveScript()",
+          "excerpt": "func (x *commandTx) saveScript() error {\n\tr, e := payload(x.c, \"id\", \"blocks\", \"scenes\")\n\tif e != nil {"
+        },
+        {
+          "line": 314,
+          "needle": "func (x *commandTx) confirmScriptCoverage",
+          "excerpt": "func (x *commandTx) confirmScriptCoverage() error {\n\tr, e := payload(x.c, \"id\", \"linkId\", \"reason\", \"takeId\")\n\tif e != nil {"
+        },
+        {
+          "line": 405,
+          "needle": "func (x *commandTx) applyScriptShot",
+          "excerpt": "func (x *commandTx) applyScriptShot() error {\n\tr, e := payload(x.c, \"id\", \"proposalId\", \"confirmed\")\n\tif e != nil {"
+        },
+        {
+          "line": 509,
+          "needle": "func (s *Store) ScriptRevision",
+          "excerpt": "func (s *Store) ScriptRevision(ctx context.Context, p Principal, project, branch, id string, revision int64) (domain.Row, error) {\n\tif e := s.CheckProject(ctx, p, project); e != nil {\n\t\treturn nil, e"
+        }
+      ]
+    },
+    {
+      "id": "S12",
+      "title": "真实 Script 编辑器写入与 Film 入口",
+      "path": ".local/frontend-build-narrative-film-candidate-v14/studio/src/ScriptStudio.tsx",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/frontend-build-narrative-film-candidate-v14/studio/src/ScriptStudio.tsx",
+      "sha256": "eb137038f4ccaf47314c2a25dab8a99fe03717322b8b0d3ea4dc6f21b4bb531c",
+      "bytes": 31335,
+      "anchors": [
+        {
+          "line": 61,
+          "needle": "const save=()=>run",
+          "excerpt": " const save=()=>run(async()=>{if(draft.base)await submit('script.save',{id:draft.base.id,blocks:draft.document.blocks,scenes:draft.document.scenes},{[entity.id]:draft.entityRevision});else await submit('script.initialize',{id:crypto.randomUUID(),entityId:entity.id,blocks:draft.document.blocks,scenes:draft.document.scenes},{[entity.id]:draft.entityRevision})});\n const stateFor=(r:ScriptRequirement)=>states.find(s=>s.requirementId===r.id);\n const status=(r:ScriptRequirement)=>{const s=stateFor(r);return r.disposition!=='active'?(r.disposition==='retired'?'已退役':'有意省略'):s?.review==='confirmed'?'人工确认':s?.review==='needs_review'?'待复核':s?.brokenLinks?'关联断开':s?.planning==='linked'?'已规划':'未规划'};"
+        },
+        {
+          "line": 67,
+          "needle": "继续制作短片",
+          "excerpt": "  <div className=\"script-topbar\"><div><div className=\"script-eyebrow\">剧本工作台</div><h1>{entity.title}</h1></div><div className=\"script-tabs\" role=\"tablist\"><button role=\"tab\" aria-selected={tab==='script'} onClick={()=>setTab('script')}>分块编辑</button><button role=\"tab\" aria-selected={tab==='coverage'} onClick={()=>setTab('coverage')}>镜头覆盖 <span>{activeRequirements.length}</span></button></div><Group gap=\"xs\"><Badge variant=\"light\" data-script-status={dirty?'draft':'saved'} color={dirty?'orange':'gray'}>{dirty?'本机草稿':`已保存 · 修订 ${live?.revision||1}`}</Badge>{onFilm&&live&&<Button size=\"xs\" variant=\"light\" disabled={dirty||busy||!!operation||!online} onClick={()=>onFilm(live.id)}>继续制作短片</Button>}<Button variant=\"default\" size=\"xs\" disabled={busy||!!operation} onClick={()=>setFileTab('import')}>文稿文件</Button><Button variant=\"subtle\" size=\"xs\" disabled={busy} onClick={()=>setFileTab('export')}>导出</Button></Group></div>\n  {!writable&&<Alert color=\"gray\">当前为只读访问，可以查看原文、历史和覆盖证据。</Alert>}\n  {!online&&<Alert color=\"yellow\">当前离线。草稿仅存本机；联网后先核对原基线。</Alert>}"
+        }
+      ]
+    },
+    {
+      "id": "S12",
+      "title": "Film 局部使用替换与原单步预览",
+      "path": ".local/frontend-build-narrative-film-candidate-v14/studio/src/FilmStudio.tsx",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/frontend-build-narrative-film-candidate-v14/studio/src/FilmStudio.tsx",
+      "sha256": "3aa3c1dd4c0eb106afbcc9d904d277b92600f4ed4fbe893bc70bab47e488ed72",
+      "bytes": 57762,
+      "anchors": [
+        {
+          "line": 96,
+          "needle": "async function previewReplacement",
+          "excerpt": " async function previewReplacement(){check(context);const usage=context.usages.find(u=>u.usageId===redoId);check(usage?.takeId);const newId=draft.inspected[usage.entityId],c=takeFor(usage.entityId,newId);check(c&&newId!==usage.takeId&&c.durationMs>=usage.durationTick,'请选一份时长足够的新候选。');const {target,source}=targetSource(usage.entityId,usage.usageId);await prepareStep({kind:'usage-replace',target,input:{usageId:usage.usageId,oldTakeId:usage.takeId,newTakeId:newId,sourceMap:{oldStartTick:usage.sourceInTick,oldEndTick:usage.sourceInTick+usage.durationTick,newStartTick:0,newEndTick:usage.durationTick,evidence:'作者已并排审看，明确仅替换此处，使用新候选开头等长范围。'}}},source)}\n const voice=context?.voice[0],speechDoc=speech?.speechDocument,voiceDraft=draft.voice?.documentId===speechDoc?.id?draft.voice:null,voiceDirty=!!voiceDraft&&(!speechDoc||!same(voiceDraft.lines,editableLines(speechDoc))),voiceLines=voiceDraft?.lines??(speechDoc?editableLines(speechDoc):[]),activeLine=voiceLines.find(l=>l.id===draft.activeLine)??voiceLines[0];\n function editLines(lines:NonNullable<FilmDraft['voice']>['lines']){check(speechDoc);edit({voice:{documentId:speechDoc.id,baseRevision:voiceDraft?.baseRevision??speechDoc.revision,lines}})}"
+        }
+      ]
+    },
+    {
+      "id": "S13",
+      "title": "前端真实旁白字幕反向完整性检查，不能替代新服务端方法检查",
+      "path": ".local/frontend-build-narrative-film-candidate-v14/studio/src/filmDeliveryCaptions.ts",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/frontend-build-narrative-film-candidate-v14/studio/src/filmDeliveryCaptions.ts",
+      "sha256": "38f6aff1cf5a667e4da8f175577037254319c0ef8a952855057e75a0058685db",
+      "bytes": 7838,
+      "anchors": [
+        {
+          "line": 34,
+          "needle": "function voiceIssue",
+          "excerpt": "function voiceIssue(doc:ProjectSnapshot,clip:Clip):string{\n try{\n  const take=doc.takes.find(t=>t.id===clip.takeId&&t.entityId===clip.entityId),asset=doc.assets.find(a=>a.id===take?.assetId),window=usageWindow(clip);"
+        },
+        {
+          "line": 39,
+          "needle": "if(!captions.length)",
+          "excerpt": "  if(!captions.length)return '当前声音使用尚无对应字幕，请先逐句核对转录并应用到这个位置。';\n  if(ids.size!==1)return '这个声音位置的字幕来源不唯一，请核对并明确替换为同一份当前转录。';\n  const transcript=doc.transcripts?.find(t=>ids.has(t.id));"
+        },
+        {
+          "line": 46,
+          "needle": "segment.alignment!=='human_checked'",
+          "excerpt": "  if(expected.some(({segment})=>segment.alignment!=='human_checked'))return '当前声音仍有句段没有完成文字与时间的人工核对，请回到字幕逐句确认。';\n  if(captions.some(c=>{const source=expected.find(({segment})=>segment.id===c.sourceAnchor?.segmentId);return source&&c.text!==source.segment.text}))return '字幕文字与已核对的转录不同，请在字幕页先校正逐句文字，再重新应用。';\n  if(expected.some(({segment,range})=>captions.filter(c=>matches(c,segment,transcript,clip,range)).length!==1)||captions.some(c=>!expected.some(({segment,range})=>matches(c,segment,transcript,clip,range))))return '当前声音的字幕缺段、已过期或映射不同，请核对全部句段并重新应用。';"
+        },
+        {
+          "line": 53,
+          "needle": "export function filmDeliveryCaptionGate",
+          "excerpt": "export function filmDeliveryCaptionGate(doc:ProjectSnapshot,context:FilmContext):{required:boolean;ready:boolean;reviewRequired:boolean;checks:FilmDeliveryCheck[]}{\n const document=initialBrief(doc),required=document.deliverables.some(r=>r.required&&(r.role==='subtitles'||deliveryRequirementKind(r)==='subtitles'));\n if(!required)return{required:false,ready:true,reviewRequired:doc.captions.length>0,checks:[{id:'caption-requirement',label:'字幕交付要求',state:'pass',detail:'当前简报未将字幕列为必需；如画面中已有字幕，仍须完成作者审看。'}]};"
+        }
+      ]
+    },
+    {
+      "id": "S14",
+      "title": "真实特征选择最低适用 render；每版固定原 digest",
+      "path": ".local/frontend-build-narrative-film-candidate-v14/studio/src/filmRenderPlan.ts",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/frontend-build-narrative-film-candidate-v14/studio/src/filmRenderPlan.ts",
+      "sha256": "e7e4e57f310f73c40e865e9f9f239bbc74874cfb3f37781bc9f240c53082bb5f",
+      "bytes": 5842,
+      "anchors": [
+        {
+          "line": 15,
+          "needle": "export function selectFilmRenderProtocol",
+          "excerpt": "export function selectFilmRenderProtocol(clips: readonly Features[]): ProgramPreviewProtocol {\n  if (clips.some(c => c.pictureMotion != null)) return programPreviewV5Protocol;\n  if (clips.some(c => c.audioFades != null)) return programPreviewV4Protocol;"
+        },
+        {
+          "line": 59,
+          "needle": "export function filmExportRequestFromPlan",
+          "excerpt": "export function filmExportRequestFromPlan(\n  response: ProgramPlanResponse, scope: ProgramScope, id: string, origin: string,\n): FilmExportRequest {"
+        },
+        {
+          "line": 67,
+          "needle": "expectedPlanDigest: plan.planDigest",
+          "excerpt": "    expectedPlanDigest: plan.planDigest,\n  };\n}"
+        }
+      ]
+    },
+    {
+      "id": "S14",
+      "title": "导出保存原请求、GET 恢复与明确同 ID 重试",
+      "path": ".local/frontend-build-narrative-film-candidate-v14/studio/src/filmExportClient.ts",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/frontend-build-narrative-film-candidate-v14/studio/src/filmExportClient.ts",
+      "sha256": "878140ad390aa565d3402b4976c0a2c18d490b9cebd5ae6600a3b4057465c3c7",
+      "bytes": 17211,
+      "anchors": [
+        {
+          "line": 107,
+          "needle": "export function createFilmExportClient",
+          "excerpt": "export function createFilmExportClient(configuration: Configuration, dependencies?: Dependencies) {\n  const scope = structuredClone(configuration.scope), key = filmExportIntentKey(scope), origin = configuration.origin;\n  const request = configuration.request ?? api, now = dependencies?.now ?? Date.now;"
+        },
+        {
+          "line": 181,
+          "needle": "async function get(i: FilmExportIntent)",
+          "excerpt": "  async function get(i: FilmExportIntent): Promise<FilmExportResult> {\n    guard();\n    try {"
+        },
+        {
+          "line": 194,
+          "needle": "async function post(i: FilmExportIntent)",
+          "excerpt": "  async function post(i: FilmExportIntent): Promise<FilmExportResult> {\n    if (i.outcome) return get(i);\n    const pending: FilmExportIntent = { ...i, state: 'uncertain' };"
+        }
+      ]
+    },
+    {
+      "id": "S15",
+      "title": "真实 fixed-delivery 路由与命令proof",
+      "path": ".local/backend-build-core-context-candidate-v1/internal/httpapi/delivery.go",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/backend-build-core-context-candidate-v1/internal/httpapi/delivery.go",
+      "sha256": "2bded67ae5527a062595e45d28ad4dc3569a723bd3009095cf691deff6a0c8f1",
+      "bytes": 12102,
+      "anchors": [
+        {
+          "line": 25,
+          "needle": "r.Get(\"/projects/{projectID}/delivery/commands/{commandID}\"",
+          "excerpt": "\tr.Get(\"/projects/{projectID}/delivery/commands/{commandID}\", func(w http.ResponseWriter, r *http.Request) {\n\t\tw.Header().Set(\"Cache-Control\", \"private, no-store\")\n\t\tp, _ := Principal(r)"
+        },
+        {
+          "line": 37,
+          "needle": "r.Post(\"/projects/{projectID}/delivery/freeze\"",
+          "excerpt": "\tr.Post(\"/projects/{projectID}/delivery/freeze\", s.freezeDelivery)\n\tr.Post(\"/projects/{projectID}/delivery/seal\", s.sealDelivery)\n\tr.Get(\"/projects/{projectID}/delivery/{deliveryID}\", s.fixedDelivery)"
+        },
+        {
+          "line": 38,
+          "needle": "r.Post(\"/projects/{projectID}/delivery/seal\"",
+          "excerpt": "\tr.Post(\"/projects/{projectID}/delivery/seal\", s.sealDelivery)\n\tr.Get(\"/projects/{projectID}/delivery/{deliveryID}\", s.fixedDelivery)\n\tr.Get(\"/projects/{projectID}/delivery/{deliveryID}/download\", s.downloadDelivery)"
+        }
+      ]
+    },
+    {
+      "id": "S15",
+      "title": "交付 canonicalRequest 和固定审核清单",
+      "path": ".local/backend-build-core-context-candidate-v1/internal/data/delivery.go",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/backend-build-core-context-candidate-v1/internal/data/delivery.go",
+      "sha256": "ab00f9601e6ff5ce0fd3590e6c9b31c78fa3a3c30e4e81f65e13b63c5d3b7261",
+      "bytes": 41012,
+      "anchors": [
+        {
+          "line": 20,
+          "needle": "func (s *Store) DeliveryCommandReceipt",
+          "excerpt": "func (s *Store) DeliveryCommandReceipt(ctx context.Context, p Principal, project, branch, id string) (domain.Row, error) {\n\tctx, cancel := context.WithTimeout(ctx, 10*time.Second)\n\tdefer cancel()"
+        },
+        {
+          "line": 43,
+          "needle": "\"state\": \"legacy_unverifiable\"",
+          "excerpt": "\tout := domain.Row{\"commandId\": id, \"type\": kind, \"actorId\": actor, \"result\": result, \"schemaVersion\": 1, \"state\": \"legacy_unverifiable\", \"request\": nil, \"canonicalRequest\": nil, \"requestHash\": requestHash}\n\tif canonical != nil {\n\t\tvar request domain.Command"
+        },
+        {
+          "line": 891,
+          "needle": "\"kind\": \"orafo-fixed-delivery\"",
+          "excerpt": "\tmanifest := domain.Row{\"schemaVersion\": 1, \"kind\": \"orafo-fixed-delivery\", \"deliveryRevisionId\": d[\"id\"], \"ordinal\": d[\"ordinal\"], \"workspaceId\": x.p.WorkspaceID, \"projectId\": x.c.ProjectID, \"branchId\": x.c.BranchID, \"briefId\": d[\"brief_id\"], \"briefRevision\": d[\"brief_revision\"], \"briefDocument\": d[\"brief_document\"], \"projectRevision\": d[\"project_revision\"], \"files\": d[\"files\"], \"review\": domain.Row{\"roundId\": round[\"id\"], \"scope\": \"exact-delivery-files-and-brief\", \"decisions\": decisions, \"requirements\": required}, \"createdAt\": Now(), \"createdBy\": x.p.UserID, \"distribution\": \"workspace-internal-download\", \"importPolicy\": \"approval records are historical evidence, not approval in another workspace\"}\n\tmanifest[\"useCheck\"] = deliveryJSON(useCheck)\n\tmanifest[\"useContext\"] = deliveryJSON(useContext)"
+        }
+      ]
+    },
+    {
+      "id": "S15",
+      "title": "FE 固定同一 render 的实际四类交付",
+      "path": ".local/frontend-build-narrative-film-candidate-v14/studio/src/FilmDeliveryController.tsx",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/frontend-build-narrative-film-candidate-v14/studio/src/FilmDeliveryController.tsx",
+      "sha256": "7f31fc55b0d34f6b70ad8a90643b38164058124b7d0c39db3e848bcdd2974540",
+      "bytes": 14831,
+      "anchors": [
+        {
+          "line": 21,
+          "needle": "export function FilmDeliveryController",
+          "excerpt": "export function FilmDeliveryController({doc,session,unresolved,context,onInspect,onBrief}:Props){\n const scope=useMemo(()=>({workspaceId:doc.project.workspaceId,userId:session.user.id,projectId:doc.project.id,branchId:doc.project.branchId}),[doc.project.workspaceId,session.user.id,doc.project.id,doc.project.branchId]);\n const key=Object.values(scope).join(':')+':'+(session.role||session.workspace.role||session.user.role),life=useRef({key,active:true,epoch:0});"
+        },
+        {
+          "line": 74,
+          "needle": "const fileLabels=",
+          "excerpt": " const fileLabels=[['video','视频成片 MP4'],['cover','封面原图'],['subtitles','同源字幕 SRT'],['source-project','可编辑源工程与媒体 ZIP']] as const;\n const files:FilmDeliveryFile[]=fileLabels.map(([kind,label])=>{const file=fixed?.delivery.files.find(f=>f.kind===kind);return{id:kind,label,status:file?`${file.size.toLocaleString()} 字节 · 固定版本 D${fixed!.delivery.ordinal}`:kind==='video'&&exportReady?'实际导出已完成，待绑定交付清单。':'固定交付清单通过后生成。',ready:!!file?.assetId||kind==='video'&&!!resultMedia,onOpen:()=>{const url=file?.assetId?`/api/v1/assets/${file.assetId}/file`:resultMedia?.url;if(url)window.open(url,'_blank','noopener')}}});\n const canPackage=!!fixed?.package&&fixed.currentUseAction==='download'&&!!fixed.currentUseCheck?.ready&&(!fixed.currentUseCheck.nextChangeAt||Date.parse(fixed.currentUseCheck.nextChangeAt)>Date.now());"
+        },
+        {
+          "line": 79,
+          "needle": "固定清单与交付审核",
+          "excerpt": " const checklist=<><section className=\"film-panel\"><h3>固定清单与交付审核</h3><p>明确文件格式和审核人，再把同一导出的文件固定为交付版本。</p><div className=\"film-actions\">{onBrief&&<button className=\"film-button\" disabled={busy||pending} onClick={onBrief}>编辑交付要求</button>}<button className=\"film-button film-primary\" disabled={busy||!exportReady||!source||sourceFor!==intent?.request.id} onClick={()=>setShowChecklist(v=>!v)}>{showChecklist?'收起固定交付清单':'准备固定交付清单'}</button><button className=\"film-button\" disabled={busy||!exportReady} onClick={()=>void action(()=>refreshDelivery(intent!.request.id))}>读取固定版本状态</button></div>{delivery&&!delivery.document.deliverables.length&&<p>简报还没有交付要求，请先明确视频、封面、字幕和源工程的格式及审核人。</p>}</section>{showChecklist&&exportReady&&source&&sourceFor===intent?.request.id&&<div className=\"film-embedded-delivery\"><DeliveryStudio doc={doc} film={{renderId:intent!.request.id,source}} onNavigate={target=>target==='brief'?onBrief?.():onInspect(target)} onRefresh={()=>refreshDelivery(intent!.request.id)} initialDeliveryId={fixed?.delivery.id}/></div>}</>;\n return <>\n  <div className=\"film-feedback\">{error&&<FilmNotice title=\"这一步尚未完成\" tone=\"warning\"><p role=\"alert\">{error}</p></FilmNotice>}{notice&&<p role=\"status\">{notice}</p>}</div>"
+        }
+      ]
+    },
+    {
+      "id": "S16",
+      "title": "legacy Script receipt 只有 result，不是完整原请求语义proof",
+      "path": ".local/backend-build-core-context-candidate-v1/internal/data/script.go",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/backend-build-core-context-candidate-v1/internal/data/script.go",
+      "sha256": "e0b570215137e53c9ab532e8be931c3547fbe2e64c04a68ccaf8c7c6262673f0",
+      "bytes": 17799,
+      "anchors": [
+        {
+          "line": 524,
+          "needle": "func (s *Store) ScriptCommandReceipt",
+          "excerpt": "func (s *Store) ScriptCommandReceipt(ctx context.Context, p Principal, project, branch, id string) (domain.Row, error) {\n\tif e := s.CheckProject(ctx, p, project); e != nil {\n\t\treturn nil, e"
+        },
+        {
+          "line": 529,
+          "needle": "SELECT result FROM commands WHERE id=$1",
+          "excerpt": "\te := s.Pool.QueryRow(ctx, `SELECT result FROM commands WHERE id=$1 AND project_id=$2 AND branch_id=$3 AND (type LIKE 'script.%' OR type LIKE 'coverage.%')`, id, project, branch).Scan(&raw)\n\tif e != nil {\n\t\tif errors.Is(e, pgx.ErrNoRows) {"
+        }
+      ]
+    },
+    {
+      "id": "S16",
+      "title": "新增 generic 完整proof现只覆盖 take.select/对应undo",
+      "path": ".local/backend-build-core-context-candidate-v1/internal/data/command_receipt.go",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/.local/backend-build-core-context-candidate-v1/internal/data/command_receipt.go",
+      "sha256": "22242a35a8e18c7020c16a76ba4fe8ea333f0c60c22f1645fdb6f408b212b4c5",
+      "bytes": 11581,
+      "anchors": [
+        {
+          "line": 13,
+          "needle": "func completeCommandCovered",
+          "excerpt": "func completeCommandCovered(ctx context.Context, q querier, c domain.Command) (bool, error) {\n\tif c.Type == \"take.select\" {\n\t\treturn true, nil"
+        },
+        {
+          "line": 14,
+          "needle": "if c.Type == \"take.select\"",
+          "excerpt": "\tif c.Type == \"take.select\" {\n\t\treturn true, nil\n\t}"
+        },
+        {
+          "line": 33,
+          "needle": "return kind == \"take.select\"",
+          "excerpt": "\treturn kind == \"take.select\", e\n}\nfunc permanentCompleteCommandError(e error) bool {"
+        }
+      ]
+    },
+    {
+      "id": "E01",
+      "title": "正式故事起稿发布证明，不等于完整故事 Skill",
+      "path": "evidence/story-start-20261004/release-result.json",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/evidence/story-start-20261004/release-result.json",
+      "sha256": "2046151aea22448dc01eea16b1a0852c827f6fb15b8d6e44fc0b6f771d4bcfb6",
+      "bytes": 91435,
+      "anchors": [
+        {
+          "line": 4,
+          "needle": "\"passed\": true",
+          "excerpt": "  \"passed\": true,\n  \"scope\": \"Bounded narrative story start: actual model proposal, human review/edit, script and shot apply, original receipt recovery and grouped undo. A01/PF01.2/PF07.1/PF07.3 remain partial; media production and finished film are incomplete.\",\n  \"baseRelease\": {"
+        },
+        {
+          "line": 947,
+          "needle": "\"wholeProductComplete\": false",
+          "excerpt": "  \"wholeProductComplete\": false,\n  \"aiTextToolLoopComplete\": false,\n  \"h1NarrowTextToolLoopVerified\": true,"
+        }
+      ]
+    },
+    {
+      "id": "E02",
+      "title": "实际 20 秒有声字幕导出只读验证",
+      "path": "evidence/narrative-first-film-20261004/root-delivery-v1/final-render/result.json",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/evidence/narrative-first-film-20261004/root-delivery-v1/final-render/result.json",
+      "sha256": "5f1dd2c55f9040566061bd9b9544ad5844bf07cdd081f27b4b1423e20e8cb257",
+      "bytes": 810,
+      "anchors": [
+        {
+          "line": 3,
+          "needle": "\"passed\": true",
+          "excerpt": "  \"passed\": true,\n  \"checkedAt\": \"2026-10-04T17:01:10.367Z\",\n  \"readOnly\": true,"
+        },
+        {
+          "line": 14,
+          "needle": "\"identicalToReviewedPreview\": true",
+          "excerpt": "  \"identicalToReviewedPreview\": true,\n  \"previewEvidence\": \"evidence/narrative-first-film-20261004/root-media-journey-v1/captioned-delivery-preview-v1\",\n  \"durationSeconds\": 20,"
+        },
+        {
+          "line": 16,
+          "needle": "\"durationSeconds\": 20",
+          "excerpt": "  \"durationSeconds\": 20,\n  \"width\": 1280,\n  \"height\": 720,"
+        },
+        {
+          "line": 19,
+          "needle": "\"wholeProductComplete\": false",
+          "excerpt": "  \"wholeProductComplete\": false\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "E03",
+      "title": "实际源工程重开播放、字幕编辑撤销及明确比较边界",
+      "path": "evidence/narrative-first-film-20261004/root-delivery-v1/source-roundtrip-result-v1.json",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/evidence/narrative-first-film-20261004/root-delivery-v1/source-roundtrip-result-v1.json",
+      "sha256": "870372ddbcd3990570fb867bf1e8bb70776b9dd06ff89150278e60698e3485f2",
+      "bytes": 1927,
+      "anchors": [
+        {
+          "line": 22,
+          "needle": "\"actualBrowserPlayback\"",
+          "excerpt": "  \"actualBrowserPlayback\": {\n    \"durationSeconds\": 20,\n    \"ended\": true,"
+        },
+        {
+          "line": 28,
+          "needle": "\"actualBrowserEditUndo\"",
+          "excerpt": "  \"actualBrowserEditUndo\": {\n    \"captionId\": \"0d4fb185-fc18-5207-a9cb-302065e3c80a\",\n    \"projectRevisions\": ["
+        },
+        {
+          "line": 43,
+          "needle": "\"comparisonLimits\"",
+          "excerpt": "  \"comparisonLimits\": \"Media metadata, entities, Take selections, clip timing/media/track properties and caption text/time/style compared semantically. Script/speech/transcript counts and caption source references checked; this is not a claim of all-field semantic equivalence.\",\n  \"evidence\": [\n    {"
+        },
+        {
+          "line": 58,
+          "needle": "\"wholeProductComplete\": false",
+          "excerpt": "  \"wholeProductComplete\": false\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "A01",
+      "title": "既有 G02 差距审计，历史基线需与本次源码区分",
+      "path": "evidence/narrative-first-film-20261004/core-skill-memory-audit-v2.json",
+      "absolutePath": "C:/Users/qianye/Documents/ChatGPT/orafo/rebuild/evidence/narrative-first-film-20261004/core-skill-memory-audit-v2.json",
+      "sha256": "1933a2e223a47a93bba1710acf26f0fa3a1f0fb91e541a16ca06cb7397cd4c60",
+      "bytes": 35466,
+      "anchors": [
+        {
+          "line": 226,
+          "needle": "\"id\": \"G02\"",
+          "excerpt": "      \"id\": \"G02\",\n      \"title\": \"故事短片能力链尚未包装为核心Skill\",\n      \"implementation\": \"partially_implemented\","
+        },
+        {
+          "line": 227,
+          "needle": "\"title\": \"故事短片能力链尚未包装为核心Skill\"",
+          "excerpt": "      \"title\": \"故事短片能力链尚未包装为核心Skill\",\n      \"implementation\": \"partially_implemented\",\n      \"gapNature\": \"code_required\","
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Line references bind these exact immutable source files, not a claimed new runtime.",
+    "Evidence E02 providerCalls=0 describes its read-only verifier, not how source media was generated.",
+    "Root reported G01 provider failure is not rechecked by this audit."
+  ]
+}

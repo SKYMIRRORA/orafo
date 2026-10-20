@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "Root",
+  "status": "APPROVED_WITH_IMPLEMENTATION_CORRECTIONS",
+  "actualImageViewed": true,
+  "image": "crop-shared-desktop-v1.png",
+  "scope": "Shared placement crop inspector and invalid numeric input controls, not a product or quality acceptance.",
+  "approved": ["Separate Panel identity from per-use crop", "Clear full-view/custom-crop selection", "Original composite overview with selected crop overlay", "Inline invalid-input error preserving last valid preview", "Explicit save and shared use impact"],
+  "corrections": ["Two inspectors depict alternative states; actual UI has one inspector", "Hide the mockup's half-height numeric spinners; inputs and buttons at least44px", "Invalid draft must disable primary save; the mockup shared footer does not show this correctly", "Do not ship illustrated fixtures as completed media", "Only verified Panel composite preview may be used", "Custom crop is first cropped then uniformly scaled to cover and centered in frame, never stretched", "Retain actual position/size controls from approved layout; inspection panel scrolls as needed", "Use existing footer instead of additional ambiguous temporary-save action"],
+  "backendSemantics": "contain uses complete Panel with uniform contain; crop requires an in-bounds sourceCrop, uniformly covers the frame and clips overflow; empty positions have no crop or source. Renderer remains outstanding."
+}

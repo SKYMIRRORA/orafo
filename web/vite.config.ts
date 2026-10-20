@@ -1,0 +1,38 @@
+import { Agent } from "node:http";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vitest/config";
+import { createDevSessionMiddleware } from '../scripts/lib/dev-session.mjs';
+import { observeFrom } from '../packages/cli/src/identity.mjs';
+
+const root = path.dirname(fileURLToPath(import.meta.url));
+// Keep the browser Origin so the Go API's allow-list check sees the dev server; reuse connections so bursts of
+// requests do not exhaust local ports on Windows.
+const apiTarget = process.env.ORAFO_API_TARGET ?? "http://127.0.0.1:8790";
+const release = observeFrom(root);
+const apiAgent = new Agent({ keepAlive: true, maxSockets: 64 });
+const apiProxy = {
+  "/api/v1": { target: apiTarget, changeOrigin: false, agent: apiAgent },
+  "/health": { target: apiTarget, changeOrigin: false, agent: apiAgent },
+};
+
+export default defineConfig(({ command, mode }) => {
+ const autoLogin = command === 'serve' && mode !== 'test' && process.env.ORAFO_DEV_AUTO_LOGIN !== 'false' && !(process.env.ORAFO_API_TARGET ?? '').includes(':8791');
+ return {
+  root,
+  appType: "spa",
+  plugins: [react(), { name: 'orafo-local-dev-session', apply: 'serve', configureServer(server) { server.middlewares.use(createDevSessionMiddleware({ enabled: autoLogin, apiTarget: process.env.ORAFO_API_TARGET ?? 'http://127.0.0.1:8790', credentialPath: path.resolve(root, '../.local/deployment-login.json') })); } }],
+  define: {
+   'import.meta.env.VITE_ORAFO_DEV_AUTO_LOGIN': JSON.stringify(autoLogin ? 'true' : 'false'),
+   __ORAFO_RELEASE__: JSON.stringify(release.release),
+   __ORAFO_COMMIT__: JSON.stringify(release.commit),
+   __ORAFO_DIRTY__: JSON.stringify(release.dirty),
+   __ORAFO_DISPLAY__: JSON.stringify(release.display),
+  },
+  resolve: { alias: { "@": root } },
+  server: { port: 5173, proxy: apiProxy, fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.local/**', '**/backend/**', '**/.superpowers/**', '**/.codex/**'] } },
+  preview: { proxy: apiProxy },
+  test: { environment: "node", include: ["lib/**/*.test.ts"] },
+ };
+});

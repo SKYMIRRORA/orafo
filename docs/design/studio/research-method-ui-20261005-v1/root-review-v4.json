@@ -1,0 +1,14 @@
+{
+  "image": "shot-controls-v2.original.png",
+  "sha256": "419758d9244b662878a409d7f0578c1c0a2443570eb7420976e8fcae887508fa",
+  "rootActuallyViewed": true,
+  "approvedForImplementation": true,
+  "constraints": [
+    "保留原9图约束",
+    "移除示意emoji与示例成本，作者原文存在emoji仍原字保留",
+    "实际引用数值完整显示",
+    "节选必须可看完整原文",
+    "移动长句换行且按钮至少44px",
+    "unknown只原结果GET与原请求查看，禁止再次登记入口"
+  ]
+}

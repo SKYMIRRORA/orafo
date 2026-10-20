@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "reviewedBy": "/root",
+  "image": "layout-desktop-v2.png",
+  "tool": "built-in imagegen",
+  "prompt": "../comic-visual-story-layout-prompt-v2.txt",
+  "status": "approved-layout-for-implementation",
+  "rootViewedActualPixels": true,
+  "previous": {"image":"layout-desktop-v1.png","status":"revise","issue":"Left reorder and right stepper hit targets were visibly too small."},
+  "accepted": ["Comic page remains the visual center; page, reading order and selected-panel properties are distinct.","Second version enlarges reorder controls and right numeric stepper without dropping list labels.","Six stable panel positions, blank gutters, explicit crop warning and independent layout save are visible.","Uses the established charcoal and mint visual system, limited status color, quiet toolbar."],
+  "implementationRequirements": ["Use actual persisted values and real assets; generated art and counters are concept material only.","At1280 width use responsive panes; below wide desktop collapse inspector to a tab or drawer. No fixed1600 canvas, no horizontal overflow.","All actions have minimum44px hit targets, keyboard order/reorder and accessible names; actual DOM measurement required.","Disabled move-up for first and move-down for last item. Reorder changes reading order, never Panel or Shot identity.","Frame edit and crop edit must remain separate mutations; changing frame should expose crop effect.","Use normal workspace state messages, avoid unconditional saved/success labels. Root browser QA required before acceptance."],
+  "otherComicScreensApproved": false,
+  "comicMethodComplete": false,
+  "wholeProductComplete": false
+}

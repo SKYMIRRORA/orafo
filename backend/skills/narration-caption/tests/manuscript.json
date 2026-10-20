@@ -1,0 +1,11 @@
+{
+  "source": {
+    "kind": "manuscript",
+    "manuscript": {
+      "text": "街角的书店开门了。"
+    }
+  },
+  "outputMode": "dub",
+  "outputTitle": "书店旁白",
+  "language": "zh"
+}

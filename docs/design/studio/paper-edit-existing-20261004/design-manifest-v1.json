@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "kind": "paper-edit-existing-ui-design",
+  "status": "ROOT_VISUAL_APPROVED_WITH_EXPLICIT_RULES",
+  "rootReview": "root-review-v1.md",
+  "baseGenerationManifestSHA256": "729dc81c4ed251c4a717374ffaa5b6db13960fef9d1dc71689c0e28fdecfa4be",
+  "files": [
+    {
+      "path": "desktop-v1.png",
+      "bytes": 1531350,
+      "sha256": "7579fcad1da2799f655fde60afe003aa3006dbb4935abd51b9184ac70e234e60"
+    },
+    {
+      "path": "desktop-v2.png",
+      "bytes": 1512975,
+      "sha256": "91b256cad2861bfb24bc841a3f8440662772b566b3e2b666c5e821517f8c5b7e"
+    },
+    {
+      "path": "freeze-generation.mjs",
+      "bytes": 2323,
+      "sha256": "b754c2f45a915922dfa375bcfb63804680e395656ee6317b3a5dbd0ac74f4091"
+    },
+    {
+      "path": "generation-manifest.json",
+      "bytes": 4221,
+      "sha256": "729dc81c4ed251c4a717374ffaa5b6db13960fef9d1dc71689c0e28fdecfa4be"
+    },
+    {
+      "path": "mobile-v1.png",
+      "bytes": 1631158,
+      "sha256": "7a4fe26d63a0ca8d5b905b9f7115a8341791254a3a37d2354a8ef0b5f4eb7f34"
+    },
+    {
+      "path": "mobile-v2.png",
+      "bytes": 1457559,
+      "sha256": "6399c751725db7e70113776a494d5ef474662f2c0ce35fa2ed1402ca7b217a44"
+    },
+    {
+      "path": "prompt-desktop-v1.txt",
+      "bytes": 4086,
+      "sha256": "2e46057de0c4a9c3616b5977a1ef8814ffa324a6beb8fbb6d6fefe23d6e08245"
+    },
+    {
+      "path": "prompt-desktop-v2.txt",
+      "bytes": 1601,
+      "sha256": "dcc84628bfea1cf185e8a0b71b66d6fbe8efad5e53c0bdce1739b46c2186e00c"
+    },
+    {
+      "path": "prompt-mobile-v1.txt",
+      "bytes": 3142,
+      "sha256": "653b1528515a23f1abc43ffeb891fc6f80bef8ea63ee41d389e54d88bc37a84a"
+    },
+    {
+      "path": "prompt-mobile-v2.txt",
+      "bytes": 1612,
+      "sha256": "7b8ff91ea3b26d7bdd9423f1c4c2083b98efd1a948588bef133658bddc4e50ca"
+    },
+    {
+      "path": "prompt-states-v1.txt",
+      "bytes": 3581,
+      "sha256": "07505c02f895f5fb9712910a217305d4f35f3b7a2f5470564f152af9a437ef60"
+    },
+    {
+      "path": "prompt-states-v2.txt",
+      "bytes": 1400,
+      "sha256": "b3cecc3a034180d1570a6cc947b5dddd915a227337a474a7560d8e70470e22e8"
+    },
+    {
+      "path": "root-review-v1.md",
+      "bytes": 1931,
+      "sha256": "7a6937bfb60574d9e5c4bf1f3c4ea098cbd5933ccc2664253bf804fc2a4397d8"
+    },
+    {
+      "path": "self-review-v2.md",
+      "bytes": 5018,
+      "sha256": "521b21944fb9961badb8001924928a3a9a69a01b703fe28cd5553168bcb33c91"
+    },
+    {
+      "path": "states-v1.png",
+      "bytes": 1700315,
+      "sha256": "4a1feca782364f9e5c42a5f10805a84f82404418c5a9a3974020b17f1728b3f5"
+    },
+    {
+      "path": "states-v2.png",
+      "bytes": 1758069,
+      "sha256": "111f1e2fe9e4219ff093353cc803f3d6667f63f44264c18a5d933e7c55d6453e"
+    }
+  ],
+  "implementationStarted": false,
+  "actualUIQA": false,
+  "formalAccessed": false
+}

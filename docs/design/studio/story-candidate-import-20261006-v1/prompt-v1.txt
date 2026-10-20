@@ -1,0 +1,8 @@
+Use case: ui-mockup
+Asset type: Professional ORAFO story production workspace, explicit reuse of an existing picture
+Primary request: High-fidelity simplified Chinese desktop UI,1536x1024, refined charcoal production studio with mint accent, quiet dividers, compact hierarchy inspired by LibTV/OiiOii, no marketing cards or decorative gradients.
+The actual step context is 故事成片 / 雨后邮局 / 视觉方向. Show a large centered dialog 使用已有画面. Left column exactly three server-eligible history candidates represented by beautiful felt hedgehog courier green scarf and mailbag reference images; each card has image and clear label 历史计划 · 角色造型, 曾确认可用 and readable date. One selected with mint outline; do not show a huge free-form asset library or unsupported search.
+Main panel large clean selected reference image no embedded letters, no watermarks. Beneath image a short source explanation 来自同一项目的历史角色候选. Current target summary 当前目标 · 邮差小刺猬 / 棕色毛毡、绿围巾、邮包. Actual selected-result identity and technical lineage tucked under 来源详情.
+Right review panel title 在当前计划中重新检查. Rows 文件已核对, 旧计划确认过, 当前原稿适用性 待你判断. Emphasize 历史审核仅供参考，请按当前原稿重新确认. Textarea label 适用说明, sample text 角色造型、服装和邮包符合当前设定，画面没有文字. Blank checkbox 我已按当前原稿检查这张画面. Bottom primary 确认为当前候选 disabled until humancheck; secondary 返回. Small calm explanatory footer 引用已有原件，不会发起图片生成。之后仍需确认方向与采用.
+Separate smaller state specimen at bottom-left titled 检查之前 showing a single button 检查这张画面 and neutral 文件与来源尚待核对, not repeated primary compete. At least44px inputs/buttons, legible Chinese text; no raw JSON, no transaction/lease jargon. Distinguish accepted-as-candidate from final adoption.
+No fabricated production-complete badges. This is a design concept sheet, not a real product screenshot.

@@ -1,0 +1,15 @@
+Use case: ui-mockup
+Asset type: ORAFO production software desktop voice editing work surface, 1536x1024 landscape, high fidelity Chinese interface, one screen only.
+Use the two supplied reference images only for the existing ORAFO visual style: white/light-gray background, restrained deep teal primary buttons, subtle blue-gray borders, crisp readable Chinese sans-serif, practical professional editor. Do not reuse their photographs.
+Design a focused large "逐句配音" work surface within ORAFO, with project breadcrumb "雾岛晨光 / 主方案 / 旁白" and top small "设计示例" badge. Back arrow and close action, clear document save status "已保存". This is an editable sentence list, not transcription or timeline. No dark theme, no decorative dashboard.
+Main width about 1000px left, voice configuration panel about 320px right.
+Header actions: "新增句段", "按已采用版本连听"; section line "3 个句段 · 2 句已采用 · 1 句待重做".
+Three roomy stacked sentence cards, stable short ID labels separate from row order:
+01 "早晨的海雾，轻轻掠过岸边。" ID "句段 8a21" tag "已采用" small lock icon with "已锁定", voice "旁白 · 声线配置 v1", compact real native-style audio player showing 00:00 / 00:04 (no decorative fake waveform). Text is readonly while locked, control "解锁".
+02 selected teal outline, "雾岛，把自然留在每一天。" ID "句段 9c34" tag amber "文字已修改 · 旧音频保留". Editable text area, row buttons "保存本句", teal "仅重做本句". Under it two compact candidate rows "原采用 · 文字修订1" with native audio play/seek/duration; "候选2 · 文字修订2" with own audio player and outline "采用此句". Hint "采用仅更新这一句，不改其他句的音频". New candidate has no checkmark implying adopted.
+03 "让脚步慢下来。" ID "句段 c052" tag "已采用", same voice version and small native player. Row action "锁定". No regenerate all button.
+Right panel titled "声音角色" read-only role name "旁白", voice version "声线配置 v1" and small "新增声线配置". Fields Provider "DashScope", Model "qwen3-tts-flash", Voice "Cherry", Language "中文". Explain small "此版本固定供应商、模型名称、声线与语言。模型别名可能由供应商更新。"
+Right separate card "句后停顿" numeric 300 with suffix "毫秒", note "仅用于本地顺序拼接，不发送给模型".
+Right informational plain panel "当前能力" exact text "支持：文字、声线、语言" and "暂不支持：情绪、重音、发音词典、生成语速". Unsupported controls must NOT appear as enabled sliders or fake knobs.
+Bottom thin status area "试听一次只播放一条声音" and secondary action "拼接已采用句段", description "新建完整音频候选，不自动替换时间线". All pictured audio/duration/sample values are clearly design examples, not actual execution.
+Keep hierarchy calm, controls minimum44px, generously legible. No cloned voice upload, no emoji, no fabricated progress percentages, no generic global Save that implicitly regenerates, no auto-adoption.

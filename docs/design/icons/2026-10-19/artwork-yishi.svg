@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="140" viewBox="0 0 240 140" role="img" aria-labelledby="title desc" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title id="title">遗世 · 场景</title>
+  <desc id="desc">2026-10-19。从 web/components/billing-marks.tsx TierArtwork yishi 抽出的设计原件。改这一份不会自动改界面。</desc>
+  <defs>
+      <linearGradient id="light" x1="52" y1="20" x2="184" y2="119" gradientUnits="userSpaceOnUse"><stop stop-color="#c9dbe9"/><stop offset="1" stop-color="#657e9a"/></linearGradient>
+      <linearGradient id="shade" x1="120" y1="28" x2="120" y2="126" gradientUnits="userSpaceOnUse"><stop stop-color="#c9dbe9" stop-opacity=".32"/><stop offset="1" stop-color="#657e9a" stop-opacity=".015"/></linearGradient>
+      <radialGradient id="haze"><stop stop-color="#c9dbe9" stop-opacity=".1"/><stop offset="1" stop-color="#c9dbe9" stop-opacity="0"/></radialGradient>
+    </defs>
+    <ellipse cx="126" cy="75" rx="105" ry="62" fill="url(#haze)"/>
+    <circle cx="160" cy="34" r="16" fill="url(#shade)" stroke="#c9dbe9" stroke-width=".8" opacity=".7"/>
+    <circle cx="160" cy="34" r="21" stroke="#c9dbe9" stroke-width=".5" opacity=".12"/>
+    <path d="m22 103 55-68 41 46 25-27 70 49" fill="url(#shade)" stroke="#c9dbe9" stroke-width=".85" opacity=".32"/>
+    <path d="m45 112 58-59 38 40 20-19 57 38" fill="url(#shade)" stroke="url(#light)" stroke-width="1.1" opacity=".75"/>
+    <path d="m57 119 49-39 24 19 21-10 42 30" fill="url(#shade)" stroke="#c9dbe9" stroke-width=".7" opacity=".45"/>
+    <path d="M16 103c33-9 54 7 87 1s60-15 119-3M30 113c31-6 50 3 77 1s60-6 93-2" stroke="#c9dbe9" stroke-width=".7" opacity=".42"/>
+    <path d="m66 49 10-13 11 13m5 15 11-11 12 12" stroke="#c9dbe9" stroke-width=".8" opacity=".52"/>
+    <path d="M37 58h21m-13 5h20M174 71h26m-19 5h29" stroke="#c9dbe9" stroke-width=".6" opacity=".25"/>
+    <circle cx="39" cy="35" r="1" fill="#c9dbe9" opacity=".5"/>
+</svg>

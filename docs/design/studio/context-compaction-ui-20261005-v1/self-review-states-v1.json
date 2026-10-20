@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "asset": "mock-states-v1/original.png",
+  "sha256": "7cbf8cee36ded7303574db6bc674ea585b6c8253004a557a4c7e15df85a8f133",
+  "status": "revise",
+  "reviewer": "context_ui_finish",
+  "findings": [
+    "四个只读查询按钮被生成成琥珀实心，须改为既有薄荷描边以区分告警色和操作色。"
+  ],
+  "passed": [
+    "六态标题与动作符合合同；未知结果无再生成，遗忘/撤权无旧正文。"
+  ],
+  "rootApproval": false,
+  "productionImplemented": false,
+  "browserVerified": false
+}

@@ -1,0 +1,1 @@
+{"schemaVersion":1,"image":"history-progress-desktop-v1.png","sha256":"10b883d085ca58fb36a844943c0374cd022bcd47dcf46af8849c3d481aede345","reviewer":"Root","actualImageViewed":true,"layoutApproved":true,"conditions":["当前卡片和右侧必须来自同一个Run投影，不能一边完成一边运行","实际running才可暂停或结束；已暂停只恢复原任务","历史条数与分页真实，计算/人工记录/采用分别显示","使用现有theme token不发光；390px历史折叠列表，主体单列","样例日期/条数/原件均不可硬编码"]}

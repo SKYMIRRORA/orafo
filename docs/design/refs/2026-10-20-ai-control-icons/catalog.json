@@ -1,0 +1,596 @@
+[
+  {
+    "file": "solar-duo/image.svg",
+    "id": "solar:gallery-bold-duotone",
+    "row": "image",
+    "column": "solar-duo"
+  },
+  {
+    "file": "solar-bold/image.svg",
+    "id": "solar:gallery-bold",
+    "row": "image",
+    "column": "solar-bold"
+  },
+  {
+    "file": "ph-duo/image.svg",
+    "id": "ph:image-duotone",
+    "row": "image",
+    "column": "ph-duo"
+  },
+  {
+    "file": "ph-fill/image.svg",
+    "id": "ph:image-fill",
+    "row": "image",
+    "column": "ph-fill"
+  },
+  {
+    "file": "mingcute/image.svg",
+    "id": "mingcute:pic-2-fill",
+    "row": "image",
+    "column": "mingcute"
+  },
+  {
+    "file": "huge/image.svg",
+    "id": "hugeicons:image-01",
+    "row": "image",
+    "column": "huge"
+  },
+  {
+    "file": "solar-duo/video.svg",
+    "id": "solar:videocamera-bold-duotone",
+    "row": "video",
+    "column": "solar-duo"
+  },
+  {
+    "file": "solar-bold/video.svg",
+    "id": "solar:videocamera-bold",
+    "row": "video",
+    "column": "solar-bold"
+  },
+  {
+    "file": "ph-duo/video.svg",
+    "id": "ph:video-camera-duotone",
+    "row": "video",
+    "column": "ph-duo"
+  },
+  {
+    "file": "ph-fill/video.svg",
+    "id": "ph:video-camera-fill",
+    "row": "video",
+    "column": "ph-fill"
+  },
+  {
+    "file": "mingcute/video.svg",
+    "id": "mingcute:video-fill",
+    "row": "video",
+    "column": "mingcute"
+  },
+  {
+    "file": "huge/video.svg",
+    "id": "hugeicons:video-01",
+    "row": "video",
+    "column": "huge"
+  },
+  {
+    "file": "solar-duo/audio.svg",
+    "id": "solar:soundwave-bold-duotone",
+    "row": "audio",
+    "column": "solar-duo"
+  },
+  {
+    "file": "solar-bold/audio.svg",
+    "id": "solar:soundwave-bold",
+    "row": "audio",
+    "column": "solar-bold"
+  },
+  {
+    "file": "ph-duo/audio.svg",
+    "id": "ph:waveform-duotone",
+    "row": "audio",
+    "column": "ph-duo"
+  },
+  {
+    "file": "ph-fill/audio.svg",
+    "id": "ph:waveform-fill",
+    "row": "audio",
+    "column": "ph-fill"
+  },
+  {
+    "file": "mingcute/audio.svg",
+    "id": "mingcute:voice-fill",
+    "row": "audio",
+    "column": "mingcute"
+  },
+  {
+    "file": "huge/audio.svg",
+    "id": "hugeicons:audio-waveform",
+    "row": "audio",
+    "column": "huge"
+  },
+  {
+    "file": "solar-duo/script.svg",
+    "id": "solar:document-text-bold-duotone",
+    "row": "script",
+    "column": "solar-duo"
+  },
+  {
+    "file": "solar-bold/script.svg",
+    "id": "solar:document-text-bold",
+    "row": "script",
+    "column": "solar-bold"
+  },
+  {
+    "file": "ph-duo/script.svg",
+    "id": "ph:film-script-duotone",
+    "row": "script",
+    "column": "ph-duo"
+  },
+  {
+    "file": "ph-fill/script.svg",
+    "id": "ph:film-script-fill",
+    "row": "script",
+    "column": "ph-fill"
+  },
+  {
+    "file": "mingcute/script.svg",
+    "id": "mingcute:document-2-fill",
+    "row": "script",
+    "column": "mingcute"
+  },
+  {
+    "file": "huge/script.svg",
+    "id": "hugeicons:note-01",
+    "row": "script",
+    "column": "huge"
+  },
+  {
+    "file": "solar-duo/cut.svg",
+    "id": "solar:clapperboard-edit-bold-duotone",
+    "row": "cut",
+    "column": "solar-duo"
+  },
+  {
+    "file": "solar-bold/cut.svg",
+    "id": "solar:clapperboard-edit-bold",
+    "row": "cut",
+    "column": "solar-bold"
+  },
+  {
+    "file": "ph-duo/cut.svg",
+    "id": "ph:film-slate-duotone",
+    "row": "cut",
+    "column": "ph-duo"
+  },
+  {
+    "file": "ph-fill/cut.svg",
+    "id": "ph:film-slate-fill",
+    "row": "cut",
+    "column": "ph-fill"
+  },
+  {
+    "file": "mingcute/cut.svg",
+    "id": "mingcute:movie-fill",
+    "row": "cut",
+    "column": "mingcute"
+  },
+  {
+    "file": "huge/cut.svg",
+    "id": "hugeicons:clapperboard",
+    "row": "cut",
+    "column": "huge"
+  },
+  {
+    "file": "solar-duo/spark.svg",
+    "id": "solar:stars-bold-duotone",
+    "row": "spark",
+    "column": "solar-duo"
+  },
+  {
+    "file": "solar-bold/spark.svg",
+    "id": "solar:stars-bold",
+    "row": "spark",
+    "column": "solar-bold"
+  },
+  {
+    "file": "ph-duo/spark.svg",
+    "id": "ph:sparkle-duotone",
+    "row": "spark",
+    "column": "ph-duo"
+  },
+  {
+    "file": "ph-fill/spark.svg",
+    "id": "ph:sparkle-fill",
+    "row": "spark",
+    "column": "ph-fill"
+  },
+  {
+    "file": "mingcute/spark.svg",
+    "id": "mingcute:sparkles-fill",
+    "row": "spark",
+    "column": "mingcute"
+  },
+  {
+    "file": "huge/spark.svg",
+    "id": "hugeicons:sparkles",
+    "row": "spark",
+    "column": "huge"
+  },
+  {
+    "file": "solar-duo/wand.svg",
+    "id": "solar:magic-wand-2-bold-duotone",
+    "row": "wand",
+    "column": "solar-duo"
+  },
+  {
+    "file": "solar-bold/wand.svg",
+    "id": "solar:magic-wand-2-bold",
+    "row": "wand",
+    "column": "solar-bold"
+  },
+  {
+    "file": "ph-duo/wand.svg",
+    "id": "ph:magic-wand-duotone",
+    "row": "wand",
+    "column": "ph-duo"
+  },
+  {
+    "file": "ph-fill/wand.svg",
+    "id": "ph:magic-wand-fill",
+    "row": "wand",
+    "column": "ph-fill"
+  },
+  {
+    "file": "mingcute/wand.svg",
+    "id": "mingcute:magic-1-fill",
+    "row": "wand",
+    "column": "mingcute"
+  },
+  {
+    "file": "huge/wand.svg",
+    "id": "hugeicons:magic-wand-01",
+    "row": "wand",
+    "column": "huge"
+  },
+  {
+    "file": "solar-duo/chat.svg",
+    "id": "solar:chat-round-dots-bold-duotone",
+    "row": "chat",
+    "column": "solar-duo"
+  },
+  {
+    "file": "solar-bold/chat.svg",
+    "id": "solar:chat-round-dots-bold",
+    "row": "chat",
+    "column": "solar-bold"
+  },
+  {
+    "file": "ph-duo/chat.svg",
+    "id": "ph:chat-circle-dots-duotone",
+    "row": "chat",
+    "column": "ph-duo"
+  },
+  {
+    "file": "ph-fill/chat.svg",
+    "id": "ph:chat-circle-dots-fill",
+    "row": "chat",
+    "column": "ph-fill"
+  },
+  {
+    "file": "mingcute/chat.svg",
+    "id": "mingcute:chat-3-fill",
+    "row": "chat",
+    "column": "mingcute"
+  },
+  {
+    "file": "huge/chat.svg",
+    "id": "hugeicons:chat-01",
+    "row": "chat",
+    "column": "huge"
+  },
+  {
+    "file": "solar-duo/agent.svg",
+    "id": "solar:brain-bold-duotone",
+    "row": "agent",
+    "column": "solar-duo"
+  },
+  {
+    "file": "solar-bold/agent.svg",
+    "id": "solar:brain-bold",
+    "row": "agent",
+    "column": "solar-bold"
+  },
+  {
+    "file": "ph-duo/agent.svg",
+    "id": "ph:brain-duotone",
+    "row": "agent",
+    "column": "ph-duo"
+  },
+  {
+    "file": "ph-fill/agent.svg",
+    "id": "ph:brain-fill",
+    "row": "agent",
+    "column": "ph-fill"
+  },
+  {
+    "file": "mingcute/agent.svg",
+    "id": "mingcute:brain-fill",
+    "row": "agent",
+    "column": "mingcute"
+  },
+  {
+    "file": "huge/agent.svg",
+    "id": "hugeicons:ai-brain-03",
+    "row": "agent",
+    "column": "huge"
+  },
+  {
+    "file": "solar-duo/brush.svg",
+    "id": "solar:paint-brush-bold-duotone",
+    "row": "brush",
+    "column": "solar-duo"
+  },
+  {
+    "file": "solar-bold/brush.svg",
+    "id": "solar:paint-brush-bold",
+    "row": "brush",
+    "column": "solar-bold"
+  },
+  {
+    "file": "ph-duo/brush.svg",
+    "id": "ph:paint-brush-duotone",
+    "row": "brush",
+    "column": "ph-duo"
+  },
+  {
+    "file": "ph-fill/brush.svg",
+    "id": "ph:paint-brush-fill",
+    "row": "brush",
+    "column": "ph-fill"
+  },
+  {
+    "file": "mingcute/brush.svg",
+    "id": "mingcute:brush-fill",
+    "row": "brush",
+    "column": "mingcute"
+  },
+  {
+    "file": "huge/brush.svg",
+    "id": "hugeicons:brush",
+    "row": "brush",
+    "column": "huge"
+  },
+  {
+    "file": "solar-duo/mic.svg",
+    "id": "solar:microphone-bold-duotone",
+    "row": "mic",
+    "column": "solar-duo"
+  },
+  {
+    "file": "solar-bold/mic.svg",
+    "id": "solar:microphone-bold",
+    "row": "mic",
+    "column": "solar-bold"
+  },
+  {
+    "file": "ph-duo/mic.svg",
+    "id": "ph:microphone-duotone",
+    "row": "mic",
+    "column": "ph-duo"
+  },
+  {
+    "file": "ph-fill/mic.svg",
+    "id": "ph:microphone-fill",
+    "row": "mic",
+    "column": "ph-fill"
+  },
+  {
+    "file": "mingcute/mic.svg",
+    "id": "mingcute:mic-fill",
+    "row": "mic",
+    "column": "mingcute"
+  },
+  {
+    "file": "huge/mic.svg",
+    "id": "hugeicons:mic-01",
+    "row": "mic",
+    "column": "huge"
+  },
+  {
+    "file": "solar-duo/send.svg",
+    "id": "solar:plain-2-bold-duotone",
+    "row": "send",
+    "column": "solar-duo"
+  },
+  {
+    "file": "solar-bold/send.svg",
+    "id": "solar:plain-2-bold",
+    "row": "send",
+    "column": "solar-bold"
+  },
+  {
+    "file": "ph-duo/send.svg",
+    "id": "ph:paper-plane-tilt-duotone",
+    "row": "send",
+    "column": "ph-duo"
+  },
+  {
+    "file": "ph-fill/send.svg",
+    "id": "ph:paper-plane-tilt-fill",
+    "row": "send",
+    "column": "ph-fill"
+  },
+  {
+    "file": "mingcute/send.svg",
+    "id": "mingcute:send-fill",
+    "row": "send",
+    "column": "mingcute"
+  },
+  {
+    "file": "huge/send.svg",
+    "id": "hugeicons:send",
+    "row": "send",
+    "column": "huge"
+  },
+  {
+    "file": "solar-duo/layers.svg",
+    "id": "solar:layers-bold-duotone",
+    "row": "layers",
+    "column": "solar-duo"
+  },
+  {
+    "file": "solar-bold/layers.svg",
+    "id": "solar:layers-bold",
+    "row": "layers",
+    "column": "solar-bold"
+  },
+  {
+    "file": "ph-duo/layers.svg",
+    "id": "ph:stack-duotone",
+    "row": "layers",
+    "column": "ph-duo"
+  },
+  {
+    "file": "ph-fill/layers.svg",
+    "id": "ph:stack-fill",
+    "row": "layers",
+    "column": "ph-fill"
+  },
+  {
+    "file": "mingcute/layers.svg",
+    "id": "mingcute:layers-fill",
+    "row": "layers",
+    "column": "mingcute"
+  },
+  {
+    "file": "huge/layers.svg",
+    "id": "hugeicons:layers-01",
+    "row": "layers",
+    "column": "huge"
+  },
+  {
+    "file": "solar-duo/play.svg",
+    "id": "solar:play-circle-bold-duotone",
+    "row": "play",
+    "column": "solar-duo"
+  },
+  {
+    "file": "solar-bold/play.svg",
+    "id": "solar:play-circle-bold",
+    "row": "play",
+    "column": "solar-bold"
+  },
+  {
+    "file": "ph-duo/play.svg",
+    "id": "ph:play-duotone",
+    "row": "play",
+    "column": "ph-duo"
+  },
+  {
+    "file": "ph-fill/play.svg",
+    "id": "ph:play-fill",
+    "row": "play",
+    "column": "ph-fill"
+  },
+  {
+    "file": "mingcute/play.svg",
+    "id": "mingcute:play-circle-fill",
+    "row": "play",
+    "column": "mingcute"
+  },
+  {
+    "file": "huge/play.svg",
+    "id": "hugeicons:play",
+    "row": "play",
+    "column": "huge"
+  },
+  {
+    "file": "extra/hugeicons-ai-image.svg",
+    "id": "hugeicons:ai-image",
+    "label": "生图"
+  },
+  {
+    "file": "extra/hugeicons-ai-video.svg",
+    "id": "hugeicons:ai-video",
+    "label": "生视频"
+  },
+  {
+    "file": "extra/hugeicons-ai-audio.svg",
+    "id": "hugeicons:ai-audio",
+    "label": "生音频"
+  },
+  {
+    "file": "extra/hugeicons-ai-sparkles.svg",
+    "id": "hugeicons:ai-sparkles",
+    "label": "星光"
+  },
+  {
+    "file": "extra/hugeicons-wand-sparkles.svg",
+    "id": "hugeicons:wand-sparkles",
+    "label": "魔棒星"
+  },
+  {
+    "file": "extra/hugeicons-ai-magic.svg",
+    "id": "hugeicons:ai-magic",
+    "label": "魔法"
+  },
+  {
+    "file": "extra/hugeicons-ai-editing.svg",
+    "id": "hugeicons:ai-editing",
+    "label": "改稿"
+  },
+  {
+    "file": "extra/hugeicons-ai-image-edit.svg",
+    "id": "hugeicons:ai-image-edit",
+    "label": "改图"
+  },
+  {
+    "file": "extra/hugeicons-ai-mic.svg",
+    "id": "hugeicons:ai-mic",
+    "label": "听写"
+  },
+  {
+    "file": "extra/hugeicons-chat-bot.svg",
+    "id": "hugeicons:chat-bot",
+    "label": "对话机器人"
+  },
+  {
+    "file": "extra/hugeicons-video-ai.svg",
+    "id": "hugeicons:video-ai",
+    "label": "视频标记"
+  },
+  {
+    "file": "extra/hugeicons-ai-brain-01.svg",
+    "id": "hugeicons:ai-brain-01",
+    "label": "脑形一"
+  },
+  {
+    "file": "extra/hugeicons-ai-brain-03.svg",
+    "id": "hugeicons:ai-brain-03",
+    "label": "脑形三"
+  },
+  {
+    "file": "extra/hugeicons-ai-brain-05.svg",
+    "id": "hugeicons:ai-brain-05",
+    "label": "脑形五"
+  },
+  {
+    "file": "extra/mingcute-video-ai-fill.svg",
+    "id": "mingcute:video-ai-fill",
+    "label": "视频带星"
+  },
+  {
+    "file": "extra/mingcute-chat-3-ai-fill.svg",
+    "id": "mingcute:chat-3-ai-fill",
+    "label": "对话带星"
+  },
+  {
+    "file": "extra/mingcute-sparkles-2-fill.svg",
+    "id": "mingcute:sparkles-2-fill",
+    "label": "四角星"
+  },
+  {
+    "file": "extra/mingcute-sparkles-3-fill.svg",
+    "id": "mingcute:sparkles-3-fill",
+    "label": "小星"
+  }
+]

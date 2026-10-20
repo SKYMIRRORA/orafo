@@ -1,0 +1,8 @@
+.voice-input{position:fixed;z-index:130;display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid #ffffff24;border-radius:10px;background:#24302a;color:#e7f6ee;box-shadow:0 8px 20px #00000055;cursor:pointer}
+.voice-input:hover{background:#2d3b34}
+.voice-input.is-recording{background:#8d3a3a;border-color:#e7b4b4;color:#fff}
+.voice-input.is-sending{cursor:progress}.voice-input.is-sending svg{animation:voice-spin 1s linear infinite}@keyframes voice-spin{to{transform:rotate(360deg)}}
+.voice-input:disabled{opacity:.7}
+.voice-input svg{width:16px;height:16px}
+@media(pointer:coarse){.voice-input{width:44px;height:44px}}
+@media(prefers-reduced-motion:reduce){.voice-input,.voice-input svg{transition:none;animation:none}}

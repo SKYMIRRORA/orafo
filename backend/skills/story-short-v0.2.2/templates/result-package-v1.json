@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "templateKind": "author-checklist",
+  "instructions": [
+    "审看当前固定 render",
+    "核对 Brief 的视频/字幕/封面/源工程要求",
+    "真实检查通过并人工接收才有结果包"
+  ],
+  "results": []
+}

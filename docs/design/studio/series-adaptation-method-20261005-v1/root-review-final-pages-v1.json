@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "Root",
+  "status": "APPROVED_FOR_IMPLEMENTATION_WITH_CONDITIONS",
+  "source": "Root message: 实际看完 production-v1/package-v2/mobile-matrix-light-v1/mobile-review-dark-v1/recovery-states-v1，五图批准",
+  "images": [
+    {
+      "path": "desktop-production-v1.png",
+      "bytes": 1482831,
+      "sha256": "2c6c3c42ce15296886e6f9739057be8223549411f6f6181d00309ae25af6814c"
+    },
+    {
+      "path": "desktop-package-v2.png",
+      "bytes": 1625540,
+      "sha256": "14f3e7fb82e14180470ebc8e4472436e05c6a0051812cd32ba0daaf274f7e8ce"
+    },
+    {
+      "path": "mobile-matrix-light-v1.png",
+      "bytes": 1165216,
+      "sha256": "a69f06068a12bfe799102dfa55c0bafe6fa3634f0d8dbb5e8114b6cc70c900a2"
+    },
+    {
+      "path": "mobile-review-dark-v1.png",
+      "bytes": 1342316,
+      "sha256": "70673b1a037f81f65b1f329d50490f9089b47e0189c59be2f39f27d241893609"
+    },
+    {
+      "path": "recovery-states-v1.png",
+      "bytes": 1388925,
+      "sha256": "bd376b973d9016f6961709c225768fd0eb3da4ad202481fee004f8c134b5bff1"
+    }
+  ],
+  "conditions": [
+    "source-project.json 必须可以实际导入再编辑与渲染；只有JSON不算可编辑。",
+    "文件夹/文件数量来自真实manifest，不照抄图稿。",
+    "区分执行失败和成功候选质量未通过，后者不得改写Run状态。",
+    "unknown与完整明确not_found保持原回执语义，不自动重发。",
+    "移动底栏不遮审核意见，所有点击区域至少44px；320/390长标题不横溢。",
+    "缩字号不得越过规格最小字号。"
+  ],
+  "providerAcceptance": false,
+  "runtimeAcceptance": false
+}

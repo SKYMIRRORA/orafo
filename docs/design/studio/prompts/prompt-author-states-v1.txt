@@ -1,0 +1,50 @@
+Use case: ui-mockup. Create ONE high fidelity ORAFO Prompt author ERROR AND RECOVERY STATE BOARD, 1920x1440 landscape, opaque white background, deep navy text and restrained petrol teal actions, amber warning and red error, generous white space, exactly six independent UI dialog cards in a 3-column 2-row grid. Header “Prompt 作者 · 六个独立状态”. Not one simultaneous app screen. Chinese text clear and readable. No code editor decoration, no model images, no arbitrary max length or counts, no invented dates or fees. All disabled buttons clearly gray background gray text; active actions dark teal or outlined. This is a state design, examples cannot claim actual user data.
+
+Card 01 upper left “必填项未完成”
+Red banner “还需补充场景与人物身份参考”，caption“本次编译未通过，未调用模型。”
+Two clickable diagnostic links “定位：场景 / task.scene” and “定位：人物身份 / reference.person”.
+Outlined large empty focused 场景 textarea with error beneath, and complete retained value row “服装：深蓝棉布外套 · 已保留”.
+Buttons “保存草稿” enabled outline; “发布” truly disabled gray.
+No auto sample fill.
+
+Card 02 upper middle “输入来源已变化”
+Amber banner “当前采用版本已改变；上次预览仍可查看。”
+Version-policy badge “当前采用” explicitly visible.
+Two equal plain text comparison boxes “上次预览：Take v2” and “刚读取：Take v3”, no images necessary.
+Text “未保存输入与选中来源已保留；读取最新值不会自动重编或提交。”
+Active “核对变化” button, disabled “发布”.
+Separate neutral footnote “固定 Take 的绑定不因另选新采用而失效；绑定本身修订仍需核对。”
+Do not mark fresh comparison approved automatically.
+
+Card 03 upper right “当前方式不支持”
+Red diagnostic “区域参考无法进入当前图像适配器。”
+Readable source row “输入：reference.detail / 区域（region-ref）”.
+Explain “已保留区域与原图。不会退回整图、丢弃区域或仅把说明发成文字。”
+Active link “返回此输入”; disabled “编译为可执行版本”.
+No invented alternative provider button, no upgrade sales.
+
+Card 04 lower left “默认版本再次改变”
+Amber banner “服务器默认已从 v3 变为 v5，本次更改未应用。”
+Three tidy rows: “上次核对 v3” / “当前服务器 v5” / “你的目标 v2（保留）”.
+Note “不自动覆盖最新指针；请核对后再明确确认。已接收任务的固定版本不变。”
+Buttons “重新读取并核对” active; “确认回退” disabled.
+This is CAS conflict not a successful rollback.
+
+Card 05 lower middle “发布回执尚未确认”
+Amber banner “本机已发出请求，服务器是否接收尚未确认。”
+Frozen compact summary “原草稿 v4 · 发布操作 · 原提交身份已保留”.
+Text “核验仅查询原回执，不会再发发布或制作请求。”
+Primary button “只读核验原回执”; secondary “复制提交信息”.
+Below distinct neutral box “查无回执（404）：保持未确认，不代表未执行。”
+Muted disabled “放弃此提交”.
+A small separate disabled/read-only-state note: “只读身份仍可核验；不得重试提交。”
+Do NOT show green success or button that means retry. No private body, no fake operation ID.
+
+Card 06 lower right “只读与断网”
+Within one card, two CLEARLY separated mini-sections.
+First “只读身份 · 在线”: readable historical preview box labeled “已保存快照 / 内容与来源固定”；active outlined “查看历史快照”，active outlined “核验原回执”；disabled “保存”“发布”“更改默认”.
+Second “连接中断”: “本机草稿保留，可继续本机编辑；在线核验暂不可用。” Disabled “在线核验”；active “复制本机稿”.
+Footer text “重新连线后先读取状态；不会自动重发未知提交。”
+No claim local editing changes server or accepted Runs.
+
+Bottom footnote outside cards “设计示意；版本、来源及权限均由服务器实际返回。预览与发布都不调用模型。” Use clear spacing, keep every paragraph and button inside card boundaries. No clipping.

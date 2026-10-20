@@ -1,0 +1,575 @@
+{
+  "schemaVersion": 1,
+  "sealedAt": "2026-10-04T10:36:45.384Z",
+  "status": "NEXT_BATCH_VISUAL_BASELINE_APPROVED",
+  "tool": "built-in image_gen.imagegen",
+  "totalImages": 17,
+  "selectedImages": 9,
+  "approvedMainAndMobileImages": 7,
+  "stateBoardsPendingRoot": 0,
+  "productImplementationChanged": false,
+  "formalEnvironmentTouched": false,
+  "actualBrowserAcceptance": false,
+  "wholeProductComplete": false,
+  "rootReview": {
+    "path": "root-visual-review-v3.json",
+    "sha256": "ac66ca9d36bbac4cd2ab00ae6c5bcb806f49d19c77660baf06d273d64e344aa4"
+  },
+  "coverage": [
+    {
+      "page": "制作总览",
+      "image": "desktop-v2",
+      "controls": "镜头选择、计数、筛选、来源、媒体播放、审看、暂存候选、实际与建议时长"
+    },
+    {
+      "page": "视觉方向/动作试样",
+      "image": "direction-risk-v2",
+      "controls": "方向比较、批准首帧来源、风险动作说明、审看后采用"
+    },
+    {
+      "page": "旁白/声音",
+      "image": "voice-v3",
+      "controls": "逐句编辑、保存、新增、选择试听候选、播放、试听后采用、单句重做、拼接就绪条件"
+    },
+    {
+      "page": "动态分镜",
+      "image": "animatic-v3",
+      "controls": "预演画格、时间线/声音轨、播放头与选择、跟随开关、使用时长核对、返回镜头"
+    },
+    {
+      "page": "局部返工",
+      "image": "local-redo-v2",
+      "controls": "原版候选比较、U1限定、U2保护、源范围、确认与返回、撤销范围提示"
+    },
+    {
+      "page": "审看交付",
+      "image": "delivery-v1",
+      "controls": "作者审看、固定版本检查、版本差异、MP4/SRT/封面/可编辑工程下载"
+    },
+    {
+      "page": "手机核心布局",
+      "image": "mobile-core-v1",
+      "controls": "主媒体、固定首帧、状态卡、可滚动列表、底部审看CTA"
+    },
+    {
+      "page": "制作异常/空态",
+      "image": "states-making-v2",
+      "controls": "已知接收而结果暂不可读、源版本变化、不支持角色引用、未制作句制作CTA"
+    },
+    {
+      "page": "恢复/交付异常",
+      "image": "states-recovery-v1",
+      "controls": "已确认本机保存失败、声音任务查询、字幕版本不符、导出离开后查询"
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "desktop-v1",
+      "decision": "SUPERSEDED",
+      "supersededBy": "desktop-v2",
+      "sourceGeneratedImage": "C:/Users/qianye/.codex/generated_images/01a10511-f629-7571-9dfd-16a06bb7984d/exec-ab25bc1e-c529-4335-b02d-bd86daa85581.png",
+      "dimensions": {
+        "width": 1505,
+        "height": 1045
+      },
+      "files": [
+        {
+          "path": "mock-desktop-v1/prompt.txt",
+          "sha256": "f2333f07c0af4d4fd00ddaba22f53ca1e104a6c6bce13ccc5936f9eed8945327",
+          "bytes": 4573
+        },
+        {
+          "path": "mock-desktop-v1/original.png",
+          "sha256": "37abddaccea25ec7ec9eb814e985aa14e1c3fc69fe3eab05dcb7596f4346899b",
+          "bytes": 1509559
+        },
+        {
+          "path": "mock-desktop-v1/independent-self-review-v1.md",
+          "sha256": "75391471b1dd8e76d1d149c96487a03370724bf943c4d0e6c8323845b35f30e5",
+          "bytes": 952
+        }
+      ]
+    },
+    {
+      "name": "desktop-v2",
+      "decision": "ROOT_VISUAL_BASELINE_APPROVED",
+      "supersededBy": null,
+      "sourceGeneratedImage": "C:/Users/qianye/.codex/generated_images/01a10511-f629-7571-9dfd-16a06bb7984d/exec-7173d40c-6973-4005-9474-9f50919fbcf5.png",
+      "dimensions": {
+        "width": 1505,
+        "height": 1045
+      },
+      "files": [
+        {
+          "path": "mock-desktop-v2/prompt.txt",
+          "sha256": "9d39af3393b77f82c700cd50a60b34cf35704d9e9bdb20110ae6b7e232258c8b",
+          "bytes": 1870
+        },
+        {
+          "path": "mock-desktop-v2/original.png",
+          "sha256": "d6386eb503821dfcb912a4801367cec9f01e1fba2010da3faf3be42158747007",
+          "bytes": 1549499
+        },
+        {
+          "path": "mock-desktop-v2/independent-self-review-v1.md",
+          "sha256": "085cd3b812865ee166f517b99118e85b0cb72660f62b4de2df8a3617c5f06c4b",
+          "bytes": 949
+        }
+      ]
+    },
+    {
+      "name": "direction-risk-v1",
+      "decision": "SUPERSEDED",
+      "supersededBy": "direction-risk-v2",
+      "sourceGeneratedImage": "C:/Users/qianye/.codex/generated_images/01a10511-f629-7571-9dfd-16a06bb7984d/exec-6daab5cf-f4c6-426f-b85f-134f119bf371.png",
+      "dimensions": {
+        "width": 1505,
+        "height": 1045
+      },
+      "files": [
+        {
+          "path": "mock-direction-risk-v1/prompt.txt",
+          "sha256": "e47fd3a5c1b3eb80ebbf5baecc84f2f9004f92b309ec6e35975603d082b5962c",
+          "bytes": 2667
+        },
+        {
+          "path": "mock-direction-risk-v1/original.png",
+          "sha256": "861de762719f24ed9a0759ae856ddacd03bebb6215d66380d47ecaf1d7def6a5",
+          "bytes": 2276664
+        },
+        {
+          "path": "mock-direction-risk-v1/independent-self-review-v1.md",
+          "sha256": "29f465c4a09136c981da093f4dd31e76c9501c3c31ce82bcc920185556e93d7d",
+          "bytes": 920
+        }
+      ]
+    },
+    {
+      "name": "direction-risk-v2",
+      "decision": "ROOT_VISUAL_BASELINE_APPROVED",
+      "supersededBy": null,
+      "sourceGeneratedImage": "C:/Users/qianye/.codex/generated_images/01a10511-f629-7571-9dfd-16a06bb7984d/exec-e124e8e6-5a0f-48fe-bf98-015faffa52da.png",
+      "dimensions": {
+        "width": 1505,
+        "height": 1045
+      },
+      "files": [
+        {
+          "path": "mock-direction-risk-v2/prompt.txt",
+          "sha256": "737969ddd3b31b46a4bc827a3b47dcc10352a8cc86adba313fcb38d76558ac6e",
+          "bytes": 1110
+        },
+        {
+          "path": "mock-direction-risk-v2/original.png",
+          "sha256": "5f823e2e2b17c4308607a9b1c3e7ba541b4a7a1cc8d325403ace33d9b7c2422c",
+          "bytes": 1733408
+        },
+        {
+          "path": "mock-direction-risk-v2/independent-self-review-v1.md",
+          "sha256": "28207ffd4f07cf0e429bdc87480eb50a2b5a2d750206b0de9411b05862a5898a",
+          "bytes": 930
+        }
+      ]
+    },
+    {
+      "name": "mobile-core-v1",
+      "decision": "ROOT_VISUAL_BASELINE_APPROVED",
+      "supersededBy": null,
+      "sourceGeneratedImage": "C:/Users/qianye/.codex/generated_images/01a10511-f629-7571-9dfd-16a06bb7984d/exec-7c4fa533-ee80-4be9-8158-592a127553e1.png",
+      "dimensions": {
+        "width": 853,
+        "height": 1844
+      },
+      "files": [
+        {
+          "path": "mock-mobile-core-v1/prompt.txt",
+          "sha256": "8001b240432431a09458511b02c292981c3d7882c24ccb9661d7d0b19f9b30c7",
+          "bytes": 2625
+        },
+        {
+          "path": "mock-mobile-core-v1/original.png",
+          "sha256": "deff6de3f403a5e1aa5ac0f72c1eb4d834538510f32fdb499ac611effa3e540e",
+          "bytes": 1923557
+        },
+        {
+          "path": "mock-mobile-core-v1/independent-self-review-v1.md",
+          "sha256": "3d48261a7de375603ddb97d93eea312f5a963a398c58cedcacbc9708fb16d2ed",
+          "bytes": 986
+        }
+      ]
+    },
+    {
+      "name": "voice-v1",
+      "decision": "SUPERSEDED",
+      "supersededBy": "voice-v2",
+      "sourceGeneratedImage": "C:/Users/qianye/.codex/generated_images/01a10663-d660-7bf1-82cf-cc9a47d8d5da/exec-05fb1ca5-ed66-4a39-af09-bf67d9802f8b.png",
+      "dimensions": {
+        "width": 1505,
+        "height": 1045
+      },
+      "files": [
+        {
+          "path": "mock-voice-v1/prompt.txt",
+          "sha256": "cb7582a508a53e8939aa322a811fe6f68df99b426ee33fb3963e0f2f45ee6ca0",
+          "bytes": 2709
+        },
+        {
+          "path": "mock-voice-v1/generation-prompt.txt",
+          "sha256": "7515f1f37bf816560636245a88454e30fcee7f089f95651a25be35df8dfef591",
+          "bytes": 3047
+        },
+        {
+          "path": "mock-voice-v1/original.png",
+          "sha256": "9faa8cd784c7149634ab5e710f9c8048e595400ef6e20912824346e57e86ff68",
+          "bytes": 1327814
+        },
+        {
+          "path": "mock-voice-v1/independent-self-review-v1.md",
+          "sha256": "589187aecc4ee2bd2f88659f11f21452ec1b68c54babc6b0581ce7c22ec88c3a",
+          "bytes": 872
+        }
+      ]
+    },
+    {
+      "name": "voice-v2",
+      "decision": "SUPERSEDED",
+      "supersededBy": "voice-v3",
+      "sourceGeneratedImage": "C:/Users/qianye/.codex/generated_images/01a10663-d660-7bf1-82cf-cc9a47d8d5da/exec-01fd3420-7ee4-4ea9-84b0-89d1e8a31d02.png",
+      "dimensions": {
+        "width": 1506,
+        "height": 1045
+      },
+      "files": [
+        {
+          "path": "mock-voice-v2/prompt.txt",
+          "sha256": "07d4f31a1b39e34ad2d13f5f693039b48a9e3432199c1e65a1c13cf85d88399b",
+          "bytes": 962
+        },
+        {
+          "path": "mock-voice-v2/original.png",
+          "sha256": "2863a7e3881c1fda7faadc2cecf5d1b1c83568dc5c10630da2f80d3fa3f86abb",
+          "bytes": 1428294
+        },
+        {
+          "path": "mock-voice-v2/independent-self-review-v1.md",
+          "sha256": "3f229f61284a64ea69cea5caeee9f78e5522a68431c4376f8977903a249a6daf",
+          "bytes": 854
+        }
+      ]
+    },
+    {
+      "name": "voice-v3",
+      "decision": "ROOT_VISUAL_BASELINE_APPROVED",
+      "supersededBy": null,
+      "sourceGeneratedImage": "C:/Users/qianye/.codex/generated_images/01a10663-d660-7bf1-82cf-cc9a47d8d5da/exec-d6514b83-0e17-40a8-a9cf-f5027e24f8c2.png",
+      "dimensions": {
+        "width": 1506,
+        "height": 1045
+      },
+      "files": [
+        {
+          "path": "mock-voice-v3/prompt.txt",
+          "sha256": "4b682628ed22e76eada9fe8c565df99803fc5ee8ffc0dda8b950c390b30f9a08",
+          "bytes": 1085
+        },
+        {
+          "path": "mock-voice-v3/original.png",
+          "sha256": "42baae02081ae6df543d87e8f53a3d993539897b08dacc4074fc97bf9295fb3b",
+          "bytes": 1448196
+        },
+        {
+          "path": "mock-voice-v3/independent-self-review-v1.md",
+          "sha256": "d6205977ec12e2d856c6eb35eaa551295a0e36c126cbe3ece58668fdc849da82",
+          "bytes": 902
+        }
+      ]
+    },
+    {
+      "name": "animatic-v1",
+      "decision": "SUPERSEDED",
+      "supersededBy": "animatic-v2",
+      "sourceGeneratedImage": "C:/Users/qianye/.codex/generated_images/01a10663-d660-7bf1-82cf-cc9a47d8d5da/exec-31470163-ddb1-417a-82a0-13afbf678731.png",
+      "dimensions": {
+        "width": 1505,
+        "height": 1045
+      },
+      "files": [
+        {
+          "path": "mock-animatic-v1/prompt.txt",
+          "sha256": "eff3ea14923a3484cbece8675e2a6c7c63a2b1fb977630fc0a4da848703fc0b0",
+          "bytes": 2625
+        },
+        {
+          "path": "mock-animatic-v1/generation-prompt.txt",
+          "sha256": "04706451a809fe9f2a5b4ea844f7b7466db9d7ebffd412f6965f6234cf7c84a0",
+          "bytes": 3025
+        },
+        {
+          "path": "mock-animatic-v1/original.png",
+          "sha256": "367a99d8f7888189e9db1001dc52787870d2ffd4425951146e4983383f102682",
+          "bytes": 1671181
+        },
+        {
+          "path": "mock-animatic-v1/independent-self-review-v1.md",
+          "sha256": "3054cdcacf51137bcd89e67b417aafbf5fa771ca0aa71dd4cb6492afa9868b31",
+          "bytes": 902
+        }
+      ]
+    },
+    {
+      "name": "animatic-v2",
+      "decision": "SUPERSEDED",
+      "supersededBy": "animatic-v3",
+      "sourceGeneratedImage": "C:/Users/qianye/.codex/generated_images/01a10663-d660-7bf1-82cf-cc9a47d8d5da/exec-d32989b3-8255-4efd-8240-df1151bc53a3.png",
+      "dimensions": {
+        "width": 1505,
+        "height": 1045
+      },
+      "files": [
+        {
+          "path": "mock-animatic-v2/prompt.txt",
+          "sha256": "fb4fd99dd8f03853bc8f5d3df99cebb7914c1694e09fb24acbd12e80d4063f1c",
+          "bytes": 1218
+        },
+        {
+          "path": "mock-animatic-v2/original.png",
+          "sha256": "c6b341ca2a97cd6d89193048220357e66aa38633f402341cf576afaa16a193de",
+          "bytes": 1664638
+        },
+        {
+          "path": "mock-animatic-v2/independent-self-review-v1.md",
+          "sha256": "aa2015f634554b406d6a028cfd6f3f1ff8bc7bb2af21d88e96ad6891728de2a1",
+          "bytes": 880
+        }
+      ]
+    },
+    {
+      "name": "animatic-v3",
+      "decision": "ROOT_VISUAL_BASELINE_APPROVED",
+      "supersededBy": null,
+      "sourceGeneratedImage": "C:/Users/qianye/.codex/generated_images/01a10663-d660-7bf1-82cf-cc9a47d8d5da/exec-7f7f8102-278e-4544-94ec-7357736ef2e4.png",
+      "dimensions": {
+        "width": 1505,
+        "height": 1045
+      },
+      "files": [
+        {
+          "path": "mock-animatic-v3/prompt.txt",
+          "sha256": "20c0a5bc194c7c69eb788eed49d99e09ab1d5f984313d4c82db2642327ec5430",
+          "bytes": 1472
+        },
+        {
+          "path": "mock-animatic-v3/original.png",
+          "sha256": "311f768f8675549837e0bafcb6159123161bf16f2611f303efb82c01660b2aef",
+          "bytes": 1687156
+        },
+        {
+          "path": "mock-animatic-v3/independent-self-review-v1.md",
+          "sha256": "bd15e11332ba5ec59b1a2c4084a3bc24d2f831860ec8404ab57bcdae4bfb0917",
+          "bytes": 923
+        }
+      ]
+    },
+    {
+      "name": "local-redo-v1",
+      "decision": "SUPERSEDED",
+      "supersededBy": "local-redo-v2",
+      "sourceGeneratedImage": "C:/Users/qianye/.codex/generated_images/01a10663-d660-7bf1-82cf-cc9a47d8d5da/exec-2afc3a7c-99da-4a70-b237-f812c3c9a574.png",
+      "dimensions": {
+        "width": 1504,
+        "height": 1046
+      },
+      "files": [
+        {
+          "path": "mock-local-redo-v1/prompt.txt",
+          "sha256": "700a42926fa56c06c11ea45a9f410b5a62384860304ff8747db602b1c792ebb5",
+          "bytes": 2482
+        },
+        {
+          "path": "mock-local-redo-v1/generation-prompt.txt",
+          "sha256": "6d4bb8dac067c6020469943587c18c5d8eab75a7ffb2bf3fbbbcdbdc2d58a164",
+          "bytes": 2875
+        },
+        {
+          "path": "mock-local-redo-v1/original.png",
+          "sha256": "bc560e1fe35e3f46d30161105b83c604a2ce07ce08edb2579582ce814c66cc28",
+          "bytes": 1552119
+        },
+        {
+          "path": "mock-local-redo-v1/independent-self-review-v1.md",
+          "sha256": "166133a7c345b7df142560a9d1a625e5c033dca8068e5d6dfa104403f2261461",
+          "bytes": 872
+        }
+      ]
+    },
+    {
+      "name": "local-redo-v2",
+      "decision": "ROOT_VISUAL_BASELINE_APPROVED",
+      "supersededBy": null,
+      "sourceGeneratedImage": "C:/Users/qianye/.codex/generated_images/01a10663-d660-7bf1-82cf-cc9a47d8d5da/exec-50f797d5-c05c-47a4-9dc4-de542d9105fb.png",
+      "dimensions": {
+        "width": 1504,
+        "height": 1046
+      },
+      "files": [
+        {
+          "path": "mock-local-redo-v2/prompt.txt",
+          "sha256": "a0ef8d420d2236d4b0a58b753bfcc4e4ccb8dc8799d74be923bc165a8a41e908",
+          "bytes": 870
+        },
+        {
+          "path": "mock-local-redo-v2/original.png",
+          "sha256": "f2440baae97bf26e543430620b7801d2836f01bb9572122cca8a1a293c2423ee",
+          "bytes": 1599546
+        },
+        {
+          "path": "mock-local-redo-v2/independent-self-review-v1.md",
+          "sha256": "b054dcc6a759616198d0a9bf202e03dff9d822c90d7f9cd5f362d23055d66dcf",
+          "bytes": 888
+        }
+      ]
+    },
+    {
+      "name": "delivery-v1",
+      "decision": "ROOT_VISUAL_BASELINE_APPROVED",
+      "supersededBy": null,
+      "sourceGeneratedImage": "C:/Users/qianye/.codex/generated_images/01a10663-d660-7bf1-82cf-cc9a47d8d5da/exec-183eb9a8-b72d-4459-ae1c-3f75ba1ce5b1.png",
+      "dimensions": {
+        "width": 1505,
+        "height": 1045
+      },
+      "files": [
+        {
+          "path": "mock-delivery-v1/prompt.txt",
+          "sha256": "811fee424c6b33f0e4af0a21989e294a5a26ece8944f6fb36c7b76d3a860b3fe",
+          "bytes": 2528
+        },
+        {
+          "path": "mock-delivery-v1/generation-prompt.txt",
+          "sha256": "88dea4dd7a0d48d634b705005460796fd4a6fcf433e8250b73dde9678b285425",
+          "bytes": 2955
+        },
+        {
+          "path": "mock-delivery-v1/original.png",
+          "sha256": "91e4aa45004034b23f474bf77f40153b8c2765f9b54104a6482f955b3b940bfc",
+          "bytes": 1555263
+        },
+        {
+          "path": "mock-delivery-v1/independent-self-review-v1.md",
+          "sha256": "7fab3a3be7c410e8723abd8d4ac501c557716acdb7ade96d684338cc2d9c9084",
+          "bytes": 963
+        }
+      ]
+    },
+    {
+      "name": "states-making-v1",
+      "decision": "SUPERSEDED",
+      "supersededBy": "states-making-v2",
+      "sourceGeneratedImage": "C:/Users/qianye/.codex/generated_images/01a10663-d660-7bf1-82cf-cc9a47d8d5da/exec-c5e7f8a8-f14d-4116-a5c8-1702281766a8.png",
+      "dimensions": {
+        "width": 1448,
+        "height": 1086
+      },
+      "files": [
+        {
+          "path": "mock-states-making-v1/prompt.txt",
+          "sha256": "4f3cbda905b3fd56548182ae4a2cd0208f906957d202b798a8e04665826c8504",
+          "bytes": 2980
+        },
+        {
+          "path": "mock-states-making-v1/original.png",
+          "sha256": "c1b5c8936ccff082fad5ffc4d513a5d880285121e275a7ce5b5fce9d74af57b4",
+          "bytes": 1426576
+        },
+        {
+          "path": "mock-states-making-v1/independent-self-review-v1.md",
+          "sha256": "5b8d368836aa732845106a08480b8caa0bc3eb781df29e1888db6a4029b8839c",
+          "bytes": 873
+        }
+      ]
+    },
+    {
+      "name": "states-making-v2",
+      "decision": "ROOT_VISUAL_BASELINE_APPROVED",
+      "supersededBy": null,
+      "sourceGeneratedImage": "C:/Users/qianye/.codex/generated_images/01a10663-d660-7bf1-82cf-cc9a47d8d5da/exec-3337f2e0-1be3-4797-a708-72d33b1a30a5.png",
+      "dimensions": {
+        "width": 1448,
+        "height": 1086
+      },
+      "files": [
+        {
+          "path": "mock-states-making-v2/prompt.txt",
+          "sha256": "73ef1017177f311546759b5d75a81a0474ce66a632ddb981a79238dce4197f51",
+          "bytes": 816
+        },
+        {
+          "path": "mock-states-making-v2/original.png",
+          "sha256": "6bc664d663b7a104a70c3852bceef9b13768c149c765509c14c7db8afa74a9be",
+          "bytes": 1313113
+        },
+        {
+          "path": "mock-states-making-v2/independent-self-review-v1.md",
+          "sha256": "ff34b0b6fb69e8ffe89a357bf265710ee5db5e752260a6ab4e8942938d77eec7",
+          "bytes": 964
+        },
+        {
+          "path": "mock-states-making-v2/independent-self-review-final-v2.md",
+          "sha256": "615304e1bddd922651e915efb863391dace40246cdb359b3b2bd9c205bf857e6",
+          "bytes": 665
+        }
+      ],
+      "priorDecision": "SELF_REVIEW_PASSED_ROOT_REVIEW_PENDING"
+    },
+    {
+      "name": "states-recovery-v1",
+      "decision": "ROOT_VISUAL_BASELINE_APPROVED",
+      "supersededBy": null,
+      "sourceGeneratedImage": "C:/Users/qianye/.codex/generated_images/01a10663-d660-7bf1-82cf-cc9a47d8d5da/exec-94ebca28-b948-436a-a591-e370b23ef70f.png",
+      "dimensions": {
+        "width": 1448,
+        "height": 1086
+      },
+      "files": [
+        {
+          "path": "mock-states-recovery-v1/prompt.txt",
+          "sha256": "fde9937bcd9a700aa490bcbd440d4be1bcee4176c573a5a64b14c2e11a126f00",
+          "bytes": 2856
+        },
+        {
+          "path": "mock-states-recovery-v1/generation-prompt.txt",
+          "sha256": "07abca26184eb91fbd629528f05d4489b88216b1fb3ac35e9a6b82da17d22787",
+          "bytes": 3105
+        },
+        {
+          "path": "mock-states-recovery-v1/original.png",
+          "sha256": "ecbcf3dc617b5fda254b7d0667c3e8224d65e7b05c477b823a741f91b2a9ae08",
+          "bytes": 1379790
+        },
+        {
+          "path": "mock-states-recovery-v1/independent-self-review-v1.md",
+          "sha256": "66112d99aea83da44d7a7eece3caa3b2b2802f430d2726b971c40038c09004cd",
+          "bytes": 924
+        },
+        {
+          "path": "mock-states-recovery-v1/independent-self-review-final-v2.md",
+          "sha256": "a32dda7a80d136f6d86403540eb124dc41755e8c3f2ae3813f045d98fb1c9e22",
+          "bytes": 667
+        }
+      ],
+      "priorDecision": "SELF_REVIEW_PASSED_ROOT_REVIEW_PENDING"
+    }
+  ],
+  "parentHandoff": {
+    "path": "design-handoff-v1.json",
+    "sha256": "b6a9989251d8abf101118999a1c00c6669a1cdb1415afa3681e0f15417d83ab9"
+  },
+  "approvedSelectedImages": 9,
+  "implementationAuthorized": false,
+  "constraints": [
+    "Synchronization of an accepted record performs read-only server lookup and local persistence; no business POST replay",
+    "Known accepted label requires an accepted receipt; unresolved admission/outcome is labeled result awaiting verification",
+    "True layout, timeline geometry, supported capabilities and interaction must be verified during implementation",
+    "Product implementation scope still waits for current story formal parent and explicit Root delegation"
+  ]
+}

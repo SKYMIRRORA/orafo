@@ -1,0 +1,8 @@
+{
+  "status": "submitted-for-root-visual-review",
+  "mode": "built-in imagegen",
+  "viewedOriginal": true,
+  "checks": ["Unknown mobile state now offers only original-result GET and original request view", "Read-only prior proposal cannot change behind prepared adoption", "Unchecked confirmation remains explicit", "Original excerpt has a full-reader entry", "Real object changes are separated from media generation", "Sample data is labeled; no actual business state claimed"],
+  "implementationCorrections": ["Keep existing app shell and exact six actual stage labels", "Use server budget types and values; never copy sample counts", "Duration must be explicitly positive and within original Shot contract", "Full-original reader highlights true Unicode scalar offsets", "Apply footer must remain available at 390px with scroll padding; all controls at least 44px", "No success or received state may appear with unknown result"],
+  "frontendImplemented": false
+}

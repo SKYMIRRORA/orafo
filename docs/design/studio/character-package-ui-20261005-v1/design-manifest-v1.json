@@ -1,0 +1,472 @@
+{
+  "schemaVersion": 1,
+  "status": "DESIGN_ONLY_INITIAL_PLAN_ROOT_REVIEW_PENDING",
+  "images": [
+    {
+      "path": "identity-review-desktop-v1.png",
+      "sha256": "219677dd14cd50619671c4c2ca04cf64a90f9448282703fc82280a8ca635ece5",
+      "bytes": 1637676,
+      "width": 1536,
+      "height": 1024,
+      "prompt": {
+        "path": "identity-review-desktop-v1.prompt.txt",
+        "sha256": "781a32c942e38a4ee5fbbec58311547f8141c2215a866cb4ff47a7889545f8f1",
+        "bytes": 3448
+      },
+      "generator": "built-in image_gen",
+      "selfReviewed": false,
+      "inheritedRootReviewed": true,
+      "rootReview": "APPROVED_WITH_CONSTRAINTS",
+      "notes": [
+        "Inherited Root reviewed identity layout; actual status/detail DTO controls implementation."
+      ]
+    },
+    {
+      "path": "consistency-review-desktop-v3.png",
+      "sha256": "f72fafa65edffcb4eefe4483cbf5d32bd743486f4c07309d2fd30a4a77e8d8d8",
+      "bytes": 1743191,
+      "width": 1536,
+      "height": 1024,
+      "prompt": {
+        "path": "consistency-review-desktop-v3.prompt.txt",
+        "sha256": "feca6e3cb734d673ae89a2d25ca00b16eb264b4f65fff577751744ad1a204260",
+        "bytes": 734
+      },
+      "generator": "built-in image_gen",
+      "selfReviewed": false,
+      "inheritedRootReviewed": true,
+      "rootReview": "APPROVED_WITH_CONSTRAINTS",
+      "notes": [
+        "Inherited Root reviewed desktop QC; current-side neutral answers independent of prior front acceptance."
+      ]
+    },
+    {
+      "path": "input-desktop-v1.png",
+      "sha256": "a55b5bdb8d406e94cf6044a4c31aba05b8136dacd5c09f8f4569883b1dd8e737",
+      "bytes": 1441141,
+      "width": 1536,
+      "height": 1024,
+      "prompt": {
+        "path": "input-desktop-v1.prompt.txt",
+        "sha256": "cc7a8634555d77379a983e4692b55838b5232cc97107cb9c40f87b87490d415c",
+        "bytes": 2433
+      },
+      "generator": "built-in image_gen",
+      "selfReviewed": true,
+      "inheritedRootReviewed": false,
+      "rootReview": "APPROVED_WITH_CONSTRAINTS",
+      "notes": [
+        "Source nature and optional reference explicit; next step does not claim generation."
+      ]
+    },
+    {
+      "path": "input-states-desktop-v2.png",
+      "sha256": "532213effa523c48635ac9746377da5be46ebecce15f564fa17406be8283cb4f",
+      "bytes": 1566006,
+      "width": 1536,
+      "height": 1024,
+      "prompt": {
+        "path": "input-states-desktop-v2.prompt.txt",
+        "sha256": "b28b136f4bc18f83a022d0ce55bfc106aa46f6af90557eb453743460f9c6ffd4",
+        "bytes": 845
+      },
+      "generator": "built-in image_gen",
+      "selfReviewed": true,
+      "inheritedRootReviewed": false,
+      "rootReview": "APPROVED_WITH_CONSTRAINTS",
+      "notes": [
+        "No character blocks; absent optional reference permits text-only path; declared unavailable reference blocks silently dropping it.",
+        "v1 rejected: invented date and origin fields removed."
+      ]
+    },
+    {
+      "path": "directions-desktop-v3.png",
+      "sha256": "deb48b7814f22cd3ff4111552906f37525ff39c32109ae6f8d823b9f52f5445f",
+      "bytes": 2035543,
+      "width": 1536,
+      "height": 1024,
+      "prompt": {
+        "path": "directions-desktop-v3.prompt.txt",
+        "sha256": "f62fd2a295390981d2c60758a7f6672ed4ee318d6eb50a61774ba4a9d759a082",
+        "bytes": 324
+      },
+      "generator": "built-in image_gen",
+      "selfReviewed": true,
+      "inheritedRootReviewed": false,
+      "rootReview": "APPROVED_WITH_CONSTRAINTS",
+      "notes": [
+        "Three neutral choices and unchecked actual-image consent.",
+        "v1/v2 retired: invented origin metadata removed; image-view button glyph corrected.",
+        "Existing direction count/list cannot silently mutate accepted frozen input."
+      ]
+    },
+    {
+      "path": "plan-budget-desktop-v2.png",
+      "sha256": "00c5b62c985081043ef253ebfa97557a45e972c2496d3c48b3b424b2bf7b5146",
+      "bytes": 1508112,
+      "width": 1536,
+      "height": 1024,
+      "prompt": {
+        "path": "plan-budget-desktop-v2.prompt.txt",
+        "sha256": "c6901535a3f27e3b0e6242f193eb8950a43cfac5089ebb4c0c6f9a53cc8319aa",
+        "bytes": 1061
+      },
+      "generator": "built-in image_gen",
+      "selfReviewed": true,
+      "inheritedRootReviewed": false,
+      "rootReview": "APPROVED_WITH_CONSTRAINTS",
+      "notes": [
+        "Before-generation slots are numbered intentions, not fabricated completed views.",
+        "v1 rejected: fabricated five finished view images.",
+        "First/last reorder disabled in implementation; caps are not actual usage."
+      ]
+    },
+    {
+      "path": "progress-redo-desktop-v2.png",
+      "sha256": "920ead0a50fa7804789c0996f2ffd8c8b3e0d3a7352a44e38964bb93693df30d",
+      "bytes": 1698635,
+      "width": 1536,
+      "height": 1024,
+      "prompt": {
+        "path": "progress-redo-desktop-v2.prompt.txt",
+        "sha256": "b040cbac91f06b1992a168d7ebcb5f7e0e14b38b1280ad7f4f6340c8f99741dc",
+        "bytes": 737
+      },
+      "generator": "built-in image_gen",
+      "selfReviewed": true,
+      "inheritedRootReviewed": false,
+      "rootReview": "APPROVED_WITH_CONSTRAINTS",
+      "notes": [
+        "Only two verified candidate placeholders; other unknown/failed/not-started slots use neutral icons.",
+        "v1 rejected: fake candidate thumbnails and counter.",
+        "Unknown gate scope must derive from actual backend."
+      ]
+    },
+    {
+      "path": "package-manifest-desktop-v2.png",
+      "sha256": "1555dbfd2a9716a1ed22c1e897d5df7d49519227d800e8c7ec25b4cdadc71c77",
+      "bytes": 1578894,
+      "width": 1536,
+      "height": 1024,
+      "prompt": {
+        "path": "package-manifest-desktop-v2.prompt.txt",
+        "sha256": "8098078ffdfb5eaf4504a3f783d97e34f41b8a191f50da16d478821b46f40fc3",
+        "bytes": 1002
+      },
+      "generator": "built-in image_gen",
+      "selfReviewed": true,
+      "inheritedRootReviewed": false,
+      "rootReview": "APPROVED_WITH_CONSTRAINTS",
+      "notes": [
+        "Unpublished state, actual path structure, registration/download disabled before confirmation.",
+        "v1 rejected: invented date and identity semver; final exposes collapsed true source details.",
+        "A pure manifest is not published ZIP evidence."
+      ]
+    },
+    {
+      "path": "fixed-reference-reuse-desktop-v1.png",
+      "sha256": "46884e46feb164c2012406172c1c37e0e9d208a2a4814f89df560930f8663bc2",
+      "bytes": 1637228,
+      "width": 1536,
+      "height": 1024,
+      "prompt": {
+        "path": "fixed-reference-reuse-desktop-v1.prompt.txt",
+        "sha256": "700e42b4765aa17137b154b6c250a579d0fce8c5e02edc6a69f07667b43435d6",
+        "bytes": 2280
+      },
+      "generator": "built-in image_gen",
+      "selfReviewed": true,
+      "inheritedRootReviewed": false,
+      "rootReview": "APPROVED_WITH_CONSTRAINTS",
+      "notes": [
+        "Fixed version, explicit empty target selection, change preview before mutation; no latest substitution.",
+        "Engineering Take/Asset labels should become human-readable original-image labels, detailed pins remain inspectable."
+      ]
+    },
+    {
+      "path": "identity-mobile-v4.png",
+      "sha256": "89fae5d3b7db50705a801d5f0b14663c21bc69552f38b73f19ce01ca28b7face",
+      "bytes": 1397070,
+      "width": 948,
+      "height": 1659,
+      "prompt": {
+        "path": "identity-mobile-v4.prompt.txt",
+        "sha256": "a9bb4e6543de6504024952e63e5d7683610ff2098bbf45f935fea33895e4925f",
+        "bytes": 244
+      },
+      "generator": "built-in image_gen",
+      "selfReviewed": true,
+      "inheritedRootReviewed": false,
+      "rootReview": "APPROVED_WITH_CONSTRAINTS",
+      "notes": [
+        "One expanded identity field with large knowledge control and two summary disclosures; human consent empty.",
+        "v1/v2 retired: density, fabricated counters and top artefacts; v3 counter removed.",
+        "Actual CSS 15/13px, AA and 44/48px targets require browser checks."
+      ]
+    },
+    {
+      "path": "consistency-mobile-v3.png",
+      "sha256": "5920a580a6effed9ad109464060f5cdc66a47d49a657925d5fb75251903fbad9",
+      "bytes": 1414800,
+      "width": 948,
+      "height": 1659,
+      "prompt": {
+        "path": "consistency-mobile-v3.prompt.txt",
+        "sha256": "f0bdf0268d5083ad7c4633ed12b64200c4d88bf0ab76b62c512d2a8aeadb61ea",
+        "bytes": 672
+      },
+      "generator": "built-in image_gen",
+      "selfReviewed": true,
+      "inheritedRootReviewed": false,
+      "rootReview": "APPROVED_WITH_CONSTRAINTS",
+      "notes": [
+        "All visibility and QC answers empty; actual human choice reveals branch; source-view consent empty.",
+        "v2 Root-rejected for preselected visible; v3 Root approved.",
+        "Implement neutral label 可见性, actual original aspect ratios, flat surfaces and readable scroll."
+      ]
+    },
+    {
+      "path": "errors-recovery-desktop-v2.png",
+      "sha256": "5f19cb7f493472a2cd74c3509d98ce5813957bff27511b34d67a343aa86ddaa4",
+      "bytes": 1563101,
+      "width": 1536,
+      "height": 1024,
+      "prompt": {
+        "path": "errors-recovery-desktop-v2.prompt.txt",
+        "sha256": "c96bb0f17a2641055bc62e205b0b88ec9db5a77e03afbb8838bedc5425ec5279",
+        "bytes": 874
+      },
+      "generator": "built-in image_gen",
+      "selfReviewed": true,
+      "inheritedRootReviewed": false,
+      "rootReview": "APPROVED_WITH_CONSTRAINTS",
+      "notes": [
+        "Current invalidation outranks old acceptance; original-operation GET only; permission and image failures preserve records.",
+        "v1 rejected for fabricated metadata, all removed."
+      ]
+    },
+    {
+      "path": "editors-desktop-v2.png",
+      "sha256": "1718e5cd4830055e00e1e08b5c5f29aa473e2e80f67ea5100e68f151f4a9494b",
+      "bytes": 1462578,
+      "width": 1536,
+      "height": 1024,
+      "prompt": {
+        "path": "editors-desktop-v2.prompt.txt",
+        "sha256": "f175ecb9b1848465c0d3564d154798b0395a4a2f6cac10605e1e993bf3c8904c",
+        "bytes": 662
+      },
+      "generator": "built-in image_gen",
+      "selfReviewed": true,
+      "inheritedRootReviewed": false,
+      "rootReview": "APPROVED_VIA_PARENT_MESSAGE_RECORD_PENDING",
+      "notes": [
+        "Two explicitly independent editors; local drafts only, no immediate provider dispatch.",
+        "v1 retired: invented artwork and global save actions removed."
+      ]
+    },
+    {
+      "path": "review-conditions-desktop-v3.png",
+      "sha256": "157b242bdb1d748c4dbcfa95d52276e07311d8760f018e3a9ae87f5952157dd7",
+      "bytes": 1624332,
+      "width": 1536,
+      "height": 1024,
+      "prompt": {
+        "path": "review-conditions-desktop-v3.prompt.txt",
+        "sha256": "a2fbd358cbe8781b79c1c89bf04bd7b673910986a0bf1eb3dcc04be840a64ad2",
+        "bytes": 387
+      },
+      "generator": "built-in image_gen",
+      "selfReviewed": true,
+      "inheritedRootReviewed": false,
+      "rootReview": "APPROVED_VIA_PARENT_MESSAGE_RECORD_PENDING",
+      "notes": [
+        "Known visible cannot skip; nonvisual needs specific reason; unknown original remains unknown.",
+        "v1/v2 retired: invented gallery and incompatible pass option removed.",
+        "Any shown reason is sample text, never auto-filled as author observation."
+      ]
+    },
+    {
+      "path": "budget-storage-states-desktop-v3.png",
+      "sha256": "e3cde2c43e3e62b3d672cec8f46b7055bcbd6dc258314be5516c3c8ebf5bc309",
+      "bytes": 1615130,
+      "width": 1536,
+      "height": 1024,
+      "prompt": {
+        "path": "budget-storage-states-desktop-v3.prompt.txt",
+        "sha256": "c764082533f53ee188b878d4fe996e86350b6edb9bb1dcd5dff5fb5c6951a3b3",
+        "bytes": 650
+      },
+      "generator": "built-in image_gen",
+      "selfReviewed": true,
+      "inheritedRootReviewed": false,
+      "rootReview": "APPROVED_VIA_PARENT_MESSAGE_RECORD_PENDING",
+      "notes": [
+        "Optional proposal off; identity already confirmed forbids proposal; budget9-vs8 blocks.",
+        "Accepted/server receipt with local storage failure offers original GET/restore only, pure draft failure separately described.",
+        "v1/v2 rejected: invented gallery, unsupported colors and conflated storage heading."
+      ]
+    },
+    {
+      "path": "initial-plan-desktop-v2.png",
+      "sha256": "83a615e44080cfdaff82b7ebbff7f38774ee411f39f72b64631110a76c0457cf",
+      "bytes": 1529103,
+      "width": 1536,
+      "height": 1024,
+      "prompt": {
+        "path": "initial-plan-desktop-v2.prompt.txt",
+        "sha256": "90124cc9c29faa01891b9af68f43d48ee9dd77e5c0ccac40caf946c4b6c85567",
+        "bytes": 767
+      },
+      "generator": "built-in image_gen",
+      "selfReviewed": true,
+      "inheritedRootReviewed": false,
+      "rootReview": "PENDING",
+      "notes": [
+        "Latest initial input fully declares directions/slots/all budgets/concurrency1-3 before first admission.",
+        "v1 rejected: fabricated candidate artwork before execution; v2 removes it.",
+        "Current model observed, final runtime routes still pending; no new execution contract invented."
+      ]
+    }
+  ],
+  "retired": [
+    {
+      "path": "budget-storage-states-desktop-v1.png",
+      "sha256": "e90be09ae7d4717b04c344a341a1710f5d1ef0e1e8a8f2bd5d10eedcfb2da0a9",
+      "bytes": 1839769
+    },
+    {
+      "path": "budget-storage-states-desktop-v2.png",
+      "sha256": "448829e6395efd32afa6ee8eef504785e37d08e3c7b2bcde077164cd23565a51",
+      "bytes": 1514739
+    },
+    {
+      "path": "consistency-mobile-v1.png",
+      "sha256": "f9f8419a15b4cc979157f777a8605b9174c7240273d4b177f9a95baf98bc139d",
+      "bytes": 1421568
+    },
+    {
+      "path": "consistency-mobile-v2.png",
+      "sha256": "e336999fa3b75856b752a707d10c5a5830df5ecd75c339f5d176834bb69169f5",
+      "bytes": 1383002
+    },
+    {
+      "path": "consistency-review-desktop-v1.png",
+      "sha256": "f613baf888c6bf4855cc6ba06f936eb35f957e553159129b39add353b5ee56b8",
+      "bytes": 1639120
+    },
+    {
+      "path": "consistency-review-desktop-v2.png",
+      "sha256": "21a6d59ffc318c9e015537c09af389bd3204c4df5da51e262662a2a042545d68",
+      "bytes": 1736345
+    },
+    {
+      "path": "directions-desktop-v1.png",
+      "sha256": "773d440fcf0c4618d95a03b5606b0fd40c5ca9d2033ac13a4b3fa6297e38b03c",
+      "bytes": 2028171
+    },
+    {
+      "path": "directions-desktop-v2.png",
+      "sha256": "9f5580f4edb33824f343c5632efaa71b80595c980883bce2f88f41c31371d587",
+      "bytes": 2043857
+    },
+    {
+      "path": "editors-desktop-v1.png",
+      "sha256": "9f351bf0bfbd5e4d59323b5daae850c7e06a308684da39ba9646518bcd9869a1",
+      "bytes": 1823280
+    },
+    {
+      "path": "errors-recovery-desktop-v1.png",
+      "sha256": "c99a2c01a00c72a551d701f7f7f4588fd96fdb23e5494f46618a6a37e21e9227",
+      "bytes": 1563112
+    },
+    {
+      "path": "identity-mobile-v1.png",
+      "sha256": "19a3d664e85cd60fbd1dd9b74525ba2d73616240ada1177a2dda1839e535efbe",
+      "bytes": 1392677
+    },
+    {
+      "path": "identity-mobile-v2.png",
+      "sha256": "4caa67fa0aced680017108e8806349ff9cc217ca2220d7240d150aad3b9e5200",
+      "bytes": 1287069
+    },
+    {
+      "path": "identity-mobile-v3.png",
+      "sha256": "e7addcf126d6797e4f6a711b1eff458aa43ff5f6b8677de1461f8c5ae28341a8",
+      "bytes": 1271959
+    },
+    {
+      "path": "initial-plan-desktop-v1.png",
+      "sha256": "5c6e9c962803bc94b31433f14512bf1930589057ff24adf63dea923bfd8f026b",
+      "bytes": 1548362
+    },
+    {
+      "path": "input-states-desktop-v1.png",
+      "sha256": "3fcf16be12b3c59770da5da1ab6ec69c2a1b6f1e1dcb3874b3da6eb3ea1f814c",
+      "bytes": 1470747
+    },
+    {
+      "path": "package-manifest-desktop-v1.png",
+      "sha256": "461f10cb4571e77df2833e62e7ef54c29fe88ff780900ed8d6d3f27eeff2b165",
+      "bytes": 1592821
+    },
+    {
+      "path": "plan-budget-desktop-v1.png",
+      "sha256": "cf9311260a0a34a5d2672a58438348cc1d9957682f4fef0a7828fe6bafd71cf4",
+      "bytes": 1663599
+    },
+    {
+      "path": "progress-redo-desktop-v1.png",
+      "sha256": "7dbd7e84ffdc5ca501bfa162c6e6f508231112be0fa5f3913ba1883901200f1a",
+      "bytes": 1628036
+    },
+    {
+      "path": "review-conditions-desktop-v1.png",
+      "sha256": "68d12ced72b36a5ee8afb29b3d13c91d2cfd73d97d61daa11448c3ed9cd22094",
+      "bytes": 1869297
+    },
+    {
+      "path": "review-conditions-desktop-v2.png",
+      "sha256": "f8249a40a1cbeb97b0382daada4a6822822dbb700d0000a64f33c4a2dd7d1448",
+      "bytes": 1492546
+    }
+  ],
+  "controls": {
+    "path": "controls-contract-v1.md",
+    "sha256": "a331ad23c9df68a789e4761648942df238f99014dabe9b9bc1fd19aa9c4132fd",
+    "bytes": 15228
+  },
+  "rootReviews": [
+    {
+      "path": "root-review-consistency-v3.json",
+      "sha256": "84388f72bbb328b212cb4f70e10cf3d2ef8d1875ac786bf8b44c33ce68215610",
+      "bytes": 1337
+    },
+    {
+      "path": "root-review-first-batch-v1.json",
+      "sha256": "4232ea55a5a652e941f3b6fa6c4eff862628b7627baba02f4929e0cad1a18765",
+      "bytes": 1867
+    },
+    {
+      "path": "root-review-mobile-consistency-v3.json",
+      "sha256": "19f38f2fa539ae8b73ec34c8ee8fc5ba5ae9808127b71c9b7694aab2da9563e0",
+      "bytes": 763
+    },
+    {
+      "path": "root-review-v1.json",
+      "sha256": "7257c50ca66eee092eaf8f2c8d203671d4b750c7fd17893ae611e93daf877bc4",
+      "bytes": 1525
+    }
+  ],
+  "selfReview": {
+    "path": "self-review-v1.json",
+    "sha256": "d9dafbf33f6aec3e44631e1896377cd8472ce60911012aac50e2682012fc8835",
+    "bytes": 10449
+  },
+  "provenance": {
+    "path": "generation-provenance-v1.json",
+    "sha256": "86203f78d7d576477d53458399f67ff309e3f568026187fc147540c2481cc470",
+    "bytes": 12183
+  },
+  "featureImplemented": false
+}

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "state": "accepted_layout_reference",
+  "reviewer": "root",
+  "screens": ["full-page before/after", "shared-panel usage context", "book page order", "mobile stacked comparison"],
+  "accepted": ["Both desktop page bottoms remain visible above actions", "Shared uses have individual page identity and reading position", "Book changes show both ordered identity lists", "Mobile uses full-width sequential previews and accessible actions"],
+  "implementationRequirements": ["All identities, revisions, page order and usage positions come from validated saved documents", "Book action retains the existing explicit 确认撤回 label; the image's 确认调整 is illustrative and must not become a separate action", "Do not copy illustrative dates or assert unperformed human review", "Context pages are not counted as extra written resources", "Previews use original saved layer order, cropping, rotation, opacity and asset hashes", "Fixed renderer output remains the export proof; browser SVG is explicitly a preview"],
+  "actualProductAcceptance": "pending browser review"
+}

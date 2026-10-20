@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="140" viewBox="0 0 240 140" role="img" aria-labelledby="title desc" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title id="title">御风 · 场景</title>
+  <desc id="desc">2026-10-19。从 web/components/billing-marks.tsx TierArtwork yufeng 抽出的设计原件。改这一份不会自动改界面。</desc>
+  <defs>
+      <linearGradient id="light" x1="52" y1="20" x2="184" y2="119" gradientUnits="userSpaceOnUse"><stop stop-color="#c3ffdf"/><stop offset="1" stop-color="#4aa68a"/></linearGradient>
+      <linearGradient id="shade" x1="120" y1="28" x2="120" y2="126" gradientUnits="userSpaceOnUse"><stop stop-color="#c3ffdf" stop-opacity=".32"/><stop offset="1" stop-color="#4aa68a" stop-opacity=".015"/></linearGradient>
+      <radialGradient id="haze"><stop stop-color="#c3ffdf" stop-opacity=".1"/><stop offset="1" stop-color="#c3ffdf" stop-opacity="0"/></radialGradient>
+    </defs>
+    <ellipse cx="123" cy="73" rx="105" ry="65" fill="url(#haze)"/>
+    <circle cx="124" cy="70" r="48" stroke="#c3ffdf" stroke-width=".55" opacity=".13"/>
+    <path d="M85 28a52 52 0 0 1 87 40M158 113a52 52 0 0 1-76-25" stroke="#c3ffdf" stroke-width=".65" stroke-dasharray="1 6" opacity=".35"/>
+    <path d="M22 66c44-59 82 32 145-10 14-9 26-24 23-42 20 34-7 68-42 67C99 80 69 35 22 66Z" fill="url(#shade)" stroke="url(#light)" stroke-width="1.1"/>
+    <path d="M20 88c44-58 83 30 146-8 22-13 35-27 37-44 7 40-24 68-60 62C91 89 68 58 20 88Z" fill="url(#shade)" stroke="url(#light)" stroke-width="1.25"/>
+    <path d="M45 111c34-34 61 18 102-3 15-8 26-19 31-33-1 31-24 48-51 42-34-8-52-24-82-6Z" fill="url(#shade)" stroke="url(#light)" stroke-width=".9" opacity=".75"/>
+    <path d="M32 63c40-41 79 32 132-3M32 84c40-39 78 31 132 1" stroke="#c3ffdf" stroke-width=".55" opacity=".37"/>
+    <path d="M65 23h9m-4.5-4.5v9M207 99h7m-3.5-3.5v7" stroke="#c3ffdf" stroke-width=".8" opacity=".55"/>
+    <circle cx="43" cy="103" r="1.1" fill="#c3ffdf"/>
+    <circle cx="175" cy="120" r="1.2" fill="#c3ffdf" opacity=".6"/>
+</svg>

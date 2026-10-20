@@ -1,0 +1,19 @@
+{
+ "reviewer":"root",
+ "actualVisualReview":true,
+ "status":"THREE_APPROVED_WITH_CONSTRAINTS",
+ "images":[
+  {"path":"editors-desktop-v2.png","sha256":"1718e5cd4830055e00e1e08b5c5f29aa473e2e80f67ea5100e68f151f4a9494b"},
+  {"path":"review-conditions-desktop-v3.png","sha256":"157b242bdb1d748c4dbcfa95d52276e07311d8760f018e3a9ae87f5952157dd7"},
+  {"path":"budget-storage-states-desktop-v3.png","sha256":"e3cde2c43e3e62b3d672cec8f46b7055bcbd6dc258314be5516c3c8ebf5bc309"}
+ ],
+ "implementationConstraints":[
+  "Direction and slot plan edits occur before initial admission or in a separate new draft; no silent mutation of fixed work.",
+  "Unknown source facts remain unknown. N/A may derive from actual knownState, but do not prefill the author's review explanation.",
+  "Accepted operation with local persistence failure permits original-receipt lookup and journal recovery, not resubmission under a new identity.",
+  "Local-only draft failure must not claim server admission.",
+  "Save, plan confirmation and model drafting availability follow actual validation and durable identity state.",
+  "Use existing flat surface tokens and existing application shell; examples are not production data."
+ ],
+ "featureImplemented":false
+}

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "maxTextRequests": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 96
+    },
+    "maxOutputTokens": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 393216
+    },
+    "maxSpeechRequests": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2880
+    },
+    "maxASRRequests": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2880
+    },
+    "maxSpeechMilliseconds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 24000000
+    },
+    "maxASRMilliseconds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 24000000
+    },
+    "maxBoardRenders": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 192
+    },
+    "maxVideoMilliseconds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 24000000
+    },
+    "maxCommands": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000
+    },
+    "maxRedosPerVariant": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4
+    },
+    "wallTimeSeconds": {
+      "type": "integer",
+      "minimum": 60,
+      "maximum": 604800
+    }
+  },
+  "required": [
+    "maxTextRequests",
+    "maxOutputTokens",
+    "maxSpeechRequests",
+    "maxASRRequests",
+    "maxSpeechMilliseconds",
+    "maxASRMilliseconds",
+    "maxBoardRenders",
+    "maxVideoMilliseconds",
+    "maxCommands",
+    "maxRedosPerVariant",
+    "wallTimeSeconds"
+  ]
+}

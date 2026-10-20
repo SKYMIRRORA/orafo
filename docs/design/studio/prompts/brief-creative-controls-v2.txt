@@ -1,0 +1,8 @@
+Make a narrow correctness edit to this ORAFO brief UI state sheet. Preserve its1536x1024 composition, the three separated source-edit/conflict/read-only+offline specimens and the legible charcoal/teal style. Do not introduce new controls or compress typography.
+
+1. In the upper-right read-only specimen, replace the "需求版本" labelled input rectangle with a simple NON-INTERACTIVE grey text badge "需求版本3". No input border, caret or editable field; the version is only a state display. Keep the readonly goal and disabled revision button unchanged.
+2. In the lower-right offline specimen, replace the generated incorrect label above "9月22日方向讨论" with the EXACT supported field label "本次修订来源或原因". It must be spelled correctly. Keep the input value, preserved-draft status, enabled copy action and BOTH commit buttons disabled.
+3. All displayed buttons, selectors, text inputs, and the source-modal X must have an effective44px minimum logical hit target. The sheet specimen labels390/320 are intended responsive widths, not license to shrink type or controls. Enlarge a small target within its existing row as necessary. All three independent state specimens remain visually distinct.
+4. In the middle conflict specimen, use an unobtrusive visible focus outline around the ERROR PANEL itself; the copy button may have a quiet outline, not a second invented primary workflow. The three current actions retain their exact wording and hierarchy. Do not add an overwrite action or a fake saved confirmation.
+
+Everything else unchanged. Source quotes stay exact. "取消" only closes the current modal; do not add a claim its not-yet-added input is persisted. "加入简报草稿" does not save to server.

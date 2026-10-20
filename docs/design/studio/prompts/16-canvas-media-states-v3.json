@@ -1,0 +1,7 @@
+{
+  "tool": "built-in image_gen",
+  "version": 3,
+  "reference": "design/generated/16-canvas-media-states-v2.png",
+  "prompt": "Precise edit: the two FOREST picture cards in the TOP LEFT and TOP MIDDLE have lost their essential status badges. Add a very clearly visible small pale amber badge reading EXACTLY “候选预览 · 未采用” near the top-left inside EACH of these two forest media frames. The audio card at top-right already has this badge: keep it. There must be THREE visible candidate badges total across the entire top row. Do not remove or alter any other element. Keep all six v1 integer revision labels, paused video 0:00 / 0:16, paused audio 0:00 / 0:20, all three “查看候选” buttons, bottom row current-adopted badge, empty video, error, text-original states and layout exactly as shown. No added progress/author/score. The candidate badge is essential to avoid mistaking preview for adoption.",
+  "reviewOfV2": "不通过：修正整数revision与时长后，图片和视频的未采用徽标意外消失；此徽标是区分预览与采用的关键，必须恢复。"
+}

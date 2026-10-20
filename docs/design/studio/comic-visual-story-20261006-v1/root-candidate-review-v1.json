@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "root",
+  "asset": "candidate-desktop-v1.png",
+  "method": "Built-in image generation, actual root visual inspection",
+  "decision": "layout-approved-with-state-corrections",
+  "approved": ["Equal-size before and candidate comparison", "Fixed source and per-panel identity readable", "Technical checks separated from human content review", "Reject reason and reject action clear", "Confirm and adopt actions remain separate", "Anchor realignment warning visible"],
+  "requiredCorrections": ["Prompt can be drafted while reviewing but dispatch remains unavailable until the previous result is settled", "Show the explicit review-before-dispatch button in waiting-input state", "Replace retained-other-panels checkbox with plain scope summary; preservation is an invariant, not user-toggled", "If the same Panel has multiple placements, show actual shared use count and affected placements before adoption; never promise only one placement changed", "Fit/100% state and image aspect ratios must use actual file dimensions", "Selected, read-only and disabled controls retain accessible contrast and 44px target wrappers"],
+  "limitations": ["Prototype art and statuses are not production evidence", "Shared Panel impact variant and actual CUA validation remain pending"]
+}

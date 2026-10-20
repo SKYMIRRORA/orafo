@@ -1,0 +1,47 @@
+.progress-drawer.canvas-surface.canvas-progress-panel .progress-body {
+ min-width: 0;
+ min-height: 0;
+ overscroll-behavior: contain;
+ scrollbar-width: thin;
+ scrollbar-color: #ffffff26 transparent;
+}
+.progress-drawer.canvas-surface.canvas-progress-panel .progress-group { gap: 0; padding: 0; }
+.progress-drawer.canvas-surface.canvas-progress-panel .progress-group > h3 { margin: 0 0 12px; color: #a0a0a0; font-size: 13px; font-weight: 500; }
+.progress-drawer.canvas-surface.canvas-progress-panel .progress-item { min-width: 0; padding: 4px 0; border-bottom: 1px solid #ffffff0a; }
+.progress-drawer.canvas-surface.canvas-progress-panel .progress-item:last-child { border-bottom: 0; }
+.progress-drawer.canvas-surface.canvas-progress-panel .progress-row { align-items: flex-start; gap: 12px; min-height: 76px; padding: 12px 0; }
+.progress-drawer.canvas-surface.canvas-progress-panel .progress-row-open { display: flex; align-items: flex-start; flex: 1; min-width: 0; min-height: 48px; gap: 12px; padding: 0; border-radius: 8px; }
+.progress-drawer.canvas-surface.canvas-progress-panel .progress-row-open:hover { background: transparent; }
+.progress-drawer.canvas-surface.canvas-progress-panel .progress-row-open:hover:not(:disabled) strong { color: #fff; }
+.progress-drawer.canvas-surface.canvas-progress-panel .progress-row-open:disabled { color: inherit; cursor: default; opacity: 1; }
+.progress-drawer.canvas-surface.canvas-progress-panel .progress-copy { flex: 1; min-width: 0; gap: 6px; padding: 2px 0; }
+.progress-drawer.canvas-surface.canvas-progress-panel .progress-copy strong { color: #dedede; font-size: 14px; font-weight: 500; line-height: 1.5; }
+.progress-drawer.canvas-surface.canvas-progress-panel .progress-copy > span { color: #999; font-size: 13px; line-height: 1.65; white-space: normal; overflow-wrap: anywhere; }
+.progress-drawer.canvas-surface.canvas-progress-panel .progress-row-actions { align-self: center; flex-wrap: wrap; gap: 4px; }
+.progress-drawer.canvas-surface.canvas-progress-panel .progress-row-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; height: auto; padding: 0 10px; color: #bcbcbc; font-size: 12px; }
+.progress-drawer.canvas-surface.canvas-progress-panel .progress-row-actions button:hover:not(:disabled) { background: #ffffff08; color: #eee; }
+.progress-drawer.canvas-surface.canvas-progress-panel .progress-row-actions button:disabled { background: transparent; color: #858585; cursor: default; opacity: 1; }
+.progress-drawer.canvas-surface.canvas-progress-panel .progress-row-actions button[aria-busy="true"] { background: #ffffff08; color: #c6c6c6; cursor: progress; opacity: 1; }
+.progress-drawer.canvas-surface.canvas-progress-panel .progress-row-actions button > svg { flex-shrink: 0; }
+.progress-drawer.canvas-surface.canvas-progress-panel .progress-row.is-pending .progress-copy > span { color: #b3b3b3; }
+.progress-drawer.canvas-surface.canvas-progress-panel .progress-action-feedback { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 20px; padding: 12px 14px; border-radius: 9px; background: #ffffff05; color: #bcbcbc; font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }
+.progress-drawer.canvas-surface.canvas-progress-panel .progress-action-feedback > svg { flex-shrink: 0; margin-top: 3px; }
+.progress-drawer.canvas-surface.canvas-progress-panel .progress-failure-record { margin: 0 0 16px; }
+
+/* The same source record also appears outside the progress drawer. */
+.progress-failure-details.progress-failure-record { min-width: 0; margin-top: 12px; padding: 8px 0 8px 14px; border-left: 1px solid #ffffff18; color: #999; font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+.progress-failure-record > summary { min-height: 36px; padding: 7px 0; color: #b3b3b3; cursor: pointer; }
+.progress-failure-record > summary:hover { color: #e0e0e0; }
+.progress-failure-record .progress-failure-notice { margin: 10px 0 16px; color: #999; font-size: 12px; line-height: 1.8; }
+.progress-failure-record .progress-failure-item { min-width: 0; margin-top: 16px; padding-top: 14px; border-top: 1px solid #ffffff0c; }
+.progress-failure-record .progress-failure-message { margin: 0 0 14px; color: #c6c6c6; font-size: 13px; line-height: 1.8; white-space: pre-wrap; }
+.progress-failure-record .progress-failure-source { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 10px 14px; min-width: 0; margin: 0; }
+.progress-failure-record .progress-failure-source dt { color: #8d8d8d; }
+.progress-failure-record .progress-failure-source dd { min-width: 0; margin: 0; color: #bcbcbc; overflow-wrap: anywhere; }
+@media (max-width: 600px), (pointer: coarse) {
+ .progress-drawer.canvas-surface.canvas-progress-panel .progress-row { flex-wrap: wrap; gap: 10px; }
+ .progress-drawer.canvas-surface.canvas-progress-panel .progress-row-open { flex-basis: 100%; }
+ .progress-drawer.canvas-surface.canvas-progress-panel .progress-row-actions { margin-left: 60px; }
+ .progress-drawer.canvas-surface.canvas-progress-panel .progress-row-actions button { min-height: 44px; padding: 0 12px; font-size: 13px; }
+ .progress-failure-details.progress-failure-record > summary { min-height: 44px; padding: 10px 0; }
+}
