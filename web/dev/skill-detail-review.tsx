@@ -6,7 +6,7 @@ import { skills, relatedSkills } from '../lib/studio';
 import '../app/globals.css';
 
 function Review() {
- const [skill, setSkill] = useState(skills.find(item => item.id === 'hit-writer')!);
+ const [skill, setSkill] = useState(() => skills.find(item => item.id === new URLSearchParams(location.search).get('skill')) ?? skills.find(item => item.id === 'hit-writer')!);
  const [starred, setStarred] = useState<string[]>([]);
  const [receipt, setReceipt] = useState('');
  return <div style={{padding:'16px', minHeight:'100vh', background:'#171717'}}>

@@ -39,10 +39,10 @@ vi.mock('../../components/markdown-viewer', async importOriginal => {
 });
 
 const skill = skills.find(item => item.id === 'hit-writer')!;
-function renderSkill() {
+function renderSkill(item = skill) {
   const onUse = vi.fn();
   const html = renderToStaticMarkup(createElement(SkillDetail, {
-    skill, related: [], starred: false, onBack: vi.fn(), onStar: vi.fn(), onOpen: vi.fn(), onUse,
+    skill: item, related: [], starred: false, onBack: vi.fn(), onStar: vi.fn(), onOpen: vi.fn(), onUse,
   }));
   return { html, onUse };
 }
@@ -66,6 +66,25 @@ beforeEach(() => {
 });
 
 describe('Markdown reading in existing pages', () => {
+  it('shows every story direction and its full static premise together before use', () => {
+    const { html, onUse } = renderSkill();
+    for (const text of ['应聘遇到昔日下属', '培训班同学争一个岗位', '家人以为他仍在上班', '重回学徒岗位', '与旧同事创业', '一张面试桌', '只有一个名额', '过去那套压人的管理方式']) expect(html).toContain(text);
+    expect(html).toContain('选择前不写剧本。');
+    expect(html).toContain('文字示意 · 未运行生成');
+    expect(onUse).not.toHaveBeenCalled();
+  });
+
+  it('keeps sequential scenes in order and presents all nine storyboard frames', () => {
+    const story = renderSkill(skills.find(item => item.id === 'story-short')!).html;
+    expect(story.indexOf('SC01')).toBeLessThan(story.indexOf('SC02'));
+    expect(story.indexOf('SC02')).toBeLessThan(story.indexOf('SC03'));
+    expect(story).toContain('尚无画面文件');
+    const grid = renderSkill(skills.find(item => item.id === 'grid')!).html;
+    for (const text of ['找门牌', '信封受潮', '敲错门', '门内停顿', '旧照片', '认出笔迹', '递信', '收信人落泪', '快递员离开']) expect(grid).toContain(text);
+    expect(grid).toContain('建议保留 01/03/05/07/09');
+    expect(grid).toContain('照片的因果仍需交代');
+  });
+
   it('keeps the Skill guide and closed explicit-use entry without starting creation', () => {
     const { html, onUse } = renderSkill();
     expectClosedSkillUseEntry(html);
@@ -79,7 +98,7 @@ describe('Markdown reading in existing pages', () => {
     reading.panel = 'document';
     const { html, onUse } = renderSkill();
     expect(reading.viewers).toEqual([{
-      text: compileSkillDocument(skill), title: '创作指令', linkMode: 'inert', copyLabel: '复制指令',
+      className: 'markdown-embedded', text: compileSkillDocument(skill), title: '创作指令', linkMode: 'inert', copyLabel: '复制指令',
     }]);
     expect(html).toContain('需要什么输入');
     expect(html).toContain('怎样检查');
@@ -94,7 +113,7 @@ describe('Markdown reading in existing pages', () => {
     reading.panel = 'standard';
     const { html } = renderSkill();
     expect(reading.viewers).toEqual([{
-      text: skillAuthoringTemplate, title: '创作模板', linkMode: 'inert', copyLabel: '复制模板',
+      className: 'markdown-embedded', text: skillAuthoringTemplate, title: '创作模板', linkMode: 'inert', copyLabel: '复制模板',
     }]);
     for (const rule of skillAuthoringRules) expect(html).toContain(rule.title);
     expect(html).toContain('自定义技能保存、文件导入和发布入口尚未接入此页。');

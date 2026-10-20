@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, ChevronDown, Heart, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { skillFilters, type Skill } from '@/lib/studio';
-import { compileSkillDocument, getSkillGuide, skillAuthoringRules, skillAuthoringTemplate, skillUseNotice } from '@/lib/orafo/skill-content';
+import { compileSkillDocument, getSkillGuide, skillAuthoringRules, skillAuthoringTemplate, skillUseNotice, type SkillGuide } from '@/lib/orafo/skill-content';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog';
 import { MarkdownContent } from './markdown-content';
 import { MarkdownViewer } from './markdown-viewer';
@@ -24,25 +24,35 @@ function inline(text: string) {
  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, index) => part.startsWith('**') ? <strong key={index}>{part.slice(2, -2)}</strong> : part.startsWith('`') ? <code key={index}>{part.slice(1, -1)}</code> : part);
 }
 
-function SkillSample({ text, onFill }: { text: string; onFill: () => void }) {
- const [active, setActive] = useState(0);
- const [heading, ...lines] = text.trim().split('\n');
- const entries = lines.flatMap(line => {
-  const match = line.match(/^([A-Z])[：:.、\s]+(.+)$/);
-  if (!match) return [];
-  const split = match[2].indexOf('，');
-  return [{ label: match[1], title: split > 0 ? match[2].slice(0, split) : match[2], detail: split > 0 ? match[2].slice(split + 1) : '' }];
- });
- const notes = lines.filter(line => line.trim() && !/^[A-Z][：:.、\s]+/.test(line));
- const selected = entries[Math.min(active, entries.length - 1)];
- return <div className="skill-sample-result">
-  <span className={selected ? 'sr-only' : 'skill-sample-heading'}>{heading}</span>
-  {selected ? <>
-   <div className="skill-sample-focus" aria-live="polite" aria-atomic="true"><h3>{inline(selected.title)}</h3>{selected.detail && <p>{inline(selected.detail)}</p>}</div>
-   <div className="skill-sample-options" role="group" aria-label="浏览示例方向">{entries.map((entry, index) => <button type="button" key={entry.label} aria-pressed={active === index} aria-label={`查看示例方向 ${entry.label}`} onClick={() => setActive(index)}><span>{entry.label}</span><strong>{(entry.detail || entry.title).replace(/[。！？]$/, '')}</strong></button>)}</div>
-  </> : <div className="skill-sample-prose">{notes.map((line, index) => <p key={index}>{inline(line)}</p>)}</div>}
-  <div className="skill-sample-footer"><div className="skill-sample-notes">{selected && notes.map((line, index) => <p key={index}>{inline(line)}</p>)}</div><button type="button" className="skill-text-action" onClick={onFill}>填入这个示例<ArrowUpRight size={14} /></button></div>
- </div>;
+function SkillSample({ example }: { example: SkillGuide['example'] }) {
+ const [heading, ...lines] = example.output.trim().split('\n');
+ const body = lines.join('\n').trim();
+ if (example.presentation === 'proposal') {
+  const blocks = body.split(/\n\s*\n/);
+  return <article className="skill-sample-manuscript" data-presentation="proposal">
+   <h3>{heading}</h3>
+   <div className="skill-concepts">{blocks.map((block, index) => {
+    const [first, ...paragraphs] = block.split('\n');
+    const match = first.match(/^(?:方向\s*)?([A-Z])[：:.、\s]+(.+)$/);
+    if (!match) return <p key={index} className="skill-sample-coda">{inline(block)}</p>;
+    const comma = match[2].indexOf('，');
+    const title = comma > 0 ? match[2].slice(0, comma) : match[2];
+    const detail = [comma > 0 ? match[2].slice(comma + 1) : '', ...paragraphs].filter(Boolean).join('');
+    return <section key={index} className="skill-concept"><span className="skill-concept-marker">{match[1]}</span><h4>{inline(title)}</h4>{detail && <p>{inline(detail)}</p>}</section>;
+   })}</div>
+  </article>;
+ }
+ if (example.presentation === 'grid') {
+  const frames = (lines[0] ?? '').split('；').map(line => line.match(/^(\d{2})\s+(.+)$/));
+  if (frames.length === 9 && frames.every(Boolean)) return <article className="skill-sample-manuscript" data-presentation="grid"><h3>{heading}</h3><ol className="skill-storyboard">{frames.map(frame => <li key={frame![1]}><span>{frame![1]}</span><p>{inline(frame![2])}</p></li>)}</ol>{lines.slice(1).map((line, index) => <p className="skill-sample-coda" key={index}>{inline(line)}</p>)}</article>;
+ }
+ return <article className="skill-sample-manuscript" data-presentation={example.presentation}>
+  <h3>{heading}</h3>
+  <div className="skill-sample-passages">{lines.filter(Boolean).map((line, index) => {
+   const colon = line.indexOf('：');
+   return colon > 0 && example.presentation !== 'prose' ? <section key={index}><h4>{inline(line.slice(0, colon))}</h4><p>{inline(line.slice(colon + 1))}</p></section> : <p key={index}>{inline(line)}</p>;
+  })}</div>
+ </article>;
 }
 
 /** Instructions remain inert text. No HTML or executable links. */
@@ -76,11 +86,7 @@ export default function SkillDetail(props: SkillDetailProps) {
  }
  return <Dialog open={useOpen} onOpenChange={next => { if (!using) setUseOpen(next); }}><div className="skill-detail skill-redesign">
   <div className="skill-detail-topline">
-   <button type="button" className="skill-back" onClick={props.onBack}><ArrowLeft size={16} />全部技能</button>
-   <div className="skill-detail-utilities">
-    <button type="button" className="skill-utility" aria-label="分享技能" onClick={share}><Share2 size={15} />分享</button>
-    <button type="button" className="skill-utility" aria-pressed={props.starred} aria-label={props.starred ? '取消收藏技能' : '收藏技能'} onClick={props.onStar}><Heart size={15} fill={props.starred ? 'currentColor' : 'none'} />{props.starred ? '已收藏' : '收藏'}</button>
-   </div>
+   <button type="button" className="skill-back" aria-label="全部技能" title="全部技能" onClick={props.onBack}><ArrowLeft size={16} /></button>
   </div>
   <div className="skill-detail-layout">
   <header className="skill-head">
@@ -89,12 +95,15 @@ export default function SkillDetail(props: SkillDetailProps) {
     <p className="skill-outcome">{guide.outcome}</p>
     <p className="skill-byline"><span>{category}</span><span>{props.skill.ratio}</span><span>{guide.source.label}</span></p>
    </div>
-   <DialogTrigger asChild><button type="button" className="primary-button skill-use skill-open-use">使用此 Skill</button></DialogTrigger>
+   <div className="skill-head-actions"><div className="skill-detail-utilities">
+    <button type="button" className="skill-utility" aria-label="分享技能" title="分享技能" onClick={share}><Share2 size={16} /></button>
+    <button type="button" className="skill-utility" aria-pressed={props.starred} aria-label={props.starred ? '取消收藏技能' : '收藏技能'} title={props.starred ? '取消收藏技能' : '收藏技能'} onClick={props.onStar}><Heart size={16} fill={props.starred ? 'currentColor' : 'none'} /></button>
+   </div><DialogTrigger asChild><button type="button" className="primary-button skill-use skill-open-use">使用此 Skill</button></DialogTrigger></div>
   </header>
   <section className="skill-showcase" aria-labelledby="skill-example-title">
    <div className="skill-showcase-heading"><h2 id="skill-example-title">创作示例</h2><span>文字示意 · 未运行生成</span></div>
-   <p className="skill-example-context">{guide.example.input}</p>
-   <SkillSample key={props.skill.id} text={guide.example.output} onFill={() => { setIdea(guide.example.input.slice(0, 600)); setUseOpen(true); }} />
+   <div className="skill-example-brief"><p>{guide.example.input}</p><button type="button" className="skill-text-action" onClick={() => { setIdea(guide.example.input.slice(0, 600)); setUseOpen(true); }}>用这个示例<ArrowUpRight size={14} /></button></div>
+   <SkillSample example={guide.example} />
   </section>
   <div className="skill-detail-body">
   <nav className="skill-detail-tabs" aria-label="技能详情内容">
@@ -107,8 +116,8 @@ export default function SkillDetail(props: SkillDetailProps) {
    <section className="skill-section" aria-labelledby="skill-output-title"><h2 id="skill-output-title">怎样算完成</h2><ul className="skill-checks">{guide.checks.map(check => <li key={check}><span aria-hidden>✓</span><span>{check}</span></li>)}</ul></section>
    <section className="skill-section skill-boundaries" aria-labelledby="skill-boundary-title"><h2 id="skill-boundary-title">使用边界</h2><ul>{guide.boundaries.map(boundary => <li key={boundary}>{boundary}</li>)}</ul><p className="skill-source-note">{guide.source.url ? <a href={guide.source.url} target="_blank" rel="noreferrer">{guide.source.label}<ArrowUpRight size={13} /></a> : <span>{guide.source.label}</span>}<span>{guide.source.note}</span></p></section>
   </div>}
-  {view === 'document' && <section className="skill-section skill-document" aria-labelledby="skill-document-title"><div className="skill-section-heading"><div><h2 id="skill-document-title">完整创作指令</h2><p>创建项目时带入这一份文字，再加上你的要求。</p></div></div><MarkdownViewer text={document} title="创作指令" linkMode="inert" copyLabel="复制指令" /></section>}
-  {view === 'standard' && <section className="skill-section skill-standard" aria-labelledby="skill-standard-title"><div className="skill-section-heading"><div><h2 id="skill-standard-title">写一份能反复使用的 Skill</h2><p>把任务、方法和判断标准写清楚，留出每次创作要填的内容。</p></div></div><dl className="skill-standard-rules">{skillAuthoringRules.map(rule => <div key={rule.title}><dt>{rule.title}</dt><dd>{rule.text}</dd></div>)}</dl><div className="skill-standard-template"><MarkdownViewer text={skillAuthoringTemplate} title="创作模板" linkMode="inert" copyLabel="复制模板" /></div><p className="skill-source-note">模板可复制后自行编写。自定义技能保存、文件导入和发布入口尚未接入此页。</p></section>}
+  {view === 'document' && <section className="skill-section skill-document" aria-labelledby="skill-document-title"><div className="skill-section-heading"><div><h2 id="skill-document-title">完整创作指令</h2><p>创建项目时带入这一份文字，再加上你的要求。</p></div></div><MarkdownViewer className="markdown-embedded" text={document} title="创作指令" linkMode="inert" copyLabel="复制指令" /></section>}
+  {view === 'standard' && <section className="skill-section skill-standard" aria-labelledby="skill-standard-title"><div className="skill-section-heading"><div><h2 id="skill-standard-title">写一份能反复使用的 Skill</h2><p>把任务、方法和判断标准写清楚，留出每次创作要填的内容。</p></div></div><dl className="skill-standard-rules">{skillAuthoringRules.map(rule => <div key={rule.title}><dt>{rule.title}</dt><dd>{rule.text}</dd></div>)}</dl><div className="skill-standard-template"><MarkdownViewer className="markdown-embedded" text={skillAuthoringTemplate} title="创作模板" linkMode="inert" copyLabel="复制模板" /></div><p className="skill-source-note">模板可复制后自行编写。自定义技能保存、文件导入和发布入口尚未接入此页。</p></section>}
   {props.related.length > 0 && <section className="skill-section skill-next" aria-labelledby="skill-next-title"><h2 id="skill-next-title">也可以看看</h2><div className="skill-next-list">{props.related.map(item => <button type="button" key={item.id} onClick={() => props.onOpen(item)}><span><strong>{item.name}</strong><small>{item.summary}</small></span><ArrowUpRight size={17} /></button>)}</div></section>}
   </div>
   </div>
