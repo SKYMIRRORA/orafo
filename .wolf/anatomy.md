@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-10-21T21:58:35.940Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-10-21T22:22:37.085Z
 > Files: 795 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -960,7 +960,7 @@
 
 ## docs/handoffs/
 
-- `R-1021-06-product-team-execution.md` — R-1021-06 产品团队开发执行交接 (~903 tok)
+- `R-1021-06-product-team-execution.md` — R-1021-06 产品团队开发执行交接 (~1092 tok)
 
 ## scripts/
 

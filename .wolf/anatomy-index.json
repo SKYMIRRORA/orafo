@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-10-21T21:58:35.940Z",
+    "lastScanned": "2026-10-21T22:22:37.085Z",
     "fileCount": 795,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "edf121ee342f28b683aa2634a29ce3ef042d6971e8a7baccc9f9ac1eefd06240",
-    "storeUpdatedAt": "2026-10-21T21:58:35.949Z",
-    "rootHash": "e1a154d5c3255d19"
+    "renderedHash": "a155588afcdd7ef8687070e71e42eb9d662407d05dd97bdc0b87658ec3e6900f",
+    "storeUpdatedAt": "2026-10-21T22:22:37.097Z",
+    "rootHash": "1438211a9d051e80"
   },
   "files": {
     ".gitignore": {
@@ -33718,11 +33718,11 @@
     },
     "docs/handoffs/R-1021-06-product-team-execution.md": {
       "description": "R-1021-06 产品团队开发执行交接",
-      "tokens": 903,
-      "hash": "510d0f03c81341ce",
-      "size": 7407,
-      "mtimeMs": 1792619915242.563,
-      "updatedAt": "2026-10-21T21:58:35.939Z",
+      "tokens": 1092,
+      "hash": "2debf7904a9cc06b",
+      "size": 8694,
+      "mtimeMs": 1792621356563.6943,
+      "updatedAt": "2026-10-21T22:22:37.084Z",
       "source": "manual-no-hooks"
     },
     "scripts/check-product-sources.mjs": {

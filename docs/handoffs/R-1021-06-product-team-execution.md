@@ -25,6 +25,8 @@
 | 全量CLI目录 | 基线八条drama-agents路由缺OpenAPI，生成被拦；未改校验器或自动补造合同 |
 | 需求投影/数据留家 | features build/check通过：107模块/范围、86现行需求、645操作细项、245关系；既有47历史未关联、27父档/18细项待核定仍保留。56个精确任务路径暂存后，data:home:check和cached diff检查通过，无秘密/运行数据/测试产物入库 |
 
+最后期限补验没有另存独立run日志，原工具回执在子代理 `product_executor` 的聊天 `01a1600b-867f-7502-bd18-c9807f609bc6`：harness恢复组/八类拒绝/老化期限为session `90162`，最终chunk `38b36f`、exit0（期限3.28s、负例28.16s；中间chunk `169129`为正常恢复4.00s，启动 `7e1a79`）；controller期限反例及原完整整链为session `55085`，最终chunk `3e204d`、exit0（期限3.13s、整链5.62s，启动 `ab3abf`）。本聊天 `01a15ffd-fec0-7a10-b632-660b94b4c89d` 的chunk `018958`是最新API/worker构建exit0。早于Expired补丁的21:39六组JSON只证明当时版本，7.36s整链也是早版，均不代最后期限回执。以上为工具定位及摘要，原工具记录不随Git自动迁移，不冒充完整日志。
+
 ## 测试环境和发生过的问题
 
 - Go工具链位于本机缓存 `C:/Users/qianye/.cache/orafo-tools/go1.26.4/go/bin/go.exe`，官方归档SHA已核。不是入库运行数据。当前工具PATH缺npm，用对应Node脚本本体验证。
@@ -44,7 +46,9 @@
 
 已向创作过程任务及唯一集成人说明本分支、源码范围、原目录片段和无共享部署，后续串行合入。56个精确任务路径已审阅暂存；首次commit被Git的 `Author identity unknown` 拒绝，新树和原目录均无user.name/user.email，保留索引与现场，未改config或重置。
 
-其后已核实集中集成聊天的直接人类授权：聊天 `01a15f35-f658-7be1-84d6-5c38f2f7acc8`，turn `01a15fed-ffac-7f73-873a-b2a4744b565a`，questionItem `call_ce3ca6aa8e3041c5b92c23e9c39756c2`，人类回执 `01a16012-e468-7bd3-8fc1-1cb3126be21a` 对「最终集成提交是否沿用skymirrora <hrqqianye@163.com>，只用于本次命令、不修改全局配置」明确选择「沿用该身份（推荐）」。这是已读到的用户原回执，不是从历史作者猜身份。唯一集成人据此在本树用命令级身份实际提交/推送任务分支，再串行合入；本聊天冻结源码，不重复提交或再次询问身份。实际SHA/推送结果由集成人回填，目前未提前报成功。
+其后已核实集中集成聊天的直接人类授权：聊天 `01a15f35-f658-7be1-84d6-5c38f2f7acc8`，turn `01a15fed-ffac-7f73-873a-b2a4744b565a`，questionItem `call_ce3ca6aa8e3041c5b92c23e9c39756c2`，人类回执 `01a16012-e468-7bd3-8fc1-1cb3126be21a` 对「最终集成提交是否沿用skymirrora <hrqqianye@163.com>，只用于本次命令、不修改全局配置」明确选择「沿用该身份（推荐）」。这是已读到的用户原回执，不是从历史作者猜身份。
+
+用户在本聊天再次「继续」后，本聊天先告知集成人接回任务分支commit/push，确认HEAD仍8d0e680b、暂存tree仍60ab3bc40e8b951fdf5e49a3c128342c5a52e2d1，再用已批准命令级身份实际提交56路径。源码提交为 **64018676939dc3541373999f81f90de689b7a15f**，已成功推送 `origin/codex/product-team-execution`，ls-remote回读同SHA；commit内容与冻结tree逐字无差异。Git配置未改，原共享目录与未知运行未动。后续主分支合入与全局并账仍唯一集成人负责，不再次抢写master。Gitee本次推送成功，同时提示既有仓库超过80%配额（约997MB）；未改写历史或夹带清理。此后仅追加交付回执，业务源码冻结。
 
 ## 接续
 
