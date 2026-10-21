@@ -283,6 +283,12 @@
   ],
   "overrides": [
     {
+      "name": "短剧智能体分工建议 R-1021-07",
+      "priorityId": "P2",
+      "phaseId": "special",
+      "reason": "R-1021-07只咨询短剧制作的职责分工。12常设、2按需和8角色起步是代理建议、用户未选定；归短剧组便于查阅，不代表获准实施、派模型或改变原生成采用门禁。"
+    },
+    {
       "name": "Markdown文档查看器 R-1020-38",
       "priorityId": "P2",
       "phaseId": "M0",
@@ -521,6 +527,18 @@
     }
   ],
   "dependencies": [
+    {
+      "id": "short-drama-role-handoff",
+      "from": "短剧智能体分工建议 R-1021-07",
+      "to": "剧本与制作准备",
+      "type": "sequence",
+      "reason": "分工咨询建议先明确交接，再评阅具体剧本与制作准备；只作阅读与设计顺序，不构成既有剧本入口或媒体生成的硬前置。",
+      "source": {
+        "path": "docs/design/2026-10-21-短剧智能体分工.md",
+        "line": 47,
+        "anchor": "先明确职责和交接，再评阅具体剧本与制作准备；这只是阅读与设计顺序，不构成既有创作入口的硬前置。"
+      }
+    },
     {
       "id": "markdown-viewer-skill-display",
       "from": "Markdown文档查看器 R-1020-38",

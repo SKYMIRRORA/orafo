@@ -4,6 +4,8 @@ budget_tokens: 1000
 ---
 # STATUS — orafo
 
+**短剧智能体分工咨询（2026-10-21，R-1021-07，只定规则）。** 用户询问做短剧需要哪些不同职责的智能体。建议十二常设职责加原著分析、发行运营两种按需职责，起步可合并为八个；每岗按输入、产物和验收交接。方案 `docs/design/2026-10-21-短剧智能体分工.md`。这是待用户选择的编制建议，没有接入或派模型；不替换现行智囊团或产品团队，不扩大费用确认、采用、首帧及交付权限。
+
 **画布智能体主服务更新与主台复验（2026-10-20至21，R-1020-15，有边界，最后只读收费复验待答）。** 首轮受控API更新56128→40696/e7df已成功，原66Run/44holds及现场526实体等双fresh+after深等、旧S6未知held340保留。真实主工程fc7eec8a…首父95f961fc…3M3/46分，原提案5a7b3303…只确认一次child252a8073…，一张1536×864/JPEG147029B/SHA2f75e8bf…31fe，asset06680d61…/take75d253d1…候选未采用、image25。第二父87a987a5…4工具成功并送真实低细节像素，但最终完整json围栏被严格解析拒，3M3/50分，原failed/2保存会话保持，合121/ownheld0。正式reload历史原卡已提交、原child GET2次，public/private全字段不变量通过。
 
 只改parser+test+原response fixture，冻结源11ec9773…79c/2205文件，170检查0fail/skip、原1634字符/SHA5345980b…54ea零费重放通过；构建worker2360…b973，5580业务函数仅parser变/5579同。此后原API/worker/Vite/super全部不在，停止者/原因未确证；本轮未执行准备中的worker updater或恢复入口，outage守卫因另一组普通dev新树出现正确拒绝。**现在勿沿旧PID、旧resume wrapper或本轮恢复/替换脚本执行动作。** 实际新super64572/API37300 SHA7020…65c0/worker53268 SHA2aa0…2cfb/Web43100，普通scripts/dev.mjs启动。current API7并发路径、worker parser473指令及Canvas/vision/quote/auth组精确同已验版本，live-recompiled-key-paths-1021.json已PASS；整bin有他人gateway/两interview差异，未放行/覆盖/再起停。
