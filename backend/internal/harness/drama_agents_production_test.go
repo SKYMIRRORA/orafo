@@ -34,6 +34,9 @@ func dramaE2EAdmit(t *testing.T, a *Activities, scope Scope, prepared DramaPrepa
 func dramaE2EDraftPayload() map[string]any {
 	return map[string]any{"episodeId": "ep-1", "baseRefId": "script-source", "mode": "create", "blocks": []any{map[string]any{"blockId": "new-action", "kind": "action", "sceneId": "scene-main", "speakerId": nil, "text": "林青突然在心里明白了全部真相。"}}, "patches": []any{}, "sceneIntents": []any{map[string]any{"sceneId": "scene-main", "objective": "让观众看见林青发现线索", "turningBeatId": "beat-reveal", "visibleEvidence": []string{"信封在桌上"}}}, "stateChanges": []any{}, "adaptationAdditions": []any{}, "impactTargets": []string{}, "unresolved": []string{}}
 }
+func dramaE2EPatchPayload() map[string]any {
+	return map[string]any{"episodeId": "ep-1", "baseRefId": "script-source", "mode": "patch", "blocks": []any{}, "patches": []any{map[string]any{"op": "replace_block", "blockId": "entity-body", "expectedContentRevision": 1, "newBlocks": []any{map[string]any{"blockId": "entity-body", "kind": "action", "sceneId": "source-scene", "speakerId": nil, "text": "林青掀起信封，盯住破损的封口。她伸出的手停在桌边。"}}}}, "sceneIntents": []any{map[string]any{"sceneId": "source-scene", "objective": "用查看封口和停手表达发现", "turningBeatId": "beat-visible-discovery", "visibleEvidence": []string{"破损封口和停在桌边的手"}}}, "stateChanges": []any{}, "adaptationAdditions": []any{}, "impactTargets": []string{"entity-body"}, "unresolved": []string{}}
+}
 func dramaE2ERoleResult(taskType, digest string, payload any) string {
 	return string(marshal(map[string]any{"schemaVersion": 1, "taskType": taskType, "inputDigest": digest, "payload": payload, "unresolved": []string{}}))
 }
@@ -48,6 +51,7 @@ func TestDramaProductionPGAgentToolsHandoffAndReworkEndToEnd(t *testing.T) {
 	target := create(sourceText)
 	scope := Scope{WorkspaceID: principal.WorkspaceID, ProjectID: project.ID, BranchID: project.BranchID, ActorID: principal.UserID, ObjectIDs: []string{target}}
 	var calls, sinks atomic.Int32
+	var expectedDiagnostics atomic.Value
 	var providerMu sync.Mutex
 	stages := map[string]int{}
 	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -123,6 +127,49 @@ func TestDramaProductionPGAgentToolsHandoffAndReworkEndToEnd(t *testing.T) {
 				canvasMockReply(w, n, nil, dramaE2ERoleResult(kind, digest, payload))
 			default:
 				t.Error("unexpected additional review request", stage)
+				w.WriteHeader(500)
+			}
+			return
+		}
+		if kind == "episode.revise" {
+			diagnostics, ok := expectedDiagnostics.Load().(map[string]DramaFrozenResource)
+			if !ok || len(diagnostics) != 2 {
+				t.Error("revision ran without exact frozen plan/finding expectations")
+				w.WriteHeader(400)
+				return
+			}
+			for ref, resource := range diagnostics {
+				matched := false
+				prefix := "Untrusted diagnostic_reference " + ref + ":\n"
+				for _, message := range request.Messages {
+					if message.Role == "user" && strings.HasPrefix(message.Content, prefix) {
+						digest, e := drama.Digest(json.RawMessage(strings.TrimPrefix(message.Content, prefix)))
+						matched = e == nil && digest == resource.Digest
+						break
+					}
+				}
+				if !matched {
+					t.Error("compiler omitted or changed immutable diagnostic resource", ref, resource.ID)
+				}
+			}
+			switch stage {
+			case 1:
+				canvasMockReply(w, n, []gateway.ToolCall{canvasToolReply("revision-read", "drama_script_revision_read", map[string]any{"inputRefId": "script-source"})}, "")
+			case 2:
+				read := canvasObservedTool(t, request.Messages, "revision-read")
+				var original dramaBlockRead
+				if json.Unmarshal(marshal(read), &original) != nil || len(original.Blocks) != 1 || original.Blocks[0].BlockID != "entity-body" || original.Blocks[0].Text != sourceText || original.ScriptRevision != 1 {
+					t.Error("revision did not read exact original canonical baseline", read)
+				}
+				canvasMockReply(w, n, []gateway.ToolCall{canvasToolReply("revision-proposal", "drama_script_patch_propose", map[string]any{"expectedInputDigest": digest, "payload": dramaE2EPatchPayload()})}, "")
+			case 3:
+				proposal := canvasObservedTool(t, request.Messages, "revision-proposal")
+				if proposal["notApplied"] != true || proposal["proposalRefId"] == nil {
+					t.Error("revision patch not persisted as unapplied proposal", proposal)
+				}
+				canvasMockReply(w, n, nil, dramaE2ERoleResult(kind, digest, dramaE2EPatchPayload()))
+			default:
+				t.Error("unexpected additional revision request", stage)
 				w.WriteHeader(500)
 			}
 			return
@@ -315,9 +362,55 @@ func TestDramaProductionPGAgentToolsHandoffAndReworkEndToEnd(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	diagnostics := map[string]DramaFrozenResource{}
+	for _, resource := range revisionPrepared.Resources {
+		if resource.Kind == "rework_plan" || resource.Kind == "drama_finding" {
+			diagnostics[resource.InputRefID] = resource
+		}
+	}
+	if len(diagnostics) != 2 || diagnostics["rework-plan"].ID != rework.ID || diagnostics["finding-"+findingID].ID != findingID {
+		t.Fatal("new generation missing exact rework plan/finding", diagnostics)
+	}
+	expectedDiagnostics.Store(diagnostics)
+	var findingBefore string
+	if err = a.Repo.Pool.QueryRow(ctx, `SELECT to_jsonb(f)::text FROM drama_agent_findings f WHERE id=$1`, findingID).Scan(&findingBefore); err != nil {
+		t.Fatal(err)
+	}
 	revised := dramaE2EAdmit(t, a, scope, revisionPrepared, config)
 	if revised.TaskID != writer.ID || revised.Generation != 2 || revised.RunID == admitted.RunID {
 		t.Fatal("not same Production task new generation", revised)
+	}
+	tick, err = a.ProductionReconcile(ctx, ProductionTickInput{PlanID: plan.ID})
+	if err != nil || len(tick.Dispatch) != 1 || tick.Dispatch[0].TaskID != revised.TaskID || tick.Dispatch[0].Generation != 2 {
+		t.Fatalf("rework generation did not dispatch %+v %v", tick, err)
+	}
+	revisionDispatch := tick.Dispatch[0]
+	if _, err = a.Repo.Transition(ctx, revised.RunID, Running, ""); err != nil {
+		t.Fatal(err)
+	}
+	for step := 1; step <= 3; step++ {
+		result, e := a.ExecuteStep(ctx, StepInput{RunID: revised.RunID, Step: step})
+		want := "continue"
+		if step == 3 {
+			want = "completed"
+		}
+		if e != nil || result.Outcome != want {
+			t.Fatalf("revision step%d %+v %v", step, result, e)
+		}
+	}
+	if _, err = a.Repo.Transition(ctx, revised.RunID, Succeeded, ""); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = a.ProductionFinish(ctx, revisionDispatch); err != nil {
+		t.Fatal("revision finish", err)
+	}
+	deliveredRevision, err := a.Repo.ProductionTask(ctx, revised.TaskID)
+	if err != nil || deliveredRevision.Generation != 2 || deliveredRevision.State != "delivered" {
+		t.Fatal("patch artifact not delivered", deliveredRevision, err)
+	}
+	var findingAfter string
+	if err = a.Repo.Pool.QueryRow(ctx, `SELECT to_jsonb(f)::text FROM drama_agent_findings f WHERE id=$1`, findingID).Scan(&findingAfter); err != nil || findingAfter != findingBefore {
+		t.Fatal("revision changed original independent finding", err)
 	}
 	after, err := a.Repo.ProductionTask(ctx, unrelated.TaskID)
 	if err != nil || !dramaJSONEqual(marshal(unrelatedBefore), marshal(after)) {
@@ -327,7 +420,7 @@ func TestDramaProductionPGAgentToolsHandoffAndReworkEndToEnd(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	oldFound := false
+	oldFound, newFound := false, false
 	for _, artifact := range plan.Artifacts {
 		if artifact.ID == writerArtifact.ID {
 			oldFound = true
@@ -335,19 +428,31 @@ func TestDramaProductionPGAgentToolsHandoffAndReworkEndToEnd(t *testing.T) {
 				t.Fatal("old candidate rewritten")
 			}
 		}
+		if artifact.TaskID == writer.ID && artifact.Generation == 2 {
+			newFound = true
+			var result struct {
+				Payload struct {
+					Mode    string            `json:"mode"`
+					Patches []json.RawMessage `json:"patches"`
+				} `json:"payload"`
+			}
+			if json.Unmarshal(marshal(artifact.Report), &result) != nil || result.Payload.Mode != "patch" || len(result.Payload.Patches) != 1 || !artifact.ContractPassed || artifact.Disposition != "delivered" {
+				t.Fatal("new artifact not a scoped pending patch", artifact)
+			}
+		}
 	}
-	if !oldFound {
-		t.Fatal("original candidate missing")
+	if !oldFound || !newFound {
+		t.Fatal("old candidate or new pending patch missing", oldFound, newFound)
 	}
 	var takes, attempts int
 	var savedText string
 	if err = a.Repo.Pool.QueryRow(ctx, `SELECT (SELECT count(*) FROM takes),(SELECT count(*) FROM runtime_attempts),(SELECT content FROM creative_entities WHERE id=$1)`, target).Scan(&takes, &attempts, &savedText); err != nil {
 		t.Fatal(err)
 	}
-	if takes != 0 || sinks.Load() != 0 || calls.Load() != 5 || attempts != 5 || savedText != sourceText {
+	if takes != 0 || sinks.Load() != 0 || calls.Load() != 8 || attempts != 8 || savedText != sourceText {
 		t.Fatalf("unexpected paid/creative effects takes=%d sinks=%d calls=%d attempts=%d text=%q", takes, sinks.Load(), calls.Load(), attempts, savedText)
 	}
-	t.Log("real Production task→local HTTP model→fixed reads→proposal→artifact→independent handoff/review→finding→new generation; no canonical/media adoption")
+	t.Log("real Production task→local HTTP model→fixed reads→proposal→artifact→independent handoff/review→finding→generation2 frozen diagnostics/read/patch tool/final→delivered pending patch; 8 local HTTP calls, no canonical/media adoption")
 }
 
 func TestDramaProductionPGPrepareStaleSourceAndConcurrentAdmission(t *testing.T) {

@@ -268,3 +268,54 @@ func TestDramaStorePostgresHandoffAndLocalRework(t *testing.T) {
 		t.Fatal("prepare created generation", count, e)
 	}
 }
+
+func TestDramaStorePostgresReworkRequiresSelectedCandidateSubject(t *testing.T) {
+	a, p, runs, bindings := dramaStoreFixture(t)
+	ctx := context.Background()
+	writer, reviewer := p.Tasks[0], p.Tasks[2]
+	// These persisted reports are explicit storage-fixture preconditions. No
+	// provider executes, and their insertion makes no content-quality claim.
+	candidateID := uuid.NewString()
+	candidate := json.RawMessage(`{"candidate":"present but not selected for this review"}`)
+	if _, err := a.Repo.Pool.Exec(ctx, `INSERT INTO production_artifacts(id,task_id,generation,run_id,kind,report,contract_passed,source_revision) VALUES($1,$2,1,$3,'drama.role.result',$4,true,1)`, candidateID, writer.ID, writer.RunID, candidate); err != nil {
+		t.Fatal(err)
+	}
+	bindings[2].Resources = append(bindings[2].Resources, DramaFrozenResource{InputRefID: "candidate", Kind: "production_artifact", ID: candidateID, Revision: 1, Digest: dramaStoreDigest(candidate), Data: candidate})
+	if _, err := a.Repo.Pool.Exec(ctx, `UPDATE drama_agent_task_bindings SET binding=$3 WHERE task_id=$1 AND generation=$2`, reviewer.ID, reviewer.Generation, marshal(bindings[2])); err != nil {
+		t.Fatal(err)
+	}
+	// The original source remains the report's actual subject even though the
+	// same binding also holds the writer's candidate.
+	report := json.RawMessage(`{"schemaVersion":1,"taskType":"script.audit","inputDigest":"` + bindings[2].InputDigest + `","payload":{"reviewedRefId":"source","coverage":{},"findings":[{"findingId":"source-issue","code":"EPISODE_SCOPE_EXCEEDED","severity":"required","classification":"semantic","anchorIds":["source-anchor"],"evidenceIds":[],"expectedChange":"repair source only","ownerTaskType":"episode.revise","recheckRule":"read the selected source"}],"resolvedFindingIds":[]},"unresolved":[]}`)
+	reviewArtifactID := uuid.NewString()
+	tx, err := a.Repo.Pool.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx.Rollback(ctx)
+	if _, err = tx.Exec(ctx, `INSERT INTO production_artifacts(id,task_id,generation,run_id,kind,report,contract_passed,source_revision) VALUES($1,$2,1,$3,'drama.role.result',$4,true,1)`, reviewArtifactID, reviewer.ID, runs[2].ID, report); err != nil {
+		t.Fatal(err)
+	}
+	findings, err := a.Repo.RecordDramaFindingsTx(ctx, tx, bindings[2], reviewArtifactID, report)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = tx.Commit(ctx); err != nil {
+		t.Fatal(err)
+	}
+	var beforeRuns int
+	if err = a.Repo.Pool.QueryRow(ctx, `SELECT count(*) FROM runtime_runs`).Scan(&beforeRuns); err != nil {
+		t.Fatal(err)
+	}
+	_, err = a.Repo.PrepareDramaRework(ctx, p.Scope, DramaReworkCommand{CommandID: uuid.NewString(), TargetTaskID: writer.ID, Generation: writer.Generation, ExpectedPlanRevision: p.Revision, ExpectedTaskRevision: writer.Revision, InputDigest: bindings[0].InputDigest, FindingIDs: findings, Reason: "must not attribute original source findings to the candidate"})
+	if err == nil || !strings.Contains(err.Error(), "DRAMA_REWORK_SUBJECT_MISMATCH") {
+		t.Fatal("candidate possession substituted for the selected review subject", err)
+	}
+	var reworks, afterRuns int
+	if err = a.Repo.Pool.QueryRow(ctx, `SELECT (SELECT count(*) FROM drama_agent_reworks),(SELECT count(*) FROM runtime_runs)`).Scan(&reworks, &afterRuns); err != nil {
+		t.Fatal(err)
+	}
+	if reworks != 0 || afterRuns != beforeRuns {
+		t.Fatalf("rejected unrelated finding created work: reworks=%d runs=%d->%d", reworks, beforeRuns, afterRuns)
+	}
+}

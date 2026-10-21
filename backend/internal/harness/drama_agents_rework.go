@@ -174,9 +174,9 @@ func (r *Repository) PrepareDramaRework(ctx context.Context, scope Scope, in Dra
 		}
 		seen[id] = true
 		var raw []byte
-		var sourceTask, sourcePlan string
+		var sourceTask, sourcePlan, sourceArtifact string
 		var sourceGeneration int
-		e = tx.QueryRow(ctx, `SELECT f.finding,f.task_id,f.generation,t.plan_id FROM drama_agent_findings f JOIN production_tasks t ON t.id=f.task_id WHERE f.id=$1`, id).Scan(&raw, &sourceTask, &sourceGeneration, &sourcePlan)
+		e = tx.QueryRow(ctx, `SELECT f.finding,f.task_id,f.generation,t.plan_id,f.artifact_id FROM drama_agent_findings f JOIN production_tasks t ON t.id=f.task_id WHERE f.id=$1`, id).Scan(&raw, &sourceTask, &sourceGeneration, &sourcePlan, &sourceArtifact)
 		if e != nil {
 			return out, e
 		}
@@ -220,7 +220,8 @@ func (r *Repository) PrepareDramaRework(ctx context.Context, scope Scope, in Dra
 			return out, dramaStoreError("DRAMA_REWORK_SCOPE_UNCLEAR", "问题需要不同专业任务，请拆分返工")
 		}
 		targetType = to
-		// A reviewer must actually have frozen the target's source/candidate.
+		// Possessing a candidate is not proof that this finding reviewed it.
+		// Resolve the actual subject of the report that emitted this finding.
 		var reviewerRaw []byte
 		var reviewer DramaTaskBinding
 		if e = tx.QueryRow(ctx, `SELECT binding FROM drama_agent_task_bindings WHERE task_id=$1 AND generation=$2`, sourceTask, sourceGeneration).Scan(&reviewerRaw); e != nil {
@@ -229,7 +230,7 @@ func (r *Repository) PrepareDramaRework(ctx context.Context, scope Scope, in Dra
 		if e = json.Unmarshal(reviewerRaw, &reviewer); e != nil {
 			return out, e
 		}
-		covered, err := dramaReviewTargetsTx(ctx, tx, reviewer, task)
+		covered, err := dramaReviewTargetsTx(ctx, tx, reviewer, sourceArtifact, task)
 		if err != nil {
 			return out, err
 		}
@@ -326,21 +327,55 @@ func (r *Repository) PrepareDramaRework(ctx context.Context, scope Scope, in Dra
 	return out, tx.Commit(ctx)
 }
 
-func dramaReviewTargetsTx(ctx context.Context, tx pgx.Tx, reviewer DramaTaskBinding, target ProductionTask) (bool, error) {
-	for _, read := range reviewer.Resources {
-		if read.Kind == "production_artifact" {
-			var raw []byte
-			e := tx.QueryRow(ctx, `SELECT report FROM production_artifacts WHERE id=$1 AND task_id=$2 AND generation=$3 AND run_id=$4`, read.ID, target.ID, target.Generation, target.RunID).Scan(&raw)
-			if errors.Is(e, pgx.ErrNoRows) {
-				continue
-			}
-			if e != nil {
-				return false, e
-			}
-			if dramaStoreDigest(json.RawMessage(raw)) == read.Digest {
-				return true, nil
-			}
+func dramaReviewTargetsTx(ctx context.Context, tx pgx.Tx, reviewer DramaTaskBinding, reviewArtifactID string, target ProductionTask) (bool, error) {
+	var reviewRaw []byte
+	e := tx.QueryRow(ctx, `SELECT report FROM production_artifacts WHERE id=$1 AND task_id=$2 AND generation=$3 AND contract_passed`, reviewArtifactID, reviewer.TaskID, reviewer.Generation).Scan(&reviewRaw)
+	if errors.Is(e, pgx.ErrNoRows) {
+		return false, nil
+	}
+	if e != nil {
+		return false, e
+	}
+	var report struct {
+		InputDigest string `json:"inputDigest"`
+		Payload     struct {
+			ReviewedRefID string `json:"reviewedRefId"`
+		} `json:"payload"`
+	}
+	if e = json.Unmarshal(reviewRaw, &report); e != nil {
+		return false, e
+	}
+	if report.InputDigest != reviewer.InputDigest || report.Payload.ReviewedRefID == "" {
+		return false, nil
+	}
+	var subject DramaFrozenResource
+	for _, resource := range reviewer.Resources {
+		if resource.InputRefID == report.Payload.ReviewedRefID {
+			subject = resource
+			break
 		}
 	}
-	return false, nil
+	if subject.Kind != "production_artifact" && subject.Kind != "candidate_script" {
+		return false, nil
+	}
+	var targetRaw []byte
+	e = tx.QueryRow(ctx, `SELECT report FROM production_artifacts WHERE id=$1 AND task_id=$2 AND generation=$3 AND run_id=$4 AND contract_passed`, subject.ID, target.ID, target.Generation, target.RunID).Scan(&targetRaw)
+	if errors.Is(e, pgx.ErrNoRows) {
+		return false, nil
+	}
+	if e != nil {
+		return false, e
+	}
+	targetDigest := dramaStoreDigest(json.RawMessage(targetRaw))
+	if subject.Revision != int64(target.Generation) || !dramaFindResource(reviewer, "production_artifact", subject.ID, targetDigest) {
+		return false, nil
+	}
+	if subject.Kind == "production_artifact" {
+		return subject.Digest == targetDigest, nil
+	}
+	var read dramaBlockRead
+	if e = json.Unmarshal(subject.Data, &read); e != nil {
+		return false, e
+	}
+	return read.DocumentDigest == targetDigest && read.ScriptRevision == int64(target.Generation) && dramaStoreDigest(subject.Data) == subject.Digest, nil
 }
