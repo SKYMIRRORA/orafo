@@ -33,10 +33,10 @@ export function CreationModeMenu({ mode, task, disabled, onChange, menuClassName
       setOpen(false);
     };
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
-    document.addEventListener("pointerdown", close);
+    document.addEventListener("pointerdown", close, true);
     window.addEventListener("keydown", onKey);
     return () => {
-      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("pointerdown", close, true);
       window.removeEventListener("keydown", onKey);
     };
   }, [open, mode]);

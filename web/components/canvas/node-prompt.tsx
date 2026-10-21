@@ -213,6 +213,18 @@ export function NodePrompt(props: {
     setMentionOpen(true);
     requestAnimationFrame(() => { field.current?.focus(); field.current?.setSelectionRange(pos, pos); });
   };
+  useEffect(() => {
+    if (!mentionOpen) return;
+    const close = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (field.current?.contains(target)) return;
+      if (target instanceof Element && target.closest(".node-audio-mentions")) return;
+      setMentionOpen(false);
+    };
+    document.addEventListener("pointerdown", close, true);
+    return () => document.removeEventListener("pointerdown", close, true);
+  }, [mentionOpen]);
   const onMentionKey = (event: ReactKeyboardEvent<HTMLTextAreaElement>) => {
     if (!audioCard) return;
     if (!mentionOpen) return;
@@ -333,9 +345,9 @@ export function NodePrompt(props: {
       setTools(false);
     };
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setTools(false); };
-    window.addEventListener("pointerdown", close);
+    window.addEventListener("pointerdown", close, true);
     window.addEventListener("keydown", onKey);
-    return () => { window.removeEventListener("pointerdown", close); window.removeEventListener("keydown", onKey); };
+    return () => { window.removeEventListener("pointerdown", close, true); window.removeEventListener("keydown", onKey); };
   }, [tools]);
   const audioCited = audioCard ? citedAudio(shown, props.mentions ?? []) : [];
   const dropMention = (title: string) => {
@@ -344,7 +356,7 @@ export function NodePrompt(props: {
   };
   if (!box) return null;
   if (isEditNode({ title: props.title, poster: props.poster })) {
-    return <section ref={panel} className="node-prompt canvas-surface is-edit" style={{ left: box.left, top: box.top, width: Math.min(box.width, 420) }} aria-label="智能剪辑" onPointerDown={event => event.stopPropagation()}>
+    return <section ref={panel} className="node-prompt canvas-surface is-edit" style={{ left: box.left, top: box.top, width: Math.min(box.width, 420) }} aria-label="智能剪辑">
       <p>用已有镜头和时间线来剪。这里不新生成成片。</p>
       <div className="node-prompt-chips">
         <button type="button" onClick={() => props.onOpenTimeline?.()}>打开时间线</button>
@@ -411,7 +423,7 @@ export function NodePrompt(props: {
   const freePrompt = !props.continuity;
   const pictureRefs = (props.links ?? []).filter(link => link.image);
   return <>
-    {bar.length > 0 && <div ref={editbar} className="node-editbar" style={{ left: box.toolbarLeft, top: box.toolbarTop, maxWidth: box.toolbarMaxWidth }} role="toolbar" aria-label={studio === "audio" ? "声音调整" : "片段调整"} onPointerDown={event => event.stopPropagation()}>
+    {bar.length > 0 && <div ref={editbar} className="node-editbar" style={{ left: box.toolbarLeft, top: box.toolbarTop, maxWidth: box.toolbarMaxWidth }} role="toolbar" aria-label={studio === "audio" ? "声音调整" : "片段调整"}>
       {bar.map(item => {
         const Icon = item.icon;
         return <button type="button" key={item.id} className={active.includes(item.text) ? "is-on" : ""} aria-pressed={active.includes(item.text)} title={item.id === "redraw" ? "按当前描述重新生成这一段" : opensTimeline(item.id) && props.onOpenTimeline ? "打开时间线调整这一段" : "写进当前要求"} onClick={() => toggleTool(item)}><i aria-hidden="true"><Icon size={16} strokeWidth={1.7} /></i>{item.label}</button>;
@@ -419,7 +431,7 @@ export function NodePrompt(props: {
       {props.onStill && studio === "video" && <button type="button" onClick={props.onStill}><i aria-hidden="true"><Frame size={18} strokeWidth={1.6} /></i>抽出静帧</button>}
       {props.image && <a href={props.image} download target="_blank" rel="noreferrer" aria-label="打开当前画面"><i aria-hidden="true"><Download size={18} strokeWidth={1.6} /></i>打开画面</a>}
     </div>}
-    <section ref={panel} className={`node-prompt canvas-surface is-${studio}${audioCard ? " is-sound" : ""}${expanded ? " is-expanded" : ""}${scriptEmpty ? " is-asking" : ""}`} style={{ left: box.left, top: box.top, width: box.width, maxHeight: box.maxHeight, ["--node-text" as string]: `${box.fittedText}px` }} data-studio={studio} aria-label={audioCard ? "音频节点" : scriptEmpty ? "脚本生成" : studioLabel(studio)} onPointerDown={event => event.stopPropagation()}>
+    <section ref={panel} className={`node-prompt canvas-surface is-${studio}${audioCard ? " is-sound" : ""}${expanded ? " is-expanded" : ""}${scriptEmpty ? " is-asking" : ""}`} style={{ left: box.left, top: box.top, width: box.width, maxHeight: box.maxHeight, ["--node-text" as string]: `${box.fittedText}px` }} data-studio={studio} aria-label={audioCard ? "音频节点" : scriptEmpty ? "脚本生成" : studioLabel(studio)}>
       {tools && studio !== "text" && !audioCard && <div className={`node-capability${box.menuAbove ? " is-above" : " is-below"}`} style={window.innerWidth > 800 ? { left: box.menuOverlay ? box.left + box.menuShift : box.menuShift, width: box.menuWidth, maxHeight: box.menuMaxHeight, position: box.menuOverlay ? "fixed" : undefined, top: box.menuOverlay ? box.menuTop : undefined, bottom: box.menuOverlay ? "auto" : undefined } : { bottom: box.menuBottom, maxHeight: box.menuMaxHeight }} role="dialog" aria-label="当前节点能力">
         <button type="button" className="node-capability-close" aria-label="关闭能力菜单" onClick={() => setTools(false)}><X size={16} /></button>
         <h3>画面</h3>

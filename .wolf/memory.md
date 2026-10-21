@@ -1060,7 +1060,63 @@ description: chronological action log per session, consolidated weekly
 
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
+| 19:36 | 旧品牌R-1020-37被改口转R-1020-39：按用户明确电影厂牌艺术影像感、名字与图标整体重设，05未映与06目外PNG已出待评阅，04保留过程 | 台账/模块/README/CLAUDE/AGENTS；art-film-brand-redesign.md；D-BASE-143；STATUS；buglog/cerebrum | 最终features生成检查通过99模块/71需求/448细项；旧稿均未认可，用户未选新名，不改产品品牌/UI规范，无业务测试；PowerShell foreach管道解析错误已修并局部记日志 | ~9500 |
+| 19:42 | R-1020-39记录用户局部喜欢旧03 ET映界且担心LibTV相似，核官方标识后重绘07并清理中央白片为08 | 台账/模块/README/CLAUDE/AGENTS；art-film-brand-redesign.md；D-BASE-143；STATUS；assets/2026-10-20-et-brand | 主代理与独立目视08名称口号/双弧面/背景开口正确，用户尚未评阅；features生成检查99模块/71需求/450细项通过，无业务测试/品牌替换，07与旧图保留，不作法律或相似风险排除保证 | ~6500 |
+| 19:49 | R-1020-39按用户更喜欢原03回归简洁折窗，09过程后10仅减轻品牌字标并开放字腔；主代理与独立目视名称口号正确，AI较小比例09已有 | 六账/偏好/说明/D-BASE-143/STATUS；assets/2026-10-20-et-brand；buglog | 10候选待用户评阅、旧稿全保留；features:build与check均被并行R40仓库同步缺细项阻断，预览未刷新，无业务测试或产品品牌/正文字体改动 | ~6200 |
 | 19:58 | R-1020-15并发首次确认恢复与真实页面确认生成→未采用候选回读→刷新原ID仅GET全部通过；129后端、242保存专项、2098前端及功能投影检查通过，本机回环零付费、独占服务已关，共享主台未更新 | canvas_agent_confirm.go / canvas_agent_confirm_race_test.go / canvas-agent-wave2.md | 有边界 | ~1800 |
+
+## Session: 2026-10-20 21:38
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-20 21:50
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-20 22:03
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 22:03 | R-1020-35本轮完整复验收口，原14条件补齐，修制作意图/600资源/单图报价批准和原ID恢复 | docs/testing/2026-10-20-personal-agent-acceptance.md；evidence/personal-agent-acceptance-20261020/verification-summary.json；个人Go/TS与media源码、六账及058–060 | Harness1243、补集105、Media360、Go复合去重1772；Web2013/CLI168/Node42/5browser均过，4商业POST各1且不追加；自有服务清理，features/文档检查通过，固定源有边界、未重启共享服务 | 未统计 |
+| 22:18 | R-1020-35终审记忆说明更正，旧口令规则改为实际发送前开关，并同步055–057来源 | docs/design/2026-10-19-features-and-progress.md；feature-details-foundation.json；review/memory-rule-documentation-correction.json | 无业务/默认/权限或测试变化；features重建检查及7文档/6anchor/28链接再通过，原始机械收据保留 | 未统计 |
+| 22:27 | R-1020-35最终独立审计通过，原14补齐、Go1772唯一PASS；600音频明确为合成440Hz测试音，费用四次不追加，运行服务已清；总表正式complete，有边界且未部署共享主服务 | docs/testing/2026-10-20-personal-agent-acceptance.md; evidence/personal-agent-acceptance-20261020/verification-summary.json | 全部指定验收完成，最终findings/errors为空 | 未统计 |
+
+## Session: 2026-10-20 00:13
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
 | 00:27 | R-1020-15 主台真实121积分检查点：API受控更新、原提案单图/回读/刷新通过；围栏解析170项与原响应零费重放过，普通dev新主树已含修复，原failed/旧340held保持，追加只读收费待答 | docs/design/2026-10-20-canvas-agent-wave2-main.md | 有边界，未报全链全过，未起停新树 | ~4200 |
+
+## Session: 2026-10-21 09:32
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 11:05 | R-1021-04 平台消息改成按类型写信，模型从目录选，折扣可预览 | web/components/platform-messages.tsx | 有边界，登录后未点 | ~4000 |
+| 11:20 | 用户说消息太浅。补上对象、改用、接上、知道了和首页一条 | backend/migrations/093_platform_message_subjects.sql, web/components/platform-messages.tsx | 有边界，登录后未点 | ~5000 |
+
+## Session: 2026-10-21 11:13
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-21 11:26
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 11:40 | 设计产品团队十四席职责与值日/全员两档 | docs/design/2026-10-21-产品团队.md | 只定规则，未改七人团 | ~8k |
+| 12:10 | 抬高产品团队标准、权限和能动性 | docs/design/2026-10-21-产品团队.md | 可开工改源码；付费采用成片仍要所有者 | ~6k |
+
+## Session: 2026-10-21 11:36
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-21 11:45
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
 | 11:49 | R-1021-07 短剧智能体职责咨询，十二常设加两种按需及八岗起步建议；只记录方案，无业务执行 | docs/design/2026-10-21-短剧智能体分工.md、需求台账及六账、.wolf | 只定规则，编制待选择 | ~6000 |
 | 12:14 | R-1021-07 同目标细化短剧智能体34工具组、14岗、冻结交接和十阶段制作；源码核对及独立合同评审 | docs/design/2026-10-21-短剧智能体协作设计.md、六账与细项、.wolf | 只定规则，无项目模型或服务操作 | ~15000 |
+| 12:20 | R-1021-08 弹出卡片点空白或其他控件关闭；登录后首页和空白画布点过技能卡片与菜单 | web 浮层与画布手势、需求台账 | 有边界，节点底栏和手机宽度未再点 | ~12000 |

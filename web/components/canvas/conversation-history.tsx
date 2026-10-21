@@ -27,7 +27,7 @@ export function ConversationHistory({ entries, activeId, scriptId, blockedCardId
  const matches = entries.filter(entry => !search || entry.title.toLocaleLowerCase().includes(search) || entry.messages.some(turn => turn.text.toLocaleLowerCase().includes(search)));
  return <Popover open={open} onOpenChange={value => { setOpen(value); setQuery(''); }}>
   <PopoverTrigger asChild><button type="button" className="workspace-history-trigger" aria-label="历史对话" title="历史对话"><Clock3 size={16} /></button></PopoverTrigger>
-  <PopoverContent className="canvas-surface workspace-history" align="end" sideOffset={10} collisionPadding={12} aria-label="历史对话" onOpenAutoFocus={event => { event.preventDefault(); searchInput.current?.focus(); }} onPointerDown={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>
+  <PopoverContent className="canvas-surface workspace-history" align="end" sideOffset={10} collisionPadding={12} aria-label="历史对话" onOpenAutoFocus={event => { event.preventDefault(); searchInput.current?.focus(); }} onKeyDown={event => event.stopPropagation()}>
    <h2>历史对话</h2>
    <label className="workspace-history-search"><Search size={21} aria-hidden="true" /><input ref={searchInput} data-voice-ignore type="search" aria-label="搜索历史对话" placeholder="搜索历史对话" value={query} onChange={event => setQuery(event.target.value)} /></label>
    <div className="workspace-history-list" role="list" aria-label="对话列表">

@@ -22,7 +22,7 @@ export function CanvasFilmstrip({ shots, selectedId, selectedIds = [], onSelect,
   current?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
  }, [selectedId]);
  return (
-  <nav className="canvas-filmstrip" aria-label="分镜顺序" onPointerDown={event => event.stopPropagation()}>
+  <nav className="canvas-filmstrip" aria-label="分镜顺序">
    <small>{shots.length} 镜 · {formatDuration(total)}</small>
    <div className="filmstrip-track" ref={track}>
     {shots.map((item, index) => (

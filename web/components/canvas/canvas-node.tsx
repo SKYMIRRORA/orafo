@@ -215,19 +215,19 @@ export function CanvasNode(props: CanvasNodeProps) {
       }
      }}
     >
-     <div className="node-name"><TitleIcon node={node} poster={props.poster} /><strong>{nodeHeading(node, props.poster)}</strong>{badge && <em className={`node-name-status${props.view?.status ? ` is-${props.view.status}` : ''}`}>{badge}</em>}{active && !plainText && !audioCard && <button type="button" className="node-talk" onPointerDown={event => event.stopPropagation()} onClick={event => { event.stopPropagation(); props.onAgent(); }}>Agent</button>}</div>
+     <div className="node-name"><TitleIcon node={node} poster={props.poster} /><strong>{nodeHeading(node, props.poster)}</strong>{badge && <em className={`node-name-status${props.view?.status ? ` is-${props.view.status}` : ''}`}>{badge}</em>}{active && !plainText && !audioCard && <button type="button" className="node-talk" onClick={() => props.onAgent()}>Agent</button>}</div>
      <div className="node-body">
       <div
        className={`free-frame graph-frame ${node.kind === 'script' ? 'script-frame' : ''} ${scriptEmpty ? 'is-generator' : ''} ${empty ? 'is-empty' : ''} ${props.job?.status === 'running' ? 'is-busy' : ''}`}
        style={{ height: frameHeight, aspectRatio: 'auto' }}
-       onClick={props.onSelect}
+       onClick={event => { if (event.target instanceof Element && event.target.closest("button, a, input, textarea, select, audio, video")) return; props.onSelect(); }}
        aria-label={`选择${nodeLabels[node.kind]} ${node.title}`}
       >
        {node.kind === 'script' && !scriptEmpty ? <p>{scriptNodeSummary(node.prompt)}</p> : node.video ? <><video src={node.video} muted playsInline preload="metadata" aria-label={`已采用视频 ${node.title}`} /><span className="node-media-play" aria-hidden="true"><Play size={16} fill="currentColor" /></span>{props.duration ? <span className="node-duration">{formatDuration(props.duration)}</span> : null}</> : node.image && !plainText ? <img draggable={false} src={node.image} alt={node.title} /> : plainText && node.prompt.trim() ? <p className="node-plain">{node.prompt.trim()}</p> : props.face && !plainText ? <div className="node-face" style={{ fontFamily: props.face.fontFamily }}><strong>{props.face.text}</strong></div> : <div className={`node-empty${compact ? ' is-compact' : ''}`}>
-        {audioCard && props.audioClip?.url ? <div className="node-audio-play" onPointerDown={event => event.stopPropagation()}><audio src={props.audioClip.url} controls preload="metadata" aria-label={`播放${nodeHeading(node, props.poster)}`} />{props.audioClip.durationMs ? <span>{formatDuration(props.audioClip.durationMs / 1000)}</span> : null}</div> : (!compact || plainText) && <span className="node-empty-mark" aria-hidden="true">{editCard ? <Scissors size={36} strokeWidth={1.3} /> : audioCard ? <Music size={42} strokeWidth={1.3} /> : scriptEmpty || plainText ? <AlignLeft size={36} strokeWidth={1.4} /> : node.kind === 'character' ? <UserRound size={36} strokeWidth={1.3} /> : node.kind === 'scene' ? <MapPin size={36} strokeWidth={1.3} /> : picture ? <Mountain size={42} strokeWidth={1.3} /> : <Play size={36} strokeWidth={1.3} />}</span>}
+        {audioCard && props.audioClip?.url ? <div className="node-audio-play"><audio src={props.audioClip.url} controls preload="metadata" aria-label={`播放${nodeHeading(node, props.poster)}`} />{props.audioClip.durationMs ? <span>{formatDuration(props.audioClip.durationMs / 1000)}</span> : null}</div> : (!compact || plainText) && <span className="node-empty-mark" aria-hidden="true">{editCard ? <Scissors size={36} strokeWidth={1.3} /> : audioCard ? <Music size={42} strokeWidth={1.3} /> : scriptEmpty || plainText ? <AlignLeft size={36} strokeWidth={1.4} /> : node.kind === 'character' ? <UserRound size={36} strokeWidth={1.3} /> : node.kind === 'scene' ? <MapPin size={36} strokeWidth={1.3} /> : picture ? <Mountain size={42} strokeWidth={1.3} /> : <Play size={36} strokeWidth={1.3} />}</span>}
         <div className="node-tries">
          <p>尝试：</p>
-         {tries.map(item => <button type="button" key={item.intent} className="node-try" onPointerDown={event => event.stopPropagation()} onDoubleClick={event => event.stopPropagation()} onClick={event => { event.stopPropagation(); runTry(item.intent); }}>{item.intent === 'hd-image' ? <span className="node-try-hd">HD</span> : item.intent === 'audio-video' ? <span className="node-try-play"><Play size={11} fill="currentColor" /></span> : <item.icon size={14} />}{item.label}</button>)}
+         {tries.map(item => <button type="button" key={item.intent} className="node-try" onDoubleClick={event => event.stopPropagation()} onClick={() => runTry(item.intent)}>{item.intent === 'hd-image' ? <span className="node-try-hd">HD</span> : item.intent === 'audio-video' ? <span className="node-try-play"><Play size={11} fill="currentColor" /></span> : <item.icon size={14} />}{item.label}</button>)}
         </div>
        </div>}
        {props.job?.status === 'running' && <span className="node-job" role="status"><LoaderCircle size={16} className="animate-spin" /></span>}
@@ -250,7 +250,7 @@ export function CanvasNode(props: CanvasNodeProps) {
       ))}
      </div>
      {active && candidates.length > 0 && (
-      <div className="node-candidates" onPointerDown={event => event.stopPropagation()}>
+      <div className="node-candidates">
        {candidates.slice(0, 6).map(candidate => {
         const tags = marks(candidate);
         const chosen = adopted(candidate);

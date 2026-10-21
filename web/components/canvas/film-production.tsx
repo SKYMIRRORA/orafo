@@ -277,7 +277,7 @@ export function FilmProduction(props: FilmProductionProps) {
     });
   }
   return <><Dialog open onOpenChange={open => { if (!open) props.onClose(); }}>
-    <DialogContent className="film-production-dialog canvas-surface" aria-busy={busy} onPointerDown={event => event.stopPropagation()}>
+    <DialogContent className="film-production-dialog canvas-surface" aria-busy={busy}>
       <DialogHeader><DialogTitle>短剧制作</DialogTitle><DialogDescription>{props.project.shots.filter(shot => shot.kind !== "poster").length}镜 · {props.project.shots.filter(shot => shot.kind !== "poster").reduce((sum, shot) => sum + shot.duration, 0)}秒 · {props.project.style} · {props.project.ratio}</DialogDescription></DialogHeader>
       <div className="film-production-body">
       <nav aria-label="制作阶段">{(Object.keys(names) as Kind[]).map(value => <button type="button" key={value} aria-pressed={kind === value} onClick={() => { setKind(value); setSelectedIds([]); }}>{names[value]} <small>{items.filter(item => item.kind === value && item.adoptedTakeId).length}/{items.filter(item => item.kind === value).length}</small></button>)}</nav>

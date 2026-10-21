@@ -2,6 +2,48 @@
   "version": 1,
   "bugs": [
     {
+      "id": "review20-offline-qa-tool-dependencies-filter-escaping-20261021",
+      "timestamp": "2026-10-20T16:58:00Z",
+      "error_message": "Private offline QA initially found numpy/scipy unavailable in shell Python; the first exact-frame extraction then rejected unescaped commas in FFmpeg select expressions.",
+      "file": ".local/continuity-chain-20261020/qa-review20-v1-offline.py",
+      "root_cause": "Shell Python is a different environment from bundled workspace Python. FFmpeg filter grammar still interprets commas even when subprocess arguments bypass shell quoting.",
+      "fix": "Use bundled Python with actual numpy/PIL, implement normalized correlation with numpy FFT without installing scipy, and quote the complete select expression for FFmpeg. Preserve the original failed QA directory; successful new independent-offline-qa-v2 contains exact500PTS/25frames, original SHA checks and waveform evidence. No production code, model, service, domain or original media mutation.",
+      "tags": ["private-qa", "ffmpeg", "python-environment"],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T16:58:00Z"
+    },
+    {
+      "id": "film-fork-relation-order-false-stale-20261021",
+      "timestamp": "2026-10-20T16:51:36Z",
+      "error_message": "Actual review20 fork C3 passed full canonical source and formal fixed-frame GET but product readiness falsely marked its approved unselected fixed image stale after relation UUID order reversed robot/girl.",
+      "file": "web/lib/orafo/film-production.ts; web/lib/orafo/film-prompt.ts; web/lib/orafo/film-production.test.ts",
+      "root_cause": "snapshotToProject inherits physical relation enumeration. Historical image comparison used the current enumeration for both ordered submitted bytes and actor declarations, so an otherwise unchanged fork could differ from the original immutable request. The earlier canonical comparator tests did not cover full selected-video plus unselected-fixed-image product readiness.",
+      "fix": "Keep current order for all new requests. For retained images, rebuild original reference order using actual associated owner and exact SHA, rejecting missing/duplicate/ambiguous evidence. Compare prompts exactly except lossless permutation of complete current actor identity blocks. Keep canonical Source, identity, explicit review and fixed-frame gates. Saved actual GET replay now passes without writes; original BLOCKED evidence retained. Six files89 tests pass; independent web-v7 build passes and is not deployed by this agent. No proof, digest, old Run, original media or bin-v6 changed.",
+      "tags": [
+        "film",
+        "branch-fork",
+        "reference-order",
+        "freshness",
+        "readonly-replay"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T16:51:36Z"
+    },
+    {
+      "id": "film-fork-negative-review-fixture-missing-issues-20261021",
+      "timestamp": "2026-10-20T16:49:52Z",
+      "error_message": "New fork negative-review fixture failed strict parseFilmImageReviews before reaching the intended production gate.",
+      "file": "web/lib/orafo/film-production.test.ts",
+      "root_cause": "The fixture changed approved to rejected while leaving issues empty, violating the existing legitimate rejection contract.",
+      "fix": "Provide an explicit rejection issue in that fixture; do not weaken schema or business assertions. Final related89 tests pass.",
+      "tags": [
+        "test-fixture",
+        "film-review"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T16:49:52Z"
+    },
+    {
       "id": "canvas-main-evidence-summary-ledger-shape-20261021",
       "timestamp": "2026-10-20T16:31:55.071242+00:00",
       "error_message": "私有最终摘要首版从只读审计对象不存在的textSettledCredits字段取值，JSON将NaN显示为null；真实账本仍是121。",
@@ -152,6 +194,135 @@
       "last_seen": "2026-10-20T15:24:00.739562+00:00"
     },
     {
+      "id": "markdown-viewer-third-font-and-rhythm-20261020",
+      "timestamp": "2026-10-20T14:57:33Z",
+      "error_message": "User again found the Markdown viewer insufficiently refined, explicitly calling for more work on fonts, typography and whitespace.",
+      "file": "web/components/markdown-viewer.css; web/components/markdown-viewer.tsx; web/dev/markdown-review.css; web/package.json; web/public/fonts/OFL-NotoSansSC.txt",
+      "root_cause": "A system font fallback plus CSS500 did not guarantee a real medium face on each device. Wide728px prose produced a short lead tail, while30px lines plus uniform margins weakened the difference between inner paragraph rhythm and section rhythm. Repeated mobile file/mode/outline rows delayed the actual title to roughly280px.",
+      "fix": "Load the official locally served Noto Sans SC variable package with verified CJK/Latin cmap and100–900 fvar, retain16px400 body at28px line height, use672/64/160 columns with608px lead, and distinguish48px section/28px subsection/16px paragraph spacing. Combine narrow-view modes/outline/copy into one44px row so the title begins156.8px down. Direct Linear measurements informed hierarchy without copying its English font. Independent desktop/mobile visual review found improved weight and paragraph shape; user approval remains pending.39 tests, TypeScript and2477-module build passed; shared style/source files received several refinements and are logged here.",
+      "tags": [
+        "markdown",
+        "fonts",
+        "typography",
+        "user-feedback",
+        "responsive"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T14:57:33Z"
+    },
+    {
+      "id": "markdown-viewer-modal-ssr-and-preview-context-20261020",
+      "timestamp": "2026-10-20T14:57:33Z",
+      "error_message": "Two old Markdown integration tests expected a600-character textarea in default Skill SSR even after concurrent work moved it into a closed Dialog; the old preview service was absent and the existing IAB error-page binding could not navigate normally.",
+      "file": "web/lib/orafo/markdown-integration.test.ts; web/dev/markdown-review.vite.ts; evidence/markdown-viewer-20261020/visual-v3/",
+      "root_cause": "The test oracle encoded an obsolete inline layout. Closed real Radix portals do not serialize the dialog textarea. Port5208 had no listener; after starting an isolated review server the prior error-page binding continued reporting a data-URL policy error. CUA also lacks FontFaceSet iteration/forEach and native clipboard readback remained unresolved.",
+      "fix": "Keep production Skill code intact, assert the real closed modal trigger/permission and canonical document contracts in SSR, and verify600/maxLength, focus, notice and dialog geometry through the real320px UI. Four files39 tests and current TypeScript passed. Start a dedicated local-only Vite with separate cache and no API/session middleware, and use a fresh tab in the same browser; do not bypass policy or restart shared services. Use FontFace size/check plus actual package cmap/fvar evidence rather than unsupported iteration. Preserve the clipboard timeout as an unverified current-round check and retain old exact-copy evidence only as history.",
+      "tags": [
+        "markdown",
+        "ssr",
+        "dialog",
+        "preview",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T14:57:33Z"
+    },
+    {
+      "id": "film-binding-preparation-sdk-url-object-guard-20261020",
+      "timestamp": "2026-10-20T14:36:43Z",
+      "error_message": "Read-only first-frame binding preparation stopped before its first fetch because the local guard treated the SDK URL object as a Request and read input.url; SDK wrapped the local auth failure as unknown_outcome.",
+      "file": ".local/continuity-chain-20261020/prepare-three-first-frame-bindings.mjs",
+      "root_cause": "The one-off wrapper assumed string or Request input, while the existing SDK passes URL. The guard threw before any network request; no Runtime or command was submitted.",
+      "fix": "Normalize URL, string or Request safely, confirm the input class with a network-free real SDK probe, and preserve the original failed directory. A fresh preparation performed fixture login and GETs only, verified actual reference reviews and current approved selected image bytes, and used the existing CLI operator to prepare three separate exact reference.bind CAS intents without apply or provider dispatch.",
+      "tags": [
+        "film",
+        "private-operator",
+        "sdk",
+        "url",
+        "read-only-guard"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T14:36:43Z"
+    },
+    {
+      "id": "personal-600-audio-fixture-wording-20261020",
+      "timestamp": "2026-10-20T14:25:25.157Z",
+      "error_message": "The acceptance report described60 synthetic440Hz audio inputs as speech/voice tracks.",
+      "file": "docs/testing/2026-10-20-personal-agent-acceptance.md; .wolf/cerebrum.md",
+      "root_cause": "The code variable and synthetic-speech-tone.wav filename were interpreted as human speech although the fixture generates a440Hz sine wave.",
+      "fix": "Correct the report table/results and own session learning to synthetic440Hz test audio. Keep actual real TTS/ASR separately evidenced. No product code, tests, acceptance criteria, result counts or runtime resources changed; final document references and feature check passed.",
+      "tags": [
+        "R-1020-35",
+        "documentation",
+        "synthetic-media",
+        "acceptance"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T14:25:25.157Z"
+    },
+    {
+      "id": "personal-memory-rule-stale-utterance-gate-doc-20261020",
+      "timestamp": "2026-10-20T14:15:40.673Z",
+      "error_message": "The current feature documentation still said memory retrieval required an explicit phrase, while the verified implementation uses the per-turn UseMemories switch.",
+      "file": "docs/design/2026-10-19-features-and-progress.md; docs/design/feature-details-foundation.json",
+      "root_cause": "A historical description survived later per-turn memory controls and was reused as the source anchor by three operation records.",
+      "fix": "Document the actual send-time memory switch, scoped active retrieval/max8 per search, low-trust/no-permission role and no withdrawal of calls already in flight. Update all three exact source anchors, preserving operation progress and behavior. No runtime, default, test or permission changes; regenerate and recheck the projection.",
+      "tags": [
+        "R-1020-35",
+        "documentation",
+        "memory",
+        "acceptance"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T14:15:40.673Z"
+    },
+    {
+      "id": "personal-technical-summary-parent-manifest-guard-20261020",
+      "timestamp": "2026-10-20T14:03:22.787Z",
+      "error_message": "Root evidence-summary builder rejected ../quote-backend-source-manifest.json as outside backend/, despite it being the approved public source-manifest entry.",
+      "file": "evidence/personal-agent-acceptance-20261020/review/build-final-technical-summary.mjs",
+      "root_cause": "The evidence path whitelist was narrower than the actual47-entry manifest; all byte and hash comparisons themselves matched.",
+      "fix": "Preserve first-run matrix/proof and diagnosis in review/technical-summary-builder-first-run. Allow that one explicit parent manifest while retaining the acceptance-root boundary and exact bytes/SHA checks. Rerun evidence builder passed; no product/test/source or resource action was changed.",
+      "tags": [
+        "R-1020-35",
+        "acceptance",
+        "evidence-helper"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T14:03:22.787Z"
+    },
+    {
+      "id": "personal-acceptance-wallclock-watcher-expiry-20261020",
+      "timestamp": "2026-10-20T13:44:28.092Z",
+      "error_message": "The bounded artifact watcher expired after a long raw timestamp gap while the original complete Harness continued and later passed.",
+      "file": "evidence/personal-agent-acceptance-20261020/backend/run-supplemental-after-full.mjs",
+      "root_cause": "The watcher used Date.now for a130-minute scheduling deadline. A long output timestamp interval exhausted this wall-clock wait; its OS cause is unconfirmed. This did not change or fail the Go test timeout.",
+      "fix": "Retain the original watcher error and adjacent raw event evidence. Collect the original full execution exit0 with580top+663subPASS/0fail/skip, leave its timeout and source unchanged, then manually start the same52-case command only after natural lock release. A rearmed artifact watcher was stopped by verified own PID before dispatch; no test process was stopped.",
+      "tags": [
+        "personal-agent",
+        "R-1020-35",
+        "acceptance-scheduler",
+        "wall-clock"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T13:44:28.092Z"
+    },
+    {
+      "id": "personal-acceptance-report-scope-precision-20261020",
+      "timestamp": "2026-10-20T12:03:22.086Z",
+      "error_message": "The draft acceptance report grouped all53 preflight top-level tests as a Harness subset and described credential cleanup without a temporary-test-environment qualifier.",
+      "file": "docs/testing/2026-10-20-personal-agent-acceptance.md",
+      "root_cause": "Shorthand across the mixed50 Harness+3 Media preflight and temporary commercial test credentials obscured the actual package and cleanup boundaries.",
+      "fix": "Separate the50 Harness subset from3 Graphic tests already in the360 Media package; deduplicate each package/test. Say only temporary real credentials in the owned test environment were removed, preserving configured user credentials. Keep default skip events and exact supplemental passes separately. Independent draft review is retained; final actual580+52 and the selected unique1772 Go identities passed, with source/supplement bounds retained.",
+      "tags": [
+        "documentation",
+        "R-1020-35",
+        "acceptance"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T14:03:22.787Z"
+    },
+    {
       "id": "canvas-wave2-commit-identity-and-runtime-exclusion-20261020",
       "timestamp": "2026-10-20T12:03:00Z",
       "error_message": "私有index已准备但commit-tree因本机未配置作者身份退出128；读取新R40指向的git-sync规则后确认evidence也必须排除。未创建提交、未移动HEAD、未改默认index。",
@@ -219,6 +390,74 @@
       ],
       "occurrences": 4,
       "last_seen": "2026-10-20T11:57:00Z"
+    },
+    {
+      "id": "brand-features-parallel-repository-sync-detail-gap-20261020",
+      "timestamp": "2026-10-20T11:49:22Z",
+      "error_message": "Brand documentation features:build and features:check both stopped with 模块尚未拆到具体操作：仓库同步.",
+      "file": "docs/design/2026-10-20-module-progress.md:24; docs/design/feature-details-*.json",
+      "root_cause": "A parallel documentation update introduced the R-1020-40 仓库同步 module before its required operation catalog entry was present. This is a cross-task intermediate documentation state, not a brand artifact or business runtime bug.",
+      "fix": "Preserve the completed brand source records and all image revisions. Report the projection block and do not invent R-1020-40 implementation facts or edit unrelated scope. The module owner must finish its catalog synchronization before the projection can be rebuilt and checked; no passing result is claimed.",
+      "tags": [
+        "feature-progress",
+        "parallel-documentation",
+        "operation-catalog",
+        "intermediate-state",
+        "not-business-bug"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-20T11:49:22Z"
+    },
+    {
+      "id": "markdown-viewer-second-visual-alignment-20261020",
+      "timestamp": "2026-10-20T11:46:00Z",
+      "error_message": "User asked for a more professional premium Markdown viewer. Initial outline labels were centered with staggered short rails, and prose limits created an extra unused gap inside the reading grid.",
+      "file": "web/components/markdown-viewer.tsx; web/components/markdown-viewer.css; web/dev/markdown-review.tsx; web/dev/markdown-review.css",
+      "root_cause": "Global button flex justification centered anonymous text despite text-align:left. Per-item borders plus list indentation fragmented the outline rail. A wide grid column and a second prose max-width accumulated whitespace. Repeated preview headings and a strongly filled mode switch competed with document hierarchy. The visual assessment remains subjective and was not user approval.",
+      "fix": "Use block outline buttons with one parent rail and text-only hierarchy, drop the repeated document H1 from the outline, observe actual outline items, use measured728/56/176 desktop columns, and remove nested prose limits inside the viewer. Reduce the host to a compact path/select row; use text tabs, a quiet copy outline,16/400/30 Chinese typography and a four-level neutral palette. Independent screenshot review found no visible overlap/cropping/alignment defect. Desktop and390/320 UI were checked;39 targeted tests and TypeScript passed. One initial patch failed validation because delete/add operations targeted the same CSS path; no file changed, then distinct source patches and a single native PowerShell stylesheet write succeeded. Source/style files received multiple refinement edits and are logged here.",
+      "tags": [
+        "markdown",
+        "visual-design",
+        "css",
+        "outline",
+        "user-feedback"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T11:46:00Z"
+    },
+    {
+      "id": "film-fixed-frame-regression-binary-attempt-oracle-20261020",
+      "timestamp": "2026-10-20T11:38:46Z",
+      "error_message": "The new PostgreSQL fixed-first-frame retake regression failed its assertion that the persisted attempt request retains Reference.Data; both stale-frame negative subtests passed.",
+      "file": "backend/internal/harness/film_fixed_frame_retake_runtime_test.go",
+      "root_cause": "The test oracle contradicted gateway.Request.Reference json:\"-\", which deliberately excludes binary input from durable request JSON. The movement-only retake had already executed successfully; the failure did not establish a production defect.",
+      "fix": "Assert the saved Run retains the exact original frozen source map and the original attempt succeeded, compare real loopback provider image bytes with the original fixture, and check the full properties map changes only camera.movement. Production code unchanged. The exact PostgreSQL regression passed with one parent and three subtests, zero skips, in orafo_continuity_capacity_test/random production_c46d25d5; both owned schemas cleaned and the owned container retained. Evidence is private capacity-verification/fixed-frame-regression-2026-10-20T11-39-05-240Z/verification.json.",
+      "tags": [
+        "film",
+        "test-oracle",
+        "fixed-first-frame",
+        "postgresql",
+        "binary-privacy"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T11:38:46Z"
+    },
+    {
+      "id": "markdown-viewer-evidence-and-progress-concurrency-20261020",
+      "timestamp": "2026-10-20T11:38:00Z",
+      "error_message": "Initial desktop/mobile evidence filenames did not match the actual viewport and scroll position; the first feature-progress generation also stopped while an unrelated D-BASE-058 source and operation basis were being updated concurrently.",
+      "file": "evidence/markdown-viewer-20261020/01-desktop.jpg; evidence/markdown-viewer-20261020/02-mobile-390.jpg; docs/design/feature-details-*.json; .wolf/STATUS.md",
+      "root_cause": "Resetting the browser viewport and reloading did not guarantee a desktop viewport or page-top scroll state. The feature generator correctly refused a source/basis mismatch observed during concurrent updates; this task did not edit that unrelated record. STATUS received more than two incremental updates while final evidence and document checks completed.",
+      "fix": "Set explicit1275x800 and390x844 breakpoints, navigate to page top through UI, read actual innerWidth/innerHeight/scrollY before saving, and replace the incorrectly named images with measured final screenshots. Reset viewport override afterward. Recheck the concurrent D-BASE-058 anchor without changing its content, then rerun generation and check after the state stabilized:99 modules,71 requirements,449 operations,154 relations passed. Keep all other task edits intact.",
+      "tags": [
+        "markdown",
+        "evidence",
+        "viewport",
+        "feature-progress",
+        "concurrency"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T11:38:00Z"
     },
     {
       "id": "canvas-wave2-concurrent-first-confirm-20261020",
@@ -373,6 +612,88 @@
       "last_seen": "2026-10-20T11:35:25Z"
     },
     {
+      "id": "markdown-viewer-renderer-focus-and-hash-20261020",
+      "timestamp": "2026-10-20T11:36:00Z",
+      "error_message": "Clicking a document outline lost heading focus after highlighting; raw fragment links could escape hash routing through a new tab; a superscript navigation button had zero height and could not be clicked.",
+      "file": "web/components/markdown-content.tsx; web/components/markdown-viewer.css; web/components/markdown-viewer.tsx; web/lib/orafo/markdown.ts",
+      "root_cause": "Inline ReactMarkdown renderer function identities changed on every parent update and remounted the subtree. preventDefault only handled ordinary clicks, not browser context-menu navigation of href fragments. Tailwind superscript line-height:0 inherited into the new button. A pre focus outline was clipped outside its overflow-hidden code container. Concurrent copy promises lacked an attempt identity, and empty CommonMark headings produced unnamed outline buttons.",
+      "fix": "Memoize the renderer map, namespace headings and footnotes, use scoped href-free internal jump buttons, give inline buttons explicit nonzero line height, draw pre focus inside its boundary, accept only latest copy attempt, and exclude empty heading labels. Browser reverified stable focus, unchanged #document-review through heading/footnote/return navigation, 19.2px footnote button height and full keyboard focus at 320px. Native same-page clipboard verification matched sample971/Skill1749/code101 characters. Four files39 semantic/integration tests and TypeScript passed. Shared stylesheet/content required more than two refinement edits, each checked in the browser.",
+      "tags": [
+        "markdown",
+        "react",
+        "focus",
+        "hash-routing",
+        "clipboard",
+        "css"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T11:36:00Z"
+    },
+    {
+      "id": "markdown-viewer-ssr-test-oracle-20261020",
+      "timestamp": "2026-10-20T11:36:00Z",
+      "error_message": "New Markdown tests initially expected lowercase maxlength in React SSR and a fixture heading at line16 instead of its actual line14.",
+      "file": "web/lib/orafo/markdown-integration.test.ts; web/lib/orafo/markdown.test.ts",
+      "root_cause": "The assertions guessed serialized property case and fixture offsets instead of checking actual React output and source lines; production contracts were unchanged.",
+      "fix": "Use case-insensitive maxLength assertions and correct the fixture offset to14. Re-ran final4 files39 tests successfully. One apply_patch attempt on the shared stylesheet also failed to write transiently while a build was pending; file attributes and free space were normal, exact cause unconfirmed. The identical patch succeeded once after the build finished, and browser inspection confirmed the saved CSS.",
+      "tags": [
+        "markdown",
+        "tests",
+        "ssr",
+        "windows"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T11:36:00Z"
+    },
+    {
+      "id": "personal-e2e-reload-entry-helper-20261020",
+      "timestamp": "2026-10-20T11:33:00.812Z",
+      "error_message": "Final quote browser v1 failed after the real confirmation returned200 and generated the original candidate: openFull searched for the home compact entry after reloading a project editor.",
+      "file": "e2e/personal-agent.spec.ts",
+      "root_cause": "The test navigation helper assumed the home screen although the original proposal links to the existing project editor with a direct personal workspace header entry.",
+      "fix": "Preserve the original RED and child, derive a new input with the sole helper delta for the existing editor entry. All production bytes unchanged; no oracle/timeout reductions. All5 final browser cases pass once without retry, including actual lost-confirm200 recovery, original-ID replay, single settled25 charge and320/390 quotes. No additional commercial calls.",
+      "tags": [
+        "personal-agent",
+        "R-1020-35",
+        "acceptance",
+        "test-fixture"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T11:33:00.812Z"
+    },
+    {
+      "id": "council-docs-transient-json-write-20261020",
+      "timestamp": "2026-10-20T11:32:52.746241+00:00",
+      "error_message": "OSError Errno22 Invalid argument opening feature-details-foundation.json for final bounded-tool progress write; prior documents were already saved.",
+      "file": "docs/design/feature-details-foundation.json",
+      "root_cause": "The file remained complete and readable; the exact transient Windows open failure was not established. No truncation or alternate requirement identity was inferred.",
+      "fix": "Read the original complete JSON again, reapplied only Council022-030 progress/basis and current CLI anchor updates, then wrote the same path successfully. Validate by feature generation/check.",
+      "tags": [
+        "council",
+        "documentation",
+        "windows",
+        "transient-write"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T11:32:52.746241+00:00"
+    },
+    {
+      "id": "feature-progress-retired-requirement-module-20261020",
+      "timestamp": "2026-10-20T11:32:52.746241+00:00",
+      "error_message": "features:build: 模块关联的需求不存在：首页、作品类型与创作条 → R-1020-37",
+      "file": "docs/design/2026-10-20-module-progress.md",
+      "root_cause": "The concurrent brand redesign correctly moved R37 to the changed-decision section and R39 to current requirements, while the module boundary still named both; the generator requires linked module IDs to exist in current requirement rows.",
+      "fix": "Kept the legacy three rejected concepts described in the module but removed only their retired literal requirement ID there. The ledger retains R37 old text and change history, and the current module links R39. Rebuild/check the resulting projection.",
+      "tags": [
+        "feature-progress",
+        "documentation",
+        "retired-requirement",
+        "concurrency"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T11:32:52.746241+00:00"
+    },
+    {
       "id": "brand-art-film-powershell-foreach-pipeline-20261020",
       "timestamp": "2026-10-20T11:31:53Z",
       "error_message": "PowerShell parse error: An empty pipe element is not allowed when a foreach statement was directly piped to ConvertTo-Json during brand image copy/hash bookkeeping.",
@@ -493,7 +814,7 @@
       "error_message": "The actual UI confirmation shows prompt/target/size/count, with no model/credits/price-list version. The accepted confirmation body binds only messageId and expectedRevision; the resulting child is priced later by the existing worker.",
       "file": "backend/internal/harness/personal_types.go; backend/internal/harness/personal_proposals.go; backend/internal/harness/personal_http.go; web/components/assistant/personal-agent-workspace.tsx",
       "root_cause": "The personal proposal implementation froze target and provider configuration, but its JSON/public type and strict confirmation body omitted the approved billing quote. The original browser oracle tested approval order and non-adoption but did not test fee disclosure or quote binding.",
-      "fix": "Repair in progress under R-1020-35: reuse the existing Canvas quote service, persist/display exact model, size, quantity, credits and price version, require explicit quote binding, reject missing/tampered/stale quotes, retain the same child/replay and non-adoption fences. Do not claim the earlier five greens are final for this requirement.",
+      "fix": "Fixed via existing quote service: persisted/displayed original model/count/size/SKU/credits/version/token; confirmation and pre-dispatch recheck reject missing/tampered/stale/config-changed quotes. Legacy pending requires reprepare; confirmed/replayed/unknown keeps original child/operation. Fresh actual PG34 and browser5 pass; lost real200 recovery has no automatic confirm, precise child SQL1attempt/1hold reserved=settled25,active0,public balance only25 lower. Independent reviews pass. Final actual whole580+52 and original16 fee guards pass; earlier five greens remain historical and do not substitute for the new fee oracle.",
       "timestamp": "2026-10-20T10:57:28.474Z",
       "tags": [
         "personal-agent",
@@ -501,7 +822,7 @@
         "acceptance"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-20T10:57:28.474Z"
+      "last_seen": "2026-10-20T14:03:22.787Z"
     },
     {
       "id": "workspace-material-shot-videos-projected-as-images-20261020",
@@ -703,14 +1024,14 @@
       "error_message": "The real personal browser sentence 请为当前卡制作一张黄昏海边图片 produced no proposal: image_propose was denied by the compiled work sheet.",
       "file": "backend/internal/harness/work_details.go; web/lib/orafo/work-details.ts",
       "root_cause": "The newer work-details intent compiler omitted 制作 while the original personal target and proposal guards already accepted the explicit single-image request.",
-      "fix": "Add 制作 consistently to Go and TS intent, negation and discussion matching; remove target-only filler as a whole and recognize multiple 幅. Preserve discussion/negation/missing-subject/multiple-image/target restrictions, original confirmation, stable child ID, fee and non-adoption boundaries. New actual HTTP+PG proposal/duplicate-confirmation/child/non-adoption regression and final browser acceptance are required; final completion is pending.",
+      "fix": "Add 制作 consistently to Go and TS intent, negation and discussion matching; remove target-only filler as a whole and recognize multiple 幅. Preserve negative/missing-subject/multiple/target/permission guards. Fresh realHTTP/PG positive and seven negatives pass, and all final5 browser flows pass including the actual 制作一张 request, quoted confirmation, one stable child and an unadopted candidate. Final whole580+52 passed on sourcef6; no broader capability release.",
       "tags": [
         "personal-agent",
         "R-1020-35",
         "acceptance"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-20T10:44:46.134Z"
+      "last_seen": "2026-10-20T14:03:22.787Z"
     },
     {
       "id": "personal-acceptance-natural-rate-window-20261020",
@@ -718,14 +1039,14 @@
       "error_message": "Two browser groups consumed the free account's ten real model calls per fixed UTC ten-minute window.",
       "file": "scripts/start-personal-agent-e2e.ps1; docs/testing/personal-agent-e2e.md",
       "root_cause": "The acceptance account reused genuine limited capacity; expected polling could not turn a legitimate admission rejection into success.",
-      "fix": "Retain the rate-limit RED. Use only the existing official developer-membership command in the owned isolated DB as an explicit test prerequisite and read actual capacity. Do not alter policy, clock, counters, shared membership or original failed Run IDs. Final five-flow acceptance is pending.",
+      "fix": "Retain rate-limit RED. Use only existing official developer-membership command in the owned isolated DB as an explicit prerequisite; final5 actual browser flows pass. Do not alter policy, clocks, counters, shared membership or original failed Run IDs.",
       "tags": [
         "personal-agent",
         "R-1020-35",
         "acceptance"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-20T10:44:46.134Z"
+      "last_seen": "2026-10-20T11:33:00.812Z"
     },
     {
       "id": "personal-acceptance-published-model-fixture-20261020",
@@ -7541,6 +7862,302 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-20T11:25:24Z"
+    },
+    {
+      "id": "film-generation-fallback-original-id-20261020",
+      "timestamp": "2026-10-20T11:38:21.388Z",
+      "error_message": "Fallback stub tests initially failed query routing; review found that a different directory could otherwise bypass an unresolved local target intent, and a changed receipt route needed explicit identity rejection.",
+      "file": ".local/continuity-chain-20261020/film-generation-operator.mjs",
+      "root_cause": "SDK paths and query objects are separate contracts; a directory-only intent does not reserve an unresolved target across local preparations. Original Run reads must validate frozen request identity without recompiling current canon.",
+      "fix": "Use the SDK query object, exact original request checks, scoped atomic target reservation before POST and terminal non-unknown original receipt settlement. Preserve one original ID on unknown, refuse repeated apply before login and do not use current-canon drift to block paid receipt reads. Ten injected-HTTP tests pass with zero skips; no real request/service/model action was performed. Initial failures and repeated edits are retained in task evidence.",
+      "tags": [
+        "film",
+        "fallback",
+        "original-id",
+        "unknown",
+        "sdk-contract",
+        "durable-intent"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T11:38:21.388Z"
+    },
+    {
+      "id": "video-provider-terminal-detail-lost-20261020",
+      "timestamp": "2026-10-20T11:55:11.086Z",
+      "error_message": "Real S1 video failed with PROVIDER_VIDEO_FAILED but the original adapter discarded task.error.code/message; one authorized original-ticket GET proved 1026 content blocked by moderation.",
+      "file": "backend/internal/gateway/video_providers.go; backend/internal/gateway/media_provider.go; backend/internal/gateway/video_failure.go",
+      "root_cause": "queryVideo parsed only task ID/status/content/usage and ResumeProvider replaced terminal details with a generic error. Existing plain-text credential redaction also missed short credentials inside quoted JSON fragments in a message.",
+      "fix": "Parse raw task.error only on failed status, extract explicit code/message safely, redact configured secret and quoted/plain credentials, URLs/opaque/control text before Unicode bounding, and append safe detail to existing nonretryable confirmed failure Message. Preserve original Run/receipt/prompt and billing. Six top-level plus three subtests pass, API/worker bin-v4 build succeeds; not deployed. Real diagnostic was one GET with zero provider POSTs.",
+      "tags": [
+        "video",
+        "provider-diagnostic",
+        "moderation",
+        "safe-error",
+        "original-ticket",
+        "redaction"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T11:55:11.086Z"
+    },
+    {
+      "id": "personal-main-hunk-evidence-helper-windows-import-20261020",
+      "timestamp": "2026-10-20T11:34:24.4091535Z",
+      "error_message": "Read-only main accepted-hunk evidence helper initially exited1 with ERR_UNSUPPORTED_ESM_URL_SCHEME: Windows absolute path C: was passed to dynamic import.",
+      "file": "evidence/personal-agent-acceptance-20261020/frontend/review-main-accepted-hunks.mjs",
+      "root_cause": "Node ESM dynamic import accepts a file URL, not a bare Windows drive path. The evidence-only review utility imported the current main CLI catalog using resolve(...) directly. This was not a product, runtime, provider or billing defect and no product file or service changed.",
+      "fix": "Convert the resolved catalog path with pathToFileURL(...).href before import. The corrected read-only helper exited0 and reported27 approved paths checked,24 whole-file matches and only expected central Council/spec/catalog differences. First failure receipt: evidence/personal-agent-acceptance-20261020/frontend/main-accepted-hunks-first-run.result.json; successful review: frontend/main-accepted-hunks-presence.json in the same evidence directory.",
+      "tags": [
+        "evidence-helper",
+        "windows",
+        "node-esm",
+        "personal-agent-acceptance",
+        "not-product-defect"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T11:34:24.4091535Z"
+    },
+    {
+      "id": "delivered-binary-directory-rebuild-race-20261020",
+      "timestamp": "2026-10-20T12:02:08.378Z",
+      "error_message": "Root started the first handed-off bin-v4 API while follow-up sanitization rebuilds were already in flight; both disk binaries were replaced despite the old launch freeze, so old executable bytes were not preserved.",
+      "file": ".local/continuity-chain-20261020/bin-v4; .local/continuity-chain-20261020/bin-v5; .local/continuity-chain-20261020/run-v5-foreground.mjs",
+      "root_cause": "A ready-to-start handoff was followed by a security correction built into the same output directory. The pause message and root startup crossed; a running executable path does not guarantee its disk bytes remain unchanged.",
+      "fix": "Reported exact old/new hashes immediately. Root stopped only its v4 API before further business requests; no v4 worker or new generation was started. Built fresh bin-v5 plus separate immutable freeze/launcher, passed nine targeted tests and both offline role checks, and explicitly handed off final freeze. Retained the old receipt/hash evidence without claiming old binary bytes survived. After a ready handoff never rewrite its directory; report new issue, wait for consumer stop and use a new version.",
+      "tags": [
+        "acceptance",
+        "binary-freeze",
+        "concurrency",
+        "immutable-artifacts"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T12:02:08.378Z"
+    },
+    {
+      "id": "confirmed-video-failure-blind-retry-copy-20261020",
+      "timestamp": "2026-10-20T13:45:57.875Z",
+      "error_message": "Film displayed confirmed failed PROVIDER_VIDEO_FAILED as generation failed, can retry despite nonretryable failure and an independently verified moderation refusal; the generic unknown hint also invited manual retry.",
+      "file": "web/lib/orafo/runtime.ts; web/lib/orafo/production.ts; web/components/canvas/film-run-status.tsx",
+      "root_cause": "Reason-to-copy fallback treated any unrecognized error as retryable and ignored terminal uncertainty. A loose diagnostic substring could also misclassify a referenced1026 as the actual provider code.",
+      "fix": "Use receipt-review and explicit-new-version copy, display only a fixed known moderation category from the anchored outer server code, preserve old generic causes, label Film action View original Run and keep waiting_external state authoritative.53targeted tests and tsc+isolated web-v6 build pass. No backend/fee/dispatch/adoption change, no original Run write or service deployment. Independent review counterexample for embedded1026 was added before final build.",
+      "tags": [
+        "film",
+        "failure-display",
+        "unknown",
+        "moderation",
+        "original-run"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T13:45:57.875Z"
+    },
+    {
+      "id": "skill-detail-v6-document-tone-and-sequential-sample-20261020",
+      "timestamp": "2026-10-20T14:58:35.115631+00:00",
+      "error_message": "用户反馈第五版Skill详情仍像说明书；首屏和示例需重新组织。多次精修后审查还发现顺序SC01/01条目会被误当互斥方向。",
+      "file": "web/components/skill-detail.tsx; web/components/skill-detail.css",
+      "root_cause": "字段和表单占据首屏；复用旧编号解析后，创作备选方向与连续场次未区分。最后长标签落孤字且reload保留滚动位置导致证据首屏误存页尾。",
+      "fix": "取消常驻使用表单，示例先行；方向仅解析A–Z字母行，SC/数字顺序保留原文prose。方向长标签单行省略但选中正文完整，材料和600字创建集中Dialog。核原始输入回调、短屏内滚和全文末尾；ControlHome再保存最终截图，视觉仍待用户评阅。",
+      "tags": [
+        "R-1020-33",
+        "visual-iteration",
+        "sample-semantics",
+        "dialog",
+        "repeated-edits"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T14:58:35.115631+00:00"
+    },
+    {
+      "id": "skill-v6-selective-commit-shared-projection-identity-20261020",
+      "timestamp": "2026-10-20T15:06:14.026507+00:00",
+      "error_message": "本轮只选R33提交的隔离投影树遇HEAD既有D-MDV-005、D-CNL-024出处断锚；git commit首次因缺少本机作者身份失败。",
+      "file": ".local/skill-detail-v6/prepare-stage.py; .git/config",
+      "root_cause": "共享工作区其他任务有已修未提交的阅读器/智囊团出处与混合生成物，不能整批混入R33提交；当前命令环境未设Git提交身份。",
+      "fix": "共享实际features build/check通过，隔离试验不改权威源码；只选择本轮12文件提交，四份共享投影留在工作区。临时进程环境沿用最近既有提交身份，不写Git配置。b19718e提交并推送origin/master成功，相关实现/测试/夹具工作区干净。",
+      "tags": [
+        "R-1020-33",
+        "R-1020-40",
+        "selective-commit",
+        "shared-worktree"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T15:06:14.026507+00:00"
+    },
+    {
+      "id": "skill-detail-v7-empty-stage-and-content-composition-20261020",
+      "timestamp": "2026-10-20T15:26:24.675667+00:00",
+      "error_message": "用户否定第六版Skill详情不够高级，示例太空，不能只把文字放大居中。",
+      "file": "web/components/skill-detail.tsx; web/components/skill-detail.css; web/lib/orafo/skill-content.ts",
+      "root_cause": "5条短提案被互斥切换隐藏，每次仅约15字撑约380px展区；机械模拟媒体展厅，内容量和首屏顺序未随真实产物调整。",
+      "fix": "重新实看LibTV并如实记录Miora登录边界。移除切换/居中固定高；短产品头，稿外输入与稿内完整提案，五原方向配原创静态情境全展开；20条显式按提案/连续/九格/三面/正文排版，canonical同源且核心方法未改。49专项/最终构建与实际桌面390/320检查通过，视觉待用户评阅。多轮CSS经截图检查调头部顶齐和返回44触控，无假媒体或扩权。",
+      "tags": [
+        "R-1020-33",
+        "visual-iteration",
+        "empty-stage",
+        "authored-static-example",
+        "repeated-edits"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T15:26:24.675667+00:00"
+    },
+    {
+      "id": "markdown-real-host-font-and-container-20261020",
+      "timestamp": "2026-10-20T15:30:11.828526+00:00",
+      "error_message": "实际Skill宿主与Markdown正文换字体，文档标题大于宿主；消息独立MarkdownContent未命中窄栏容器规则。",
+      "file": "web/components/markdown-viewer.css; web/components/skill-detail.css; web/components/platform-messages.css",
+      "root_cause": "字体只局部在viewer/content定义；嵌入和独立文档使用同一大标题；消息没有命名容器，宽视图grid又取消了672上限。",
+      "fix": "共用font-document变量并局部给宿主和Dialog；嵌入排版class统一24/34、20/30、小栏22/32；消息reading命名容器，viewer宽896/正文上限672。实际主站Skill已核，消息HTTP草稿通过但CUA断开，实际消息UI仍待验。",
+      "tags": [
+        "markdown",
+        "R-1020-38",
+        "typography",
+        "host-integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T15:30:11.828526+00:00"
+    },
+    {
+      "id": "markdown-multi-tab-viewport-proof-20261020",
+      "timestamp": "2026-10-20T15:30:11.828526+00:00",
+      "error_message": "新建消息标签后，browser级viewport set390未改变旧Skill标签，旧标签实际仍1275，初次窄屏复采样无效。",
+      "file": "evidence/markdown-viewer-20261020/actual-pages/skill-measurements.json",
+      "root_cause": "假定IAB的browser viewport同时作用所有已开标签，未在截图前验证目标innerWidth。",
+      "fix": "在当前新标签实读390x844再导航真实Skill并重采02与统计；旧错视口结果不作为390验收。每次尺寸切换先核目标DOM innerWidth。",
+      "tags": [
+        "cua",
+        "viewport",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T15:30:11.828526+00:00"
+    },
+    {
+      "id": "review20-readonly-preparation-contracts-20261020",
+      "timestamp": "2026-10-20T15:33:05.082Z",
+      "error_message": "Private review20 preparation hit SDK invalid_path, offline computed-key SyntaxError, and branches envelope guard; no business mutation or provider call.",
+      "file": ".local/continuity-chain-20261020/live/review20-preparation-2026-10-20T15-23-05-510Z",
+      "root_cause": "SDK paths exclude query strings; /projects/{id}/branches returns items, not branches; JS concatenated property names need computed-key brackets. Failed readonly pass responses were not yet persisted.",
+      "fix": "Used options.query and documented items schema; fixed offline serialization; persisted successful fresh source snapshot and branch list before guards. Retained failure metadata and initial failed directory. Seven pure gates pass; source head136 prepares fork only, never applies.",
+      "tags": [
+        "private-operator",
+        "readonly",
+        "sdk",
+        "branch",
+        "preparation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T15:33:05.082Z"
+    },
+    {
+      "id": "markdown-inline-and-browser-unavailable-20261020",
+      "timestamp": "2026-10-20T15:35:07.767157+00:00",
+      "error_message": "真实手机Skill长文被小拍浮动入口覆盖；平台消息独立Vite两次CPU增长后挂起，静态生产服务恢复后CUA连接中断。",
+      "file": "web/components/assistant/xiaopai.tsx; web/components/assistant/xiaopai.css; .local/markdown-viewer-20261020; evidence/markdown-viewer-20261020/actual-pages",
+      "root_cause": "两页沿普通floating入口；Vite进程实见CPU/内存增长但无栈，具体触发点未确证；后续CUA transport中断原因未知，不混称产品错误。",
+      "fix": "两页复用原trigger移入页头且fixed surface不重复入口，其余页默认浮动；48专项/类型/构建通过。只停本轮两Vite并改受限静态production+精确API代理，HTTP恢复；CUA重置与独立代理单次检查均不可用，消息视觉及最终inline UI如实待验。",
+      "tags": [
+        "markdown",
+        "inline-assistant",
+        "cua",
+        "preview"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T15:35:07.767157+00:00"
+    },
+    {
+      "id": "film-branch-fork-half-remapped-stage-source-20261021",
+      "timestamp": "2026-10-20T16:41:26.617Z",
+      "error_message": "A branch copy mixed new filmStageSource subject entityIds with original sceneId/state actorIds, making the unchanged Web canonical-source freshness gate reject valid copied reference/keyframe images.",
+      "file": "backend/internal/data/branches.go; backend/internal/data/film_stage_source_fork_test.go",
+      "root_cause": "The generic branch field-name mapper handled entityId but not complete typed Film stage Source. The existing archive typed walker was not applied in branch logical normalization or physical copying. Earlier review regression only used character image proof and missed shot scene/actor states.",
+      "fix": "Add only the exact filmStageSource special branch using existing remapFilmStageSource; preserve fixture slugs, camera, ordered reference bytes and immutable digest/run identity. Old-source Go overlay reproduces real PG mixed-ID failure. Fixed5top includes4realPG+1pure tests pass, real4snapshots pass19actualWeb comparator checks, existing3Web tests pass.1376production dependency hashes match before/after API+worker bin-v6 builds. No original project/Run writes, provider calls or service starts; v5 preserved. Initial new pure-fixture row-type/deep-copy failure is separately recorded. Package final freeze handed off; full selected-video readiness remains root actual fork acceptance.",
+      "tags": [
+        "branch-fork",
+        "film-continuity",
+        "typed-remap",
+        "freshness",
+        "postgres",
+        "immutable-provenance"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T16:41:26.617Z"
+    },
+    {
+      "id": "review20-private-operator-lease-validation-20261021",
+      "timestamp": "2026-10-20T16:45:32.367Z",
+      "error_message": "Expanded private operator first foreign-lease test saw presence PUT before rejecting out-of-scope requirement; offline render source-hash test also assumed POSIX path keys on Windows.",
+      "file": ".local/continuity-chain-20261020/film-command-operator.mjs; film-command-guards.mjs; film-review-render-prepare.mjs",
+      "root_cause": "Requirement scope validation originally ran inside acquisition loop after presence publication. Native release increments fencing generation. ProductLoader source-map keys use host path separators.",
+      "fix": "Validate all exact required resources before any presence/acquire; validate owned release receipt at proof generation+1 and never retry after unknown. Normalize only exported source-map file keys. Real SDK+mock HTTP, offline render, random clone mapping14-step, and exact raw GET-byte tests31PASS/0FAIL/0SKIP; no real network or business/model POST. Changed repeatedly while extending with meaningful guards; initial failed tests retained as summaries in private verification, not claimed production failures.",
+      "tags": [
+        "private-operator",
+        "lease",
+        "branch",
+        "offline-review",
+        "windows"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T16:45:32.367Z"
+    },
+    {
+      "id": "review20-render-caption-order-contract-20261021",
+      "timestamp": "2026-10-20T16:48:26.228Z",
+      "error_message": "First real private review20 render preparation rejected Saved plan changed the fixed caption identities/words although native plan and snapshot had identical two captions.",
+      "file": ".local/continuity-chain-20261020/film-review-render-prepare.mjs:53",
+      "root_cause": "Helper sorted only snapshot captions by cue time but compared with native render-plan captions kept in resource-ID order. The positive synthetic fixture happened to have time-order IDs and missed the asymmetry.",
+      "fix": "Normalize both arrays by caption id before comparing exact id/revision/start/end/text. No actual caption/plan/body changes. Add reversed-array positive and saved real20s receipt positive plus changed id/text/tick negatives; all7 render checks pass, original saved bytes unchanged. Pure offline prepared request saved with original stable export ID and plan digest, zero network/POST.",
+      "tags": [
+        "private-helper",
+        "render",
+        "caption",
+        "order",
+        "real-receipt"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T16:48:26.228Z"
+    },
+    {
+      "id": "private-review-v2-builder-guard-iterations-20261021",
+      "timestamp": "2026-10-20T16:56:50.144Z",
+      "error_message": "Private v2 review builder was edited repeatedly to tighten UUID and original-main project field guards before first real use.",
+      "file": ".local/continuity-chain-20261020/prepare-film-review-v2.mjs; prepare-film-review-v2.test.mjs",
+      "root_cause": "Initial draft checked UUID length/pattern too loosely and compared main resource design without normalizing and checking all unchanged project metadata.",
+      "fix": "Strict UUID shape, exact unchanged project design except shared revision/head/updatedAt, exact other entities/all original Takes/three TTS/refs/main timeline, original frame pin and movement-only typed material. Five meaningful offline tests PASS/0skip including false main/source/pin/adoption cases; no failed real API or real new C3 proof claimed. Branch/command/4usage/14step IDs are generated only after validation and original v2 export ID is preserved.",
+      "tags": [
+        "private-helper",
+        "v2-review",
+        "guards",
+        "offline"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T16:56:50.144Z"
+    },
+    {
+      "id": "original-video-resume-public-config-omission-20261021",
+      "timestamp": "2026-10-20T17:02:05.864Z",
+      "error_message": "Prepared original C3 video retrieval initially required configurationId in public Runtime attempts, but the public receipt deliberately omits that private field.",
+      "file": ".local/continuity-chain-20261020/retrieve-s3-v2-original.mjs; retrieve-s3-v2-original-v2.mjs",
+      "root_cause": "Read-only SQL contains the retained provider configuration fingerprint; public GET attempts exposes only providerJob id/kind/outputSeconds. A private-only field cannot be a mandatory public preflight assertion.",
+      "fix": "Caught via the original real S5 attempts receipt before any execution; root was told to pause. Kept the original frozen helper/preparation unchanged and issued an independently frozen v2 with the same resume messageId/body. V2 verifies original read-only SQL plus successful one-GET diagnostic bytes/SHA, exact public ticket/kind/outputSeconds, and configurationId if supplied. Three offline tests pass with actual public field omission, lost-response non-resend and wrong-ticket rejection. No real /inputs was executed by this agent.",
+      "tags": [
+        "runtime",
+        "provider-retrieval",
+        "public-contract",
+        "private-helper",
+        "unknown-preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-20T17:02:05.864Z"
+    },
+    {
+      "id": "popover-outside-click-stopped-20261021",
+      "timestamp": "2026-10-21T03:37:00Z",
+      "error_message": "弹出的技能卡片点空白处或其他控件不会关闭，很多同类浮层一样。",
+      "file": "web/components/canvas/workspace-assistant.tsx; web/components/canvas/composer-picks.tsx; web/components/ui/popover.tsx",
+      "root_cause": "Radix and custom menus dismiss on a document pointerdown or the following click. Chrome shells called stopPropagation on pointerdown, so the event never reached document. Popover content did the same, which also left Radix's inside-tree flag stuck, so the next outside click was ignored. Popovers defer dismissal to click, and canvas pointerdown preventDefault suppresses that click.",
+      "fix": "Stop intercepting pointerdown on chrome and portaled popover content. Keep keydown interception for shortcuts. Canvas pan and node drag ignore buttons, fields, and media instead of stopping the event. Outside listeners for custom menus use the capture phase. If a canvas gesture cancels pointerdown, replay one click so an open popover can still close.",
+      "tags": ["popover", "outside-click", "canvas", "radix"],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T03:37:00Z"
     },
     {
       "id": "drama-agent-design-contract-review-20261021",

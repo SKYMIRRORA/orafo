@@ -20,7 +20,7 @@ export function CanvasStart({ onImage, onVideo, onAudio, onScript, onEdit }: Can
   { label: '智能剪辑', Icon: Sparkles, onClick: onEdit },
  ];
 
- return <section className="canvas-start" aria-label="开始画布创作" onPointerDown={event => event.stopPropagation()}>
+ return <section className="canvas-start" aria-label="开始画布创作">
   <p className="canvas-start-hint"><span className="canvas-start-pointer" aria-hidden="true"><MousePointer2 size={18} /></span><span>双击画布 自由生成节点</span></p>
   <div className="canvas-start-entries">
    {entries.map(({ label, Icon, onClick }) => <button key={label} type="button" onClick={onClick}>

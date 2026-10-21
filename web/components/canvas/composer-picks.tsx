@@ -71,7 +71,7 @@ export function ComposerPicks({ models, disabled, instruction, onInstruction, sk
   return <>
     <Popover open={modelOpen} onOpenChange={open => { if (disabled) return; setModelOpen(open); if (open) { onSkillOpen(false); setPermissionOpen(false); } }}>
       <PopoverTrigger type="button" className="workspace-compose-icon" aria-label={imageChoice ? `选择模型，当前图片 ${imageChoice.name}` : "选择模型"} title="选择模型" disabled={disabled}><ModelMark model={imageChoice ?? { id: "" }} size={15} /></PopoverTrigger>
-      <PopoverContent className="composer-pick composer-pick-model" side="top" align="start" sideOffset={10} onPointerDown={stopCanvas} onKeyDown={stopCanvas}>
+      <PopoverContent className="composer-pick composer-pick-model" side="top" align="start" sideOffset={10} onKeyDown={stopCanvas}>
         <div className="composer-pick-body">
           <h3 className="composer-pick-title">选择模型</h3>
           <div className="composer-model-tabs" role="tablist" aria-label="模型类型">
@@ -95,7 +95,7 @@ export function ComposerPicks({ models, disabled, instruction, onInstruction, sk
     </Popover>
     <Popover open={skillOpen} onOpenChange={open => { if (disabled) return; onSkillOpen(open); if (open) { setModelOpen(false); setPermissionOpen(false); } }}>
       <PopoverTrigger type="button" className="workspace-compose-icon" aria-label="选择技能" title="选择技能" disabled={disabled}><Puzzle size={15} /></PopoverTrigger>
-      <PopoverContent className="composer-pick composer-pick-skill" side="top" align="start" sideOffset={10} onPointerDown={stopCanvas} onKeyDown={stopCanvas}>
+      <PopoverContent className="composer-pick composer-pick-skill" side="top" align="start" sideOffset={10} onKeyDown={stopCanvas}>
         <div className="composer-pick-body">
           <div className="composer-skill-head">
             <div className="composer-skill-tabs" role="tablist" aria-label="技能范围">
@@ -127,7 +127,7 @@ export function ComposerPicks({ models, disabled, instruction, onInstruction, sk
     </Popover>
     <Popover open={permissionOpen} onOpenChange={open => { if (disabled) return; setPermissionOpen(open); if (open) { onSkillOpen(false); setModelOpen(false); } }}>
       <PopoverTrigger type="button" className="workspace-compose-icon" aria-label="生成权限，当前为手动生成" title="生成权限：手动生成" disabled={disabled}><RefreshCw size={15} /></PopoverTrigger>
-      <PopoverContent className="composer-pick composer-pick-permission" side="top" align="start" sideOffset={10} onPointerDown={stopCanvas} onKeyDown={stopCanvas}>
+      <PopoverContent className="composer-pick composer-pick-permission" side="top" align="start" sideOffset={10} onKeyDown={stopCanvas}>
         <div className="composer-pick-body" role="radiogroup" aria-label="生成权限">
           <button type="button" role="radio" aria-checked="true" className="composer-permission-option" onClick={() => setPermissionOpen(false)}>
             <Hand size={16} /><span><strong>{composerGeneration.manual.title}</strong><small>{composerGeneration.manual.detail}</small></span><Check size={15} />

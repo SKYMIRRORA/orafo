@@ -12,9 +12,26 @@ budget_tokens: 2000
 
 - [2026-10-21] R-1021-07 工具协作细化：用户要求详细设计短剧智能体每岗需要的工具、分工、交接和从剧本到成片协作。沿原编号更新要求和进度前进，仍只定规则；工具须区分当前Agent可调、库里API可封装与新增能力。交接固定真实产物及版本，独立审校/质检，按依赖局部返工；媒体元数据/抽帧/转写不当完整视听通过。34工具组、14岗、十阶段及实施次序都是设计，未授权实际收费制作或部署，不借智囊团调用额度。
 
+- [2026-10-21] R-1021-08：弹出卡片点空白或其他控件必须收起。创作助手、小拍、资产抽屉、时间线和节点面板以前在 pointerdown 上 stopPropagation，文档级关闭监听收不到点击，Radix 还会把「点在内部」的标记卡住。浮层内容不要拦 pointerdown；键盘快捷键仍可在 keydown 上拦住。画布拖拽改在手势函数里跳过按钮和输入，不要靠截断事件。确认框不跟着外面的点击关掉。
+
 - [2026-10-21] R-1021-07：用户询问做短剧需要哪些不同职责的智能体。本轮给十二常设职责、原著分析和发行运营两种按需职责以及八岗起步建议；人数与合并方式为代理建议，用户尚未选择，不当立即实现授权。写明每岗输入、交接产物和验收边界，不混入现行项目智囊团或产品团队，不扩大费用、采用、固定首帧和普通成片权限。
 
+- [2026-10-21] R-1021-03：用户要给剧本做多维度评分、改进建议，并摸清受众爽点在哪。分数只表示文稿里有没有写出来。用户随后要求给用户的优化方向用感性思考：先写观众那一下的感受，再写分数。被定价就问钱离开之后谁先开口；两套受众挤在一起就说观众两头晃，这一集只留他想站过去的一下。不打热度分，只评分时不改正文。
+
+- [2026-10-21] R-1021-02：用户要求剧本编导真正用上梗和爆款资料，全能创作再根据剧本创作，并要方案和做一遍。顺序是材料最多三条、各管开场升级或回收，先写入文稿；全能创作只引用已有大纲和人物。只有剧名不补中段。缺正文的「根据剧本做画面」在发模型前停下。不把这一步说成已经出图。方案 `docs/design/2026-10-21-剧本编导与全能创作.md`。
+
+- [2026-10-21] R-1021-01：用户要把已收素材收全并多维度解析为什么会成为榜上的东西，给智能体用。在榜只说明它在公开榜上，不能写成完播率或爆款因果。没有简介的剧名不能编成剧情。用户随后指出首轮思考不全面、做得不细、见解不深。不能再用词频代替解析。必须对照分类榜首和榜尾的在读落差，分开男女频、完结和连载，分开小说第一段和短剧题面。文档 `docs/design/2026-10-21-爆款机制解析.md`。
+
+- [2026-10-20] R-1020-38继续：用户要求实际Skill详情和平台消息的长文字体、标题层级、留白统一，整体简洁高级。实际宿主也需核，而非只离线样张。两页小拍浮标压文时移入页头复用同trigger，不隐藏唯一入口；本轮CUA中断后消息与最终inline仍待验，不能把构建/SSR或迁移前截图称作最新UI通过。
+
+
+- [2026-10-20] R-1020-33视觉第七轮：用户明确第六版仍不够高级、示例区太空，不能只是把文字放大居中；须再对照LibTV/Miora真实详情认真重做首屏内容编排与示例呈现。前六版均未获视觉认可，极简方向仍有效。第七版随后已改紧凑产品头、稿外输入与左齐完整样稿，移除方向切换/固定高度；20例显式五类布局，代表原五句保留并补canonical原创自然情境，core prompt未改，不承诺样例字节不变。最终2477模块构建、5文件49测试及320/390/完整样稿与Dialog末尾离线检查不当用户认可，创作标准已补按产物编排；不能把前轮检查当本轮实看或认可；20条同源内容、600字/manual、Dialog/R38和原权限/未验缺口保持。
+
+- [2026-10-20] R-1020-38视觉第三轮：用户再次明确「还是不够高级，Markdown 查看器的字体、排版和留白再认真打磨一下」，前两版均未认可。需核真实字体字档而非只写font-weight500；本轮viewer局部固定同源Noto Sans SC可变字体、正文16/400/28，缩中文正文672/导语608、章前48/段后16/子节28，小屏工具与目录合成一排，正文提前至156.8px。参考实际Linear量测、Geist官方文字与字体真实cmap/fvar，不能把独立目视、构建或FontFace ready说成用户视觉认可或CDP逐字字体证明；新稿仍待评阅。
+
 - [2026-10-20] R-1020-15最新：用户明确要求将本批工具与并发修复更新共享主服务，再从真实主工作台验确认生成、候选回读和刷新恢复，且不能影响在途任务。部署已授权，无需重问；先核实际进程、源输入、原Run/Activity与账本，优先只替必要API并保留已有同执行代码的工人。收费文字与图片仍先列本轮真实范围和报价取得对应确认，旧独立回环25测试积分不能冒充主台整次收费。
+
+- [2026-10-20] R-1020-33视觉第六轮：用户明确第五版仍像说明书，要求认真打磨首屏和示例区，字体、留白与视觉层次要有LibTV/Miora质感，不能只是缩字号。前五版均未获视觉认可；极简产品详情方向继续有效。第六版随后已改紧凑产品头/全宽文字样本、方向纯浏览和Dialog使用区，最终构建、5文件47项相关测试与离线组件检查不当用户认可；不能把历史检查或方向选择当成稿认可；20条同源内容、600字/manual和原权限/未验缺口保持。
 
 - [2026-10-20] R-1020-40：开发前自己同步 `origin/master`，开发后自己提交并推送，不等用户开口。需要拍板的问题仍一轮问完。密钥、本机运行数据和独立嵌套仓库不提交；冲突或远程拒绝时停在当轮说明，不强制覆盖，不改 git config。旧「不自动 git commit」已被改口。
 
@@ -54,6 +71,8 @@ budget_tokens: 2000
 
 - [2026-10-20] R-1020-31：用户要求一支有独立见解、能互相质疑的智囊团，持续观察ORAFO开发工程与业务状态、潜在需求、改进、错误、市场与竞品，每天给出报告并跟踪修正。七职责按独立首轮→六份交叉质询→综合报告编排，同一文字模型的14个隔离Run不说成七家独立模型；保留分歧、来源日期、事实/推断和可验证行动。开发文档/Git观察与创作任务成功分开。监测和付费AI分别显式开启，默认关闭；来源缺失、真实讨论质量、金额硬预算、外部采集和自动改代码不能冒充已验收。方案 `docs/design/2026-10-20-project-council.md`。
 
+- [2026-10-21] R-1021-06：用户要求把智囊团升级为产品团队，并在看过只读名册后要求标准、权限和自我能动性都再高一些。十四席仍不是十四个模型。合格才进日报，不合格当天退回。值日席自己开工：改对应源码和界面、写入原台账、运行已有检查；风险席可暂停。付费、采用、成片、未知重派、价目和共享主服务部署仍要所有者确认。权限尚未接到运行中的七人团。方案 `docs/design/2026-10-21-产品团队.md`。
+
 - [2026-10-20] R-1020-33：用户明确否定现有Skill详情和内容，要求认真研究LibTV、Miora并重做，同时制定创作定制标准。详情必须把任务用途、材料、结果结构、步骤、检查、边界、说明性输入输出和真实来源讲清，完整指令与使用同源；不能用假作者、版本、文件或示例创意冒充实测作品。详情新使用只建工程后停止，修正旧链可能隐式发起文字规划，不因标准模板开放作者发布与执行权限。
 
 - [2026-10-20] R-1020-32：用户要 300 部红果热门短剧的名称和大纲，并要求按各大类型排行写成文档。剧名和名次只取公开榜单。短剧工程的热播指数不能写成红果站内热度或完播率。榜单没有剧情的，不按题面编大纲。文档 `docs/design/2026-10-20-红果热播短剧300.md`，不导入知识库。
@@ -66,7 +85,7 @@ budget_tokens: 2000
 
 - [2026-10-20] R-1020-15 进度前进：工具研究后用户明确“开始实现”。首批接十个真实工程只读工具、多步原回执和当前节点待审文字提案，进度有边界。服务端冻结工具、目标与预算；当前节点近期聊天单独冻结为低可信材料，不混入剧本正文。未知结果保留原任务；不扩大为视觉、跨卡写入或自动媒体制作已交付。
 
-- [2026-10-20] R-1020-22：剧本类型推荐必须先对照社区推荐和技能自己的使用场景，再改代码。推荐只读技能名称、场景和记在技能上的触发词，不套社区热度，不另维护一张会和原文打架的类型表。点选只写入输入。插件市场仍不做。调研 `docs/design/2026-10-20-script-skill-recommend.md`。
+- [2026-10-21] R-1021-05：用户要自己选我们提供的剧本分类和最多三个关键词。空稿交给剧本编导一次写大纲、人物和背景。已有稿只整理成全能创作能读的栏目，不补情节。一键生成会调用文字模型，不出图。
 
 - [2026-10-20] R-1020-14：用户要一份一千条热梗的文档。汇编只供查阅，年份写大致开始流行的时间。对照过公开报道的才标「已对过」。不编造播放量和完播率。未逐条核验前不能写进知识库当可用梗。文档 `docs/design/2026-10-20-热梗汇编.md`。
 
@@ -91,6 +110,10 @@ budget_tokens: 2000
 - [2026-10-20] 用户要求把本月提过的需求梳理清楚，并固定追踪规范。记法在 `docs/design/需求与进度规范.md`。现行原话、改口和进度前进在 `docs/design/2026-10-需求台账.md`。每条新需求或改口，同一次工作里改台账、必要时改 `2026-10-20-module-progress.md` 和 `2026-10-19-features-and-progress.md`，README 写用法和边界并带编号，CLAUDE.md 与 AGENTS.md 清单各追加一行。进度只用能走、有边界、库里有、只定规则、不做。10 月 16 日和 10 月 18 日的需求文件是当天快照，不回头改。被改口的编号留在变更表，不复用。
 
 - [2026-10-20] 用户提出的每一条需求、每一个功能点，都要在同一次工作里用中文写进 `README.md`、`CLAUDE.md`、`AGENTS.md`。逐条正文以需求台账为准。README 写在「已实现」或「当前边界」；CLAUDE.md 与 AGENTS.md 追加到「用户需求与功能点」清单。`docs/` 设计稿写细节，不能代替台账上的一行。
+
+- [2026-10-21] R-1021-04 继续：用户说消息功能太浅。消息要有对象。下架必须写不同的改用模型。同一模型的新上新或下架接上旧信。折扣针对模型或会员。活动必须有去处。未读直到本人点「知道了」。首页创作框上方放一条未读，下架优先。发出仍不改价目和模型目录。
+
+- [2026-10-21] R-1021-04：平台消息按一封信来写。类型是五个词。上新和下架从已记录模型目录选，目录外可手写。折扣和活动写结束时间并可预览。宽屏打开看到最新一条。未读看完回到全部。发出不改模型目录或价目。
 
 - [2026-10-20] 平台消息和创作动态、社区互动通知分开。侧栏和顶栏信封进 `#messages`。个人中心的「通知」仍是创作进度。只有所有者能写上新、下架、折扣、活动和公告。发出一条消息不会改模型目录或价目。
 
@@ -139,6 +162,8 @@ budget_tokens: 2000
 - [2026-10-19] 自绘图标的原始 SVG 集中在 `docs/design/icons/`，按日期分目录，预览页是同目录 `index.html`。新稿放进新日期目录，不覆盖旧文件。这些文件是设计原件，改它们不会自动改界面。Lucide 不收入。整张小拍提案板仍在 `docs/design/assets/2026-10-15-xiaopai-redesign.svg`。
 
 - [2026-10-20] 用户要看开源、较新、好看的 AI 工具控件图标。对照下载在 `docs/design/refs/2026-10-20-ai-control-icons/`，预览是同目录 `index.html`。自绘原件目录只留自己画的图。Lucide 仍不收入。Solar 是 CC BY 4.0，用到界面要署名 480 Design。未选定前不改画布图标。
+
+- [2026-10-21] 用户说上次下载不够全，要求把选定的四套整套下载。全套在 `docs/design/refs/2026-10-20-ai-control-icons/full/`，检索页是同目录 `index.html`。Hugeicons 只下免费线框。未选定前不改画布图标。
 
 - [2026-10-19] 个人智能体档案不能只重排表单。下一轮的真实规则要写在页面上：使用记忆时称呼和协作方式整段放入；长期偏好不整份放入，只检索正在使用的个人偏好和当前项目偏好，按正文包含、记下的先后，一次最多 8 条；停用、其他项目、遗忘检索不到；关掉记忆只影响还没发出的一轮。更正链同一时间只能有一条在用。不放还没有的巡检、调研、自进化开关。
 
@@ -286,7 +311,14 @@ budget_tokens: 2000
 
 - [2026-10-21] R-1020-15旧主服务树完全退出后，另一次普通dev可重新编译当前脏树，不能把新进程当本轮受控恢复，也不能再用旧PID/旧hash脚本覆盖。先只读冻结新bin/实际父子与mtime，指定Canvas并发7项、parser及vision/quote/auth逐函数核同，保留整bin其它差异；原failed及费用不因格式兼容修复而改成功，补第三文字任务仍须新范围确认。
 
+- [2026-10-20] R-1020-38实际宿主：Skill指南/规范/弹窗和消息标题摘要也需沿局部font-document，不能只有Markdown换中文字体；嵌入长文标题与独立文档分档，独立MarkdownContent的祖先也要提供命名容器。IAB新增标签后browser viewport只改到了新标签，旧标签保原尺寸；截图命名前先实读目标innerWidth/Height，不能把调用参数当生效证据。
+
+
 - [2026-10-20] R-1020-15共享更新核实际加载的监督脚本，不能把当前磁盘脚本当运行进程来源；原字节须和启动收据SHA一致。保护基线新增普通工程也应先拒绝，逐行追来源且保所有旧行不变后显式换现场base，不能忽略增量。主台真实模型可返回完整JSON围栏而严格解析拒绝，须保原failed/收费/原ID，零付费重放修复不冒充重跑成功；原2父+1图许可不能扩成第三父。
+
+- [2026-10-20] 中文阅读样式中的500不保证落到中黑，系统回退栈可能只有300/400/700；字体选择与真实字档要一起核。Markdown现使用@fontsource-variable/noto-sans-sc 5.3.1，实际WOFF2 fvar100–900、内部default100，显式CSS400/500；metadata修订v41不是font内部版本2.004。OFL随发布，字体只局部使用，不动全站栈或renderer的400单字重字体。CUA的document.fonts.size/check可读，FontFaceSet迭代/forEach不可用，不能把Array.from读出0当0字体加载或宣称CDP Rendered Fonts已核。独立预览旧端口离线后先确认无人监听，再起无API代理/无会话中间件/独立cache的本轮Vite；旧IAB错误页绑定继续报data URL策略错误时换同浏览器新tab，不绕策略。Skill输入被并行工作移入真Dialog后，SSR关闭页不含textarea是正确现状；旧600断言转真实UI核验，不能加mockPortal冒充实际弹窗。
+
+- [2026-10-20] CLI SDK的fetchImpl收到URL对象，不保证是字符串或Request。只读网络guard用`new URL(input instanceof Request ? input.url : String(input))`；误读URL.url会在fetch前抛错，SDK对auth POST可包装成unknown_outcome，不能据此声称请求已到服务端或业务Runtime未知。需分清本地guard失败、原始fetch实际计数与模型派发；本次失败目录保留，三首帧绑定仅原CLI prepare，0commands/provider。
 
 - [2026-10-20] 同主机的session cookie按host/path而非端口隔离。独占浏览器验收可在仅本机测试代理将私有session名双向映射，剥除主session后仍用正常登录/CSRF；不能覆盖主工作台cookie或把测试凭据写入证据。进程内mock计数跨重启必须分epoch保留，丢失wire不能补造；严格工具拒绝和mock口头“成功”冲突时以落库回执为准。
 
@@ -314,7 +346,7 @@ budget_tokens: 2000
 
 - [2026-10-20] 条件补测要保留原oracle与预算，并实际建立安全前提。小说原HTTP测试硬编码8790，受限origin adapter只将同路径转到本轮独占8792、拒绝异源和Runtime写入，原测试字节/120秒不变；129次真实HTTP、Run和供应商均零增量才记通过。Vitest mergeConfig会合并include数组，额外复跑2012项不能算新增覆盖；默认skip原事件保留，由对应合格通过替换唯一测试身份。
 
-- [2026-10-20] 600秒原专项要保留全输入与原资源/时间判据。单字幕20秒不等于整份计划每条各有20秒；60条顺序实测在第58条耗尽全局20秒，改最多4项真实渲染并保源序/取消后才通过。FFmpeg的decoder threads只对后续一个input有效，60路auto在input46耗尽768 PID；逐input和output显式1线程后，原600s/15000帧/60视频+60语音+60字幕/尾音字幕全PASS，峰245PID约2.3GiB，不能靠增限或少渲染冒充修好。
+- [2026-10-20] 600秒原专项要保留全输入与原资源/时间判据。单字幕20秒不等于整份计划每条各有20秒；60条顺序实测在第58条耗尽全局20秒，改最多4项真实渲染并保源序/取消后才通过。FFmpeg的decoder threads只对后续一个input有效，60路auto在input46耗尽768 PID；逐input和output显式1线程后，原600s/15000帧/60视频+60音频（合成440Hz测试音）+60字幕/尾音字幕全PASS，峰245PID约2.3GiB，不能靠增限或少渲染冒充修好。
 
 - [2026-10-20] 验收快照的测试自身修正也要留下新源身份。proposal的waiting_approval与turn的awaiting_approval不同，新PG断言一词修正后只派生新副本，原5014逐字节保留；生产/前端与catalog相同可明确证明等价，不能悄改密封旧输入或混报其whole digest。实际供应商图像格式看解码原字节，MiniMax返回JPEG不因旧文件名.png当PNG、转换或收费再发。
 
@@ -852,3 +884,25 @@ budget_tokens: 2000
 - [2026-10-20] 单项 Film fallback 必须复用当前产品 compiler/报价/已审采用/固定首帧合同；SDK query 不能拼在 pathname。目录 intent 不能阻止换目录重派：在既有 identity 旁原子保留同 scope/阶段/目标，先 fsync intent 再单次 POST，未知只 GET 原 ID；只有原请求身份匹配且明确非 unknown 的终态回执才解除保留。付费后 canon 改变不得阻止取旧回执。S4 的 H3 配置证据是 frozen referenceModel 和 minimax-video-v2 票据，实际 artifact 无独立 model 字段，不能冒称 raw HTTP 抓包。
 
 - [2026-10-20] MiniMax H3 query 的 terminal failed 可能带 task.error={code,message}；不能只保 status 后丢掉实际原因。真实 S1 原票据454426345316623一次 GET 返回1026/content blocked by moderation，但没有说明文本或首帧哪项触发，不据此规避或改写原单。未来失败仅把显式字段有界脱敏后放既有 Error.Message，保通用code/确定性/不可重试/计费。JSON式 quoted api_key 短值也要脱敏，完整configuredsecret必须先替换，不能让后续正则拆碎它。修复bin-v4尚未部署，不能冒称旧Run已显示新原因。
+
+- [2026-10-20] 交付“可启动”即冻结二进制目录与manifest，后续修复只能先通知消费者停用，再建新版本目录。不能因尚未收到启动通知就重编同一目录；本轮Go成功替换了已交付v4磁盘文件，不能以进程仍持旧映像声称旧文件保留。v5独立包已最终冻结，旧receipt/SHA保留但旧字节未保。前台launcher空闲门应仅排除succeeded/failed/cancelled，不手列部分忙态，免漏waiting_approval/pausing/cancel_requested。
+
+- [2026-10-20] Film已确认失败不能统称“可以重试”；先查看原运行回执和原因，再明确另做新版本，原任务不重发。旧PROVIDER_VIDEO_FAILED未存1026时不得用另份审计反向猜其类别；前端只把外层服务器固定前缀中的实际1026/content blocked映射成固定中文审核拒绝，不把说明里引用的1026当本次code，不渲染raw message/body/URL。waiting_external展示以状态为准，不因reason含failed而诱导新请求。web-v6仅独立构建未部署；v5二进制/冻结/Go均未触。
+
+- [2026-10-20] Private native-film branch preparation: CLI SDK request path must exclude query; pass options.query. GET project branches uses {items}. Save successful read bodies before semantic guards; a rejected local guard is not evidence of API mutation. Review20 preparation never applied commands/models.
+
+- [2026-10-21] branchRemap既用于branchState物理→逻辑，也用于fork逻辑→新物理；filmStageSource必须整包走已有typed walker，不能只换subjects.entityId留下sceneId/start-end actorId。fixture slug/controls方向及kind=fixture target不换；kind=actor target要换；sourceDigest/SHA/runId/operationId不重签。原character-only审阅fork测试不足以证明shot完整source，需真PGshot+固定首帧/review与实际TS canonical comparator。domain.DecodeRow是JSON深拷贝，测试修改嵌套对象要显式写回，直接Row/map reflect比较会因Go命名类型误报。当前19断言未覆盖selected-video完整产品prepare，root正式fork另验，不据此放开生成。
+
+- [2026-10-21] Native review CLI support: branch.create scopes every source entity and freezes source branchHeadRevision; cloned graph changes require actual receipt mapping, never guessed UUIDs. Private20s operator deletes/moves only in explicitly bound review branch, validates every lease resource before presence, and releases only its own exact proof after saved command receipt; native release increments generation. prepare-next uses frozen14 command IDs, original asset/SHA/Run and confirmed history; unknown uses original inspect, never a replacement command. Read helper can reuse existing SDK client/session, uses raw.bytes + separate query, and writes no auth response/header/session into captures.
+
+- [2026-10-21] Native render-plan captions follow source resource-ID order, which may differ from cue time. Identity checks must normalize both sides by id before comparing exact words/revision/ticks; never reorder or rewrite the actual plan to make private QA pass. Real20s C6/C3 ID-order receipt reproduces this case.
+
+- [2026-10-21] Branch relation UUID ordering is not creative actor/reference ordering. Full canonical Source and formal fixed-frame readiness can pass while product freshness still falsely fails on copied requestGoal/submittedReferences order. Historical comparison must retain original ordered bytes with same actual owner+SHA, and may permute only complete exact actor declaration blocks; new generation order and all Source/review/identity gates stay unchanged. Include selected-video plus unselected-fixed-image product readiness, not just canonical comparator tests. Same SHA under multiple historical owners is ambiguous and must fail closed. Actual fork C3 saved-GET replay passed only after this client fix; it is offline evidence, not new server GET or permission to generate.
+
+- [2026-10-21] Review20v2 builder compares original main before/after, permits only C3 filmContinuity.camera.movement plus that entity CAS bookkeeping and native take.select demotion (selected=false/revision+1; old accepted status stays unchanged). All other original Takes including three speech/image references stay exact. New typed video must retain the full original fixed sourceMap/binding and material may change only movement. Original v2 export ID remains stable; branch/command/four usage/fourteen step IDs are fresh once and saved before root explicit apply.
+
+- [2026-10-21] Offline AAC verification should report original WAV SHA, exact planned sample offsets and normalized waveform correlation separately from subjective listening. This review20 decode yielded960512 samples for a fixed960000-sample20s plan; retain512codec-tail padding explicitly rather than calling it added timeline duration. AAC boundary ringing outside exact dialogue intervals can be nonzero at roughly-95dBFS while intervals beyond100ms boundary guards are exactly digital zero; preserve both measurements. Use workspace bundled numpy/PIL Python and quote full FFmpeg select expressions even in subprocess argument arrays.
+
+- [2026-10-21] Original provider ticket retrieval preflight must distinguish SQL-only providerJob.configurationId from public GET attempts, which deliberately returns id/kind/outputSeconds. Same-configuration evidence comes from the frozen read-only SQL plus one authorized GET fingerprint check; public identity remains strict and an explicitly returned configId must match. Catch private-helper gate mistakes before mutation, pause the consumer, and freeze a new helper/preparation while retaining the same resume messageId/body and old evidence. A succeeded provider GET does not itself archive or complete the original Run.
+
+- [2026-10-21] Review20 v2 project archive is a read-only GET /projects/{id}/export with format=zip and explicit branchId, separate from original native Render MP4. Preserve exact returned ZIP bytes and save fresh full branch snapshots before/after; public scope/hash proof is not CRC/media/snapshot verification. The private original ZIP verifier CLI only accepts .local paths; for explicitly required evidence output, call its unchanged pure verify() from a new read-only wrapper, never copy/extract/rewrite the ZIP to satisfy a path check. Archive verification does not prove 20-second duration, v1-v2 creative change, 30-second full acceptance, ten-minute creation or original Render-job recovery.

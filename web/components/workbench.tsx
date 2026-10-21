@@ -386,6 +386,16 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
  positionsRef.current = positions;
  const placeMenuRef = useRef(placeMenu);
  placeMenuRef.current = placeMenu;
+ useEffect(() => {
+  if (!placeMenu) return;
+  const close = (event: PointerEvent) => {
+   const target = event.target;
+   if (target instanceof Element && target.closest(".canvas-place")) return;
+   setPlaceMenu(null);
+  };
+  document.addEventListener("pointerdown", close, true);
+  return () => document.removeEventListener("pointerdown", close, true);
+ }, [placeMenu]);
  const selectedRef = useRef(selectedIds);
  selectedRef.current = selectedIds;
  /** Arrow-key moves inside this window join one undo step. */
@@ -937,6 +947,7 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
  function beginPan(event: ReactPointerEvent<HTMLDivElement>) {
   // React portal events still bubble through the canvas tree; only capture actual canvas content.
   if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return;
+  if (event.target instanceof Element && event.target.closest("button, a, input, textarea, select, audio, video, .auxiliary-notice, .node-candidates")) return;
   if (placeMenuRef.current) setPlaceMenu(null);
   if (drag.current?.kind === 'link') return;
   if ((event.target as HTMLElement).closest('.free-node') && tool !== 'hand' && !space) return;
@@ -968,14 +979,12 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
  function beginNode(event: ReactPointerEvent<HTMLElement>, node: GraphNode) {
   if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return;
   if (event.button !== 0 || tool === 'hand' || space) return;
-  if ((event.target as HTMLElement).closest('.context-tools, .node-port, .node-run, .node-add, .node-try')) return;
+  if ((event.target as HTMLElement).closest('.context-tools, .node-port, .node-run, .node-add, .node-try, .node-talk, .node-candidates, .node-audio-play, button, a, input, textarea, select, audio, video')) return;
   if (audioRefFor && node.id !== audioRefFor && citeAudioReference(node.id)) {
    event.preventDefault();
-   event.stopPropagation();
    return;
   }
   event.preventDefault();
-  event.stopPropagation();
   setAuxiliarySelectedId('');
   const poster = projectRef.current.shots.some(item => item.id === node.id && item.kind === 'poster');
   if (poster || node.kind === 'script') {
@@ -1011,7 +1020,6 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
  function beginLink(event: ReactPointerEvent<HTMLButtonElement>, node: GraphNode, side: 'left' | 'right' = 'right') {
   if (event.button !== 0 || tool === 'hand' || space) return;
   event.preventDefault();
-  event.stopPropagation();
   setSelectedIds([node.id]);
   const from = nodeAnchor(node, side);
   const cursor = toWorld(event.clientX, event.clientY);

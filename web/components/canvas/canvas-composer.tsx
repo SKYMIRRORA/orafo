@@ -181,7 +181,7 @@ export function CanvasComposer(props: CanvasComposerProps) {
   : '谁在这里，在做什么';
 
  return (
-  <section className={`canvas-composer canvas-composer-refined is-${props.tab}`} onPointerDown={event => event.stopPropagation()}>
+  <section className={`canvas-composer canvas-composer-refined is-${props.tab}`}>
    <header className="composer-head">
     <div className="composer-subject">
      <span className="composer-thumb">

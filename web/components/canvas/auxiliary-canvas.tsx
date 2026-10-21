@@ -12,7 +12,7 @@ const icons = { prop: Package, reference: FileImage, audio: Headphones, video: P
 function Media({ node }: { node: AuxiliaryNode }) {
   if (!node.media) { const Icon = icons[node.type]; return <div className="auxiliary-empty"><Icon size={27} /><span>{node.description ? "文字参考" : "尚无媒体"}</span></div>; }
   const media = node.media;
-  return <div className={`auxiliary-media auxiliary-media-${media.kind}`} onPointerDown={event => event.stopPropagation()} onDoubleClick={event => { if (media.kind !== "image") event.stopPropagation(); }}>
+  return <div className={`auxiliary-media auxiliary-media-${media.kind}`} onDoubleClick={event => { if (media.kind !== "image") event.stopPropagation(); }}>
     {media.kind === "image" ? <img src={media.url} alt={node.title} draggable={false} /> : media.kind === "audio" ? <audio controls preload="metadata" src={media.url} aria-label={`${node.title}音频`} /> : <video controls preload="metadata" src={media.url} aria-label={`${node.title}视频`} />}
   </div>;
 }
@@ -51,7 +51,7 @@ export function AuxiliaryCanvas({ projectId, version, zoom, selectedId, onSelect
 
   function beginDrag(event: ReactPointerEvent<HTMLElement>, node: AuxiliaryNode) {
     if (event.button !== 0 || busy.current.has(node.id)) return;
-    event.preventDefault(); event.stopPropagation(); onSelect(node.id);
+    event.preventDefault(); onSelect(node.id);
     const source = snapshotRef.current;
     if (!source || source.project.id !== projectId) return;
     const surface = event.currentTarget;
@@ -96,13 +96,13 @@ export function AuxiliaryCanvas({ projectId, version, zoom, selectedId, onSelect
   const lines = snapshot ? collectAuxiliaryReferenceLines(snapshot, nodes, targets) : [];
   return <>
     {lines.length > 0 && <svg className="auxiliary-lines" aria-label="已确认的参考关系">{lines.map(line => <path key={line.id} d={`M${line.from.x},${line.from.y} C${line.from.x},${line.from.y + 70} ${line.to.x},${line.to.y - 70} ${line.to.x},${line.to.y}`}><title>{line.label} · 已确认关系</title></path>)}</svg>}
-    {nodes.map(node => { const Icon = icons[node.type]; return <article key={node.id} className={`free-node auxiliary-node${selectedId === node.id ? " free-node-selected" : ""}`} data-node={node.id} style={{ left: node.position.x, top: node.position.y, width: node.width, height: node.height }} onPointerDown={event => { event.stopPropagation(); onSelect(node.id); }} onClick={event => { event.stopPropagation(); onSelect(node.id); }} onDoubleClick={() => node.anchor ? onOpenAnchor(node.id) : onSelect(node.id)} aria-label={`${auxiliaryLabels[node.type]} ${node.title}`}>
+    {nodes.map(node => { const Icon = icons[node.type]; return <article key={node.id} className={`free-node auxiliary-node${selectedId === node.id ? " free-node-selected" : ""}`} data-node={node.id} style={{ left: node.position.x, top: node.position.y, width: node.width, height: node.height }} onPointerDown={() => onSelect(node.id)} onClick={() => onSelect(node.id)} onDoubleClick={() => node.anchor ? onOpenAnchor(node.id) : onSelect(node.id)} aria-label={`${auxiliaryLabels[node.type]} ${node.title}`}>
       <header className="auxiliary-node-head" onPointerDown={event => beginDrag(event, node)}><Icon size={13} /><span>{auxiliaryLabels[node.type]}</span><small>{moving.includes(node.id) ? "保存位置中" : node.media ? node.media.adopted ? "已采用" : "候选 · 未采用" : "文字"}</small></header>
       <Media node={node} />
       <div className="auxiliary-node-copy"><strong>{node.title}</strong>{node.description && <p>{node.description}</p>}</div>
       {node.anchor && <button className="auxiliary-open" onClick={() => onOpenAnchor(node.id)} aria-label={`配置${node.title}`}><ArrowUpRight size={12} /> 配置参考</button>}
     </article>; })}
-    {notice && <div className="auxiliary-notice" role="status" onPointerDown={event => event.stopPropagation()}>{notice}<button onClick={() => { void reload().then(() => setNotice("")).catch(() => setNotice("暂时无法查询，请稍后刷新。")); }}>查询当前位置</button></div>}
+    {notice && <div className="auxiliary-notice" role="status">{notice}<button onClick={() => { void reload().then(() => setNotice("")).catch(() => setNotice("暂时无法查询，请稍后刷新。")); }}>查询当前位置</button></div>}
   </>;
 }
 

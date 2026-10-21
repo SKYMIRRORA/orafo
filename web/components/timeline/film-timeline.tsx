@@ -58,7 +58,7 @@ function Block({ clip, title, selected, duration, className, onSelect }: { clip:
       className={`film-block ${className}${selected ? " is-selected" : ""}`}
       style={{ left: `${(start / duration) * 100}%`, width: `${(length / duration) * 100}%` }}
       aria-pressed={selected}
-      onClick={(event) => { event.stopPropagation(); onSelect(); }}
+      onClick={() => onSelect()}
     >
       {title}
     </button>
@@ -222,7 +222,7 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
   const lane = (kind: "picture" | "narration") => (kind === "picture" ? view?.picture ?? [] : view?.narration ?? []);
 
   return (
-    <section className="film-timeline" aria-label="时间线" aria-busy={busy} onPointerDown={(event) => event.stopPropagation()}>
+    <section className="film-timeline" aria-label="时间线" aria-busy={busy}>
       <div className="film-timeline-bar">
         <button type="button" aria-label={playing ? "暂停" : "播放"} disabled={!view || busy} onClick={() => setPlaying((value) => !value)}>{playing ? "暂停" : "播放"}</button>
         <span>{clock(tick)} / {clock(duration)}</span>
@@ -258,7 +258,7 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
           ] as const).map(([label, kind]) => (
             <div className="film-lane" key={kind}>
               <span>{label}</span>
-              <div className="film-lane-body" onClick={seek}>
+              <div className="film-lane-body" onClick={event => { const hit = event.target instanceof Element ? event.target : event.target instanceof Node ? event.target.parentElement : null; if (hit?.closest("button")) return; seek(event); }}>
                 {lane(kind).map((item) => (
                   <Block
                     key={item.id}
@@ -276,14 +276,14 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
           ))}
           <div className="film-lane">
             <span>音乐</span>
-            <div className="film-lane-body" onClick={seek}>
+            <div className="film-lane-body" onClick={event => { const hit = event.target instanceof Element ? event.target : event.target instanceof Node ? event.target.parentElement : null; if (hit?.closest("button")) return; seek(event); }}>
               <span className="film-lane-empty">空着</span>
               <i className="film-playhead" style={{ left: `${ratio * 100}%` }} />
             </div>
           </div>
           <div className="film-lane">
             <span>字幕</span>
-            <div className="film-lane-body" onClick={seek}>
+            <div className="film-lane-body" onClick={event => { const hit = event.target instanceof Element ? event.target : event.target instanceof Node ? event.target.parentElement : null; if (hit?.closest("button")) return; seek(event); }}>
               {view.captions.map((item) => (
                 <Block
                   key={item.id}

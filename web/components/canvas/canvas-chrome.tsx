@@ -149,8 +149,8 @@ export function CanvasToolDock({ tool, onTool, onAdd, extras }: { tool: 'select'
    if (event.target instanceof Node && dock.current?.contains(event.target)) return;
    setOpen(false);
   };
-  window.addEventListener('pointerdown', outside);
-  return () => window.removeEventListener('pointerdown', outside);
+  window.addEventListener('pointerdown', outside, true);
+  return () => window.removeEventListener('pointerdown', outside, true);
  }, [open]);
  return (
   <div ref={dock} className={`canvas-tool-dock${open ? ' menu-open' : ''}`}>
@@ -166,7 +166,7 @@ export function CanvasToolDock({ tool, onTool, onAdd, extras }: { tool: 'select'
 
 export function CanvasPlaceMenu({ x, y, onPick, onClose }: { x: number; y: number; onPick: (action: CanvasAddAction) => void; onClose: () => void }) {
  return (
-  <div className="canvas-place" style={{ left: x, top: y }} onPointerDown={event => event.stopPropagation()}>
+  <div className="canvas-place" style={{ left: x, top: y }}>
    <CanvasAddMenu onPick={onPick} onClose={onClose} />
   </div>
  );

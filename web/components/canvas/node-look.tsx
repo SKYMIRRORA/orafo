@@ -80,7 +80,7 @@ export function ModelMenu({ models, selectedId, onSelect, mark, quiet }: { model
   const selected = models.find(model => model.id === selectedId) ?? models.find(model => model.ready) ?? models[0];
   return <Popover open={open} onOpenChange={setOpen}>
     <PopoverTrigger type="button" className="node-look-model" aria-label={selected ? `选择模型，当前 ${selected.name}` : "选择模型"}><span className="node-look-brand" aria-hidden="true"><ModelMark model={selected ?? { id: "" }} size={15} /></span>{selected?.name ?? "选择模型"}{open ? <ChevronUp size={13} /> : <ChevronDown size={13} />}</PopoverTrigger>
-    <PopoverContent className={`node-look-popover node-look-model-menu canvas-surface${mark === "wave" ? " node-look-audio-models" : ""}`} side="top" align="start" sideOffset={10} onPointerDown={stopCanvas} onKeyDown={stopCanvas}>
+    <PopoverContent className={`node-look-popover node-look-model-menu canvas-surface${mark === "wave" ? " node-look-audio-models" : ""}`} side="top" align="start" sideOffset={10} onKeyDown={stopCanvas}>
       <div className={`node-look-menu${mark === "wave" ? " is-audio" : ""}`} role="listbox" aria-label="模型">
         {models.length === 0 && <p className="node-look-empty">这一类还没有模型</p>}
         {models.map(model => {
@@ -114,7 +114,7 @@ export function AudioOutputMenu({ value, onChange }: { value: AudioOutput; onCha
   const label = audioChip(value);
   return <Popover open={open} onOpenChange={setOpen}>
     <PopoverTrigger type="button" className="node-look-chip" aria-label={`音频设置，${label}`}>{label}<ChevronDown size={13} /></PopoverTrigger>
-    <PopoverContent className="node-look-popover node-look-audio-menu canvas-surface" side="top" align="start" sideOffset={10} onPointerDown={stopCanvas} onKeyDown={stopCanvas}>
+    <PopoverContent className="node-look-popover node-look-audio-menu canvas-surface" side="top" align="start" sideOffset={10} onKeyDown={stopCanvas}>
       <AudioOutputPanel value={value} onChange={onChange} />
     </PopoverContent>
   </Popover>;
@@ -153,7 +153,7 @@ export function LookSettings(props: { studio: LookStudio; ratio?: string; onRati
   const label = props.studio === "video" ? (props.duration === undefined ? props.ratio : videoChip(props.ratio, props.duration)) : (props.count === undefined ? props.ratio : imageChip(props.ratio, props.count));
   return <Popover open={open} onOpenChange={setOpen}>
     <PopoverTrigger type="button" className="node-look-chip" aria-label={props.studio === "video" ? `视频设置，${label}` : `画面设置，${label}`}><RatioMark ratio={props.ratio} compact />{label}<ChevronDown size={13} /></PopoverTrigger>
-    <PopoverContent className="node-look-popover node-look-settings-menu canvas-surface" side="top" align="start" sideOffset={10} onPointerDown={stopCanvas} onKeyDown={stopCanvas}>
+    <PopoverContent className="node-look-popover node-look-settings-menu canvas-surface" side="top" align="start" sideOffset={10} onKeyDown={stopCanvas}>
       <LookSettingsPanel studio={props.studio} ratio={props.ratio} onRatio={props.onRatio} count={props.studio === "image" ? props.count : undefined} onCount={props.onCount} duration={props.studio === "video" ? props.duration : undefined} onDuration={props.onDuration} />
     </PopoverContent>
   </Popover>;
@@ -197,7 +197,7 @@ export function RecipeButton({ value, limit, onChange, onRatio, onCount }: { val
   };
   return <Popover open={open} onOpenChange={setOpen}>
     <PopoverTrigger type="button" className="node-look-icon" aria-label="画面菜单" title="画面菜单"><RecipeGlyph /></PopoverTrigger>
-    <PopoverContent className="node-look-popover node-look-recipe-menu canvas-surface" side="top" align="end" sideOffset={10} onPointerDown={stopCanvas} onKeyDown={stopCanvas}>
+    <PopoverContent className="node-look-popover node-look-recipe-menu canvas-surface" side="top" align="end" sideOffset={10} onKeyDown={stopCanvas}>
       <div className="node-look-recipes" role="menu" aria-label="画面菜单">
         {RECIPE_COLUMNS.map(names => <div className="node-look-recipe-col" key={names[0]}>
           {names.map(name => {
@@ -245,7 +245,7 @@ export function CameraButton({ value, limit, onChange }: { value: string; limit:
   const choose = (next: CameraPick) => { setPick(next); if (on) commit(true, next); };
   return <Popover open={open} onOpenChange={setOpen}>
     <PopoverTrigger type="button" className="node-look-icon is-round" aria-label="摄像机" title="把摄像机选择写入描述" data-on={on}><Aperture size={15} /></PopoverTrigger>
-    <PopoverContent className="node-look-popover node-look-camera-menu canvas-surface" side="top" align="end" sideOffset={10} onPointerDown={stopCanvas} onKeyDown={stopCanvas}>
+    <PopoverContent className="node-look-popover node-look-camera-menu canvas-surface" side="top" align="end" sideOffset={10} onKeyDown={stopCanvas}>
       <header className="node-look-camera-head"><strong>摄像机</strong><button type="button" aria-label="关闭摄像机" onClick={() => setOpen(false)}><X size={16} /></button></header>
       <div className="node-look-camera-grid">
         <CameraColumn label="相机" value={pick.body} onPrev={() => choose({ ...pick, body: cycle(CAMERA_BODIES, pick.body, -1) })} onNext={() => choose({ ...pick, body: cycle(CAMERA_BODIES, pick.body, 1) })}><CameraArt kind="body" /></CameraColumn>
@@ -265,7 +265,7 @@ export function VideoModeMenu({ value, limit, onChange }: { value: string; limit
   const icons = { default: Sparkles, explain: AudioLines, ads: Layers, talk: Mic, mix: Clapperboard };
   return <Popover open={open} onOpenChange={setOpen}>
     <PopoverTrigger type="button" className="node-look-model" aria-label={`成片方式，当前 ${selected.label}`}>{selected.label}<ChevronDown size={13} /></PopoverTrigger>
-    <PopoverContent className="node-look-popover node-look-mode-menu canvas-surface" side="top" align="start" sideOffset={10} onPointerDown={stopCanvas} onKeyDown={stopCanvas}>
+    <PopoverContent className="node-look-popover node-look-mode-menu canvas-surface" side="top" align="start" sideOffset={10} onKeyDown={stopCanvas}>
       <div className="node-look-modes" role="listbox" aria-label="成片方式">
         {VIDEO_MODES.map(mode => {
           const Icon = icons[mode.id];
@@ -290,7 +290,7 @@ export function StyleButton({ style, onStyle, disabled }: { style?: string; onSt
   const choose = (item: string) => { onStyle?.(item); writeRecent(rememberName(recent, item)); setOpen(false); };
   return <>
     <button ref={trigger} type="button" className="node-look-try" disabled={disabled || !onStyle} title={disabled ? "这一卡的画面风格写在连续性设定里" : "选择画面风格"} onClick={() => { setTab("ready"); setQuery(""); setOpen(true); }}><SwatchBook size={14} />风格</button>
-    {open && <Dialog open onOpenChange={setOpen}><DialogContent className="node-look-dialog canvas-surface" showCloseButton={false} aria-label="画面风格" onPointerDown={stopCanvas} onCloseAutoFocus={event => { if (trigger.current?.isConnected) { event.preventDefault(); trigger.current.focus(); } }}>
+    {open && <Dialog open onOpenChange={setOpen}><DialogContent className="node-look-dialog canvas-surface" showCloseButton={false} aria-label="画面风格" onCloseAutoFocus={event => { if (trigger.current?.isConnected) { event.preventDefault(); trigger.current.focus(); } }}>
       <DialogTitle className="sr-only">画面风格</DialogTitle>
       <header className="node-look-library-head">
         <div className="node-look-tabs" role="tablist" aria-label="风格范围">
@@ -332,7 +332,7 @@ export function MovementPicker({ movement, onMovement }: { movement: string; onM
   };
   return <>
     <button ref={trigger} type="button" className="node-prompt-model" aria-label="镜头运动" onClick={() => { setTab("all"); setQuery(""); setOpen(true); }}>{movement}<ChevronDown size={13} /></button>
-    {open && <Dialog open onOpenChange={setOpen}><DialogContent className="node-look-dialog canvas-surface" showCloseButton={false} aria-label="运镜" onPointerDown={stopCanvas} onCloseAutoFocus={event => { if (trigger.current?.isConnected) { event.preventDefault(); trigger.current.focus(); } }}>
+    {open && <Dialog open onOpenChange={setOpen}><DialogContent className="node-look-dialog canvas-surface" showCloseButton={false} aria-label="运镜" onCloseAutoFocus={event => { if (trigger.current?.isConnected) { event.preventDefault(); trigger.current.focus(); } }}>
       <DialogTitle className="sr-only">运镜</DialogTitle>
       <header className="node-look-library-head">
         <div className="node-look-tabs" role="tablist" aria-label="运镜范围">

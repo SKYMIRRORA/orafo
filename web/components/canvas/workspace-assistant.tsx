@@ -140,6 +140,18 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
  const [pictureOpen, setPictureOpen] = useState(false);
  const [pictureBroken, setPictureBroken] = useState(false);
  const [skillOpen, setSkillOpen] = useState(false);
+ useEffect(() => {
+  if (!mentionOpen) return;
+  const close = (event: PointerEvent) => {
+   const target = event.target;
+   if (!(target instanceof Node)) return;
+   if (box.current?.contains(target)) return;
+   if (target instanceof Element && target.closest("#workspace-mentions")) return;
+   setMentionOpen(false);
+  };
+  document.addEventListener("pointerdown", close, true);
+  return () => document.removeEventListener("pointerdown", close, true);
+ }, [mentionOpen]);
  const [audioModelId, setAudioModelId] = useState<string>();
  const savedModels = useSyncExternalStore(subscribeComposerModels, getComposerModels, getServerComposerModels);
  const models = useModelCatalog();
@@ -255,7 +267,7 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
  };
 
  const studioTitle = props.studio === 'image' ? '图片' : props.studio === 'video' ? '视频' : props.studio === 'audio' ? '音频' : '';
- return <aside ref={frame} className={`workspace-assistant${props.initial ? ' is-initial' : ''}${props.floating ? ' is-floating' : ''}${props.studio ? ' is-studio' : ''}`} data-studio={props.studio || 'talk'} aria-label={studioTitle ? `${studioTitle}创作` : '创作助手'} onPointerDown={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>
+ return <aside ref={frame} className={`workspace-assistant${props.initial ? ' is-initial' : ''}${props.floating ? ' is-floating' : ''}${props.studio ? ' is-studio' : ''}`} data-studio={props.studio || 'talk'} aria-label={studioTitle ? `${studioTitle}创作` : '创作助手'} onKeyDown={event => event.stopPropagation()}>
   <header className="workspace-assistant-head">
    <div><strong>{studioTitle || (props.initial ? '新对话' : heading)}</strong>{props.studio && <button type="button" className="workspace-studio-back" onClick={props.onExitStudio}>回到对话</button>}</div>
    <div className="workspace-assistant-tools">
@@ -272,7 +284,7 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
 
   <div ref={log} className="workspace-chat" role="log" aria-label="创作对话" aria-live="polite" aria-relevant="additions text" onScroll={syncScroll}>
    {!props.floating && props.image && !pictureBroken && props.kind !== 'script' && <button type="button" className="workspace-picture" aria-label={`查看${props.title || '当前节点'}的画面`} onClick={() => setPictureOpen(true)}><img src={props.image} alt="" onError={() => setPictureBroken(true)} /></button>}
-   {pictureOpen && props.image && <div className="workspace-picture-dialog" role="dialog" aria-label={`${props.title || '当前节点'}的画面`} onClick={() => setPictureOpen(false)}><div onClick={event => event.stopPropagation()}><img src={props.image} alt="" /><div><button type="button" onClick={() => { setPictureOpen(false); props.onFocus(); }}>定位到画布</button><button type="button" onClick={() => setPictureOpen(false)}>关闭</button></div></div></div>}
+   {pictureOpen && props.image && <div className="workspace-picture-dialog" role="dialog" aria-label={`${props.title || '当前节点'}的画面`} onClick={event => { if (event.currentTarget === event.target) setPictureOpen(false); }}><div><img src={props.image} alt="" /><div><button type="button" onClick={() => { setPictureOpen(false); props.onFocus(); }}>定位到画布</button><button type="button" onClick={() => setPictureOpen(false)}>关闭</button></div></div></div>}
    {!props.initial && !!props.documents?.length && <div className="workspace-doc-row">{props.documents.map(document => <button type="button" key={document.id} className="workspace-doc-card" onClick={document.onOpen}><span className="workspace-file-icon"><FileText size={14} /></span><span>{document.title}</span></button>)}</div>}
    {props.studio && props.messages.length === 0 && <p className="media-studio-lead">{props.studio === "image" ? "写下画面。质感、全景、多角度、打光和九宫格会写进这句要求。" : props.studio === "video" ? "写下这一段的场面。剪辑和高清会写进要求，出片仍从分镜继续。" : "写一句样句，说明这个声音怎么说话。"}</p>}
    {props.initial && !props.studio && <div className="workspace-start-welcome">

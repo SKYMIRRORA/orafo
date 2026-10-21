@@ -224,16 +224,16 @@ export function PosterEditor({ title, image, layout, layouts, typeface, onApply,
   <div className="poster-editor-body">
    <div className="poster-stage" ref={stage}>
     <div className="poster-fit" style={{ width: draft.width * scale, height: draft.height * scale }}>
-     <div className="poster-board" style={{ width: draft.width, height: draft.height, background: draft.background || '#141414', transform: `scale(${scale})` }} onClick={() => setSelectedId(null)}>
+     <div className="poster-board" style={{ width: draft.width, height: draft.height, background: draft.background || '#141414', transform: `scale(${scale})` }} onClick={event => { if (event.target instanceof Element && event.target.closest(".poster-layer")) return; setSelectedId(null); }}>
       {image ? <img className="poster-base" src={image} alt="" /> : null}
       {draft.elements.map(element => {
        if (element.hidden) return null;
        const selectedClass = element.id === selectedId ? ' is-selected' : '';
        if (element.type === 'text') {
-        return <button type="button" key={element.id} className={`poster-layer is-text${selectedClass}`} style={layerStyle(element)} onClick={event => { event.stopPropagation(); setSelectedId(element.id); }}>{element.text}</button>;
+        return <button type="button" key={element.id} className={`poster-layer is-text${selectedClass}`} style={layerStyle(element)} onClick={() => setSelectedId(element.id)}>{element.text}</button>;
        }
        if (element.type === 'rect') {
-        return <button type="button" key={element.id} className={`poster-layer is-rect${selectedClass}`} style={layerStyle(element)} aria-label="色块" onClick={event => { event.stopPropagation(); setSelectedId(element.id); }} />;
+        return <button type="button" key={element.id} className={`poster-layer is-rect${selectedClass}`} style={layerStyle(element)} aria-label="色块" onClick={() => setSelectedId(element.id)} />;
        }
        if (element.type === 'image' && element.url) {
         return <img key={element.id} className="poster-layer is-image" style={layerStyle(element)} src={element.url} alt="" />;

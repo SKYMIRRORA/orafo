@@ -5,6 +5,29 @@ import { Popover as PopoverPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+// Canvas gestures cancel pointerdown, and Chrome then skips the click Radix uses to close a popover.
+function relaySuppressedPopoverClick() {
+  if (typeof window === "undefined") return
+  const flag = "orafoPopoverDismissRelay"
+  const view = window as Window & { [flag]?: boolean }
+  if (view[flag]) return
+  view[flag] = true
+  window.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 || !event.defaultPrevented) return
+    const target = event.target
+    if (!(target instanceof Element) || !target.closest(".free-stage")) return
+    if (!document.querySelector("[data-slot=popover-content]")) return
+    let sawClick = false
+    const watch = () => { sawClick = true }
+    window.addEventListener("click", watch, { capture: true, once: true })
+    window.setTimeout(() => {
+      window.removeEventListener("click", watch, true)
+      if (sawClick || !target.isConnected) return
+      target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }))
+    }, 0)
+  })
+}
+
 function Popover({
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
@@ -23,6 +46,7 @@ function PopoverContent({
   sideOffset = 4,
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Content>) {
+  relaySuppressedPopoverClick()
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content

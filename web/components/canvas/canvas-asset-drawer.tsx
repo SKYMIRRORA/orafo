@@ -122,7 +122,7 @@ export function CanvasAssetDrawer({ open, project, candidates, selectedId, selec
   const boardEmpty = needle ? "没有找到匹配的节点" : boardFilter === "all" ? "画布上还没有节点" : `还没有${boardNames[boardFilter]}`;
   const assetEmpty = needle ? "没有找到匹配的素材" : assetFilter === "all" ? "还没有素材" : `还没有${mediaNames[assetFilter]}`;
 
-  return <aside className="canvas-asset-drawer" aria-label="资产管理" onPointerDown={event => event.stopPropagation()}>
+  return <aside className="canvas-asset-drawer" aria-label="资产管理">
     <div className="canvas-asset-tabs" role="tablist" aria-label="资产管理分类">
       <button type="button" role="tab" aria-selected={tab === "board"} onClick={() => setTab("board")}>画布</button>
       <button type="button" role="tab" aria-selected={tab === "assets"} onClick={() => setTab("assets")}>资产</button>
