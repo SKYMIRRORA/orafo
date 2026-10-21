@@ -1136,3 +1136,9 @@ description: chronological action log per session, consolidated weekly
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
 | 16:19 | 提交 R-1021-09 台账：家里新电脑的协作覆盖 Codex 以外的工具 | 需求台账、.wolf/memory.md | 已提交；根目录 CONTRIBUTING 与交接模板不在工作区 | ~2k |
+
+## Session: 2026-10-21 18:00
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 18:05 | R-1021-11 家里数据机制：提交前检查和仓库外放置 | scripts/home-data.mjs、CONTRIBUTING、台账与六账 | 有边界；家里目录未配置，未移动现有数据 | ~8k |

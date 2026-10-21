@@ -1,0 +1,4 @@
+#!/bin/sh
+# orafo-home-data
+cd "$(dirname "$0")/../.." || exit 1
+node scripts/home-data.mjs check

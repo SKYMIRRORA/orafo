@@ -23,6 +23,8 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 ### 清单
 
+- 2026-10-21，R-1021-11：运行数据、证据、媒体、测试产物和允许名单外超过 20MiB 的新文件留在家里电脑。提交前运行 `npm run data:home:check`。家里目录写在 `ORAFO_HOME_DATA` 或 `.local/home-data-root`，再用 `npm run data:home:place`。未配置就不移动文件。不改写已推送历史，不自动搬走独立嵌套仓库。
+
 - 2026-10-21，R-1021-09对话交接：用户询问对话如何同步。各工具每轮将关键原话、确认/改口、未确认建议、证据和下一步写入任务交接并提交推送，另一端拉取读取接续；摘要标来源/覆盖范围，不冒充全文，不把建议当用户已选。当前讨论见 docs/handoffs/R-1021-09-conversation-context.md；无原生跨账号迁移、自动全文/实时同步或共享链接发布，新机仍未验。
 
 - 2026-10-21，R-1021-09接手话术：用户要求一段可直接发给家里开发工具的指令，拉取、读协作文档、续已授权开发并提交所有修改。完整指令在 docs/handoffs/home-development-prompt.md；所有应入库改动包含经检查的已有相关源码/文档，仍排除秘密、运行数据、产物和独立仓库。按路径暂存、验证并实际提交推送；冲突/权限/身份阻碍保留现场，未执行不报成功，不扩收费/采用/unknown/部署权限。
