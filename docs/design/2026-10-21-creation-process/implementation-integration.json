@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 1,
+  "notice": "R14/R15实施增量，仅由唯一集成人合并六账/Wolf/操作目录/生成投影；不是第二进度权威。原integration.json设计载荷已消费，不重放。",
+  "requirements": [
+    "R-1021-14",
+    "R-1021-15"
+  ],
+  "authorization": "按这个方案开始实现，创作过程记录、保存分享和剪辑都要接到真实流程里，和其他工具协调好，验证通过后提交推送。",
+  "type": "进度前进",
+  "handoff": "docs/handoffs/R-1021-14-creation-process-implementation.md",
+  "implementation": "docs/design/2026-10-21-creation-process/implementation.md",
+  "moduleRows": [
+    {
+      "name": "创作过程保存分享 R-1021-14",
+      "progress": "有边界",
+      "now": "真实作者过程分页、固定版本/比较/工程ZIP/另开方案、分享预览发布到期撤回/真实媒体/离线包及素材条件登记已接并隔离验收。",
+      "boundary": "主服务未部署；历史回看为固定对象步骤，不重建画布；不含聊天/工具原文，R16来源删除水位待接；公开方法复制待接，外部已下载包不可召回。"
+    },
+    {
+      "name": "剪辑流程深化 R-1021-15",
+      "progress": "有边界",
+      "now": "打开只读、真实素材选段、插入覆盖/精确移动滑移/本轨波纹预览确认、声音字幕与锁定静音接原命令；页面到真实2秒文件已核。",
+      "boundary": "仅毫秒/原速，不做自动跨轨字幕波纹或J/L；智能模型提案及新固定导出协议待接；8.1.2实测，9.0.2渲染参数不兼容；普通交付/部署门禁不扩。"
+    }
+  ],
+  "readme": "R-1021-14/R-1021-15进度前进：工作台创作记录可按步骤回看、保存比较版本、下载工程或另开方案；分享先选媒体和核使用条件，再预览发布，可撤回/到期及下载只读包。剪辑接真实选段/影响预览确认和原命令。隔离PG/HTTP/页面及实际文件验收通过，现有边界；主服务未部署，智能剪辑模型提案/公开方法复制/跨机实操及R16删除水位待接。",
+  "rules": "2026-10-21，R-1021-14/R-1021-15进度前进：过程/版本/分享/素材使用条件与剪辑已接真实流程并隔离验收。原作者范围、coverage/seq缺口、fresh/CAS、固定公开digest、现行许可/原件hash/来源代次及撤回须守；查看不写、复制不开跑且剥一次执行标记。毫秒原速/本轨波纹有边界，不扩费用/采用/首帧/unknown/普通交付或部署；主服务未更新，R16删除派生水位等仍待接。实施docs/design/2026-10-21-creation-process/implementation.md。",
+  "progressNotes": [
+    "R14用户授权开始实施，真实完整分页/命名版本/比较/工程包/另开方案及脱敏分享/许可表单已接；五PG+一HTTP及真实页面验证，主服务未部署，记有边界。",
+    "R15沿原剪辑接选择源段、插入覆盖/移动滑移/波纹预览确认、锁定静音字幕；九PG顶层八子例及真实UI→DB→2秒MP4核验，保留高级/时基/普通交付限制，记有边界。"
+  ],
+  "detailUpdates": [
+    {
+      "id": "D-CPROC-001",
+      "progress": "有边界",
+      "basis": "5组真实PG覆盖65+命令/620事件、跨作者/seq缺口/晚到分页；完整到声明范围和上限，非聊天全文。"
+    },
+    {
+      "id": "D-CPROC-002",
+      "progress": "有边界",
+      "basis": "真实步骤展开工具操作、原ID与产物定位；原始工具参数/聊天/提示词不进新投影。"
+    },
+    {
+      "id": "D-CPROC-003",
+      "progress": "有边界",
+      "basis": "同事务固定状态/快照/水位，fresh/CAS和并发幂等；页面保存两版已核。"
+    },
+    {
+      "id": "D-CPROC-004",
+      "progress": "有边界",
+      "basis": "真实保存版本比较；页面核新增usage及一条过程，历史不写回。"
+    },
+    {
+      "id": "D-CPROC-005",
+      "progress": "有边界",
+      "basis": "真实页面另开并打开新身份工程，原媒体/时间线回读，Run0；一次执行标记剥离。"
+    },
+    {
+      "id": "D-CPROC-006",
+      "progress": "有边界",
+      "basis": "固定对象/素材/步骤只读及定位；尚未逐事件重建历史画布。"
+    },
+    {
+      "id": "D-CPROC-007",
+      "progress": "有边界",
+      "basis": "真实选材/许可表单/公开允许字段预览；未知条件阻断，许可更改须重新准备。"
+    },
+    {
+      "id": "D-CPROC-008",
+      "progress": "有边界",
+      "basis": "真实匿名页/媒体206/到期/撤回/撤权反例与页面已核；服务只本机，公网未部署。"
+    },
+    {
+      "id": "D-CPROC-009",
+      "progress": "有边界",
+      "basis": "真实下载静态分享ZIP含明示省略与已选媒体，hash/size核对；已下载副本不能撤回。"
+    },
+    {
+      "id": "D-CPROC-010",
+      "progress": "只定规则",
+      "basis": "本批是私有版本另开工程；公开分享的copyAllowed/方法复制未接，不能混称完成。"
+    },
+    {
+      "id": "D-CEDIT-001",
+      "progress": "有边界",
+      "basis": "真实选材入出点、目标轨及插入预览确认已页面落库；时长未知音视频仍拒绝。"
+    },
+    {
+      "id": "D-CEDIT-002",
+      "progress": "有边界",
+      "basis": "原命令插入/覆盖/精确移动/滑移/本轨波纹；PG验undo/邻居scope/CAS，无跨轨字幕自动随动。"
+    },
+    {
+      "id": "D-CEDIT-003",
+      "progress": "有边界",
+      "basis": "原局部替换路径保持，独立usage多处覆盖PG与30秒真实渲染仅第3镜变化；不全局take.select。"
+    },
+    {
+      "id": "D-CEDIT-004",
+      "progress": "有边界",
+      "basis": "原音量/淡入淡出保速率，锁静音和字幕修改删除可用；声音/字幕不跟本轨波纹联动。"
+    },
+    {
+      "id": "D-CEDIT-005",
+      "progress": "只定规则",
+      "basis": "本批预览为确定性的人工剪辑影响预览，不当模型智能剪辑提案已接。"
+    },
+    {
+      "id": "D-CEDIT-006",
+      "progress": "有边界",
+      "basis": "真实页面保存的rev6序列经原编译/重核/渲染输出2秒MP4；原30秒专项过。新固定导出协议/普通Runtime及主台未验。"
+    },
+    {
+      "id": "D-CEDIT-007",
+      "progress": "有边界",
+      "basis": "实际完整ZIP、copy回开后继续编辑均核；没有恢复Run/批准或收费；跨电脑实操未做。"
+    }
+  ],
+  "verification": {
+    "webPassed": 2173,
+    "webSkipped": 3,
+    "webFilesPassed": 145,
+    "typecheck": "passed",
+    "buildModules": 2487,
+    "r14PGTopLevel": 5,
+    "r14HTTPTopLevel": 1,
+    "r15PGTopLevel": 9,
+    "r15PGSubtests": 8,
+    "openAPI": "new module test passed; global R07 eight routes and generated contracts remain integrator work",
+    "runtimeCalls": 0,
+    "deployment": false
+  },
+  "wolfLearnings": [
+    "过程保存须同MVCC固定Run/Attempt状态，续页摘要拒绝晚到或状态混合；同Run按seq，缺口不能Complete=true。",
+    "domain.Snapshot含legacy会话/历史评审及自动执行标记；创作版本必须净化，copy再清，不能仅以服务端复制零Run证明打开不派模型。",
+    "当前窗口视口API无效时测真实同源iframe且量测document宽，不声称完整设备验收。故事板mobile-chat会display:none隐藏workspace-main，时间线须专门覆盖且匹配选择器优先级。",
+    "Windows独立Go测试程序从包目录运行以找到原helper相对迁移目录；测试标志加引号。便携媒体工具首轮探测失败不能未经证实归因Defender。",
+    "本轮实际兼容Gyan FFmpeg8.1.2；9.0.2已移除filter_complex_script，现有renderer不兼容，未改生产渲染源。"
+  ],
+  "wolfBugs": [
+    {
+      "id": "creation-read-reassembled-usages-20261021",
+      "file": "web/components/workbench.tsx",
+      "fix": "pure readFilm与明确组装分离，读路径不edit，onEdit传播拒绝，旧run局部catch。",
+      "timestamp": "2026-10-21T21:33:09Z",
+      "error_message": "打开原时间线会调用装配，读错误兜底会flush；保存失败吞拒绝使新预览误报成功。",
+      "root_cause": "打开原时间线会调用装配，读错误兜底会flush；保存失败吞拒绝使新预览误报成功。",
+      "tags": [
+        "R-1021-14",
+        "R-1021-15"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T21:33:09Z"
+    },
+    {
+      "id": "creation-clone-private-autolaunch-20261021",
+      "file": "backend/internal/data/creation_process_snapshot.go",
+      "fix": "冻结及copy净化非创作载荷；真实PG与HTTP含secret/自动指令反例，copy及页面打开Run0。",
+      "timestamp": "2026-10-21T21:33:09Z",
+      "error_message": "原snapshot含legacy会话/历史评审/一次自动指令，打开copy可能派模型。",
+      "root_cause": "原snapshot含legacy会话/历史评审/一次自动指令，打开copy可能派模型。",
+      "tags": [
+        "R-1021-14",
+        "R-1021-15"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T21:33:09Z"
+    },
+    {
+      "id": "creation-pagination-sequence-and-media-handle-20261021",
+      "file": "backend/internal/data/creation_process.go",
+      "fix": "原seq组内排序/缺口显式，媒体用同句柄核hash并seek，发送前复核权限。",
+      "timestamp": "2026-10-21T21:33:09Z",
+      "error_message": "事件时间排序可逆seq，缺口误报完整；核文件path后重开有TOCTOU。",
+      "root_cause": "事件时间排序可逆seq，缺口误报完整；核文件path后重开有TOCTOU。",
+      "tags": [
+        "R-1021-14",
+        "R-1021-15"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T21:33:09Z"
+    },
+    {
+      "id": "creation-asset-use-duplicate-intent-20261021",
+      "file": "web/components/canvas/asset-use-editor.tsx",
+      "fix": "同步symbol互斥，scope+原commandID存sessionStorage，未知只GETreceipt。",
+      "timestamp": "2026-10-21T21:33:09Z",
+      "error_message": "仅React busy无法拦同帧双提交，可能覆盖原未知命令身份。",
+      "root_cause": "仅React busy无法拦同帧双提交，可能覆盖原未知命令身份。",
+      "tags": [
+        "R-1021-14",
+        "R-1021-15"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T21:33:09Z"
+    },
+    {
+      "id": "creation-mobile-entry-and-hidden-timeline-20261021",
+      "file": "web/components/canvas/workspace-shell.css",
+      "fix": "单排模式/画布/素材/记录，activity单主区；timeline-open高优先级显示main，预览放面板内，真实390/320核对。",
+      "timestamp": "2026-10-21T21:33:09Z",
+      "error_message": "手机无记录入口且导航重叠；故事板聊天的display:none隐藏时间线，低优先级覆盖首轮仍无效。",
+      "root_cause": "手机无记录入口且导航重叠；故事板聊天的display:none隐藏时间线，低优先级覆盖首轮仍无效。",
+      "tags": [
+        "R-1021-14",
+        "R-1021-15"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T21:33:09Z"
+    },
+    {
+      "id": "creation-openapi-wire-time-20261021",
+      "file": "backend/internal/httpapi/creation_process_openapi.go",
+      "fix": "仅本模块递归date-time特判、发布digest必需，独立合同专项通过；修编译strSchema未定义为明确string schema。",
+      "timestamp": "2026-10-21T21:33:09Z",
+      "error_message": "通用reflection将time.Time生为空对象，publish digest可选。",
+      "root_cause": "通用reflection将time.Time生为空对象，publish digest可选。",
+      "tags": [
+        "R-1021-14",
+        "R-1021-15"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T21:33:09Z"
+    },
+    {
+      "id": "creation-png-default-and-volume-rate-20261021",
+      "file": "web/components/timeline/timeline-edit-tools.tsx",
+      "fix": "仅图片默认3000毫秒，未知音视频保持拒绝；音量保原速率，专项通过。",
+      "timestamp": "2026-10-21T21:33:09Z",
+      "error_message": "PNG durationMs0未触发nullish默认；音量命令原先覆盖非原速。",
+      "root_cause": "PNG durationMs0未触发nullish默认；音量命令原先覆盖非原速。",
+      "tags": [
+        "R-1021-14",
+        "R-1021-15"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T21:33:09Z"
+    },
+    {
+      "id": "creation-baseline-fixtures-and-type-20261021",
+      "file": "web/lib/orafo/markdown-integration.test.ts",
+      "fix": "只补测试种子/现行notice字段与council单行union3，owner已知，全web绿。",
+      "timestamp": "2026-10-21T21:33:09Z",
+      "error_message": "旧SSR种子漏readers导致两失败；council前版previousVersion类型未容3。",
+      "root_cause": "旧SSR种子漏readers导致两失败；council前版previousVersion类型未容3。",
+      "tags": [
+        "R-1021-14",
+        "R-1021-15"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T21:33:09Z"
+    }
+  ],
+  "remaining": [
+    "master/六账/Wolf/projections/contracts由唯一集成人串行合并",
+    "R07八个基线路由合同缺口不属本任务业务变更",
+    "主工作台部署/公网可达与用户视觉评阅未做",
+    "R16删除水位/outbox派生撤回仍为设计",
+    "公开方法复制/智能剪辑模型提案/跨机实操未完成"
+  ],
+  "status": "pending-integration"
+}

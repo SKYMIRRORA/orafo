@@ -65,6 +65,52 @@ function writableRemote() {
 }
 
 describe("createStore", () => {
+  it("reads a timeline without flushing edits or resurrecting a deleted clip", async () => {
+    const source = snapshotFixture();
+    source.tracks = [{ id: "picture", kind: "video", revision: 3, locked: true }];
+    source.clips = [];
+    remote = () => structuredClone(source);
+    const { store, project } = await loaded();
+    try {
+      store.update({ ...project, title: "仍在输入的工作稿" });
+      const view = await store.readFilm(ids.project);
+      if (!view) throw new Error("Expected a stored timeline view");
+      expect(view.picture).toEqual([]);
+      expect(view.tracks).toContainEqual(expect.objectContaining({ id: "picture", locked: true }));
+      expect(calls.map(call => call.type)).toEqual(["snapshot"]);
+      expect(store.snapshot(ids.project)?.project.name).toBe(source.project.name);
+    } finally { store.dispose(); }
+  });
+
+  it("passes only adopted media and the stored source time bases to editing", async () => {
+    const source = snapshotFixture();
+    source.tracks = [{ id: "picture", kind: "video", revision: 3 }];
+    source.clips = [{ id: ids.clip, entityId: ids.shot1, trackId: "picture", kind: "media", revision: 2, startTick: 0, durationTick: 1000, sourceInTick: 50, timebase: 1000, sourceTimebase: 48000, takeId: ids.take }];
+    remote = () => structuredClone(source);
+    const { store } = await loaded();
+    try {
+      const view = await store.readFilm(ids.project);
+      if (!view) throw new Error("Expected a stored timeline view");
+      expect(view.picture[0]).toMatchObject({ timebase: 1000, sourceTimebase: 48000 });
+      const permitted = source.takes.filter(t => t.selected && t.status !== "rejected").map(t => t.id);
+      expect(view.materials?.every(material => permitted.includes(material.takeId))).toBe(true);
+      expect(calls.map(call => call.type)).toEqual(["snapshot"]);
+    } finally { store.dispose(); }
+  });
+
+  it("returns the actual persisted snapshot as the basis for a named version", async () => {
+    const { store } = await loaded();
+    const newer = snapshotFixture();
+    newer.project.revision += 10;
+    remote = () => structuredClone(newer);
+    try {
+      const basis = await store.saveCreationBasis(ids.project);
+      expect(basis.project.revision).toBe(newer.project.revision);
+      expect(calls.some(call => call.type === "snapshot")).toBe(true);
+      expect(calls.every(call => call.type === "snapshot")).toBe(true);
+    } finally { store.dispose(); }
+  });
+
   beforeEach(() => {
     calls.length = 0;
     remote = snapshotFixture;

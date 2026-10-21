@@ -1,0 +1,46 @@
+# R14 / R15 真实流程实施交接
+
+2026-10-21，America/Los_Angeles。后续实施记录；[研究交接](R-1021-14-creation-process.md)保留原时点。
+
+用户授权：“按这个方案开始实现，创作过程记录、保存分享和剪辑都要接到真实流程里，和其他工具协调好，验证通过后提交推送。”沿R14/R15进度前进，不另编号或标改口。
+
+## 分支与协作
+
+独立树`C:/Users/qianye/.codex/worktrees/creation-process-implementation/orafo`，分支`codex/creation-process-implementation`；起点b28eea9f，普通合至8d0e680b。未改原共享树HEAD/MERGE_HEAD/index或现有服务。唯一master/六账/Wolf/生成投影集成人为“补全全能创作电影技巧”（01a15f35-f658-7be1-84d6-5c38f2f7acc8）；迁移095由其分配。本任务只提交推送任务分支。R12独立emotion/ScriptEditor/Workbench挂载由集成人逐块合并，不互相覆盖。
+
+`implementation-integration.json`是待消费增量，原`integration.json`是已消费设计载荷，均不另立权威。
+
+## 真实接线
+
+工作台“创作记录”提供过程/保存版本/分享。原作者命令、Run事件和Attempt允许字段完整分页，固定coverage/状态/原seq，缺口显式；保存前fresh回读/CAS，同事务冻结工程和过程。支持比较、固定可编辑ZIP、旧版本另开新身份工程。历史视图是固定对象/媒体/步骤，不能声称重建了历史画布。
+
+分享明确选媒体，准备预览后按digest发布，可到期/撤回、匿名只读页/真实Range/离线包。原件SHA/size、membership、素材使用条件revision/digest及来源代次在发布/读取/下载均复核，unknown拒绝。使用条件表单接原assetUse权威，不默认许可或代确认导入；丢响应保原身份只查回执。聊天、提示词、工具原文和凭据不进公开页；快照剥legacy会话/历史评审/检查点与一次执行标记。
+
+剪辑沿原命令/scope/CAS接选段、插入/覆盖预览确认、精确移动/滑移、本轨波纹、字幕修改删除、轨道锁定静音。打开改只读，按分镜补齐为明确操作，不复活删除usage；读错误不调用editFilm兜底。手机导航统一一排，故事板聊天不再隐藏剪辑面板。前端限已采用名单不冒充后端新采用规则；本轮不写take.select。
+
+## 冻结验证
+
+- Web全量145文件通过/2文件条件跳过，2173项通过/3项条件跳过，0失败；类型与2487模块生产构建通过。最后手机CSS修正后的10文件109项专项、类型与生产构建再次通过。
+- R14最终PG五顶层及HTTP整链一顶层，exit0且无跳过：65+命令/620事件、跨作者、晚到/缺口、冻结时态、并发幂等、copy零Run、PNG/206/两类ZIP、损坏/撤权/撤回/到期/CSRF。
+- R15 PG九顶层+八子例全过；前端timeline/plan/replace/caption四组31项全过。独立usage覆盖、波纹/撤销、scope变化拒绝、零部分写入。
+- 新OpenAPI专项通过，含RFC3339时间、发布必需digest及私有字段隔离；Go包编译通过。Windows临时exe清理曾失败，最终从正确包cwd执行独立编译测试程序取得exit0，不抹首轮失败。
+- 页面实际保存剪辑前后两版，比较新增usage/步骤；下载完整工程与分享ZIP；匿名PNG与撤回404；320像素许可未知→分享拒绝→恢复本轮自制素材条件→重新准备发布；copy→打开新工程Run0；390像素删除四个占位并把唯一media移至0–2秒，DB回读rev6。
+- 窄屏为真实工作台同源iframe，根宽/滚动宽390/390、320/320；320许可Dialog宽288高660，长表单及保存可操作，390剪辑面板宽390高480可滚动。IAB顶层viewport设置未生效，不冒充完整设备验收。
+- 实际DB文件：工程`364fa451-b51a-5847-adcf-e5afce54830e` project/branch rev6，usage`ef4d3437-cea2-5e05-9e7a-4052be588b20` start0/duration2000。只读SnapshotBranch→Compile→Recheck→RenderFromPlan→Recheck输出MP4 6919字节，2秒、320×180、25fps/50帧、H.264+AAC；SHA256`0af13cbc82bcc992a7e3e5c2d47a957d67b2caf794ae9868babf117c6707616f`。真实解码1秒帧目视为原渐变。DB仍rev6/clip rev2，Run/export均0。不当普通Runtime导出或用户作品验收。
+- 原媒体专项实际通过2秒预览/成片50帧与PCM一致、30秒1080p/750帧第3镜独立替换及声音/三条字幕一致性。本轮所验FFmpeg8.1.2；9.0.2移除旧filter_complex_script导致现有renderer失败，未改生产源暗扩版本支持。8.1.2首轮探测器失败原因未确证，单项复验通过，原失败日志保留。
+
+证据、媒体、ZIP、便携工具、数据库、夹具、可执行测试程序留本机，不提交。无模型、积分消耗、共享部署或公网发布。
+
+## 合同与剩余关口
+
+新API实际15路径/16操作，源码`backend/internal/httpapi/creation_process_openapi.go`，根openapi.go一处注册。全路由parity实际676注册/668文档，缺八项均为基线R07 drama-agents/v1，已交集成人补；静态contracts/TS/CLI须其串行再生。不能报全后端合同检查已过。
+
+模块及多数操作建议「有边界」：隔离入口/真实链/文件已验，主服务部署和视觉评阅未做。公开方法复制、智能剪辑模型提案仍「只定规则」；逐事件历史画布、跨轨联动/JL、帧准确、新固定导出协议、跨机实操、R16删除水位/outbox派生撤回未接。已下载包不能召回。原费用/采用/unknown/首帧/交付门禁保持。
+
+伴随最小修复：council-observation.ts第54行previousVersion从1|2拓为1|2|3，R06 owner已知；markdown-integration.test.ts仅两处旧SSR种子补readers和现行notice字段，无PlatformMessages业务变更。集成时消重。
+
+## 文件与提交回执
+
+正式源码/测试：data下creation_process三生产文件与对应测试、timeline_creation_process_test；httpapi下creation_process生产/OpenAPI及两测试、server/openapi各一注册；迁移095。Web为Page/Workbench/WorkspaceActivity及shell、AssetUseEditor、timeline两组件/helper、Store/类型/对应测试及上述两项最小修复。
+
+正式verification源仅上述产品回归测试；排除backend/.local/creation-browser、临时Vite配置/phone HTML、所有.local、下载ZIP/工具/媒体。最终提交及远程回读实际完成后补记；本句不当已提交或master已合入。集成人按最终SHA合并后更新六账/Wolf/合同/投影，以其实际回执为准。

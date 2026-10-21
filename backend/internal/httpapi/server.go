@@ -122,6 +122,7 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 		r.Post("/invitations/accept", s.acceptInvitation)
 		r.Get("/openapi.json", func(w http.ResponseWriter, r *http.Request) { respond(w, 200, OpenAPI()) })
 		s.registerAssetSearch(r)
+		s.registerCreationProcess(r)
 		s.registerCommunity(r)
 		s.registerBilling(r)
 		s.registerAssetUsageImpact(r)
