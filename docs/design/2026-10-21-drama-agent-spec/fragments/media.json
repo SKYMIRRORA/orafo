@@ -1,0 +1,6870 @@
+{
+  "roles": [
+    {
+      "roleId": "art",
+      "profile": "drama-agents-v1",
+      "outputType": "ArtOutput",
+      "taskTypes": [
+        "art.asset_design",
+        "art.asset_compare",
+        "art.repair_plan"
+      ],
+      "card": "roles/art.md"
+    },
+    {
+      "roleId": "continuity",
+      "profile": "drama-agents-v1",
+      "outputType": "ContinuityOutput",
+      "taskTypes": [
+        "continuity.plan_audit",
+        "continuity.take_observation",
+        "continuity.join_audit",
+        "continuity.change_impact"
+      ],
+      "card": "roles/continuity.md"
+    },
+    {
+      "roleId": "shot_execution",
+      "profile": "drama-agents-v1",
+      "outputType": "ShotExecutionOutput",
+      "taskTypes": [
+        "shot_execution.request_compile",
+        "shot_execution.candidate_return",
+        "shot_execution.original_reconcile"
+      ],
+      "card": "roles/shot_execution.md"
+    },
+    {
+      "roleId": "sound",
+      "profile": "drama-agents-v1",
+      "outputType": "SoundOutput",
+      "taskTypes": [
+        "sound.dialogue_plan",
+        "sound.audio_review",
+        "sound.mix_plan"
+      ],
+      "card": "roles/sound.md"
+    },
+    {
+      "roleId": "edit_delivery",
+      "profile": "drama-agents-v1",
+      "outputType": "EditDeliveryOutput",
+      "taskTypes": [
+        "edit_delivery.previz",
+        "edit_delivery.cut_patch",
+        "edit_delivery.conform_delivery"
+      ],
+      "card": "roles/edit_delivery.md"
+    },
+    {
+      "roleId": "final_qc",
+      "profile": "drama-agents-v1",
+      "outputType": "FinalQCOutput",
+      "taskTypes": [
+        "final_qc.evidence_review",
+        "final_qc.regression_review"
+      ],
+      "card": "roles/final_qc.md"
+    },
+    {
+      "roleId": "release",
+      "profile": "drama-agents-v1",
+      "outputType": "ReleaseOutput",
+      "taskTypes": [
+        "release.channel_package"
+      ],
+      "card": "roles/release.md"
+    }
+  ],
+  "tasks": [
+    {
+      "taskType": "art.asset_design",
+      "roleId": "art",
+      "outputType": "ArtOutput",
+      "reviewerRoleId": "director",
+      "validatorIds": [
+        "ART_VIEW_COVERAGE",
+        "ART_PIXEL_EVIDENCE",
+        "ART_PROTECTED_CHANGE"
+      ],
+      "operationIds": [
+        "drama.art.propose_design"
+      ]
+    },
+    {
+      "taskType": "art.asset_compare",
+      "roleId": "art",
+      "outputType": "ArtOutput",
+      "reviewerRoleId": "final_qc",
+      "validatorIds": [
+        "ART_VIEW_COVERAGE",
+        "ART_PIXEL_EVIDENCE",
+        "ART_PROTECTED_CHANGE"
+      ],
+      "operationIds": [
+        "drama.media.prepare_input",
+        "drama.art.submit_comparison"
+      ]
+    },
+    {
+      "taskType": "art.repair_plan",
+      "roleId": "art",
+      "outputType": "ArtOutput",
+      "reviewerRoleId": "director",
+      "validatorIds": [
+        "ART_VIEW_COVERAGE",
+        "ART_PIXEL_EVIDENCE",
+        "ART_PROTECTED_CHANGE"
+      ],
+      "operationIds": [
+        "drama.art.propose_repair"
+      ]
+    },
+    {
+      "taskType": "continuity.plan_audit",
+      "roleId": "continuity",
+      "outputType": "ContinuityOutput",
+      "reviewerRoleId": "director",
+      "validatorIds": [
+        "CONT_STORY_TIME",
+        "CONT_EVIDENCE_COVERAGE",
+        "CONT_EVENT_ORDER"
+      ],
+      "operationIds": [
+        "drama.continuity.validate_plan"
+      ]
+    },
+    {
+      "taskType": "continuity.take_observation",
+      "roleId": "continuity",
+      "outputType": "ContinuityOutput",
+      "reviewerRoleId": "final_qc",
+      "validatorIds": [
+        "CONT_STORY_TIME",
+        "CONT_EVIDENCE_COVERAGE",
+        "CONT_EVENT_ORDER"
+      ],
+      "operationIds": [
+        "drama.media.prepare_input",
+        "drama.continuity.submit_observations"
+      ]
+    },
+    {
+      "taskType": "continuity.join_audit",
+      "roleId": "continuity",
+      "outputType": "ContinuityOutput",
+      "reviewerRoleId": "final_qc",
+      "validatorIds": [
+        "CONT_STORY_TIME",
+        "CONT_EVIDENCE_COVERAGE",
+        "CONT_EVENT_ORDER"
+      ],
+      "operationIds": [
+        "drama.media.prepare_input",
+        "drama.continuity.submit_join_review"
+      ]
+    },
+    {
+      "taskType": "continuity.change_impact",
+      "roleId": "continuity",
+      "outputType": "ContinuityOutput",
+      "reviewerRoleId": "producer",
+      "validatorIds": [
+        "CONT_STORY_TIME",
+        "CONT_EVIDENCE_COVERAGE",
+        "CONT_EVENT_ORDER"
+      ],
+      "operationIds": [
+        "drama.continuity.trace_change"
+      ]
+    },
+    {
+      "taskType": "shot_execution.request_compile",
+      "roleId": "shot_execution",
+      "outputType": "ShotExecutionOutput",
+      "reviewerRoleId": "director",
+      "validatorIds": [
+        "SHOT_INPUT_BINDING",
+        "SHOT_CAPABILITY_PROOF",
+        "SHOT_ORIGINAL_IDENTITY"
+      ],
+      "operationIds": [
+        "drama.shot.prepare_request",
+        "drama.generation.quote"
+      ]
+    },
+    {
+      "taskType": "shot_execution.candidate_return",
+      "roleId": "shot_execution",
+      "outputType": "ShotExecutionOutput",
+      "reviewerRoleId": "final_qc",
+      "validatorIds": [
+        "SHOT_INPUT_BINDING",
+        "SHOT_CAPABILITY_PROOF",
+        "SHOT_ORIGINAL_IDENTITY"
+      ],
+      "operationIds": [
+        "drama.shot.submit_candidate_return"
+      ]
+    },
+    {
+      "taskType": "shot_execution.original_reconcile",
+      "roleId": "shot_execution",
+      "outputType": "ShotExecutionOutput",
+      "reviewerRoleId": "producer",
+      "validatorIds": [
+        "SHOT_INPUT_BINDING",
+        "SHOT_CAPABILITY_PROOF",
+        "SHOT_ORIGINAL_IDENTITY"
+      ],
+      "operationIds": [
+        "drama.job.classify_original"
+      ]
+    },
+    {
+      "taskType": "sound.dialogue_plan",
+      "roleId": "sound",
+      "outputType": "SoundOutput",
+      "reviewerRoleId": "director",
+      "validatorIds": [
+        "SOUND_SELECTION_CURRENT",
+        "SOUND_ACTUAL_DURATION",
+        "SOUND_STEM_ROUTING"
+      ],
+      "operationIds": [
+        "drama.sound.propose_dialogue_plan",
+        "drama.sound.prepare_voice_request",
+        "drama.generation.quote"
+      ]
+    },
+    {
+      "taskType": "sound.audio_review",
+      "roleId": "sound",
+      "outputType": "SoundOutput",
+      "reviewerRoleId": "final_qc",
+      "validatorIds": [
+        "SOUND_SELECTION_CURRENT",
+        "SOUND_ACTUAL_DURATION",
+        "SOUND_STEM_ROUTING"
+      ],
+      "operationIds": [
+        "drama.media.prepare_input",
+        "drama.audio.measure",
+        "drama.audio.propose_analysis",
+        "drama.audio.read_analysis",
+        "drama.sound.submit_audio_review"
+      ]
+    },
+    {
+      "taskType": "sound.mix_plan",
+      "roleId": "sound",
+      "outputType": "SoundOutput",
+      "reviewerRoleId": "edit_delivery",
+      "validatorIds": [
+        "SOUND_SELECTION_CURRENT",
+        "SOUND_ACTUAL_DURATION",
+        "SOUND_STEM_ROUTING"
+      ],
+      "operationIds": [
+        "drama.sound.propose_mix"
+      ]
+    },
+    {
+      "taskType": "edit_delivery.previz",
+      "roleId": "edit_delivery",
+      "outputType": "EditDeliveryOutput",
+      "reviewerRoleId": "director",
+      "validatorIds": [
+        "EDIT_USAGE_ID",
+        "EDIT_PROTECTED_FIELDS",
+        "EDIT_TIME_MAPPING"
+      ],
+      "operationIds": [
+        "drama.edit.prepare_previz"
+      ]
+    },
+    {
+      "taskType": "edit_delivery.cut_patch",
+      "roleId": "edit_delivery",
+      "outputType": "EditDeliveryOutput",
+      "reviewerRoleId": "director",
+      "validatorIds": [
+        "EDIT_USAGE_ID",
+        "EDIT_PROTECTED_FIELDS",
+        "EDIT_TIME_MAPPING"
+      ],
+      "operationIds": [
+        "drama.timeline.propose_patch"
+      ]
+    },
+    {
+      "taskType": "edit_delivery.conform_delivery",
+      "roleId": "edit_delivery",
+      "outputType": "EditDeliveryOutput",
+      "reviewerRoleId": "final_qc",
+      "validatorIds": [
+        "EDIT_USAGE_ID",
+        "EDIT_PROTECTED_FIELDS",
+        "EDIT_TIME_MAPPING"
+      ],
+      "operationIds": [
+        "drama.render.prepare",
+        "drama.delivery.inspect",
+        "drama.audio.measure",
+        "drama.audio.read_analysis"
+      ]
+    },
+    {
+      "taskType": "final_qc.evidence_review",
+      "roleId": "final_qc",
+      "outputType": "FinalQCOutput",
+      "reviewerRoleId": "producer",
+      "validatorIds": [
+        "QC_EVIDENCE_KIND",
+        "QC_COVERAGE",
+        "QC_NO_SELF_ACCEPT"
+      ],
+      "operationIds": [
+        "drama.qc.prepare_evidence",
+        "drama.media.prepare_input",
+        "drama.delivery.inspect",
+        "drama.audio.measure",
+        "drama.audio.read_analysis",
+        "drama.qc.submit_findings"
+      ]
+    },
+    {
+      "taskType": "final_qc.regression_review",
+      "roleId": "final_qc",
+      "outputType": "FinalQCOutput",
+      "reviewerRoleId": "producer",
+      "validatorIds": [
+        "QC_EVIDENCE_KIND",
+        "QC_COVERAGE",
+        "QC_NO_SELF_ACCEPT"
+      ],
+      "operationIds": [
+        "drama.qc.prepare_evidence",
+        "drama.media.prepare_input",
+        "drama.delivery.inspect",
+        "drama.qc.compare_regression"
+      ]
+    },
+    {
+      "taskType": "release.channel_package",
+      "roleId": "release",
+      "outputType": "ReleaseOutput",
+      "reviewerRoleId": "producer",
+      "validatorIds": [
+        "RELEASE_SCOPE",
+        "RELEASE_PROFILE",
+        "RELEASE_NO_PUBLISH"
+      ],
+      "operationIds": [
+        "drama.channel_profile.read",
+        "drama.release.prepare_package"
+      ]
+    }
+  ],
+  "definitions": {
+    "MediaStoryScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sceneIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "storyOrderRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        }
+      },
+      "required": [
+        "sceneIds",
+        "storyOrderRef"
+      ]
+    },
+    "MediaCriterion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "criterionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "aspect": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "level": {
+          "type": "string",
+          "enum": [
+            "required",
+            "preference",
+            "human"
+          ]
+        },
+        "expected": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "subjectRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "scriptAnchors": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/ScriptAnchor"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "criterionId",
+        "aspect",
+        "level",
+        "expected",
+        "subjectRefs",
+        "scriptAnchors"
+      ]
+    },
+    "MediaCriterionResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "criterionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "observed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "uncertainty": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "criterionId",
+        "status",
+        "observed",
+        "evidenceRefs"
+      ]
+    },
+    "MediaIssue": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "blocking",
+            "warning",
+            "human"
+          ]
+        },
+        "subjectRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "expected": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "observed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "range": {
+          "$ref": "common.schema.json#/$defs/TimeRange"
+        },
+        "nextTaskType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "subjectRefs",
+        "expected",
+        "observed",
+        "evidenceRefs",
+        "nextTaskType"
+      ]
+    },
+    "MediaEvidenceCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "assetRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "ranges": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/TimeRange"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "coverageKind": {
+          "type": "string",
+          "enum": [
+            "metadata_only",
+            "sampled_frames",
+            "video_segments",
+            "audio_segments",
+            "full_decode",
+            "human_playback"
+          ]
+        },
+        "receiptRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "assetRef",
+        "ranges",
+        "coverageKind",
+        "receiptRefs",
+        "limitations"
+      ]
+    },
+    "MediaAssetView": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "view": {
+          "type": "string",
+          "enum": [
+            "front",
+            "side",
+            "back",
+            "three_quarter",
+            "hand_detail",
+            "prop_detail",
+            "scene_layout"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "mustShow": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "candidateRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "unresolved": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "view",
+        "description",
+        "mustShow",
+        "candidateRefs",
+        "unresolved"
+      ]
+    },
+    "ArtDesign": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entityRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "scenePlanRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "variantKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "storyScope": {
+          "$ref": "#/$defs/MediaStoryScope"
+        },
+        "requiredViews": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "front",
+              "side",
+              "back",
+              "three_quarter",
+              "hand_detail",
+              "prop_detail",
+              "scene_layout"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "invariants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MediaCriterion"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "mustShow": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "forbiddenChanges": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "viewDesigns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MediaAssetView"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "sourceRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "productionNeeds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "unresolved": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "entityRef",
+        "scenePlanRef",
+        "variantKey",
+        "storyScope",
+        "requiredViews",
+        "invariants",
+        "mustShow",
+        "forbiddenChanges",
+        "viewDesigns",
+        "sourceRefs",
+        "productionNeeds",
+        "unresolved"
+      ]
+    },
+    "ArtComparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "designRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "candidateRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "inputReceiptRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "criterionResults": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MediaCriterionResult"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MediaIssue"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "preference": {
+          "type": "string",
+          "enum": [
+            "left",
+            "right",
+            "tie",
+            "abstain"
+          ]
+        },
+        "comparisonOrder": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "uncertainties": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "designRef",
+        "candidateRefs",
+        "inputReceiptRefs",
+        "criterionResults",
+        "findings",
+        "preference",
+        "comparisonOrder",
+        "uncertainties"
+      ]
+    },
+    "ArtRepair": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "baselineRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "findingRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "changeRegions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "protectedRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "reframe",
+            "composite",
+            "generative_edit",
+            "regenerate",
+            "manual_design"
+          ]
+        },
+        "expectedChanges": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "affectedRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "unresolved": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "baselineRef",
+        "findingRefs",
+        "changeRegions",
+        "protectedRefs",
+        "method",
+        "expectedChanges",
+        "affectedRefs",
+        "unresolved"
+      ]
+    },
+    "MediaEventObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "subjectRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "observed",
+            "not_seen",
+            "occluded",
+            "unavailable"
+          ]
+        },
+        "claim": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "sourceRange": {
+          "$ref": "common.schema.json#/$defs/TimeRange"
+        },
+        "possibleTimeRange": {
+          "$ref": "common.schema.json#/$defs/TimeRange"
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "model_visual",
+            "human_visual",
+            "deterministic_measurement"
+          ]
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "eventId",
+        "subjectRefs",
+        "status",
+        "claim",
+        "sourceRange",
+        "method",
+        "evidenceRefs"
+      ]
+    },
+    "ContinuityPlanAudit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scenePlanRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "shotContractRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "storyStateRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "criteria": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MediaCriterion"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "structuralIssues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MediaIssue"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "unresolvedDependencies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "scenePlanRef",
+        "shotContractRefs",
+        "storyStateRefs",
+        "criteria",
+        "structuralIssues",
+        "unresolvedDependencies"
+      ]
+    },
+    "ContinuityObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "takeRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "inputReceiptRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "coverage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MediaEvidenceCoverage"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "eventObservations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MediaEventObservation"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "stateObservations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MediaCriterionResult"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "unknowns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MediaIssue"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "takeRef",
+        "inputReceiptRefs",
+        "coverage",
+        "eventObservations",
+        "stateObservations",
+        "unknowns",
+        "findings"
+      ]
+    },
+    "ContinuityJoin": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "leftTakeRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "rightTakeRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "joinRange": {
+          "$ref": "common.schema.json#/$defs/TimeRange"
+        },
+        "dependencyBasis": {
+          "type": "string",
+          "enum": [
+            "planned",
+            "accepted_observation"
+          ]
+        },
+        "criteria": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MediaCriterion"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "inputReceiptRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "criterionResults": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MediaCriterionResult"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MediaIssue"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "coverage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MediaEvidenceCoverage"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "leftTakeRef",
+        "rightTakeRef",
+        "joinRange",
+        "dependencyBasis",
+        "criteria",
+        "inputReceiptRefs",
+        "criterionResults",
+        "findings",
+        "coverage"
+      ]
+    },
+    "ContinuityImpact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "baselineRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "proposedRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "changedFields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "dependencyBasis": {
+          "type": "string",
+          "enum": [
+            "planned",
+            "accepted_observation"
+          ]
+        },
+        "recheckRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "reusableRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "blockedRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 1,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "baselineRefs",
+        "proposedRefs",
+        "changedFields",
+        "dependencyBasis",
+        "recheckRefs",
+        "reusableRefs",
+        "blockedRefs",
+        "reasons"
+      ]
+    },
+    "ShotParameter": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            }
+          },
+          "required": [
+            "name",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "value": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "name",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "value": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "name",
+            "value"
+          ]
+        }
+      ]
+    },
+    "ShotPromptSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "section": {
+          "type": "string",
+          "enum": [
+            "start_visual",
+            "subject_action",
+            "camera_motion",
+            "end_state",
+            "audio"
+          ]
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16000
+        }
+      },
+      "required": [
+        "section",
+        "content"
+      ]
+    },
+    "ShotRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "shotContractRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "routeRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "inputVersionRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "firstFrameRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "referenceRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "performanceRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "audioAuthorityRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "modelConfigRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "capabilityProofRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShotParameter"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "promptSections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShotPromptSection"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "requestDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "requiredApprovals": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "unsupported": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "protectedRequirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 1,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "shotContractRef",
+        "routeRef",
+        "inputVersionRefs",
+        "referenceRefs",
+        "modelConfigRef",
+        "capabilityProofRef",
+        "parameters",
+        "promptSections",
+        "requestDigest",
+        "requiredApprovals",
+        "unsupported",
+        "protectedRequirements"
+      ]
+    },
+    "ShotCandidateReturn": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "originalRunRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "operationRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "receiptRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "candidateAssetRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "requestDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MediaIssue"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "originalRunRef",
+        "operationRef",
+        "receiptRefs",
+        "candidateAssetRefs",
+        "requestDigest",
+        "limitations",
+        "findings"
+      ]
+    },
+    "OriginalClassification": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "originalRunRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "classification": {
+          "type": "string",
+          "enum": [
+            "not_dispatched",
+            "unknown_without_ticket",
+            "retrieval_pending",
+            "confirmed_failed",
+            "media_available",
+            "linked",
+            "settled"
+          ]
+        },
+        "currentStep": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "originalOperationRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "latestReceiptRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "permittedAction": {
+          "type": "string",
+          "enum": [
+            "read_original",
+            "resume_original",
+            "associate_original",
+            "none"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "originalRunRef",
+        "classification",
+        "currentStep",
+        "permittedAction",
+        "reason"
+      ]
+    },
+    "DialogueSegmentPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "segmentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "contentRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "textAnchor": {
+          "$ref": "common.schema.json#/$defs/ScriptAnchor"
+        },
+        "voiceVersionRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "intent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "emphasis": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "pausePlan": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "overlapWith": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "window": {
+          "$ref": "common.schema.json#/$defs/TimeRange"
+        },
+        "audioAuthority": {
+          "type": "string",
+          "enum": [
+            "scratch",
+            "recorded_performance",
+            "tts",
+            "native_av"
+          ]
+        },
+        "requiredReadingConfirmation": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "segmentId",
+        "contentRevision",
+        "textAnchor",
+        "voiceVersionRef",
+        "intent",
+        "emphasis",
+        "pausePlan",
+        "overlapWith",
+        "window",
+        "audioAuthority",
+        "requiredReadingConfirmation"
+      ]
+    },
+    "SoundDialoguePlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "speechDocumentRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "routeRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "segmentPlans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DialogueSegmentPlan"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "pronunciationRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "missingInputs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "timingRequirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "speechDocumentRef",
+        "routeRef",
+        "segmentPlans",
+        "pronunciationRefs",
+        "missingInputs",
+        "timingRequirements"
+      ]
+    },
+    "AudioAssessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "segmentRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "textAccuracy": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "unknown"
+          ]
+        },
+        "pronunciation": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "unknown"
+          ]
+        },
+        "voiceIdentity": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "unknown"
+          ]
+        },
+        "performance": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "unknown"
+          ]
+        },
+        "intelligibility": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "unknown"
+          ]
+        },
+        "timing": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "unknown"
+          ]
+        },
+        "lipSyncStatus": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "unknown",
+            "not_checked"
+          ]
+        },
+        "ranges": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/TimeRange"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "inputReceiptRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MediaIssue"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "segmentRef",
+        "textAccuracy",
+        "pronunciation",
+        "voiceIdentity",
+        "performance",
+        "intelligibility",
+        "timing",
+        "lipSyncStatus",
+        "ranges",
+        "inputReceiptRefs",
+        "findings"
+      ]
+    },
+    "SoundAudioReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "segmentRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "inputReceiptRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "measurementRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "analysisReceiptRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "assessments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AudioAssessment"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "changeProposals": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "unverified": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "segmentRefs",
+        "inputReceiptRefs",
+        "measurementRefs",
+        "analysisReceiptRefs",
+        "assessments",
+        "changeProposals",
+        "unverified"
+      ]
+    },
+    "MixSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sourceRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "dialogue",
+            "scratch",
+            "native_mixed",
+            "ambience",
+            "music",
+            "sfx"
+          ]
+        },
+        "programRange": {
+          "$ref": "common.schema.json#/$defs/TimeRange"
+        },
+        "sourceRange": {
+          "$ref": "common.schema.json#/$defs/TimeRange"
+        },
+        "bus": {
+          "type": "string",
+          "enum": [
+            "dialogue",
+            "ambience",
+            "music",
+            "sfx",
+            "native_mix"
+          ]
+        },
+        "gainLinear": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "treatment": {
+          "type": "string",
+          "enum": [
+            "retain",
+            "mute",
+            "rebuild",
+            "verified_separation"
+          ]
+        },
+        "separationProofRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        }
+      },
+      "required": [
+        "sourceRef",
+        "kind",
+        "programRange",
+        "sourceRange",
+        "bus",
+        "gainLinear",
+        "treatment"
+      ]
+    },
+    "SoundMixPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timelineRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MixSource"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "protectedDialogueRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "missingStems": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "unresolved": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "timelineRef",
+        "sources",
+        "protectedDialogueRefs",
+        "conflicts",
+        "missingStems",
+        "unresolved"
+      ]
+    },
+    "MediaSourceMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sourceRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "programRange": {
+          "$ref": "common.schema.json#/$defs/TimeRange"
+        },
+        "sourceRange": {
+          "$ref": "common.schema.json#/$defs/TimeRange"
+        },
+        "placeholder": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "sourceRef",
+        "programRange",
+        "sourceRange",
+        "placeholder"
+      ]
+    },
+    "EditPreviz": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "beatRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "sourceMappings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MediaSourceMapping"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "scratchAudioRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "playableArtifactRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "placeholderManifest": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "timingIssues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MediaIssue"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "beatRef",
+        "sourceMappings",
+        "scratchAudioRefs",
+        "playableArtifactRef",
+        "placeholderManifest",
+        "timingIssues"
+      ]
+    },
+    "EditOperation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "trim"
+            },
+            "usageId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "sourceRange": {
+              "$ref": "common.schema.json#/$defs/TimeRange"
+            }
+          },
+          "required": [
+            "op",
+            "usageId",
+            "sourceRange"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "move"
+            },
+            "usageId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "programRange": {
+              "$ref": "common.schema.json#/$defs/TimeRange"
+            }
+          },
+          "required": [
+            "op",
+            "usageId",
+            "programRange"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "replace_take"
+            },
+            "usageId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "sourceRef": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            }
+          },
+          "required": [
+            "op",
+            "usageId",
+            "sourceRef"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "gain"
+            },
+            "usageId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "gainLinear": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 8
+            }
+          },
+          "required": [
+            "op",
+            "usageId",
+            "gainLinear"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "fade"
+            },
+            "usageId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "programRange": {
+              "$ref": "common.schema.json#/$defs/TimeRange"
+            },
+            "direction": {
+              "type": "string",
+              "enum": [
+                "in",
+                "out"
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "usageId",
+            "programRange",
+            "direction"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "subtitle_layout"
+            },
+            "usageId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "layout": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            }
+          },
+          "required": [
+            "op",
+            "usageId",
+            "layout"
+          ]
+        }
+      ]
+    },
+    "EditCutPatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "baseTimelineRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "targetUsageIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EditOperation"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "preserveRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "protectedFields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "affectedProgramRanges": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/TimeRange"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "soundSubtitleImpact": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "totalDurationBefore": {
+          "$ref": "common.schema.json#/$defs/TimeRange"
+        },
+        "totalDurationAfter": {
+          "$ref": "common.schema.json#/$defs/TimeRange"
+        },
+        "requiredReviewRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "baseTimelineRef",
+        "expectedRevision",
+        "targetUsageIds",
+        "operations",
+        "preserveRefs",
+        "protectedFields",
+        "affectedProgramRanges",
+        "soundSubtitleImpact",
+        "totalDurationBefore",
+        "totalDurationAfter",
+        "requiredReviewRefs"
+      ]
+    },
+    "EditConform": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timelineRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "inputVersionRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "outputProfileRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "renderPlanRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "planDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "profileDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "sourceManifestRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "exportRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "fileCheckRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "timelineRef",
+        "inputVersionRefs",
+        "outputProfileRef",
+        "renderPlanRef",
+        "planDigest",
+        "profileDigest",
+        "sourceManifestRef",
+        "fileCheckRefs",
+        "blockers"
+      ]
+    },
+    "QCRequirementResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "requirementId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "blocking",
+            "warning",
+            "human"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "technical",
+            "visual",
+            "audio",
+            "human"
+          ]
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "ranges": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/TimeRange"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "inputReceiptRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "findingCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "ownerRoleId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "nextTaskType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "recheckCondition": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "requirementId",
+        "severity",
+        "status",
+        "basis",
+        "evidenceRefs",
+        "ranges",
+        "inputReceiptRefs",
+        "findingCode",
+        "ownerRoleId",
+        "nextTaskType",
+        "recheckCondition"
+      ]
+    },
+    "FinalQCReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "targetVersionRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "inputReceiptRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "coverage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MediaEvidenceCoverage"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "requirementResults": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/QCRequirementResult"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "recommendation": {
+          "type": "string",
+          "enum": [
+            "needs_rework",
+            "needs_evidence",
+            "ready_for_user_review"
+          ]
+        },
+        "unverifiedRequirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "targetVersionRef",
+        "inputReceiptRefs",
+        "coverage",
+        "requirementResults",
+        "recommendation",
+        "unverifiedRequirements"
+      ]
+    },
+    "FinalQCRegression": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "baselineExportRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "newExportRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "changeRequestRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "protectedRanges": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/TimeRange"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "comparisonReceiptRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "expectedChanges": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "unexpectedChanges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MediaIssue"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "unknowns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "recommendation": {
+          "type": "string",
+          "enum": [
+            "needs_rework",
+            "needs_evidence",
+            "ready_for_user_review"
+          ]
+        },
+        "inputReceiptRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "coverage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MediaEvidenceCoverage"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "baselineExportRef",
+        "newExportRef",
+        "changeRequestRef",
+        "protectedRanges",
+        "comparisonReceiptRefs",
+        "expectedChanges",
+        "unexpectedChanges",
+        "unknowns",
+        "recommendation",
+        "inputReceiptRefs",
+        "coverage"
+      ]
+    },
+    "ReleasePackage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "deliveryManifestRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "channelProfileRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "titleOptions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "minItems": 1,
+          "maxItems": 3
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        },
+        "coverProposalRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "locale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "subtitleMode": {
+          "type": "string",
+          "enum": [
+            "sidecar",
+            "burned",
+            "embedded",
+            "none"
+          ]
+        },
+        "provenanceRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "formatFindings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MediaIssue"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "requiredVariantRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "unresolved": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "packageState": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "ready_for_user_review"
+          ]
+        }
+      },
+      "required": [
+        "deliveryManifestRef",
+        "channelProfileRef",
+        "titleOptions",
+        "description",
+        "coverProposalRef",
+        "locale",
+        "subtitleMode",
+        "provenanceRefs",
+        "formatFindings",
+        "requiredVariantRefs",
+        "unresolved",
+        "packageState"
+      ]
+    },
+    "MediaBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "missingRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "missingCapabilities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "suggestedTaskType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      "required": [
+        "code",
+        "missingRefs",
+        "missingCapabilities",
+        "reason"
+      ]
+    },
+    "MediaProposalSaved": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifactRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "mechanicalChecks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "artifactRef",
+        "mechanicalChecks",
+        "limitations"
+      ]
+    },
+    "ArtOutput": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "taskType": {
+              "const": "art.asset_design"
+            },
+            "disposition": {
+              "const": "proposal"
+            },
+            "payload": {
+              "$ref": "#/$defs/ArtDesign"
+            }
+          },
+          "required": [
+            "taskType",
+            "disposition",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "taskType": {
+              "const": "art.asset_compare"
+            },
+            "disposition": {
+              "const": "proposal"
+            },
+            "payload": {
+              "$ref": "#/$defs/ArtComparison"
+            }
+          },
+          "required": [
+            "taskType",
+            "disposition",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "taskType": {
+              "const": "art.repair_plan"
+            },
+            "disposition": {
+              "const": "proposal"
+            },
+            "payload": {
+              "$ref": "#/$defs/ArtRepair"
+            }
+          },
+          "required": [
+            "taskType",
+            "disposition",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "taskType": {
+              "type": "string",
+              "enum": [
+                "art.asset_design",
+                "art.asset_compare",
+                "art.repair_plan"
+              ]
+            },
+            "disposition": {
+              "const": "blocked"
+            },
+            "block": {
+              "$ref": "#/$defs/MediaBlock"
+            }
+          },
+          "required": [
+            "taskType",
+            "disposition",
+            "block"
+          ]
+        }
+      ]
+    },
+    "ContinuityOutput": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "taskType": {
+              "const": "continuity.plan_audit"
+            },
+            "disposition": {
+              "const": "report"
+            },
+            "payload": {
+              "$ref": "#/$defs/ContinuityPlanAudit"
+            }
+          },
+          "required": [
+            "taskType",
+            "disposition",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "taskType": {
+              "const": "continuity.take_observation"
+            },
+            "disposition": {
+              "const": "report"
+            },
+            "payload": {
+              "$ref": "#/$defs/ContinuityObservation"
+            }
+          },
+          "required": [
+            "taskType",
+            "disposition",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "taskType": {
+              "const": "continuity.join_audit"
+            },
+            "disposition": {
+              "const": "report"
+            },
+            "payload": {
+              "$ref": "#/$defs/ContinuityJoin"
+            }
+          },
+          "required": [
+            "taskType",
+            "disposition",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "taskType": {
+              "const": "continuity.change_impact"
+            },
+            "disposition": {
+              "const": "report"
+            },
+            "payload": {
+              "$ref": "#/$defs/ContinuityImpact"
+            }
+          },
+          "required": [
+            "taskType",
+            "disposition",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "taskType": {
+              "type": "string",
+              "enum": [
+                "continuity.plan_audit",
+                "continuity.take_observation",
+                "continuity.join_audit",
+                "continuity.change_impact"
+              ]
+            },
+            "disposition": {
+              "const": "blocked"
+            },
+            "block": {
+              "$ref": "#/$defs/MediaBlock"
+            }
+          },
+          "required": [
+            "taskType",
+            "disposition",
+            "block"
+          ]
+        }
+      ]
+    },
+    "ShotExecutionOutput": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "taskType": {
+              "const": "shot_execution.request_compile"
+            },
+            "disposition": {
+              "const": "proposal"
+            },
+            "payload": {
+              "$ref": "#/$defs/ShotRequest"
+            }
+          },
+          "required": [
+            "taskType",
+            "disposition",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "taskType": {
+              "const": "shot_execution.candidate_return"
+            },
+            "disposition": {
+              "const": "report"
+            },
+            "payload": {
+              "$ref": "#/$defs/ShotCandidateReturn"
+            }
+          },
+          "required": [
+            "taskType",
+            "disposition",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "taskType": {
+              "const": "shot_execution.original_reconcile"
+            },
+            "disposition": {
+              "const": "report"
+            },
+            "payload": {
+              "$ref": "#/$defs/OriginalClassification"
+            }
+          },
+          "required": [
+            "taskType",
+            "disposition",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "taskType": {
+              "type": "string",
+              "enum": [
+                "shot_execution.request_compile",
+                "shot_execution.candidate_return",
+                "shot_execution.original_reconcile"
+              ]
+            },
+            "disposition": {
+              "const": "blocked"
+            },
+            "block": {
+              "$ref": "#/$defs/MediaBlock"
+            }
+          },
+          "required": [
+            "taskType",
+            "disposition",
+            "block"
+          ]
+        }
+      ]
+    },
+    "SoundOutput": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "taskType": {
+              "const": "sound.dialogue_plan"
+            },
+            "disposition": {
+              "const": "proposal"
+            },
+            "payload": {
+              "$ref": "#/$defs/SoundDialoguePlan"
+            }
+          },
+          "required": [
+            "taskType",
+            "disposition",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "taskType": {
+              "const": "sound.audio_review"
+            },
+            "disposition": {
+              "const": "report"
+            },
+            "payload": {
+              "$ref": "#/$defs/SoundAudioReview"
+            }
+          },
+          "required": [
+            "taskType",
+            "disposition",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "taskType": {
+              "const": "sound.mix_plan"
+            },
+            "disposition": {
+              "const": "proposal"
+            },
+            "payload": {
+              "$ref": "#/$defs/SoundMixPlan"
+            }
+          },
+          "required": [
+            "taskType",
+            "disposition",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "taskType": {
+              "type": "string",
+              "enum": [
+                "sound.dialogue_plan",
+                "sound.audio_review",
+                "sound.mix_plan"
+              ]
+            },
+            "disposition": {
+              "const": "blocked"
+            },
+            "block": {
+              "$ref": "#/$defs/MediaBlock"
+            }
+          },
+          "required": [
+            "taskType",
+            "disposition",
+            "block"
+          ]
+        }
+      ]
+    },
+    "EditDeliveryOutput": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "taskType": {
+              "const": "edit_delivery.previz"
+            },
+            "disposition": {
+              "const": "proposal"
+            },
+            "payload": {
+              "$ref": "#/$defs/EditPreviz"
+            }
+          },
+          "required": [
+            "taskType",
+            "disposition",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "taskType": {
+              "const": "edit_delivery.cut_patch"
+            },
+            "disposition": {
+              "const": "proposal"
+            },
+            "payload": {
+              "$ref": "#/$defs/EditCutPatch"
+            }
+          },
+          "required": [
+            "taskType",
+            "disposition",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "taskType": {
+              "const": "edit_delivery.conform_delivery"
+            },
+            "disposition": {
+              "const": "proposal"
+            },
+            "payload": {
+              "$ref": "#/$defs/EditConform"
+            }
+          },
+          "required": [
+            "taskType",
+            "disposition",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "taskType": {
+              "type": "string",
+              "enum": [
+                "edit_delivery.previz",
+                "edit_delivery.cut_patch",
+                "edit_delivery.conform_delivery"
+              ]
+            },
+            "disposition": {
+              "const": "blocked"
+            },
+            "block": {
+              "$ref": "#/$defs/MediaBlock"
+            }
+          },
+          "required": [
+            "taskType",
+            "disposition",
+            "block"
+          ]
+        }
+      ]
+    },
+    "FinalQCOutput": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "taskType": {
+              "const": "final_qc.evidence_review"
+            },
+            "disposition": {
+              "const": "report"
+            },
+            "payload": {
+              "$ref": "#/$defs/FinalQCReport"
+            }
+          },
+          "required": [
+            "taskType",
+            "disposition",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "taskType": {
+              "const": "final_qc.regression_review"
+            },
+            "disposition": {
+              "const": "report"
+            },
+            "payload": {
+              "$ref": "#/$defs/FinalQCRegression"
+            }
+          },
+          "required": [
+            "taskType",
+            "disposition",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "taskType": {
+              "type": "string",
+              "enum": [
+                "final_qc.evidence_review",
+                "final_qc.regression_review"
+              ]
+            },
+            "disposition": {
+              "const": "blocked"
+            },
+            "block": {
+              "$ref": "#/$defs/MediaBlock"
+            }
+          },
+          "required": [
+            "taskType",
+            "disposition",
+            "block"
+          ]
+        }
+      ]
+    },
+    "ReleaseOutput": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "taskType": {
+              "const": "release.channel_package"
+            },
+            "disposition": {
+              "const": "proposal"
+            },
+            "payload": {
+              "$ref": "#/$defs/ReleasePackage"
+            }
+          },
+          "required": [
+            "taskType",
+            "disposition",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "taskType": {
+              "type": "string",
+              "enum": [
+                "release.channel_package"
+              ]
+            },
+            "disposition": {
+              "const": "blocked"
+            },
+            "block": {
+              "$ref": "#/$defs/MediaBlock"
+            }
+          },
+          "required": [
+            "taskType",
+            "disposition",
+            "block"
+          ]
+        }
+      ]
+    },
+    "VoiceRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "speechDocumentRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "segmentIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "voiceVersionRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "segmentDigestRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "modelConfigRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "language": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "readingsConfirmed": {
+          "type": "boolean"
+        },
+        "requestDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "protectedAudioRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "speechDocumentRef",
+        "segmentIds",
+        "voiceVersionRefs",
+        "segmentDigestRefs",
+        "modelConfigRef",
+        "language",
+        "readingsConfirmed",
+        "requestDigest",
+        "protectedAudioRefs"
+      ]
+    },
+    "MediaInputPreparation": {
+      "$comment": "Server-only operation output. Prepared original tool receipts are immutable. A later real model request creates a separate immutable common.MediaInputReceipt; task step context receives inputReceiptRef. Replaying callId cannot upgrade prepared to confirmed. Current gateway audio/video inputs are unavailable.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "assetRef": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            },
+            "mediaKind": {
+              "const": "image"
+            },
+            "sourceRange": {
+              "$ref": "common.schema.json#/$defs/TimeRange"
+            },
+            "status": {
+              "const": "prepared"
+            },
+            "coverage": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "limitations": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "minItems": 0,
+              "maxItems": 256
+            },
+            "preparedInputRef": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            }
+          },
+          "required": [
+            "assetRef",
+            "mediaKind",
+            "status",
+            "coverage",
+            "limitations",
+            "preparedInputRef"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "assetRef": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            },
+            "mediaKind": {
+              "type": "string",
+              "enum": [
+                "audio",
+                "video"
+              ]
+            },
+            "sourceRange": {
+              "$ref": "common.schema.json#/$defs/TimeRange"
+            },
+            "status": {
+              "const": "prepared"
+            },
+            "coverage": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "limitations": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "minItems": 0,
+              "maxItems": 256
+            },
+            "preparedInputRef": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            }
+          },
+          "required": [
+            "assetRef",
+            "mediaKind",
+            "status",
+            "coverage",
+            "limitations",
+            "sourceRange",
+            "preparedInputRef"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "assetRef": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            },
+            "mediaKind": {
+              "const": "image"
+            },
+            "sourceRange": {
+              "$ref": "common.schema.json#/$defs/TimeRange"
+            },
+            "status": {
+              "const": "model_input_confirmed"
+            },
+            "coverage": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "limitations": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "minItems": 0,
+              "maxItems": 256
+            },
+            "inputReceiptRef": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            },
+            "runtimeAttemptRef": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            },
+            "modelRequestId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "required": [
+            "assetRef",
+            "mediaKind",
+            "status",
+            "coverage",
+            "limitations",
+            "inputReceiptRef",
+            "runtimeAttemptRef",
+            "modelRequestId"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "assetRef": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            },
+            "mediaKind": {
+              "type": "string",
+              "enum": [
+                "audio",
+                "video"
+              ]
+            },
+            "sourceRange": {
+              "$ref": "common.schema.json#/$defs/TimeRange"
+            },
+            "status": {
+              "const": "model_input_confirmed"
+            },
+            "coverage": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "limitations": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "minItems": 0,
+              "maxItems": 256
+            },
+            "inputReceiptRef": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            },
+            "runtimeAttemptRef": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            },
+            "modelRequestId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "required": [
+            "assetRef",
+            "mediaKind",
+            "status",
+            "coverage",
+            "limitations",
+            "sourceRange",
+            "inputReceiptRef",
+            "runtimeAttemptRef",
+            "modelRequestId"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "assetRef": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            },
+            "mediaKind": {
+              "const": "image"
+            },
+            "sourceRange": {
+              "$ref": "common.schema.json#/$defs/TimeRange"
+            },
+            "status": {
+              "const": "unavailable"
+            },
+            "coverage": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "limitations": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "minItems": 0,
+              "maxItems": 256
+            }
+          },
+          "required": [
+            "assetRef",
+            "mediaKind",
+            "status",
+            "coverage",
+            "limitations"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "assetRef": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            },
+            "mediaKind": {
+              "type": "string",
+              "enum": [
+                "audio",
+                "video"
+              ]
+            },
+            "sourceRange": {
+              "$ref": "common.schema.json#/$defs/TimeRange"
+            },
+            "status": {
+              "const": "unavailable"
+            },
+            "coverage": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "limitations": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "minItems": 0,
+              "maxItems": 256
+            }
+          },
+          "required": [
+            "assetRef",
+            "mediaKind",
+            "status",
+            "coverage",
+            "limitations",
+            "sourceRange"
+          ]
+        }
+      ]
+    }
+  },
+  "operations": [
+    {
+      "operationId": "drama.art.propose_design",
+      "inputSchema": {
+        "$ref": "#/$defs/ArtDesign"
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/MediaProposalSaved"
+      },
+      "sideEffect": "proposal",
+      "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+      "allowedRoles": [
+        "art"
+      ]
+    },
+    {
+      "operationId": "drama.art.submit_comparison",
+      "inputSchema": {
+        "$ref": "#/$defs/ArtComparison"
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/MediaProposalSaved"
+      },
+      "sideEffect": "proposal",
+      "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+      "allowedRoles": [
+        "art"
+      ]
+    },
+    {
+      "operationId": "drama.art.propose_repair",
+      "inputSchema": {
+        "$ref": "#/$defs/ArtRepair"
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/MediaProposalSaved"
+      },
+      "sideEffect": "proposal",
+      "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+      "allowedRoles": [
+        "art"
+      ]
+    },
+    {
+      "operationId": "drama.media.prepare_input",
+      "inputSchema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "assetRef": {
+                "$ref": "common.schema.json#/$defs/Ref"
+              },
+              "mediaKind": {
+                "const": "image"
+              },
+              "purpose": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              }
+            },
+            "required": [
+              "assetRef",
+              "mediaKind",
+              "purpose"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "assetRef": {
+                "$ref": "common.schema.json#/$defs/Ref"
+              },
+              "mediaKind": {
+                "type": "string",
+                "enum": [
+                  "audio",
+                  "video"
+                ]
+              },
+              "range": {
+                "$ref": "common.schema.json#/$defs/TimeRange"
+              },
+              "purpose": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              }
+            },
+            "required": [
+              "assetRef",
+              "mediaKind",
+              "range",
+              "purpose"
+            ]
+          }
+        ]
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/MediaInputPreparation"
+      },
+      "sideEffect": "media_input",
+      "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+      "allowedRoles": [
+        "art",
+        "continuity",
+        "sound",
+        "edit_delivery",
+        "final_qc"
+      ]
+    },
+    {
+      "operationId": "drama.continuity.validate_plan",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scenePlanRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "shotContractRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            },
+            "minItems": 1,
+            "maxItems": 256
+          },
+          "storyStateRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            },
+            "minItems": 0,
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "scenePlanRef",
+          "shotContractRefs",
+          "storyStateRefs"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "structuralIssues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/MediaIssue"
+            },
+            "minItems": 0,
+            "maxItems": 256
+          },
+          "unresolvedDependencies": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "minItems": 0,
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "structuralIssues",
+          "unresolvedDependencies"
+        ]
+      },
+      "sideEffect": "local_check",
+      "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+      "allowedRoles": [
+        "continuity"
+      ]
+    },
+    {
+      "operationId": "drama.continuity.submit_observations",
+      "inputSchema": {
+        "$ref": "#/$defs/ContinuityObservation"
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/MediaProposalSaved"
+      },
+      "sideEffect": "proposal",
+      "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+      "allowedRoles": [
+        "continuity"
+      ]
+    },
+    {
+      "operationId": "drama.continuity.submit_join_review",
+      "inputSchema": {
+        "$ref": "#/$defs/ContinuityJoin"
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/MediaProposalSaved"
+      },
+      "sideEffect": "proposal",
+      "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+      "allowedRoles": [
+        "continuity"
+      ]
+    },
+    {
+      "operationId": "drama.continuity.trace_change",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "baselineRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            },
+            "minItems": 1,
+            "maxItems": 256
+          },
+          "proposedRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            },
+            "minItems": 1,
+            "maxItems": 256
+          },
+          "changedFields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "minItems": 1,
+            "maxItems": 256
+          },
+          "dependencyBasis": {
+            "type": "string",
+            "enum": [
+              "planned",
+              "accepted_observation"
+            ]
+          }
+        },
+        "required": [
+          "baselineRefs",
+          "proposedRefs",
+          "changedFields",
+          "dependencyBasis"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/ContinuityImpact"
+      },
+      "sideEffect": "read",
+      "idempotency": "Read the authorized original/specified revision; no dispatch or identity creation.",
+      "allowedRoles": [
+        "continuity",
+        "producer"
+      ]
+    },
+    {
+      "operationId": "drama.shot.prepare_request",
+      "inputSchema": {
+        "$ref": "#/$defs/ShotRequest"
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "requestProposalRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "requestDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "unsupportedControls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "minItems": 0,
+            "maxItems": 256
+          },
+          "quoteRequirements": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "minItems": 0,
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "requestProposalRef",
+          "requestDigest",
+          "unsupportedControls",
+          "quoteRequirements"
+        ]
+      },
+      "sideEffect": "proposal",
+      "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+      "allowedRoles": [
+        "shot_execution"
+      ]
+    },
+    {
+      "operationId": "drama.generation.quote",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "requestProposalRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "requestDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "requestProposalRef",
+          "requestDigest"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "quoteRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "quoteToken": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "exactLines": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "minItems": 1,
+            "maxItems": 256
+          },
+          "validity": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "quoteRef",
+          "quoteToken",
+          "exactLines",
+          "validity"
+        ]
+      },
+      "sideEffect": "proposal",
+      "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+      "allowedRoles": [
+        "shot_execution",
+        "sound"
+      ]
+    },
+    {
+      "operationId": "drama.shot.submit_candidate_return",
+      "inputSchema": {
+        "$ref": "#/$defs/ShotCandidateReturn"
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/MediaProposalSaved"
+      },
+      "sideEffect": "proposal",
+      "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+      "allowedRoles": [
+        "shot_execution"
+      ]
+    },
+    {
+      "operationId": "drama.job.classify_original",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "originalRunRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          }
+        },
+        "required": [
+          "originalRunRef"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/OriginalClassification"
+      },
+      "sideEffect": "read",
+      "idempotency": "Read the authorized original/specified revision; no dispatch or identity creation.",
+      "allowedRoles": [
+        "shot_execution",
+        "producer"
+      ]
+    },
+    {
+      "operationId": "drama.sound.propose_dialogue_plan",
+      "inputSchema": {
+        "$ref": "#/$defs/SoundDialoguePlan"
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/MediaProposalSaved"
+      },
+      "sideEffect": "proposal",
+      "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+      "allowedRoles": [
+        "sound"
+      ]
+    },
+    {
+      "operationId": "drama.audio.measure",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "assetRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "range": {
+            "$ref": "common.schema.json#/$defs/TimeRange"
+          },
+          "deliveryProfileRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          }
+        },
+        "required": [
+          "assetRef",
+          "range",
+          "deliveryProfileRef"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sampleRate": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "channels": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sampleFrameCount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "duration": {
+            "$ref": "common.schema.json#/$defs/TimeRange"
+          },
+          "levels": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "silenceRanges": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/TimeRange"
+            },
+            "minItems": 0,
+            "maxItems": 256
+          },
+          "clippingRanges": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/TimeRange"
+            },
+            "minItems": 0,
+            "maxItems": 256
+          },
+          "coverage": {
+            "$ref": "#/$defs/MediaEvidenceCoverage"
+          }
+        },
+        "required": [
+          "sampleRate",
+          "channels",
+          "sampleFrameCount",
+          "duration",
+          "levels",
+          "silenceRanges",
+          "clippingRanges",
+          "coverage"
+        ]
+      },
+      "sideEffect": "local_check",
+      "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+      "allowedRoles": [
+        "sound",
+        "edit_delivery",
+        "final_qc"
+      ]
+    },
+    {
+      "operationId": "drama.audio.propose_analysis",
+      "inputSchema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "assetRef": {
+                "$ref": "common.schema.json#/$defs/Ref"
+              },
+              "range": {
+                "$ref": "common.schema.json#/$defs/TimeRange"
+              },
+              "analysisKind": {
+                "const": "transcribe"
+              },
+              "inspectionApprovalRequestRef": {
+                "$ref": "common.schema.json#/$defs/Ref"
+              }
+            },
+            "required": [
+              "assetRef",
+              "range",
+              "analysisKind",
+              "inspectionApprovalRequestRef"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "assetRef": {
+                "$ref": "common.schema.json#/$defs/Ref"
+              },
+              "range": {
+                "$ref": "common.schema.json#/$defs/TimeRange"
+              },
+              "analysisKind": {
+                "const": "align"
+              },
+              "transcriptRef": {
+                "$ref": "common.schema.json#/$defs/Ref"
+              },
+              "inspectionApprovalRequestRef": {
+                "$ref": "common.schema.json#/$defs/Ref"
+              }
+            },
+            "required": [
+              "assetRef",
+              "range",
+              "analysisKind",
+              "transcriptRef",
+              "inspectionApprovalRequestRef"
+            ]
+          }
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "analysisRequestRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "missingCapabilities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "minItems": 0,
+            "maxItems": 256
+          },
+          "requiredQuote": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "analysisRequestRef",
+          "missingCapabilities",
+          "requiredQuote"
+        ]
+      },
+      "sideEffect": "proposal",
+      "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+      "allowedRoles": [
+        "sound"
+      ]
+    },
+    {
+      "operationId": "drama.audio.read_analysis",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "analysisReceiptRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          }
+        },
+        "required": [
+          "analysisReceiptRef"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "transcribe",
+              "align"
+            ]
+          },
+          "resultRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "coverage": {
+            "$ref": "#/$defs/MediaEvidenceCoverage"
+          },
+          "speakerSupport": {
+            "type": "string",
+            "enum": [
+              "supported",
+              "unsupported",
+              "unknown"
+            ]
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "minItems": 0,
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "kind",
+          "resultRef",
+          "coverage",
+          "speakerSupport",
+          "limitations"
+        ]
+      },
+      "sideEffect": "read",
+      "idempotency": "Read the authorized original/specified revision; no dispatch or identity creation.",
+      "allowedRoles": [
+        "sound",
+        "edit_delivery",
+        "final_qc"
+      ]
+    },
+    {
+      "operationId": "drama.sound.submit_audio_review",
+      "inputSchema": {
+        "$ref": "#/$defs/SoundAudioReview"
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/MediaProposalSaved"
+      },
+      "sideEffect": "proposal",
+      "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+      "allowedRoles": [
+        "sound"
+      ]
+    },
+    {
+      "operationId": "drama.sound.propose_mix",
+      "inputSchema": {
+        "$ref": "#/$defs/SoundMixPlan"
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/MediaProposalSaved"
+      },
+      "sideEffect": "proposal",
+      "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+      "allowedRoles": [
+        "sound"
+      ]
+    },
+    {
+      "operationId": "drama.edit.prepare_previz",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "beatRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "sourceMappings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/MediaSourceMapping"
+            },
+            "minItems": 1,
+            "maxItems": 256
+          },
+          "scratchAudioRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            },
+            "minItems": 0,
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "beatRef",
+          "sourceMappings",
+          "scratchAudioRefs"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/EditPreviz"
+      },
+      "sideEffect": "local_check",
+      "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+      "allowedRoles": [
+        "edit_delivery"
+      ]
+    },
+    {
+      "operationId": "drama.timeline.propose_patch",
+      "inputSchema": {
+        "$ref": "#/$defs/EditCutPatch"
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/MediaProposalSaved"
+      },
+      "sideEffect": "proposal",
+      "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+      "allowedRoles": [
+        "edit_delivery"
+      ]
+    },
+    {
+      "operationId": "drama.render.prepare",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "timelineRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "inputVersionRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            },
+            "minItems": 1,
+            "maxItems": 256
+          },
+          "outputProfileRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "subtitleMode": {
+            "type": "string",
+            "enum": [
+              "sidecar",
+              "burned",
+              "embedded",
+              "none"
+            ]
+          }
+        },
+        "required": [
+          "timelineRef",
+          "inputVersionRefs",
+          "outputProfileRef",
+          "subtitleMode"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "renderPlanRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "planDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "profileDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "sourceManifestRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "blockers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "minItems": 0,
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "renderPlanRef",
+          "planDigest",
+          "profileDigest",
+          "sourceManifestRef",
+          "blockers"
+        ]
+      },
+      "sideEffect": "local_check",
+      "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+      "allowedRoles": [
+        "edit_delivery"
+      ]
+    },
+    {
+      "operationId": "drama.delivery.inspect",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "exportRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "deliveryProfileRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "baselineExportRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          }
+        },
+        "required": [
+          "exportRef",
+          "deliveryProfileRef"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "fileCheckRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            },
+            "minItems": 0,
+            "maxItems": 256
+          },
+          "decodeCheckRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            },
+            "minItems": 0,
+            "maxItems": 256
+          },
+          "sourceComparisonRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            },
+            "minItems": 0,
+            "maxItems": 256
+          },
+          "coverage": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/MediaEvidenceCoverage"
+            },
+            "minItems": 1,
+            "maxItems": 256
+          },
+          "manifestRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          }
+        },
+        "required": [
+          "fileCheckRefs",
+          "decodeCheckRefs",
+          "sourceComparisonRefs",
+          "coverage",
+          "manifestRef"
+        ]
+      },
+      "sideEffect": "local_check",
+      "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+      "allowedRoles": [
+        "edit_delivery",
+        "final_qc"
+      ]
+    },
+    {
+      "operationId": "drama.qc.prepare_evidence",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "exportRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "requirementIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "minItems": 1,
+            "maxItems": 256
+          },
+          "inspectionPlanRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "approvedInspectionRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          }
+        },
+        "required": [
+          "exportRef",
+          "requirementIds",
+          "inspectionPlanRef",
+          "approvedInspectionRef"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "inputPreparationRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            },
+            "minItems": 0,
+            "maxItems": 256
+          },
+          "requiredCoverage": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/MediaEvidenceCoverage"
+            },
+            "minItems": 0,
+            "maxItems": 256
+          },
+          "unsupportedInputs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "minItems": 0,
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "inputPreparationRefs",
+          "requiredCoverage",
+          "unsupportedInputs"
+        ]
+      },
+      "sideEffect": "media_input",
+      "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+      "allowedRoles": [
+        "final_qc"
+      ]
+    },
+    {
+      "operationId": "drama.qc.submit_findings",
+      "inputSchema": {
+        "$ref": "#/$defs/FinalQCReport"
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/MediaProposalSaved"
+      },
+      "sideEffect": "proposal",
+      "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+      "allowedRoles": [
+        "final_qc"
+      ]
+    },
+    {
+      "operationId": "drama.qc.compare_regression",
+      "inputSchema": {
+        "$ref": "#/$defs/FinalQCRegression"
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/MediaProposalSaved"
+      },
+      "sideEffect": "proposal",
+      "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+      "allowedRoles": [
+        "final_qc"
+      ]
+    },
+    {
+      "operationId": "drama.channel_profile.read",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profileRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          }
+        },
+        "required": [
+          "profileRef"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "requirements": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "minItems": 0,
+            "maxItems": 256
+          },
+          "sourceRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            },
+            "minItems": 0,
+            "maxItems": 256
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "validity": {
+            "type": "string",
+            "enum": [
+              "current",
+              "stale",
+              "unknown"
+            ]
+          }
+        },
+        "required": [
+          "requirements",
+          "sourceRefs",
+          "checkedAt",
+          "validity"
+        ]
+      },
+      "sideEffect": "read",
+      "idempotency": "Read the authorized original/specified revision; no dispatch or identity creation.",
+      "allowedRoles": [
+        "release"
+      ]
+    },
+    {
+      "operationId": "drama.release.prepare_package",
+      "inputSchema": {
+        "$ref": "#/$defs/ReleasePackage"
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/MediaProposalSaved"
+      },
+      "sideEffect": "proposal",
+      "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+      "allowedRoles": [
+        "release"
+      ]
+    },
+    {
+      "operationId": "drama.sound.prepare_voice_request",
+      "inputSchema": {
+        "$ref": "#/$defs/VoiceRequest"
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "requestProposalRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "requestDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "missingInputs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "minItems": 0,
+            "maxItems": 256
+          },
+          "quoteRequirements": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "minItems": 0,
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "requestProposalRef",
+          "requestDigest",
+          "missingInputs",
+          "quoteRequirements"
+        ]
+      },
+      "sideEffect": "proposal",
+      "idempotency": "taskId + generation + callId + canonicalInputDigest; matching replay returns original result; changed digest rejects IDEMPOTENCY_CONFLICT.",
+      "allowedRoles": [
+        "sound"
+      ]
+    }
+  ],
+  "rework": [
+    {
+      "roleId": "art",
+      "errorCode": "ART_VIEW_UNDEFINED",
+      "toTaskType": "art.asset_design",
+      "invalidate": [
+        "未定义视角与依赖它的候选"
+      ],
+      "preserve": [
+        "采用身份及已定义视角"
+      ],
+      "stopCondition": "补齐视角再生成",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "art",
+      "errorCode": "ART_IDENTITY_DRIFT",
+      "toTaskType": "shot_execution.request_compile",
+      "invalidate": [
+        "当前候选与其下游审查"
+      ],
+      "preserve": [
+        "已采用母版和其他变体"
+      ],
+      "stopCondition": "精确重编请求，新增费用另确认",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "art",
+      "errorCode": "ART_PROTECTED_CHANGE",
+      "toTaskType": "art.repair_plan",
+      "invalidate": [
+        "误改保护区的修复提案"
+      ],
+      "preserve": [
+        "原始候选和保护身份"
+      ],
+      "stopCondition": "派发前拒绝扩大修改",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "art",
+      "errorCode": "ART_PIXEL_INPUT_UNCONFIRMED",
+      "toTaskType": "art.asset_compare",
+      "invalidate": [
+        "无输入证据的视觉结论"
+      ],
+      "preserve": [
+        "设计与元数据检查"
+      ],
+      "stopCondition": "匹配runtime_attempts前阻塞",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "continuity",
+      "errorCode": "CONT_EVENT_ORDER_VIOLATION",
+      "toTaskType": "shot.revise",
+      "invalidate": [
+        "该事件、相邻接点和依赖镜头"
+      ],
+      "preserve": [
+        "剧本和无关采用镜头"
+      ],
+      "stopCondition": "先判定计划错误或素材执行错误",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "continuity",
+      "errorCode": "CONT_EVENT_ORDER_UNPROVEN",
+      "toTaskType": "continuity.take_observation",
+      "invalidate": [
+        "无依据的事件结论"
+      ],
+      "preserve": [
+        "现有素材和镜头合同"
+      ],
+      "stopCondition": "补证据，不直接重生",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "continuity",
+      "errorCode": "CONT_STORY_STATE_CONFLICT",
+      "toTaskType": "story.revise",
+      "invalidate": [
+        "矛盾状态及依赖场景"
+      ],
+      "preserve": [
+        "原著事实和无关状态"
+      ],
+      "stopCondition": "不能篡改实见来消除故事矛盾",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "continuity",
+      "errorCode": "CONT_DEPENDENCY_BASIS_MISMATCH",
+      "toTaskType": "continuity.join_audit",
+      "invalidate": [
+        "错误basis的接点结论"
+      ],
+      "preserve": [
+        "原计划和实见两份记录"
+      ],
+      "stopCondition": "换正确basis复验",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "continuity",
+      "errorCode": "CONT_INPUT_UNAVAILABLE",
+      "toTaskType": "producer.detail.resolve",
+      "invalidate": [
+        "音视频语义结论"
+      ],
+      "preserve": [
+        "元数据和有效证据"
+      ],
+      "stopCondition": "当前音视频输入不支持，阻塞",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "shot_execution",
+      "errorCode": "SHOT_ROUTE_UNSUPPORTED",
+      "toTaskType": "shot.revise",
+      "invalidate": [
+        "所选能力不支持的请求"
+      ],
+      "preserve": [
+        "剧本和要求"
+      ],
+      "stopCondition": "不静默丢固定首帧/口型/音轨要求",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "shot_execution",
+      "errorCode": "SHOT_INPUT_STALE",
+      "toTaskType": "producer.rework.plan",
+      "invalidate": [
+        "请求、报价和依赖提案"
+      ],
+      "preserve": [
+        "原Run、费用和已采用素材"
+      ],
+      "stopCondition": "改变输入须重编报价，不能自动派发",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "shot_execution",
+      "errorCode": "SHOT_PROVIDER_PENDING",
+      "toTaskType": "shot_execution.original_reconcile",
+      "invalidate": [
+        "完成断言"
+      ],
+      "preserve": [
+        "原Run、operation、ticket和held"
+      ],
+      "stopCondition": "只分类查询原身份",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "shot_execution",
+      "errorCode": "SHOT_PROVIDER_CONFIRMED_FAILED",
+      "toTaskType": "producer.detail.resolve",
+      "invalidate": [
+        "失败候选"
+      ],
+      "preserve": [
+        "失败回执和结算记录"
+      ],
+      "stopCondition": "新收费单另获对应授权",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "shot_execution",
+      "errorCode": "RECOVERY_IDENTITY_MISMATCH",
+      "toTaskType": "shot_execution.original_reconcile",
+      "invalidate": [
+        "不合法恢复资格"
+      ],
+      "preserve": [
+        "全部原票据"
+      ],
+      "stopCondition": "不恢复、不换身份",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "sound",
+      "errorCode": "SOUND_WINDOW_OVERFLOW",
+      "toTaskType": "shot.revise",
+      "invalidate": [
+        "该句窗口、镜长和相邻切点"
+      ],
+      "preserve": [
+        "正文语义和原音频"
+      ],
+      "stopCondition": "先决节奏窗口，不直接重配",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "sound",
+      "errorCode": "SOUND_PRONUNCIATION_AMBIGUOUS",
+      "toTaskType": "sound.audio_review",
+      "invalidate": [
+        "有歧义的读音判断"
+      ],
+      "preserve": [
+        "权威正文和原音频"
+      ],
+      "stopCondition": "人工定读音，ASR不可改正文",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "sound",
+      "errorCode": "SOUND_MIXED_STEM_UNAVAILABLE",
+      "toTaskType": "sound.mix_plan",
+      "invalidate": [
+        "无法执行的选择性静音"
+      ],
+      "preserve": [
+        "原生混音"
+      ],
+      "stopCondition": "选保留/整轨静音重建/经验证分离",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "sound",
+      "errorCode": "SOUND_TEXT_OR_VOICE_STALE",
+      "toTaskType": "sound.dialogue_plan",
+      "invalidate": [
+        "改变的segment和assembly引用"
+      ],
+      "preserve": [
+        "未变且digest有效的take"
+      ],
+      "stopCondition": "仅局部；pause变化只重组",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "sound",
+      "errorCode": "SOUND_INPUT_UNAVAILABLE",
+      "toTaskType": "producer.detail.resolve",
+      "invalidate": [
+        "听感和表演结论"
+      ],
+      "preserve": [
+        "实测时长电平"
+      ],
+      "stopCondition": "无音频输入则阻塞",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "edit_delivery",
+      "errorCode": "EDIT_COVERAGE_GAP",
+      "toTaskType": "scene.coverage",
+      "invalidate": [
+        "缺失节拍及依赖切点"
+      ],
+      "preserve": [
+        "可用镜头和声音"
+      ],
+      "stopCondition": "不能靠元数据伪造缺失动作",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "edit_delivery",
+      "errorCode": "EDIT_PROTECTED_FIELD_CHANGED",
+      "toTaskType": "edit_delivery.cut_patch",
+      "invalidate": [
+        "改保护字段的patch"
+      ],
+      "preserve": [
+        "原时间线、音轨、字幕"
+      ],
+      "stopCondition": "CAS提交前拒绝",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "edit_delivery",
+      "errorCode": "EDIT_PROXY_CONFORM_MISMATCH",
+      "toTaskType": "edit_delivery.conform_delivery",
+      "invalidate": [
+        "错误回套与导出"
+      ],
+      "preserve": [
+        "离线剪辑决定和原件"
+      ],
+      "stopCondition": "准确源时码映射后输出",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "edit_delivery",
+      "errorCode": "EDIT_DURATION_CONFLICT",
+      "toTaskType": "shot.revise",
+      "invalidate": [
+        "受影响时间窗"
+      ],
+      "preserve": [
+        "对白绑定和原总长"
+      ],
+      "stopCondition": "不得擅自变速掩盖矛盾",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "final_qc",
+      "errorCode": "QC_FILE_INVALID",
+      "toTaskType": "edit_delivery.conform_delivery",
+      "invalidate": [
+        "损坏导出及交付检查"
+      ],
+      "preserve": [
+        "源素材时间线和渲染回执"
+      ],
+      "stopCondition": "实际文件可解码前不完成",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "final_qc",
+      "errorCode": "QC_EVENT_VIOLATION",
+      "toTaskType": "continuity.take_observation",
+      "invalidate": [
+        "事件与接点结论"
+      ],
+      "preserve": [
+        "原文件和具体证据"
+      ],
+      "stopCondition": "判计划或执行层再局部修",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "final_qc",
+      "errorCode": "QC_DIALOGUE_OR_MIX_MISMATCH",
+      "toTaskType": "sound.audio_review",
+      "invalidate": [
+        "该句或音频区间"
+      ],
+      "preserve": [
+        "正文和其他音频"
+      ],
+      "stopCondition": "不默认整段重建",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "final_qc",
+      "errorCode": "QC_STORY_NOT_EXPRESSED",
+      "toTaskType": "script.audit",
+      "invalidate": [
+        "未表达的要求及依赖"
+      ],
+      "preserve": [
+        "现稿和实见证据"
+      ],
+      "stopCondition": "区分正文缺失与拍摄覆盖缺失",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "final_qc",
+      "errorCode": "QC_COVERAGE_INCOMPLETE",
+      "toTaskType": "final_qc.evidence_review",
+      "invalidate": [
+        "无依据的pass"
+      ],
+      "preserve": [
+        "有效技术检查与采样"
+      ],
+      "stopCondition": "必检证据缺失阻塞待审",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "final_qc",
+      "errorCode": "QC_UNEXPECTED_REGRESSION",
+      "toTaskType": "producer.rework.plan",
+      "invalidate": [
+        "意外改变的保护区间"
+      ],
+      "preserve": [
+        "基线导出和要求差异"
+      ],
+      "stopCondition": "只重开依赖闭包",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "release",
+      "errorCode": "RELEASE_PROFILE_STALE",
+      "toTaskType": "producer.detail.resolve",
+      "invalidate": [
+        "渠道合规结论"
+      ],
+      "preserve": [
+        "交付和私密草稿"
+      ],
+      "stopCondition": "更新带日期权威渠道要求",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "release",
+      "errorCode": "RELEASE_CROP_LOSES_EVIDENCE",
+      "toTaskType": "edit_delivery.cut_patch",
+      "invalidate": [
+        "渠道裁切与该版审查"
+      ],
+      "preserve": [
+        "主版和源剪辑"
+      ],
+      "stopCondition": "重审手/脸/字幕/事件",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "release",
+      "errorCode": "RELEASE_UNSUPPORTED_CLAIM",
+      "toTaskType": "release.channel_package",
+      "invalidate": [
+        "无依据宣发断言"
+      ],
+      "preserve": [
+        "真实交付清单"
+      ],
+      "stopCondition": "删虚构时长/质量/成绩",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    },
+    {
+      "roleId": "release",
+      "errorCode": "RELEASE_RIGHTS_UNRESOLVED",
+      "toTaskType": "producer.detail.resolve",
+      "invalidate": [
+        "发布准备状态"
+      ],
+      "preserve": [
+        "私密稿和来源"
+      ],
+      "stopCondition": "人工处理权利，无发布操作",
+      "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+    }
+  ],
+  "fixtures": [
+    {
+      "name": "art-shape-valid",
+      "roleId": "art",
+      "taskType": "art.asset_design",
+      "payload": {
+        "taskType": "art.asset_design",
+        "disposition": "proposal",
+        "payload": {
+          "entityRef": {
+            "kind": "character",
+            "id": "A",
+            "revision": 1,
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "scenePlanRef": {
+            "kind": "scene_plan",
+            "id": "SC1",
+            "revision": 1,
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "variantKey": "office-night",
+          "storyScope": {
+            "sceneIds": [
+              "SC1"
+            ],
+            "storyOrderRef": {
+              "kind": "story_order",
+              "id": "season1",
+              "revision": 1,
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          },
+          "requiredViews": [
+            "front",
+            "hand_detail"
+          ],
+          "invariants": [
+            {
+              "criterionId": "right-sleeve",
+              "aspect": "wardrobe",
+              "level": "required",
+              "expected": "右袖完整且无新增指环",
+              "subjectRefs": [
+                {
+                  "kind": "character",
+                  "id": "A",
+                  "revision": 1,
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ],
+              "scriptAnchors": []
+            }
+          ],
+          "mustShow": [
+            "右袖与右手"
+          ],
+          "forbiddenChanges": [
+            "面部与左眉缺口",
+            "新增指环"
+          ],
+          "viewDesigns": [
+            {
+              "view": "front",
+              "description": "夜景办公室正面",
+              "mustShow": [
+                "左眉缺口"
+              ],
+              "candidateRefs": [],
+              "unresolved": []
+            },
+            {
+              "view": "hand_detail",
+              "description": "右手与袖口",
+              "mustShow": [
+                "完整右袖"
+              ],
+              "candidateRefs": [],
+              "unresolved": []
+            }
+          ],
+          "sourceRefs": [],
+          "productionNeeds": [
+            "手部动作镜头需保留袖口"
+          ],
+          "unresolved": [
+            "背面尚未定义"
+          ]
+        }
+      },
+      "expectedValid": true,
+      "reason": "仅验证合同形状及静态路由；不证明对象存在、实际视听输入、语义通过或用户采用。"
+    },
+    {
+      "name": "art-required-field-null",
+      "roleId": "art",
+      "taskType": "art.asset_design",
+      "payload": {
+        "taskType": "art.asset_design",
+        "disposition": "proposal",
+        "payload": {
+          "entityRef": null,
+          "scenePlanRef": {
+            "kind": "scene_plan",
+            "id": "SC1",
+            "revision": 1,
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "variantKey": "office-night",
+          "storyScope": {
+            "sceneIds": [
+              "SC1"
+            ],
+            "storyOrderRef": {
+              "kind": "story_order",
+              "id": "season1",
+              "revision": 1,
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          },
+          "requiredViews": [
+            "front",
+            "hand_detail"
+          ],
+          "invariants": [
+            {
+              "criterionId": "right-sleeve",
+              "aspect": "wardrobe",
+              "level": "required",
+              "expected": "右袖完整且无新增指环",
+              "subjectRefs": [
+                {
+                  "kind": "character",
+                  "id": "A",
+                  "revision": 1,
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ],
+              "scriptAnchors": []
+            }
+          ],
+          "mustShow": [
+            "右袖与右手"
+          ],
+          "forbiddenChanges": [
+            "面部与左眉缺口",
+            "新增指环"
+          ],
+          "viewDesigns": [
+            {
+              "view": "front",
+              "description": "夜景办公室正面",
+              "mustShow": [
+                "左眉缺口"
+              ],
+              "candidateRefs": [],
+              "unresolved": []
+            },
+            {
+              "view": "hand_detail",
+              "description": "右手与袖口",
+              "mustShow": [
+                "完整右袖"
+              ],
+              "candidateRefs": [],
+              "unresolved": []
+            }
+          ],
+          "sourceRefs": [],
+          "productionNeeds": [
+            "手部动作镜头需保留袖口"
+          ],
+          "unresolved": [
+            "背面尚未定义"
+          ]
+        }
+      },
+      "expectedValid": false,
+      "reason": "必填字段 entityRef 不能为null。"
+    },
+    {
+      "name": "art-self-adoption-rejected",
+      "roleId": "art",
+      "taskType": "art.asset_design",
+      "payload": {
+        "taskType": "art.asset_design",
+        "disposition": "proposal",
+        "payload": {
+          "entityRef": {
+            "kind": "character",
+            "id": "A",
+            "revision": 1,
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "scenePlanRef": {
+            "kind": "scene_plan",
+            "id": "SC1",
+            "revision": 1,
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "variantKey": "office-night",
+          "storyScope": {
+            "sceneIds": [
+              "SC1"
+            ],
+            "storyOrderRef": {
+              "kind": "story_order",
+              "id": "season1",
+              "revision": 1,
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          },
+          "requiredViews": [
+            "front",
+            "hand_detail"
+          ],
+          "invariants": [
+            {
+              "criterionId": "right-sleeve",
+              "aspect": "wardrobe",
+              "level": "required",
+              "expected": "右袖完整且无新增指环",
+              "subjectRefs": [
+                {
+                  "kind": "character",
+                  "id": "A",
+                  "revision": 1,
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ],
+              "scriptAnchors": []
+            }
+          ],
+          "mustShow": [
+            "右袖与右手"
+          ],
+          "forbiddenChanges": [
+            "面部与左眉缺口",
+            "新增指环"
+          ],
+          "viewDesigns": [
+            {
+              "view": "front",
+              "description": "夜景办公室正面",
+              "mustShow": [
+                "左眉缺口"
+              ],
+              "candidateRefs": [],
+              "unresolved": []
+            },
+            {
+              "view": "hand_detail",
+              "description": "右手与袖口",
+              "mustShow": [
+                "完整右袖"
+              ],
+              "candidateRefs": [],
+              "unresolved": []
+            }
+          ],
+          "sourceRefs": [],
+          "productionNeeds": [
+            "手部动作镜头需保留袖口"
+          ],
+          "unresolved": [
+            "背面尚未定义"
+          ],
+          "adopted": true
+        }
+      },
+      "expectedValid": false,
+      "reason": "closed schema禁止adopted；该角色没有采用权限。"
+    },
+    {
+      "name": "continuity-shape-valid",
+      "roleId": "continuity",
+      "taskType": "continuity.take_observation",
+      "payload": {
+        "taskType": "continuity.take_observation",
+        "disposition": "report",
+        "payload": {
+          "takeRef": {
+            "kind": "video_asset",
+            "id": "take3",
+            "revision": 1,
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputReceiptRefs": [
+            {
+              "kind": "media_input_receipt",
+              "id": "receipt1",
+              "revision": 1,
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ],
+          "coverage": [
+            {
+              "assetRef": {
+                "kind": "video_asset",
+                "id": "take3",
+                "revision": 1,
+                "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "ranges": [
+                {
+                  "start": 0,
+                  "endExclusive": 125,
+                  "rateNum": 25,
+                  "rateDen": 1
+                }
+              ],
+              "coverageKind": "video_segments",
+              "receiptRefs": [
+                {
+                  "kind": "media_input_receipt",
+                  "id": "receipt1",
+                  "revision": 1,
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ],
+              "limitations": [
+                "夹具不证明真实音视频适配已接入"
+              ]
+            }
+          ],
+          "eventObservations": [
+            {
+              "eventId": "handoff-release",
+              "subjectRefs": [
+                {
+                  "kind": "character",
+                  "id": "A",
+                  "revision": 1,
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                {
+                  "kind": "prop",
+                  "id": "key",
+                  "revision": 1,
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ],
+              "status": "occluded",
+              "claim": "释放动作被遮挡，不能确认离手时刻",
+              "sourceRange": {
+                "start": 40,
+                "endExclusive": 70,
+                "rateNum": 25,
+                "rateDen": 1
+              },
+              "method": "model_visual",
+              "evidenceRefs": [
+                {
+                  "kind": "media_input_receipt",
+                  "id": "receipt1",
+                  "revision": 1,
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ]
+            }
+          ],
+          "stateObservations": [],
+          "unknowns": [
+            "释放时刻未证实"
+          ],
+          "findings": []
+        }
+      },
+      "expectedValid": true,
+      "reason": "仅验证合同形状及静态路由；不证明对象存在、实际视听输入、语义通过或用户采用。"
+    },
+    {
+      "name": "continuity-required-field-null",
+      "roleId": "continuity",
+      "taskType": "continuity.take_observation",
+      "payload": {
+        "taskType": "continuity.take_observation",
+        "disposition": "report",
+        "payload": {
+          "takeRef": null,
+          "inputReceiptRefs": [
+            {
+              "kind": "media_input_receipt",
+              "id": "receipt1",
+              "revision": 1,
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ],
+          "coverage": [
+            {
+              "assetRef": {
+                "kind": "video_asset",
+                "id": "take3",
+                "revision": 1,
+                "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "ranges": [
+                {
+                  "start": 0,
+                  "endExclusive": 125,
+                  "rateNum": 25,
+                  "rateDen": 1
+                }
+              ],
+              "coverageKind": "video_segments",
+              "receiptRefs": [
+                {
+                  "kind": "media_input_receipt",
+                  "id": "receipt1",
+                  "revision": 1,
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ],
+              "limitations": [
+                "夹具不证明真实音视频适配已接入"
+              ]
+            }
+          ],
+          "eventObservations": [
+            {
+              "eventId": "handoff-release",
+              "subjectRefs": [
+                {
+                  "kind": "character",
+                  "id": "A",
+                  "revision": 1,
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                {
+                  "kind": "prop",
+                  "id": "key",
+                  "revision": 1,
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ],
+              "status": "occluded",
+              "claim": "释放动作被遮挡，不能确认离手时刻",
+              "sourceRange": {
+                "start": 40,
+                "endExclusive": 70,
+                "rateNum": 25,
+                "rateDen": 1
+              },
+              "method": "model_visual",
+              "evidenceRefs": [
+                {
+                  "kind": "media_input_receipt",
+                  "id": "receipt1",
+                  "revision": 1,
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ]
+            }
+          ],
+          "stateObservations": [],
+          "unknowns": [
+            "释放时刻未证实"
+          ],
+          "findings": []
+        }
+      },
+      "expectedValid": false,
+      "reason": "必填字段 takeRef 不能为null。"
+    },
+    {
+      "name": "continuity-self-adoption-rejected",
+      "roleId": "continuity",
+      "taskType": "continuity.take_observation",
+      "payload": {
+        "taskType": "continuity.take_observation",
+        "disposition": "report",
+        "payload": {
+          "takeRef": {
+            "kind": "video_asset",
+            "id": "take3",
+            "revision": 1,
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputReceiptRefs": [
+            {
+              "kind": "media_input_receipt",
+              "id": "receipt1",
+              "revision": 1,
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ],
+          "coverage": [
+            {
+              "assetRef": {
+                "kind": "video_asset",
+                "id": "take3",
+                "revision": 1,
+                "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "ranges": [
+                {
+                  "start": 0,
+                  "endExclusive": 125,
+                  "rateNum": 25,
+                  "rateDen": 1
+                }
+              ],
+              "coverageKind": "video_segments",
+              "receiptRefs": [
+                {
+                  "kind": "media_input_receipt",
+                  "id": "receipt1",
+                  "revision": 1,
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ],
+              "limitations": [
+                "夹具不证明真实音视频适配已接入"
+              ]
+            }
+          ],
+          "eventObservations": [
+            {
+              "eventId": "handoff-release",
+              "subjectRefs": [
+                {
+                  "kind": "character",
+                  "id": "A",
+                  "revision": 1,
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                {
+                  "kind": "prop",
+                  "id": "key",
+                  "revision": 1,
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ],
+              "status": "occluded",
+              "claim": "释放动作被遮挡，不能确认离手时刻",
+              "sourceRange": {
+                "start": 40,
+                "endExclusive": 70,
+                "rateNum": 25,
+                "rateDen": 1
+              },
+              "method": "model_visual",
+              "evidenceRefs": [
+                {
+                  "kind": "media_input_receipt",
+                  "id": "receipt1",
+                  "revision": 1,
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ]
+            }
+          ],
+          "stateObservations": [],
+          "unknowns": [
+            "释放时刻未证实"
+          ],
+          "findings": [],
+          "adopted": true
+        }
+      },
+      "expectedValid": false,
+      "reason": "closed schema禁止adopted；该角色没有采用权限。"
+    },
+    {
+      "name": "shot_execution-shape-valid",
+      "roleId": "shot_execution",
+      "taskType": "shot_execution.original_reconcile",
+      "payload": {
+        "taskType": "shot_execution.original_reconcile",
+        "disposition": "report",
+        "payload": {
+          "originalRunRef": {
+            "kind": "run",
+            "id": "run1",
+            "revision": 1,
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "classification": "unknown_without_ticket",
+          "currentStep": 1,
+          "permittedAction": "read_original",
+          "reason": "无确认可恢复票据；仅查原Run"
+        }
+      },
+      "expectedValid": true,
+      "reason": "仅验证合同形状及静态路由；不证明对象存在、实际视听输入、语义通过或用户采用。"
+    },
+    {
+      "name": "shot_execution-required-field-null",
+      "roleId": "shot_execution",
+      "taskType": "shot_execution.original_reconcile",
+      "payload": {
+        "taskType": "shot_execution.original_reconcile",
+        "disposition": "report",
+        "payload": {
+          "originalRunRef": null,
+          "classification": "unknown_without_ticket",
+          "currentStep": 1,
+          "permittedAction": "read_original",
+          "reason": "无确认可恢复票据；仅查原Run"
+        }
+      },
+      "expectedValid": false,
+      "reason": "必填字段 originalRunRef 不能为null。"
+    },
+    {
+      "name": "shot_execution-self-adoption-rejected",
+      "roleId": "shot_execution",
+      "taskType": "shot_execution.original_reconcile",
+      "payload": {
+        "taskType": "shot_execution.original_reconcile",
+        "disposition": "report",
+        "payload": {
+          "originalRunRef": {
+            "kind": "run",
+            "id": "run1",
+            "revision": 1,
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "classification": "unknown_without_ticket",
+          "currentStep": 1,
+          "permittedAction": "read_original",
+          "reason": "无确认可恢复票据；仅查原Run",
+          "adopted": true
+        }
+      },
+      "expectedValid": false,
+      "reason": "closed schema禁止adopted；该角色没有采用权限。"
+    },
+    {
+      "name": "sound-shape-valid",
+      "roleId": "sound",
+      "taskType": "sound.mix_plan",
+      "payload": {
+        "taskType": "sound.mix_plan",
+        "disposition": "proposal",
+        "payload": {
+          "timelineRef": {
+            "kind": "timeline",
+            "id": "T1",
+            "revision": 1,
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "sources": [
+            {
+              "sourceRef": {
+                "kind": "audio_asset",
+                "id": "native1",
+                "revision": 1,
+                "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "kind": "native_mixed",
+              "programRange": {
+                "start": 0,
+                "endExclusive": 125,
+                "rateNum": 25,
+                "rateDen": 1
+              },
+              "sourceRange": {
+                "start": 0,
+                "endExclusive": 125,
+                "rateNum": 25,
+                "rateDen": 1
+              },
+              "bus": "native_mix",
+              "gainLinear": 1,
+              "treatment": "retain"
+            }
+          ],
+          "protectedDialogueRefs": [
+            {
+              "kind": "speech_segment",
+              "id": "line1",
+              "revision": 1,
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ],
+          "conflicts": [],
+          "missingStems": [
+            "原生混音无独立对白stem"
+          ],
+          "unresolved": [
+            "改变对白须另选整轨保留、整轨静音重建或经验证分离"
+          ]
+        }
+      },
+      "expectedValid": true,
+      "reason": "仅验证合同形状及静态路由；不证明对象存在、实际视听输入、语义通过或用户采用。"
+    },
+    {
+      "name": "sound-required-field-null",
+      "roleId": "sound",
+      "taskType": "sound.mix_plan",
+      "payload": {
+        "taskType": "sound.mix_plan",
+        "disposition": "proposal",
+        "payload": {
+          "timelineRef": null,
+          "sources": [
+            {
+              "sourceRef": {
+                "kind": "audio_asset",
+                "id": "native1",
+                "revision": 1,
+                "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "kind": "native_mixed",
+              "programRange": {
+                "start": 0,
+                "endExclusive": 125,
+                "rateNum": 25,
+                "rateDen": 1
+              },
+              "sourceRange": {
+                "start": 0,
+                "endExclusive": 125,
+                "rateNum": 25,
+                "rateDen": 1
+              },
+              "bus": "native_mix",
+              "gainLinear": 1,
+              "treatment": "retain"
+            }
+          ],
+          "protectedDialogueRefs": [
+            {
+              "kind": "speech_segment",
+              "id": "line1",
+              "revision": 1,
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ],
+          "conflicts": [],
+          "missingStems": [
+            "原生混音无独立对白stem"
+          ],
+          "unresolved": [
+            "改变对白须另选整轨保留、整轨静音重建或经验证分离"
+          ]
+        }
+      },
+      "expectedValid": false,
+      "reason": "必填字段 timelineRef 不能为null。"
+    },
+    {
+      "name": "sound-self-adoption-rejected",
+      "roleId": "sound",
+      "taskType": "sound.mix_plan",
+      "payload": {
+        "taskType": "sound.mix_plan",
+        "disposition": "proposal",
+        "payload": {
+          "timelineRef": {
+            "kind": "timeline",
+            "id": "T1",
+            "revision": 1,
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "sources": [
+            {
+              "sourceRef": {
+                "kind": "audio_asset",
+                "id": "native1",
+                "revision": 1,
+                "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "kind": "native_mixed",
+              "programRange": {
+                "start": 0,
+                "endExclusive": 125,
+                "rateNum": 25,
+                "rateDen": 1
+              },
+              "sourceRange": {
+                "start": 0,
+                "endExclusive": 125,
+                "rateNum": 25,
+                "rateDen": 1
+              },
+              "bus": "native_mix",
+              "gainLinear": 1,
+              "treatment": "retain"
+            }
+          ],
+          "protectedDialogueRefs": [
+            {
+              "kind": "speech_segment",
+              "id": "line1",
+              "revision": 1,
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ],
+          "conflicts": [],
+          "missingStems": [
+            "原生混音无独立对白stem"
+          ],
+          "unresolved": [
+            "改变对白须另选整轨保留、整轨静音重建或经验证分离"
+          ],
+          "adopted": true
+        }
+      },
+      "expectedValid": false,
+      "reason": "closed schema禁止adopted；该角色没有采用权限。"
+    },
+    {
+      "name": "edit_delivery-shape-valid",
+      "roleId": "edit_delivery",
+      "taskType": "edit_delivery.cut_patch",
+      "payload": {
+        "taskType": "edit_delivery.cut_patch",
+        "disposition": "proposal",
+        "payload": {
+          "baseTimelineRef": {
+            "kind": "timeline",
+            "id": "T1",
+            "revision": 1,
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "expectedRevision": 1,
+          "targetUsageIds": [
+            "S3-use1"
+          ],
+          "operations": [
+            {
+              "op": "replace_take",
+              "usageId": "S3-use1",
+              "sourceRef": {
+                "kind": "video_asset",
+                "id": "S3-new",
+                "revision": 1,
+                "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          ],
+          "preserveRefs": [
+            {
+              "kind": "audio_asset",
+              "id": "dialogue1",
+              "revision": 1,
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            {
+              "kind": "subtitle",
+              "id": "sub1",
+              "revision": 1,
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ],
+          "protectedFields": [
+            "programRange",
+            "totalDuration",
+            "dialogueBinding"
+          ],
+          "affectedProgramRanges": [
+            {
+              "start": 0,
+              "endExclusive": 125,
+              "rateNum": 25,
+              "rateDen": 1
+            }
+          ],
+          "soundSubtitleImpact": [
+            "复核手势是否被原字幕遮挡"
+          ],
+          "totalDurationBefore": {
+            "start": 0,
+            "endExclusive": 750,
+            "rateNum": 25,
+            "rateDen": 1
+          },
+          "totalDurationAfter": {
+            "start": 0,
+            "endExclusive": 750,
+            "rateNum": 25,
+            "rateDen": 1
+          },
+          "requiredReviewRefs": [
+            {
+              "kind": "change_request",
+              "id": "only-camera-S3",
+              "revision": 1,
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ]
+        }
+      },
+      "expectedValid": true,
+      "reason": "仅验证合同形状及静态路由；不证明对象存在、实际视听输入、语义通过或用户采用。"
+    },
+    {
+      "name": "edit_delivery-required-field-null",
+      "roleId": "edit_delivery",
+      "taskType": "edit_delivery.cut_patch",
+      "payload": {
+        "taskType": "edit_delivery.cut_patch",
+        "disposition": "proposal",
+        "payload": {
+          "baseTimelineRef": null,
+          "expectedRevision": 1,
+          "targetUsageIds": [
+            "S3-use1"
+          ],
+          "operations": [
+            {
+              "op": "replace_take",
+              "usageId": "S3-use1",
+              "sourceRef": {
+                "kind": "video_asset",
+                "id": "S3-new",
+                "revision": 1,
+                "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          ],
+          "preserveRefs": [
+            {
+              "kind": "audio_asset",
+              "id": "dialogue1",
+              "revision": 1,
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            {
+              "kind": "subtitle",
+              "id": "sub1",
+              "revision": 1,
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ],
+          "protectedFields": [
+            "programRange",
+            "totalDuration",
+            "dialogueBinding"
+          ],
+          "affectedProgramRanges": [
+            {
+              "start": 0,
+              "endExclusive": 125,
+              "rateNum": 25,
+              "rateDen": 1
+            }
+          ],
+          "soundSubtitleImpact": [
+            "复核手势是否被原字幕遮挡"
+          ],
+          "totalDurationBefore": {
+            "start": 0,
+            "endExclusive": 750,
+            "rateNum": 25,
+            "rateDen": 1
+          },
+          "totalDurationAfter": {
+            "start": 0,
+            "endExclusive": 750,
+            "rateNum": 25,
+            "rateDen": 1
+          },
+          "requiredReviewRefs": [
+            {
+              "kind": "change_request",
+              "id": "only-camera-S3",
+              "revision": 1,
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ]
+        }
+      },
+      "expectedValid": false,
+      "reason": "必填字段 baseTimelineRef 不能为null。"
+    },
+    {
+      "name": "edit_delivery-self-adoption-rejected",
+      "roleId": "edit_delivery",
+      "taskType": "edit_delivery.cut_patch",
+      "payload": {
+        "taskType": "edit_delivery.cut_patch",
+        "disposition": "proposal",
+        "payload": {
+          "baseTimelineRef": {
+            "kind": "timeline",
+            "id": "T1",
+            "revision": 1,
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "expectedRevision": 1,
+          "targetUsageIds": [
+            "S3-use1"
+          ],
+          "operations": [
+            {
+              "op": "replace_take",
+              "usageId": "S3-use1",
+              "sourceRef": {
+                "kind": "video_asset",
+                "id": "S3-new",
+                "revision": 1,
+                "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          ],
+          "preserveRefs": [
+            {
+              "kind": "audio_asset",
+              "id": "dialogue1",
+              "revision": 1,
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            {
+              "kind": "subtitle",
+              "id": "sub1",
+              "revision": 1,
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ],
+          "protectedFields": [
+            "programRange",
+            "totalDuration",
+            "dialogueBinding"
+          ],
+          "affectedProgramRanges": [
+            {
+              "start": 0,
+              "endExclusive": 125,
+              "rateNum": 25,
+              "rateDen": 1
+            }
+          ],
+          "soundSubtitleImpact": [
+            "复核手势是否被原字幕遮挡"
+          ],
+          "totalDurationBefore": {
+            "start": 0,
+            "endExclusive": 750,
+            "rateNum": 25,
+            "rateDen": 1
+          },
+          "totalDurationAfter": {
+            "start": 0,
+            "endExclusive": 750,
+            "rateNum": 25,
+            "rateDen": 1
+          },
+          "requiredReviewRefs": [
+            {
+              "kind": "change_request",
+              "id": "only-camera-S3",
+              "revision": 1,
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ],
+          "adopted": true
+        }
+      },
+      "expectedValid": false,
+      "reason": "closed schema禁止adopted；该角色没有采用权限。"
+    },
+    {
+      "name": "final_qc-shape-valid",
+      "roleId": "final_qc",
+      "taskType": "final_qc.evidence_review",
+      "payload": {
+        "taskType": "final_qc.evidence_review",
+        "disposition": "report",
+        "payload": {
+          "targetVersionRef": {
+            "kind": "export",
+            "id": "export1",
+            "revision": 1,
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputReceiptRefs": [
+            {
+              "kind": "media_input_receipt",
+              "id": "receipt1",
+              "revision": 1,
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ],
+          "coverage": [
+            {
+              "assetRef": {
+                "kind": "export",
+                "id": "export1",
+                "revision": 1,
+                "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "ranges": [
+                {
+                  "start": 0,
+                  "endExclusive": 125,
+                  "rateNum": 25,
+                  "rateDen": 1
+                }
+              ],
+              "coverageKind": "sampled_frames",
+              "receiptRefs": [
+                {
+                  "kind": "media_input_receipt",
+                  "id": "receipt1",
+                  "revision": 1,
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ],
+              "limitations": [
+                "只有静帧，不能证明完整交接事件"
+              ]
+            }
+          ],
+          "requirementResults": [
+            {
+              "requirementId": "handoff-order",
+              "severity": "blocking",
+              "status": "unknown",
+              "basis": "visual",
+              "evidenceRefs": [
+                {
+                  "kind": "media_input_receipt",
+                  "id": "receipt1",
+                  "revision": 1,
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ],
+              "ranges": [
+                {
+                  "start": 0,
+                  "endExclusive": 125,
+                  "rateNum": 25,
+                  "rateDen": 1
+                }
+              ],
+              "inputReceiptRefs": [
+                {
+                  "kind": "media_input_receipt",
+                  "id": "receipt1",
+                  "revision": 1,
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ],
+              "findingCode": "QC_COVERAGE_INCOMPLETE",
+              "ownerRoleId": "final_qc",
+              "nextTaskType": "final_qc.evidence_review",
+              "recheckCondition": "提供抓握到释放的可观察视频输入"
+            }
+          ],
+          "recommendation": "needs_evidence",
+          "unverifiedRequirements": [
+            "handoff-order"
+          ]
+        }
+      },
+      "expectedValid": true,
+      "reason": "仅验证合同形状及静态路由；不证明对象存在、实际视听输入、语义通过或用户采用。"
+    },
+    {
+      "name": "final_qc-required-field-null",
+      "roleId": "final_qc",
+      "taskType": "final_qc.evidence_review",
+      "payload": {
+        "taskType": "final_qc.evidence_review",
+        "disposition": "report",
+        "payload": {
+          "targetVersionRef": null,
+          "inputReceiptRefs": [
+            {
+              "kind": "media_input_receipt",
+              "id": "receipt1",
+              "revision": 1,
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ],
+          "coverage": [
+            {
+              "assetRef": {
+                "kind": "export",
+                "id": "export1",
+                "revision": 1,
+                "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "ranges": [
+                {
+                  "start": 0,
+                  "endExclusive": 125,
+                  "rateNum": 25,
+                  "rateDen": 1
+                }
+              ],
+              "coverageKind": "sampled_frames",
+              "receiptRefs": [
+                {
+                  "kind": "media_input_receipt",
+                  "id": "receipt1",
+                  "revision": 1,
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ],
+              "limitations": [
+                "只有静帧，不能证明完整交接事件"
+              ]
+            }
+          ],
+          "requirementResults": [
+            {
+              "requirementId": "handoff-order",
+              "severity": "blocking",
+              "status": "unknown",
+              "basis": "visual",
+              "evidenceRefs": [
+                {
+                  "kind": "media_input_receipt",
+                  "id": "receipt1",
+                  "revision": 1,
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ],
+              "ranges": [
+                {
+                  "start": 0,
+                  "endExclusive": 125,
+                  "rateNum": 25,
+                  "rateDen": 1
+                }
+              ],
+              "inputReceiptRefs": [
+                {
+                  "kind": "media_input_receipt",
+                  "id": "receipt1",
+                  "revision": 1,
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ],
+              "findingCode": "QC_COVERAGE_INCOMPLETE",
+              "ownerRoleId": "final_qc",
+              "nextTaskType": "final_qc.evidence_review",
+              "recheckCondition": "提供抓握到释放的可观察视频输入"
+            }
+          ],
+          "recommendation": "needs_evidence",
+          "unverifiedRequirements": [
+            "handoff-order"
+          ]
+        }
+      },
+      "expectedValid": false,
+      "reason": "必填字段 targetVersionRef 不能为null。"
+    },
+    {
+      "name": "final_qc-self-adoption-rejected",
+      "roleId": "final_qc",
+      "taskType": "final_qc.evidence_review",
+      "payload": {
+        "taskType": "final_qc.evidence_review",
+        "disposition": "report",
+        "payload": {
+          "targetVersionRef": {
+            "kind": "export",
+            "id": "export1",
+            "revision": 1,
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputReceiptRefs": [
+            {
+              "kind": "media_input_receipt",
+              "id": "receipt1",
+              "revision": 1,
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ],
+          "coverage": [
+            {
+              "assetRef": {
+                "kind": "export",
+                "id": "export1",
+                "revision": 1,
+                "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "ranges": [
+                {
+                  "start": 0,
+                  "endExclusive": 125,
+                  "rateNum": 25,
+                  "rateDen": 1
+                }
+              ],
+              "coverageKind": "sampled_frames",
+              "receiptRefs": [
+                {
+                  "kind": "media_input_receipt",
+                  "id": "receipt1",
+                  "revision": 1,
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ],
+              "limitations": [
+                "只有静帧，不能证明完整交接事件"
+              ]
+            }
+          ],
+          "requirementResults": [
+            {
+              "requirementId": "handoff-order",
+              "severity": "blocking",
+              "status": "unknown",
+              "basis": "visual",
+              "evidenceRefs": [
+                {
+                  "kind": "media_input_receipt",
+                  "id": "receipt1",
+                  "revision": 1,
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ],
+              "ranges": [
+                {
+                  "start": 0,
+                  "endExclusive": 125,
+                  "rateNum": 25,
+                  "rateDen": 1
+                }
+              ],
+              "inputReceiptRefs": [
+                {
+                  "kind": "media_input_receipt",
+                  "id": "receipt1",
+                  "revision": 1,
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ],
+              "findingCode": "QC_COVERAGE_INCOMPLETE",
+              "ownerRoleId": "final_qc",
+              "nextTaskType": "final_qc.evidence_review",
+              "recheckCondition": "提供抓握到释放的可观察视频输入"
+            }
+          ],
+          "recommendation": "needs_evidence",
+          "unverifiedRequirements": [
+            "handoff-order"
+          ],
+          "adopted": true
+        }
+      },
+      "expectedValid": false,
+      "reason": "closed schema禁止adopted；该角色没有采用权限。"
+    },
+    {
+      "name": "release-shape-valid",
+      "roleId": "release",
+      "taskType": "release.channel_package",
+      "payload": {
+        "taskType": "release.channel_package",
+        "disposition": "proposal",
+        "payload": {
+          "deliveryManifestRef": {
+            "kind": "delivery_manifest",
+            "id": "master1",
+            "revision": 1,
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "channelProfileRef": {
+            "kind": "channel_profile",
+            "id": "channel1",
+            "revision": 1,
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "titleOptions": [
+            "钥匙交还的那一刻"
+          ],
+          "description": "私密待审发行包，引用实际作品清单。",
+          "coverProposalRef": {
+            "kind": "cover_proposal",
+            "id": "cover1",
+            "revision": 1,
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "locale": "zh-CN",
+          "subtitleMode": "sidecar",
+          "provenanceRefs": [
+            {
+              "kind": "rights_record",
+              "id": "rights1",
+              "revision": 1,
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ],
+          "formatFindings": [],
+          "requiredVariantRefs": [
+            {
+              "kind": "variant_request",
+              "id": "vertical1",
+              "revision": 1,
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ],
+          "unresolved": [
+            "竖屏裁切可能丢失双手证据，尚未重审"
+          ],
+          "packageState": "draft"
+        }
+      },
+      "expectedValid": true,
+      "reason": "仅验证合同形状及静态路由；不证明对象存在、实际视听输入、语义通过或用户采用。"
+    },
+    {
+      "name": "release-required-field-null",
+      "roleId": "release",
+      "taskType": "release.channel_package",
+      "payload": {
+        "taskType": "release.channel_package",
+        "disposition": "proposal",
+        "payload": {
+          "deliveryManifestRef": null,
+          "channelProfileRef": {
+            "kind": "channel_profile",
+            "id": "channel1",
+            "revision": 1,
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "titleOptions": [
+            "钥匙交还的那一刻"
+          ],
+          "description": "私密待审发行包，引用实际作品清单。",
+          "coverProposalRef": {
+            "kind": "cover_proposal",
+            "id": "cover1",
+            "revision": 1,
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "locale": "zh-CN",
+          "subtitleMode": "sidecar",
+          "provenanceRefs": [
+            {
+              "kind": "rights_record",
+              "id": "rights1",
+              "revision": 1,
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ],
+          "formatFindings": [],
+          "requiredVariantRefs": [
+            {
+              "kind": "variant_request",
+              "id": "vertical1",
+              "revision": 1,
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ],
+          "unresolved": [
+            "竖屏裁切可能丢失双手证据，尚未重审"
+          ],
+          "packageState": "draft"
+        }
+      },
+      "expectedValid": false,
+      "reason": "必填字段 deliveryManifestRef 不能为null。"
+    },
+    {
+      "name": "release-self-adoption-rejected",
+      "roleId": "release",
+      "taskType": "release.channel_package",
+      "payload": {
+        "taskType": "release.channel_package",
+        "disposition": "proposal",
+        "payload": {
+          "deliveryManifestRef": {
+            "kind": "delivery_manifest",
+            "id": "master1",
+            "revision": 1,
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "channelProfileRef": {
+            "kind": "channel_profile",
+            "id": "channel1",
+            "revision": 1,
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "titleOptions": [
+            "钥匙交还的那一刻"
+          ],
+          "description": "私密待审发行包，引用实际作品清单。",
+          "coverProposalRef": {
+            "kind": "cover_proposal",
+            "id": "cover1",
+            "revision": 1,
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "locale": "zh-CN",
+          "subtitleMode": "sidecar",
+          "provenanceRefs": [
+            {
+              "kind": "rights_record",
+              "id": "rights1",
+              "revision": 1,
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ],
+          "formatFindings": [],
+          "requiredVariantRefs": [
+            {
+              "kind": "variant_request",
+              "id": "vertical1",
+              "revision": 1,
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ],
+          "unresolved": [
+            "竖屏裁切可能丢失双手证据，尚未重审"
+          ],
+          "packageState": "draft",
+          "adopted": true
+        }
+      },
+      "expectedValid": false,
+      "reason": "closed schema禁止adopted；该角色没有采用权限。"
+    }
+  ]
+}

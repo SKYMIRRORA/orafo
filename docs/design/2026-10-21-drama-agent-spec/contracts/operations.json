@@ -1,0 +1,2431 @@
+[
+  {
+    "operationId": "drama.production.snapshot.read",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "inputRefId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+        }
+      },
+      "required": [
+        "inputRefId"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "sourceRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "taskRef": {
+                "$ref": "common.schema.json#/$defs/Ref"
+              },
+              "roleId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+              },
+              "taskType": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+              },
+              "state": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16384
+              },
+              "generation": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "inputDigest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "artifactRefs": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/Ref"
+                },
+                "minItems": 0
+              }
+            },
+            "required": [
+              "taskRef",
+              "roleId",
+              "taskType",
+              "state",
+              "generation",
+              "inputDigest",
+              "artifactRefs"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        },
+        "unresolvedFindingRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "nextCursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16384
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "sourceRef",
+        "tasks",
+        "unresolvedFindingRefs",
+        "complete",
+        "nextCursor"
+      ],
+      "additionalProperties": false
+    },
+    "sideEffect": "read",
+    "idempotency": "callId+inputDigest+argsDigest; equal replay original receipt; mismatch reject",
+    "allowedRoles": [
+      "producer"
+    ]
+  },
+  {
+    "operationId": "drama.production.dependency.read",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "inputRefId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+        }
+      },
+      "required": [
+        "inputRefId"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "sourceRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "nodeRef": {
+                "$ref": "common.schema.json#/$defs/Ref"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "input",
+                  "task",
+                  "artifact",
+                  "adoption",
+                  "timeline_use"
+                ]
+              }
+            },
+            "required": [
+              "nodeRef",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "fromRefId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+              },
+              "toRefId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "hard_input",
+                  "review",
+                  "uses",
+                  "suggested_order"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16384
+              }
+            },
+            "required": [
+              "fromRefId",
+              "toRefId",
+              "kind",
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        },
+        "complete": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "sourceRef",
+        "nodes",
+        "edges",
+        "complete"
+      ],
+      "additionalProperties": false
+    },
+    "sideEffect": "read",
+    "idempotency": "callId+inputDigest+argsDigest; equal replay original receipt; mismatch reject",
+    "allowedRoles": [
+      "producer"
+    ]
+  },
+  {
+    "operationId": "drama.production.limits.read",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "inputRefId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+        }
+      },
+      "required": [
+        "inputRefId"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "sourceRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "limits": {
+          "$ref": "common.schema.json#/$defs/Limits"
+        },
+        "quoteRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0
+        },
+        "accountingUnit": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+        },
+        "settledUnits": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "heldUnits": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "approvedRemainingUnits": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "costAsOf": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "sourceRef",
+        "limits",
+        "quoteRefs",
+        "accountingUnit",
+        "settledUnits",
+        "heldUnits",
+        "approvedRemainingUnits",
+        "costAsOf"
+      ],
+      "additionalProperties": false
+    },
+    "sideEffect": "read",
+    "idempotency": "callId+inputDigest+argsDigest; equal replay original receipt; mismatch reject",
+    "allowedRoles": [
+      "producer"
+    ]
+  },
+  {
+    "operationId": "drama.handoff.offers.read",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "inputRefId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+        }
+      },
+      "required": [
+        "inputRefId"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "sourceRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "offers": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Handoff"
+          },
+          "minItems": 0
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "nextCursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16384
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "sourceRef",
+        "offers",
+        "complete",
+        "nextCursor"
+      ],
+      "additionalProperties": false
+    },
+    "sideEffect": "read",
+    "idempotency": "callId+inputDigest+argsDigest; equal replay original receipt; mismatch reject",
+    "allowedRoles": [
+      "producer"
+    ]
+  },
+  {
+    "operationId": "drama.receipts.inspect",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "inputRefId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+        }
+      },
+      "required": [
+        "inputRefId"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "sourceRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "receipts": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/ToolReceipt"
+          },
+          "minItems": 0
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "nextCursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16384
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "sourceRef",
+        "receipts",
+        "complete",
+        "nextCursor"
+      ],
+      "additionalProperties": false
+    },
+    "sideEffect": "read",
+    "idempotency": "callId+inputDigest+argsDigest; equal replay original receipt; mismatch reject",
+    "allowedRoles": [
+      "producer"
+    ]
+  },
+  {
+    "operationId": "drama.production.plan.propose",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "expectedInputDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "payload": {
+          "$ref": "roles.schema.json#/$defs/ProducerProposal"
+        },
+        "replacesProposalId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "expectedInputDigest",
+        "payload",
+        "replacesProposalId"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "proposalRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "contractStatus": {
+          "type": "string",
+          "enum": [
+            "valid_shape_pending_semantics"
+          ]
+        },
+        "requiredValidatorIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "proposalRef",
+        "contractStatus",
+        "requiredValidatorIds"
+      ],
+      "additionalProperties": false
+    },
+    "sideEffect": "proposal",
+    "idempotency": "callId+inputDigest+argsDigest; equal replay original receipt; mismatch reject",
+    "allowedRoles": [
+      "producer"
+    ]
+  },
+  {
+    "operationId": "drama.production.blockers.propose",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "expectedInputDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "payload": {
+          "$ref": "roles.schema.json#/$defs/ProducerProposal"
+        },
+        "replacesProposalId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "expectedInputDigest",
+        "payload",
+        "replacesProposalId"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "proposalRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "contractStatus": {
+          "type": "string",
+          "enum": [
+            "valid_shape_pending_semantics"
+          ]
+        },
+        "requiredValidatorIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "proposalRef",
+        "contractStatus",
+        "requiredValidatorIds"
+      ],
+      "additionalProperties": false
+    },
+    "sideEffect": "proposal",
+    "idempotency": "callId+inputDigest+argsDigest; equal replay original receipt; mismatch reject",
+    "allowedRoles": [
+      "producer"
+    ]
+  },
+  {
+    "operationId": "drama.production.rework.propose",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "expectedInputDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "payload": {
+          "$ref": "roles.schema.json#/$defs/ProducerProposal"
+        },
+        "replacesProposalId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "expectedInputDigest",
+        "payload",
+        "replacesProposalId"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "proposalRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "contractStatus": {
+          "type": "string",
+          "enum": [
+            "valid_shape_pending_semantics"
+          ]
+        },
+        "requiredValidatorIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "proposalRef",
+        "contractStatus",
+        "requiredValidatorIds"
+      ],
+      "additionalProperties": false
+    },
+    "sideEffect": "proposal",
+    "idempotency": "callId+inputDigest+argsDigest; equal replay original receipt; mismatch reject",
+    "allowedRoles": [
+      "producer"
+    ]
+  },
+  {
+    "operationId": "drama.script.revision.read",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "inputRefId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+          "maxLength": 96
+        },
+        "blockIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+            "maxLength": 96
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "maxBlocks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "inputRefId"
+      ]
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/CreativeBlockRead"
+    },
+    "sideEffect": "read",
+    "idempotency": "同一固定输入ref与cursor返回相同分页内容和原读取回执；不修改采用状态。",
+    "allowedRoles": [
+      "topic_planner",
+      "head_writer",
+      "episode_writer",
+      "script_reviewer",
+      "director"
+    ]
+  },
+  {
+    "operationId": "drama.source.excerpt.read",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "inputRefId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+          "maxLength": 96
+        },
+        "scopeId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+          "maxLength": 96
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "maxScalars": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4000
+        }
+      },
+      "required": [
+        "inputRefId",
+        "scopeId"
+      ]
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/CreativeExcerpt"
+    },
+    "sideEffect": "read",
+    "idempotency": "同一固定输入ref与cursor返回相同分页内容和原读取回执；不修改采用状态。",
+    "allowedRoles": [
+      "topic_planner",
+      "source_analyst",
+      "head_writer",
+      "episode_writer",
+      "script_reviewer"
+    ]
+  },
+  {
+    "operationId": "drama.source.coverage.read",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "inputRefId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+          "maxLength": 96
+        },
+        "scopeId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+          "maxLength": 96
+        }
+      },
+      "required": [
+        "inputRefId",
+        "scopeId"
+      ]
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/CreativeSourceCoverageResult"
+    },
+    "sideEffect": "read",
+    "idempotency": "同一固定输入ref与cursor返回相同分页内容和原读取回执；不修改采用状态。",
+    "allowedRoles": [
+      "source_analyst",
+      "head_writer"
+    ]
+  },
+  {
+    "operationId": "drama.source.citation.verify",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "excerptReceiptId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+          "maxLength": 96
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "startScalar": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "endScalarExclusive": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "excerptReceiptId",
+        "quote"
+      ]
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/CreativeCitationResult"
+    },
+    "sideEffect": "local_check",
+    "idempotency": "同一proposal固定输入返回同一局部检查结果，不修改权威数据。",
+    "allowedRoles": [
+      "source_analyst"
+    ]
+  },
+  {
+    "operationId": "drama.story.state.read",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "inputRefId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+          "maxLength": 96
+        },
+        "storyTimeRefId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+          "maxLength": 96
+        },
+        "subjectIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+            "maxLength": 96
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "factTypes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "world_fact",
+              "event",
+              "relationship",
+              "belief",
+              "knowledge",
+              "setting"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "inputRefId",
+        "storyTimeRefId",
+        "subjectIds"
+      ]
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/CreativeStateResult"
+    },
+    "sideEffect": "read",
+    "idempotency": "同一固定输入ref与cursor返回相同分页内容和原读取回执；不修改采用状态。",
+    "allowedRoles": [
+      "source_analyst",
+      "head_writer",
+      "episode_writer",
+      "script_reviewer",
+      "director"
+    ]
+  },
+  {
+    "operationId": "drama.capabilities.read",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "inputRefId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+          "maxLength": 96
+        },
+        "requiredFeatureIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+            "maxLength": 96
+          },
+          "minItems": 1,
+          "maxItems": 50
+        }
+      },
+      "required": [
+        "inputRefId",
+        "requiredFeatureIds"
+      ]
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/CreativeCapabilities"
+    },
+    "sideEffect": "read",
+    "idempotency": "同一固定输入ref与cursor返回相同分页内容和原读取回执；不修改采用状态。",
+    "allowedRoles": [
+      "director"
+    ]
+  },
+  {
+    "operationId": "drama.research.public.search",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "publicSourceCatalogRefId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+          "maxLength": 96
+        },
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "maxResults": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        }
+      },
+      "required": [
+        "publicSourceCatalogRefId",
+        "query"
+      ]
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/CreativePublicSearchResult"
+    },
+    "sideEffect": "read",
+    "idempotency": "同一固定输入ref与cursor返回相同分页内容和原读取回执；不修改采用状态。",
+    "allowedRoles": [
+      "topic_planner"
+    ]
+  },
+  {
+    "operationId": "drama.research.public.read",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "publicSnapshotRefId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+          "maxLength": 96
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "maxScalars": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4000
+        }
+      },
+      "required": [
+        "publicSnapshotRefId"
+      ]
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/CreativePublicReadResult"
+    },
+    "sideEffect": "read",
+    "idempotency": "同一固定输入ref与cursor返回相同分页内容和原读取回执；不修改采用状态。",
+    "allowedRoles": [
+      "topic_planner"
+    ]
+  },
+  {
+    "operationId": "drama.impact.preview",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "inputRefId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+          "maxLength": 96
+        },
+        "proposalId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+          "maxLength": 96
+        }
+      },
+      "required": [
+        "inputRefId",
+        "proposalId"
+      ]
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/CreativeImpactResult"
+    },
+    "sideEffect": "local_check",
+    "idempotency": "同一proposal固定输入返回同一局部检查结果，不修改权威数据。",
+    "allowedRoles": [
+      "head_writer",
+      "episode_writer",
+      "director"
+    ]
+  },
+  {
+    "operationId": "drama.topic.propose",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedInputDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "payload": {
+          "$ref": "roles.schema.json#/$defs/TopicProposal"
+        },
+        "replacesProposalId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+          "maxLength": 96
+        }
+      },
+      "required": [
+        "expectedInputDigest",
+        "payload"
+      ]
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/CreativeProposalResult"
+    },
+    "sideEffect": "proposal",
+    "idempotency": "绑定既有Production task身份、callId、输入digest和参数digest；同键同参回原proposal，同键异参拒绝，不因超时再建身份。",
+    "allowedRoles": [
+      "topic_planner"
+    ]
+  },
+  {
+    "operationId": "drama.source.analysis.propose",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedInputDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "payload": {
+          "$ref": "roles.schema.json#/$defs/SourceAnalysisProposal"
+        },
+        "replacesProposalId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+          "maxLength": 96
+        }
+      },
+      "required": [
+        "expectedInputDigest",
+        "payload"
+      ]
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/CreativeProposalResult"
+    },
+    "sideEffect": "proposal",
+    "idempotency": "绑定既有Production task身份、callId、输入digest和参数digest；同键同参回原proposal，同键异参拒绝，不因超时再建身份。",
+    "allowedRoles": [
+      "source_analyst"
+    ]
+  },
+  {
+    "operationId": "drama.story.outline.propose",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedInputDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "payload": {
+          "$ref": "roles.schema.json#/$defs/StoryOutlineProposal"
+        },
+        "replacesProposalId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+          "maxLength": 96
+        }
+      },
+      "required": [
+        "expectedInputDigest",
+        "payload"
+      ]
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/CreativeProposalResult"
+    },
+    "sideEffect": "proposal",
+    "idempotency": "绑定既有Production task身份、callId、输入digest和参数digest；同键同参回原proposal，同键异参拒绝，不因超时再建身份。",
+    "allowedRoles": [
+      "head_writer"
+    ]
+  },
+  {
+    "operationId": "drama.script.draft.propose",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedInputDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "payload": {
+          "allOf": [
+            {
+              "$ref": "roles.schema.json#/$defs/EpisodeScriptProposal"
+            },
+            {
+              "properties": {
+                "mode": {
+                  "const": "create"
+                }
+              }
+            }
+          ]
+        },
+        "replacesProposalId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+          "maxLength": 96
+        }
+      },
+      "required": [
+        "expectedInputDigest",
+        "payload"
+      ]
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/CreativeProposalResult"
+    },
+    "sideEffect": "proposal",
+    "idempotency": "绑定既有Production task身份、callId、输入digest和参数digest；同键同参回原proposal，同键异参拒绝，不因超时再建身份。",
+    "allowedRoles": [
+      "episode_writer"
+    ]
+  },
+  {
+    "operationId": "drama.script.patch.propose",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedInputDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "payload": {
+          "allOf": [
+            {
+              "$ref": "roles.schema.json#/$defs/EpisodeScriptProposal"
+            },
+            {
+              "properties": {
+                "mode": {
+                  "const": "patch"
+                }
+              }
+            }
+          ]
+        },
+        "replacesProposalId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+          "maxLength": 96
+        }
+      },
+      "required": [
+        "expectedInputDigest",
+        "payload"
+      ]
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/CreativeProposalResult"
+    },
+    "sideEffect": "proposal",
+    "idempotency": "绑定既有Production task身份、callId、输入digest和参数digest；同键同参回原proposal，同键异参拒绝，不因超时再建身份。",
+    "allowedRoles": [
+      "episode_writer"
+    ]
+  },
+  {
+    "operationId": "drama.review.findings.submit",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedInputDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "payload": {
+          "$ref": "roles.schema.json#/$defs/ScriptReview"
+        },
+        "replacesProposalId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+          "maxLength": 96
+        }
+      },
+      "required": [
+        "expectedInputDigest",
+        "payload"
+      ]
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/CreativeProposalResult"
+    },
+    "sideEffect": "proposal",
+    "idempotency": "绑定既有Production task身份、callId、输入digest和参数digest；同键同参回原proposal，同键异参拒绝，不因超时再建身份。",
+    "allowedRoles": [
+      "script_reviewer"
+    ]
+  },
+  {
+    "operationId": "drama.scene.design.propose",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedInputDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "payload": {
+          "$ref": "roles.schema.json#/$defs/SceneDesign"
+        },
+        "replacesProposalId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+          "maxLength": 96
+        }
+      },
+      "required": [
+        "expectedInputDigest",
+        "payload"
+      ]
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/CreativeProposalResult"
+    },
+    "sideEffect": "proposal",
+    "idempotency": "绑定既有Production task身份、callId、输入digest和参数digest；同键同参回原proposal，同键异参拒绝，不因超时再建身份。",
+    "allowedRoles": [
+      "director"
+    ]
+  },
+  {
+    "operationId": "drama.scene.coverage.propose",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedInputDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "payload": {
+          "$ref": "roles.schema.json#/$defs/CoveragePlan"
+        },
+        "replacesProposalId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+          "maxLength": 96
+        }
+      },
+      "required": [
+        "expectedInputDigest",
+        "payload"
+      ]
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/CreativeProposalResult"
+    },
+    "sideEffect": "proposal",
+    "idempotency": "绑定既有Production task身份、callId、输入digest和参数digest；同键同参回原proposal，同键异参拒绝，不因超时再建身份。",
+    "allowedRoles": [
+      "director"
+    ]
+  },
+  {
+    "operationId": "drama.shots.plan.propose",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedInputDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "payload": {
+          "$ref": "roles.schema.json#/$defs/ShotPlanProposal"
+        },
+        "replacesProposalId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+          "maxLength": 96
+        }
+      },
+      "required": [
+        "expectedInputDigest",
+        "payload"
+      ]
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/CreativeProposalResult"
+    },
+    "sideEffect": "proposal",
+    "idempotency": "绑定既有Production task身份、callId、输入digest和参数digest；同键同参回原proposal，同键异参拒绝，不因超时再建身份。",
+    "allowedRoles": [
+      "director"
+    ]
+  },
+  {
+    "operationId": "drama.art.propose_design",
+    "inputSchema": {
+      "$ref": "roles.schema.json#/$defs/ArtDesign"
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/MediaProposalSaved"
+    },
+    "sideEffect": "proposal",
+    "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+    "allowedRoles": [
+      "art"
+    ]
+  },
+  {
+    "operationId": "drama.art.submit_comparison",
+    "inputSchema": {
+      "$ref": "roles.schema.json#/$defs/ArtComparison"
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/MediaProposalSaved"
+    },
+    "sideEffect": "proposal",
+    "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+    "allowedRoles": [
+      "art"
+    ]
+  },
+  {
+    "operationId": "drama.art.propose_repair",
+    "inputSchema": {
+      "$ref": "roles.schema.json#/$defs/ArtRepair"
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/MediaProposalSaved"
+    },
+    "sideEffect": "proposal",
+    "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+    "allowedRoles": [
+      "art"
+    ]
+  },
+  {
+    "operationId": "drama.media.prepare_input",
+    "inputSchema": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "assetRef": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            },
+            "mediaKind": {
+              "const": "image"
+            },
+            "purpose": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          },
+          "required": [
+            "assetRef",
+            "mediaKind",
+            "purpose"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "assetRef": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            },
+            "mediaKind": {
+              "type": "string",
+              "enum": [
+                "audio",
+                "video"
+              ]
+            },
+            "range": {
+              "$ref": "common.schema.json#/$defs/TimeRange"
+            },
+            "purpose": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          },
+          "required": [
+            "assetRef",
+            "mediaKind",
+            "range",
+            "purpose"
+          ]
+        }
+      ]
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/MediaInputPreparation"
+    },
+    "sideEffect": "media_input",
+    "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+    "allowedRoles": [
+      "art",
+      "continuity",
+      "sound",
+      "edit_delivery",
+      "final_qc"
+    ]
+  },
+  {
+    "operationId": "drama.continuity.validate_plan",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scenePlanRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "shotContractRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "storyStateRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "scenePlanRef",
+        "shotContractRefs",
+        "storyStateRefs"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "structuralIssues": {
+          "type": "array",
+          "items": {
+            "$ref": "roles.schema.json#/$defs/MediaIssue"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "unresolvedDependencies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "structuralIssues",
+        "unresolvedDependencies"
+      ]
+    },
+    "sideEffect": "local_check",
+    "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+    "allowedRoles": [
+      "continuity"
+    ]
+  },
+  {
+    "operationId": "drama.continuity.submit_observations",
+    "inputSchema": {
+      "$ref": "roles.schema.json#/$defs/ContinuityObservation"
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/MediaProposalSaved"
+    },
+    "sideEffect": "proposal",
+    "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+    "allowedRoles": [
+      "continuity"
+    ]
+  },
+  {
+    "operationId": "drama.continuity.submit_join_review",
+    "inputSchema": {
+      "$ref": "roles.schema.json#/$defs/ContinuityJoin"
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/MediaProposalSaved"
+    },
+    "sideEffect": "proposal",
+    "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+    "allowedRoles": [
+      "continuity"
+    ]
+  },
+  {
+    "operationId": "drama.continuity.trace_change",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "baselineRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "proposedRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "changedFields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "dependencyBasis": {
+          "type": "string",
+          "enum": [
+            "planned",
+            "accepted_observation"
+          ]
+        }
+      },
+      "required": [
+        "baselineRefs",
+        "proposedRefs",
+        "changedFields",
+        "dependencyBasis"
+      ]
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/ContinuityImpact"
+    },
+    "sideEffect": "read",
+    "idempotency": "Read the authorized original/specified revision; no dispatch or identity creation.",
+    "allowedRoles": [
+      "continuity",
+      "producer"
+    ]
+  },
+  {
+    "operationId": "drama.shot.prepare_request",
+    "inputSchema": {
+      "$ref": "roles.schema.json#/$defs/ShotRequest"
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "requestProposalRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "requestDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "unsupportedControls": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "quoteRequirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "requestProposalRef",
+        "requestDigest",
+        "unsupportedControls",
+        "quoteRequirements"
+      ]
+    },
+    "sideEffect": "proposal",
+    "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+    "allowedRoles": [
+      "shot_execution"
+    ]
+  },
+  {
+    "operationId": "drama.generation.quote",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "requestProposalRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "requestDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "requestProposalRef",
+        "requestDigest"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "quoteRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "quoteToken": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "exactLines": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "validity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "quoteRef",
+        "quoteToken",
+        "exactLines",
+        "validity"
+      ]
+    },
+    "sideEffect": "proposal",
+    "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+    "allowedRoles": [
+      "shot_execution",
+      "sound"
+    ]
+  },
+  {
+    "operationId": "drama.shot.submit_candidate_return",
+    "inputSchema": {
+      "$ref": "roles.schema.json#/$defs/ShotCandidateReturn"
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/MediaProposalSaved"
+    },
+    "sideEffect": "proposal",
+    "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+    "allowedRoles": [
+      "shot_execution"
+    ]
+  },
+  {
+    "operationId": "drama.job.classify_original",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "originalRunRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        }
+      },
+      "required": [
+        "originalRunRef"
+      ]
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/OriginalClassification"
+    },
+    "sideEffect": "read",
+    "idempotency": "Read the authorized original/specified revision; no dispatch or identity creation.",
+    "allowedRoles": [
+      "shot_execution",
+      "producer"
+    ]
+  },
+  {
+    "operationId": "drama.sound.propose_dialogue_plan",
+    "inputSchema": {
+      "$ref": "roles.schema.json#/$defs/SoundDialoguePlan"
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/MediaProposalSaved"
+    },
+    "sideEffect": "proposal",
+    "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+    "allowedRoles": [
+      "sound"
+    ]
+  },
+  {
+    "operationId": "drama.audio.measure",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "assetRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "range": {
+          "$ref": "common.schema.json#/$defs/TimeRange"
+        },
+        "deliveryProfileRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        }
+      },
+      "required": [
+        "assetRef",
+        "range",
+        "deliveryProfileRef"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sampleRate": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "channels": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sampleFrameCount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "duration": {
+          "$ref": "common.schema.json#/$defs/TimeRange"
+        },
+        "levels": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "silenceRanges": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/TimeRange"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "clippingRanges": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/TimeRange"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "coverage": {
+          "$ref": "roles.schema.json#/$defs/MediaEvidenceCoverage"
+        }
+      },
+      "required": [
+        "sampleRate",
+        "channels",
+        "sampleFrameCount",
+        "duration",
+        "levels",
+        "silenceRanges",
+        "clippingRanges",
+        "coverage"
+      ]
+    },
+    "sideEffect": "local_check",
+    "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+    "allowedRoles": [
+      "sound",
+      "edit_delivery",
+      "final_qc"
+    ]
+  },
+  {
+    "operationId": "drama.audio.propose_analysis",
+    "inputSchema": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "assetRef": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            },
+            "range": {
+              "$ref": "common.schema.json#/$defs/TimeRange"
+            },
+            "analysisKind": {
+              "const": "transcribe"
+            },
+            "inspectionApprovalRequestRef": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            }
+          },
+          "required": [
+            "assetRef",
+            "range",
+            "analysisKind",
+            "inspectionApprovalRequestRef"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "assetRef": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            },
+            "range": {
+              "$ref": "common.schema.json#/$defs/TimeRange"
+            },
+            "analysisKind": {
+              "const": "align"
+            },
+            "transcriptRef": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            },
+            "inspectionApprovalRequestRef": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            }
+          },
+          "required": [
+            "assetRef",
+            "range",
+            "analysisKind",
+            "transcriptRef",
+            "inspectionApprovalRequestRef"
+          ]
+        }
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "analysisRequestRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "missingCapabilities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "requiredQuote": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "analysisRequestRef",
+        "missingCapabilities",
+        "requiredQuote"
+      ]
+    },
+    "sideEffect": "proposal",
+    "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+    "allowedRoles": [
+      "sound"
+    ]
+  },
+  {
+    "operationId": "drama.audio.read_analysis",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "analysisReceiptRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        }
+      },
+      "required": [
+        "analysisReceiptRef"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "transcribe",
+            "align"
+          ]
+        },
+        "resultRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "coverage": {
+          "$ref": "roles.schema.json#/$defs/MediaEvidenceCoverage"
+        },
+        "speakerSupport": {
+          "type": "string",
+          "enum": [
+            "supported",
+            "unsupported",
+            "unknown"
+          ]
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "kind",
+        "resultRef",
+        "coverage",
+        "speakerSupport",
+        "limitations"
+      ]
+    },
+    "sideEffect": "read",
+    "idempotency": "Read the authorized original/specified revision; no dispatch or identity creation.",
+    "allowedRoles": [
+      "sound",
+      "edit_delivery",
+      "final_qc"
+    ]
+  },
+  {
+    "operationId": "drama.sound.submit_audio_review",
+    "inputSchema": {
+      "$ref": "roles.schema.json#/$defs/SoundAudioReview"
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/MediaProposalSaved"
+    },
+    "sideEffect": "proposal",
+    "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+    "allowedRoles": [
+      "sound"
+    ]
+  },
+  {
+    "operationId": "drama.sound.propose_mix",
+    "inputSchema": {
+      "$ref": "roles.schema.json#/$defs/SoundMixPlan"
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/MediaProposalSaved"
+    },
+    "sideEffect": "proposal",
+    "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+    "allowedRoles": [
+      "sound"
+    ]
+  },
+  {
+    "operationId": "drama.edit.prepare_previz",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "beatRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "sourceMappings": {
+          "type": "array",
+          "items": {
+            "$ref": "roles.schema.json#/$defs/MediaSourceMapping"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "scratchAudioRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "beatRef",
+        "sourceMappings",
+        "scratchAudioRefs"
+      ]
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/EditPreviz"
+    },
+    "sideEffect": "local_check",
+    "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+    "allowedRoles": [
+      "edit_delivery"
+    ]
+  },
+  {
+    "operationId": "drama.timeline.propose_patch",
+    "inputSchema": {
+      "$ref": "roles.schema.json#/$defs/EditCutPatch"
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/MediaProposalSaved"
+    },
+    "sideEffect": "proposal",
+    "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+    "allowedRoles": [
+      "edit_delivery"
+    ]
+  },
+  {
+    "operationId": "drama.render.prepare",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timelineRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "inputVersionRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "outputProfileRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "subtitleMode": {
+          "type": "string",
+          "enum": [
+            "sidecar",
+            "burned",
+            "embedded",
+            "none"
+          ]
+        }
+      },
+      "required": [
+        "timelineRef",
+        "inputVersionRefs",
+        "outputProfileRef",
+        "subtitleMode"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "renderPlanRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "planDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "profileDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "sourceManifestRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "renderPlanRef",
+        "planDigest",
+        "profileDigest",
+        "sourceManifestRef",
+        "blockers"
+      ]
+    },
+    "sideEffect": "local_check",
+    "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+    "allowedRoles": [
+      "edit_delivery"
+    ]
+  },
+  {
+    "operationId": "drama.delivery.inspect",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "exportRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "deliveryProfileRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "baselineExportRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        }
+      },
+      "required": [
+        "exportRef",
+        "deliveryProfileRef"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fileCheckRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "decodeCheckRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "sourceComparisonRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "coverage": {
+          "type": "array",
+          "items": {
+            "$ref": "roles.schema.json#/$defs/MediaEvidenceCoverage"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "manifestRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        }
+      },
+      "required": [
+        "fileCheckRefs",
+        "decodeCheckRefs",
+        "sourceComparisonRefs",
+        "coverage",
+        "manifestRef"
+      ]
+    },
+    "sideEffect": "local_check",
+    "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+    "allowedRoles": [
+      "edit_delivery",
+      "final_qc"
+    ]
+  },
+  {
+    "operationId": "drama.qc.prepare_evidence",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "exportRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "requirementIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "inspectionPlanRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "approvedInspectionRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        }
+      },
+      "required": [
+        "exportRef",
+        "requirementIds",
+        "inspectionPlanRef",
+        "approvedInspectionRef"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "inputPreparationRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "requiredCoverage": {
+          "type": "array",
+          "items": {
+            "$ref": "roles.schema.json#/$defs/MediaEvidenceCoverage"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "unsupportedInputs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "inputPreparationRefs",
+        "requiredCoverage",
+        "unsupportedInputs"
+      ]
+    },
+    "sideEffect": "media_input",
+    "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+    "allowedRoles": [
+      "final_qc"
+    ]
+  },
+  {
+    "operationId": "drama.qc.submit_findings",
+    "inputSchema": {
+      "$ref": "roles.schema.json#/$defs/FinalQCReport"
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/MediaProposalSaved"
+    },
+    "sideEffect": "proposal",
+    "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+    "allowedRoles": [
+      "final_qc"
+    ]
+  },
+  {
+    "operationId": "drama.qc.compare_regression",
+    "inputSchema": {
+      "$ref": "roles.schema.json#/$defs/FinalQCRegression"
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/MediaProposalSaved"
+    },
+    "sideEffect": "proposal",
+    "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+    "allowedRoles": [
+      "final_qc"
+    ]
+  },
+  {
+    "operationId": "drama.channel_profile.read",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profileRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        }
+      },
+      "required": [
+        "profileRef"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "sourceRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "checkedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "validity": {
+          "type": "string",
+          "enum": [
+            "current",
+            "stale",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "requirements",
+        "sourceRefs",
+        "checkedAt",
+        "validity"
+      ]
+    },
+    "sideEffect": "read",
+    "idempotency": "Read the authorized original/specified revision; no dispatch or identity creation.",
+    "allowedRoles": [
+      "release"
+    ]
+  },
+  {
+    "operationId": "drama.release.prepare_package",
+    "inputSchema": {
+      "$ref": "roles.schema.json#/$defs/ReleasePackage"
+    },
+    "outputSchema": {
+      "$ref": "roles.schema.json#/$defs/MediaProposalSaved"
+    },
+    "sideEffect": "proposal",
+    "idempotency": "taskId + generation + callId + canonicalInputDigest; same tuple returns original result, changed digest rejects IDEMPOTENCY_CONFLICT.",
+    "allowedRoles": [
+      "release"
+    ]
+  },
+  {
+    "operationId": "drama.sound.prepare_voice_request",
+    "inputSchema": {
+      "$ref": "roles.schema.json#/$defs/VoiceRequest"
+    },
+    "outputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "requestProposalRef": {
+          "$ref": "common.schema.json#/$defs/Ref"
+        },
+        "requestDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "missingInputs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "quoteRequirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "requestProposalRef",
+        "requestDigest",
+        "missingInputs",
+        "quoteRequirements"
+      ]
+    },
+    "sideEffect": "proposal",
+    "idempotency": "taskId + generation + callId + canonicalInputDigest; matching replay returns original result; changed digest rejects IDEMPOTENCY_CONFLICT.",
+    "allowedRoles": [
+      "sound"
+    ]
+  }
+]

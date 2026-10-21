@@ -2,6 +2,277 @@
   "schemaVersion": 1,
   "items": [
     {
+      "id": "D-DRTEAM-022",
+      "parentName": "短剧智能体分工建议 R-1021-07",
+      "progress": "只定规则",
+      "basis": "R-1021-07同目标细化为逐岗可开发规格；本项只定义合同，未接业务、模型或制作运行",
+      "title": "按专业任务绑定岗位和执行器",
+      "intent": "开发者能从单岗卡和目录确定本次判断责任、具体任务、执行方法与允许工具。",
+      "inputs": [
+        "十四岗规格、taskType目录和roleRevision",
+        "本任务目标、允许对象与质量策略"
+      ],
+      "outputs": [
+        "受限专业任务定义、执行器映射及输出/验证器绑定"
+      ],
+      "preconditions": [
+        "role、taskType、recipe和operation分别登记，不把岗位名称当权限"
+      ],
+      "acceptance": [
+        "每个任务具有专业步骤、必需/可选/禁止材料、结果合同和错因返工；目录引用能解析"
+      ],
+      "boundary": "十四岗是职责设计，不代表每次运行十四模型或已接角色入口；旧三角色不扩权。",
+      "relations": [
+        {
+          "targetId": "D-DRTEAM-023",
+          "type": "sequence",
+          "reason": "先固定专业任务和执行责任，再校验它的具体工具I/O，是设计顺序。"
+        },
+        {
+          "targetId": "D-DRTEAM-024",
+          "type": "sequence",
+          "reason": "任务责任和专业判断决定必需上下文，属于规格推导顺序。"
+        }
+      ],
+      "source": {
+        "path": "docs/design/2026-10-21-drama-agent-spec/00-开发总则.md",
+        "line": 7,
+        "anchor": "责任岗说明谁负责判断，taskType 说明这次要解决什么，recipe 说明由哪个执行器处理，operationId 说明模型可用哪项受限工具。四者分别登记。任务目录绑定输出类型和验证器，不能靠模型在回复里自称导演或质检而改变权限。"
+      }
+    },
+    {
+      "id": "D-DRTEAM-023",
+      "parentName": "短剧智能体分工建议 R-1021-07",
+      "progress": "只定规则",
+      "basis": "R-1021-07同目标细化为逐岗可开发规格；本项只定义合同，未接业务、模型或制作运行",
+      "title": "校验具体操作输入输出与原回执",
+      "intent": "让每个工具调用能按精确schema、版本、白名单和幂等身份执行与追查。",
+      "inputs": [
+        "operationId/revision、inputDigest和callId",
+        "对应input/result/error schema与任务allowlist"
+      ],
+      "outputs": [
+        "结构化ToolReceipt、读取覆盖、真实收费Run引用或稳定错误"
+      ],
+      "preconditions": [
+        "作用域由服务端取原TaskBinding，不信模型自由填写的工程或actor"
+      ],
+      "acceptance": [
+        "副作用前保存调用；同callId同参回原回执、异参拒绝；UI标签不代替原始审计"
+      ],
+      "boundary": "现有resultContract说明字符串和Canvas进度投影不等于新强类型工具合同；写入与外部生成须专门实现。",
+      "relations": [
+        {
+          "targetId": "D-DRTEAM-028",
+          "type": "sequence",
+          "reason": "工具协议明确后接到原Production/Runtime身份，避免独立执行与重复计费。"
+        }
+      ],
+      "source": {
+        "path": "docs/design/2026-10-21-drama-agent-spec/01-共享协议.md",
+        "line": 35,
+        "anchor": "模型调用只含 operationId、operationRevision、inputDigest、callId 与对应 inputSchema 的 arguments。工具目录按 role、taskType、generation 下发具体操作，不能下发 T 组或前缀通配符。操作的服务端执行器另接 TaskBinding 与 Scope，不相信 arguments 中自由填写的项目身份。"
+      }
+    },
+    {
+      "id": "D-DRTEAM-024",
+      "parentName": "短剧智能体分工建议 R-1021-07",
+      "progress": "只定规则",
+      "basis": "R-1021-07同目标细化为逐岗可开发规格；本项只定义合同，未接业务、模型或制作运行",
+      "title": "冻结逐岗上下文并核实际覆盖",
+      "intent": "保证专业判断针对正确的正文、采用资产、时态和邻域，不用摘要代替实际读取。",
+      "inputs": [
+        "原计划/任务身份及本岗上下文合同",
+        "固定Ref、revision/digest、范围、信任级别和上下文限额"
+      ],
+      "outputs": [
+        "不可变ContextManifest、整组inputDigest和逐请求readCoverage"
+      ],
+      "preconditions": [
+        "必需材料和工具/输出预留计量；超限保留阻塞而不是静默截断"
+      ],
+      "acceptance": [
+        "固定版本分页、跨源权限和来源注入均验证；续步不混live新值；缺页不得声称全书/全片已读"
+      ],
+      "boundary": "当前普通ContextPolicy拒绝Production，音视频观察也未接；不能将现有Canvas live read当固定稿。",
+      "relations": [
+        {
+          "targetId": "D-DRTEAM-025",
+          "type": "sequence",
+          "reason": "固定输入向量后才能按用途验证上游资料能否进入接收上下文。"
+        }
+      ],
+      "source": {
+        "path": "docs/design/2026-10-21-drama-agent-spec/00-开发总则.md",
+        "line": 21,
+        "anchor": "装配由服务端执行，输入只有计划/任务身份，不允许模型自由选择其他工程或用户。必须生成不可变 ContextManifest，记录源对象、revision、摘要、选择范围、信任级别和取数回执；ContextManifest 的 inputDigest 绑定整个输入向量。"
+      }
+    },
+    {
+      "id": "D-DRTEAM-025",
+      "parentName": "短剧智能体分工建议 R-1021-07",
+      "progress": "只定规则",
+      "basis": "R-1021-07同目标细化为逐岗可开发规格；本项只定义合同，未接业务、模型或制作运行",
+      "title": "按用途验证并签收角色交接",
+      "intent": "让接收岗知道拿到的是候选、已采用输入还是诊断材料，并保留双方版本。",
+      "inputs": [
+        "真实双方task/generation与artifactRef",
+        "expectedInputDigest、purpose和requiredValidatorIds"
+      ],
+      "outputs": [
+        "offer、validate、accept_for_context或reject的不可变决策记录"
+      ],
+      "preconditions": [
+        "接收任务存在，权限、schema、来源版本、覆盖与必要审阅通过"
+      ],
+      "acceptance": [
+        "候选不可自行变adopted_input；接收任务变更触发CAS；角色签收不改task accepted或用户采用"
+      ],
+      "boundary": "复用Production身份但新增交接元数据；现有production_handoffs仍只做人接管/归还。",
+      "relations": [
+        {
+          "targetId": "D-DRTEAM-026",
+          "type": "sequence",
+          "reason": "交接确认资料用途后再判断该专业产物质量，签收本身不代表合格。"
+        }
+      ],
+      "source": {
+        "path": "docs/design/2026-10-21-drama-agent-spec/01-共享协议.md",
+        "line": 66,
+        "anchor": "accept_for_context 只说明资料可按该用途装入上下文，不代表媒体采用、任务 accepted 或创意通过。用户采用是独立动作。审校可接候选进行检查，后续正式制作必须消费当前采用输入及必要的专业放行记录。"
+      }
+    },
+    {
+      "id": "D-DRTEAM-026",
+      "parentName": "短剧智能体分工建议 R-1021-07",
+      "progress": "只定规则",
+      "basis": "R-1021-07同目标细化为逐岗可开发规格；本项只定义合同，未接业务、模型或制作运行",
+      "title": "分层判断质量并独立复验问题",
+      "intent": "区分机器结构、领域合同、专业判断和人工采用，保留可复查的失败依据。",
+      "inputs": [
+        "原要求与受审固定产物",
+        "实际正文锚点/媒体范围、观察回执和复验规则"
+      ],
+      "outputs": [
+        "Finding与独立ReviewDecision，含满足/违反/not_assessable"
+      ],
+      "preconditions": [
+        "审阅者不以作者解释替代实际内容；模型不能自签contractPassed或resolved"
+      ],
+      "acceptance": [
+        "每条问题有expected/observed/evidence与严重度；缺证据不通过，关键错误不被平均分抵消"
+      ],
+      "boundary": "schema合格、Production合同通过、创意建议和用户采用各自独立；主观视听仍需实际媒体验证。",
+      "relations": [
+        {
+          "targetId": "D-DRTEAM-027",
+          "type": "sequence",
+          "reason": "有定位和复验条件的问题单才能计算允许返工目标与影响范围。"
+        }
+      ],
+      "source": {
+        "path": "docs/design/2026-10-21-drama-agent-spec/01-共享协议.md",
+        "line": 70,
+        "anchor": "Finding 包含 code、severity、classification、subject、expected、observed、evidence。severity 区分 blocker、required、suggestion、note；classification 区分 deterministic、semantic、creative。实际读取不足返回 not_assessable，不能编证据。"
+      }
+    },
+    {
+      "id": "D-DRTEAM-027",
+      "parentName": "短剧智能体分工建议 R-1021-07",
+      "progress": "只定规则",
+      "basis": "R-1021-07同目标细化为逐岗可开发规格；本项只定义合同，未接业务、模型或制作运行",
+      "title": "按错因计算局部返工与停损",
+      "intent": "只重做真正受影响的任务和使用位置，避免自动扩大制作或丢失旧成果。",
+      "inputs": [
+        "findingIds、baseInputDigest和patchProposalRef",
+        "真实依赖/使用图、原票据、费用与返工限额"
+      ],
+      "outputs": [
+        "允许目标、retain/invalidate计算、复验范围及逐项待批准清单"
+      ],
+      "preconditions": [
+        "错误码登记到目录；输入方向或采用来源变化走原correct/generation适配"
+      ],
+      "acceptance": [
+        "只改第三镜能枚举全部clip使用/首尾接点/声音字幕影响；保留旧Run/费用/失败；超限上交范围裁决"
+      ],
+      "boundary": "模型只提原因和范围，服务端验证；unknown不换身份重派，新收费与采用仍要原门禁。",
+      "relations": [
+        {
+          "targetId": "D-DRTEAM-029",
+          "type": "sequence",
+          "reason": "返工协议要由局部改镜、原票据、迟到代次等反例验证，属于实施验收顺序。"
+        }
+      ],
+      "source": {
+        "path": "docs/design/2026-10-21-drama-agent-spec/01-共享协议.md",
+        "line": 80,
+        "anchor": "返工路由由 code 与任务目录决定。模型只能提出原因与范围，服务端计算允许的 toTaskType、版本差异、保留项、待复核项及收费影响；未知原因码返回 DRAMA_REWORK_CODE_UNKNOWN，不让模型任意调用其他角色。"
+      }
+    },
+    {
+      "id": "D-DRTEAM-028",
+      "parentName": "短剧智能体分工建议 R-1021-07",
+      "progress": "只定规则",
+      "basis": "R-1021-07同目标细化为逐岗可开发规格；本项只定义合同，未接业务、模型或制作运行",
+      "title": "沿Production专用准入与原票据恢复",
+      "intent": "把新专业合同接到现有计划、task、generation、Run和outbox而不复制生产底座。",
+      "inputs": [
+        "drama-agents-v1 profile与专用prepare/admission合同",
+        "原Production/Runtime记录、精确批准与来源/报价/CAS"
+      ],
+      "outputs": [
+        "只存专业绑定的域元数据、专用HTTP收据、原身份取回与代码实施落点"
+      ],
+      "preconditions": [
+        "旧通用三角色与单步/单图规则保持；迁移编号实施时分配"
+      ],
+      "acceptance": [
+        "逐项准入不冒充整批原子；旧generation迟到保留；恢复只取受保护原attempt票据，不新派生成"
+      ],
+      "boundary": "现有八表/工作流可复用但新admission、上下文、专业交接与视听能力尚未实现；未运行服务或真实模型。",
+      "relations": [
+        {
+          "targetId": "D-DRTEAM-029",
+          "type": "sequence",
+          "reason": "精确接入和事务合同确定后再做隔离数据库、工人故障和实际媒体针对性验收。"
+        }
+      ],
+      "source": {
+        "path": "docs/design/2026-10-21-drama-agent-spec/02-接入与存储.md",
+        "line": 7,
+        "anchor": "专业领域使用 `profile=\"drama-agents-v1\"`，只从专用 admission 进入已有 `orafo.production.v1` 与 `orafo.production.task.v1`。不得另建导演调度 workflow、第二套任务状态、余额账本或供应商任务表。"
+      }
+    },
+    {
+      "id": "D-DRTEAM-029",
+      "parentName": "短剧智能体分工建议 R-1021-07",
+      "progress": "只定规则",
+      "basis": "R-1021-07同目标细化为逐岗可开发规格；本项只定义合同，未接业务、模型或制作运行",
+      "title": "验证机器合同反例与真实验收边界",
+      "intent": "开发者能按静态合同、领域故障和实物集分别验收，避免把样例通过算成制作质量。",
+      "inputs": [
+        "本地schema/catalog及正负fixture",
+        "已实施接口、受控文稿/媒体与独立参考答案"
+      ],
+      "outputs": [
+        "结构/引用/白名单静态回执，以及待实施的领域/专业/交付验收清单"
+      ],
+      "preconditions": [
+        "只跑不联网静态校验无需密钥；真实收费、媒体与数据库测试按后续实施范围批准"
+      ],
+      "acceptance": [
+        "本地ref可解析、角色任务操作/返工端点一致、越权字段与错任务payload拒绝；实物缺口单列"
+      ],
+      "boundary": "本轮只定规则；静态schema与符号对象样例不证明真实权限、对象存在、剧情表演视听或成片验收。",
+      "relations": [],
+      "source": {
+        "path": "docs/design/2026-10-21-drama-agent-spec/04-验证与验收.md",
+        "line": 16,
+        "anchor": "静态验证覆盖 Draft 2020-12 schema 合法性、全部本地 $ref 可解析、岗位/任务/工具/复核者/返工目标引用、具体任务工具白名单、每岗至少一份合法与两份非法 payload、结果壳禁止 contractPassed 等越权字段、未登记操作拒绝。fixture 的对象 ID 是符号示例；schema 通过不证明真实对象存在、权限、引用完整或专业判断正确。"
+      }
+    },
+    {
       "id": "D-DRTEAM-012",
       "parentName": "短剧智能体分工建议 R-1021-07",
       "progress": "只定规则",

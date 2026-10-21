@@ -8193,6 +8193,23 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-21T04:53:09.858801+00:00"
+    },
+    {
+      "id": "drama-agent-devspec-contract-review-20261021",
+      "timestamp": "2026-10-21T06:12:00Z",
+      "error_message": "Draft contract review found pre-plan command receipt FK required a nonexistent plan; media union payload accepted another taskType; immutable admission revision could be confused with current Production CAS. Draft schemas/docs required more than two refinement passes.",
+      "file": "docs/design/2026-10-21-drama-agent-spec/",
+      "root_cause": "The first draft composed existing Production and local role schemas without fully separating pre-admission definitions, immutable binding snapshots, dynamic state revisions and inner task discriminators. Media preparation and actual model input also needed separate receipts.",
+      "fix": "Use private pre-plan command scope and append-only plan links, real TaskBinding after admission, current revisions for control CAS, outer/inner taskType constraint plus negative envelope test, and separate MediaInputPreparation from server MediaInputReceipt. Preserve step/generation and receipt uniqueness. Static fixtures/reference validation passed; product runtime and creative/media quality remain untested. Large Windows write commands were split; Python stdout explicitly UTF-8.",
+      "tags": [
+        "design-review",
+        "json-schema",
+        "production",
+        "context",
+        "media-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T06:12:00Z"
     }
   ]
 }

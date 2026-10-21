@@ -1,0 +1,5454 @@
+{
+  "roles": [
+    {
+      "roleId": "topic_planner",
+      "name": "题材策划",
+      "profile": "drama-agents-v1",
+      "taskTypes": [
+        "topic.propose",
+        "topic.revise"
+      ],
+      "outputType": "TopicProposal",
+      "reviewerRoleId": "producer",
+      "cardPath": "roles/topic_planner.md",
+      "operationIds": [
+        "drama.script.revision.read",
+        "drama.source.excerpt.read",
+        "drama.research.public.search",
+        "drama.research.public.read",
+        "drama.topic.propose"
+      ]
+    },
+    {
+      "roleId": "source_analyst",
+      "name": "原著分析",
+      "profile": "drama-agents-v1",
+      "taskTypes": [
+        "source.extract",
+        "source.resolve_conflict"
+      ],
+      "outputType": "SourceAnalysisProposal",
+      "reviewerRoleId": "script_reviewer",
+      "cardPath": "roles/source_analyst.md",
+      "operationIds": [
+        "drama.source.excerpt.read",
+        "drama.source.coverage.read",
+        "drama.source.citation.verify",
+        "drama.story.state.read",
+        "drama.source.analysis.propose"
+      ]
+    },
+    {
+      "roleId": "head_writer",
+      "name": "总编剧",
+      "profile": "drama-agents-v1",
+      "taskTypes": [
+        "story.outline",
+        "story.revise"
+      ],
+      "outputType": "StoryOutlineProposal",
+      "reviewerRoleId": "script_reviewer",
+      "cardPath": "roles/head_writer.md",
+      "operationIds": [
+        "drama.script.revision.read",
+        "drama.source.excerpt.read",
+        "drama.source.coverage.read",
+        "drama.story.state.read",
+        "drama.impact.preview",
+        "drama.story.outline.propose"
+      ]
+    },
+    {
+      "roleId": "episode_writer",
+      "name": "分集编剧",
+      "profile": "drama-agents-v1",
+      "taskTypes": [
+        "episode.draft",
+        "episode.revise"
+      ],
+      "outputType": "EpisodeScriptProposal",
+      "reviewerRoleId": "script_reviewer",
+      "cardPath": "roles/episode_writer.md",
+      "operationIds": [
+        "drama.script.revision.read",
+        "drama.source.excerpt.read",
+        "drama.story.state.read",
+        "drama.impact.preview",
+        "drama.script.draft.propose",
+        "drama.script.patch.propose"
+      ]
+    },
+    {
+      "roleId": "script_reviewer",
+      "name": "剧本审校",
+      "profile": "drama-agents-v1",
+      "taskTypes": [
+        "script.audit",
+        "script.recheck"
+      ],
+      "outputType": "ScriptReview",
+      "reviewerRoleId": "producer",
+      "cardPath": "roles/script_reviewer.md",
+      "operationIds": [
+        "drama.script.revision.read",
+        "drama.source.excerpt.read",
+        "drama.story.state.read",
+        "drama.review.findings.submit"
+      ]
+    },
+    {
+      "roleId": "director",
+      "name": "导演与分镜",
+      "profile": "drama-agents-v1",
+      "taskTypes": [
+        "scene.blocking",
+        "scene.coverage",
+        "shot.plan",
+        "shot.revise"
+      ],
+      "outputType": "DirectorPayload",
+      "reviewerRoleId": "continuity",
+      "cardPath": "roles/director.md",
+      "operationIds": [
+        "drama.script.revision.read",
+        "drama.story.state.read",
+        "drama.capabilities.read",
+        "drama.impact.preview",
+        "drama.scene.design.propose",
+        "drama.scene.coverage.propose",
+        "drama.shots.plan.propose"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "taskType": "topic.propose",
+      "roleId": "topic_planner",
+      "outputType": "TopicProposal",
+      "reviewerRoleId": "producer",
+      "validatorIds": [
+        "schema.TopicProposal",
+        "creative.evidence_bindings",
+        "topic.material_limit",
+        "topic.action_payoff_review"
+      ],
+      "operationIds": [
+        "drama.script.revision.read",
+        "drama.source.excerpt.read",
+        "drama.research.public.search",
+        "drama.research.public.read",
+        "drama.topic.propose"
+      ]
+    },
+    {
+      "taskType": "topic.revise",
+      "roleId": "topic_planner",
+      "outputType": "TopicProposal",
+      "reviewerRoleId": "producer",
+      "validatorIds": [
+        "schema.TopicProposal",
+        "creative.evidence_bindings",
+        "topic.material_limit",
+        "topic.action_payoff_review"
+      ],
+      "operationIds": [
+        "drama.script.revision.read",
+        "drama.source.excerpt.read",
+        "drama.research.public.search",
+        "drama.research.public.read",
+        "drama.topic.propose"
+      ]
+    },
+    {
+      "taskType": "source.extract",
+      "roleId": "source_analyst",
+      "outputType": "SourceAnalysisProposal",
+      "reviewerRoleId": "script_reviewer",
+      "validatorIds": [
+        "schema.SourceAnalysisProposal",
+        "creative.evidence_bindings",
+        "source.exact_citation",
+        "source.coverage_claims",
+        "source.identity_temporal_review"
+      ],
+      "operationIds": [
+        "drama.source.excerpt.read",
+        "drama.source.coverage.read",
+        "drama.source.citation.verify",
+        "drama.story.state.read",
+        "drama.source.analysis.propose"
+      ]
+    },
+    {
+      "taskType": "source.resolve_conflict",
+      "roleId": "source_analyst",
+      "outputType": "SourceAnalysisProposal",
+      "reviewerRoleId": "script_reviewer",
+      "validatorIds": [
+        "schema.SourceAnalysisProposal",
+        "creative.evidence_bindings",
+        "source.exact_citation",
+        "source.coverage_claims",
+        "source.identity_temporal_review"
+      ],
+      "operationIds": [
+        "drama.source.excerpt.read",
+        "drama.source.coverage.read",
+        "drama.source.citation.verify",
+        "drama.story.state.read",
+        "drama.source.analysis.propose"
+      ]
+    },
+    {
+      "taskType": "story.outline",
+      "roleId": "head_writer",
+      "outputType": "StoryOutlineProposal",
+      "reviewerRoleId": "script_reviewer",
+      "validatorIds": [
+        "schema.StoryOutlineProposal",
+        "creative.evidence_bindings",
+        "story.target_episode_coverage",
+        "story.temporal_graph",
+        "story.locked_fact_review"
+      ],
+      "operationIds": [
+        "drama.script.revision.read",
+        "drama.source.excerpt.read",
+        "drama.source.coverage.read",
+        "drama.story.state.read",
+        "drama.impact.preview",
+        "drama.story.outline.propose"
+      ]
+    },
+    {
+      "taskType": "story.revise",
+      "roleId": "head_writer",
+      "outputType": "StoryOutlineProposal",
+      "reviewerRoleId": "script_reviewer",
+      "validatorIds": [
+        "schema.StoryOutlineProposal",
+        "creative.evidence_bindings",
+        "story.target_episode_coverage",
+        "story.temporal_graph",
+        "story.locked_fact_review"
+      ],
+      "operationIds": [
+        "drama.script.revision.read",
+        "drama.source.excerpt.read",
+        "drama.source.coverage.read",
+        "drama.story.state.read",
+        "drama.impact.preview",
+        "drama.story.outline.propose"
+      ]
+    },
+    {
+      "taskType": "episode.draft",
+      "roleId": "episode_writer",
+      "outputType": "EpisodeScriptProposal",
+      "reviewerRoleId": "script_reviewer",
+      "validatorIds": [
+        "schema.EpisodeScriptProposal",
+        "creative.evidence_bindings",
+        "script.patch_scope_and_revision",
+        "script.protected_fields",
+        "episode.causal_action_review"
+      ],
+      "operationIds": [
+        "drama.script.revision.read",
+        "drama.source.excerpt.read",
+        "drama.story.state.read",
+        "drama.impact.preview",
+        "drama.script.draft.propose"
+      ]
+    },
+    {
+      "taskType": "episode.revise",
+      "roleId": "episode_writer",
+      "outputType": "EpisodeScriptProposal",
+      "reviewerRoleId": "script_reviewer",
+      "validatorIds": [
+        "schema.EpisodeScriptProposal",
+        "creative.evidence_bindings",
+        "script.patch_scope_and_revision",
+        "script.protected_fields",
+        "episode.causal_action_review"
+      ],
+      "operationIds": [
+        "drama.script.revision.read",
+        "drama.source.excerpt.read",
+        "drama.story.state.read",
+        "drama.impact.preview",
+        "drama.script.patch.propose"
+      ]
+    },
+    {
+      "taskType": "script.audit",
+      "roleId": "script_reviewer",
+      "outputType": "ScriptReview",
+      "reviewerRoleId": "producer",
+      "validatorIds": [
+        "schema.ScriptReview",
+        "creative.evidence_bindings",
+        "review.scope_coverage",
+        "review.no_self_acceptance",
+        "review.anchor_supported_findings"
+      ],
+      "operationIds": [
+        "drama.script.revision.read",
+        "drama.source.excerpt.read",
+        "drama.story.state.read",
+        "drama.review.findings.submit"
+      ]
+    },
+    {
+      "taskType": "script.recheck",
+      "roleId": "script_reviewer",
+      "outputType": "ScriptReview",
+      "reviewerRoleId": "producer",
+      "validatorIds": [
+        "schema.ScriptReview",
+        "creative.evidence_bindings",
+        "review.scope_coverage",
+        "review.no_self_acceptance",
+        "review.anchor_supported_findings"
+      ],
+      "operationIds": [
+        "drama.script.revision.read",
+        "drama.source.excerpt.read",
+        "drama.story.state.read",
+        "drama.review.findings.submit"
+      ]
+    },
+    {
+      "taskType": "scene.blocking",
+      "roleId": "director",
+      "outputType": "DirectorPayload",
+      "reviewerRoleId": "continuity",
+      "validatorIds": [
+        "schema.DirectorPayload",
+        "creative.evidence_bindings",
+        "task.output_kind",
+        "director.event_coverage",
+        "director.frame_ranges",
+        "director.route_preconditions",
+        "director.spatial_performance_review"
+      ],
+      "operationIds": [
+        "drama.script.revision.read",
+        "drama.story.state.read",
+        "drama.capabilities.read",
+        "drama.impact.preview",
+        "drama.scene.design.propose"
+      ]
+    },
+    {
+      "taskType": "scene.coverage",
+      "roleId": "director",
+      "outputType": "DirectorPayload",
+      "reviewerRoleId": "edit_delivery",
+      "validatorIds": [
+        "schema.DirectorPayload",
+        "creative.evidence_bindings",
+        "task.output_kind",
+        "director.event_coverage",
+        "director.frame_ranges",
+        "director.route_preconditions",
+        "director.spatial_performance_review"
+      ],
+      "operationIds": [
+        "drama.script.revision.read",
+        "drama.story.state.read",
+        "drama.capabilities.read",
+        "drama.impact.preview",
+        "drama.scene.coverage.propose"
+      ]
+    },
+    {
+      "taskType": "shot.plan",
+      "roleId": "director",
+      "outputType": "DirectorPayload",
+      "reviewerRoleId": "continuity",
+      "validatorIds": [
+        "schema.DirectorPayload",
+        "creative.evidence_bindings",
+        "task.output_kind",
+        "director.event_coverage",
+        "director.frame_ranges",
+        "director.route_preconditions",
+        "director.spatial_performance_review"
+      ],
+      "operationIds": [
+        "drama.script.revision.read",
+        "drama.story.state.read",
+        "drama.capabilities.read",
+        "drama.impact.preview",
+        "drama.shots.plan.propose"
+      ]
+    },
+    {
+      "taskType": "shot.revise",
+      "roleId": "director",
+      "outputType": "DirectorPayload",
+      "reviewerRoleId": "continuity",
+      "validatorIds": [
+        "schema.DirectorPayload",
+        "creative.evidence_bindings",
+        "task.output_kind",
+        "director.event_coverage",
+        "director.frame_ranges",
+        "director.route_preconditions",
+        "director.spatial_performance_review"
+      ],
+      "operationIds": [
+        "drama.script.revision.read",
+        "drama.story.state.read",
+        "drama.capabilities.read",
+        "drama.impact.preview",
+        "drama.shots.plan.propose"
+      ]
+    }
+  ],
+  "definitions": {
+    "CreativeBeatPayoff": {
+      "type": "object",
+      "properties": {
+        "beatId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "visibleResult": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "cost": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        }
+      },
+      "required": [
+        "beatId",
+        "action",
+        "visibleResult",
+        "cost"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeMaterialUse": {
+      "type": "object",
+      "properties": {
+        "evidenceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "use": {
+          "type": "string",
+          "enum": [
+            "opening",
+            "escalation",
+            "payoff"
+          ]
+        },
+        "transformation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        }
+      },
+      "required": [
+        "evidenceIds",
+        "use",
+        "transformation"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeDirection": {
+      "type": "object",
+      "properties": {
+        "directionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "premise": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "fitsGoal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "productionRisks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 0,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "directionId",
+        "premise",
+        "fitsGoal",
+        "productionRisks"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeAssumption": {
+      "type": "object",
+      "properties": {
+        "assumptionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "requiresDecision": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "assumptionId",
+        "statement",
+        "requiresDecision"
+      ],
+      "additionalProperties": false
+    },
+    "TopicProposal": {
+      "type": "object",
+      "properties": {
+        "audienceGroup": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "audienceBasis": {
+          "type": "string",
+          "enum": [
+            "user",
+            "hypothesis"
+          ]
+        },
+        "logline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "protagonistGoal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "conflictEngine": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "actionPayoffs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeBeatPayoff"
+          },
+          "minItems": 1,
+          "maxItems": 24
+        },
+        "materialUses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeMaterialUse"
+          },
+          "minItems": 0,
+          "maxItems": 3
+        },
+        "directions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeDirection"
+          },
+          "minItems": 1,
+          "maxItems": 3
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeAssumption"
+          },
+          "minItems": 0,
+          "maxItems": 24
+        },
+        "unresolved": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 0,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "audienceGroup",
+        "audienceBasis",
+        "logline",
+        "protagonistGoal",
+        "conflictEngine",
+        "actionPayoffs",
+        "materialUses",
+        "directions",
+        "assumptions",
+        "unresolved"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeStoryTime": {
+      "type": "object",
+      "properties": {
+        "beforeEventIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "afterEventIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "unresolved": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "beforeEventIds",
+        "afterEventIds",
+        "unresolved"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeSourceClaim": {
+      "type": "object",
+      "properties": {
+        "claimId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "claimType": {
+          "type": "string",
+          "enum": [
+            "world_fact",
+            "event",
+            "relationship",
+            "belief",
+            "knowledge",
+            "setting"
+          ]
+        },
+        "subjectIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "predicate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "explicit",
+            "inferred"
+          ]
+        },
+        "evidenceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "storyTime": {
+          "$ref": "#/$defs/CreativeStoryTime"
+        }
+      },
+      "required": [
+        "claimId",
+        "claimType",
+        "subjectIds",
+        "predicate",
+        "value",
+        "basis",
+        "evidenceIds",
+        "storyTime"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeEntityCandidate": {
+      "type": "object",
+      "properties": {
+        "candidateId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "names": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 1,
+          "maxItems": 20
+        },
+        "evidenceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 1,
+          "maxItems": 20
+        }
+      },
+      "required": [
+        "candidateId",
+        "names",
+        "evidenceIds"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeSourceConflict": {
+      "type": "object",
+      "properties": {
+        "conflictId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "claimIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 2,
+          "maxItems": 20
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "proposedResolution": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 12000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "conflictId",
+        "claimIds",
+        "reason",
+        "proposedResolution"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeCoverage": {
+      "type": "object",
+      "properties": {
+        "readReceiptIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "extractedRangeIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "unresolvedRangeIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "readReceiptIds",
+        "extractedRangeIds",
+        "unresolvedRangeIds"
+      ],
+      "additionalProperties": false
+    },
+    "SourceAnalysisProposal": {
+      "type": "object",
+      "properties": {
+        "sourceRefId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "scopeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeSourceClaim"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "entityCandidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeEntityCandidate"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeSourceConflict"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "coverage": {
+          "$ref": "#/$defs/CreativeCoverage"
+        },
+        "unresolved": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 0,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "sourceRefId",
+        "scopeId",
+        "claims",
+        "entityCandidates",
+        "conflicts",
+        "coverage",
+        "unresolved"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeArc": {
+      "type": "object",
+      "properties": {
+        "characterId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "initial": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "goal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "turns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "ending": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        }
+      },
+      "required": [
+        "characterId",
+        "initial",
+        "goal",
+        "turns",
+        "ending"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeOutlineBeat": {
+      "type": "object",
+      "properties": {
+        "beatId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "consequence": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "factIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "beatId",
+        "action",
+        "consequence",
+        "factIds"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeReveal": {
+      "type": "object",
+      "properties": {
+        "factId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "knowerIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 1,
+          "maxItems": 50
+        },
+        "revealEventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        }
+      },
+      "required": [
+        "factId",
+        "knowerIds",
+        "revealEventId"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeOutlineEpisode": {
+      "type": "object",
+      "properties": {
+        "episodeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "function": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "openingStateIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "keyBeats": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeOutlineBeat"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "endingStateIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "reveals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeReveal"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "sourceEvidenceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "episodeId",
+        "function",
+        "openingStateIds",
+        "keyBeats",
+        "endingStateIds",
+        "reveals",
+        "sourceEvidenceIds"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeSetupPayoff": {
+      "type": "object",
+      "properties": {
+        "setupBeatId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "payoffBeatId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "required": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "setupBeatId",
+        "payoffBeatId",
+        "required"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeAdaptationFact": {
+      "type": "object",
+      "properties": {
+        "factId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        }
+      },
+      "required": [
+        "factId",
+        "statement",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "StoryOutlineProposal": {
+      "type": "object",
+      "properties": {
+        "baseRefId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "targetEpisodeIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 1,
+          "maxItems": 200
+        },
+        "premise": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "characterArcs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeArc"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "episodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeOutlineEpisode"
+          },
+          "minItems": 1,
+          "maxItems": 200
+        },
+        "payoffs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeSetupPayoff"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "newAdaptationFacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeAdaptationFact"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "impactTargets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "unresolved": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 0,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "baseRefId",
+        "targetEpisodeIds",
+        "premise",
+        "characterArcs",
+        "episodes",
+        "payoffs",
+        "newAdaptationFacts",
+        "impactTargets",
+        "unresolved"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeScriptBlock": {
+      "type": "object",
+      "properties": {
+        "blockId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "heading",
+            "action",
+            "character",
+            "dialogue",
+            "parenthetical",
+            "transition",
+            "section",
+            "synopsis",
+            "note"
+          ]
+        },
+        "sceneId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "speakerId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 96,
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        }
+      },
+      "required": [
+        "blockId",
+        "kind",
+        "sceneId",
+        "speakerId",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeScriptPatch": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "enum": [
+            "replace_block",
+            "insert_after",
+            "retire_block"
+          ]
+        },
+        "blockId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "expectedContentRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "newBlocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeScriptBlock"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "op",
+        "blockId",
+        "expectedContentRevision",
+        "newBlocks"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeSceneIntent": {
+      "type": "object",
+      "properties": {
+        "sceneId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "objective": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "turningBeatId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "visibleEvidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 1,
+          "maxItems": 50
+        }
+      },
+      "required": [
+        "sceneId",
+        "objective",
+        "turningBeatId",
+        "visibleEvidence"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeStateChange": {
+      "type": "object",
+      "properties": {
+        "factId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "before": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "after": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "causedByBlockIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 1,
+          "maxItems": 50
+        }
+      },
+      "required": [
+        "factId",
+        "before",
+        "after",
+        "causedByBlockIds"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeEpisodeAddition": {
+      "type": "object",
+      "properties": {
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "blockIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 1,
+          "maxItems": 50
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        }
+      },
+      "required": [
+        "statement",
+        "blockIds",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "EpisodeScriptProposal": {
+      "type": "object",
+      "properties": {
+        "episodeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "baseRefId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "create",
+            "patch"
+          ]
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeScriptBlock"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "patches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeScriptPatch"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "sceneIntents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeSceneIntent"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "stateChanges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeStateChange"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "adaptationAdditions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeEpisodeAddition"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "impactTargets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "unresolved": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 0,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "episodeId",
+        "baseRefId",
+        "mode",
+        "blocks",
+        "patches",
+        "sceneIntents",
+        "stateChanges",
+        "adaptationAdditions",
+        "impactTargets",
+        "unresolved"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "create"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "blocks": {
+                "minItems": 1
+              },
+              "patches": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "patch"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "blocks": {
+                "maxItems": 0
+              },
+              "patches": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "CreativeReviewScope": {
+      "type": "object",
+      "properties": {
+        "episodeIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "sceneIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "blockIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "episodeIds",
+        "sceneIds",
+        "blockIds"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeReviewCoverage": {
+      "type": "object",
+      "properties": {
+        "readReceiptIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "omittedTargets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "readReceiptIds",
+        "omittedTargets"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeCriterion": {
+      "type": "object",
+      "properties": {
+        "criterion": {
+          "type": "string",
+          "enum": [
+            "audience",
+            "action_payoff",
+            "episode_result",
+            "visible_cost",
+            "causality",
+            "filmability"
+          ]
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "supported",
+            "missing",
+            "conflicting",
+            "not_assessable"
+          ]
+        },
+        "anchorIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        }
+      },
+      "required": [
+        "criterion",
+        "outcome",
+        "anchorIds",
+        "explanation"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeReviewFinding": {
+      "type": "object",
+      "properties": {
+        "findingId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "blocker",
+            "required",
+            "suggestion"
+          ]
+        },
+        "classification": {
+          "type": "string",
+          "enum": [
+            "structural",
+            "semantic",
+            "creative"
+          ]
+        },
+        "anchorIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 1,
+          "maxItems": 50
+        },
+        "evidenceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "expectedChange": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "ownerTaskType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "recheckRule": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        }
+      },
+      "required": [
+        "findingId",
+        "code",
+        "severity",
+        "classification",
+        "anchorIds",
+        "evidenceIds",
+        "expectedChange",
+        "ownerTaskType",
+        "recheckRule"
+      ],
+      "additionalProperties": false
+    },
+    "ScriptReview": {
+      "type": "object",
+      "properties": {
+        "reviewedRefId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "reviewScope": {
+          "$ref": "#/$defs/CreativeReviewScope"
+        },
+        "coverage": {
+          "$ref": "#/$defs/CreativeReviewCoverage"
+        },
+        "criteria": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeCriterion"
+          },
+          "minItems": 1,
+          "maxItems": 6
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeReviewFinding"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "resolvedFindingIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "unresolved": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 0,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "reviewedRefId",
+        "reviewScope",
+        "coverage",
+        "criteria",
+        "findings",
+        "resolvedFindingIds",
+        "unresolved"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeSceneBeat": {
+      "type": "object",
+      "properties": {
+        "beatId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "actorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "objective": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "tactic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "trigger": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "reactionActorIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "visibleEvidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 1,
+          "maxItems": 20
+        }
+      },
+      "required": [
+        "beatId",
+        "actorId",
+        "objective",
+        "tactic",
+        "trigger",
+        "reactionActorIds",
+        "visibleEvidence"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeLayoutEntity": {
+      "type": "object",
+      "properties": {
+        "entityId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "facing": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        }
+      },
+      "required": [
+        "entityId",
+        "x",
+        "y",
+        "facing"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeLayout": {
+      "type": "object",
+      "properties": {
+        "coordinateBasis": {
+          "const": "planning"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeLayoutEntity"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "axisEndpoints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "cameraRegions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 1,
+          "maxItems": 20
+        },
+        "lightSources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 1,
+          "maxItems": 20
+        }
+      },
+      "required": [
+        "coordinateBasis",
+        "entities",
+        "axisEndpoints",
+        "cameraRegions",
+        "lightSources"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeEvent": {
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "actorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "preconditions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "effect": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "afterEventIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "visibilityRequirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 1,
+          "maxItems": 20
+        }
+      },
+      "required": [
+        "eventId",
+        "actorId",
+        "targetId",
+        "preconditions",
+        "effect",
+        "afterEventIds",
+        "visibilityRequirements"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeKnowledgeReveal": {
+      "type": "object",
+      "properties": {
+        "factId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "observerIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 1,
+          "maxItems": 50
+        },
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        }
+      },
+      "required": [
+        "factId",
+        "observerIds",
+        "eventId"
+      ],
+      "additionalProperties": false
+    },
+    "SceneDesign": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "scene_design"
+        },
+        "sceneId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "scriptRefId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "beats": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeSceneBeat"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "layout": {
+          "$ref": "#/$defs/CreativeLayout"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeEvent"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "knowledgeReveals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeKnowledgeReveal"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "openDecisions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 0,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "kind",
+        "sceneId",
+        "scriptRefId",
+        "beats",
+        "layout",
+        "events",
+        "knowledgeReveals",
+        "openDecisions"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeCoverageEntry": {
+      "type": "object",
+      "properties": {
+        "beatId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "primaryShotIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 1,
+          "maxItems": 20
+        },
+        "backupShotIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "evidenceRequirement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "reactionActorId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 96,
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "beatId",
+        "primaryShotIds",
+        "backupShotIds",
+        "evidenceRequirement",
+        "reactionActorId"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeAxisException": {
+      "type": "object",
+      "properties": {
+        "shotId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "comprehensionCheck": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        }
+      },
+      "required": [
+        "shotId",
+        "reason",
+        "comprehensionCheck"
+      ],
+      "additionalProperties": false
+    },
+    "CoveragePlan": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "coverage_plan"
+        },
+        "sceneDesignRefId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "coverage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeCoverageEntry"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "screenDirectionExceptions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeAxisException"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "uncoveredBeatIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "openDecisions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 0,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "kind",
+        "sceneDesignRefId",
+        "coverage",
+        "screenDirectionExceptions",
+        "uncoveredBeatIds",
+        "openDecisions"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeShotTiming": {
+      "type": "object",
+      "properties": {
+        "rateNumerator": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rateDenominator": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "startFrame": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "durationFrames": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "headHandleFrames": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tailHandleFrames": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "rateNumerator",
+        "rateDenominator",
+        "startFrame",
+        "durationFrames",
+        "headHandleFrames",
+        "tailHandleFrames"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeShot": {
+      "type": "object",
+      "properties": {
+        "shotId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "beatIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "framing": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "cameraRegion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "cameraPath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "eventIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "actorRequirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "mustBeVisible": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 1,
+          "maxItems": 20
+        },
+        "plannedStartStateIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "plannedEndStateIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "dependencyBasis": {
+          "type": "string",
+          "enum": [
+            "planned",
+            "accepted_observation"
+          ]
+        },
+        "audioRoute": {
+          "type": "string",
+          "enum": [
+            "voiceover",
+            "dubbed_lipsync",
+            "performance_driven",
+            "native_av",
+            "layered_composite",
+            "controlled_source"
+          ]
+        },
+        "capabilityRefId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "audioInputRefIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "timing": {
+          "$ref": "#/$defs/CreativeShotTiming"
+        },
+        "hardConstraints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 1,
+          "maxItems": 50
+        },
+        "softTargets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "forbiddenResults": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "executionBlockers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 0,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "shotId",
+        "beatIds",
+        "framing",
+        "cameraRegion",
+        "cameraPath",
+        "eventIds",
+        "actorRequirements",
+        "mustBeVisible",
+        "plannedStartStateIds",
+        "plannedEndStateIds",
+        "dependencyBasis",
+        "audioRoute",
+        "capabilityRefId",
+        "audioInputRefIds",
+        "timing",
+        "hardConstraints",
+        "softTargets",
+        "forbiddenResults",
+        "executionBlockers"
+      ],
+      "additionalProperties": false
+    },
+    "ShotPlanProposal": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "shot_plan"
+        },
+        "sceneDesignRefId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "coverageRefId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "shots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeShot"
+          },
+          "minItems": 1,
+          "maxItems": 200
+        },
+        "impactTargets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "openDecisions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 0,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "kind",
+        "sceneDesignRefId",
+        "coverageRefId",
+        "shots",
+        "impactTargets",
+        "openDecisions"
+      ],
+      "additionalProperties": false
+    },
+    "DirectorPayload": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/SceneDesign"
+        },
+        {
+          "$ref": "#/$defs/CoveragePlan"
+        },
+        {
+          "$ref": "#/$defs/ShotPlanProposal"
+        }
+      ]
+    },
+    "CreativeReadCoverage": {
+      "type": "object",
+      "properties": {
+        "readReceiptId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "coveredIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "omittedIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "readReceiptId",
+        "complete",
+        "coveredIds",
+        "omittedIds"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeBlockRead": {
+      "type": "object",
+      "properties": {
+        "scriptRefId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "scriptRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "documentDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeScriptBlock"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "sceneIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "coverage": {
+          "$ref": "#/$defs/CreativeReadCoverage"
+        },
+        "nextCursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 12000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "scriptRefId",
+        "scriptRevision",
+        "documentDigest",
+        "blocks",
+        "sceneIds",
+        "coverage",
+        "nextCursor"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeExcerpt": {
+      "type": "object",
+      "properties": {
+        "excerptReceiptId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "sourceRefId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "scopeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "scalarStart": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scalarEndExclusive": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "text": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 12000
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "coverage": {
+          "$ref": "#/$defs/CreativeReadCoverage"
+        },
+        "nextCursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 12000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "excerptReceiptId",
+        "sourceRefId",
+        "scopeId",
+        "scalarStart",
+        "scalarEndExclusive",
+        "text",
+        "digest",
+        "coverage",
+        "nextCursor"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeSourceCoverageResult": {
+      "type": "object",
+      "properties": {
+        "sourceRefId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "scopeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "readRangeIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "extractedRangeIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "evidencedClaimIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "resolvedConflictIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "unresolvedRangeIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "complete": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "sourceRefId",
+        "scopeId",
+        "readRangeIds",
+        "extractedRangeIds",
+        "evidencedClaimIds",
+        "resolvedConflictIds",
+        "unresolvedRangeIds",
+        "complete"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeCitationResult": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "unique",
+            "not_found",
+            "ambiguous"
+          ]
+        },
+        "evidenceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "matchRanges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "scalarStart": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "scalarEndExclusive": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "scalarStart",
+              "scalarEndExclusive",
+              "digest"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "status",
+        "evidenceIds",
+        "matchRanges"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeStateFact": {
+      "type": "object",
+      "properties": {
+        "factId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "subjectIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 1,
+          "maxItems": 50
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "accepted_fact",
+            "accepted_belief",
+            "accepted_knowledge",
+            "unresolved"
+          ]
+        },
+        "evidenceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "validFromEventId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 96,
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "validToEventId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 96,
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "factId",
+        "subjectIds",
+        "statement",
+        "basis",
+        "evidenceIds",
+        "validFromEventId",
+        "validToEventId"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeStateResult": {
+      "type": "object",
+      "properties": {
+        "stateRefId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "storyTimeRefId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeStateFact"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "unresolved": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 0,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "stateRefId",
+        "storyTimeRefId",
+        "facts",
+        "unresolved"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeCapabilityFeature": {
+      "type": "object",
+      "properties": {
+        "featureId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "supported": {
+          "type": "boolean"
+        },
+        "adapterVerified": {
+          "type": "boolean"
+        },
+        "productionValidated": {
+          "type": "boolean"
+        },
+        "limits": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "unverified": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 0,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "featureId",
+        "supported",
+        "adapterVerified",
+        "productionValidated",
+        "limits",
+        "unverified"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeCapabilities": {
+      "type": "object",
+      "properties": {
+        "capabilityRefId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativeCapabilityFeature"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "capabilityRefId",
+        "features"
+      ],
+      "additionalProperties": false
+    },
+    "CreativePublicHit": {
+      "type": "object",
+      "properties": {
+        "snapshotRefId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "observedAt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "excerpt": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 12000
+        }
+      },
+      "required": [
+        "snapshotRefId",
+        "url",
+        "title",
+        "observedAt",
+        "excerpt"
+      ],
+      "additionalProperties": false
+    },
+    "CreativePublicSearchResult": {
+      "type": "object",
+      "properties": {
+        "hits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreativePublicHit"
+          },
+          "minItems": 0,
+          "maxItems": 20
+        },
+        "nextCursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 12000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "hits",
+        "nextCursor"
+      ],
+      "additionalProperties": false
+    },
+    "CreativePublicReadResult": {
+      "type": "object",
+      "properties": {
+        "snapshotRefId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 12000
+        },
+        "coverage": {
+          "$ref": "#/$defs/CreativeReadCoverage"
+        },
+        "nextCursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 12000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "snapshotRefId",
+        "digest",
+        "text",
+        "coverage",
+        "nextCursor"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeProposalResult": {
+      "type": "object",
+      "properties": {
+        "proposalRefId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "outputType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "state": {
+          "const": "submitted"
+        },
+        "inputDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "notApplied": {
+          "const": true
+        }
+      },
+      "required": [
+        "proposalRefId",
+        "outputType",
+        "state",
+        "inputDigest",
+        "notApplied"
+      ],
+      "additionalProperties": false
+    },
+    "CreativeImpactResult": {
+      "type": "object",
+      "properties": {
+        "proposalRefId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+        },
+        "retainedTargetIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "reviewTargetIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "invalidatedTargetIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "targetId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 96,
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 12000
+              }
+            },
+            "required": [
+              "targetId",
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "proposalRefId",
+        "retainedTargetIds",
+        "reviewTargetIds",
+        "invalidatedTargetIds",
+        "reasons"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "operations": [
+    {
+      "operationId": "drama.script.revision.read",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "inputRefId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+            "maxLength": 96
+          },
+          "blockIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+              "maxLength": 96
+            },
+            "minItems": 0,
+            "maxItems": 200
+          },
+          "cursor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "maxBlocks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "inputRefId"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/CreativeBlockRead"
+      },
+      "sideEffect": "read",
+      "idempotency": "同一固定输入ref与cursor返回相同分页内容和原读取回执；不修改采用状态。",
+      "allowedRoles": [
+        "topic_planner",
+        "head_writer",
+        "episode_writer",
+        "script_reviewer",
+        "director"
+      ]
+    },
+    {
+      "operationId": "drama.source.excerpt.read",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "inputRefId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+            "maxLength": 96
+          },
+          "scopeId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+            "maxLength": 96
+          },
+          "cursor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "maxScalars": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4000
+          }
+        },
+        "required": [
+          "inputRefId",
+          "scopeId"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/CreativeExcerpt"
+      },
+      "sideEffect": "read",
+      "idempotency": "同一固定输入ref与cursor返回相同分页内容和原读取回执；不修改采用状态。",
+      "allowedRoles": [
+        "topic_planner",
+        "source_analyst",
+        "head_writer",
+        "episode_writer",
+        "script_reviewer"
+      ]
+    },
+    {
+      "operationId": "drama.source.coverage.read",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "inputRefId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+            "maxLength": 96
+          },
+          "scopeId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "inputRefId",
+          "scopeId"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/CreativeSourceCoverageResult"
+      },
+      "sideEffect": "read",
+      "idempotency": "同一固定输入ref与cursor返回相同分页内容和原读取回执；不修改采用状态。",
+      "allowedRoles": [
+        "source_analyst",
+        "head_writer"
+      ]
+    },
+    {
+      "operationId": "drama.source.citation.verify",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "excerptReceiptId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+            "maxLength": 96
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "startScalar": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "endScalarExclusive": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "excerptReceiptId",
+          "quote"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/CreativeCitationResult"
+      },
+      "sideEffect": "local_check",
+      "idempotency": "同一proposal固定输入返回同一局部检查结果，不修改权威数据。",
+      "allowedRoles": [
+        "source_analyst"
+      ]
+    },
+    {
+      "operationId": "drama.story.state.read",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "inputRefId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+            "maxLength": 96
+          },
+          "storyTimeRefId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+            "maxLength": 96
+          },
+          "subjectIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+              "maxLength": 96
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "factTypes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "world_fact",
+                "event",
+                "relationship",
+                "belief",
+                "knowledge",
+                "setting"
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 200
+          }
+        },
+        "required": [
+          "inputRefId",
+          "storyTimeRefId",
+          "subjectIds"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/CreativeStateResult"
+      },
+      "sideEffect": "read",
+      "idempotency": "同一固定输入ref与cursor返回相同分页内容和原读取回执；不修改采用状态。",
+      "allowedRoles": [
+        "source_analyst",
+        "head_writer",
+        "episode_writer",
+        "script_reviewer",
+        "director"
+      ]
+    },
+    {
+      "operationId": "drama.capabilities.read",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "inputRefId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+            "maxLength": 96
+          },
+          "requiredFeatureIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+              "maxLength": 96
+            },
+            "minItems": 1,
+            "maxItems": 50
+          }
+        },
+        "required": [
+          "inputRefId",
+          "requiredFeatureIds"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/CreativeCapabilities"
+      },
+      "sideEffect": "read",
+      "idempotency": "同一固定输入ref与cursor返回相同分页内容和原读取回执；不修改采用状态。",
+      "allowedRoles": [
+        "director"
+      ]
+    },
+    {
+      "operationId": "drama.research.public.search",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "publicSourceCatalogRefId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+            "maxLength": 96
+          },
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "cursor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "maxResults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "publicSourceCatalogRefId",
+          "query"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/CreativePublicSearchResult"
+      },
+      "sideEffect": "read",
+      "idempotency": "同一固定输入ref与cursor返回相同分页内容和原读取回执；不修改采用状态。",
+      "allowedRoles": [
+        "topic_planner"
+      ]
+    },
+    {
+      "operationId": "drama.research.public.read",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "publicSnapshotRefId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+            "maxLength": 96
+          },
+          "cursor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "maxScalars": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4000
+          }
+        },
+        "required": [
+          "publicSnapshotRefId"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/CreativePublicReadResult"
+      },
+      "sideEffect": "read",
+      "idempotency": "同一固定输入ref与cursor返回相同分页内容和原读取回执；不修改采用状态。",
+      "allowedRoles": [
+        "topic_planner"
+      ]
+    },
+    {
+      "operationId": "drama.impact.preview",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "inputRefId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+            "maxLength": 96
+          },
+          "proposalId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "inputRefId",
+          "proposalId"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/CreativeImpactResult"
+      },
+      "sideEffect": "local_check",
+      "idempotency": "同一proposal固定输入返回同一局部检查结果，不修改权威数据。",
+      "allowedRoles": [
+        "head_writer",
+        "episode_writer",
+        "director"
+      ]
+    },
+    {
+      "operationId": "drama.topic.propose",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expectedInputDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "payload": {
+            "$ref": "#/$defs/TopicProposal"
+          },
+          "replacesProposalId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "expectedInputDigest",
+          "payload"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/CreativeProposalResult"
+      },
+      "sideEffect": "proposal",
+      "idempotency": "绑定既有Production task身份、callId、输入digest和参数digest；同键同参回原proposal，同键异参拒绝，不因超时再建身份。",
+      "allowedRoles": [
+        "topic_planner"
+      ]
+    },
+    {
+      "operationId": "drama.source.analysis.propose",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expectedInputDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "payload": {
+            "$ref": "#/$defs/SourceAnalysisProposal"
+          },
+          "replacesProposalId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "expectedInputDigest",
+          "payload"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/CreativeProposalResult"
+      },
+      "sideEffect": "proposal",
+      "idempotency": "绑定既有Production task身份、callId、输入digest和参数digest；同键同参回原proposal，同键异参拒绝，不因超时再建身份。",
+      "allowedRoles": [
+        "source_analyst"
+      ]
+    },
+    {
+      "operationId": "drama.story.outline.propose",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expectedInputDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "payload": {
+            "$ref": "#/$defs/StoryOutlineProposal"
+          },
+          "replacesProposalId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "expectedInputDigest",
+          "payload"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/CreativeProposalResult"
+      },
+      "sideEffect": "proposal",
+      "idempotency": "绑定既有Production task身份、callId、输入digest和参数digest；同键同参回原proposal，同键异参拒绝，不因超时再建身份。",
+      "allowedRoles": [
+        "head_writer"
+      ]
+    },
+    {
+      "operationId": "drama.script.draft.propose",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expectedInputDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "payload": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/EpisodeScriptProposal"
+              },
+              {
+                "properties": {
+                  "mode": {
+                    "const": "create"
+                  }
+                }
+              }
+            ]
+          },
+          "replacesProposalId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "expectedInputDigest",
+          "payload"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/CreativeProposalResult"
+      },
+      "sideEffect": "proposal",
+      "idempotency": "绑定既有Production task身份、callId、输入digest和参数digest；同键同参回原proposal，同键异参拒绝，不因超时再建身份。",
+      "allowedRoles": [
+        "episode_writer"
+      ]
+    },
+    {
+      "operationId": "drama.script.patch.propose",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expectedInputDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "payload": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/EpisodeScriptProposal"
+              },
+              {
+                "properties": {
+                  "mode": {
+                    "const": "patch"
+                  }
+                }
+              }
+            ]
+          },
+          "replacesProposalId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "expectedInputDigest",
+          "payload"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/CreativeProposalResult"
+      },
+      "sideEffect": "proposal",
+      "idempotency": "绑定既有Production task身份、callId、输入digest和参数digest；同键同参回原proposal，同键异参拒绝，不因超时再建身份。",
+      "allowedRoles": [
+        "episode_writer"
+      ]
+    },
+    {
+      "operationId": "drama.review.findings.submit",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expectedInputDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "payload": {
+            "$ref": "#/$defs/ScriptReview"
+          },
+          "replacesProposalId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "expectedInputDigest",
+          "payload"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/CreativeProposalResult"
+      },
+      "sideEffect": "proposal",
+      "idempotency": "绑定既有Production task身份、callId、输入digest和参数digest；同键同参回原proposal，同键异参拒绝，不因超时再建身份。",
+      "allowedRoles": [
+        "script_reviewer"
+      ]
+    },
+    {
+      "operationId": "drama.scene.design.propose",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expectedInputDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "payload": {
+            "$ref": "#/$defs/SceneDesign"
+          },
+          "replacesProposalId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "expectedInputDigest",
+          "payload"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/CreativeProposalResult"
+      },
+      "sideEffect": "proposal",
+      "idempotency": "绑定既有Production task身份、callId、输入digest和参数digest；同键同参回原proposal，同键异参拒绝，不因超时再建身份。",
+      "allowedRoles": [
+        "director"
+      ]
+    },
+    {
+      "operationId": "drama.scene.coverage.propose",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expectedInputDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "payload": {
+            "$ref": "#/$defs/CoveragePlan"
+          },
+          "replacesProposalId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "expectedInputDigest",
+          "payload"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/CreativeProposalResult"
+      },
+      "sideEffect": "proposal",
+      "idempotency": "绑定既有Production task身份、callId、输入digest和参数digest；同键同参回原proposal，同键异参拒绝，不因超时再建身份。",
+      "allowedRoles": [
+        "director"
+      ]
+    },
+    {
+      "operationId": "drama.shots.plan.propose",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expectedInputDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "payload": {
+            "$ref": "#/$defs/ShotPlanProposal"
+          },
+          "replacesProposalId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+            "maxLength": 96
+          }
+        },
+        "required": [
+          "expectedInputDigest",
+          "payload"
+        ]
+      },
+      "outputSchema": {
+        "$ref": "#/$defs/CreativeProposalResult"
+      },
+      "sideEffect": "proposal",
+      "idempotency": "绑定既有Production task身份、callId、输入digest和参数digest；同键同参回原proposal，同键异参拒绝，不因超时再建身份。",
+      "allowedRoles": [
+        "director"
+      ]
+    }
+  ],
+  "rework": [
+    {
+      "roleId": "topic_planner",
+      "errorCode": "TOPIC_GOAL_CONFLICT",
+      "targetTaskType": "producer.detail.resolve",
+      "preserve": [
+        "original_goal",
+        "candidate_directions"
+      ],
+      "invalidate": [
+        "unselected_direction"
+      ],
+      "stopCondition": "等待有权人选择方向，禁止自行把假设升为用户目标。"
+    },
+    {
+      "roleId": "topic_planner",
+      "errorCode": "TOPIC_NO_ACTION_PAYOFF",
+      "targetTaskType": "topic.revise",
+      "preserve": [
+        "audience",
+        "valid_evidence"
+      ],
+      "invalidate": [
+        "affected_payoff"
+      ],
+      "stopCondition": "动作、结果与代价均能被所列证据支持。"
+    },
+    {
+      "roleId": "topic_planner",
+      "errorCode": "MATERIAL_USE_UNSUPPORTED",
+      "targetTaskType": "topic.revise",
+      "preserve": [
+        "source_snapshot"
+      ],
+      "invalidate": [
+        "unsupported_story_use"
+      ],
+      "stopCondition": "材料须有可验证正文，最多三条明确开场/升级/回收用途。"
+    },
+    {
+      "roleId": "source_analyst",
+      "errorCode": "SOURCE_CITATION_INVALID",
+      "targetTaskType": "source.extract",
+      "preserve": [
+        "other_valid_claims"
+      ],
+      "invalidate": [
+        "invalid_citation_claim"
+      ],
+      "stopCondition": "唯一引文命中并绑定同一source revision和scalar范围。"
+    },
+    {
+      "roleId": "source_analyst",
+      "errorCode": "SOURCE_ENTITY_AMBIGUOUS",
+      "targetTaskType": "source.resolve_conflict",
+      "preserve": [
+        "separate_entity_candidates"
+      ],
+      "invalidate": [
+        "merge_proposal"
+      ],
+      "stopCondition": "保持候选分离，直到证据或人工决定能解歧。"
+    },
+    {
+      "roleId": "source_analyst",
+      "errorCode": "SOURCE_COVERAGE_INCOMPLETE",
+      "targetTaskType": "source.extract",
+      "preserve": [
+        "completed_ranges"
+      ],
+      "invalidate": [
+        "completion_claim"
+      ],
+      "stopCondition": "范围阅读、提取、证据、冲突四层覆盖均声明清楚，未完成不得报全书完成。"
+    },
+    {
+      "roleId": "head_writer",
+      "errorCode": "STORY_EPISODE_COVERAGE_GAP",
+      "targetTaskType": "story.revise",
+      "preserve": [
+        "valid_episode_outlines"
+      ],
+      "invalidate": [
+        "coverage_completion"
+      ],
+      "stopCondition": "目标集ID集合与产出集合相等且无占位内容。"
+    },
+    {
+      "roleId": "head_writer",
+      "errorCode": "STORY_KNOWLEDGE_TIME_CONFLICT",
+      "targetTaskType": "story.revise",
+      "preserve": [
+        "source_evidence",
+        "world_facts"
+      ],
+      "invalidate": [
+        "affected_reveal_and_episode_states"
+      ],
+      "stopCondition": "故事时间与角色知情时点闭合。"
+    },
+    {
+      "roleId": "head_writer",
+      "errorCode": "STORY_LOCKED_FACT_CHANGED",
+      "targetTaskType": "producer.detail.resolve",
+      "preserve": [
+        "adopted_outline",
+        "original_proposal"
+      ],
+      "invalidate": [
+        "unapproved_change"
+      ],
+      "stopCondition": "等待锁定项决策；既有采用内容不直接改写。"
+    },
+    {
+      "roleId": "episode_writer",
+      "errorCode": "EPISODE_SCOPE_EXCEEDED",
+      "targetTaskType": "episode.revise",
+      "preserve": [
+        "legal_patch_parts",
+        "base_script"
+      ],
+      "invalidate": [
+        "out_of_scope_patch"
+      ],
+      "stopCondition": "补丁仅触及任务给定集/场/块范围。"
+    },
+    {
+      "roleId": "episode_writer",
+      "errorCode": "EPISODE_UNFILMABLE_ACTION",
+      "targetTaskType": "episode.revise",
+      "preserve": [
+        "story_goal",
+        "source_facts"
+      ],
+      "invalidate": [
+        "affected_scene_action"
+      ],
+      "stopCondition": "在导演协作下给出可观察动作与反应证据。"
+    },
+    {
+      "roleId": "episode_writer",
+      "errorCode": "EPISODE_BASE_STALE",
+      "targetTaskType": "episode.revise",
+      "preserve": [
+        "old_proposal",
+        "user_new_revision"
+      ],
+      "invalidate": [
+        "old_base_write_permission"
+      ],
+      "stopCondition": "重新固定输入，保留旧稿，提交新proposal而非覆写新用户稿。"
+    },
+    {
+      "roleId": "script_reviewer",
+      "errorCode": "REVIEW_ANCHOR_INVALID",
+      "targetTaskType": "script.recheck",
+      "preserve": [
+        "other_valid_findings"
+      ],
+      "invalidate": [
+        "invalid_location"
+      ],
+      "stopCondition": "锚点属于所审revision且精确对应受检内容。"
+    },
+    {
+      "roleId": "script_reviewer",
+      "errorCode": "REVIEW_COVERAGE_INCOMPLETE",
+      "targetTaskType": "script.audit",
+      "preserve": [
+        "partial_report"
+      ],
+      "invalidate": [
+        "whole_scope_completion"
+      ],
+      "stopCondition": "遗漏范围补读并复核，未读范围始终not_assessable。"
+    },
+    {
+      "roleId": "script_reviewer",
+      "errorCode": "SCRIPT_CAUSAL_GAP",
+      "targetTaskType": "episode.revise",
+      "preserve": [
+        "adopted_script",
+        "review_evidence"
+      ],
+      "invalidate": [
+        "affected_scene_readiness"
+      ],
+      "stopCondition": "同一finding的recheckRule在新revision上满足后才关闭。"
+    },
+    {
+      "roleId": "director",
+      "errorCode": "DIRECTOR_CAUSAL_EVENT_UNCOVERED",
+      "targetTaskType": "scene.coverage",
+      "preserve": [
+        "scene_design",
+        "valid_coverage"
+      ],
+      "invalidate": [
+        "uncovered_event_execution"
+      ],
+      "stopCondition": "接触、共持、释放及反应等必要事件有可见证据镜头。"
+    },
+    {
+      "roleId": "director",
+      "errorCode": "DIRECTOR_SPATIAL_CONFLICT",
+      "targetTaskType": "scene.blocking",
+      "preserve": [
+        "story_goal",
+        "script"
+      ],
+      "invalidate": [
+        "affected_coverage_and_shots"
+      ],
+      "stopCondition": "空间/视线/轴线意图可解释并获得独立连续性复核。"
+    },
+    {
+      "roleId": "director",
+      "errorCode": "DIRECTOR_AUDIO_ROUTE_UNREADY",
+      "targetTaskType": "sound.dialogue_plan",
+      "preserve": [
+        "script",
+        "planning_layout"
+      ],
+      "invalidate": [
+        "mouth_visible_shot_execution"
+      ],
+      "stopCondition": "表演驱动路线须实际音频、时长及角色分轨可读后才能放行执行。"
+    },
+    {
+      "roleId": "director",
+      "errorCode": "DIRECTOR_CAPABILITY_UNSUPPORTED",
+      "targetTaskType": "shot.revise",
+      "preserve": [
+        "failed_route_evidence",
+        "adopted_script"
+      ],
+      "invalidate": [
+        "unsupported_execution_params"
+      ],
+      "stopCondition": "换已验证路线或保留executionBlocker，禁止虚构adapter支持。"
+    },
+    {
+      "roleId": "director",
+      "errorCode": "DIRECTOR_VIEW_UNDEFINED",
+      "targetTaskType": "art.asset_design",
+      "preserve": [
+        "adopted_asset_version"
+      ],
+      "invalidate": [
+        "new_view_execution"
+      ],
+      "stopCondition": "背面/侧面/新视角资产与空间约束经过美术及连续性审阅。"
+    }
+  ],
+  "fixtures": [
+    {
+      "name": "topic_planner.valid",
+      "roleId": "topic_planner",
+      "taskType": "topic.propose",
+      "payload": {
+        "audienceGroup": "职场成年观众",
+        "audienceBasis": "user",
+        "logline": "甲递出被拆信封，让乙在发现异常时意识到自己已被牵连。",
+        "protagonistGoal": "甲让乙接过信封",
+        "conflictEngine": "乙已接信，发现封口异常后开始质疑",
+        "actionPayoffs": [
+          {
+            "beatId": "beat-reveal",
+            "action": "乙翻看封口",
+            "visibleResult": "乙看见封口早已被拆过",
+            "cost": "乙已接触这份证据"
+          }
+        ],
+        "materialUses": [],
+        "directions": [
+          {
+            "directionId": "direction-1",
+            "premise": "隔桌交接一只信封",
+            "fitsGoal": "冲突通过交接动作和乙的反应呈现",
+            "productionRisks": [
+              "手部交接与对白表演必须分别验证"
+            ]
+          }
+        ],
+        "assumptions": [],
+        "unresolved": []
+      },
+      "expectedValid": true,
+      "reason": "仅证明合同形状及静态任务路由；符号ref不存在性、引用内容与专业语义另由服务端/审阅判断。"
+    },
+    {
+      "name": "topic_planner.missing_required",
+      "roleId": "topic_planner",
+      "taskType": "topic.propose",
+      "payload": {
+        "audienceBasis": "user",
+        "logline": "甲递出被拆信封，让乙在发现异常时意识到自己已被牵连。",
+        "protagonistGoal": "甲让乙接过信封",
+        "conflictEngine": "乙已接信，发现封口异常后开始质疑",
+        "actionPayoffs": [
+          {
+            "beatId": "beat-reveal",
+            "action": "乙翻看封口",
+            "visibleResult": "乙看见封口早已被拆过",
+            "cost": "乙已接触这份证据"
+          }
+        ],
+        "materialUses": [],
+        "directions": [
+          {
+            "directionId": "direction-1",
+            "premise": "隔桌交接一只信封",
+            "fitsGoal": "冲突通过交接动作和乙的反应呈现",
+            "productionRisks": [
+              "手部交接与对白表演必须分别验证"
+            ]
+          }
+        ],
+        "assumptions": [],
+        "unresolved": []
+      },
+      "expectedValid": false,
+      "reason": "缺少必填字段 audienceGroup"
+    },
+    {
+      "name": "topic_planner.forbidden_auto_adopt",
+      "roleId": "topic_planner",
+      "taskType": "topic.propose",
+      "payload": {
+        "audienceGroup": "职场成年观众",
+        "audienceBasis": "user",
+        "logline": "甲递出被拆信封，让乙在发现异常时意识到自己已被牵连。",
+        "protagonistGoal": "甲让乙接过信封",
+        "conflictEngine": "乙已接信，发现封口异常后开始质疑",
+        "actionPayoffs": [
+          {
+            "beatId": "beat-reveal",
+            "action": "乙翻看封口",
+            "visibleResult": "乙看见封口早已被拆过",
+            "cost": "乙已接触这份证据"
+          }
+        ],
+        "materialUses": [],
+        "directions": [
+          {
+            "directionId": "direction-1",
+            "premise": "隔桌交接一只信封",
+            "fitsGoal": "冲突通过交接动作和乙的反应呈现",
+            "productionRisks": [
+              "手部交接与对白表演必须分别验证"
+            ]
+          }
+        ],
+        "assumptions": [],
+        "unresolved": [],
+        "autoAdopt": true
+      },
+      "expectedValid": false,
+      "reason": "闭对象拒绝未知autoAdopt；岗位无自动采用权限。"
+    },
+    {
+      "name": "source_analyst.valid",
+      "roleId": "source_analyst",
+      "taskType": "source.extract",
+      "payload": {
+        "sourceRefId": "in-source",
+        "scopeId": "chapter-1",
+        "claims": [
+          {
+            "claimId": "claim-transfer",
+            "claimType": "event",
+            "subjectIds": [
+              "char-a",
+              "char-b",
+              "prop-envelope"
+            ],
+            "predicate": "transfer",
+            "value": "甲右手把信封交给乙左手",
+            "basis": "explicit",
+            "evidenceIds": [
+              "ev-1"
+            ],
+            "storyTime": {
+              "beforeEventIds": [
+                "event-open-check"
+              ],
+              "afterEventIds": [],
+              "unresolved": false
+            }
+          }
+        ],
+        "entityCandidates": [
+          {
+            "candidateId": "char-a",
+            "names": [
+              "甲"
+            ],
+            "evidenceIds": [
+              "ev-1"
+            ]
+          }
+        ],
+        "conflicts": [],
+        "coverage": {
+          "readReceiptIds": [
+            "read-1"
+          ],
+          "extractedRangeIds": [
+            "range-1"
+          ],
+          "unresolvedRangeIds": []
+        },
+        "unresolved": []
+      },
+      "expectedValid": true,
+      "reason": "仅证明合同形状及静态任务路由；符号ref不存在性、引用内容与专业语义另由服务端/审阅判断。"
+    },
+    {
+      "name": "source_analyst.missing_required",
+      "roleId": "source_analyst",
+      "taskType": "source.extract",
+      "payload": {
+        "scopeId": "chapter-1",
+        "claims": [
+          {
+            "claimId": "claim-transfer",
+            "claimType": "event",
+            "subjectIds": [
+              "char-a",
+              "char-b",
+              "prop-envelope"
+            ],
+            "predicate": "transfer",
+            "value": "甲右手把信封交给乙左手",
+            "basis": "explicit",
+            "evidenceIds": [
+              "ev-1"
+            ],
+            "storyTime": {
+              "beforeEventIds": [
+                "event-open-check"
+              ],
+              "afterEventIds": [],
+              "unresolved": false
+            }
+          }
+        ],
+        "entityCandidates": [
+          {
+            "candidateId": "char-a",
+            "names": [
+              "甲"
+            ],
+            "evidenceIds": [
+              "ev-1"
+            ]
+          }
+        ],
+        "conflicts": [],
+        "coverage": {
+          "readReceiptIds": [
+            "read-1"
+          ],
+          "extractedRangeIds": [
+            "range-1"
+          ],
+          "unresolvedRangeIds": []
+        },
+        "unresolved": []
+      },
+      "expectedValid": false,
+      "reason": "缺少必填字段 sourceRefId"
+    },
+    {
+      "name": "source_analyst.forbidden_auto_adopt",
+      "roleId": "source_analyst",
+      "taskType": "source.extract",
+      "payload": {
+        "sourceRefId": "in-source",
+        "scopeId": "chapter-1",
+        "claims": [
+          {
+            "claimId": "claim-transfer",
+            "claimType": "event",
+            "subjectIds": [
+              "char-a",
+              "char-b",
+              "prop-envelope"
+            ],
+            "predicate": "transfer",
+            "value": "甲右手把信封交给乙左手",
+            "basis": "explicit",
+            "evidenceIds": [
+              "ev-1"
+            ],
+            "storyTime": {
+              "beforeEventIds": [
+                "event-open-check"
+              ],
+              "afterEventIds": [],
+              "unresolved": false
+            }
+          }
+        ],
+        "entityCandidates": [
+          {
+            "candidateId": "char-a",
+            "names": [
+              "甲"
+            ],
+            "evidenceIds": [
+              "ev-1"
+            ]
+          }
+        ],
+        "conflicts": [],
+        "coverage": {
+          "readReceiptIds": [
+            "read-1"
+          ],
+          "extractedRangeIds": [
+            "range-1"
+          ],
+          "unresolvedRangeIds": []
+        },
+        "unresolved": [],
+        "autoAdopt": true
+      },
+      "expectedValid": false,
+      "reason": "闭对象拒绝未知autoAdopt；岗位无自动采用权限。"
+    },
+    {
+      "name": "head_writer.valid",
+      "roleId": "head_writer",
+      "taskType": "story.outline",
+      "payload": {
+        "baseRefId": "in-outline",
+        "targetEpisodeIds": [
+          "ep-1"
+        ],
+        "premise": "一次信封交接改变乙的处境",
+        "characterArcs": [
+          {
+            "characterId": "char-b",
+            "initial": "不知道封口被拆",
+            "goal": "弄清甲为什么交信",
+            "turns": [
+              "接过信封",
+              "发现封口破损"
+            ],
+            "ending": "意识到自己被牵连"
+          }
+        ],
+        "episodes": [
+          {
+            "episodeId": "ep-1",
+            "function": "完成交接并揭示异常",
+            "openingStateIds": [
+              "state-a-holds"
+            ],
+            "keyBeats": [
+              {
+                "beatId": "beat-reveal",
+                "action": "乙查看封口",
+                "consequence": "乙知道信封已被拆开",
+                "factIds": [
+                  "fact-broken-seal"
+                ]
+              }
+            ],
+            "endingStateIds": [
+              "state-b-knows"
+            ],
+            "reveals": [
+              {
+                "factId": "fact-broken-seal",
+                "knowerIds": [
+                  "char-b"
+                ],
+                "revealEventId": "event-open-check"
+              }
+            ],
+            "sourceEvidenceIds": []
+          }
+        ],
+        "payoffs": [],
+        "newAdaptationFacts": [],
+        "impactTargets": [],
+        "unresolved": []
+      },
+      "expectedValid": true,
+      "reason": "仅证明合同形状及静态任务路由；符号ref不存在性、引用内容与专业语义另由服务端/审阅判断。"
+    },
+    {
+      "name": "head_writer.missing_required",
+      "roleId": "head_writer",
+      "taskType": "story.outline",
+      "payload": {
+        "targetEpisodeIds": [
+          "ep-1"
+        ],
+        "premise": "一次信封交接改变乙的处境",
+        "characterArcs": [
+          {
+            "characterId": "char-b",
+            "initial": "不知道封口被拆",
+            "goal": "弄清甲为什么交信",
+            "turns": [
+              "接过信封",
+              "发现封口破损"
+            ],
+            "ending": "意识到自己被牵连"
+          }
+        ],
+        "episodes": [
+          {
+            "episodeId": "ep-1",
+            "function": "完成交接并揭示异常",
+            "openingStateIds": [
+              "state-a-holds"
+            ],
+            "keyBeats": [
+              {
+                "beatId": "beat-reveal",
+                "action": "乙查看封口",
+                "consequence": "乙知道信封已被拆开",
+                "factIds": [
+                  "fact-broken-seal"
+                ]
+              }
+            ],
+            "endingStateIds": [
+              "state-b-knows"
+            ],
+            "reveals": [
+              {
+                "factId": "fact-broken-seal",
+                "knowerIds": [
+                  "char-b"
+                ],
+                "revealEventId": "event-open-check"
+              }
+            ],
+            "sourceEvidenceIds": []
+          }
+        ],
+        "payoffs": [],
+        "newAdaptationFacts": [],
+        "impactTargets": [],
+        "unresolved": []
+      },
+      "expectedValid": false,
+      "reason": "缺少必填字段 baseRefId"
+    },
+    {
+      "name": "head_writer.forbidden_auto_adopt",
+      "roleId": "head_writer",
+      "taskType": "story.outline",
+      "payload": {
+        "baseRefId": "in-outline",
+        "targetEpisodeIds": [
+          "ep-1"
+        ],
+        "premise": "一次信封交接改变乙的处境",
+        "characterArcs": [
+          {
+            "characterId": "char-b",
+            "initial": "不知道封口被拆",
+            "goal": "弄清甲为什么交信",
+            "turns": [
+              "接过信封",
+              "发现封口破损"
+            ],
+            "ending": "意识到自己被牵连"
+          }
+        ],
+        "episodes": [
+          {
+            "episodeId": "ep-1",
+            "function": "完成交接并揭示异常",
+            "openingStateIds": [
+              "state-a-holds"
+            ],
+            "keyBeats": [
+              {
+                "beatId": "beat-reveal",
+                "action": "乙查看封口",
+                "consequence": "乙知道信封已被拆开",
+                "factIds": [
+                  "fact-broken-seal"
+                ]
+              }
+            ],
+            "endingStateIds": [
+              "state-b-knows"
+            ],
+            "reveals": [
+              {
+                "factId": "fact-broken-seal",
+                "knowerIds": [
+                  "char-b"
+                ],
+                "revealEventId": "event-open-check"
+              }
+            ],
+            "sourceEvidenceIds": []
+          }
+        ],
+        "payoffs": [],
+        "newAdaptationFacts": [],
+        "impactTargets": [],
+        "unresolved": [],
+        "autoAdopt": true
+      },
+      "expectedValid": false,
+      "reason": "闭对象拒绝未知autoAdopt；岗位无自动采用权限。"
+    },
+    {
+      "name": "episode_writer.valid",
+      "roleId": "episode_writer",
+      "taskType": "episode.revise",
+      "payload": {
+        "episodeId": "ep-1",
+        "baseRefId": "in-script",
+        "mode": "patch",
+        "blocks": [],
+        "patches": [
+          {
+            "op": "replace_block",
+            "blockId": "b-s6-dialogue",
+            "expectedContentRevision": 1,
+            "newBlocks": [
+              {
+                "blockId": "b-s6-dialogue",
+                "kind": "dialogue",
+                "sceneId": "scene-office",
+                "speakerId": "char-a",
+                "text": "现在你也脱不了身。"
+              }
+            ]
+          }
+        ],
+        "sceneIntents": [
+          {
+            "sceneId": "scene-office",
+            "objective": "让乙意识到被牵连",
+            "turningBeatId": "beat-reveal",
+            "visibleEvidence": [
+              "乙看见破损封口并停顿"
+            ]
+          }
+        ],
+        "stateChanges": [],
+        "adaptationAdditions": [],
+        "impactTargets": [
+          "shot-s6"
+        ],
+        "unresolved": []
+      },
+      "expectedValid": true,
+      "reason": "仅证明合同形状及静态任务路由；符号ref不存在性、引用内容与专业语义另由服务端/审阅判断。"
+    },
+    {
+      "name": "episode_writer.missing_required",
+      "roleId": "episode_writer",
+      "taskType": "episode.revise",
+      "payload": {
+        "baseRefId": "in-script",
+        "mode": "patch",
+        "blocks": [],
+        "patches": [
+          {
+            "op": "replace_block",
+            "blockId": "b-s6-dialogue",
+            "expectedContentRevision": 1,
+            "newBlocks": [
+              {
+                "blockId": "b-s6-dialogue",
+                "kind": "dialogue",
+                "sceneId": "scene-office",
+                "speakerId": "char-a",
+                "text": "现在你也脱不了身。"
+              }
+            ]
+          }
+        ],
+        "sceneIntents": [
+          {
+            "sceneId": "scene-office",
+            "objective": "让乙意识到被牵连",
+            "turningBeatId": "beat-reveal",
+            "visibleEvidence": [
+              "乙看见破损封口并停顿"
+            ]
+          }
+        ],
+        "stateChanges": [],
+        "adaptationAdditions": [],
+        "impactTargets": [
+          "shot-s6"
+        ],
+        "unresolved": []
+      },
+      "expectedValid": false,
+      "reason": "缺少必填字段 episodeId"
+    },
+    {
+      "name": "episode_writer.forbidden_auto_adopt",
+      "roleId": "episode_writer",
+      "taskType": "episode.revise",
+      "payload": {
+        "episodeId": "ep-1",
+        "baseRefId": "in-script",
+        "mode": "patch",
+        "blocks": [],
+        "patches": [
+          {
+            "op": "replace_block",
+            "blockId": "b-s6-dialogue",
+            "expectedContentRevision": 1,
+            "newBlocks": [
+              {
+                "blockId": "b-s6-dialogue",
+                "kind": "dialogue",
+                "sceneId": "scene-office",
+                "speakerId": "char-a",
+                "text": "现在你也脱不了身。"
+              }
+            ]
+          }
+        ],
+        "sceneIntents": [
+          {
+            "sceneId": "scene-office",
+            "objective": "让乙意识到被牵连",
+            "turningBeatId": "beat-reveal",
+            "visibleEvidence": [
+              "乙看见破损封口并停顿"
+            ]
+          }
+        ],
+        "stateChanges": [],
+        "adaptationAdditions": [],
+        "impactTargets": [
+          "shot-s6"
+        ],
+        "unresolved": [],
+        "autoAdopt": true
+      },
+      "expectedValid": false,
+      "reason": "闭对象拒绝未知autoAdopt；岗位无自动采用权限。"
+    },
+    {
+      "name": "script_reviewer.valid",
+      "roleId": "script_reviewer",
+      "taskType": "script.audit",
+      "payload": {
+        "reviewedRefId": "in-script",
+        "reviewScope": {
+          "episodeIds": [
+            "ep-1"
+          ],
+          "sceneIds": [
+            "scene-office"
+          ],
+          "blockIds": [
+            "b-s4-action"
+          ]
+        },
+        "coverage": {
+          "readReceiptIds": [
+            "read-script-1"
+          ],
+          "omittedTargets": []
+        },
+        "criteria": [
+          {
+            "criterion": "causality",
+            "outcome": "missing",
+            "anchorIds": [
+              "anchor-s4"
+            ],
+            "explanation": "乙质疑封口被拆，但正文未写乙看见封口的动作。"
+          }
+        ],
+        "findings": [
+          {
+            "findingId": "finding-1",
+            "code": "SCRIPT_CAUSAL_GAP",
+            "severity": "required",
+            "classification": "semantic",
+            "anchorIds": [
+              "anchor-s4"
+            ],
+            "evidenceIds": [],
+            "expectedChange": "在质疑前写出乙查看封口的动作",
+            "ownerTaskType": "episode.revise",
+            "recheckRule": "新固定稿中查看动作先于质疑，锁定事实不变"
+          }
+        ],
+        "resolvedFindingIds": [],
+        "unresolved": []
+      },
+      "expectedValid": true,
+      "reason": "仅证明合同形状及静态任务路由；符号ref不存在性、引用内容与专业语义另由服务端/审阅判断。"
+    },
+    {
+      "name": "script_reviewer.missing_required",
+      "roleId": "script_reviewer",
+      "taskType": "script.audit",
+      "payload": {
+        "reviewScope": {
+          "episodeIds": [
+            "ep-1"
+          ],
+          "sceneIds": [
+            "scene-office"
+          ],
+          "blockIds": [
+            "b-s4-action"
+          ]
+        },
+        "coverage": {
+          "readReceiptIds": [
+            "read-script-1"
+          ],
+          "omittedTargets": []
+        },
+        "criteria": [
+          {
+            "criterion": "causality",
+            "outcome": "missing",
+            "anchorIds": [
+              "anchor-s4"
+            ],
+            "explanation": "乙质疑封口被拆，但正文未写乙看见封口的动作。"
+          }
+        ],
+        "findings": [
+          {
+            "findingId": "finding-1",
+            "code": "SCRIPT_CAUSAL_GAP",
+            "severity": "required",
+            "classification": "semantic",
+            "anchorIds": [
+              "anchor-s4"
+            ],
+            "evidenceIds": [],
+            "expectedChange": "在质疑前写出乙查看封口的动作",
+            "ownerTaskType": "episode.revise",
+            "recheckRule": "新固定稿中查看动作先于质疑，锁定事实不变"
+          }
+        ],
+        "resolvedFindingIds": [],
+        "unresolved": []
+      },
+      "expectedValid": false,
+      "reason": "缺少必填字段 reviewedRefId"
+    },
+    {
+      "name": "script_reviewer.forbidden_auto_adopt",
+      "roleId": "script_reviewer",
+      "taskType": "script.audit",
+      "payload": {
+        "reviewedRefId": "in-script",
+        "reviewScope": {
+          "episodeIds": [
+            "ep-1"
+          ],
+          "sceneIds": [
+            "scene-office"
+          ],
+          "blockIds": [
+            "b-s4-action"
+          ]
+        },
+        "coverage": {
+          "readReceiptIds": [
+            "read-script-1"
+          ],
+          "omittedTargets": []
+        },
+        "criteria": [
+          {
+            "criterion": "causality",
+            "outcome": "missing",
+            "anchorIds": [
+              "anchor-s4"
+            ],
+            "explanation": "乙质疑封口被拆，但正文未写乙看见封口的动作。"
+          }
+        ],
+        "findings": [
+          {
+            "findingId": "finding-1",
+            "code": "SCRIPT_CAUSAL_GAP",
+            "severity": "required",
+            "classification": "semantic",
+            "anchorIds": [
+              "anchor-s4"
+            ],
+            "evidenceIds": [],
+            "expectedChange": "在质疑前写出乙查看封口的动作",
+            "ownerTaskType": "episode.revise",
+            "recheckRule": "新固定稿中查看动作先于质疑，锁定事实不变"
+          }
+        ],
+        "resolvedFindingIds": [],
+        "unresolved": [],
+        "autoAdopt": true
+      },
+      "expectedValid": false,
+      "reason": "闭对象拒绝未知autoAdopt；岗位无自动采用权限。"
+    },
+    {
+      "name": "director.valid",
+      "roleId": "director",
+      "taskType": "scene.blocking",
+      "payload": {
+        "kind": "scene_design",
+        "sceneId": "scene-office",
+        "scriptRefId": "in-script",
+        "beats": [
+          {
+            "beatId": "beat-transfer",
+            "actorId": "char-a",
+            "objective": "让乙接信",
+            "tactic": "递到乙能够触及的位置",
+            "trigger": "乙伸出左手",
+            "reactionActorIds": [
+              "char-b"
+            ],
+            "visibleEvidence": [
+              "双手接触同一信封的过程可见"
+            ]
+          }
+        ],
+        "layout": {
+          "coordinateBasis": "planning",
+          "entities": [
+            {
+              "entityId": "char-a",
+              "x": -1,
+              "y": 0,
+              "facing": "east"
+            },
+            {
+              "entityId": "char-b",
+              "x": 1,
+              "y": 0,
+              "facing": "west"
+            }
+          ],
+          "axisEndpoints": [
+            "char-a",
+            "char-b"
+          ],
+          "cameraRegions": [
+            "south"
+          ],
+          "lightSources": [
+            "northeast"
+          ]
+        },
+        "events": [
+          {
+            "eventId": "event-transfer",
+            "actorId": "char-a",
+            "targetId": "prop-envelope",
+            "preconditions": [
+              "甲右手持有同一信封"
+            ],
+            "effect": "乙左手持有，甲释放",
+            "afterEventIds": [],
+            "visibilityRequirements": [
+              "接触",
+              "共持",
+              "释放"
+            ]
+          }
+        ],
+        "knowledgeReveals": [],
+        "openDecisions": [
+          "嘴部正式表演的实际时长尚未测得"
+        ]
+      },
+      "expectedValid": true,
+      "reason": "仅证明合同形状及静态任务路由；符号ref不存在性、引用内容与专业语义另由服务端/审阅判断。"
+    },
+    {
+      "name": "director.missing_required",
+      "roleId": "director",
+      "taskType": "scene.blocking",
+      "payload": {
+        "sceneId": "scene-office",
+        "scriptRefId": "in-script",
+        "beats": [
+          {
+            "beatId": "beat-transfer",
+            "actorId": "char-a",
+            "objective": "让乙接信",
+            "tactic": "递到乙能够触及的位置",
+            "trigger": "乙伸出左手",
+            "reactionActorIds": [
+              "char-b"
+            ],
+            "visibleEvidence": [
+              "双手接触同一信封的过程可见"
+            ]
+          }
+        ],
+        "layout": {
+          "coordinateBasis": "planning",
+          "entities": [
+            {
+              "entityId": "char-a",
+              "x": -1,
+              "y": 0,
+              "facing": "east"
+            },
+            {
+              "entityId": "char-b",
+              "x": 1,
+              "y": 0,
+              "facing": "west"
+            }
+          ],
+          "axisEndpoints": [
+            "char-a",
+            "char-b"
+          ],
+          "cameraRegions": [
+            "south"
+          ],
+          "lightSources": [
+            "northeast"
+          ]
+        },
+        "events": [
+          {
+            "eventId": "event-transfer",
+            "actorId": "char-a",
+            "targetId": "prop-envelope",
+            "preconditions": [
+              "甲右手持有同一信封"
+            ],
+            "effect": "乙左手持有，甲释放",
+            "afterEventIds": [],
+            "visibilityRequirements": [
+              "接触",
+              "共持",
+              "释放"
+            ]
+          }
+        ],
+        "knowledgeReveals": [],
+        "openDecisions": [
+          "嘴部正式表演的实际时长尚未测得"
+        ]
+      },
+      "expectedValid": false,
+      "reason": "缺少必填字段 kind"
+    },
+    {
+      "name": "director.forbidden_auto_adopt",
+      "roleId": "director",
+      "taskType": "scene.blocking",
+      "payload": {
+        "kind": "scene_design",
+        "sceneId": "scene-office",
+        "scriptRefId": "in-script",
+        "beats": [
+          {
+            "beatId": "beat-transfer",
+            "actorId": "char-a",
+            "objective": "让乙接信",
+            "tactic": "递到乙能够触及的位置",
+            "trigger": "乙伸出左手",
+            "reactionActorIds": [
+              "char-b"
+            ],
+            "visibleEvidence": [
+              "双手接触同一信封的过程可见"
+            ]
+          }
+        ],
+        "layout": {
+          "coordinateBasis": "planning",
+          "entities": [
+            {
+              "entityId": "char-a",
+              "x": -1,
+              "y": 0,
+              "facing": "east"
+            },
+            {
+              "entityId": "char-b",
+              "x": 1,
+              "y": 0,
+              "facing": "west"
+            }
+          ],
+          "axisEndpoints": [
+            "char-a",
+            "char-b"
+          ],
+          "cameraRegions": [
+            "south"
+          ],
+          "lightSources": [
+            "northeast"
+          ]
+        },
+        "events": [
+          {
+            "eventId": "event-transfer",
+            "actorId": "char-a",
+            "targetId": "prop-envelope",
+            "preconditions": [
+              "甲右手持有同一信封"
+            ],
+            "effect": "乙左手持有，甲释放",
+            "afterEventIds": [],
+            "visibilityRequirements": [
+              "接触",
+              "共持",
+              "释放"
+            ]
+          }
+        ],
+        "knowledgeReveals": [],
+        "openDecisions": [
+          "嘴部正式表演的实际时长尚未测得"
+        ],
+        "autoAdopt": true
+      },
+      "expectedValid": false,
+      "reason": "闭对象拒绝未知autoAdopt；岗位无自动采用权限。"
+    },
+    {
+      "name": "director.valid.coverage_plan",
+      "roleId": "director",
+      "taskType": "scene.coverage",
+      "payload": {
+        "kind": "coverage_plan",
+        "sceneDesignRefId": "in-scene-design",
+        "coverage": [
+          {
+            "beatId": "beat-transfer",
+            "primaryShotIds": [
+              "shot-s3"
+            ],
+            "backupShotIds": [],
+            "evidenceRequirement": "共持与释放过程可见",
+            "reactionActorId": "char-b"
+          }
+        ],
+        "screenDirectionExceptions": [],
+        "uncoveredBeatIds": [],
+        "openDecisions": []
+      },
+      "expectedValid": true,
+      "reason": "仅验证导演union的分支及静态task-kind路由；不证明镜头已生成或媒体前置已满足。"
+    },
+    {
+      "name": "director.valid.shot_plan",
+      "roleId": "director",
+      "taskType": "shot.plan",
+      "payload": {
+        "kind": "shot_plan",
+        "sceneDesignRefId": "in-scene-design",
+        "coverageRefId": "in-coverage",
+        "shots": [
+          {
+            "shotId": "shot-s3",
+            "beatIds": [
+              "beat-transfer"
+            ],
+            "framing": "手部近景",
+            "cameraRegion": "south",
+            "cameraPath": "locked",
+            "eventIds": [
+              "event-transfer"
+            ],
+            "actorRequirements": [
+              "甲右手交给乙左手"
+            ],
+            "mustBeVisible": [
+              "双手",
+              "信封",
+              "共持及释放"
+            ],
+            "plannedStartStateIds": [
+              "state-a-holds"
+            ],
+            "plannedEndStateIds": [
+              "state-b-holds"
+            ],
+            "dependencyBasis": "planned",
+            "audioRoute": "voiceover",
+            "capabilityRefId": "in-caps",
+            "audioInputRefIds": [],
+            "timing": {
+              "rateNumerator": 25,
+              "rateDenominator": 1,
+              "startFrame": 250,
+              "durationFrames": 125,
+              "headHandleFrames": 0,
+              "tailHandleFrames": 0
+            },
+            "hardConstraints": [
+              "同一信封，释放后仅乙持有"
+            ],
+            "softTargets": [
+              "构图克制"
+            ],
+            "forbiddenResults": [
+              "信封穿过手掌"
+            ],
+            "executionBlockers": []
+          }
+        ],
+        "impactTargets": [],
+        "openDecisions": []
+      },
+      "expectedValid": true,
+      "reason": "仅验证导演union的分支及静态task-kind路由；不证明镜头已生成或媒体前置已满足。"
+    },
+    {
+      "name": "episode_writer.conflicting_mode",
+      "roleId": "episode_writer",
+      "taskType": "episode.draft",
+      "payload": {
+        "episodeId": "ep-1",
+        "baseRefId": "in-script",
+        "mode": "create",
+        "blocks": [],
+        "patches": [
+          {
+            "op": "replace_block",
+            "blockId": "b-s6-dialogue",
+            "expectedContentRevision": 1,
+            "newBlocks": [
+              {
+                "blockId": "b-s6-dialogue",
+                "kind": "dialogue",
+                "sceneId": "scene-office",
+                "speakerId": "char-a",
+                "text": "现在你也脱不了身。"
+              }
+            ]
+          }
+        ],
+        "sceneIntents": [
+          {
+            "sceneId": "scene-office",
+            "objective": "让乙意识到被牵连",
+            "turningBeatId": "beat-reveal",
+            "visibleEvidence": [
+              "乙看见破损封口并停顿"
+            ]
+          }
+        ],
+        "stateChanges": [],
+        "adaptationAdditions": [],
+        "impactTargets": [
+          "shot-s6"
+        ],
+        "unresolved": []
+      },
+      "expectedValid": false,
+      "reason": "create必须非空blocks且patches为空，此例相反。"
+    }
+  ]
+}

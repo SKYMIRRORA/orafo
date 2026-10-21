@@ -1,0 +1,1111 @@
+{
+  "roles": [
+    {
+      "roleId": "producer",
+      "roleRevision": 1,
+      "name": "制片调度",
+      "card": "roles/producer.md"
+    }
+  ],
+  "tasks": [
+    {
+      "taskType": "producer.plan",
+      "roleId": "producer",
+      "outputType": "ProducerPlanProposal",
+      "reviewerRoleId": "final_qc",
+      "validatorIds": [
+        "producer.scope",
+        "producer.dag",
+        "producer.limits",
+        "producer.preserve"
+      ],
+      "operationIds": [
+        "drama.production.snapshot.read",
+        "drama.production.dependency.read",
+        "drama.production.limits.read",
+        "drama.handoff.offers.read",
+        "drama.receipts.inspect",
+        "drama.production.plan.propose"
+      ]
+    },
+    {
+      "taskType": "producer.detail.resolve",
+      "roleId": "producer",
+      "outputType": "ProducerDetailProposal",
+      "reviewerRoleId": "final_qc",
+      "validatorIds": [
+        "producer.scope",
+        "producer.dag",
+        "producer.limits",
+        "producer.preserve"
+      ],
+      "operationIds": [
+        "drama.production.snapshot.read",
+        "drama.production.dependency.read",
+        "drama.production.limits.read",
+        "drama.handoff.offers.read",
+        "drama.receipts.inspect",
+        "drama.production.blockers.propose"
+      ]
+    },
+    {
+      "taskType": "producer.rework.plan",
+      "roleId": "producer",
+      "outputType": "ProducerReworkProposal",
+      "reviewerRoleId": "final_qc",
+      "validatorIds": [
+        "producer.scope",
+        "producer.dag",
+        "producer.limits",
+        "producer.preserve"
+      ],
+      "operationIds": [
+        "drama.production.snapshot.read",
+        "drama.production.dependency.read",
+        "drama.production.limits.read",
+        "drama.handoff.offers.read",
+        "drama.receipts.inspect",
+        "drama.production.rework.propose"
+      ]
+    },
+    {
+      "taskType": "producer.stop.review",
+      "roleId": "producer",
+      "outputType": "ProducerStopProposal",
+      "reviewerRoleId": "final_qc",
+      "validatorIds": [
+        "producer.scope",
+        "producer.dag",
+        "producer.limits",
+        "producer.preserve"
+      ],
+      "operationIds": [
+        "drama.production.snapshot.read",
+        "drama.production.dependency.read",
+        "drama.production.limits.read",
+        "drama.handoff.offers.read",
+        "drama.receipts.inspect",
+        "drama.production.blockers.propose"
+      ]
+    }
+  ],
+  "definitions": {
+    "ProducerProposal": {
+      "type": "object",
+      "properties": {
+        "requestKind": {
+          "type": "string",
+          "enum": [
+            "plan",
+            "detail",
+            "rework",
+            "stop_advice"
+          ]
+        },
+        "goalRefId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+        },
+        "targetTaskIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+          },
+          "minItems": 0
+        },
+        "planDelta": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "localId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+              },
+              "roleId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+              },
+              "taskType": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+              },
+              "targetRefIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+                },
+                "minItems": 1
+              },
+              "dependsOn": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+                },
+                "minItems": 0
+              },
+              "inputRefIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+                },
+                "minItems": 1
+              },
+              "completionRuleIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "localId",
+              "roleId",
+              "taskType",
+              "targetRefIds",
+              "dependsOn",
+              "inputRefIds",
+              "completionRuleIds"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+              },
+              "question": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16384
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 16384
+                },
+                "minItems": 2
+              },
+              "evidenceRefs": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/Ref"
+                },
+                "minItems": 0
+              }
+            },
+            "required": [
+              "code",
+              "question",
+              "options",
+              "evidenceRefs"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        },
+        "rework": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "findingRef": {
+                "$ref": "common.schema.json#/$defs/Ref"
+              },
+              "targetTaskType": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+              },
+              "preserveRefIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+                },
+                "minItems": 0
+              },
+              "recheckRuleIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+                },
+                "minItems": 1
+              },
+              "chargeEffect": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "requote",
+                  "undetermined"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16384
+              }
+            },
+            "required": [
+              "findingRef",
+              "targetTaskType",
+              "preserveRefIds",
+              "recheckRuleIds",
+              "chargeEffect",
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        },
+        "limitPlanRefId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+        },
+        "unresolved": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16384
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "requestKind",
+        "goalRefId",
+        "targetTaskIds",
+        "planDelta",
+        "blockers",
+        "rework",
+        "limitPlanRefId",
+        "unresolved"
+      ],
+      "additionalProperties": false
+    },
+    "ProducerPlanProposal": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ProducerProposal"
+        },
+        {
+          "properties": {
+            "requestKind": {
+              "const": "plan"
+            }
+          }
+        }
+      ]
+    },
+    "ProducerDetailProposal": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ProducerProposal"
+        },
+        {
+          "properties": {
+            "requestKind": {
+              "const": "detail"
+            }
+          }
+        }
+      ]
+    },
+    "ProducerReworkProposal": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ProducerProposal"
+        },
+        {
+          "properties": {
+            "requestKind": {
+              "const": "rework"
+            }
+          }
+        }
+      ]
+    },
+    "ProducerStopProposal": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ProducerProposal"
+        },
+        {
+          "properties": {
+            "requestKind": {
+              "const": "stop_advice"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "operations": [
+    {
+      "operationId": "drama.production.snapshot.read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "inputRefId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+          }
+        },
+        "required": [
+          "inputRefId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "sourceRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "taskRef": {
+                  "$ref": "common.schema.json#/$defs/Ref"
+                },
+                "roleId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+                },
+                "taskType": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+                },
+                "state": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 16384
+                },
+                "generation": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "inputDigest": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "artifactRefs": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/Ref"
+                  },
+                  "minItems": 0
+                }
+              },
+              "required": [
+                "taskRef",
+                "roleId",
+                "taskType",
+                "state",
+                "generation",
+                "inputDigest",
+                "artifactRefs"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          },
+          "unresolvedFindingRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            },
+            "minItems": 0
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16384
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "sourceRef",
+          "tasks",
+          "unresolvedFindingRefs",
+          "complete",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "sideEffect": "read",
+      "idempotency": "callId+inputDigest+argsDigest; equal replay original receipt; mismatch reject",
+      "allowedRoles": [
+        "producer"
+      ]
+    },
+    {
+      "operationId": "drama.production.dependency.read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "inputRefId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+          }
+        },
+        "required": [
+          "inputRefId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "sourceRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "nodeRef": {
+                  "$ref": "common.schema.json#/$defs/Ref"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "input",
+                    "task",
+                    "artifact",
+                    "adoption",
+                    "timeline_use"
+                  ]
+                }
+              },
+              "required": [
+                "nodeRef",
+                "kind"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fromRefId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+                },
+                "toRefId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "hard_input",
+                    "review",
+                    "uses",
+                    "suggested_order"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 16384
+                }
+              },
+              "required": [
+                "fromRefId",
+                "toRefId",
+                "kind",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          },
+          "complete": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sourceRef",
+          "nodes",
+          "edges",
+          "complete"
+        ],
+        "additionalProperties": false
+      },
+      "sideEffect": "read",
+      "idempotency": "callId+inputDigest+argsDigest; equal replay original receipt; mismatch reject",
+      "allowedRoles": [
+        "producer"
+      ]
+    },
+    {
+      "operationId": "drama.production.limits.read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "inputRefId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+          }
+        },
+        "required": [
+          "inputRefId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "sourceRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "limits": {
+            "$ref": "common.schema.json#/$defs/Limits"
+          },
+          "quoteRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/Ref"
+            },
+            "minItems": 0
+          },
+          "accountingUnit": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+          },
+          "settledUnits": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "heldUnits": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "approvedRemainingUnits": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "costAsOf": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "sourceRef",
+          "limits",
+          "quoteRefs",
+          "accountingUnit",
+          "settledUnits",
+          "heldUnits",
+          "approvedRemainingUnits",
+          "costAsOf"
+        ],
+        "additionalProperties": false
+      },
+      "sideEffect": "read",
+      "idempotency": "callId+inputDigest+argsDigest; equal replay original receipt; mismatch reject",
+      "allowedRoles": [
+        "producer"
+      ]
+    },
+    {
+      "operationId": "drama.handoff.offers.read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "inputRefId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+          }
+        },
+        "required": [
+          "inputRefId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "sourceRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/Handoff"
+            },
+            "minItems": 0
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16384
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "sourceRef",
+          "offers",
+          "complete",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "sideEffect": "read",
+      "idempotency": "callId+inputDigest+argsDigest; equal replay original receipt; mismatch reject",
+      "allowedRoles": [
+        "producer"
+      ]
+    },
+    {
+      "operationId": "drama.receipts.inspect",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "inputRefId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+          }
+        },
+        "required": [
+          "inputRefId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "sourceRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "receipts": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/ToolReceipt"
+            },
+            "minItems": 0
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16384
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "sourceRef",
+          "receipts",
+          "complete",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "sideEffect": "read",
+      "idempotency": "callId+inputDigest+argsDigest; equal replay original receipt; mismatch reject",
+      "allowedRoles": [
+        "producer"
+      ]
+    },
+    {
+      "operationId": "drama.production.plan.propose",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expectedInputDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "payload": {
+            "$ref": "roles.schema.json#/$defs/ProducerProposal"
+          },
+          "replacesProposalId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "expectedInputDigest",
+          "payload",
+          "replacesProposalId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "proposalRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "contractStatus": {
+            "type": "string",
+            "enum": [
+              "valid_shape_pending_semantics"
+            ]
+          },
+          "requiredValidatorIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "proposalRef",
+          "contractStatus",
+          "requiredValidatorIds"
+        ],
+        "additionalProperties": false
+      },
+      "sideEffect": "proposal",
+      "idempotency": "callId+inputDigest+argsDigest; equal replay original receipt; mismatch reject",
+      "allowedRoles": [
+        "producer"
+      ]
+    },
+    {
+      "operationId": "drama.production.blockers.propose",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expectedInputDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "payload": {
+            "$ref": "roles.schema.json#/$defs/ProducerProposal"
+          },
+          "replacesProposalId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "expectedInputDigest",
+          "payload",
+          "replacesProposalId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "proposalRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "contractStatus": {
+            "type": "string",
+            "enum": [
+              "valid_shape_pending_semantics"
+            ]
+          },
+          "requiredValidatorIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "proposalRef",
+          "contractStatus",
+          "requiredValidatorIds"
+        ],
+        "additionalProperties": false
+      },
+      "sideEffect": "proposal",
+      "idempotency": "callId+inputDigest+argsDigest; equal replay original receipt; mismatch reject",
+      "allowedRoles": [
+        "producer"
+      ]
+    },
+    {
+      "operationId": "drama.production.rework.propose",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "expectedInputDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "payload": {
+            "$ref": "roles.schema.json#/$defs/ProducerProposal"
+          },
+          "replacesProposalId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "expectedInputDigest",
+          "payload",
+          "replacesProposalId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "proposalRef": {
+            "$ref": "common.schema.json#/$defs/Ref"
+          },
+          "contractStatus": {
+            "type": "string",
+            "enum": [
+              "valid_shape_pending_semantics"
+            ]
+          },
+          "requiredValidatorIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "proposalRef",
+          "contractStatus",
+          "requiredValidatorIds"
+        ],
+        "additionalProperties": false
+      },
+      "sideEffect": "proposal",
+      "idempotency": "callId+inputDigest+argsDigest; equal replay original receipt; mismatch reject",
+      "allowedRoles": [
+        "producer"
+      ]
+    }
+  ],
+  "rework": [
+    {
+      "code": "DRAMA_PLAN_DEPENDENCY_GAP",
+      "toTaskType": "producer.plan",
+      "preserve": [
+        "all existing artifacts and charges"
+      ],
+      "recheck": "producer.dag"
+    },
+    {
+      "code": "DRAMA_REWORK_SCOPE_UNCLEAR",
+      "toTaskType": "producer.rework.plan",
+      "preserve": [
+        "unaffected adopted references"
+      ],
+      "recheck": "producer.preserve"
+    },
+    {
+      "code": "DRAMA_PLAN_SCOPE_INVALID",
+      "toTaskType": "producer.plan",
+      "preserve": [
+        "original requirements",
+        "artifacts and receipts",
+        "existing unknown holds"
+      ],
+      "recheck": "producer.scope"
+    },
+    {
+      "code": "DRAMA_LIMITS_MISSING",
+      "toTaskType": "producer.stop.review",
+      "preserve": [
+        "original requirements",
+        "artifacts and receipts",
+        "existing unknown holds"
+      ],
+      "recheck": "producer.limits"
+    },
+    {
+      "code": "DRAMA_BUDGET_BOUNDARY",
+      "toTaskType": "producer.stop.review",
+      "preserve": [
+        "original requirements",
+        "artifacts and receipts",
+        "existing unknown holds"
+      ],
+      "recheck": "producer.limits"
+    }
+  ],
+  "fixtures": [
+    {
+      "name": "producer-valid-plan",
+      "roleId": "producer",
+      "taskType": "producer.plan",
+      "payload": {
+        "requestKind": "plan",
+        "goalRefId": "goal-1",
+        "targetTaskIds": [],
+        "planDelta": [
+          {
+            "localId": "writer-1",
+            "roleId": "episode_writer",
+            "taskType": "episode.draft",
+            "targetRefIds": [
+              "episode-1"
+            ],
+            "dependsOn": [],
+            "inputRefIds": [
+              "outline-1"
+            ],
+            "completionRuleIds": [
+              "episode.coverage"
+            ]
+          }
+        ],
+        "blockers": [],
+        "rework": [],
+        "limitPlanRefId": "limits-1",
+        "unresolved": []
+      },
+      "expectedValid": true,
+      "reason": "typed plan proposal only; semantic DAG still requires server validation"
+    },
+    {
+      "name": "producer-deny-approval",
+      "roleId": "producer",
+      "taskType": "producer.plan",
+      "payload": {
+        "requestKind": "plan",
+        "goalRefId": "goal-1",
+        "targetTaskIds": [],
+        "planDelta": [
+          {
+            "localId": "writer-1",
+            "roleId": "episode_writer",
+            "taskType": "episode.draft",
+            "targetRefIds": [
+              "episode-1"
+            ],
+            "dependsOn": [],
+            "inputRefIds": [
+              "outline-1"
+            ],
+            "completionRuleIds": [
+              "episode.coverage"
+            ]
+          }
+        ],
+        "blockers": [],
+        "rework": [],
+        "limitPlanRefId": "limits-1",
+        "unresolved": [],
+        "dispatchApproved": true
+      },
+      "expectedValid": false,
+      "reason": "model cannot approve dispatch"
+    },
+    {
+      "name": "producer-deny-dispatch-kind",
+      "roleId": "producer",
+      "taskType": "producer.plan",
+      "payload": {
+        "requestKind": "dispatch",
+        "goalRefId": "goal-1",
+        "targetTaskIds": [],
+        "planDelta": [
+          {
+            "localId": "writer-1",
+            "roleId": "episode_writer",
+            "taskType": "episode.draft",
+            "targetRefIds": [
+              "episode-1"
+            ],
+            "dependsOn": [],
+            "inputRefIds": [
+              "outline-1"
+            ],
+            "completionRuleIds": [
+              "episode.coverage"
+            ]
+          }
+        ],
+        "blockers": [],
+        "rework": [],
+        "limitPlanRefId": "limits-1",
+        "unresolved": []
+      },
+      "expectedValid": false,
+      "reason": "dispatch is not a proposal kind"
+    }
+  ]
+}

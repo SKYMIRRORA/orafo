@@ -1,0 +1,764 @@
+[
+  {
+    "code": "DRAMA_PLAN_DEPENDENCY_GAP",
+    "fromRoleId": "producer",
+    "toTaskType": "producer.plan",
+    "preserve": [
+      "all existing artifacts and charges"
+    ],
+    "invalidate": [],
+    "stopCondition": "No automatic paid work; original gates apply.",
+    "recheckRule": "producer.dag"
+  },
+  {
+    "code": "DRAMA_REWORK_SCOPE_UNCLEAR",
+    "fromRoleId": "producer",
+    "toTaskType": "producer.rework.plan",
+    "preserve": [
+      "unaffected adopted references"
+    ],
+    "invalidate": [],
+    "stopCondition": "No automatic paid work; original gates apply.",
+    "recheckRule": "producer.preserve"
+  },
+  {
+    "code": "DRAMA_PLAN_SCOPE_INVALID",
+    "fromRoleId": "producer",
+    "toTaskType": "producer.plan",
+    "preserve": [
+      "original requirements",
+      "artifacts and receipts",
+      "existing unknown holds"
+    ],
+    "invalidate": [],
+    "stopCondition": "No automatic paid work; original gates apply.",
+    "recheckRule": "producer.scope"
+  },
+  {
+    "code": "DRAMA_LIMITS_MISSING",
+    "fromRoleId": "producer",
+    "toTaskType": "producer.stop.review",
+    "preserve": [
+      "original requirements",
+      "artifacts and receipts",
+      "existing unknown holds"
+    ],
+    "invalidate": [],
+    "stopCondition": "No automatic paid work; original gates apply.",
+    "recheckRule": "producer.limits"
+  },
+  {
+    "code": "DRAMA_BUDGET_BOUNDARY",
+    "fromRoleId": "producer",
+    "toTaskType": "producer.stop.review",
+    "preserve": [
+      "original requirements",
+      "artifacts and receipts",
+      "existing unknown holds"
+    ],
+    "invalidate": [],
+    "stopCondition": "No automatic paid work; original gates apply.",
+    "recheckRule": "producer.limits"
+  },
+  {
+    "code": "TOPIC_GOAL_CONFLICT",
+    "fromRoleId": "topic_planner",
+    "toTaskType": "producer.detail.resolve",
+    "preserve": [
+      "original_goal",
+      "candidate_directions"
+    ],
+    "invalidate": [
+      "unselected_direction"
+    ],
+    "stopCondition": "等待有权人选择方向，禁止自行把假设升为用户目标。",
+    "recheckRule": "see role card original finding recheck condition"
+  },
+  {
+    "code": "TOPIC_NO_ACTION_PAYOFF",
+    "fromRoleId": "topic_planner",
+    "toTaskType": "topic.revise",
+    "preserve": [
+      "audience",
+      "valid_evidence"
+    ],
+    "invalidate": [
+      "affected_payoff"
+    ],
+    "stopCondition": "动作、结果与代价均能被所列证据支持。",
+    "recheckRule": "see role card original finding recheck condition"
+  },
+  {
+    "code": "MATERIAL_USE_UNSUPPORTED",
+    "fromRoleId": "topic_planner",
+    "toTaskType": "topic.revise",
+    "preserve": [
+      "source_snapshot"
+    ],
+    "invalidate": [
+      "unsupported_story_use"
+    ],
+    "stopCondition": "材料须有可验证正文，最多三条明确开场/升级/回收用途。",
+    "recheckRule": "see role card original finding recheck condition"
+  },
+  {
+    "code": "SOURCE_CITATION_INVALID",
+    "fromRoleId": "source_analyst",
+    "toTaskType": "source.extract",
+    "preserve": [
+      "other_valid_claims"
+    ],
+    "invalidate": [
+      "invalid_citation_claim"
+    ],
+    "stopCondition": "唯一引文命中并绑定同一source revision和scalar范围。",
+    "recheckRule": "see role card original finding recheck condition"
+  },
+  {
+    "code": "SOURCE_ENTITY_AMBIGUOUS",
+    "fromRoleId": "source_analyst",
+    "toTaskType": "source.resolve_conflict",
+    "preserve": [
+      "separate_entity_candidates"
+    ],
+    "invalidate": [
+      "merge_proposal"
+    ],
+    "stopCondition": "保持候选分离，直到证据或人工决定能解歧。",
+    "recheckRule": "see role card original finding recheck condition"
+  },
+  {
+    "code": "SOURCE_COVERAGE_INCOMPLETE",
+    "fromRoleId": "source_analyst",
+    "toTaskType": "source.extract",
+    "preserve": [
+      "completed_ranges"
+    ],
+    "invalidate": [
+      "completion_claim"
+    ],
+    "stopCondition": "范围阅读、提取、证据、冲突四层覆盖均声明清楚，未完成不得报全书完成。",
+    "recheckRule": "see role card original finding recheck condition"
+  },
+  {
+    "code": "STORY_EPISODE_COVERAGE_GAP",
+    "fromRoleId": "head_writer",
+    "toTaskType": "story.revise",
+    "preserve": [
+      "valid_episode_outlines"
+    ],
+    "invalidate": [
+      "coverage_completion"
+    ],
+    "stopCondition": "目标集ID集合与产出集合相等且无占位内容。",
+    "recheckRule": "see role card original finding recheck condition"
+  },
+  {
+    "code": "STORY_KNOWLEDGE_TIME_CONFLICT",
+    "fromRoleId": "head_writer",
+    "toTaskType": "story.revise",
+    "preserve": [
+      "source_evidence",
+      "world_facts"
+    ],
+    "invalidate": [
+      "affected_reveal_and_episode_states"
+    ],
+    "stopCondition": "故事时间与角色知情时点闭合。",
+    "recheckRule": "see role card original finding recheck condition"
+  },
+  {
+    "code": "STORY_LOCKED_FACT_CHANGED",
+    "fromRoleId": "head_writer",
+    "toTaskType": "producer.detail.resolve",
+    "preserve": [
+      "adopted_outline",
+      "original_proposal"
+    ],
+    "invalidate": [
+      "unapproved_change"
+    ],
+    "stopCondition": "等待锁定项决策；既有采用内容不直接改写。",
+    "recheckRule": "see role card original finding recheck condition"
+  },
+  {
+    "code": "EPISODE_SCOPE_EXCEEDED",
+    "fromRoleId": "episode_writer",
+    "toTaskType": "episode.revise",
+    "preserve": [
+      "legal_patch_parts",
+      "base_script"
+    ],
+    "invalidate": [
+      "out_of_scope_patch"
+    ],
+    "stopCondition": "补丁仅触及任务给定集/场/块范围。",
+    "recheckRule": "see role card original finding recheck condition"
+  },
+  {
+    "code": "EPISODE_UNFILMABLE_ACTION",
+    "fromRoleId": "episode_writer",
+    "toTaskType": "episode.revise",
+    "preserve": [
+      "story_goal",
+      "source_facts"
+    ],
+    "invalidate": [
+      "affected_scene_action"
+    ],
+    "stopCondition": "在导演协作下给出可观察动作与反应证据。",
+    "recheckRule": "see role card original finding recheck condition"
+  },
+  {
+    "code": "EPISODE_BASE_STALE",
+    "fromRoleId": "episode_writer",
+    "toTaskType": "episode.revise",
+    "preserve": [
+      "old_proposal",
+      "user_new_revision"
+    ],
+    "invalidate": [
+      "old_base_write_permission"
+    ],
+    "stopCondition": "重新固定输入，保留旧稿，提交新proposal而非覆写新用户稿。",
+    "recheckRule": "see role card original finding recheck condition"
+  },
+  {
+    "code": "REVIEW_ANCHOR_INVALID",
+    "fromRoleId": "script_reviewer",
+    "toTaskType": "script.recheck",
+    "preserve": [
+      "other_valid_findings"
+    ],
+    "invalidate": [
+      "invalid_location"
+    ],
+    "stopCondition": "锚点属于所审revision且精确对应受检内容。",
+    "recheckRule": "see role card original finding recheck condition"
+  },
+  {
+    "code": "REVIEW_COVERAGE_INCOMPLETE",
+    "fromRoleId": "script_reviewer",
+    "toTaskType": "script.audit",
+    "preserve": [
+      "partial_report"
+    ],
+    "invalidate": [
+      "whole_scope_completion"
+    ],
+    "stopCondition": "遗漏范围补读并复核，未读范围始终not_assessable。",
+    "recheckRule": "see role card original finding recheck condition"
+  },
+  {
+    "code": "SCRIPT_CAUSAL_GAP",
+    "fromRoleId": "script_reviewer",
+    "toTaskType": "episode.revise",
+    "preserve": [
+      "adopted_script",
+      "review_evidence"
+    ],
+    "invalidate": [
+      "affected_scene_readiness"
+    ],
+    "stopCondition": "同一finding的recheckRule在新revision上满足后才关闭。",
+    "recheckRule": "see role card original finding recheck condition"
+  },
+  {
+    "code": "DIRECTOR_CAUSAL_EVENT_UNCOVERED",
+    "fromRoleId": "director",
+    "toTaskType": "scene.coverage",
+    "preserve": [
+      "scene_design",
+      "valid_coverage"
+    ],
+    "invalidate": [
+      "uncovered_event_execution"
+    ],
+    "stopCondition": "接触、共持、释放及反应等必要事件有可见证据镜头。",
+    "recheckRule": "see role card original finding recheck condition"
+  },
+  {
+    "code": "DIRECTOR_SPATIAL_CONFLICT",
+    "fromRoleId": "director",
+    "toTaskType": "scene.blocking",
+    "preserve": [
+      "story_goal",
+      "script"
+    ],
+    "invalidate": [
+      "affected_coverage_and_shots"
+    ],
+    "stopCondition": "空间/视线/轴线意图可解释并获得独立连续性复核。",
+    "recheckRule": "see role card original finding recheck condition"
+  },
+  {
+    "code": "DIRECTOR_AUDIO_ROUTE_UNREADY",
+    "fromRoleId": "director",
+    "toTaskType": "sound.dialogue_plan",
+    "preserve": [
+      "script",
+      "planning_layout"
+    ],
+    "invalidate": [
+      "mouth_visible_shot_execution"
+    ],
+    "stopCondition": "表演驱动路线须实际音频、时长及角色分轨可读后才能放行执行。",
+    "recheckRule": "see role card original finding recheck condition"
+  },
+  {
+    "code": "DIRECTOR_CAPABILITY_UNSUPPORTED",
+    "fromRoleId": "director",
+    "toTaskType": "shot.revise",
+    "preserve": [
+      "failed_route_evidence",
+      "adopted_script"
+    ],
+    "invalidate": [
+      "unsupported_execution_params"
+    ],
+    "stopCondition": "换已验证路线或保留executionBlocker，禁止虚构adapter支持。",
+    "recheckRule": "see role card original finding recheck condition"
+  },
+  {
+    "code": "DIRECTOR_VIEW_UNDEFINED",
+    "fromRoleId": "director",
+    "toTaskType": "art.asset_design",
+    "preserve": [
+      "adopted_asset_version"
+    ],
+    "invalidate": [
+      "new_view_execution"
+    ],
+    "stopCondition": "背面/侧面/新视角资产与空间约束经过美术及连续性审阅。",
+    "recheckRule": "see role card original finding recheck condition"
+  },
+  {
+    "code": "ART_VIEW_UNDEFINED",
+    "fromRoleId": "art",
+    "toTaskType": "art.asset_design",
+    "preserve": [
+      "采用身份及已定义视角"
+    ],
+    "invalidate": [
+      "未定义视角与依赖它的候选"
+    ],
+    "stopCondition": "补齐视角再生成",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "ART_IDENTITY_DRIFT",
+    "fromRoleId": "art",
+    "toTaskType": "shot_execution.request_compile",
+    "preserve": [
+      "已采用母版和其他变体"
+    ],
+    "invalidate": [
+      "当前候选与其下游审查"
+    ],
+    "stopCondition": "精确重编请求，新增费用另确认",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "ART_PROTECTED_CHANGE",
+    "fromRoleId": "art",
+    "toTaskType": "art.repair_plan",
+    "preserve": [
+      "原始候选和保护身份"
+    ],
+    "invalidate": [
+      "误改保护区的修复提案"
+    ],
+    "stopCondition": "派发前拒绝扩大修改",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "ART_PIXEL_INPUT_UNCONFIRMED",
+    "fromRoleId": "art",
+    "toTaskType": "art.asset_compare",
+    "preserve": [
+      "设计与元数据检查"
+    ],
+    "invalidate": [
+      "无输入证据的视觉结论"
+    ],
+    "stopCondition": "匹配runtime_attempts前阻塞",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "CONT_EVENT_ORDER_VIOLATION",
+    "fromRoleId": "continuity",
+    "toTaskType": "shot.revise",
+    "preserve": [
+      "剧本和无关采用镜头"
+    ],
+    "invalidate": [
+      "该事件、相邻接点和依赖镜头"
+    ],
+    "stopCondition": "先判定计划错误或素材执行错误",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "CONT_EVENT_ORDER_UNPROVEN",
+    "fromRoleId": "continuity",
+    "toTaskType": "continuity.take_observation",
+    "preserve": [
+      "现有素材和镜头合同"
+    ],
+    "invalidate": [
+      "无依据的事件结论"
+    ],
+    "stopCondition": "补证据，不直接重生",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "CONT_STORY_STATE_CONFLICT",
+    "fromRoleId": "continuity",
+    "toTaskType": "story.revise",
+    "preserve": [
+      "原著事实和无关状态"
+    ],
+    "invalidate": [
+      "矛盾状态及依赖场景"
+    ],
+    "stopCondition": "不能篡改实见来消除故事矛盾",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "CONT_DEPENDENCY_BASIS_MISMATCH",
+    "fromRoleId": "continuity",
+    "toTaskType": "continuity.join_audit",
+    "preserve": [
+      "原计划和实见两份记录"
+    ],
+    "invalidate": [
+      "错误basis的接点结论"
+    ],
+    "stopCondition": "换正确basis复验",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "CONT_INPUT_UNAVAILABLE",
+    "fromRoleId": "continuity",
+    "toTaskType": "producer.detail.resolve",
+    "preserve": [
+      "元数据和有效证据"
+    ],
+    "invalidate": [
+      "音视频语义结论"
+    ],
+    "stopCondition": "当前音视频输入不支持，阻塞",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "SHOT_ROUTE_UNSUPPORTED",
+    "fromRoleId": "shot_execution",
+    "toTaskType": "shot.revise",
+    "preserve": [
+      "剧本和要求"
+    ],
+    "invalidate": [
+      "所选能力不支持的请求"
+    ],
+    "stopCondition": "不静默丢固定首帧/口型/音轨要求",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "SHOT_INPUT_STALE",
+    "fromRoleId": "shot_execution",
+    "toTaskType": "producer.rework.plan",
+    "preserve": [
+      "原Run、费用和已采用素材"
+    ],
+    "invalidate": [
+      "请求、报价和依赖提案"
+    ],
+    "stopCondition": "改变输入须重编报价，不能自动派发",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "SHOT_PROVIDER_PENDING",
+    "fromRoleId": "shot_execution",
+    "toTaskType": "shot_execution.original_reconcile",
+    "preserve": [
+      "原Run、operation、ticket和held"
+    ],
+    "invalidate": [
+      "完成断言"
+    ],
+    "stopCondition": "只分类查询原身份",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "SHOT_PROVIDER_CONFIRMED_FAILED",
+    "fromRoleId": "shot_execution",
+    "toTaskType": "producer.detail.resolve",
+    "preserve": [
+      "失败回执和结算记录"
+    ],
+    "invalidate": [
+      "失败候选"
+    ],
+    "stopCondition": "新收费单另获对应授权",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "RECOVERY_IDENTITY_MISMATCH",
+    "fromRoleId": "shot_execution",
+    "toTaskType": "shot_execution.original_reconcile",
+    "preserve": [
+      "全部原票据"
+    ],
+    "invalidate": [
+      "不合法恢复资格"
+    ],
+    "stopCondition": "不恢复、不换身份",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "SOUND_WINDOW_OVERFLOW",
+    "fromRoleId": "sound",
+    "toTaskType": "shot.revise",
+    "preserve": [
+      "正文语义和原音频"
+    ],
+    "invalidate": [
+      "该句窗口、镜长和相邻切点"
+    ],
+    "stopCondition": "先决节奏窗口，不直接重配",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "SOUND_PRONUNCIATION_AMBIGUOUS",
+    "fromRoleId": "sound",
+    "toTaskType": "sound.audio_review",
+    "preserve": [
+      "权威正文和原音频"
+    ],
+    "invalidate": [
+      "有歧义的读音判断"
+    ],
+    "stopCondition": "人工定读音，ASR不可改正文",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "SOUND_MIXED_STEM_UNAVAILABLE",
+    "fromRoleId": "sound",
+    "toTaskType": "sound.mix_plan",
+    "preserve": [
+      "原生混音"
+    ],
+    "invalidate": [
+      "无法执行的选择性静音"
+    ],
+    "stopCondition": "选保留/整轨静音重建/经验证分离",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "SOUND_TEXT_OR_VOICE_STALE",
+    "fromRoleId": "sound",
+    "toTaskType": "sound.dialogue_plan",
+    "preserve": [
+      "未变且digest有效的take"
+    ],
+    "invalidate": [
+      "改变的segment和assembly引用"
+    ],
+    "stopCondition": "仅局部；pause变化只重组",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "SOUND_INPUT_UNAVAILABLE",
+    "fromRoleId": "sound",
+    "toTaskType": "producer.detail.resolve",
+    "preserve": [
+      "实测时长电平"
+    ],
+    "invalidate": [
+      "听感和表演结论"
+    ],
+    "stopCondition": "无音频输入则阻塞",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "EDIT_COVERAGE_GAP",
+    "fromRoleId": "edit_delivery",
+    "toTaskType": "scene.coverage",
+    "preserve": [
+      "可用镜头和声音"
+    ],
+    "invalidate": [
+      "缺失节拍及依赖切点"
+    ],
+    "stopCondition": "不能靠元数据伪造缺失动作",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "EDIT_PROTECTED_FIELD_CHANGED",
+    "fromRoleId": "edit_delivery",
+    "toTaskType": "edit_delivery.cut_patch",
+    "preserve": [
+      "原时间线、音轨、字幕"
+    ],
+    "invalidate": [
+      "改保护字段的patch"
+    ],
+    "stopCondition": "CAS提交前拒绝",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "EDIT_PROXY_CONFORM_MISMATCH",
+    "fromRoleId": "edit_delivery",
+    "toTaskType": "edit_delivery.conform_delivery",
+    "preserve": [
+      "离线剪辑决定和原件"
+    ],
+    "invalidate": [
+      "错误回套与导出"
+    ],
+    "stopCondition": "准确源时码映射后输出",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "EDIT_DURATION_CONFLICT",
+    "fromRoleId": "edit_delivery",
+    "toTaskType": "shot.revise",
+    "preserve": [
+      "对白绑定和原总长"
+    ],
+    "invalidate": [
+      "受影响时间窗"
+    ],
+    "stopCondition": "不得擅自变速掩盖矛盾",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "QC_FILE_INVALID",
+    "fromRoleId": "final_qc",
+    "toTaskType": "edit_delivery.conform_delivery",
+    "preserve": [
+      "源素材时间线和渲染回执"
+    ],
+    "invalidate": [
+      "损坏导出及交付检查"
+    ],
+    "stopCondition": "实际文件可解码前不完成",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "QC_EVENT_VIOLATION",
+    "fromRoleId": "final_qc",
+    "toTaskType": "continuity.take_observation",
+    "preserve": [
+      "原文件和具体证据"
+    ],
+    "invalidate": [
+      "事件与接点结论"
+    ],
+    "stopCondition": "判计划或执行层再局部修",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "QC_DIALOGUE_OR_MIX_MISMATCH",
+    "fromRoleId": "final_qc",
+    "toTaskType": "sound.audio_review",
+    "preserve": [
+      "正文和其他音频"
+    ],
+    "invalidate": [
+      "该句或音频区间"
+    ],
+    "stopCondition": "不默认整段重建",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "QC_STORY_NOT_EXPRESSED",
+    "fromRoleId": "final_qc",
+    "toTaskType": "script.audit",
+    "preserve": [
+      "现稿和实见证据"
+    ],
+    "invalidate": [
+      "未表达的要求及依赖"
+    ],
+    "stopCondition": "区分正文缺失与拍摄覆盖缺失",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "QC_COVERAGE_INCOMPLETE",
+    "fromRoleId": "final_qc",
+    "toTaskType": "final_qc.evidence_review",
+    "preserve": [
+      "有效技术检查与采样"
+    ],
+    "invalidate": [
+      "无依据的pass"
+    ],
+    "stopCondition": "必检证据缺失阻塞待审",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "QC_UNEXPECTED_REGRESSION",
+    "fromRoleId": "final_qc",
+    "toTaskType": "producer.rework.plan",
+    "preserve": [
+      "基线导出和要求差异"
+    ],
+    "invalidate": [
+      "意外改变的保护区间"
+    ],
+    "stopCondition": "只重开依赖闭包",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "RELEASE_PROFILE_STALE",
+    "fromRoleId": "release",
+    "toTaskType": "producer.detail.resolve",
+    "preserve": [
+      "交付和私密草稿"
+    ],
+    "invalidate": [
+      "渠道合规结论"
+    ],
+    "stopCondition": "更新带日期权威渠道要求",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "RELEASE_CROP_LOSES_EVIDENCE",
+    "fromRoleId": "release",
+    "toTaskType": "edit_delivery.cut_patch",
+    "preserve": [
+      "主版和源剪辑"
+    ],
+    "invalidate": [
+      "渠道裁切与该版审查"
+    ],
+    "stopCondition": "重审手/脸/字幕/事件",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "RELEASE_UNSUPPORTED_CLAIM",
+    "fromRoleId": "release",
+    "toTaskType": "release.channel_package",
+    "preserve": [
+      "真实交付清单"
+    ],
+    "invalidate": [
+      "无依据宣发断言"
+    ],
+    "stopCondition": "删虚构时长/质量/成绩",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  },
+  {
+    "code": "RELEASE_RIGHTS_UNRESOLVED",
+    "fromRoleId": "release",
+    "toTaskType": "producer.detail.resolve",
+    "preserve": [
+      "私密稿和来源"
+    ],
+    "invalidate": [
+      "发布准备状态"
+    ],
+    "stopCondition": "人工处理权利，无发布操作",
+    "recheckRule": "Keep original finding and baseline versions; re-run the role validator and semantic oracle on the affected dependency scope only. Missing media evidence stays unknown/blocked; no implicit adoption, new dispatch or fee approval."
+  }
+]
