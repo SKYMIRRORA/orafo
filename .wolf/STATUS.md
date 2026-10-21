@@ -4,6 +4,16 @@ budget_tokens: 1000
 ---
 # STATUS — orafo
 
+R-1021-13集中整合（2026-10-21）：用户要求继续细化且指定本聊天负责集中台账/分支。现行通用设计R13（旧本地R11编号碰撞已更正，远程R11数据留家与R12情绪保留）；入口docs/design/2026-10-21-通用创作平台/spec/00-索引与合同约定.md，24模块/73操作/41研发任务/12迁移包，53逻辑命令及6类响应合同，新增仍只定规则、待评阅，无业务/迁移/模型/部署。独立工作树C:/Users/qianye/.codex/worktrees/general-creation-integration/orafo，codex/general-creation-integration，从b28普通merge308；共享目录HEAD被外部恢复而merge现场仍在，来源未确证，不能在原目录再次合并/提交。实际检查/提交/推送见docs/handoffs/R-1021-13-general-creation.md。
+
+R-1021-09功能核查已完成，八项工作卡/真缺口/过时记录/待验收在docs/handoffs/R-1021-09-feature-completion-audit.md；保持只读核查，未补八项功能。该交接与README/AGENTS/CLAUDE/台账/模块入口同批集成，不把建议顺序当批准实施。
+
+R-1021-12情绪研究主文+8分册已ready并并账，入口docs/design/2026-10-21-情绪创作系统/README.md，12操作仅设计，来源深度/未实看实听缺口保留；交接docs/handoffs/R-1021-12-emotion-creation.md。后续其会话新授权的业务实施由独立任务树接续，本轮快照不冒充已接线。
+
+R-1021-14/R-1021-15过程保存分享/剪辑研究设计已ready并并账，入口docs/design/2026-10-21-creation-process/README.md，固定步骤/版本/coverage/脱敏分享、基础剪辑深化；17细项只定规则，未发布/制作。用户视频未完整观看、LibTV登录态未实测，交接docs/handoffs/R-1021-14-creation-process.md；后续独立实现不与本轮混报。
+
+以下为较早交接时点记录，不覆盖以上当前整合状态。
+
 R-1021-11开发规格细化（2026-10-21）：用户否定前版粒度，现行入口docs/design/2026-10-21-通用创作平台/spec/00-索引与合同约定.md；24模块开发卡、73页面动作、五场景逐对象追踪、13类核心结构合同及67规范案例已补。54段JSON可解析、7公共操作例过schema，规范检查不当运行/内容通过。原研究在docs/design/2026-10-21-通用创作平台/README.md，交接docs/handoffs/R-1021-11-general-creation.md；五场景完整设计只定规则、待评阅，无代码/运行服务/模型调用。复用商品图层、漫画、片场与Production，旧profile不扩权。Git最新核对：设计提交ee9b8d4f已在本地成功（本代理未改git config）；origin/master已到3084228c，另含648f8432微信存档。本地ahead1/behind2时push被fetch-first拒绝，保留双方，不强推或合并。详见R11交接后续记录。
 
 R-1021-09 对话上下文已整理到 `docs/handoffs/R-1021-09-conversation-context.md`，覆盖本次可见关键原话、决定/建议及下一步；模板、规范和家里执行指令已补每轮写任务上下文→提交推送→另一端拉取读取的交接方法。未导出完整聊天、未发布分享链接、未建后台同步；新机/其他工具接续未验。当前讨论尚未唯一指定下一项产品开发，接手者须按现行已授权任务核对。

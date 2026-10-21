@@ -1,0 +1,4723 @@
+{
+  "schemaVersion": 1,
+  "description": "R-1021-13 synthetic design cases; historical r11 schema namespace retained. No real request, supplier result, quote or content acceptance.",
+  "cases": [
+    {
+      "id": "positive-narrative.script.patch.preview",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "narrative.script.patch.preview",
+        "commandId": "story-case-1",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "script-demo": 12,
+          "block-cup": 3
+        },
+        "payload": {
+          "documentRef": {
+            "id": "script-demo",
+            "revision": 12,
+            "kind": "script"
+          },
+          "patches": [
+            {
+              "op": "replace",
+              "blockRef": {
+                "id": "block-cup",
+                "revision": 3,
+                "kind": "script-block"
+              },
+              "newText": "甲递出杯子，乙先握稳杯身，甲才松手。",
+              "reason": "补足交接动作，不改递杯结果"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "reject-client-actor-narrative.script.patch.preview",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "narrative.script.patch.preview",
+        "commandId": "story-case-2",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "script-demo": 12,
+          "block-cup": 3
+        },
+        "payload": {
+          "documentRef": {
+            "id": "script-demo",
+            "revision": 12,
+            "kind": "script"
+          },
+          "patches": [
+            {
+              "op": "replace",
+              "blockRef": {
+                "id": "block-cup",
+                "revision": 3,
+                "kind": "script-block"
+              },
+              "newText": "甲递出杯子，乙先握稳杯身，甲才松手。",
+              "reason": "补足交接动作，不改递杯结果"
+            }
+          ]
+        },
+        "actorId": "owner"
+      }
+    },
+    {
+      "id": "reject-client-success-narrative.script.patch.preview",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "narrative.script.patch.preview",
+        "commandId": "story-case-3",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "script-demo": 12,
+          "block-cup": 3
+        },
+        "payload": {
+          "documentRef": {
+            "id": "script-demo",
+            "revision": 12,
+            "kind": "script"
+          },
+          "patches": [
+            {
+              "op": "replace",
+              "blockRef": {
+                "id": "block-cup",
+                "revision": 3,
+                "kind": "script-block"
+              },
+              "newText": "甲递出杯子，乙先握稳杯身，甲才松手。",
+              "reason": "补足交接动作，不改递杯结果"
+            }
+          ],
+          "succeeded": true
+        }
+      }
+    },
+    {
+      "id": "reject-ref-revision-zero-narrative.script.patch.preview",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "narrative.script.patch.preview",
+        "commandId": "story-case-4",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "script-demo": 12,
+          "block-cup": 3,
+          "bad-ref": 0
+        },
+        "payload": {
+          "documentRef": {
+            "id": "script-demo",
+            "revision": 12,
+            "kind": "script"
+          },
+          "patches": [
+            {
+              "op": "replace",
+              "blockRef": {
+                "id": "block-cup",
+                "revision": 3,
+                "kind": "script-block"
+              },
+              "newText": "甲递出杯子，乙先握稳杯身，甲才松手。",
+              "reason": "补足交接动作，不改递杯结果"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "positive-visual.constraints.check",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "visual.constraints.check",
+        "commandId": "story-case-5",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 2,
+          "bible-demo": 4
+        },
+        "payload": {
+          "targetRef": {
+            "id": "shot-2",
+            "revision": 2,
+            "kind": "shot-plan"
+          },
+          "bibleRef": {
+            "id": "bible-demo",
+            "revision": 4,
+            "kind": "visual-bible"
+          },
+          "constraints": [
+            {
+              "property": "camera.translation",
+              "value": "locked",
+              "hardness": "hard",
+              "range": {
+                "startTick": 0,
+                "endTick": 3000,
+                "timebase": 1000
+              }
+            },
+            {
+              "property": "camera.translation",
+              "value": "orbit",
+              "hardness": "hard",
+              "range": {
+                "startTick": 1000,
+                "endTick": 2500,
+                "timebase": 1000
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "reject-client-actor-visual.constraints.check",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "visual.constraints.check",
+        "commandId": "story-case-6",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 2,
+          "bible-demo": 4
+        },
+        "payload": {
+          "targetRef": {
+            "id": "shot-2",
+            "revision": 2,
+            "kind": "shot-plan"
+          },
+          "bibleRef": {
+            "id": "bible-demo",
+            "revision": 4,
+            "kind": "visual-bible"
+          },
+          "constraints": [
+            {
+              "property": "camera.translation",
+              "value": "locked",
+              "hardness": "hard",
+              "range": {
+                "startTick": 0,
+                "endTick": 3000,
+                "timebase": 1000
+              }
+            },
+            {
+              "property": "camera.translation",
+              "value": "orbit",
+              "hardness": "hard",
+              "range": {
+                "startTick": 1000,
+                "endTick": 2500,
+                "timebase": 1000
+              }
+            }
+          ]
+        },
+        "actorId": "owner"
+      }
+    },
+    {
+      "id": "reject-client-success-visual.constraints.check",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "visual.constraints.check",
+        "commandId": "story-case-7",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 2,
+          "bible-demo": 4
+        },
+        "payload": {
+          "targetRef": {
+            "id": "shot-2",
+            "revision": 2,
+            "kind": "shot-plan"
+          },
+          "bibleRef": {
+            "id": "bible-demo",
+            "revision": 4,
+            "kind": "visual-bible"
+          },
+          "constraints": [
+            {
+              "property": "camera.translation",
+              "value": "locked",
+              "hardness": "hard",
+              "range": {
+                "startTick": 0,
+                "endTick": 3000,
+                "timebase": 1000
+              }
+            },
+            {
+              "property": "camera.translation",
+              "value": "orbit",
+              "hardness": "hard",
+              "range": {
+                "startTick": 1000,
+                "endTick": 2500,
+                "timebase": 1000
+              }
+            }
+          ],
+          "succeeded": true
+        }
+      }
+    },
+    {
+      "id": "reject-ref-revision-zero-visual.constraints.check",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "visual.constraints.check",
+        "commandId": "story-case-8",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 2,
+          "bible-demo": 4,
+          "bad-ref": 0
+        },
+        "payload": {
+          "targetRef": {
+            "id": "shot-2",
+            "revision": 2,
+            "kind": "shot-plan"
+          },
+          "bibleRef": {
+            "id": "bible-demo",
+            "revision": 4,
+            "kind": "visual-bible"
+          },
+          "constraints": [
+            {
+              "property": "camera.translation",
+              "value": "locked",
+              "hardness": "hard",
+              "range": {
+                "startTick": 0,
+                "endTick": 3000,
+                "timebase": 1000
+              }
+            },
+            {
+              "property": "camera.translation",
+              "value": "orbit",
+              "hardness": "hard",
+              "range": {
+                "startTick": 1000,
+                "endTick": 2500,
+                "timebase": 1000
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "positive-comic.timed-panel.patch.preview",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "comic.timed-panel.patch.preview",
+        "commandId": "story-case-9",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "panel-2": 5,
+          "clock-demo": 1,
+          "bible-demo": 4
+        },
+        "payload": {
+          "panelRef": {
+            "id": "panel-2",
+            "revision": 5,
+            "kind": "panel"
+          },
+          "route": "motion-comic",
+          "clockRef": {
+            "id": "clock-demo",
+            "revision": 1,
+            "kind": "timing-plan"
+          },
+          "durationTick": 144000,
+          "layerBindings": [
+            {
+              "layerId": "arm-a",
+              "depthOrder": 2,
+              "sourceMedia": {
+                "takeId": "take-arm",
+                "assetId": "asset-arm",
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          ],
+          "motionKeys": [
+            {
+              "layerId": "arm-a",
+              "tick": 0,
+              "position2": [
+                0,
+                0
+              ],
+              "scale2": [
+                1,
+                1
+              ],
+              "rotationDeg": 0,
+              "opacity": 1
+            },
+            {
+              "layerId": "arm-a",
+              "tick": 144000,
+              "position2": [
+                80,
+                0
+              ],
+              "scale2": [
+                1,
+                1
+              ],
+              "rotationDeg": 0,
+              "opacity": 1
+            }
+          ],
+          "speechBindings": [
+            {
+              "cueRef": {
+                "id": "cue-b",
+                "revision": 2,
+                "kind": "audio-cue"
+              },
+              "speakerRef": {
+                "id": "person-b",
+                "revision": 1,
+                "kind": "character"
+              },
+              "captionPolicy": "subtitle"
+            }
+          ],
+          "styleLockRef": {
+            "id": "bible-demo",
+            "revision": 4,
+            "kind": "visual-bible"
+          }
+        }
+      }
+    },
+    {
+      "id": "reject-client-actor-comic.timed-panel.patch.preview",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "comic.timed-panel.patch.preview",
+        "commandId": "story-case-10",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "panel-2": 5,
+          "clock-demo": 1,
+          "bible-demo": 4
+        },
+        "payload": {
+          "panelRef": {
+            "id": "panel-2",
+            "revision": 5,
+            "kind": "panel"
+          },
+          "route": "motion-comic",
+          "clockRef": {
+            "id": "clock-demo",
+            "revision": 1,
+            "kind": "timing-plan"
+          },
+          "durationTick": 144000,
+          "layerBindings": [
+            {
+              "layerId": "arm-a",
+              "depthOrder": 2,
+              "sourceMedia": {
+                "takeId": "take-arm",
+                "assetId": "asset-arm",
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          ],
+          "motionKeys": [
+            {
+              "layerId": "arm-a",
+              "tick": 0,
+              "position2": [
+                0,
+                0
+              ],
+              "scale2": [
+                1,
+                1
+              ],
+              "rotationDeg": 0,
+              "opacity": 1
+            },
+            {
+              "layerId": "arm-a",
+              "tick": 144000,
+              "position2": [
+                80,
+                0
+              ],
+              "scale2": [
+                1,
+                1
+              ],
+              "rotationDeg": 0,
+              "opacity": 1
+            }
+          ],
+          "speechBindings": [
+            {
+              "cueRef": {
+                "id": "cue-b",
+                "revision": 2,
+                "kind": "audio-cue"
+              },
+              "speakerRef": {
+                "id": "person-b",
+                "revision": 1,
+                "kind": "character"
+              },
+              "captionPolicy": "subtitle"
+            }
+          ],
+          "styleLockRef": {
+            "id": "bible-demo",
+            "revision": 4,
+            "kind": "visual-bible"
+          }
+        },
+        "actorId": "owner"
+      }
+    },
+    {
+      "id": "reject-client-success-comic.timed-panel.patch.preview",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "comic.timed-panel.patch.preview",
+        "commandId": "story-case-11",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "panel-2": 5,
+          "clock-demo": 1,
+          "bible-demo": 4
+        },
+        "payload": {
+          "panelRef": {
+            "id": "panel-2",
+            "revision": 5,
+            "kind": "panel"
+          },
+          "route": "motion-comic",
+          "clockRef": {
+            "id": "clock-demo",
+            "revision": 1,
+            "kind": "timing-plan"
+          },
+          "durationTick": 144000,
+          "layerBindings": [
+            {
+              "layerId": "arm-a",
+              "depthOrder": 2,
+              "sourceMedia": {
+                "takeId": "take-arm",
+                "assetId": "asset-arm",
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          ],
+          "motionKeys": [
+            {
+              "layerId": "arm-a",
+              "tick": 0,
+              "position2": [
+                0,
+                0
+              ],
+              "scale2": [
+                1,
+                1
+              ],
+              "rotationDeg": 0,
+              "opacity": 1
+            },
+            {
+              "layerId": "arm-a",
+              "tick": 144000,
+              "position2": [
+                80,
+                0
+              ],
+              "scale2": [
+                1,
+                1
+              ],
+              "rotationDeg": 0,
+              "opacity": 1
+            }
+          ],
+          "speechBindings": [
+            {
+              "cueRef": {
+                "id": "cue-b",
+                "revision": 2,
+                "kind": "audio-cue"
+              },
+              "speakerRef": {
+                "id": "person-b",
+                "revision": 1,
+                "kind": "character"
+              },
+              "captionPolicy": "subtitle"
+            }
+          ],
+          "styleLockRef": {
+            "id": "bible-demo",
+            "revision": 4,
+            "kind": "visual-bible"
+          },
+          "succeeded": true
+        }
+      }
+    },
+    {
+      "id": "reject-ref-revision-zero-comic.timed-panel.patch.preview",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "comic.timed-panel.patch.preview",
+        "commandId": "story-case-12",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "panel-2": 5,
+          "clock-demo": 1,
+          "bible-demo": 4,
+          "bad-ref": 0
+        },
+        "payload": {
+          "panelRef": {
+            "id": "panel-2",
+            "revision": 5,
+            "kind": "panel"
+          },
+          "route": "motion-comic",
+          "clockRef": {
+            "id": "clock-demo",
+            "revision": 1,
+            "kind": "timing-plan"
+          },
+          "durationTick": 144000,
+          "layerBindings": [
+            {
+              "layerId": "arm-a",
+              "depthOrder": 2,
+              "sourceMedia": {
+                "takeId": "take-arm",
+                "assetId": "asset-arm",
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          ],
+          "motionKeys": [
+            {
+              "layerId": "arm-a",
+              "tick": 0,
+              "position2": [
+                0,
+                0
+              ],
+              "scale2": [
+                1,
+                1
+              ],
+              "rotationDeg": 0,
+              "opacity": 1
+            },
+            {
+              "layerId": "arm-a",
+              "tick": 144000,
+              "position2": [
+                80,
+                0
+              ],
+              "scale2": [
+                1,
+                1
+              ],
+              "rotationDeg": 0,
+              "opacity": 1
+            }
+          ],
+          "speechBindings": [
+            {
+              "cueRef": {
+                "id": "cue-b",
+                "revision": 2,
+                "kind": "audio-cue"
+              },
+              "speakerRef": {
+                "id": "person-b",
+                "revision": 1,
+                "kind": "character"
+              },
+              "captionPolicy": "subtitle"
+            }
+          ],
+          "styleLockRef": {
+            "id": "bible-demo",
+            "revision": 4,
+            "kind": "visual-bible"
+          }
+        }
+      }
+    },
+    {
+      "id": "positive-shot.plan.patch.preview",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "shot.plan.patch.preview",
+        "commandId": "story-case-13",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 2,
+          "script-demo": 12,
+          "cup": 1
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 2,
+            "kind": "shot-plan"
+          },
+          "changes": [
+            {
+              "path": "events/grip-b",
+              "value": {
+                "kind": "grip",
+                "actorRefs": [
+                  {
+                    "id": "person-b",
+                    "revision": 1,
+                    "kind": "character"
+                  }
+                ],
+                "objectRef": {
+                  "id": "cup",
+                  "revision": 1,
+                  "kind": "prop"
+                },
+                "localRange": {
+                  "startTick": 76800,
+                  "endTick": 86400,
+                  "timebase": 48000
+                },
+                "postconditions": {
+                  "cup.owner": "shared",
+                  "person-b.rightGrip": true
+                }
+              }
+            },
+            {
+              "path": "events/release-a/orderAfter",
+              "value": [
+                "grip-b"
+              ]
+            }
+          ],
+          "reason": "先握稳再松手"
+        }
+      }
+    },
+    {
+      "id": "reject-client-actor-shot.plan.patch.preview",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "shot.plan.patch.preview",
+        "commandId": "story-case-14",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 2,
+          "script-demo": 12,
+          "cup": 1
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 2,
+            "kind": "shot-plan"
+          },
+          "changes": [
+            {
+              "path": "events/grip-b",
+              "value": {
+                "kind": "grip",
+                "actorRefs": [
+                  {
+                    "id": "person-b",
+                    "revision": 1,
+                    "kind": "character"
+                  }
+                ],
+                "objectRef": {
+                  "id": "cup",
+                  "revision": 1,
+                  "kind": "prop"
+                },
+                "localRange": {
+                  "startTick": 76800,
+                  "endTick": 86400,
+                  "timebase": 48000
+                },
+                "postconditions": {
+                  "cup.owner": "shared",
+                  "person-b.rightGrip": true
+                }
+              }
+            },
+            {
+              "path": "events/release-a/orderAfter",
+              "value": [
+                "grip-b"
+              ]
+            }
+          ],
+          "reason": "先握稳再松手"
+        },
+        "actorId": "owner"
+      }
+    },
+    {
+      "id": "reject-client-success-shot.plan.patch.preview",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "shot.plan.patch.preview",
+        "commandId": "story-case-15",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 2,
+          "script-demo": 12,
+          "cup": 1
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 2,
+            "kind": "shot-plan"
+          },
+          "changes": [
+            {
+              "path": "events/grip-b",
+              "value": {
+                "kind": "grip",
+                "actorRefs": [
+                  {
+                    "id": "person-b",
+                    "revision": 1,
+                    "kind": "character"
+                  }
+                ],
+                "objectRef": {
+                  "id": "cup",
+                  "revision": 1,
+                  "kind": "prop"
+                },
+                "localRange": {
+                  "startTick": 76800,
+                  "endTick": 86400,
+                  "timebase": 48000
+                },
+                "postconditions": {
+                  "cup.owner": "shared",
+                  "person-b.rightGrip": true
+                }
+              }
+            },
+            {
+              "path": "events/release-a/orderAfter",
+              "value": [
+                "grip-b"
+              ]
+            }
+          ],
+          "reason": "先握稳再松手",
+          "succeeded": true
+        }
+      }
+    },
+    {
+      "id": "reject-ref-revision-zero-shot.plan.patch.preview",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "shot.plan.patch.preview",
+        "commandId": "story-case-16",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 2,
+          "script-demo": 12,
+          "cup": 1,
+          "bad-ref": 0
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 2,
+            "kind": "shot-plan"
+          },
+          "changes": [
+            {
+              "path": "events/grip-b",
+              "value": {
+                "kind": "grip",
+                "actorRefs": [
+                  {
+                    "id": "person-b",
+                    "revision": 1,
+                    "kind": "character"
+                  }
+                ],
+                "objectRef": {
+                  "id": "cup",
+                  "revision": 1,
+                  "kind": "prop"
+                },
+                "localRange": {
+                  "startTick": 76800,
+                  "endTick": 86400,
+                  "timebase": 48000
+                },
+                "postconditions": {
+                  "cup.owner": "shared",
+                  "person-b.rightGrip": true
+                }
+              }
+            },
+            {
+              "path": "events/release-a/orderAfter",
+              "value": [
+                "grip-b"
+              ]
+            }
+          ],
+          "reason": "先握稳再松手"
+        }
+      }
+    },
+    {
+      "id": "positive-previs.render.prepare",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "previs.render.prepare",
+        "commandId": "story-case-17",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "previs-2": 3,
+          "shot-2": 3,
+          "clock-demo": 1
+        },
+        "payload": {
+          "sceneRef": {
+            "id": "previs-2",
+            "revision": 3,
+            "kind": "spatial-previs"
+          },
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 3,
+            "kind": "shot-plan"
+          },
+          "clockRef": {
+            "id": "clock-demo",
+            "revision": 1,
+            "kind": "timing-plan"
+          },
+          "range": {
+            "startTick": 0,
+            "endTick": 144000,
+            "timebase": 48000
+          },
+          "renderOptions": {
+            "rendererVersion": "previs-local-demo/1",
+            "width": 640,
+            "height": 360,
+            "frameRate": {
+              "numerator": 25,
+              "denominator": 1
+            },
+            "passes": [
+              "color"
+            ]
+          },
+          "exportOptions": {
+            "formats": [
+              "mp4",
+              "glb"
+            ],
+            "includeManifest": true,
+            "embedTextures": true
+          }
+        }
+      }
+    },
+    {
+      "id": "reject-client-actor-previs.render.prepare",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "previs.render.prepare",
+        "commandId": "story-case-18",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "previs-2": 3,
+          "shot-2": 3,
+          "clock-demo": 1
+        },
+        "payload": {
+          "sceneRef": {
+            "id": "previs-2",
+            "revision": 3,
+            "kind": "spatial-previs"
+          },
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 3,
+            "kind": "shot-plan"
+          },
+          "clockRef": {
+            "id": "clock-demo",
+            "revision": 1,
+            "kind": "timing-plan"
+          },
+          "range": {
+            "startTick": 0,
+            "endTick": 144000,
+            "timebase": 48000
+          },
+          "renderOptions": {
+            "rendererVersion": "previs-local-demo/1",
+            "width": 640,
+            "height": 360,
+            "frameRate": {
+              "numerator": 25,
+              "denominator": 1
+            },
+            "passes": [
+              "color"
+            ]
+          },
+          "exportOptions": {
+            "formats": [
+              "mp4",
+              "glb"
+            ],
+            "includeManifest": true,
+            "embedTextures": true
+          }
+        },
+        "actorId": "owner"
+      }
+    },
+    {
+      "id": "reject-client-success-previs.render.prepare",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "previs.render.prepare",
+        "commandId": "story-case-19",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "previs-2": 3,
+          "shot-2": 3,
+          "clock-demo": 1
+        },
+        "payload": {
+          "sceneRef": {
+            "id": "previs-2",
+            "revision": 3,
+            "kind": "spatial-previs"
+          },
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 3,
+            "kind": "shot-plan"
+          },
+          "clockRef": {
+            "id": "clock-demo",
+            "revision": 1,
+            "kind": "timing-plan"
+          },
+          "range": {
+            "startTick": 0,
+            "endTick": 144000,
+            "timebase": 48000
+          },
+          "renderOptions": {
+            "rendererVersion": "previs-local-demo/1",
+            "width": 640,
+            "height": 360,
+            "frameRate": {
+              "numerator": 25,
+              "denominator": 1
+            },
+            "passes": [
+              "color"
+            ]
+          },
+          "exportOptions": {
+            "formats": [
+              "mp4",
+              "glb"
+            ],
+            "includeManifest": true,
+            "embedTextures": true
+          },
+          "succeeded": true
+        }
+      }
+    },
+    {
+      "id": "reject-ref-revision-zero-previs.render.prepare",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "previs.render.prepare",
+        "commandId": "story-case-20",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "previs-2": 3,
+          "shot-2": 3,
+          "clock-demo": 1,
+          "bad-ref": 0
+        },
+        "payload": {
+          "sceneRef": {
+            "id": "previs-2",
+            "revision": 3,
+            "kind": "spatial-previs"
+          },
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 3,
+            "kind": "shot-plan"
+          },
+          "clockRef": {
+            "id": "clock-demo",
+            "revision": 1,
+            "kind": "timing-plan"
+          },
+          "range": {
+            "startTick": 0,
+            "endTick": 144000,
+            "timebase": 48000
+          },
+          "renderOptions": {
+            "rendererVersion": "previs-local-demo/1",
+            "width": 640,
+            "height": 360,
+            "frameRate": {
+              "numerator": 25,
+              "denominator": 1
+            },
+            "passes": [
+              "color"
+            ]
+          },
+          "exportOptions": {
+            "formats": [
+              "mp4",
+              "glb"
+            ],
+            "includeManifest": true,
+            "embedTextures": true
+          }
+        }
+      }
+    },
+    {
+      "id": "positive-video.edit.preview",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "video.edit.preview",
+        "commandId": "story-case-21",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 3,
+          "usage-2": 7,
+          "edit-plan-2": 1
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 3,
+            "kind": "shot-plan"
+          },
+          "sourceMedia": {
+            "takeId": "take-shot-2",
+            "assetId": "asset-shot-2",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "sourceRange": {
+            "startTick": 0,
+            "endTick": 174720,
+            "timebase": 48000
+          },
+          "editRange": {
+            "startTick": 92160,
+            "endTick": 111360,
+            "timebase": 48000
+          },
+          "handles": {
+            "beforeTick": 15360,
+            "afterTick": 15360,
+            "timebase": 48000
+          },
+          "change": "乙右手握稳杯身后甲再松手，杯保持一个",
+          "preserve": [
+            "person-b.identity",
+            "cup.shape",
+            "camera.pose",
+            "dialogue.audio"
+          ],
+          "replacementDurationPolicy": "exact",
+          "editRoute": "retake",
+          "referenceBindings": []
+        }
+      }
+    },
+    {
+      "id": "reject-client-actor-video.edit.preview",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "video.edit.preview",
+        "commandId": "story-case-22",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 3,
+          "usage-2": 7,
+          "edit-plan-2": 1
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 3,
+            "kind": "shot-plan"
+          },
+          "sourceMedia": {
+            "takeId": "take-shot-2",
+            "assetId": "asset-shot-2",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "sourceRange": {
+            "startTick": 0,
+            "endTick": 174720,
+            "timebase": 48000
+          },
+          "editRange": {
+            "startTick": 92160,
+            "endTick": 111360,
+            "timebase": 48000
+          },
+          "handles": {
+            "beforeTick": 15360,
+            "afterTick": 15360,
+            "timebase": 48000
+          },
+          "change": "乙右手握稳杯身后甲再松手，杯保持一个",
+          "preserve": [
+            "person-b.identity",
+            "cup.shape",
+            "camera.pose",
+            "dialogue.audio"
+          ],
+          "replacementDurationPolicy": "exact",
+          "editRoute": "retake",
+          "referenceBindings": []
+        },
+        "actorId": "owner"
+      }
+    },
+    {
+      "id": "reject-client-success-video.edit.preview",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "video.edit.preview",
+        "commandId": "story-case-23",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 3,
+          "usage-2": 7,
+          "edit-plan-2": 1
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 3,
+            "kind": "shot-plan"
+          },
+          "sourceMedia": {
+            "takeId": "take-shot-2",
+            "assetId": "asset-shot-2",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "sourceRange": {
+            "startTick": 0,
+            "endTick": 174720,
+            "timebase": 48000
+          },
+          "editRange": {
+            "startTick": 92160,
+            "endTick": 111360,
+            "timebase": 48000
+          },
+          "handles": {
+            "beforeTick": 15360,
+            "afterTick": 15360,
+            "timebase": 48000
+          },
+          "change": "乙右手握稳杯身后甲再松手，杯保持一个",
+          "preserve": [
+            "person-b.identity",
+            "cup.shape",
+            "camera.pose",
+            "dialogue.audio"
+          ],
+          "replacementDurationPolicy": "exact",
+          "editRoute": "retake",
+          "referenceBindings": [],
+          "succeeded": true
+        }
+      }
+    },
+    {
+      "id": "reject-ref-revision-zero-video.edit.preview",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "video.edit.preview",
+        "commandId": "story-case-24",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 3,
+          "usage-2": 7,
+          "edit-plan-2": 1,
+          "bad-ref": 0
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 3,
+            "kind": "shot-plan"
+          },
+          "sourceMedia": {
+            "takeId": "take-shot-2",
+            "assetId": "asset-shot-2",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "sourceRange": {
+            "startTick": 0,
+            "endTick": 174720,
+            "timebase": 48000
+          },
+          "editRange": {
+            "startTick": 92160,
+            "endTick": 111360,
+            "timebase": 48000
+          },
+          "handles": {
+            "beforeTick": 15360,
+            "afterTick": 15360,
+            "timebase": 48000
+          },
+          "change": "乙右手握稳杯身后甲再松手，杯保持一个",
+          "preserve": [
+            "person-b.identity",
+            "cup.shape",
+            "camera.pose",
+            "dialogue.audio"
+          ],
+          "replacementDurationPolicy": "exact",
+          "editRoute": "retake",
+          "referenceBindings": []
+        }
+      }
+    },
+    {
+      "id": "positive-audio.caption.apply.preview",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "audio.caption.apply.preview",
+        "commandId": "story-case-25",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "cue-b": 2,
+          "usage-voice-b": 4,
+          "caption-b": 1
+        },
+        "payload": {
+          "cueRef": {
+            "id": "cue-b",
+            "revision": 2,
+            "kind": "audio-cue"
+          },
+          "audioMedia": {
+            "takeId": "voice-b-take",
+            "assetId": "voice-b-asset",
+            "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          },
+          "sourceSampleRange": {
+            "startTick": 0,
+            "endTick": 48000,
+            "timebase": 48000
+          },
+          "usageRef": {
+            "id": "usage-voice-b",
+            "revision": 4,
+            "kind": "clip-usage"
+          },
+          "programStart": {
+            "tick": 177600,
+            "timebase": 48000
+          },
+          "text": "我来拿。",
+          "speakerRef": {
+            "id": "person-b",
+            "revision": 1,
+            "kind": "character"
+          },
+          "alignment": [
+            {
+              "text": "我来拿。",
+              "sourceRange": {
+                "startTick": 2400,
+                "endTick": 45600,
+                "timebase": 48000
+              }
+            }
+          ],
+          "allowClipped": false
+        }
+      }
+    },
+    {
+      "id": "reject-client-actor-audio.caption.apply.preview",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "audio.caption.apply.preview",
+        "commandId": "story-case-26",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "cue-b": 2,
+          "usage-voice-b": 4,
+          "caption-b": 1
+        },
+        "payload": {
+          "cueRef": {
+            "id": "cue-b",
+            "revision": 2,
+            "kind": "audio-cue"
+          },
+          "audioMedia": {
+            "takeId": "voice-b-take",
+            "assetId": "voice-b-asset",
+            "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          },
+          "sourceSampleRange": {
+            "startTick": 0,
+            "endTick": 48000,
+            "timebase": 48000
+          },
+          "usageRef": {
+            "id": "usage-voice-b",
+            "revision": 4,
+            "kind": "clip-usage"
+          },
+          "programStart": {
+            "tick": 177600,
+            "timebase": 48000
+          },
+          "text": "我来拿。",
+          "speakerRef": {
+            "id": "person-b",
+            "revision": 1,
+            "kind": "character"
+          },
+          "alignment": [
+            {
+              "text": "我来拿。",
+              "sourceRange": {
+                "startTick": 2400,
+                "endTick": 45600,
+                "timebase": 48000
+              }
+            }
+          ],
+          "allowClipped": false
+        },
+        "actorId": "owner"
+      }
+    },
+    {
+      "id": "reject-client-success-audio.caption.apply.preview",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "audio.caption.apply.preview",
+        "commandId": "story-case-27",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "cue-b": 2,
+          "usage-voice-b": 4,
+          "caption-b": 1
+        },
+        "payload": {
+          "cueRef": {
+            "id": "cue-b",
+            "revision": 2,
+            "kind": "audio-cue"
+          },
+          "audioMedia": {
+            "takeId": "voice-b-take",
+            "assetId": "voice-b-asset",
+            "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          },
+          "sourceSampleRange": {
+            "startTick": 0,
+            "endTick": 48000,
+            "timebase": 48000
+          },
+          "usageRef": {
+            "id": "usage-voice-b",
+            "revision": 4,
+            "kind": "clip-usage"
+          },
+          "programStart": {
+            "tick": 177600,
+            "timebase": 48000
+          },
+          "text": "我来拿。",
+          "speakerRef": {
+            "id": "person-b",
+            "revision": 1,
+            "kind": "character"
+          },
+          "alignment": [
+            {
+              "text": "我来拿。",
+              "sourceRange": {
+                "startTick": 2400,
+                "endTick": 45600,
+                "timebase": 48000
+              }
+            }
+          ],
+          "allowClipped": false,
+          "succeeded": true
+        }
+      }
+    },
+    {
+      "id": "reject-ref-revision-zero-audio.caption.apply.preview",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "audio.caption.apply.preview",
+        "commandId": "story-case-28",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "cue-b": 2,
+          "usage-voice-b": 4,
+          "caption-b": 1,
+          "bad-ref": 0
+        },
+        "payload": {
+          "cueRef": {
+            "id": "cue-b",
+            "revision": 2,
+            "kind": "audio-cue"
+          },
+          "audioMedia": {
+            "takeId": "voice-b-take",
+            "assetId": "voice-b-asset",
+            "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          },
+          "sourceSampleRange": {
+            "startTick": 0,
+            "endTick": 48000,
+            "timebase": 48000
+          },
+          "usageRef": {
+            "id": "usage-voice-b",
+            "revision": 4,
+            "kind": "clip-usage"
+          },
+          "programStart": {
+            "tick": 177600,
+            "timebase": 48000
+          },
+          "text": "我来拿。",
+          "speakerRef": {
+            "id": "person-b",
+            "revision": 1,
+            "kind": "character"
+          },
+          "alignment": [
+            {
+              "text": "我来拿。",
+              "sourceRange": {
+                "startTick": 2400,
+                "endTick": 45600,
+                "timebase": 48000
+              }
+            }
+          ],
+          "allowClipped": false
+        }
+      }
+    },
+    {
+      "id": "positive-timeline.ripple.preview",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "timeline.ripple.preview",
+        "commandId": "story-case-29",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "timeline-demo": 8,
+          "usage-2": 7,
+          "usage-3": 3,
+          "usage-voice-b": 4,
+          "caption-b": 1,
+          "track-picture": 2
+        },
+        "payload": {
+          "timelineRef": {
+            "id": "timeline-demo",
+            "revision": 8,
+            "kind": "timeline"
+          },
+          "targetUsageRef": {
+            "id": "usage-2",
+            "revision": 7,
+            "kind": "clip-usage"
+          },
+          "newDuration": {
+            "tick": 3480,
+            "timebase": 1000
+          },
+          "editMode": "ripple",
+          "linkedUsageIds": [
+            "usage-voice-b"
+          ],
+          "captionPolicy": "follow-linked-source",
+          "reason": "给乙的反应多留0.48秒（25fps下12帧）"
+        }
+      }
+    },
+    {
+      "id": "reject-client-actor-timeline.ripple.preview",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "timeline.ripple.preview",
+        "commandId": "story-case-30",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "timeline-demo": 8,
+          "usage-2": 7,
+          "usage-3": 3,
+          "usage-voice-b": 4,
+          "caption-b": 1,
+          "track-picture": 2
+        },
+        "payload": {
+          "timelineRef": {
+            "id": "timeline-demo",
+            "revision": 8,
+            "kind": "timeline"
+          },
+          "targetUsageRef": {
+            "id": "usage-2",
+            "revision": 7,
+            "kind": "clip-usage"
+          },
+          "newDuration": {
+            "tick": 3480,
+            "timebase": 1000
+          },
+          "editMode": "ripple",
+          "linkedUsageIds": [
+            "usage-voice-b"
+          ],
+          "captionPolicy": "follow-linked-source",
+          "reason": "给乙的反应多留0.48秒（25fps下12帧）"
+        },
+        "actorId": "owner"
+      }
+    },
+    {
+      "id": "reject-client-success-timeline.ripple.preview",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "timeline.ripple.preview",
+        "commandId": "story-case-31",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "timeline-demo": 8,
+          "usage-2": 7,
+          "usage-3": 3,
+          "usage-voice-b": 4,
+          "caption-b": 1,
+          "track-picture": 2
+        },
+        "payload": {
+          "timelineRef": {
+            "id": "timeline-demo",
+            "revision": 8,
+            "kind": "timeline"
+          },
+          "targetUsageRef": {
+            "id": "usage-2",
+            "revision": 7,
+            "kind": "clip-usage"
+          },
+          "newDuration": {
+            "tick": 3480,
+            "timebase": 1000
+          },
+          "editMode": "ripple",
+          "linkedUsageIds": [
+            "usage-voice-b"
+          ],
+          "captionPolicy": "follow-linked-source",
+          "reason": "给乙的反应多留0.48秒（25fps下12帧）",
+          "succeeded": true
+        }
+      }
+    },
+    {
+      "id": "reject-ref-revision-zero-timeline.ripple.preview",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "timeline.ripple.preview",
+        "commandId": "story-case-32",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "timeline-demo": 8,
+          "usage-2": 7,
+          "usage-3": 3,
+          "usage-voice-b": 4,
+          "caption-b": 1,
+          "track-picture": 2,
+          "bad-ref": 0
+        },
+        "payload": {
+          "timelineRef": {
+            "id": "timeline-demo",
+            "revision": 8,
+            "kind": "timeline"
+          },
+          "targetUsageRef": {
+            "id": "usage-2",
+            "revision": 7,
+            "kind": "clip-usage"
+          },
+          "newDuration": {
+            "tick": 3480,
+            "timebase": 1000
+          },
+          "editMode": "ripple",
+          "linkedUsageIds": [
+            "usage-voice-b"
+          ],
+          "captionPolicy": "follow-linked-source",
+          "reason": "给乙的反应多留0.48秒（25fps下12帧）"
+        }
+      }
+    },
+    {
+      "id": "reject-script-insert-unregistered",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "narrative.script.patch.preview",
+        "commandId": "story-case-33",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "script-demo": 12,
+          "block-cup": 3
+        },
+        "payload": {
+          "documentRef": {
+            "id": "script-demo",
+            "revision": 12,
+            "kind": "script"
+          },
+          "patches": [
+            {
+              "op": "insert-after",
+              "blockRef": {
+                "id": "block-cup",
+                "revision": 3,
+                "kind": "script-block"
+              },
+              "newText": "甲递出杯子，乙先握稳杯身，甲才松手。",
+              "reason": "补足交接动作，不改递杯结果"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "reject-script-empty-text",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "narrative.script.patch.preview",
+        "commandId": "story-case-34",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "script-demo": 12,
+          "block-cup": 3
+        },
+        "payload": {
+          "documentRef": {
+            "id": "script-demo",
+            "revision": 12,
+            "kind": "script"
+          },
+          "patches": [
+            {
+              "op": "replace",
+              "blockRef": {
+                "id": "block-cup",
+                "revision": 3,
+                "kind": "script-block"
+              },
+              "newText": "",
+              "reason": "补足交接动作，不改递杯结果"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "reject-script-wrong-ref-kind",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "narrative.script.patch.preview",
+        "commandId": "story-case-35",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "script-demo": 12,
+          "block-cup": 3
+        },
+        "payload": {
+          "documentRef": {
+            "id": "script-demo",
+            "revision": 12,
+            "kind": "timeline"
+          },
+          "patches": [
+            {
+              "op": "replace",
+              "blockRef": {
+                "id": "block-cup",
+                "revision": 3,
+                "kind": "script-block"
+              },
+              "newText": "甲递出杯子，乙先握稳杯身，甲才松手。",
+              "reason": "补足交接动作，不改递杯结果"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "reject-untyped-camera-constraint",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "visual.constraints.check",
+        "commandId": "story-case-36",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 2,
+          "bible-demo": 4
+        },
+        "payload": {
+          "targetRef": {
+            "id": "shot-2",
+            "revision": 2,
+            "kind": "shot-plan"
+          },
+          "bibleRef": {
+            "id": "bible-demo",
+            "revision": 4,
+            "kind": "visual-bible"
+          },
+          "constraints": [
+            {
+              "property": "camera.translation",
+              "value": {
+                "sql": "do something"
+              },
+              "hardness": "hard",
+              "range": {
+                "startTick": 0,
+                "endTick": 3000,
+                "timebase": 1000
+              }
+            },
+            {
+              "property": "camera.translation",
+              "value": "orbit",
+              "hardness": "hard",
+              "range": {
+                "startTick": 1000,
+                "endTick": 2500,
+                "timebase": 1000
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "reject-unknown-constraint-property",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "visual.constraints.check",
+        "commandId": "story-case-37",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 2,
+          "bible-demo": 4
+        },
+        "payload": {
+          "targetRef": {
+            "id": "shot-2",
+            "revision": 2,
+            "kind": "shot-plan"
+          },
+          "bibleRef": {
+            "id": "bible-demo",
+            "revision": 4,
+            "kind": "visual-bible"
+          },
+          "constraints": [
+            {
+              "property": "wallet.credit",
+              "value": "locked",
+              "hardness": "hard",
+              "range": {
+                "startTick": 0,
+                "endTick": 3000,
+                "timebase": 1000
+              }
+            },
+            {
+              "property": "camera.translation",
+              "value": "orbit",
+              "hardness": "hard",
+              "range": {
+                "startTick": 1000,
+                "endTick": 2500,
+                "timebase": 1000
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "positive-subject-scale-constraint",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "visual.constraints.check",
+        "commandId": "story-case-38",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 2,
+          "bible-demo": 4
+        },
+        "payload": {
+          "targetRef": {
+            "id": "shot-2",
+            "revision": 2,
+            "kind": "shot-plan"
+          },
+          "bibleRef": {
+            "id": "bible-demo",
+            "revision": 4,
+            "kind": "visual-bible"
+          },
+          "constraints": [
+            {
+              "property": "frame.subjectScale",
+              "value": {
+                "minFraction": 0.2,
+                "maxFraction": 0.5
+              },
+              "hardness": "hard",
+              "range": {
+                "startTick": 0,
+                "endTick": 1000,
+                "timebase": 1000
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "reject-comic-missing-style-lock",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "comic.timed-panel.patch.preview",
+        "commandId": "story-case-39",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "panel-2": 5,
+          "clock-demo": 1,
+          "bible-demo": 4
+        },
+        "payload": {
+          "panelRef": {
+            "id": "panel-2",
+            "revision": 5,
+            "kind": "panel"
+          },
+          "route": "motion-comic",
+          "clockRef": {
+            "id": "clock-demo",
+            "revision": 1,
+            "kind": "timing-plan"
+          },
+          "durationTick": 144000,
+          "layerBindings": [
+            {
+              "layerId": "arm-a",
+              "depthOrder": 2,
+              "sourceMedia": {
+                "takeId": "take-arm",
+                "assetId": "asset-arm",
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          ],
+          "motionKeys": [
+            {
+              "layerId": "arm-a",
+              "tick": 0,
+              "position2": [
+                0,
+                0
+              ],
+              "scale2": [
+                1,
+                1
+              ],
+              "rotationDeg": 0,
+              "opacity": 1
+            },
+            {
+              "layerId": "arm-a",
+              "tick": 144000,
+              "position2": [
+                80,
+                0
+              ],
+              "scale2": [
+                1,
+                1
+              ],
+              "rotationDeg": 0,
+              "opacity": 1
+            }
+          ],
+          "speechBindings": [
+            {
+              "cueRef": {
+                "id": "cue-b",
+                "revision": 2,
+                "kind": "audio-cue"
+              },
+              "speakerRef": {
+                "id": "person-b",
+                "revision": 1,
+                "kind": "character"
+              },
+              "captionPolicy": "subtitle"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "reject-static-page-as-timed-panel",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "comic.timed-panel.patch.preview",
+        "commandId": "story-case-40",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "panel-2": 5,
+          "clock-demo": 1,
+          "bible-demo": 4
+        },
+        "payload": {
+          "panelRef": {
+            "id": "panel-2",
+            "revision": 5,
+            "kind": "panel"
+          },
+          "route": "comic-page",
+          "clockRef": {
+            "id": "clock-demo",
+            "revision": 1,
+            "kind": "timing-plan"
+          },
+          "durationTick": 144000,
+          "layerBindings": [
+            {
+              "layerId": "arm-a",
+              "depthOrder": 2,
+              "sourceMedia": {
+                "takeId": "take-arm",
+                "assetId": "asset-arm",
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          ],
+          "motionKeys": [
+            {
+              "layerId": "arm-a",
+              "tick": 0,
+              "position2": [
+                0,
+                0
+              ],
+              "scale2": [
+                1,
+                1
+              ],
+              "rotationDeg": 0,
+              "opacity": 1
+            },
+            {
+              "layerId": "arm-a",
+              "tick": 144000,
+              "position2": [
+                80,
+                0
+              ],
+              "scale2": [
+                1,
+                1
+              ],
+              "rotationDeg": 0,
+              "opacity": 1
+            }
+          ],
+          "speechBindings": [
+            {
+              "cueRef": {
+                "id": "cue-b",
+                "revision": 2,
+                "kind": "audio-cue"
+              },
+              "speakerRef": {
+                "id": "person-b",
+                "revision": 1,
+                "kind": "character"
+              },
+              "captionPolicy": "subtitle"
+            }
+          ],
+          "styleLockRef": {
+            "id": "bible-demo",
+            "revision": 4,
+            "kind": "visual-bible"
+          }
+        }
+      }
+    },
+    {
+      "id": "reject-opacity-over-one",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "comic.timed-panel.patch.preview",
+        "commandId": "story-case-41",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "panel-2": 5,
+          "clock-demo": 1,
+          "bible-demo": 4
+        },
+        "payload": {
+          "panelRef": {
+            "id": "panel-2",
+            "revision": 5,
+            "kind": "panel"
+          },
+          "route": "motion-comic",
+          "clockRef": {
+            "id": "clock-demo",
+            "revision": 1,
+            "kind": "timing-plan"
+          },
+          "durationTick": 144000,
+          "layerBindings": [
+            {
+              "layerId": "arm-a",
+              "depthOrder": 2,
+              "sourceMedia": {
+                "takeId": "take-arm",
+                "assetId": "asset-arm",
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          ],
+          "motionKeys": [
+            {
+              "layerId": "arm-a",
+              "tick": 0,
+              "position2": [
+                0,
+                0
+              ],
+              "scale2": [
+                1,
+                1
+              ],
+              "rotationDeg": 0,
+              "opacity": 1.1
+            },
+            {
+              "layerId": "arm-a",
+              "tick": 144000,
+              "position2": [
+                80,
+                0
+              ],
+              "scale2": [
+                1,
+                1
+              ],
+              "rotationDeg": 0,
+              "opacity": 1
+            }
+          ],
+          "speechBindings": [
+            {
+              "cueRef": {
+                "id": "cue-b",
+                "revision": 2,
+                "kind": "audio-cue"
+              },
+              "speakerRef": {
+                "id": "person-b",
+                "revision": 1,
+                "kind": "character"
+              },
+              "captionPolicy": "subtitle"
+            }
+          ],
+          "styleLockRef": {
+            "id": "bible-demo",
+            "revision": 4,
+            "kind": "visual-bible"
+          }
+        }
+      }
+    },
+    {
+      "id": "reject-scale-zero",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "comic.timed-panel.patch.preview",
+        "commandId": "story-case-42",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "panel-2": 5,
+          "clock-demo": 1,
+          "bible-demo": 4
+        },
+        "payload": {
+          "panelRef": {
+            "id": "panel-2",
+            "revision": 5,
+            "kind": "panel"
+          },
+          "route": "motion-comic",
+          "clockRef": {
+            "id": "clock-demo",
+            "revision": 1,
+            "kind": "timing-plan"
+          },
+          "durationTick": 144000,
+          "layerBindings": [
+            {
+              "layerId": "arm-a",
+              "depthOrder": 2,
+              "sourceMedia": {
+                "takeId": "take-arm",
+                "assetId": "asset-arm",
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          ],
+          "motionKeys": [
+            {
+              "layerId": "arm-a",
+              "tick": 0,
+              "position2": [
+                0,
+                0
+              ],
+              "scale2": [
+                0,
+                1
+              ],
+              "rotationDeg": 0,
+              "opacity": 1
+            },
+            {
+              "layerId": "arm-a",
+              "tick": 144000,
+              "position2": [
+                80,
+                0
+              ],
+              "scale2": [
+                1,
+                1
+              ],
+              "rotationDeg": 0,
+              "opacity": 1
+            }
+          ],
+          "speechBindings": [
+            {
+              "cueRef": {
+                "id": "cue-b",
+                "revision": 2,
+                "kind": "audio-cue"
+              },
+              "speakerRef": {
+                "id": "person-b",
+                "revision": 1,
+                "kind": "character"
+              },
+              "captionPolicy": "subtitle"
+            }
+          ],
+          "styleLockRef": {
+            "id": "bible-demo",
+            "revision": 4,
+            "kind": "visual-bible"
+          }
+        }
+      }
+    },
+    {
+      "id": "reject-limited-without-rig",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "comic.timed-panel.patch.preview",
+        "commandId": "story-case-43",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "panel-2": 5,
+          "clock-demo": 1,
+          "bible-demo": 4
+        },
+        "payload": {
+          "panelRef": {
+            "id": "panel-2",
+            "revision": 5,
+            "kind": "panel"
+          },
+          "route": "limited-animation",
+          "clockRef": {
+            "id": "clock-demo",
+            "revision": 1,
+            "kind": "timing-plan"
+          },
+          "durationTick": 144000,
+          "layerBindings": [
+            {
+              "layerId": "arm-a",
+              "depthOrder": 2,
+              "sourceMedia": {
+                "takeId": "take-arm",
+                "assetId": "asset-arm",
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          ],
+          "motionKeys": [
+            {
+              "layerId": "arm-a",
+              "tick": 0,
+              "position2": [
+                0,
+                0
+              ],
+              "scale2": [
+                1,
+                1
+              ],
+              "rotationDeg": 0,
+              "opacity": 1
+            },
+            {
+              "layerId": "arm-a",
+              "tick": 144000,
+              "position2": [
+                80,
+                0
+              ],
+              "scale2": [
+                1,
+                1
+              ],
+              "rotationDeg": 0,
+              "opacity": 1
+            }
+          ],
+          "speechBindings": [
+            {
+              "cueRef": {
+                "id": "cue-b",
+                "revision": 2,
+                "kind": "audio-cue"
+              },
+              "speakerRef": {
+                "id": "person-b",
+                "revision": 1,
+                "kind": "character"
+              },
+              "captionPolicy": "subtitle"
+            }
+          ],
+          "styleLockRef": {
+            "id": "bible-demo",
+            "revision": 4,
+            "kind": "visual-bible"
+          }
+        }
+      }
+    },
+    {
+      "id": "positive-limited-typed-rig",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "comic.timed-panel.patch.preview",
+        "commandId": "story-case-44",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "panel-2": 5,
+          "clock-demo": 1,
+          "bible-demo": 4
+        },
+        "payload": {
+          "panelRef": {
+            "id": "panel-2",
+            "revision": 5,
+            "kind": "panel"
+          },
+          "route": "limited-animation",
+          "clockRef": {
+            "id": "clock-demo",
+            "revision": 1,
+            "kind": "timing-plan"
+          },
+          "durationTick": 144000,
+          "layerBindings": [
+            {
+              "layerId": "arm-a",
+              "depthOrder": 2,
+              "sourceMedia": {
+                "takeId": "take-arm",
+                "assetId": "asset-arm",
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          ],
+          "motionKeys": [
+            {
+              "layerId": "arm-a",
+              "tick": 0,
+              "position2": [
+                0,
+                0
+              ],
+              "scale2": [
+                1,
+                1
+              ],
+              "rotationDeg": 0,
+              "opacity": 1
+            },
+            {
+              "layerId": "arm-a",
+              "tick": 144000,
+              "position2": [
+                80,
+                0
+              ],
+              "scale2": [
+                1,
+                1
+              ],
+              "rotationDeg": 0,
+              "opacity": 1
+            }
+          ],
+          "speechBindings": [
+            {
+              "cueRef": {
+                "id": "cue-b",
+                "revision": 2,
+                "kind": "audio-cue"
+              },
+              "speakerRef": {
+                "id": "person-b",
+                "revision": 1,
+                "kind": "character"
+              },
+              "captionPolicy": "subtitle"
+            }
+          ],
+          "styleLockRef": {
+            "id": "bible-demo",
+            "revision": 4,
+            "kind": "visual-bible"
+          },
+          "rigBinding": {
+            "id": "rig-1",
+            "revision": 1,
+            "kind": "rig-binding"
+          },
+          "poseTrack": {
+            "id": "pose-1",
+            "revision": 1,
+            "kind": "pose-track"
+          }
+        }
+      }
+    },
+    {
+      "id": "reject-shot-arbitrary-value",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "shot.plan.patch.preview",
+        "commandId": "story-case-45",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 2,
+          "script-demo": 12,
+          "cup": 1
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 2,
+            "kind": "shot-plan"
+          },
+          "changes": [
+            {
+              "path": "events/grip-b",
+              "value": {
+                "freeJson": {
+                  "approved": true
+                }
+              }
+            },
+            {
+              "path": "events/release-a/orderAfter",
+              "value": [
+                "grip-b"
+              ]
+            }
+          ],
+          "reason": "先握稳再松手"
+        }
+      }
+    },
+    {
+      "id": "reject-shot-unsupported-path",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "shot.plan.patch.preview",
+        "commandId": "story-case-46",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 2,
+          "script-demo": 12,
+          "cup": 1
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 2,
+            "kind": "shot-plan"
+          },
+          "changes": [
+            {
+              "path": "camera.freeform",
+              "value": {
+                "kind": "grip",
+                "actorRefs": [
+                  {
+                    "id": "person-b",
+                    "revision": 1,
+                    "kind": "character"
+                  }
+                ],
+                "objectRef": {
+                  "id": "cup",
+                  "revision": 1,
+                  "kind": "prop"
+                },
+                "localRange": {
+                  "startTick": 76800,
+                  "endTick": 86400,
+                  "timebase": 48000
+                },
+                "postconditions": {
+                  "cup.owner": "shared",
+                  "person-b.rightGrip": true
+                }
+              }
+            },
+            {
+              "path": "events/release-a/orderAfter",
+              "value": [
+                "grip-b"
+              ]
+            }
+          ],
+          "reason": "先握稳再松手"
+        }
+      }
+    },
+    {
+      "id": "reject-shot-postcondition-string-bool",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "shot.plan.patch.preview",
+        "commandId": "story-case-47",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 2,
+          "script-demo": 12,
+          "cup": 1
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 2,
+            "kind": "shot-plan"
+          },
+          "changes": [
+            {
+              "path": "events/grip-b",
+              "value": {
+                "kind": "grip",
+                "actorRefs": [
+                  {
+                    "id": "person-b",
+                    "revision": 1,
+                    "kind": "character"
+                  }
+                ],
+                "objectRef": {
+                  "id": "cup",
+                  "revision": 1,
+                  "kind": "prop"
+                },
+                "localRange": {
+                  "startTick": 76800,
+                  "endTick": 86400,
+                  "timebase": 48000
+                },
+                "postconditions": {
+                  "cup.owner": "shared",
+                  "person-b.rightGrip": "true"
+                }
+              }
+            },
+            {
+              "path": "events/release-a/orderAfter",
+              "value": [
+                "grip-b"
+              ]
+            }
+          ],
+          "reason": "先握稳再松手"
+        }
+      }
+    },
+    {
+      "id": "reject-shot-unknown-state-key",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "shot.plan.patch.preview",
+        "commandId": "story-case-48",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 2,
+          "script-demo": 12,
+          "cup": 1
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 2,
+            "kind": "shot-plan"
+          },
+          "changes": [
+            {
+              "path": "events/grip-b",
+              "value": {
+                "kind": "grip",
+                "actorRefs": [
+                  {
+                    "id": "person-b",
+                    "revision": 1,
+                    "kind": "character"
+                  }
+                ],
+                "objectRef": {
+                  "id": "cup",
+                  "revision": 1,
+                  "kind": "prop"
+                },
+                "localRange": {
+                  "startTick": 76800,
+                  "endTick": 86400,
+                  "timebase": 48000
+                },
+                "postconditions": {
+                  "cup.owner": "shared",
+                  "person-b.rightGrip": true,
+                  "billing.approved": true
+                }
+              }
+            },
+            {
+              "path": "events/release-a/orderAfter",
+              "value": [
+                "grip-b"
+              ]
+            }
+          ],
+          "reason": "先握稳再松手"
+        }
+      }
+    },
+    {
+      "id": "reject-shot-order-after-object",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "shot.plan.patch.preview",
+        "commandId": "story-case-49",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 2,
+          "script-demo": 12,
+          "cup": 1
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 2,
+            "kind": "shot-plan"
+          },
+          "changes": [
+            {
+              "path": "events/grip-b",
+              "value": {
+                "kind": "grip",
+                "actorRefs": [
+                  {
+                    "id": "person-b",
+                    "revision": 1,
+                    "kind": "character"
+                  }
+                ],
+                "objectRef": {
+                  "id": "cup",
+                  "revision": 1,
+                  "kind": "prop"
+                },
+                "localRange": {
+                  "startTick": 76800,
+                  "endTick": 86400,
+                  "timebase": 48000
+                },
+                "postconditions": {
+                  "cup.owner": "shared",
+                  "person-b.rightGrip": true
+                }
+              }
+            },
+            {
+              "path": "events/release-a/orderAfter",
+              "value": {
+                "id": "grip-b"
+              }
+            }
+          ],
+          "reason": "先握稳再松手"
+        }
+      }
+    },
+    {
+      "id": "reject-previs-no-manifest-with-glb",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "previs.render.prepare",
+        "commandId": "story-case-50",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "previs-2": 3,
+          "shot-2": 3,
+          "clock-demo": 1
+        },
+        "payload": {
+          "sceneRef": {
+            "id": "previs-2",
+            "revision": 3,
+            "kind": "spatial-previs"
+          },
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 3,
+            "kind": "shot-plan"
+          },
+          "clockRef": {
+            "id": "clock-demo",
+            "revision": 1,
+            "kind": "timing-plan"
+          },
+          "range": {
+            "startTick": 0,
+            "endTick": 144000,
+            "timebase": 48000
+          },
+          "renderOptions": {
+            "rendererVersion": "previs-local-demo/1",
+            "width": 640,
+            "height": 360,
+            "frameRate": {
+              "numerator": 25,
+              "denominator": 1
+            },
+            "passes": [
+              "color"
+            ]
+          },
+          "exportOptions": {
+            "formats": [
+              "mp4",
+              "glb"
+            ],
+            "includeManifest": false,
+            "embedTextures": true
+          }
+        }
+      }
+    },
+    {
+      "id": "reject-previs-zero-fps-denominator",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "previs.render.prepare",
+        "commandId": "story-case-51",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "previs-2": 3,
+          "shot-2": 3,
+          "clock-demo": 1
+        },
+        "payload": {
+          "sceneRef": {
+            "id": "previs-2",
+            "revision": 3,
+            "kind": "spatial-previs"
+          },
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 3,
+            "kind": "shot-plan"
+          },
+          "clockRef": {
+            "id": "clock-demo",
+            "revision": 1,
+            "kind": "timing-plan"
+          },
+          "range": {
+            "startTick": 0,
+            "endTick": 144000,
+            "timebase": 48000
+          },
+          "renderOptions": {
+            "rendererVersion": "previs-local-demo/1",
+            "width": 640,
+            "height": 360,
+            "frameRate": {
+              "numerator": 25,
+              "denominator": 0
+            },
+            "passes": [
+              "color"
+            ]
+          },
+          "exportOptions": {
+            "formats": [
+              "mp4",
+              "glb"
+            ],
+            "includeManifest": true,
+            "embedTextures": true
+          }
+        }
+      }
+    },
+    {
+      "id": "reject-previs-fake-pass",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "previs.render.prepare",
+        "commandId": "story-case-52",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "previs-2": 3,
+          "shot-2": 3,
+          "clock-demo": 1
+        },
+        "payload": {
+          "sceneRef": {
+            "id": "previs-2",
+            "revision": 3,
+            "kind": "spatial-previs"
+          },
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 3,
+            "kind": "shot-plan"
+          },
+          "clockRef": {
+            "id": "clock-demo",
+            "revision": 1,
+            "kind": "timing-plan"
+          },
+          "range": {
+            "startTick": 0,
+            "endTick": 144000,
+            "timebase": 48000
+          },
+          "renderOptions": {
+            "rendererVersion": "previs-local-demo/1",
+            "width": 640,
+            "height": 360,
+            "frameRate": {
+              "numerator": 25,
+              "denominator": 1
+            },
+            "passes": [
+              "quality-approved"
+            ]
+          },
+          "exportOptions": {
+            "formats": [
+              "mp4",
+              "glb"
+            ],
+            "includeManifest": true,
+            "embedTextures": true
+          }
+        }
+      }
+    },
+    {
+      "id": "reject-video-missing-explicit-route",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "video.edit.preview",
+        "commandId": "story-case-53",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 3,
+          "usage-2": 7,
+          "edit-plan-2": 1
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 3,
+            "kind": "shot-plan"
+          },
+          "sourceMedia": {
+            "takeId": "take-shot-2",
+            "assetId": "asset-shot-2",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "sourceRange": {
+            "startTick": 0,
+            "endTick": 174720,
+            "timebase": 48000
+          },
+          "editRange": {
+            "startTick": 92160,
+            "endTick": 111360,
+            "timebase": 48000
+          },
+          "handles": {
+            "beforeTick": 15360,
+            "afterTick": 15360,
+            "timebase": 48000
+          },
+          "change": "乙右手握稳杯身后甲再松手，杯保持一个",
+          "preserve": [
+            "person-b.identity",
+            "cup.shape",
+            "camera.pose",
+            "dialogue.audio"
+          ],
+          "replacementDurationPolicy": "exact",
+          "referenceBindings": []
+        }
+      }
+    },
+    {
+      "id": "reject-video-missing-reference-bindings",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "video.edit.preview",
+        "commandId": "story-case-54",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 3,
+          "usage-2": 7,
+          "edit-plan-2": 1
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 3,
+            "kind": "shot-plan"
+          },
+          "sourceMedia": {
+            "takeId": "take-shot-2",
+            "assetId": "asset-shot-2",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "sourceRange": {
+            "startTick": 0,
+            "endTick": 174720,
+            "timebase": 48000
+          },
+          "editRange": {
+            "startTick": 92160,
+            "endTick": 111360,
+            "timebase": 48000
+          },
+          "handles": {
+            "beforeTick": 15360,
+            "afterTick": 15360,
+            "timebase": 48000
+          },
+          "change": "乙右手握稳杯身后甲再松手，杯保持一个",
+          "preserve": [
+            "person-b.identity",
+            "cup.shape",
+            "camera.pose",
+            "dialogue.audio"
+          ],
+          "replacementDurationPolicy": "exact",
+          "editRoute": "retake"
+        }
+      }
+    },
+    {
+      "id": "reject-video-missing-edit-range",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "video.edit.preview",
+        "commandId": "story-case-55",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 3,
+          "usage-2": 7,
+          "edit-plan-2": 1
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 3,
+            "kind": "shot-plan"
+          },
+          "sourceMedia": {
+            "takeId": "take-shot-2",
+            "assetId": "asset-shot-2",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "sourceRange": {
+            "startTick": 0,
+            "endTick": 174720,
+            "timebase": 48000
+          },
+          "handles": {
+            "beforeTick": 15360,
+            "afterTick": 15360,
+            "timebase": 48000
+          },
+          "change": "乙右手握稳杯身后甲再松手，杯保持一个",
+          "preserve": [
+            "person-b.identity",
+            "cup.shape",
+            "camera.pose",
+            "dialogue.audio"
+          ],
+          "replacementDurationPolicy": "exact",
+          "editRoute": "retake",
+          "referenceBindings": []
+        }
+      }
+    },
+    {
+      "id": "reject-video-negative-handle",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "video.edit.preview",
+        "commandId": "story-case-56",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 3,
+          "usage-2": 7,
+          "edit-plan-2": 1
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 3,
+            "kind": "shot-plan"
+          },
+          "sourceMedia": {
+            "takeId": "take-shot-2",
+            "assetId": "asset-shot-2",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "sourceRange": {
+            "startTick": 0,
+            "endTick": 174720,
+            "timebase": 48000
+          },
+          "editRange": {
+            "startTick": 92160,
+            "endTick": 111360,
+            "timebase": 48000
+          },
+          "handles": {
+            "beforeTick": -1,
+            "afterTick": 15360,
+            "timebase": 48000
+          },
+          "change": "乙右手握稳杯身后甲再松手，杯保持一个",
+          "preserve": [
+            "person-b.identity",
+            "cup.shape",
+            "camera.pose",
+            "dialogue.audio"
+          ],
+          "replacementDurationPolicy": "exact",
+          "editRoute": "retake",
+          "referenceBindings": []
+        }
+      }
+    },
+    {
+      "id": "reject-video-duration-auto",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "video.edit.preview",
+        "commandId": "story-case-57",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 3,
+          "usage-2": 7,
+          "edit-plan-2": 1
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 3,
+            "kind": "shot-plan"
+          },
+          "sourceMedia": {
+            "takeId": "take-shot-2",
+            "assetId": "asset-shot-2",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "sourceRange": {
+            "startTick": 0,
+            "endTick": 174720,
+            "timebase": 48000
+          },
+          "editRange": {
+            "startTick": 92160,
+            "endTick": 111360,
+            "timebase": 48000
+          },
+          "handles": {
+            "beforeTick": 15360,
+            "afterTick": 15360,
+            "timebase": 48000
+          },
+          "change": "乙右手握稳杯身后甲再松手，杯保持一个",
+          "preserve": [
+            "person-b.identity",
+            "cup.shape",
+            "camera.pose",
+            "dialogue.audio"
+          ],
+          "replacementDurationPolicy": "auto-ripple",
+          "editRoute": "retake",
+          "referenceBindings": []
+        }
+      }
+    },
+    {
+      "id": "reject-video-ms-range-alias",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "video.edit.preview",
+        "commandId": "story-case-58",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 3,
+          "usage-2": 7,
+          "edit-plan-2": 1
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 3,
+            "kind": "shot-plan"
+          },
+          "sourceMedia": {
+            "takeId": "take-shot-2",
+            "assetId": "asset-shot-2",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "sourceRange": {
+            "startTick": 0,
+            "endTick": 174720,
+            "timebase": 48000
+          },
+          "editRange": {
+            "startTick": 92160,
+            "endTick": 111360,
+            "timebase": 48000,
+            "start": 1.92
+          },
+          "handles": {
+            "beforeTick": 15360,
+            "afterTick": 15360,
+            "timebase": 48000
+          },
+          "change": "乙右手握稳杯身后甲再松手，杯保持一个",
+          "preserve": [
+            "person-b.identity",
+            "cup.shape",
+            "camera.pose",
+            "dialogue.audio"
+          ],
+          "replacementDurationPolicy": "exact",
+          "editRoute": "retake",
+          "referenceBindings": []
+        }
+      }
+    },
+    {
+      "id": "reject-audio-zero-sample-rate",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "audio.caption.apply.preview",
+        "commandId": "story-case-59",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "cue-b": 2,
+          "usage-voice-b": 4,
+          "caption-b": 1
+        },
+        "payload": {
+          "cueRef": {
+            "id": "cue-b",
+            "revision": 2,
+            "kind": "audio-cue"
+          },
+          "audioMedia": {
+            "takeId": "voice-b-take",
+            "assetId": "voice-b-asset",
+            "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          },
+          "sourceSampleRange": {
+            "startTick": 0,
+            "endTick": 48000,
+            "timebase": 0
+          },
+          "usageRef": {
+            "id": "usage-voice-b",
+            "revision": 4,
+            "kind": "clip-usage"
+          },
+          "programStart": {
+            "tick": 177600,
+            "timebase": 48000
+          },
+          "text": "我来拿。",
+          "speakerRef": {
+            "id": "person-b",
+            "revision": 1,
+            "kind": "character"
+          },
+          "alignment": [
+            {
+              "text": "我来拿。",
+              "sourceRange": {
+                "startTick": 2400,
+                "endTick": 45600,
+                "timebase": 48000
+              }
+            }
+          ],
+          "allowClipped": false
+        }
+      }
+    },
+    {
+      "id": "reject-audio-fractional-tick",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "audio.caption.apply.preview",
+        "commandId": "story-case-60",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "cue-b": 2,
+          "usage-voice-b": 4,
+          "caption-b": 1
+        },
+        "payload": {
+          "cueRef": {
+            "id": "cue-b",
+            "revision": 2,
+            "kind": "audio-cue"
+          },
+          "audioMedia": {
+            "takeId": "voice-b-take",
+            "assetId": "voice-b-asset",
+            "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          },
+          "sourceSampleRange": {
+            "startTick": 0,
+            "endTick": 48000,
+            "timebase": 48000
+          },
+          "usageRef": {
+            "id": "usage-voice-b",
+            "revision": 4,
+            "kind": "clip-usage"
+          },
+          "programStart": {
+            "tick": 177600.5,
+            "timebase": 48000
+          },
+          "text": "我来拿。",
+          "speakerRef": {
+            "id": "person-b",
+            "revision": 1,
+            "kind": "character"
+          },
+          "alignment": [
+            {
+              "text": "我来拿。",
+              "sourceRange": {
+                "startTick": 2400,
+                "endTick": 45600,
+                "timebase": 48000
+              }
+            }
+          ],
+          "allowClipped": false
+        }
+      }
+    },
+    {
+      "id": "reject-audio-wrong-speaker-type",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "audio.caption.apply.preview",
+        "commandId": "story-case-61",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "cue-b": 2,
+          "usage-voice-b": 4,
+          "caption-b": 1
+        },
+        "payload": {
+          "cueRef": {
+            "id": "cue-b",
+            "revision": 2,
+            "kind": "audio-cue"
+          },
+          "audioMedia": {
+            "takeId": "voice-b-take",
+            "assetId": "voice-b-asset",
+            "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          },
+          "sourceSampleRange": {
+            "startTick": 0,
+            "endTick": 48000,
+            "timebase": 48000
+          },
+          "usageRef": {
+            "id": "usage-voice-b",
+            "revision": 4,
+            "kind": "clip-usage"
+          },
+          "programStart": {
+            "tick": 177600,
+            "timebase": 48000
+          },
+          "text": "我来拿。",
+          "speakerRef": {
+            "id": "person-b",
+            "revision": 1,
+            "kind": "prop"
+          },
+          "alignment": [
+            {
+              "text": "我来拿。",
+              "sourceRange": {
+                "startTick": 2400,
+                "endTick": 45600,
+                "timebase": 48000
+              }
+            }
+          ],
+          "allowClipped": false
+        }
+      }
+    },
+    {
+      "id": "reject-audio-alignment-unknown-field",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "audio.caption.apply.preview",
+        "commandId": "story-case-62",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "cue-b": 2,
+          "usage-voice-b": 4,
+          "caption-b": 1
+        },
+        "payload": {
+          "cueRef": {
+            "id": "cue-b",
+            "revision": 2,
+            "kind": "audio-cue"
+          },
+          "audioMedia": {
+            "takeId": "voice-b-take",
+            "assetId": "voice-b-asset",
+            "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          },
+          "sourceSampleRange": {
+            "startTick": 0,
+            "endTick": 48000,
+            "timebase": 48000
+          },
+          "usageRef": {
+            "id": "usage-voice-b",
+            "revision": 4,
+            "kind": "clip-usage"
+          },
+          "programStart": {
+            "tick": 177600,
+            "timebase": 48000
+          },
+          "text": "我来拿。",
+          "speakerRef": {
+            "id": "person-b",
+            "revision": 1,
+            "kind": "character"
+          },
+          "alignment": [
+            {
+              "text": "我来拿。",
+              "sourceRange": {
+                "startTick": 2400,
+                "endTick": 45600,
+                "timebase": 48000
+              },
+              "confidence": "perfect"
+            }
+          ],
+          "allowClipped": false
+        }
+      }
+    },
+    {
+      "id": "reject-ripple-unknown-mode",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "timeline.ripple.preview",
+        "commandId": "story-case-63",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "timeline-demo": 8,
+          "usage-2": 7,
+          "usage-3": 3,
+          "usage-voice-b": 4,
+          "caption-b": 1,
+          "track-picture": 2
+        },
+        "payload": {
+          "timelineRef": {
+            "id": "timeline-demo",
+            "revision": 8,
+            "kind": "timeline"
+          },
+          "targetUsageRef": {
+            "id": "usage-2",
+            "revision": 7,
+            "kind": "clip-usage"
+          },
+          "newDuration": {
+            "tick": 3480,
+            "timebase": 1000
+          },
+          "editMode": "overwrite",
+          "linkedUsageIds": [
+            "usage-voice-b"
+          ],
+          "captionPolicy": "follow-linked-source",
+          "reason": "给乙的反应多留0.48秒（25fps下12帧）"
+        }
+      }
+    },
+    {
+      "id": "reject-ripple-duplicate-link",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "timeline.ripple.preview",
+        "commandId": "story-case-64",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "timeline-demo": 8,
+          "usage-2": 7,
+          "usage-3": 3,
+          "usage-voice-b": 4,
+          "caption-b": 1,
+          "track-picture": 2
+        },
+        "payload": {
+          "timelineRef": {
+            "id": "timeline-demo",
+            "revision": 8,
+            "kind": "timeline"
+          },
+          "targetUsageRef": {
+            "id": "usage-2",
+            "revision": 7,
+            "kind": "clip-usage"
+          },
+          "newDuration": {
+            "tick": 3480,
+            "timebase": 1000
+          },
+          "editMode": "ripple",
+          "linkedUsageIds": [
+            "usage-voice-b",
+            "usage-voice-b"
+          ],
+          "captionPolicy": "follow-linked-source",
+          "reason": "给乙的反应多留0.48秒（25fps下12帧）"
+        }
+      }
+    },
+    {
+      "id": "reject-ripple-zero-duration",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "timeline.ripple.preview",
+        "commandId": "story-case-65",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "timeline-demo": 8,
+          "usage-2": 7,
+          "usage-3": 3,
+          "usage-voice-b": 4,
+          "caption-b": 1,
+          "track-picture": 2
+        },
+        "payload": {
+          "timelineRef": {
+            "id": "timeline-demo",
+            "revision": 8,
+            "kind": "timeline"
+          },
+          "targetUsageRef": {
+            "id": "usage-2",
+            "revision": 7,
+            "kind": "clip-usage"
+          },
+          "newDuration": {
+            "tick": 0,
+            "timebase": 1000
+          },
+          "editMode": "ripple",
+          "linkedUsageIds": [
+            "usage-voice-b"
+          ],
+          "captionPolicy": "follow-linked-source",
+          "reason": "给乙的反应多留0.48秒（25fps下12帧）"
+        }
+      }
+    },
+    {
+      "id": "reject-ripple-track-lock-override",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "timeline.ripple.preview",
+        "commandId": "story-case-66",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "timeline-demo": 8,
+          "usage-2": 7,
+          "usage-3": 3,
+          "usage-voice-b": 4,
+          "caption-b": 1,
+          "track-picture": 2
+        },
+        "payload": {
+          "timelineRef": {
+            "id": "timeline-demo",
+            "revision": 8,
+            "kind": "timeline"
+          },
+          "targetUsageRef": {
+            "id": "usage-2",
+            "revision": 7,
+            "kind": "clip-usage"
+          },
+          "newDuration": {
+            "tick": 3480,
+            "timebase": 1000
+          },
+          "editMode": "ripple",
+          "linkedUsageIds": [
+            "usage-voice-b"
+          ],
+          "captionPolicy": "follow-linked-source",
+          "reason": "给乙的反应多留0.48秒（25fps下12帧）",
+          "forceUnlock": true
+        }
+      }
+    },
+    {
+      "id": "positive-extend-end-explicit",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "video.edit.preview",
+        "commandId": "story-case-67",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 3,
+          "usage-2": 7,
+          "edit-plan-2": 1
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 3,
+            "kind": "shot-plan"
+          },
+          "sourceMedia": {
+            "takeId": "take-shot-2",
+            "assetId": "asset-shot-2",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "sourceRange": {
+            "startTick": 0,
+            "endTick": 174720,
+            "timebase": 48000
+          },
+          "handles": {
+            "beforeTick": 15360,
+            "afterTick": 15360,
+            "timebase": 48000
+          },
+          "change": "乙右手握稳杯身后甲再松手，杯保持一个",
+          "preserve": [
+            "person-b.identity",
+            "cup.shape",
+            "camera.pose",
+            "dialogue.audio"
+          ],
+          "replacementDurationPolicy": "exact",
+          "editRoute": "extend",
+          "referenceBindings": [],
+          "extension": {
+            "side": "end",
+            "durationTick": 48000,
+            "timebase": 48000
+          }
+        }
+      }
+    },
+    {
+      "id": "positive-extend-start-structural-only",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "video.edit.preview",
+        "commandId": "story-case-68",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 3,
+          "usage-2": 7,
+          "edit-plan-2": 1
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 3,
+            "kind": "shot-plan"
+          },
+          "sourceMedia": {
+            "takeId": "take-shot-2",
+            "assetId": "asset-shot-2",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "sourceRange": {
+            "startTick": 0,
+            "endTick": 174720,
+            "timebase": 48000
+          },
+          "handles": {
+            "beforeTick": 15360,
+            "afterTick": 15360,
+            "timebase": 48000
+          },
+          "change": "乙右手握稳杯身后甲再松手，杯保持一个",
+          "preserve": [
+            "person-b.identity",
+            "cup.shape",
+            "camera.pose",
+            "dialogue.audio"
+          ],
+          "replacementDurationPolicy": "exact",
+          "editRoute": "extend",
+          "referenceBindings": [],
+          "extension": {
+            "side": "start",
+            "durationTick": 48000,
+            "timebase": 48000
+          }
+        }
+      }
+    },
+    {
+      "id": "positive-generate-shot-without-source",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "video.edit.preview",
+        "commandId": "story-case-69",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 3,
+          "usage-2": 7,
+          "edit-plan-2": 1
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 3,
+            "kind": "shot-plan"
+          },
+          "change": "乙右手握稳杯身后甲再松手，杯保持一个",
+          "preserve": [
+            "person-b.identity",
+            "cup.shape",
+            "camera.pose",
+            "dialogue.audio"
+          ],
+          "replacementDurationPolicy": "exact",
+          "editRoute": "generate-shot",
+          "referenceBindings": []
+        }
+      }
+    },
+    {
+      "id": "reject-extend-without-endpoint-duration",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "video.edit.preview",
+        "commandId": "story-case-70",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 3,
+          "usage-2": 7,
+          "edit-plan-2": 1
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 3,
+            "kind": "shot-plan"
+          },
+          "sourceMedia": {
+            "takeId": "take-shot-2",
+            "assetId": "asset-shot-2",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "sourceRange": {
+            "startTick": 0,
+            "endTick": 174720,
+            "timebase": 48000
+          },
+          "handles": {
+            "beforeTick": 15360,
+            "afterTick": 15360,
+            "timebase": 48000
+          },
+          "change": "乙右手握稳杯身后甲再松手，杯保持一个",
+          "preserve": [
+            "person-b.identity",
+            "cup.shape",
+            "camera.pose",
+            "dialogue.audio"
+          ],
+          "replacementDurationPolicy": "exact",
+          "editRoute": "extend",
+          "referenceBindings": []
+        }
+      }
+    },
+    {
+      "id": "reject-extend-ambiguous-side",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "video.edit.preview",
+        "commandId": "story-case-71",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 3,
+          "usage-2": 7,
+          "edit-plan-2": 1
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 3,
+            "kind": "shot-plan"
+          },
+          "sourceMedia": {
+            "takeId": "take-shot-2",
+            "assetId": "asset-shot-2",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "sourceRange": {
+            "startTick": 0,
+            "endTick": 174720,
+            "timebase": 48000
+          },
+          "handles": {
+            "beforeTick": 15360,
+            "afterTick": 15360,
+            "timebase": 48000
+          },
+          "change": "乙右手握稳杯身后甲再松手，杯保持一个",
+          "preserve": [
+            "person-b.identity",
+            "cup.shape",
+            "camera.pose",
+            "dialogue.audio"
+          ],
+          "replacementDurationPolicy": "exact",
+          "editRoute": "extend",
+          "referenceBindings": [],
+          "extension": {
+            "side": "both",
+            "durationTick": 48000,
+            "timebase": 48000
+          }
+        }
+      }
+    },
+    {
+      "id": "reject-extend-zero-length",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "video.edit.preview",
+        "commandId": "story-case-72",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 3,
+          "usage-2": 7,
+          "edit-plan-2": 1
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 3,
+            "kind": "shot-plan"
+          },
+          "sourceMedia": {
+            "takeId": "take-shot-2",
+            "assetId": "asset-shot-2",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "sourceRange": {
+            "startTick": 0,
+            "endTick": 174720,
+            "timebase": 48000
+          },
+          "handles": {
+            "beforeTick": 15360,
+            "afterTick": 15360,
+            "timebase": 48000
+          },
+          "change": "乙右手握稳杯身后甲再松手，杯保持一个",
+          "preserve": [
+            "person-b.identity",
+            "cup.shape",
+            "camera.pose",
+            "dialogue.audio"
+          ],
+          "replacementDurationPolicy": "exact",
+          "editRoute": "extend",
+          "referenceBindings": [],
+          "extension": {
+            "side": "end",
+            "durationTick": 0,
+            "timebase": 48000
+          }
+        }
+      }
+    },
+    {
+      "id": "reject-extend-zero-timebase",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "video.edit.preview",
+        "commandId": "story-case-73",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 3,
+          "usage-2": 7,
+          "edit-plan-2": 1
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 3,
+            "kind": "shot-plan"
+          },
+          "sourceMedia": {
+            "takeId": "take-shot-2",
+            "assetId": "asset-shot-2",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "sourceRange": {
+            "startTick": 0,
+            "endTick": 174720,
+            "timebase": 48000
+          },
+          "handles": {
+            "beforeTick": 15360,
+            "afterTick": 15360,
+            "timebase": 48000
+          },
+          "change": "乙右手握稳杯身后甲再松手，杯保持一个",
+          "preserve": [
+            "person-b.identity",
+            "cup.shape",
+            "camera.pose",
+            "dialogue.audio"
+          ],
+          "replacementDurationPolicy": "exact",
+          "editRoute": "extend",
+          "referenceBindings": [],
+          "extension": {
+            "side": "end",
+            "durationTick": 48000,
+            "timebase": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "reject-generate-shot-source-video",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "video.edit.preview",
+        "commandId": "story-case-74",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 3,
+          "usage-2": 7,
+          "edit-plan-2": 1
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 3,
+            "kind": "shot-plan"
+          },
+          "change": "乙右手握稳杯身后甲再松手，杯保持一个",
+          "preserve": [
+            "person-b.identity",
+            "cup.shape",
+            "camera.pose",
+            "dialogue.audio"
+          ],
+          "replacementDurationPolicy": "exact",
+          "editRoute": "generate-shot",
+          "referenceBindings": [],
+          "sourceMedia": {
+            "takeId": "take-shot-2",
+            "assetId": "asset-shot-2",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        }
+      }
+    },
+    {
+      "id": "reject-extend-with-retake-range",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "video.edit.preview",
+        "commandId": "story-case-75",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 3,
+          "usage-2": 7,
+          "edit-plan-2": 1
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 3,
+            "kind": "shot-plan"
+          },
+          "sourceMedia": {
+            "takeId": "take-shot-2",
+            "assetId": "asset-shot-2",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "sourceRange": {
+            "startTick": 0,
+            "endTick": 174720,
+            "timebase": 48000
+          },
+          "handles": {
+            "beforeTick": 15360,
+            "afterTick": 15360,
+            "timebase": 48000
+          },
+          "change": "乙右手握稳杯身后甲再松手，杯保持一个",
+          "preserve": [
+            "person-b.identity",
+            "cup.shape",
+            "camera.pose",
+            "dialogue.audio"
+          ],
+          "replacementDurationPolicy": "exact",
+          "editRoute": "extend",
+          "referenceBindings": [],
+          "extension": {
+            "side": "end",
+            "durationTick": 48000,
+            "timebase": 48000
+          },
+          "editRange": {
+            "startTick": 92160,
+            "endTick": 111360,
+            "timebase": 48000
+          }
+        }
+      }
+    },
+    {
+      "id": "reject-retake-with-extension",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "video.edit.preview",
+        "commandId": "story-case-76",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-2": 3,
+          "usage-2": 7,
+          "edit-plan-2": 1
+        },
+        "payload": {
+          "shotRef": {
+            "id": "shot-2",
+            "revision": 3,
+            "kind": "shot-plan"
+          },
+          "sourceMedia": {
+            "takeId": "take-shot-2",
+            "assetId": "asset-shot-2",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "sourceRange": {
+            "startTick": 0,
+            "endTick": 174720,
+            "timebase": 48000
+          },
+          "editRange": {
+            "startTick": 92160,
+            "endTick": 111360,
+            "timebase": 48000
+          },
+          "handles": {
+            "beforeTick": 15360,
+            "afterTick": 15360,
+            "timebase": 48000
+          },
+          "change": "乙右手握稳杯身后甲再松手，杯保持一个",
+          "preserve": [
+            "person-b.identity",
+            "cup.shape",
+            "camera.pose",
+            "dialogue.audio"
+          ],
+          "replacementDurationPolicy": "exact",
+          "editRoute": "retake",
+          "referenceBindings": [],
+          "extension": {
+            "side": "end",
+            "durationTick": 48000,
+            "timebase": 48000
+          }
+        }
+      }
+    }
+  ]
+}

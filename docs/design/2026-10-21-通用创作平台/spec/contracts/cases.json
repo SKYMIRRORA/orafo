@@ -2538,6 +2538,318 @@
           ]
         }
       }
+    },
+    {
+      "id": "safe-max-ref-revision",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "brief.patch",
+        "commandId": "cmd-safe-max-ref-revision",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "brief-1": 9007199254740991
+        },
+        "payload": {
+          "briefRef": {
+            "id": "brief-1",
+            "kind": "brief",
+            "revision": 9007199254740991
+          },
+          "changes": {
+            "intent": "保留商品包装，制作三尺寸主图"
+          }
+        }
+      }
+    },
+    {
+      "id": "reject-unsafe-ref-revision",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "brief.patch",
+        "commandId": "cmd-reject-unsafe-ref-revision",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "brief-1": 9007199254740991
+        },
+        "payload": {
+          "briefRef": {
+            "id": "brief-1",
+            "kind": "brief",
+            "revision": 9007199254740992
+          },
+          "changes": {
+            "intent": "保留商品包装，制作三尺寸主图"
+          }
+        }
+      }
+    },
+    {
+      "id": "safe-max-cas-revision",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "brief.patch",
+        "commandId": "cmd-safe-max-cas-revision",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "brief-1": 9007199254740991
+        },
+        "payload": {
+          "briefRef": {
+            "id": "brief-1",
+            "kind": "brief",
+            "revision": 9007199254740991
+          },
+          "changes": {
+            "intent": "保留商品包装，制作三尺寸主图"
+          }
+        }
+      }
+    },
+    {
+      "id": "reject-unsafe-cas-revision",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "brief.patch",
+        "commandId": "cmd-reject-unsafe-cas-revision",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "brief-1": 9007199254740992
+        },
+        "payload": {
+          "briefRef": {
+            "id": "brief-1",
+            "kind": "brief",
+            "revision": 9007199254740991
+          },
+          "changes": {
+            "intent": "保留商品包装，制作三尺寸主图"
+          }
+        }
+      }
+    },
+    {
+      "id": "sem-confirmed-altered-command",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "COMMAND_ID_REUSED"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true,
+        "originalResultExists": true,
+        "sameCommandDigest": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.confirm",
+        "commandId": "cmd-demo-34",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "preparedId": "prep-1",
+          "quoteToken": "quote-demo-opaque",
+          "expectedManifestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "id": "sem-confirmed-altered-approval",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "PREPARED_APPROVAL_MISMATCH"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true,
+        "originalResultExists": true,
+        "approvedRequestMatches": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.confirm",
+        "commandId": "cmd-demo-34",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "preparedId": "prep-1",
+          "quoteToken": "quote-demo-opaque",
+          "expectedManifestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "id": "sem-shared-group-two-prepares-same",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "ORIGINAL_RESULT"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true,
+        "sharedGroupBound": true,
+        "groupRequestMatches": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.confirm",
+        "commandId": "cmd-demo-34",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "preparedId": "prep-1",
+          "quoteToken": "quote-demo-opaque",
+          "expectedManifestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "id": "sem-shared-group-two-prepares-conflict",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "SHARED_GROUP_BINDING_CONFLICT"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true,
+        "sharedGroupBound": true,
+        "groupRequestMatches": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.confirm",
+        "commandId": "cmd-demo-34",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "preparedId": "prep-1",
+          "quoteToken": "quote-demo-opaque",
+          "expectedManifestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "id": "reject-unsafe-mask-original-width",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "mask.create",
+        "commandId": "cmd-reject-unsafe-original-width",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "source": {
+            "assetId": "asset-source",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "originalWidth": 9007199254740992,
+          "originalHeight": 2048,
+          "maskAsset": {
+            "assetId": "asset-mask",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "maskWidth": 2048,
+          "maskHeight": 2048,
+          "coordinateSpace": "original_pixels",
+          "editRole": "edit"
+        }
+      }
     }
   ]
 }

@@ -9,4 +9,4 @@ alwaysApply: true
 
 默认仍是开发前 fetch 并快进 `origin/master`，核完后只提交本轮文件并推送 `origin master`；已有改动保留，冲突或远程拒绝时说明，不强推、不绕过检查、不改已推送历史或 git config。
 
-跨工具沿用原任务和交接，模板为 `docs/handoffs/TEMPLATE.md`。并行任务分支与指定集成是待明确分工后的条件方案，未替换当前默认流程。凭据各机配置，不把本机 SSH 路径当共享配置；禁止提交的运行数据、密钥和独立嵌套仓库清单以 CONTRIBUTING 为准。
+跨工具沿用原任务和交接，模板为 `docs/handoffs/TEMPLATE.md`。并行任务分支与指定集成是待明确分工后的条件方案，未替换当前默认流程。凭据各机配置，不把本机 SSH 路径当共享配置；禁止提交的运行数据、密钥和独立嵌套仓库清单以 CONTRIBUTING 为准。提交前运行 `npm run data:home:check`，运行数据、证据、媒体和测试产物留在家里电脑（R-1021-11）。

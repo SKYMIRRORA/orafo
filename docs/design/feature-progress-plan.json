@@ -283,7 +283,7 @@
   ],
   "overrides": [
     {
-      "name": "通用创作平台设计 R-1021-11",
+      "name": "通用创作平台设计 R-1021-13",
       "priorityId": "P2",
       "phaseId": "special",
       "reason": "用户要求五场景通用架构与模块设计；当前只定规则、待评阅，复用原Production/Run/账本与领域底座，不构成已批准实施排期。"
@@ -536,19 +536,37 @@
       "priorityId": "P2",
       "phaseId": "M1",
       "reason": "R-1020-33改善当前静态技能的选择、内容理解与显式建工程边界；作者平台仍在R6，不因阅读模板而提前开放。"
+    },
+    {
+      "name": "情绪创作系统研究与设计 R-1021-12",
+      "priorityId": "P2",
+      "phaseId": "special",
+      "reason": "用户要求全面情绪创作研究及四媒介设计；只定规则、待评阅，批次和优先级为建议，不构成已批准实施/收费排期。"
+    },
+    {
+      "name": "创作过程保存分享 R-1021-14",
+      "priorityId": "P2",
+      "phaseId": "special",
+      "reason": "用户新增保存分享创作过程，先研究设计；未排上线日期，在线发布/部署另守原边界。"
+    },
+    {
+      "name": "剪辑流程深化 R-1021-15",
+      "priorityId": "P2",
+      "phaseId": "special",
+      "reason": "用户要求将剪辑加入完整创作链，深化现有底座；仍只定规则，不以专业按钮数量宣称完成。"
     }
   ],
   "dependencies": [
     {
       "id": "production-to-general-creation-design",
       "from": "短剧智能体分工建议 R-1021-07",
-      "to": "通用创作平台设计 R-1021-11",
+      "to": "通用创作平台设计 R-1021-13",
       "type": "sequence",
       "reason": "通用方案承接现有制作合同而非重建运行系统，这是设计核对顺序，不是收费执行授权。",
       "source": {
         "path": "docs/design/2026-10-21-通用创作平台/05-编排与质量.md",
         "line": 3,
-        "anchor": "R-1021-11，2026-10-21。复用现有Production任务、generation、Runtime、Meter、artifact/outbox及R-1021-07合同；以下是扩展设计，不扩大当前二岗四工具或旧三角色的可用范围。"
+        "anchor": "R-1021-13，2026-10-21。复用现有Production任务、generation、Runtime、Meter、artifact/outbox及R-1021-07合同；以下是扩展设计，不扩大当前二岗四工具或旧三角色的可用范围。"
       }
     },
     {
@@ -820,6 +838,30 @@
       "source": {
         "path": "docs/design/2026-10-20-skill-detail-redesign.md",
         "line": 100
+      }
+    },
+    {
+      "id": "general-to-emotion-design",
+      "from": "通用创作平台设计 R-1021-13",
+      "to": "情绪创作系统研究与设计 R-1021-12",
+      "type": "sequence",
+      "reason": "情绪设计复用通用作品、版本、声音/剪辑和Production设计，先核接入落点；这是建议设计顺序，不是运行硬前置。",
+      "source": {
+        "path": "docs/design/2026-10-21-情绪创作系统/04-平台设计与开发规格.md",
+        "line": 3,
+        "anchor": "R-1021-12，2026-10-21。**本文件全部是设计建议，只定规则、待评阅。**"
+      }
+    },
+    {
+      "id": "process-to-editing-design",
+      "from": "创作过程保存分享 R-1021-14",
+      "to": "剪辑流程深化 R-1021-15",
+      "type": "sequence",
+      "reason": "先明确过程/版本证据再接剪辑记录；阅读设计顺序，基础剪辑可独立建设，不构成双向硬依赖。",
+      "source": {
+        "path": "docs/design/2026-10-21-creation-process/editing.md",
+        "line": 127,
+        "anchor": "联合依赖：剪辑过程记录依赖完整过程索引；过程与结果分享依赖固定版本和可核对的产物清单。反向查找和页面互链不是实施依赖。"
       }
     }
   ]

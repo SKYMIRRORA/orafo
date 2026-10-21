@@ -1,0 +1,1241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orafo.invalid/design/r11/core-extensions.schema.json",
+  "title": "R-1021-13 proposed core extension command contracts",
+  "description": "Design only, not deployed APIs. Seven spec/01 request extensions, separate from core13. Safe integers only; dimensions do not use a 16384 side cap and actual admission must check MaxFramePixels/profile. No remote refs. Actor is server injected.",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "kind": {
+          "enum": [
+            "brief",
+            "creative-plan",
+            "entity",
+            "layout",
+            "shot",
+            "panel",
+            "scene",
+            "timeline",
+            "facts",
+            "product-facts",
+            "offer",
+            "claim",
+            "template",
+            "finding",
+            "candidate",
+            "receipt",
+            "deliverable",
+            "profile",
+            "source",
+            "asset",
+            "parser-profile",
+            "recipe",
+            "recipe-lock",
+            "capability",
+            "script-document"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "kind"
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "workspaceId": {
+          "$ref": "#/$defs/id"
+        },
+        "projectId": {
+          "$ref": "#/$defs/id"
+        },
+        "branchId": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "workspaceId",
+        "projectId",
+        "branchId"
+      ]
+    },
+    "media": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "assetId": {
+          "$ref": "#/$defs/id"
+        },
+        "sha256": {
+          "$ref": "#/$defs/digest"
+        }
+      },
+      "required": [
+        "assetId",
+        "sha256"
+      ]
+    },
+    "revisionVector": {
+      "type": "object",
+      "maxProperties": 1024,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+      },
+      "patternProperties": {
+        "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    },
+    "aspectRatio": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 33,
+      "pattern": "^[1-9][0-9]{0,15}:[1-9][0-9]{0,15}$"
+    },
+    "language": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 80,
+      "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$"
+    },
+    "deliverable": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+        },
+        "kind": {
+          "enum": [
+            "image",
+            "video",
+            "audio",
+            "package"
+          ]
+        },
+        "quantity": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "width": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "height": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "durationTick": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "timebase": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 192000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "language": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/language"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "format": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "editableLevel": {
+          "enum": [
+            "viewable",
+            "native",
+            "exchange"
+          ]
+        },
+        "scopeRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ref"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "key",
+        "kind",
+        "quantity",
+        "width",
+        "height",
+        "durationTick",
+        "timebase",
+        "language",
+        "format",
+        "editableLevel",
+        "scopeRefs"
+      ]
+    },
+    "briefItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "pattern": "^[^\\u0000]*$"
+        },
+        "sourceRef": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "source",
+                    "brief",
+                    "entity",
+                    "script-document"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "sourceRef"
+      ]
+    },
+    "briefSpecPatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "originalIntent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000,
+          "pattern": "^[^\\u0000]*$"
+        },
+        "sourceMessageRef": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/briefItem"
+          },
+          "minItems": 0,
+          "maxItems": 100
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/briefItem"
+          },
+          "minItems": 0,
+          "maxItems": 100
+        },
+        "workflowKinds": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "comic",
+              "drama",
+              "film",
+              "commerce-image",
+              "commerce-ad"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true
+        },
+        "modality": {
+          "enum": [
+            "image",
+            "video",
+            "mixed"
+          ]
+        },
+        "deliverables": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/deliverable"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "acceptanceRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ref"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "mandatoryFileKeys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "maxItems": 10000,
+          "uniqueItems": true
+        }
+      },
+      "required": [],
+      "minProperties": 1
+    },
+    "columnMap": {
+      "type": "object",
+      "maxProperties": 100,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,63}$"
+      },
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9._-]{0,63}$": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "pattern": "^[^\\u0000]*$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "move": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "boardItemId": {
+          "$ref": "#/$defs/id"
+        },
+        "objectId": {
+          "$ref": "#/$defs/id"
+        },
+        "x": {
+          "type": "number",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "y": {
+          "type": "number",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "z": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "boardItemId",
+        "objectId",
+        "x",
+        "y",
+        "width",
+        "height"
+      ]
+    },
+    "referenceInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "identity",
+            "product",
+            "scene",
+            "style",
+            "motion",
+            "firstFrame"
+          ]
+        },
+        "media": {
+          "$ref": "#/$defs/media"
+        }
+      },
+      "required": [
+        "role",
+        "media"
+      ]
+    },
+    "requestedControls": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "durationTick": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "timebase": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 192000
+        },
+        "aspectRatio": {
+          "$ref": "#/$defs/aspectRatio"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "audioPolicy": {
+          "enum": [
+            "mute",
+            "preserve",
+            "generate"
+          ]
+        }
+      },
+      "required": [],
+      "minProperties": 1,
+      "dependentRequired": {
+        "durationTick": [
+          "timebase"
+        ],
+        "timebase": [
+          "durationTick"
+        ],
+        "width": [
+          "height"
+        ],
+        "height": [
+          "width"
+        ]
+      }
+    },
+    "presetParameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "defaultAspectRatio": {
+          "$ref": "#/$defs/aspectRatio"
+        },
+        "copyLanguage": {
+          "$ref": "#/$defs/language"
+        }
+      },
+      "required": [],
+      "minProperties": 1
+    },
+    "methodSelection": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "installId": {
+          "$ref": "#/$defs/id"
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "dependencyLockId": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "installId",
+        "expectedRevision",
+        "dependencyLockId"
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "brief.revise-spec"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "$ref": "#/$defs/revisionVector"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "briefId": {
+              "$ref": "#/$defs/id"
+            },
+            "patch": {
+              "$ref": "#/$defs/briefSpecPatch"
+            },
+            "confirmAssumptionIds": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "minItems": 0,
+              "maxItems": 100,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "briefId",
+            "patch",
+            "confirmAssumptionIds"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "source.import"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "$ref": "#/$defs/revisionVector"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "importId": {
+              "$ref": "#/$defs/id"
+            },
+            "uploadSessionId": {
+              "$ref": "#/$defs/id"
+            },
+            "media": {
+              "$ref": "#/$defs/media"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "pattern": "^[^\\u0000]*$"
+            },
+            "declaredBytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "declaredSha256": {
+              "$ref": "#/$defs/digest"
+            },
+            "parserProfile": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "parser-profile"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "mode": {
+              "enum": [
+                "metadata",
+                "text",
+                "chapter",
+                "product-table",
+                "layout",
+                "timeline",
+                "scene"
+              ]
+            },
+            "columnMap": {
+              "$ref": "#/$defs/columnMap"
+            },
+            "headerRow": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "importId",
+            "parserProfile",
+            "mode"
+          ],
+          "oneOf": [
+            {
+              "required": [
+                "uploadSessionId",
+                "name",
+                "declaredBytes",
+                "declaredSha256"
+              ],
+              "not": {
+                "required": [
+                  "media"
+                ]
+              }
+            },
+            {
+              "required": [
+                "media"
+              ],
+              "not": {
+                "required": [
+                  "uploadSessionId"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "plan.compile"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "$ref": "#/$defs/revisionVector"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "planRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "creative-plan"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "unitIds": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "minItems": 1,
+              "maxItems": 2000,
+              "uniqueItems": true
+            },
+            "recipeLockRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "recipe-lock"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "mode": {
+              "const": "prepare-only"
+            }
+          },
+          "required": [
+            "planRef",
+            "unitIds",
+            "recipeLockRef",
+            "mode"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "view.layout.patch"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "$ref": "#/$defs/revisionVector"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "viewId": {
+              "$ref": "#/$defs/id"
+            },
+            "moves": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/move"
+              },
+              "minItems": 1,
+              "maxItems": 200
+            },
+            "viewKind": {
+              "enum": [
+                "canvas",
+                "list",
+                "storyboard",
+                "layers",
+                "timeline",
+                "scene"
+              ]
+            },
+            "zoom": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 4
+            }
+          },
+          "required": [
+            "viewId",
+            "moves"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "capability.compile"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "$ref": "#/$defs/revisionVector"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "operation": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 128,
+              "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$"
+            },
+            "targetRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "entity",
+                    "layout",
+                    "shot",
+                    "panel",
+                    "scene",
+                    "timeline",
+                    "script-document"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "capabilityRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "capability"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "configurationId": {
+              "$ref": "#/$defs/digest"
+            },
+            "references": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/referenceInput"
+              },
+              "minItems": 0,
+              "maxItems": 128
+            },
+            "requested": {
+              "$ref": "#/$defs/requestedControls"
+            },
+            "allowLosses": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "^[A-Z][A-Z0-9_]*$"
+              },
+              "minItems": 0,
+              "maxItems": 100,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "operation",
+            "targetRef",
+            "capabilityRef",
+            "configurationId",
+            "references",
+            "requested",
+            "allowLosses"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "operation": {
+                    "const": "video.image-to-video"
+                  }
+                },
+                "required": [
+                  "operation"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "references": {
+                    "contains": {
+                      "properties": {
+                        "role": {
+                          "const": "firstFrame"
+                        }
+                      },
+                      "required": [
+                        "role"
+                      ]
+                    },
+                    "minContains": 1
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "preset.save"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "$ref": "#/$defs/revisionVector"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "recipeRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "recipe"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "methodSelection": {
+              "$ref": "#/$defs/methodSelection"
+            },
+            "parameters": {
+              "$ref": "#/$defs/presetParameters"
+            },
+            "visibility": {
+              "const": "private"
+            }
+          },
+          "required": [
+            "recipeRef",
+            "methodSelection",
+            "parameters",
+            "visibility"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "lifecycle.archive"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "$ref": "#/$defs/revisionVector"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "targetRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "entity",
+                    "asset",
+                    "candidate"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "mode": {
+              "const": "archive"
+            },
+            "expectedUsageDigest": {
+              "$ref": "#/$defs/digest"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "pattern": "^[^\\u0000]*$"
+            }
+          },
+          "required": [
+            "targetRef",
+            "mode",
+            "expectedUsageDigest",
+            "reason"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    }
+  ]
+}

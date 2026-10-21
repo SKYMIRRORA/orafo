@@ -1,0 +1,3478 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "id": "core-source-01-brief.revise-spec",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-1",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "brief-demo": 4
+        },
+        "payload": {
+          "briefId": "brief-demo",
+          "patch": {
+            "originalIntent": "制作三色保温杯主图",
+            "workflowKinds": [
+              "commerce-image"
+            ],
+            "modality": "image",
+            "deliverables": [
+              {
+                "key": "blue-main-square",
+                "kind": "image",
+                "quantity": 1,
+                "width": 1200,
+                "height": 1200,
+                "durationTick": null,
+                "timebase": null,
+                "language": "zh-CN",
+                "format": "png",
+                "editableLevel": "native",
+                "scopeRefs": []
+              }
+            ]
+          },
+          "confirmAssumptionIds": []
+        },
+        "operation": "brief.revise-spec"
+      }
+    },
+    {
+      "id": "core-source-02-source.import",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-2",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {},
+        "payload": {
+          "importId": "import-demo",
+          "media": {
+            "assetId": "asset-demo",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "parserProfile": {
+            "id": "csv-parser",
+            "revision": 1,
+            "kind": "parser-profile"
+          },
+          "mode": "product-table",
+          "columnMap": {
+            "sku": "商品编码",
+            "capacity": "容量"
+          },
+          "headerRow": 1
+        },
+        "operation": "source.import"
+      }
+    },
+    {
+      "id": "core-source-03-plan.compile",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-3",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "creative-plan-demo": 3,
+          "brief-demo": 5
+        },
+        "payload": {
+          "planRef": {
+            "id": "creative-plan-demo",
+            "revision": 3,
+            "kind": "creative-plan"
+          },
+          "unitIds": [
+            "unit-blue-main"
+          ],
+          "recipeLockRef": {
+            "id": "recipe-lock-demo",
+            "revision": 1,
+            "kind": "recipe-lock"
+          },
+          "mode": "prepare-only"
+        },
+        "operation": "plan.compile"
+      }
+    },
+    {
+      "id": "core-source-04-view.layout.patch",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-4",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "board-item-demo": 7
+        },
+        "payload": {
+          "viewId": "canvas-demo",
+          "moves": [
+            {
+              "boardItemId": "board-item-demo",
+              "objectId": "shot-demo",
+              "x": 320,
+              "y": 180,
+              "width": 300,
+              "height": 220
+            }
+          ]
+        },
+        "operation": "view.layout.patch"
+      }
+    },
+    {
+      "id": "core-source-05-capability.compile",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-5",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-demo": 6
+        },
+        "payload": {
+          "operation": "video.image-to-video",
+          "targetRef": {
+            "id": "shot-demo",
+            "revision": 6,
+            "kind": "shot"
+          },
+          "capabilityRef": {
+            "id": "cap-demo",
+            "revision": 2,
+            "kind": "capability"
+          },
+          "configurationId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "references": [
+            {
+              "role": "firstFrame",
+              "media": {
+                "assetId": "frame-demo",
+                "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              }
+            }
+          ],
+          "requested": {
+            "durationTick": 5000,
+            "timebase": 1000,
+            "aspectRatio": "16:9",
+            "audioPolicy": "mute"
+          },
+          "allowLosses": []
+        },
+        "operation": "capability.compile"
+      }
+    },
+    {
+      "id": "core-source-06-preset.save",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-6",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "install-demo": 2
+        },
+        "payload": {
+          "recipeRef": {
+            "id": "recipe-demo",
+            "revision": 1,
+            "kind": "recipe"
+          },
+          "methodSelection": {
+            "installId": "install-demo",
+            "expectedRevision": 2,
+            "dependencyLockId": "lock-demo"
+          },
+          "parameters": {
+            "defaultAspectRatio": "1:1",
+            "copyLanguage": "zh-CN"
+          },
+          "visibility": "private"
+        },
+        "operation": "preset.save"
+      }
+    },
+    {
+      "id": "core-source-07-lifecycle.archive",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-7",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "entity-demo": 5
+        },
+        "payload": {
+          "targetRef": {
+            "id": "entity-demo",
+            "revision": 5,
+            "kind": "entity"
+          },
+          "mode": "archive",
+          "expectedUsageDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "reason": "保留历史，隐藏不用候选"
+        },
+        "operation": "lifecycle.archive"
+      }
+    },
+    {
+      "id": "brief.revise-spec-reject-client-actor",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-8",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "brief-demo": 4
+        },
+        "payload": {
+          "briefId": "brief-demo",
+          "patch": {
+            "originalIntent": "制作三色保温杯主图",
+            "workflowKinds": [
+              "commerce-image"
+            ],
+            "modality": "image",
+            "deliverables": [
+              {
+                "key": "blue-main-square",
+                "kind": "image",
+                "quantity": 1,
+                "width": 1200,
+                "height": 1200,
+                "durationTick": null,
+                "timebase": null,
+                "language": "zh-CN",
+                "format": "png",
+                "editableLevel": "native",
+                "scopeRefs": []
+              }
+            ]
+          },
+          "confirmAssumptionIds": []
+        },
+        "operation": "brief.revise-spec",
+        "actorId": "client-spoof"
+      }
+    },
+    {
+      "id": "brief.revise-spec-reject-extra-payload-authority",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-9",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "brief-demo": 4
+        },
+        "payload": {
+          "briefId": "brief-demo",
+          "patch": {
+            "originalIntent": "制作三色保温杯主图",
+            "workflowKinds": [
+              "commerce-image"
+            ],
+            "modality": "image",
+            "deliverables": [
+              {
+                "key": "blue-main-square",
+                "kind": "image",
+                "quantity": 1,
+                "width": 1200,
+                "height": 1200,
+                "durationTick": null,
+                "timebase": null,
+                "language": "zh-CN",
+                "format": "png",
+                "editableLevel": "native",
+                "scopeRefs": []
+              }
+            ]
+          },
+          "confirmAssumptionIds": [],
+          "approved": true
+        },
+        "operation": "brief.revise-spec"
+      }
+    },
+    {
+      "id": "brief.revise-spec-reject-zero-revision",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-10",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "brief-demo": 4,
+          "object-demo": 0
+        },
+        "payload": {
+          "briefId": "brief-demo",
+          "patch": {
+            "originalIntent": "制作三色保温杯主图",
+            "workflowKinds": [
+              "commerce-image"
+            ],
+            "modality": "image",
+            "deliverables": [
+              {
+                "key": "blue-main-square",
+                "kind": "image",
+                "quantity": 1,
+                "width": 1200,
+                "height": 1200,
+                "durationTick": null,
+                "timebase": null,
+                "language": "zh-CN",
+                "format": "png",
+                "editableLevel": "native",
+                "scopeRefs": []
+              }
+            ]
+          },
+          "confirmAssumptionIds": []
+        },
+        "operation": "brief.revise-spec"
+      }
+    },
+    {
+      "id": "brief.revise-spec-reject-path-scope",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-11",
+        "scope": {
+          "workspaceId": "../other",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "brief-demo": 4
+        },
+        "payload": {
+          "briefId": "brief-demo",
+          "patch": {
+            "originalIntent": "制作三色保温杯主图",
+            "workflowKinds": [
+              "commerce-image"
+            ],
+            "modality": "image",
+            "deliverables": [
+              {
+                "key": "blue-main-square",
+                "kind": "image",
+                "quantity": 1,
+                "width": 1200,
+                "height": 1200,
+                "durationTick": null,
+                "timebase": null,
+                "language": "zh-CN",
+                "format": "png",
+                "editableLevel": "native",
+                "scopeRefs": []
+              }
+            ]
+          },
+          "confirmAssumptionIds": []
+        },
+        "operation": "brief.revise-spec"
+      }
+    },
+    {
+      "id": "source.import-reject-client-actor",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-12",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {},
+        "payload": {
+          "importId": "import-demo",
+          "media": {
+            "assetId": "asset-demo",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "parserProfile": {
+            "id": "csv-parser",
+            "revision": 1,
+            "kind": "parser-profile"
+          },
+          "mode": "product-table",
+          "columnMap": {
+            "sku": "商品编码",
+            "capacity": "容量"
+          },
+          "headerRow": 1
+        },
+        "operation": "source.import",
+        "actorId": "client-spoof"
+      }
+    },
+    {
+      "id": "source.import-reject-extra-payload-authority",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-13",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {},
+        "payload": {
+          "importId": "import-demo",
+          "media": {
+            "assetId": "asset-demo",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "parserProfile": {
+            "id": "csv-parser",
+            "revision": 1,
+            "kind": "parser-profile"
+          },
+          "mode": "product-table",
+          "columnMap": {
+            "sku": "商品编码",
+            "capacity": "容量"
+          },
+          "headerRow": 1,
+          "approved": true
+        },
+        "operation": "source.import"
+      }
+    },
+    {
+      "id": "source.import-reject-zero-revision",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-14",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "object-demo": 0
+        },
+        "payload": {
+          "importId": "import-demo",
+          "media": {
+            "assetId": "asset-demo",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "parserProfile": {
+            "id": "csv-parser",
+            "revision": 1,
+            "kind": "parser-profile"
+          },
+          "mode": "product-table",
+          "columnMap": {
+            "sku": "商品编码",
+            "capacity": "容量"
+          },
+          "headerRow": 1
+        },
+        "operation": "source.import"
+      }
+    },
+    {
+      "id": "source.import-reject-path-scope",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-15",
+        "scope": {
+          "workspaceId": "../other",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {},
+        "payload": {
+          "importId": "import-demo",
+          "media": {
+            "assetId": "asset-demo",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "parserProfile": {
+            "id": "csv-parser",
+            "revision": 1,
+            "kind": "parser-profile"
+          },
+          "mode": "product-table",
+          "columnMap": {
+            "sku": "商品编码",
+            "capacity": "容量"
+          },
+          "headerRow": 1
+        },
+        "operation": "source.import"
+      }
+    },
+    {
+      "id": "plan.compile-reject-client-actor",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-16",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "creative-plan-demo": 3,
+          "brief-demo": 5
+        },
+        "payload": {
+          "planRef": {
+            "id": "creative-plan-demo",
+            "revision": 3,
+            "kind": "creative-plan"
+          },
+          "unitIds": [
+            "unit-blue-main"
+          ],
+          "recipeLockRef": {
+            "id": "recipe-lock-demo",
+            "revision": 1,
+            "kind": "recipe-lock"
+          },
+          "mode": "prepare-only"
+        },
+        "operation": "plan.compile",
+        "actorId": "client-spoof"
+      }
+    },
+    {
+      "id": "plan.compile-reject-extra-payload-authority",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-17",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "creative-plan-demo": 3,
+          "brief-demo": 5
+        },
+        "payload": {
+          "planRef": {
+            "id": "creative-plan-demo",
+            "revision": 3,
+            "kind": "creative-plan"
+          },
+          "unitIds": [
+            "unit-blue-main"
+          ],
+          "recipeLockRef": {
+            "id": "recipe-lock-demo",
+            "revision": 1,
+            "kind": "recipe-lock"
+          },
+          "mode": "prepare-only",
+          "approved": true
+        },
+        "operation": "plan.compile"
+      }
+    },
+    {
+      "id": "plan.compile-reject-zero-revision",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-18",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "creative-plan-demo": 3,
+          "brief-demo": 5,
+          "object-demo": 0
+        },
+        "payload": {
+          "planRef": {
+            "id": "creative-plan-demo",
+            "revision": 3,
+            "kind": "creative-plan"
+          },
+          "unitIds": [
+            "unit-blue-main"
+          ],
+          "recipeLockRef": {
+            "id": "recipe-lock-demo",
+            "revision": 1,
+            "kind": "recipe-lock"
+          },
+          "mode": "prepare-only"
+        },
+        "operation": "plan.compile"
+      }
+    },
+    {
+      "id": "plan.compile-reject-path-scope",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-19",
+        "scope": {
+          "workspaceId": "../other",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "creative-plan-demo": 3,
+          "brief-demo": 5
+        },
+        "payload": {
+          "planRef": {
+            "id": "creative-plan-demo",
+            "revision": 3,
+            "kind": "creative-plan"
+          },
+          "unitIds": [
+            "unit-blue-main"
+          ],
+          "recipeLockRef": {
+            "id": "recipe-lock-demo",
+            "revision": 1,
+            "kind": "recipe-lock"
+          },
+          "mode": "prepare-only"
+        },
+        "operation": "plan.compile"
+      }
+    },
+    {
+      "id": "view.layout.patch-reject-client-actor",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-20",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "board-item-demo": 7
+        },
+        "payload": {
+          "viewId": "canvas-demo",
+          "moves": [
+            {
+              "boardItemId": "board-item-demo",
+              "objectId": "shot-demo",
+              "x": 320,
+              "y": 180,
+              "width": 300,
+              "height": 220
+            }
+          ]
+        },
+        "operation": "view.layout.patch",
+        "actorId": "client-spoof"
+      }
+    },
+    {
+      "id": "view.layout.patch-reject-extra-payload-authority",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-21",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "board-item-demo": 7
+        },
+        "payload": {
+          "viewId": "canvas-demo",
+          "moves": [
+            {
+              "boardItemId": "board-item-demo",
+              "objectId": "shot-demo",
+              "x": 320,
+              "y": 180,
+              "width": 300,
+              "height": 220
+            }
+          ],
+          "approved": true
+        },
+        "operation": "view.layout.patch"
+      }
+    },
+    {
+      "id": "view.layout.patch-reject-zero-revision",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-22",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "board-item-demo": 7,
+          "object-demo": 0
+        },
+        "payload": {
+          "viewId": "canvas-demo",
+          "moves": [
+            {
+              "boardItemId": "board-item-demo",
+              "objectId": "shot-demo",
+              "x": 320,
+              "y": 180,
+              "width": 300,
+              "height": 220
+            }
+          ]
+        },
+        "operation": "view.layout.patch"
+      }
+    },
+    {
+      "id": "view.layout.patch-reject-path-scope",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-23",
+        "scope": {
+          "workspaceId": "../other",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "board-item-demo": 7
+        },
+        "payload": {
+          "viewId": "canvas-demo",
+          "moves": [
+            {
+              "boardItemId": "board-item-demo",
+              "objectId": "shot-demo",
+              "x": 320,
+              "y": 180,
+              "width": 300,
+              "height": 220
+            }
+          ]
+        },
+        "operation": "view.layout.patch"
+      }
+    },
+    {
+      "id": "capability.compile-reject-client-actor",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-24",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-demo": 6
+        },
+        "payload": {
+          "operation": "video.image-to-video",
+          "targetRef": {
+            "id": "shot-demo",
+            "revision": 6,
+            "kind": "shot"
+          },
+          "capabilityRef": {
+            "id": "cap-demo",
+            "revision": 2,
+            "kind": "capability"
+          },
+          "configurationId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "references": [
+            {
+              "role": "firstFrame",
+              "media": {
+                "assetId": "frame-demo",
+                "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              }
+            }
+          ],
+          "requested": {
+            "durationTick": 5000,
+            "timebase": 1000,
+            "aspectRatio": "16:9",
+            "audioPolicy": "mute"
+          },
+          "allowLosses": []
+        },
+        "operation": "capability.compile",
+        "actorId": "client-spoof"
+      }
+    },
+    {
+      "id": "capability.compile-reject-extra-payload-authority",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-25",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-demo": 6
+        },
+        "payload": {
+          "operation": "video.image-to-video",
+          "targetRef": {
+            "id": "shot-demo",
+            "revision": 6,
+            "kind": "shot"
+          },
+          "capabilityRef": {
+            "id": "cap-demo",
+            "revision": 2,
+            "kind": "capability"
+          },
+          "configurationId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "references": [
+            {
+              "role": "firstFrame",
+              "media": {
+                "assetId": "frame-demo",
+                "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              }
+            }
+          ],
+          "requested": {
+            "durationTick": 5000,
+            "timebase": 1000,
+            "aspectRatio": "16:9",
+            "audioPolicy": "mute"
+          },
+          "allowLosses": [],
+          "approved": true
+        },
+        "operation": "capability.compile"
+      }
+    },
+    {
+      "id": "capability.compile-reject-zero-revision",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-26",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-demo": 6,
+          "object-demo": 0
+        },
+        "payload": {
+          "operation": "video.image-to-video",
+          "targetRef": {
+            "id": "shot-demo",
+            "revision": 6,
+            "kind": "shot"
+          },
+          "capabilityRef": {
+            "id": "cap-demo",
+            "revision": 2,
+            "kind": "capability"
+          },
+          "configurationId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "references": [
+            {
+              "role": "firstFrame",
+              "media": {
+                "assetId": "frame-demo",
+                "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              }
+            }
+          ],
+          "requested": {
+            "durationTick": 5000,
+            "timebase": 1000,
+            "aspectRatio": "16:9",
+            "audioPolicy": "mute"
+          },
+          "allowLosses": []
+        },
+        "operation": "capability.compile"
+      }
+    },
+    {
+      "id": "capability.compile-reject-path-scope",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-27",
+        "scope": {
+          "workspaceId": "../other",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-demo": 6
+        },
+        "payload": {
+          "operation": "video.image-to-video",
+          "targetRef": {
+            "id": "shot-demo",
+            "revision": 6,
+            "kind": "shot"
+          },
+          "capabilityRef": {
+            "id": "cap-demo",
+            "revision": 2,
+            "kind": "capability"
+          },
+          "configurationId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "references": [
+            {
+              "role": "firstFrame",
+              "media": {
+                "assetId": "frame-demo",
+                "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              }
+            }
+          ],
+          "requested": {
+            "durationTick": 5000,
+            "timebase": 1000,
+            "aspectRatio": "16:9",
+            "audioPolicy": "mute"
+          },
+          "allowLosses": []
+        },
+        "operation": "capability.compile"
+      }
+    },
+    {
+      "id": "preset.save-reject-client-actor",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-28",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "install-demo": 2
+        },
+        "payload": {
+          "recipeRef": {
+            "id": "recipe-demo",
+            "revision": 1,
+            "kind": "recipe"
+          },
+          "methodSelection": {
+            "installId": "install-demo",
+            "expectedRevision": 2,
+            "dependencyLockId": "lock-demo"
+          },
+          "parameters": {
+            "defaultAspectRatio": "1:1",
+            "copyLanguage": "zh-CN"
+          },
+          "visibility": "private"
+        },
+        "operation": "preset.save",
+        "actorId": "client-spoof"
+      }
+    },
+    {
+      "id": "preset.save-reject-extra-payload-authority",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-29",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "install-demo": 2
+        },
+        "payload": {
+          "recipeRef": {
+            "id": "recipe-demo",
+            "revision": 1,
+            "kind": "recipe"
+          },
+          "methodSelection": {
+            "installId": "install-demo",
+            "expectedRevision": 2,
+            "dependencyLockId": "lock-demo"
+          },
+          "parameters": {
+            "defaultAspectRatio": "1:1",
+            "copyLanguage": "zh-CN"
+          },
+          "visibility": "private",
+          "approved": true
+        },
+        "operation": "preset.save"
+      }
+    },
+    {
+      "id": "preset.save-reject-zero-revision",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-30",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "install-demo": 2,
+          "object-demo": 0
+        },
+        "payload": {
+          "recipeRef": {
+            "id": "recipe-demo",
+            "revision": 1,
+            "kind": "recipe"
+          },
+          "methodSelection": {
+            "installId": "install-demo",
+            "expectedRevision": 2,
+            "dependencyLockId": "lock-demo"
+          },
+          "parameters": {
+            "defaultAspectRatio": "1:1",
+            "copyLanguage": "zh-CN"
+          },
+          "visibility": "private"
+        },
+        "operation": "preset.save"
+      }
+    },
+    {
+      "id": "preset.save-reject-path-scope",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-31",
+        "scope": {
+          "workspaceId": "../other",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "install-demo": 2
+        },
+        "payload": {
+          "recipeRef": {
+            "id": "recipe-demo",
+            "revision": 1,
+            "kind": "recipe"
+          },
+          "methodSelection": {
+            "installId": "install-demo",
+            "expectedRevision": 2,
+            "dependencyLockId": "lock-demo"
+          },
+          "parameters": {
+            "defaultAspectRatio": "1:1",
+            "copyLanguage": "zh-CN"
+          },
+          "visibility": "private"
+        },
+        "operation": "preset.save"
+      }
+    },
+    {
+      "id": "lifecycle.archive-reject-client-actor",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-32",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "entity-demo": 5
+        },
+        "payload": {
+          "targetRef": {
+            "id": "entity-demo",
+            "revision": 5,
+            "kind": "entity"
+          },
+          "mode": "archive",
+          "expectedUsageDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "reason": "保留历史，隐藏不用候选"
+        },
+        "operation": "lifecycle.archive",
+        "actorId": "client-spoof"
+      }
+    },
+    {
+      "id": "lifecycle.archive-reject-extra-payload-authority",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-33",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "entity-demo": 5
+        },
+        "payload": {
+          "targetRef": {
+            "id": "entity-demo",
+            "revision": 5,
+            "kind": "entity"
+          },
+          "mode": "archive",
+          "expectedUsageDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "reason": "保留历史，隐藏不用候选",
+          "approved": true
+        },
+        "operation": "lifecycle.archive"
+      }
+    },
+    {
+      "id": "lifecycle.archive-reject-zero-revision",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-34",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "entity-demo": 5,
+          "object-demo": 0
+        },
+        "payload": {
+          "targetRef": {
+            "id": "entity-demo",
+            "revision": 5,
+            "kind": "entity"
+          },
+          "mode": "archive",
+          "expectedUsageDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "reason": "保留历史，隐藏不用候选"
+        },
+        "operation": "lifecycle.archive"
+      }
+    },
+    {
+      "id": "lifecycle.archive-reject-path-scope",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-35",
+        "scope": {
+          "workspaceId": "../other",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "entity-demo": 5
+        },
+        "payload": {
+          "targetRef": {
+            "id": "entity-demo",
+            "revision": 5,
+            "kind": "entity"
+          },
+          "mode": "archive",
+          "expectedUsageDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "reason": "保留历史，隐藏不用候选"
+        },
+        "operation": "lifecycle.archive"
+      }
+    },
+    {
+      "id": "brief-safe-integer-wide-draft",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-36",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "brief-demo": 4
+        },
+        "payload": {
+          "briefId": "brief-demo",
+          "patch": {
+            "originalIntent": "制作三色保温杯主图",
+            "workflowKinds": [
+              "commerce-image"
+            ],
+            "modality": "image",
+            "deliverables": [
+              {
+                "key": "blue-main-square",
+                "kind": "image",
+                "quantity": 1,
+                "width": 20000,
+                "height": 1,
+                "durationTick": null,
+                "timebase": null,
+                "language": "zh-CN",
+                "format": "png",
+                "editableLevel": "native",
+                "scopeRefs": []
+              }
+            ]
+          },
+          "confirmAssumptionIds": []
+        },
+        "operation": "brief.revise-spec"
+      }
+    },
+    {
+      "id": "brief-unknown-count-and-geometry",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-37",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "brief-demo": 4
+        },
+        "payload": {
+          "briefId": "brief-demo",
+          "patch": {
+            "originalIntent": "制作三色保温杯主图",
+            "workflowKinds": [
+              "commerce-image"
+            ],
+            "modality": "image",
+            "deliverables": [
+              {
+                "key": "blue-main-square",
+                "kind": "image",
+                "quantity": null,
+                "width": null,
+                "height": null,
+                "durationTick": null,
+                "timebase": null,
+                "language": "zh-CN",
+                "format": "png",
+                "editableLevel": "native",
+                "scopeRefs": []
+              }
+            ]
+          },
+          "confirmAssumptionIds": []
+        },
+        "operation": "brief.revise-spec"
+      }
+    },
+    {
+      "id": "brief-reject-unsafe-width",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-38",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "brief-demo": 4
+        },
+        "payload": {
+          "briefId": "brief-demo",
+          "patch": {
+            "originalIntent": "制作三色保温杯主图",
+            "workflowKinds": [
+              "commerce-image"
+            ],
+            "modality": "image",
+            "deliverables": [
+              {
+                "key": "blue-main-square",
+                "kind": "image",
+                "quantity": 1,
+                "width": 9007199254740992,
+                "height": 1200,
+                "durationTick": null,
+                "timebase": null,
+                "language": "zh-CN",
+                "format": "png",
+                "editableLevel": "native",
+                "scopeRefs": []
+              }
+            ]
+          },
+          "confirmAssumptionIds": []
+        },
+        "operation": "brief.revise-spec"
+      }
+    },
+    {
+      "id": "brief-reject-zero-width",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-39",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "brief-demo": 4
+        },
+        "payload": {
+          "briefId": "brief-demo",
+          "patch": {
+            "originalIntent": "制作三色保温杯主图",
+            "workflowKinds": [
+              "commerce-image"
+            ],
+            "modality": "image",
+            "deliverables": [
+              {
+                "key": "blue-main-square",
+                "kind": "image",
+                "quantity": 1,
+                "width": 0,
+                "height": 1200,
+                "durationTick": null,
+                "timebase": null,
+                "language": "zh-CN",
+                "format": "png",
+                "editableLevel": "native",
+                "scopeRefs": []
+              }
+            ]
+          },
+          "confirmAssumptionIds": []
+        },
+        "operation": "brief.revise-spec"
+      }
+    },
+    {
+      "id": "brief-reject-fractional-tick",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-40",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "brief-demo": 4
+        },
+        "payload": {
+          "briefId": "brief-demo",
+          "patch": {
+            "originalIntent": "制作三色保温杯主图",
+            "workflowKinds": [
+              "commerce-image"
+            ],
+            "modality": "image",
+            "deliverables": [
+              {
+                "key": "blue-main-square",
+                "kind": "image",
+                "quantity": 1,
+                "width": 1200,
+                "height": 1200,
+                "durationTick": 1.5,
+                "timebase": null,
+                "language": "zh-CN",
+                "format": "png",
+                "editableLevel": "native",
+                "scopeRefs": []
+              }
+            ]
+          },
+          "confirmAssumptionIds": []
+        },
+        "operation": "brief.revise-spec"
+      }
+    },
+    {
+      "id": "brief-reject-domain-enum",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-41",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "brief-demo": 4
+        },
+        "payload": {
+          "briefId": "brief-demo",
+          "patch": {
+            "originalIntent": "制作三色保温杯主图",
+            "workflowKinds": [
+              "all"
+            ],
+            "modality": "image",
+            "deliverables": [
+              {
+                "key": "blue-main-square",
+                "kind": "image",
+                "quantity": 1,
+                "width": 1200,
+                "height": 1200,
+                "durationTick": null,
+                "timebase": null,
+                "language": "zh-CN",
+                "format": "png",
+                "editableLevel": "native",
+                "scopeRefs": []
+              }
+            ]
+          },
+          "confirmAssumptionIds": []
+        },
+        "operation": "brief.revise-spec"
+      }
+    },
+    {
+      "id": "brief-reject-assumption-confirmed-field",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-42",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "brief-demo": 4
+        },
+        "payload": {
+          "briefId": "brief-demo",
+          "patch": {
+            "originalIntent": "制作三色保温杯主图",
+            "workflowKinds": [
+              "commerce-image"
+            ],
+            "modality": "image",
+            "deliverables": [
+              {
+                "key": "blue-main-square",
+                "kind": "image",
+                "quantity": 1,
+                "width": 1200,
+                "height": 1200,
+                "durationTick": null,
+                "timebase": null,
+                "language": "zh-CN",
+                "format": "png",
+                "editableLevel": "native",
+                "scopeRefs": []
+              }
+            ],
+            "assumptions": [
+              {
+                "id": "a1",
+                "text": "待核假设",
+                "sourceRef": null,
+                "confirmed": true
+              }
+            ]
+          },
+          "confirmAssumptionIds": []
+        },
+        "operation": "brief.revise-spec"
+      }
+    },
+    {
+      "id": "brief-reject-empty-patch",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-43",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "brief-demo": 4
+        },
+        "payload": {
+          "briefId": "brief-demo",
+          "patch": {},
+          "confirmAssumptionIds": []
+        },
+        "operation": "brief.revise-spec"
+      }
+    },
+    {
+      "id": "brief-reject-duplicate-assumption-confirmation",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-44",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "brief-demo": 4
+        },
+        "payload": {
+          "briefId": "brief-demo",
+          "patch": {
+            "originalIntent": "制作三色保温杯主图",
+            "workflowKinds": [
+              "commerce-image"
+            ],
+            "modality": "image",
+            "deliverables": [
+              {
+                "key": "blue-main-square",
+                "kind": "image",
+                "quantity": 1,
+                "width": 1200,
+                "height": 1200,
+                "durationTick": null,
+                "timebase": null,
+                "language": "zh-CN",
+                "format": "png",
+                "editableLevel": "native",
+                "scopeRefs": []
+              }
+            ]
+          },
+          "confirmAssumptionIds": [
+            "a1",
+            "a1"
+          ]
+        },
+        "operation": "brief.revise-spec"
+      }
+    },
+    {
+      "id": "import-upload-session-with-declaration",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-45",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {},
+        "payload": {
+          "importId": "import-demo",
+          "parserProfile": {
+            "id": "csv-parser",
+            "revision": 1,
+            "kind": "parser-profile"
+          },
+          "mode": "product-table",
+          "columnMap": {
+            "sku": "商品编码",
+            "capacity": "容量"
+          },
+          "headerRow": 1,
+          "uploadSessionId": "upload-demo",
+          "name": "goods.csv",
+          "declaredBytes": 1024,
+          "declaredSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        },
+        "operation": "source.import"
+      }
+    },
+    {
+      "id": "import-existing-media-metadata-only",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-46",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {},
+        "payload": {
+          "importId": "import-demo",
+          "media": {
+            "assetId": "asset-demo",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "parserProfile": {
+            "id": "csv-parser",
+            "revision": 1,
+            "kind": "parser-profile"
+          },
+          "mode": "metadata"
+        },
+        "operation": "source.import"
+      }
+    },
+    {
+      "id": "import-reject-dual-source",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-47",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {},
+        "payload": {
+          "importId": "import-demo",
+          "media": {
+            "assetId": "asset-demo",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "parserProfile": {
+            "id": "csv-parser",
+            "revision": 1,
+            "kind": "parser-profile"
+          },
+          "mode": "product-table",
+          "columnMap": {
+            "sku": "商品编码",
+            "capacity": "容量"
+          },
+          "headerRow": 1,
+          "uploadSessionId": "upload-demo",
+          "name": "goods.csv",
+          "declaredBytes": 1024,
+          "declaredSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        },
+        "operation": "source.import"
+      }
+    },
+    {
+      "id": "import-reject-no-source",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-48",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {},
+        "payload": {
+          "importId": "import-demo",
+          "parserProfile": {
+            "id": "csv-parser",
+            "revision": 1,
+            "kind": "parser-profile"
+          },
+          "mode": "product-table",
+          "columnMap": {
+            "sku": "商品编码",
+            "capacity": "容量"
+          },
+          "headerRow": 1
+        },
+        "operation": "source.import"
+      }
+    },
+    {
+      "id": "import-reject-session-without-declarations",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-49",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {},
+        "payload": {
+          "importId": "import-demo",
+          "parserProfile": {
+            "id": "csv-parser",
+            "revision": 1,
+            "kind": "parser-profile"
+          },
+          "mode": "product-table",
+          "columnMap": {
+            "sku": "商品编码",
+            "capacity": "容量"
+          },
+          "headerRow": 1,
+          "uploadSessionId": "upload-demo"
+        },
+        "operation": "source.import"
+      }
+    },
+    {
+      "id": "import-reject-media-url",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-50",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {},
+        "payload": {
+          "importId": "import-demo",
+          "media": {
+            "assetId": "asset-demo",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "url": "https://example.invalid/source"
+          },
+          "parserProfile": {
+            "id": "csv-parser",
+            "revision": 1,
+            "kind": "parser-profile"
+          },
+          "mode": "product-table",
+          "columnMap": {
+            "sku": "商品编码",
+            "capacity": "容量"
+          },
+          "headerRow": 1
+        },
+        "operation": "source.import"
+      }
+    },
+    {
+      "id": "import-reject-remote-parser-kind",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-51",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {},
+        "payload": {
+          "importId": "import-demo",
+          "media": {
+            "assetId": "asset-demo",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "parserProfile": {
+            "id": "csv-parser",
+            "revision": 1,
+            "kind": "capability"
+          },
+          "mode": "product-table",
+          "columnMap": {
+            "sku": "商品编码",
+            "capacity": "容量"
+          },
+          "headerRow": 1
+        },
+        "operation": "source.import"
+      }
+    },
+    {
+      "id": "import-reject-raw-mapping-object",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-52",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {},
+        "payload": {
+          "importId": "import-demo",
+          "media": {
+            "assetId": "asset-demo",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "parserProfile": {
+            "id": "csv-parser",
+            "revision": 1,
+            "kind": "parser-profile"
+          },
+          "mode": "product-table",
+          "columnMap": {
+            "sku": {
+              "path": "code"
+            }
+          },
+          "headerRow": 1
+        },
+        "operation": "source.import"
+      }
+    },
+    {
+      "id": "import-reject-zero-header",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-53",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {},
+        "payload": {
+          "importId": "import-demo",
+          "media": {
+            "assetId": "asset-demo",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "parserProfile": {
+            "id": "csv-parser",
+            "revision": 1,
+            "kind": "parser-profile"
+          },
+          "mode": "product-table",
+          "columnMap": {
+            "sku": "商品编码",
+            "capacity": "容量"
+          },
+          "headerRow": 0
+        },
+        "operation": "source.import"
+      }
+    },
+    {
+      "id": "import-reject-llm-fallback-mode",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-54",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {},
+        "payload": {
+          "importId": "import-demo",
+          "media": {
+            "assetId": "asset-demo",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "parserProfile": {
+            "id": "csv-parser",
+            "revision": 1,
+            "kind": "parser-profile"
+          },
+          "mode": "llm",
+          "columnMap": {
+            "sku": "商品编码",
+            "capacity": "容量"
+          },
+          "headerRow": 1
+        },
+        "operation": "source.import"
+      }
+    },
+    {
+      "id": "plan-reject-dispatch-mode",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-55",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "creative-plan-demo": 3,
+          "brief-demo": 5
+        },
+        "payload": {
+          "planRef": {
+            "id": "creative-plan-demo",
+            "revision": 3,
+            "kind": "creative-plan"
+          },
+          "unitIds": [
+            "unit-blue-main"
+          ],
+          "recipeLockRef": {
+            "id": "recipe-lock-demo",
+            "revision": 1,
+            "kind": "recipe-lock"
+          },
+          "mode": "execute"
+        },
+        "operation": "plan.compile"
+      }
+    },
+    {
+      "id": "plan-reject-zero-recipe-revision",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-56",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "creative-plan-demo": 3,
+          "brief-demo": 5
+        },
+        "payload": {
+          "planRef": {
+            "id": "creative-plan-demo",
+            "revision": 3,
+            "kind": "creative-plan"
+          },
+          "unitIds": [
+            "unit-blue-main"
+          ],
+          "recipeLockRef": {
+            "id": "recipe-lock-demo",
+            "revision": 0,
+            "kind": "recipe-lock"
+          },
+          "mode": "prepare-only"
+        },
+        "operation": "plan.compile"
+      }
+    },
+    {
+      "id": "plan-reject-duplicate-units",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-57",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "creative-plan-demo": 3,
+          "brief-demo": 5
+        },
+        "payload": {
+          "planRef": {
+            "id": "creative-plan-demo",
+            "revision": 3,
+            "kind": "creative-plan"
+          },
+          "unitIds": [
+            "u1",
+            "u1"
+          ],
+          "recipeLockRef": {
+            "id": "recipe-lock-demo",
+            "revision": 1,
+            "kind": "recipe-lock"
+          },
+          "mode": "prepare-only"
+        },
+        "operation": "plan.compile"
+      }
+    },
+    {
+      "id": "plan-reject-client-embedded-domain-plan",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-58",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "creative-plan-demo": 3,
+          "brief-demo": 5
+        },
+        "payload": {
+          "planRef": {
+            "id": "creative-plan-demo",
+            "revision": 3,
+            "kind": "creative-plan"
+          },
+          "unitIds": [
+            "unit-blue-main"
+          ],
+          "recipeLockRef": {
+            "id": "recipe-lock-demo",
+            "revision": 1,
+            "kind": "recipe-lock"
+          },
+          "mode": "prepare-only",
+          "domainPlan": {
+            "running": true
+          }
+        },
+        "operation": "plan.compile"
+      }
+    },
+    {
+      "id": "view-valid-fractional-coordinates",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-59",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "board-item-demo": 7
+        },
+        "payload": {
+          "viewId": "canvas-demo",
+          "moves": [
+            {
+              "boardItemId": "board-item-demo",
+              "objectId": "shot-demo",
+              "x": -1000000,
+              "y": 1000000,
+              "width": 300.5,
+              "height": 220,
+              "z": 0
+            }
+          ],
+          "zoom": 0.1
+        },
+        "operation": "view.layout.patch"
+      }
+    },
+    {
+      "id": "view-reject-out-of-range-position",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-60",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "board-item-demo": 7
+        },
+        "payload": {
+          "viewId": "canvas-demo",
+          "moves": [
+            {
+              "boardItemId": "board-item-demo",
+              "objectId": "shot-demo",
+              "x": 1000000.1,
+              "y": 180,
+              "width": 300,
+              "height": 220
+            }
+          ]
+        },
+        "operation": "view.layout.patch"
+      }
+    },
+    {
+      "id": "view-reject-zero-width",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-61",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "board-item-demo": 7
+        },
+        "payload": {
+          "viewId": "canvas-demo",
+          "moves": [
+            {
+              "boardItemId": "board-item-demo",
+              "objectId": "shot-demo",
+              "x": 320,
+              "y": 180,
+              "width": 0,
+              "height": 220
+            }
+          ]
+        },
+        "operation": "view.layout.patch"
+      }
+    },
+    {
+      "id": "view-reject-plan-order-write",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-62",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "board-item-demo": 7
+        },
+        "payload": {
+          "viewId": "canvas-demo",
+          "moves": [
+            {
+              "boardItemId": "board-item-demo",
+              "objectId": "shot-demo",
+              "x": 320,
+              "y": 180,
+              "width": 300,
+              "height": 220,
+              "sequenceIndex": 2
+            }
+          ]
+        },
+        "operation": "view.layout.patch"
+      }
+    },
+    {
+      "id": "view-reject-zero-zoom",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-63",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "board-item-demo": 7
+        },
+        "payload": {
+          "viewId": "canvas-demo",
+          "moves": [
+            {
+              "boardItemId": "board-item-demo",
+              "objectId": "shot-demo",
+              "x": 320,
+              "y": 180,
+              "width": 300,
+              "height": 220
+            }
+          ],
+          "zoom": 0
+        },
+        "operation": "view.layout.patch"
+      }
+    },
+    {
+      "id": "view-reject-empty-moves",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-64",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "board-item-demo": 7
+        },
+        "payload": {
+          "viewId": "canvas-demo",
+          "moves": []
+        },
+        "operation": "view.layout.patch"
+      }
+    },
+    {
+      "id": "capability-image-to-video-wide-draft",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-65",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-demo": 6
+        },
+        "payload": {
+          "operation": "video.image-to-video",
+          "targetRef": {
+            "id": "shot-demo",
+            "revision": 6,
+            "kind": "shot"
+          },
+          "capabilityRef": {
+            "id": "cap-demo",
+            "revision": 2,
+            "kind": "capability"
+          },
+          "configurationId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "references": [
+            {
+              "role": "firstFrame",
+              "media": {
+                "assetId": "frame-demo",
+                "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              }
+            }
+          ],
+          "requested": {
+            "durationTick": 5000,
+            "timebase": 1000,
+            "aspectRatio": "16:9",
+            "audioPolicy": "mute",
+            "width": 20000,
+            "height": 1
+          },
+          "allowLosses": []
+        },
+        "operation": "capability.compile"
+      }
+    },
+    {
+      "id": "capability-reject-missing-first-frame",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-66",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-demo": 6
+        },
+        "payload": {
+          "operation": "video.image-to-video",
+          "targetRef": {
+            "id": "shot-demo",
+            "revision": 6,
+            "kind": "shot"
+          },
+          "capabilityRef": {
+            "id": "cap-demo",
+            "revision": 2,
+            "kind": "capability"
+          },
+          "configurationId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "references": [],
+          "requested": {
+            "durationTick": 5000,
+            "timebase": 1000,
+            "aspectRatio": "16:9",
+            "audioPolicy": "mute"
+          },
+          "allowLosses": []
+        },
+        "operation": "capability.compile"
+      }
+    },
+    {
+      "id": "capability-reject-unknown-reference-role",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-67",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-demo": 6
+        },
+        "payload": {
+          "operation": "video.image-to-video",
+          "targetRef": {
+            "id": "shot-demo",
+            "revision": 6,
+            "kind": "shot"
+          },
+          "capabilityRef": {
+            "id": "cap-demo",
+            "revision": 2,
+            "kind": "capability"
+          },
+          "configurationId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "references": [
+            {
+              "role": "anything",
+              "media": {
+                "assetId": "frame-demo",
+                "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              }
+            }
+          ],
+          "requested": {
+            "durationTick": 5000,
+            "timebase": 1000,
+            "aspectRatio": "16:9",
+            "audioPolicy": "mute"
+          },
+          "allowLosses": []
+        },
+        "operation": "capability.compile"
+      }
+    },
+    {
+      "id": "capability-reject-provider-key-injection",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-68",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-demo": 6
+        },
+        "payload": {
+          "operation": "video.image-to-video",
+          "targetRef": {
+            "id": "shot-demo",
+            "revision": 6,
+            "kind": "shot"
+          },
+          "capabilityRef": {
+            "id": "cap-demo",
+            "revision": 2,
+            "kind": "capability"
+          },
+          "configurationId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "references": [
+            {
+              "role": "firstFrame",
+              "media": {
+                "assetId": "frame-demo",
+                "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              }
+            }
+          ],
+          "requested": {
+            "durationTick": 5000,
+            "timebase": 1000,
+            "aspectRatio": "16:9",
+            "audioPolicy": "mute",
+            "apiKey": "client"
+          },
+          "allowLosses": []
+        },
+        "operation": "capability.compile"
+      }
+    },
+    {
+      "id": "capability-reject-fractional-duration",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-69",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-demo": 6
+        },
+        "payload": {
+          "operation": "video.image-to-video",
+          "targetRef": {
+            "id": "shot-demo",
+            "revision": 6,
+            "kind": "shot"
+          },
+          "capabilityRef": {
+            "id": "cap-demo",
+            "revision": 2,
+            "kind": "capability"
+          },
+          "configurationId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "references": [
+            {
+              "role": "firstFrame",
+              "media": {
+                "assetId": "frame-demo",
+                "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              }
+            }
+          ],
+          "requested": {
+            "durationTick": 5.5,
+            "timebase": 1000,
+            "aspectRatio": "16:9",
+            "audioPolicy": "mute"
+          },
+          "allowLosses": []
+        },
+        "operation": "capability.compile"
+      }
+    },
+    {
+      "id": "capability-reject-timebase-without-duration",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-70",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-demo": 6
+        },
+        "payload": {
+          "operation": "video.image-to-video",
+          "targetRef": {
+            "id": "shot-demo",
+            "revision": 6,
+            "kind": "shot"
+          },
+          "capabilityRef": {
+            "id": "cap-demo",
+            "revision": 2,
+            "kind": "capability"
+          },
+          "configurationId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "references": [
+            {
+              "role": "firstFrame",
+              "media": {
+                "assetId": "frame-demo",
+                "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              }
+            }
+          ],
+          "requested": {
+            "timebase": 1000,
+            "aspectRatio": "16:9",
+            "audioPolicy": "mute"
+          },
+          "allowLosses": []
+        },
+        "operation": "capability.compile"
+      }
+    },
+    {
+      "id": "capability-reject-one-dimension-only",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-71",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-demo": 6
+        },
+        "payload": {
+          "operation": "video.image-to-video",
+          "targetRef": {
+            "id": "shot-demo",
+            "revision": 6,
+            "kind": "shot"
+          },
+          "capabilityRef": {
+            "id": "cap-demo",
+            "revision": 2,
+            "kind": "capability"
+          },
+          "configurationId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "references": [
+            {
+              "role": "firstFrame",
+              "media": {
+                "assetId": "frame-demo",
+                "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              }
+            }
+          ],
+          "requested": {
+            "durationTick": 5000,
+            "timebase": 1000,
+            "aspectRatio": "16:9",
+            "audioPolicy": "mute",
+            "width": 100
+          },
+          "allowLosses": []
+        },
+        "operation": "capability.compile"
+      }
+    },
+    {
+      "id": "capability-reject-unsafe-height",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-72",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-demo": 6
+        },
+        "payload": {
+          "operation": "video.image-to-video",
+          "targetRef": {
+            "id": "shot-demo",
+            "revision": 6,
+            "kind": "shot"
+          },
+          "capabilityRef": {
+            "id": "cap-demo",
+            "revision": 2,
+            "kind": "capability"
+          },
+          "configurationId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "references": [
+            {
+              "role": "firstFrame",
+              "media": {
+                "assetId": "frame-demo",
+                "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              }
+            }
+          ],
+          "requested": {
+            "durationTick": 5000,
+            "timebase": 1000,
+            "aspectRatio": "16:9",
+            "audioPolicy": "mute",
+            "width": 100,
+            "height": 9007199254740992
+          },
+          "allowLosses": []
+        },
+        "operation": "capability.compile"
+      }
+    },
+    {
+      "id": "capability-reject-malformed-configuration",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-73",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-demo": 6
+        },
+        "payload": {
+          "operation": "video.image-to-video",
+          "targetRef": {
+            "id": "shot-demo",
+            "revision": 6,
+            "kind": "shot"
+          },
+          "capabilityRef": {
+            "id": "cap-demo",
+            "revision": 2,
+            "kind": "capability"
+          },
+          "configurationId": "latest",
+          "references": [
+            {
+              "role": "firstFrame",
+              "media": {
+                "assetId": "frame-demo",
+                "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              }
+            }
+          ],
+          "requested": {
+            "durationTick": 5000,
+            "timebase": 1000,
+            "aspectRatio": "16:9",
+            "audioPolicy": "mute"
+          },
+          "allowLosses": []
+        },
+        "operation": "capability.compile"
+      }
+    },
+    {
+      "id": "capability-reject-all-loss-bypass",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-74",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-demo": 6
+        },
+        "payload": {
+          "operation": "video.image-to-video",
+          "targetRef": {
+            "id": "shot-demo",
+            "revision": 6,
+            "kind": "shot"
+          },
+          "capabilityRef": {
+            "id": "cap-demo",
+            "revision": 2,
+            "kind": "capability"
+          },
+          "configurationId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "references": [
+            {
+              "role": "firstFrame",
+              "media": {
+                "assetId": "frame-demo",
+                "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              }
+            }
+          ],
+          "requested": {
+            "durationTick": 5000,
+            "timebase": 1000,
+            "aspectRatio": "16:9",
+            "audioPolicy": "mute"
+          },
+          "allowLosses": [
+            "all"
+          ]
+        },
+        "operation": "capability.compile"
+      }
+    },
+    {
+      "id": "capability-reject-invalid-audio-policy",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-75",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "shot-demo": 6
+        },
+        "payload": {
+          "operation": "video.image-to-video",
+          "targetRef": {
+            "id": "shot-demo",
+            "revision": 6,
+            "kind": "shot"
+          },
+          "capabilityRef": {
+            "id": "cap-demo",
+            "revision": 2,
+            "kind": "capability"
+          },
+          "configurationId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "references": [
+            {
+              "role": "firstFrame",
+              "media": {
+                "assetId": "frame-demo",
+                "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              }
+            }
+          ],
+          "requested": {
+            "durationTick": 5000,
+            "timebase": 1000,
+            "aspectRatio": "16:9",
+            "audioPolicy": "bypass"
+          },
+          "allowLosses": []
+        },
+        "operation": "capability.compile"
+      }
+    },
+    {
+      "id": "preset-valid-one-parameter",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-76",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "install-demo": 2
+        },
+        "payload": {
+          "recipeRef": {
+            "id": "recipe-demo",
+            "revision": 1,
+            "kind": "recipe"
+          },
+          "methodSelection": {
+            "installId": "install-demo",
+            "expectedRevision": 2,
+            "dependencyLockId": "lock-demo"
+          },
+          "parameters": {
+            "copyLanguage": "zh-CN"
+          },
+          "visibility": "private"
+        },
+        "operation": "preset.save"
+      }
+    },
+    {
+      "id": "preset-reject-public",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-77",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "install-demo": 2
+        },
+        "payload": {
+          "recipeRef": {
+            "id": "recipe-demo",
+            "revision": 1,
+            "kind": "recipe"
+          },
+          "methodSelection": {
+            "installId": "install-demo",
+            "expectedRevision": 2,
+            "dependencyLockId": "lock-demo"
+          },
+          "parameters": {
+            "defaultAspectRatio": "1:1",
+            "copyLanguage": "zh-CN"
+          },
+          "visibility": "public"
+        },
+        "operation": "preset.save"
+      }
+    },
+    {
+      "id": "preset-reject-quote-token",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-78",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "install-demo": 2
+        },
+        "payload": {
+          "recipeRef": {
+            "id": "recipe-demo",
+            "revision": 1,
+            "kind": "recipe"
+          },
+          "methodSelection": {
+            "installId": "install-demo",
+            "expectedRevision": 2,
+            "dependencyLockId": "lock-demo"
+          },
+          "parameters": {
+            "defaultAspectRatio": "1:1",
+            "copyLanguage": "zh-CN",
+            "quoteToken": "client"
+          },
+          "visibility": "private"
+        },
+        "operation": "preset.save"
+      }
+    },
+    {
+      "id": "preset-reject-script",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-79",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "install-demo": 2
+        },
+        "payload": {
+          "recipeRef": {
+            "id": "recipe-demo",
+            "revision": 1,
+            "kind": "recipe"
+          },
+          "methodSelection": {
+            "installId": "install-demo",
+            "expectedRevision": 2,
+            "dependencyLockId": "lock-demo"
+          },
+          "parameters": {
+            "defaultAspectRatio": "1:1",
+            "copyLanguage": "zh-CN",
+            "transform": "eval(x)"
+          },
+          "visibility": "private"
+        },
+        "operation": "preset.save"
+      }
+    },
+    {
+      "id": "preset-reject-unknown-control",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-80",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "install-demo": 2
+        },
+        "payload": {
+          "recipeRef": {
+            "id": "recipe-demo",
+            "revision": 1,
+            "kind": "recipe"
+          },
+          "methodSelection": {
+            "installId": "install-demo",
+            "expectedRevision": 2,
+            "dependencyLockId": "lock-demo"
+          },
+          "parameters": {
+            "defaultAspectRatio": "1:1",
+            "copyLanguage": "zh-CN",
+            "seed": 123
+          },
+          "visibility": "private"
+        },
+        "operation": "preset.save"
+      }
+    },
+    {
+      "id": "preset-reject-bad-aspect-ratio",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-81",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "install-demo": 2
+        },
+        "payload": {
+          "recipeRef": {
+            "id": "recipe-demo",
+            "revision": 1,
+            "kind": "recipe"
+          },
+          "methodSelection": {
+            "installId": "install-demo",
+            "expectedRevision": 2,
+            "dependencyLockId": "lock-demo"
+          },
+          "parameters": {
+            "defaultAspectRatio": "auto",
+            "copyLanguage": "zh-CN"
+          },
+          "visibility": "private"
+        },
+        "operation": "preset.save"
+      }
+    },
+    {
+      "id": "preset-reject-zero-install-revision",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-82",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "install-demo": 2
+        },
+        "payload": {
+          "recipeRef": {
+            "id": "recipe-demo",
+            "revision": 1,
+            "kind": "recipe"
+          },
+          "methodSelection": {
+            "installId": "install-demo",
+            "expectedRevision": 0,
+            "dependencyLockId": "lock-demo"
+          },
+          "parameters": {
+            "defaultAspectRatio": "1:1",
+            "copyLanguage": "zh-CN"
+          },
+          "visibility": "private"
+        },
+        "operation": "preset.save"
+      }
+    },
+    {
+      "id": "preset-reject-private-result",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-83",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "install-demo": 2
+        },
+        "payload": {
+          "recipeRef": {
+            "id": "recipe-demo",
+            "revision": 1,
+            "kind": "recipe"
+          },
+          "methodSelection": {
+            "installId": "install-demo",
+            "expectedRevision": 2,
+            "dependencyLockId": "lock-demo"
+          },
+          "parameters": {
+            "defaultAspectRatio": "1:1",
+            "copyLanguage": "zh-CN",
+            "candidateRef": {
+              "id": "other-candidate",
+              "revision": 1,
+              "kind": "candidate"
+            }
+          },
+          "visibility": "private"
+        },
+        "operation": "preset.save"
+      }
+    },
+    {
+      "id": "lifecycle-reject-hard-delete",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-84",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "entity-demo": 5
+        },
+        "payload": {
+          "targetRef": {
+            "id": "entity-demo",
+            "revision": 5,
+            "kind": "entity"
+          },
+          "mode": "purge",
+          "expectedUsageDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "reason": "保留历史，隐藏不用候选"
+        },
+        "operation": "lifecycle.archive"
+      }
+    },
+    {
+      "id": "lifecycle-reject-client-ref-count",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-85",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "entity-demo": 5
+        },
+        "payload": {
+          "targetRef": {
+            "id": "entity-demo",
+            "revision": 5,
+            "kind": "entity"
+          },
+          "mode": "archive",
+          "expectedUsageDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "reason": "保留历史，隐藏不用候选",
+          "referenceCount": 0
+        },
+        "operation": "lifecycle.archive"
+      }
+    },
+    {
+      "id": "lifecycle-reject-bad-usage-digest",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-86",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "entity-demo": 5
+        },
+        "payload": {
+          "targetRef": {
+            "id": "entity-demo",
+            "revision": 5,
+            "kind": "entity"
+          },
+          "mode": "archive",
+          "expectedUsageDigest": "unreferenced",
+          "reason": "保留历史，隐藏不用候选"
+        },
+        "operation": "lifecycle.archive"
+      }
+    },
+    {
+      "id": "lifecycle-reject-run-target",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-87",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "entity-demo": 5
+        },
+        "payload": {
+          "targetRef": {
+            "id": "entity-demo",
+            "revision": 5,
+            "kind": "run"
+          },
+          "mode": "archive",
+          "expectedUsageDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "reason": "保留历史，隐藏不用候选"
+        },
+        "operation": "lifecycle.archive"
+      }
+    },
+    {
+      "id": "lifecycle-reject-blank-reason",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "core-extension-case-88",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "expectedRevisions": {
+          "entity-demo": 5
+        },
+        "payload": {
+          "targetRef": {
+            "id": "entity-demo",
+            "revision": 5,
+            "kind": "entity"
+          },
+          "mode": "archive",
+          "expectedUsageDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "reason": ""
+        },
+        "operation": "lifecycle.archive"
+      }
+    }
+  ]
+}

@@ -1,0 +1,4245 @@
+{
+  "schemaVersion": 1,
+  "description": "R-1021-13 synthetic response grammar cases only; original identity authenticity, same-ID replay and fees are not established by schema.",
+  "cases": [
+    {
+      "id": "response-saved",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "brief.save",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "saved",
+          "receiptRef": {
+            "kind": "command-receipt",
+            "id": "receipt-demo"
+          },
+          "nextAction": "NO_ACTION"
+        },
+        "revisions": {
+          "brief-demo": 2
+        },
+        "resultRefs": [
+          {
+            "id": "brief-demo",
+            "revision": 2,
+            "kind": "brief"
+          }
+        ],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-prepared",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "prepared",
+          "preparedRef": {
+            "kind": "prepared",
+            "id": "prepared-demo"
+          },
+          "quoteDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "nextAction": "WAIT_APPROVAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-submitted",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "submitted",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-run-status-projection",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "submitted",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [
+          {
+            "id": "candidate-demo",
+            "revision": 1,
+            "kind": "candidate"
+          }
+        ],
+        "warnings": [
+          {
+            "code": "CONTENT_REVIEW_PENDING",
+            "fieldPath": "/resultRefs/0",
+            "message": "A runtime result does not establish content acceptance or adoption."
+          }
+        ],
+        "errors": [],
+        "status": {
+          "sourceRef": {
+            "kind": "run",
+            "id": "run-demo"
+          },
+          "rawState": "succeeded",
+          "observedAtUnixMs": 0
+        }
+      }
+    },
+    {
+      "id": "response-rejected-quote-stale",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "rejected"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "QUOTE_STALE",
+            "fieldPath": "/payload",
+            "stage": "quote",
+            "retryAction": "PREPARE_AGAIN",
+            "message": "Synthetic design issue; read authoritative records before acting.",
+            "original": {
+              "commandId": "command-demo",
+              "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "preparedRef": {
+                "kind": "prepared",
+                "id": "prepared-demo"
+              },
+              "taskRef": {
+                "kind": "task",
+                "id": "task-demo"
+              },
+              "runRef": {
+                "kind": "run",
+                "id": "run-demo"
+              },
+              "meterRefs": [
+                {
+                  "kind": "meter",
+                  "id": "meter-demo"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-rejected-idempotency-conflict",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "disposition": {
+          "kind": "rejected"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "IDEMPOTENCY_CONFLICT",
+            "fieldPath": "/payload",
+            "stage": "idempotency",
+            "retryAction": "NO_ACTION",
+            "message": "Synthetic design issue; read authoritative records before acting.",
+            "original": {
+              "commandId": "command-demo",
+              "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "preparedRef": {
+                "kind": "prepared",
+                "id": "prepared-demo"
+              },
+              "taskRef": {
+                "kind": "task",
+                "id": "task-demo"
+              },
+              "runRef": {
+                "kind": "run",
+                "id": "run-demo"
+              },
+              "meterRefs": [
+                {
+                  "kind": "meter",
+                  "id": "meter-demo"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-rejected-structure",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "rejected"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "INVALID_FIELD",
+            "fieldPath": "/payload",
+            "stage": "schema",
+            "retryAction": "EDIT_INPUT",
+            "message": "Synthetic design issue; read authoritative records before acting."
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-rejected-retrieval-only",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "rejected"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "RESULT_RETRIEVAL_FAILED",
+            "fieldPath": "/payload",
+            "stage": "retrieval",
+            "retryAction": "RETRIEVE_ORIGINAL",
+            "message": "Synthetic design issue; read authoritative records before acting.",
+            "original": {
+              "commandId": "command-demo",
+              "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "preparedRef": {
+                "kind": "prepared",
+                "id": "prepared-demo"
+              },
+              "taskRef": {
+                "kind": "task",
+                "id": "task-demo"
+              },
+              "runRef": {
+                "kind": "run",
+                "id": "run-demo"
+              },
+              "meterRefs": [
+                {
+                  "kind": "meter",
+                  "id": "meter-demo"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-unknown-run",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "unknown",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "CONFIRMATION_UNKNOWN",
+            "fieldPath": "/payload",
+            "stage": "dispatch",
+            "retryAction": "QUERY_ORIGINAL",
+            "message": "Synthetic design issue; read authoritative records before acting.",
+            "original": {
+              "commandId": "command-demo",
+              "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "preparedRef": {
+                "kind": "prepared",
+                "id": "prepared-demo"
+              },
+              "taskRef": {
+                "kind": "task",
+                "id": "task-demo"
+              },
+              "runRef": {
+                "kind": "run",
+                "id": "run-demo"
+              },
+              "meterRefs": [
+                {
+                  "kind": "meter",
+                  "id": "meter-demo"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-unknown-command-lookup",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "unknown",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "meterRefs": []
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "OUTCOME_UNKNOWN",
+            "fieldPath": "/payload",
+            "stage": "persistence",
+            "retryAction": "QUERY_ORIGINAL",
+            "message": "Synthetic design issue; read authoritative records before acting.",
+            "original": {
+              "commandId": "command-demo",
+              "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "meterRefs": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-original-saved",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "brief.save",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "original_result",
+          "retrieval": "replay",
+          "originalKind": "saved",
+          "originalReceiptRef": {
+            "kind": "command-receipt",
+            "id": "receipt-demo"
+          },
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "meterRefs": []
+          },
+          "nextAction": "NO_ACTION"
+        },
+        "revisions": {
+          "brief-demo": 2
+        },
+        "resultRefs": [
+          {
+            "id": "brief-demo",
+            "revision": 2,
+            "kind": "brief"
+          }
+        ],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-original-prepared",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "original_result",
+          "retrieval": "replay",
+          "originalKind": "prepared",
+          "originalReceiptRef": {
+            "kind": "command-receipt",
+            "id": "receipt-demo"
+          },
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "quoteDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "nextAction": "WAIT_APPROVAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-original-submitted",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "original_result",
+          "retrieval": "replay",
+          "originalKind": "submitted",
+          "originalReceiptRef": {
+            "kind": "command-receipt",
+            "id": "receipt-demo"
+          },
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-original-rejected",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "original_result",
+          "retrieval": "replay",
+          "originalKind": "rejected",
+          "originalReceiptRef": {
+            "kind": "command-receipt",
+            "id": "receipt-demo"
+          },
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "meterRefs": []
+          }
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "INVALID_FIELD",
+            "fieldPath": "/payload",
+            "stage": "schema",
+            "retryAction": "EDIT_INPUT",
+            "message": "Synthetic design issue; read authoritative records before acting."
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-original-submitted-query",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "original_result",
+          "retrieval": "query-original",
+          "originalKind": "submitted",
+          "originalReceiptRef": {
+            "kind": "command-receipt",
+            "id": "receipt-demo"
+          },
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "RETRIEVE_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-prepared-status-projection",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "prepared",
+          "preparedRef": {
+            "kind": "prepared",
+            "id": "prepared-demo"
+          },
+          "quoteDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "nextAction": "WAIT_APPROVAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [],
+        "status": {
+          "sourceRef": {
+            "kind": "prepared",
+            "id": "prepared-demo"
+          },
+          "rawState": "awaiting_confirmation",
+          "observedAtUnixMs": 0
+        }
+      }
+    },
+    {
+      "id": "response-invalid-saved-root-succeeded",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "brief.save",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "saved",
+          "receiptRef": {
+            "kind": "command-receipt",
+            "id": "receipt-demo"
+          },
+          "nextAction": "NO_ACTION"
+        },
+        "revisions": {
+          "brief-demo": 2
+        },
+        "resultRefs": [
+          {
+            "id": "brief-demo",
+            "revision": 2,
+            "kind": "brief"
+          }
+        ],
+        "warnings": [],
+        "errors": [],
+        "succeeded": true
+      }
+    },
+    {
+      "id": "response-invalid-saved-disposition-approved",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "brief.save",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "saved",
+          "receiptRef": {
+            "kind": "command-receipt",
+            "id": "receipt-demo"
+          },
+          "nextAction": "NO_ACTION",
+          "approved": true
+        },
+        "revisions": {
+          "brief-demo": 2
+        },
+        "resultRefs": [
+          {
+            "id": "brief-demo",
+            "revision": 2,
+            "kind": "brief"
+          }
+        ],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-saved-missing-version",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "commandId": "command-demo",
+        "operation": "brief.save",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "saved",
+          "receiptRef": {
+            "kind": "command-receipt",
+            "id": "receipt-demo"
+          },
+          "nextAction": "NO_ACTION"
+        },
+        "revisions": {
+          "brief-demo": 2
+        },
+        "resultRefs": [
+          {
+            "id": "brief-demo",
+            "revision": 2,
+            "kind": "brief"
+          }
+        ],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-prepared-root-succeeded",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "prepared",
+          "preparedRef": {
+            "kind": "prepared",
+            "id": "prepared-demo"
+          },
+          "quoteDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "nextAction": "WAIT_APPROVAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [],
+        "succeeded": true
+      }
+    },
+    {
+      "id": "response-invalid-prepared-disposition-approved",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "prepared",
+          "preparedRef": {
+            "kind": "prepared",
+            "id": "prepared-demo"
+          },
+          "quoteDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "nextAction": "WAIT_APPROVAL",
+          "approved": true
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-prepared-missing-version",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "prepared",
+          "preparedRef": {
+            "kind": "prepared",
+            "id": "prepared-demo"
+          },
+          "quoteDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "nextAction": "WAIT_APPROVAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-submitted-root-succeeded",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "submitted",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [],
+        "succeeded": true
+      }
+    },
+    {
+      "id": "response-invalid-submitted-disposition-approved",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "submitted",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL",
+          "approved": true
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-submitted-missing-version",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "submitted",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-original-submitted-root-succeeded",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "original_result",
+          "retrieval": "replay",
+          "originalKind": "submitted",
+          "originalReceiptRef": {
+            "kind": "command-receipt",
+            "id": "receipt-demo"
+          },
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [],
+        "succeeded": true
+      }
+    },
+    {
+      "id": "response-invalid-original-submitted-disposition-approved",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "original_result",
+          "retrieval": "replay",
+          "originalKind": "submitted",
+          "originalReceiptRef": {
+            "kind": "command-receipt",
+            "id": "receipt-demo"
+          },
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL",
+          "approved": true
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-original-submitted-missing-version",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "original_result",
+          "retrieval": "replay",
+          "originalKind": "submitted",
+          "originalReceiptRef": {
+            "kind": "command-receipt",
+            "id": "receipt-demo"
+          },
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-rejected-structure-root-succeeded",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "rejected"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "INVALID_FIELD",
+            "fieldPath": "/payload",
+            "stage": "schema",
+            "retryAction": "EDIT_INPUT",
+            "message": "Synthetic design issue; read authoritative records before acting."
+          }
+        ],
+        "succeeded": true
+      }
+    },
+    {
+      "id": "response-invalid-rejected-structure-disposition-approved",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "rejected",
+          "approved": true
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "INVALID_FIELD",
+            "fieldPath": "/payload",
+            "stage": "schema",
+            "retryAction": "EDIT_INPUT",
+            "message": "Synthetic design issue; read authoritative records before acting."
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-invalid-rejected-structure-missing-version",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "rejected"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "INVALID_FIELD",
+            "fieldPath": "/payload",
+            "stage": "schema",
+            "retryAction": "EDIT_INPUT",
+            "message": "Synthetic design issue; read authoritative records before acting."
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-invalid-unknown-run-root-succeeded",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "unknown",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "CONFIRMATION_UNKNOWN",
+            "fieldPath": "/payload",
+            "stage": "dispatch",
+            "retryAction": "QUERY_ORIGINAL",
+            "message": "Synthetic design issue; read authoritative records before acting.",
+            "original": {
+              "commandId": "command-demo",
+              "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "preparedRef": {
+                "kind": "prepared",
+                "id": "prepared-demo"
+              },
+              "taskRef": {
+                "kind": "task",
+                "id": "task-demo"
+              },
+              "runRef": {
+                "kind": "run",
+                "id": "run-demo"
+              },
+              "meterRefs": [
+                {
+                  "kind": "meter",
+                  "id": "meter-demo"
+                }
+              ]
+            }
+          }
+        ],
+        "succeeded": true
+      }
+    },
+    {
+      "id": "response-invalid-unknown-run-disposition-approved",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "unknown",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL",
+          "approved": true
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "CONFIRMATION_UNKNOWN",
+            "fieldPath": "/payload",
+            "stage": "dispatch",
+            "retryAction": "QUERY_ORIGINAL",
+            "message": "Synthetic design issue; read authoritative records before acting.",
+            "original": {
+              "commandId": "command-demo",
+              "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "preparedRef": {
+                "kind": "prepared",
+                "id": "prepared-demo"
+              },
+              "taskRef": {
+                "kind": "task",
+                "id": "task-demo"
+              },
+              "runRef": {
+                "kind": "run",
+                "id": "run-demo"
+              },
+              "meterRefs": [
+                {
+                  "kind": "meter",
+                  "id": "meter-demo"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-invalid-unknown-run-missing-version",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "unknown",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "CONFIRMATION_UNKNOWN",
+            "fieldPath": "/payload",
+            "stage": "dispatch",
+            "retryAction": "QUERY_ORIGINAL",
+            "message": "Synthetic design issue; read authoritative records before acting.",
+            "original": {
+              "commandId": "command-demo",
+              "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "preparedRef": {
+                "kind": "prepared",
+                "id": "prepared-demo"
+              },
+              "taskRef": {
+                "kind": "task",
+                "id": "task-demo"
+              },
+              "runRef": {
+                "kind": "run",
+                "id": "run-demo"
+              },
+              "meterRefs": [
+                {
+                  "kind": "meter",
+                  "id": "meter-demo"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-invalid-unsupported-tag",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "brief.save",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "succeeded",
+          "receiptRef": {
+            "kind": "command-receipt",
+            "id": "receipt-demo"
+          },
+          "nextAction": "NO_ACTION"
+        },
+        "revisions": {
+          "brief-demo": 2
+        },
+        "resultRefs": [
+          {
+            "id": "brief-demo",
+            "revision": 2,
+            "kind": "brief"
+          }
+        ],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-status-string",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "submitted",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [],
+        "status": "succeeded"
+      }
+    },
+    {
+      "id": "response-invalid-status-cost",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "submitted",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [
+          {
+            "id": "candidate-demo",
+            "revision": 1,
+            "kind": "candidate"
+          }
+        ],
+        "warnings": [
+          {
+            "code": "CONTENT_REVIEW_PENDING",
+            "fieldPath": "/resultRefs/0",
+            "message": "A runtime result does not establish content acceptance or adoption."
+          }
+        ],
+        "errors": [],
+        "status": {
+          "sourceRef": {
+            "kind": "run",
+            "id": "run-demo"
+          },
+          "rawState": "succeeded",
+          "observedAtUnixMs": 0,
+          "settled": true
+        }
+      }
+    },
+    {
+      "id": "response-invalid-status-ref-candidate",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "submitted",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [
+          {
+            "id": "candidate-demo",
+            "revision": 1,
+            "kind": "candidate"
+          }
+        ],
+        "warnings": [
+          {
+            "code": "CONTENT_REVIEW_PENDING",
+            "fieldPath": "/resultRefs/0",
+            "message": "A runtime result does not establish content acceptance or adoption."
+          }
+        ],
+        "errors": [],
+        "status": {
+          "sourceRef": {
+            "kind": "candidate",
+            "id": "run-demo"
+          },
+          "rawState": "succeeded",
+          "observedAtUnixMs": 0
+        }
+      }
+    },
+    {
+      "id": "response-invalid-status-time-negative",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "submitted",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [
+          {
+            "id": "candidate-demo",
+            "revision": 1,
+            "kind": "candidate"
+          }
+        ],
+        "warnings": [
+          {
+            "code": "CONTENT_REVIEW_PENDING",
+            "fieldPath": "/resultRefs/0",
+            "message": "A runtime result does not establish content acceptance or adoption."
+          }
+        ],
+        "errors": [],
+        "status": {
+          "sourceRef": {
+            "kind": "run",
+            "id": "run-demo"
+          },
+          "rawState": "succeeded",
+          "observedAtUnixMs": -1
+        }
+      }
+    },
+    {
+      "id": "response-invalid-saved-without-result",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "brief.save",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "saved",
+          "receiptRef": {
+            "kind": "command-receipt",
+            "id": "receipt-demo"
+          },
+          "nextAction": "NO_ACTION"
+        },
+        "revisions": {
+          "brief-demo": 2
+        },
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-saved-without-revision",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "brief.save",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "saved",
+          "receiptRef": {
+            "kind": "command-receipt",
+            "id": "receipt-demo"
+          },
+          "nextAction": "NO_ACTION"
+        },
+        "revisions": {},
+        "resultRefs": [
+          {
+            "id": "brief-demo",
+            "revision": 2,
+            "kind": "brief"
+          }
+        ],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-saved-zero-revision",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "brief.save",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "saved",
+          "receiptRef": {
+            "kind": "command-receipt",
+            "id": "receipt-demo"
+          },
+          "nextAction": "NO_ACTION"
+        },
+        "revisions": {
+          "brief-demo": 0
+        },
+        "resultRefs": [
+          {
+            "id": "brief-demo",
+            "revision": 2,
+            "kind": "brief"
+          }
+        ],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-saved-with-error",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "brief.save",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "saved",
+          "receiptRef": {
+            "kind": "command-receipt",
+            "id": "receipt-demo"
+          },
+          "nextAction": "NO_ACTION"
+        },
+        "revisions": {
+          "brief-demo": 2
+        },
+        "resultRefs": [
+          {
+            "id": "brief-demo",
+            "revision": 2,
+            "kind": "brief"
+          }
+        ],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "INVALID_FIELD",
+            "fieldPath": "/payload",
+            "stage": "schema",
+            "retryAction": "EDIT_INPUT",
+            "message": "Synthetic design issue; read authoritative records before acting."
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-invalid-prepared-missing-quote",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "prepared",
+          "preparedRef": {
+            "kind": "prepared",
+            "id": "prepared-demo"
+          },
+          "nextAction": "WAIT_APPROVAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-prepared-auto-confirm",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "prepared",
+          "preparedRef": {
+            "kind": "prepared",
+            "id": "prepared-demo"
+          },
+          "quoteDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "nextAction": "AUTO_CONFIRM"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-prepared-paid-amount",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "prepared",
+          "preparedRef": {
+            "kind": "prepared",
+            "id": "prepared-demo"
+          },
+          "quoteDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "nextAction": "WAIT_APPROVAL",
+          "amount": 25
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-prepared-no-prepared-ref",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "prepared",
+          "quoteDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "nextAction": "WAIT_APPROVAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-submitted-no-execution",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "submitted",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "meterRefs": []
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-submitted-meter-as-run",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "submitted",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "meter",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-submitted-auto-retry",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "submitted",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "RESUBMIT"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-submitted-original-empty-command",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "submitted",
+          "original": {
+            "commandId": "",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-unknown-no-original",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "unknown",
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "CONFIRMATION_UNKNOWN",
+            "fieldPath": "/payload",
+            "stage": "dispatch",
+            "retryAction": "QUERY_ORIGINAL",
+            "message": "Synthetic design issue; read authoritative records before acting.",
+            "original": {
+              "commandId": "command-demo",
+              "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "preparedRef": {
+                "kind": "prepared",
+                "id": "prepared-demo"
+              },
+              "taskRef": {
+                "kind": "task",
+                "id": "task-demo"
+              },
+              "runRef": {
+                "kind": "run",
+                "id": "run-demo"
+              },
+              "meterRefs": [
+                {
+                  "kind": "meter",
+                  "id": "meter-demo"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-invalid-unknown-no-command-id",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "unknown",
+          "original": {
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "CONFIRMATION_UNKNOWN",
+            "fieldPath": "/payload",
+            "stage": "dispatch",
+            "retryAction": "QUERY_ORIGINAL",
+            "message": "Synthetic design issue; read authoritative records before acting.",
+            "original": {
+              "commandId": "command-demo",
+              "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "preparedRef": {
+                "kind": "prepared",
+                "id": "prepared-demo"
+              },
+              "taskRef": {
+                "kind": "task",
+                "id": "task-demo"
+              },
+              "runRef": {
+                "kind": "run",
+                "id": "run-demo"
+              },
+              "meterRefs": [
+                {
+                  "kind": "meter",
+                  "id": "meter-demo"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-invalid-unknown-no-error",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "unknown",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-unknown-no-error-original",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "unknown",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "CONFIRMATION_UNKNOWN",
+            "fieldPath": "/payload",
+            "stage": "dispatch",
+            "retryAction": "QUERY_ORIGINAL",
+            "message": "Synthetic design issue; read authoritative records before acting."
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-invalid-unknown-new-prepare",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "unknown",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "PREPARE_AGAIN"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "CONFIRMATION_UNKNOWN",
+            "fieldPath": "/payload",
+            "stage": "dispatch",
+            "retryAction": "QUERY_ORIGINAL",
+            "message": "Synthetic design issue; read authoritative records before acting.",
+            "original": {
+              "commandId": "command-demo",
+              "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "preparedRef": {
+                "kind": "prepared",
+                "id": "prepared-demo"
+              },
+              "taskRef": {
+                "kind": "task",
+                "id": "task-demo"
+              },
+              "runRef": {
+                "kind": "run",
+                "id": "run-demo"
+              },
+              "meterRefs": [
+                {
+                  "kind": "meter",
+                  "id": "meter-demo"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-invalid-unknown-error-new-prepare",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "unknown",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "CONFIRMATION_UNKNOWN",
+            "fieldPath": "/payload",
+            "stage": "dispatch",
+            "retryAction": "PREPARE_AGAIN",
+            "message": "Synthetic design issue; read authoritative records before acting.",
+            "original": {
+              "commandId": "command-demo",
+              "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "preparedRef": {
+                "kind": "prepared",
+                "id": "prepared-demo"
+              },
+              "taskRef": {
+                "kind": "task",
+                "id": "task-demo"
+              },
+              "runRef": {
+                "kind": "run",
+                "id": "run-demo"
+              },
+              "meterRefs": [
+                {
+                  "kind": "meter",
+                  "id": "meter-demo"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-invalid-unknown-fake-result",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "unknown",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [
+          {
+            "id": "candidate-demo",
+            "revision": 1,
+            "kind": "candidate"
+          }
+        ],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "CONFIRMATION_UNKNOWN",
+            "fieldPath": "/payload",
+            "stage": "dispatch",
+            "retryAction": "QUERY_ORIGINAL",
+            "message": "Synthetic design issue; read authoritative records before acting.",
+            "original": {
+              "commandId": "command-demo",
+              "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "preparedRef": {
+                "kind": "prepared",
+                "id": "prepared-demo"
+              },
+              "taskRef": {
+                "kind": "task",
+                "id": "task-demo"
+              },
+              "runRef": {
+                "kind": "run",
+                "id": "run-demo"
+              },
+              "meterRefs": [
+                {
+                  "kind": "meter",
+                  "id": "meter-demo"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-invalid-unknown-written-revision",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "unknown",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {
+          "brief-demo": 2
+        },
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "CONFIRMATION_UNKNOWN",
+            "fieldPath": "/payload",
+            "stage": "dispatch",
+            "retryAction": "QUERY_ORIGINAL",
+            "message": "Synthetic design issue; read authoritative records before acting.",
+            "original": {
+              "commandId": "command-demo",
+              "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "preparedRef": {
+                "kind": "prepared",
+                "id": "prepared-demo"
+              },
+              "taskRef": {
+                "kind": "task",
+                "id": "task-demo"
+              },
+              "runRef": {
+                "kind": "run",
+                "id": "run-demo"
+              },
+              "meterRefs": [
+                {
+                  "kind": "meter",
+                  "id": "meter-demo"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-invalid-unknown-nonunknown-error",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "unknown",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "INVALID_FIELD",
+            "fieldPath": "/payload",
+            "stage": "dispatch",
+            "retryAction": "QUERY_ORIGINAL",
+            "message": "Synthetic design issue; read authoritative records before acting.",
+            "original": {
+              "commandId": "command-demo",
+              "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "preparedRef": {
+                "kind": "prepared",
+                "id": "prepared-demo"
+              },
+              "taskRef": {
+                "kind": "task",
+                "id": "task-demo"
+              },
+              "runRef": {
+                "kind": "run",
+                "id": "run-demo"
+              },
+              "meterRefs": [
+                {
+                  "kind": "meter",
+                  "id": "meter-demo"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-invalid-unknown-code-under-rejected",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "rejected"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "OUTCOME_UNKNOWN",
+            "fieldPath": "/payload",
+            "stage": "persistence",
+            "retryAction": "QUERY_ORIGINAL",
+            "message": "Synthetic design issue; read authoritative records before acting.",
+            "original": {
+              "commandId": "command-demo",
+              "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "meterRefs": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-invalid-quote-stale-auto-retry",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "rejected"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "QUOTE_STALE",
+            "fieldPath": "/payload",
+            "stage": "quote",
+            "retryAction": "AUTO_RETRY",
+            "message": "Synthetic design issue; read authoritative records before acting.",
+            "original": {
+              "commandId": "command-demo",
+              "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "preparedRef": {
+                "kind": "prepared",
+                "id": "prepared-demo"
+              },
+              "taskRef": {
+                "kind": "task",
+                "id": "task-demo"
+              },
+              "runRef": {
+                "kind": "run",
+                "id": "run-demo"
+              },
+              "meterRefs": [
+                {
+                  "kind": "meter",
+                  "id": "meter-demo"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-invalid-quote-stale-wait-only",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "rejected"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "QUOTE_STALE",
+            "fieldPath": "/payload",
+            "stage": "quote",
+            "retryAction": "WAIT_APPROVAL",
+            "message": "Synthetic design issue; read authoritative records before acting.",
+            "original": {
+              "commandId": "command-demo",
+              "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "preparedRef": {
+                "kind": "prepared",
+                "id": "prepared-demo"
+              },
+              "taskRef": {
+                "kind": "task",
+                "id": "task-demo"
+              },
+              "runRef": {
+                "kind": "run",
+                "id": "run-demo"
+              },
+              "meterRefs": [
+                {
+                  "kind": "meter",
+                  "id": "meter-demo"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-invalid-quote-stale-without-prepared",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "rejected"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "QUOTE_STALE",
+            "fieldPath": "/payload",
+            "stage": "quote",
+            "retryAction": "PREPARE_AGAIN",
+            "message": "Synthetic design issue; read authoritative records before acting.",
+            "original": {
+              "commandId": "command-demo",
+              "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "meterRefs": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-invalid-conflict-prepare-again",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "disposition": {
+          "kind": "rejected"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "IDEMPOTENCY_CONFLICT",
+            "fieldPath": "/payload",
+            "stage": "idempotency",
+            "retryAction": "PREPARE_AGAIN",
+            "message": "Synthetic design issue; read authoritative records before acting.",
+            "original": {
+              "commandId": "command-demo",
+              "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "preparedRef": {
+                "kind": "prepared",
+                "id": "prepared-demo"
+              },
+              "taskRef": {
+                "kind": "task",
+                "id": "task-demo"
+              },
+              "runRef": {
+                "kind": "run",
+                "id": "run-demo"
+              },
+              "meterRefs": [
+                {
+                  "kind": "meter",
+                  "id": "meter-demo"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-invalid-conflict-wrong-stage",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "disposition": {
+          "kind": "rejected"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "IDEMPOTENCY_CONFLICT",
+            "fieldPath": "/payload",
+            "stage": "quote",
+            "retryAction": "NO_ACTION",
+            "message": "Synthetic design issue; read authoritative records before acting.",
+            "original": {
+              "commandId": "command-demo",
+              "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "preparedRef": {
+                "kind": "prepared",
+                "id": "prepared-demo"
+              },
+              "taskRef": {
+                "kind": "task",
+                "id": "task-demo"
+              },
+              "runRef": {
+                "kind": "run",
+                "id": "run-demo"
+              },
+              "meterRefs": [
+                {
+                  "kind": "meter",
+                  "id": "meter-demo"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-invalid-conflict-no-original",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "disposition": {
+          "kind": "rejected"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "IDEMPOTENCY_CONFLICT",
+            "fieldPath": "/payload",
+            "stage": "idempotency",
+            "retryAction": "NO_ACTION",
+            "message": "Synthetic design issue; read authoritative records before acting."
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-invalid-rejected-no-error",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "rejected"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-rejected-error-no-path",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "rejected"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "INVALID_FIELD",
+            "stage": "schema",
+            "retryAction": "EDIT_INPUT",
+            "message": "Synthetic design issue; read authoritative records before acting."
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-invalid-error-invalid-pointer",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "rejected"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "INVALID_FIELD",
+            "fieldPath": "payload.prompt",
+            "stage": "schema",
+            "retryAction": "EDIT_INPUT",
+            "message": "Synthetic design issue; read authoritative records before acting."
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-invalid-error-invalid-pointer-escape",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "rejected"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "INVALID_FIELD",
+            "fieldPath": "/payload/~2prompt",
+            "stage": "schema",
+            "retryAction": "EDIT_INPUT",
+            "message": "Synthetic design issue; read authoritative records before acting."
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-invalid-error-retryable-bool",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "rejected"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "INVALID_FIELD",
+            "fieldPath": "/payload",
+            "stage": "schema",
+            "retryAction": "EDIT_INPUT",
+            "message": "Synthetic design issue; read authoritative records before acting.",
+            "retryable": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-invalid-error-extra-secret",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "rejected"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "INVALID_FIELD",
+            "fieldPath": "/payload",
+            "stage": "schema",
+            "retryAction": "EDIT_INPUT",
+            "message": "Synthetic design issue; read authoritative records before acting.",
+            "providerApiKey": "not-a-secret-synthetic"
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-invalid-retrieval-without-execution",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "rejected"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": [
+          {
+            "code": "RESULT_RETRIEVAL_FAILED",
+            "fieldPath": "/payload",
+            "stage": "retrieval",
+            "retryAction": "RETRIEVE_ORIGINAL",
+            "message": "Synthetic design issue; read authoritative records before acting.",
+            "original": {
+              "commandId": "command-demo",
+              "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "meterRefs": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response-invalid-replay-no-receipt",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "original_result",
+          "retrieval": "replay",
+          "originalKind": "submitted",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-replay-tag-unknown",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "original_result",
+          "retrieval": "replay",
+          "originalKind": "unknown",
+          "originalReceiptRef": {
+            "kind": "command-receipt",
+            "id": "receipt-demo"
+          },
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-replay-tag-original-result",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "original_result",
+          "retrieval": "replay",
+          "originalKind": "original_result",
+          "originalReceiptRef": {
+            "kind": "command-receipt",
+            "id": "receipt-demo"
+          },
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-replay-new-id-marker",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "original_result",
+          "retrieval": "replay",
+          "originalKind": "submitted",
+          "originalReceiptRef": {
+            "kind": "command-receipt",
+            "id": "receipt-demo"
+          },
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL",
+          "replayPolicy": "new-command-id"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-replay-prepared-no-quote",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "original_result",
+          "retrieval": "replay",
+          "originalKind": "prepared",
+          "originalReceiptRef": {
+            "kind": "command-receipt",
+            "id": "receipt-demo"
+          },
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "WAIT_APPROVAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-replay-prepared-no-ref",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "original_result",
+          "retrieval": "replay",
+          "originalKind": "prepared",
+          "originalReceiptRef": {
+            "kind": "command-receipt",
+            "id": "receipt-demo"
+          },
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "meterRefs": []
+          },
+          "quoteDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "nextAction": "WAIT_APPROVAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-replay-rejected-no-errors",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "original_result",
+          "retrieval": "replay",
+          "originalKind": "rejected",
+          "originalReceiptRef": {
+            "kind": "command-receipt",
+            "id": "receipt-demo"
+          },
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "meterRefs": []
+          }
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-wrong-version",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.command/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "submitted",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-missing-request-digest",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "disposition": {
+          "kind": "submitted",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-bad-request-digest",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "not-a-digest",
+        "disposition": {
+          "kind": "submitted",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-scope-extra-actor",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo",
+          "actorId": "actor-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "submitted",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo"
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-meter-extra-charge",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "execution.confirm",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "submitted",
+          "original": {
+            "commandId": "command-demo",
+            "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "preparedRef": {
+              "kind": "prepared",
+              "id": "prepared-demo"
+            },
+            "taskRef": {
+              "kind": "task",
+              "id": "task-demo"
+            },
+            "runRef": {
+              "kind": "run",
+              "id": "run-demo"
+            },
+            "meterRefs": [
+              {
+                "kind": "meter",
+                "id": "meter-demo",
+                "charged": true
+              }
+            ]
+          },
+          "nextAction": "QUERY_ORIGINAL"
+        },
+        "revisions": {},
+        "resultRefs": [],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-unknown-result-kind",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "brief.save",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "saved",
+          "receiptRef": {
+            "kind": "command-receipt",
+            "id": "receipt-demo"
+          },
+          "nextAction": "NO_ACTION"
+        },
+        "revisions": {
+          "brief-demo": 2
+        },
+        "resultRefs": [
+          {
+            "id": "brief-demo",
+            "revision": 2,
+            "kind": "arbitrary-new-kind"
+          }
+        ],
+        "warnings": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "response-invalid-result-extra-adoption",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "response": {
+        "schemaVersion": "orafo.creative.result/1",
+        "commandId": "command-demo",
+        "operation": "brief.save",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "project-demo",
+          "branchId": "branch-demo"
+        },
+        "requestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "disposition": {
+          "kind": "saved",
+          "receiptRef": {
+            "kind": "command-receipt",
+            "id": "receipt-demo"
+          },
+          "nextAction": "NO_ACTION"
+        },
+        "revisions": {
+          "brief-demo": 2
+        },
+        "resultRefs": [
+          {
+            "id": "brief-demo",
+            "revision": 2,
+            "kind": "brief",
+            "adopted": true
+          }
+        ],
+        "warnings": [],
+        "errors": []
+      }
+    }
+  ]
+}

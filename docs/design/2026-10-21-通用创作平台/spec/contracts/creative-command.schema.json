@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://orafo.invalid/design/r11/creative-command.schema.json",
-  "title": "R11 proposed creative command contract, design only",
-  "description": "Not a deployed API. Cardinality caps are proposed design-contract caps, not existing runtime limits. Authorization and semantic guards remain server requirements. plan.propose stores a proposal request and does not itself dispatch a paid model.",
+  "title": "R13 proposed creative command contract, design only",
+  "description": "Canonical requirement R-1021-13; historical /r11/ schema ID retained. Not a deployed API. Cardinality caps are proposed design-contract caps, not existing runtime limits. Authorization and semantic guards remain server requirements. plan.propose stores a proposal request and does not itself dispatch a paid model.",
   "$defs": {
     "id": {
       "type": "string",
@@ -21,7 +21,8 @@
         },
         "revision": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "kind": {
           "enum": [
@@ -139,7 +140,8 @@
           },
           "additionalProperties": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "maximum": 9007199254740991
           }
         },
         "payload": {
@@ -219,7 +221,8 @@
           },
           "additionalProperties": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "maximum": 9007199254740991
           }
         },
         "payload": {
@@ -367,7 +370,8 @@
           },
           "additionalProperties": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "maximum": 9007199254740991
           }
         },
         "payload": {
@@ -379,22 +383,26 @@
             },
             "originalWidth": {
               "type": "integer",
-              "minimum": 1
+              "minimum": 1,
+              "maximum": 9007199254740991
             },
             "originalHeight": {
               "type": "integer",
-              "minimum": 1
+              "minimum": 1,
+              "maximum": 9007199254740991
             },
             "maskAsset": {
               "$ref": "#/$defs/media"
             },
             "maskWidth": {
               "type": "integer",
-              "minimum": 1
+              "minimum": 1,
+              "maximum": 9007199254740991
             },
             "maskHeight": {
               "type": "integer",
-              "minimum": 1
+              "minimum": 1,
+              "maximum": 9007199254740991
             },
             "coordinateSpace": {
               "const": "original_pixels"
@@ -451,7 +459,8 @@
           },
           "additionalProperties": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "maximum": 9007199254740991
           }
         },
         "payload": {
@@ -532,7 +541,8 @@
           },
           "additionalProperties": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "maximum": 9007199254740991
           }
         },
         "payload": {
@@ -611,7 +621,8 @@
           },
           "additionalProperties": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "maximum": 9007199254740991
           }
         },
         "payload": {
@@ -706,7 +717,8 @@
           },
           "additionalProperties": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "maximum": 9007199254740991
           }
         },
         "payload": {
@@ -765,7 +777,8 @@
           },
           "additionalProperties": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "maximum": 9007199254740991
           }
         },
         "payload": {
@@ -844,7 +857,8 @@
           },
           "additionalProperties": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "maximum": 9007199254740991
           }
         },
         "payload": {
@@ -929,7 +943,8 @@
           },
           "additionalProperties": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "maximum": 9007199254740991
           }
         },
         "payload": {
@@ -1018,7 +1033,8 @@
           },
           "additionalProperties": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "maximum": 9007199254740991
           }
         },
         "payload": {
@@ -1149,7 +1165,8 @@
           },
           "additionalProperties": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "maximum": 9007199254740991
           }
         },
         "payload": {
@@ -1244,7 +1261,8 @@
           },
           "additionalProperties": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "maximum": 9007199254740991
           }
         },
         "payload": {
@@ -1350,11 +1368,14 @@
                         "$ref": "#/$defs/id"
                       },
                       "offset": {
-                        "type": "integer"
+                        "type": "integer",
+                        "maximum": 9007199254740991,
+                        "minimum": -9007199254740991
                       },
                       "timebase": {
                         "type": "integer",
-                        "minimum": 1
+                        "minimum": 1,
+                        "maximum": 9007199254740991
                       }
                     },
                     "required": [

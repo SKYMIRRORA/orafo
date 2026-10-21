@@ -2,6 +2,7 @@ import { readFile, writeFile, mkdir, access } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
+import { isHomeOnlyReference } from './lib/feature-reference-policy.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const output = path.join(root, 'docs/design/feature-progress')
@@ -313,7 +314,9 @@ async function main() {
     }
     if (!modules.some(module => module.requirementIds.includes(item.id))) throw new Error(`${item.id} 未关联到模块进度`)
   }
-  // A broken local Markdown link must not silently disappear from the document projection.
+  // Source links stay strict. Runtime references are portable metadata; this
+  // projection does not attest to the presence or contents of their originals.
+  const homeOnlyReferences = new Set()
   for (const [sourcePath, content] of contents) {
     if (!sourcePath.startsWith('docs/design/')) continue
     for (const match of content.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
@@ -323,6 +326,11 @@ async function main() {
       if (path.relative(root, absolute).startsWith('..') || path.isAbsolute(path.relative(root, absolute))) throw new Error(`文档链接超出工程目录：${sourcePath}`)
       // Only these exact generated files are validated by the artifact comparison below.
       if (generatedFiles.some(name => absolute === path.join(output, name))) continue
+      const relative = path.relative(root, absolute).split(path.sep).join('/')
+      if (isHomeOnlyReference(relative)) {
+        homeOnlyReferences.add(relative)
+        continue
+      }
       await access(absolute)
     }
   }
@@ -340,6 +348,7 @@ async function main() {
     { title: '未开页面的能力待核定五档', detail: '原表混有迁移、接口和规格，逐项保留原文，未统一算作“库里有”。', count: unrated.length, level: 'warning' },
     { title: '视觉评阅与功能进度待分列', detail: '旧需求仅写“待评阅”的，保留原文，五档留空等待核对。', count: review.length, level: 'warning' },
     { title: '当前是文档快照', detail: '不表示运行中的服务或已发布版本；完整功能拆分和历史关联仍需继续整理。', count: 0, level: 'info' },
+    { title: '运行资料原件另核', detail: '按R-1021-11登记家里数据目录的链接，不要求副本随Git存在。这里未核对原件位置、内容或验收结果；正式来源锚点仍须实际读取。', count: homeOnlyReferences.size, level: 'warning' },
     { title: '操作细项尚未逐项核定进度', detail: '这里只列细项自己没有确定五档的记录，不从父模块推断。完成标准也不代表已经通过。', count: detailStats.unrated, level: 'warning' },
   ]
   let previous
@@ -347,7 +356,7 @@ async function main() {
   const template = await readFile(path.join(root, templatePath), 'utf8')
   const templateSha256 = digest(template)
   const version = (await readFile(path.join(root, 'VERSION'), 'utf8')).trim()
-  const data = { generatedAt: previous?.generatedAt || new Date().toISOString(), version, sources, templateSha256, modules, ...ledger, roadmap, details, detailDependencies, detailStats, checks }
+  const data = { generatedAt: previous?.generatedAt || new Date().toISOString(), version, sources, templateSha256, modules, ...ledger, roadmap, details, detailDependencies, detailStats, homeOnlyReferences: [...homeOnlyReferences].sort(), checks }
   const serialized = () => JSON.stringify(data, null, 2) + '\n'
   if (!check && previous && JSON.stringify({ ...previous, generatedAt: '' }) !== JSON.stringify({ ...data, generatedAt: '' })) data.generatedAt = new Date().toISOString()
   const json = serialized()

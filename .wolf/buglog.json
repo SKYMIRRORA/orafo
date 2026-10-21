@@ -2,6 +2,80 @@
   "version": 1,
   "bugs": [
     {
+      "id": "integration-document-qa-map-key-20261021",
+      "timestamp": "2026-10-21T20:18:17.548480+00:00",
+      "error_message": "临时文档QA把07映射的容器字段假定为tasks导致KeyError。",
+      "file": ".local/integration-inputs/document-qa.json",
+      "root_cause": "检查脚本未先读取实际映射容器名，非设计合同失败。",
+      "fix": "从实际task记录列表读取，41任务/73UI/109依赖/158链接/56JSON块复核通过；没有改设计来适应检查。",
+      "tags": [
+        "qa",
+        "documentation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T20:18:17.548480+00:00"
+    },
+    {
+      "id": "emotion-research-c-cn02-source-gap-20261021",
+      "timestamp": "2026-10-21T20:10:36.698325+00:00",
+      "error_message": "R12研究交叉审阅发现C-CN02初稿工艺前提缺直接来源。",
+      "file": "docs/design/2026-10-21-通用创作平台/; scripts/feature-progress.mjs; docs/handoffs/R-1021-13-general-creation.md",
+      "root_cause": "并行工作树/设计层之间的假设与实际状态未完全闭合，按本轮交接逐项核对。",
+      "fix": "研究任务补川观主创现场采访并删未核表述；集成人保留其证据层次和未实看片听范围，未凭热度证明情绪因果。",
+      "tags": [
+        "integration",
+        "design",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T20:10:36.698325+00:00"
+    },
+    {
+      "id": "design-review-shared-group-replay-adapter-20261021",
+      "timestamp": "2026-10-21T20:10:36.698325+00:00",
+      "error_message": "独立复核发现跨prepare共享可重复建单、确认早返漏摘要、整数上界、Story类型映射和未登记解绑冲突。",
+      "file": "docs/design/2026-10-21-通用创作平台/; scripts/feature-progress.mjs; docs/handoffs/R-1021-13-general-creation.md",
+      "root_cause": "并行工作树/设计层之间的假设与实际状态未完全闭合，按本轮交接逐项核对。",
+      "fix": "补固定group-generation单例/批准闭包、先比较原请求再回放、安全整数反例、双版本typed adapter，无解绑合同即unavailable；仅修设计不称数据库并发验证。",
+      "tags": [
+        "integration",
+        "design",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T20:10:36.698325+00:00"
+    },
+    {
+      "id": "design-format-checker-missing-date-time-20261021",
+      "timestamp": "2026-10-21T20:10:36.698325+00:00",
+      "error_message": "FormatChecker可实例化但缺date-time处理器；最终assert才发现格式依赖未安装。",
+      "file": "docs/design/2026-10-21-通用创作平台/; scripts/feature-progress.mjs; docs/handoffs/R-1021-13-general-creation.md",
+      "root_cause": "并行工作树/设计层之间的假设与实际状态未完全闭合，按本轮交接逐项核对。",
+      "fix": "开发依赖锁jsonschema[format]，仅在忽略vendor补齐并强制检查date-time/uuid可用；重新跑全部合同，不能沿先前静默忽略的结果。",
+      "tags": [
+        "integration",
+        "design",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T20:10:36.698325+00:00"
+    },
+    {
+      "id": "general-creation-integration-external-ref-change-20261021",
+      "timestamp": "2026-10-21T20:10:36.698325+00:00",
+      "error_message": "共享HEAD从b28外部恢复为308且MERGE_HEAD仍在，features脚本被恢复；来源未确证。",
+      "file": "docs/design/2026-10-21-通用创作平台/; scripts/feature-progress.mjs; docs/handoffs/R-1021-13-general-creation.md",
+      "root_cause": "并行工作树/设计层之间的假设与实际状态未完全闭合，按本轮交接逐项核对。",
+      "fix": "保全70份审核完稿及散列，独立管理树从b28普通合入308，原树/两份stash不动，最终验证实际提交。",
+      "tags": [
+        "integration",
+        "design",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T20:10:36.698325+00:00"
+    },
+    {
       "id": "general-creation-spec-cross-document-fences-r11-20261021",
       "timestamp": "2026-10-21T17:26:09.303Z",
       "error_message": "交叉复核发现递杯夹具镜长/手别/时间映射冲突、首次confirm来源fence遗漏、采用与替换混同、硬绑定文字入口不清。",
@@ -38,14 +112,14 @@
       "error_message": "features build/check fail ENOENT evidence/canvas-agent-wave2-20261020/http-worker-validation.json",
       "file": "scripts/feature-progress.mjs; docs/design/feature-details-production.json",
       "root_cause": "既有操作目录引用本机未随Git保存的验收证据；本轮设计未产生或恢复该历史证据。",
-      "fix": "未修复；保持失败并写交接，须恢复真实证据或实际复验后再重建，不造占位结果。",
+      "fix": "按合入的R11家里数据规则，仅将运行资料目录链接单列为原件另核，不要求副本在本机；正式来源锚点与代码/设计链接保持硬检查。原证据未恢复/未验，不造占位。引用策略和原数据留家测试重验。",
       "tags": [
         "documentation",
         "evidence",
         "environment"
       ],
-      "occurrences": 4,
-      "last_seen": "2026-10-21T17:26:09.303Z"
+      "occurrences": 5,
+      "last_seen": "2026-10-21T20:10:36.698325+00:00"
     },
     {
       "id": "feature-progress-cross-document-relative-anchor-20261021",
@@ -54,7 +128,12 @@
       "file": "docs/design/feature-details-foundation.json",
       "root_cause": "The link checker scans raw catalog JSON and resolves embedded Markdown links relative to the catalog path. A source anchor copied from another directory retained that document's relative link and therefore resolved against the wrong base.",
       "fix": "Use the precise, unique plain-text source paragraph about global versus per-task handoffs; preserve its CONTRIBUTING path and line. Keep the original guide link unchanged and regenerate/check the projection.",
-      "tags": ["feature-progress", "documentation", "source-anchor", "relative-link"],
+      "tags": [
+        "feature-progress",
+        "documentation",
+        "source-anchor",
+        "relative-link"
+      ],
       "occurrences": 1,
       "last_seen": "2026-10-21T08:23:39Z"
     },
@@ -65,7 +144,11 @@
       "file": ".local/continuity-chain-20261020/qa-review20-v1-offline.py",
       "root_cause": "Shell Python is a different environment from bundled workspace Python. FFmpeg filter grammar still interprets commas even when subprocess arguments bypass shell quoting.",
       "fix": "Use bundled Python with actual numpy/PIL, implement normalized correlation with numpy FFT without installing scipy, and quote the complete select expression for FFmpeg. Preserve the original failed QA directory; successful new independent-offline-qa-v2 contains exact500PTS/25frames, original SHA checks and waveform evidence. No production code, model, service, domain or original media mutation.",
-      "tags": ["private-qa", "ffmpeg", "python-environment"],
+      "tags": [
+        "private-qa",
+        "ffmpeg",
+        "python-environment"
+      ],
       "occurrences": 1,
       "last_seen": "2026-10-20T16:58:00Z"
     },
@@ -8212,7 +8295,12 @@
       "file": "web/components/canvas/workspace-assistant.tsx; web/components/canvas/composer-picks.tsx; web/components/ui/popover.tsx",
       "root_cause": "Radix and custom menus dismiss on a document pointerdown or the following click. Chrome shells called stopPropagation on pointerdown, so the event never reached document. Popover content did the same, which also left Radix's inside-tree flag stuck, so the next outside click was ignored. Popovers defer dismissal to click, and canvas pointerdown preventDefault suppresses that click.",
       "fix": "Stop intercepting pointerdown on chrome and portaled popover content. Keep keydown interception for shortcuts. Canvas pan and node drag ignore buttons, fields, and media instead of stopping the event. Outside listeners for custom menus use the capture phase. If a canvas gesture cancels pointerdown, replay one click so an open popover can still close.",
-      "tags": ["popover", "outside-click", "canvas", "radix"],
+      "tags": [
+        "popover",
+        "outside-click",
+        "canvas",
+        "radix"
+      ],
       "occurrences": 1,
       "last_seen": "2026-10-21T03:37:00Z"
     },
