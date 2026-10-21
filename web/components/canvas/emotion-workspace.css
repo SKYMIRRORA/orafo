@@ -1,0 +1,74 @@
+.emotion-workspace-dialog { inset: 0; margin: auto; display: block; width: min(1160px, calc(100vw - 32px)); max-width: none; height: min(94dvh, 1100px); max-height: 94dvh; overflow: auto; padding: 0; border: 1px solid #363a39; background: #151817; color: #ecf0ed; }
+.emotion-workspace { min-width: 0; padding: 32px 40px 36px; font-family: var(--font-sans), sans-serif; font-size: 16px; font-weight: 400; line-height: 1.75; letter-spacing: 0; }
+.emotion-workspace * { box-sizing: border-box; }
+.emotion-workspace h2,.emotion-workspace h3,.emotion-workspace h4,.emotion-workspace p { margin: 0; font-weight: 400; }
+.emotion-workspace h2 { font-size: 24px; line-height: 1.5; }
+.emotion-workspace h3,.emotion-workspace h4 { font-size: 16px; }
+.emotion-workspace button,.emotion-workspace input,.emotion-workspace textarea,.emotion-workspace select { font: inherit; font-weight: 400; letter-spacing: 0; }
+.emotion-workspace button { min-height: 44px; max-width: 100%; padding: 7px 14px; border: 1px solid #454b47; border-radius: 6px; background: transparent; color: #e3e9e5; cursor: pointer; white-space: normal; overflow-wrap: anywhere; }
+.emotion-workspace button:hover:not(:disabled) { background: #282f2b; border-color: #7a8980; }
+.emotion-workspace button:disabled { opacity: .4; cursor: default; }
+.emotion-workspace button:focus-visible,.emotion-workspace input:focus-visible,.emotion-workspace textarea:focus-visible,.emotion-workspace select:focus-visible { outline: 2px solid #f0f5f1; outline-offset: 3px; }
+.emotion-workspace .emotion-primary { border-color: #b7e5ce; background: #b7e5ce; color: #15241d; }
+.emotion-workspace .emotion-primary:hover:not(:disabled) { background: #d1f2e0; color: #15241d; }
+.emotion-head,.emotion-status,.emotion-row,.emotion-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.emotion-head { align-items: flex-start; }
+.emotion-head p { margin-top: 8px; color: #a5afa9; }
+.emotion-status { margin-top: 24px; padding-bottom: 22px; color: #a5afa9; font-size: 13px; }
+.emotion-status button { font-size: 13px; }
+.emotion-workspace .emotion-section { min-width: 0; margin: 0; padding: 28px 0 36px; border: 0; border-top: 1px solid #343b36; }
+.emotion-workspace .emotion-section legend { float: left; width: 100%; padding: 0 0 20px; font-size: 18px; }
+.emotion-workspace .emotion-section legend + * { clear: both; }
+.emotion-fields { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 18px 24px; }
+.emotion-workspace label { display: flex; min-width: 0; flex-direction: column; gap: 7px; font-size: 13px; color: #b7c0ba; }
+.emotion-workspace textarea,.emotion-workspace select,.emotion-workspace input:not([type=checkbox]) { min-width: 0; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #3f4942; border-radius: 5px; background: #1d231f; color: #edf1ee; font-size: 16px; }
+.emotion-workspace textarea { min-height: 90px; resize: vertical; line-height: 1.75; }
+.emotion-workspace input[type=checkbox] { width: 18px; height: 18px; flex: 0 0 auto; accent-color: #b7e5ce; }
+.emotion-feeling { margin: 24px 0; }
+.emotion-feeling > div { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 10px; }
+.emotion-feeling label,.emotion-workspace .emotion-inline { flex-direction: row; align-items: center; min-height: 40px; font-size: 16px; }
+.emotion-custom { display: flex; align-items: end; gap: 12px; max-width: 560px; margin-bottom: 24px; }
+.emotion-custom label { flex: 1; }
+.emotion-help { margin-bottom: 18px !important; color: #a9b4ad; font-size: 13px; line-height: 1.8; }
+.emotion-writing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 32px; }
+.emotion-source { position: sticky; top: 16px; display: flex; min-width: 0; flex-direction: column; gap: 14px; }
+.emotion-workspace .emotion-original { min-height: 360px; height: min(54dvh, 540px); background: #181e1a; line-height: 1.9; }
+.emotion-beats { min-width: 0; margin: 0; padding: 0; list-style: none; }
+.emotion-beats > li { padding: 0 0 28px; margin: 0 0 28px; border-bottom: 1px solid #343d36; }
+.emotion-beats > li:last-child { margin-bottom: 0; }
+.emotion-beats > li > label,.emotion-beats > li > .emotion-fields { margin-top: 16px; }
+.emotion-row { flex-wrap: wrap; gap: 8px; }
+.emotion-actions { display: flex; min-width: 0; align-items: center; flex-wrap: wrap; gap: 8px; }
+.emotion-actions button { padding: 6px 10px; font-size: 13px; }
+.emotion-workspace blockquote { margin: 12px 0; padding: 10px 14px; border-left: 2px solid #87b79c; color: #cedbd2; white-space: pre-wrap; overflow-wrap: anywhere; }
+.emotion-reveal { margin-top: 28px; padding: 24px 0 0; border-top: 1px solid #343d36; }
+.emotion-reveal > label,.emotion-reveal > .emotion-fields { margin-top: 18px; }
+.emotion-reveal-choices { margin-top: 20px; }
+.emotion-reveal-choices label { margin-top: 6px; }
+.emotion-reveal-choices h4 { margin-bottom: 6px; }
+.emotion-warning,.emotion-error,.emotion-notice { margin: 0 0 24px !important; padding: 16px 18px; border: 1px solid #776d4b; border-radius: 5px; background: #29271e; overflow-wrap: anywhere; }
+.emotion-warning strong { font-weight: 400; color: #ecddaa; }
+.emotion-warning p { margin: 6px 0 12px; }
+.emotion-error { border-color: #8b645c; background: #2d2421; color: #f1c9bd; }
+.emotion-notice { border-color: #476f59; background: #202d25; color: #c4e4cf; }
+.emotion-empty { margin-top: 18px !important; color: #8f9b93; font-size: 13px; }
+.emotion-review { margin-top: 22px; }
+.emotion-review ul { margin: 14px 0 0; padding-left: 22px; }
+.emotion-review li { padding: 12px 0; }
+.emotion-review strong { font-size: 13px; font-weight: 400; color: #d9dbb7; }
+.emotion-review li p { margin: 4px 0 12px; overflow-wrap: anywhere; }
+.emotion-footer { padding-top: 24px; border-top: 1px solid #343d36; align-items: flex-end; }
+.emotion-footer p { max-width: 620px; color: #98a69c; font-size: 13px; }
+@media (max-width: 760px) {
+  .emotion-workspace-dialog { width: calc(100vw - 16px); height: calc(100dvh - 16px); max-height: calc(100dvh - 16px); }
+  .emotion-workspace { padding: 22px 18px 28px; }
+  .emotion-head { flex-wrap: wrap; gap: 14px; }
+  .emotion-head h2 { font-size: 22px; }
+  .emotion-fields,.emotion-writing { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .emotion-source { position: static; }
+  .emotion-workspace .emotion-original { min-height: 240px; height: 38dvh; }
+  .emotion-custom,.emotion-footer { align-items: stretch; flex-direction: column; }
+  .emotion-footer { gap: 16px; }
+  .emotion-status { gap: 8px; }
+  .emotion-feeling > div { gap: 8px 16px; }
+}

@@ -48,6 +48,7 @@ import { WorkspaceActivity } from '@/components/canvas/workspace-activity';
 import { WorkspaceAnchors } from '@/components/canvas/workspace-anchors';
 import { ScriptPreparation } from '@/components/canvas/script-preparation';
 import { NovelWorkspace } from '@/components/canvas/novel-workspace';
+import { EmotionWorkspace } from '@/components/canvas/emotion-workspace';
 import { AuxiliaryCanvas, AuxiliaryInspector } from '@/components/canvas/auxiliary-canvas';
 import { auxiliaryLabels, collectAuxiliaryNodes, type AuxiliaryNode } from '@/lib/orafo/auxiliary-canvas';
 import { WorkspaceTextTasks } from '@/components/canvas/workspace-text-tasks';
@@ -167,6 +168,12 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
  const [mobilePane, setMobilePane] = useState<'chat' | 'assets'>('chat');
  const [preparationOpen, setPreparationOpen] = useState(false);
  const [novelOpen, setNovelOpen] = useState(false);
+ const [emotionOpen, setEmotionOpen] = useState(false);
+ const [emotionOpening, setEmotionOpening] = useState(false);
+ const emotionOpeningRef = useRef(false);
+ const emotionScopeRef = useRef('');
+ emotionScopeRef.current = `${project.id}:${branchId ?? ''}:${project.script.id}`;
+ useEffect(() => { emotionOpeningRef.current = false; setEmotionOpen(false); setEmotionOpening(false); }, [project.id, branchId, project.script.id]);
  const [auxiliaryNodes, setAuxiliaryNodes] = useState<AuxiliaryNode[]>([]);
  const auxiliaryNodesRef = useRef<AuxiliaryNode[]>([]);
  const saveRef = useRef(onSave);
@@ -3072,7 +3079,33 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
   <input className="sr-only" ref={importRef} type="file" accept="application/json,.json" tabIndex={-1} onChange={event => { void importProject(event.target.files?.[0]); event.target.value = ''; }} />
   <Dialog open={preparationOpen} onOpenChange={setPreparationOpen}><DialogContent className="workspace-preparation-dialog canvas-surface" style={{ translate: 'none', transform: 'none' }}><DialogHeader><DialogTitle>剧本制作准备</DialogTitle><DialogDescription>先读当前章节，整理人物、场景和道具。核对后再写入已有分镜，这一步不出图。</DialogDescription></DialogHeader><ScriptPreparation project={draft} branchId={branchId ?? ''} section={draft.script.scriptStudio?.section ?? 'outline'} onBeforeMutation={async () => { await onSave?.(); }} onRefresh={onRefresh} onFocus={id => { setPreparationOpen(false); setScriptOpen(false); focusNode(id); }} onApplyShots={applyPreparedShots} /></DialogContent></Dialog>
   <Dialog open={novelOpen} onOpenChange={open => { setNovelOpen(open); if (!open) setScriptOpen(true); }}><DialogContent className="novel-workspace-dialog canvas-surface" showCloseButton={false} style={{ translate: 'none', transform: 'none' }}><DialogTitle className="sr-only">小说改编工作区</DialogTitle><DialogDescription className="sr-only">核对原著章节、梳理全书资料、设置改编目标、编排并编辑全部分集，逐集交给制作。</DialogDescription>{novelOpen && <NovelWorkspace project={draft} branchId={branchId ?? ''} onBeforeMutation={async () => { await onSave?.(); }} onRefresh={onRefresh} onClose={() => { setNovelOpen(false); setScriptOpen(true); }} />}</DialogContent></Dialog>
+  <Dialog open={emotionOpen} onOpenChange={open => { setEmotionOpen(open); if (!open) setScriptOpen(true); }}><DialogContent className="emotion-workspace-dialog canvas-surface" showCloseButton={false} onEscapeKeyDown={event => event.preventDefault()} onPointerDownOutside={event => event.preventDefault()} style={{ translate: 'none', transform: 'none' }}><DialogTitle className="sr-only">创作意图与关键节拍</DialogTitle><DialogDescription className="sr-only">保存情绪意图，引用原文标记关键节拍，安排信息揭示，并对选中节拍做结构审校。</DialogDescription>{emotionOpen && <EmotionWorkspace project={draft} branchId={branchId ?? ''} onBeforeMutation={async () => { const scope = emotionScopeRef.current; const subjectId = projectRef.current.script.id; if (!onSave || !branchId) return false; const saved = await onSave(); return emotionScopeRef.current === scope && saved.id === projectRef.current.id && saved.script.id === subjectId; }} onRefresh={onRefresh} onClose={() => { setEmotionOpen(false); setScriptOpen(true); }} />}</DialogContent></Dialog>
   <ScriptEditor
+   onEmotion={() => {
+    if (emotionOpeningRef.current || !onSave || !branchId) {
+     if (!onSave || !branchId) toast.info('请先保存当前工程，再打开创作意图');
+     return;
+    }
+    const scope = emotionScopeRef.current;
+    const subjectId = projectRef.current.script.id;
+    emotionOpeningRef.current = true;
+    setEmotionOpening(true);
+    void (async () => {
+     try {
+      await onEnsureCard?.(subjectId);
+      if (emotionScopeRef.current !== scope) return;
+      const saved = await onSave();
+      if (emotionScopeRef.current !== scope || saved.id !== projectRef.current.id || saved.script.id !== subjectId) return;
+      setScriptOpen(false);
+      setEmotionOpen(true);
+     } catch {
+      if (emotionScopeRef.current === scope) toast.error('文稿暂未保存，请保存后再打开创作意图');
+     } finally {
+      if (emotionScopeRef.current === scope) { emotionOpeningRef.current = false; setEmotionOpening(false); }
+     }
+    })();
+   }}
+   emotionOpening={emotionOpening}
    onNovel={() => { void (async () => { try { await onSave?.(); setScriptOpen(false); setNovelOpen(true); } catch { toast.error('剧本暂未保存，请保存后再打开小说改编'); } })(); }}
    onPreparation={() => setPreparationOpen(true)}
    assistantLauncher={<div className="xiaopai-script-launcher">{xiaopai.trigger}</div>}

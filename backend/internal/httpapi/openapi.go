@@ -126,7 +126,31 @@ func CommandPayloadSchemas() map[string]domain.Row {
 	registerClipAudioDetachPayloadSchema(m)
 	registerClipAudioFadesPayloadSchema(m)
 	m[domain.GraphicClipApplyCommandV1] = ref("GraphicClipApplyV1")
+	for kind, schema := range emotionDesignPayloadSchemas() {
+		m[kind] = schema
+	}
 	return m
+}
+func emotionDesignPayloadSchemas() map[string]domain.Row {
+	id := UUIDSchema()
+	text := func(n int) domain.Row { return domain.Row{"type": "string", "maxLength": n} }
+	list := func(item domain.Row, n int) domain.Row {
+		return domain.Row{"type": "array", "items": item, "maxItems": n, "uniqueItems": true}
+	}
+	revision := domain.Row{"type": "integer", "minimum": 1, "maximum": 9007199254740991}
+	hash := domain.Row{"type": "string", "pattern": "^[a-f0-9]{64}$"}
+	kind := domain.Row{"type": "string", "enum": []string{"entity", "script"}}
+	source := obj(domain.Row{"kind": kind, "id": id, "revision": revision, "sha256": hash}, "kind", "id", "revision", "sha256")
+	intent := obj(domain.Row{"audience": text(1000), "context": text(1000), "medium": domain.Row{"type": "string", "enum": []string{"text", "image", "image_sequence", "audio", "video", "mixed"}}, "primary": list(text(500), 2), "secondary": list(text(500), 3), "aftertaste": text(500), "constraints": list(text(500), 20)}, "audience", "context", "medium", "primary", "secondary", "aftertaste", "constraints")
+	anchor := obj(domain.Row{"sourceKind": kind, "sourceId": id, "sourceRevision": revision, "blockId": id, "blockRevision": revision, "blockSHA256": hash, "start": domain.Row{"type": "integer", "minimum": 0, "maximum": 10000000}, "end": domain.Row{"type": "integer", "minimum": 1, "maximum": 10000000}, "quote": text(4000), "sha256": hash}, "sourceKind", "sourceId", "sourceRevision", "start", "end", "quote", "sha256")
+	beat := obj(domain.Row{"id": id, "title": text(120), "anchor": anchor, "event": text(1000), "choice": text(500), "cost": text(500), "feeling": text(200)}, "id", "title", "anchor", "event", "choice", "cost", "feeling")
+	reveal := obj(domain.Row{"id": id, "fact": text(1000), "setupBeatIds": list(id, 16), "revealBeatId": id, "payoffBeatIds": list(id, 16), "audienceBefore": text(1000), "audienceAfter": text(1000)}, "id", "fact", "setupBeatIds", "revealBeatId", "payoffBeatIds", "audienceBefore", "audienceAfter")
+	selected := list(id, domain.EmotionDesignMaxBeats)
+	selected["minItems"] = 1
+	return map[string]domain.Row{
+		domain.EmotionDesignSave:          obj(domain.Row{"entityId": id, "recordId": id, "source": nullable(source), "intent": intent, "beats": list(beat, domain.EmotionDesignMaxBeats), "reveals": list(reveal, domain.EmotionDesignMaxReveals), "rebind": boolSchema()}, "entityId", "recordId", "source", "intent", "beats", "reveals"),
+		domain.EmotionDesignReviewCommand: obj(domain.Row{"entityId": id, "recordId": id, "source": source, "beatIds": selected}, "entityId", "recordId", "source", "beatIds"),
+	}
 }
 func CommandSchema() domain.Row {
 	variants := []domain.Row{}

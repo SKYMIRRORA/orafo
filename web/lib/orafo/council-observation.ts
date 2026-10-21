@@ -51,7 +51,7 @@ export function councilObservationJSON(value: Record<string, unknown>) {
   } catch { return { text: '结构化回执暂时无法展示。', truncated: false }; }
 }
 
-export function validateCouncilObservationConfig(config: CouncilConfig, supported: boolean, limits?: CouncilObservationLimits, previousVersion: 1 | 2 = 1) {
+export function validateCouncilObservationConfig(config: CouncilConfig, supported: boolean, limits?: CouncilObservationLimits, previousVersion: 1 | 2 | 3 = 1) {
   if (config.observationVersion !== 2) return '';
   if (!supported && previousVersion !== 2) return '当前服务未提供版本 2 观测工具，请核对服务能力。';
   const minimum = limits?.minimumModelCalls ?? 23;
