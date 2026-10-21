@@ -37,10 +37,10 @@ func registerRuntimePersonalOpenAPI(paths, schemas domain.Row) {
 		"deliveryState": domain.Row{"type": "string", "enum": []string{"waiting_approval", "rejected", "unknown", "candidate_ready", "failed", "cancelled", "producing"}},
 		"childRun":      ref("RuntimeRunRead"), "artifactRefs": arr(StringSchema()), "createdAt": stamp,
 	}, "targetTitle", "id", "revision", "runId", "kind", "projectId", "branchId", "targetObjectId", "targetRevision", "prompt", "size", "state", "childRunId", "deliveryState", "artifactRefs", "createdAt")
-	schemas["RuntimePersonalTurn"] = obj(domain.Row{"id": id(), "text": StringSchema(), "run": ref("RuntimeRunRead"), "createdAt": stamp, "proposals": arr(ref("RuntimePersonalProposal"))}, "id", "text", "run", "createdAt", "proposals")
-	schemas["RuntimePersonalConversationList"] = obj(domain.Row{"conversations": domain.Row{"type": "array", "maxItems": 100, "items": ref("RuntimePersonalConversation")}}, "conversations")
+	schemas["RuntimePersonalTurn"] = obj(domain.Row{"id": id(), "text": StringSchema(), "run": ref("RuntimeRunRead"), "createdAt": stamp, "historyOrder": domain.Row{"type": "string", "pattern": "^[1-9][0-9]*$", "readOnly": true, "description": "Immutable server-assigned order within this private conversation, encoded as a decimal string to preserve values beyond JavaScript safe integers. Never a global activity counter or client input."}, "proposals": arr(ref("RuntimePersonalProposal"))}, "id", "text", "run", "createdAt", "proposals")
+	schemas["RuntimePersonalConversationList"] = obj(domain.Row{"conversations": domain.Row{"type": "array", "maxItems": 100, "items": ref("RuntimePersonalConversation")}, "nextCursor": id(), "snapshotExpiresAt": stamp, "unavailableCount": domain.Row{"type": "integer", "minimum": 0}}, "conversations", "snapshotExpiresAt")
 	schemas["RuntimePersonalConversationResult"] = obj(domain.Row{"conversation": ref("RuntimePersonalConversation")}, "conversation")
-	schemas["RuntimePersonalConversationDetail"] = obj(domain.Row{"conversation": ref("RuntimePersonalConversation"), "turns": domain.Row{"type": "array", "maxItems": 100, "items": ref("RuntimePersonalTurn")}}, "conversation", "turns")
+	schemas["RuntimePersonalConversationDetail"] = obj(domain.Row{"conversation": ref("RuntimePersonalConversation"), "turns": domain.Row{"type": "array", "maxItems": 100, "items": ref("RuntimePersonalTurn")}, "olderCursor": id(), "snapshotExpiresAt": stamp, "unavailableCount": domain.Row{"type": "integer", "minimum": 0}}, "conversation", "turns", "snapshotExpiresAt")
 	schemas["RuntimePersonalTurnResult"] = obj(domain.Row{"turn": ref("RuntimePersonalTurn")}, "turn")
 	schemas["RuntimePersonalProposalResult"] = obj(domain.Row{"proposal": ref("RuntimePersonalProposal")}, "proposal")
 	schemas["RuntimePersonalError"] = obj(domain.Row{"error": obj(domain.Row{"code": StringSchema(), "message": StringSchema()}, "code", "message")}, "error")
@@ -70,11 +70,26 @@ func registerRuntimePersonalOpenAPI(paths, schemas domain.Row) {
 	}
 	create := operation("Create a private conversation with a stable caller-supplied identity; does not create a Run", "RuntimePersonalConversationResult", "RuntimePersonalCreateConversation", "201", domain.Row{"id": "11111111-1111-4111-8111-111111111111", "title": "创作讨论"})
 	create["responses"].(domain.Row)["200"] = domain.Row{"description": "Same id and title replay the existing private conversation", "content": content("RuntimePersonalConversationResult")}
+	historyRead := func(summary, output string, defaultLimit int, params ...string) domain.Row {
+		op := operation(summary, output, "", "200", nil, params...)
+		parameters, _ := op["parameters"].([]domain.Row)
+		op["parameters"] = append(parameters,
+			domain.Row{"in": "query", "name": "limit", "schema": domain.Row{"type": "integer", "minimum": 1, "maximum": 100, "default": defaultLimit}},
+			domain.Row{"in": "query", "name": "cursor", "schema": id(), "description": "Opaque server bookmark for this actor/workspace/list or conversation; omit to start a fresh frozen identity snapshot."})
+		op["description"] = op["description"].(string) + " A private 15-minute snapshot freezes list identities or an immutable per-conversation turn high-water mark. Each page rechecks current membership and hydrates original current Runs/proposals. Returned pages are not a new model context or execution. List order is updatedAt descending then id ascending; turns use historyOrder within their conversation, with olderCursor for the preceding page. createdAt remains display metadata and may differ from acceptance order. No cursor means a fresh read; expired snapshots fail explicitly without deleting history. Repeated or unknown query parameters are rejected. unavailableCount contains no restricted source identity."
+		op["responses"].(domain.Row)["400"] = domain.Row{"description": "PERSONAL_HISTORY_PAGE_INVALID, PERSONAL_HISTORY_CURSOR_INVALID or PERSONAL_HISTORY_CURSOR_EXPIRED; preserve loaded history and restart reading without a cursor.", "content": content("RuntimePersonalError")}
+		return op
+	}
 	paths["/runtime/personal/conversations"] = domain.Row{
-		"get":  operation("List own latest 100 private conversations ordered by updatedAt then id", "RuntimePersonalConversationList", "", "200", nil),
+		"get":  historyRead("Page all own private conversations in frozen history order", "RuntimePersonalConversationList", 30),
 		"post": create,
 	}
-	paths["/runtime/personal/conversations/{conversationID}"] = domain.Row{"get": operation("Read a private conversation and latest 100 turns in chronological order with actual Runs and image proposal delivery projections", "RuntimePersonalConversationDetail", "", "200", nil, "conversationID")}
+	paths["/runtime/personal/conversations/{conversationID}"] = domain.Row{"get": historyRead("Page original private turns with current Run and image proposal projections", "RuntimePersonalConversationDetail", 50, "conversationID")}
+	for _, pointer := range []struct{ path, parameter string }{{"{turnID}", "turnID"}, {"by-run/{runID}", "runID"}} {
+		op := operation("Read one original private turn outside the loaded history page", "RuntimePersonalTurnResult", "", "200", nil, "conversationID", pointer.parameter)
+		op["description"] = op["description"].(string) + " Resolves only a turn belonging to this exact private conversation. The by-run form accepts its original parent Run or a child Run reserved by that turn's original proposal. This is a read-only recovery lookup: missing or inaccessible data does not prove that a submission was never accepted and must not cause automatic replacement or confirmation. Query parameters are rejected."
+		paths["/runtime/personal/conversations/{conversationID}/turns/"+pointer.path] = domain.Row{"get": op}
+	}
 	message := operation("Admit one durable discussion Run with original message/run IDs; no project is required", "RuntimePersonalTurnResult", "RuntimePersonalMessageRequest", "202", domain.Row{"id": "22222222-2222-4222-8222-222222222222", "runId": "33333333-3333-4333-8333-333333333333", "text": "帮我讨论一下故事方向", "useMemories": true}, "conversationID")
 	message["description"] = message["description"].(string) + " Same id and identical request replays the original Run; changed content is a conflict. A conversation allows one nonterminal Run. Optional project scope must resolve in this workspace; branch/target require projectId. If no branch is supplied the current project branch is frozen. useMemories defaults true. The personal discussion cannot directly generate images: image proposals require separate explicit confirmation."
 	paths["/runtime/personal/conversations/{conversationID}/messages"] = domain.Row{"post": message}

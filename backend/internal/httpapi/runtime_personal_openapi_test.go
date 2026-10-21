@@ -15,6 +15,7 @@ func TestRuntimePersonalOpenAPIWireTypesAndScope(t *testing.T) {
 	for name, value := range map[string]any{
 		"RuntimePersonalConversation": harness.PersonalConversation{}, "RuntimePersonalMessageRequest": harness.PersonalMessageRequest{},
 		"RuntimePersonalTurn": harness.PersonalTurn{}, "RuntimePersonalProposal": harness.PersonalProposal{},
+		"RuntimePersonalConversationList": harness.PersonalConversationPage{}, "RuntimePersonalConversationDetail": harness.PersonalTurnPage{},
 	} {
 		assertSupplementalJSONFields(t, name, schemas[name].(domain.Row), reflect.TypeOf(value))
 	}
@@ -41,6 +42,22 @@ func TestRuntimePersonalOpenAPIWireTypesAndScope(t *testing.T) {
 	if !reflect.DeepEqual(schemas["RuntimePersonalTurn"].(domain.Row)["properties"].(domain.Row)["run"], ref("RuntimeRunRead")) {
 		t.Fatal("personal turns must use the shared public Run projection")
 	}
+	order := schemas["RuntimePersonalTurn"].(domain.Row)["properties"].(domain.Row)["historyOrder"].(domain.Row)
+	if order["type"] != "string" || order["pattern"] != "^[1-9][0-9]*$" || order["readOnly"] != true || props["historyOrder"] != nil {
+		t.Fatal("history order must be an immutable server-only decimal string, never message input")
+	}
+	for path, defaultLimit := range map[string]int{"/runtime/personal/conversations": 30, "/runtime/personal/conversations/{conversationID}": 50} {
+		op := paths[path].(domain.Row)["get"].(domain.Row)
+		query := map[string]domain.Row{}
+		for _, parameter := range op["parameters"].([]domain.Row) {
+			if parameter["in"] == "query" {
+				query[parameter["name"].(string)] = parameter["schema"].(domain.Row)
+			}
+		}
+		if len(query) != 2 || query["limit"]["minimum"] != 1 || query["limit"]["maximum"] != 100 || query["limit"]["default"] != defaultLimit || query["cursor"]["format"] != "uuid" {
+			t.Fatal("history query parameters must match private bounded server-bookmark pagination", path, query)
+		}
+	}
 }
 
 func TestRuntimePersonalOpenAPIReplayStatusExamplesAndCompletePathParameters(t *testing.T) {
@@ -57,7 +74,7 @@ func TestRuntimePersonalOpenAPIReplayStatusExamplesAndCompletePathParameters(t *
 					declared[p["name"].(string)] = p["required"] == true && p["in"] == "path"
 				}
 			}
-			for _, name := range []string{"conversationID", "proposalID"} {
+			for _, name := range []string{"conversationID", "proposalID", "turnID", "runID"} {
 				if strings.Contains(path, "{"+name+"}") && !declared[name] {
 					t.Fatal("path identity missing at operation level", method, path, name)
 				}
@@ -73,7 +90,7 @@ func TestRuntimePersonalOpenAPIReplayStatusExamplesAndCompletePathParameters(t *
 			}
 		}
 	}
-	if operations != 6 {
+	if operations != 8 {
 		t.Fatal("personal router operation count drift", operations)
 	}
 	create := paths["/runtime/personal/conversations"].(domain.Row)["post"].(domain.Row)["responses"].(domain.Row)

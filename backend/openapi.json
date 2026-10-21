@@ -30283,7 +30283,7 @@
       },
       "ClipAudioFades": {
         "additionalProperties": false,
-        "description": "Per audio-track usage linear-amplitude envelope in 1000 ticks/s. Retained current window length is clip.durationTick. offset+duration\u003c=basis; fadeIn+fadeOut\u003c=basis. Zero/zero canonicalizes to null. At 48kHz effective endpoints use samples-1; trim/split retain the basis and increment offset, never restart a slope.",
+        "description": "Per audio-track usage linear-amplitude envelope in 1000 ticks/s. Retained current window length is clip.durationTick. offset+duration<=basis; fadeIn+fadeOut<=basis. Zero/zero canonicalizes to null. At 48kHz effective endpoints use samples-1; trim/split retain the basis and increment offset, never restart a slope.",
         "properties": {
           "basisDurationTick": {
             "maximum": 3600000,
@@ -42177,7 +42177,7 @@
                     "anyOf": [
                       {
                         "additionalProperties": false,
-                        "description": "Per audio-track usage linear-amplitude envelope in 1000 ticks/s. Retained current window length is clip.durationTick. offset+duration\u003c=basis; fadeIn+fadeOut\u003c=basis. Zero/zero canonicalizes to null. At 48kHz effective endpoints use samples-1; trim/split retain the basis and increment offset, never restart a slope.",
+                        "description": "Per audio-track usage linear-amplitude envelope in 1000 ticks/s. Retained current window length is clip.durationTick. offset+duration<=basis; fadeIn+fadeOut<=basis. Zero/zero canonicalizes to null. At 48kHz effective endpoints use samples-1; trim/split retain the basis and increment offset, never restart a slope.",
                         "properties": {
                           "basisDurationTick": {
                             "maximum": 3600000,
@@ -57150,7 +57150,7 @@
                             "anyOf": [
                               {
                                 "additionalProperties": false,
-                                "description": "Per audio-track usage linear-amplitude envelope in 1000 ticks/s. Retained current window length is clip.durationTick. offset+duration\u003c=basis; fadeIn+fadeOut\u003c=basis. Zero/zero canonicalizes to null. At 48kHz effective endpoints use samples-1; trim/split retain the basis and increment offset, never restart a slope.",
+                                "description": "Per audio-track usage linear-amplitude envelope in 1000 ticks/s. Retained current window length is clip.durationTick. offset+duration<=basis; fadeIn+fadeOut<=basis. Zero/zero canonicalizes to null. At 48kHz effective endpoints use samples-1; trim/split retain the basis and increment offset, never restart a slope.",
                                 "properties": {
                                   "basisDurationTick": {
                                     "maximum": 3600000,
@@ -57466,7 +57466,7 @@
                             "anyOf": [
                               {
                                 "additionalProperties": false,
-                                "description": "Per audio-track usage linear-amplitude envelope in 1000 ticks/s. Retained current window length is clip.durationTick. offset+duration\u003c=basis; fadeIn+fadeOut\u003c=basis. Zero/zero canonicalizes to null. At 48kHz effective endpoints use samples-1; trim/split retain the basis and increment offset, never restart a slope.",
+                                "description": "Per audio-track usage linear-amplitude envelope in 1000 ticks/s. Retained current window length is clip.durationTick. offset+duration<=basis; fadeIn+fadeOut<=basis. Zero/zero canonicalizes to null. At 48kHz effective endpoints use samples-1; trim/split retain the basis and increment offset, never restart a slope.",
                                 "properties": {
                                   "basisDurationTick": {
                                     "maximum": 3600000,
@@ -198210,17 +198210,34 @@
           "conversation": {
             "$ref": "#/components/schemas/RuntimePersonalConversation"
           },
+          "olderCursor": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "snapshotExpiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
           "turns": {
             "items": {
               "$ref": "#/components/schemas/RuntimePersonalTurn"
             },
             "maxItems": 100,
             "type": "array"
+          },
+          "unavailableCount": {
+            "minimum": 0,
+            "type": "integer"
           }
         },
         "required": [
           "conversation",
-          "turns"
+          "turns",
+          "snapshotExpiresAt"
         ],
         "type": "object"
       },
@@ -198233,10 +198250,27 @@
             },
             "maxItems": 100,
             "type": "array"
+          },
+          "nextCursor": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "snapshotExpiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "unavailableCount": {
+            "minimum": 0,
+            "type": "integer"
           }
         },
         "required": [
-          "conversations"
+          "conversations",
+          "snapshotExpiresAt"
         ],
         "type": "object"
       },
@@ -198645,6 +198679,12 @@
         "properties": {
           "createdAt": {
             "format": "date-time",
+            "type": "string"
+          },
+          "historyOrder": {
+            "description": "Immutable server-assigned order within this private conversation, encoded as a decimal string to preserve values beyond JavaScript safe integers. Never a global activity counter or client input.",
+            "pattern": "^[1-9][0-9]*$",
+            "readOnly": true,
             "type": "string"
           },
           "id": {
@@ -247807,7 +247847,7 @@
       },
       "RuntimeWorkflowPromptInput": {
         "additionalProperties": false,
-        "description": "Author data. The server clears trusted/protected authority and rewrites binding sources; draft save requires a nonblank title and only user/assistant section roles. Preview defaults empty modality to text and empty capabilityId to \u003cmodality\u003e.generate, returning unsupported/invalid authoring as diagnostics. No preview invokes a model.",
+        "description": "Author data. The server clears trusted/protected authority and rewrites binding sources; draft save requires a nonblank title and only user/assistant section roles. Preview defaults empty modality to text and empty capabilityId to <modality>.generate, returning unsupported/invalid authoring as diagnostics. No preview invokes a model.",
         "properties": {
           "bindings": {
             "anyOf": [
@@ -248336,7 +248376,7 @@
       },
       "RuntimeWorkflowPromptValueSchema": {
         "additionalProperties": false,
-        "description": "Recursive bounded compiler data. Supported type names are text, enum, number-with-unit, boolean, list, structured-data, object-ref, asset-ref and time-range; region-ref produces an unsupported diagnostic. Compilation enforces depth \u003c=8, list limits \u003c=100, and typed source revisions. Invalid author data is returned as diagnostics rather than fabricated model success.",
+        "description": "Recursive bounded compiler data. Supported type names are text, enum, number-with-unit, boolean, list, structured-data, object-ref, asset-ref and time-range; region-ref produces an unsupported diagnostic. Compilation enforces depth <=8, list limits <=100, and typed source revisions. Invalid author data is returned as diagnostics rather than fabricated model success.",
         "properties": {
           "additionalFields": {
             "type": "boolean"
@@ -346211,7 +346251,32 @@
     },
     "/runtime/personal/conversations": {
       "get": {
-        "description": "Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts.",
+        "description": "Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts. A private 15-minute snapshot freezes list identities or an immutable per-conversation turn high-water mark. Each page rechecks current membership and hydrates original current Runs/proposals. Returned pages are not a new model context or execution. List order is updatedAt descending then id ascending; turns use historyOrder within their conversation, with olderCursor for the preceding page. createdAt remains display metadata and may differ from acceptance order. No cursor means a fresh read; expired snapshots fail explicitly without deleting history. Repeated or unknown query parameters are rejected. unavailableCount contains no restricted source identity.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 30,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Opaque server bookmark for this actor/workspace/list or conversation; omit to start a fresh frozen identity snapshot.",
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -346231,7 +346296,7 @@
                 }
               }
             },
-            "description": "PERSONAL_INPUT_INVALID/PERSONAL_SCOPE_INVALID or runtime validation failure"
+            "description": "PERSONAL_HISTORY_PAGE_INVALID, PERSONAL_HISTORY_CURSOR_INVALID or PERSONAL_HISTORY_CURSOR_EXPIRED; preserve loaded history and restart reading without a cursor."
           },
           "401": {
             "content": {
@@ -346288,7 +346353,7 @@
             "description": "IDEMPOTENCY_CONFLICT, PERSONAL_CONVERSATION_BUSY, PERSONAL_PROPOSAL_CONFLICT, PERSONAL_TARGET_CONFLICT or CAPABILITY_UNAVAILABLE; re-read original identity, do not resubmit a replacement"
           }
         },
-        "summary": "List own latest 100 private conversations ordered by updatedAt then id"
+        "summary": "Page all own private conversations in frozen history order"
       },
       "post": {
         "description": "Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts.",
@@ -346397,12 +346462,35 @@
     },
     "/runtime/personal/conversations/{conversationID}": {
       "get": {
-        "description": "Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts.",
+        "description": "Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts. A private 15-minute snapshot freezes list identities or an immutable per-conversation turn high-water mark. Each page rechecks current membership and hydrates original current Runs/proposals. Returned pages are not a new model context or execution. List order is updatedAt descending then id ascending; turns use historyOrder within their conversation, with olderCursor for the preceding page. createdAt remains display metadata and may differ from acceptance order. No cursor means a fresh read; expired snapshots fail explicitly without deleting history. Repeated or unknown query parameters are rejected. unavailableCount contains no restricted source identity.",
         "parameters": [
           {
             "in": "path",
             "name": "conversationID",
             "required": true,
+            "schema": {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Opaque server bookmark for this actor/workspace/list or conversation; omit to start a fresh frozen identity snapshot.",
+            "in": "query",
+            "name": "cursor",
             "schema": {
               "format": "uuid",
               "not": {
@@ -346432,7 +346520,7 @@
                 }
               }
             },
-            "description": "PERSONAL_INPUT_INVALID/PERSONAL_SCOPE_INVALID or runtime validation failure"
+            "description": "PERSONAL_HISTORY_PAGE_INVALID, PERSONAL_HISTORY_CURSOR_INVALID or PERSONAL_HISTORY_CURSOR_EXPIRED; preserve loaded history and restart reading without a cursor."
           },
           "401": {
             "content": {
@@ -346489,7 +346577,7 @@
             "description": "IDEMPOTENCY_CONFLICT, PERSONAL_CONVERSATION_BUSY, PERSONAL_PROPOSAL_CONFLICT, PERSONAL_TARGET_CONFLICT or CAPABILITY_UNAVAILABLE; re-read original identity, do not resubmit a replacement"
           }
         },
-        "summary": "Read a private conversation and latest 100 turns in chronological order with actual Runs and image proposal delivery projections"
+        "summary": "Page original private turns with current Run and image proposal projections"
       },
       "parameters": []
     },
@@ -354106,6 +354194,226 @@
           }
         },
         "summary": "Switch a browser session to another active membership"
+      }
+    },
+    "/runtime/personal/conversations/{conversationID}/turns/{turnID}": {
+      "get": {
+        "description": "Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts. Resolves only a turn belonging to this exact private conversation. The by-run form accepts its original parent Run or a child Run reserved by that turn's original proposal. This is a read-only recovery lookup: missing or inaccessible data does not prove that a submission was never accepted and must not cause automatic replacement or confirmation. Query parameters are rejected.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversationID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "turnID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimePersonalTurnResult"
+                }
+              }
+            },
+            "description": "Owner-private current projection"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimePersonalError"
+                }
+              }
+            },
+            "description": "PERSONAL_INPUT_INVALID/PERSONAL_SCOPE_INVALID or runtime validation failure"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimePersonalError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Authentication required; outer API errors may include requestId"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimePersonalError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "AUTH_REVOKED or cookie CSRF rejected; outer API errors may include requestId"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimePersonalError"
+                }
+              }
+            },
+            "description": "NOT_FOUND, or resource belongs to another actor/workspace"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimePersonalError"
+                }
+              }
+            },
+            "description": "IDEMPOTENCY_CONFLICT, PERSONAL_CONVERSATION_BUSY, PERSONAL_PROPOSAL_CONFLICT, PERSONAL_TARGET_CONFLICT or CAPABILITY_UNAVAILABLE; re-read original identity, do not resubmit a replacement"
+          }
+        },
+        "summary": "Read one original private turn outside the loaded history page"
+      }
+    },
+    "/runtime/personal/conversations/{conversationID}/turns/by-run/{runID}": {
+      "get": {
+        "description": "Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts. Resolves only a turn belonging to this exact private conversation. The by-run form accepts its original parent Run or a child Run reserved by that turn's original proposal. This is a read-only recovery lookup: missing or inaccessible data does not prove that a submission was never accepted and must not cause automatic replacement or confirmation. Query parameters are rejected.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversationID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "runID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimePersonalTurnResult"
+                }
+              }
+            },
+            "description": "Owner-private current projection"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimePersonalError"
+                }
+              }
+            },
+            "description": "PERSONAL_INPUT_INVALID/PERSONAL_SCOPE_INVALID or runtime validation failure"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimePersonalError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Authentication required; outer API errors may include requestId"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimePersonalError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "AUTH_REVOKED or cookie CSRF rejected; outer API errors may include requestId"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimePersonalError"
+                }
+              }
+            },
+            "description": "NOT_FOUND, or resource belongs to another actor/workspace"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimePersonalError"
+                }
+              }
+            },
+            "description": "IDEMPOTENCY_CONFLICT, PERSONAL_CONVERSATION_BUSY, PERSONAL_PROPOSAL_CONFLICT, PERSONAL_TARGET_CONFLICT or CAPABILITY_UNAVAILABLE; re-read original identity, do not resubmit a replacement"
+          }
+        },
+        "summary": "Read one original private turn outside the loaded history page"
       }
     }
   },

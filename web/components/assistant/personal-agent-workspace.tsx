@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUp, Brain, Check, ChevronLeft, Expand, ExternalLink, FileCheck2, History, LoaderCircle, MessageSquare, Pause, Play, Plus, RefreshCw, Square, Workflow, X } from 'lucide-react';
 import { personalImageQuote, personalRunActive, personalRunLabels, personalTurnActive, type PersonalImageProposal, type PersonalRun, type PersonalRuntimeScope, type PersonalTurn } from '@/lib/orafo/personal-agent-runtime';
 import { inspectionEventLabel } from '@/lib/orafo/sandbox-inspection';
@@ -171,14 +171,31 @@ export function PersonalAgentWorkspace({ controller, projects, namespace = null,
   const scroll = useRef<HTMLDivElement>(null);
   const viewedConversation = useRef<string | undefined>(undefined);
   const followLatest = useRef(true);
+  const olderReadAnchor = useRef<{ conversationId: string; height: number; top: number; firstTurnId?: string; tab: 'chat' | 'tasks' } | null>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const currentContext = useRef(context); currentContext.current = context;
   const turns = controller.detail?.turns ?? [];
   const active = turns.some(personalTurnActive);
   const unknown = controller.unknownSubmission?.conversationId === controller.currentConversationId;
-  const disabled = preparing || controller.working || controller.loading || active || unknown || controller.pendingRunIds.length > 0;
+  const disabled = preparing || controller.working || controller.loading || controller.accessRevoked || active || unknown || controller.pendingRunIds.length > 0;
+  const reread = () => { void (controller.accessRevoked ? controller.initialize() : controller.refresh()); };
   const currentTitle = controller.detail?.conversation.title || '新的对话';
   const histories = controller.conversations.filter(row => !search.trim() || row.title.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
+  useLayoutEffect(() => {
+    const anchor = olderReadAnchor.current, element = scroll.current;
+    if (!anchor || !element) return;
+    if (anchor.conversationId !== controller.currentConversationId || anchor.tab !== tab) { olderReadAnchor.current = null; return; }
+    if (controller.loadingOlderTurns) return;
+    if (tab === 'chat' && anchor.firstTurnId !== turns[0]?.id) element.scrollTop = anchor.top + element.scrollHeight - anchor.height;
+    olderReadAnchor.current = null;
+  }, [controller.currentConversationId, controller.loadingOlderTurns, turns[0]?.id, turns.length, tab]);
+  const loadOlder = () => {
+    const element = scroll.current;
+    if (!element || !controller.currentConversationId || controller.loadingOlderTurns) return;
+    followLatest.current = false;
+    olderReadAnchor.current = { conversationId: controller.currentConversationId, height: element.scrollHeight, top: element.scrollTop, firstTurnId: turns[0]?.id, tab };
+    void controller.loadOlderTurns();
+  };
   useEffect(() => {
     const element = scroll.current;
     if (!element) return;
@@ -211,12 +228,24 @@ export function PersonalAgentWorkspace({ controller, projects, namespace = null,
   return <section className={`personal-agent-workspace${compact ? ' is-compact' : ''}${historyOpen ? ' is-history-open' : ''}`} aria-label="小拍个人智能体工作区" onKeyDown={event => event.stopPropagation()}>
     <header className="paw-header"><div className="paw-identity"><XiaopaiAvatar size={32} state={active ? 'working' : unknown ? 'attention' : 'idle'} /><div><strong>{name}</strong><small>一起把想法做成作品</small></div></div><div className="paw-header-actions"><button type="button" aria-label={historyOpen ? '关闭对话历史' : '打开对话历史'} aria-expanded={historyOpen} onClick={() => setHistoryOpen(value => !value)}><History size={17} /></button><button type="button" aria-label="新建个人对话" title="新建对话" disabled={controller.working || controller.loading || preparing} onClick={() => void newConversation()}><Plus size={18} /></button>{onSettings && !(compact && onExpand) && <button type="button" aria-label="个人资料与记忆" onClick={onSettings}><Brain size={17} /></button>}{compact && onExpand && <button type="button" aria-label="打开个人智能体工作区" title="打开完整工作区" onClick={onExpand}><Expand size={17} /></button>}{onClose && <button type="button" aria-label="收起个人智能体" onClick={onClose}><X size={17} /></button>}</div></header>
     <div className="paw-body">
-      <aside className="paw-history" aria-label="个人对话历史"><div className="paw-history-title"><strong>对话历史</strong><button type="button" className="paw-history-back" onClick={() => setHistoryOpen(false)}><ChevronLeft size={15} />返回</button></div><input type="search" aria-label="搜索个人对话" placeholder="搜索对话" value={search} onChange={event => setSearch(event.target.value)} /><nav>{controller.unresolvedSubmissions.filter(pending => !controller.conversations.some(row => row.id === pending.conversationId)).map(pending => <button key={pending.conversationId} type="button" disabled={controller.working || preparing} onClick={() => { setHistoryOpen(false); void controller.openConversation(pending.conversationId); }}><span>待核对的原请求</span><small>接收结果尚未核实</small></button>)}{histories.length ? histories.map(row => <button type="button" key={row.id} className={row.id === controller.currentConversationId ? 'is-current' : ''} disabled={controller.working || preparing} onClick={() => { setHistoryOpen(false); setLocalNotice(''); void controller.openConversation(row.id); }}><span>{row.title || '未命名对话'}</span><small>{controller.unresolvedSubmissions.some(pending => pending.conversationId === row.id) ? '有请求待核对' : time(row.updatedAt)}</small></button>) : <p className="paw-subtle">{search ? '没有匹配的对话。' : controller.loading ? '正在读取…' : '你的对话会保存在这里。'}</p>}</nav></aside>
-      <main className="paw-main"><div className="paw-toolbar"><div className="paw-tabs" role="tablist" aria-label="个人智能体视图"><button id={`paw-chat-${compact ? 'compact' : 'full'}`} type="button" role="tab" aria-selected={tab === 'chat'} onClick={() => setTab('chat')}><MessageSquare size={14} />对话</button><button type="button" role="tab" aria-selected={tab === 'tasks'} onClick={() => setTab('tasks')}><Workflow size={14} />任务{active && <i />}</button></div><button type="button" className="paw-refresh" aria-label="检查项目素材" title="检查项目素材" onClick={() => { setTab('tasks'); setInspectionOpen(true); }}><FileCheck2 size={16} /></button><button className="paw-refresh" type="button" aria-label="重新读取原对话与运行" disabled={controller.refreshing || controller.loading} onClick={() => void controller.refresh()}><RefreshCw className={controller.refreshing ? 'paw-spin' : ''} size={14} /></button></div>
+      <aside className="paw-history" aria-label="个人对话历史">
+        <div className="paw-history-title"><strong>对话历史</strong><button type="button" className="paw-history-back" onClick={() => setHistoryOpen(false)}><ChevronLeft size={15} />返回</button></div>
+        <input type="search" aria-label="筛选已载入的对话标题" placeholder="筛选已载入标题" value={search} onChange={event => setSearch(event.target.value)} />
+        <p className="paw-subtle">仅筛选已载入的对话标题</p>
+        {controller.conversationsError && <div role="alert" className="paw-error"><p>{controller.conversationsError}</p><button type="button" disabled={controller.loadingConversations} onClick={() => void controller.refreshConversations()}>重新读取对话列表</button></div>}
+        <nav>
+          {controller.unresolvedSubmissions.filter(pending => !controller.conversations.some(row => row.id === pending.conversationId)).map(pending => <button key={pending.conversationId} type="button" disabled={controller.working || preparing} onClick={() => { setHistoryOpen(false); void controller.openConversation(pending.conversationId); }}><span>待核对的原请求</span><small>接收结果尚未核实</small></button>)}
+          {histories.length ? histories.map(row => <button type="button" key={row.id} className={row.id === controller.currentConversationId ? 'is-current' : ''} disabled={controller.working || preparing} onClick={() => { setHistoryOpen(false); setLocalNotice(''); void controller.openConversation(row.id); }}><span>{row.title || '未命名对话'}</span><small>{controller.unresolvedSubmissions.some(pending => pending.conversationId === row.id) ? '有请求待核对' : time(row.updatedAt)}</small></button>) : <p className="paw-subtle">{search ? '已载入的对话中没有匹配标题。' : controller.loading || controller.loadingConversations ? '正在读取…' : '你的对话会保存在这里。'}</p>}
+          {controller.nextConversationsCursor && !controller.conversationsCursorExpired && <button type="button" disabled={controller.loadingMoreConversations || controller.loadingConversations} onClick={() => void controller.loadMoreConversations()}><span>{controller.loadingMoreConversations ? '正在读取更多对话…' : '加载更多对话'}</span></button>}
+        </nav>
+      </aside>
+      <main className="paw-main"><div className="paw-toolbar"><div className="paw-tabs" role="tablist" aria-label="个人智能体视图"><button id={`paw-chat-${compact ? 'compact' : 'full'}`} type="button" role="tab" aria-selected={tab === 'chat'} onClick={() => setTab('chat')}><MessageSquare size={14} />对话</button><button type="button" role="tab" aria-selected={tab === 'tasks'} onClick={() => setTab('tasks')}><Workflow size={14} />任务{active && <i />}</button></div><button type="button" className="paw-refresh" aria-label="检查项目素材" title="检查项目素材" onClick={() => { setTab('tasks'); setInspectionOpen(true); }}><FileCheck2 size={16} /></button><button className="paw-refresh" type="button" aria-label="重新读取原对话与运行" disabled={controller.refreshing || controller.loading} onClick={reread}><RefreshCw className={controller.refreshing ? 'paw-spin' : ''} size={14} /></button></div>
         <div ref={scroll} className="paw-thread" role="tabpanel" aria-label={tab === 'chat' ? '个人对话' : '原任务进度'} onScroll={event => { const element = event.currentTarget; followLatest.current = tab === 'tasks' ? element.scrollTop < 200 : element.scrollHeight - element.scrollTop - element.clientHeight < 200; }}>
           {!compact && <h2 className="paw-conversation-title">{currentTitle}</h2>}
+          {controller.olderTurnsError && <div role="alert" className="paw-error"><p>{controller.olderTurnsError}</p><button type="button" disabled={controller.refreshing} onClick={() => void controller.refresh()}>重新读取历史范围</button></div>}
+          {controller.olderTurnsCursor && !controller.turnsCursorExpired && <div className="paw-run-actions"><button type="button" disabled={controller.loadingOlderTurns || controller.loading} onClick={loadOlder}>{controller.loadingOlderTurns ? '正在读取更早记录…' : '查看更早记录'}</button></div>}
           {tab === 'tasks' && <SandboxInspection key={`${namespace}:${chosenScope?.projectId ?? ''}:${chosenScope?.branchId ?? ''}`} namespace={namespace} scope={chosenScope} projectTitle={projects.find(project => project.id === scopeId)?.title} open={inspectionOpen} onToggle={() => setInspectionOpen(value => !value)} beforePrepare={beforeSend} />}
-          {controller.error && <div role="alert" className="paw-error"><p>{controller.error}</p><button type="button" disabled={controller.refreshing} onClick={() => void controller.refresh()}><RefreshCw size={13} />{unknown ? '核对原请求' : '重新读取'}</button></div>}
+          {controller.error && <div role="alert" className="paw-error"><p>{controller.error}</p><button type="button" disabled={controller.refreshing || controller.loading} onClick={reread}><RefreshCw size={13} />{controller.accessRevoked ? '登录后重新读取' : unknown ? '核对原请求' : '重新读取'}</button></div>}
           {unknown && !controller.error && <div role="status" className="paw-error"><p>上一次请求的接收结果还需核对。原编号已保留。</p><button type="button" onClick={() => void controller.refresh()}>核对原请求</button></div>}
           {controller.loading && !turns.length ? <div className="paw-loading" role="status"><LoaderCircle className="paw-spin" size={18} />正在读取对话</div> : turns.length ? (tab === 'tasks' ? [...turns].reverse() : turns).map(row => <Turn key={row.id} turn={row} controller={controller} projects={projects} taskView={tab === 'tasks'} onOpenProject={onOpenProject} />) : <div className="paw-welcome"><XiaopaiAvatar size={56} state="idle" /><h3>从一个想法开始。</h3><p>聊聊创作方向，或选一个项目一起推进。对话与执行进度会保存在这里。</p><div><button type="button" disabled={disabled} onClick={() => { setInput('帮我梳理一个创作想法，先和我讨论。'); field.current?.focus(); }}>一起理清想法</button><button type="button" disabled={disabled} onClick={() => { setInput('先看看当前项目，告诉我下一步可以做什么。'); field.current?.focus(); }}>看看下一步</button></div></div>}
         </div>

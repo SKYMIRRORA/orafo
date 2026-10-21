@@ -16,8 +16,8 @@ export type PersonalImageProposal = {
   deliveryState: 'waiting_approval' | 'producing' | 'candidate_ready' | 'failed' | 'unknown' | 'cancelled' | 'rejected';
   artifactRefs: string[]; createdAt: string;
 };
-export type PersonalTurn = { id: string; text: string; run: PersonalRun; createdAt: string; proposals: PersonalImageProposal[] };
-export type PersonalConversationDetail = { conversation: PersonalConversation; turns: PersonalTurn[] };
+export type PersonalTurn = { id: string; text: string; run: PersonalRun; createdAt: string; historyOrder?: string; proposals: PersonalImageProposal[] };
+export type PersonalConversationDetail = { conversation: PersonalConversation; turns: PersonalTurn[]; olderCursor?: string | null; snapshotExpiresAt?: string };
 export type PersonalRuntimeScope = { projectId: string; branchId?: string; targetObjectId?: string };
 export type PersonalAgentScope = PersonalRuntimeScope;
 export type PersonalRuntimeMessage = { text: string; scope?: PersonalRuntimeScope; useMemories?: boolean };
@@ -31,6 +31,11 @@ export type PersonalRuntimeSnapshot = {
   unknownSubmission: PersonalPendingSubmission | null; events: Record<string, PersonalRunEvent[]>;
   unresolvedSubmissions: PersonalPendingSubmission[];
   pendingRunIds: string[];
+  nextConversationsCursor: string | null; olderTurnsCursor: string | null;
+  loadingConversations: boolean; loadingMoreConversations: boolean; loadingOlderTurns: boolean;
+  conversationsError: string | null; olderTurnsError: string | null;
+  conversationsCursorExpired: boolean; turnsCursorExpired: boolean;
+  accessRevoked: boolean;
 };
 type MemoryStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 type RuntimeOptions = {
@@ -47,6 +52,7 @@ const changedAccount = '账户已切换，请在当前账户重新操作。';
 const staleProjection = '暂时连不上服务，当前显示上次读取的进度。恢复连接后会继续核对原运行。';
 const unknownControl = '原操作回执还需核对。原编号已保留，可重新读取；没有自动重试。';
 const orphanControl = '原操作不在当前历史范围内，编号已保留。请核对原任务记录；没有重新派发。';
+const revokedAccess = '当前登录或访问权限已失效。已保留原请求编号，请重新登录后读取。';
 
 export function personalRunActive(run: PersonalRun) { return ACTIVE.has(run.state) || run.control === 'cancel' && !['succeeded', 'failed', 'cancelled', 'interrupted'].includes(run.state); }
 export function personalTurnActive(turn: PersonalTurn) {
@@ -67,6 +73,9 @@ export const personalRunLabels: Record<string, string> = {
 
 export class PersonalRuntimeError extends Error {
   constructor(message: string) { super(message); this.name = 'PersonalRuntimeError'; }
+}
+class PersonalHistoryOrderError extends PersonalRuntimeError {
+  constructor() { super('请求记录的历史顺序无法核对，请重新读取。'); }
 }
 function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new PersonalRuntimeError('服务返回的对话暂时无法识别，请重新读取。');
@@ -90,6 +99,7 @@ function run(value: unknown): PersonalRun {
 function turn(value: unknown): PersonalTurn {
   const row = object(value); id(row.id);
   if (typeof row.text !== 'string' || typeof row.createdAt !== 'string' || !Array.isArray(row.proposals)) throw new PersonalRuntimeError('请求记录暂时无法识别，请重新读取。');
+  if (row.historyOrder !== undefined && (typeof row.historyOrder !== 'string' || !/^[1-9][0-9]*$/.test(row.historyOrder))) throw new PersonalHistoryOrderError();
   run(row.run);
   for (const proposal of row.proposals) {
     const item = object(proposal); id(item.id);
@@ -101,7 +111,63 @@ function turn(value: unknown): PersonalTurn {
 function detail(value: unknown, expectedId: string): PersonalConversationDetail {
   const row = object(value), head = conversation(row.conversation);
   if (head.id !== expectedId || !Array.isArray(row.turns)) throw new PersonalRuntimeError('返回的对话范围不一致，请重新读取。');
-  return { conversation: head, turns: row.turns.map(turn) };
+  if (row.snapshotExpiresAt !== undefined && typeof row.snapshotExpiresAt !== 'string') throw new PersonalRuntimeError('历史读取范围暂时无法核对，请重新读取。');
+  return { conversation: head, turns: row.turns.map(turn), olderCursor: pageCursor(row.olderCursor), ...(typeof row.snapshotExpiresAt === 'string' ? { snapshotExpiresAt: row.snapshotExpiresAt } : {}) };
+}
+function pageCursor(value: unknown): string | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== 'string' || !value.length || value.length > 4096) throw new PersonalRuntimeError('历史分页位置暂时无法核对，请重新读取。');
+  return value;
+}
+function cursorExpired(error: unknown) {
+  return error instanceof OrafoApiError && ['PERSONAL_HISTORY_CURSOR_EXPIRED', 'PERSONAL_HISTORY_CURSOR_INVALID'].includes(error.code);
+}
+function authorizationLost(error: unknown) {
+  return error instanceof OrafoApiError && (error.status === 401 || error.status === 403 || error.code === 'AUTH_REVOKED');
+}
+function compareTimestamp(left: string, right: string) {
+  const parse = (value: string) => {
+    const parts = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,9}))?(Z|[+-]\d{2}:\d{2})$/.exec(value);
+    if (!parts) return null;
+    const second = Date.parse(`${parts[1]}${parts[3]}`);
+    return Number.isFinite(second) ? { second, nanos: Number((parts[2] ?? '').padEnd(9, '0')) } : null;
+  };
+  const a = parse(left), b = parse(right);
+  return a && b ? a.second - b.second || a.nanos - b.nanos : left.localeCompare(right);
+}
+function runFreshness(previous: PersonalRun, incoming: PersonalRun) {
+  if (typeof previous.revision === 'number' && typeof incoming.revision === 'number' && previous.revision !== incoming.revision) return incoming.revision - previous.revision;
+  return compareTimestamp(incoming.updatedAt, previous.updatedAt);
+}
+function mergeRun(previous: PersonalRun | undefined, incoming: PersonalRun | undefined, preferIncoming: boolean) {
+  if (!previous || !incoming) return incoming ?? previous;
+  if (previous.id !== incoming.id) throw new PersonalRuntimeError('历史中的原运行编号不一致，请重新读取。');
+  const fresh = runFreshness(previous, incoming);
+  return fresh > 0 || fresh === 0 && preferIncoming ? incoming : previous;
+}
+function mergeTurn(previous: PersonalTurn, incoming: PersonalTurn, preferIncoming: boolean): PersonalTurn {
+  if (previous.historyOrder !== undefined && incoming.historyOrder !== undefined && previous.historyOrder !== incoming.historyOrder) throw new PersonalHistoryOrderError();
+  const proposals = new Map(previous.proposals.map(row => [row.id, row]));
+  for (const row of incoming.proposals) {
+    const old = proposals.get(row.id);
+    if (!old) { proposals.set(row.id, row); continue; }
+    if (old.childRunId !== row.childRunId) throw new PersonalRuntimeError('历史中的原候选编号不一致，请重新读取。');
+    const childRun = mergeRun(old.childRun, row.childRun, preferIncoming);
+    const fresh = row.revision - old.revision || (old.childRun && row.childRun ? runFreshness(old.childRun, row.childRun) : 0);
+    const chosen = fresh > 0 || fresh === 0 && preferIncoming ? row : old;
+    const delivery = childRun === row.childRun ? row : old;
+    proposals.set(row.id, { ...chosen, ...(childRun ? { childRun } : {}), ...(chosen.state === 'confirmed' && old.state === 'confirmed' && row.state === 'confirmed' && childRun ? { deliveryState: delivery.deliveryState, artifactRefs: delivery.artifactRefs } : {}) });
+  }
+  const historyOrder = previous.historyOrder ?? incoming.historyOrder;
+  return { ...(preferIncoming ? incoming : previous), ...(historyOrder !== undefined ? { historyOrder } : {}), run: mergeRun(previous.run, incoming.run, preferIncoming)!, proposals: [...proposals.values()] };
+}
+function mergeTurns(previous: PersonalTurn[], incoming: PersonalTurn[], preferIncoming: boolean) {
+  const rows = new Map(previous.map(row => [row.id, row]));
+  for (const row of incoming) rows.set(row.id, rows.has(row.id) ? mergeTurn(rows.get(row.id)!, row, preferIncoming) : row);
+  return [...rows.values()].sort((a, b) => {
+    const order = a.historyOrder !== undefined && b.historyOrder !== undefined ? a.historyOrder.length - b.historyOrder.length || (a.historyOrder < b.historyOrder ? -1 : a.historyOrder > b.historyOrder ? 1 : 0) : 0;
+    return order || compareTimestamp(a.createdAt, b.createdAt) || a.id.localeCompare(b.id);
+  });
 }
 function ambiguous(error: unknown): boolean {
   return !(error instanceof OrafoApiError) || error.status === 0 || error.status >= 500;
@@ -112,6 +178,7 @@ function errorText(error: unknown, fallback: string): string {
     if (error.status === 401) return '登录已过期，请恢复登录后重新读取。';
     if (error.code === 'PERSONAL_CONVERSATION_BUSY') return '这个对话还有一轮正在处理。可先查看进度，或新建对话。';
     if (error.code === 'PERSONAL_QUOTE_CONFLICT') return '原图片报价未核实或已失效。请保留原内容，重新准备提案并审阅模型与积分。';
+    if (cursorExpired(error)) return '这次历史分页已过期或失效。已保留读到的内容，请重新读取。';
     if (error.status === 409) return '内容或审批已经改变，请重新读取后审阅。';
     if (error.status === 403) return '当前账户没有执行这项操作的权限。';
   }
@@ -120,13 +187,20 @@ function errorText(error: unknown, fallback: string): string {
 
 /** The browser stores pointers only. Runs, approvals, outcomes and history belong to the server. */
 export class PersonalAgentRuntimeClient {
-  private snapshot: PersonalRuntimeSnapshot = { conversations: [], currentConversationId: null, detail: null, loading: true, working: false, refreshing: false, error: null, unknownSubmission: null, unresolvedSubmissions: [], pendingRunIds: [], events: {} };
+  private snapshot: PersonalRuntimeSnapshot = { conversations: [], currentConversationId: null, detail: null, loading: true, working: false, refreshing: false, error: null, unknownSubmission: null, unresolvedSubmissions: [], pendingRunIds: [], events: {}, nextConversationsCursor: null, olderTurnsCursor: null, loadingConversations: false, loadingMoreConversations: false, loadingOlderTurns: false, conversationsError: null, olderTurnsError: null, conversationsCursorExpired: false, turnsCursorExpired: false, accessRevoked: false };
   private readonly listeners = new Set<() => void>();
   private readonly key: string;
   private readonly storage: MemoryStorage | null;
   private epoch = 0;
   private view = 0;
   private readVersion = 0;
+  private listVersion = 0;
+  private olderVersion = 0;
+  private loadingVersion = 0;
+  private accessDenied = false;
+  private readonly readListCursors = new Set<string>();
+  private readonly readOlderCursors = new Set<string>();
+  private readonly coveredTurnIds = new Set<string>();
   private disposed = false;
   private mutation = false;
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -162,15 +236,23 @@ export class PersonalAgentRuntimeClient {
     try { this.storage?.setItem(this.key, JSON.stringify({ conversationId: this.snapshot.currentConversationId, pendingSubmissions: [...this.pendingSubmissions.values()], pendingControls: [...this.pendingControls.values()].map(({ reads: _reads, ...pointer }) => pointer) })); } catch { /* No chat or result is cached. */ }
   }
   private current(epoch: number) { if (this.disposed || epoch !== this.epoch) throw new PersonalRuntimeError(changedAccount); }
+  private revokeAccess(error: unknown) {
+    if (!authorizationLost(error)) return false;
+    this.accessDenied = true; this.epoch++; this.view++; this.readVersion++; this.listVersion++; this.olderVersion++; this.loadingVersion++;
+    this.stopTimer(); this.mutation = false; this.readListCursors.clear(); this.readOlderCursors.clear(); this.coveredTurnIds.clear();
+    this.publish({ conversations: [], detail: null, events: {}, nextConversationsCursor: null, olderTurnsCursor: null, loading: false, loadingConversations: false, loadingMoreConversations: false, loadingOlderTurns: false, working: false, refreshing: false, conversationsError: null, olderTurnsError: null, conversationsCursorExpired: false, turnsCursorExpired: false, accessRevoked: true, error: revokedAccess });
+    this.savePointer();
+    return true;
+  }
   private nextId() { return this.options.id?.() ?? crypto.randomUUID(); }
   activate = () => { this.disposed = false; };
-  dispose = () => { this.disposed = true; this.epoch++; this.view++; this.stopTimer(); this.listeners.clear(); };
+  dispose = () => { this.disposed = true; this.epoch++; this.view++; this.listVersion++; this.olderVersion++; this.coveredTurnIds.clear(); this.stopTimer(); this.listeners.clear(); };
   setPolling = (enabled: boolean) => { this.pollEnabled = enabled; if (!enabled) this.stopTimer(); else this.schedule(); };
   private stopTimer() { if (this.timer !== null) { (this.options.unschedule ?? clearTimeout)(this.timer); this.timer = null; } }
   private schedule() {
     this.stopTimer();
     const watchingControl = [...this.pendingControls.values()].some(row => row.conversationId === this.snapshot.currentConversationId && row.reads < 20);
-    if (this.disposed || !this.pollEnabled || this.polling || !this.snapshot.detail?.turns.some(personalTurnActive) && !watchingControl) return;
+    if (this.disposed || this.accessDenied || !this.pollEnabled || this.polling || !this.snapshot.detail?.turns.some(personalTurnActive) && !watchingControl) return;
     this.timer = (this.options.schedule ?? setTimeout)(() => { this.timer = null; void this.poll(); }, this.options.pollMs ?? 1800);
   }
   private async poll() {
@@ -181,63 +263,156 @@ export class PersonalAgentRuntimeClient {
     catch { if (!this.disposed && epoch === this.epoch && !this.snapshot.error) this.publish({ error: staleProjection }); }
     finally { this.polling = false; this.schedule(); }
   }
-  private acceptDetail(next: PersonalConversationDetail) {
+  private acceptDetail(next: PersonalConversationDetail, mode: 'replace' | 'tail' | 'older' | 'receipt' = 'replace', restartHistory = false, pageTurnIds = next.turns.map(row => row.id)) {
+    const previous = this.snapshot.detail?.conversation.id === next.conversation.id ? this.snapshot.detail : null;
+    // Exact pointer receipts can appear far outside the page. They do not prove
+    // that two loaded page ranges connect or that the current cursor covers a gap.
+    const overlap = pageTurnIds.some(turnId => this.coveredTurnIds.has(turnId));
+    const restart = mode === 'replace' || restartHistory || mode === 'tail' && !this.snapshot.turnsCursorExpired && !!this.coveredTurnIds.size && !!pageTurnIds.length && !overlap;
+    if (restart) { this.olderVersion++; this.readOlderCursors.clear(); }
+    const merged = previous && mode !== 'replace' ? { ...next, conversation: previous.conversation.revision > next.conversation.revision ? previous.conversation : next.conversation, turns: mergeTurns(previous.turns, next.turns, mode !== 'older') } : next;
+    if (mode === 'replace') this.coveredTurnIds.clear();
+    if (mode !== 'receipt') pageTurnIds.forEach(turnId => this.coveredTurnIds.add(turnId));
     const pending = this.pendingSubmissions.get(next.conversation.id);
     const resolved = pending?.conversationId === next.conversation.id && (pending.kind === 'conversation' || pending.kind === 'message' && next.turns.some(row => row.id === pending.turnId && row.run.id === pending.runId) || pending.kind === 'proposal' && next.turns.some(row => row.id === pending.turnId && row.proposals.some(proposal => proposal.id === pending.proposalId && proposal.childRunId === pending.runId && proposal.state !== 'pending')));
     if (resolved) this.pendingSubmissions.delete(next.conversation.id);
     const pendingRunIds = this.controlRunIds(next.conversation.id);
     const controlResolved = !pendingRunIds.length && [unknownControl, orphanControl].includes(this.snapshot.error ?? '');
-    this.publish({ detail: next, conversations: this.mergeHead(next.conversation), unknownSubmission: this.pendingSubmissions.get(next.conversation.id) ?? null, unresolvedSubmissions: [...this.pendingSubmissions.values()], pendingRunIds, ...(resolved || controlResolved || this.snapshot.error === staleProjection ? { error: null } : {}) });
+    this.publish({ detail: merged, conversations: this.mergeHead(merged.conversation), unknownSubmission: this.pendingSubmissions.get(next.conversation.id) ?? null, unresolvedSubmissions: [...this.pendingSubmissions.values()], pendingRunIds, ...(restart || mode === 'older' ? { olderTurnsCursor: next.olderCursor ?? null } : {}), ...(restart ? { loadingOlderTurns: false, olderTurnsError: null, turnsCursorExpired: false } : {}), ...(resolved || controlResolved || this.snapshot.error === staleProjection ? { error: null } : {}) });
     this.savePointer();
   }
   private mergeHead(head: PersonalConversation) {
-    return [head, ...this.snapshot.conversations.filter(row => row.id !== head.id)].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    const found = this.snapshot.conversations.some(row => row.id === head.id);
+    return found ? this.snapshot.conversations.map(row => row.id === head.id && row.revision <= head.revision ? head : row) : [head, ...this.snapshot.conversations];
   }
-  initialize = async () => {
-    const epoch = this.epoch;
-    this.publish({ loading: true, error: null });
+  refreshConversations = async () => {
+    if (this.accessDenied || this.disposed) return;
+    const epoch = this.epoch, version = ++this.listVersion;
+    this.publish({ loadingConversations: true, loadingMoreConversations: false, conversationsError: null });
     try {
       const body = object(await this.http.request('GET', ROOT)); this.current(epoch);
+      if (version !== this.listVersion) return;
+      if (!Array.isArray(body.conversations)) throw new PersonalRuntimeError('对话列表暂时无法识别，请重新读取。');
+      const heads = body.conversations.map(conversation), nextCursor = pageCursor(body.nextCursor);
+      this.readListCursors.clear();
+      this.publish({ conversations: heads, nextConversationsCursor: nextCursor, conversationsCursorExpired: false });
+    } catch (error) { if (!this.disposed && epoch === this.epoch && version === this.listVersion && !this.revokeAccess(error)) this.publish({ conversationsError: errorText(error, '对话列表暂时没有读出来，已保留读到的内容。') }); }
+    finally { if (!this.disposed && epoch === this.epoch && version === this.listVersion) this.publish({ loadingConversations: false }); }
+  };
+  loadMoreConversations = async () => {
+    const cursor = this.snapshot.nextConversationsCursor;
+    if (!cursor || this.snapshot.loadingConversations || this.snapshot.loadingMoreConversations || this.snapshot.conversationsCursorExpired || this.disposed) return;
+    const epoch = this.epoch, version = this.listVersion;
+    this.publish({ loadingMoreConversations: true, conversationsError: null });
+    try {
+      const body = object(await this.http.request('GET', `${ROOT}?cursor=${encodeURIComponent(cursor)}`)); this.current(epoch);
+      if (version !== this.listVersion) return;
+      if (!Array.isArray(body.conversations)) throw new PersonalRuntimeError('对话列表暂时无法识别，请重新读取。');
+      const heads = body.conversations.map(conversation), nextCursor = pageCursor(body.nextCursor);
+      if (nextCursor && (nextCursor === cursor || this.readListCursors.has(nextCursor))) throw new PersonalRuntimeError('历史分页没有前进，请重新读取对话列表。');
+      this.readListCursors.add(cursor);
+      const seen = new Set(this.snapshot.conversations.map(row => row.id));
+      this.publish({ conversations: [...this.snapshot.conversations, ...heads.filter(row => { if (seen.has(row.id)) return false; seen.add(row.id); return true; })], nextConversationsCursor: nextCursor });
+    } catch (error) { if (!this.disposed && epoch === this.epoch && version === this.listVersion && !this.revokeAccess(error)) this.publish({ conversationsError: errorText(error, '更早的对话暂时没有读出来，已保留当前列表。'), ...(cursorExpired(error) ? { conversationsCursorExpired: true } : {}) }); }
+    finally { if (!this.disposed && epoch === this.epoch && version === this.listVersion) this.publish({ loadingMoreConversations: false }); }
+  };
+  loadOlderTurns = async () => {
+    const conversationId = this.snapshot.currentConversationId, cursor = this.snapshot.olderTurnsCursor;
+    if (!conversationId || !cursor || this.snapshot.loading || this.snapshot.loadingOlderTurns || this.snapshot.turnsCursorExpired || this.disposed) return;
+    const epoch = this.epoch, view = this.view, version = ++this.olderVersion;
+    this.publish({ loadingOlderTurns: true, olderTurnsError: null });
+    try {
+      const next = detail(await this.http.request('GET', `${ROOT}/${conversationId}?cursor=${encodeURIComponent(cursor)}`), conversationId); this.current(epoch);
+      if (view !== this.view || version !== this.olderVersion) return;
+      const nextCursor = next.olderCursor ?? null;
+      if (nextCursor && (nextCursor === cursor || this.readOlderCursors.has(nextCursor))) throw new PersonalRuntimeError('历史分页没有前进，请重新读取原对话。');
+      this.readOlderCursors.add(cursor);
+      this.acceptDetail(next, 'older');
+    } catch (error) { if (!this.disposed && epoch === this.epoch && view === this.view && version === this.olderVersion && !this.revokeAccess(error)) this.publish({ olderTurnsError: errorText(error, '更早的记录暂时没有读出来，已保留当前对话。'), ...(cursorExpired(error) ? { turnsCursorExpired: true } : {}) }); }
+    finally { if (!this.disposed && epoch === this.epoch && view === this.view && version === this.olderVersion) this.publish({ loadingOlderTurns: false }); }
+  };
+  initialize = async () => {
+    const epoch = this.epoch, listVersion = ++this.listVersion, loadingVersion = ++this.loadingVersion;
+    this.publish({ loading: true, loadingConversations: true, loadingMoreConversations: false, error: null });
+    try {
+      const body = object(await this.http.request('GET', ROOT)); this.current(epoch);
+      if (listVersion !== this.listVersion) return;
       if (!Array.isArray(body.conversations)) throw new PersonalRuntimeError('对话列表暂时无法识别，请重新读取。');
       const heads = body.conversations.map(conversation);
-      this.publish({ conversations: heads });
+      this.readListCursors.clear();
+      const nextCursor = pageCursor(body.nextCursor);
+      this.accessDenied = false;
+      this.publish({ conversations: heads, nextConversationsCursor: nextCursor, conversationsError: null, conversationsCursorExpired: false, accessRevoked: false });
       const saved = this.snapshot.currentConversationId;
-      const selected = saved && (heads.some(row => row.id === saved) || this.pendingSubmissions.has(saved)) ? saved : heads[0]?.id ?? this.pendingSubmissions.keys().next().value ?? null;
+      const selected = saved ?? heads[0]?.id ?? this.pendingSubmissions.keys().next().value ?? null;
       if (selected) await this.openConversation(selected);
       else this.publish({ currentConversationId: null, detail: null });
       this.current(epoch);
-    } catch (error) { if (!this.disposed && epoch === this.epoch) this.publish({ error: errorText(error, '对话暂时没有读出来，请重新读取。') }); }
-    finally { if (!this.disposed && epoch === this.epoch) this.publish({ loading: false }); }
+    } catch (error) { if (!this.disposed && epoch === this.epoch && loadingVersion === this.loadingVersion && listVersion === this.listVersion && !this.revokeAccess(error)) this.publish({ error: errorText(error, '对话暂时没有读出来，请重新读取。') }); }
+    finally { if (!this.disposed && epoch === this.epoch) this.publish({ ...(loadingVersion === this.loadingVersion ? { loading: false } : {}), ...(listVersion === this.listVersion ? { loadingConversations: false } : {}) }); }
   };
   openConversation = async (conversationId: string) => {
+    if (this.accessDenied || this.disposed) return;
     id(conversationId);
-    const epoch = this.epoch, view = ++this.view, readVersion = ++this.readVersion;
+    const epoch = this.epoch, view = ++this.view, readVersion = ++this.readVersion, loadingVersion = ++this.loadingVersion;
+    this.olderVersion++; this.readOlderCursors.clear(); this.coveredTurnIds.clear();
     this.stopTimer();
-    this.publish({ currentConversationId: conversationId, detail: null, loading: true, error: null, events: {}, pendingRunIds: this.controlRunIds(conversationId), unknownSubmission: this.pendingSubmissions.get(conversationId) ?? null }); this.savePointer();
+    this.publish({ currentConversationId: conversationId, detail: null, loading: true, error: null, events: {}, pendingRunIds: this.controlRunIds(conversationId), unknownSubmission: this.pendingSubmissions.get(conversationId) ?? null, olderTurnsCursor: null, loadingOlderTurns: false, olderTurnsError: null, turnsCursorExpired: false }); this.savePointer();
     try {
       this.countControlRead(conversationId);
-      const next = detail(await this.http.request('GET', `${ROOT}/${conversationId}`), conversationId);
+      let next = detail(await this.http.request('GET', `${ROOT}/${conversationId}`), conversationId);
+      this.current(epoch); if (view !== this.view || readVersion !== this.readVersion) return;
+      const pageTurnIds = next.turns.map(row => row.id);
+      next = await this.readPendingTurns(next, epoch, view, readVersion, true);
       this.current(epoch); if (view !== this.view || readVersion !== this.readVersion) return;
       await this.readControlReceipts(next, epoch, view, readVersion, true);
       this.current(epoch); if (view !== this.view || readVersion !== this.readVersion) return;
-      this.acceptDetail(next);
+      this.acceptDetail(next, 'replace', false, pageTurnIds);
     } catch (error) {
-      if (!this.disposed && epoch === this.epoch && view === this.view) this.publish({ error: errorText(error, '这段对话暂时没有读出来，请重新读取。') });
-    } finally { if (!this.disposed && epoch === this.epoch && view === this.view) { this.publish({ loading: false }); this.schedule(); } }
+      if (!this.disposed && epoch === this.epoch && view === this.view && !this.revokeAccess(error)) this.publish({ error: errorText(error, '这段对话暂时没有读出来，请重新读取。') });
+    } finally { if (!this.disposed && epoch === this.epoch && view === this.view && loadingVersion === this.loadingVersion) { this.publish({ loading: false }); this.schedule(); } }
   };
+  private async readPendingTurns(next: PersonalConversationDetail, epoch: number, view: number, readVersion: number, explicit: boolean) {
+    const conversationId = next.conversation.id;
+    const pending = this.pendingSubmissions.get(conversationId);
+    const containsRun = (runId: string) => next.turns.some(row => row.run.id === runId || row.proposals.some(proposal => proposal.childRunId === runId));
+    const requests: { path: string; turnId?: string; runId: string; proposalId?: string }[] = [];
+    if (pending?.kind !== 'conversation' && pending?.turnId && pending.runId && !next.turns.some(row => row.id === pending.turnId)) requests.push({ path: `${ROOT}/${conversationId}/turns/${pending.turnId}`, turnId: pending.turnId, runId: pending.runId, proposalId: pending.proposalId });
+    for (const pointer of this.pendingControls.values()) if (pointer.conversationId === conversationId && (explicit || pointer.reads <= 20) && !containsRun(pointer.runId) && !requests.some(request => request.runId === pointer.runId)) requests.push({ path: `${ROOT}/${conversationId}/turns/by-run/${pointer.runId}`, runId: pointer.runId });
+    for (const request of requests) {
+      if (containsRun(request.runId)) continue;
+      try {
+        const body = object(await this.http.request('GET', request.path)); this.current(epoch);
+        if (view !== this.view || readVersion !== this.readVersion) return next;
+        const original = turn(body.turn);
+        if (request.turnId && original.id !== request.turnId || original.run.id !== request.runId && !original.proposals.some(proposal => proposal.childRunId === request.runId && (!request.proposalId || proposal.id === request.proposalId))) throw new PersonalRuntimeError('原请求与对话的绑定暂时无法核对，请保留原编号。');
+        next = { ...next, turns: mergeTurns(next.turns, [original], true) };
+      } catch (error) {
+        this.current(epoch); if (view !== this.view || readVersion !== this.readVersion) return next;
+        if (authorizationLost(error) || error instanceof PersonalHistoryOrderError) throw error;
+        // Missing or unreadable history is not evidence of non-admission. Keep
+        // the original pointer; only an authorized original receipt resolves it.
+      }
+    }
+    return next;
+  }
   private async readCurrent(showError: boolean) {
+    if (this.accessDenied) return;
     const conversationId = this.snapshot.currentConversationId;
     if (!conversationId) return;
     const epoch = this.epoch, view = this.view, readVersion = ++this.readVersion;
     try {
       this.countControlRead(conversationId);
-      const next = detail(await this.http.request('GET', `${ROOT}/${conversationId}`), conversationId);
+      let next = detail(await this.http.request('GET', `${ROOT}/${conversationId}`), conversationId);
+      this.current(epoch); if (view !== this.view || readVersion !== this.readVersion) return;
+      const pageTurnIds = next.turns.map(row => row.id);
+      next = await this.readPendingTurns(next, epoch, view, readVersion, showError);
       this.current(epoch); if (view !== this.view || readVersion !== this.readVersion) return;
       await this.readControlReceipts(next, epoch, view, readVersion, false);
       this.current(epoch); if (view !== this.view || readVersion !== this.readVersion) return;
-      this.acceptDetail(next);
+      this.acceptDetail(next, 'tail', showError && !!this.snapshot.olderTurnsError, pageTurnIds);
     } catch (error) {
-      if (showError && !this.disposed && epoch === this.epoch && view === this.view) this.publish({ error: errorText(error, '暂时连不上服务，已保留上次读取的状态。') });
+      if (!this.disposed && epoch === this.epoch && view === this.view && !this.revokeAccess(error) && showError) this.publish({ error: errorText(error, '暂时连不上服务，已保留上次读取的状态。') });
       throw error;
     }
   }
@@ -284,7 +459,7 @@ export class PersonalAgentRuntimeClient {
     this.savePointer();
   }
   refresh = async () => {
-    if (this.snapshot.refreshing) return;
+    if (this.snapshot.refreshing || this.accessDenied) return;
     const epoch = this.epoch;
     this.publish({ refreshing: true, error: null });
     try { await this.readCurrent(true); }
@@ -293,11 +468,12 @@ export class PersonalAgentRuntimeClient {
   };
   private beginMutation() {
     if (this.disposed) throw new PersonalRuntimeError(changedAccount);
+    if (this.accessDenied) throw new PersonalRuntimeError(revokedAccess);
     if (this.snapshot.loading) throw new PersonalRuntimeError('对话正在读取，请稍候。');
     if (this.mutation) throw new PersonalRuntimeError('上一项操作还在核对，请稍候。');
     this.mutation = true; this.publish({ working: true, error: null }); return this.epoch;
   }
-  private endMutation(epoch: number) { this.mutation = false; if (!this.disposed && epoch === this.epoch) { this.publish({ working: false }); this.schedule(); } }
+  private endMutation(epoch: number) { if (!this.disposed && epoch === this.epoch) { this.mutation = false; this.publish({ working: false }); this.schedule(); } }
   private setPending(pending: PersonalPendingSubmission | null) {
     if (pending) this.pendingSubmissions.set(pending.conversationId, pending);
     else if (this.snapshot.currentConversationId) this.pendingSubmissions.delete(this.snapshot.currentConversationId);
@@ -305,7 +481,7 @@ export class PersonalAgentRuntimeClient {
   }
   private async createConversation(epoch: number): Promise<string> {
     const conversationId = this.nextId();
-    this.publish({ currentConversationId: conversationId, detail: null, events: {}, pendingRunIds: [], unknownSubmission: null }); this.view++; this.readVersion++;
+    this.publish({ currentConversationId: conversationId, detail: null, events: {}, pendingRunIds: [], unknownSubmission: null, olderTurnsCursor: null, loadingOlderTurns: false, olderTurnsError: null, turnsCursorExpired: false }); this.view++; this.readVersion++; this.olderVersion++; this.readOlderCursors.clear(); this.coveredTurnIds.clear();
     this.setPending({ kind: 'conversation', conversationId });
     try {
       const body = object(await this.http.request('POST', ROOT, { id: conversationId })); this.current(epoch);
@@ -343,7 +519,7 @@ export class PersonalAgentRuntimeClient {
         this.current(epoch); const accepted = turn(body.turn);
         if (accepted.id !== turnId || accepted.run.id !== runId) throw new PersonalRuntimeError('原请求编号无法核对，请查询原对话。');
         this.readVersion++; this.setPending(null);
-        if (this.snapshot.currentConversationId === conversationId && this.snapshot.detail) this.acceptDetail({ ...this.snapshot.detail, turns: [...this.snapshot.detail.turns.filter(row => row.id !== accepted.id), accepted] });
+        if (this.snapshot.currentConversationId === conversationId && this.snapshot.detail) this.acceptDetail({ ...this.snapshot.detail, turns: [...this.snapshot.detail.turns.filter(row => row.id !== accepted.id), accepted] }, 'receipt');
       } catch (error) {
         this.current(epoch);
         if (!ambiguous(error)) this.setPending(null);
@@ -387,6 +563,7 @@ export class PersonalAgentRuntimeClient {
     finally { this.endMutation(epoch); }
   }
   loadEvents = async (runId: string) => {
+    if (this.accessDenied) return;
     const valid = this.snapshot.detail?.turns.some(row => row.run.id === runId || row.proposals.some(proposal => proposal.childRun?.id === runId));
     if (!valid) throw new PersonalRuntimeError('原运行不在当前对话中。');
     const epoch = this.epoch, view = this.view;
@@ -397,6 +574,6 @@ export class PersonalAgentRuntimeClient {
       const bySequence = new Map(previous.map(event => [event.seq, event]));
       for (const value of body.events) { const event = object(value); if (event.runId === runId && Number.isSafeInteger(event.seq) && typeof event.eventType === 'string') bySequence.set(event.seq as number, event as PersonalRunEvent); }
       this.publish({ events: { ...this.snapshot.events, [runId]: [...bySequence.values()].sort((a, b) => a.seq - b.seq) } });
-    } catch (error) { if (!this.disposed && epoch === this.epoch && view === this.view) this.publish({ error: errorText(error, '执行经过暂时没有读出来，请稍后再查。') }); }
+    } catch (error) { if (!this.disposed && epoch === this.epoch && view === this.view && !this.revokeAccess(error)) this.publish({ error: errorText(error, '执行经过暂时没有读出来，请稍后再查。') }); }
   };
 }

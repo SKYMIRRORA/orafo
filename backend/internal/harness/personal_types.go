@@ -25,6 +25,19 @@ type PersonalConversation struct {
 	CreatedAt time.Time `json:"createdAt"`
 	UpdatedAt time.Time `json:"updatedAt"`
 }
+type PersonalConversationPage struct {
+	Conversations     []PersonalConversation `json:"conversations"`
+	NextCursor        string                 `json:"nextCursor,omitempty"`
+	SnapshotExpiresAt time.Time              `json:"snapshotExpiresAt"`
+	UnavailableCount  int                    `json:"unavailableCount,omitempty"`
+}
+type PersonalTurnPage struct {
+	Conversation      PersonalConversation `json:"conversation"`
+	Turns             []PersonalTurn       `json:"turns"`
+	OlderCursor       string               `json:"olderCursor,omitempty"`
+	SnapshotExpiresAt time.Time            `json:"snapshotExpiresAt"`
+	UnavailableCount  int                  `json:"unavailableCount,omitempty"`
+}
 type PersonalMessageRequest struct {
 	ID             string `json:"id"`
 	RunID          string `json:"runId"`
@@ -35,11 +48,12 @@ type PersonalMessageRequest struct {
 	UseMemories    *bool  `json:"useMemories,omitempty"`
 }
 type PersonalTurn struct {
-	ID        string             `json:"id"`
-	Text      string             `json:"text"`
-	Run       Run                `json:"run"`
-	CreatedAt time.Time          `json:"createdAt"`
-	Proposals []PersonalProposal `json:"proposals"`
+	ID           string             `json:"id"`
+	HistoryOrder string             `json:"historyOrder,omitempty"`
+	Text         string             `json:"text"`
+	Run          Run                `json:"run"`
+	CreatedAt    time.Time          `json:"createdAt"`
+	Proposals    []PersonalProposal `json:"proposals"`
 }
 type PersonalProposal struct {
 	TargetTitle    string              `json:"targetTitle"`

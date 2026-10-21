@@ -6238,6 +6238,99 @@
         "anchor": "R-1021-17 套餐页以「选择你的创作套餐」和居中月付/年付切换展示五张独立套餐卡，御风为推荐档；卡内定位为说明性文案，价格、积分及容量取原套餐与生效权限数据，容量未读到时不编权益。1440px 五列、1024px 两列、手机单列。每卡选择仅进入原订单确认，改档或切周期清掉旧确认，明确最后确认才创建订单；有效会员不能换档，非所有者不能购买。每 31 天发放、年付12期覆盖372天、无自动续费及未配置收银台只存待支付保持。旧 R-1018-08 仅视觉安排被改口，权限不变；新视觉待评阅；集成树专项类型、Vite、2项价格单测及1项综合UI约25秒通过，1440 overview与390代理目视已核；完整web类型仍有既存council.tsx:229错误。未真实建单、支付或调用模型，未部署共享服务。"
       },
       "relations": []
+    },
+    {
+      "id": "D-CCH-011",
+      "parentName": "会话存档与接续 R-1021-16",
+      "title": "分页找回个人会话",
+      "progress": "库里有",
+      "intent": "找回最近100条之外的本人会话",
+      "inputs": [
+        "当前身份、limit/随机cursor"
+      ],
+      "outputs": [
+        "冻结顺序列表、nextCursor和到期时间"
+      ],
+      "preconditions": [
+        "原作者/工作室当前可读"
+      ],
+      "acceptance": [
+        "跨页改名/新回复不漏重，越权游标拒绝，仅读不增Run"
+      ],
+      "boundary": "首批个人分页在独立开发分支；共享部署/真实浏览器未验，节点日志/全文搜索/跨设备/分支/删除未接，不扩原模型/费用/采用门禁。",
+      "basis": "本批源码接原HTTP/client/工作区；专项验证与失败边界见R16本批交接，不以代码或夹具当普通主台验收。",
+      "source": {
+        "path": "docs/design/2026-10-21-conversation-cache/implementation-wave1.md",
+        "line": 17,
+        "anchor": "| 分页找回个人会话 | 当前工作室/原作者身份，可选limit和私有cursor | 列表按固定身份顺序翻页，超过100会话仍可查；另一个会话改名/回复不使旧快照漏重 | 新增在本分支，非跨入口全文搜索，快照过期明确重新读取 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-CCH-012",
+          "type": "sequence",
+          "reason": "先找到原个人对话再查看更早记录，用户操作顺序而非模型执行。"
+        }
+      ]
+    },
+    {
+      "id": "D-CCH-012",
+      "parentName": "会话存档与接续 R-1021-16",
+      "title": "读取更早个人记录",
+      "progress": "库里有",
+      "intent": "回看长对话并保留已读旧页",
+      "inputs": [
+        "原conversationId、olderCursor"
+      ],
+      "outputs": [
+        "完整旧轮及当前原Run/提案投影"
+      ],
+      "preconditions": [
+        "原会话当前可读、游标同范围有效"
+      ],
+      "acceptance": [
+        "旧页与尾页刷新无漏重/状态降级；明确撤权拒迟到；单连接可回读"
+      ],
+      "boundary": "首批个人分页在独立开发分支；共享部署/真实浏览器未验，节点日志/全文搜索/跨设备/分支/删除未接，不扩原模型/费用/采用门禁。",
+      "basis": "本批源码接原HTTP/client/工作区；专项验证与失败边界见R16本批交接，不以代码或夹具当普通主台验收。",
+      "source": {
+        "path": "docs/design/2026-10-21-conversation-cache/implementation-wave1.md",
+        "line": 18,
+        "anchor": "| 读取更早个人记录 | 原conversationId及olderCursor | 超过100轮可继续读；刷新、重复页和乱序返回按稳定身份合并，旧页不覆盖较新Run/提案状态 | UI代码与专项核对不当真实浏览器滚动验收；节点会话日志未接 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-CCH-013",
+          "type": "sequence",
+          "reason": "原待核身份不在当前页时仍可精确只读回查，不能凭窗口缺失猜未受理。"
+        }
+      ]
+    },
+    {
+      "id": "D-CCH-013",
+      "parentName": "会话存档与接续 R-1021-16",
+      "title": "核对窗口外原请求",
+      "progress": "库里有",
+      "intent": "原请求不在首50轮仍能按原身份继续核对",
+      "inputs": [
+        "原turnId或parent/原提案childRunId"
+      ],
+      "outputs": [
+        "同一原turn及真实控制/审批回执"
+      ],
+      "preconditions": [
+        "当前作者/会话和原关联都匹配"
+      ],
+      "acceptance": [
+        "跨用户/会话拒绝，404保未决，不自动POST/确认/换号"
+      ],
+      "boundary": "首批个人分页在独立开发分支；共享部署/真实浏览器未验，节点日志/全文搜索/跨设备/分支/删除未接，不扩原模型/费用/采用门禁。",
+      "basis": "本批源码接原HTTP/client/工作区；专项验证与失败边界见R16本批交接，不以代码或夹具当普通主台验收。",
+      "source": {
+        "path": "docs/design/2026-10-21-conversation-cache/implementation-wave1.md",
+        "line": 19,
+        "anchor": "| 核对窗口外原请求 | 原turnId或原parent/提案childRunId，当前作者/会话权限 | 精确GET同一原turn、原审批/控制回执；404/失配仍保未决指针，不据此重派 | 只读恢复，不增加新生成/批准，原Run仍是执行权威 |"
+      },
+      "relations": []
     }
   ]
 }
