@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-21T06:28:16.479Z",
+  "generatedAt": "2026-10-21T07:00:35.604Z",
   "version": "0.4.0",
   "sources": [
     {
@@ -140,7 +140,7 @@
     {
       "path": "docs/design/2026-10-21-drama-production-wave1.md",
       "label": "操作细项引用依据",
-      "sha256": "65e83c185e771a49b721c21a1dc44f6a493504d76660eacc4db71d0d26931aaa"
+      "sha256": "47c4dceedfc5a50861c97ec5e5959cf2732f1ad2708bb3b56ed289411cddf7ab"
     },
     {
       "path": "docs/design/2026-10-21-drama-agent-spec/00-开发总则.md",

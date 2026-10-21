@@ -8210,6 +8210,25 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-21T06:12:00Z"
+    },
+    {
+      "id": "drama-agents-production-wave1-20261021",
+      "timestamp": "2026-10-21T07:00:32.555204+00:00",
+      "error_message": "First-batch integration needed repeated refinement: nested PrepareAttempt Production lock deadlock; reviewer evidence and rework subject could be confused with another frozen source; original Brief and ScriptDocument-only edits crossed control boundaries. Isolated Git archive used autocrlf and broke fixed manifest hashes.",
+      "file": "backend/internal/harness/drama_agents_{admission,production,runtime,tools,handoffs,rework,store_test,production_test}.go; repository.go; production_inputs.go",
+      "root_cause": "Domain binding checks opened a second transaction while the attempt already held the parent lock. Resource possession was initially treated as proof of the selected reviewed subject. Live generic Brief, source revision and manifest purpose needed explicit profile boundaries. Windows archive converted pinned embedded bytes.",
+      "fix": "Reuse the same tx; pin tool evidence/anchors and finding source report reviewedRefId to the exact candidate, including artifact/generation/digest; freeze rework diagnostic inputs; enforce full-source checks at admission, dispatch, attempt, finish and input apply; pin manifest purpose, reject self-candidate dependencies, bound explicit parent deadline allocation. Add real PG rejection/replay/concurrency/control tests and 8-step local HTTP second-generation patch delivery. Rebuild isolated archives with per-command core.autocrlf=false; existing Skills retain registered package bytes whose pinned manifest hashes match the checkout, without editing manifests or constants. Preserve the preexisting cross-platform newline limitation. Split Windows long archive args, use rg directory globs and UTF-8 stdout; test scaffolding corrections do not claim product fixes.",
+      "tags": [
+        "production",
+        "drama-agents",
+        "transactions",
+        "evidence",
+        "rework",
+        "repeated-edits",
+        "windows-test-fixture"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T07:00:32.555204+00:00"
     }
   ]
 }

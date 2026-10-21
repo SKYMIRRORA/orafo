@@ -8,7 +8,7 @@
 
 这批只做文字候选和审阅报告，复用原 Production 计划、task、generation、Run、artifact、workflow 与 outbox。没有媒体生成或观察额度，没有正式正文保存、采用、公开发布、供应商取消或 unknown 换身份重派权限。普通 UI、共享服务部署和真实付费内容质量不包含在本批接线结果里。
 
-本稿写入时源码与验证仍在收口；接口挂载、隔离数据库和完整 Runtime 回环的最终结果由主代理补入文末。没有完成的项目不写成通过；库中接口也不升成普通入口“能走”。
+本批源码、迁移、专用 HTTP 与隔离验收已经完成，当前为“库里有”。已跑通编剧候选、独立审校、角色交接、问题返工及第二代补丁交付；没有开放普通 UI 或更新共享主服务。完整验收及保留边界见文末。
 
 ## 共享协议与注册
 
@@ -86,6 +86,14 @@ DramaTaskBinding 保存不可变 manifest 与真实资源数据，不建立第�
 
 请求 DTO 以已接线 Go 类型为准。准备返工后，仍通过原 prepare/admission 流程携带 replaceTaskId、reworkReceiptId 和当前版本生成新的受批代次；没有另一个能绕过准入的“重做”工具。
 
-已完成的纯合同检查包括目录/来源一致性、首批角色和具体工具白名单、严格 JSON 与 Schema、固定摘要、来源锚点和分页反例；它们不替代数据库、HTTP、worker、收费结算或创意质量验收。Runtime/数据库测试需要在本轮隔离环境以真实表和本地 provider 协议回环执行，再由主代理记录命令、通过范围和未测边界。
+已完成目录/来源一致性、角色和工具白名单、严格 JSON/Schema、固定摘要、分页与证据反例检查。数据库和 Runtime 验收使用真实 PostgreSQL 表、原 Production 活动、实际 Runtime attempt/工具回执，以及本地 HTTP provider 协议回环；没有调用收费供应商，也没有宣称共享 worker/Temporal 集群已经部署。
 
-最终验收记录待主代理补入。当前未宣称普通 UI 已接、共享主服务已部署、真实商业模型质量通过，或十四岗全制作链完成。
+最终验收在独立源码快照完成。`go test ./internal/harness -run '^TestDrama|^TestProduction' -count=1 -timeout=180s -v` 共 **29 项顶层测试通过、零失败、零跳过**，包含本批真实数据库检查及相邻 Production 回归。各数据库夹具新建并清理自己的 schema，未改共享业务记录。`go test ./internal/drama ./internal/workflows ./skills -count=1` 和 `go build ./cmd/...` 通过。完整包 `go vet` 仍有六处本批未修改的既有警告，未报成全包静态检查通过；本批纯协议包 vet 通过。既有 Skill 包按当前固定清单取原始注册字节，未修改清单或校验哈希；其 Git 原始行尾与当前注册字节的历史差异另记，不当跨平台包发布通过。
+
+完整正向链实际执行了准备与明确准入、ProductionReconcile、固定原稿读取、draft.propose、RoleResult、ProductionFinish、候选交接 offer/validate/accept_for_context、审校实读原稿与候选、问题落库、返工准备与独立准入，再由同一编剧任务的 generation 2 实读原稿、patch.propose、交出补丁并完成 ProductionFinish。合计 **8 次本地 HTTP 模型回环、8 条真实 attempt**。三个修订请求逐一核对原问题和返工计划的固定诊断数据。旧候选、原问题和无关任务逐项保持；正式正文、采用记录与媒体 Sink 没有新增写入。这证明执行协议可用，不能证明真实商业模型的创作质量。
+
+负向与恢复检查覆盖同命令及步骤重放、并发准入只产生原 child/outbox、响应丢失后的原身份回读、错参拒绝、其他成员 404/列表隔离、重复字段和尾随 JSON、伪造分页 cursor、未读全必需正文、原稿回执冒充候选、用原稿锚点评判候选、用途偷换、旧 generation、源文稿或独立 ScriptDocument 换版、accept 排队后到 apply 前换版、当前 Brief 干扰专用快照、协调期限追加超上限、自身旧候选造成自依赖，以及“上下文含候选但实际审阅原稿”的错误返工归属。最后一类须由 finding 对应的原审阅产物及实际 reviewedRefId 证明目标，不能只看资料是否在上下文中。
+
+返工只针对原固定基稿建立局部补丁。本批尚未实现把任意 patch 候选物化成下一份待审正文；传自身旧候选建立返工依赖、不可物化的候选审校均明确拒绝。作者提交 resolvedFindingIds 也不能关闭问题。后续要补补丁回套、独立复验关闭、普通 UI 和共享部署；后续十二岗及音视频工具继续 unavailable。真实付费模型、专业成片质量和十四岗整链未验，用户采用仍走原流程。
+
+台账、模块、对象闸门、README/CLAUDE/AGENTS 和 D-DRTEAM-030–034 已同步，生成脑图及细项检查通过；本轮没有用专项测试把普通按钮升档。原始日志保存在本机 `.local/drama-production-wave1-20261021/`，不进入提交。
