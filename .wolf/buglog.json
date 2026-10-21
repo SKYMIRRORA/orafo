@@ -8465,6 +8465,81 @@
       ],
       "occurrences": 2,
       "last_seen": "2026-10-21T21:07:09.277458+00:00"
+    },
+    {
+      "id": "drama-http-openapi-eight-missing-20261021",
+      "timestamp": "2026-10-21T22:05:41.876630+00:00",
+      "error_message": "实际router660而OpenAPI652，八条drama-agents路由缺发现合同。",
+      "file": "backend/internal/httpapi/drama_production_openapi.go; backend/internal/httpapi/openapi.go",
+      "root_cause": "第一批专用处理器接线后未同步OpenAPI/离线目录。",
+      "fix": "新增精确注册/测试，主函数接线，再生四类投影；独立660/660、12Go/79子例和29CLI通过。",
+      "tags": [
+        "integration",
+        "contracts",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:05:41.876630+00:00"
+    },
+    {
+      "id": "drama-openapi-null-and-offer-contract-20261021",
+      "timestamp": "2026-10-21T22:05:41.876630+00:00",
+      "error_message": "审阅发现body默认null被误拒、后续handoff未强制原offerId、无参数操作序列化null。",
+      "file": "backend/internal/httpapi/drama_production_openapi.go; backend/internal/httpapi/drama_production_openapi_test.go",
+      "root_cause": "初稿按表面字段类型建模，未完整区分body零值/query/动作条件与OpenAPI数组类型。",
+      "fix": "按实际Decode/guard加条件和反例；两文件完善超过两轮，冻结源后8组/79子例及根全局复验通过。",
+      "tags": [
+        "integration",
+        "contracts",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:05:41.876630+00:00"
+    },
+    {
+      "id": "go-windows-test-binary-cleanup-20261021",
+      "timestamp": "2026-10-21T22:05:41.876630+00:00",
+      "error_message": "go test断言后unlinkat临时exe被占用exit1；PowerShell直接运行分参及覆盖旧binary也失败。",
+      "file": ".local/wave3-integration/",
+      "root_cause": "Windows文件占用原因未确证；shell参数边界与复用旧exe路径不可靠。",
+      "fix": "保留失败，不删他人进程/系统目录；源hash+时间唯一本地binary，Python argv精确编译/运行并取得exit0。",
+      "tags": [
+        "integration",
+        "contracts",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:05:41.876630+00:00"
+    },
+    {
+      "id": "cli-literal-subrouter-prefix-20261021",
+      "timestamp": "2026-10-21T22:05:41.876630+00:00",
+      "error_message": "CLI27项首轮26过1失败，错误期待GET /runtime/catalog。",
+      "file": "packages/cli/test/catalog.test.mjs; packages/cli/test/contracts.test.mjs",
+      "root_cause": "旧测试regex忽略Go Route子组上下文，和实际Chi router walk冲突。",
+      "fix": "保实际Go全量注册探针，新增嵌套八路/无虚构根目录与两组离线合同反例；29项全过。",
+      "tags": [
+        "integration",
+        "contracts",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:05:41.876630+00:00"
+    },
+    {
+      "id": "contract-generator-local-dependencies-tls-20261021",
+      "timestamp": "2026-10-21T22:05:41.876630+00:00",
+      "error_message": "dlx缺@babel/code-frame，隔离安装再遇UNABLE_TO_VERIFY_LEAF_SIGNATURE。",
+      "file": ".local/wave3-integration/generator-tools/",
+      "root_cause": "本机共享缓存依赖链和Node默认CA信任不满足当前环境。",
+      "fix": "独立.local包树固定7.13.0，命令级系统CA验证成功，未关闭TLS或改全局配置；TS生成/双份hash一致。",
+      "tags": [
+        "integration",
+        "contracts",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:05:41.876630+00:00"
     }
   ]
 }

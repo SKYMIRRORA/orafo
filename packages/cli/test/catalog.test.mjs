@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile, readdir } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { buildCatalog, catalogInfo, collectOperationSchemas, components, findOperation, listOperations, operations, resolveReference, schemaRegistry } from '../src/catalog.mjs';
 import { prepareOperationRequest } from '../src/contracts.mjs';
@@ -92,19 +92,22 @@ test('the runtime surface includes registered reads and omitted input submission
   assert.ok(findOperation('GET /runtime/runs/{runID}/attempts'));
 });
 
-test('every literal harness route registration is available through operation lookup', async () => {
-  const directory = new URL('../../../backend/internal/harness/', import.meta.url);
-  const files = (await readdir(directory)).filter((name) => name.endsWith('.go') && !name.endsWith('_test.go'));
-  const texts = await Promise.all(files.map((name) => readFile(new URL(name, directory), 'utf8')));
-  let count = 0;
-  for (const text of texts) {
-    for (const match of text.matchAll(/(?:router|r)\.(Get|Post|Put|Patch|Delete|Head|Options)\("([^"\r\n]+)"/g)) {
-      const route = `${match[1].toUpperCase()} /runtime${match[2]}`;
-      assert.ok(findOperation(route), route);
-      count++;
-    }
+test('nested drama operations retain their registered prefix without advertising a root catalog', () => {
+  // The Go router walk and registeredRoute metadata prove route coverage.
+  // A literal r.Get("/catalog") inside a subrouter is not /runtime/catalog.
+  const prefix = '/runtime/drama-agents/v1';
+  for (const suffix of [
+    'GET /catalog', 'POST /plans/prepare', 'POST /plans',
+    'GET /prepares/{commandID}', 'GET /plans/{planID}',
+    'POST /plans/{planID}/handoffs', 'POST /plans/{planID}/reworks/prepare',
+    'POST /plans/{planID}/inputs',
+  ]) {
+    const [method, path] = suffix.split(' ');
+    const operation = findOperation(`${method} ${prefix}${path}`);
+    assert.ok(operation, suffix);
+    assert.equal(operation.registeredRoute, true, suffix);
   }
-  assert.ok(count > 50);
+  assert.equal(findOperation('GET /runtime/catalog'), undefined);
 });
 
 test('generated IDs are deterministic, preserve path parameter names, and cannot collide', () => {

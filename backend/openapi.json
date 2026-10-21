@@ -60432,7 +60432,8 @@
             "type": "boolean"
           },
           "maxModelCalls": {
-            "maximum": 24,
+            "description": "版本1和2仍只接受14至24。产品团队值日档至少15、全员档至少30，最多44。次数不是积分。",
+            "maximum": 44,
             "minimum": 14,
             "type": "integer"
           },
@@ -60442,12 +60443,21 @@
             "type": "integer"
           },
           "observationVersion": {
-            "description": "Missing/zero input preserves current config, missing old report means v1. v2 requires an explicit at-least23 model step ceiling; old reports never gain tools.",
+            "description": "Missing/zero input preserves current config, missing old report means v1. v2 requires an explicit at-least23 model step ceiling; old reports never gain tools. v3 is the product team and does not replace a saved v1 or v2 report.",
             "enum": [
               1,
-              2
+              2,
+              3
             ],
             "type": "integer"
+          },
+          "productTeamTier": {
+            "description": "Product team only. duty is the six-function day roster. full is all fourteen seats. Empty on versions 1 and 2.",
+            "enum": [
+              "duty",
+              "full"
+            ],
+            "type": "string"
           },
           "revision": {
             "minimum": 1,
@@ -60488,7 +60498,8 @@
             "type": "integer"
           },
           "maxModelCalls": {
-            "maximum": 24,
+            "description": "版本1和2仍只接受14至24。产品团队值日档至少15、全员档至少30，最多44。次数不是积分。",
+            "maximum": 44,
             "minimum": 14,
             "type": "integer"
           },
@@ -60498,12 +60509,21 @@
             "type": "integer"
           },
           "observationVersion": {
-            "description": "Missing/zero input preserves current config, missing old report means v1. v2 requires an explicit at-least23 model step ceiling; old reports never gain tools.",
+            "description": "Missing/zero input preserves current config, missing old report means v1. v2 requires an explicit at-least23 model step ceiling; old reports never gain tools. v3 is the product team and does not replace a saved v1 or v2 report.",
             "enum": [
               1,
-              2
+              2,
+              3
             ],
             "type": "integer"
+          },
+          "productTeamTier": {
+            "description": "Product team only. duty is the six-function day roster. full is all fourteen seats. Empty on versions 1 and 2.",
+            "enum": [
+              "duty",
+              "full"
+            ],
+            "type": "string"
           },
           "timezone": {
             "maxLength": 80,
@@ -60853,6 +60873,12 @@
           "observationLimits": {
             "$ref": "#/components/schemas/CouncilObservationLimits"
           },
+          "productTeam": {
+            "items": {
+              "$ref": "#/components/schemas/CouncilAgent"
+            },
+            "type": "array"
+          },
           "reports": {
             "items": {
               "$ref": "#/components/schemas/CouncilReport"
@@ -61135,10 +61161,11 @@
             "type": "string"
           },
           "observationVersion": {
-            "description": "Missing/zero input preserves current config, missing old report means v1. v2 requires an explicit at-least23 model step ceiling; old reports never gain tools.",
+            "description": "Missing/zero input preserves current config, missing old report means v1. v2 requires an explicit at-least23 model step ceiling; old reports never gain tools. v3 is the product team and does not replace a saved v1 or v2 report.",
             "enum": [
               1,
-              2
+              2,
+              3
             ],
             "type": "integer"
           },
@@ -65531,6 +65558,1145 @@
         "required": [
           "identityVersionId",
           "stateVersionIds"
+        ],
+        "type": "object"
+      },
+      "DramaProductionAdmissionReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "type": "string"
+          },
+          "generation": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "inputDigest": {
+            "type": "string"
+          },
+          "planId": {
+            "type": "string"
+          },
+          "runId": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "planId",
+          "taskId",
+          "generation",
+          "runId",
+          "inputDigest"
+        ],
+        "type": "object"
+      },
+      "DramaProductionAdmitRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "approveOutputTokensPerCall": {
+            "maximum": 16384,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "approveTextCalls": {
+            "maximum": 8,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "branchId": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "const": "",
+                    "type": "string"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "commandId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "expectedInputDigest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "prepareCommandId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId",
+          "commandId",
+          "prepareCommandId",
+          "expectedInputDigest",
+          "approveTextCalls",
+          "approveOutputTokensPerCall"
+        ],
+        "type": "object"
+      },
+      "DramaProductionCatalog": {
+        "additionalProperties": false,
+        "properties": {
+          "digest": {
+            "type": "string"
+          },
+          "operations": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_drama_OperationDefinition"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "profile": {
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "roles": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_drama_RoleDefinition"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tasks": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_drama_TaskDefinition"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "profile",
+          "revision",
+          "digest",
+          "roles",
+          "tasks",
+          "operations"
+        ],
+        "type": "object"
+      },
+      "DramaProductionControlRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedPlanRevision": {
+            "format": "int64",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "expectedTaskRevisions": {
+            "additionalProperties": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "kind": {
+            "enum": [
+              "pause",
+              "resume",
+              "cancel",
+              "accept"
+            ],
+            "type": "string"
+          },
+          "messageId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "taskIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "text": {
+            "anyOf": [
+              {
+                "maxLength": 8000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "messageId",
+          "kind",
+          "taskIds",
+          "expectedPlanRevision",
+          "expectedTaskRevisions"
+        ],
+        "type": "object"
+      },
+      "DramaProductionError": {
+        "description": "Harness errors use {error:{code,message}}; outer authentication, bearer scope and CSRF middleware can return the platform Error directly.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "error"
+            ],
+            "type": "object"
+          },
+          {
+            "$ref": "#/components/schemas/Error"
+          }
+        ]
+      },
+      "DramaProductionHandoffReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "artifactDigest": {
+            "type": "string"
+          },
+          "artifactId": {
+            "type": "string"
+          },
+          "inputDigest": {
+            "type": "string"
+          },
+          "offerId": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "recipientGeneration": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "recipientTaskId": {
+            "type": "string"
+          },
+          "validationPassed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "offerId",
+          "action",
+          "purpose",
+          "artifactId",
+          "artifactDigest",
+          "recipientTaskId",
+          "recipientGeneration",
+          "inputDigest",
+          "validationPassed"
+        ],
+        "type": "object"
+      },
+      "DramaProductionHandoffRequest": {
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "action": {
+                  "enum": [
+                    "validate",
+                    "accept_for_context",
+                    "reject"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "action"
+              ]
+            },
+            "then": {
+              "properties": {
+                "offerId": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "offerId"
+              ]
+            }
+          }
+        ],
+        "properties": {
+          "action": {
+            "enum": [
+              "offer",
+              "validate",
+              "accept_for_context",
+              "reject"
+            ],
+            "type": "string"
+          },
+          "artifactId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "commandId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "expectedInputDigest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "expectedPlanRevision": {
+            "format": "int64",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "expectedRecipientRevision": {
+            "format": "int64",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offerId": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "const": "",
+                    "type": "string"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "producerGeneration": {
+            "format": "int64",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "producerTaskId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "purpose": {
+            "enum": [
+              "candidate_for_review",
+              "diagnostic_reference"
+            ],
+            "type": "string"
+          },
+          "recipientGeneration": {
+            "format": "int64",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "recipientTaskId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "action",
+          "producerTaskId",
+          "producerGeneration",
+          "artifactId",
+          "recipientTaskId",
+          "recipientGeneration",
+          "purpose",
+          "expectedPlanRevision",
+          "expectedRecipientRevision",
+          "expectedInputDigest"
+        ],
+        "type": "object"
+      },
+      "DramaProductionPlan": {
+        "additionalProperties": false,
+        "properties": {
+          "artifacts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_ProductionArtifact"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "control": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "domainProfile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_ProductionDomainProfileV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "handoffs": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_ProductionHandoff"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "inputs": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_ProductionInput"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "runId": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_Scope"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_ProductionSpec"
+          },
+          "state": {
+            "type": "string"
+          },
+          "tasks": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_ProductionTask"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "runId",
+          "revision",
+          "scope",
+          "spec",
+          "state",
+          "tasks",
+          "artifacts",
+          "inputs",
+          "handoffs",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "DramaProductionPrepareRequest": {
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "planId": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "planId"
+              ]
+            },
+            "then": {
+              "properties": {
+                "expectedPlanRevision": {
+                  "format": "int64",
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "expectedPlanRevision"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "candidateArtifactId": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "candidateArtifactId"
+              ]
+            },
+            "then": {
+              "properties": {
+                "planId": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "planId"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "replaceTaskId": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "replaceTaskId"
+              ]
+            },
+            "then": {
+              "properties": {
+                "expectedTaskRevision": {
+                  "format": "int64",
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "planId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "reworkReceiptId": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "planId",
+                "reworkReceiptId",
+                "expectedTaskRevision"
+              ]
+            }
+          }
+        ],
+        "description": "Only the four implemented text task types. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references are checked against the same original author, plan, task generation, fixed source and real receipt. Omitted/empty/null branchId resolves the default branch. Null optional scalar references/revisions decode to zero values; unused optional revisions are not interpreted as a source version.",
+        "properties": {
+          "branchId": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "const": "",
+                    "type": "string"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "budget": {
+            "additionalProperties": false,
+            "properties": {
+              "maxAudio": {
+                "anyOf": [
+                  {
+                    "const": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "maxDurationSeconds": {
+                "maximum": 86400,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "maxImages": {
+                "anyOf": [
+                  {
+                    "const": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "maxOutputTokens": {
+                "maximum": 16384,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "maxSteps": {
+                "maximum": 8,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "maxVideos": {
+                "anyOf": [
+                  {
+                    "const": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "maxSteps",
+              "maxOutputTokens",
+              "maxDurationSeconds"
+            ],
+            "type": "object"
+          },
+          "candidateArtifactId": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "const": "",
+                    "type": "string"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "commandId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "expectedObjectRevision": {
+            "format": "int64",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "expectedPlanRevision": {
+            "anyOf": [
+              {
+                "format": "int64",
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expectedTaskRevision": {
+            "anyOf": [
+              {
+                "format": "int64",
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "goal": {
+            "description": "The handler also enforces the bound in UTF-8 bytes.",
+            "maxLength": 8000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "limits": {
+            "additionalProperties": false,
+            "description": "All eleven keys are explicit. maxModelSteps/outputTokenLimit/deadlineMs must equal budget.maxSteps/maxOutputTokens/maxDurationSeconds*1000; the server checks those cross-field equalities. Null is decoded as zero only for the zero-valued observation/audio/schema-repair limits and maxSemanticReworkRounds. No observation, audio or schema-repair allowance.",
+            "properties": {
+              "deadlineMs": {
+                "maximum": 86400000,
+                "minimum": 1000,
+                "type": "integer"
+              },
+              "inputTokenLimit": {
+                "maximum": 200000,
+                "minimum": 1024,
+                "type": "integer"
+              },
+              "maxAudioSeconds": {
+                "anyOf": [
+                  {
+                    "const": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "maxContextBytes": {
+                "maximum": 2097152,
+                "minimum": 1024,
+                "type": "integer"
+              },
+              "maxContextItems": {
+                "maximum": 16,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "maxModelSteps": {
+                "maximum": 8,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "maxObservationFrames": {
+                "anyOf": [
+                  {
+                    "const": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "maxSchemaRepairRounds": {
+                "anyOf": [
+                  {
+                    "const": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "maxSemanticReworkRounds": {
+                "anyOf": [
+                  {
+                    "maximum": 4,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "maxToolCalls": {
+                "maximum": 64,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "outputTokenLimit": {
+                "maximum": 16384,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "inputTokenLimit",
+              "outputTokenLimit",
+              "maxModelSteps",
+              "maxToolCalls",
+              "maxContextBytes",
+              "maxContextItems",
+              "maxObservationFrames",
+              "maxAudioSeconds",
+              "deadlineMs",
+              "maxSchemaRepairRounds",
+              "maxSemanticReworkRounds"
+            ],
+            "type": "object"
+          },
+          "planId": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "const": "",
+                    "type": "string"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "replaceTaskId": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "const": "",
+                    "type": "string"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reworkReceiptId": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "const": "",
+                    "type": "string"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "targetObjectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "taskType": {
+            "enum": [
+              "episode.draft",
+              "episode.revise",
+              "script.audit",
+              "script.recheck"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId",
+          "commandId",
+          "targetObjectId",
+          "expectedObjectRevision",
+          "taskType",
+          "goal",
+          "budget",
+          "limits"
+        ],
+        "type": "object"
+      },
+      "DramaProductionPrepared": {
+        "additionalProperties": false,
+        "properties": {
+          "approvalRequired": {
+            "type": "string"
+          },
+          "commandId": {
+            "type": "string"
+          },
+          "configurationId": {
+            "type": "string"
+          },
+          "frozen": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_ProductionFrozen"
+          },
+          "inputDigest": {
+            "type": "string"
+          },
+          "inputVector": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "description": "Typed domain extension JSON value; keys and values are supplied by the referenced runtime contract."
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "request": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_DramaPrepareRequest"
+          },
+          "resources": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_DramaFrozenResource"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "roleId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "request",
+          "roleId",
+          "inputDigest",
+          "configurationId",
+          "resources",
+          "frozen",
+          "inputVector",
+          "approvalRequired"
+        ],
+        "type": "object"
+      },
+      "DramaProductionReworkReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "findingIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "generation": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "inputDigest": {
+            "type": "string"
+          },
+          "invalidateTaskIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "requiresAdmission": {
+            "type": "boolean"
+          },
+          "retainTaskIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "targetTaskId": {
+            "type": "string"
+          },
+          "targetTaskType": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "targetTaskId",
+          "generation",
+          "inputDigest",
+          "targetTaskType",
+          "findingIds",
+          "retainTaskIds",
+          "invalidateTaskIds",
+          "requiresAdmission",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "DramaProductionReworkRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "expectedPlanRevision": {
+            "format": "int64",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "expectedTaskRevision": {
+            "format": "int64",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "findingIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "generation": {
+            "format": "int64",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "inputDigest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "reason": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "targetTaskId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "targetTaskId",
+          "generation",
+          "expectedPlanRevision",
+          "expectedTaskRevision",
+          "inputDigest",
+          "findingIds",
+          "reason"
         ],
         "type": "object"
       },
@@ -258631,6 +259797,224 @@
         ],
         "type": "object"
       },
+      "RuntimeWorkflowSource_orafo_internal_drama_CatalogSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "digest": {
+            "type": "string"
+          },
+          "operations": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_drama_OperationDefinition"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "profile": {
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "roles": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_drama_RoleDefinition"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tasks": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_drama_TaskDefinition"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "profile",
+          "revision",
+          "digest",
+          "roles",
+          "tasks",
+          "operations"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_drama_OperationDefinition": {
+        "additionalProperties": false,
+        "properties": {
+          "allowedRoles": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "availabilityReason": {
+            "type": "string"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "idempotency": {
+            "type": "string"
+          },
+          "inputSchema": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "description": "Typed domain extension JSON value; keys and values are supplied by the referenced runtime contract."
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "operationId": {
+            "type": "string"
+          },
+          "outputSchema": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "description": "Typed domain extension JSON value; keys and values are supplied by the referenced runtime contract."
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sideEffect": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operationId",
+          "inputSchema",
+          "outputSchema",
+          "sideEffect",
+          "idempotency",
+          "allowedRoles",
+          "available",
+          "availabilityReason"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_drama_RoleDefinition": {
+        "additionalProperties": false,
+        "properties": {
+          "availabilityReason": {
+            "type": "string"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "roleId": {
+            "type": "string"
+          },
+          "roleRevision": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "roleId",
+          "roleRevision",
+          "available",
+          "availabilityReason"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_drama_TaskDefinition": {
+        "additionalProperties": false,
+        "properties": {
+          "availabilityReason": {
+            "type": "string"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "operationIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outputType": {
+            "type": "string"
+          },
+          "reviewerRoleId": {
+            "type": "string"
+          },
+          "roleId": {
+            "type": "string"
+          },
+          "taskType": {
+            "type": "string"
+          },
+          "validatorIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "taskType",
+          "roleId",
+          "outputType",
+          "reviewerRoleId",
+          "validatorIds",
+          "operationIds",
+          "available",
+          "availabilityReason"
+        ],
+        "type": "object"
+      },
       "RuntimeWorkflowSource_orafo_internal_gateway_Capability": {
         "additionalProperties": false,
         "properties": {
@@ -260282,6 +261666,328 @@
           "optionId",
           "digest",
           "content"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_harness_DramaAdmissionReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "type": "string"
+          },
+          "generation": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "inputDigest": {
+            "type": "string"
+          },
+          "planId": {
+            "type": "string"
+          },
+          "runId": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "planId",
+          "taskId",
+          "generation",
+          "runId",
+          "inputDigest"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_harness_DramaFrozenResource": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "description": "Arbitrary JSON value persisted by the runtime, not an executable schema."
+          },
+          "digest": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "inputRefId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "inputRefId",
+          "kind",
+          "id",
+          "revision",
+          "digest",
+          "data"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_harness_DramaHandoffReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "artifactDigest": {
+            "type": "string"
+          },
+          "artifactId": {
+            "type": "string"
+          },
+          "inputDigest": {
+            "type": "string"
+          },
+          "offerId": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "recipientGeneration": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "recipientTaskId": {
+            "type": "string"
+          },
+          "validationPassed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "offerId",
+          "action",
+          "purpose",
+          "artifactId",
+          "artifactDigest",
+          "recipientTaskId",
+          "recipientGeneration",
+          "inputDigest",
+          "validationPassed"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_harness_DramaPrepareRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "budget": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_Budget"
+          },
+          "candidateArtifactId": {
+            "type": "string"
+          },
+          "commandId": {
+            "type": "string"
+          },
+          "expectedObjectRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "expectedPlanRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "expectedTaskRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "goal": {
+            "type": "string"
+          },
+          "limits": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "planId": {
+            "type": "string"
+          },
+          "replaceTaskId": {
+            "type": "string"
+          },
+          "reworkReceiptId": {
+            "type": "string"
+          },
+          "targetObjectId": {
+            "type": "string"
+          },
+          "taskType": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "targetObjectId",
+          "expectedObjectRevision",
+          "taskType",
+          "goal",
+          "budget",
+          "limits"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_harness_DramaPrepared": {
+        "additionalProperties": false,
+        "properties": {
+          "approvalRequired": {
+            "type": "string"
+          },
+          "commandId": {
+            "type": "string"
+          },
+          "configurationId": {
+            "type": "string"
+          },
+          "frozen": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_ProductionFrozen"
+          },
+          "inputDigest": {
+            "type": "string"
+          },
+          "inputVector": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "description": "Typed domain extension JSON value; keys and values are supplied by the referenced runtime contract."
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "request": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_DramaPrepareRequest"
+          },
+          "resources": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_DramaFrozenResource"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "roleId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "request",
+          "roleId",
+          "inputDigest",
+          "configurationId",
+          "resources",
+          "frozen",
+          "inputVector",
+          "approvalRequired"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_harness_DramaReworkReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "findingIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "generation": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "inputDigest": {
+            "type": "string"
+          },
+          "invalidateTaskIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "requiresAdmission": {
+            "type": "boolean"
+          },
+          "retainTaskIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "targetTaskId": {
+            "type": "string"
+          },
+          "targetTaskType": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "targetTaskId",
+          "generation",
+          "inputDigest",
+          "targetTaskType",
+          "findingIds",
+          "retainTaskIds",
+          "invalidateTaskIds",
+          "requiresAdmission",
+          "reason"
         ],
         "type": "object"
       },
@@ -344032,6 +345738,985 @@
         },
         "summary": "Read configured model capabilities, the recorded model catalog, and the model desk; credentials are not included"
       }
+    },
+    "/runtime/drama-agents/v1/catalog": {
+      "get": {
+        "description": "Discovery includes unavailable definitions. Catalog presence does not register a tool, approve fees, start a Run or permit candidate adoption. The catalog requires identity only; all other operations recheck project authoring/production authority and original actor scope, including reads. Cookie writes require CSRF; scoped bearer access follows platform middleware. Unknown execution outcomes are queried under the original identity, never replaced.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionCatalog"
+                }
+              }
+            },
+            "description": "Original author-scoped handler response, not a new execution permission."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed/duplicate/unknown/trailing JSON, invalid contract or unsupported control."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Verified session or API token required before parsing the request."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Current project authoring authority, bearer write scope or CSRF denied."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Missing or inaccessible original author, plan or scoped identity."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Original ID, revision, source or idempotency conflict; read original state."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Request body exceeds 256KiB or a bounded source is too large."
+          },
+          "424": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Dedicated capability/operation unavailable; no substitute provider is selected."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Read dedicated drama role/task/tool availability"
+      }
+    },
+    "/runtime/drama-agents/v1/plans": {
+      "post": {
+        "description": "prepareCommandId/input digest, original text configuration, approved call count/output tokens and target source must match the stored preparation. A stable commandId atomically creates or appends the original task; same-ID replay returns its original receipt. No media generation or adoption is approved. The catalog requires identity only; all other operations recheck project authoring/production authority and original actor scope, including reads. Cookie writes require CSRF; scoped bearer access follows platform middleware. Unknown execution outcomes are queried under the original identity, never replaced.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "approveOutputTokensPerCall": 1000,
+                "approveTextCalls": 2,
+                "commandId": "44444444-4444-4444-8444-444444444444",
+                "expectedInputDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "prepareCommandId": "22222222-2222-4222-8222-222222222222",
+                "projectId": "11111111-1111-4111-8111-111111111111"
+              },
+              "schema": {
+                "$ref": "#/components/schemas/DramaProductionAdmitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionAdmissionReceipt"
+                }
+              }
+            },
+            "description": "Original author-scoped handler response, not a new execution permission."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed/duplicate/unknown/trailing JSON, invalid contract or unsupported control."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Verified session or API token required before parsing the request."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Current project authoring authority, bearer write scope or CSRF denied."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Missing or inaccessible original author, plan or scoped identity."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Original ID, revision, source or idempotency conflict; read original state."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Request body exceeds 256KiB or a bounded source is too large."
+          },
+          "424": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Dedicated capability/operation unavailable; no substitute provider is selected."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Explicitly approve the original fixed drama preparation",
+        "x-orafo-request-body-max-bytes": 262144
+      }
+    },
+    "/runtime/drama-agents/v1/plans/prepare": {
+      "post": {
+        "description": "Reads the exact target/version and optional same-plan candidate or rework receipt. Preparation dispatches no model request and records an approval explanation, fixed resources and input digest; it is not approval. The catalog requires identity only; all other operations recheck project authoring/production authority and original actor scope, including reads. Cookie writes require CSRF; scoped bearer access follows platform middleware. Unknown execution outcomes are queried under the original identity, never replaced.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "budget": {
+                  "maxDurationSeconds": 60,
+                  "maxOutputTokens": 1000,
+                  "maxSteps": 2
+                },
+                "commandId": "22222222-2222-4222-8222-222222222222",
+                "expectedObjectRevision": 1,
+                "goal": "Draft this episode from the fixed source.",
+                "limits": {
+                  "deadlineMs": 60000,
+                  "inputTokenLimit": 16000,
+                  "maxAudioSeconds": 0,
+                  "maxContextBytes": 65536,
+                  "maxContextItems": 8,
+                  "maxModelSteps": 2,
+                  "maxObservationFrames": 0,
+                  "maxSchemaRepairRounds": 0,
+                  "maxSemanticReworkRounds": 2,
+                  "maxToolCalls": 8,
+                  "outputTokenLimit": 1000
+                },
+                "projectId": "11111111-1111-4111-8111-111111111111",
+                "targetObjectId": "33333333-3333-4333-8333-333333333333",
+                "taskType": "episode.draft"
+              },
+              "schema": {
+                "$ref": "#/components/schemas/DramaProductionPrepareRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionPrepared"
+                }
+              }
+            },
+            "description": "Original author-scoped handler response, not a new execution permission."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed/duplicate/unknown/trailing JSON, invalid contract or unsupported control."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Verified session or API token required before parsing the request."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Current project authoring authority, bearer write scope or CSRF denied."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Missing or inaccessible original author, plan or scoped identity."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Original ID, revision, source or idempotency conflict; read original state."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Request body exceeds 256KiB or a bounded source is too large."
+          },
+          "424": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Dedicated capability/operation unavailable; no substitute provider is selected."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Freeze an original drama text task and explicit limits",
+        "x-orafo-request-body-max-bytes": 262144
+      }
+    },
+    "/runtime/drama-agents/v1/plans/{planID}": {
+      "get": {
+        "description": "Project/branch scope comes from the original plan; current authoring authority and exact plan ownership are rechecked. Returns the existing Production plan projection, tasks, artifacts and input receipts; no new Run. The catalog requires identity only; all other operations recheck project authoring/production authority and original actor scope, including reads. Cookie writes require CSRF; scoped bearer access follows platform middleware. Unknown execution outcomes are queried under the original identity, never replaced.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionPlan"
+                }
+              }
+            },
+            "description": "Original author-scoped handler response, not a new execution permission."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed/duplicate/unknown/trailing JSON, invalid contract or unsupported control."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Verified session or API token required before parsing the request."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Current project authoring authority, bearer write scope or CSRF denied."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Missing or inaccessible original author, plan or scoped identity."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Original ID, revision, source or idempotency conflict; read original state."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Request body exceeds 256KiB or a bounded source is too large."
+          },
+          "424": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Dedicated capability/operation unavailable; no substitute provider is selected."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Read the original private drama production plan"
+      },
+      "parameters": []
+    },
+    "/runtime/drama-agents/v1/plans/{planID}/handoffs": {
+      "parameters": [],
+      "post": {
+        "description": "Recipient must belong to path planID. Producer/artifact/recipient generations, exact frozen input and purpose are rechecked. accept_for_context only admits evidence into that role's context; it never adopts text or a Take. The catalog requires identity only; all other operations recheck project authoring/production authority and original actor scope, including reads. Cookie writes require CSRF; scoped bearer access follows platform middleware. Unknown execution outcomes are queried under the original identity, never replaced.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "action": "offer",
+                "artifactId": "33333333-3333-4333-8333-333333333333",
+                "commandId": "11111111-1111-4111-8111-111111111111",
+                "expectedInputDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "expectedPlanRevision": 1,
+                "expectedRecipientRevision": 1,
+                "producerGeneration": 1,
+                "producerTaskId": "22222222-2222-4222-8222-222222222222",
+                "purpose": "candidate_for_review",
+                "recipientGeneration": 1,
+                "recipientTaskId": "44444444-4444-4444-8444-444444444444"
+              },
+              "schema": {
+                "$ref": "#/components/schemas/DramaProductionHandoffRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionHandoffReceipt"
+                }
+              }
+            },
+            "description": "Original author-scoped handler response, not a new execution permission."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed/duplicate/unknown/trailing JSON, invalid contract or unsupported control."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Verified session or API token required before parsing the request."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Current project authoring authority, bearer write scope or CSRF denied."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Missing or inaccessible original author, plan or scoped identity."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Original ID, revision, source or idempotency conflict; read original state."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Request body exceeds 256KiB or a bounded source is too large."
+          },
+          "424": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Dedicated capability/operation unavailable; no substitute provider is selected."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Record or validate an original role handoff",
+        "x-orafo-request-body-max-bytes": 262144
+      }
+    },
+    "/runtime/drama-agents/v1/plans/{planID}/inputs": {
+      "parameters": [],
+      "post": {
+        "description": "Strict DTO only allows pause/resume/cancel/accept and explicit task revisions. Server supplies actorId/planId and receipt fields. resume/accept recheck frozen sources. Task acceptance is not user text/candidate adoption; cancellation does not assert supplier cancellation or refund. The catalog requires identity only; all other operations recheck project authoring/production authority and original actor scope, including reads. Cookie writes require CSRF; scoped bearer access follows platform middleware. Unknown execution outcomes are queried under the original identity, never replaced.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "expectedPlanRevision": 1,
+                "expectedTaskRevisions": {
+                  "22222222-2222-4222-8222-222222222222": 1
+                },
+                "kind": "pause",
+                "messageId": "11111111-1111-4111-8111-111111111111",
+                "taskIds": [
+                  "22222222-2222-4222-8222-222222222222"
+                ]
+              },
+              "schema": {
+                "$ref": "#/components/schemas/DramaProductionControlRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionPlan"
+                }
+              }
+            },
+            "description": "Original author-scoped handler response, not a new execution permission."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed/duplicate/unknown/trailing JSON, invalid contract or unsupported control."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Verified session or API token required before parsing the request."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Current project authoring authority, bearer write scope or CSRF denied."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Missing or inaccessible original author, plan or scoped identity."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Original ID, revision, source or idempotency conflict; read original state."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Request body exceeds 256KiB or a bounded source is too large."
+          },
+          "424": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Dedicated capability/operation unavailable; no substitute provider is selected."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Control original drama tasks or accept their task contracts",
+        "x-orafo-request-body-max-bytes": 262144
+      }
+    },
+    "/runtime/drama-agents/v1/plans/{planID}/reworks/prepare": {
+      "parameters": [],
+      "post": {
+        "description": "Target task belongs to path planID; unique finding IDs must be frozen, current and from the same plan/reviewed subject. Returns retained/invalidated task IDs and requiresAdmission:true. It does not dispatch a replacement or reuse old approval. The catalog requires identity only; all other operations recheck project authoring/production authority and original actor scope, including reads. Cookie writes require CSRF; scoped bearer access follows platform middleware. Unknown execution outcomes are queried under the original identity, never replaced.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "commandId": "11111111-1111-4111-8111-111111111111",
+                "expectedPlanRevision": 1,
+                "expectedTaskRevision": 1,
+                "findingIds": [
+                  "55555555-5555-4555-8555-555555555555"
+                ],
+                "generation": 1,
+                "inputDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "reason": "Address this original reviewer finding.",
+                "targetTaskId": "22222222-2222-4222-8222-222222222222"
+              },
+              "schema": {
+                "$ref": "#/components/schemas/DramaProductionReworkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionReworkReceipt"
+                }
+              }
+            },
+            "description": "Original author-scoped handler response, not a new execution permission."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed/duplicate/unknown/trailing JSON, invalid contract or unsupported control."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Verified session or API token required before parsing the request."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Current project authoring authority, bearer write scope or CSRF denied."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Missing or inaccessible original author, plan or scoped identity."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Original ID, revision, source or idempotency conflict; read original state."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Request body exceeds 256KiB or a bounded source is too large."
+          },
+          "424": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Dedicated capability/operation unavailable; no substitute provider is selected."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Prepare scoped rework from real reviewer findings",
+        "x-orafo-request-body-max-bytes": 262144
+      }
+    },
+    "/runtime/drama-agents/v1/prepares/{commandID}": {
+      "get": {
+        "description": "Looks up the stored preparation by commandID plus original actor/workspace/project/resolved branch. Missing/empty branchId selects the default branch. Reading does not admit or dispatch. The catalog requires identity only; all other operations recheck project authoring/production authority and original actor scope, including reads. Cookie writes require CSRF; scoped bearer access follows platform middleware. Unknown execution outcomes are queried under the original identity, never replaced.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "commandID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "const": "",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionPrepared"
+                }
+              }
+            },
+            "description": "Original author-scoped handler response, not a new execution permission."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed/duplicate/unknown/trailing JSON, invalid contract or unsupported control."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Verified session or API token required before parsing the request."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Current project authoring authority, bearer write scope or CSRF denied."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Missing or inaccessible original author, plan or scoped identity."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Original ID, revision, source or idempotency conflict; read original state."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Request body exceeds 256KiB or a bounded source is too large."
+          },
+          "424": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Dedicated capability/operation unavailable; no substitute provider is selected."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Read the original author-owned prepared task"
+      },
+      "parameters": []
     },
     "/runtime/experiments": {
       "get": {

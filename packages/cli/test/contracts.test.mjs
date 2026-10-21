@@ -1,9 +1,36 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { prepareOperationRequest, validateOperationRequest, requiresFileOutput } from '../src/contracts.mjs';
+import { findOperation } from '../src/catalog.mjs';
 
 const project = 'd8f131b8-b1af-4c39-bb8e-73670916d442';
 const rejects = (callback, code = 'contract_violation') => assert.throws(callback, error => error.code === code && error.exitCode === 2);
+
+test('drama defaults validate offline without changing nullable request body values', () => {
+  const operation = findOperation('POST /runtime/drama-agents/v1/plans/prepare');
+  const body = structuredClone(operation.requestBody.content['application/json'].example);
+  for (const field of ['branchId', 'planId', 'candidateArtifactId', 'replaceTaskId', 'reworkReceiptId', 'expectedPlanRevision', 'expectedTaskRevision']) body[field] = null;
+  const original = structuredClone(body);
+  prepareOperationRequest(operation.operationId, { body });
+  assert.deepEqual(body, original);
+  body.planId = project;
+  rejects(() => prepareOperationRequest(operation.operationId, { body }));
+});
+
+test('drama follow-up handoffs require the original offer before any HTTP dispatch', () => {
+  const operation = findOperation('POST /runtime/drama-agents/v1/plans/{planID}/handoffs');
+  const example = operation.requestBody.content['application/json'].example;
+  const options = body => ({ pathParameters: { planID: project }, body });
+  prepareOperationRequest(operation.operationId, options({ ...example, offerId: null }));
+  for (const action of ['validate', 'accept_for_context', 'reject']) {
+    for (const offerId of [undefined, '', null]) {
+      const body = { ...example, action };
+      if (offerId !== undefined) body.offerId = offerId;
+      rejects(() => prepareOperationRequest(operation.operationId, options(body)));
+    }
+    prepareOperationRequest(operation.operationId, options({ ...example, action, offerId: project }));
+  }
+});
 
 test('validated operations reject required, unknown and misspelled parameter names before dispatch', () => {
   rejects(() => prepareOperationRequest('get.projects.by-projectID'));
