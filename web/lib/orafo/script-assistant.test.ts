@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Project } from "@/lib/studio";
 import { api, OrafoApiError } from "./http";
 import { parseScriptReply, requestScriptReply, type ScriptReplyInput } from "./script-assistant";
+import { screenwriterBrief } from "./script-classification";
 import type { RunRow } from "./runtime";
 
 vi.mock("./http", async (importOriginal) => {
@@ -294,6 +295,21 @@ describe("requestScriptReply", () => {
     const result = await requestScriptReply(input({ project: { ...project, script: { ...project.script, prompt: original } }, instruction: "补充人物职业细节", section: "characters" }));
     expect(result.document).toBe(document);
     expect(result.issues).toEqual([]);
+  });
+
+  it("sends a category brief instead of stopping at the episode gate", async () => {
+    const brief = screenwriterBrief("female-relation", ["甜宠"]);
+    const empty = { ...project, script: { ...project.script, prompt: "" } };
+    await requestScriptReply(input({ project: empty, instruction: brief ?? "", section: "outline", task: "original" }));
+    expect(postCalls()).toHaveLength(1);
+    const goal = (postCalls()[0]?.[2] as { goal?: string } | undefined)?.goal ?? "";
+    expect(goal).toContain('"allowsDocument":true');
+  });
+
+  it("does not treat a same-sentence refusal to write episodes as an episode draft", async () => {
+    const empty = { ...project, script: { ...project.script, prompt: "" } };
+    await requestScriptReply(input({ project: empty, instruction: "请写故事大纲。不要写分集剧本。", section: "outline" }));
+    expect(postCalls()).toHaveLength(1);
   });
 
   it("stops episode drafting before spending tokens when prerequisite sections are missing", async () => {

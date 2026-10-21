@@ -139,7 +139,9 @@ function isEpisodeDraft(instruction: string, section: string, mode: CreativeMode
   const episode = /分集(?:剧本|正文)|第[\d一二三四五六七八九十百零两]+集|episodes?/i;
   const drafting = /写|生成|起草|续|创作|改|补|draft|write|revise/i;
   const discussion = /讨论|解释|介绍|如何|怎么|建议|分析|聊|explain|discuss/i;
-  return (episode.test(instruction) && drafting.test(instruction) && !discussion.test(instruction)) || (mode === "screenwriter" && episode.test(section) && !discussion.test(instruction));
+  const negated = /不要|先别|先不|无需|不用|别写|别改|别起草/;
+  const asked = instruction.split(/[。！？\n，,；;]/).some((clause) => episode.test(clause) && drafting.test(clause) && !negated.test(clause) && !discussion.test(clause));
+  return asked || (mode === "screenwriter" && episode.test(section) && !discussion.test(instruction));
 }
 
 function requestsDocumentEdit(instruction: string): boolean {

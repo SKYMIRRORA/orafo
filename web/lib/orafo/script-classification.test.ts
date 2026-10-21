@@ -19,6 +19,7 @@ describe("script classification", () => {
     expect(brief).toContain("分类：女频关系");
     expect(brief).toContain("关键词：甜宠、退婚");
     expect(brief).toContain("故事大纲、人物小传和背景设定");
+    expect(brief).not.toContain("分集剧本");
     expect(brief).not.toContain("?");
     expect(screenwriterBrief("missing", ["甜宠"])).toBeNull();
   });

@@ -90,11 +90,11 @@ export function screenwriterBrief(categoryId: string, keywords: readonly string[
   return [
     `分类：${category.name}。`,
     `关键词：${choice.keywords.join("、")}。`,
-    `受众：${category.audience}。`,
+    `给谁看：${category.audience}。`,
     `开场：${category.opening}`,
     "请一次写完故事大纲、人物小传和背景设定，用这三个二级标题。每栏正文去掉标点后不少于 40 字。",
-    "不要先铺场景设计、道具设计、分集剧本的空标题。",
-    "关键词只决定这一集里的一个动作，不要另起题材，不要写在读、完播率或播放量。",
+    "场景和道具先留着，不要铺空标题。这一步不写后面的集。",
+    "关键词只决定这一集里的一个动作。题材保持这一类。正文不出现在读、完播率或播放量。",
   ].join("\n");
 }
 
