@@ -232,6 +232,91 @@ describe("ProjectSync", () => {
     expect(sync.hasPendingEdits).toBe(false);
   });
 
+  it.each([400, 403, 422])("retains refused edits (%s) through background reads and retries only after resume", async (status) => {
+    let refused = true;
+    const { sync, sent, remote, errors } = harness({ fail: () => refused ? new OrafoApiError(status, { code: "save_refused", message: "保存被拒绝" }) : null });
+    const draft = { ...rename(sync.project, "未存的改名"), script: { ...sync.project.script, prompt: "未存的正文" } };
+    try {
+      sync.update(draft);
+      await sync.flush();
+      expect(sync.project).toEqual(draft);
+      expect(sync.hasPendingEdits).toBe(true);
+      expect(remote).toEqual([]);
+      expect(errors).toEqual(["保存失败：保存被拒绝；未保存的修改已保留"]);
+      await sync.refresh();
+      sync.flushNow();
+      await vi.advanceTimersByTimeAsync(30_000);
+      await sync.flush();
+      expect(sent).toHaveLength(1);
+      expect(sync.project).toEqual(draft);
+      expect(sync.hasPendingEdits).toBe(true);
+      expect(remote).toEqual([]);
+      // Explicit authentication recovery is not permission to bypass a refusal.
+      sync.resume();
+      await sync.flush();
+      expect(sent).toHaveLength(2);
+      expect(sync.project).toEqual(draft);
+      expect(sync.hasPendingEdits).toBe(true);
+      refused = false;
+      sync.resume();
+      await sync.flush();
+      expect(sent.slice(2).map(item => item.command.payload)).toEqual(expect.arrayContaining([
+        expect.objectContaining({ id: ids.story, content: "未存的正文" }),
+        expect.objectContaining({ id: ids.char2, title: "未存的改名" }),
+      ]));
+      expect(sync.hasPendingEdits).toBe(false);
+      expect(sync.project).toEqual(draft);
+    } finally { sync.dispose(); }
+  });
+
+  it("does not recreate an entity already saved before a later command was refused", async () => {
+    const createdId = "44444444-4444-4444-8444-44444444444f";
+    const created = { ...snapshotToProject(snapshotFixture()).project.scenes[0], id: createdId, title: "已成功新增的场景" };
+    let refused = true;
+    const { sync, sent } = harness({
+      fail: (command) => refused && command.type === "board.move" ? new OrafoApiError(422, { code: "invalid_position", message: "位置不正确" }) : null,
+      snapshot: () => {
+        const snapshot = snapshotFixture();
+        snapshot.entities.push({ id: createdId, type: "location", title: created.title, content: created.prompt, properties: {}, revision: 1 });
+        snapshot.boardItems.push({ id: "board-created", entityId: createdId, ...created.position!, revision: 1 });
+        return snapshot;
+      },
+    });
+    try {
+      sync.update({ ...sync.project, scenes: [...sync.project.scenes, created], characters: sync.project.characters.map(card => card.id === ids.char1 ? { ...card, position: { x: 777, y: 7 } } : card) });
+      await sync.flush();
+      expect(sent.map(item => item.command.type)).toEqual(["entity.create", "board.move"]);
+      expect(sync.hasPendingEdits).toBe(true);
+      refused = false;
+      sync.resume();
+      await sync.flush();
+      expect(sent.map(item => item.command.type)).toEqual(["entity.create", "board.move", "board.move"]);
+      expect(sync.hasPendingEdits).toBe(false);
+      expect(sync.project.scenes.some(scene => scene.id === createdId)).toBe(true);
+    } finally { sync.dispose(); }
+  });
+
+  it("keeps the newest edit queued while a refused request and its failed recovery read are in flight", async () => {
+    const { sync, transport, fetchSnapshot, remote } = harness();
+    let refuse!: (error: Error) => void;
+    transport.mockImplementationOnce(() => new Promise((_resolve, reject) => { refuse = reject; }));
+    fetchSnapshot.mockRejectedValueOnce(new Error("read failed"));
+    try {
+      sync.update(rename(sync.project, "请求中的旧改名"));
+      const saving = sync.flush();
+      const latest = { ...rename(sync.project, "在途时新改名"), script: { ...sync.project.script, prompt: "在途时新正文" } };
+      sync.update(latest);
+      refuse(new OrafoApiError(403, { code: "forbidden", message: "无权保存" }));
+      await saving;
+      await sync.refresh();
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(transport).toHaveBeenCalledTimes(1);
+      expect(sync.project).toEqual(latest);
+      expect(sync.hasPendingEdits).toBe(true);
+      expect(remote).toEqual([]);
+    } finally { sync.dispose(); }
+  });
+
   it("adopts behind a text edit of the same card with the revision that edit returned", async () => {
     const { sync, sent } = harness();
     sync.update(adopt(sync.project, { prompt: "老人拆信，窗外下雨" }));

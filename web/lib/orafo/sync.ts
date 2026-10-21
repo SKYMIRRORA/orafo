@@ -267,6 +267,17 @@ export class ProjectSync {
       this.pending ??= target;
       return;
     }
+    if (error instanceof OrafoApiError && [400, 403, 422].includes(error.status)) {
+      // A definitive refusal is not a saved receipt. Keep even newer typing
+      // queued during the request, and do not replace it with the old server
+      // snapshot or retry in the background. resume() retains its auth-recovery
+      // semantics; every resumed command still goes through server validation.
+      this.blocked = true;
+      this.pending ??= target;
+      await this.reload(false).catch(() => undefined);
+      this.deps.onError(`保存失败：${shownError(error, "请再试一次")}；未保存的修改已保留`);
+      return;
+    }
     if (!retryable(error)) {
       this.pending = null;
       await this.reload(true).catch(() => undefined);

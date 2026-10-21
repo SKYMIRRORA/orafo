@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { boardId, ids, snapshotFixture } from "./fixtures";
-import { OrafoApiError } from "./http";
+import { api, OrafoApiError } from "./http";
+import type { Project } from "@/lib/studio";
+import { prepareCreationVersionSave, saveCreationVersion } from "./creation-process";
 import { duplicateProjectRemote, getSnapshot, listProjectRows, sendCommand, uploadAsset } from "./projects";
 import type { Session, Snapshot } from "./types";
 import { isCanvasStart } from "@/lib/orafo/canvas-start";
@@ -38,7 +40,7 @@ const session: Session = { role: "owner", user: { id: "u", name: "测试", role:
 const image = () => new File([new Uint8Array(8)], "画面.png", { type: "image/png" });
 const bare = (): Snapshot => ({ ...snapshotFixture(), entities: [], boardItems: [], relations: [], takes: [], clips: [] });
 
-async function loaded(options: { onSnapshot?: (projectId: string, snapshot: Snapshot) => void } = {}) {
+async function loaded(options: { onSnapshot?: (projectId: string, snapshot: Snapshot) => void; onRemote?: (project: Project) => void } = {}) {
   const { createStore } = await import("./store");
   const store = createStore({ session, onRemote: () => undefined, onError: () => undefined, ...options });
   const project = await store.load(ids.project);
@@ -506,6 +508,32 @@ describe("createStore", () => {
       store.update({ ...project, characters: project.characters.map(card => card.id === ids.char2 ? { ...card, title: "尚未保存的改名" } : card) });
       await expect(store.save(ids.project)).rejects.toThrow("保存失败：工程尚未完成服务端保存与回读");
     } finally { store.dispose(); }
+  });
+
+  it.each([400, 403, 422])("keeps refused title and script edits (%s) pending and never posts a named version of old server content", async (status) => {
+    const onRemote = vi.fn();
+    const { store, project } = await loaded({ onRemote });
+    const edited = { ...project, title: "未保存的工程改名", script: { ...project.script, prompt: "未保存的创作正文" } };
+    const request = vi.spyOn(api, "request").mockRejectedValue(new Error("Unexpected version POST"));
+    vi.mocked(sendCommand).mockRejectedValueOnce(new OrafoApiError(status, { code: "save_refused", message: "保存被拒绝" }));
+    const saveVersion = async () => {
+      const body = await prepareCreationVersionSave(ids.project, snapshotFixture().project.branchId, "待保存版本", "refused-version", () => store.saveCreationBasis(ids.project), () => true);
+      return saveCreationVersion(ids.project, body);
+    };
+    try {
+      store.update(edited);
+      await expect(saveVersion()).rejects.toThrow("保存失败：工程尚未完成服务端保存与回读");
+      await store.refresh(ids.project);
+      await store.flushAll();
+      // A later click cannot freeze the old snapshot while a refused edit is pending.
+      await expect(saveVersion()).rejects.toThrow("保存失败：工程尚未完成服务端保存与回读");
+      vi.mocked(listProjectRows).mockResolvedValueOnce([snapshotFixture().project]);
+      expect(await store.list("active", [ids.project])).toMatchObject([{ id: ids.project, title: edited.title, script: { prompt: edited.script.prompt } }]);
+      expect(onRemote).not.toHaveBeenCalled();
+      expect(sendCommand).toHaveBeenCalledTimes(1);
+      expect(request).not.toHaveBeenCalled();
+      expect(store.snapshot(ids.project)?.project.name).toBe(snapshotFixture().project.name);
+    } finally { store.dispose(); request.mockRestore(); }
   });
 
   it.each([401, 500])("rejects a failed fresh read (%s) without using the cached snapshot as proof", async (status) => {

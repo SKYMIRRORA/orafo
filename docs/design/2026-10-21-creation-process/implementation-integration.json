@@ -249,8 +249,41 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-21T21:33:09Z"
+    },
+    {
+      "id": "creation-save-refusal-drops-pending-draft-20261021",
+      "file": "web/lib/orafo/sync.ts;web/lib/orafo/sync.test.ts;web/lib/orafo/store.test.ts",
+      "timestamp": "2026-10-21T21:51:00Z",
+      "error_message": "400/403/422保存拒绝后文字/改名被服务器旧稿覆盖，后续版本保存可冻结旧内容。",
+      "root_cause": "recover非retryable分支无条件pending=null再reload(true)，既丢失败稿又丢请求在途的新编辑；旧store回归仅断言第一次save拒绝，未检保留状态或第二次版本POST。",
+      "fix": "仅400/403/422改pending ??= target、blocked=true、reload(false)，保401/409及原resume语义；新增8项覆盖草稿/队列/版本POST0及受校验恢复，全Web2181项通过。",
+      "tags": ["R-1021-14", "sync", "draft", "save-refusal"],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T21:51:00Z"
+    },
+    {
+      "id": "creation-draft-regression-partial-create-fixture-20261021",
+      "file": "web/lib/orafo/sync.test.ts",
+      "timestamp": "2026-10-21T21:51:00Z",
+      "error_message": "部分命令成功的新增回归夹具先与已有scene ID碰撞，随后漏boardItem或独立move，断言不符。",
+      "root_cause": "测试复用了既有场景ID，且新增实体位置已在create内，不能当独立board.move；回读夹具必须包含create已落库的boardItem。",
+      "fix": "改唯一ID、补真实已成功boardItem，并移动另一个已有卡片模拟后续拒绝；验证只有首次entity.create，恢复仅board.move。未改生产命令语义。",
+      "tags": ["R-1021-14", "test-fixture"],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T21:51:00Z"
     }
   ],
+  "draftRetentionFollowUp": {
+    "notice": "仅追加消费本对象和新增两条wolfBugs，codeCommit/verifiedRemote字段仍标首批业务基线。准确追加冻结SHA由本分支Git和发送给集成人的远程回读回执确认。",
+    "baseHead": "7f76d943eea6e5d7d3f1c356acddfc6206d5d407",
+    "type": "进度前进",
+    "progress": "有边界",
+    "ledger": "R-1021-14追加：集成复核修复原400/403/422清pending覆盖未存编辑；最新草稿及待处理状态保留，后台回读/派发不覆盖或重试，首次及后续版本冻结均拒绝且POST0。401/409/显式重新鉴权恢复保持原规则。本轮4文件85项、全Web2181项/原3跳过、类型构建通过；旧PG/HTTP/媒体实测仍对应15c690e3，主服务未部署。",
+    "readmeAndRules": "R-1021-14集成前补丁：保存被400/403/422拒绝时保留当前会话未存文字/改名，不用服务器旧稿覆盖，不创建版本；恢复仍受原权限和字段校验。内存保留不当关页后的持久草稿，401/409原语义保持。",
+    "wolfLearning": "严格保存回执不仅要拒绝失败，还须验证失败后的最新pending/编辑器仍在，以及第二次保存不会用旧服务端快照创建版本。明确拒绝阻断后台重试，原reauth恢复仍校验；内存保留与持久草稿分开。",
+    "checks": { "focusedFiles": 4, "focusedPassed": 85, "webFilesPassed": 145, "webFilesSkipped": 2, "webPassed": 2181, "webSkipped": 3, "failed": 0, "typecheck": "passed", "productionBuild": "passed", "newRegressionCases": 8 },
+    "unchangedEvidence": "旧后端/页面/媒体验收对应15c690e3，前次交付头7f76d943；此次不重启媒体环境、不调用模型或收费、不部署。"
+  },
   "remaining": [
     "master/六账/Wolf/projections/contracts由唯一集成人串行合并",
     "R07八个基线路由合同缺口不属本任务业务变更",
