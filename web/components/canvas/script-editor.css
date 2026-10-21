@@ -120,11 +120,28 @@
 .script-chat-issues li { margin: 4px 0; }
 .script-chat-error { margin: 14px 0; color: #ddb3a7; background: #362a27; border: 1px solid #513a33; border-radius: 7px; padding: 11px; font-size: 11px; line-height: 1.8; }
 .script-chat-working { display: flex; align-items: center; gap: 7px; color: #bcbcbc; font-size: 12px; margin: 13px 0; }
-.script-skill-recommend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 4px; }
-.script-skill-recommend > span { color: #969696; font-size: 12px; line-height: 1.4; }
-.script-skill-recommend button { min-height: 32px; max-width: 100%; padding: 4px 8px; border: 1px solid #3a3a3a; border-radius: 7px; color: #dedede; background: #2a2a2a; font-size: 12px; line-height: 1.3; text-align: left; }
-.script-skill-recommend button:hover:not(:disabled) { background: #353535; }
-.script-skill-recommend button:disabled { opacity: .45; }
+.script-class { flex: 0 0 auto; max-height: min(240px, 42%); margin: 8px 12px 0; padding: 10px 12px; overflow: auto; border: 1px solid #3a3a3a; border-radius: 10px; background: #242424; }
+.script-class h3 { margin: 0 0 8px; color: #eee; font-size: 13px; font-weight: 500; }
+.script-class p { margin: 8px 0; color: #aaa; font-size: 12px; line-height: 1.6; }
+.script-class-categories, .script-class-keywords, .script-class-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.script-class button { min-height: 32px; padding: 4px 10px; border: 1px solid #3f3f3f; border-radius: 7px; color: #dedede; background: #2e2e2e; font-size: 12px; }
+.script-class button[aria-pressed="true"] { border-color: #8fbfa8; color: #e8fff4; background: #24362e; }
+.script-class button:hover:not(:disabled) { background: #3a3a3a; }
+.script-class button:disabled { opacity: .45; }
+.script-class-custom { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: #9a9a9a; font-size: 12px; }
+.script-class-custom input { width: 120px; min-height: 32px; padding: 4px 8px; border: 1px solid #3f3f3f; border-radius: 7px; color: #dedede; background: #1c1c1c; font-size: 12px; }
+.script-class-actions { margin-top: 8px; }
+.script-class-note { color: #c4b994; }
+.script-skill-plan { flex: 0 0 auto; max-height: 240px; margin: 0 16px 4px; padding: 10px 12px; overflow: auto; border: 1px solid #3a3a3a; border-radius: 10px; background: #242424; }
+.script-skill-plan h3 { margin: 0 0 4px; color: #eee; font-size: 13px; font-weight: 500; }
+.script-skill-plan p { margin: 0 0 8px; color: #aaa; font-size: 12px; line-height: 1.6; }
+.script-skill-plan ol { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.script-skill-plan li { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.script-skill-plan strong { color: #dedede; font-size: 13px; font-weight: 500; }
+.script-skill-plan small { color: #8d8d8d; font-size: 12px; line-height: 1.5; }
+.script-skill-plan button { min-height: 32px; margin-top: 4px; padding: 4px 10px; border: 1px solid #3f3f3f; border-radius: 7px; color: #dedede; background: #2e2e2e; font-size: 12px; }
+.script-skill-plan button:hover:not(:disabled) { background: #3a3a3a; }
+.script-skill-plan button:disabled { opacity: .45; }
 .script-chat-compose { flex: 0 0 auto; margin: 0; padding: 8px 16px 12px; border: 0; border-radius: 0; background: transparent; }
 .script-chat-compose:focus-within { box-shadow: none; }
 .script-chat-target { display: flex; align-items: center; gap: 6px; min-width: 0; color: #969696; font-size: 12px; }

@@ -3083,7 +3083,7 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
    busy={scriptBusy || textRecords.some(task => task.cardId === draft.script.id && isTextTaskActive(task))}
    error={scriptError}
    issues={draft.script.scriptStudio?.issues ?? []}
-   task={draft.script.scriptStudio?.task} canDictate={canDictate} onSend={text => { void sendScriptInstruction(text ?? scriptInstruction); }}
+   task={draft.script.scriptStudio?.task} canDictate={canDictate} onSend={(text, mode) => { void sendScriptInstruction(text ?? scriptInstruction, mode); }}
    onCancel={() => cancelJob(draft.script.id)}
    activity={textRecords.length > 0 ? <WorkspaceTextTasks records={textRecords} cardTitle={id => findNode(draft, id)?.title ?? ''} onFocus={id => { setScriptOpen(false); focusNode(id); }} onReview={reviewTextTask} onCancel={cancelTextTask} onRefresh={() => textTaskHistory.refresh(draft.id)} /> : undefined}
    onClose={closeScript}
