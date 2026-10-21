@@ -17,7 +17,7 @@ export function FilmProductionRunStatus({ state, interrupted, adopted, reason, b
     <p className="film-production-item-status" data-state={displayState}>{label}</p>
     {state === "failed" && <div className="film-production-item-state">
       <p>{awaitingOriginal ? `原请求结果仍待核对，可能已经计费。请查看原运行。${adopted ? "已采用版本保留。" : ""}` : describeFailure(reason)}</p>
-      {onProgress && <button type="button" disabled={busy} onClick={onProgress}>{awaitingOriginal ? "查看原运行" : "查看失败与重试"}</button>}
+      {onProgress && <button type="button" disabled={busy} onClick={onProgress}>查看原运行</button>}
     </div>}
   </>;
 }

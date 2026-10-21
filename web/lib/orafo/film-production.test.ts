@@ -5,9 +5,9 @@ import { snapshotToProject } from "./mapping";
 import type { RunRow } from "./runtime";
 import type { Snapshot } from "./types";
 import type { ReferenceBindingRow } from "./workspace-anchors";
-import { compileFilmImagePrompt, compileFilmProjectShot } from "./film-prompt";
+import { compileFilmImagePrompt, compileFilmProjectShot, filmRetainedPromptMatches } from "./film-prompt";
 import type { FilmCharacterContinuity, FilmSceneContinuity, FilmShotContinuity } from "./film-continuity";
-import { filmImageCurrentSource } from "./film-image-source";
+import { filmImageCanonicalSourceFresh, filmImageCurrentSource } from "./film-image-source";
 
 const extra = (n: number) => `d0000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 function addImage(snapshot: Snapshot, entityId: string, n: number) {
@@ -60,7 +60,96 @@ function designed() {
   return { snapshot, project, shot, frame, refs };
 }
 
+// A real fork re-IDs relation rows; their physical sort may reverse actors.
+// The image is no longer selected after video adoption but its fixed binding
+// and explicit visual review still refer to the original immutable pixels.
+function reorderedForkVideo() {
+  const fixture = designed(), { snapshot, project, shot, frame } = fixture;
+  frame.selected = false;
+  const binding: ReferenceBindingRow = { id: extra(1700), revision: 1, spec: { sourceEntityId: shot.id, targetEntityId: shot.id, role: "firstFrame", name: "原固定首帧", versionPolicy: "fixed", takeId: frame.id, sourceRevision: 1, polarity: "include", origin: "manual", status: "confirmed", explanation: "明确采用", priority: 50, range: { kind: "whole" } } };
+  snapshot.assets.push({ id: extra(1701), mimeType: "video/mp4", durationMs: 5000 });
+  const video = { id: extra(1702), entityId: shot.id, assetId: extra(1701), selected: true, revision: 1, createdAt: "2026-10-18T08:00:00Z", provenance: { requestGoal: compileFilmProjectShot(project, shot.id, "video").prompt, referenceInputs: [{ role: "firstFrame", versionPolicy: "fixed", sourceEntityId: shot.id, assetId: frame.assetId, takeId: frame.id, sha256: "a".repeat(64) }] } };
+  snapshot.takes.push(video); snapshot.relations.reverse();
+  const fork = { ...snapshot, referenceBindings: [binding] };
+  return { ...fixture, snapshot: fork, project: snapshotToProject(fork).project, video };
+}
+
 describe("film production projection and batch guards", () => {
+  it("retains reviewed fixed images and selected videos after relation-order changes without changing new request order or source data", () => {
+    const { snapshot, project, frame, video, refs } = reorderedForkVideo(), before = JSON.stringify({ snapshot, project });
+    const items = filmProductionItems(project, snapshot, []), key = items.find(item => item.id === ids.shot3 && item.kind === "keyframe")!, clip = items.find(item => item.id === ids.shot3 && item.kind === "video")!;
+    expect(key.references.map(ref => ref.entityId)).toEqual([ids.char2, ids.char1, ids.scene]);
+    expect(refs.map(ref => ref.entityId)).toEqual([ids.char1, ids.char2, ids.scene]);
+    expect(key.adoptedTakeId).toBe(frame.id); expect(key.imageReview).toBe("approved");
+    expect(key.candidates.find(take => take.takeId === frame.id)).toMatchObject({ selected: false, stale: false, imageSourceFresh: true });
+    expect(clip).toMatchObject({ adoptedTakeId: video.id, generationBlocked: false, firstFrameImageReview: "approved" });
+    expect(() => requireFilmBatchReady("video", [clip])).not.toThrow();
+    expect(compileFilmImagePrompt(project, ids.shot3, key.references)!.prompt).toContain('图1为「邮差」');
+    expect(JSON.stringify({ snapshot, project })).toBe(before);
+    expect(filmImageSourceFresh(snapshot, frame)).toBe(true);
+  });
+  it.each(["bytes", "owner", "order", "missing", "duplicate", "submitted-missing", "submitted-extra", "proof", "digest", "relation", "review", "design"] as const)("keeps fork video blocked on retained reference %s drift", change => {
+    const { snapshot, frame } = reorderedForkVideo();
+    const submitted = frame.provenance!.submittedReferences as { sha256: string }[], idsInRequest = frame.provenance!.referenceAssetIds as string[];
+    if (change === "bytes") submitted[0].sha256 = "0".repeat(64);
+    if (change === "owner") {
+      const a = snapshot.takes.find(take => take.entityId === ids.char1 && take.selected)!, b = snapshot.takes.find(take => take.entityId === ids.char2 && take.selected)!;
+      [a.assetId, b.assetId] = [b.assetId, a.assetId];
+    }
+    if (change === "order") submitted.reverse();
+    if (change === "missing") idsInRequest.pop();
+    if (change === "duplicate") idsInRequest[1] = idsInRequest[0];
+    if (change === "submitted-missing") submitted.pop();
+    if (change === "submitted-extra") submitted.push({ ...submitted[0] });
+    if (change === "proof") delete frame.provenance!.filmStageSource;
+    if (change === "digest") delete frame.provenance!.filmStageSourceDigest;
+    if (change === "relation") snapshot.relations = snapshot.relations.filter(relation => relation.sourceId !== ids.char1 || relation.targetId !== ids.shot3);
+    if (change === "review") Object.assign((snapshot.entities.find(entity => entity.id === ids.shot3)!.properties!.filmImageReviews as Record<string, unknown>[])[0], { decision: "rejected", issues: ["明确撤回此图的视觉许可"] });
+    if (change === "design") (snapshot.entities.find(entity => entity.id === ids.char1)!.properties!.filmContinuity as FilmCharacterContinuity).face = "真正的新脸";
+    const items = filmProductionItems(snapshotToProject(snapshot).project, snapshot, []), key = items.find(item => item.id === ids.shot3 && item.kind === "keyframe")!, clip = items.find(item => item.id === ids.shot3 && item.kind === "video")!;
+    if (change !== "review") expect(key.candidates.find(take => take.takeId === frame.id)?.stale).toBe(true);
+    expect(() => requireFilmBatchReady("video", [clip])).toThrow();
+  });
+  it("allows identical reference pixels in a new asset only with the same actual subject owner", () => {
+    const { snapshot, frame } = reorderedForkVideo(), old = snapshot.takes.find(take => take.entityId === ids.char1 && take.selected)!, asset = snapshot.assets.find(asset => asset.id === old.assetId)!;
+    old.selected = false;
+    const copy = { ...structuredClone(old), id: extra(1720), assetId: extra(1721), selected: true };
+    snapshot.assets.push({ ...asset, id: copy.assetId }); snapshot.takes.push(copy);
+    const entity = snapshot.entities.find(entity => entity.id === ids.char1)!;
+    entity.properties!.filmImageReviews = (entity.properties!.filmImageReviews as Record<string, unknown>[]).map(review => ({ ...review, takeId: copy.id, assetId: copy.assetId }));
+    expect(filmImageSourceFresh(snapshot, frame)).toBe(true);
+    old.entityId = ids.char2;
+    expect(filmImageSourceFresh(snapshot, frame)).toBe(false);
+  });
+  it("rejects ambiguous historical reference ownership even when canonical designs and identical pixel hashes still match", () => {
+    const { snapshot, frame } = reorderedForkVideo();
+    const selected = [ids.char1, ids.char2].map(id => snapshot.takes.find(take => take.entityId === id && take.selected)!);
+    const secondAsset = snapshot.assets.find(asset => asset.id === selected[1].assetId)!;
+    Object.assign(secondAsset, { sha256: "1".repeat(64) }); selected[1].provenance!.sha256 = "1".repeat(64);
+    (snapshot.entities.find(entity => entity.id === ids.char2)!.properties!.filmImageReviews as Record<string, unknown>[])[0].sha256 = "1".repeat(64);
+    (frame.provenance!.submittedReferences as { sha256: string }[])[1].sha256 = "1".repeat(64);
+    for (const [index, previous] of selected.entries()) {
+      previous.selected = false;
+      const copy = { ...structuredClone(previous), id: extra(1750 + index), assetId: extra(1760 + index), selected: true };
+      snapshot.assets.push({ ...snapshot.assets.find(asset => asset.id === previous.assetId)!, id: copy.assetId }); snapshot.takes.push(copy);
+      const entity = snapshot.entities.find(entity => entity.id === previous.entityId)!;
+      entity.properties!.filmImageReviews = (entity.properties!.filmImageReviews as Record<string, unknown>[]).map(review => ({ ...review, takeId: copy.id, assetId: copy.assetId }));
+    }
+    frame.provenance!.filmStageSource = filmImageCurrentSource(snapshot, ids.shot3);
+    expect(filmImageCanonicalSourceFresh(snapshot, frame)).toBe(true);
+    expect(filmImageSourceFresh(snapshot, frame)).toBe(true);
+    snapshot.takes.push({ ...structuredClone(selected[0]), id: extra(1770), entityId: ids.char2 });
+    expect(filmImageCanonicalSourceFresh(snapshot, frame)).toBe(true);
+    expect(filmImageSourceFresh(snapshot, frame)).toBe(false);
+  });
+  it("compares complete identity blocks losslessly while keeping action, camera, bytes numbering and embedded newlines exact", () => {
+    const { snapshot, project, frame, video } = reorderedForkVideo(), current = compileFilmProjectShot(project, ids.shot3, "video").prompt;
+    expect(filmRetainedPromptMatches(project, ids.shot3, current, video.provenance.requestGoal)).toBe(true);
+    for (const retained of [video.provenance.requestGoal + "额外动作", video.provenance.requestGoal.replace("缓慢横移", "快速推进"), video.provenance.requestGoal.replace("固定脸型", "全新脸型"), "" ]) expect(filmRetainedPromptMatches(project, ids.shot3, current, retained)).toBe(false);
+    const actor = snapshot.entities.find(entity => entity.id === ids.char1)!.properties!.filmContinuity as FilmCharacterContinuity;
+    actor.face += "\n有意保留的完整多行描述";
+    expect(filmImageSourceFresh(snapshot, frame)).toBe(false);
+  });
   it("lists only references used by actual typed-film shots while preserving unused project cards and snapshot data", () => {
     const { snapshot, project } = designed();
     const blankActor = { id: extra(1601), title: "未引用人物", prompt: "", image: "" };

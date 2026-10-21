@@ -166,18 +166,23 @@ const FAILURES: [string[], string][] = [
   [["IMAGE_PROMPT_TOO_LONG", "IMAGE_REFERENCE_PROMPT_INVALID"], "画面描述太长或包含不支持的内容，改短一些再生成。"],
   [["IMAGE_REFERENCE_INPUT_INVALID", "IMAGE_REFERENCE_CONFIGURATION_INVALID", "IMAGE_REFERENCE_CONFIGURATION_CHANGED"], "参考图不可用，换一张或去掉参考图后再试。"],
   [["CAPABILITY_UNAVAILABLE"], "参考图出图还没有配置，去掉参考图即可直接出图。"],
-  [["PROVIDER_OUTCOME_UNKNOWN", "PROVIDER_RECONCILE_REQUIRED"], "模型没有明确回应，结果未知。为避免重复计费没有自动重试，可以稍后手动重试。"],
-  [["PROVIDER_RESPONSE_INVALID", "PROVIDER_RESPONSE_INCOMPLETE"], "模型返回的图片不可用，可以重试。"],
-  [["REQUEST_INVALID"], "请求参数不正确。可以重试；一直失败时检查画面描述。"],
-  [["network"], "暂时连不上本机服务，确认 npm run dev 在运行后重试。"],
+  [["PROVIDER_OUTCOME_UNKNOWN", "PROVIDER_RECONCILE_REQUIRED"], "原请求结果待核对，可能已经计费。只读取原任务回执，不要重复提交或更换任务编号。"],
+  [["PROVIDER_RESPONSE_INVALID", "PROVIDER_RESPONSE_INCOMPLETE"], "模型返回的结果不可用。请先查看原运行回执并处理原因，再明确创建新版本。"],
+  [["REQUEST_INVALID"], "请求参数不正确。请先查看原运行回执并核对参数，再明确创建新版本。"],
+  [["network"], "暂时连不上服务。请先核对原任务状态，不要重复提交。"],
 ];
 
-// Only the code is read: the message after it can carry provider addresses.
+// Render fixed copy only: the backend detail may carry private provider data.
+// A moderation category is shown only for this explicit, known terminal detail.
 export function describeFailure(reason?: string): string {
-  const code = /^([A-Za-z0-9_]+)(?::|$)/.exec(reason ?? "")?.[1];
-  if (!code) return "生成没有成功，可以重试。";
-  if (code.startsWith("OUTPUT_")) return "模型返回的图片不可用，可以重试。";
-  return FAILURES.find(([codes]) => codes.includes(code))?.[1] ?? `生成没有成功（${code}），可以重试。`;
+  const code = /^([A-Z][A-Z0-9_]{0,79}|network)(?::|$)/.exec(reason ?? "")?.[1];
+  const next = "请先查看原运行回执并处理原因，再明确创建新版本。";
+  if (!code) return `生成未完成。${next}`;
+  if (code === "PROVIDER_VIDEO_FAILED") return /^PROVIDER_VIDEO_FAILED:\s*The provider confirmed that the video task did not succeed\.\s*Provider reason:\s*1026:\s*content blocked by moderation(?:[.\s]|$)/i.test(reason ?? "")
+    ? `供应商审核拒绝了本次视频（1026）。${next}原任务不会重发。`
+    : `供应商确认本次视频未成功。${next}原任务不会重发。`;
+  if (code.startsWith("OUTPUT_")) return `模型返回的结果不可用。${next}`;
+  return FAILURES.find(([codes]) => codes.includes(code))?.[1] ?? `生成未完成（${code}）。${next}`;
 }
 
 export const IMAGE_EDIT_HINT = "在 backend/.env.local 填写 ORAFO_IMAGE_EDIT_* 后重新运行 npm run dev";

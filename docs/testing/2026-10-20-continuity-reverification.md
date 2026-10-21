@@ -1,6 +1,6 @@
 # 原连续性作品持久化复验记录
 
-2026-10-20。沿用 R-1018-09、R-1018-10。最新核对至19:05新加坡时间：有效人物/场景参考4/4，已审阅采用首帧2/6，S3新候选未审阅，S4修复在途；**0视频、0配音、无本轮MP4，完整30秒、仅第三镜重做、两版MP4和最终工程回开尚未通过**。10分钟仍只有既有600秒技术合成证据，本轮没有付费制作10分钟剧情作品。本文记录实际进展与停止条件，不改变普通入口权限或五档。
+2026-10-20。沿用 R-1018-09、R-1018-10。最新检查点20:07新加坡时间：有效参考4/4、六张首帧均正式审阅采用6/6，S4点灯视频通过并明确采用，视频通过1/6；S1视频被供应商确认失败、2500冻结退回，原单保留不重派，S5视频在途。三句TTS已真实成功，采用操作进行中，未先记保存完成；离线ASR存在差异，人工听感未验。**无本轮30秒MP4、v1/v2/SRT/ZIP，完整30秒、仅第三镜重做和最终工程回开尚未通过**。10分钟仍只有既有600秒技术合成证据，本轮没有付费制作10分钟剧情作品。本文记录实际进展与停止条件，不改变普通入口权限或五档。
 
 ## 1. 授权、范围与工程身份
 
@@ -72,14 +72,47 @@
 | S1修复 | Run `de4b6389-32fd-43b5-b38a-9b0a1dd5c630`，Take `b70f6bbb-f805-5f77-a1fc-44abe2459e59`，Asset `653bf706-7485-5fa2-9651-74c04aba3364`，SHA `b0cd7d27b99fa7029734d0db97a16dd755e5b1d31de7ce2fce010d25a9da464c`；手臂遮雨和身份经实看后正式审阅采用 | 首帧通过，不能证明移动或跨镜动作 |
 | S2初版 | Run `7e65c995-753f-44c0-998c-3af690608e74` 真图将机器人缩成玩偶；正式退回，未采用 | 尺度反例保留 |
 | S2修复 | Run `5bf3a871-346f-4747-b155-022538c96bc5`，Take `1ee8aa18-e8a0-5e93-adf9-854b86514222`，Asset `b8e5a596-18bb-564e-97f4-04c519723fb6`，SHA `466616427cee668c98e4391a3e97bda54d0f86e7a49a6ae9a79c0446307c9666`；准备托举、女孩仍站地面的首态已审阅采用 | 玩偶问题改善，数值站立身高1.3倍未精确证实，运动中仍须复核 |
-| S3 | Run `7e44f6f9-2b7f-45cf-acce-d0bc7de66a3b`，Take `cc521e04-62fd-5d0c-b9a6-cd0229a11389`，SHA `730f11c3b34f2c959482bc2a294e0aa09961f6b61b3d6602dbf098207518006f`；已返回但未正式审阅、未采用 | 操作方发现脚被裁出画面，待正式决定，不写通过或已退回 |
+| S3初版 | Run `7e44f6f9-2b7f-45cf-acce-d0bc7de66a3b`，Take `cc521e04-62fd-5d0c-b9a6-cd0229a11389`，SHA `730f11c3b34f2c959482bc2a294e0aa09961f6b61b3d6602dbf098207518006f`；双脚被裁出画面，后来已正式退回，未采用 | 拒绝记录在rev6保存，不再停留于19:05的未审阅状态 |
+| S3第二候选 | Run `1b071d17-d5af-45ee-918c-0c8f4fba7c1f`，Take `731bb7bd-4bfd-5f80-bff4-2f93576d446a`，Asset `c1583981-e217-5201-9436-0b23e8dd2cba`，SHA `aa4d21d0c8df976b57cb2f6f2b0add236dfa7f5e8e5eead23420da37555c0f44`；仍裁脚，正式退回 | 两次真实失败保留，不改图或补造审阅 |
+| S3第三候选 | 完整properties仅framing的CAS澄清后，Run `fdcd2887-deca-42d5-aa29-de54a859bc17`，Take `fbbb736d-4f16-5767-a2a7-a47b976e54bf`，Asset `bfad4ff7-5aec-57ad-a270-93580087ada4`，SHA `aae57f3ddbca4daad6f1f1b014f7d334bd37e211fefeafdb6b49727137921d42`；机器人双脚落台阶下街面、女孩仍在肩上，实看后正式审阅采用 | 功能性完整站位通过；模型未精确遵循35%画面占比，不能声称像素bbox通过 |
 | S4初版 | Run `deb1101a-689b-48e0-a952-ba07c555d5ce` 真图在手未触键时壁灯提前亮；正式退回，未采用 | 原实际输入审计未发现终态或整段brief泄漏，不能编造根因 |
-| S4修复 | Run `9a3944d1-f33d-4d09-af30-1a3bf5acd409`，明确单项新确认 | 19:05为running，未审阅采用 |
-| S5、S6 | 本轮尚无已审阅采用的首帧 | 不以旧工程候选替代 |
+| S4修复 | Run `9a3944d1-f33d-4d09-af30-1a3bf5acd409`，Take `3d29dadd-7c88-518e-a589-c2f5d35ea862`，Asset `db2e7c91-b021-5c61-b52f-756bd038a483`，SHA `0c4933a23b91de83a66b85010b2d5d6fd3ab2c1edd8ea9e02c3bab95bf5dc462`；手未接触时灯灭，已正式审阅采用 | 已作为S4固定首帧进入真实视频 |
+| S5 | Run `421f5914-0419-410b-ba0d-a303c693b67d`，Take `9554af3e-8b3b-5b98-8be6-0ed4d2c0b701`，Asset `35ec1e97-313a-5c2a-9196-b6c2c66203a8`，SHA `91e9e6beb18a585000441cbd26bedeeceb8aefec218714c14d50bdf229e16172`；手垂、头微低、灯已亮，已正式审阅采用 | 20:06快照核approved与selected；静帧不证明后续动作 |
+| S6 | Run `0ec1767c-7c90-4c4f-8d80-ebc1d400952f`，Take `3f816dae-bd81-5291-8873-fd692d8cfac5`，Asset `a52c07c2-434b-5e0c-9e1c-b16a4502b543`，SHA `768d47a0c6af1947acadae1ee56ba9eac71dc8cf79b6726178b2119500040873`；完整全身街面、门垫与亮灯关系，正式审阅采用 | 20:06快照核approved与selected；不以旧工程候选替代 |
 
 独立审图建议留在 `.local/continuity-chain-20261020/reviews/shot01-repair-independent-b0cd7d27.json`、`shot02-repair-independent-46661642.json`；独立建议自身没有写正式review/adoption。S4输入追查见同目录 `shot04-provider-input-audit-deb1101a.json`，它只确认观察到的真实输入，不保证模型必然遵守。
 
-### 4.2 后续动作和文件验收条件
+S3与S6的构图澄清分别使用正式CAS `f1903ff5…`、`bd733890…`，保留完整properties，只改framing，要求人物约占35%、下留20%积水街面；该提示用于解决可观察站位，不把数字提示当作模型精确执行保证。S3第三候选的实际审阅见同目录 `root-s3-final-firstframe-review.json`。
+
+### 4.2 第一段真实点灯视频
+
+S4首帧视频Run `12f3620c-6424-4b51-8fa0-9917e8927312`，Take `26697663-0f53-52aa-9341-30ae8285ffe4`，Asset `2e8efb1d-14af-5277-a81c-fa52d79ffa59`，原MP4 SHA `5a4029c1457f0c992be52724e38584e70b20cf6550d864940005c2536c6bacd9`、3,119,540字节、1344×768、5.167秒。原Run明确引用固定首帧binding `febdcbf9-b104-4326-8a01-4ee624d4a031`，source为上表S4首帧Take、Asset与SHA，未以自由16:9请求替代绑定。
+
+操作方实看[25帧密集抽样](../../evidence/continuity-chain-20261020/live/final-independent-qa/S4-dense/S4-contactsheet-25-frames.png)及0.8/2.2/2.4秒原帧：约1.0秒已接触开关，2.2秒灯仍灭，2.4秒暖亮；约3.2秒离手，4.2秒手垂下，灯继续亮。门、台阶、灯罩形状和开关位置保持，未提前亮灯或增员。审阅结论保存于 `reviews/root-s4-video-review.json`，正式CLI `take.select` 命令 `e72d2156-dc3c-4795-98b8-115b6854bba6` 已明确采用，`receipts-media-005` 中视频Take为selected。
+
+该镜按接触—响应—松手因果通过，终态没有明显掌心朝灯姿态这一限制保留；不称逐帧无瑕。原模型音轨尚未获准交付，后续画面时间线仍须静音。本段原文件不是30秒1080p成片。S4当前selected槽是视频，原首帧以固定binding保留，首帧通过数不从当前图片selected数量机械推断。
+
+### 4.3 S1供应商确认失败与S5原单在途
+
+S1原视频Run `18e78e8e-23ab-4631-aad7-b89d0c615095` 为 `failed/confirmed_failed`。沿原供应商ticket `454426345316623` 一次只读GET确认真实 `1026 / content blocked by moderation`，证据见[原任务诊断](../../evidence/continuity-chain-20261020/live/s1-video-terminal-diagnostic.json)。供应商没有说明是文字、首帧像素或其他规则触发，不能归因为具体角色、动作或内容类别，也不能把确认失败称为unknown。
+
+原2500积分冻结已退回，`live/billing-after-s1-video-failure.json` 回读余额15267、在途slot为0；这份账面回读不推定供应商账单费用。原Run、ticket与错误保留，没有改词、换模型或重发。已向用户询问保留动作待复核，或明确改用产品原生静态首帧运镜；20:07尚未得到选择，不能先执行替代方案或把静帧当原动作视频通过。其他不依赖该选择的镜头继续。
+
+S5视频 `6305e103-9d8b-4f96-9622-0864bf1fae34` 已明确确认2500积分，20:06快照为running，继续只查原单；不将受理、原首帧通过或其他视频成功当作S5结果。
+
+### 4.4 三句真实TTS与离线听写边界
+
+三句均使用同一配置 `Cherry / Chinese`，各1积分、合计3积分真实成功；相同配置不证明听感声线完全相同。三句尚不写作全部采用保存完成，20:06快照三个TTS Take均未selected，随后UI选择采用仍在操作中。
+
+| 镜头与原对白 | 原Run / Take | 实际原WAV | 无提示离线ASR |
+| --- | --- | --- | --- |
+| S1「我家在哪儿呀？」 | `dc0fcac2-19e3-4014-ba9a-dbddbf75166c` / `cd774e1b-1871-5725-b69d-3bb23bde816e` | 1.200秒，SHA `ed1d7cca7497f1a16a013ed66df3d405cc14f1ee3ad534940290756a1e42168c` | 「我家在哪呀」，少了“儿” |
+| S3「谢谢你，替我挡雨。」 | `42575fba-9bfd-45c4-9b74-e1be2e25fcd0` / `b535994c-47bf-5da3-8b24-fe1a5889a2e8` | 2.560秒，SHA `59b19d5883e1de6ad59393cf72f5e9217f7c34a6f3dbac39a907a58e781d3725` | 「谢谢你,替我当雨。」，挡/当为同音差异，不能凭ASR断定实际发错音 |
+| S6「你也有家吗？」 | `05c94153-aaed-4649-abf4-38bc970ef91d` / `8c6e99d7-3fb4-5de6-804b-a27f1dc034dd` | 1.280秒，SHA `037f3c457f47fdfe8a7dc660e8da0ceb33ba949a36f2da9912d1ead088996ed6` | 「你也有家吗?」，仅标点差异 |
+
+三个原WAV均为24kHz、单声道、16位PCM。离线核对使用既有FFmpeg/whisper.cpp small中文模型，每个原件只执行一次，无prompt/grammar/目标词表，无新增下载、HTTP或供应商请求，原音频和模型SHA保持。记录位于 `.local/continuity-chain-20261020/reviews/tts-offline-asr-2026-10-20T11-59-01-404Z/verification.json` 与 `summary.json`。逐字相同0/3，忽略标点空白后1/3；它不证明三句逐字通过，也不证明人声自然度、情绪、音色一致、口型或人工听感。
+
+### 4.5 后续动作和文件验收条件
 
 | 镜头 | 已保存方案 | 必须由实际画面验证的重点 |
 | --- | --- | --- |
@@ -106,6 +139,12 @@
 
 四个依赖镜头先后进行了4条正式CAS状态迁移。操作方初次仅提交 `properties.filmContinuity`，而真实实体命令对 `properties` 采用整体替换，造成镜长、对白归属等无关属性丢失，总时长暂降至26秒。这是本次操作错误，不能称命令自动合并。随后按原快照的完整properties另发4条CAS恢复，原错误、纠正请求及回执均保留。`reviews/lamp-state-restoration-proof.json` 读回证明全部无关entity properties深等，六镜均5秒、总计30秒，修复过程没有模型请求。私有operator随后补遗漏原属性的拒绝检查。
 
+### 5.1 供应商错误脱敏与v5冻结升级
+
+供应商确认失败的code与有限原因现经脱敏、长度限制后沿既有错误持久化，保留 `confirmed_failed`、`retryable=false` 和原ticket查询语义，不保存原始error或泄露密钥、URL与控制字符。9项专项通过，见[脱敏检查](../../evidence/continuity-chain-20261020/video-failure-diagnostic/verification.json)与[最终v5包](../../evidence/continuity-chain-20261020/video-failure-diagnostic/v5-final-package.json)。这两份为部署前快照，不回写其 `implementedButNotDeployed` 或 `ready_not_started`；后续实际v5升级另由以下回读证明。
+
+中间v4包交付后又被并发构建覆盖了磁盘二进制。保留manifest不等于原二进制完整保留；已停止中间API、该阶段0新生成，随后在新目录冻结v5，今后已交付包不可原目录重建。`live/v5-upgrade-proof.json` 记录实际启用v5后，27个原Run与项目snapshot前后深等，billing除观察时间外深等、当时在途slot0、余额15264，没有重发；freeze SHA `c11de10135cf76f8591dc9f2895631a3268ec94664e45a1206d3a928850ae496`。通用脱敏已部署v5，不伪称旧Run已被重写补入新错误字段。UI“可以重试”字样的窄修仍在进行，20:07尚未部署，不把它当作重发授权。
+
 ## 6. 专项测试额度与费用边界
 
 新门廊请求 `acd842ca-a28e-49d8-b6da-39905f4a564e` 因本测试账户仅67积分，在派发前失败，`usageCertainty=not_dispatched`，没有供应商调用，不是未知任务。原失败保留，后续门廊使用明确确认的新请求。
@@ -113,6 +152,10 @@
 在核对本轮自有持久PG、fixture owner与工作室后，操作方写入24小时有效的10000 developer测试积分，grant `4c882d05-ae65-4bc5-9c7c-c7dc3d80ebbc`。事前intent、SQL摘要和API前后快照分别保存在 `live/bounded-fixture-credit.intent.json`、`live/billing-before-bounded-fixture.json`、`live/billing-after-bounded-fixture.json`。实际回读余额67→10067，原allowance仍67，topup仍0、subscription仍null、paymentReady仍false；档位仍unsubscribed，并发1、每10分钟10次。
 
 这是隔离专项fixture额度，不是现金充值、订单支付、普通会员权益、提价或扩档。它不免除真实供应商费用，后续模型收费沿用户本轮授权和每批实际报价确认；不能把应用内测试积分当作已支付现金或金额硬预算。
+
+后续实际H3报价为每段5秒2500积分，六镜首版加仅C3第二版共七段报价合计17500积分，另有余下首帧与配音。向用户说明后，本隔离fixture再加24小时10000 developer积分，grant `0e9396c5-50bd-41ca-a253-a78ab0911062`，有效期2026-10-20T11:25:10.379467Z至次日同刻，两笔测试grant合计20000。第二笔API前后余额6267→16267，记录在 `live/billing-before-video-fixture-supplement.json`、`live/billing-after-video-fixture-supplement.json`，事前intent与SQL SHA `e879e1662b7ef37e162c8ec9e99c3da0bcfc5168c13707541f6c7099d02c4561` 留存。
+
+API的 `subscriptionCredits` 6200→16200包含developer额度，字段名不能解释为已订阅：`subscription=null`、`tier=unsubscribed`、`topupCredits=0`、`paymentReady=false`仍不变。并发1、每10分钟10次，原S4视频operation slot也未改变；这笔额度没有提并发、释放在途冻结或形成现金支付。17500是七段报价合计，不是七段已经全部生成、结算或验收通过。
 
 ## 7. 本轮检查及证据边界
 
@@ -125,22 +168,153 @@
 | 旧启动存储guard | 37项通过、0跳过 | [验证报告](../../evidence/continuity-chain-20261020/legacy-startup-guard/verification.json)、[原始TAP](../../evidence/continuity-chain-20261020/legacy-startup-guard/tests-final.tap)；全部命令与元数据IO为stub，0真实Docker/SQL/namespace/服务/供应商请求，不能称真实旧启动演练 |
 | 工作室容量前端 | 3文件41项通过 | 私有 `.local/continuity-chain-20261020/capacity-verification/summary.json`；并集去重、原ID占位、每项前鲜读、缺失/读失败拒新派发、已知失败停止后项 |
 | 工作室容量真实PostgreSQL | 3项通过、0跳过 | 独立库 `orafo_continuity_capacity_test`、随机测试schema；未写真实验收项目，原始 `postgres-capacity.log` 在同一私有证据目录 |
+| 原首帧复用真实PostgreSQL | 1父与3子组合通过、0跳过 | 私有 `capacity-verification/fixed-frame-regression-2026-10-20T11-39-05-240Z/` 保存jsonl/summary/verification；真实隔离PG、0真实供应商，运镜复用原未selected首帧，构图/起态变化拒旧帧；不与容量3项合计 |
 | 类型、合同和CLI | 类型检查及对应OpenAPI合同、catalog检查通过 | 以上述容量摘要记录的范围和时点为准；不据此宣称持续变化的共享整仓全通过 |
 | 重新登录与轮询反馈 | 4文件30项通过 | [验证记录](../../evidence/continuity-chain-20261020/auth-reauthentication-fix/verification.json)；包含容量回归，与下行组合重复，不相加；真实登录焦点矩阵未全验 |
 | 过期依赖读取与严格生成阻断 | 组合84项通过，类型/构建通过 | [白屏记录](../../evidence/continuity-chain-20261020/dependency-read-crash/verification.json)；含auth与capacity回归；真实CUA旧稿可编辑且拒发见截图 |
-| 新规划约束 | 3文件84项通过 | 本轮操作方测试记录，针对尺度、可触及关系、自带灯状态等；不是上一行组合的另一批可累加总量，也不代替真实画面 |
+| 新规划约束 | 前阶段3文件84项通过；后阶段完整Vitest 137文件2066项通过、1项跳过，studio通过 | 最新 `reviews/review-helper-and-framing-verification-20261020.json` 说明参数在 `&&` 后的studio命令，实际没有缩小Vitest；不冒称另一轮targeted84，不相加，不用测试代替真实画面 |
 | 私有命令operator | 最终7项回归通过 | session.base归一化、会话专用认证及properties整体替换遗漏保护；较早 `operator-auth-fix-validation-20261020.json` 仅记录当时5项，不反写旧摘要 |
+| 私有审阅准备工具 | 5项通过 | 上述review-helper验证报告；核原SHA、完整properties、原审阅无操作、来源过期拒批准及字节/身份/人已实看门禁，0实际命令或模型请求，不当正式采用 |
+| 私有生成fallback工具 | 10项stub检查通过 | [验证记录](../../evidence/continuity-chain-20261020/film-generation-fallback/verification.json)；固定输入与报价二次核对、事前持久化和原ID取回，不当真实收费生成已通过 |
+| 供应商失败原因脱敏 | 9项通过 | [最终v5包](../../evidence/continuity-chain-20261020/video-failure-diagnostic/v5-final-package.json)记录6父/3子；一次原ticket GET为只读诊断，无供应商POST，已部署事实另看升级证明 |
+| 离线三句ASR | 3次均完成，文本有差异 | 每原件一次、无提示、0供应商请求、原件不变；精确文本0/3、忽略标点空白1/3，不等同人工听感或声线一致通过 |
 | 新脚本默认覆盖 | 50项通过并加入默认test | 即本表封存5、捕获8、guard37的合并执行，不能再计50个新增检查；0真实服务/模型动作 |
 | 当前真实页面容量 | 已观察最多1项及第一镜单项确认 | `receipts-keyframe-001` 保存第一镜原Run及4/4采用快照；不能反写早先 `uiAcceptancePassed=false` 的实现阶段摘要 |
 | 新环境持久化 | 真实停启marker、dump及隔离还原marker一致 | [环境预检](../../evidence/continuity-chain-20261020/environment-preflight.json)，不代替全部业务数据的终包还原验收 |
 | 600秒技术媒体 | 既有真实FFmpeg专项 | [10分钟技术记录](2026-10-18-ten-minute-technical-chain.md)；7个合成源文件复用到120个source身份，非60镜真实生成，不代表创作质量 |
 
+上述首帧复用PG专项使用 `orafo_continuity_capacity_test` 随机schema，完成后两个自有schema均清理，真实容器仍运行，生产源码未改。首轮测试误期待JSON明确排除的二进制 `Reference.Data` 导致失败，不能归为生产缺陷；该次原始raw输出未保留，摘要如实保留缺口。改正测试断言后完整1父/3子通过，最终日志SHA `1848270425774af8b55549cbba1cc9835d826ab658e0ac53c6c60a2793863eec`，只断言本地回环1 image/2 video POST，真实供应商调用0；不冒充本轮仅C3真实重做已经完成。
+
 参考阶段原回执 `receipts-reference-002/handoff.json` 的SHA为 `c60a35714a5eddbb07cce7b26bb83c1c18e1d00c7460795bea9be6d47f8ff85d`。首帧在途阶段 `receipts-keyframe-001/handoff.json` 的SHA已独立读回核对为 `a3b9eb187fd6ce05b7cbf6b4ac7916f1f20b6c12a7ed4c775274bc3a5096d3c7`。后者 `captureComplete=true`、`allObservedRunsTerminal=false`、`fullFilmAccepted=false`、`dispatchAllowed=false`；捕获完整不等于任务终态、允许再调模型或作品完成。
 
 随后完整原回执 `receipts-keyframe-003/handoff.json` 为14个Run、11成功/3派发前失败，SHA `99f63e140a3aae882eac6aaf6150412fb45c2906a3556a3262aaee6dc563f2bb`。该捕获早于积分不足、新门廊及S3/S4新任务。19:05的18个Run来自稍后的inspection快照，不冒充这些新增Run的原始回执已经全部封存；后续仍须补完整capture。
 
+`receipts-keyframe-004` 保存18个终态Run（14成功/4 not_dispatched），目录153件、manifest151项，handoff SHA `51d5b8287bdbea69f462a3a05173ce8a28aaec348ab7727bfead09a93807dd6b`。该快照在S4图片采用之前，后来19:23 inspection补核selected=true；不能单靠早期capture证明后续采用。
+
+最新 `receipts-media-005` 于19:34捕获22个Run（17成功/4 not_dispatched/1 image在途），目录185件、manifest183项，handoff SHA `b40883994ee01da77fd20b6988059486b80ce2b0adee385200fef470d978bee5`；含S3第三候选与S4视频selected事实。上述两批manifest所有条目均逐件离线核size/SHA，0不匹配。S5在该capture后返回成功的观察与19:36 inspection另留；不反写capture中的running，不据 `captureComplete=true` 称全部运行终态或作品完成。
+
+`receipts-media-006` 于19:47捕获24个终态Run（19成功/5失败），目录201件、manifest199项，handoff SHA `4478eaa4b6e90b2aad6b323109f362aa3cc7feffbdaa5b293cd52bdb911e9d20`；199项size/SHA逐件离线读回全同。它早于三句TTS和S5视频，5失败包含4个派发前失败与1个S1供应商confirmed_failed，不能统称5个not_dispatched。稍后20:06 inspection为28Run（22成功/5失败/1 video在途）；不得用006冒充该时点全部新增原回执已完整封存。
+
 ## 8. 当前结论与下一次记录条件
 
-已完成新持久化预检、旧证据不完整封存、六镜方案保存；有效参考恢复4/4，首帧已采用2/6。S3新候选未审阅，S4修复在途，视频0、配音0、无新MP4。软件修复、临时误替换及完整属性恢复、专项fixture额度各自留证；旧三单继续待核账。完整30秒/C3及10分钟真实作品均未通过。
+已完成新持久化预检、旧证据不完整封存、六镜方案保存；至20:07有效参考4/4、首帧审阅采用6/6，S4真实点灯视频通过并明确采用，视频通过1/6。S1确认失败、冻结退回且未重派，原动作与静态替代的用户选择待答；S5视频在途。三句真实TTS成功，采用未先记完成，离线ASR差异与人工听感未验保留；无新30秒MP4/v1/v2/SRT/ZIP。v5升级保留27原Run与snapshot/billing的深等证明，软件修复、临时误替换及完整属性恢复、两笔共20000的专项fixture额度分别留证；旧三单继续待核账。完整30秒/C3及10分钟真实作品均未通过。
 
 接下来只在取得实际结果后前进：六首帧逐张实看审阅；六视频逐镜检查；三句TTS与字幕；首版真实文件；冻结首帧只改S3；第二版及最终ZIP回开。每一关独立保留证据，不从「按钮可点」「节点存在」「已报价」或技术测试替代作品验收。普通成片入口和10分钟真实创作能力均不因本报告升档。
+
+## 9. 2026-10-21续做检查点
+
+以上10月20日各时点的原文保持，后续现状以本节为准。仍沿用 R-1018-09、R-1018-10，没有以局部审阅版本替换完整30秒、仅C3修改或10分钟目标。
+
+### 9.1 当前作品与供应商复核状态
+
+六张首帧均已正式审阅采用，C3–C6四段真实视频已逐段审阅并明确采用，视频通过4/6。三次TTS真实成功，三条caption形式的采用已保存原句及时间；离线ASR差异、人工听感与音色一致性未验的边界保持。无本轮完整30秒/v1/v2/MP4/SRT/ZIP，不把四段采用当作完整成片。
+
+用户已明确选择S1保留原动作，等待供应商复核。当前只有待发送材料 `.local/continuity-chain-20261020/reviews/s1-provider-review-request.txt`，**未提交申诉，没有供应商受理或复核结果回执**；不能写成已经进入供应商复核。原S1仍为确认失败，保留原动作、原Run与ticket，不改词、换模型或重派，也没有采用原生静态运镜替代。
+
+S2首次视频Run `30624dce-aede-4721-a404-23e1bb711279`、原ticket `454470726246656` 也返回1026内容审核失败，`failed/confirmed_failed`，`usageCertainty=unreported`。两单触发项均不明，应用冻结退回不当供应商现金退款；S1选择不扩成S2或其他任务的重发授权。旧工程三个unknown继续待核账，不因新失败或局部媒体通过改判。
+
+| 已采用视频 | 原Run / Take / Asset | 原件SHA256与实看结论 |
+| --- | --- | --- |
+| C3到家 | `5e4d5c10-ad51-4a2d-b9c7-871199625229` / `42424caf-6915-5e3b-b191-f92e642a2ad3` / `85dcc892-a67b-5b00-8a93-12b68eb235b8` | `cd6a93985b913c064e63a40cd424273fdddc668be3ae4a4f37929a1bc2589a6b`；女孩从肩上落到街面，再上台阶到平台回望；机器人留台阶下，壁灯保持灭，造型和门廊锚点保持 |
+| C4点灯 | `12f3620c-6424-4b51-8fa0-9917e8927312` / `26697663-0f53-52aa-9341-30ae8285ffe4` / `2e8efb1d-14af-5277-a81c-fa52d79ffa59` | `5a4029c1457f0c992be52724e38584e70b20cf6550d864940005c2536c6bacd9`；接触仍灭、随后亮灯、离手持续亮，保留掌心朝灯终态不明显的限制 |
+| C5遮光 | `6305e103-9d8b-4f96-9622-0864bf1fae34` / `3d54b74b-04c3-5da3-8c7e-bea40c155a78` / `f8465223-653b-5d5d-b903-244923efd3a7` | `a0846629889ca2eafc820ded342ad0aa6431f1bc4b8eb67516268dd4741ef12b`；从手垂头低到抬手遮光，壁灯持续亮，人物与门廊相对位置保持 |
+| C6回望 | `c38d3532-72aa-47cc-8b7f-dd7e69b3353f` / `139285aa-cba9-53f4-8b6d-9cd621c66cd8` / `68fa83ef-419c-5c12-9344-12ab65d504e7` | `07ab00e5dc55ad816360ffe4eade0ec0020977e69241e96db219f93a15d75463`；机器人转头、女孩抬臂指向它，机器人双脚仍在街面，墙灯暖亮、机器人眼与头灯冷蓝保持 |
+
+新增逐段实看记录为 `reviews/root-s3-v1-video-review.json`、`root-s5-video-review.json`、`root-s6-video-review.json`，均引用各25帧抽样；四个视频Take在最新封存快照中selected=true。抽样不能证明每一中间帧无瑕、精确数值身高比例或解剖手别。原模型音轨继续排除交付，仍需在实际审阅版本时间线核静音，不从候选采用推断已经正确混音。
+
+### 9.2 S5沿原任务取回，没有重新生成
+
+S5曾是 `waiting_input/accepted_pending`，原ticket `454430318297404` 一次只读GET确认供应商已成功。沿正式控制端点，仅向同一原Run `/inputs` 提交一次稳定message `77a203dd-a6a0-4142-8922-d4185b1a50ce`；事前intent已落盘，核对原工程/分支/目标、accepted_pending attempt、ticket、step与planRevision。后端按原请求与原票据GET、下载、探测和登记，没有新建Run或供应商生成POST，也没有手动插入素材。
+
+路径说明见[原票据取回核查](../../evidence/continuity-chain-20261020/live/s5-original-retrieval-path-review.json)，其部署前说明不冒充实际执行；正式请求、receipt与回读在 `.local/continuity-chain-20261020/S5-original-retrieval-prepared/`。第二次仅GET看到原input已applied且原Run成功，未重复提交。这里的“继续取回”不等于新生成，也不允许把未知结果换ID重派。
+
+### 9.3 三句原caption已保存，听感结论仍留空
+
+封存快照中三条caption仍是原句：
+
+| Caption | 原句 | 30秒原时间线范围 |
+| --- | --- | --- |
+| `0744468b-eceb-5b9d-8067-738af29144c5` | 我家在哪儿呀？ | 0.000–1.200秒 |
+| `3ee6556c-2fbe-55ec-bf6c-16a76364640a` | 谢谢你，替我挡雨。 | 10.000–12.560秒 |
+| `a87574c3-e4d8-5815-92f2-c2773c2bf561` | 你也有家吗？ | 25.000–26.280秒 |
+
+它们没有按ASR输出删“儿”或把“挡”换成“当”。caption采用保存、WAV原件成功、音频时间线使用、人工听感和最终字幕文件导出是不同事实；本节不把caption保存升级为三句逐字听感、声音入片或SRT已经交付。原离线ASR每原件仅一次、无提示、0供应商调用的证据保持。
+
+### 9.4 web-v6与独立20秒审阅版本的边界
+
+web-v6已通过HTTP核对实际部署，失败提示不再无条件诱导重试、未知仅核原ID；[53项源检查](../../evidence/continuity-chain-20261020/video-failure-presentation/verification.json)、类型与构建通过仍是部署前证据。CUA后续失联，**未视觉复验实际新文案或登录交互**，不能把HTTP返回静态资源当浏览器验收。
+
+当前另行准备C3–C6独立20秒产品审阅版本，用于核四段顺序、原视频静音、实际声音与字幕位置。它不当完整30秒v1，不做只改C3的第二版基线，也不覆盖S1/S2失败。独立分支暴露canonical身份重映射问题，修复仍在进行，尚未取得本轮修复通过或实际20秒导出证据。不能以手工拼片、伪装成功或改原工程身份绕过该问题。
+
+### 9.5 最新封存与当前停止条件
+
+`receipts-media-007` 于2026-10-20 23:24新加坡时间捕获31个全终态Run：25成功、6失败，其中4个not_dispatched、2个视频confirmed_failed，无新unknown。manifest255项、目录257件，全部逐件size/SHA离线读回一致，handoff SHA `a0ffb224f2a27e54c51a091453eee3ba47889ad642c88f712cda45fd003be288`。快照已核C3–C6四视频selected与三句原caption保存。捕获完整仍不等于整片通过，旧三unknown另账保留。
+
+当前继续处理独立20秒版本的分支重映射与产品导出；完整30秒仍缺S1/S2通过，S1用户选择等待但无已提交复核回执。仅C3修改、30秒两版文件、SRT/ZIP与整工程回开均未通过。10分钟仍只保留既有600秒合成技术链，未验真实创作质量，专项不放开普通生成、采用或交付权限。
+
+### 9.6 00:27业务数据恢复检查点
+
+旧前台API、worker和web后来均已消失，原因与停止者未确证；上述web-v6 HTTP部署事实不表示此时web仍在线。原PostgreSQL容器ID和named volume仍运行。核定31个Run均终态、0活跃后，仅沿原v5冻结launcher恢复API，没有重派任务；00:26新加坡时间读取的完整snapshot与007的snapshot-after深等。
+
+随后在 `.local/continuity-chain-20261020/live/checkpoint-2026-10-20T16-27-39-834Z/verification.json` 留下真实 `pg_dump` 和新隔离数据库restore probe：dump为1,547,559字节，SHA `8d3624b27468786cdc9fbe244fba0fd10ff773c1cf6f42bfd0eb82ac3f8f638a`。原库检查前后与还原库均31Run、0活跃、相同marker和行指纹 `494aaa0502b38dcc2fed0bbe7a576f07`，23份媒体SHA核对一致，原库0写入、0生成POST。这次验证覆盖当前真实业务Run与媒体，区别于早期仅marker的预检；**不是旧tmpfs临时库恢复**，也不等于产品备份管理或最终工程ZIP回开已经交付。
+
+当时余额7789，日切allowance增加25；不能把当前余额的全部变化归因于两笔developer grant或推算成供应商现金费用。恢复API和检查点不代替worker/web恢复、分支修复、20秒审阅文件或完整30秒验收，后续仍须逐项实证。
+
+### 9.7 01:20最终检查点：分支与原首帧复用
+
+以下为2026-10-21 01:20新加坡时间的最新结论；9.1–9.6保留较早时点，不把后来结果反写成当时已经完成。目标仍为原完整30秒、只改第三镜和10分钟；本次取得的是**C3–C6独立20秒两版局部复验**，没有以局部作品替换原目标。
+
+v6 API/worker恢复在原持久PG与namespace，升级前后完整snapshot及31个原Run深等，0重发。正式fork暴露两层问题：后端遗漏`filmStageSource`中的typed实体引用；前端按新relation UUID顺序编译历史参考，误把原已审首帧标过期。后端仅重映射分支逻辑entity/scene/actor引用，原始source、asset、Run身份及旧分支不改；5个顶层检查是4个真实PG加1个纯检查，不是5个PG。四组实际snapshot调用真实TS canonical comparator共19断言，原3项TS测试另有记录，不能相加成业务验收数。
+
+前端仅在历史候选比较时按原`referenceAssetIds`顺序、逐项SHA及相同关联owner重建参考；只允许完整固定角色声明块调序，正文、参考编号、构图、起态等仍逐字核。新生成保持当前顺序，不重写旧prompt/proof；完整canonical source、图片identity及正式review仍共同守门。6文件89项、类型/构建通过，含缺proof/digest、错owner/SHA、引用缺失/重复、同SHA跨owner歧义、撤销审阅/关联/设计等反例，不与前述PG和旧回归重叠相加。
+
+真实fork C3再以保存的GET和一次fresh读取走`snapshotToProject → filmProductionItems → requireFilmBatchReady`及正式首帧GET，12项均通过：选中的是视频，原图片虽未selected，仍从confirmed/fixed binding恢复已审首帧。精确frame Take为`58d49a45-1d28-5d8e-a169-824d5bcd6a43`，asset仍`bfad4ff7-5aec-57ad-a270-93580087ada4`、SHA仍`aae57f3ddbca4daad6f1f1b014f7d334bd37e211fefeafdb6b49727137921d42`。该验证1次认证、5次GET，没有Runtime/领域生成或供应商写入；旧BLOCKED反例保留。证据为`evidence/continuity-chain-20261020/film-fork-source/{verification,frontend-retained-order-verification,actual-c3-live-fixed-readiness}.json`。
+
+当前隔离QA运行v6 API58952、worker28772及web-v7；v7实际JS SHA为`5402684b68f9507b852f3f01185ae49b8b12c6e4c47f415978ae9e971465a582`。HTTP资源核对不代替浏览器视觉复验，CUA失联边界保持；本次没有起停共享主服务。
+
+### 9.8 两个独立20秒产品原生审阅版本
+
+两版各通过14条正式commands装配原C3/C4/C5/C6：0/5/10/15秒开始，各5秒，四picture gain为0；仅原C3与C6两条TTS gain为1，对应原句caption在0–2.56秒和15–16.28秒。没有旁白、音乐或原模型视频音轨混入。每版通过原生冻结计划、Render及固定字幕下载，不是离线手工拼片。
+
+| 局部版本 | 正式分支 / Render | 固定计划与实下载文件 |
+| --- | --- | --- |
+| 20秒v1 | `a922b4d5-42b0-4e7d-bca4-9dbbc8901c2e` / `190e2412-7419-47d1-855a-b6382d468df9` | plan `d314a5bbee1b667327347137527d7a6541a8f6bcb9b02fa6f2187501df075ba9`；MP4 23,185,212B，SHA `31d877f480fbec4384475300c8ba84bce38c4a392e23879b757ad3d062f7b546` |
+| 20秒v2 | `1d7ad769-0e32-407f-83db-26d643e322ed` / `af8a1bbb-3796-49e6-b770-77150a07614c` | plan `f4d161ae15777934693ea806be48d69302a60a95ec6c0ebe79d72e07cae2b32a`；MP4 23,480,659B，SHA `2d729bbdf79c480f31b0df3d4da84c90fab39562a50a7c99facaa0b18c267ca8` |
+
+两版实际视频均20.000秒、1920×1080、H264/yuv420p、AAC、25fps、500解码帧；全部PTS从0至19.96、步长40ms，全解码无错误。源模型视频约1344×768、5.167秒，最终1080p来自正式渲染，不能声称模型原生1080p细节。文件及下载证明位于`evidence/continuity-chain-20261020/final-review20-v1/`和`final-review20-v2/`；文档代理已分别读实际文件核大小/SHA，不仅转述回执。
+
+### 9.9 只改C3运镜、一次新任务与原票据取回
+
+先冻结v1，再对原main正式CAS，仅将`properties.filmContinuity.camera.movement`改为“缓慢同侧横移，保持原首帧、人物动作、行进方向与五秒时长。”。`live/c3-v2-movement-operation-001/only-movement-proof.json`核其余实体字段及全takes/bindings/clips/captions深等，该改稿步骤0生成POST。原固定首帧Take/asset/SHA不变，两个fork的物理UUID不同，不拿UUID直接相等代替逻辑映射。
+
+2500积分报价核对后，仅一次Runtime POST创建C3v2 Run`764a5378-e322-4646-af9b-39fbc33c0150`。它先为waiting_input，沿原ticket`454501415104908`，只向同Run提交一次稳定resume message`dffe4149-e173-43c6-b2b9-c6ede0377dd5`后取回成功，没有第二个生成Run或新的供应商生成POST。结果Take`0e1bc573-e3b0-5f6d-a6c6-5da1fc3d4dd1`、asset`cae1e09d-5f3d-5b92-8104-72d0e1f198c2`，原MP4 SHA`9ccf1e9f03e6361cb6e90235637ece817048e05194111355dba6f78622ea94bf`。
+
+root及独立审阅分别核25帧与6张原尺寸关键帧，已正式审阅并明确采用；原肩坐起态、落街面后上台阶、机器人留街面、门廊和灭灯状态保持，同侧轻移可见。T-07小字略漂、未精确逐级踏步、无精确运镜位移/数值头身比证明等限制保留，不称逐帧无瑕或人工听感通过。原C3 v1候选及其审阅仍保留。
+
+### 9.10 两版真实文件比较
+
+`final-review20-v2/v1-v2-comparison.json`为实际已导出文件的离线比较，`programContractPass`、`decodedPixelsOnlyC3`和`inputsUnchanged`均true。它按原C3–C6逻辑身份核四源asset/SHA、两原TTS、四原首帧、saved node及使用时点；v2只有C3视频源和允许的运镜字段改变。C4–6解码SHA完全相同，SSIM均1；C3解码SHA不同、SSIM为0.683381，`reencodingDifferencesOutsideC3`为空。不同源/时序与解码像素仍分别判断，没有用SSIM掩盖源差异。
+
+两版全轨AAC解码为48kHz双声道s16le，各3,842,048B，包含512 sample尾padding，未裁轨；整段PCM逐字节相同，SHA均`7da49bf1d69d19c1511ba4b5e5612a28ef4fe0c53898365153d2b76a26e4e71c`。两份固定SRT各113B、逐字节相同，SHA均`fdd25394300f4d88be464a65b3e9fc4d07fd58dd16219f541834b29433f54985`，恰为两原句及时点。该比较不证明口型、音色和主观听感，也不补回未进入局部版本的S1。
+
+私有20秒helper的22项合同测试与两份小尺寸合成拒绝反例是工具自验，不能再算作22项真实成片通过；旧写死30秒/6段的比较脚本未改，也未用于此20秒结果。
+
+### 9.11 工程ZIP仅离线核查通过
+
+v2产品工程ZIP为114,285,386B，SHA`2000cc74b7e3e93bc822933930285b25f1546f53dae94097424e4e70cd104c1b`。`project-zip-verification-proof.json`已核CRC、26份媒体的SHA/size、entities/takes/relations/clips/captions/tracks/referenceBindings七类图对象和资产元数据、credential字段扫描，原包未改，0网络/供应商请求。下载证明另核原Render仍succeeded及导出前后快照范围不变。
+
+未实际import，不恢复原Render/Runtime jobs；离线归档核对不冒充工程回开、全库还原或完整30秒最终交付。ZIP核查工具本身不负责20秒时长或v1/v2差异，这两项分别引用9.8/9.10的真实媒体证据。
+
+### 9.12 最终原回执与持久化检查点
+
+`receipts-media-008`于01:19新加坡时间保存32个全终态Run：26成功、6失败（4派发前失败、2供应商confirmed_failed）。**manifest263项、目录265文件**，文档代理逐项核size/SHA，0差异；handoff SHA为`8b7e318b4bdd90babeab2e5071a074e2eac1dd2f0f007fab9b958baf7f7e4b57`。本库0待核不覆盖旧临时工程三unknown的另账状态，也不把captureComplete当fullFilmAccepted或dispatchAllowed。
+
+01:20最终`live/checkpoint-2026-10-20T17-20-02-130Z/verification.json`记录真实业务pg_dump和独立新数据库实际restore：dump为2,336,658B，SHA`a9c31a14959e6aa857fc6ca04400bf8348b54be68a5c32ac6d72d047e5211777`；原库检查前后与还原库均32Run、0活跃、相同marker及行指纹`44e9edfc2de56c43e02c8ccd4e4338e1`，26本机媒体SHA全部同，原库0写、0新生成。不是旧tmpfs恢复，也不是ZIP实际导入。最终应用余额5289、free档并发1；两笔developer fixture、日切allowance与实际应用结算分别留证，不推算为现金充值、订阅或供应商发票。
+
+本次在C3–C6的20秒局部版本内完成真实两版与仅C3变化的文件复验；**完整30秒仍缺S1/S2视频通过，10分钟真实创作质量未过，普通闸门不升档**。S1保留原动作等待复核的用户决定不变，尚未提交申诉/无受理，S1/S2原票据1026失败不改词、换模型或重发；旧三unknown继续待核账。仍需完整30秒、主观视听质量、真正工程import/回开及真实10分钟目标各自独立验收。
+
+### 9.13 隔离提交视图与既有来源校正
+
+提交候选以原HEAD加本任务局部改动构造，不使用共享工作区混合生成的脑图文件。严格构建发现HEAD本来已有三处断锚；本任务D-PROD-174由本轮真实记录校正，其余D-CNL-024、D-MDV-005独立记录最小来源校正，不导入其他会话未提交实现，不改它们的功能、五档或权限，也不新建需求编号。
+
+D-CNL-024仅定位到HEAD既有费用/用量等义表行。D-MDV-005定位到HEAD README的“全文/代码复制”整段高层现状，同时明确补上：该来源不能证明并发迟到回执条件已验收，完成标准不等于全部已通过；首版检查仅保留其历史范围。本次没有新增或复验R38实现，没有补造规范表行、删除细项或放宽生成器校验。四份投影从此隔离来源集合重新生成；文档机械检查不作为真实媒体、用户视觉认可或普通能力升档的证据。

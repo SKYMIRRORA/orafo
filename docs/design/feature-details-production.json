@@ -1598,7 +1598,7 @@
       "boundary": "不等于对应时长的实际视频已生成。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 63,
+        "line": 65,
         "anchor": "| 分镜与连续性 | 有边界 | 30 秒 6 镜、60 秒 12 镜、90 秒或电影 15 镜、点名视频 4 镜。重排不改身份，`filmContinuity` 不完整拒绝；专项新工程四张参考已审阅采用，按真实档位单项派发 | 原30秒文件创意连续性未过，新30秒六镜与仅C3仍复验中；旧三未知待核账。600秒十段与技术合成有专项，真实10分钟作品未通过 |"
       },
       "basis": "现状文档"
@@ -1735,7 +1735,7 @@
       "boundary": "三笔未知属于旧30秒连续性项目，仍保留待核账；新持久化项目已获明确新增费用授权但不改判旧单。十分钟真实作品未通过，技术合成片不能替代。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 166,
+        "line": 171,
         "anchor": "真实 30 秒项目 `72172fe9-756b-5e4d-bd00-b7df3305621a` 上，26 次运行里 22 次成功，1 次在派发前失败，3 次首帧停在 `waiting_external`。这三次没有供应商请求号，不能在本地改成失败，也不能换新编号重发。第 6 镜的开关灯动作有一次真实视频通过并采用。完整 30 秒重出、其余五段视频、三句配音、第二版 MP4 和最终压缩包还没做完。说明在 [连续性验收](../testing/2026-10-18-film-continuity-and-ten-minute-acceptance.md)。"
       },
       "basis": "现状文档"
@@ -4618,11 +4618,11 @@
         "档位为1时只确认并派发一项；缺字段、读失败或已知派发失败后不自动派后项",
         "不提升档位、不修改价格、不因等待而自动换ID"
       ],
-      "boundary": "本轮41项前端与3项真实隔离PG检查、实际页面单项确认已核；首帧4/6、视频1/6专项通过，不代表全部媒体或作品通过。",
+      "boundary": "容量41项前端/3项隔离PG与真实单项确认已核；现32终态Run、并发1未变。首帧6/6、四视频4/6及20秒局部两版不等于完整30秒或提高档位。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 508,
-        "anchor": "| 采用、首帧、视频及入片 | 实际Take/Asset/SHA、审阅决定、单selected槽、固定binding与clip usage；工作室实际slot与项目在途原ID并集 | 结构、视觉审阅、采用、固定输入与入片逐关核对；提案、确认、每项前鲜读容量，失败或缺字段拒新派发并保留原GET恢复 | 至19:35首帧通过并采用4/6，S4固定首帧真实视频已审阅采用、视频通过1/6；S5首帧待正式审阅/S6未生成，配音0，无新MP4 |"
+        "anchor": "| 核对六首帧和四视频采用 | 6张首帧正式审阅、C3–C6四视频Run/Take/Asset/SHA与selected、抽样原帧 | 生成成功、视觉审阅、明确采用与入片分别判断；两局部版本四picture gain0 | 首帧6/6、视频采用4/6，两20秒局部版本通过，数字尺度/抽样限制保留，无完整30秒文件 |",
+        "line": 539
       },
       "basis": "本轮复验与容量专项记录",
       "relations": [
@@ -4652,10 +4652,10 @@
         "只取回原任务，不因服务或页面恢复自动新POST、重建任务或换ID",
         "unknown继续占用并保留待核账；回执捕获完整与任务终态、作品完成分别判定"
       ],
-      "boundary": "本轮专用worker恢复后原第一镜从queued进入running已留证；旧临时库丢失不等于整工程恢复，旧三未知不改判。",
+      "boundary": "同持久PG恢复保原Run；最终32Run指纹/marker及26媒体SHA经实际dump/隔离还原核对，原库0写/0新生成。旧临时库未恢复，旧三unknown不改判，不当普通备份产品。",
       "source": {
         "path": "docs/testing/2026-10-20-continuity-reverification.md",
-        "line": 62,
+        "line": 63,
         "anchor": "容量机制更新后，真实页面已显示当前档位最多1项。本轮GUI已明确确认第一镜首帧单项340积分，原Run为 `caeb220b-af99-49d1-a8a3-337921b30835`；其余项目没有自动派发。专用worker退出后，以相同持久库、namespace及冻结二进制恢复，原Run从queued进入running，未再POST或换ID，停止原因未证。`receipts-keyframe-001` 的观察时点为2026-10-20 18:06新加坡时间，共10个Run：1 running、6 succeeded、3 failed/not_dispatched。这里不据此宣称已有图片、已扣费结算或通过视觉审阅。"
       },
       "basis": "本轮原Run回执与恢复观察"
@@ -4683,7 +4683,7 @@
       "boundary": "实际工程CUA已核旧值可见可改和C3生成前阻断，组合84项含auth/capacity回归；不代表连续性作品或普通成片通过。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 510,
+        "line": 524,
         "anchor": "| 修正过期场景依赖 | 旧状态原文、精确诊断、原Take/URL/采用事实与明确状态修订 | 只读不调用严格生成编译器；旧值保留且不能自动换成新选项，生成仍严格校验 | 实际旧稿可编辑、生成前拒发已核；明确修正依赖后仍须重建并审阅过期参考 |"
       },
       "basis": "本轮真实白屏反例、专项回归与CUA截图",
@@ -4718,7 +4718,7 @@
       "boundary": "修复已部署专项页面，30项源回归含capacity；完整实际浏览器登录、模态及焦点回返矩阵仍未逐项完成。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 511,
+        "line": 525,
         "anchor": "| 重新登录后继续制作 | 原制作面板与草稿、具体操作错误及单独轮询反馈 | 真正模态和焦点管理，登录不代替原任务查询、不自动重发生成 | 已部署专项页面；30项源回归不代表完整真实浏览器登录和焦点回返矩阵 |"
       },
       "basis": "本轮重新登录与轮询反馈修复专项",
@@ -4750,10 +4750,10 @@
         "保留原MP4和抽样原帧，区分模型成功、视觉判断与正式采用",
         "单镜通过不代替完整作品；原音轨仍须在实际时间线静音，不从Take采用推断已入片"
       ],
-      "boundary": "本轮S4固定首帧5.167秒真实视频按接触后亮、离手仍亮通过并明确采用，终态掌心朝灯不明显保留；整片仍1/6，配音/时间线/MP4未过。",
+      "boundary": "S4点灯接触后亮、离手仍亮已实审采用，掌心终态不明显保留；两20秒局部版本四picture gain0已核，完整30秒仍缺S1/S2，不以局部采用或抽帧声称全片无瑕。",
       "source": {
         "path": "docs/testing/2026-10-20-continuity-reverification.md",
-        "line": 91,
+        "line": 93,
         "anchor": "该镜按接触—响应—松手因果通过，终态没有明显掌心朝灯姿态这一限制保留；不称逐帧无瑕。原模型音轨尚未获准交付，后续画面时间线仍须静音。本段原文件不是30秒1080p成片。S4当前selected槽是视频，原首帧以固定binding保留，首帧通过数不从当前图片selected数量机械推断。"
       },
       "basis": "本轮S4原视频、密集帧与明确采用回执",
@@ -4764,6 +4764,244 @@
           "reason": "特定动作的可见因果检查进入整体创意连续性审阅，不替代其他镜头与跨镜检查。"
         }
       ]
+    },
+    {
+      "id": "D-PROD-175",
+      "parentName": "首帧视频",
+      "title": "回查已确认失败视频的原ticket并保留原单",
+      "progress": "有边界",
+      "intent": "区分供应商确认失败、未知结果与实际冻结回退，避免自动重派",
+      "inputs": [
+        "原Run、原供应商ticket与原配置、失败回执、计费冻结记录"
+      ],
+      "outputs": [
+        "同一原单的只读原因核对、脱敏错误及可核冻结状态"
+      ],
+      "preconditions": [
+        "原ticket与配置可核，失败原因只取供应商实际返回内容"
+      ],
+      "acceptance": [
+        "沿原ticket只读查询，不把confirmed_failed写成unknown，不修改原任务或自动重发",
+        "供应商未说明触发项时保留未知，不归因到具体画面或词，不改词或换模型规避",
+        "冻结退回只作为应用账面事实，不推定供应商账单；静态替代须用户明确选择"
+      ],
+      "boundary": "S1/S2原票据1026确认失败；S1保留动作等复核但未申诉/无受理，不改词/换模型/重派。v7仅HTTP核部署、CUA未视觉核，页面字样不当重派授权，旧三unknown另账。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 540,
+        "anchor": "| 保留原动作等待供应商复核 | S1用户决定、原Run/ticket与待发送材料，S2原票据1026确认失败另记 | 不改词/换模型/重派，不把应用冻结退回当供应商现金退款 | S1已选择保留动作，但未申诉、无受理；S1/S2失败原单不改判，旧三unknown另账 |"
+      },
+      "basis": "本轮S1原ticket实际GET、错误脱敏专项与billing回读",
+      "relations": [
+        {
+          "targetId": "D-PROD-171",
+          "type": "sequence",
+          "reason": "失败核对和后续恢复均保存原任务身份，不把页面提示当作重新制作授权。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-176",
+      "parentName": "配音",
+      "title": "专项交付前用原WAV做无提示听写核对",
+      "progress": "有边界",
+      "intent": "区分配音供应商成功、实际声音内容、采用保存与人工听感",
+      "inputs": [
+        "三句原对白、实际WAV与SHA、对应Run/Take/Asset、声线配置和时长"
+      ],
+      "outputs": [
+        "每原件一次离线原始听写、逐字与归一化比较、保留的差异和未验项目"
+      ],
+      "preconditions": [
+        "原件可核，既有离线模型与工具可用，不调用额外供应商、不改原件"
+      ],
+      "acceptance": [
+        "不提供prompt、grammar或目标词表，不因不匹配重试或改参数",
+        "原WAV与模型前后SHA相同，不将听写写回字幕掩盖差异",
+        "精确文本、忽略标点空白、同音字及儿化分别记录；不以ASR声称声线、情绪、口型或人工听感通过"
+      ],
+      "boundary": "仅本轮离线专项，非普通ASR入口。三原句caption保持，ASR精确0/3/归一1/3；两20秒局部版仅用原C3/C6，完整PCM/SRT字节同，不当S1已入片或主观听感/音色/口型通过。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "anchor": "| 保存原配音字幕并继续声音核对 | 三原TTS及caption原句/原时间，保留ASR输出与差异；局部版使用原C3/C6两句 | 不按听写篡改原句，不以ASR替代听感/音色/口型检查，完整AAC解码不裁padding | 两20秒版原TTS gain1、全轨PCM及固定SRT字节同；ASR逐字0/3、人工听感未验，S1不在局部片内 |",
+        "line": 542
+      },
+      "basis": "本轮三个真实TTS原件和离线单次ASR回执",
+      "relations": [
+        {
+          "targetId": "D-PROD-082",
+          "type": "sequence",
+          "reason": "声音内容与实际时长核对后再检查字幕是否跟随配音，不将听写替代字幕正文。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-177",
+      "parentName": "首帧视频",
+      "title": "沿原Run控制继续取回已受理视频",
+      "progress": "有边界",
+      "intent": "供应商已完成而本地待取回时保留同一任务和费用身份",
+      "inputs": [
+        "原Run/accepted_pending attempt/ticket、工程分支目标、step与planRevision、稳定messageId"
+      ],
+      "outputs": [
+        "同Run输入回执、原票据GET/下载/探测登记后的候选，或原身份待核对状态"
+      ],
+      "preconditions": [
+        "真实waiting_input/PROVIDER_RETRIEVAL_PENDING且只有匹配原attempt，事前意图持久化"
+      ],
+      "acceptance": [
+        "只向原Run控制端点提交，服务端核原身份并仅按原ticket查询，不新建生成Run或供应商POST",
+        "输入响应未知只GET原inputs；再次读取已applied/succeeded不重复提交",
+        "媒体由原流水线探测登记，不能手动插入资产或自动采用绕审阅"
+      ],
+      "boundary": "真实S5与新C3v2各沿原Run/原票据一次稳定输入取回并实审采用，控制恢复0新Run/0新provider生成；不保证所有unknown可恢复，不自动重派。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "anchor": "| 按原任务继续取回供应商已成功视频 | S5及新C3v2的原accepted_pending attempt/ticket、稳定messageId、事前intent、同Run inputs与回执 | 同工程/分支/目标/step/planRevision核对，只原票据GET/下载/登记，未知输入响应只查原ID | 两原Run取回成功并审阅采用；控制恢复没有新建Run或供应商生成POST，不保证所有unknown可恢复 |",
+        "line": 541
+      },
+      "basis": "S5与C3v2原票据恢复、稳定inputs回执及008封存",
+      "relations": [
+        {
+          "targetId": "D-PROD-174",
+          "type": "sequence",
+          "reason": "原结果登记为候选后仍须实看与正式审阅，不从取回成功推断画面通过或自动采用。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-178",
+      "parentName": "首帧视频",
+      "title": "复制分支后核对原已审固定首帧复用",
+      "progress": "有边界",
+      "intent": "物理UUID重映射后仍按同一逻辑设计、原图和正式审阅判断可用",
+      "inputs": [
+        "正式branch.create回执、当前snapshot、原图片Take/asset/SHA、confirmed固定binding、冻结fullSource/引用owner"
+      ],
+      "outputs": [
+        "原固定首帧approved/adopted投影、正式GET就绪或明确stale"
+      ],
+      "preconditions": [
+        "现有正式分支API、完整canonical/identity/review及同owner引用均可核"
+      ],
+      "acceptance": [
+        "只typed remap分支实体引用，不改旧source/proof、资产/Run或原分支",
+        "历史参考仅按原请求次序匹配同owner/SHA；缺proof、歧义、错SHA或撤审拒绝",
+        "选中视频时从唯一confirmed/fixed binding找原未selected图片，实际产品准备与正式GET核同图"
+      ],
+      "boundary": "这是现有API/通用机制的专项验证，fresh C3链12项通过；非新普通按钮，不扩生成采用权限，不等于完整作品通过。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "anchor": "| 复制分支后复用原已审固定首帧 | typed source remap、原review/Take/asset/SHA、同owner历史引用及实际GET | 不改旧source/proof/原分支，不以当前relation顺序误判历史候选，canonical/identity/review共同守门 | 正式API机制专项已核，fresh C3准备12项通过；不新开普通首帧生成权限 |",
+        "line": 544
+      },
+      "basis": "R-1018-09/10 本轮20秒局部专项真实记录",
+      "relations": [
+        {
+          "targetId": "D-PROD-179",
+          "type": "sequence",
+          "reason": "原固定首帧复用核对通过后，才按本次明确范围准备仅运镜的新视频。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-179",
+      "parentName": "首帧视频",
+      "title": "仅改C3运镜并保留原固定首帧",
+      "progress": "有边界",
+      "intent": "使局部修改的输入、费用、候选和采用可追溯",
+      "inputs": [
+        "原main完整properties及基线、唯一运镜字段、原fixed帧、2500报价、一次新Run/原票据"
+      ],
+      "outputs": [
+        "单字段CAS与无关字段深等证明、原帧来源相同的新C3候选及明确采用"
+      ],
+      "preconditions": [
+        "原v1已冻结，本次范围和费用授权满足，正式CAS/Runtime/审阅采用机制可用"
+      ],
+      "acceptance": [
+        "仅properties.filmContinuity.camera.movement改变，其余实体字段/takes/bindings/clips/captions深等",
+        "只派一次新C3视频，waiting_input沿原ticket/同Run稳定message恢复，不新建第二生成",
+        "实看原MP4和关键帧后单独明确采用，保留T-07小字、踏步与数值运镜限制"
+      ],
+      "boundary": "这是现有正式机制在本轮C3的专项验证；只在20秒局部两版内完成，完整30秒仍缺S1/S2，不开放普通成片或常驻自动改镜按钮。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "anchor": "| 仅改C3运镜并明确制作新候选 | 原main完整properties CAS、原固定首帧、2500报价、一次新Run及审阅采用 | 其余字段/takes/bindings/clips/captions深等，固定帧相同；原票据取回不新派 | C3v2已正式采用，仅运镜属性改变；T-07小字/非精确踏步限制保留，完整30秒仍未过 |",
+        "line": 545
+      },
+      "basis": "R-1018-09/10 本轮20秒局部专项真实记录",
+      "relations": [
+        {
+          "targetId": "D-PROD-180",
+          "type": "sequence",
+          "reason": "新C3实审采用并独立导出v2后，才核两版实际媒体与非目标源。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-180",
+      "parentName": "成片导出",
+      "title": "专项比较本轮两版20秒局部媒体",
+      "progress": "有边界",
+      "intent": "分别证明目标镜变化、非目标源与实际文件相同范围",
+      "inputs": [
+        "已固定下载的两MP4/SRT、两分支原生Render/planDigest回执、四源/原TTS/固定帧文件及snapshot"
+      ],
+      "outputs": [
+        "500帧/PTS、四源映射、分段decoded SHA/SSIM、全轨PCM与SRT字节比较"
+      ],
+      "preconditions": [
+        "仅使用本轮已存在真实文件，输入SHA可核；本轮私有离线helper可用"
+      ],
+      "acceptance": [
+        "两版20秒1080p/H264AAC/25fps/500帧，按原C3–C6逻辑身份映射而非跨fork UUID相等",
+        "C4–6源不变和解码像素相同分别判断；仅C3变化，SSIM原日志与差异保留",
+        "整轨AAC解码不裁padding，PCM/SRT逐字节比，输入前后SHA不变"
+      ],
+      "boundary": "仅本轮私有QA脚本对固定产物的专项动作有边界；普通比较入口未接，非产品库里有、普通按钮或常驻自动质检。实际本轮C4–6 SSIM1、PCM/SRT同，主观视听未验，不代替完整30秒/10分钟。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "anchor": "| 专项比较两版局部真实媒体 | 本轮私有20秒helper、四源映射/原TTS/固定SRT、解码500帧/PTS/分段SHA/SSIM | 只读真实已下载产物，分开源相同与像素相同，不用测试夹具替代真实作品 | 两版本轮专项通过；普通比较入口未接，非产品常驻自动质检或新按钮，主观听感未验 |",
+        "line": 546
+      },
+      "basis": "R-1018-09/10 本轮20秒局部专项真实记录",
+      "relations": [
+        {
+          "targetId": "D-PROD-181",
+          "type": "sequence",
+          "reason": "本轮固定局部作品比较留证后，再独立核产品归档内容；比较通过不推定ZIP可导入。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-181",
+      "parentName": "成片导出",
+      "title": "专项离线核查本轮产品工程ZIP",
+      "progress": "有边界",
+      "intent": "判断已下载局部归档字节和对象是否完整，保留尚未回开的缺口",
+      "inputs": [
+        "产品原始工程ZIP、对应分支snapshot/资产元数据、原固定Render回执"
+      ],
+      "outputs": [
+        "CRC、26媒体SHA/size、七类图对象/元数据及credential字段扫描、未修改证明"
+      ],
+      "preconditions": [
+        "产品ZIP已真实下载且SHA可核，仅本轮私有离线核查工具可用"
+      ],
+      "acceptance": [
+        "原包CRC与媒体SHA/size逐一核对，七类图对象及资产元数据对应原snapshot",
+        "0网络/供应商调用，不改原包，不将私有脚本当产品普通核查入口",
+        "明确importExecuted=false、不恢复原Runtime/Render jobs；实际回开另验"
+      ],
+      "boundary": "仅本轮私有QA动作有边界，普通入口未接，非产品库里有或常驻自动恢复。v2局部ZIP离线通过，未实际import，不代替完整30秒终包或全库恢复。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "anchor": "| 专项离线核对产品工程ZIP | 本轮私有核查脚本、原产品ZIP、26媒体、七类图对象与资产元数据 | CRC及SHA/size/credential扫描分开核，包未改；ZIP不恢复原Runtime/Render | v2局部ZIP离线通过，未实际import/回开；普通核查入口未接，不当全库恢复或完整30秒终包 |",
+        "line": 547
+      },
+      "basis": "R-1018-09/10 本轮20秒局部专项真实记录"
     }
   ]
 }

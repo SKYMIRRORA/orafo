@@ -365,7 +365,11 @@ func (g *Gateway) ResumeProvider(ctx context.Context, r Request, job ProviderJob
 				job.OutputSeconds = state.Seconds
 			case "failed":
 				result.Outcome = "confirmed_failed"
-				return result, &Error{"PROVIDER_VIDEO_FAILED", "The provider confirmed that the video task did not succeed.", "confirmed_failed", false}
+				message := "The provider confirmed that the video task did not succeed."
+				if state.FailureDetail != "" {
+					message += " Provider reason: " + state.FailureDetail
+				}
+				return result, &Error{"PROVIDER_VIDEO_FAILED", message, "confirmed_failed", false}
 			case "pending":
 				interval := g.PollInterval
 				if interval <= 0 {

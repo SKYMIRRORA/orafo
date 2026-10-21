@@ -112,6 +112,13 @@ func branchRemap(v any, ids map[string]string) any {
 				out[k] = domain.RemapFilmContinuity(v, ids)
 				continue
 			}
+			if k == "filmStageSource" {
+				// The immutable proof's branch-local projection must use one
+				// consistent identity map, including scene/actor state and
+				// typed actor action targets. Fixture slugs and digests stay put.
+				out[k] = remapFilmStageSource(v, ids)
+				continue
+			}
 			out[k] = branchRemap(v, ids)
 			if text, ok := v.(string); ok {
 				switch k {

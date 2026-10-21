@@ -117,3 +117,30 @@ export function requireFilmCompiledPrompt(result: FilmCompiledPrompt): string {
   if (result.diagnostics.length) throw new Error(result.diagnostics.join("；"));
   return result.prompt;
 }
+
+/** Relation rows have no creative ordering: a fork can change their UUID sort.
+ * Historical comparison may reorder only the complete, currently compiled
+ * identity declarations. Every other character of the request remains exact,
+ * including reference numbering, state, action and camera instructions. */
+export function filmRetainedPromptMatches(project: Project, targetId: string, current: string, retained: unknown): boolean {
+  if (typeof retained !== "string") return false;
+  if (current === retained) return true;
+  const shot = project.shots.find(shot => shot.id === targetId), design = shot?.filmContinuity;
+  if (!shot || design?.kind !== "shot") return false;
+  const declarations = (shot.characters ?? []).map(id => {
+    const actor = project.characters.find(actor => actor.id === id);
+    return actor?.filmContinuity?.kind === "character" ? `唯一角色「${actor.title}」固定外形：${appearance(actor.filmContinuity)}。\n` : "";
+  });
+  if (!declarations.length || declarations.some(value => !value) || new Set(declarations).size !== declarations.length) return false;
+  const prefix = `统一视觉样式：${design.visualStyle}。\n`;
+  const header = prefix + declarations.join("");
+  if (!current.startsWith(header) || !retained.startsWith(prefix)) return false;
+  let remaining = retained.slice(prefix.length);
+  const unused = new Set(declarations);
+  while (unused.size) {
+    const matching = [...unused].filter(value => remaining.startsWith(value));
+    if (matching.length !== 1) return false;
+    remaining = remaining.slice(matching[0].length); unused.delete(matching[0]);
+  }
+  return remaining === current.slice(header.length);
+}

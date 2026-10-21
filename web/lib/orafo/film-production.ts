@@ -4,7 +4,7 @@ import { assetUrl, snapshotToProject } from "./mapping";
 import type { RunRow } from "./runtime";
 import type { Snapshot } from "./types";
 import type { ReferenceBindingRow } from "./workspace-anchors";
-import { compileFilmImagePrompt, compileFilmProjectShot, filmStageSourceDigest, hasFilmContinuity, requireFilmCompiledPrompt, type FilmPromptReference } from "./film-prompt";
+import { compileFilmImagePrompt, compileFilmProjectShot, filmRetainedPromptMatches, filmStageSourceDigest, hasFilmContinuity, requireFilmCompiledPrompt, type FilmPromptReference } from "./film-prompt";
 import type { FirstFrameSourceMap } from "./first-frame-video";
 import { filmImageReviewFor, filmImageSourceIdentityVerified, type FilmImageReviewState } from "./film-image-review";
 import { filmImageCanonicalSourceFresh } from "./film-image-source";
@@ -68,11 +68,20 @@ export function filmProductionItems(project: Project, snapshot: Snapshot & { ref
       const referenceIds = Array.isArray(provenance.referenceAssetIds) ? provenance.referenceAssetIds : original?.referenceAssetIds ?? [];
       const submitted = Array.isArray(provenance.submittedReferences) ? provenance.submittedReferences as { sha256?: string }[] : [];
       const frozenFrames = (original as (RunRow & { referenceInputs?: FirstFrameSourceMap[] }) | undefined)?.referenceInputs ?? (Array.isArray(provenance.referenceInputs) ? provenance.referenceInputs as FirstFrameSourceMap[] : []);
-      // Semantic freshness compares actual ordered bytes; a new Take with the
-      // same image bytes does not by itself invalidate a previously used image.
-      const staleReferences = kind === "keyframe" && (referenceIds.length !== expectedRefs.length || submitted.length !== expectedRefs.length || expectedRefs.some((ref, index) => !ref.sha256 || submitted[index]?.sha256 !== ref.sha256));
+      // Compare a retained image in its original request order, not the current
+      // relation UUID order. Each original asset must still belong to the same
+      // associated subject with identical bytes; never sort submitted hashes or
+      // infer owners from an unordered byte set. New requests keep expectedRefs.
+      const retainedRefs = kind === "keyframe" ? referenceIds.map((assetId, index) => {
+        if (typeof assetId !== "string") return undefined;
+        const previous = assets.get(assetId) as { sha256?: string } | undefined;
+        const matches = expectedRefs.filter(ref => ref.sha256 && ref.sha256 === submitted[index]?.sha256 && (ref.assetId === assetId || previous?.sha256 === ref.sha256 && snapshot.takes.some(source => source.assetId === assetId && source.entityId === ref.entityId)));
+        return matches.length === 1 ? matches[0] : undefined;
+      }) : [];
+      const staleReferences = kind === "keyframe" && (referenceIds.length !== expectedRefs.length || submitted.length !== expectedRefs.length || new Set(referenceIds).size !== referenceIds.length || retainedRefs.some(ref => !ref) || new Set(retainedRefs.map(ref => ref?.entityId)).size !== expectedRefs.length);
+      const retainedCompiled = kind === "keyframe" && !staleReferences ? compileFilmImagePrompt(project, id, retainedRefs as FilmPromptReference[]) : compiled;
       const staleFrame = kind === "video" && (frameRefs.length !== 1 || !frameAsset?.sha256 || frozenFrames.length !== 1 || frozenFrames[0].role !== "firstFrame" || frozenFrames[0].versionPolicy !== "fixed" || frozenFrames[0].sourceEntityId !== id || frozenFrames[0].sha256 !== frameAsset.sha256);
-      const staleSource = !!compiled && (!!compiled.diagnostics.length || prompt !== compiled.prompt || staleReferences || staleFrame || modality === "image" && !filmImageCanonicalSourceFresh(snapshot, take));
+      const staleSource = !!compiled && (!!compiled.diagnostics.length || !retainedCompiled || !!retainedCompiled.diagnostics.length || !filmRetainedPromptMatches(project, id, retainedCompiled.prompt, prompt) || staleReferences || staleFrame || modality === "image" && !filmImageCanonicalSourceFresh(snapshot, take));
       const review = versioned && modality === "image" ? filmImageReviewFor(snapshot, take, !staleSource) : undefined;
       const stale = staleSource || review?.imageReview === "stale";
       return { takeId: take.id, entityId: id, assetId: take.assetId, url: assetUrl(take.assetId), selected: take.selected, createdAt: Date.parse(take.createdAt), mimeType: asset.mimeType, durationMs: asset.durationMs, ...(versioned ? { stale, ...(stale ? { staleReason: review?.imageReviewReason ?? "设计、阶段说明或实际参考来源已改变，需要明确重新制作/审阅" } : {}) } : {}), ...(review ? { ...review, imageSourceFresh: !staleSource && filmImageSourceIdentityVerified(snapshot, take) } : {}) };

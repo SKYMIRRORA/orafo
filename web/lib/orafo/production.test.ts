@@ -10,7 +10,7 @@ type Input = Parameters<ProductionDeps["api"]["createImageRun"]>[0];
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const request = { goal: "手绘动画风格。老人拆信", size: "864x1536", referenceAssetIds: [ids.assetRef] };
-const unknownText = "模型没有明确回应，结果未知。为避免重复计费没有自动重试，可以稍后手动重试。";
+const unknownText = "原请求结果待核对，可能已经计费。只读取原任务回执，不要重复提交或更换任务编号。";
 const offline = () => new OrafoApiError(0, { code: "network", message: "连不上" });
 const scope = (cardId: string) => ({ projectId: ids.project, branchId: ids.branch, objectIds: [cardId] });
 const run = (id: string, state: string, patch: Partial<RunRow> = {}): RunRow => ({ id, state, planRevision: 1, modality: "image", goal: request.goal, size: request.size, scope: scope(ids.shot1), result: null, createdAt: "2026-10-14T08:00:00Z", updatedAt: "2026-10-14T08:00:00Z", ...patch });
@@ -135,7 +135,7 @@ describe("ProjectProduction", () => {
     expect(h.api.createImageRun).not.toHaveBeenCalled();
     expect(h.refresh).not.toHaveBeenCalled();
     expect(h.production.card(ids.shot1)).toMatchObject({ status: "running", active: 1, failures: [] });
-    expect(h.production.card(ids.char1)).toMatchObject({ status: "failed", active: 0, failures: [{ runId: "r-failed", message: "模型返回的图片不可用，可以重试。" }] });
+    expect(h.production.card(ids.char1)).toMatchObject({ status: "failed", active: 0, failures: [{ runId: "r-failed", message: "模型返回的结果不可用。请先查看原运行回执并处理原因，再明确创建新版本。" }] });
   });
 
   it("refreshes once for a run that finished before the list was read when its candidate is missing", async () => {
@@ -157,7 +157,7 @@ describe("ProjectProduction", () => {
     await vi.advanceTimersByTimeAsync(1500);
     const view = h.production.card(ids.shot1);
     expect(view.status).toBe("failed");
-    expect(view.failures).toEqual([{ runId: failed, message: "模型返回的图片不可用，可以重试。" }]);
+    expect(view.failures).toEqual([{ runId: failed, message: "模型返回的结果不可用。请先查看原运行回执并处理原因，再明确创建新版本。" }]);
     expect(view.candidates.map((c) => c.takeId)).toContain(ids.takeNew);
     await h.production.retry(failed);
     expect(h.api.cancelRun).not.toHaveBeenCalled();
@@ -271,8 +271,8 @@ describe("ProjectProduction", () => {
     expect(again.production.card(ids.shot1)).toMatchObject({ status: "new", unseen: 1 });
   });
 
-  it("marks a run without a confirmed outcome as unknown and checks on it slowly", async () => {
-    const h = harness({ runs: [run("r-unknown", "waiting_external", { reason: "PROVIDER_OUTCOME_UNKNOWN: The request connection ended" }), run("r-silent", "waiting_external", { scope: scope(ids.shot2) })] });
+  it.each(["PROVIDER_OUTCOME_UNKNOWN: The request connection ended", "PROVIDER_VIDEO_FAILED: The provider confirmed that the video task did not succeed. Provider reason: 1026: content blocked by moderation"])("keeps waiting_external authoritative over the reason and only polls: %s", async reason => {
+    const h = harness({ runs: [run("r-unknown", "waiting_external", { reason }), run("r-silent", "waiting_external", { scope: scope(ids.shot2) })] });
     await h.production.start();
     expect(h.production.card(ids.shot1)).toMatchObject({ status: "unknown", active: 0, failures: [], unknown: [{ runId: "r-unknown", message: unknownText }] });
     expect(h.production.card(ids.shot2).unknown).toEqual([{ runId: "r-silent", message: unknownText }]);
@@ -280,6 +280,8 @@ describe("ProjectProduction", () => {
     expect(h.api.listRuns).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(1);
     expect(h.api.listRuns).toHaveBeenCalledTimes(2);
+    expect(h.api.createImageRun).not.toHaveBeenCalled();
+    expect(h.api.cancelRun).not.toHaveBeenCalled();
   });
 
   it("keeps a refused submission as a failure on that card only", async () => {
@@ -294,7 +296,7 @@ describe("ProjectProduction", () => {
     await h.production.generate({ cardId: ids.shot2, ...request, count: 1 });
     await vi.advanceTimersByTimeAsync(1500);
     expect(h.production.card(ids.shot1)).toMatchObject({ status: "failed", active: 0, failures: [{ runId: h.created()[0].id, message: "参考图出图还没有配置，去掉参考图即可直接出图。" }] });
-    expect(h.production.card(ids.char1).failures).toEqual([{ runId: h.created()[1].id, message: "暂时连不上本机服务，确认 npm run dev 在运行后重试。" }]);
+    expect(h.production.card(ids.char1).failures).toEqual([{ runId: h.created()[1].id, message: "暂时连不上服务。请先核对原任务状态，不要重复提交。" }]);
     expect(h.production.card(ids.shot2)).toMatchObject({ status: "queued", active: 1, failures: [] });
   });
 

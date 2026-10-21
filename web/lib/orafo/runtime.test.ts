@@ -106,8 +106,8 @@ describe("describeFailure", () => {
     const size = "这个画幅暂不支持出图，换一个画幅再试。";
     const prompt = "画面描述太长或包含不支持的内容，改短一些再生成。";
     const reference = "参考图不可用，换一张或去掉参考图后再试。";
-    const unknown = "模型没有明确回应，结果未知。为避免重复计费没有自动重试，可以稍后手动重试。";
-    const output = "模型返回的图片不可用，可以重试。";
+    const unknown = "原请求结果待核对，可能已经计费。只读取原任务回执，不要重复提交或更换任务编号。";
+    const output = "模型返回的结果不可用。请先查看原运行回执并处理原因，再明确创建新版本。";
     const cases: [string | undefined, string][] = [
       ["PROVIDER_NOT_CONFIGURED: image channel is missing", "出图模型还没有配置。在 backend/.env.local 填好后重新运行 npm run dev。"],
       ["DEV_CAP_REACHED: 已达到开发期出图上限（80 张）", "已达到开发期图片上限，请核对已用额度与授权后再继续。"],
@@ -127,12 +127,12 @@ describe("describeFailure", () => {
       ["OUTPUT_SIZE_MISMATCH: 1024x1024", output],
       ["PROVIDER_RESPONSE_INVALID: http://10.0.0.1:8799 said no", output],
       ["PROVIDER_RESPONSE_INCOMPLETE: no data", output],
-      ["REQUEST_INVALID: size", "请求参数不正确。可以重试；一直失败时检查画面描述。"],
-      ["network: ", "暂时连不上本机服务，确认 npm run dev 在运行后重试。"],
-      ["GATEWAY_TIMEOUT: http://10.0.0.1:8799 timed out", "生成没有成功（GATEWAY_TIMEOUT），可以重试。"],
-      ["上游返回了错误", "生成没有成功，可以重试。"],
-      ["", "生成没有成功，可以重试。"],
-      [undefined, "生成没有成功，可以重试。"],
+      ["REQUEST_INVALID: size", "请求参数不正确。请先查看原运行回执并核对参数，再明确创建新版本。"],
+      ["network: ", "暂时连不上服务。请先核对原任务状态，不要重复提交。"],
+      ["GATEWAY_TIMEOUT: http://10.0.0.1:8799 timed out", "生成未完成（GATEWAY_TIMEOUT）。请先查看原运行回执并处理原因，再明确创建新版本。"],
+      ["上游返回了错误", "生成未完成。请先查看原运行回执并处理原因，再明确创建新版本。"],
+      ["", "生成未完成。请先查看原运行回执并处理原因，再明确创建新版本。"],
+      [undefined, "生成未完成。请先查看原运行回执并处理原因，再明确创建新版本。"],
     ];
     for (const [reason, text] of cases) expect(describeFailure(reason), String(reason)).toBe(text);
   });

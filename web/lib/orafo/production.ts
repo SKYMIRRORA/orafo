@@ -47,7 +47,7 @@ const failureOf = (run: RunRow): ProductionFailure => {
   const source = failureSource(run);
   const message = run.state === "interrupted"
     ? "执行已中断。继续原运行；已经发出的请求只核对，不会再发一次。"
-    : run.imageCapabilityId && run.state === UNKNOWN ? "原图片任务结果待核对。仅会读取原任务，没有自动重派或更换模型。" : describeFailure(run.state === UNKNOWN ? run.reason || "PROVIDER_OUTCOME_UNKNOWN" : run.reason);
+    : run.imageCapabilityId && run.state === UNKNOWN ? "原图片任务结果待核对。仅会读取原任务，没有自动重派或更换模型。" : describeFailure(run.state === UNKNOWN ? "PROVIDER_OUTCOME_UNKNOWN" : run.reason);
   return { runId: run.id, message, ...(source ? { source } : {}) };
 };
 const reasonOf = (error: unknown) => (error instanceof OrafoApiError ? `${error.status === 0 ? "network" : error.code}: ` : undefined);

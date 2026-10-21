@@ -2,6 +2,7 @@ package gateway
 
 import (
 	"context"
+	"encoding/json"
 	"net/url"
 	"strings"
 )
@@ -66,6 +67,7 @@ func videoReferenceModel(protocol, model string) bool {
 type videoState struct {
 	ID, Status, URL string
 	Seconds         int
+	FailureDetail   string
 }
 
 func protocolVideoModels(protocol string) []string {
@@ -249,8 +251,9 @@ func (g *Gateway) queryVideo(ctx context.Context, r Request, job ProviderJob) (v
 	case "minimax-video-v2":
 		var v struct {
 			Task struct {
-				ID      string `json:"id"`
-				Status  string `json:"status"`
+				ID      string          `json:"id"`
+				Status  string          `json:"status"`
+				Error   json.RawMessage `json:"error"`
 				Content struct {
 					URL string `json:"url"`
 				} `json:"content"`
@@ -262,7 +265,11 @@ func (g *Gateway) queryVideo(ctx context.Context, r Request, job ProviderJob) (v
 		if err := g.providerJSON(ctx, g.Video, "GET", apiRoot(g.Video.Endpoint)+"/v2/query/video_generation/"+url.PathEscape(job.ID), nil, r.OperationID, &v); err != nil {
 			return videoState{}, err
 		}
-		return videoState{v.Task.ID, minimaxVideoStatus(v.Task.Status), v.Task.Content.URL, v.Task.Usage.OutputSeconds}, nil
+		state := videoState{ID: v.Task.ID, Status: minimaxVideoStatus(v.Task.Status), URL: v.Task.Content.URL, Seconds: v.Task.Usage.OutputSeconds}
+		if state.Status == "failed" {
+			state.FailureDetail = safeVideoFailureDetail(v.Task.Error, g.Video.APIKey)
+		}
+		return state, nil
 	case "wan-video":
 		var v struct {
 			Output struct {
@@ -277,7 +284,7 @@ func (g *Gateway) queryVideo(ctx context.Context, r Request, job ProviderJob) (v
 		if err := g.providerJSON(ctx, g.Video, "GET", strings.TrimRight(g.Video.Endpoint, "/")+"/api/v1/tasks/"+url.PathEscape(job.ID), nil, r.OperationID, &v); err != nil {
 			return videoState{}, err
 		}
-		return videoState{v.Output.TaskID, wanVideoStatus(v.Output.TaskStatus), v.Output.VideoURL, int(v.Usage.OutputVideoDuration)}, nil
+		return videoState{ID: v.Output.TaskID, Status: wanVideoStatus(v.Output.TaskStatus), URL: v.Output.VideoURL, Seconds: int(v.Usage.OutputVideoDuration)}, nil
 	case "seedance-video":
 		var v struct {
 			ID      string `json:"id"`
@@ -290,7 +297,7 @@ func (g *Gateway) queryVideo(ctx context.Context, r Request, job ProviderJob) (v
 		if err := g.providerJSON(ctx, g.Video, "GET", strings.TrimRight(g.Video.Endpoint, "/")+"/contents/generations/tasks/"+url.PathEscape(job.ID), nil, r.OperationID, &v); err != nil {
 			return videoState{}, err
 		}
-		return videoState{v.ID, seedanceVideoStatus(v.Status), v.Content.VideoURL, v.Duration}, nil
+		return videoState{ID: v.ID, Status: seedanceVideoStatus(v.Status), URL: v.Content.VideoURL, Seconds: v.Duration}, nil
 	case "vidu-video":
 		var v struct {
 			ID        string `json:"id"`
@@ -307,7 +314,7 @@ func (g *Gateway) queryVideo(ctx context.Context, r Request, job ProviderJob) (v
 		if len(v.Creations) > 0 {
 			address = v.Creations[0].URL
 		}
-		return videoState{v.ID, viduVideoStatus(v.State), address, 0}, nil
+		return videoState{ID: v.ID, Status: viduVideoStatus(v.State), URL: address}, nil
 	default:
 		return videoState{Status: "unrecognized"}, nil
 	}
