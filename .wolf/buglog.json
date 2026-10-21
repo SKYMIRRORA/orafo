@@ -2,6 +2,40 @@
   "version": 1,
   "bugs": [
     {
+      "id": "product-team-unsubmitted-pause-resume-r06-20261021",
+      "timestamp": "2026-10-21T21:34:00Z",
+      "error_message": "开发Run在创建后、派发前关闭执行开关会Paused，重开只回读会卡住；重复恢复与ApplyInputs竞态可误将原进行中任务收成blocked。当天暂缓原日报也不能封完成。",
+      "file": "backend/internal/harness/council_text.go; backend/internal/council/execution.go; backend/internal/data/council.go; web/components/council.tsx",
+      "root_cause": "排队授权在Runtime被拒后进入Paused，执行编排缺少专用同ID恢复；原日报和行动操作只考虑讨论完成，未覆盖开发中暂停。恢复状态检查须与工作线程推进并发兼容。",
+      "fix": "同事务锁原Run及owner/config/report/action，零attempt、step0、无用户控制且精确授权暂停才写幂等resume input/outbox；已Queued/Running/Succeeded仅回读，未知保原身份。复用Expired守原300秒，超期不加时、不写恢复信号。deferred保原日报running，匹配当前执行的owner可暂缓/恢复，其他仍只读。隔离PG验证并发恢复、八类拒绝、老化CreatedAt/controller超期及21步整链，零商业请求。测试启动目录导致users不存在已改为包cwd，不改迁移；controller夹具刷新Save后的revision再测；前端新增SSR断言转义解析失败改为字面markup断言后59项通过。额外API测试ok但Windows temp清理exit1如实保留；根最新API/worker构建exit0。锁住的自建测试exe仅保留本机，不入库。",
+      "tags": [
+        "council",
+        "recovery",
+        "concurrency",
+        "owner-control",
+        "test-launch"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T21:34:00Z"
+    },
+    {
+      "id": "product-team-real-execution-r06-20261021",
+      "timestamp": "2026-10-21T21:07:21.953Z",
+      "error_message": "产品团队只有讨论；执行缺口、全员24上限及审核发现的检查不匹配/节选覆盖/长日志/暂停缺陷。",
+      "file": "backend/internal/council/execution.go; backend/internal/productdev; backend/internal/data/council_execution.go; web/components/council.tsx",
+      "root_cause": "先接名册与讨论，缺少持久行动/真实开发与检查；初版执行边界仍有覆盖和上下文问题。",
+      "fix": "接原Run恢复与原行动跨日、隔离局部补丁、匹配检查及守卫；拒节选整文件覆盖、限历史日志、公开隐藏内部源码/计划。修旧测试时区/fixture租约；Windows测试exe文件锁用独立二进制验证。原目录过宽gofmt触及无关格式未带入本树，已交接给唯一集成人。",
+      "tags": [
+        "council",
+        "execution",
+        "recovery",
+        "review",
+        "scope"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T21:07:21.953Z"
+    },
+    {
       "id": "integration-document-qa-map-key-20261021",
       "timestamp": "2026-10-21T20:18:17.548480+00:00",
       "error_message": "临时文档QA把07映射的容器字段假定为tasks导致KeyError。",
@@ -8540,6 +8574,21 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-21T22:05:41.876630+00:00"
+    },
+    {
+      "id": "r06-generated-read-during-regeneration-20261021",
+      "timestamp": "2026-10-21T22:55:33.914188+00:00",
+      "error_message": "首轮59项Council专项读取未完成的生成TS，57通过2失败。",
+      "file": "web/lib/orafo/council-generated.test.ts",
+      "root_cause": "集中合并后的Go规范已生成，双TS尚在串行更新，专项提前读取中间状态。",
+      "fix": "保留首轮日志；规范、双TS及CLI顺序再生后同59项零失败零跳过，全类型和构建复核通过。",
+      "tags": [
+        "integration",
+        "contracts",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:55:33.914188+00:00"
     }
   ]
 }

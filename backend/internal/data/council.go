@@ -41,6 +41,8 @@ func CouncilRoster() []CouncilAgent {
 }
 
 type CouncilConfig struct {
+	ExecutionEnabled   bool   `json:"executionEnabled,omitempty"`
+	ProductTeamTools   bool   `json:"productTeamTools,omitempty"`
 	ObservationVersion int    `json:"observationVersion,omitempty"`
 	Enabled            bool   `json:"enabled"`
 	AIEnabled          bool   `json:"aiEnabled"`
@@ -52,6 +54,8 @@ type CouncilConfig struct {
 	Revision           int64  `json:"revision"`
 }
 type CouncilConfigInput struct {
+	ExecutionEnabled   bool   `json:"executionEnabled,omitempty"`
+	ProductTeamTools   bool   `json:"productTeamTools,omitempty"`
 	ObservationVersion int    `json:"observationVersion,omitempty"`
 	Enabled            bool   `json:"enabled"`
 	AIEnabled          bool   `json:"aiEnabled"`
@@ -114,14 +118,16 @@ type CouncilDiscussion struct {
 	Error   string `json:"error,omitempty"`
 }
 type CouncilAction struct {
-	ID           string               `json:"id"`
-	Title        string               `json:"title"`
-	Rationale    string               `json:"rationale"`
-	Priority     string               `json:"priority"`
-	Status       string               `json:"status"`
-	Verification string               `json:"verification"`
-	Revision     int64                `json:"revision"`
-	History      []CouncilActionEvent `json:"history,omitempty"`
+	Execution         *CouncilActionExecution  `json:"execution,omitempty"`
+	ExecutionAttempts []CouncilActionExecution `json:"executionAttempts,omitempty"`
+	ID                string                   `json:"id"`
+	Title             string                   `json:"title"`
+	Rationale         string                   `json:"rationale"`
+	Priority          string                   `json:"priority"`
+	Status            string                   `json:"status"`
+	Verification      string                   `json:"verification"`
+	Revision          int64                    `json:"revision"`
+	History           []CouncilActionEvent     `json:"history,omitempty"`
 }
 type CouncilActionEvent struct {
 	From         string `json:"from"`
@@ -136,6 +142,9 @@ type CouncilActionInput struct {
 	ExpectedRevision int64  `json:"expectedRevision"`
 }
 type CouncilReport struct {
+	CarryoverActions    []CouncilCarryoverAction    `json:"carryoverActions,omitempty"`
+	CarryoverCaptured   bool                        `json:"carryoverCaptured,omitempty"`
+	DevelopmentAction   *CouncilDevelopmentAction   `json:"developmentAction,omitempty"`
 	ObservationVersion  int                         `json:"observationVersion,omitempty"`
 	Observations        []CouncilObservationReceipt `json:"observations,omitempty"`
 	ID                  string                      `json:"id"`
@@ -220,6 +229,9 @@ func councilConfig(ctx context.Context, tx pgx.Tx, p Principal) (CouncilConfig, 
 	return out, e
 }
 func validateCouncilConfig(in CouncilConfigInput) error {
+	if in.ExecutionEnabled && in.ObservationVersion != 3 {
+		return councilInvalid("自主开发仅适用于产品团队版本3")
+	}
 	if in.ObservationVersion < 0 || in.ObservationVersion > 3 || (in.ObservationVersion == 2 && in.MaxModelCalls < 23) {
 		return councilInvalid("观测版本须为1、2或3；v2须明确接纳至少23次模型调用上限")
 	}
@@ -228,13 +240,13 @@ func validateCouncilConfig(in CouncilConfigInput) error {
 		if in.ProductTeamTier != "duty" && in.ProductTeamTier != "full" {
 			return councilInvalid("产品团队须明确选择值日档或全员档")
 		}
-		callCeiling = 44
-		if in.MaxModelCalls < ProductTeamMinimumCalls(CouncilConfig{ObservationVersion: 3, ProductTeamTier: in.ProductTeamTier}) {
-			return councilInvalid("产品团队值日档至少15次、全员档至少30次模型调用；次数不是积分")
+		callCeiling = 64
+		if in.MaxModelCalls < ProductTeamMinimumCalls(CouncilConfig{ObservationVersion: 3, ProductTeamTier: in.ProductTeamTier, ExecutionEnabled: in.ExecutionEnabled}) {
+			return councilInvalid("产品团队只读值日/全员至少21/44次；含自主开发至少27/50次，次数不是积分")
 		}
 	}
 	if in.ExpectedRevision < 1 || in.DailyHour < 0 || in.DailyHour > 23 || in.MaxModelCalls < 14 || in.MaxModelCalls > callCeiling || in.MaxOutputTokens < 256 || in.MaxOutputTokens > 4000 {
-		return councilInvalid("时间、修订号或模型预算无效；版本1和2的调用上限是14至24，产品团队最多44，单次输出256至4000 tokens")
+		return councilInvalid("时间、修订号或模型预算无效；版本1和2的调用上限是14至24，产品团队最多64，单次输出256至4000 tokens")
 	}
 	if len(in.Timezone) > 80 {
 		return councilInvalid("时区无效")
@@ -278,7 +290,7 @@ func (s *Store) UpdateCouncilConfig(ctx context.Context, p Principal, in Council
 	if in.ObservationVersion == 3 {
 		tier = in.ProductTeamTier
 	}
-	out = CouncilConfig{ObservationVersion: in.ObservationVersion, Enabled: in.Enabled, AIEnabled: in.AIEnabled, DailyHour: in.DailyHour, Timezone: in.Timezone, MaxModelCalls: in.MaxModelCalls, MaxOutputTokens: in.MaxOutputTokens, ProductTeamTier: tier, Revision: old.Revision + 1}
+	out = CouncilConfig{ObservationVersion: in.ObservationVersion, Enabled: in.Enabled, AIEnabled: in.AIEnabled, DailyHour: in.DailyHour, Timezone: in.Timezone, MaxModelCalls: in.MaxModelCalls, MaxOutputTokens: in.MaxOutputTokens, ProductTeamTier: tier, ExecutionEnabled: in.ExecutionEnabled, ProductTeamTools: in.ObservationVersion == 3, Revision: old.Revision + 1}
 	raw, _ := json.Marshal(out)
 	_, e = tx.Exec(ctx, `INSERT INTO council_configs(workspace_id,actor_id,revision,document,updated_at) VALUES($1,$2,$3,$4,$5) ON CONFLICT(workspace_id) DO UPDATE SET actor_id=$2,revision=$3,document=$4,updated_at=$5`, p.WorkspaceID, p.UserID, out.Revision, raw, now)
 	if e != nil {
@@ -610,6 +622,16 @@ func (s *Store) SaveCouncilReport(ctx context.Context, p Principal, in CouncilRe
 	in.RepairAuthorization = old.RepairAuthorization
 	in.RepairReviews = old.RepairReviews
 	in.RepairEligibility = nil
+	if old.CarryoverCaptured {
+		in.CarryoverActions, in.CarryoverCaptured = old.CarryoverActions, true
+	}
+	if old.DevelopmentAction != nil {
+		before, _ := json.Marshal(old.DevelopmentAction)
+		after, _ := json.Marshal(in.DevelopmentAction)
+		if string(before) != string(after) {
+			return domain.E("conflict", "原开发行动引用不得替换或删除")
+		}
+	}
 	for _, action := range old.Actions {
 		if action.Status == "proposed" && action.Revision == 1 && len(action.History) == 0 {
 			continue
@@ -714,7 +736,8 @@ func (s *Store) UpdateCouncilAction(ctx context.Context, p Principal, reportID, 
 	if e != nil {
 		return out, e
 	}
-	if out.State != "succeeded" {
+	currentDevelopment := out.State == "running" && out.DevelopmentAction != nil && out.DevelopmentAction.ReportID == out.ID && out.DevelopmentAction.ActionID == actionID
+	if out.State != "succeeded" && !currentDevelopment {
 		return out, domain.E("conflict", "综合修订尚未完成，行动暂时只读，请等待当前原任务")
 	}
 	found := false
@@ -723,6 +746,9 @@ func (s *Store) UpdateCouncilAction(ctx context.Context, p Principal, reportID, 
 			continue
 		}
 		found = true
+		if out.State == "running" && (a.Execution == nil || a.Execution.ID != out.DevelopmentAction.ExecutionID || !(councilOneOf(in.Status, "deferred", "rejected") || a.Status == "deferred" && in.Status == "accepted")) {
+			return out, domain.E("conflict", "当前开发行动仅可暂缓、不采用，或从暂缓恢复原行动")
+		}
 		if a.Revision != in.ExpectedRevision {
 			return out, domain.E("conflict", "行动状态已改变，请刷新")
 		}

@@ -4273,7 +4273,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Owner reads council configuration, seven perspectives, stored signals, reports and live database health */
+        /** Owner reads saved council profile, roster, signals, private reports, actual execution receipts and live database health */
         get: {
             parameters: {
                 query?: never;
@@ -4283,7 +4283,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Workspace owner council journal. No automatic application or external fetching. */
+                /** @description Workspace-owner-private journal with actual scoped execution receipts. Frozen source and patch plans are omitted; no automatic merge or deployment. */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4324,7 +4324,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Owner explicitly enables daily scheduling or budget-limited model discussion with revision CAS */
+        /** Owner explicitly saves scheduling, roster, metered budget and isolated development opt-in with revision CAS; old reports keep original permissions */
         patch: {
             parameters: {
                 query?: never;
@@ -4338,7 +4338,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Workspace owner council journal. No automatic application or external fetching. */
+                /** @description Workspace-owner-private journal with actual scoped execution receipts. Frozen source and patch plans are omitted; no automatic merge or deployment. */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4383,7 +4383,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Workspace owner council journal. No automatic application or external fetching. */
+                /** @description Workspace-owner-private journal with actual scoped execution receipts. Frozen source and patch plans are omitted; no automatic merge or deployment. */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4430,7 +4430,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Workspace owner council journal. No automatic application or external fetching. */
+                /** @description Workspace-owner-private journal with actual scoped execution receipts. Frozen source and patch plans are omitted; no automatic merge or deployment. */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4491,7 +4491,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Workspace owner council journal. No automatic application or external fetching. */
+                /** @description Workspace-owner-private journal with actual scoped execution receipts. Frozen source and patch plans are omitted; no automatic merge or deployment. */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4524,7 +4524,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Owner explicitly authorizes at most two separately metered synthesis repairs after all original fourteen Runs succeeded and strict synthesis failed. Original Config and member text are immutable; unknown outcomes only read the same repair Run. */
+        /** Owner explicitly authorizes at most two separately metered synthesis repairs after all required original roster Runs succeeded and strict synthesis failed. Original Config and member text are immutable; unknown outcomes only read the same repair Run. */
         post: {
             parameters: {
                 query?: never;
@@ -4540,7 +4540,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Workspace owner council journal. No automatic application or external fetching. */
+                /** @description Workspace-owner-private journal with actual scoped execution receipts. Frozen source and patch plans are omitted; no automatic merge or deployment. */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4589,7 +4589,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Workspace owner council journal. No automatic application or external fetching. */
+                /** @description Workspace-owner-private journal with actual scoped execution receipts. Frozen source and patch plans are omitted; no automatic merge or deployment. */
                 201: {
                     headers: {
                         [name: string]: unknown;
@@ -63571,6 +63571,8 @@ export interface components {
             throughSeq: number;
         };
         CouncilAction: {
+            execution?: components["schemas"]["CouncilActionExecution"];
+            executionAttempts?: components["schemas"]["CouncilActionExecution"][];
             history?: components["schemas"]["CouncilActionEvent"][];
             /** Format: uuid */
             id: string;
@@ -63591,6 +63593,28 @@ export interface components {
             to: string;
             verification: string;
         };
+        /** @description Owner-private actual execution receipt. Source contents and frozen patch plans are internal and omitted from HTTP responses. Check success is not user acceptance, merge or deployment. Unknown only inspects original identities. */
+        CouncilActionExecution: {
+            changedFiles: string[];
+            checks: components["schemas"]["CouncilExecutionCheck"][];
+            diff?: string;
+            error?: string;
+            /** Format: uuid */
+            id: string;
+            planHash?: string;
+            /** Format: uuid */
+            runId?: string;
+            runIds?: string[];
+            /** Format: uuid */
+            schedulerReportId?: string;
+            /** @enum {string} */
+            state: "queued" | "running" | "succeeded" | "failed" | "blocked" | "unknown";
+            step?: number;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: uuid */
+            worktreeRef?: string;
+        };
         CouncilActionInput: {
             expectedRevision: number;
             /** @enum {string} */
@@ -63599,7 +63623,10 @@ export interface components {
         };
         CouncilAgent: {
             challenge: string;
+            deliver?: string;
             id: string;
+            may?: string;
+            mustNot?: string;
             name: string;
             perspective: string;
         };
@@ -63612,15 +63639,24 @@ export interface components {
             pollSeconds: 30;
             schedulerSupported: boolean;
         };
+        CouncilCarryoverAction: {
+            action: components["schemas"]["CouncilAction"];
+            /** Format: date */
+            day: string;
+            /** Format: uuid */
+            reportId: string;
+        };
         CouncilConfig: {
             aiEnabled: boolean;
             dailyHour: number;
             enabled: boolean;
-            /** @description 版本1和2仍只接受14至24。产品团队值日档至少15、全员档至少30，最多44。次数不是积分。 */
+            /** @description Missing means false. Explicit owner opt-in for v3 isolated source changes and fixed checks, with persisted actual receipts and unfinished-action continuation. Requires configured operator repository binding; never merges or deploys automatically. */
+            executionEnabled?: boolean;
+            /** @description 版本1和2仍只接受14至24。新产品团队含只读观察，值日档至少21、全员档至少44；开启开发执行后至少27或50，最多64。旧报告冻结预算不变，次数不是积分。 */
             maxModelCalls: number;
             maxOutputTokens: number;
             /**
-             * @description Missing/zero input preserves current config, missing old report means v1. v2 requires an explicit at-least23 model step ceiling; old reports never gain tools. v3 is the product team and does not replace a saved v1 or v2 report.
+             * @description Missing/zero input preserves current config, missing old report means v1. v2 requires an explicit at-least23 model step ceiling; old reports never gain tools. Newly saved v3 uses real read-only observations and may opt into bounded developer execution. Old report budgets and tools stay frozen.
              * @enum {integer}
              */
             observationVersion?: 1 | 2 | 3;
@@ -63628,7 +63664,9 @@ export interface components {
              * @description Product team only. duty is the six-function day roster. full is all fourteen seats. Empty on versions 1 and 2.
              * @enum {string}
              */
-            productTeamTier?: "duty" | "full";
+            productTeamTier?: "" | "duty" | "full";
+            /** @description Server-frozen flag for newly saved v3 configs. An input value does not override server tool admission or upgrade old reports. */
+            readonly productTeamTools?: boolean;
             revision: number;
             timezone: string;
         };
@@ -63636,12 +63674,14 @@ export interface components {
             aiEnabled: boolean;
             dailyHour: number;
             enabled: boolean;
+            /** @description Missing means false. Explicit owner opt-in for v3 isolated source changes and fixed checks, with persisted actual receipts and unfinished-action continuation. Requires configured operator repository binding; never merges or deploys automatically. */
+            executionEnabled?: boolean;
             expectedRevision: number;
-            /** @description 版本1和2仍只接受14至24。产品团队值日档至少15、全员档至少30，最多44。次数不是积分。 */
+            /** @description 版本1和2仍只接受14至24。新产品团队含只读观察，值日档至少21、全员档至少44；开启开发执行后至少27或50，最多64。旧报告冻结预算不变，次数不是积分。 */
             maxModelCalls: number;
             maxOutputTokens: number;
             /**
-             * @description Missing/zero input preserves current config, missing old report means v1. v2 requires an explicit at-least23 model step ceiling; old reports never gain tools. v3 is the product team and does not replace a saved v1 or v2 report.
+             * @description Missing/zero input preserves current config, missing old report means v1. v2 requires an explicit at-least23 model step ceiling; old reports never gain tools. Newly saved v3 uses real read-only observations and may opt into bounded developer execution. Old report budgets and tools stay frozen.
              * @enum {integer}
              */
             observationVersion?: 1 | 2 | 3;
@@ -63649,8 +63689,18 @@ export interface components {
              * @description Product team only. duty is the six-function day roster. full is all fourteen seats. Empty on versions 1 and 2.
              * @enum {string}
              */
-            productTeamTier?: "duty" | "full";
+            productTeamTier?: "" | "duty" | "full";
+            /** @description Server-frozen flag for newly saved v3 configs. An input value does not override server tool admission or upgrade old reports. */
+            productTeamTools?: boolean;
             timezone: string;
+        } & (unknown & unknown & unknown);
+        CouncilDevelopmentAction: {
+            /** Format: uuid */
+            actionId: string;
+            /** Format: uuid */
+            executionId: string;
+            /** Format: uuid */
+            reportId: string;
         };
         CouncilDiscussion: {
             agentId: string;
@@ -63669,6 +63719,11 @@ export interface components {
             source: string;
             /** @enum {string} */
             type: "fact" | "observation" | "inference";
+        };
+        CouncilExecutionCheck: {
+            exitCode: number;
+            name: string;
+            output: string;
         };
         CouncilExternalSource: {
             coverage: string;
@@ -63798,12 +63853,15 @@ export interface components {
         CouncilReport: {
             actions: components["schemas"]["CouncilAction"][];
             branchId: string;
+            carryoverActions?: components["schemas"]["CouncilCarryoverAction"][];
+            carryoverCaptured?: boolean;
             config: components["schemas"]["CouncilConfig"];
             /** Format: date-time */
             createdAt: string;
             /** Format: date */
             day: string;
             development?: components["schemas"]["CouncilEvidence"][];
+            developmentAction?: components["schemas"]["CouncilDevelopmentAction"];
             developmentCaptured: boolean;
             discussion: components["schemas"]["CouncilDiscussion"][];
             dissent?: string[];
@@ -63815,7 +63873,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /**
-             * @description Missing/zero input preserves current config, missing old report means v1. v2 requires an explicit at-least23 model step ceiling; old reports never gain tools. v3 is the product team and does not replace a saved v1 or v2 report.
+             * @description Missing/zero input preserves current config, missing old report means v1. v2 requires an explicit at-least23 model step ceiling; old reports never gain tools. Newly saved v3 uses real read-only observations and may opt into bounded developer execution. Old report budgets and tools stay frozen.
              * @enum {integer}
              */
             observationVersion?: 1 | 2 | 3;

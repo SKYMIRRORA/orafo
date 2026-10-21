@@ -36,3 +36,22 @@ func TestCouncilDevelopmentBindingOperatorOnly(t *testing.T) {
 		}
 	}
 }
+
+func TestCouncilExecutionCatalogIsScopedAndFixed(t *testing.T) {
+	root := t.TempDir()
+	workspace := "3d05db81-1859-4eaa-ba35-5c5788c8da65"
+	if councilExecutionBinding("relative", workspace) != nil || councilExecutionBinding(root, "not-workspace") != nil {
+		t.Fatal("execution gained an unbound workspace")
+	}
+	binding := councilExecutionBinding(root, workspace)
+	if binding == nil {
+		t.Fatal("Go test toolchain should supply a fixed offline check catalog")
+	}
+	if !binding.Engine.RequireCoverage {
+		t.Fatal("model could select unrelated checks")
+	}
+	check := binding.Engine.Checks["backend-compile"]
+	if check.Program == "" || check.Dir != "backend" || len(check.Covers) != 1 || check.Covers[0] != "backend/" {
+		t.Fatal("compile check does not cover actual backend modifications", check)
+	}
+}

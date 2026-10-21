@@ -60252,6 +60252,16 @@
       "CouncilAction": {
         "additionalProperties": false,
         "properties": {
+          "execution": {
+            "$ref": "#/components/schemas/CouncilActionExecution"
+          },
+          "executionAttempts": {
+            "items": {
+              "$ref": "#/components/schemas/CouncilActionExecution"
+            },
+            "maxItems": 32,
+            "type": "array"
+          },
           "history": {
             "items": {
               "$ref": "#/components/schemas/CouncilActionEvent"
@@ -60331,6 +60341,92 @@
         ],
         "type": "object"
       },
+      "CouncilActionExecution": {
+        "additionalProperties": false,
+        "description": "Owner-private actual execution receipt. Source contents and frozen patch plans are internal and omitted from HTTP responses. Check success is not user acceptance, merge or deployment. Unknown only inspects original identities.",
+        "properties": {
+          "changedFiles": {
+            "items": {
+              "maxLength": 512,
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/CouncilExecutionCheck"
+            },
+            "maxItems": 16,
+            "type": "array"
+          },
+          "diff": {
+            "maxLength": 65536,
+            "type": "string"
+          },
+          "error": {
+            "maxLength": 4000,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "planHash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "runId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "runIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 6,
+            "type": "array"
+          },
+          "schedulerReportId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed",
+              "blocked",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "step": {
+            "maximum": 6,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "worktreeRef": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "changedFiles",
+          "checks",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
       "CouncilActionInput": {
         "additionalProperties": false,
         "properties": {
@@ -60367,7 +60463,16 @@
           "challenge": {
             "type": "string"
           },
+          "deliver": {
+            "type": "string"
+          },
           "id": {
+            "type": "string"
+          },
+          "may": {
+            "type": "string"
+          },
+          "mustNot": {
             "type": "string"
           },
           "name": {
@@ -60417,6 +60522,28 @@
         ],
         "type": "object"
       },
+      "CouncilCarryoverAction": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/CouncilAction"
+          },
+          "day": {
+            "format": "date",
+            "type": "string"
+          },
+          "reportId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reportId",
+          "day",
+          "action"
+        ],
+        "type": "object"
+      },
       "CouncilConfig": {
         "additionalProperties": false,
         "properties": {
@@ -60431,9 +60558,13 @@
           "enabled": {
             "type": "boolean"
           },
+          "executionEnabled": {
+            "description": "Missing means false. Explicit owner opt-in for v3 isolated source changes and fixed checks, with persisted actual receipts and unfinished-action continuation. Requires configured operator repository binding; never merges or deploys automatically.",
+            "type": "boolean"
+          },
           "maxModelCalls": {
-            "description": "版本1和2仍只接受14至24。产品团队值日档至少15、全员档至少30，最多44。次数不是积分。",
-            "maximum": 44,
+            "description": "版本1和2仍只接受14至24。新产品团队含只读观察，值日档至少21、全员档至少44；开启开发执行后至少27或50，最多64。旧报告冻结预算不变，次数不是积分。",
+            "maximum": 64,
             "minimum": 14,
             "type": "integer"
           },
@@ -60443,7 +60574,7 @@
             "type": "integer"
           },
           "observationVersion": {
-            "description": "Missing/zero input preserves current config, missing old report means v1. v2 requires an explicit at-least23 model step ceiling; old reports never gain tools. v3 is the product team and does not replace a saved v1 or v2 report.",
+            "description": "Missing/zero input preserves current config, missing old report means v1. v2 requires an explicit at-least23 model step ceiling; old reports never gain tools. Newly saved v3 uses real read-only observations and may opt into bounded developer execution. Old report budgets and tools stay frozen.",
             "enum": [
               1,
               2,
@@ -60454,10 +60585,16 @@
           "productTeamTier": {
             "description": "Product team only. duty is the six-function day roster. full is all fourteen seats. Empty on versions 1 and 2.",
             "enum": [
+              "",
               "duty",
               "full"
             ],
             "type": "string"
+          },
+          "productTeamTools": {
+            "description": "Server-frozen flag for newly saved v3 configs. An input value does not override server tool admission or upgrade old reports.",
+            "readOnly": true,
+            "type": "boolean"
           },
           "revision": {
             "minimum": 1,
@@ -60481,6 +60618,137 @@
       },
       "CouncilConfigInput": {
         "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "observationVersion": {
+                  "const": 3
+                }
+              },
+              "required": [
+                "observationVersion"
+              ]
+            },
+            "then": {
+              "allOf": [
+                {
+                  "else": {
+                    "properties": {
+                      "maxModelCalls": {
+                        "minimum": 21
+                      }
+                    }
+                  },
+                  "if": {
+                    "properties": {
+                      "productTeamTier": {
+                        "const": "full"
+                      }
+                    },
+                    "required": [
+                      "productTeamTier"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "maxModelCalls": {
+                        "minimum": 44
+                      }
+                    }
+                  }
+                }
+              ],
+              "properties": {
+                "productTeamTier": {
+                  "enum": [
+                    "duty",
+                    "full"
+                  ]
+                }
+              },
+              "required": [
+                "productTeamTier"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "executionEnabled": {
+                  "const": true
+                }
+              },
+              "required": [
+                "executionEnabled"
+              ]
+            },
+            "then": {
+              "allOf": [
+                {
+                  "else": {
+                    "properties": {
+                      "maxModelCalls": {
+                        "minimum": 27
+                      }
+                    }
+                  },
+                  "if": {
+                    "properties": {
+                      "productTeamTier": {
+                        "const": "full"
+                      }
+                    },
+                    "required": [
+                      "productTeamTier"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "maxModelCalls": {
+                        "minimum": 50
+                      }
+                    }
+                  }
+                }
+              ],
+              "properties": {
+                "observationVersion": {
+                  "const": 3
+                }
+              },
+              "required": [
+                "observationVersion",
+                "productTeamTier"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "observationVersion": {
+                  "enum": [
+                    1,
+                    2
+                  ]
+                }
+              },
+              "required": [
+                "observationVersion"
+              ]
+            },
+            "then": {
+              "properties": {
+                "executionEnabled": {
+                  "const": false
+                },
+                "maxModelCalls": {
+                  "maximum": 24
+                }
+              }
+            }
+          }
+        ],
         "properties": {
           "aiEnabled": {
             "type": "boolean"
@@ -60493,13 +60761,17 @@
           "enabled": {
             "type": "boolean"
           },
+          "executionEnabled": {
+            "description": "Missing means false. Explicit owner opt-in for v3 isolated source changes and fixed checks, with persisted actual receipts and unfinished-action continuation. Requires configured operator repository binding; never merges or deploys automatically.",
+            "type": "boolean"
+          },
           "expectedRevision": {
             "minimum": 1,
             "type": "integer"
           },
           "maxModelCalls": {
-            "description": "版本1和2仍只接受14至24。产品团队值日档至少15、全员档至少30，最多44。次数不是积分。",
-            "maximum": 44,
+            "description": "版本1和2仍只接受14至24。新产品团队含只读观察，值日档至少21、全员档至少44；开启开发执行后至少27或50，最多64。旧报告冻结预算不变，次数不是积分。",
+            "maximum": 64,
             "minimum": 14,
             "type": "integer"
           },
@@ -60509,7 +60781,7 @@
             "type": "integer"
           },
           "observationVersion": {
-            "description": "Missing/zero input preserves current config, missing old report means v1. v2 requires an explicit at-least23 model step ceiling; old reports never gain tools. v3 is the product team and does not replace a saved v1 or v2 report.",
+            "description": "Missing/zero input preserves current config, missing old report means v1. v2 requires an explicit at-least23 model step ceiling; old reports never gain tools. Newly saved v3 uses real read-only observations and may opt into bounded developer execution. Old report budgets and tools stay frozen.",
             "enum": [
               1,
               2,
@@ -60520,10 +60792,15 @@
           "productTeamTier": {
             "description": "Product team only. duty is the six-function day roster. full is all fourteen seats. Empty on versions 1 and 2.",
             "enum": [
+              "",
               "duty",
               "full"
             ],
             "type": "string"
+          },
+          "productTeamTools": {
+            "description": "Server-frozen flag for newly saved v3 configs. An input value does not override server tool admission or upgrade old reports.",
+            "type": "boolean"
           },
           "timezone": {
             "maxLength": 80,
@@ -60538,6 +60815,29 @@
           "maxModelCalls",
           "maxOutputTokens",
           "expectedRevision"
+        ],
+        "type": "object"
+      },
+      "CouncilDevelopmentAction": {
+        "additionalProperties": false,
+        "properties": {
+          "actionId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "executionId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "reportId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reportId",
+          "actionId",
+          "executionId"
         ],
         "type": "object"
       },
@@ -60607,6 +60907,28 @@
           "detail",
           "source",
           "observedAt"
+        ],
+        "type": "object"
+      },
+      "CouncilExecutionCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "exitCode": {
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 120,
+            "type": "string"
+          },
+          "output": {
+            "maxLength": 16384,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "exitCode",
+          "output"
         ],
         "type": "object"
       },
@@ -61102,6 +61424,16 @@
           "branchId": {
             "type": "string"
           },
+          "carryoverActions": {
+            "items": {
+              "$ref": "#/components/schemas/CouncilCarryoverAction"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
+          "carryoverCaptured": {
+            "type": "boolean"
+          },
           "config": {
             "$ref": "#/components/schemas/CouncilConfig"
           },
@@ -61118,6 +61450,9 @@
               "$ref": "#/components/schemas/CouncilEvidence"
             },
             "type": "array"
+          },
+          "developmentAction": {
+            "$ref": "#/components/schemas/CouncilDevelopmentAction"
           },
           "developmentCaptured": {
             "type": "boolean"
@@ -61161,7 +61496,7 @@
             "type": "string"
           },
           "observationVersion": {
-            "description": "Missing/zero input preserves current config, missing old report means v1. v2 requires an explicit at-least23 model step ceiling; old reports never gain tools. v3 is the product team and does not replace a saved v1 or v2 report.",
+            "description": "Missing/zero input preserves current config, missing old report means v1. v2 requires an explicit at-least23 model step ceiling; old reports never gain tools. Newly saved v3 uses real read-only observations and may opt into bounded developer execution. Old report budgets and tools stay frozen.",
             "enum": [
               1,
               2,
@@ -313696,7 +314031,7 @@
                 }
               }
             },
-            "description": "Workspace owner council journal. No automatic application or external fetching."
+            "description": "Workspace-owner-private journal with actual scoped execution receipts. Frozen source and patch plans are omitted; no automatic merge or deployment."
           },
           "default": {
             "content": {
@@ -313714,7 +314049,7 @@
             "sessionCookie": []
           }
         ],
-        "summary": "Owner reads council configuration, seven perspectives, stored signals, reports and live database health"
+        "summary": "Owner reads saved council profile, roster, signals, private reports, actual execution receipts and live database health"
       }
     },
     "/council/config": {
@@ -313738,7 +314073,7 @@
                 }
               }
             },
-            "description": "Workspace owner council journal. No automatic application or external fetching."
+            "description": "Workspace-owner-private journal with actual scoped execution receipts. Frozen source and patch plans are omitted; no automatic merge or deployment."
           },
           "default": {
             "content": {
@@ -313756,7 +314091,7 @@
             "sessionCookie": []
           }
         ],
-        "summary": "Owner explicitly enables daily scheduling or budget-limited model discussion with revision CAS"
+        "summary": "Owner explicitly saves scheduling, roster, metered budget and isolated development opt-in with revision CAS; old reports keep original permissions"
       }
     },
     "/council/reports": {
@@ -313780,7 +314115,7 @@
                 }
               }
             },
-            "description": "Workspace owner council journal. No automatic application or external fetching."
+            "description": "Workspace-owner-private journal with actual scoped execution receipts. Frozen source and patch plans are omitted; no automatic merge or deployment."
           },
           "default": {
             "content": {
@@ -313812,7 +314147,7 @@
                 }
               }
             },
-            "description": "Workspace owner council journal. No automatic application or external fetching."
+            "description": "Workspace-owner-private journal with actual scoped execution receipts. Frozen source and patch plans are omitted; no automatic merge or deployment."
           },
           "default": {
             "content": {
@@ -313885,7 +314220,7 @@
                 }
               }
             },
-            "description": "Workspace owner council journal. No automatic application or external fetching."
+            "description": "Workspace-owner-private journal with actual scoped execution receipts. Frozen source and patch plans are omitted; no automatic merge or deployment."
           },
           "default": {
             "content": {
@@ -313938,7 +314273,7 @@
                 }
               }
             },
-            "description": "Workspace owner council journal. No automatic application or external fetching."
+            "description": "Workspace-owner-private journal with actual scoped execution receipts. Frozen source and patch plans are omitted; no automatic merge or deployment."
           },
           "default": {
             "content": {
@@ -313956,7 +314291,7 @@
             "sessionCookie": []
           }
         ],
-        "summary": "Owner explicitly authorizes at most two separately metered synthesis repairs after all original fourteen Runs succeeded and strict synthesis failed. Original Config and member text are immutable; unknown outcomes only read the same repair Run."
+        "summary": "Owner explicitly authorizes at most two separately metered synthesis repairs after all required original roster Runs succeeded and strict synthesis failed. Original Config and member text are immutable; unknown outcomes only read the same repair Run."
       }
     },
     "/council/signals": {
@@ -313980,7 +314315,7 @@
                 }
               }
             },
-            "description": "Workspace owner council journal. No automatic application or external fetching."
+            "description": "Workspace-owner-private journal with actual scoped execution receipts. Frozen source and patch plans are omitted; no automatic merge or deployment."
           },
           "default": {
             "content": {

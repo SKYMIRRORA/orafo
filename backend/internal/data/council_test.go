@@ -120,7 +120,8 @@ func TestCouncilPGOwnerIsolationSignalIdempotencyAndDailyReport(t *testing.T) {
 	if e != nil || recovered.ID != report.ID {
 		t.Fatal("dedup caller could not recover original request", recovered, e)
 	}
-	if _, e = s.GenerateCouncilRuleReportWithID(ctx, p, alias, now.Add(24*time.Hour).Format("2006-01-02"), now); errorCode(e) != "conflict" {
+	nextDay, _ := CouncilDay(initial.Config, now.Add(24*time.Hour))
+	if _, e = s.GenerateCouncilRuleReportWithID(ctx, p, alias, nextDay, now); errorCode(e) != "conflict" {
 		t.Fatal("request ID crossed days", e)
 	}
 	// An unrelated workspace ID never authorizes reading the original owner's report.

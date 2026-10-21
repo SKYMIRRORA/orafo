@@ -20,6 +20,7 @@ func (s *Server) registerCouncil(r chi.Router) {
 		out.Capabilities.AISupported = s.CouncilGenerate != nil && s.CouncilAIAvailable != nil && s.CouncilAIAvailable()
 		out.Capabilities.SchedulerSupported = s.CouncilSchedulerSupported
 		out.Capabilities.ObservationToolsSupported = s.CouncilObservationAvailable != nil && s.CouncilObservationAvailable()
+		out.Capabilities.AutomaticFixes = s.CouncilExecutionAvailable != nil && s.CouncilExecutionAvailable(p)
 		out.ObservationLimits = data.CouncilV2Limits()
 		out.Tools = harness.CouncilToolsCatalog(s.CouncilSourceCatalog != nil)
 		if !out.Capabilities.ObservationToolsSupported {
@@ -51,11 +52,15 @@ func (s *Server) registerCouncil(r chi.Router) {
 			fail(w, r, domain.E("dependency_unavailable", "当前服务尚未接通模型讨论，设置未改变"))
 			return
 		}
-		if in.ObservationVersion == 2 && in.AIEnabled && (s.CouncilObservationAvailable == nil || !s.CouncilObservationAvailable()) {
+		if in.ObservationVersion >= 2 && in.AIEnabled && (s.CouncilObservationAvailable == nil || !s.CouncilObservationAvailable()) {
 			fail(w, r, domain.E("dependency_unavailable", "v2观测工具尚未接通，设置未改变"))
 			return
 		}
 		p, _ := Principal(r)
+		if in.ExecutionEnabled && (s.CouncilExecutionAvailable == nil || !s.CouncilExecutionAvailable(p)) {
+			fail(w, r, domain.E("dependency_unavailable", "固定源码执行器与检查尚未配置，设置未改变"))
+			return
+		}
 		out, e := s.Store.UpdateCouncilConfig(r.Context(), p, in, time.Now())
 		if e != nil {
 			fail(w, r, e)
@@ -88,6 +93,7 @@ func (s *Server) registerCouncil(r chi.Router) {
 		if view, e := s.Store.CouncilOverview(r.Context(), p); e == nil {
 			s.decorateCouncilReport(&out, view.Config)
 		}
+		sanitizeCouncilReport(&out)
 		w.Header().Set("Cache-Control", "private, no-store")
 		respond(w, 200, out)
 	})
@@ -123,6 +129,7 @@ func (s *Server) registerCouncil(r chi.Router) {
 			fail(w, r, e)
 			return
 		}
+		sanitizeCouncilReport(&out)
 		w.Header().Set("Cache-Control", "private, no-store")
 		respond(w, 200, out)
 	})
@@ -137,6 +144,7 @@ func (s *Server) registerCouncil(r chi.Router) {
 			fail(w, r, e)
 			return
 		}
+		sanitizeCouncilReport(&out)
 		w.Header().Set("Cache-Control", "private, no-store")
 		respond(w, 200, out)
 	})
@@ -158,6 +166,7 @@ func (s *Server) registerCouncil(r chi.Router) {
 		if view, e := s.Store.CouncilOverview(r.Context(), p); e == nil {
 			s.decorateCouncilReport(&out, view.Config)
 		}
+		sanitizeCouncilReport(&out)
 		w.Header().Set("Cache-Control", "private, no-store")
 		respond(w, 200, out)
 	})
@@ -171,4 +180,52 @@ func (s *Server) decorateCouncilReport(report *data.CouncilReport, cfg data.Coun
 		status := s.CouncilRepairStatus(*report, cfg)
 		report.RepairEligibility = &status
 	}
+	sanitizeCouncilReport(report)
+}
+
+// Keep frozen source and patch bytes in the private execution journal, not in
+// HTTP receipts. Copy slices and pointed-to receipts so presentation cannot
+// mutate the original report retained by the scheduler or persistence layer.
+func sanitizeCouncilReport(report *data.CouncilReport) {
+	copyActions := func(actions []data.CouncilAction) []data.CouncilAction {
+		if actions == nil {
+			return nil
+		}
+		out := append([]data.CouncilAction{}, actions...)
+		for i := range out {
+			if out[i].Execution != nil {
+				receipt := publicCouncilExecution(*out[i].Execution)
+				out[i].Execution = &receipt
+			}
+			if out[i].ExecutionAttempts != nil {
+				out[i].ExecutionAttempts = append([]data.CouncilActionExecution{}, out[i].ExecutionAttempts...)
+				for j := range out[i].ExecutionAttempts {
+					out[i].ExecutionAttempts[j] = publicCouncilExecution(out[i].ExecutionAttempts[j])
+				}
+			}
+		}
+		return out
+	}
+	report.Actions = copyActions(report.Actions)
+	if report.CarryoverActions != nil {
+		report.CarryoverActions = append([]data.CouncilCarryoverAction{}, report.CarryoverActions...)
+		for i := range report.CarryoverActions {
+			report.CarryoverActions[i].Action = copyActions([]data.CouncilAction{report.CarryoverActions[i].Action})[0]
+		}
+	}
+	if report.RepairReviews != nil {
+		report.RepairReviews = append([]data.CouncilRepairReview{}, report.RepairReviews...)
+		for i := range report.RepairReviews {
+			report.RepairReviews[i].PreviousActions = copyActions(report.RepairReviews[i].PreviousActions)
+		}
+	}
+}
+
+func publicCouncilExecution(receipt data.CouncilActionExecution) data.CouncilActionExecution {
+	receipt.Sources, receipt.PlanJSON = nil, nil
+	receipt.SourceViews = nil
+	receipt.RunIDs = append([]string{}, receipt.RunIDs...)
+	receipt.ChangedFiles = append([]string{}, receipt.ChangedFiles...)
+	receipt.Checks = append([]data.CouncilExecutionCheck{}, receipt.Checks...)
+	return receipt
 }
