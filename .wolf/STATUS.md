@@ -4,6 +4,8 @@ budget_tokens: 1000
 ---
 # STATUS — orafo
 
+R-1021-11开发规格细化（2026-10-21）：用户否定前版粒度，现行入口docs/design/2026-10-21-通用创作平台/spec/00-索引与合同约定.md；24模块开发卡、73页面动作、五场景逐对象追踪、13类核心结构合同及67规范案例已补。54段JSON可解析、7公共操作例过schema，规范检查不当运行/内容通过。原研究在docs/design/2026-10-21-通用创作平台/README.md，交接docs/handoffs/R-1021-11-general-creation.md；五场景完整设计只定规则、待评阅，无代码/运行服务/模型调用。复用商品图层、漫画、片场与Production，旧profile不扩权。Git远程648f8432已归档微信资料R10，本地保留上轮暂存R02导致ff-only拒绝，未强合；提交身份缺失仍待配置。
+
 R-1021-09 对话上下文已整理到 `docs/handoffs/R-1021-09-conversation-context.md`，覆盖本次可见关键原话、决定/建议及下一步；模板、规范和家里执行指令已补每轮写任务上下文→提交推送→另一端拉取读取的交接方法。未导出完整聊天、未发布分享链接、未建后台同步；新机/其他工具接续未验。当前讨论尚未唯一指定下一项产品开发，接手者须按现行已授权任务核对。
 
 R-1021-09 已补家里电脑可复制指令 `docs/handoffs/home-development-prompt.md`，覆盖拉取、共同规则/交接、续已授权开发、验证及提交所有应入库改动并推送。已有相关源码/文档经检查纳入，秘密/运行数据/产物/独立仓库仍排除；新机尚未执行，不当代码开发或双机验收已完成。
@@ -402,3 +404,5 @@ Root真实UI已采用S6video；初QA先猜错stage名/即刻clip、重复adopt�
 
 ownedAPI8796 PID19332/worker53652/supervisor57312 launcher11151（以processes.json为准），Web5191 frozen-web-v15 index-Cb-x_bfR preview75479；sharedPG55441tmpfs/Temporal7240与其它聊天服务绝不停止。私密auth仅.local/.../live，单writer context，实际cookieorigin localhost5191。3个显式partial flags互斥，常规默认仍UNKNOWN停；此前S5/S6mode已完成只读恢复勿再新Run。无commit。
 <!-- film-continuity-10m-current:end -->
+
+R-1021-02电影语言补充：见docs/design/2026-10-21-全能创作电影语言补充.md与docs/handoffs/R-1021-02-cinematic-language.md。新增设计只定规则、待评阅，无源码或制作。

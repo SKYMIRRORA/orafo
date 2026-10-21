@@ -2,6 +2,52 @@
   "version": 1,
   "bugs": [
     {
+      "id": "general-creation-spec-cross-document-fences-r11-20261021",
+      "timestamp": "2026-10-21T17:26:09.303Z",
+      "error_message": "交叉复核发现递杯夹具镜长/手别/时间映射冲突、首次confirm来源fence遗漏、采用与替换混同、硬绑定文字入口不清。",
+      "file": "docs/design/2026-10-21-通用创作平台/spec/03-叙事与时序开发规格.md; docs/design/2026-10-21-通用创作平台/spec/04-操作与页面状态.md; docs/design/2026-10-21-通用创作平台/spec/contracts/validate.py",
+      "root_cause": "并行细化初稿使用不同夹具和层级，部分规范守卫只检查revision未覆盖来源digest及已存替换计划。",
+      "fix": "统一单一递杯fixture、源/节目映射与25fps边界；增加来源/替换/绑定层规范反例，采用和替换分开，Offer错误统一。仅修设计与规范模型，没有修改运行服务。",
+      "tags": [
+        "design",
+        "review",
+        "timebase",
+        "freshness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T17:26:09.303Z"
+    },
+    {
+      "id": "general-creation-design-granularity-r11-20261021",
+      "timestamp": "2026-10-21T17:26:09.303Z",
+      "error_message": "用户指出R-1021-11通用创作方案不够细化，前版未认可。",
+      "file": "docs/design/2026-10-21-通用创作平台/02-模块设计.md; docs/design/2026-10-21-通用创作平台/spec/",
+      "root_cause": "前版主要停在模块职责、流程与概念对象，缺逐字段/命令、页面状态、事务算法和联调反例。",
+      "fix": "沿R11补24模块开发卡、73操作、五场景执行追踪、结构与规范反例；不以文档数量或检查通过称用户认可。",
+      "tags": [
+        "design",
+        "user-feedback",
+        "specification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T17:26:09.303Z"
+    },
+    {
+      "id": "feature-progress-missing-local-evidence-20261021",
+      "timestamp": "2026-10-21T16:49:38.236Z",
+      "error_message": "features build/check fail ENOENT evidence/canvas-agent-wave2-20261020/http-worker-validation.json",
+      "file": "scripts/feature-progress.mjs; docs/design/feature-details-production.json",
+      "root_cause": "既有操作目录引用本机未随Git保存的验收证据；本轮设计未产生或恢复该历史证据。",
+      "fix": "未修复；保持失败并写交接，须恢复真实证据或实际复验后再重建，不造占位结果。",
+      "tags": [
+        "documentation",
+        "evidence",
+        "environment"
+      ],
+      "occurrences": 4,
+      "last_seen": "2026-10-21T17:26:09.303Z"
+    },
+    {
       "id": "feature-progress-cross-document-relative-anchor-20261021",
       "timestamp": "2026-10-21T08:23:39Z",
       "error_message": "features:build failed ENOENT docs/design/docs/handoffs/TEMPLATE.md after copying a CONTRIBUTING Markdown link into a detail source anchor.",
@@ -5113,9 +5159,9 @@
         "handoff",
         "windows"
       ],
-      "occurrences": 1,
+      "occurrences": 2,
       "timestamp": "2026-10-16T02:07:28.078Z",
-      "last_seen": "2026-10-16T02:07:28.078Z"
+      "last_seen": "2026-10-21T16:49:38.236Z"
     },
     {
       "id": "xiaopai-poster-layout-protected-duplicate-ids-20261016",

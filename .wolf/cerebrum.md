@@ -10,6 +10,8 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- 2026-10-21，R-1021-11：用户要求深入调研LibTV及其他平台，以通用图片视频生成为底座，首批覆盖漫剧、短剧、电影、电商美工图和电商广告，给细全架构/模块设计。方案在docs/design/2026-10-21-通用创作平台/README.md；新增仅只定规则、待评阅。复用原对象/Production/Run/账本，五领域计划分型，不把漫画页当漫剧或商品概念图当保真；旧profile、费用/采用/首帧/unknown/交付与原不做范围保持。
+
 - [2026-10-21] R-1021-09对话交接：用户继续问对话怎么同步。多账号/多工具用任务文档传递关键原话、明确决定/改口、未确认建议、证据和下一步；每轮实际写文件并提交后另一端才可拉取，不把 Git、memory/hooks 或分享快照写成原生完整会话实时同步。摘要标来源和覆盖范围，用户原话与代理建议分开；当前讨论不唯一指定产品开发目标。
 
 - [2026-10-21] R-1021-09接手话术：用户要可直接复制给家里任意开发工具的执行指令，覆盖拉取/读协作/续开发/提交所有修改。所有应入库范围含经检查的已有相关源码和文档；秘密、运行数据、产物和独立嵌套仓库仍排除。此授权用于接手指令，不把本机无关修改或未明确的功能/费用/部署一并扩权。指令保存与新机真实执行分开。
@@ -923,3 +925,7 @@ budget_tokens: 2000
 - [2026-10-21] Original provider ticket retrieval preflight must distinguish SQL-only providerJob.configurationId from public GET attempts, which deliberately returns id/kind/outputSeconds. Same-configuration evidence comes from the frozen read-only SQL plus one authorized GET fingerprint check; public identity remains strict and an explicitly returned configId must match. Catch private-helper gate mistakes before mutation, pause the consumer, and freeze a new helper/preparation while retaining the same resume messageId/body and old evidence. A succeeded provider GET does not itself archive or complete the original Run.
 
 - [2026-10-21] Review20 v2 project archive is a read-only GET /projects/{id}/export with format=zip and explicit branchId, separate from original native Render MP4. Preserve exact returned ZIP bytes and save fresh full branch snapshots before/after; public scope/hash proof is not CRC/media/snapshot verification. The private original ZIP verifier CLI only accepts .local paths; for explicitly required evidence output, call its unchanged pure verify() from a new read-only wrapper, never copy/extract/rewrite the ZIP to satisfy a path check. Archive verification does not prove 20-second duration, v1-v2 creative change, 30-second full acceptance, ten-minute creation or original Render-job recovery.
+
+- 2026-10-21，R-1021-02：用户以Melies指出全能创作缺项。电影语言补充覆盖导演意图、技巧语义、表演调度、分镜、模型适配、声音剪辑和真实视听验收；新增能力只定规则、待评阅，复用Production，不把424提示词当已支持，原费用/采用/首帧/unknown/交付门禁保持。
+
+- 2026-10-21，R-1021-11细化：用户明确指出前版「不够细化」，前版未认可；沿原目标补到页面动作、字段/范围、命令工具I/O、状态迁移、事务/算法、错误与恢复、模块交接和逐条验收。仍只定规则，新规格待评阅，不能靠文档/接口数量称完成。

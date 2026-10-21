@@ -283,6 +283,12 @@
   ],
   "overrides": [
     {
+      "name": "通用创作平台设计 R-1021-11",
+      "priorityId": "P2",
+      "phaseId": "special",
+      "reason": "用户要求五场景通用架构与模块设计；当前只定规则、待评阅，复用原Production/Run/账本与领域底座，不构成已批准实施排期。"
+    },
+    {
       "name": "短剧智能体分工建议 R-1021-07",
       "priorityId": "P2",
       "phaseId": "special",
@@ -533,6 +539,18 @@
     }
   ],
   "dependencies": [
+    {
+      "id": "production-to-general-creation-design",
+      "from": "短剧智能体分工建议 R-1021-07",
+      "to": "通用创作平台设计 R-1021-11",
+      "type": "sequence",
+      "reason": "通用方案承接现有制作合同而非重建运行系统，这是设计核对顺序，不是收费执行授权。",
+      "source": {
+        "path": "docs/design/2026-10-21-通用创作平台/05-编排与质量.md",
+        "line": 3,
+        "anchor": "R-1021-11，2026-10-21。复用现有Production任务、generation、Runtime、Meter、artifact/outbox及R-1021-07合同；以下是扩展设计，不扩大当前二岗四工具或旧三角色的可用范围。"
+      }
+    },
     {
       "id": "short-drama-role-handoff",
       "from": "短剧智能体分工建议 R-1021-07",
