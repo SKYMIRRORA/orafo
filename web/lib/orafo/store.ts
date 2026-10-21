@@ -276,9 +276,15 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
     await syncOf(projectId).refresh();
   }
 
-  async function save(projectId: string): Promise<Project> {
+  async function save(projectId: string, options?: { retryRefusedEdits?: boolean }): Promise<Project> {
     const sync = syncOf(projectId), failuresBefore = saveFailures.get(sync) ?? 0;
     try {
+      if (options?.retryRefusedEdits) {
+        await sync.retryRefusedEdits();
+        // drain() reports failures without throwing. Do not let refresh() flush
+        // a failed retry again during this same explicit action.
+        if ((saveFailures.get(sync) ?? 0) !== failuresBefore) throw new Error("save");
+      }
       // flush() updates sync.project after ordinary entity.update, while the
       // snapshot cache intentionally waits for a read. Use the existing refresh
       // path to flush/rebase and then obtain an actual server snapshot.
@@ -565,8 +571,8 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
       await refresh(projectId);
       return true;
     },
-    async saveCreationBasis(projectId: string): Promise<Snapshot> {
-      await save(projectId);
+    async saveCreationBasis(projectId: string, options?: { retryRefusedEdits?: boolean }): Promise<Snapshot> {
+      await save(projectId, options);
       const sync = syncOf(projectId);
       const saved = snapshots.get(projectId);
       if (!saved || saved.project.id !== projectId || sync.hasPendingEdits) throw new Error("保存失败：请先完成当前修改的保存");

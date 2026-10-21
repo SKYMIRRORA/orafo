@@ -63,3 +63,15 @@
 - 旧后端PG/HTTP、实际页面及MP4验证对应`15c690e3`，前次交付头`7f76d943`；此次未重启已清理环境、未重跑媒体链，也无模型/费用/共享部署。
 
 本追加提交的准确冻结SHA以任务分支Git与实际远程回读为准，交唯一集成人串行消费。六账/Wolf增量附在`implementation-integration.json`的`draftRetentionFollowUp`及新增`wolfBugs`，旧记录不重放、不升级模块档位。
+
+## 现行追加：用户可达的重新保存与Import/Copy
+
+上节为`29874228930a1ead38a181c4227114c9d4e21fc2`中间补丁，已推且远程逐字回读；随后只读入口审阅指出普通400/422不应要求重新登录。现行实现区分auth/refused：session resume仅恢复认证，400/403/422只能在版本保存失败后的下一次明确“重新保存当前版本”点击尝试。真实链为WorkspaceActivity→CreationVersionSaveEntry→Page/Workbench透传→store.saveCreationBasis(options)→Sync.retryRefusedEdits；先fresh再规划，失败计数变化即结束本点击，权限未恢复仍拒绝。未知版本POST原ID核对、不重新preflight，409原规则保持。
+
+- 6文件101项专项、全Web146文件2194项通过，原2文件3项跳过，类型/生产构建通过。
+- 实际组件+Store+独立HTTP：422拒绝保正文/0版本POST，纠正后后台及会话刷新不重发，手点重新保存→revision10/第一版；403手点仍拒，夹具许可恢复后手点→revision11/第二版。截图`.local/creation-process-verification/explicit-save-retry.png`；临时页面和Vite已清理。浏览器关闭标签时传输中断，未确证关闭回执。
+- ImportProject服务端净化手工/legacy ZIP的已识别envelope执行标记；固定Copy和通用导入精确重映多画布节点/连线身份。正文中的UUID、任意元数据、未识别格式、非字符串content均保原值；archive.go仅类型守卫内一处helper调用，不覆盖R12 emotion单点。
+- 类型保护最终源码后data 4顶层+2别名子例、HTTP 4顶层+3旧ZIP反例全部PASS/exit0，无跳过；覆盖新增对象/数组及手工ZIP导入/固定Copy、原分享PNG/Range/ZIP、原ZIP roundtrip/unsafe paths/校验/事务失败。前端独立代理与另一工具只读入口审阅均未发现新阻断。
+- 完整媒体/旧后端链仍引用`15c690e3`，不为本轮补丁重新宣称全媒体实测；没有模型/费用/共享部署。只重启本任务标记的隔离PG做新Import/Copy回归。
+
+本节与`implementation-integration.json.explicitRetryAndImportFollowUp`为现行增量，上节中“仅重新鉴权才可恢复、没有独立重试入口”已由实际入口补齐，属于同目标进度前进，不标用户改口。最后冻结SHA交唯一集成人串行合并六账/Wolf，模块仍有边界。

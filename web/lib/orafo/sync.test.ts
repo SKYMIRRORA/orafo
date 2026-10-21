@@ -232,7 +232,7 @@ describe("ProjectSync", () => {
     expect(sync.hasPendingEdits).toBe(false);
   });
 
-  it.each([400, 403, 422])("retains refused edits (%s) through background reads and retries only after resume", async (status) => {
+  it.each([400, 403, 422])("retains refused edits (%s) through background reads and retries only after an explicit save retry", async (status) => {
     let refused = true;
     const { sync, sent, remote, errors } = harness({ fail: () => refused ? new OrafoApiError(status, { code: "save_refused", message: "保存被拒绝" }) : null });
     const draft = { ...rename(sync.project, "未存的改名"), script: { ...sync.project.script, prompt: "未存的正文" } };
@@ -251,15 +251,16 @@ describe("ProjectSync", () => {
       expect(sync.project).toEqual(draft);
       expect(sync.hasPendingEdits).toBe(true);
       expect(remote).toEqual([]);
-      // Explicit authentication recovery is not permission to bypass a refusal.
+      // Session changes do not restart validation or permission refusals.
       sync.resume();
       await sync.flush();
+      expect(sent).toHaveLength(1);
+      await sync.retryRefusedEdits();
       expect(sent).toHaveLength(2);
       expect(sync.project).toEqual(draft);
       expect(sync.hasPendingEdits).toBe(true);
       refused = false;
-      sync.resume();
-      await sync.flush();
+      await sync.retryRefusedEdits();
       expect(sent.slice(2).map(item => item.command.payload)).toEqual(expect.arrayContaining([
         expect.objectContaining({ id: ids.story, content: "未存的正文" }),
         expect.objectContaining({ id: ids.char2, title: "未存的改名" }),
@@ -288,8 +289,7 @@ describe("ProjectSync", () => {
       expect(sent.map(item => item.command.type)).toEqual(["entity.create", "board.move"]);
       expect(sync.hasPendingEdits).toBe(true);
       refused = false;
-      sync.resume();
-      await sync.flush();
+      await sync.retryRefusedEdits();
       expect(sent.map(item => item.command.type)).toEqual(["entity.create", "board.move", "board.move"]);
       expect(sync.hasPendingEdits).toBe(false);
       expect(sync.project.scenes.some(scene => scene.id === createdId)).toBe(true);

@@ -274,7 +274,7 @@
     }
   ],
   "draftRetentionFollowUp": {
-    "notice": "仅追加消费本对象和新增两条wolfBugs，codeCommit/verifiedRemote字段仍标首批业务基线。准确追加冻结SHA由本分支Git和发送给集成人的远程回读回执确认。",
+    "notice": "29874228中间补丁的历史记录，现行恢复行为以explicitRetryAndImportFollowUp为准，不重放本对象的旧恢复限制。codeCommit/verifiedRemote字段仍标首批业务基线；最后冻结SHA以Git和远程回读回执确认。",
     "baseHead": "7f76d943eea6e5d7d3f1c356acddfc6206d5d407",
     "type": "进度前进",
     "progress": "有边界",
@@ -283,6 +283,56 @@
     "wolfLearning": "严格保存回执不仅要拒绝失败，还须验证失败后的最新pending/编辑器仍在，以及第二次保存不会用旧服务端快照创建版本。明确拒绝阻断后台重试，原reauth恢复仍校验；内存保留与持久草稿分开。",
     "checks": { "focusedFiles": 4, "focusedPassed": 85, "webFilesPassed": 145, "webFilesSkipped": 2, "webPassed": 2181, "webSkipped": 3, "failed": 0, "typecheck": "passed", "productionBuild": "passed", "newRegressionCases": 8 },
     "unchangedEvidence": "旧后端/页面/媒体验收对应15c690e3，前次交付头7f76d943；此次不重启媒体环境、不调用模型或收费、不部署。"
+  },
+  "explicitRetryAndImportFollowUp": {
+    "baseHead": "29874228930a1ead38a181c4227114c9d4e21fc2",
+    "type": "进度前进",
+    "progress": "有边界",
+    "ledger": "R-1021-14现行追加：拒绝保草稿后已接用户明确重新保存入口，auth/refused分开，后台/会话变化不解锁400/403/422；强制fresh/权限/CAS，失败结束本次点击，unknown版本仍原ID。通用legacy/手工ZIP导入剥已识别执行标记，Import/Copy精确映多画布节点/连线，保正文UUID与非字符串content。6文件101专项及全Web2194项/原3跳过、类型构建通过；实际组件+Store+独立HTTP纠正/重试保存成功，新PG/手工ZIP HTTP回读另附。无主部署/费用。",
+    "readmeAndRules": "R-1021-14进度前进：保存前检查拒绝保留当前会话草稿，纠正后点重新保存才尝试；session/后台不重发，权限未恢复仍拒，unknown核对原ID。旧包通用导入与固定复制剥执行标记、保多画布身份连线及正文，不能开跑。内存保留不当强制关页后的恢复；主服务未部署，原费用/采用/交付门禁保持。",
+    "wolfLearning": "直接调用sync.resume的单测不能证明用户有重试入口。明确拒绝须auth/refused分型，按钮→controller→Page→Store→Sync同链组合验证；retry吞失败时须在refresh前核失败计数，避免同点击二次flush。content包含图结构JSON字符串时只映已知身份位置，不全局替换UUID；通用import不能依赖新包净化，且helper调用须先确认string以保对象content。",
+    "checks": { "focusedFiles": 6, "focusedPassed": 101, "webFilesPassed": 146, "webFilesSkipped": 2, "webPassed": 2194, "webSkipped": 3, "failed": 0, "typecheck": "passed", "productionBuild": "passed", "dataTopLevelPassed": 4, "dataAliasSubcasesPassed": 2, "httpTopLevelPassed": 4, "httpLegacyZIPSubcasesPassed": 3, "backendSkipped": 0, "backendExitCode": 0 },
+    "backend": "对象/数组类型保护后重新编译重跑最终data/HTTP两组，全PASS/exit0。真实手工ZIP注入标记/多画布/对象数组→导入GET→固定版Copy GET，正文UUID保留/零Run；复验原分享PNG/Range/ZIP及旧ZIP roundtrip/路径/校验/事务失败。前端独立代理和另一工具入口审阅均通过。",
+    "browser": "实际WorkspaceActivity+Store+独立HTTP夹具：422拒绝0版本POST；纠正＋后台/session不重发；用户点击重试保存revision10/POST1。403显式重试仍拒，夹具许可恢复后点击保存revision11/POST2。不是主台部署。临时页面/Vite已清理；关闭标签时传输中断，未确证关闭回执。截图留本机，不入库。",
+    "oldEvidence": "旧完整后端/页面/媒体实测对应15c690e3，首批头7f76d943，中间草稿补丁29874228；未重跑媒体链，无模型/收费/共享部署。",
+    "additionalWolfBugs": [
+      {
+        "id": "creation-refused-save-user-retry-entry-20261021",
+        "file": "web/lib/orafo/sync.ts;web/lib/orafo/store.ts;web/lib/orafo/creation-version-save-entry.ts;web/components/canvas/workspace-activity.tsx;web/app/page.tsx;web/components/workbench.tsx",
+        "timestamp": "2026-10-21T22:08:34Z",
+        "error_message": "第一保稿补丁后400/422纠正内容仍无法通过实际按钮保存，重新鉴权可误解锁普通拒绝。",
+        "root_cause": "boolean blocked复用auth恢复且无用户可达的refused恢复动作；直接sync.resume测试未覆盖真实入口。",
+        "fix": "auth/refused分型，session只恢复auth；preflight失败后下一用户点击才传retryRefusedEdits，强制fresh校验，未知POST保原ID，同步锁与Scope epoch守卫。实际HTTP组件交互及共享handler+Store组合通过。",
+        "tags": ["R-1021-14", "save", "retry-entry"], "occurrences": 1, "last_seen": "2026-10-21T22:08:34Z"
+      },
+      {
+        "id": "creation-explicit-retry-same-click-second-flush-20261021",
+        "file": "web/lib/orafo/store.ts;web/lib/orafo/store.test.ts",
+        "timestamp": "2026-10-21T22:08:34Z",
+        "error_message": "显式retry的fresh读失败被drain恢复吞掉后，随后refresh可能在同一次点击继续flush并发写。",
+        "root_cause": "同步层用onError/保pending报告失败而不throw，Store原先仅在最后检查失败计数。",
+        "fix": "retry后立即核saveFailures，有变化结束本动作；首次fresh失败/随后读可成功的回归验证本点击无命令或版本POST。",
+        "tags": ["R-1021-14", "sync", "retry"], "occurrences": 1, "last_seen": "2026-10-21T22:08:34Z"
+      },
+      {
+        "id": "creation-import-launch-and-multiboard-remap-20261021",
+        "file": "backend/internal/data/archive.go;backend/internal/data/creation_process_snapshot.go",
+        "timestamp": "2026-10-21T22:08:34Z",
+        "error_message": "legacy手工ZIP可保pendingInstruction/paintFirst，复制新实体ID后content内boardNodes/sequence仍引用旧ID。",
+        "root_cause": "通用ImportProject原样content，remapArchive不解析嵌入字符串图结构；只净化新导出不能覆盖legacy包。",
+        "fix": "通用import调用已识别envelope的净化和已知结构位置重映helper；正文/任意UUID不替换，未识别格式不重写；真实PG/手工ZIP HTTP回读两别名多画布及零Run。",
+        "tags": ["R-1021-14", "import", "copy", "graph"], "occurrences": 1, "last_seen": "2026-10-21T22:08:34Z"
+      },
+      {
+        "id": "creation-import-nonstring-content-guard-20261021",
+        "file": "backend/internal/data/archive.go;backend/internal/data/creation_process_import_test.go;backend/internal/httpapi/creation_process_import_test.go",
+        "timestamp": "2026-10-21T22:08:34Z",
+        "error_message": "新增import helper的首次调用用domain.String，将合法对象/数组content变空字符串。",
+        "root_cause": "content权威类型为JSON，domain.String对非字符串返回空值，无条件回写破坏非envelope原文。",
+        "fix": "root独立审阅发现，改仅string内容调用helper；补对象/数组真实Import/Copy回读并重验受影响PG/HTTP，旧通过记录不当覆盖此反例。",
+        "tags": ["R-1021-14", "import", "json"], "occurrences": 1, "last_seen": "2026-10-21T22:08:34Z"
+      }
+    ]
   },
   "remaining": [
     "master/六账/Wolf/projections/contracts由唯一集成人串行合并",

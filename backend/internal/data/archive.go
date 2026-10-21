@@ -531,6 +531,9 @@ func (s *Store) ImportProject(ctx context.Context, p Principal, operationID, arc
 	}
 	for _, ent := range v.Entities {
 		r := mapped(ent, "id", "type", "title", "content", "properties")
+		if content, ok := r["content"].(string); ok {
+			r["content"] = creationImportScriptContent(content, plan.IDs)
+		}
 		if comic, ok, err := domain.ComicPropertiesFrom(r["properties"]); ok {
 			if err != nil {
 				return out, err

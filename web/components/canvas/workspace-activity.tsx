@@ -7,18 +7,19 @@ import { getSnapshot } from '@/lib/orafo/projects';
 import { activityState } from '@/lib/orafo/workspace-activity';
 import { shownError } from '@/lib/orafo/shown-error';
 import { AssetUseEditor } from './asset-use-editor';
+import { CreationVersionSaveEntry, type CreationVersionSaveOptions, type CreationVersionSaveState } from '@/lib/orafo/creation-version-save-entry';
 import {
   appendCreationProcess, compareCreationVersions, creationShareUrl, downloadCreationSharePackage,
   getCreationProcess, getCreationVersion, listCreationShares, listCreationVersions, prepareCreationShare,
-  prepareCreationVersionSave, publicCreationPreview, publishCreationShare, revokeCreationShare, saveCreationVersion,
+  publicCreationPreview, publishCreationShare, revokeCreationShare,
   downloadCreationVersionArchive, copyCreationVersion, isDefinitiveCreationRefusal,
   type CreationComparison, type CreationShare, type CreationShareMode, type CreationVersion,
-  type CreationVersionDetail, type PrepareCreationShare, type ProcessPage, type ProcessStep, type SaveCreationVersion,
+  type CreationVersionDetail, type PrepareCreationShare, type ProcessPage, type ProcessStep,
 } from '@/lib/orafo/creation-process';
 import type { Snapshot } from '@/lib/orafo/types';
 import './workspace-activity.css';
 
-type Props = { projectId: string; branchId: string; onFocus: (id: string) => void; onSave?: () => Promise<Snapshot>; saveBlockedReason?: string; onOpenProject?: (id: string) => void };
+type Props = { projectId: string; branchId: string; onFocus: (id: string) => void; onSave?: (options?: CreationVersionSaveOptions) => Promise<Snapshot>; saveBlockedReason?: string; onOpenProject?: (id: string) => void };
 type Media = { id: string; name: string; mimeType: string };
 const format = (value: string) => Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '时间未记录';
 const states: Record<string, string> = { ...activityState, recorded: '已记录', pausing: '正在暂停', cancel_requested: '正在取消', prepared: '待发布', published: '已发布', revoked: '已撤回', expired: '已到期', completed: '已完成', started: '已开始', accepted: '已接收', dispatched: '已派发', unknown: '结果待核对' };
@@ -64,7 +65,10 @@ function ActivityScope({ projectId, branchId, onFocus, onSave, saveBlockedReason
   const [versions, setVersions] = useState<CreationVersion[]>([]), [shares, setShares] = useState<CreationShare[]>([]);
   const [loading, setLoading] = useState(false), [moreBusy, setMoreBusy] = useState(false), [action, setAction] = useState('');
   const [error, setError] = useState(''), [notice, setNotice] = useState(''), [name, setName] = useState('');
-  const [pendingSave, setPendingSave] = useState<SaveCreationVersion | null>(null);
+  const saveEntry = useRef<CreationVersionSaveEntry | null>(null);
+  if (!saveEntry.current) saveEntry.current = new CreationVersionSaveEntry(projectId, branchId);
+  const [saveState, setSaveState] = useState<CreationVersionSaveState>(saveEntry.current.state);
+  const { pendingSave, retryRefusedEdits } = saveState;
   const [selected, setSelected] = useState<string[]>([]), [comparison, setComparison] = useState<CreationComparison | null>(null);
   const [history, setHistory] = useState<CreationVersionDetail | null>(null), [historyPage, setHistoryPage] = useState<ProcessPage | null>(null), [preview, setPreview] = useState<Media | null>(null);
   const [shareVersion, setShareVersion] = useState(''), [shareDetail, setShareDetail] = useState<CreationVersionDetail | null>(null), [mode, setMode] = useState<CreationShareMode>('result');
@@ -73,6 +77,7 @@ function ActivityScope({ projectId, branchId, onFocus, onSave, saveBlockedReason
   const [copiedProject, setCopiedProject] = useState('');
   const [useAsset, setUseAsset] = useState<Media | null>(null);
   const alive = useRef(true), loadSeq = useRef(0), shareSeq = useRef(0), historySeq = useRef(0), currentPage = useRef<ProcessPage | null>(null), writes = useRef(new Map<string, string>());
+  const actionOwner = useRef<symbol | null>(null), scopeEpoch = useRef(0);
   const op = (key: string) => { let id = writes.current.get(key); if (!id) { id = crypto.randomUUID(); writes.current.set(key, id); } return id; };
   const refresh = async () => {
     const seq = ++loadSeq.current; setLoading(true); setError('');
@@ -84,8 +89,8 @@ function ActivityScope({ projectId, branchId, onFocus, onSave, saveBlockedReason
     if (results[3].status === 'fulfilled' && results[3].value.project.branchId === branchId) setSnapshot(results[3].value);
     if (results.some(result => result.status === 'rejected')) setError('部分记录暂时无法读取，已有记录保留。请刷新核对后再保存或分享。'); setLoading(false);
   };
-  useEffect(() => { alive.current = true; void refresh(); return () => { alive.current = false; loadSeq.current++; shareSeq.current++; historySeq.current++; }; }, []);
-  const runAction = async (key: string, job: () => Promise<void>, message: string) => { if (action) return; setAction(key); setError(''); setNotice(''); try { await job(); } catch (error) { if (alive.current) setError(shownError(error, message)); } finally { if (alive.current) setAction(''); } };
+  useEffect(() => { alive.current = true; scopeEpoch.current++; void refresh(); return () => { alive.current = false; scopeEpoch.current++; loadSeq.current++; shareSeq.current++; historySeq.current++; }; }, []);
+  const runAction = async (key: string, job: () => Promise<void>, message: string) => { if (!alive.current || action || actionOwner.current) return; const owner = Symbol(key), epoch = scopeEpoch.current; actionOwner.current = owner; setAction(key); setError(''); setNotice(''); try { await job(); } catch (error) { if (alive.current && epoch === scopeEpoch.current) setError(shownError(error, message)); } finally { if (actionOwner.current === owner) { actionOwner.current = null; if (alive.current && epoch === scopeEpoch.current) setAction(''); } } };
   const more = async () => {
     const previous = currentPage.current; if (!previous?.nextCursor || moreBusy || loading) return; const seq = loadSeq.current; setMoreBusy(true);
     try { const next = await getCreationProcess(projectId, branchId, { cursor: previous.nextCursor }); if (!alive.current || seq !== loadSeq.current) return; const merged = appendCreationProcess(previous, next); currentPage.current = merged; setPage(merged); }
@@ -93,9 +98,10 @@ function ActivityScope({ projectId, branchId, onFocus, onSave, saveBlockedReason
   };
   const save = () => runAction('save', async () => {
     if (!onSave || saveBlockedReason) return;
-    const request = pendingSave ?? await prepareCreationVersionSave(projectId, branchId, name, crypto.randomUUID(), onSave, () => alive.current); if (!alive.current) return;
-    setPendingSave(request); let version: CreationVersion; try { version = await saveCreationVersion(projectId, request); } catch (error) { if (alive.current && isDefinitiveCreationRefusal(error)) setPendingSave(null); throw error; } if (!alive.current) return;
-    setVersions(rows => [version, ...rows.filter(row => row.id !== version.id)]); setPendingSave(null); setName(''); setNotice(`已保存「${version.name}」。`);
+    const epoch = scopeEpoch.current;
+    const version = await saveEntry.current!.save({ name, onSave, isCurrent: () => alive.current && epoch === scopeEpoch.current, onChange: setSaveState });
+    if (!version) return;
+    setVersions(rows => [version, ...rows.filter(row => row.id !== version.id)]); setName(''); setNotice(`已保存「${version.name}」。`);
   }, '版本保存尚未确认。可核对原保存或刷新版本列表；没有启动模型或采用素材。');
   const openHistory = (id: string) => runAction('history', async () => {
     const seq = ++historySeq.current; setHistory(null); setHistoryPage(null); setCopiedProject('');
@@ -146,7 +152,7 @@ function ActivityScope({ projectId, branchId, onFocus, onSave, saveBlockedReason
       {coverage && (!coverage.complete || coverage.omissions.length > 0) && <div className="workspace-activity-omissions"><strong>当前记录范围</strong><ul>{coverage.omissions.map((item, index) => <li key={index}>{item}</li>)}</ul>{!coverage.complete && <p>记录覆盖尚不完整，不能据此认定全部步骤均已记录。</p>}</div>}
       {page?.items.length ? <CreationProcessList items={page.items} objects={objects} assets={assets} onFocus={onFocus} onPreview={setPreview} /> : <Empty busy={loading} title="这里还没有创作步骤" body="保存编辑、上传素材或进行创作后，可在这里找到真实记录。" />}
       {page?.nextCursor && <button className="creation-process-more" type="button" disabled={moreBusy || loading} onClick={() => void more()}>{moreBusy && <LoaderCircle size={16} className="is-spinning" />}读取更多步骤</button>}{page && <p className="workspace-activity-note">已读取 {page.items.length} 条{page.nextCursor ? '，仍有更多记录' : '，已读到本次范围末尾'}。</p>}</>}
-    {tab === 'versions' && <div className="creation-version-section"><div className="creation-version-save"><div><h2>留下一个创作版本</h2><p>先保存并核对当前项目，再冻结过程、对象和结果。不会触发生成。</p></div><label>版本名称<input value={name} maxLength={80} readOnly={!!pendingSave} onChange={event => setName(event.target.value)} placeholder="例如：第一版粗剪" /></label><button className="is-primary" type="button" disabled={!!action || !onSave || !!saveBlockedReason || !pendingSave && !name.trim()} onClick={() => void save()}>{action === 'save' ? <LoaderCircle size={16} className="is-spinning" /> : <Save size={16} />}{pendingSave ? '核对原保存' : '保存当前版本'}</button>{saveBlockedReason && <p className="workspace-activity-note">{saveBlockedReason}</p>}{pendingSave && <p className="workspace-activity-note">原保存结果待核对，继续使用同一次保存身份。</p>}</div>
+    {tab === 'versions' && <div className="creation-version-section"><div className="creation-version-save"><div><h2>留下一个创作版本</h2><p>先保存并核对当前项目，再冻结过程、对象和结果。不会触发生成。</p></div><label>版本名称<input value={name} maxLength={80} readOnly={!!pendingSave} onChange={event => setName(event.target.value)} placeholder="例如：第一版粗剪" /></label><button className="is-primary" type="button" disabled={!!action || !onSave || !!saveBlockedReason || !pendingSave && !name.trim()} onClick={() => void save()}>{action === 'save' ? <LoaderCircle size={16} className="is-spinning" /> : <Save size={16} />}{pendingSave ? '核对原保存' : retryRefusedEdits ? '重新保存当前版本' : '保存当前版本'}</button>{saveBlockedReason && <p className="workspace-activity-note">{saveBlockedReason}</p>}{pendingSave && <p className="workspace-activity-note">原保存结果待核对，继续使用同一次保存身份。</p>}{!pendingSave && retryRefusedEdits && <p className="workspace-activity-note">上次保存前检查未通过。修正后可重新保存，仍会核对权限与项目版本。</p>}</div>
       <div className="creation-version-list-heading"><h2>已保存版本</h2><button type="button" disabled={selected.length !== 2 || !!action} onClick={() => void compare()}>比较所选 {selected.length}/2</button></div>
       {versions.length ? <div className="creation-version-list">{versions.map(version => <article key={version.id}><label className="creation-version-choice"><input type="checkbox" checked={selected.includes(version.id)} disabled={!!action || !selected.includes(version.id) && selected.length >= 2} onChange={event => { setSelected(ids => event.target.checked ? [...ids, version.id] : ids.filter(id => id !== version.id)); setComparison(null); }} /><span><strong>{version.name}</strong><small>{format(version.createdAt)} · 项目版本 {version.projectRevision} · {version.entryCount} 条记录 · {version.assetCount} 份素材</small></span></label><div className="creation-version-actions"><button type="button" disabled={!!action} onClick={() => void openHistory(version.id)}>只读回看</button><button type="button" disabled={!!action} onClick={() => { setTab('shares'); void chooseShareVersion(version.id); }}>选择分享</button></div></article>)}</div> : <Empty title="还没有命名版本" body="先给当前进展取一个名字，之后可以回看和比较。" />}
       {comparison && <div className="creation-version-comparison"><h3>{versionName(comparison.leftId)} → {versionName(comparison.rightId)}</h3><p>新增 {comparison.added.length} 个对象，移除 {comparison.removed.length} 个，改变 {comparison.changed.length} 个；增加 {comparison.processAdded} 条过程记录。</p>{([['新增', comparison.added], ['移除', comparison.removed], ['改变', comparison.changed]] as const).map(([title, ids]) => ids.length > 0 && <div key={title}><strong>{title}</strong><ul>{ids.map(id => <li key={id}>{objects.find(object => object.id === id)?.title || `原对象 ${id.slice(0, 8)}`}</li>)}</ul></div>)}<p className="workspace-activity-note">比较两个保存版本，不会把历史内容写回当前项目。</p></div>}</div>}

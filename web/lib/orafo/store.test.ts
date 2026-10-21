@@ -3,6 +3,7 @@ import { boardId, ids, snapshotFixture } from "./fixtures";
 import { api, OrafoApiError } from "./http";
 import type { Project } from "@/lib/studio";
 import { prepareCreationVersionSave, saveCreationVersion } from "./creation-process";
+import { CreationVersionSaveEntry } from "./creation-version-save-entry";
 import { duplicateProjectRemote, getSnapshot, listProjectRows, sendCommand, uploadAsset } from "./projects";
 import type { Session, Snapshot } from "./types";
 import { isCanvasStart } from "@/lib/orafo/canvas-start";
@@ -533,6 +534,72 @@ describe("createStore", () => {
       expect(sendCommand).toHaveBeenCalledTimes(1);
       expect(request).not.toHaveBeenCalled();
       expect(store.snapshot(ids.project)?.project.name).toBe(snapshotFixture().project.name);
+    } finally { store.dispose(); request.mockRestore(); }
+  });
+
+  it.each([400, 422])("saves corrected content after an explicit version-entry retry (%s), using only its acknowledged fresh revision", async (status) => {
+    const { database, ack } = writableRemote();
+    const onRemote = vi.fn(), { store, project } = await loaded({ onRemote });
+    const entry = new CreationVersionSaveEntry(ids.project, ids.branch);
+    const props = { name: "纠正后的版本", onSave: (options?: { retryRefusedEdits?: boolean }) => store.saveCreationBasis(ids.project, options), isCurrent: () => true, onChange: vi.fn() };
+    const request = vi.spyOn(api, "request").mockImplementation(async () => {
+      const revision = database.project.revision;
+      return { id: "corrected-version", name: props.name, branchId: ids.branch, projectRevision: revision, digest: "saved-content", createdAt: "2026-10-21T08:00:00Z", entryCount: 2, assetCount: 0, coverage: { asOf: "2026-10-21T08:00:00Z", projectRevision: revision, commandCount: 2, runCount: 0, eventCount: 0, attemptCount: 0, privateScope: "current-author", complete: true, omissions: [], runSequences: {} } } as never;
+    });
+    vi.mocked(sendCommand).mockImplementation(ack).mockRejectedValueOnce(new OrafoApiError(status, { code: "invalid_argument", message: "正文待纠正" }));
+    try {
+      store.update({ ...project, script: { ...project.script, prompt: "被拒绝的正文" } });
+      await expect(entry.save(props)).rejects.toThrow("保存失败");
+      expect(entry.state.retryRefusedEdits).toBe(true);
+      expect(request).not.toHaveBeenCalled();
+      const corrected = { ...project, script: { ...project.script, prompt: "用户纠正后的正文" }, characters: project.characters.map(card => card.id === ids.char2 ? { ...card, title: "用户纠正后的名称" } : card) };
+      store.update(corrected);
+      store.resumeAll();
+      await store.refresh(ids.project);
+      await store.flushAll();
+      expect(sendCommand).toHaveBeenCalledTimes(1);
+      expect(onRemote).not.toHaveBeenCalled();
+      expect(request).not.toHaveBeenCalled();
+      const result = await entry.save(props);
+      expect(result?.projectRevision).toBe(database.project.revision);
+      expect(database.entities.find(entity => entity.id === ids.story)?.content).toBe(corrected.script.prompt);
+      expect(database.entities.find(entity => entity.id === ids.char2)?.title).toBe("用户纠正后的名称");
+      expect(request).toHaveBeenCalledExactlyOnceWith("POST", `/projects/${ids.project}/creation-versions`, expect.objectContaining({ name: props.name, expectedRevision: database.project.revision, branchId: ids.branch }));
+      expect(entry.state).toEqual({ pendingSave: null, retryRefusedEdits: false });
+    } finally { store.dispose(); request.mockRestore(); }
+  });
+
+  it.each([401, 403])("does not bypass an unresolved %s refusal from the actual version retry entry", async (status) => {
+    const { store, project } = await loaded();
+    const entry = new CreationVersionSaveEntry(ids.project, ids.branch);
+    const props = { name: "无权保存的版本", onSave: (options?: { retryRefusedEdits?: boolean }) => store.saveCreationBasis(ids.project, options), isCurrent: () => true, onChange: vi.fn() };
+    const request = vi.spyOn(api, "request").mockRejectedValue(new Error("Unexpected version POST"));
+    vi.mocked(sendCommand).mockRejectedValue(new OrafoApiError(status, { code: "save_blocked", message: "尚不能保存" }));
+    try {
+      store.update({ ...project, script: { ...project.script, prompt: "保留的正文" } });
+      await expect(entry.save(props)).rejects.toThrow("保存失败");
+      await expect(entry.save(props)).rejects.toThrow("保存失败");
+      expect(sendCommand).toHaveBeenCalledTimes(status === 401 ? 1 : 2);
+      expect(request).not.toHaveBeenCalled();
+      vi.mocked(listProjectRows).mockResolvedValueOnce([snapshotFixture().project]);
+      expect((await store.list("active", [ids.project]))[0].script.prompt).toBe("保留的正文");
+    } finally { store.dispose(); request.mockRestore(); }
+  });
+
+  it("does not flush a failed explicit retry a second time during the same version-save click", async () => {
+    const { store, project } = await loaded();
+    const entry = new CreationVersionSaveEntry(ids.project, ids.branch);
+    const props = { name: "回读失败的版本", onSave: (options?: { retryRefusedEdits?: boolean }) => store.saveCreationBasis(ids.project, options), isCurrent: () => true, onChange: vi.fn() };
+    const request = vi.spyOn(api, "request").mockRejectedValue(new Error("Unexpected version POST"));
+    vi.mocked(sendCommand).mockRejectedValueOnce(new OrafoApiError(422, { code: "invalid_argument", message: "正文待纠正" }));
+    try {
+      store.update({ ...project, script: { ...project.script, prompt: "尚未保存的正文" } });
+      await expect(entry.save(props)).rejects.toThrow("保存失败");
+      vi.mocked(getSnapshot).mockRejectedValueOnce(new OrafoApiError(500, { code: "upstream", message: "读取暂时失败" }));
+      await expect(entry.save(props)).rejects.toThrow("保存失败");
+      expect(sendCommand).toHaveBeenCalledTimes(1);
+      expect(request).not.toHaveBeenCalled();
+      expect(entry.state).toEqual({ pendingSave: null, retryRefusedEdits: true });
     } finally { store.dispose(); request.mockRestore(); }
   });
 

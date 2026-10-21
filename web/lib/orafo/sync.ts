@@ -76,7 +76,7 @@ export class ProjectSync {
   private pending: Project | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private running: Promise<void> | null = null;
-  private blocked = false;
+  private blocked: "auth" | "refused" | null = null;
   private disposed = false;
   private retryDelay = 0;
   // Set after any structural change or failure; only a successful reload clears it, so the next plan never uses a stale index.
@@ -138,8 +138,20 @@ export class ProjectSync {
   }
 
   resume() {
-    this.blocked = false;
+    // Session refresh only recovers authentication. A refused edit needs an
+    // explicit save retry, not an unrelated session change.
+    if (this.blocked === "refused") return;
+    this.blocked = null;
     void this.flush();
+  }
+
+  async retryRefusedEdits() {
+    if (this.blocked !== "refused" || this.disposed) return;
+    this.blocked = null;
+    // Permissions and revisions may have changed since the refusal. Read them
+    // before planning, including commands that already succeeded in the batch.
+    this.needsReload = true;
+    await this.flush();
   }
 
   // The page is closing: there is no time to chain revisions, so every pending command leaves at once.
@@ -263,16 +275,16 @@ export class ProjectSync {
 
   private async recover(error: unknown, target: Project) {
     if (error instanceof OrafoApiError && error.status === 401) {
-      this.blocked = true;
+      this.blocked = "auth";
       this.pending ??= target;
       return;
     }
     if (error instanceof OrafoApiError && [400, 403, 422].includes(error.status)) {
       // A definitive refusal is not a saved receipt. Keep even newer typing
       // queued during the request, and do not replace it with the old server
-      // snapshot or retry in the background. resume() retains its auth-recovery
-      // semantics; every resumed command still goes through server validation.
-      this.blocked = true;
+      // snapshot or retry in the background. Only an explicit save retry can
+      // release this refusal; every command still goes through server validation.
+      this.blocked = "refused";
       this.pending ??= target;
       await this.reload(false).catch(() => undefined);
       this.deps.onError(`保存失败：${shownError(error, "请再试一次")}；未保存的修改已保留`);
