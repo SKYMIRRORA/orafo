@@ -2,6 +2,17 @@
   "version": 1,
   "bugs": [
     {
+      "id": "feature-progress-cross-document-relative-anchor-20261021",
+      "timestamp": "2026-10-21T08:23:39Z",
+      "error_message": "features:build failed ENOENT docs/design/docs/handoffs/TEMPLATE.md after copying a CONTRIBUTING Markdown link into a detail source anchor.",
+      "file": "docs/design/feature-details-foundation.json",
+      "root_cause": "The link checker scans raw catalog JSON and resolves embedded Markdown links relative to the catalog path. A source anchor copied from another directory retained that document's relative link and therefore resolved against the wrong base.",
+      "fix": "Use the precise, unique plain-text source paragraph about global versus per-task handoffs; preserve its CONTRIBUTING path and line. Keep the original guide link unchanged and regenerate/check the projection.",
+      "tags": ["feature-progress", "documentation", "source-anchor", "relative-link"],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T08:23:39Z"
+    },
+    {
       "id": "review20-offline-qa-tool-dependencies-filter-escaping-20261021",
       "timestamp": "2026-10-20T16:58:00Z",
       "error_message": "Private offline QA initially found numpy/scipy unavailable in shell Python; the first exact-frame extraction then rejected unescaped commas in FFmpeg select expressions.",

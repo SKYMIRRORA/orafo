@@ -4,6 +4,10 @@
 This project uses OpenWolf for context management. Read and follow .wolf/OPENWOLF.md at session start. Check .wolf/cerebrum.md before generating code. Grep .wolf/anatomy.md for a file's path before reading it (never read the whole index).
 <!-- openwolf:end -->
 
+## 多电脑与多工具协作
+
+所有开发工具先读 [CONTRIBUTING.md](CONTRIBUTING.md)。跨电脑、账号或工具接手时，使用 [任务交接模板](docs/handoffs/TEMPLATE.md)读取和记录任务，不依赖聊天自动同步。Git 流程、分工和本机数据边界统一由该规范说明；工具无法自动加载时须手动提供。R-1021-09，仍保留 R-1020-40 默认轮流同步提交规则。
+
 ## 用户需求与功能点
 
 用户在对话里提出的每一条需求、每一个功能点，都要在同一次工作里按 `docs/design/需求与进度规范.md` 记下来。逐条正文在 `docs/design/2026-10-需求台账.md`。模块五档在 `docs/design/2026-10-20-module-progress.md`。对象和闸门在 `docs/design/2026-10-19-features-and-progress.md`。
@@ -18,6 +22,8 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 进度档只有：能走、有边界、库里有、只定规则、不做。专项验收不升成普通按钮已放开。库里已有而页面没开的接口写「库里有」。
 
 ### 清单
+
+- 2026-10-21，R-1021-09细化：用户明确会用其他开发工具，协作规范须覆盖多电脑、多账号和多工具。根 CONTRIBUTING 为共同入口，逐任务交接记录真实分支/基线/范围/验证/下一步/提交；原有工具入口只引同一规范。无自动读取能力时手动载入，不假定 hooks、聊天或个人技能共享；并行分支仍条件方案，默认 R-1020-40 不变。文档与模板已补，新机和跨工具操作未验，不改共享服务和原业务门禁。
 
 - 2026-10-21，R-1021-09：家里新电脑的 Codex 使用另一个账号，协作咨询只定规则。代码和已提交交接文件通过现有 Gitee 交换，各账号独立登录；新会话先读 OpenWolf 和交接。轮流沿用 R-1020-40，同时开发建议任务分支加指定集成，未实施或替换当前主分支规则。不同账号不默认共享聊天，密钥、个人技能、数据库和媒体不随 Git 同步；新机权限/环境/双机实操未验，不改共享服务。
 
