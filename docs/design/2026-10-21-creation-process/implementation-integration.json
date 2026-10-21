@@ -258,5 +258,7 @@
     "R16删除水位/outbox派生撤回仍为设计",
     "公开方法复制/智能剪辑模型提案/跨机实操未完成"
   ],
-  "status": "pending-integration"
+  "status": "ready-for-integration",
+  "codeCommit": "15c690e37119c9dc7cd39c13fad371c42f378962",
+  "verifiedRemote": "origin/codex/creation-process-implementation=15c690e37119c9dc7cd39c13fad371c42f378962"
 }
