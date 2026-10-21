@@ -60,6 +60,6 @@ export function validateCouncilObservationConfig(config: CouncilConfig, supporte
 }
 
 export function councilModelCallCeiling(config: CouncilConfig, limits?: CouncilObservationLimits) {
-  const maximum = config.observationVersion === 2 ? (limits?.baseModelCalls ?? 21) + (limits?.maxRepairs ?? 2) : 16;
+  const maximum = config.observationVersion === 3 ? 44 : config.observationVersion === 2 ? (limits?.baseModelCalls ?? 21) + (limits?.maxRepairs ?? 2) : 16;
   return Number.isFinite(config.maxModelCalls) ? Math.max(0, Math.min(maximum, config.maxModelCalls)) : 0;
 }

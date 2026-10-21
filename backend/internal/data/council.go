@@ -20,17 +20,23 @@ type CouncilAgent struct {
 	Name        string `json:"name"`
 	Perspective string `json:"perspective"`
 	Challenge   string `json:"challenge"`
+	May         string `json:"may,omitempty"`
+	MustNot     string `json:"mustNot,omitempty"`
+	Deliver     string `json:"deliver,omitempty"`
 }
 
 func CouncilRoster() []CouncilAgent {
+	seat := func(id, name, perspective, challenge string) CouncilAgent {
+		return CouncilAgent{ID: id, Name: name, Perspective: perspective, Challenge: challenge}
+	}
 	return []CouncilAgent{
-		{"strategist", "战略顾问", "长期价值、目标与资源取舍", "质疑缺乏目标和验证办法的忙碌"},
-		{"empathy", "用户体验顾问", "真实体验、情绪、理解成本与可及性", "质疑把使用困难归咎于用户的判断"},
-		{"engineering", "工程质量顾问", "可靠性、错误、数据与可维护性", "质疑证据不足的完成声明与自动修正"},
-		{"market", "市场与竞品顾问", "市场反馈、替代方案与差异化", "质疑过期来源和没有依据的竞品推断"},
-		{"creative", "创意探索顾问", "新需求、非显然方案与低成本实验", "质疑习惯性保守和只优化现状"},
-		{"redteam", "反方审议员", "反例、失败条件、风险与隐含假设", "独立提出最强反对意见，不为反对而反对"},
-		{"moderator", "综合主持人", "分歧、证据强弱、决策与复验", "保留少数意见，不能把多数同意当事实"},
+		seat("strategist", "战略顾问", "长期价值、目标与资源取舍", "质疑缺乏目标和验证办法的忙碌"),
+		seat("empathy", "用户体验顾问", "真实体验、情绪、理解成本与可及性", "质疑把使用困难归咎于用户的判断"),
+		seat("engineering", "工程质量顾问", "可靠性、错误、数据与可维护性", "质疑证据不足的完成声明与自动修正"),
+		seat("market", "市场与竞品顾问", "市场反馈、替代方案与差异化", "质疑过期来源和没有依据的竞品推断"),
+		seat("creative", "创意探索顾问", "新需求、非显然方案与低成本实验", "质疑习惯性保守和只优化现状"),
+		seat("redteam", "反方审议员", "反例、失败条件、风险与隐含假设", "独立提出最强反对意见，不为反对而反对"),
+		seat("moderator", "综合主持人", "分歧、证据强弱、决策与复验", "保留少数意见，不能把多数同意当事实"),
 	}
 }
 
@@ -42,6 +48,7 @@ type CouncilConfig struct {
 	Timezone           string `json:"timezone"`
 	MaxModelCalls      int    `json:"maxModelCalls"`
 	MaxOutputTokens    int    `json:"maxOutputTokens"`
+	ProductTeamTier    string `json:"productTeamTier,omitempty"`
 	Revision           int64  `json:"revision"`
 }
 type CouncilConfigInput struct {
@@ -52,6 +59,7 @@ type CouncilConfigInput struct {
 	Timezone           string `json:"timezone"`
 	MaxModelCalls      int    `json:"maxModelCalls"`
 	MaxOutputTokens    int    `json:"maxOutputTokens"`
+	ProductTeamTier    string `json:"productTeamTier,omitempty"`
 	ExpectedRevision   int64  `json:"expectedRevision"`
 }
 
@@ -170,6 +178,7 @@ type CouncilOverview struct {
 	ObservationLimits CouncilObservationLimits `json:"observationLimits"`
 	Config            CouncilConfig            `json:"config"`
 	Roster            []CouncilAgent           `json:"roster"`
+	ProductTeam       []CouncilAgent           `json:"productTeam"`
 	Signals           []CouncilSignal          `json:"signals"`
 	Reports           []CouncilReport          `json:"reports"`
 	Health            CouncilHealth            `json:"health"`
@@ -211,11 +220,21 @@ func councilConfig(ctx context.Context, tx pgx.Tx, p Principal) (CouncilConfig, 
 	return out, e
 }
 func validateCouncilConfig(in CouncilConfigInput) error {
-	if in.ObservationVersion < 0 || in.ObservationVersion > 2 || (in.ObservationVersion == 2 && in.MaxModelCalls < 23) {
-		return councilInvalid("观测版本须为1或2；v2须明确接纳至少23次模型调用上限")
+	if in.ObservationVersion < 0 || in.ObservationVersion > 3 || (in.ObservationVersion == 2 && in.MaxModelCalls < 23) {
+		return councilInvalid("观测版本须为1、2或3；v2须明确接纳至少23次模型调用上限")
 	}
-	if in.ExpectedRevision < 1 || in.DailyHour < 0 || in.DailyHour > 23 || in.MaxModelCalls < 14 || in.MaxModelCalls > 24 || in.MaxOutputTokens < 256 || in.MaxOutputTokens > 4000 {
-		return councilInvalid("时间、修订号或模型预算无效；模型调用上限14至24，单次输出256至4000 tokens")
+	callCeiling := 24
+	if in.ObservationVersion == 3 {
+		if in.ProductTeamTier != "duty" && in.ProductTeamTier != "full" {
+			return councilInvalid("产品团队须明确选择值日档或全员档")
+		}
+		callCeiling = 44
+		if in.MaxModelCalls < ProductTeamMinimumCalls(CouncilConfig{ObservationVersion: 3, ProductTeamTier: in.ProductTeamTier}) {
+			return councilInvalid("产品团队值日档至少15次、全员档至少30次模型调用；次数不是积分")
+		}
+	}
+	if in.ExpectedRevision < 1 || in.DailyHour < 0 || in.DailyHour > 23 || in.MaxModelCalls < 14 || in.MaxModelCalls > callCeiling || in.MaxOutputTokens < 256 || in.MaxOutputTokens > 4000 {
+		return councilInvalid("时间、修订号或模型预算无效；版本1和2的调用上限是14至24，产品团队最多44，单次输出256至4000 tokens")
 	}
 	if len(in.Timezone) > 80 {
 		return councilInvalid("时区无效")
@@ -255,7 +274,11 @@ func (s *Store) UpdateCouncilConfig(ctx context.Context, p Principal, in Council
 	if in.ObservationVersion == 2 && in.MaxModelCalls < 23 {
 		return out, councilInvalid("v2须明确接纳至少23次模型调用上限")
 	}
-	out = CouncilConfig{ObservationVersion: in.ObservationVersion, Enabled: in.Enabled, AIEnabled: in.AIEnabled, DailyHour: in.DailyHour, Timezone: in.Timezone, MaxModelCalls: in.MaxModelCalls, MaxOutputTokens: in.MaxOutputTokens, Revision: old.Revision + 1}
+	tier := ""
+	if in.ObservationVersion == 3 {
+		tier = in.ProductTeamTier
+	}
+	out = CouncilConfig{ObservationVersion: in.ObservationVersion, Enabled: in.Enabled, AIEnabled: in.AIEnabled, DailyHour: in.DailyHour, Timezone: in.Timezone, MaxModelCalls: in.MaxModelCalls, MaxOutputTokens: in.MaxOutputTokens, ProductTeamTier: tier, Revision: old.Revision + 1}
 	raw, _ := json.Marshal(out)
 	_, e = tx.Exec(ctx, `INSERT INTO council_configs(workspace_id,actor_id,revision,document,updated_at) VALUES($1,$2,$3,$4,$5) ON CONFLICT(workspace_id) DO UPDATE SET actor_id=$2,revision=$3,document=$4,updated_at=$5`, p.WorkspaceID, p.UserID, out.Revision, raw, now)
 	if e != nil {
@@ -359,7 +382,7 @@ func councilHealth(ctx context.Context, tx pgx.Tx, p Principal, now time.Time) (
 	return out, nil
 }
 func (s *Store) CouncilOverview(ctx context.Context, p Principal) (CouncilOverview, error) {
-	out := CouncilOverview{Roster: CouncilRoster(), Reports: []CouncilReport{}, Capabilities: CouncilCapabilities{PollSeconds: 30}}
+	out := CouncilOverview{Roster: CouncilRoster(), ProductTeam: ProductTeamRoster(), Reports: []CouncilReport{}, Capabilities: CouncilCapabilities{PollSeconds: 30}}
 	tx, e := s.Pool.Begin(ctx)
 	if e != nil {
 		return out, e
@@ -370,6 +393,10 @@ func (s *Store) CouncilOverview(ctx context.Context, p Principal) (CouncilOvervi
 	}
 	if out.Config, e = councilConfig(ctx, tx, p); e != nil {
 		return out, e
+	}
+	if out.Config.ObservationVersion == 3 {
+		day, _ := CouncilDay(out.Config, time.Now())
+		out.Roster = ProductTeamSpeakers(out.Config, day)
 	}
 	if out.Signals, e = councilSignals(ctx, tx, p); e != nil {
 		return out, e

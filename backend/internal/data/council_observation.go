@@ -15,6 +15,9 @@ func CouncilV2Limits() CouncilObservationLimits {
 	return CouncilObservationLimits{2, 4, 21, 2, 23, 16000}
 }
 func CouncilBaseModelCalls(c CouncilConfig) int {
+	if c.ObservationVersion == 3 {
+		return ProductTeamBaseCalls(c)
+	}
 	if c.ObservationVersion == 2 {
 		return 21
 	}

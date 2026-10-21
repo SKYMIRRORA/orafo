@@ -165,7 +165,21 @@ func turnID(report string, t turn) string {
 	return uuid.NewSHA1(uuid.MustParse(report), []byte("council.v1/"+t.Phase+"/"+t.AgentID)).String()
 }
 
+func baseTurns(report data.CouncilReport) []turn {
+	if report.Config.ObservationVersion < 3 {
+		return turns()
+	}
+	out := []turn{}
+	for _, item := range data.ProductTeamBaseTurns(report.Config, report.Day) {
+		out = append(out, turn{item.AgentID, item.Phase})
+	}
+	return out
+}
+
 func ready(report data.CouncilReport, t turn) bool {
+	if report.Config.ObservationVersion >= 3 {
+		return readyProductTeam(report, t)
+	}
 	if repairIndex(t.Phase) > 0 {
 		for _, previous := range turns() {
 			if !completedTurn(report, previous) {
@@ -215,6 +229,41 @@ func ready(report data.CouncilReport, t turn) bool {
 		}
 	}
 	return true
+}
+
+func readyProductTeam(report data.CouncilReport, t turn) bool {
+	planned := baseTurns(report)
+	if repairIndex(t.Phase) > 0 {
+		for _, previous := range planned {
+			if !completedTurn(report, previous) {
+				return false
+			}
+		}
+		for n := 1; n < repairIndex(t.Phase); n++ {
+			if !completedTurn(report, turn{"editor", repairPhase(n)}) {
+				return false
+			}
+		}
+		previous := turn{"editor", "synthesis"}
+		if repairIndex(t.Phase) > 1 {
+			previous.Phase = repairPhase(repairIndex(t.Phase) - 1)
+		}
+		for _, item := range report.ValidationErrors {
+			if item.RunID == turnID(report.ID, previous) && (item.Code == "invalid_synthesis" || (repairIndex(t.Phase) == 2 && item.Code == "owner_review_rejected")) {
+				return true
+			}
+		}
+		return false
+	}
+	for _, previous := range planned {
+		if previous == t {
+			return true
+		}
+		if !completedTurn(report, previous) {
+			return false
+		}
+	}
+	return false
 }
 
 func (s *Service) checkpoint(ctx context.Context, p data.Principal, report *data.CouncilReport) error {
@@ -422,7 +471,11 @@ func excerpt(s string, n int) string {
 
 func prompt(report data.CouncilReport, t turn) (string, string, string, error) {
 	var member data.CouncilAgent
-	for _, m := range data.CouncilRoster() {
+	roster := data.CouncilRoster()
+	if report.Config.ObservationVersion >= 3 {
+		roster = data.ProductTeamRoster()
+	}
+	for _, m := range roster {
 		if m.ID == t.AgentID {
 			member = m
 		}
@@ -443,6 +496,14 @@ func prompt(report data.CouncilReport, t turn) (string, string, string, error) {
 	}
 	if t.Phase == "challenge" {
 		policy += "本轮只提供完整首轮意见的节选。必须选择另一位成员的一项具体主张，明确指出对方姓名或agentId及该主张，不能只自评自己的方案；再指出真实反例、证据缺口及合理替代。可以认可有依据的结论，不得机械制造分歧。明确保留还是修订自己的首轮判断及理由。"
+		if report.Config.ObservationVersion >= 3 {
+			if target := data.ProductTeamExamTarget(report.Config, report.Day, t.AgentID); target != "" {
+				policy += "你这一轮只质询 " + target + "，不旁观其他席位。"
+			}
+		}
+	}
+	if report.Config.ObservationVersion >= 3 {
+		policy += "产品团队标准：没有证据编号、没有要改的对象、没有完成标准或停止条件，日报编辑会退回。昨天未完成的行动今天继续；只有风险席已经写出且已经满足的停止条件才能暂停，新的异议本身不暂停。未值日只表示今天不另写意见。如果这件事属于另一席负责的源码，点名该席继续改，不能因为没轮到主笔就换人。团队自选的事只写入行动，不写成用户亲口提出的新需求，不新开需求编号。不能声称已经提交代码、跑完检查或写入台账，除非冻结材料里有执行回执。付费确认、候选采用、固定首帧、普通成片、未知结果换号重派、价目、模型目录和共享主服务部署仍要所有者确认。"
 	}
 	if report.Config.ObservationVersion == 2 {
 		policy += "引用观测回执时必须逐字使用完整UUID，不自造编号或缩写。服务器已经把原callId、回执ID与hash持久化，不能把这项已实现机制再写成缺失功能；先核对工具证明，再提出有增量价值的改进，或明确把建议标为现状复核。只有真实调用的回执才能说已观测，空内容/无匹配/读取失败都不是外部事实不存在。"
@@ -556,10 +617,23 @@ func publish(report *data.CouncilReport, text string) error {
 		if strings.TrimSpace(a.Title) == "" || strings.TrimSpace(a.Rationale) == "" || strings.TrimSpace(a.Verification) == "" || !oneOf(a.Priority, "P0", "P1", "P2", "P3") {
 			return errors.New("行动缺少依据、优先级或验收方法")
 		}
-		actions = append(actions, data.CouncilAction{ID: uuid.NewSHA1(uuid.MustParse(report.ID), []byte(fmt.Sprintf("synthesis/%s/action/%d", publication, i))).String(), Title: a.Title, Rationale: a.Rationale + "\n验收标准：" + a.Verification, Priority: a.Priority, Status: "proposed", Revision: 1})
+		status := "proposed"
+		if report.Config.ObservationVersion >= 3 && !productTeamNeedsOwner(a.Title+" "+a.Rationale+" "+a.Verification) {
+			status = "in_progress"
+		}
+		actions = append(actions, data.CouncilAction{ID: uuid.NewSHA1(uuid.MustParse(report.ID), []byte(fmt.Sprintf("synthesis/%s/action/%d", publication, i))).String(), Title: a.Title, Rationale: a.Rationale + "\n验收标准：" + a.Verification, Priority: a.Priority, Status: status, Revision: 1})
 	}
 	report.Summary, report.Findings, report.Actions, report.Dissent, report.State = result.Summary, result.Findings, actions, result.Dissent, "succeeded"
 	return nil
+}
+
+func productTeamNeedsOwner(text string) bool {
+	for _, word := range []string{"付费", "采用", "成片", "重派", "价目", "部署"} {
+		if strings.Contains(text, word) {
+			return true
+		}
+	}
+	return false
 }
 
 func oneOf(value string, allowed ...string) bool {

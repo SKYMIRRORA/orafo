@@ -607,7 +607,7 @@ func (r *Repository) PrepareAttempt(ctx context.Context, run Run, a Attempt) (bo
 			return false, e
 		}
 		var used, ceiling int
-		e = tx.QueryRow(ctx, `WITH r AS(SELECT document d FROM council_reports WHERE id::text=$1 AND workspace_id=$2),b AS(SELECT d,CASE WHEN d->'config'->>'observationVersion'='2' THEN 21 ELSE 14 END n FROM r) SELECT (SELECT count(*) FROM runtime_attempts a JOIN runtime_runs t ON t.id=a.run_id WHERE t.data->>'councilReportId'=$1 AND a.operation_id<>$3),n+CASE WHEN d->'repairAuthorization' IS NOT NULL THEN LEAST(2,(d->'repairAuthorization'->>'maxRepairs')::integer) ELSE LEAST(2,GREATEST(0,(d->'config'->>'maxModelCalls')::integer-n)) END FROM b`, current.CouncilReportID, current.Scope.WorkspaceID, a.OperationID).Scan(&used, &ceiling)
+		e = tx.QueryRow(ctx, `WITH r AS(SELECT document d FROM council_reports WHERE id::text=$1 AND workspace_id=$2),b AS(SELECT d,CASE WHEN d->'config'->>'observationVersion'='3' AND d->'config'->>'productTeamTier'='full' THEN 28 WHEN d->'config'->>'observationVersion'='3' THEN 13 WHEN d->'config'->>'observationVersion'='2' THEN 21 ELSE 14 END n FROM r) SELECT (SELECT count(*) FROM runtime_attempts a JOIN runtime_runs t ON t.id=a.run_id WHERE t.data->>'councilReportId'=$1 AND a.operation_id<>$3),n+CASE WHEN d->'repairAuthorization' IS NOT NULL THEN LEAST(2,(d->'repairAuthorization'->>'maxRepairs')::integer) ELSE LEAST(2,GREATEST(0,(d->'config'->>'maxModelCalls')::integer-n)) END FROM b`, current.CouncilReportID, current.Scope.WorkspaceID, a.OperationID).Scan(&used, &ceiling)
 		if e != nil {
 			return false, e
 		}

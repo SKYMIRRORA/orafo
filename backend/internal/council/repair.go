@@ -59,13 +59,17 @@ func completedTurn(r data.CouncilReport, t turn) bool {
 	return false
 }
 func plannedTurns(r data.CouncilReport) []turn {
-	out := turns()
+	out := baseTurns(r)
+	editor := "moderator"
+	if r.Config.ObservationVersion >= 3 {
+		editor = "editor"
+	}
 	n := len(r.ValidationErrors)
 	if n > repairLimit(r) {
 		n = repairLimit(r)
 	}
 	for i := 1; i <= n; i++ {
-		out = append(out, turn{"moderator", repairPhase(i)})
+		out = append(out, turn{editor, repairPhase(i)})
 	}
 	return out
 }
@@ -82,10 +86,11 @@ func appendValidation(out []data.CouncilValidationError, v data.CouncilValidatio
 // human summary substrings. The actual admission rechecks all original Runs.
 func (s *Service) RepairEligibility(r data.CouncilReport, cfg data.CouncilConfig) data.CouncilRepairEligibility {
 	out := data.CouncilRepairEligibility{Reason: "original_incomplete"}
-	if r.Engine != "ai" || len(r.Discussion) < 14 {
+	base := baseTurns(r)
+	if r.Engine != "ai" || len(r.Discussion) < len(base) {
 		return out
 	}
-	for _, t := range turns() {
+	for _, t := range base {
 		if !completedTurn(r, t) {
 			return out
 		}
@@ -101,7 +106,10 @@ func (s *Service) RepairEligibility(r data.CouncilReport, cfg data.CouncilConfig
 		out.Reason = "report_not_failed"
 		return out
 	}
-	original := r.Discussion[13]
+	original := r.Discussion[len(base)-1]
+	if r.Config.ObservationVersion < 3 {
+		original = r.Discussion[13]
+	}
 	copy := r
 	if publish(&copy, original.Text) == nil {
 		out.Reason = "synthesis_valid"
@@ -124,8 +132,12 @@ func (s *Service) RepairEligibility(r data.CouncilReport, cfg data.CouncilConfig
 		out.Reason = "report_expired"
 		return out
 	}
-	out.RequiresBudgetApproval = r.Config.MaxModelCalls < 15
-	n := cfg.MaxModelCalls - 14
+	floor := 14
+	if r.Config.ObservationVersion >= 3 {
+		floor = data.CouncilBaseModelCalls(r.Config)
+	}
+	out.RequiresBudgetApproval = r.Config.MaxModelCalls < floor+1
+	n := cfg.MaxModelCalls - floor
 	if n > 2 {
 		n = 2
 	}
@@ -171,7 +183,7 @@ func (s *Service) Repair(ctx context.Context, p data.Principal, reportID string,
 		return report, domain.E("dependency_unavailable", "原运行回执核对尚未接通")
 	}
 	scope := harness.Scope{WorkspaceID: p.WorkspaceID, ActorID: p.UserID, ProjectID: report.ProjectID, BranchID: report.BranchID}
-	for _, t := range turns() {
+	for _, t := range baseTurns(report) {
 		id := turnID(report.ID, t)
 		original, found, e := reader.ReadCouncilTurn(ctx, scope, report.ID, id)
 		if e != nil {

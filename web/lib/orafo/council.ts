@@ -9,8 +9,8 @@ export const ACTION_STATES = ['proposed', 'accepted', 'in_progress', 'verified',
 export type ActionStatus = typeof ACTION_STATES[number];
 export const actionLabels: Record<ActionStatus, string> = { proposed: '待决策', accepted: '已接受', in_progress: '实施中', verified: '已验证', rejected: '不采用', deferred: '暂缓' };
 
-export type CouncilConfig = { enabled: boolean; aiEnabled: boolean; dailyHour: number; timezone: string; maxModelCalls: number; maxOutputTokens: number; revision: number; observationVersion?: 1 | 2 };
-export type CouncilMember = { id: string; name: string; perspective: string; challenge: string };
+export type CouncilConfig = { enabled: boolean; aiEnabled: boolean; dailyHour: number; timezone: string; maxModelCalls: number; maxOutputTokens: number; revision: number; observationVersion?: 1 | 2 | 3; productTeamTier?: 'duty' | 'full' | '' };
+export type CouncilMember = { id: string; name: string; perspective: string; challenge: string; may?: string; mustNot?: string; deliver?: string };
 export type CouncilSignal = { id: string; kind: SignalKind; title: string; body: string; evidenceType: EvidenceType; sourceLabel: string; sourceUrl?: string; observedAt: string; createdAt?: string };
 export type CouncilEvidence = { id: string; type: EvidenceType; label: string; detail: string; source: string; observedAt: string };
 export type CouncilHealth = { projects: number; activeRuns: number; failedRuns: number; unknownRuns: number; observedAt: string; evidence: CouncilEvidence[]; gaps: string[] };
@@ -54,7 +54,7 @@ export function validateCouncilRepairNotes(notes: readonly string[]) {
   if (notes.reduce((sum, note) => sum + [...note].length, 0) > 6000) return '修订要求合计写 6000 字以内';
   return '';
 }
-export type CouncilOverview = { config: CouncilConfig; roster: CouncilMember[]; signals: CouncilSignal[]; reports: CouncilReport[]; health: CouncilHealth; tools?: CouncilObservationTool[]; sources?: CouncilExternalSource[]; observationLimits?: CouncilObservationLimits; capabilities: { schedulerSupported: boolean; aiSupported: boolean; externalMonitoring: boolean; automaticFixes: boolean; pollSeconds: number; observationToolsSupported?: boolean } };
+export type CouncilOverview = { config: CouncilConfig; roster: CouncilMember[]; productTeam?: CouncilMember[]; signals: CouncilSignal[]; reports: CouncilReport[]; health: CouncilHealth; tools?: CouncilObservationTool[]; sources?: CouncilExternalSource[]; observationLimits?: CouncilObservationLimits; capabilities: { schedulerSupported: boolean; aiSupported: boolean; externalMonitoring: boolean; automaticFixes: boolean; pollSeconds: number; observationToolsSupported?: boolean } };
 
 export type CouncilRepairIntent = Readonly<{ reportId: string; requestId: string; expectedRevision: number; reviewNotes: readonly string[]; reviewRunId?: string }>;
 
@@ -118,8 +118,12 @@ export function councilValidationLabel(code: string) {
 }
 
 export function councilDiscussionProgress(report: Pick<CouncilReport, 'discussion'>, roster: CouncilMember[]) {
+  const discussed = report.discussion ?? [];
+  const product = discussed.some(turn => turn.agentId === 'editor' || /^(?:pm|dev|qa|ui|strategy|market)-/.test(turn.agentId));
   const members = roster.map(member => member.id);
-  const phases = [{ id: 'independent', label: '独立判断', agents: members }, { id: 'challenge', label: '交叉质询', agents: members.filter(id => id !== 'moderator') }, { id: 'synthesis', label: '综合决策', agents: members.includes('moderator') ? ['moderator'] : [] }];
+  const phases = product
+    ? (['independent', 'challenge', 'synthesis'] as const).map(id => ({ id, label: id === 'independent' ? '独立判断' : id === 'challenge' ? '交叉质询' : '综合决策', agents: [...new Set(discussed.filter(turn => turn.phase === id).map(turn => turn.agentId))] }))
+    : [{ id: 'independent', label: '独立判断', agents: members }, { id: 'challenge', label: '交叉质询', agents: members.filter(id => id !== 'moderator') }, { id: 'synthesis', label: '综合决策', agents: members.includes('moderator') ? ['moderator'] : [] }];
   return phases.map(phase => {
     const turns = phase.agents.map(id => report.discussion?.find(turn => turn.agentId === id && turn.phase === phase.id));
     return { id: phase.id, label: phase.label, total: phase.agents.length, completed: turns.filter(turn => turn?.state === 'succeeded').length, started: turns.filter(turn => Boolean(turn?.runId)).length };
