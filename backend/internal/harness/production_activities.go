@@ -82,6 +82,12 @@ func (a *Activities) ProductionReconcile(ctx context.Context, in ProductionTickI
 		}
 		return adapter.reconcile(ctx, tx, p, in)
 	}
+	return a.reconcileProductionTasksTx(ctx, tx, p, in)
+}
+
+func (a *Activities) reconcileProductionTasksTx(ctx context.Context, tx pgx.Tx, p ProductionPlan, in ProductionTickInput) (ProductionTick, error) {
+	out := ProductionTick{Dispatch: []ProductionDispatch{}}
+	var e error
 	if bound, err := storyMethodPlanTx(ctx, tx, p.ID); err != nil {
 		return out, err
 	} else if bound {
@@ -175,10 +181,18 @@ func (a *Activities) ProductionReconcile(ctx context.Context, in ProductionTickI
 		}
 		deps := true
 		for _, id := range t.Spec.DependsOn {
-			deps = deps && states[id] == "accepted"
+			deps = deps && (states[id] == "accepted" || (p.DomainProfile != nil && p.DomainProfile.Kind == "drama-agents-v1" && states[id] == "delivered"))
 		}
 		if !deps || capacity <= 0 {
 			continue
+		}
+		if p.DomainProfile != nil && p.DomainProfile.Kind == "drama-agents-v1" {
+			if err := a.Repo.checkDramaTaskDispatchTx(ctx, tx, p, t); err != nil {
+				if _, e = tx.Exec(ctx, `UPDATE production_tasks SET reason=$2 WHERE id=$1`, t.ID, err.Error()); e != nil {
+					return out, e
+				}
+				continue
+			}
 		}
 		if _, err := creativeTaskPins(ctx, tx, p, t); err != nil {
 			var re *RuntimeError
@@ -199,7 +213,17 @@ func (a *Activities) ProductionReconcile(ctx context.Context, in ProductionTickI
 		if _, e = tx.Exec(ctx, `UPDATE production_tasks SET state='running',reason='',revision=revision+1,updated_at=now() WHERE id=$1`, t.ID); e != nil {
 			return out, e
 		}
-		out.Dispatch = append(out.Dispatch, ProductionDispatch{TaskID: t.ID, RunID: t.RunID, Generation: t.Generation, Provider: strings.HasPrefix(t.Spec.Recipe, "provider.")})
+		dispatch := ProductionDispatch{TaskID: t.ID, RunID: t.RunID, Generation: t.Generation, Provider: strings.HasPrefix(t.Spec.Recipe, "provider.")}
+		if p.DomainProfile != nil && p.DomainProfile.Kind == "drama-agents-v1" {
+			child, err := scanRun(tx.QueryRow(ctx, `SELECT `+runColumns+` FROM runtime_runs WHERE id=$1`, t.RunID))
+			if err != nil {
+				return out, err
+			}
+			dispatch.Provider = false
+			dispatch.ExecutionKind = "creative-run"
+			dispatch.Domain = &ProductionDomainDispatchV1{SchemaVersion: 1, Kind: "drama-agents-v1", InvocationID: p.ID, OperationID: child.ProductionDomain.OperationID, ItemID: t.ID}
+		}
+		out.Dispatch = append(out.Dispatch, dispatch)
 		capacity--
 	}
 	state := WaitingInput
@@ -374,12 +398,59 @@ func (a *Activities) settleProduction(ctx context.Context, t ProductionTask, art
 			return out, invocationError("METHOD_ARTIFACT_CONFLICT", "原确认产物尚不可核验，保持原确认记录")
 		}
 	}
-	fresh, e := a.Repo.freezeProduction(ctx, tx, p.Scope, t.Spec)
+	if p.DomainProfile != nil && p.DomainProfile.Kind == "drama-agents-v1" {
+		var recorded string
+		err := tx.QueryRow(ctx, `SELECT run_id FROM production_artifacts WHERE task_id=$1 AND generation=$2`, t.ID, t.Generation).Scan(&recorded)
+		if err == nil {
+			if recorded != t.RunID {
+				return out, invocationError("DRAMA_ARTIFACT_CONFLICT", "原产物身份不同")
+			}
+			return out, nil
+		}
+		if !errors.Is(err, pgx.ErrNoRows) {
+			return out, err
+		}
+		var raw []byte
+		if e = tx.QueryRow(ctx, `SELECT binding FROM drama_agent_task_bindings WHERE task_id=$1 AND generation=$2`, t.ID, t.Generation).Scan(&raw); e != nil {
+			return out, e
+		}
+		var binding DramaTaskBinding
+		if e = json.Unmarshal(raw, &binding); e != nil {
+			return out, e
+		}
+		original, e := scanRun(tx.QueryRow(ctx, `SELECT `+runColumns+` FROM runtime_runs WHERE id=$1`, t.RunID))
+		if e != nil {
+			return out, e
+		}
+		if err = a.Repo.checkDramaSourcesTx(ctx, tx, original, binding); err != nil {
+			artifact.Disposition = "retained_previous_direction"
+			reason = err.Error()
+		}
+	}
+	var fresh ProductionFrozen
+	if p.DomainProfile != nil && p.DomainProfile.Kind == "drama-agents-v1" {
+		fresh, e = freezeProduction(ctx, tx, p.Scope, t.Spec)
+	} else {
+		fresh, e = a.Repo.freezeProduction(ctx, tx, p.Scope, t.Spec)
+	}
 	if current.Generation != t.Generation || current.RunID != t.RunID || current.Control != "" || e != nil || !sameProductionSource(fresh, t.Frozen) {
 		artifact.Disposition = "retained_previous_direction"
 	}
 	if e = insertProductionArtifact(ctx, tx, t, artifact); e != nil {
 		return out, e
+	}
+	if p.DomainProfile != nil && p.DomainProfile.Kind == "drama-agents-v1" && artifact.ContractPassed && artifact.Disposition == "delivered" {
+		var raw []byte
+		if e = tx.QueryRow(ctx, `SELECT binding FROM drama_agent_task_bindings WHERE task_id=$1 AND generation=$2`, t.ID, t.Generation).Scan(&raw); e != nil {
+			return out, e
+		}
+		var binding DramaTaskBinding
+		if e = json.Unmarshal(raw, &binding); e != nil {
+			return out, e
+		}
+		if _, e = a.Repo.RecordDramaFindingsTx(ctx, tx, binding, artifact.ID, marshal(artifact.Report)); e != nil {
+			return out, e
+		}
 	}
 	if current.Generation == t.Generation && current.RunID == t.RunID && current.Control == "" {
 		state := "failed"

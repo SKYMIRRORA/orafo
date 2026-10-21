@@ -10,7 +10,8 @@ describe('knowledge page initial render', () => {
   expect(created).toBe(false);
   expect(html).toContain('热梗知识库');
   expect(html).toContain('常青创作机制');
-  expect(html).toContain('与时事热度无关');
+  expect(html).toContain('不代表热度或完播率');
+  expect(html).toContain('开局已在麻烦里');
   expect(html).toContain('写下故事想法后');
   expect(html).toContain('aria-label="知识库视觉风格"');
   expect(html).toContain('aria-label="知识库画面比例"');

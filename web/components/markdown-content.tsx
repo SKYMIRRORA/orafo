@@ -32,15 +32,17 @@ function CodeBlock({ node, children }: { node?: Element; children?: ReactNode })
   const language = (Array.isArray(classNames) ? classNames : []).find(value => typeof value === 'string' && value.startsWith('language-'))?.toString().slice(9);
   const text = node ? nodeText(node) : '';
   const currentText = useRef(text);
+  const copyAttempt = useRef(0);
   currentText.current = text;
   const notice = copyState.text === text ? copyState.message : '';
   const copy = async () => {
+    const attempt = ++copyAttempt.current;
     setCopyState({ text, message: '' });
     try {
       await navigator.clipboard.writeText(text);
-      if (mounted.current && currentText.current === text) setCopyState({ text, message: '代码已复制' });
+      if (mounted.current && currentText.current === text && copyAttempt.current === attempt) setCopyState({ text, message: '代码已复制' });
     } catch {
-      if (mounted.current && currentText.current === text) setCopyState({ text, message: '复制失败，请选中代码后复制' });
+      if (mounted.current && currentText.current === text && copyAttempt.current === attempt) setCopyState({ text, message: '复制失败，请选中代码后复制' });
     }
   };
   return <div className="markdown-codeblock">
@@ -72,24 +74,27 @@ export function MarkdownContent({ text, idPrefix, className, linkMode = 'safe', 
   const root = useRef<HTMLDivElement>(null);
   const headings = useMemo(() => suppliedHeadings || extractMarkdownHeadings(text, prefix), [text, prefix, suppliedHeadings]);
   const footnotes = useMemo(() => namespaceFootnotes(prefix), [prefix]);
-  const byLine = new Map(headings.map(heading => [heading.line, heading]));
-  const heading = (tag: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'): NonNullable<Components['h1']> => ({ node, children, ...props }) => {
-    const match = node?.position ? byLine.get(node.position.start.line) : undefined;
-    return createElement(tag, { ...props, ...(match ? { id: match.id, tabIndex: -1 } : {}) }, children);
-  };
-  const components: Components = {
+  // Component identities must survive outline state updates: replacing these
+  // functions remounts focused headings and discards each block's copy state.
+  const components = useMemo<Components>(() => {
+    const byLine = new Map(headings.map(heading => [heading.line, heading]));
+    const heading = (tag: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'): NonNullable<Components['h1']> => ({ node, children, ...props }) => {
+      const match = node?.position ? byLine.get(node.position.start.line) : undefined;
+      return createElement(tag, { ...props, ...(match ? { id: match.id, tabIndex: -1 } : {}) }, children);
+    };
+    return {
     h1: heading('h1'), h2: heading('h2'), h3: heading('h3'), h4: heading('h4'), h5: heading('h5'), h6: heading('h6'),
     pre: ({ node, children }) => <CodeBlock node={node}>{children}</CodeBlock>,
     table: ({ node: _node, children, ...props }) => <div className="markdown-table-scroll" role="region" aria-label="Markdown 表格，可横向滚动" tabIndex={0}><table {...props}>{children}</table></div>,
     input: ({ node: _node, ...props }) => <input {...props} disabled />,
     img: ({ alt }) => <span className="markdown-image-placeholder" role="img" aria-label={alt || '图片，未自动加载'}><span aria-hidden="true">图片</span>{alt && <span>{alt}</span>}</span>,
-    a: ({ node: _node, children, href, ...props }) => {
+    a: ({ node, children, href, ...props }) => {
       const safe = safeMarkdownUrl(href);
       if (linkMode === 'inert' || !safe) return <span className="markdown-inert-link" title={props.title} id={props.id}>{children}</span>;
       if (!safe.startsWith('#')) return <a {...props} href={safe} target="_blank" rel="noopener noreferrer">{children}</a>;
       const targetId = resolveMarkdownAnchor(safe, headings, prefix);
       if (!targetId) return <span className="markdown-inert-link" title={props.title} id={props.id}>{children}</span>;
-      const follow: ComponentPropsWithoutRef<'a'>['onClick'] = event => {
+      const follow: ComponentPropsWithoutRef<'button'>['onClick'] = event => {
         event.preventDefault();
         const target = root.current?.ownerDocument.getElementById(targetId);
         if (!target || !root.current?.contains(target)) return;
@@ -97,8 +102,9 @@ export function MarkdownContent({ text, idPrefix, className, linkMode = 'safe', 
         if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
         target.focus({ preventScroll: true });
       };
-      return <a {...props} href={`#${targetId}`} onClick={follow} onAuxClick={event => event.preventDefault()}>{children}</a>;
+      return <button type="button" role="link" className={['markdown-anchor', props.className].filter(Boolean).join(' ')} id={props.id} title={props.title} aria-label={props['aria-label']} aria-describedby={props['aria-describedby']} data-footnote-ref={node?.properties.dataFootnoteRef !== undefined ? '' : undefined} data-footnote-backref={node?.properties.dataFootnoteBackref !== undefined ? '' : undefined} data-markdown-target={targetId} onClick={follow}>{children}</button>;
     },
-  };
+    };
+  }, [headings, prefix, linkMode]);
   return <div ref={root} className={['markdown-content', className].filter(Boolean).join(' ')}><ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[footnotes]} remarkRehypeOptions={{ clobberPrefix: `${prefix}-footnote-`, footnoteLabel: '脚注', footnoteBackLabel: '返回正文引用' }} components={components} urlTransform={value => safeMarkdownUrl(value) || ''}>{text}</ReactMarkdown></div>;
 }

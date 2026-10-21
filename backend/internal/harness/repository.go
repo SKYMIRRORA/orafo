@@ -823,7 +823,13 @@ func (r *Repository) PrepareAttempt(ctx context.Context, run Run, a Attempt) (bo
 			return false, e
 		}
 	}
-	if current.ProductionTaskID != "" {
+	if isDramaAgentRun(current) {
+		// PrepareAttempt already owns the Production lock. Re-enter the gate
+		// using this transaction instead of waiting on ourselves via the pool.
+		if e = r.checkDramaRunTx(ctx, tx, current); e != nil {
+			return false, e
+		}
+	} else if current.ProductionTaskID != "" {
 		if e = r.CheckProductionAdmission(ctx, current); e != nil {
 			return false, e
 		}

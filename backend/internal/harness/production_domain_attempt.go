@@ -38,6 +38,12 @@ func lockProductionDomainState(ctx context.Context, tx pgx.Tx, run Run, retainPa
 	if run.ComicMethodStructure != nil && d.Kind != domain.ComicMethodProfileV1 {
 		return invocationError("COMIC_MODEL_UNVERIFIABLE", "漫画固定输入不能借用另一领域运行")
 	}
+	if d.Kind == "drama-agents-v1" {
+		if retainPaused {
+			return invocationError("DRAMA_STOPPED", "岗位执行不能越过停止意图")
+		}
+		return (&Repository{}).checkDramaRunTx(ctx, tx, run)
+	}
 	if d.SchemaVersion != 1 || d.Generation < 1 || !domain.ValidSHA256(d.SourceDigest) || run.ContextPolicy != nil || run.ProductionTaskID != "" || run.Method != nil || run.SkillRef != "" {
 		return invocationError("PRODUCTION_DOMAIN_UNVERIFIABLE", "原领域运行资料无法核对")
 	}

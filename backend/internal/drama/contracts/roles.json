@@ -1,0 +1,216 @@
+[
+  {
+    "roleId": "producer",
+    "roleRevision": 1,
+    "name": "制片调度",
+    "profile": "drama-agents-v1",
+    "cardPath": "roles/producer.md"
+  },
+  {
+    "roleId": "topic_planner",
+    "name": "题材策划",
+    "profile": "drama-agents-v1",
+    "taskTypes": [
+      "topic.propose",
+      "topic.revise"
+    ],
+    "outputType": "TopicProposal",
+    "reviewerRoleId": "producer",
+    "cardPath": "roles/topic_planner.md",
+    "operationIds": [
+      "drama.script.revision.read",
+      "drama.source.excerpt.read",
+      "drama.research.public.search",
+      "drama.research.public.read",
+      "drama.topic.propose"
+    ],
+    "roleRevision": 1
+  },
+  {
+    "roleId": "source_analyst",
+    "name": "原著分析",
+    "profile": "drama-agents-v1",
+    "taskTypes": [
+      "source.extract",
+      "source.resolve_conflict"
+    ],
+    "outputType": "SourceAnalysisProposal",
+    "reviewerRoleId": "script_reviewer",
+    "cardPath": "roles/source_analyst.md",
+    "operationIds": [
+      "drama.source.excerpt.read",
+      "drama.source.coverage.read",
+      "drama.source.citation.verify",
+      "drama.story.state.read",
+      "drama.source.analysis.propose"
+    ],
+    "roleRevision": 1
+  },
+  {
+    "roleId": "head_writer",
+    "name": "总编剧",
+    "profile": "drama-agents-v1",
+    "taskTypes": [
+      "story.outline",
+      "story.revise"
+    ],
+    "outputType": "StoryOutlineProposal",
+    "reviewerRoleId": "script_reviewer",
+    "cardPath": "roles/head_writer.md",
+    "operationIds": [
+      "drama.script.revision.read",
+      "drama.source.excerpt.read",
+      "drama.source.coverage.read",
+      "drama.story.state.read",
+      "drama.impact.preview",
+      "drama.story.outline.propose"
+    ],
+    "roleRevision": 1
+  },
+  {
+    "roleId": "episode_writer",
+    "name": "分集编剧",
+    "profile": "drama-agents-v1",
+    "taskTypes": [
+      "episode.draft",
+      "episode.revise"
+    ],
+    "outputType": "EpisodeScriptProposal",
+    "reviewerRoleId": "script_reviewer",
+    "cardPath": "roles/episode_writer.md",
+    "operationIds": [
+      "drama.script.revision.read",
+      "drama.source.excerpt.read",
+      "drama.story.state.read",
+      "drama.impact.preview",
+      "drama.script.draft.propose",
+      "drama.script.patch.propose"
+    ],
+    "roleRevision": 1
+  },
+  {
+    "roleId": "script_reviewer",
+    "name": "剧本审校",
+    "profile": "drama-agents-v1",
+    "taskTypes": [
+      "script.audit",
+      "script.recheck"
+    ],
+    "outputType": "ScriptReview",
+    "reviewerRoleId": "producer",
+    "cardPath": "roles/script_reviewer.md",
+    "operationIds": [
+      "drama.script.revision.read",
+      "drama.source.excerpt.read",
+      "drama.story.state.read",
+      "drama.review.findings.submit"
+    ],
+    "roleRevision": 1
+  },
+  {
+    "roleId": "director",
+    "name": "导演与分镜",
+    "profile": "drama-agents-v1",
+    "taskTypes": [
+      "scene.blocking",
+      "scene.coverage",
+      "shot.plan",
+      "shot.revise"
+    ],
+    "outputType": "DirectorPayload",
+    "reviewerRoleId": "continuity",
+    "cardPath": "roles/director.md",
+    "operationIds": [
+      "drama.script.revision.read",
+      "drama.story.state.read",
+      "drama.capabilities.read",
+      "drama.impact.preview",
+      "drama.scene.design.propose",
+      "drama.scene.coverage.propose",
+      "drama.shots.plan.propose"
+    ],
+    "roleRevision": 1
+  },
+  {
+    "roleId": "art",
+    "profile": "drama-agents-v1",
+    "outputType": "ArtOutput",
+    "taskTypes": [
+      "art.asset_design",
+      "art.asset_compare",
+      "art.repair_plan"
+    ],
+    "roleRevision": 1,
+    "cardPath": "roles/art.md"
+  },
+  {
+    "roleId": "continuity",
+    "profile": "drama-agents-v1",
+    "outputType": "ContinuityOutput",
+    "taskTypes": [
+      "continuity.plan_audit",
+      "continuity.take_observation",
+      "continuity.join_audit",
+      "continuity.change_impact"
+    ],
+    "roleRevision": 1,
+    "cardPath": "roles/continuity.md"
+  },
+  {
+    "roleId": "shot_execution",
+    "profile": "drama-agents-v1",
+    "outputType": "ShotExecutionOutput",
+    "taskTypes": [
+      "shot_execution.request_compile",
+      "shot_execution.candidate_return",
+      "shot_execution.original_reconcile"
+    ],
+    "roleRevision": 1,
+    "cardPath": "roles/shot_execution.md"
+  },
+  {
+    "roleId": "sound",
+    "profile": "drama-agents-v1",
+    "outputType": "SoundOutput",
+    "taskTypes": [
+      "sound.dialogue_plan",
+      "sound.audio_review",
+      "sound.mix_plan"
+    ],
+    "roleRevision": 1,
+    "cardPath": "roles/sound.md"
+  },
+  {
+    "roleId": "edit_delivery",
+    "profile": "drama-agents-v1",
+    "outputType": "EditDeliveryOutput",
+    "taskTypes": [
+      "edit_delivery.previz",
+      "edit_delivery.cut_patch",
+      "edit_delivery.conform_delivery"
+    ],
+    "roleRevision": 1,
+    "cardPath": "roles/edit_delivery.md"
+  },
+  {
+    "roleId": "final_qc",
+    "profile": "drama-agents-v1",
+    "outputType": "FinalQCOutput",
+    "taskTypes": [
+      "final_qc.evidence_review",
+      "final_qc.regression_review"
+    ],
+    "roleRevision": 1,
+    "cardPath": "roles/final_qc.md"
+  },
+  {
+    "roleId": "release",
+    "profile": "drama-agents-v1",
+    "outputType": "ReleaseOutput",
+    "taskTypes": [
+      "release.channel_package"
+    ],
+    "roleRevision": 1,
+    "cardPath": "roles/release.md"
+  }
+]

@@ -4,6 +4,8 @@ export const MESSAGE_KINDS = ["model_update", "model_retire", "discount", "campa
 export type MessageKind = (typeof MESSAGE_KINDS)[number];
 export const MESSAGE_ACTIONS = ["none", "membership", "home", "projects", "skills", "knowledge", "explore", "director", "console"] as const;
 export type MessageAction = (typeof MESSAGE_ACTIONS)[number];
+export const MESSAGE_SUBJECTS = ["studio", "model", "membership"] as const;
+export type MessageSubject = (typeof MESSAGE_SUBJECTS)[number];
 
 export const messageKindLabel: Record<MessageKind, string> = {
   model_update: "上新",
@@ -32,6 +34,8 @@ export type InboxMessage = {
   summary: string;
   body: string;
   modelId: string;
+  replacementModelId: string;
+  subject: MessageSubject;
   action: MessageAction;
   pinned: boolean;
   startsAt?: string;
@@ -43,6 +47,7 @@ export type InboxMessage = {
 
 export type ManagedMessage = InboxMessage & {
   status: "draft" | "published" | "archived";
+  supersededBy?: string;
   readCount: number;
   createdAt: string;
   updatedAt: string;
@@ -54,6 +59,8 @@ export type MessageDraft = {
   summary: string;
   body: string;
   modelId: string;
+  replacementModelId: string;
+  subject: MessageSubject;
   action: MessageAction;
   pinned: boolean;
   startsAt: string;
@@ -79,9 +86,10 @@ export function readInboxMessage(value: unknown): InboxMessage | null {
   const row = value as Record<string, unknown>;
   const kind = text(row.kind);
   const action = text(row.action) || "none";
+  const subject = text(row.subject) || "studio";
   const id = text(row.id);
   const revision = row.revision;
-  if (!/^[0-9a-f-]{36}$/i.test(id) || !kindSet.has(kind) || !actionSet.has(action) || typeof revision !== "number" || revision < 1) return null;
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !kindSet.has(kind) || !actionSet.has(action) || !["studio", "model", "membership"].includes(subject) || typeof revision !== "number" || revision < 1) return null;
   const title = text(row.title).trim();
   const summary = text(row.summary).trim();
   const body = text(row.body).trim();
@@ -95,6 +103,8 @@ export function readInboxMessage(value: unknown): InboxMessage | null {
     summary,
     body,
     modelId: text(row.modelId),
+    replacementModelId: text(row.replacementModelId),
+    subject: subject as MessageSubject,
     action: action as MessageAction,
     pinned: row.pinned === true,
     ...(clock(row.startsAt) ? { startsAt: clock(row.startsAt) } : {}),
@@ -114,7 +124,8 @@ export function readManagedMessage(value: unknown): ManagedMessage | null {
   const readCount = row.readCount;
   if (typeof readCount !== "number" || readCount < 0 || !clock(row.createdAt) || !clock(row.updatedAt)) return null;
   const publishedAt = clock(row.publishedAt);
-  return { ...base, publishedAt, status, readCount, createdAt: clock(row.createdAt), updatedAt: clock(row.updatedAt) };
+  const supersededBy = text(row.supersededBy);
+  return { ...base, publishedAt, status, readCount, ...(supersededBy ? { supersededBy } : {}), createdAt: clock(row.createdAt), updatedAt: clock(row.updatedAt) };
 }
 
 export function filterInbox(items: InboxMessage[], filter: MessageFilter) {
@@ -158,6 +169,38 @@ export function fromMessageInputValue(value: string) {
   return Number.isNaN(date.getTime()) ? "" : date.toISOString();
 }
 
+export function messageFields(kind: MessageKind, subject: MessageSubject = "studio") {
+  return {
+    model: kind === "model_update" || kind === "model_retire" || (kind === "discount" && subject === "model"),
+    replacement: kind === "model_retire",
+    ends: kind === "discount" || kind === "campaign",
+    discountSubject: kind === "discount",
+  };
+}
+
+const attentionRank: Record<MessageKind, number> = { model_retire: 0, discount: 1, campaign: 2, model_update: 3, notice: 4 };
+
+export function attentionMessage(items: InboxMessage[]) {
+  return items.filter(item => !item.read).sort((a, b) => Number(b.pinned) - Number(a.pinned) || attentionRank[a.kind] - attentionRank[b.kind] || b.publishedAt.localeCompare(a.publishedAt))[0] ?? null;
+}
+
+export function suggestMessageAction(kind: MessageKind, action: MessageAction): MessageAction {
+  if ((kind === "discount" || kind === "campaign") && action === "none") return "membership";
+  return action;
+}
+
+export function messageEndInput(days: number, now = new Date()) {
+  return toMessageInputValue(new Date(now.getTime() + days * 24 * 60 * 60 * 1000).toISOString());
+}
+
+export const messageBodyHint: Record<MessageKind, string> = {
+  model_update: "写清楚现在能做什么，以及从哪里选到它。",
+  model_retire: "写清楚哪天起不再发出，以及改用哪一个。",
+  discount: "写清楚谁能用、折多少、到哪天。",
+  campaign: "写清楚什么时候开始、做什么、到哪天结束。",
+  notice: "写给正在创作的人。",
+};
+
 export function validateMessageDraft(draft: MessageDraft) {
   const title = draft.title.trim();
   const summary = draft.summary.trim();
@@ -168,6 +211,9 @@ export function validateMessageDraft(draft: MessageDraft) {
   if (!body || [...body].length > 4000) return "正文用 4000 字以内，不要放控制符";
   if (draft.modelId && !/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(draft.modelId)) return "模型编号只能用字母、数字、点、下划线和连字符";
   if (draft.publish && (draft.kind === "model_update" || draft.kind === "model_retire") && !draft.modelId.trim()) return "上新和下架要写模型编号";
+  if (draft.publish && draft.kind === "model_retire" && (!draft.replacementModelId.trim() || draft.replacementModelId.trim() === draft.modelId.trim())) return "下架要写一个不同的改用模型";
+  if (draft.publish && draft.kind === "discount" && draft.subject === "model" && !draft.modelId.trim()) return "针对模型的折扣要写模型编号";
+  if (draft.publish && draft.kind === "campaign" && draft.action === "none") return "活动要选择打开的位置";
   if (draft.publish && (draft.kind === "discount" || draft.kind === "campaign") && !draft.endsAt) return "折扣和活动要写结束时间";
   if (draft.startsAt && draft.endsAt && Date.parse(draft.endsAt) <= Date.parse(draft.startsAt)) return "结束时间要晚于开始时间";
   return "";
@@ -193,13 +239,13 @@ export const platformMessages = {
   },
   read: (ids: string[]) => api.request<{ unread: number }>("POST", "/messages/read", { ids }),
   manage: async () => {
-    const data = await api.request<{ items?: unknown; truncated?: unknown }>("GET", "/messages/manage");
-    return { items: list(data, readManagedMessage), truncated: data.truncated === true };
+    const data = await api.request<{ items?: unknown; readers?: unknown; truncated?: unknown }>("GET", "/messages/manage");
+    return { items: list(data, readManagedMessage), readers: typeof data.readers === "number" ? data.readers : 0, truncated: data.truncated === true };
   },
   create: async (draft: MessageDraft) => readManagedMessage(await api.request("POST", "/messages", wireDraft(draft))),
   update: async (id: string, expectedRevision: number, draft: MessageDraft) => {
     const body = wireDraft(draft);
-    return readManagedMessage(await api.request("PATCH", `/messages/${id}`, { kind: body.kind, title: body.title, summary: body.summary, body: body.body, modelId: body.modelId, action: body.action, pinned: body.pinned, startsAt: body.startsAt, endsAt: body.endsAt, expectedRevision }));
+    return readManagedMessage(await api.request("PATCH", `/messages/${id}`, { kind: body.kind, title: body.title, summary: body.summary, body: body.body, modelId: body.modelId, replacementModelId: body.replacementModelId, subject: body.subject, action: body.action, pinned: body.pinned, startsAt: body.startsAt, endsAt: body.endsAt, expectedRevision }));
   },
   publish: async (id: string, expectedRevision: number) => readManagedMessage(await api.request("POST", `/messages/${id}/publish`, { expectedRevision })),
   archive: async (id: string, expectedRevision: number) => readManagedMessage(await api.request("POST", `/messages/${id}/archive`, { expectedRevision })),
@@ -212,6 +258,8 @@ function wireDraft(draft: MessageDraft) {
     summary: draft.summary.trim(),
     body: draft.body.trim(),
     modelId: draft.modelId.trim(),
+    replacementModelId: draft.replacementModelId.trim(),
+    subject: draft.subject,
     action: draft.action,
     pinned: draft.pinned,
     startsAt: draft.startsAt,

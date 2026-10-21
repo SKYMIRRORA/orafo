@@ -112964,12 +112964,24 @@
           "read": {
             "type": "boolean"
           },
+          "replacementModelId": {
+            "maxLength": 64,
+            "type": "string"
+          },
           "revision": {
             "minimum": 1,
             "type": "integer"
           },
           "startsAt": {
             "format": "date-time",
+            "type": "string"
+          },
+          "subject": {
+            "enum": [
+              "studio",
+              "model",
+              "membership"
+            ],
             "type": "string"
           },
           "summary": {
@@ -112988,6 +113000,8 @@
           "summary",
           "body",
           "modelId",
+          "replacementModelId",
+          "subject",
           "action",
           "pinned",
           "publishedAt",
@@ -113057,6 +113071,10 @@
             "minimum": 0,
             "type": "integer"
           },
+          "replacementModelId": {
+            "maxLength": 64,
+            "type": "string"
+          },
           "revision": {
             "minimum": 1,
             "type": "integer"
@@ -113073,8 +113091,20 @@
             ],
             "type": "string"
           },
+          "subject": {
+            "enum": [
+              "studio",
+              "model",
+              "membership"
+            ],
+            "type": "string"
+          },
           "summary": {
             "maxLength": 160,
+            "type": "string"
+          },
+          "supersededBy": {
+            "format": "uuid",
             "type": "string"
           },
           "title": {
@@ -113094,6 +113124,8 @@
           "body",
           "status",
           "modelId",
+          "replacementModelId",
+          "subject",
           "action",
           "pinned",
           "read",
@@ -113114,12 +113146,17 @@
             "maxItems": 100,
             "type": "array"
           },
+          "readers": {
+            "minimum": 0,
+            "type": "integer"
+          },
           "truncated": {
             "type": "boolean"
           }
         },
         "required": [
           "items",
+          "readers",
           "truncated"
         ],
         "type": "object"
@@ -113169,8 +113206,20 @@
           "publish": {
             "type": "boolean"
           },
+          "replacementModelId": {
+            "maxLength": 64,
+            "type": "string"
+          },
           "startsAt": {
             "format": "date-time",
+            "type": "string"
+          },
+          "subject": {
+            "enum": [
+              "studio",
+              "model",
+              "membership"
+            ],
             "type": "string"
           },
           "summary": {
@@ -113236,8 +113285,20 @@
           "pinned": {
             "type": "boolean"
           },
+          "replacementModelId": {
+            "maxLength": 64,
+            "type": "string"
+          },
           "startsAt": {
             "format": "date-time",
+            "type": "string"
+          },
+          "subject": {
+            "enum": [
+              "studio",
+              "model",
+              "membership"
+            ],
             "type": "string"
           },
           "summary": {

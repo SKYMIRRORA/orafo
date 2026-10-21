@@ -1,0 +1,12 @@
+.markdown-review-page{background:#151515}
+.markdown-review{max-width:976px;margin:0 auto;padding:28px 40px 64px;font-family:'Noto Sans SC Variable',var(--font-sans,sans-serif)}
+.markdown-review-header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:28px;min-height:36px}
+.markdown-review-location{display:flex;align-items:center;gap:12px;font-size:13px;line-height:20px;color:#929292}
+.markdown-review-location>span:first-child{color:#c5c5c5}
+.markdown-review-location>span:nth-child(2){color:#555}
+.markdown-review-select{display:flex;align-items:center;gap:12px;font-size:12px;color:#929292}
+.markdown-review-select select{min-height:36px;padding:5px 28px 5px 11px;border:1px solid #343434;border-radius:6px;background:#1b1b1b;color:#bbb;font:inherit}
+.markdown-review-select select:focus-visible{outline:2px solid #ddd;outline-offset:3px}
+.markdown-review-footer{margin-top:40px;padding-top:20px;border-top:1px solid #303030;font-size:12px;line-height:20px;color:#929292}
+@media(max-width:600px){.markdown-review{padding:16px 24px 40px}.markdown-review-header{gap:12px;margin-bottom:16px}.markdown-review-location{gap:8px;font-size:12px}.markdown-review-select>span{display:none}.markdown-review-select select{max-width:152px;min-height:44px;padding-right:8px}.markdown-review-footer{margin-top:32px}}
+@media(max-width:360px){.markdown-review{padding-inline:16px}.markdown-review-location>span:not(:first-child){display:none}}

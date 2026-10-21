@@ -12,6 +12,7 @@ import type { CreativeMode, ScriptTask } from '@/lib/orafo/script-assistant';
 import type { ResumeLabel } from '@/lib/orafo/resume-work';
 import { displayTitle, modeNames, visualStyles, type Asset, type Idea, type Mode, type PosterCount, type Project, type Skill, relativeTime } from '@/lib/studio';
 import { HotTemplates } from '@/components/director/hot-templates';
+import { MessageAttention } from '@/components/platform-messages';
 import type { HotFilter } from '@/lib/orafo/hot-templates';
 interface StudioHomeProps {
  mode: Mode; setMode: (m: Mode) => void; prompt: string; setPrompt: (v: string) => void;
@@ -22,6 +23,7 @@ interface StudioHomeProps {
  ideas: Idea[]; onIdea: (i: Idea) => void; onExplore: () => void;
  skills: Skill[]; onSkill: (s: Skill) => void; onSkills: () => void;
  onOpenDirector: (preset: string) => void;
+ onOpenMessage?: (id: string) => void;
 }
 export default function StudioHome(props: StudioHomeProps) {
  const [style, setStyle] = useState('电影写实');
@@ -77,6 +79,7 @@ export default function StudioHome(props: StudioHomeProps) {
  ];
  return <div className="new-studio-home concept-home">
   <section className="studio-start">
+   {props.onOpenMessage && <MessageAttention onOpen={props.onOpenMessage} />}
    <h1 className="home-greeting">写一句话，做成图片、短片或短剧</h1>
    <div className="studio-composer"><div className="prompt-surface">
     {(props.reference || skill) && <div className="prompt-attachments">

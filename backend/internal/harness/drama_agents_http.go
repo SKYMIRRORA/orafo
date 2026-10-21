@@ -1,0 +1,299 @@
+package harness
+
+import (
+	"encoding/json"
+	"errors"
+	"io"
+	"net/http"
+	"strings"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/jackc/pgx/v5"
+	"orafo/internal/drama"
+)
+
+type dramaPrepareHTTP struct {
+	ProjectID string `json:"projectId"`
+	BranchID  string `json:"branchId"`
+	DramaPrepareRequest
+}
+type dramaAdmitHTTP struct {
+	ProjectID string `json:"projectId"`
+	BranchID  string `json:"branchId"`
+	DramaAdmitRequest
+}
+type dramaControlHTTP struct {
+	MessageID             string           `json:"messageId"`
+	Kind                  string           `json:"kind"`
+	TaskIDs               []string         `json:"taskIds"`
+	ExpectedPlanRevision  int64            `json:"expectedPlanRevision"`
+	ExpectedTaskRevisions map[string]int64 `json:"expectedTaskRevisions"`
+	Text                  string           `json:"text,omitempty"`
+}
+
+func decodeDramaHTTP(w http.ResponseWriter, r *http.Request, dst any) error {
+	r.Body = http.MaxBytesReader(w, r.Body, 256<<10)
+	raw, err := io.ReadAll(r.Body)
+	if err != nil {
+		return invocationError("DRAMA_REQUEST_TOO_LARGE", "岗位请求超过256KiB或未完整读入")
+	}
+	if err := drama.StrictDecode(raw, dst); err != nil {
+		return err
+	}
+	return nil
+}
+
+func writeDramaError(w http.ResponseWriter, err error) {
+	var de *drama.Error
+	if errors.As(err, &de) {
+		err = &RuntimeError{de.Code, de.Message}
+	}
+	var re *RuntimeError
+	if errors.As(err, &re) {
+		if re.Code == "DRAMA_SCOPE_DENIED" {
+			writeError(w, pgx.ErrNoRows)
+			return
+		}
+		if strings.Contains(re.Code, "TOO_LARGE") {
+			writeJSON(w, http.StatusRequestEntityTooLarge, map[string]any{"error": map[string]any{"code": re.Code, "message": re.Message}})
+			return
+		}
+		if strings.Contains(re.Code, "CAPABILITY_UNAVAILABLE") || re.Code == "DRAMA_OPERATION_UNAVAILABLE" {
+			writeJSON(w, http.StatusFailedDependency, map[string]any{"error": map[string]any{"code": re.Code, "message": re.Message}})
+			return
+		}
+	}
+	writeError(w, err)
+}
+
+func (s *Service) dramaHTTPScope(r *http.Request, project, branch string) (Scope, error) {
+	workspace, actor, err := s.access(r, project)
+	if err != nil {
+		return Scope{}, err
+	}
+	resolved, err := s.Repo.ResolveBranch(r.Context(), workspace, project, branch)
+	if err != nil {
+		return Scope{}, err
+	}
+	scope := Scope{WorkspaceID: workspace, ProjectID: project, BranchID: resolved, ActorID: actor}
+	if err := productionAuthority(r.Context(), s.Repo.Pool, scope, actor, true); err != nil {
+		return Scope{}, err
+	}
+	return scope, nil
+}
+
+func (s *Service) dramaHTTPPlan(r *http.Request) (ProductionPlan, Scope, error) {
+	p, err := s.Repo.Production(r.Context(), chi.URLParam(r, "planID"))
+	if err != nil {
+		return p, Scope{}, err
+	}
+	scope, err := s.dramaHTTPScope(r, p.Scope.ProjectID, p.Scope.BranchID)
+	if err != nil {
+		return p, scope, err
+	}
+	if err := dramaPlanOwner(p, scope); err != nil {
+		return p, scope, pgx.ErrNoRows
+	}
+	return p, scope, nil
+}
+
+func (s *Service) dramaHTTPConfiguration() (string, error) {
+	if s.Gateway == nil {
+		return "", invocationError("DRAMA_CAPABILITY_UNAVAILABLE", "文字服务尚未配置")
+	}
+	_, configuration, err := s.Gateway.MethodConfiguration("text.generate")
+	if err != nil {
+		return "", invocationError("DRAMA_CAPABILITY_UNAVAILABLE", "原文字服务不可用，未改用其他服务")
+	}
+	return configuration, nil
+}
+
+func (s *Service) dramaAgentRoutes(r chi.Router) {
+	r.Route("/drama-agents/v1", func(r chi.Router) {
+		r.Use(func(next http.Handler) http.Handler {
+			return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if _, _, err := s.identity(r); err != nil {
+					writeDramaError(w, err)
+					return
+				}
+				next.ServeHTTP(w, r)
+			})
+		})
+		r.Get("/catalog", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, http.StatusOK, drama.Catalog()) })
+		r.Post("/plans/prepare", func(w http.ResponseWriter, r *http.Request) {
+			var input dramaPrepareHTTP
+			if err := decodeDramaHTTP(w, r, &input); err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			scope, err := s.dramaHTTPScope(r, input.ProjectID, input.BranchID)
+			if err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			configuration, err := s.dramaHTTPConfiguration()
+			if err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			prepared, err := s.Repo.PrepareDrama(r.Context(), scope, input.DramaPrepareRequest, configuration)
+			if err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			writeJSON(w, http.StatusOK, prepared)
+		})
+		r.Post("/plans", func(w http.ResponseWriter, r *http.Request) {
+			var input dramaAdmitHTTP
+			if err := decodeDramaHTTP(w, r, &input); err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			scope, err := s.dramaHTTPScope(r, input.ProjectID, input.BranchID)
+			if err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			configuration, err := s.dramaHTTPConfiguration()
+			if err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			receipt, err := s.Repo.AdmitDrama(r.Context(), scope, input.DramaAdmitRequest, configuration)
+			if err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			writeJSON(w, http.StatusAccepted, receipt)
+		})
+		r.Get("/prepares/{commandID}", func(w http.ResponseWriter, r *http.Request) {
+			scope, err := s.dramaHTTPScope(r, r.URL.Query().Get("projectId"), r.URL.Query().Get("branchId"))
+			if err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			var raw []byte
+			err = s.Repo.Pool.QueryRow(r.Context(), `SELECT snapshot FROM drama_agent_prepares WHERE command_id=$1 AND actor_id=$2 AND workspace_id=$3 AND project_id=$4 AND branch_id=$5`, chi.URLParam(r, "commandID"), scope.ActorID, scope.WorkspaceID, scope.ProjectID, scope.BranchID).Scan(&raw)
+			if err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			writeJSON(w, http.StatusOK, json.RawMessage(raw))
+		})
+		r.Get("/plans/{planID}", func(w http.ResponseWriter, r *http.Request) {
+			plan, _, err := s.dramaHTTPPlan(r)
+			if err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			writeJSON(w, http.StatusOK, plan)
+		})
+		r.Post("/plans/{planID}/handoffs", func(w http.ResponseWriter, r *http.Request) {
+			_, scope, err := s.dramaHTTPPlan(r)
+			if err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			var input DramaHandoffCommand
+			if err := decodeDramaHTTP(w, r, &input); err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			// Pin the path plan, not merely a matching author's other plan.
+			task, err := s.Repo.ProductionTask(r.Context(), input.RecipientTaskID)
+			if err != nil || task.PlanID != chi.URLParam(r, "planID") {
+				writeDramaError(w, pgx.ErrNoRows)
+				return
+			}
+			receipt, err := s.Repo.DramaHandoff(r.Context(), scope, input)
+			if err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			writeJSON(w, http.StatusOK, receipt)
+		})
+		r.Post("/plans/{planID}/reworks/prepare", func(w http.ResponseWriter, r *http.Request) {
+			_, scope, err := s.dramaHTTPPlan(r)
+			if err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			var input DramaReworkCommand
+			if err := decodeDramaHTTP(w, r, &input); err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			task, err := s.Repo.ProductionTask(r.Context(), input.TargetTaskID)
+			if err != nil || task.PlanID != chi.URLParam(r, "planID") {
+				writeDramaError(w, pgx.ErrNoRows)
+				return
+			}
+			receipt, err := s.Repo.PrepareDramaRework(r.Context(), scope, input)
+			if err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			writeJSON(w, http.StatusOK, receipt)
+		})
+		r.Post("/plans/{planID}/inputs", func(w http.ResponseWriter, r *http.Request) {
+			plan, scope, err := s.dramaHTTPPlan(r)
+			if err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			var input dramaControlHTTP
+			if err := decodeDramaHTTP(w, r, &input); err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			if input.Kind != "pause" && input.Kind != "resume" && input.Kind != "cancel" && input.Kind != "accept" {
+				writeDramaError(w, invocationError("DRAMA_CONTROL_UNSUPPORTED", "首批仅允许暂停、继续、取消和任务合同接收"))
+				return
+			}
+			command := ProductionInput{MessageID: input.MessageID, PlanID: plan.ID, ActorID: scope.ActorID, Kind: input.Kind, TaskIDs: input.TaskIDs, ExpectedPlanRevision: input.ExpectedPlanRevision, ExpectedTaskRevisions: input.ExpectedTaskRevisions, Text: input.Text}
+			tx, err := s.Repo.Pool.Begin(r.Context())
+			if err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			defer tx.Rollback(r.Context())
+			_, err = s.Repo.acceptProductionInputTx(r.Context(), tx, command, true)
+			if err == nil {
+				err = tx.Commit(r.Context())
+			}
+			if err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			saved, err := s.Repo.Production(r.Context(), plan.ID)
+			if err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			writeJSON(w, http.StatusAccepted, saved)
+		})
+	})
+}
+
+// A parent coordination Run has no task binding. Resolve its original private
+// plan association from authoritative Production rows instead of trusting a
+// model-visible marker or exposing the parent's private goal to teammates.
+func (s *Service) dramaRunAccess(r *http.Request, run Run) error {
+	private := isDramaAgentRun(run)
+	if !private {
+		if err := s.Repo.Pool.QueryRow(r.Context(), `SELECT EXISTS(SELECT 1 FROM production_plans p WHERE p.run_id=$1 AND p.spec->'domainProfile'->>'kind'='drama-agents-v1')`, run.ID).Scan(&private); err != nil {
+			return err
+		}
+	}
+	if !private {
+		return nil
+	}
+	workspace, actor, err := s.identity(r)
+	if err != nil {
+		return err
+	}
+	if workspace != run.Scope.WorkspaceID || actor != run.Scope.ActorID {
+		return pgx.ErrNoRows
+	}
+	return nil
+}

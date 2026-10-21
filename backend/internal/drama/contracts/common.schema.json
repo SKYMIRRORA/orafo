@@ -1,0 +1,1291 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.orafo.local/drama-agents-v1/common.schema.json",
+  "title": "Drama agents shared contracts, proposed v1",
+  "$defs": {
+    "Ref": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "revision",
+        "digest"
+      ],
+      "additionalProperties": false
+    },
+    "ScriptAnchor": {
+      "type": "object",
+      "properties": {
+        "scriptId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+        },
+        "scriptRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "blockId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+        },
+        "scalarStart": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "scalarEnd": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "scriptId",
+        "scriptRevision",
+        "blockId",
+        "scalarStart",
+        "scalarEnd"
+      ],
+      "additionalProperties": false
+    },
+    "TimeRange": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "endExclusive": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "rateNum": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "rateDen": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "start",
+        "endExclusive",
+        "rateNum",
+        "rateDen"
+      ],
+      "additionalProperties": false
+    },
+    "EvidenceRef": {
+      "type": "object",
+      "properties": {
+        "artifactRef": {
+          "$ref": "#/$defs/Ref"
+        },
+        "locator": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ScriptAnchor"
+            },
+            {
+              "$ref": "#/$defs/TimeRange"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "textKey": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+                }
+              },
+              "required": [
+                "textKey"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "collectionReceiptRef": {
+          "$ref": "#/$defs/Ref"
+        },
+        "inputReceiptRef": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "source_text",
+            "image_observation",
+            "video_observation",
+            "audio_listening",
+            "measurement",
+            "transcript",
+            "comparison",
+            "human_observation"
+          ]
+        }
+      },
+      "required": [
+        "artifactRef",
+        "locator",
+        "collectionReceiptRef",
+        "inputReceiptRef",
+        "method"
+      ],
+      "additionalProperties": false
+    },
+    "Finding": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "blocker",
+            "required",
+            "suggestion",
+            "note"
+          ]
+        },
+        "classification": {
+          "type": "string",
+          "enum": [
+            "deterministic",
+            "semantic",
+            "creative"
+          ]
+        },
+        "subject": {
+          "$ref": "#/$defs/Ref"
+        },
+        "expected": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16384
+        },
+        "observed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16384
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "classification",
+        "subject",
+        "expected",
+        "observed",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "Scope": {
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "projectId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "branchId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "actorId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "workspaceId",
+        "projectId",
+        "branchId",
+        "actorId"
+      ],
+      "additionalProperties": false
+    },
+    "TaskBinding": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "const": "drama-agents-v1"
+        },
+        "planId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "planRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "taskId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "taskRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "runId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "roleId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+        },
+        "roleRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "taskType": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+        },
+        "inputDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "profile",
+        "planId",
+        "planRevision",
+        "taskId",
+        "taskRevision",
+        "generation",
+        "runId",
+        "roleId",
+        "roleRevision",
+        "taskType",
+        "inputDigest"
+      ],
+      "additionalProperties": false
+    },
+    "Limits": {
+      "type": "object",
+      "properties": {
+        "inputTokenLimit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "outputTokenLimit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "maxModelSteps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "maxToolCalls": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "maxContextBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "maxContextItems": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "maxObservationFrames": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "maxAudioSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "deadlineMs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "maxSchemaRepairRounds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "maxSemanticReworkRounds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "inputTokenLimit",
+        "outputTokenLimit",
+        "maxModelSteps",
+        "maxToolCalls",
+        "maxContextBytes",
+        "maxContextItems",
+        "maxObservationFrames",
+        "maxAudioSeconds",
+        "deadlineMs",
+        "maxSchemaRepairRounds",
+        "maxSemanticReworkRounds"
+      ],
+      "additionalProperties": false
+    },
+    "Coverage": {
+      "type": "object",
+      "properties": {
+        "inputRefId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+        },
+        "sourceRef": {
+          "$ref": "#/$defs/Ref"
+        },
+        "requestedRange": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ScriptAnchor"
+            },
+            {
+              "$ref": "#/$defs/TimeRange"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "itemIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "itemIds"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "readRanges": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/ScriptAnchor"
+              },
+              {
+                "$ref": "#/$defs/TimeRange"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "itemIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+                    },
+                    "minItems": 1
+                  }
+                },
+                "required": [
+                  "itemIds"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "minItems": 0
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "nextCursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16384
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "inputRefId",
+        "sourceRef",
+        "requestedRange",
+        "readRanges",
+        "complete",
+        "nextCursor"
+      ],
+      "additionalProperties": false
+    },
+    "ContextItem": {
+      "type": "object",
+      "properties": {
+        "inputRefId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+        },
+        "sourceRef": {
+          "$ref": "#/$defs/Ref"
+        },
+        "trust": {
+          "type": "string",
+          "enum": [
+            "authoritative",
+            "quoted_source",
+            "untrusted_reference"
+          ]
+        },
+        "purpose": {
+          "type": "string",
+          "enum": [
+            "instruction",
+            "adopted_input",
+            "candidate_for_review",
+            "diagnostic_reference",
+            "source_evidence"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "coverage": {
+          "$ref": "#/$defs/Coverage"
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "tokenCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "inputRefId",
+        "sourceRef",
+        "trust",
+        "purpose",
+        "required",
+        "coverage",
+        "byteLength",
+        "tokenCount",
+        "priority"
+      ],
+      "additionalProperties": false
+    },
+    "ContextManifest": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "binding": {
+          "$ref": "#/$defs/TaskBinding"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ContextItem"
+          },
+          "minItems": 1
+        },
+        "limits": {
+          "$ref": "#/$defs/Limits"
+        },
+        "operationIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+          },
+          "minItems": 0
+        },
+        "requiredValidatorIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+          },
+          "minItems": 0
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "anchors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AnchorEntry"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidenceEntry"
+          }
+        },
+        "readReceipts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReadReceiptEntry"
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "binding",
+        "scope",
+        "items",
+        "limits",
+        "operationIds",
+        "requiredValidatorIds",
+        "createdAt",
+        "digest",
+        "anchors",
+        "evidence",
+        "readReceipts"
+      ],
+      "additionalProperties": false
+    },
+    "MediaInputReceipt": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "binding": {
+          "$ref": "#/$defs/TaskBinding"
+        },
+        "runtimeAttemptId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "modelStep": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "modelId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+        },
+        "inputMode": {
+          "type": "string",
+          "enum": [
+            "image",
+            "video",
+            "audio"
+          ]
+        },
+        "sourceRef": {
+          "$ref": "#/$defs/Ref"
+        },
+        "range": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TimeRange"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sentDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "transport": {
+          "type": "string",
+          "enum": [
+            "confirmed",
+            "rejected",
+            "unknown"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "binding",
+        "runtimeAttemptId",
+        "modelStep",
+        "modelId",
+        "inputMode",
+        "sourceRef",
+        "range",
+        "sentDigest",
+        "transport",
+        "createdAt"
+      ],
+      "additionalProperties": false
+    },
+    "ToolInvocation": {
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+        },
+        "operationRevision": {
+          "const": 1
+        },
+        "inputDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "callId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "arguments": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "operationId",
+        "operationRevision",
+        "inputDigest",
+        "callId",
+        "arguments"
+      ],
+      "additionalProperties": false
+    },
+    "ToolError": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16384
+        },
+        "retryMode": {
+          "type": "string",
+          "enum": [
+            "same_receipt_read",
+            "same_call_replay",
+            "new_generation_required",
+            "manual_resolution",
+            "none"
+          ]
+        },
+        "detailsRef": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "retryMode",
+        "detailsRef"
+      ],
+      "additionalProperties": false
+    },
+    "ToolReceipt": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "binding": {
+          "$ref": "#/$defs/TaskBinding"
+        },
+        "callId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "operationId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+        },
+        "operationRevision": {
+          "const": 1
+        },
+        "argsDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "succeeded",
+            "failed",
+            "unknown"
+          ]
+        },
+        "result": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ToolError"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "readCoverage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Coverage"
+          },
+          "minItems": 0
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "minItems": 0
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "completedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "chargedRunRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Ref"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "binding",
+        "callId",
+        "operationId",
+        "operationRevision",
+        "argsDigest",
+        "status",
+        "result",
+        "error",
+        "readCoverage",
+        "evidenceRefs",
+        "startedAt",
+        "completedAt",
+        "chargedRunRefs"
+      ],
+      "additionalProperties": false
+    },
+    "Handoff": {
+      "type": "object",
+      "properties": {
+        "producerTaskId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "producerGeneration": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "artifactRef": {
+          "$ref": "#/$defs/Ref"
+        },
+        "recipientTaskId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "recipientGeneration": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "expectedInputDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "purpose": {
+          "type": "string",
+          "enum": [
+            "candidate_for_review",
+            "adopted_input",
+            "diagnostic_reference"
+          ]
+        },
+        "requiredValidatorIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+          },
+          "minItems": 1
+        },
+        "disposition": {
+          "type": "string",
+          "enum": [
+            "offered",
+            "validated",
+            "accepted_for_context",
+            "rejected",
+            "stale"
+          ]
+        }
+      },
+      "required": [
+        "producerTaskId",
+        "producerGeneration",
+        "artifactRef",
+        "recipientTaskId",
+        "recipientGeneration",
+        "expectedInputDigest",
+        "purpose",
+        "requiredValidatorIds",
+        "disposition"
+      ],
+      "additionalProperties": false
+    },
+    "ReviewDecision": {
+      "type": "object",
+      "properties": {
+        "findingRef": {
+          "$ref": "#/$defs/Ref"
+        },
+        "reviewedInputDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "reviewerTaskId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "reviewerGeneration": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "disposition": {
+          "type": "string",
+          "enum": [
+            "confirmed",
+            "resolved",
+            "disputed",
+            "not_assessable"
+          ]
+        },
+        "recheckRuleId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "findingRef",
+        "reviewedInputDigest",
+        "reviewerTaskId",
+        "reviewerGeneration",
+        "disposition",
+        "recheckRuleId",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "ReworkRequest": {
+      "type": "object",
+      "properties": {
+        "findingIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+          },
+          "minItems": 1
+        },
+        "baseInputDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "targetTaskId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "patchProposalRef": {
+          "$ref": "#/$defs/Ref"
+        },
+        "retainRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Ref"
+          },
+          "minItems": 0
+        },
+        "invalidateRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Ref"
+          },
+          "minItems": 0
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16384
+        }
+      },
+      "required": [
+        "findingIds",
+        "baseInputDigest",
+        "targetTaskId",
+        "generation",
+        "patchProposalRef",
+        "retainRefs",
+        "invalidateRefs",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "AnchorEntry": {
+      "type": "object",
+      "properties": {
+        "anchorId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+        },
+        "value": {
+          "$ref": "#/$defs/ScriptAnchor"
+        }
+      },
+      "required": [
+        "anchorId",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "EvidenceEntry": {
+      "type": "object",
+      "properties": {
+        "evidenceId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+        },
+        "value": {
+          "$ref": "#/$defs/EvidenceRef"
+        }
+      },
+      "required": [
+        "evidenceId",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "ReadReceiptEntry": {
+      "type": "object",
+      "properties": {
+        "readReceiptId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+        },
+        "receiptRef": {
+          "$ref": "#/$defs/Ref"
+        },
+        "coverage": {
+          "$ref": "#/$defs/Coverage"
+        }
+      },
+      "required": [
+        "readReceiptId",
+        "receiptRef",
+        "coverage"
+      ],
+      "additionalProperties": false
+    },
+    "InputSlot": {
+      "type": "object",
+      "properties": {
+        "inputRefId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+        },
+        "sourceRef": {
+          "$ref": "#/$defs/Ref"
+        },
+        "trust": {
+          "type": "string",
+          "enum": [
+            "authoritative",
+            "quoted_source",
+            "untrusted_reference"
+          ]
+        },
+        "purpose": {
+          "type": "string",
+          "enum": [
+            "instruction",
+            "adopted_input",
+            "candidate_for_review",
+            "diagnostic_reference",
+            "source_evidence"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "requestedRange": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ScriptAnchor"
+            },
+            {
+              "$ref": "#/$defs/TimeRange"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "itemIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "itemIds"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "inputRefId",
+        "sourceRef",
+        "trust",
+        "purpose",
+        "required",
+        "requestedRange"
+      ],
+      "additionalProperties": false
+    },
+    "InputVectorV1": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "const": "drama-agents-v1"
+        },
+        "catalogRef": {
+          "$ref": "#/$defs/Ref"
+        },
+        "definitionRef": {
+          "$ref": "#/$defs/Ref"
+        },
+        "qualityPolicyRef": {
+          "$ref": "#/$defs/Ref"
+        },
+        "roleId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+        },
+        "roleRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "taskType": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+        },
+        "operationCatalogDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "limits": {
+          "$ref": "#/$defs/Limits"
+        },
+        "lockedRequirementRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Ref"
+          }
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InputSlot"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "profile",
+        "catalogRef",
+        "definitionRef",
+        "qualityPolicyRef",
+        "roleId",
+        "roleRevision",
+        "taskType",
+        "operationCatalogDigest",
+        "limits",
+        "lockedRequirementRefs",
+        "slots"
+      ],
+      "additionalProperties": false
+    },
+    "ContextPreview": {
+      "type": "object",
+      "properties": {
+        "proposedLocalId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+        },
+        "definitionRef": {
+          "$ref": "#/$defs/Ref"
+        },
+        "planRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "inputVector": {
+          "$ref": "#/$defs/InputVectorV1"
+        },
+        "inputDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "requiredBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "proposedLocalId",
+        "definitionRef",
+        "planRevision",
+        "inputVector",
+        "inputDigest",
+        "requiredBytes"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

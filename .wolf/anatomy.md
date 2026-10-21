@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-10-20T11:15:30.914Z
-> Files: 747 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-10-20T15:35:35.286Z
+> Files: 748 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -10,13 +10,13 @@
 ## ./
 
 - `.gitignore` — Git ignore rules (~289 tok)
-- `AGENTS.md` — OpenWolf (~2015 tok)
+- `AGENTS.md` — OpenWolf (~3195 tok)
 - `CHANGELOG.md` — Change log (~108 tok)
 - `Claude-Fable-5.1.md` — Declares model (~68652 tok)
-- `CLAUDE.md` — OpenWolf (~2039 tok)
+- `CLAUDE.md` — OpenWolf (~3220 tok)
 - `ORAFO-完全重构开发命令.md` — ORAFO 完全重构开发命令 (~35866 tok)
 - `package.json` — Node.js package manifest (~504 tok)
-- `README.md` — Project documentation (~3064 tok)
+- `README.md` — Project documentation (~3525 tok)
 - `skills-lock.json` (~80 tok)
 - `VERSION` (~2 tok)
 
@@ -103,6 +103,7 @@
 - `connect-program-preview-ui-20260923.mjs` — root: replace (~1148 tok)
 - `connect-timeline-program-v2.mjs` — Exports TimelineView, TimelineView (~2031 tok)
 - `council-development.json` (~38 tok)
+- `council-network.json` (~13 tok)
 - `council-test-session.json` (~102 tok)
 - `create-asset-use-frontend-overlay-preparation.json` (~279 tok)
 - `create-asset-use-frontend-overlay.mjs` — Every input, including optional previous static files, must be explicitly hashed. (~2883 tok)

@@ -97,6 +97,11 @@ func (r *Repository) freezeProduction(ctx context.Context, q branchQuery, scope 
 	if e != nil {
 		return frozen, e
 	}
+	// These roles have a dedicated, immutable multi-resource context. A live
+	// project Brief is never silently added to their source contract.
+	if spec.RoleID == "episode_writer" || spec.RoleID == "script_reviewer" {
+		return frozen, nil
+	}
 	scope.ObjectIDs = []string{spec.TargetObjectID}
 	frozen.Brief, e = r.freezeBrief(ctx, scope)
 	return frozen, e
@@ -361,6 +366,9 @@ func (r *Repository) Production(ctx context.Context, id string) (ProductionPlan,
 	return p, e
 }
 func (r *Repository) CheckProductionAdmission(ctx context.Context, run Run) error {
+	if isDramaAgentRun(run) {
+		return r.checkDramaRun(ctx, run)
+	}
 	if run.ProductionTaskID == "" {
 		return nil
 	}

@@ -1,0 +1,656 @@
+[
+  {
+    "taskType": "producer.plan",
+    "roleId": "producer",
+    "outputType": "ProducerPlanProposal",
+    "reviewerRoleId": "final_qc",
+    "validatorIds": [
+      "producer.scope",
+      "producer.dag",
+      "producer.limits",
+      "producer.preserve"
+    ],
+    "operationIds": [
+      "drama.production.snapshot.read",
+      "drama.production.dependency.read",
+      "drama.production.limits.read",
+      "drama.handoff.offers.read",
+      "drama.receipts.inspect",
+      "drama.production.plan.propose"
+    ]
+  },
+  {
+    "taskType": "producer.detail.resolve",
+    "roleId": "producer",
+    "outputType": "ProducerDetailProposal",
+    "reviewerRoleId": "final_qc",
+    "validatorIds": [
+      "producer.scope",
+      "producer.dag",
+      "producer.limits",
+      "producer.preserve"
+    ],
+    "operationIds": [
+      "drama.production.snapshot.read",
+      "drama.production.dependency.read",
+      "drama.production.limits.read",
+      "drama.handoff.offers.read",
+      "drama.receipts.inspect",
+      "drama.production.blockers.propose"
+    ]
+  },
+  {
+    "taskType": "producer.rework.plan",
+    "roleId": "producer",
+    "outputType": "ProducerReworkProposal",
+    "reviewerRoleId": "final_qc",
+    "validatorIds": [
+      "producer.scope",
+      "producer.dag",
+      "producer.limits",
+      "producer.preserve"
+    ],
+    "operationIds": [
+      "drama.production.snapshot.read",
+      "drama.production.dependency.read",
+      "drama.production.limits.read",
+      "drama.handoff.offers.read",
+      "drama.receipts.inspect",
+      "drama.production.rework.propose"
+    ]
+  },
+  {
+    "taskType": "producer.stop.review",
+    "roleId": "producer",
+    "outputType": "ProducerStopProposal",
+    "reviewerRoleId": "final_qc",
+    "validatorIds": [
+      "producer.scope",
+      "producer.dag",
+      "producer.limits",
+      "producer.preserve"
+    ],
+    "operationIds": [
+      "drama.production.snapshot.read",
+      "drama.production.dependency.read",
+      "drama.production.limits.read",
+      "drama.handoff.offers.read",
+      "drama.receipts.inspect",
+      "drama.production.blockers.propose"
+    ]
+  },
+  {
+    "taskType": "topic.propose",
+    "roleId": "topic_planner",
+    "outputType": "TopicProposal",
+    "reviewerRoleId": "producer",
+    "validatorIds": [
+      "schema.TopicProposal",
+      "creative.evidence_bindings",
+      "topic.material_limit",
+      "topic.action_payoff_review"
+    ],
+    "operationIds": [
+      "drama.script.revision.read",
+      "drama.source.excerpt.read",
+      "drama.research.public.search",
+      "drama.research.public.read",
+      "drama.topic.propose"
+    ]
+  },
+  {
+    "taskType": "topic.revise",
+    "roleId": "topic_planner",
+    "outputType": "TopicProposal",
+    "reviewerRoleId": "producer",
+    "validatorIds": [
+      "schema.TopicProposal",
+      "creative.evidence_bindings",
+      "topic.material_limit",
+      "topic.action_payoff_review"
+    ],
+    "operationIds": [
+      "drama.script.revision.read",
+      "drama.source.excerpt.read",
+      "drama.research.public.search",
+      "drama.research.public.read",
+      "drama.topic.propose"
+    ]
+  },
+  {
+    "taskType": "source.extract",
+    "roleId": "source_analyst",
+    "outputType": "SourceAnalysisProposal",
+    "reviewerRoleId": "script_reviewer",
+    "validatorIds": [
+      "schema.SourceAnalysisProposal",
+      "creative.evidence_bindings",
+      "source.exact_citation",
+      "source.coverage_claims",
+      "source.identity_temporal_review"
+    ],
+    "operationIds": [
+      "drama.source.excerpt.read",
+      "drama.source.coverage.read",
+      "drama.source.citation.verify",
+      "drama.story.state.read",
+      "drama.source.analysis.propose"
+    ]
+  },
+  {
+    "taskType": "source.resolve_conflict",
+    "roleId": "source_analyst",
+    "outputType": "SourceAnalysisProposal",
+    "reviewerRoleId": "script_reviewer",
+    "validatorIds": [
+      "schema.SourceAnalysisProposal",
+      "creative.evidence_bindings",
+      "source.exact_citation",
+      "source.coverage_claims",
+      "source.identity_temporal_review"
+    ],
+    "operationIds": [
+      "drama.source.excerpt.read",
+      "drama.source.coverage.read",
+      "drama.source.citation.verify",
+      "drama.story.state.read",
+      "drama.source.analysis.propose"
+    ]
+  },
+  {
+    "taskType": "story.outline",
+    "roleId": "head_writer",
+    "outputType": "StoryOutlineProposal",
+    "reviewerRoleId": "script_reviewer",
+    "validatorIds": [
+      "schema.StoryOutlineProposal",
+      "creative.evidence_bindings",
+      "story.target_episode_coverage",
+      "story.temporal_graph",
+      "story.locked_fact_review"
+    ],
+    "operationIds": [
+      "drama.script.revision.read",
+      "drama.source.excerpt.read",
+      "drama.source.coverage.read",
+      "drama.story.state.read",
+      "drama.impact.preview",
+      "drama.story.outline.propose"
+    ]
+  },
+  {
+    "taskType": "story.revise",
+    "roleId": "head_writer",
+    "outputType": "StoryOutlineProposal",
+    "reviewerRoleId": "script_reviewer",
+    "validatorIds": [
+      "schema.StoryOutlineProposal",
+      "creative.evidence_bindings",
+      "story.target_episode_coverage",
+      "story.temporal_graph",
+      "story.locked_fact_review"
+    ],
+    "operationIds": [
+      "drama.script.revision.read",
+      "drama.source.excerpt.read",
+      "drama.source.coverage.read",
+      "drama.story.state.read",
+      "drama.impact.preview",
+      "drama.story.outline.propose"
+    ]
+  },
+  {
+    "taskType": "episode.draft",
+    "roleId": "episode_writer",
+    "outputType": "EpisodeScriptProposal",
+    "reviewerRoleId": "script_reviewer",
+    "validatorIds": [
+      "schema.EpisodeScriptProposal",
+      "creative.evidence_bindings",
+      "script.patch_scope_and_revision",
+      "script.protected_fields",
+      "episode.causal_action_review"
+    ],
+    "operationIds": [
+      "drama.script.revision.read",
+      "drama.source.excerpt.read",
+      "drama.story.state.read",
+      "drama.impact.preview",
+      "drama.script.draft.propose"
+    ]
+  },
+  {
+    "taskType": "episode.revise",
+    "roleId": "episode_writer",
+    "outputType": "EpisodeScriptProposal",
+    "reviewerRoleId": "script_reviewer",
+    "validatorIds": [
+      "schema.EpisodeScriptProposal",
+      "creative.evidence_bindings",
+      "script.patch_scope_and_revision",
+      "script.protected_fields",
+      "episode.causal_action_review"
+    ],
+    "operationIds": [
+      "drama.script.revision.read",
+      "drama.source.excerpt.read",
+      "drama.story.state.read",
+      "drama.impact.preview",
+      "drama.script.patch.propose"
+    ]
+  },
+  {
+    "taskType": "script.audit",
+    "roleId": "script_reviewer",
+    "outputType": "ScriptReview",
+    "reviewerRoleId": "producer",
+    "validatorIds": [
+      "schema.ScriptReview",
+      "creative.evidence_bindings",
+      "review.scope_coverage",
+      "review.no_self_acceptance",
+      "review.anchor_supported_findings"
+    ],
+    "operationIds": [
+      "drama.script.revision.read",
+      "drama.source.excerpt.read",
+      "drama.story.state.read",
+      "drama.review.findings.submit"
+    ]
+  },
+  {
+    "taskType": "script.recheck",
+    "roleId": "script_reviewer",
+    "outputType": "ScriptReview",
+    "reviewerRoleId": "producer",
+    "validatorIds": [
+      "schema.ScriptReview",
+      "creative.evidence_bindings",
+      "review.scope_coverage",
+      "review.no_self_acceptance",
+      "review.anchor_supported_findings"
+    ],
+    "operationIds": [
+      "drama.script.revision.read",
+      "drama.source.excerpt.read",
+      "drama.story.state.read",
+      "drama.review.findings.submit"
+    ]
+  },
+  {
+    "taskType": "scene.blocking",
+    "roleId": "director",
+    "outputType": "DirectorPayload",
+    "reviewerRoleId": "continuity",
+    "validatorIds": [
+      "schema.DirectorPayload",
+      "creative.evidence_bindings",
+      "task.output_kind",
+      "director.event_coverage",
+      "director.frame_ranges",
+      "director.route_preconditions",
+      "director.spatial_performance_review"
+    ],
+    "operationIds": [
+      "drama.script.revision.read",
+      "drama.story.state.read",
+      "drama.capabilities.read",
+      "drama.impact.preview",
+      "drama.scene.design.propose"
+    ]
+  },
+  {
+    "taskType": "scene.coverage",
+    "roleId": "director",
+    "outputType": "DirectorPayload",
+    "reviewerRoleId": "edit_delivery",
+    "validatorIds": [
+      "schema.DirectorPayload",
+      "creative.evidence_bindings",
+      "task.output_kind",
+      "director.event_coverage",
+      "director.frame_ranges",
+      "director.route_preconditions",
+      "director.spatial_performance_review"
+    ],
+    "operationIds": [
+      "drama.script.revision.read",
+      "drama.story.state.read",
+      "drama.capabilities.read",
+      "drama.impact.preview",
+      "drama.scene.coverage.propose"
+    ]
+  },
+  {
+    "taskType": "shot.plan",
+    "roleId": "director",
+    "outputType": "DirectorPayload",
+    "reviewerRoleId": "continuity",
+    "validatorIds": [
+      "schema.DirectorPayload",
+      "creative.evidence_bindings",
+      "task.output_kind",
+      "director.event_coverage",
+      "director.frame_ranges",
+      "director.route_preconditions",
+      "director.spatial_performance_review"
+    ],
+    "operationIds": [
+      "drama.script.revision.read",
+      "drama.story.state.read",
+      "drama.capabilities.read",
+      "drama.impact.preview",
+      "drama.shots.plan.propose"
+    ]
+  },
+  {
+    "taskType": "shot.revise",
+    "roleId": "director",
+    "outputType": "DirectorPayload",
+    "reviewerRoleId": "continuity",
+    "validatorIds": [
+      "schema.DirectorPayload",
+      "creative.evidence_bindings",
+      "task.output_kind",
+      "director.event_coverage",
+      "director.frame_ranges",
+      "director.route_preconditions",
+      "director.spatial_performance_review"
+    ],
+    "operationIds": [
+      "drama.script.revision.read",
+      "drama.story.state.read",
+      "drama.capabilities.read",
+      "drama.impact.preview",
+      "drama.shots.plan.propose"
+    ]
+  },
+  {
+    "taskType": "art.asset_design",
+    "roleId": "art",
+    "outputType": "ArtOutput",
+    "reviewerRoleId": "director",
+    "validatorIds": [
+      "ART_VIEW_COVERAGE",
+      "ART_PIXEL_EVIDENCE",
+      "ART_PROTECTED_CHANGE"
+    ],
+    "operationIds": [
+      "drama.art.propose_design"
+    ]
+  },
+  {
+    "taskType": "art.asset_compare",
+    "roleId": "art",
+    "outputType": "ArtOutput",
+    "reviewerRoleId": "final_qc",
+    "validatorIds": [
+      "ART_VIEW_COVERAGE",
+      "ART_PIXEL_EVIDENCE",
+      "ART_PROTECTED_CHANGE"
+    ],
+    "operationIds": [
+      "drama.media.prepare_input",
+      "drama.art.submit_comparison"
+    ]
+  },
+  {
+    "taskType": "art.repair_plan",
+    "roleId": "art",
+    "outputType": "ArtOutput",
+    "reviewerRoleId": "director",
+    "validatorIds": [
+      "ART_VIEW_COVERAGE",
+      "ART_PIXEL_EVIDENCE",
+      "ART_PROTECTED_CHANGE"
+    ],
+    "operationIds": [
+      "drama.art.propose_repair"
+    ]
+  },
+  {
+    "taskType": "continuity.plan_audit",
+    "roleId": "continuity",
+    "outputType": "ContinuityOutput",
+    "reviewerRoleId": "director",
+    "validatorIds": [
+      "CONT_STORY_TIME",
+      "CONT_EVIDENCE_COVERAGE",
+      "CONT_EVENT_ORDER"
+    ],
+    "operationIds": [
+      "drama.continuity.validate_plan"
+    ]
+  },
+  {
+    "taskType": "continuity.take_observation",
+    "roleId": "continuity",
+    "outputType": "ContinuityOutput",
+    "reviewerRoleId": "final_qc",
+    "validatorIds": [
+      "CONT_STORY_TIME",
+      "CONT_EVIDENCE_COVERAGE",
+      "CONT_EVENT_ORDER"
+    ],
+    "operationIds": [
+      "drama.media.prepare_input",
+      "drama.continuity.submit_observations"
+    ]
+  },
+  {
+    "taskType": "continuity.join_audit",
+    "roleId": "continuity",
+    "outputType": "ContinuityOutput",
+    "reviewerRoleId": "final_qc",
+    "validatorIds": [
+      "CONT_STORY_TIME",
+      "CONT_EVIDENCE_COVERAGE",
+      "CONT_EVENT_ORDER"
+    ],
+    "operationIds": [
+      "drama.media.prepare_input",
+      "drama.continuity.submit_join_review"
+    ]
+  },
+  {
+    "taskType": "continuity.change_impact",
+    "roleId": "continuity",
+    "outputType": "ContinuityOutput",
+    "reviewerRoleId": "producer",
+    "validatorIds": [
+      "CONT_STORY_TIME",
+      "CONT_EVIDENCE_COVERAGE",
+      "CONT_EVENT_ORDER"
+    ],
+    "operationIds": [
+      "drama.continuity.trace_change"
+    ]
+  },
+  {
+    "taskType": "shot_execution.request_compile",
+    "roleId": "shot_execution",
+    "outputType": "ShotExecutionOutput",
+    "reviewerRoleId": "director",
+    "validatorIds": [
+      "SHOT_INPUT_BINDING",
+      "SHOT_CAPABILITY_PROOF",
+      "SHOT_ORIGINAL_IDENTITY"
+    ],
+    "operationIds": [
+      "drama.shot.prepare_request",
+      "drama.generation.quote"
+    ]
+  },
+  {
+    "taskType": "shot_execution.candidate_return",
+    "roleId": "shot_execution",
+    "outputType": "ShotExecutionOutput",
+    "reviewerRoleId": "final_qc",
+    "validatorIds": [
+      "SHOT_INPUT_BINDING",
+      "SHOT_CAPABILITY_PROOF",
+      "SHOT_ORIGINAL_IDENTITY"
+    ],
+    "operationIds": [
+      "drama.shot.submit_candidate_return"
+    ]
+  },
+  {
+    "taskType": "shot_execution.original_reconcile",
+    "roleId": "shot_execution",
+    "outputType": "ShotExecutionOutput",
+    "reviewerRoleId": "producer",
+    "validatorIds": [
+      "SHOT_INPUT_BINDING",
+      "SHOT_CAPABILITY_PROOF",
+      "SHOT_ORIGINAL_IDENTITY"
+    ],
+    "operationIds": [
+      "drama.job.classify_original"
+    ]
+  },
+  {
+    "taskType": "sound.dialogue_plan",
+    "roleId": "sound",
+    "outputType": "SoundOutput",
+    "reviewerRoleId": "director",
+    "validatorIds": [
+      "SOUND_SELECTION_CURRENT",
+      "SOUND_ACTUAL_DURATION",
+      "SOUND_STEM_ROUTING"
+    ],
+    "operationIds": [
+      "drama.sound.propose_dialogue_plan",
+      "drama.sound.prepare_voice_request",
+      "drama.generation.quote"
+    ]
+  },
+  {
+    "taskType": "sound.audio_review",
+    "roleId": "sound",
+    "outputType": "SoundOutput",
+    "reviewerRoleId": "final_qc",
+    "validatorIds": [
+      "SOUND_SELECTION_CURRENT",
+      "SOUND_ACTUAL_DURATION",
+      "SOUND_STEM_ROUTING"
+    ],
+    "operationIds": [
+      "drama.media.prepare_input",
+      "drama.audio.measure",
+      "drama.audio.propose_analysis",
+      "drama.audio.read_analysis",
+      "drama.sound.submit_audio_review"
+    ]
+  },
+  {
+    "taskType": "sound.mix_plan",
+    "roleId": "sound",
+    "outputType": "SoundOutput",
+    "reviewerRoleId": "edit_delivery",
+    "validatorIds": [
+      "SOUND_SELECTION_CURRENT",
+      "SOUND_ACTUAL_DURATION",
+      "SOUND_STEM_ROUTING"
+    ],
+    "operationIds": [
+      "drama.sound.propose_mix"
+    ]
+  },
+  {
+    "taskType": "edit_delivery.previz",
+    "roleId": "edit_delivery",
+    "outputType": "EditDeliveryOutput",
+    "reviewerRoleId": "director",
+    "validatorIds": [
+      "EDIT_USAGE_ID",
+      "EDIT_PROTECTED_FIELDS",
+      "EDIT_TIME_MAPPING"
+    ],
+    "operationIds": [
+      "drama.edit.prepare_previz"
+    ]
+  },
+  {
+    "taskType": "edit_delivery.cut_patch",
+    "roleId": "edit_delivery",
+    "outputType": "EditDeliveryOutput",
+    "reviewerRoleId": "director",
+    "validatorIds": [
+      "EDIT_USAGE_ID",
+      "EDIT_PROTECTED_FIELDS",
+      "EDIT_TIME_MAPPING"
+    ],
+    "operationIds": [
+      "drama.timeline.propose_patch"
+    ]
+  },
+  {
+    "taskType": "edit_delivery.conform_delivery",
+    "roleId": "edit_delivery",
+    "outputType": "EditDeliveryOutput",
+    "reviewerRoleId": "final_qc",
+    "validatorIds": [
+      "EDIT_USAGE_ID",
+      "EDIT_PROTECTED_FIELDS",
+      "EDIT_TIME_MAPPING"
+    ],
+    "operationIds": [
+      "drama.render.prepare",
+      "drama.delivery.inspect",
+      "drama.audio.measure",
+      "drama.audio.read_analysis"
+    ]
+  },
+  {
+    "taskType": "final_qc.evidence_review",
+    "roleId": "final_qc",
+    "outputType": "FinalQCOutput",
+    "reviewerRoleId": "producer",
+    "validatorIds": [
+      "QC_EVIDENCE_KIND",
+      "QC_COVERAGE",
+      "QC_NO_SELF_ACCEPT"
+    ],
+    "operationIds": [
+      "drama.qc.prepare_evidence",
+      "drama.media.prepare_input",
+      "drama.delivery.inspect",
+      "drama.audio.measure",
+      "drama.audio.read_analysis",
+      "drama.qc.submit_findings"
+    ]
+  },
+  {
+    "taskType": "final_qc.regression_review",
+    "roleId": "final_qc",
+    "outputType": "FinalQCOutput",
+    "reviewerRoleId": "producer",
+    "validatorIds": [
+      "QC_EVIDENCE_KIND",
+      "QC_COVERAGE",
+      "QC_NO_SELF_ACCEPT"
+    ],
+    "operationIds": [
+      "drama.qc.prepare_evidence",
+      "drama.media.prepare_input",
+      "drama.delivery.inspect",
+      "drama.qc.compare_regression"
+    ]
+  },
+  {
+    "taskType": "release.channel_package",
+    "roleId": "release",
+    "outputType": "ReleaseOutput",
+    "reviewerRoleId": "producer",
+    "validatorIds": [
+      "RELEASE_SCOPE",
+      "RELEASE_PROFILE",
+      "RELEASE_NO_PUBLISH"
+    ],
+    "operationIds": [
+      "drama.channel_profile.read",
+      "drama.release.prepare_package"
+    ]
+  }
+]

@@ -32,6 +32,16 @@ describe('Markdown document structure', () => {
     expect(extractMarkdownHeadings(text, 'two')[0].id).toBe('two-heading-a');
   });
 
+  it('omits empty outline labels while preserving visible punctuation and image alternative text', () => {
+    const text = '#\n\n## ` `\n\n### [ ](https://example.com)\n\n# [^note]\n\n# !!!\n\n# ![流程图](https://example.com/image.png)\n\n## 正文\n\n[^note]: 脚注说明';
+    const headings = extractMarkdownHeadings(text, 'empty');
+    expect(headings.map(value => value.text)).toEqual(['!!!', '流程图', '正文']);
+    expect(headings.every(value => value.text.trim().length > 0)).toBe(true);
+    const html = render(text, { idPrefix: 'empty' });
+    for (const heading of headings) expect(html).toContain(`id="${heading.id}"`);
+    expect(html).not.toContain('image.png');
+  });
+
   it('supports GFM lists, deletion, tables, rules, inline code and disabled task checkboxes', () => {
     const html = render('正文 **强调**，*重点* 与 ~~旧字~~、`inline`。\n\n---\n\n1. 第一条\n2. 第二条\n\n- [x] 已完成\n- [ ] 未完成\n\n| 名称 | 值 |\n| :--- | ---: |\n| 表格项 | 2 |');
     expect(html).toContain('<strong>强调</strong>');
@@ -98,9 +108,11 @@ describe('Markdown links and untrusted content', () => {
     const html = render(text, { idPrefix: 'example' });
     expect(resolveMarkdownAnchor('#%E4%B8%AD%E6%96%87%E6%A0%87%E9%A2%98', headings, 'example')).toBe(headings[0].id);
     expect(resolveMarkdownAnchor('#重复-1', headings, 'example')).toBe(headings[2].id);
-    expect(html).toContain(`href="#${headings[0].id}"`);
-    expect(html).toContain(`href="#${headings[2].id}"`);
-    expect(html).not.toContain('href="#不存在"');
+    expect(html).toContain(`data-markdown-target="${headings[0].id}"`);
+    expect(html).toContain(`data-markdown-target="${headings[2].id}"`);
+    expect(html).toContain('type="button" role="link" class="markdown-anchor"');
+    expect(html).not.toMatch(/\bhref="#/);
+    expect(html).not.toContain('data-markdown-target="不存在"');
     expect(resolveMarkdownAnchor('#%invalid', headings, 'example')).toBeUndefined();
   });
 
@@ -108,11 +120,14 @@ describe('Markdown links and untrusted content', () => {
     const text = '# fn-1\n\n带脚注的原文[^1]。再次引用[^1]。\n\n[^1]: 脚注原文。';
     const html = renderToStaticMarkup(createElement('div', null, createElement(MarkdownContent, { text }), createElement(MarkdownContent, { text })));
     const ids = Array.from(html.matchAll(/\bid="([^"]+)"/g), value => value[1]);
-    const refs = Array.from(html.matchAll(/\bhref="#([^"]+)"/g), value => value[1]);
+    const refs = Array.from(html.matchAll(/data-markdown-target="([^"]+)"/g), value => value[1]);
     const descriptions = Array.from(html.matchAll(/aria-describedby="([^"]+)"/g), value => value[1]);
     expect(new Set(ids).size).toBe(ids.length);
     expect(refs.length).toBe(8);
     for (const ref of [...refs, ...descriptions]) expect(ids).toContain(ref);
+    expect(html).not.toMatch(/\bhref="#/);
+    expect(html.match(/data-footnote-ref=""/g)).toHaveLength(4);
+    expect(html.match(/data-footnote-backref=""/g)).toHaveLength(4);
     expect(html).toContain('返回正文引用');
     expect(html).toContain('脚注原文。');
   });

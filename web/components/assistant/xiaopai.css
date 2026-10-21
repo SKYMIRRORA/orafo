@@ -151,6 +151,11 @@
 .xiaopai-script-launcher .xiaopai-launcher { width: 32px; height: 32px; border-radius: 10px; }
 .xiaopai-script-launcher .xiaopai-launcher > .xiaopai-avatar, .xiaopai-script-launcher .xiaopai-avatar > svg { width: 32px; height: 32px; }
 .xiaopai-script-launcher .xiaopai-badge { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.xiaopai-inline-launcher { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 44px; width: 44px; height: 44px; font-family: var(--font-document, inherit); }
+.xiaopai-inline-launcher .xiaopai-launcher { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 8px; filter: none; }
+.xiaopai-inline-launcher .xiaopai-launcher > .xiaopai-avatar, .xiaopai-inline-launcher .xiaopai-avatar > svg { width: 32px; height: 32px; }
+.xiaopai-inline-launcher .xiaopai-launcher:focus-visible { outline: 2px solid #ddd; outline-offset: 3px; }
+.xiaopai-inline-launcher .xiaopai-badge { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .xiaopai-surface.is-compact:has(.xiaopai-panel) { right: 0 !important; bottom: 0 !important; width: 100%; align-items: stretch; gap: 0; }
 .xiaopai-surface.is-compact > .xiaopai-panel { width: 100%; max-width: none; height: 82dvh; max-height: 82dvh; border-radius: 24px 24px 0 0; }
 .xiaopai-surface.is-compact:has(.xiaopai-panel) > .xiaopai-launcher { display: none; }

@@ -39,6 +39,7 @@ export function extractMarkdownHeadings(text: string, idPrefix = 'markdown'): Ma
   return tree.children.flatMap(node => {
     if (node.type !== 'heading') return [];
     const label = inlineText(node).trim();
+    if (!label) return [];
     const base = sourceSlug(label);
     let slug = base;
     let duplicate = 0;

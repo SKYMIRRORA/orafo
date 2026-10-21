@@ -1,6 +1,165 @@
 {
   "schemaVersion": 1,
   "items": [
+      {
+        "id": "D-DRTEAM-030",
+        "parentName": "短剧智能体分工建议 R-1021-07",
+        "progress": "库里有",
+        "basis": "R-1021-07第一批源码和专用HTTP已接；普通入口/部署/真实内容质量未验，验收范围回实施记录",
+        "title": "执行共享合同并限制首批岗位",
+        "intent": "让已接线岗位在同一套版本化合同下运行，未实现岗位不进入模型工具面。",
+        "inputs": [
+          "固定schema/catalog、角色/taskType与当前作用域"
+        ],
+        "outputs": [
+          "二岗四任务的可执行目录与严格输出验证"
+        ],
+        "preconditions": [
+          "通过专用领域准入，不能借旧三角色扩大范围"
+        ],
+        "acceptance": [
+          "未知/重复字段、错taskType、越权状态和未实现角色操作拒绝"
+        ],
+        "boundary": "合同验证不证明真实引用、权限或创作质量；后续十二岗继续未开放。",
+        "relations": [
+          {
+            "targetId": "D-DRTEAM-031",
+            "type": "sequence",
+            "reason": "首批协议接线与验收的建议顺序，不取代实际数据硬依赖。"
+          }
+        ],
+        "source": {
+          "path": "docs/design/2026-10-21-drama-production-wave1.md",
+          "line": 15,
+          "anchor": "backend/internal/drama 嵌入已经审阅的 common、roles、tasks、operations、rework 合同，并以来源逐字节一致性测试约束运行副本。Draft 2020-12 验证器只加载本机已登记 schema；角色输出、工具参数和工具结果必须通过对应合同，未知字段、重复 JSON 键、尾随数据、无效 Unicode、任务判别不一致均拒绝。字段合法不代替真实引用、权限或专业判断。"
+        }
+      },
+      {
+        "id": "D-DRTEAM-031",
+        "parentName": "短剧智能体分工建议 R-1021-07",
+        "progress": "库里有",
+        "basis": "R-1021-07第一批源码和专用HTTP已接；普通入口/部署/真实内容质量未验，验收范围回实施记录",
+        "title": "按真实白名单调用并回读工具收据",
+        "intent": "模型只调用当前任务允许的已实现工具，刷新和响应丢失不会多写候选。",
+        "inputs": [
+          "task/generation、operation、callId、inputDigest与严格参数"
+        ],
+        "outputs": [
+          "固定读取/候选提案及同身份原回执"
+        ],
+        "preconditions": [
+          "原作者当前权限、真实Run绑定、具体operation允许"
+        ],
+        "acceptance": [
+          "同键同参回原结果、异参拒绝；候选不自动采用或另派收费任务"
+        ],
+        "boundary": "本批仅文字四工具；source/state/媒体等目录项明确不可用，普通UI未接。",
+        "relations": [
+          {
+            "targetId": "D-DRTEAM-032",
+            "type": "sequence",
+            "reason": "首批协议接线与验收的建议顺序，不取代实际数据硬依赖。"
+          }
+        ],
+        "source": {
+          "path": "docs/design/2026-10-21-drama-production-wave1.md",
+          "line": 35,
+          "anchor": "执行工具前从原 Run 回读真实绑定、当前权限、任务代次和具体白名单，再验证参数与 inputDigest。工具请求、参数摘要和回执沿 task/generation/callId 持久化；同身份同参数回原结果，异参数拒绝。提案工具只保存不可变候选，不能触发正式采用或扩出新的收费子任务。"
+        }
+      },
+      {
+        "id": "D-DRTEAM-032",
+        "parentName": "短剧智能体分工建议 R-1021-07",
+        "progress": "库里有",
+        "basis": "R-1021-07第一批源码和专用HTTP已接；普通入口/部署/真实内容质量未验，验收范围回实施记录",
+        "title": "冻结并分页读取原任务正文",
+        "intent": "岗位针对固定正文和候选作判断，旧原稿回执不能替代新候选的实读。",
+        "inputs": [
+          "真实文稿版本、资源Data、固定digest与完整限额"
+        ],
+        "outputs": [
+          "不可变manifest、正文分页和实际readReceipt/coverage"
+        ],
+        "preconditions": [
+          "准备不派发；准入核新鲜输入/配置，必需上下文不得静默截断"
+        ],
+        "acceptance": [
+          "cursor由原同代回执签发；原稿/候选按来源版本摘要分别核读取覆盖"
+        ],
+        "boundary": "不混live会话/全库记忆；无音视频观察证明，超限或不可回套候选阻塞。",
+        "relations": [
+          {
+            "targetId": "D-DRTEAM-033",
+            "type": "sequence",
+            "reason": "首批协议接线与验收的建议顺序，不取代实际数据硬依赖。"
+          }
+        ],
+        "source": {
+          "path": "docs/design/2026-10-21-drama-production-wave1.md",
+          "line": 27,
+          "anchor": "正文工具读取固定 CreativeBlockRead 视图，逐页返回真实 block、source revision/digest、readReceiptId、覆盖范围和 nextCursor。cursor 必须由同 task/generation 的实际旧读取回执签发且范围一致；仅知道其编码字段不能自造 offset。固定资源被列在 manifest 里不等于已经读取，未读全本任务必需正文不能提交完整结论。"
+        }
+      },
+      {
+        "id": "D-DRTEAM-033",
+        "parentName": "短剧智能体分工建议 R-1021-07",
+        "progress": "库里有",
+        "basis": "R-1021-07第一批源码和专用HTTP已接；普通入口/部署/真实内容质量未验，验收范围回实施记录",
+        "title": "按用途交接并签收真实候选",
+        "intent": "下一岗位接到原任务真实产物和明确用途，签收不转成用户采用。",
+        "inputs": [
+          "双方task/generation、artifact/digest、purpose与当前CAS"
+        ],
+        "outputs": [
+          "offer/validate/accept_for_context/reject事件和原命令收据"
+        ],
+        "preconditions": [
+          "同作者计划与分支，接收任务存在且版本/控制仍兼容"
+        ],
+        "acceptance": [
+          "同命令可回读；旧代候选不冒充新输入，adopted_input在首批拒绝"
+        ],
+        "boundary": "独立角色交接不写人接管状态；专业通过、任务accepted与用户采用分别保留。",
+        "relations": [
+          {
+            "targetId": "D-DRTEAM-034",
+            "type": "sequence",
+            "reason": "首批协议接线与验收的建议顺序，不取代实际数据硬依赖。"
+          }
+        ],
+        "source": {
+          "path": "docs/design/2026-10-21-drama-production-wave1.md",
+          "line": 43,
+          "anchor": "角色交接使用独立 DramaHandoff 事件，执行 offer、validate、accept_for_context、reject，不复用原 production_handoffs 的人接管/归还状态。每次命令核原作者、同计划双方 task/generation、真实 artifact、固定 digest、当前 CAS 和未决控制；重复命令返回原收据，旧 generation 不能冒充新候选。"
+        }
+      },
+      {
+        "id": "D-DRTEAM-034",
+        "parentName": "短剧智能体分工建议 R-1021-07",
+        "progress": "库里有",
+        "basis": "R-1021-07第一批源码和专用HTTP已接；普通入口/部署/真实内容质量未验，验收范围回实施记录",
+        "title": "按原问题计算局部返工并另行准入",
+        "intent": "审阅问题能准确退回目标并保留无关成果，返工准备不偷偷增加收费执行。",
+        "inputs": [
+          "原finding/锚点证据、任务依赖、候选使用关系和输入digest"
+        ],
+        "outputs": [
+          "retain/invalidate任务范围及requiresAdmission返工收据"
+        ],
+        "preconditions": [
+          "原因码已登记，原审阅证据实际覆盖目标并满足当前CAS"
+        ],
+        "acceptance": [
+          "按真实依赖和候选使用传播影响；新代次独立批准，旧Run/费用/问题保留"
+        ],
+        "boundary": "只准备范围不自动重派，unknown保原身份；普通UI/共享部署与真实付费质量未验。",
+        "relations": [],
+        "source": {
+          "path": "docs/design/2026-10-21-drama-production-wave1.md",
+          "line": 49,
+          "anchor": "审校 finding 保存原报告、问题身份、错误码、锚点、证据与复验要求；原 finding 不改写。返工命令只接受已登记错误路由，核审阅来源是否实际覆盖目标，并按原任务依赖和候选使用关系计算 retainTaskIds、invalidateTaskIds。模型自行列出的影响范围不能替代服务端引用图。"
+        }
+      },
     {
       "id": "D-DRTEAM-022",
       "parentName": "短剧智能体分工建议 R-1021-07",

@@ -1,21 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Mail } from "lucide-react";
 import { MarkdownContent } from "./markdown-content";
+import { fallbackCatalog } from "@/lib/orafo/model-catalog";
 import {
   MESSAGE_ACTIONS,
   MESSAGE_KINDS,
   MESSAGES_CHANGED,
+  attentionMessage,
   filterInbox,
   formatMessageWhen,
   fromMessageInputValue,
   messageActionLabel,
+  messageBodyHint,
+  messageEndInput,
   messageError,
+  messageFields,
   messageKindLabel,
   messagePhase,
   notifyMessagesChanged,
   platformMessages,
+  suggestMessageAction,
   toMessageInputValue,
   validateMessageDraft,
   type InboxMessage,
@@ -23,7 +29,6 @@ import {
   type MessageAction,
   type MessageDraft,
   type MessageFilter,
-  type MessageKind,
 } from "@/lib/orafo/messages";
 import "./platform-messages.css";
 
@@ -37,13 +42,17 @@ const filters: { id: MessageFilter; label: string }[] = [
   { id: "notice", label: "公告" },
 ];
 
+function catalogLabel(id: string) {
+  return fallbackCatalog().find(item => item.id === id)?.name || id;
+}
+
 function shownWhen(item: InboxMessage | ManagedMessage) {
   if ("updatedAt" in item && !item.publishedAt) return item.updatedAt;
   return item.publishedAt;
 }
 
 function blankDraft(): MessageDraft {
-  return { kind: "notice", title: "", summary: "", body: "", modelId: "", action: "none", pinned: false, startsAt: "", endsAt: "", publish: false };
+  return { kind: "notice", title: "", summary: "", body: "", modelId: "", replacementModelId: "", subject: "studio", action: "none", pinned: false, startsAt: "", endsAt: "", publish: false };
 }
 
 function draftFrom(item: ManagedMessage): MessageDraft {
@@ -53,6 +62,8 @@ function draftFrom(item: ManagedMessage): MessageDraft {
     summary: item.summary,
     body: item.body,
     modelId: item.modelId,
+    replacementModelId: item.replacementModelId,
+    subject: item.subject,
     action: item.action,
     pinned: item.pinned,
     startsAt: toMessageInputValue(item.startsAt),
@@ -63,6 +74,130 @@ function draftFrom(item: ManagedMessage): MessageDraft {
 
 function timed(draft: MessageDraft): MessageDraft {
   return { ...draft, startsAt: fromMessageInputValue(draft.startsAt), endsAt: fromMessageInputValue(draft.endsAt) };
+}
+
+const MODEL_GROUPS = [
+  ["image", "图片"],
+  ["video", "视频"],
+  ["audio", "声音"],
+] as const;
+
+function MessageComposer({ compose, busy, onChange, onClose, onSave }: {
+  compose: { id?: string; status?: ManagedMessage["status"]; draft: MessageDraft };
+  busy: boolean;
+  onChange: (draft: MessageDraft) => void;
+  onClose: () => void;
+  onSave: (publish: boolean) => void;
+}) {
+  const [preview, setPreview] = useState(false);
+  const [later, setLater] = useState(Boolean(compose.draft.startsAt));
+  const draft = compose.draft;
+  const fields = messageFields(draft.kind, draft.subject);
+  const locked = busy || compose.status === "archived";
+  const catalog = fallbackCatalog();
+  const known = catalog.some(item => item.id === draft.modelId);
+  const setDraft = (patch: Partial<MessageDraft>) => onChange({ ...draft, ...patch });
+  return (
+    <form className="platform-message-form" onSubmit={event => { event.preventDefault(); onSave(true); }}>
+      <button type="button" className="platform-message-back" onClick={onClose}>返回</button>
+      <div className="platform-message-form-head">
+        <h2>{compose.id ? "修改这条" : "写一条消息"}</h2>
+        <button type="button" aria-pressed={preview} onClick={() => setPreview(value => !value)}>{preview ? "返回编辑" : "预览"}</button>
+      </div>
+      {preview ? (
+        <article className="platform-message-preview">
+          <p className="platform-message-kicker"><i data-kind={draft.kind}>{messageKindLabel[draft.kind]}</i><time>{draft.startsAt ? formatMessageWhen(fromMessageInputValue(draft.startsAt)) : "发出后"}</time></p>
+          <h2>{draft.title.trim() || "还没有标题"}</h2>
+          <p className="platform-message-summary">{draft.summary.trim() || "还没有摘要"}</p>
+          <MarkdownContent className="platform-message-body markdown-embedded" text={draft.body.trim() || "还没有正文"} />
+          {fields.model && draft.modelId && <p className="platform-message-model">模型 {draft.modelId}</p>}
+          {fields.ends && draft.endsAt && <p className="platform-message-model">到 {formatMessageWhen(fromMessageInputValue(draft.endsAt))}</p>}
+        </article>
+      ) : (
+        <>
+          <div className="platform-message-kinds" role="group" aria-label="消息类型">
+            {MESSAGE_KINDS.map(kind => (
+              <button type="button" key={kind} aria-pressed={draft.kind === kind} disabled={locked || compose.status === "published"} onClick={() => {
+                const subject = kind === "model_update" || kind === "model_retire" ? "model" : kind === "discount" ? (draft.modelId ? "model" : "membership") : "studio";
+                const action = kind === "campaign" && draft.action === "none" ? "home" : subject === "membership" ? "membership" : suggestMessageAction(kind, draft.action);
+                setDraft({ kind, subject, action });
+              }}>{messageKindLabel[kind]}</button>
+            ))}
+          </div>
+          <label>标题<input aria-label="标题" maxLength={80} value={draft.title} disabled={locked} onChange={event => setDraft({ title: event.target.value })} /></label>
+          <label>摘要<input aria-label="摘要" maxLength={160} value={draft.summary} disabled={locked} onChange={event => setDraft({ summary: event.target.value })} /></label>
+          <label>正文<textarea aria-label="正文" aria-describedby="platform-message-markdown-hint" maxLength={4000} placeholder={messageBodyHint[draft.kind]} value={draft.body} disabled={locked} onChange={event => setDraft({ body: event.target.value })} /><span id="platform-message-markdown-hint" className="platform-message-field-hint">支持 Markdown 标题、列表、表格和链接。{messageBodyHint[draft.kind]}</span></label>
+          {fields.discountSubject && (
+            <div className="platform-message-kinds" role="group" aria-label="折扣针对">
+              <button type="button" aria-pressed={draft.subject === "model"} disabled={locked} onClick={() => setDraft({ subject: "model" })}>针对模型</button>
+              <button type="button" aria-pressed={draft.subject === "membership"} disabled={locked} onClick={() => setDraft({ subject: "membership", modelId: "", action: "membership" })}>针对会员</button>
+            </div>
+          )}
+          {fields.model && (
+            <label>模型
+              <select aria-label="模型" value={known ? draft.modelId : ""} disabled={locked} onChange={event => setDraft({ modelId: event.target.value })}>
+                <option value="">从目录里选</option>
+                {MODEL_GROUPS.map(([modality, label]) => (
+                  <optgroup key={modality} label={label}>
+                    {catalog.filter(item => item.modality === modality).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+                  </optgroup>
+                ))}
+              </select>
+              <input aria-label="模型编号" value={draft.modelId} placeholder="目录里没有就写编号" disabled={locked} onChange={event => setDraft({ modelId: event.target.value, ...(draft.kind === "discount" ? { subject: "model" as const } : {}) })} />
+            </label>
+          )}
+          {fields.replacement && (
+            <label>改用
+              <select aria-label="改用模型" value={catalog.some(item => item.id === draft.replacementModelId) ? draft.replacementModelId : ""} disabled={locked} onChange={event => setDraft({ replacementModelId: event.target.value })}>
+                <option value="">从目录里选</option>
+                {MODEL_GROUPS.map(([modality, label]) => (
+                  <optgroup key={modality} label={label}>
+                    {catalog.filter(item => item.modality === modality && item.id !== draft.modelId).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+                  </optgroup>
+                ))}
+              </select>
+              <input aria-label="改用模型编号" value={draft.replacementModelId} placeholder="接替它的模型编号" disabled={locked} onChange={event => setDraft({ replacementModelId: event.target.value })} />
+            </label>
+          )}
+          {fields.ends && (
+            <div className="platform-message-ends">
+              <label>结束<input aria-label="结束时间" type="datetime-local" value={draft.endsAt} disabled={locked} onChange={event => setDraft({ endsAt: event.target.value })} /></label>
+              <div role="group" aria-label="结束时间快捷">
+                {[3, 7, 31].map(days => <button type="button" key={days} disabled={locked} onClick={() => setDraft({ endsAt: messageEndInput(days) })}>{days === 31 ? "31 天" : `${days} 天`}</button>)}
+              </div>
+            </div>
+          )}
+          <details className="platform-message-more">
+            <summary>发送方式</summary>
+            <label>打开<select aria-label="打开位置" value={draft.action} disabled={locked} onChange={event => setDraft({ action: event.target.value as MessageAction })}>{MESSAGE_ACTIONS.map(action => <option key={action} value={action}>{messageActionLabel[action]}</option>)}</select></label>
+            <label className="platform-message-pin"><input type="checkbox" checked={later} disabled={locked} onChange={event => { setLater(event.target.checked); if (!event.target.checked) setDraft({ startsAt: "" }); }} />稍后发出</label>
+            {later && <label>开始<input aria-label="开始时间" type="datetime-local" value={draft.startsAt} disabled={locked} onChange={event => setDraft({ startsAt: event.target.value })} /></label>}
+            <label className="platform-message-pin"><input type="checkbox" checked={draft.pinned} disabled={locked} onChange={event => setDraft({ pinned: event.target.checked })} />置顶，同时最多三条</label>
+          </details>
+        </>
+      )}
+      {compose.status !== "archived" && (
+        <div className="platform-message-actions">
+          <button type="button" disabled={busy} onClick={() => onSave(false)}>{compose.status === "published" ? "保存" : "存为草稿"}</button>
+          {compose.status !== "published" && <button type="submit" className="is-send" disabled={busy}>发出</button>}
+        </div>
+      )}
+    </form>
+  );
+}
+
+export function MessageAttention({ onOpen }: { onOpen: (id: string) => void }) {
+  const [item, setItem] = useState<InboxMessage | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    const load = () => { platformMessages.inbox().then(data => { if (!cancelled) setItem(attentionMessage(data.items)); }).catch(() => undefined); };
+    load();
+    window.addEventListener(MESSAGES_CHANGED, load);
+    window.addEventListener("focus", load);
+    return () => { cancelled = true; window.removeEventListener(MESSAGES_CHANGED, load); window.removeEventListener("focus", load); };
+  }, []);
+  if (!item) return null;
+  return <button type="button" className="platform-message-attention" onClick={() => onOpen(item.id)}><i data-kind={item.kind}>{messageKindLabel[item.kind]}</i><strong>{item.title}</strong><span>{item.summary}</span></button>;
 }
 
 export function useMessageUnread() {
@@ -86,11 +221,12 @@ export function useMessageUnread() {
   return count;
 }
 
-export default function PlatformMessages({ owner, onOpen }: { owner: boolean; onOpen: (action: MessageAction) => void }) {
+export default function PlatformMessages({ owner, onOpen, assistantTrigger }: { owner: boolean; onOpen: (action: MessageAction) => void; assistantTrigger?: ReactNode }) {
   const [pane, setPane] = useState<"inbox" | "sent">("inbox");
-  const [filter, setFilter] = useState<MessageFilter>("unread");
+  const [filter, setFilter] = useState<MessageFilter>("all");
   const [items, setItems] = useState<InboxMessage[]>([]);
   const [managed, setManaged] = useState<ManagedMessage[]>([]);
+  const [readers, setReaders] = useState(0);
   const [truncated, setTruncated] = useState(false);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -106,6 +242,7 @@ export default function PlatformMessages({ owner, onOpen }: { owner: boolean; on
       if (owner) {
         const sent = await platformMessages.manage();
         setManaged(sent.items);
+        setReaders(sent.readers);
         if (pane === "sent") setTruncated(sent.truncated);
       }
       setState("ready");
@@ -118,19 +255,26 @@ export default function PlatformMessages({ owner, onOpen }: { owner: boolean; on
   useEffect(() => { void load(); }, [load]);
 
   const visible = pane === "inbox" ? filterInbox(items, filter) : managed.filter(item => filter === "all" || (filter === "unread" ? item.status === "published" && item.readCount === 0 && messagePhase(item) === "发出中" : item.kind === filter));
-  const selected = pane === "inbox" ? items.find(item => item.id === selectedId) : managed.find(item => item.id === selectedId);
+  const selected = pane === "inbox" ? items.find(item => item.id === selectedId) ?? managed.find(item => item.id === selectedId) : managed.find(item => item.id === selectedId);
+  const managedSelected = managed.find(item => item.id === selected?.id);
   const open = Boolean(compose || selected);
+  const unreadCount = items.filter(item => !item.read).length;
 
   useEffect(() => {
-    if (pane !== "inbox" || !selected || selected.read) return;
-    let cancelled = false;
-    platformMessages.read([selected.id]).then(() => {
-      if (cancelled) return;
-      setItems(current => current.map(item => item.id === selected.id ? { ...item, read: true } : item));
-      notifyMessagesChanged();
-    }).catch(error => { if (!cancelled) setNotice(messageError(error)); });
-    return () => { cancelled = true; };
-  }, [pane, selected]);
+    if (compose || selectedId || state !== "ready") return;
+    if (window.matchMedia("(max-width: 800px)").matches) return;
+    if (visible[0]) setSelectedId(visible[0].id);
+  }, [compose, selectedId, state, visible]);
+
+  useEffect(() => {
+    const focus = () => {
+      const hash = location.hash.replace(/^#/, "");
+      if (hash.startsWith("messages/")) setSelectedId(hash.slice("messages/".length));
+    };
+    focus();
+    window.addEventListener("hashchange", focus);
+    return () => window.removeEventListener("hashchange", focus);
+  }, []);
 
   async function save(publish: boolean) {
     if (!compose || busy) return;
@@ -146,7 +290,9 @@ export default function PlatformMessages({ owner, onOpen }: { owner: boolean; on
       if (!issued) throw new Error("消息没有发出，可以再试一次");
       setCompose(null);
       setSelectedId(issued.id);
-      setPane(publish || issued.status === "published" ? "inbox" : "sent");
+      const startsLater = issued.startsAt ? Date.parse(issued.startsAt) > Date.now() : false;
+      setPane(issued.status === "published" && !startsLater ? "inbox" : "sent");
+      if (issued.status === "published" && !startsLater) setFilter("all");
       setNotice(issued.status === "published" ? "已发出" : "已存成草稿");
       notifyMessagesChanged();
       await load();
@@ -193,6 +339,20 @@ export default function PlatformMessages({ owner, onOpen }: { owner: boolean; on
     }
   }
 
+  async function acknowledge(id: string) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await platformMessages.read([id]);
+      setItems(current => current.map(item => item.id === id ? { ...item, read: true } : item));
+      notifyMessagesChanged();
+    } catch (error) {
+      setNotice(messageError(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function markPageRead() {
     const ids = items.filter(item => !item.read).map(item => item.id);
     if (!ids.length || busy) return;
@@ -215,7 +375,10 @@ export default function PlatformMessages({ owner, onOpen }: { owner: boolean; on
           <h1>消息</h1>
           <p>模型上新、下架、折扣和活动。</p>
         </div>
-        {owner && <button type="button" className="platform-message-write" onClick={() => { setCompose({ revision: 0, draft: blankDraft() }); setSelectedId(null); setNotice(""); }}>写一条</button>}
+        {(owner || assistantTrigger) && <div className="platform-message-header-actions">
+          {owner && <button type="button" className="platform-message-write" onClick={() => { setCompose({ revision: 0, draft: blankDraft() }); setSelectedId(null); setNotice(""); }}>写一条</button>}
+          {assistantTrigger && <span className="xiaopai-inline-launcher">{assistantTrigger}</span>}
+        </div>}
       </header>
       {owner && (
         <div className="platform-message-switch" role="tablist" aria-label="消息范围">
@@ -224,7 +387,7 @@ export default function PlatformMessages({ owner, onOpen }: { owner: boolean; on
         </div>
       )}
       <div className="platform-message-filters" aria-label="筛选消息">
-        {filters.map(item => <button type="button" key={item.id} aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}</button>)}
+        {filters.map(item => <button type="button" key={item.id} aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}>{item.id === "unread" && unreadCount > 0 ? `未读 ${unreadCount}` : item.label}</button>)}
         {pane === "inbox" && items.some(item => !item.read) && <button type="button" className="platform-message-quiet" disabled={busy} onClick={() => void markPageRead()}>全部标为已读</button>}
       </div>
       {notice && <p className="platform-message-notice" role="status">{notice}</p>}
@@ -235,8 +398,18 @@ export default function PlatformMessages({ owner, onOpen }: { owner: boolean; on
           {state === "ready" && visible.length === 0 && (
             <div className="platform-message-empty">
               <Mail size={22} />
-              <h2>{pane === "sent" ? "还没有写过消息" : "还没有给你的消息"}</h2>
-              <p>{owner ? "上新、下架、折扣和活动从这里写给工作室里的人。" : "上新、下架、折扣和活动会出现在这里。"}</p>
+              {filter === "unread" && (pane === "sent" ? managed.length : items.length) > 0 ? (
+                <>
+                  <h2>未读已经看完</h2>
+                  <p>全部消息还在。</p>
+                  <button type="button" onClick={() => setFilter("all")}>看全部</button>
+                </>
+              ) : (
+                <>
+                  <h2>{pane === "sent" ? "还没有写过消息" : "还没有给你的消息"}</h2>
+                  <p>{owner ? "从上新、下架、折扣或活动写起。" : "上新、下架、折扣和活动会出现在这里。"}</p>
+                </>
+              )}
             </div>
           )}
           {visible.map(item => (
@@ -255,45 +428,28 @@ export default function PlatformMessages({ owner, onOpen }: { owner: boolean; on
         </div>
         <div className="platform-message-reading">
           {compose ? (
-            <form className="platform-message-form" onSubmit={event => { event.preventDefault(); void save(true); }}>
-              <button type="button" className="platform-message-back" onClick={() => setCompose(null)}>返回</button>
-              <h2>{compose.id ? "修改这条" : "写一条消息"}</h2>
-              <label>类型<select aria-label="消息类型" value={compose.draft.kind} disabled={compose.status === "published" || busy} onChange={event => setCompose({ ...compose, draft: { ...compose.draft, kind: event.target.value as MessageKind } })}>{MESSAGE_KINDS.map(kind => <option key={kind} value={kind}>{messageKindLabel[kind]}</option>)}</select></label>
-              <label>标题<input aria-label="标题" maxLength={80} value={compose.draft.title} disabled={busy || compose.status === "archived"} onChange={event => setCompose({ ...compose, draft: { ...compose.draft, title: event.target.value } })} /></label>
-              <label>摘要<input aria-label="摘要" maxLength={160} value={compose.draft.summary} disabled={busy || compose.status === "archived"} onChange={event => setCompose({ ...compose, draft: { ...compose.draft, summary: event.target.value } })} /></label>
-              <label>正文<textarea aria-label="正文" aria-describedby="platform-message-markdown-hint" maxLength={4000} value={compose.draft.body} disabled={busy || compose.status === "archived"} onChange={event => setCompose({ ...compose, draft: { ...compose.draft, body: event.target.value } })} /><span id="platform-message-markdown-hint" className="platform-message-field-hint">支持 Markdown 标题、列表、表格和链接。</span></label>
-              <label>模型编号<input aria-label="模型编号" value={compose.draft.modelId} placeholder="上新和下架要填，例如 image-01" disabled={busy || compose.status === "archived"} onChange={event => setCompose({ ...compose, draft: { ...compose.draft, modelId: event.target.value } })} /></label>
-              <label>打开<select aria-label="打开位置" value={compose.draft.action} disabled={busy || compose.status === "archived"} onChange={event => setCompose({ ...compose, draft: { ...compose.draft, action: event.target.value as MessageAction } })}>{MESSAGE_ACTIONS.map(action => <option key={action} value={action}>{messageActionLabel[action]}</option>)}</select></label>
-              <div className="platform-message-times">
-                <label>开始<input aria-label="开始时间" type="datetime-local" value={compose.draft.startsAt} disabled={busy || compose.status === "archived"} onChange={event => setCompose({ ...compose, draft: { ...compose.draft, startsAt: event.target.value } })} /></label>
-                <label>结束<input aria-label="结束时间" type="datetime-local" value={compose.draft.endsAt} disabled={busy || compose.status === "archived"} onChange={event => setCompose({ ...compose, draft: { ...compose.draft, endsAt: event.target.value } })} /></label>
-              </div>
-              <label className="platform-message-pin"><input type="checkbox" checked={compose.draft.pinned} disabled={busy || compose.status === "archived"} onChange={event => setCompose({ ...compose, draft: { ...compose.draft, pinned: event.target.checked } })} />置顶，同时最多三条</label>
-              {compose.status !== "archived" && (
-                <div className="platform-message-actions">
-                  <button type="button" disabled={busy} onClick={() => void save(false)}>{compose.status === "published" ? "保存" : "存为草稿"}</button>
-                  {compose.status !== "published" && <button type="submit" className="is-send" disabled={busy}>发出</button>}
-                </div>
-              )}
-            </form>
+            <MessageComposer compose={compose} busy={busy} onClose={() => setCompose(null)} onChange={draft => setCompose({ ...compose, draft })} onSave={publish => void save(publish)} />
           ) : selected ? (
             <article>
               <button type="button" className="platform-message-back" onClick={() => setSelectedId(null)}>返回</button>
               <p className="platform-message-kicker"><i data-kind={selected.kind}>{messageKindLabel[selected.kind]}</i>{selected.pinned && <span>置顶</span>}<time>{formatMessageWhen(shownWhen(selected))}</time></p>
               <h2>{selected.title}</h2>
               <p className="platform-message-summary">{selected.summary}</p>
-              <MarkdownContent className="platform-message-body" text={selected.body} />
-              {selected.modelId && <p className="platform-message-model">模型 {selected.modelId}</p>}
+              <MarkdownContent className="platform-message-body markdown-embedded" text={selected.body} />
+              {selected.subject === "model" && selected.modelId && <p className="platform-message-model">关于 {catalogLabel(selected.modelId)}{selected.replacementModelId ? `，改用 ${catalogLabel(selected.replacementModelId)}` : ""}。这条消息不改菜单，也不改价目。</p>}
+              {selected.subject === "membership" && <p className="platform-message-model">关于会员与积分。实际扣分仍按价目。</p>}
               {selected.endsAt && <p className="platform-message-model">到 {formatMessageWhen(selected.endsAt)}</p>}
+              {managedSelected?.supersededBy && <p className="platform-message-model">已被后来的消息接上，收件箱里不再出现。</p>}
+              {!selected.read && pane === "inbox" && <button type="button" className="platform-message-open" disabled={busy} onClick={() => void acknowledge(selected.id)}>知道了</button>}
               {selected.action !== "none" && <button type="button" className="platform-message-open" onClick={() => onOpen(selected.action)}>{messageActionLabel[selected.action]}</button>}
-              {owner && pane === "sent" && "status" in selected && selected.status !== "archived" && (
+              {owner && managedSelected && managedSelected.status !== "archived" && (
                 <div className="platform-message-actions">
-                  <button type="button" disabled={busy} onClick={() => setCompose({ id: selected.id, revision: selected.revision, status: (selected as ManagedMessage).status, draft: draftFrom(selected as ManagedMessage) })}>修改</button>
-                  <button type="button" disabled={busy} onClick={() => void archive(selected as ManagedMessage)}>归档</button>
-                  {(selected as ManagedMessage).status === "draft" && <button type="button" className="is-send" disabled={busy} onClick={() => void issue(selected as ManagedMessage)}>发出</button>}
+                  <button type="button" disabled={busy} onClick={() => setCompose({ id: managedSelected.id, revision: managedSelected.revision, status: managedSelected.status, draft: draftFrom(managedSelected) })}>修改</button>
+                  <button type="button" disabled={busy} onClick={() => void archive(managedSelected)}>归档</button>
+                  {managedSelected.status === "draft" && <button type="button" className="is-send" disabled={busy} onClick={() => void issue(managedSelected)}>发出</button>}
                 </div>
               )}
-              {owner && pane === "sent" && "readCount" in selected && <p className="platform-message-model">{(selected as ManagedMessage).readCount} 人已读</p>}
+              {owner && managedSelected && <p className="platform-message-model">{managedSelected.readCount} / {readers} 人已读{managedSelected.status !== "published" || managedSelected.supersededBy ? ` · ${managedSelected.supersededBy ? "已接上" : messagePhase(managedSelected)}` : ""}</p>}
             </article>
           ) : (
             <div className="platform-message-empty is-reading"><p>选一条消息，在这里读完。</p></div>

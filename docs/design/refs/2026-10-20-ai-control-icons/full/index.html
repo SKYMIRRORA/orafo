@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>开源控件图标全套</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; background: #141516; color: #f3f1ea; font: 16px/1.5 "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", sans-serif; letter-spacing: 0; }
+    header, main, footer { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
+    header { padding: 28px 0 12px; }
+    h1 { margin: 0 0 8px; font-size: 28px; font-weight: 650; }
+    p, .meta, footer { color: #b7b3a8; }
+    a { color: #aaf5d9; }
+    code { font-family: "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0; }
+    button, input { font: inherit; color: inherit; letter-spacing: 0; }
+    button { height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: #303030; cursor: pointer; }
+    button[aria-pressed="true"] { background: #aaf5d9; color: #14211c; }
+    button:disabled { opacity: .4; cursor: default; }
+    input { height: 40px; min-width: min(320px, 100%); padding: 0 12px; border: 1px solid #2c2e30; border-radius: 10px; background: #1c1e20; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px; }
+    figure { margin: 0; padding: 12px 8px 10px; border: 1px solid #2c2e30; border-radius: 14px; background: #1c1e20; text-align: center; }
+    .swatch { height: 56px; display: grid; place-items: center; }
+    .swatch img { width: 28px; height: 28px; filter: invert(.93); }
+    figcaption { margin-top: 6px; color: #8d8a82; font-size: 12px; word-break: break-all; }
+    .pager { display: flex; gap: 8px; align-items: center; margin: 14px 0 28px; }
+    .pager span { color: #b7b3a8; font-size: 13px; }
+    footer { padding-bottom: 40px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>开源控件图标全套</h1>
+    <p>Solar 9132、Phosphor 9198、MingCute 3364、Hugeicons 免费线框 6117。搜索名称里的词，例如 <code>magic</code>、<code>video</code>、<code>bold</code>。五个入口的尺寸对照仍在 <a href="../index.html">上一页</a>。这些图没有接到画布。</p>
+    <p class="meta" id="license"></p>
+    <div class="bar" id="sets"></div>
+    <div class="bar">
+      <input id="query" type="search" placeholder="搜索图标名" autocomplete="off">
+    </div>
+  </header>
+  <main>
+    <div class="grid" id="grid"></div>
+    <div class="pager">
+      <button id="prev" type="button">上一页</button>
+      <button id="next" type="button">下一页</button>
+      <span id="status"></span>
+    </div>
+  </main>
+  <footer>
+    <p>Solar 由 480 Design 绘制，许可是 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，用到界面要署名。Phosphor 是 MIT。MingCute 是 Apache-2.0。Hugeicons 这一目录只有免费线框，MIT，没有 Pro 的其余样式。Lucide 没有收进来。</p>
+  </footer>
+  <script src="./catalog.js"></script>
+  <script>
+    const notes = {
+      solar: 'Solar · CC BY 4.0 · 480 Design',
+      phosphor: 'Phosphor · MIT',
+      mingcute: 'MingCute · Apache-2.0',
+      hugeicons: 'Hugeicons 免费线框 · MIT',
+    }
+    const labels = {
+      solar: 'Solar',
+      phosphor: 'Phosphor',
+      mingcute: 'MingCute',
+      hugeicons: 'Hugeicons',
+    }
+    const pageSize = 180
+    const state = { set: 'solar', query: '', page: 0 }
+    const grid = document.querySelector('#grid')
+    const status = document.querySelector('#status')
+
+    function namesOf() {
+      const query = state.query.trim().toLowerCase()
+      const names = window.ICON_CATALOG[state.set].names
+      return query ? names.filter(name => name.includes(query)) : names
+    }
+
+    function render() {
+      const names = namesOf()
+      const pages = Math.max(1, Math.ceil(names.length / pageSize))
+      state.page = Math.min(state.page, pages - 1)
+      const start = state.page * pageSize
+      const slice = names.slice(start, start + pageSize)
+      document.querySelector('#license').textContent = notes[state.set] + ' · ' + window.ICON_CATALOG[state.set].count + ' 个'
+      status.textContent = names.length ? (start + 1) + '–' + (start + slice.length) + ' / ' + names.length : '没有匹配'
+      document.querySelector('#prev').disabled = state.page === 0
+      document.querySelector('#next').disabled = state.page >= pages - 1
+      const fragment = document.createDocumentFragment()
+      for (const name of slice) {
+        const figure = document.createElement('figure')
+        const swatch = document.createElement('div')
+        swatch.className = 'swatch'
+        const image = document.createElement('img')
+        image.alt = ''
+        image.src = './' + state.set + '/' + name + '.svg'
+        swatch.append(image)
+        const caption = document.createElement('figcaption')
+        caption.textContent = name
+        figure.append(swatch, caption)
+        fragment.append(figure)
+      }
+      grid.replaceChildren(fragment)
+    }
+
+    function selectSet(id) {
+      state.set = id
+      state.page = 0
+      for (const button of document.querySelectorAll('#sets button')) {
+        button.setAttribute('aria-pressed', button.dataset.set === id ? 'true' : 'false')
+      }
+      render()
+    }
+
+    const sets = document.querySelector('#sets')
+    for (const id of ['solar', 'phosphor', 'mingcute', 'hugeicons']) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.dataset.set = id
+      button.textContent = labels[id] + ' ' + window.ICON_CATALOG[id].count
+      button.addEventListener('click', () => selectSet(id))
+      sets.append(button)
+    }
+    document.querySelector('#prev').addEventListener('click', () => { state.page -= 1; render() })
+    document.querySelector('#next').addEventListener('click', () => { state.page += 1; render() })
+    document.querySelector('#query').addEventListener('input', event => {
+      state.query = event.target.value
+      state.page = 0
+      render()
+    })
+    selectSet('solar')
+  </script>
+</body>
+</html>

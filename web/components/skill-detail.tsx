@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowUpRight, ChevronDown, Heart, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { skillFilters, type Skill } from '@/lib/studio';
@@ -14,6 +14,7 @@ type SkillDetailProps = {
  skill: Skill;
  related: Skill[];
  starred: boolean;
+ assistantTrigger?: ReactNode;
  onBack: () => void;
  onStar: () => void;
  onOpen: (skill: Skill) => void;
@@ -98,6 +99,7 @@ export default function SkillDetail(props: SkillDetailProps) {
    <div className="skill-head-actions"><div className="skill-detail-utilities">
     <button type="button" className="skill-utility" aria-label="分享技能" title="分享技能" onClick={share}><Share2 size={16} /></button>
     <button type="button" className="skill-utility" aria-pressed={props.starred} aria-label={props.starred ? '取消收藏技能' : '收藏技能'} title={props.starred ? '取消收藏技能' : '收藏技能'} onClick={props.onStar}><Heart size={16} fill={props.starred ? 'currentColor' : 'none'} /></button>
+    {props.assistantTrigger && <span className="xiaopai-inline-launcher">{props.assistantTrigger}</span>}
    </div><DialogTrigger asChild><button type="button" className="primary-button skill-use skill-open-use">使用此 Skill</button></DialogTrigger></div>
   </header>
   <section className="skill-showcase" aria-labelledby="skill-example-title">

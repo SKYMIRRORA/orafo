@@ -27,6 +27,7 @@ type Proposal = NonNullable<XiaopaiReply['proposal']>;
 export type XiaopaiReceipt = { message: string; target?: HTMLElement | null; runIds?: string[] };
 export type XiaopaiHost = {
  page: XiaopaiContext['page']; namespace: string; projects: { id: string; title: string }[];
+ presentation?: 'floating' | 'inline';
  homeDraft: string; capabilities?: Capability[];
  navigate: (view: 'home' | 'projects' | 'skills' | 'settings') => void;
  openProject: (id: string) => void;
@@ -69,7 +70,8 @@ export function XiaopaiPersonalSettings({ onOpenTask }: { onOpenTask?: () => voi
 export function useXiaopaiHost(value: XiaopaiHost) {
  const bridge = useBridge(); const ref = useRef(value); ref.current = value;
  useEffect(() => bridge.registerHost(ref), [bridge.registerHost]);
- useEffect(bridge.refresh, [bridge.refresh, value.page, value.namespace, value.projects, value.homeDraft, value.capabilities]);
+ useEffect(bridge.refresh, [bridge.refresh, value.page, value.presentation, value.namespace, value.projects, value.homeDraft, value.capabilities]);
+ return bridge;
 }
 export function useXiaopaiWorkspace(value: XiaopaiWorkspace) {
  const bridge = useBridge(); const ref = useRef(value); ref.current = value;
@@ -420,7 +422,7 @@ export function XiaopaiProvider({ children }: { children: ReactNode }) {
  const rightInset=context.posterEditor ? (viewport.width>800 ? 300 : 0) : w?.rightInset??0;
  const surface = <div className={`xiaopai-surface${compact?' is-compact':''}`} style={{ bottom: `${bottom}px`, right: `calc(max(20px, env(safe-area-inset-right)) + ${rightInset}px)`, '--xiaopai-bottom':`${bottom}px` } as CSSProperties}>
   {expanded && !peek && panel}
-  {trigger}
+  {host?.current.presentation !== 'inline' && trigger}
  </div>;
  return <Context.Provider value={{ registerHost, registerWorkspace, registerPosterEditor, refresh, expanded, setExpanded, panel, surface, trigger, namespace, openPersonal, projectId: context.project?.id }}>{children}{host && host.current.page !== 'editor' && !w?.scriptOpen && !w?.editorOpen && surface}<Dialog open={personalOpen} onOpenChange={setPersonalOpen}><DialogContent className={personalSettings || memoryReview ? 'personal-agent-dialog' : 'personal-agent-dialog personal-agent-runtime-dialog'} overlayClassName="personal-agent-overlay" showCloseButton={personalSettings || !!memoryReview}><DialogHeader className={personalSettings || memoryReview ? '' : 'sr-only'}><DialogTitle>{memoryReview ? '审阅个人记忆' : '个人智能体'}</DialogTitle><DialogDescription>{memoryReview ? '确认内容和范围后保存。' : '对话、执行进度与真实结果。'}</DialogDescription></DialogHeader>{memoryReview ? <PersonalMemoryIntent key={`${namespace}:${memoryReview.text}`} namespace={namespace} projectId={memoryReview.projectId} text={memoryReview.text} onCancel={() => setMemoryReview(null)} onHandled={message => { if (personalDraft.trim() === memoryReview.text) setPersonalDraft(''); setMemoryReview(null); toast.success(message); }} /> : personalSettings ? <PersonalAgentSettings key={namespace} namespace={namespace} projectId={context.project?.id} onOpenWorkspace={() => setPersonalSettings(false)} /> : workspaceView(false)}</DialogContent></Dialog>{highlight && createPortal(<div className="xiaopai-highlight" aria-hidden="true" style={{ left: highlight.x, top: highlight.y, width: highlight.w, height: highlight.h }}><i /></div>,highlight.host)}</Context.Provider>;
 }

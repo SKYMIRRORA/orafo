@@ -2,6 +2,8 @@
 
 2026-10-20，R-1020-34。这一页是下载来对照的参考，自绘原件仍在图标目录。打开 index.html 可以并排查看。
 
+2026-10-21 补了整套：打开 [full/index.html](full/index.html) 检索。Solar 9132、Phosphor 9198、MingCute 3364、Hugeicons 免费线框 6117。Hugeicons Pro 没有下载。
+
 没有接到画布，也没有替换现有图标。Solar 若用到界面，要署名 480 Design，并链到 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
 
 | 套 | 样子 | 许可 | 来源 |

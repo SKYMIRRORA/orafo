@@ -418,6 +418,34 @@ describe("requestScriptReply", () => {
     await rejected;
   });
 
+  it("scores the current script without calling the model", async () => {
+    const result = await requestScriptReply(input({
+      instruction: "给这份剧本打分，摸清受众爽点，给改进建议",
+      project: {
+        ...project,
+        script: {
+          ...project.script,
+          prompt: "# 远嫁\n\n## 故事大纲\n林婉怡远嫁八年。婆婆说给娘家一百块。她把一百块推回桌上，否则就继续当王家的人。\n\n## 人物小传\n林婉怡三十二岁，要在弟弟婚礼前回到父亲身边，婆婆用一百块给她的娘家定价。\n",
+        },
+      },
+    }));
+    expect(result.document).toBeNull();
+    expect(result.reply).toContain("被婚约或亲缘定过价");
+    expect(result.reply).toContain("可拍检查");
+    expect(postCalls()).toHaveLength(0);
+  });
+
+  it("does not ask the model to film a script that has no outline or characters", async () => {
+    const result = await requestScriptReply(input({
+      mode: "general",
+      instruction: "根据当前剧本做画面",
+      project: { ...project, script: { ...project.script, prompt: "# 只有标题" } },
+    }));
+    expect(result.document).toBeNull();
+    expect(result.issues[0]).toContain("故事大纲和人物小传");
+    expect(postCalls()).toHaveLength(0);
+  });
+
   it("does not leak provider messages or retry an unknown outcome", async () => {
     request.mockRejectedValueOnce(new OrafoApiError(400, { code: "PROVIDER_OUTCOME_UNKNOWN", message: "http://private-provider.example/key=secret" }));
     await expect(requestScriptReply(input())).rejects.toThrow("模型没有明确回应，结果未知。为避免重复计费没有自动重试，请在文字创作记录中查询原任务。");

@@ -122,6 +122,9 @@ func (s *Service) accessibleRun(r *http.Request) (Run, error) {
 	if e != nil {
 		return run, e
 	}
+	if e = s.dramaRunAccess(r, run); e != nil {
+		return Run{}, e
+	}
 	if run.CouncilReportID != "" {
 		return Run{}, pgx.ErrNoRows
 	}
@@ -185,6 +188,7 @@ func (s *Service) Handler() http.Handler {
 	s.referenceRoutes(router)
 	s.speechRoutes(router)
 	s.productionRoutes(router)
+	s.dramaAgentRoutes(router)
 	s.creativeDecisionRoutes(router)
 	s.skillInvocationRoutes(router)
 	s.authoringRoutes(router)
@@ -255,6 +259,9 @@ func (s *Service) Handler() http.Handler {
 			return
 		}
 		visible := func(run Run) bool {
+			if s.dramaRunAccess(r, run) != nil {
+				return false
+			}
 			if run.CouncilReportID != "" {
 				return false
 			}

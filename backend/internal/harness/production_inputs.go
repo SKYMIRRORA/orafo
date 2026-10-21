@@ -80,6 +80,9 @@ func (r *Repository) acceptProductionInputTx(ctx context.Context, tx pgx.Tx, in 
 	if e != nil {
 		return p, e
 	}
+	if p.DomainProfile != nil && p.DomainProfile.Kind == "drama-agents-v1" && !invocation {
+		return p, invocationError("DRAMA_INPUT_REQUIRED", "请从原专业制作入口提交固定输入")
+	}
 	if p.DomainProfile != nil && p.DomainProfile.Kind == "interview-program-v1" {
 		return p, invocationError("INTERVIEW_METHOD_INPUT_REQUIRED", "请使用原访谈作者操作入口")
 	}
@@ -138,6 +141,11 @@ func (r *Repository) acceptProductionInputTx(ctx context.Context, tx pgx.Tx, in 
 		t, err := scanProductionTask(tx.QueryRow(ctx, `SELECT `+taskColumns+` FROM production_tasks WHERE id=$1 AND plan_id=$2 FOR UPDATE`, id, p.ID))
 		if err != nil {
 			return p, err
+		}
+		if p.DomainProfile != nil && p.DomainProfile.Kind == "drama-agents-v1" && (in.Kind == "accept" || in.Kind == "resume") {
+			if e = r.checkDramaInputSourceTx(ctx, tx, t); e != nil {
+				return p, e
+			}
 		}
 		if t.Revision != in.ExpectedTaskRevisions[id] {
 			return p, &RuntimeError{"TASK_REVISION_CONFLICT", "子任务已有新状态，请重新核对"}
@@ -281,6 +289,11 @@ func (r *Repository) applyProductionInput(ctx context.Context, tx pgx.Tx, p *Pro
 		t, e := scanProductionTask(tx.QueryRow(ctx, `SELECT `+taskColumns+` FROM production_tasks WHERE id=$1 AND plan_id=$2 FOR UPDATE`, id, p.ID))
 		if e != nil {
 			return e
+		}
+		if p.DomainProfile != nil && p.DomainProfile.Kind == "drama-agents-v1" && (in.Kind == "accept" || in.Kind == "resume") {
+			if e = r.checkDramaInputSourceTx(ctx, tx, t); e != nil {
+				return e
+			}
 		}
 		state, reason, control := t.State, "", ""
 		switch in.Kind {

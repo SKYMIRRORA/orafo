@@ -13,35 +13,75 @@ func TestPlatformMessageValidation(t *testing.T) {
 	now := time.Date(2026, 10, 20, 6, 0, 0, 0, time.UTC)
 	end := now.Add(48 * time.Hour).Format(time.RFC3339Nano)
 	notice := func() (preparedMessage, error) {
-		return preparePlatformMessage("notice", "维护完成", "今晚可以继续出图", "没有改价。", "", "", "", "", false, true, now)
+		return preparePlatformMessage("notice", "维护完成", "今晚可以继续出图", "没有改价。", "", "", "", "", "", "", false, true, now)
 	}
 	if prepared, e := notice(); e != nil || prepared.StartsAt == nil || !prepared.StartsAt.Equal(now) {
 		t.Fatal(prepared, e)
 	}
-	if _, e := preparePlatformMessage("discount", "九折", "本周", "会员价。", "", "membership", "", "", false, true, now); errorCode(e) != "invalid_argument" {
+	if _, e := preparePlatformMessage("discount", "九折", "本周", "会员价。", "", "", "", "membership", "", "", false, true, now); errorCode(e) != "invalid_argument" {
 		t.Fatal(e)
 	}
-	if _, e := preparePlatformMessage("model_retire", "下架", "停止接入", "请改用别的。", "", "", "", "", false, true, now); errorCode(e) != "invalid_argument" {
+	if _, e := preparePlatformMessage("model_retire", "下架", "停止接入", "请改用别的。", "", "", "", "", "", "", false, true, now); errorCode(e) != "invalid_argument" {
 		t.Fatal(e)
 	}
-	if _, e := preparePlatformMessage("model_update", "上新", "可以选", "已接入。", "image 01", "", "", "", false, true, now); errorCode(e) != "invalid_argument" {
+	if _, e := preparePlatformMessage("model_update", "上新", "可以选", "已接入。", "image 01", "", "", "", "", "", false, true, now); errorCode(e) != "invalid_argument" {
 		t.Fatal(e)
 	}
-	if _, e := preparePlatformMessage("discount", "九折", "本周", "会员价。", "", "https://evil.example", "", end, false, true, now); errorCode(e) != "invalid_argument" {
+	if _, e := preparePlatformMessage("discount", "九折", "本周", "会员价。", "", "", "", "https://evil.example", "", end, false, true, now); errorCode(e) != "invalid_argument" {
 		t.Fatal(e)
 	}
-	if _, e := preparePlatformMessage("notice", "标题", "摘要", "正文", "", "", now.Add(91*24*time.Hour).Format(time.RFC3339), "", false, true, now); errorCode(e) != "invalid_argument" {
+	if _, e := preparePlatformMessage("notice", "标题", "摘要", "正文", "", "", "", "", now.Add(91*24*time.Hour).Format(time.RFC3339), "", false, true, now); errorCode(e) != "invalid_argument" {
 		t.Fatal(e)
 	}
-	if _, e := preparePlatformMessage("discount", "九折", "本周", "会员价。", "", "membership", now.Format(time.RFC3339), now.Add(-time.Hour).Format(time.RFC3339), false, true, now); errorCode(e) != "invalid_argument" {
+	if _, e := preparePlatformMessage("discount", "九折", "本周", "会员价。", "", "", "", "membership", now.Format(time.RFC3339), now.Add(-time.Hour).Format(time.RFC3339), false, true, now); errorCode(e) != "invalid_argument" {
 		t.Fatal(e)
 	}
 	long := strings.Repeat("字", 4001)
-	if _, e := preparePlatformMessage("notice", "标题", "摘要", long, "", "", "", "", false, false, now); errorCode(e) != "invalid_argument" {
+	if _, e := preparePlatformMessage("notice", "标题", "摘要", long, "", "", "", "", "", "", false, false, now); errorCode(e) != "invalid_argument" {
 		t.Fatal(e)
 	}
-	if _, e := preparePlatformMessage("campaign", "活动", "三天", "去会员页看。", "", "membership", "", end, true, true, now); e != nil {
+	if _, e := preparePlatformMessage("campaign", "活动", "三天", "去会员页看。", "", "", "", "membership", "", end, true, true, now); e != nil {
 		t.Fatal(e)
+	}
+	if _, e := preparePlatformMessage("campaign", "活动", "三天", "没有去处。", "", "", "", "none", "", end, false, true, now); errorCode(e) != "invalid_argument" {
+		t.Fatal(e)
+	}
+	if _, e := preparePlatformMessage("model_retire", "下架", "停止", "改用另一个。", "image-01", "image-01", "model", "none", "", "", false, true, now); errorCode(e) != "invalid_argument" {
+		t.Fatal(e)
+	}
+	if prepared, e := preparePlatformMessage("model_retire", "下架", "停止", "改用另一个。", "image-01", "qwen-image-3.0", "model", "none", "", "", false, true, now); e != nil || prepared.ReplacementID != "qwen-image-3.0" {
+		t.Fatal(prepared, e)
+	}
+}
+
+func TestPlatformMessageSupersede(t *testing.T) {
+	s, owner, _ := fixture(t)
+	ctx := context.Background()
+	now := time.Now().UTC()
+	first, e := s.CreatePlatformMessage(ctx, owner, PlatformMessageInput{Kind: "model_update", Title: "image-01 上新", Summary: "可以选了", Body: "从模型菜单进入。", ModelID: "image-01", Publish: true}, now)
+	if e != nil {
+		t.Fatal(e)
+	}
+	second, e := s.CreatePlatformMessage(ctx, owner, PlatformMessageInput{Kind: "model_retire", Title: "image-01 下架", Summary: "不再发出", Body: "改用千问。", ModelID: "image-01", ReplacementModelID: "qwen-image-3.0", Publish: true}, now)
+	if e != nil {
+		t.Fatal(e)
+	}
+	inbox, e := s.PlatformInbox(ctx, owner)
+	if e != nil || inbox.Unread != 1 || len(inbox.Items) != 1 || inbox.Items[0].ID != second.ID || inbox.Items[0].ReplacementModelID != "qwen-image-3.0" {
+		t.Fatal(inbox, e)
+	}
+	managed, e := s.PlatformManaged(ctx, owner)
+	if e != nil || managed.Readers < 1 {
+		t.Fatal(managed, e)
+	}
+	var replaced string
+	for _, item := range managed.Items {
+		if item.ID == first.ID {
+			replaced = item.SupersededBy
+		}
+	}
+	if replaced != second.ID {
+		t.Fatal(replaced, second.ID)
 	}
 }
 

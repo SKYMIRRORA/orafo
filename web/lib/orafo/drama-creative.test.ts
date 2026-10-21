@@ -41,6 +41,12 @@ describe("drama creative brief", () => {
 
   it("keeps evergreen exercises separate and supports an original story without a meme", () => {
     expect(buildDramaCreativeBrief({ idea: "兄妹争一个旧饭盒", memes: [evergreenDramaMechanisms[2]] }, now)).toContain("原创常青创作练习，无实时热度声明");
+    const trouble = evergreenDramaMechanisms.find(item => item.id === "evergreen-already-in-trouble");
+    expect(trouble?.status).toBe("evergreen");
+    const troubleBrief = buildDramaCreativeBrief({ idea: "门外已经在撞门", memes: [trouble!] }, now);
+    expect(troubleBrief).toContain("无实时热度声明");
+    expect(troubleBrief).toContain("开局已在麻烦里");
+    expect(troubleBrief).not.toContain("爆款概率");
     expect(buildDramaCreativeBrief({ idea: "兄妹争一个旧饭盒", memes: [] }, now)).toContain('"inspirationSnapshot": []');
   });
 

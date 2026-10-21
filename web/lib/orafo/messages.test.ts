@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterInbox, formatMessageWhen, messagePhase, readInboxMessage, readManagedMessage, validateMessageDraft, type InboxMessage, type MessageDraft } from "./messages";
+import { attentionMessage, filterInbox, formatMessageWhen, messageEndInput, messageFields, messagePhase, readInboxMessage, readManagedMessage, suggestMessageAction, validateMessageDraft, type InboxMessage, type MessageDraft } from "./messages";
 
 const item: InboxMessage = {
   id: "11111111-1111-4111-8111-111111111111",
@@ -8,6 +8,8 @@ const item: InboxMessage = {
   summary: "会员加购按九折",
   body: "到周日结束。",
   modelId: "",
+  replacementModelId: "",
+  subject: "membership",
   action: "membership",
   pinned: true,
   publishedAt: "2026-10-20T02:00:00.000Z",
@@ -16,7 +18,7 @@ const item: InboxMessage = {
 };
 
 function draft(patch: Partial<MessageDraft> = {}): MessageDraft {
-  return { kind: "notice", title: "标题", summary: "摘要", body: "正文", modelId: "", action: "none", pinned: false, startsAt: "", endsAt: "", publish: true, ...patch };
+  return { kind: "notice", title: "标题", summary: "摘要", body: "正文", modelId: "", replacementModelId: "", subject: "studio", action: "none", pinned: false, startsAt: "", endsAt: "", publish: true, ...patch };
 }
 
 describe("platform messages", () => {
@@ -40,6 +42,14 @@ describe("platform messages", () => {
     expect(validateMessageDraft(draft({ kind: "discount", publish: true }))).toMatch("结束时间");
     expect(validateMessageDraft(draft({ kind: "model_retire", publish: true }))).toMatch("模型编号");
     expect(validateMessageDraft(draft({ kind: "model_update", modelId: "image-01" }))).toBe("");
+    expect(messageFields("model_retire").replacement).toBe(true);
+    expect(messageFields("discount", "model").model).toBe(true);
+    expect(messageFields("notice").model).toBe(false);
+    expect(attentionMessage([{ ...item, pinned: false }, { ...item, id: "22222222-2222-4222-8222-222222222222", kind: "model_retire", read: false, pinned: false }])?.kind).toBe("model_retire");
+    expect(suggestMessageAction("discount", "none")).toBe("membership");
+    expect(suggestMessageAction("notice", "home")).toBe("home");
+    const start = new Date("2026-10-21T12:00:00");
+    expect(new Date(messageEndInput(7, start)).getTime() - start.getTime()).toBe(7 * 24 * 60 * 60 * 1000);
     expect(formatMessageWhen("2026-10-20T08:05:00.000Z", new Date("2026-10-20T09:00:00"))).toMatch(/^今天 /);
   });
 });

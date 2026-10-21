@@ -49,6 +49,9 @@ func (s *Service) productionRoutes(r chi.Router) {
 				writeError(w, err)
 				return
 			}
+			if p.DomainProfile != nil && p.DomainProfile.Kind == "drama-agents-v1" && p.Scope.ActorID != actor {
+				continue
+			}
 			plans = append(plans, p)
 		}
 		if e = rows.Err(); e != nil {
@@ -98,6 +101,10 @@ func (s *Service) productionRoutes(r chi.Router) {
 		}
 		if e != nil {
 			writeError(w, e)
+			return p, "", false
+		}
+		if p.DomainProfile != nil && p.DomainProfile.Kind == "drama-agents-v1" && p.Scope.ActorID != actor {
+			writeError(w, pgx.ErrNoRows)
 			return p, "", false
 		}
 		if e = productionAuthority(r.Context(), s.Repo.Pool, p.Scope, actor, false); e != nil {

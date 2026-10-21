@@ -5,6 +5,7 @@ import { MarkdownViewer } from '../components/markdown-viewer';
 import { compileSkillDocument } from '../lib/orafo/skill-content';
 import { skills } from '../lib/studio';
 import '../app/globals.css';
+import './markdown-review.css';
 
 const sample = [
  '# 从文字，走向画面',
@@ -72,16 +73,25 @@ const sample = [
 
 function Review() {
  const [source, setSource] = useState('sample');
+ const [verification, setVerification] = useState('');
  const skill = skills.find(item => item.id === 'hit-writer')!;
  const text = source === 'sample' ? sample : compileSkillDocument(skill);
- return <main style={{ maxWidth: 1184, margin: '0 auto', padding: '32px clamp(16px, 4vw, 48px) 64px' }}>
-  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', marginBottom: 36 }}>
-   <div><h1 style={{ fontSize: 24, fontWeight: 500, margin: '0 0 8px', lineHeight: 1.45 }}>文档阅读</h1><p style={{ color: '#aaa', fontSize: 13, margin: 0 }}>组件预览，可检查排版与交互。</p></div>
-   <label style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 13, color: '#aaa' }}>查看内容<select aria-label="查看内容" value={source} onChange={event => setSource(event.target.value)} style={{ background: '#292929', color: '#ddd', border: '1px solid #444', borderRadius: 7, minHeight: 44, padding: '0 12px', font: 'inherit' }}><option value="sample">Markdown 排版样张</option><option value="skill">真实 Skill 完整指令</option></select></label>
-  </div>
+ return <main className="markdown-review">
+  <header className="markdown-review-header">
+   <div className="markdown-review-location"><span>创作资料</span><span aria-hidden="true">/</span><span>文档阅读</span></div>
+   <label className="markdown-review-select"><span>查看内容</span><select aria-label="查看内容" value={source} onChange={event => { setSource(event.target.value); setVerification(''); }}><option value="sample">创作说明示例</option><option value="skill">Skill 完整指令</option></select></label>
+  </header>
   <MarkdownViewer key={source} text={text} title={source === 'sample' ? '创作说明' : skill.name} />
-  <footer style={{ marginTop: 48, paddingTop: 20, borderTop: '1px solid #333', fontSize: 12, lineHeight: 1.8, color: '#999' }}>此页为离线组件预览，不会创建项目或调用模型。</footer>
+  <details style={{ marginTop: 36, color: '#aaa', fontSize: 12, lineHeight: 1.8 }}><summary>复制核对，仅用于组件验收</summary><p>先复制全文或代码，再读取本页剪贴板比对。这里只显示核对结果。</p><button type="button" style={{ minHeight: 44, padding: '0 12px', border: '1px solid #444', borderRadius: 6 }} onClick={async () => {
+   try {
+    const value = await navigator.clipboard.readText();
+    const code = document.querySelector('.markdown-content pre code')?.textContent;
+    setVerification(value === text ? `全文逐字一致，${text.length} 字符` : code && value === code ? `代码逐字一致，${code.length} 字符` : '未能与当前全文或代码匹配');
+   } catch { setVerification('浏览器不支持或未允许读取剪贴板'); }
+  }}>核对刚复制的内容</button><output aria-label="复制核对结果" style={{ display: 'block', marginTop: 8 }}>{verification}</output></details>
+  <footer className="markdown-review-footer">此页为离线组件预览，不会创建项目或调用模型。</footer>
  </main>;
 }
 document.body.style.overflow = 'auto';
+document.body.classList.add('markdown-review-page');
 createRoot(document.getElementById('root')!).render(<Review />);

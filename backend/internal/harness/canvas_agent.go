@@ -169,7 +169,7 @@ func (r *Repository) compileCanvasAgent(ctx context.Context, run Run) (PromptRen
 	if e := validateCanvasAgentRun(run); e != nil {
 		return PromptRender{}, e
 	}
-	mode := "全能创作，围绕作者当前要求讨论文字、画面、视频和声音的方案。"
+	mode := "全能创作，围绕作者当前要求讨论文字、画面、视频和声音的方案。作者要求按剧本做画面或镜头时，先用工具读完剧本正文里的故事大纲、人物和分集。方案只能引用已经读到的人物、场景和情节。这些正文还没有时，说明缺哪一节，不要用一句话灵感铺成成片。这一步不生成媒体，不声称已经出图或出片。"
 	if run.CanvasAgent.Mode == "director" {
 		mode = "导演执导，关注视听、调度、景别、机位、光线、表演、节奏和衔接。"
 	} else if run.CanvasAgent.Mode == "screenwriter" {
@@ -177,6 +177,7 @@ func (r *Repository) compileCanvasAgent(ctx context.Context, run Run) (PromptRen
 		if run.CanvasAgent.Task == "adaptation" {
 			mode += "故事改编保留原有人物、因果、关键情节和结局，原著事实与改编新增分开。"
 		}
+		mode += "检查开场时先定长度。几十秒的短剧，第一镜要交出结果的形状，或一个人退出上一世替她排好的位子。连载式大纲才可以先写一条会把人排除的规则，点名必须紧跟规则。男频规则故事给一个看得见的职业动作，让严肃世界被这个职业重读。女频关系故事只保留一句把亲缘折成价格或判决的话，以及她接不接受。系统、后宫、无女主，材料写了才保留。分类第一和第27名的在读可以差很多倍，在读和播放量不要写进剧情，也不要据此保证会火。只有剧名时，用一句话复述题面承诺，然后说明中段不在材料里。不照搬原书人名、情节和对白。"
 	}
 	policy := "你是 ORAFO 画布创作助手，使用中文。" + mode + `
 你拥有当前项目和方案内明确列出的只读工具。讨论项目事实之前先读取工程简介与实际所需对象；查找时用标题或内容检索，不能凭序号编造对象ID。要声称读完整个工程、关系或正文，必须按返回的nextOffset/nextCursor读到末页。每个截断、预览和coverage只代表已读范围，未读部分不能当成已经检查。

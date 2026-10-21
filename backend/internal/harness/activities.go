@@ -371,7 +371,12 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 	var render PromptRender
 	var invocationConfiguration string
 	dedicatedEdit := run.ImageEdit != nil && run.ImageEdit.ProviderPlan != nil
-	if run.CouncilReportID != "" {
+	if isDramaAgentRun(run) {
+		render, e = a.compileDramaAgent(ctx, run, in.Step)
+		if e != nil {
+			return StepResult{Step: in.Step, Outcome: "requires_input", Reason: e.Error()}, nil
+		}
+	} else if run.CouncilReportID != "" {
 		render, e = a.Repo.compileCouncil(ctx, run)
 		if e != nil {
 			return StepResult{Step: in.Step, Outcome: "requires_input", Reason: e.Error()}, nil
@@ -667,6 +672,12 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 				return out, e
 			}
 		}
+		if isDramaAgentRun(run) {
+			req.Tools, e = a.dramaSchemasForRun(ctx, run)
+			if e != nil {
+				return StepResult{Step: in.Step, Outcome: "requires_input", Reason: e.Error()}, nil
+			}
+		}
 	}
 	if run.Modality == "image" && !run.Scope.AllowGeneration {
 		out.Outcome = "blocked"
@@ -690,6 +701,13 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 	}
 	attempt := Attempt{OperationID: op, RunID: run.ID, Step: in.Step, Status: "dispatching", Request: req, Render: render}
 	attempt.MethodConfigurationID = invocationConfiguration
+	if isDramaAgentRun(run) {
+		binding, err := a.Repo.DramaContext(ctx, run)
+		if err != nil {
+			return StepResult{Step: in.Step, Outcome: "requires_input", Reason: err.Error()}, nil
+		}
+		attempt.MethodConfigurationID = binding.ConfigurationID
+	}
 	if run.InterviewMethodProgram != nil {
 		attempt.MethodConfigurationID = run.InterviewMethodProgram.ConfigurationID
 	}
@@ -832,6 +850,9 @@ func (a *Activities) finalize(ctx context.Context, run Run, attempt Attempt) (St
 			return StepResult{}, e
 		}
 		return attemptStep(attempt), nil
+	}
+	if isDramaAgentRun(current) {
+		return a.finalizeDramaAgent(ctx, current, attempt)
 	}
 	if current.InterviewMethodProgram != nil {
 		return a.finalizeInterviewMethod(ctx, current, attempt)
@@ -996,6 +1017,9 @@ func (a *Activities) finalize(ctx context.Context, run Run, attempt Attempt) (St
 	return attemptStep(attempt), nil
 }
 func attemptStep(attempt Attempt) StepResult {
+	if attempt.Result.Outcome == "drama_agent_candidate" && attempt.Status == "succeeded" {
+		return StepResult{Outcome: "completed", Result: attempt.Result, Step: attempt.Step, Reason: "岗位候选已保存；专业判断、用户采用与正式正文分别审阅"}
+	}
 	if attempt.Result.Outcome == "interview_program_candidate" && attempt.Status == "succeeded" {
 		return StepResult{Outcome: "completed", Result: attempt.Result, Step: attempt.Step}
 	}

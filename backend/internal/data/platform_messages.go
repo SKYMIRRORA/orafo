@@ -27,6 +27,8 @@ var platformKinds = map[string]bool{
 	"notice":       true,
 }
 
+var platformSubjects = map[string]bool{"studio": true, "model": true, "membership": true}
+
 var platformActions = map[string]bool{
 	"none":       true,
 	"membership": true,
@@ -40,45 +42,51 @@ var platformActions = map[string]bool{
 }
 
 type PlatformMessageInput struct {
-	Kind     string `json:"kind"`
-	Title    string `json:"title"`
-	Summary  string `json:"summary"`
-	Body     string `json:"body"`
-	ModelID  string `json:"modelId"`
-	Action   string `json:"action"`
-	Pinned   bool   `json:"pinned"`
-	StartsAt string `json:"startsAt"`
-	EndsAt   string `json:"endsAt"`
-	Publish  bool   `json:"publish"`
+	Kind               string `json:"kind"`
+	Title              string `json:"title"`
+	Summary            string `json:"summary"`
+	Body               string `json:"body"`
+	ModelID            string `json:"modelId"`
+	ReplacementModelID string `json:"replacementModelId"`
+	Subject            string `json:"subject"`
+	Action             string `json:"action"`
+	Pinned             bool   `json:"pinned"`
+	StartsAt           string `json:"startsAt"`
+	EndsAt             string `json:"endsAt"`
+	Publish            bool   `json:"publish"`
 }
 
 type PlatformMessagePatch struct {
-	ExpectedRevision int64  `json:"expectedRevision"`
-	Kind             string `json:"kind"`
-	Title            string `json:"title"`
-	Summary          string `json:"summary"`
-	Body             string `json:"body"`
-	ModelID          string `json:"modelId"`
-	Action           string `json:"action"`
-	Pinned           bool   `json:"pinned"`
-	StartsAt         string `json:"startsAt"`
-	EndsAt           string `json:"endsAt"`
+	ExpectedRevision   int64  `json:"expectedRevision"`
+	Kind               string `json:"kind"`
+	Title              string `json:"title"`
+	Summary            string `json:"summary"`
+	Body               string `json:"body"`
+	ModelID            string `json:"modelId"`
+	ReplacementModelID string `json:"replacementModelId"`
+	Subject            string `json:"subject"`
+	Action             string `json:"action"`
+	Pinned             bool   `json:"pinned"`
+	StartsAt           string `json:"startsAt"`
+	EndsAt             string `json:"endsAt"`
 }
 
 type PlatformInboxItem struct {
-	ID          string `json:"id"`
-	Kind        string `json:"kind"`
-	Title       string `json:"title"`
-	Summary     string `json:"summary"`
-	Body        string `json:"body"`
-	ModelID     string `json:"modelId"`
-	Action      string `json:"action"`
-	Pinned      bool   `json:"pinned"`
-	StartsAt    string `json:"startsAt,omitempty"`
-	EndsAt      string `json:"endsAt,omitempty"`
-	PublishedAt string `json:"publishedAt"`
-	Read        bool   `json:"read"`
-	Revision    int64  `json:"revision"`
+	ID                 string `json:"id"`
+	Kind               string `json:"kind"`
+	Title              string `json:"title"`
+	Summary            string `json:"summary"`
+	Body               string `json:"body"`
+	ModelID            string `json:"modelId"`
+	ReplacementModelID string `json:"replacementModelId"`
+	Subject            string `json:"subject"`
+	Action             string `json:"action"`
+	Pinned             bool   `json:"pinned"`
+	StartsAt           string `json:"startsAt,omitempty"`
+	EndsAt             string `json:"endsAt,omitempty"`
+	PublishedAt        string `json:"publishedAt"`
+	Read               bool   `json:"read"`
+	Revision           int64  `json:"revision"`
 }
 
 type PlatformInbox struct {
@@ -88,41 +96,47 @@ type PlatformInbox struct {
 }
 
 type PlatformManagedMessage struct {
-	ID          string `json:"id"`
-	Kind        string `json:"kind"`
-	Title       string `json:"title"`
-	Summary     string `json:"summary"`
-	Body        string `json:"body"`
-	Status      string `json:"status"`
-	ModelID     string `json:"modelId"`
-	Action      string `json:"action"`
-	Pinned      bool   `json:"pinned"`
-	StartsAt    string `json:"startsAt,omitempty"`
-	EndsAt      string `json:"endsAt,omitempty"`
-	PublishedAt string `json:"publishedAt,omitempty"`
-	Read        bool   `json:"read"`
-	ReadCount   int    `json:"readCount"`
-	Revision    int64  `json:"revision"`
-	CreatedAt   string `json:"createdAt"`
-	UpdatedAt   string `json:"updatedAt"`
+	ID                 string `json:"id"`
+	Kind               string `json:"kind"`
+	Title              string `json:"title"`
+	Summary            string `json:"summary"`
+	Body               string `json:"body"`
+	Status             string `json:"status"`
+	ModelID            string `json:"modelId"`
+	ReplacementModelID string `json:"replacementModelId"`
+	Subject            string `json:"subject"`
+	SupersededBy       string `json:"supersededBy,omitempty"`
+	Action             string `json:"action"`
+	Pinned             bool   `json:"pinned"`
+	StartsAt           string `json:"startsAt,omitempty"`
+	EndsAt             string `json:"endsAt,omitempty"`
+	PublishedAt        string `json:"publishedAt,omitempty"`
+	Read               bool   `json:"read"`
+	ReadCount          int    `json:"readCount"`
+	Revision           int64  `json:"revision"`
+	CreatedAt          string `json:"createdAt"`
+	UpdatedAt          string `json:"updatedAt"`
 }
 
 type PlatformManagedMessages struct {
 	Items     []PlatformManagedMessage `json:"items"`
+	Readers   int                      `json:"readers"`
 	Truncated bool                     `json:"truncated"`
 }
 
 type preparedMessage struct {
-	Kind     string
-	Title    string
-	Summary  string
-	Body     string
-	ModelID  string
-	Action   string
-	Pinned   bool
-	StartsAt *time.Time
-	EndsAt   *time.Time
-	Publish  bool
+	Kind          string
+	Title         string
+	Summary       string
+	Body          string
+	ModelID       string
+	ReplacementID string
+	Subject       string
+	Action        string
+	Pinned        bool
+	StartsAt      *time.Time
+	EndsAt        *time.Time
+	Publish       bool
 }
 
 func messageInvalid(message string) error { return domain.E("invalid_argument", message) }
@@ -217,7 +231,7 @@ func parseMessageClock(value string) (*time.Time, error) {
 	return &parsed, nil
 }
 
-func preparePlatformMessage(kind, title, summary, body, modelID, action, startsAt, endsAt string, pinned, publish bool, now time.Time) (preparedMessage, error) {
+func preparePlatformMessage(kind, title, summary, body, modelID, replacementID, subject, action, startsAt, endsAt string, pinned, publish bool, now time.Time) (preparedMessage, error) {
 	if !platformKinds[kind] {
 		return preparedMessage{}, messageInvalid("类型只能是上新、下架、折扣、活动或公告")
 	}
@@ -234,8 +248,42 @@ func preparePlatformMessage(kind, title, summary, body, modelID, action, startsA
 		return preparedMessage{}, e
 	}
 	modelID = strings.TrimSpace(modelID)
-	if modelID != "" && !platformModelID.MatchString(modelID) {
+	replacementID = strings.TrimSpace(replacementID)
+	subject = strings.TrimSpace(subject)
+	if modelID != "" && !platformModelID.MatchString(modelID) || replacementID != "" && !platformModelID.MatchString(replacementID) {
 		return preparedMessage{}, messageInvalid("模型编号只能用字母、数字、点、下划线和连字符")
+	}
+	if subject == "" {
+		switch kind {
+		case "model_update", "model_retire":
+			subject = "model"
+		case "discount":
+			if modelID != "" {
+				subject = "model"
+			} else {
+				subject = "membership"
+			}
+		default:
+			subject = "studio"
+		}
+	}
+	if !platformSubjects[subject] {
+		return preparedMessage{}, messageInvalid("消息只能针对模型、会员或整个工作室")
+	}
+	if (kind == "model_update" || kind == "model_retire") && subject != "model" {
+		return preparedMessage{}, messageInvalid("上新和下架只能针对一个模型")
+	}
+	if kind == "discount" && subject == "studio" {
+		return preparedMessage{}, messageInvalid("折扣要针对一个模型，或针对会员")
+	}
+	if (kind == "campaign" || kind == "notice") && subject != "studio" {
+		return preparedMessage{}, messageInvalid("活动和公告是给整个工作室的")
+	}
+	if kind != "model_retire" {
+		replacementID = ""
+	}
+	if subject == "membership" {
+		modelID = ""
 	}
 	if action == "" {
 		action = "none"
@@ -272,10 +320,22 @@ func preparePlatformMessage(kind, title, summary, body, modelID, action, startsA
 	if publish && (kind == "model_update" || kind == "model_retire") && modelID == "" {
 		return preparedMessage{}, messageInvalid("上新和下架要写模型编号")
 	}
+	if publish && kind == "model_retire" && (replacementID == "" || replacementID == modelID) {
+		return preparedMessage{}, messageInvalid("下架要写一个不同的改用模型")
+	}
+	if publish && kind == "discount" && subject == "model" && modelID == "" {
+		return preparedMessage{}, messageInvalid("针对模型的折扣要写模型编号")
+	}
+	if publish && kind == "discount" && subject == "membership" && action != "membership" {
+		return preparedMessage{}, messageInvalid("会员折扣要打开会员与积分")
+	}
 	if publish && (kind == "discount" || kind == "campaign") && ends == nil {
 		return preparedMessage{}, messageInvalid("折扣和活动要写结束时间")
 	}
-	return preparedMessage{Kind: kind, Title: title, Summary: summary, Body: body, ModelID: modelID, Action: action, Pinned: pinned, StartsAt: starts, EndsAt: ends, Publish: publish}, nil
+	if publish && kind == "campaign" && action == "none" {
+		return preparedMessage{}, messageInvalid("活动要选择打开的位置")
+	}
+	return preparedMessage{Kind: kind, Title: title, Summary: summary, Body: body, ModelID: modelID, ReplacementID: replacementID, Subject: subject, Action: action, Pinned: pinned, StartsAt: starts, EndsAt: ends, Publish: publish}, nil
 }
 
 func messageStamp(t *time.Time) string {
@@ -290,7 +350,7 @@ func messagePinRoom(ctx context.Context, tx pgx.Tx, workspace, except string, pi
 		return nil
 	}
 	var n int
-	if e := tx.QueryRow(ctx, `SELECT count(*) FROM platform_messages WHERE workspace_id=$1 AND status='published' AND pinned AND id<>$2`, workspace, except).Scan(&n); e != nil {
+	if e := tx.QueryRow(ctx, `SELECT count(*) FROM platform_messages WHERE workspace_id=$1 AND status='published' AND superseded_by IS NULL AND pinned AND id<>$2`, workspace, except).Scan(&n); e != nil {
 		return e
 	}
 	if n >= 3 {
@@ -299,13 +359,13 @@ func messagePinRoom(ctx context.Context, tx pgx.Tx, workspace, except string, pi
 	return nil
 }
 
-const managedSelect = `m.id, m.kind, m.title, m.summary, m.body, m.status, m.model_id, m.action, m.pinned, m.starts_at, m.ends_at, m.published_at, m.revision, m.created_at, m.updated_at, EXISTS(SELECT 1 FROM platform_message_reads r WHERE r.message_id=m.id AND r.user_id=$2), (SELECT count(*) FROM platform_message_reads r WHERE r.message_id=m.id)`
+const managedSelect = `m.id, m.kind, m.title, m.summary, m.body, m.status, m.model_id, m.replacement_model_id, m.subject, m.action, m.pinned, m.starts_at, m.ends_at, m.published_at, m.revision, m.created_at, m.updated_at, COALESCE(m.superseded_by::text,''), EXISTS(SELECT 1 FROM platform_message_reads r WHERE r.message_id=m.id AND r.user_id=$2), (SELECT count(*) FROM platform_message_reads r WHERE r.message_id=m.id)`
 
 func scanManaged(row pgx.Row) (PlatformManagedMessage, error) {
 	var item PlatformManagedMessage
 	var starts, ends, published *time.Time
 	var created, updated time.Time
-	e := row.Scan(&item.ID, &item.Kind, &item.Title, &item.Summary, &item.Body, &item.Status, &item.ModelID, &item.Action, &item.Pinned, &starts, &ends, &published, &item.Revision, &created, &updated, &item.Read, &item.ReadCount)
+	e := row.Scan(&item.ID, &item.Kind, &item.Title, &item.Summary, &item.Body, &item.Status, &item.ModelID, &item.ReplacementModelID, &item.Subject, &item.Action, &item.Pinned, &starts, &ends, &published, &item.Revision, &created, &updated, &item.SupersededBy, &item.Read, &item.ReadCount)
 	if e != nil {
 		return item, e
 	}
@@ -331,10 +391,10 @@ func (s *Store) PlatformInbox(ctx context.Context, p Principal) (PlatformInbox, 
 		if e := messageMember(ctx, tx, p); e != nil {
 			return e
 		}
-		if e := tx.QueryRow(ctx, `SELECT count(*) FROM platform_messages m WHERE m.workspace_id=$1 AND m.status='published' AND m.starts_at<=now() AND (m.ends_at IS NULL OR m.ends_at>now()) AND NOT EXISTS (SELECT 1 FROM platform_message_reads r WHERE r.message_id=m.id AND r.user_id=$2)`, p.WorkspaceID, p.UserID).Scan(&out.Unread); e != nil {
+		if e := tx.QueryRow(ctx, `SELECT count(*) FROM platform_messages m WHERE m.workspace_id=$1 AND m.status='published' AND m.superseded_by IS NULL AND m.starts_at<=now() AND (m.ends_at IS NULL OR m.ends_at>now()) AND NOT EXISTS (SELECT 1 FROM platform_message_reads r WHERE r.message_id=m.id AND r.user_id=$2)`, p.WorkspaceID, p.UserID).Scan(&out.Unread); e != nil {
 			return e
 		}
-		rows, e := tx.Query(ctx, `SELECT m.id, m.kind, m.title, m.summary, m.body, m.model_id, m.action, m.pinned, m.starts_at, m.ends_at, m.published_at, m.revision, EXISTS(SELECT 1 FROM platform_message_reads r WHERE r.message_id=m.id AND r.user_id=$2) FROM platform_messages m WHERE m.workspace_id=$1 AND m.status='published' AND m.starts_at<=now() AND (m.ends_at IS NULL OR m.ends_at>now()) ORDER BY m.pinned DESC, m.published_at DESC, m.id DESC LIMIT $3`, p.WorkspaceID, p.UserID, platformMessageLimit+1)
+		rows, e := tx.Query(ctx, `SELECT m.id, m.kind, m.title, m.summary, m.body, m.model_id, m.replacement_model_id, m.subject, m.action, m.pinned, m.starts_at, m.ends_at, m.published_at, m.revision, EXISTS(SELECT 1 FROM platform_message_reads r WHERE r.message_id=m.id AND r.user_id=$2) FROM platform_messages m WHERE m.workspace_id=$1 AND m.status='published' AND m.superseded_by IS NULL AND m.starts_at<=now() AND (m.ends_at IS NULL OR m.ends_at>now()) ORDER BY m.pinned DESC, m.published_at DESC, m.id DESC LIMIT $3`, p.WorkspaceID, p.UserID, platformMessageLimit+1)
 		if e != nil {
 			return e
 		}
@@ -342,7 +402,7 @@ func (s *Store) PlatformInbox(ctx context.Context, p Principal) (PlatformInbox, 
 		for rows.Next() {
 			var item PlatformInboxItem
 			var starts, ends, published *time.Time
-			if e = rows.Scan(&item.ID, &item.Kind, &item.Title, &item.Summary, &item.Body, &item.ModelID, &item.Action, &item.Pinned, &starts, &ends, &published, &item.Revision, &item.Read); e != nil {
+			if e = rows.Scan(&item.ID, &item.Kind, &item.Title, &item.Summary, &item.Body, &item.ModelID, &item.ReplacementModelID, &item.Subject, &item.Action, &item.Pinned, &starts, &ends, &published, &item.Revision, &item.Read); e != nil {
 				return e
 			}
 			item.StartsAt = messageStamp(starts)
@@ -365,7 +425,7 @@ func (s *Store) PlatformUnread(ctx context.Context, p Principal) (int, error) {
 		if e := messageMember(ctx, tx, p); e != nil {
 			return e
 		}
-		return tx.QueryRow(ctx, `SELECT count(*) FROM platform_messages m WHERE m.workspace_id=$1 AND m.status='published' AND m.starts_at<=now() AND (m.ends_at IS NULL OR m.ends_at>now()) AND NOT EXISTS (SELECT 1 FROM platform_message_reads r WHERE r.message_id=m.id AND r.user_id=$2)`, p.WorkspaceID, p.UserID).Scan(&n)
+		return tx.QueryRow(ctx, `SELECT count(*) FROM platform_messages m WHERE m.workspace_id=$1 AND m.status='published' AND m.superseded_by IS NULL AND m.starts_at<=now() AND (m.ends_at IS NULL OR m.ends_at>now()) AND NOT EXISTS (SELECT 1 FROM platform_message_reads r WHERE r.message_id=m.id AND r.user_id=$2)`, p.WorkspaceID, p.UserID).Scan(&n)
 	})
 	return n, e
 }
@@ -392,10 +452,10 @@ func (s *Store) MarkPlatformMessagesRead(ctx context.Context, p Principal, ids [
 		if e := messageLock(ctx, tx, p.WorkspaceID); e != nil {
 			return e
 		}
-		if _, e := tx.Exec(ctx, `INSERT INTO platform_message_reads(message_id, user_id, read_at) SELECT id, $2, now() FROM platform_messages WHERE workspace_id=$1 AND id::text = ANY($3::text[]) AND status='published' AND starts_at<=now() AND (ends_at IS NULL OR ends_at>now()) ON CONFLICT DO NOTHING`, p.WorkspaceID, p.UserID, ids); e != nil {
+		if _, e := tx.Exec(ctx, `INSERT INTO platform_message_reads(message_id, user_id, read_at) SELECT id, $2, now() FROM platform_messages WHERE workspace_id=$1 AND id::text = ANY($3::text[]) AND status='published' AND superseded_by IS NULL AND starts_at<=now() AND (ends_at IS NULL OR ends_at>now()) ON CONFLICT DO NOTHING`, p.WorkspaceID, p.UserID, ids); e != nil {
 			return e
 		}
-		return tx.QueryRow(ctx, `SELECT count(*) FROM platform_messages m WHERE m.workspace_id=$1 AND m.status='published' AND m.starts_at<=now() AND (m.ends_at IS NULL OR m.ends_at>now()) AND NOT EXISTS (SELECT 1 FROM platform_message_reads r WHERE r.message_id=m.id AND r.user_id=$2)`, p.WorkspaceID, p.UserID).Scan(&unread)
+		return tx.QueryRow(ctx, `SELECT count(*) FROM platform_messages m WHERE m.workspace_id=$1 AND m.status='published' AND m.superseded_by IS NULL AND m.starts_at<=now() AND (m.ends_at IS NULL OR m.ends_at>now()) AND NOT EXISTS (SELECT 1 FROM platform_message_reads r WHERE r.message_id=m.id AND r.user_id=$2)`, p.WorkspaceID, p.UserID).Scan(&unread)
 	})
 	return unread, e
 }
@@ -418,7 +478,10 @@ func (s *Store) PlatformManaged(ctx context.Context, p Principal) (PlatformManag
 			}
 			out.Items = append(out.Items, item)
 		}
-		return rows.Err()
+		if e = rows.Err(); e != nil {
+			return e
+		}
+		return tx.QueryRow(ctx, `SELECT count(*) FROM memberships WHERE workspace_id=$1 AND disabled_at IS NULL`, p.WorkspaceID).Scan(&out.Readers)
 	})
 	if len(out.Items) > platformMessageLimit {
 		out.Truncated = true
@@ -427,8 +490,19 @@ func (s *Store) PlatformManaged(ctx context.Context, p Principal) (PlatformManag
 	return out, e
 }
 
+func supersedeCurrent(ctx context.Context, tx pgx.Tx, workspace, id string, prepared preparedMessage, now time.Time) error {
+	if prepared.Kind == "notice" || prepared.Kind == "campaign" || (prepared.Subject == "model" && prepared.ModelID == "") {
+		return nil
+	}
+	_, e := tx.Exec(ctx, `UPDATE platform_messages SET superseded_by=$1, pinned=false, updated_at=$2 WHERE workspace_id=$3 AND status='published' AND superseded_by IS NULL AND id<>$1 AND (
+		($4 IN ('model_update','model_retire') AND kind IN ('model_update','model_retire') AND model_id=$5)
+		OR ($4='discount' AND kind='discount' AND subject=$6 AND (($6='membership') OR model_id=$5))
+	)`, id, now.UTC(), workspace, prepared.Kind, prepared.ModelID, prepared.Subject)
+	return e
+}
+
 func (s *Store) CreatePlatformMessage(ctx context.Context, p Principal, in PlatformMessageInput, now time.Time) (PlatformManagedMessage, error) {
-	prepared, e := preparePlatformMessage(in.Kind, in.Title, in.Summary, in.Body, in.ModelID, in.Action, in.StartsAt, in.EndsAt, in.Pinned, in.Publish, now)
+	prepared, e := preparePlatformMessage(in.Kind, in.Title, in.Summary, in.Body, in.ModelID, in.ReplacementModelID, in.Subject, in.Action, in.StartsAt, in.EndsAt, in.Pinned, in.Publish, now)
 	if e != nil {
 		return PlatformManagedMessage{}, e
 	}
@@ -451,10 +525,13 @@ func (s *Store) CreatePlatformMessage(ctx context.Context, p Principal, in Platf
 			current := now.UTC()
 			published = &current
 		}
-		if _, e := tx.Exec(ctx, `INSERT INTO platform_messages(id, workspace_id, author_id, kind, title, summary, body, status, model_id, action, pinned, starts_at, ends_at, published_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`, id, p.WorkspaceID, p.UserID, prepared.Kind, prepared.Title, prepared.Summary, prepared.Body, status, prepared.ModelID, prepared.Action, prepared.Pinned, prepared.StartsAt, prepared.EndsAt, published); e != nil {
+		if _, e := tx.Exec(ctx, `INSERT INTO platform_messages(id, workspace_id, author_id, kind, title, summary, body, status, model_id, replacement_model_id, subject, action, pinned, starts_at, ends_at, published_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`, id, p.WorkspaceID, p.UserID, prepared.Kind, prepared.Title, prepared.Summary, prepared.Body, status, prepared.ModelID, prepared.ReplacementID, prepared.Subject, prepared.Action, prepared.Pinned, prepared.StartsAt, prepared.EndsAt, published); e != nil {
 			return e
 		}
 		if status == "published" {
+			if e := supersedeCurrent(ctx, tx, p.WorkspaceID, id, prepared, now); e != nil {
+				return e
+			}
 			if e := memberAudit(ctx, tx, p.WorkspaceID, p.UserID, "message.publish", id, nil, domain.Row{"kind": prepared.Kind, "title": prepared.Title}); e != nil {
 				return e
 			}
@@ -469,7 +546,7 @@ func (s *Store) PatchPlatformMessage(ctx context.Context, p Principal, id string
 	if !domain.ValidID(id) || in.ExpectedRevision < 1 {
 		return PlatformManagedMessage{}, messageInvalid("消息编号或修订号无效")
 	}
-	prepared, e := preparePlatformMessage(in.Kind, in.Title, in.Summary, in.Body, in.ModelID, in.Action, in.StartsAt, in.EndsAt, in.Pinned, false, now)
+	prepared, e := preparePlatformMessage(in.Kind, in.Title, in.Summary, in.Body, in.ModelID, in.ReplacementModelID, in.Subject, in.Action, in.StartsAt, in.EndsAt, in.Pinned, false, now)
 	if e != nil {
 		return PlatformManagedMessage{}, e
 	}
@@ -497,7 +574,7 @@ func (s *Store) PatchPlatformMessage(ctx context.Context, p Principal, id string
 		publishing := current.Status == "published"
 		checked := prepared
 		if publishing {
-			checked, e = preparePlatformMessage(prepared.Kind, prepared.Title, prepared.Summary, prepared.Body, prepared.ModelID, prepared.Action, messageTimeInput(prepared.StartsAt), messageTimeInput(prepared.EndsAt), prepared.Pinned, true, now)
+			checked, e = preparePlatformMessage(prepared.Kind, prepared.Title, prepared.Summary, prepared.Body, prepared.ModelID, prepared.ReplacementID, prepared.Subject, prepared.Action, messageTimeInput(prepared.StartsAt), messageTimeInput(prepared.EndsAt), prepared.Pinned, true, now)
 			if e != nil {
 				return e
 			}
@@ -505,15 +582,18 @@ func (s *Store) PatchPlatformMessage(ctx context.Context, p Principal, id string
 				return e
 			}
 		}
-		tag, e := tx.Exec(ctx, `UPDATE platform_messages SET kind=$3, title=$4, summary=$5, body=$6, model_id=$7, action=$8, pinned=$9, starts_at=$10, ends_at=$11, revision=revision+1, updated_at=$12 WHERE workspace_id=$1 AND id=$2 AND revision=$13`, p.WorkspaceID, id, checked.Kind, checked.Title, checked.Summary, checked.Body, checked.ModelID, checked.Action, checked.Pinned, checked.StartsAt, checked.EndsAt, now.UTC(), in.ExpectedRevision)
+		tag, e := tx.Exec(ctx, `UPDATE platform_messages SET kind=$3, title=$4, summary=$5, body=$6, model_id=$7, replacement_model_id=$8, subject=$9, action=$10, pinned=$11, starts_at=$12, ends_at=$13, revision=revision+1, updated_at=$14 WHERE workspace_id=$1 AND id=$2 AND revision=$15`, p.WorkspaceID, id, checked.Kind, checked.Title, checked.Summary, checked.Body, checked.ModelID, checked.ReplacementID, checked.Subject, checked.Action, checked.Pinned, checked.StartsAt, checked.EndsAt, now.UTC(), in.ExpectedRevision)
 		if e != nil {
 			return e
 		}
 		if tag.RowsAffected() != 1 {
 			return &domain.Error{Code: "revision_conflict", Message: "这条消息已经改过，请重新读取", CurrentRevision: current.Revision}
 		}
-		if publishing && (current.Title != checked.Title || current.Summary != checked.Summary || current.Body != checked.Body) {
+		if publishing && (current.Title != checked.Title || current.Summary != checked.Summary || current.Body != checked.Body || current.ModelID != checked.ModelID || current.ReplacementModelID != checked.ReplacementID || current.Subject != checked.Subject) {
 			if _, e = tx.Exec(ctx, `DELETE FROM platform_message_reads WHERE message_id=$1`, id); e != nil {
+				return e
+			}
+			if e = supersedeCurrent(ctx, tx, p.WorkspaceID, id, checked, now); e != nil {
 				return e
 			}
 		}
@@ -556,19 +636,22 @@ func (s *Store) PublishPlatformMessage(ctx context.Context, p Principal, id stri
 		if current.Status == "archived" {
 			return messageInvalid("已归档的消息不能再发出")
 		}
-		prepared, e := preparePlatformMessage(current.Kind, current.Title, current.Summary, current.Body, current.ModelID, current.Action, current.StartsAt, current.EndsAt, current.Pinned, true, now)
+		prepared, e := preparePlatformMessage(current.Kind, current.Title, current.Summary, current.Body, current.ModelID, current.ReplacementModelID, current.Subject, current.Action, current.StartsAt, current.EndsAt, current.Pinned, true, now)
 		if e != nil {
 			return e
 		}
 		if e = messagePinRoom(ctx, tx, p.WorkspaceID, id, prepared.Pinned); e != nil {
 			return e
 		}
-		tag, e := tx.Exec(ctx, `UPDATE platform_messages SET status='published', pinned=$3, starts_at=$4, ends_at=$5, published_at=$6, revision=revision+1, updated_at=$6 WHERE workspace_id=$1 AND id=$2 AND revision=$7 AND status='draft'`, p.WorkspaceID, id, prepared.Pinned, prepared.StartsAt, prepared.EndsAt, now.UTC(), expected)
+		tag, e := tx.Exec(ctx, `UPDATE platform_messages SET status='published', model_id=$3, replacement_model_id=$4, subject=$5, action=$6, pinned=$7, starts_at=$8, ends_at=$9, published_at=$10, revision=revision+1, updated_at=$10 WHERE workspace_id=$1 AND id=$2 AND revision=$11 AND status='draft'`, p.WorkspaceID, id, prepared.ModelID, prepared.ReplacementID, prepared.Subject, prepared.Action, prepared.Pinned, prepared.StartsAt, prepared.EndsAt, now.UTC(), expected)
 		if e != nil {
 			return e
 		}
 		if tag.RowsAffected() != 1 {
 			return &domain.Error{Code: "revision_conflict", Message: "这条消息已经改过，请重新读取", CurrentRevision: current.Revision}
+		}
+		if e = supersedeCurrent(ctx, tx, p.WorkspaceID, id, prepared, now); e != nil {
+			return e
 		}
 		if e = memberAudit(ctx, tx, p.WorkspaceID, p.UserID, "message.publish", id, domain.Row{"status": "draft"}, domain.Row{"kind": prepared.Kind, "title": prepared.Title}); e != nil {
 			return e
