@@ -63,7 +63,14 @@ func ProductTeamBaseCalls(c CouncilConfig) int {
 }
 
 func ProductTeamMinimumCalls(c CouncilConfig) int {
-	return ProductTeamBaseCalls(c) + 2
+	n := ProductTeamBaseCalls(c) + 6 + 2
+	if c.ProductTeamTier == "full" {
+		n += 8
+	}
+	if c.ExecutionEnabled {
+		n += 6
+	}
+	return n
 }
 
 func ProductTeamBaseTurns(c CouncilConfig, day string) []CouncilTurn {

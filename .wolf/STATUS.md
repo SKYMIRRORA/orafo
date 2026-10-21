@@ -4,6 +4,8 @@ budget_tokens: 1000
 ---
 # STATUS — orafo
 
+R-1021-06真实开发接线（2026-10-21）：源码/隔离补丁与检查、差异回执、原行动跨日、原300秒内同Run暂停恢复与当前行动暂缓/继续已实现；设置21/44或27/50、最大64。分支codex/product-team-execution，树C:/Users/qianye/.codex/worktrees/product-team-execution/orafo，基于8d0e680b。六组后端、超期/并发恢复补验、API/worker构建、59前端/tsc/2481构建、features/数据留家检查通过。首次commit因缺身份未成；已核集中聊天questionItem call_ce3ca6aa8e3041c5b92c23e9c39756c2的人类沿用身份回执，唯一集成人将命令级代提交/推分支，不改配置，不再追问身份，56路径冻结暂存待Git回执。实施docs/design/2026-10-21-product-team-execution.md，交接docs/handoffs/R-1021-06-product-team-execution.md。零真实模型/共享部署，主额度/商业质量/实页仍未验；原共享目录早期片段不是交付版。
+
 最终回执：设计/核查集成f9d3f2d1已推送origin/master并回读一致；原b28/ee与308均为祖先。464合同案例/5 Node测试/文档与任务映射/features build+check/data-home与暂存检查全部通过，业务/真实模型/媒体/部署未运行。回执跟进提交见Git历史，完整记录docs/handoffs/R-1021-13-general-creation.md；继续使用已挂隔离工作树，原共享现场保留。
 
 R-1021-13集中整合（2026-10-21）：用户要求继续细化且指定本聊天负责集中台账/分支。现行通用设计R13（旧本地R11编号碰撞已更正，远程R11数据留家与R12情绪保留）；入口docs/design/2026-10-21-通用创作平台/spec/00-索引与合同约定.md，24模块/73操作/41研发任务/12迁移包，53逻辑命令及6类响应合同，新增仍只定规则、待评阅，无业务/迁移/模型/部署。独立工作树C:/Users/qianye/.codex/worktrees/general-creation-integration/orafo，codex/general-creation-integration，从b28普通merge308；共享目录HEAD被外部恢复而merge现场仍在，来源未确证，不能在原目录再次合并/提交。实际检查/提交/推送见docs/handoffs/R-1021-13-general-creation.md。

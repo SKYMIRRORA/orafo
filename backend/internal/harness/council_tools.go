@@ -93,7 +93,7 @@ func (s *Service) EnsureCouncilObservedTurn(ctx context.Context, scope Scope, re
 		return Run{}, e
 	}
 	var v2 bool
-	if e := s.Repo.Pool.QueryRow(ctx, `SELECT document->'config'->>'observationVersion'='2' AND (document->'config'->>'maxModelCalls')::integer>=23 FROM council_reports WHERE id=$1 AND workspace_id=$2`, reportID, scope.WorkspaceID).Scan(&v2); e != nil || !v2 {
+	if e := s.Repo.Pool.QueryRow(ctx, `SELECT (document->'config'->>'observationVersion'='2' AND (document->'config'->>'maxModelCalls')::integer>=23) OR (document->'config'->>'observationVersion'='3' AND document->'config'->>'productTeamTools'='true' AND (document->'config'->>'maxModelCalls')::integer>=CASE WHEN document->'config'->>'productTeamTier'='full' THEN 44 ELSE 21 END) FROM council_reports WHERE id=$1 AND workspace_id=$2`, reportID, scope.WorkspaceID).Scan(&v2); e != nil || !v2 {
 		return Run{}, &RuntimeError{"TOOL_DENIED", "原日报未明确接纳v2及23次调用上限"}
 	}
 	if old, e := s.Repo.Get(ctx, runID); e == nil {

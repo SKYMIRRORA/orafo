@@ -1558,6 +1558,355 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/council": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Owner reads saved council profile, roster, signals, private reports, actual execution receipts and live database health */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Workspace-owner-private journal with actual scoped execution receipts. Frozen source and patch plans are omitted; no automatic merge or deployment. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CouncilOverview"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/council/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Owner explicitly saves scheduling, roster, metered budget and isolated development opt-in with revision CAS; old reports keep original permissions */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CouncilConfigInput"];
+                };
+            };
+            responses: {
+                /** @description Workspace-owner-private journal with actual scoped execution receipts. Frozen source and patch plans are omitted; no automatic merge or deployment. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CouncilConfig"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/council/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create or recover this day's original rules or AI report; unique per workspace/day/engine */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CouncilReportInput"];
+                };
+            };
+            responses: {
+                /** @description Workspace-owner-private journal with actual scoped execution receipts. Frozen source and patch plans are omitted; no automatic merge or deployment. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CouncilReport"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/council/reports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Owner reads original report and preserved disagreement */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Workspace-owner-private journal with actual scoped execution receipts. Frozen source and patch plans are omitted; no automatic merge or deployment. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CouncilReport"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/council/reports/{id}/actions/{actionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                actionId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Owner records acceptance, implementation and verified outcome; never applies code or changes projects */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    actionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CouncilActionInput"];
+                };
+            };
+            responses: {
+                /** @description Workspace-owner-private journal with actual scoped execution receipts. Frozen source and patch plans are omitted; no automatic merge or deployment. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CouncilReport"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/council/reports/{id}/repair": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Owner explicitly authorizes at most two separately metered synthesis repairs after all required original roster Runs succeeded and strict synthesis failed. Original Config and member text are immutable; unknown outcomes only read the same repair Run. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CouncilRepairInput"];
+                };
+            };
+            responses: {
+                /** @description Workspace-owner-private journal with actual scoped execution receipts. Frozen source and patch plans are omitted; no automatic merge or deployment. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CouncilReport"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/council/signals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Owner records a dated source as fact, observation or inference; URL is not fetched */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CouncilSignalInput"];
+                };
+            };
+            responses: {
+                /** @description Workspace-owner-private journal with actual scoped execution receipts. Frozen source and patch plans are omitted; no automatic merge or deployment. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CouncilSignal"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/dictation": {
         parameters: {
             query?: never;
@@ -58464,6 +58813,385 @@ export interface components {
             state: "published" | "no_gain" | "blocked" | "payload_deleted";
             /** Format: int64 */
             throughSeq: number;
+        };
+        CouncilAction: {
+            execution?: components["schemas"]["CouncilActionExecution"];
+            executionAttempts?: components["schemas"]["CouncilActionExecution"][];
+            history?: components["schemas"]["CouncilActionEvent"][];
+            /** Format: uuid */
+            id: string;
+            priority: string;
+            rationale: string;
+            revision: number;
+            /** @enum {string} */
+            status: "proposed" | "accepted" | "in_progress" | "verified" | "rejected" | "deferred";
+            title: string;
+            verification: string;
+        };
+        CouncilActionEvent: {
+            /** Format: uuid */
+            actorId: string;
+            /** Format: date-time */
+            changedAt: string;
+            from: string;
+            to: string;
+            verification: string;
+        };
+        /** @description Owner-private actual execution receipt. Source contents and frozen patch plans are internal and omitted from HTTP responses. Check success is not user acceptance, merge or deployment. Unknown only inspects original identities. */
+        CouncilActionExecution: {
+            changedFiles: string[];
+            checks: components["schemas"]["CouncilExecutionCheck"][];
+            diff?: string;
+            error?: string;
+            /** Format: uuid */
+            id: string;
+            planHash?: string;
+            /** Format: uuid */
+            runId?: string;
+            runIds?: string[];
+            /** Format: uuid */
+            schedulerReportId?: string;
+            /** @enum {string} */
+            state: "queued" | "running" | "succeeded" | "failed" | "blocked" | "unknown";
+            step?: number;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: uuid */
+            worktreeRef?: string;
+        };
+        CouncilActionInput: {
+            expectedRevision: number;
+            /** @enum {string} */
+            status: "proposed" | "accepted" | "in_progress" | "verified" | "rejected" | "deferred";
+            verification: string;
+        };
+        CouncilAgent: {
+            challenge: string;
+            deliver?: string;
+            id: string;
+            may?: string;
+            mustNot?: string;
+            name: string;
+            perspective: string;
+        };
+        CouncilCapabilities: {
+            aiSupported: boolean;
+            automaticFixes: boolean;
+            externalMonitoring: boolean;
+            observationToolsSupported?: boolean;
+            /** @constant */
+            pollSeconds: 30;
+            schedulerSupported: boolean;
+        };
+        CouncilCarryoverAction: {
+            action: components["schemas"]["CouncilAction"];
+            /** Format: date */
+            day: string;
+            /** Format: uuid */
+            reportId: string;
+        };
+        CouncilConfig: {
+            aiEnabled: boolean;
+            dailyHour: number;
+            enabled: boolean;
+            /** @description Missing means false. Explicit owner opt-in for v3 isolated source changes and fixed checks, with persisted actual receipts and unfinished-action continuation. Requires configured operator repository binding; never merges or deploys automatically. */
+            executionEnabled?: boolean;
+            /** @description 版本1和2仍只接受14至24。新产品团队含只读观察，值日档至少21、全员档至少44；开启开发执行后至少27或50，最多64。旧报告冻结预算不变，次数不是积分。 */
+            maxModelCalls: number;
+            maxOutputTokens: number;
+            /**
+             * @description Missing/zero input preserves current config, missing old report means v1. v2 requires an explicit at-least23 model step ceiling; old reports never gain tools. Newly saved v3 uses real read-only observations and may opt into bounded developer execution. Old report budgets and tools stay frozen.
+             * @enum {integer}
+             */
+            observationVersion?: 1 | 2 | 3;
+            /**
+             * @description Product team only. duty is the six-function day roster. full is all fourteen seats. Empty on versions 1 and 2.
+             * @enum {string}
+             */
+            productTeamTier?: "" | "duty" | "full";
+            /** @description Server-frozen flag for newly saved v3 configs. An input value does not override server tool admission or upgrade old reports. */
+            readonly productTeamTools?: boolean;
+            revision: number;
+            timezone: string;
+        };
+        CouncilConfigInput: {
+            aiEnabled: boolean;
+            dailyHour: number;
+            enabled: boolean;
+            /** @description Missing means false. Explicit owner opt-in for v3 isolated source changes and fixed checks, with persisted actual receipts and unfinished-action continuation. Requires configured operator repository binding; never merges or deploys automatically. */
+            executionEnabled?: boolean;
+            expectedRevision: number;
+            /** @description 版本1和2仍只接受14至24。新产品团队含只读观察，值日档至少21、全员档至少44；开启开发执行后至少27或50，最多64。旧报告冻结预算不变，次数不是积分。 */
+            maxModelCalls: number;
+            maxOutputTokens: number;
+            /**
+             * @description Missing/zero input preserves current config, missing old report means v1. v2 requires an explicit at-least23 model step ceiling; old reports never gain tools. Newly saved v3 uses real read-only observations and may opt into bounded developer execution. Old report budgets and tools stay frozen.
+             * @enum {integer}
+             */
+            observationVersion?: 1 | 2 | 3;
+            /**
+             * @description Product team only. duty is the six-function day roster. full is all fourteen seats. Empty on versions 1 and 2.
+             * @enum {string}
+             */
+            productTeamTier?: "" | "duty" | "full";
+            /** @description Server-frozen flag for newly saved v3 configs. An input value does not override server tool admission or upgrade old reports. */
+            productTeamTools?: boolean;
+            timezone: string;
+        } & (unknown & unknown & unknown);
+        CouncilDevelopmentAction: {
+            /** Format: uuid */
+            actionId: string;
+            /** Format: uuid */
+            executionId: string;
+            /** Format: uuid */
+            reportId: string;
+        };
+        CouncilDiscussion: {
+            agentId: string;
+            error?: string;
+            phase: string;
+            runId: string;
+            state: string;
+            text: string;
+        };
+        CouncilEvidence: {
+            detail: string;
+            id: string;
+            label: string;
+            /** Format: date-time */
+            observedAt: string;
+            source: string;
+            /** @enum {string} */
+            type: "fact" | "observation" | "inference";
+        };
+        CouncilExecutionCheck: {
+            exitCode: number;
+            name: string;
+            output: string;
+        };
+        CouncilExternalSource: {
+            coverage: string;
+            enabled: boolean;
+            format: string;
+            id: string;
+            sourceType: string;
+            title: string;
+            /** Format: uri */
+            url: string;
+        };
+        CouncilFinding: {
+            detail: string;
+            evidenceIds: string[];
+            id: string;
+            /** @enum {string} */
+            severity: "critical" | "warning" | "info";
+            title: string;
+        };
+        CouncilHealth: {
+            activeRuns: number;
+            evidence: components["schemas"]["CouncilEvidence"][];
+            failedRuns: number;
+            gaps: string[];
+            /** Format: date-time */
+            observedAt: string;
+            projects: number;
+            unknownRuns: number;
+        };
+        CouncilObservationLimits: {
+            /** @constant */
+            baseModelCalls: 21;
+            /** @constant */
+            maxIndependentSteps: 2;
+            /** @constant */
+            maxReceiptBytes: 16000;
+            /** @constant */
+            maxRepairs: 2;
+            /** @constant */
+            maxToolsPerTurn: 4;
+            /** @constant */
+            minimumModelCalls: 23;
+        };
+        CouncilObservationReceipt: {
+            callId: string;
+            /** @description SHA256 of canonical final returned data JSON, including empty data on overflow; not provider media integrity. */
+            contentHash: string;
+            coverage: string;
+            /** @description Bounded actual read result, untrusted. External data.status may be ok/no_content/no_matches/unavailable; observed only proves the call happened. */
+            data: {
+                [key: string]: unknown;
+            };
+            /** Format: date-time */
+            fetchedAt?: string;
+            gaps: string[];
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            observedAt: string;
+            /** Format: date-time */
+            publishedAt?: string;
+            /** Format: uuid */
+            runId: string;
+            sourceType: string;
+            /** Format: uri */
+            sourceUrl?: string;
+            /** @enum {string} */
+            status: "observed" | "unavailable" | "denied" | "failed";
+            /** @constant */
+            step: 1;
+            toolName: string;
+            /** @constant */
+            toolVersion: 2;
+        };
+        CouncilOverview: {
+            capabilities: components["schemas"]["CouncilCapabilities"];
+            config: components["schemas"]["CouncilConfig"];
+            health: components["schemas"]["CouncilHealth"];
+            observationLimits?: components["schemas"]["CouncilObservationLimits"];
+            productTeam?: components["schemas"]["CouncilAgent"][];
+            reports: components["schemas"]["CouncilReport"][];
+            roster: components["schemas"]["CouncilAgent"][];
+            signals: components["schemas"]["CouncilSignal"][];
+            sources?: components["schemas"]["CouncilExternalSource"][];
+            tools?: components["schemas"]["CouncilToolInfo"][];
+        };
+        CouncilRepairAuthorization: {
+            /** Format: uuid */
+            actorId: string;
+            /** Format: date-time */
+            approvedAt: string;
+            configRevision: number;
+            maxOutputTokens: number;
+            maxRepairs: number;
+            originalMaxModelCalls: number;
+            /** Format: uuid */
+            requestId: string;
+            reviewNotes: string[];
+        };
+        CouncilRepairEligibility: {
+            allowed: boolean;
+            /** @enum {string} */
+            reason: "ready" | "semantic_review_ready" | "actions_disposed" | "ai_disabled" | "budget_required" | "original_incomplete" | "synthesis_valid" | "report_not_failed" | "already_running" | "repair_limit_reached" | "report_expired";
+            remaining: number;
+            requiresBudgetApproval: boolean;
+        };
+        CouncilRepairInput: {
+            expectedRevision: number;
+            /** Format: uuid */
+            id: string;
+            reviewNotes?: string[];
+            /** Format: uuid */
+            reviewRunId?: string;
+        };
+        CouncilRepairReview: {
+            /** Format: uuid */
+            actorId: string;
+            previousActions: components["schemas"]["CouncilAction"][];
+            /** Format: uuid */
+            requestId: string;
+            reviewNotes: string[];
+            /** Format: date-time */
+            reviewedAt: string;
+            /** Format: uuid */
+            targetRunId: string;
+        };
+        CouncilReport: {
+            actions: components["schemas"]["CouncilAction"][];
+            branchId: string;
+            carryoverActions?: components["schemas"]["CouncilCarryoverAction"][];
+            carryoverCaptured?: boolean;
+            config: components["schemas"]["CouncilConfig"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date */
+            day: string;
+            development?: components["schemas"]["CouncilEvidence"][];
+            developmentAction?: components["schemas"]["CouncilDevelopmentAction"];
+            developmentCaptured: boolean;
+            discussion: components["schemas"]["CouncilDiscussion"][];
+            dissent?: string[];
+            /** @enum {string} */
+            engine: "rules" | "ai";
+            findings: components["schemas"]["CouncilFinding"][];
+            gaps: string[];
+            health: components["schemas"]["CouncilHealth"];
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description Missing/zero input preserves current config, missing old report means v1. v2 requires an explicit at-least23 model step ceiling; old reports never gain tools. Newly saved v3 uses real read-only observations and may opt into bounded developer execution. Old report budgets and tools stay frozen.
+             * @enum {integer}
+             */
+            observationVersion?: 1 | 2 | 3;
+            observations?: components["schemas"]["CouncilObservationReceipt"][];
+            projectId: string;
+            repairAuthorization?: components["schemas"]["CouncilRepairAuthorization"];
+            repairEligibility?: components["schemas"]["CouncilRepairEligibility"];
+            repairReviews?: components["schemas"]["CouncilRepairReview"][];
+            revision: number;
+            signals: components["schemas"]["CouncilSignal"][];
+            state: string;
+            summary: string;
+            /** Format: date-time */
+            updatedAt: string;
+            validationErrors?: components["schemas"]["CouncilValidationError"][];
+        };
+        CouncilReportInput: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            mode: "rules" | "ai";
+        };
+        CouncilSignal: {
+            body: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** @enum {string} */
+            evidenceType: "fact" | "observation" | "inference";
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "requirement" | "improvement" | "error" | "market" | "competitor" | "correction";
+            /** Format: date-time */
+            observedAt: string;
+            sourceLabel: string;
+            sourceUrl?: string;
+            title: string;
+        };
+        CouncilSignalInput: {
+            body: string;
+            /** @enum {string} */
+            evidenceType: "fact" | "observation" | "inference";
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "requirement" | "improvement" | "error" | "market" | "competitor" | "correction";
+            /** Format: date-time */
+            observedAt: string;
+            sourceLabel: string;
+            sourceUrl?: string;
+            title: string;
+        };
+        CouncilToolInfo: {
+            /** @enum {string} */
+            availability: "available" | "unavailable";
+            description: string;
+            /** @constant */
+            effectClass: "read";
+            gaps: string[];
+            id: string;
+            scope: string;
+            title: string;
+            /** @constant */
+            version: 2;
+        };
+        CouncilValidationError: {
+            /** @enum {string} */
+            code: "invalid_synthesis" | "owner_review_rejected";
+            message: string;
+            phase: string;
+            /** Format: date-time */
+            recordedAt: string;
+            /** Format: uuid */
+            runId: string;
         };
         CreateComicMethodInvocationV1: {
             expectedPreviewDigest: string;

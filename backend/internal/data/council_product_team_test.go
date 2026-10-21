@@ -20,7 +20,7 @@ func TestProductTeamFullRoster(t *testing.T) {
 	if len(turns) != 28 || turns[13].Phase != "independent" || turns[13].AgentID != "editor" || turns[27].Phase != "synthesis" {
 		t.Fatalf("full turns = %d last=%#v", len(turns), turns[len(turns)-1])
 	}
-	if ProductTeamMinimumCalls(CouncilConfig{ProductTeamTier: "full"}) != 30 || ProductTeamMinimumCalls(CouncilConfig{ProductTeamTier: "duty"}) != 15 {
+	if ProductTeamMinimumCalls(CouncilConfig{ProductTeamTier: "full"}) != 44 || ProductTeamMinimumCalls(CouncilConfig{ProductTeamTier: "duty"}) != 21 {
 		t.Fatal("call floor drifted")
 	}
 }
@@ -32,7 +32,7 @@ func TestProductTeamConfigValidation(t *testing.T) {
 	if validateCouncilConfig(base) == nil {
 		t.Fatal("duty tier below 15 calls must be rejected")
 	}
-	base.MaxModelCalls = 15
+	base.MaxModelCalls = 21
 	if validateCouncilConfig(base) != nil {
 		t.Fatal(validateCouncilConfig(base))
 	}
@@ -40,7 +40,7 @@ func TestProductTeamConfigValidation(t *testing.T) {
 	if validateCouncilConfig(base) == nil {
 		t.Fatal("full tier needs 30 calls")
 	}
-	base.MaxModelCalls = 30
+	base.MaxModelCalls = 44
 	if err := validateCouncilConfig(base); err != nil {
 		t.Fatal(err)
 	}

@@ -62,6 +62,7 @@ type Server struct {
 	CouncilSchedulerSupported   bool
 	CouncilAIAvailable          func() bool
 	CouncilObservationAvailable func() bool
+	CouncilExecutionAvailable   func(data.Principal) bool
 	CouncilSourceCatalog        func() []data.CouncilExternalSource
 	CouncilRepair               func(context.Context, data.Principal, string, data.CouncilRepairInput) (data.CouncilReport, error)
 	CouncilRepairStatus         func(data.CouncilReport, data.CouncilConfig) data.CouncilRepairEligibility
