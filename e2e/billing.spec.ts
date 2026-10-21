@@ -1,7 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { signIn } from './helpers';
-const evidence = 'evidence/billing-editorial-20261018/final-v2';
+const evidence = 'evidence/billing-cards-20261021';
 const plans=[['chenghuai','澄怀',100000,11000,126000],['yishi','遗世',200000,22000,252000],['yufeng','御风',600000,66000,756000],['lingxu','凌虚',1200000,132000,1512000],['yuhua','羽化',2400000,264000,3024000]].map(([id,name,credits,monthFen,yearFen])=>({id:String(id),name:String(name),credits:Number(credits),monthFen:Number(monthFen),yearFen:Number(yearFen)}));
 const gib = (n: number) => n * 1024 * 1024 * 1024;
 const capacity = (tier: string, name: string, generation: number, per10: number, storage: number, members: number, editors: number, tokens: number, write: boolean, inspect: number) => ({
@@ -59,48 +59,43 @@ async function assertDesktopMatrix(page:Page,dialog:Locator) {
  expect(boxes.every(Boolean),'all five plan columns render').toBe(true);
  expect(new Set(boxes.map(box=>Math.round(box!.y))).size,'all five plans share one comparison row').toBe(1);
  const viewport=page.viewportSize()!;
- const button=await dialog.locator('.billing-choicebar .billing-buy').boundingBox();
- expect(button!.y+button!.height,'shared desktop purchase control fits in the viewport').toBeLessThanOrEqual(viewport.height);
-}
-
-async function previewWithSpace(page:Page,column:Locator) {
- const radio=column.getByRole('radio');
- await radio.focus();await page.keyboard.press('Space');
- await expect(radio).toBeChecked();
- await expect(column).toHaveAttribute('data-preview','true');
-}
-
-async function previewAt(column:Locator,target:Locator) {
- await target.scrollIntoViewIfNeeded();
- const hit=column.locator('.plan-hit'),hitBox=(await hit.boundingBox())!,targetBox=(await target.boundingBox())!;
- await hit.click({position:{x:targetBox.x-hitBox.x+targetBox.width/2,y:targetBox.y-hitBox.y+targetBox.height/2}});
- await expect(column.getByRole('radio')).toBeChecked();
- await expect(column).toHaveAttribute('data-preview','true');
-}
-
-async function assertChoiceLayout(page:Page,dialog:Locator) {
- const bar=dialog.locator('.billing-choicebar'),scroll=dialog.locator('.billing-scroll');
- await expect(bar).toBeVisible();
- await expect(bar.locator('.billing-buy')).toHaveCount(1);
- await expect(scroll.locator('.billing-choicebar')).toHaveCount(0);
- await expect(dialog.locator('.membership-plan .billing-buy')).toHaveCount(0);
- for(const label of await dialog.locator('.membership-plan .plan-hit').all()) {
-  const box=(await label.boundingBox())!;
-  expect(box.width,'whole-plan label target width').toBeGreaterThanOrEqual(44);
-  expect(box.height,'whole-plan label target height').toBeGreaterThanOrEqual(44);
+ for(const selector of ['.plan-cta','.plan-pricing']) {
+  const aligned=await Promise.all(columns.map(column=>column.locator(selector).boundingBox()));
+  expect(aligned.every(Boolean),'every plan has an action and price').toBe(true);
+  expect(new Set(aligned.map(box=>Math.round(box!.y))).size,`${selector} shares a comparison baseline`).toBe(1);
  }
- const size=await bar.evaluate(el=>({client:el.clientWidth,scroll:el.scrollWidth}));
- expect(size.client,'shared choice bar has a measurable layout box').toBeGreaterThan(0);
- expect(size.scroll,'shared choice bar content fits its box').toBeLessThanOrEqual(size.client);
- const scrollBox=(await scroll.boundingBox())!,barBox=(await bar.boundingBox())!;
- expect(scrollBox.y+scrollBox.height,'choice bar occupies space below the scroll region').toBeLessThanOrEqual(barBox.y);
- const last=dialog.locator('.membership-plan').last();
- await last.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
- const lastBox=(await last.boundingBox())!;
- expect(lastBox.y,'last plan can scroll below the scroll-region top').toBeGreaterThanOrEqual(scrollBox.y);
- expect(lastBox.y+lastBox.height,'last plan remains above the shared choice bar').toBeLessThanOrEqual(barBox.y);
+ const button=await dialog.locator('.plan-cta').first().boundingBox();
+ expect(button!.y+button!.height,'desktop plan action fits in the viewport').toBeLessThanOrEqual(viewport.height);
+}
+
+async function assertPlanLayout(page:Page,dialog:Locator) {
+ const scroll=dialog.locator('.billing-scroll'),columns=dialog.locator('.membership-plan');
+ await expect(columns.locator('.plan-cta')).toHaveCount(5);
+ await expect(dialog.locator('.billing-choicebar')).toHaveCount(0);
+ await assertLayout(page,dialog,'.membership-plan');
+ for(const column of await columns.all()) {
+  const size=await column.evaluate(el=>({client:el.clientWidth,scroll:el.scrollWidth}));
+  expect(size.client,'plan has a measurable layout box').toBeGreaterThan(0);
+  expect(size.scroll,'plan content fits its card').toBeLessThanOrEqual(size.client);
+ }
+ const width=page.viewportSize()!.width,boxes=await columns.evaluateAll(els=>els.map(el=>({x:el.getBoundingClientRect().x,y:el.getBoundingClientRect().y})));
+ if(width>=700&&width<1180) {
+  expect(Math.round(boxes[0].y),'tablet plans use two columns').toBe(Math.round(boxes[1].y));
+  expect(boxes[2].y,'third tablet plan starts the next row').toBeGreaterThan(boxes[0].y);
+ }
+ if(width<=699) {
+  expect(new Set(boxes.map(box=>Math.round(box.x))).size,'mobile plans use one readable column').toBe(1);
+  expect(boxes.every((box,index)=>index===0||box.y>boxes[index-1].y),'mobile plan order is preserved').toBe(true);
+  const closeBox=(await dialog.locator('[data-slot="dialog-close"]').boundingBox())!;
+  expect(closeBox.width,'mobile close target width').toBeGreaterThanOrEqual(44);
+  expect(closeBox.height,'mobile close target height').toBeGreaterThanOrEqual(44);
+ }
+ const lastButton=columns.last().locator('.plan-cta');
+ await lastButton.scrollIntoViewIfNeeded();
+ const scrollBox=(await scroll.boundingBox())!,buttonBox=(await lastButton.boundingBox())!;
+ expect(buttonBox.y,'last plan action can scroll below the content top').toBeGreaterThanOrEqual(scrollBox.y);
+ expect(buttonBox.y+buttonBox.height,'last plan action is reachable above the content bottom').toBeLessThanOrEqual(scrollBox.y+scrollBox.height+1);
  await scroll.evaluate(el=>{el.scrollTop=0});
- await assertLayout(page,dialog,'.billing-choicebar');
 }
 
 async function capture(page:Page,path:string) {
@@ -116,11 +111,7 @@ async function assertAnnualLayout(page:Page,dialog:Locator) {
  await expect(dialog.locator('.billing-policy')).toContainText('105');
  for(const plan of plans) {
   const column=dialog.locator(`.membership-plan[data-tier="${plan.id}"]`);
-  await previewWithSpace(page,column);
   await expect(column.locator('.billing-price')).toContainText((plan.yearFen/100).toLocaleString('zh-CN'));
-  await expect(dialog.locator('.billing-choicebar')).toContainText(plan.name);
-  await expect(dialog.locator('.billing-choicebar')).toContainText((plan.yearFen/100).toLocaleString('zh-CN'));
-  await expect(dialog.locator('.billing-choicebar')).toContainText('年付');
   const pricing=column.locator('.plan-pricing');
   for(const [label,target] of [['plan',column],['pricing',pricing]] as const) {
    const size=await target.evaluate(el=>({scroll:el.scrollWidth,client:el.clientWidth}));
@@ -131,11 +122,10 @@ async function assertAnnualLayout(page:Page,dialog:Locator) {
   expect(priceBox.x,`${plan.name} annual price stays inside the plan left edge`).toBeGreaterThanOrEqual(cardBox.x);
   expect(priceBox.x+priceBox.width,`${plan.name} annual price stays inside the plan right edge`).toBeLessThanOrEqual(cardBox.x+cardBox.width);
  }
- await assertChoiceLayout(page,dialog);
+ await assertPlanLayout(page,dialog);
  await dialog.getByRole('button',{name:'月付',exact:true}).click();
  await expect(dialog.getByRole('button',{name:'月付',exact:true})).toHaveAttribute('aria-pressed','true');
  await expect(dialog.locator('.billing-policy')).toContainText('110');
- await previewWithSpace(page,dialog.locator('.membership-plan[data-tier="yufeng"]'));
 }
 
 async function captureTabs(page:Page,width:number) {
@@ -144,9 +134,9 @@ async function captureTabs(page:Page,width:number) {
  await dialog.getByRole('button',{name:'会员订阅',exact:true}).click();
  await dialog.locator('.billing-scroll').evaluate(el=>{el.scrollTop=0});
  await expect(dialog.locator('.membership-plan')).toHaveCount(5);
- if([1024,390,320].includes(width)) await assertAnnualLayout(page,dialog);
- await assertChoiceLayout(page,dialog);
- if(width>=1024) await assertDesktopMatrix(page,dialog);
+ await assertAnnualLayout(page,dialog);
+ await assertPlanLayout(page,dialog);
+ if(width>=1180) await assertDesktopMatrix(page,dialog);
  await capture(page,`${evidence}/membership-${width}.png`);
  await dialog.getByRole('button',{name:'积分加油包',exact:true}).click();
  await expect(dialog.getByRole('heading',{name:'积分加油包',exact:true})).toBeVisible();
@@ -164,18 +154,13 @@ test('membership and topup checkout, cancellation and responsive layout',async({
  await signIn(page);
  await page.getByRole('button',{name:'会员中心',exact:true}).click();
  const dialog=page.getByRole('dialog',{name:'会员与积分中心'});
- await expect(dialog.getByRole('heading',{name:'会员订阅',exact:true})).toBeVisible();
+ await expect(dialog.locator('.membership-heading h2')).toBeVisible();
  const columns=dialog.locator('.membership-plans .membership-plan');
  await expect(columns).toHaveCount(5);
  expect(await columns.evaluateAll(els=>els.map(el=>el.getAttribute('data-tier')))).toEqual(plans.map(plan=>plan.id));
  await expect(dialog.locator('.membership-plan[data-selected="true"]')).toHaveCount(0);
- await expect(dialog.locator('.membership-plan[data-preview="true"]')).toHaveCount(1);
- await expect(dialog.locator('.membership-plan[data-tier="yufeng"]').getByRole('radio')).toBeChecked();
- const radios=columns.getByRole('radio'),choicebar=dialog.locator('.billing-choicebar');
- await expect(radios).toHaveCount(5);
- const names=await radios.evaluateAll(inputs=>inputs.map(input=>(input as HTMLInputElement).name));
- expect(names.every(Boolean),'native plan radios have a shared non-empty group name').toBe(true);
- expect(new Set(names).size).toBe(1);
+ await expect(dialog.locator('.membership-plan[data-recommended="true"]')).toHaveCount(1);
+ await expect(dialog.locator('.membership-plan[data-tier="yufeng"][data-recommended="true"]')).toContainText('推荐');
  await expect(dialog.locator('.realm-sculpture, .membership-atlas')).toHaveCount(0);
  for(const plan of plans) {
   const column=dialog.locator(`.membership-plan[data-tier="${plan.id}"]`);
@@ -185,35 +170,25 @@ test('membership and topup checkout, cancellation and responsive layout',async({
   await expect(column.getByRole('group',{name:`image-01 图片约 ${(plan.credits/25).toLocaleString('zh-CN')} 张`,exact:true})).toContainText((plan.credits/25).toLocaleString('zh-CN'));
   await expect(column.getByRole('group',{name:`480P 五秒视频约 ${Math.floor(plan.credits/2310).toLocaleString('zh-CN')} 段`,exact:true})).toContainText(Math.floor(plan.credits/2310).toLocaleString('zh-CN'));
   await expect(column.locator('.billing-price')).toContainText((plan.monthFen/100).toLocaleString('zh-CN'));
-  const radio=column.getByRole('radio');
-  await expect(radio).toHaveAttribute('type','radio');
-  await expect(radio).toHaveAccessibleName(new RegExp(plan.name));
-  await expect(radio).toBeEnabled();
-  expect(await radio.evaluate(el=>el instanceof HTMLInputElement&&!!el.labels?.length),'plan preview uses a labelled native radio').toBe(true);
-  await previewAt(column,column.getByRole('heading',{name:plan.name,exact:true}));
-  await expect(radio).toBeChecked();
-  await expect(column).toHaveAttribute('data-preview','true');
-  await expect(choicebar).toContainText(plan.name);
-  await expect(choicebar).toContainText((plan.monthFen/100).toLocaleString('zh-CN'));
-  await expect(choicebar).toContainText(/月付|31\s*天/);
-  await expect(choicebar).toContainText(new RegExp(`${plan.credits.toLocaleString('zh-CN')}|${plan.credits/10000}\\s*万`));
-  expect(state.purchases,'clicking a plan label only previews it').toHaveLength(0);
+  const button=column.getByRole('button',{name:`选择${plan.name}`,exact:true});
+  await expect(button).toBeEnabled();
+  await button.click();
+  await expect(column).toHaveAttribute('data-selected','true');
+  const confirmation=dialog.getByRole('region',{name:'确认订单'});
+  await expect(confirmation).toBeFocused();
+  await expect(confirmation).toContainText(`${plan.name} · 月付`);
+  await expect(confirmation).toContainText((plan.monthFen/100).toLocaleString('zh-CN'));
+  await expect(confirmation).toContainText(plan.credits.toLocaleString('zh-CN'));
+  expect(state.purchases,'selecting any plan only opens its confirmation').toHaveLength(0);
+  await dialog.getByRole('button',{name:'返回选择',exact:true}).click();
+  await expect(column).toHaveAttribute('data-selected','false');
  }
- await expect(dialog.locator('.membership-plan .billing-buy')).toHaveCount(0);
- await expect(choicebar.getByRole('button',{name:'选择此方案',exact:true})).toBeEnabled();
- await previewWithSpace(page,dialog.locator('.membership-plan[data-tier="yufeng"]'));
- await page.keyboard.press('ArrowRight');
- await expect(dialog.locator('.membership-plan[data-tier="lingxu"]').getByRole('radio')).toBeChecked();
- await expect(choicebar).toContainText('凌虚');
- await page.keyboard.press('ArrowRight');
- await expect(dialog.locator('.membership-plan[data-tier="yuhua"]').getByRole('radio')).toBeChecked();
- await page.keyboard.press('ArrowLeft');
- await expect(dialog.locator('.membership-plan[data-tier="lingxu"]').getByRole('radio')).toBeChecked();
- await previewWithSpace(page,dialog.locator('.membership-plan[data-tier="chenghuai"]'));
- const yishi=dialog.locator('.membership-plan[data-tier="yishi"]');
- await previewAt(yishi,yishi.locator('.plan-video'));
- await expect(dialog.locator('.membership-plan[data-tier="yishi"]').getByRole('radio')).toBeChecked();
- expect(state.purchases,'radio arrows and Space only preview plans').toHaveLength(0);
+ await expect(dialog.locator('.membership-plan .plan-cta')).toHaveCount(5);
+ const keyboardAction=dialog.getByRole('button',{name:'选择遗世',exact:true});
+ await keyboardAction.focus();await page.keyboard.press('Enter');
+ await expect(dialog.getByRole('region',{name:'确认订单'})).toContainText('遗世 · 月付');
+ expect(state.purchases,'keyboard activation opens confirmation without ordering').toHaveLength(0);
+ await dialog.getByRole('button',{name:'返回选择',exact:true}).click();
  const marks=dialog.locator('.membership-plan .plan-mark');
  await expect(marks).toHaveCount(5);
  expect(new Set(await marks.evaluateAll(els=>els.map(el=>Array.from(el.querySelectorAll('path')).map(path=>path.getAttribute('d')).join('|')))).size,'five plan emblems have distinct geometry').toBe(5);
@@ -231,29 +206,41 @@ test('membership and topup checkout, cancellation and responsive layout',async({
  await expect(dialog.locator('.billing-policy')).toContainText('110');
  expect(state.purchases,'browsing the comparison creates no orders').toHaveLength(0);
  // Capture the monthly view before changing the cycle or selecting any order.
- await previewWithSpace(page,dialog.locator('.membership-plan[data-tier="yufeng"]'));
  await dialog.locator('.billing-scroll').evaluate(el=>{el.scrollTop=0});
- await assertChoiceLayout(page,dialog);
+ await assertPlanLayout(page,dialog);
  await assertDesktopMatrix(page,dialog);
  await capture(page,`${evidence}/membership-1440.png`);
+ await page.setViewportSize({width:1440,height:1200});
+ await assertDesktopMatrix(page,dialog);
+ await capture(page,`${evidence}/membership-overview-1440.png`);
+ await page.setViewportSize({width:1440,height:900});
  await dialog.getByRole('button',{name:/年付 省/}).click();
  const chenghuai=dialog.locator('.membership-plan[data-tier="chenghuai"]');
- await previewWithSpace(page,chenghuai);
- await choicebar.getByRole('button',{name:'选择此方案',exact:true}).click();
+ await chenghuai.getByRole('button',{name:'选择澄怀',exact:true}).click();
  await expect(chenghuai).toHaveAttribute('data-selected','true');
  await expect(dialog.getByRole('region',{name:'确认订单'})).toBeFocused();
- await chenghuai.getByRole('radio').focus();await page.keyboard.press('ArrowRight');
- await expect(dialog.locator('.membership-plan[data-tier="yishi"]').getByRole('radio')).toBeChecked();
- await expect(dialog.getByRole('region',{name:'确认订单'})).toHaveCount(0);
+ await dialog.getByRole('button',{name:'选择遗世',exact:true}).click();
+ await expect(dialog.getByRole('region',{name:'确认订单'})).toContainText('遗世 · 年付');
+ await expect(dialog.getByRole('region',{name:'确认订单'})).toContainText('2,520');
  await expect(chenghuai).toHaveAttribute('data-selected','false');
- expect(state.purchases,'changing the preview clears confirmation without posting an order').toHaveLength(0);
- await previewWithSpace(page,chenghuai);
- await choicebar.getByRole('button',{name:'选择此方案',exact:true}).click();
+ expect(state.purchases,'changing plans replaces confirmation without posting an order').toHaveLength(0);
  await dialog.getByRole('button',{name:'月付',exact:true}).click();
  await expect(dialog.getByRole('region',{name:'确认订单'})).toHaveCount(0);
  await expect(chenghuai).toHaveAttribute('data-selected','false');
+ await chenghuai.getByRole('button',{name:'选择澄怀',exact:true}).click();
+ await dialog.getByRole('button',{name:'积分加油包',exact:true}).click();
+ await expect(dialog.getByRole('region',{name:'确认订单'})).toHaveCount(0);
+ await dialog.getByRole('button',{name:'会员订阅',exact:true}).click();
+ await expect(dialog.locator('.membership-plan[data-selected="true"]')).toHaveCount(0);
+ await chenghuai.getByRole('button',{name:'选择澄怀',exact:true}).click();
+ await page.keyboard.press('Escape');
+ await expect(dialog).toBeHidden();
+ await page.getByRole('button',{name:'会员中心',exact:true}).click();
+ await expect(dialog.getByRole('region',{name:'确认订单'})).toHaveCount(0);
+ await expect(dialog.locator('.membership-plan[data-selected="true"]')).toHaveCount(0);
+ expect(state.purchases,'period, navigation and close reset pending selection without ordering').toHaveLength(0);
  await dialog.getByRole('button',{name:/年付 省/}).click();
- await choicebar.getByRole('button',{name:'选择此方案',exact:true}).click();
+ await chenghuai.getByRole('button',{name:'选择澄怀',exact:true}).click();
  await expect(dialog.getByRole('region',{name:'确认订单'})).toContainText('1,260');
  await expect(dialog.getByRole('region',{name:'确认订单'})).toContainText('不会扣款或发放积分');
  await dialog.getByRole('button',{name:'保存待支付订单'}).click();
@@ -280,7 +267,25 @@ test('membership and topup checkout, cancellation and responsive layout',async({
  await dialog.getByRole('button',{name:'订阅与订单',exact:true}).click();
  await expect(dialog.getByText('待支付',{exact:true})).toBeVisible();
  await expect(dialog.getByText('已取消',{exact:true})).toBeVisible();
- for(const width of [1024,768]) await captureTabs(page,width);
+ for(const width of [1180,1024,768,699,641]) await captureTabs(page,width);
+ for(const size of [{width:1024,height:640},{width:320,height:568}]) {
+  await page.setViewportSize(size);
+  await dialog.getByRole('button',{name:'会员订阅',exact:true}).click();
+  await assertPlanLayout(page,dialog);
+  await dialog.getByRole('button',{name:'选择羽化',exact:true}).click();
+  const confirmation=dialog.getByRole('region',{name:'确认订单'});
+  await expect(confirmation).toBeFocused();
+  await expect(confirmation).toContainText('羽化 · 月付');
+  const save=confirmation.getByRole('button',{name:'保存待支付订单',exact:true});
+  await save.focus();
+  const saveBox=(await save.boundingBox())!;
+  expect(saveBox.y,'short-screen confirmation action is below the viewport top').toBeGreaterThanOrEqual(0);
+  expect(saveBox.y+saveBox.height,'short-screen confirmation action fits the viewport').toBeLessThanOrEqual(size.height);
+  await assertLayout(page,dialog,'.billing-confirm');
+  await capture(page,`${evidence}/confirmation-${size.width}x${size.height}.png`);
+  await confirmation.getByRole('button',{name:'返回选择',exact:true}).click();
+  expect(state.purchases,'short-screen plan confirmation creates no extra order').toHaveLength(2);
+ }
  const mobileContext=await browser.newContext({baseURL,viewport:{width:390,height:844},hasTouch:true,storageState:await page.context().storageState()});
  try {
   const mobile=await mobileContext.newPage(),mobileState=billingState();mobile.on('pageerror',e=>errors.push(e.message));
@@ -304,11 +309,9 @@ test('membership and topup checkout, cancellation and responsive layout',async({
  state.subscription={tier:'lingxu',cycle:'year',monthlyCredits:1200000,startsAt:new Date().toISOString(),endsAt:new Date(Date.now()+31*86400000).toISOString()};
  await page.reload();await page.getByRole('button',{name:'会员中心',exact:true}).click();
  await expect(dialog.locator('.membership-plan')).toHaveCount(5);
- await expect(dialog.locator('.membership-plan[data-tier="lingxu"]').getByRole('radio')).toBeChecked();
- await expect(choicebar.getByRole('button',{name:'当前方案',exact:true})).toBeDisabled();
- for(const radio of await dialog.locator('.membership-plan').getByRole('radio').all()) await expect(radio).toBeEnabled();
- await previewWithSpace(page,dialog.locator('.membership-plan[data-tier="chenghuai"]'));
- await expect(choicebar.getByRole('button',{name:'暂不可换档',exact:true})).toBeDisabled();
+ await expect(dialog.locator('.membership-plan[data-tier="lingxu"]').getByRole('button',{name:'当前方案',exact:true})).toBeDisabled();
+ await expect(dialog.getByRole('button',{name:'暂不可换档',exact:true})).toHaveCount(4);
+ for(const button of await dialog.locator('.membership-plan .plan-cta').all()) await expect(button).toBeDisabled();
  await dialog.getByRole('button',{name:'积分加油包',exact:true}).click();
  for(const button of await dialog.locator('.topup-card .billing-buy').all()) await expect(button).toBeEnabled();
  const memberContext=await browser.newContext({baseURL,viewport:{width:390,height:844},hasTouch:true,storageState:await page.context().storageState()});
@@ -324,11 +327,8 @@ test('membership and topup checkout, cancellation and responsive layout',async({
   await member.getByRole('button',{name:'会员中心',exact:true}).click();
   const memberDialog=member.getByRole('dialog',{name:'会员与积分中心'});
   await expect(memberDialog.locator('.membership-plan')).toHaveCount(5);
-  for(const radio of await memberDialog.locator('.membership-plan').getByRole('radio').all()) await expect(radio).toBeEnabled();
-  await expect(memberDialog.locator('.billing-choicebar').getByRole('button',{name:'由所有者购买',exact:true})).toBeDisabled();
-  await previewWithSpace(member,memberDialog.locator('.membership-plan[data-tier="yuhua"]'));
-  await expect(memberDialog.locator('.billing-choicebar')).toContainText('羽化');
-  await expect(memberDialog.locator('.billing-choicebar .billing-buy')).toBeDisabled();
+  await expect(memberDialog.getByRole('button',{name:'由所有者购买',exact:true})).toHaveCount(5);
+  for(const button of await memberDialog.locator('.membership-plan .plan-cta').all()) await expect(button).toBeDisabled();
   await memberDialog.getByRole('button',{name:'积分加油包',exact:true}).click();
   await expect(memberDialog.locator('.topup-card')).toHaveCount(7);
   for(const button of await memberDialog.locator('.topup-card .billing-buy').all()) await expect(button).toBeDisabled();

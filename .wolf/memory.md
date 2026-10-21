@@ -1153,3 +1153,5 @@ description: chronological action log per session, consolidated weekly
 | 20:20 UTC | 集成f9d3f2d1实际推送master并回读一致，原双亲历史保留；464规范/5 Node及全局快照/文档/任务检查过 | R13交接与R09/R12/R14回执 | 只定规则；原共享现场与后续业务分开 | ~integration |
 
 | 20:54 UTC | R16冻结设计串行并账，补删除原子顺序/服务器摘要/稳定查询/灾备水位/R14派生删除，7交错反例 | 会话设计、R14设计与集中账 | 只定规则；检查和提交见R16交接，R17恢复重验中 | ~integration |
+
+| 21:08 UTC | R17恢复三源hash绑定后独立类型/构建/2单测/1页面25秒及目视通过，套餐账/改口/继承权限并齐 | billing-center/e2e/六账/交接 | 有边界、待评阅；全web原council类型错保留，无真实支付/模型/部署 | ~integration |

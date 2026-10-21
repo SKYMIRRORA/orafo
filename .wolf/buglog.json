@@ -8420,6 +8420,51 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-21T20:53:50.247617+00:00"
+    },
+    {
+      "id": "r17-recovered-source-versus-old-shared-20261021",
+      "timestamp": "2026-10-21T21:03:55.646029+00:00",
+      "error_message": "R17共享组件/CSS与8d旧版完全相同，却存在五卡新版通过的e2e/构建/截图。",
+      "file": "web/components/billing-center.tsx; web/components/billing-center.css; e2e/billing.spec.ts",
+      "root_cause": "修改者与恢复旧内容原因未确证；原始源码冻结副本未找到，旧证据未绑定现存源码。",
+      "fix": "原任务按编辑记录从8d归档恢复并重验；集成人核三个SHA再自行专项类型/构建/2单测/1完整页面及目视复验。只交恢复新版本，不称原源码字节相同；共享旧现场未改。",
+      "tags": [
+        "integration",
+        "billing",
+        "source-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T21:03:55.646029+00:00"
+    },
+    {
+      "id": "r17-baseline-council-protocol-type-check-20261021",
+      "timestamp": "2026-10-21T21:03:55.646029+00:00",
+      "error_message": "全web tsc council.tsx(229,154) TS2345: 1|2|3 cannot be assigned to 1|2|undefined。",
+      "file": "web/components/council.tsx",
+      "root_cause": "既有产品团队配置版本调用类型不一致；文件与本批a2基线相同，非恢复套餐三文件改动。",
+      "fix": "未越界修复；全web类型检查保持失败，留待R06任务收口。套餐专项类型、构建、价格与页面实测单列通过，不冒充全站通过。",
+      "tags": [
+        "known-issue",
+        "typecheck",
+        "council"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T21:03:55.646029+00:00"
+    },
+    {
+      "id": "r17-superseded-row-in-current-table-20261021",
+      "timestamp": "2026-10-21T21:07:09.277458+00:00",
+      "error_message": "features build/check拒绝现行需求表中的R-1018-08 被改口进度。 移至变更表后又发现会员模块仍关联旧R-1018-08。",
+      "file": "docs/design/2026-10-需求台账.md",
+      "root_cause": "按改口规范标旧行时，未把旧行从现行表移到既有被改口表；现行表仅接受五档和待评阅。 模块现行关联也须随改口更新。",
+      "fix": "原旧行完整移到被改口表，权限逐条由R17现行行承接，会员模块现行关联转R17；历史与业务权限保留，不放宽检查。",
+      "tags": [
+        "documentation",
+        "requirements",
+        "integration"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-21T21:07:09.277458+00:00"
     }
   ]
 }
