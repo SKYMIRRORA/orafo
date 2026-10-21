@@ -1,0 +1,618 @@
+{
+  "schemaVersion": 1,
+  "requirementId": "R-1021-16",
+  "title": "仅R16设计集中集成增量",
+  "createdAt": "2026-10-21T20:47:29.868Z",
+  "status": "ready_for_integrator_review",
+  "progress": "只定规则",
+  "review": "待评阅",
+  "scope": "冻结两设计与原handoff，本包只整理R16增量；不写共享账/投影/目标树，不操作Git或业务。",
+  "source": {
+    "root": "C:/Users/qianye/Documents/ChatGPT/orafo",
+    "head": "3084228cec43ecc6df6b103a8c8ebbfffc631528",
+    "mergeHead": "3084228cec43ecc6df6b103a8c8ebbfffc631528",
+    "warning": "shared含其他任务修改，禁止整文件复制集中账、JSON目录、wolf或投影。"
+  },
+  "target": {
+    "root": "C:/Users/qianye/.codex/worktrees/general-creation-integration/orafo",
+    "requestedBaseline": "8d0e680b",
+    "mode": "仅只读锚点预检，实际集成/重建/检查/提交由唯一集成人执行。"
+  },
+  "frozenFiles": [
+    {
+      "path": "docs/design/2026-10-21-conversation-cache/README.md",
+      "absoluteSource": "C:/Users/qianye/Documents/ChatGPT/orafo/docs/design/2026-10-21-conversation-cache/README.md",
+      "bytes": 33623,
+      "sha256": "d352a7cbd45cd8fd53853f42c3481302132468414a8a79a2970845013ed95230",
+      "copyRule": "原始字节复制并核SHA256；本轮冻结，不修改。"
+    },
+    {
+      "path": "docs/design/2026-10-21-conversation-cache/research.md",
+      "absoluteSource": "C:/Users/qianye/Documents/ChatGPT/orafo/docs/design/2026-10-21-conversation-cache/research.md",
+      "bytes": 3296,
+      "sha256": "c59bae72f1a13fff8d844e721e2726e74c2363fc049cf5bc0cc7ac68537e25cf",
+      "copyRule": "原始字节复制并核SHA256；本轮冻结，不修改。"
+    },
+    {
+      "path": "docs/handoffs/R-1021-16-conversation-cache.md",
+      "absoluteSource": "C:/Users/qianye/Documents/ChatGPT/orafo/docs/handoffs/R-1021-16-conversation-cache.md",
+      "bytes": 6451,
+      "sha256": "e46e7b50f1ec5758563fb0b04de9f55ffe2f59af38bd3ef6012e8eaf4a433cfa",
+      "copyRule": "原始字节复制并核SHA256；本轮冻结，不修改。"
+    }
+  ],
+  "sharedTextEdits": [
+    {
+      "path": "README.md",
+      "operation": "replaceExact",
+      "purpose": "追加R16用途、现状和停止条件",
+      "targetBaseSha256": "b26908d58dc870fd0fdfeb22a6aee2b8ddfa9ea42dc950d6bc50f1b6da2e40e9",
+      "newlinePolicy": "find/replace按LF规范化，写回保留目标换行。",
+      "find": "## 当前边界\n",
+      "replace": "## 当前边界\n\nR-1021-16 [会话存档、缓存与接续设计](docs/design/2026-10-21-conversation-cache/README.md)：研究DeepSeek官方历史/API缓存与Codex线程/续聊/分支，设计统一历史入口，保存完整交互、搜索定位、恢复草稿与阅读位置，再明确发送继续原对话。已核清节点真实截断和个人历史读取上限；新增只定规则、待评阅，未接入口/迁移/跨设备服务。清缓存不删已保存历史，打开/分支不启动模型或重派，旧数据缺口、原Run/费用/采用门禁保持。\n",
+      "guard": "仅采用R16片段，不整文件覆盖；同一条已存在则核对跳过，不同或锚点漂移交集成人处理。",
+      "dryRunAnchorMatches": 1
+    },
+    {
+      "path": "AGENTS.md",
+      "operation": "replaceExact",
+      "purpose": "仅追加R16行为行；原规则和其他需求保持",
+      "targetBaseSha256": "f64c88b2e6d82a7875085d0000acd331704c62ca63269d1124f76e3b63bd7f4e",
+      "newlinePolicy": "find/replace按LF规范化，写回保留目标换行。",
+      "find": "### 清单\n",
+      "replace": "### 清单\n\n- 2026-10-21，R-1021-16：用户要求交互记录全量保存，便于回头继续某次对话，参考DeepSeek/Codex。方案docs/design/2026-10-21-conversation-cache/README.md；长期存档/可清缓存/未发草稿/模型上下文/个人记忆分开，打开只读、明确发送才续聊，分支固定完成轮且不复制批准。旧节点截断与个人读取上限不得混称已完整；失效/删除/撤权和缺口显式，unknown沿原ID，原Run/费用/采用及数据留家规则保持。新增只定规则、待评阅，无业务接线/迁移/模型调用或部署。\n",
+      "guard": "仅采用R16片段，不整文件覆盖；同一条已存在则核对跳过，不同或锚点漂移交集成人处理。",
+      "dryRunAnchorMatches": 1
+    },
+    {
+      "path": "CLAUDE.md",
+      "operation": "replaceExact",
+      "purpose": "仅追加R16行为行；原规则和其他需求保持",
+      "targetBaseSha256": "9ecd495d1b30f443ab6f88f76c7b51c0f8337f89cc21711566beab8d18f6c9af",
+      "newlinePolicy": "find/replace按LF规范化，写回保留目标换行。",
+      "find": "### 清单\n",
+      "replace": "### 清单\n\n- 2026-10-21，R-1021-16：用户要求交互记录全量保存，便于回头继续某次对话，参考DeepSeek/Codex。方案docs/design/2026-10-21-conversation-cache/README.md；长期存档/可清缓存/未发草稿/模型上下文/个人记忆分开，打开只读、明确发送才续聊，分支固定完成轮且不复制批准。旧节点截断与个人读取上限不得混称已完整；失效/删除/撤权和缺口显式，unknown沿原ID，原Run/费用/采用及数据留家规则保持。新增只定规则、待评阅，无业务接线/迁移/模型调用或部署。\n",
+      "guard": "仅采用R16片段，不整文件覆盖；同一条已存在则核对跳过，不同或锚点漂移交集成人处理。",
+      "dryRunAnchorMatches": 1
+    },
+    {
+      "path": "docs/design/2026-10-需求台账.md",
+      "operation": "replaceExact",
+      "purpose": "追加R16现行行；用所属节限定，避免同表头多处匹配",
+      "targetBaseSha256": "046293afd411e11a8bf6b4149ca6ea07cd057663ad6e8fd6fa65a1bba6dbb463",
+      "newlinePolicy": "find/replace按LF规范化，写回保留目标换行。",
+      "find": "### 范围、文档和交付\n\n| 编号 | 提出 | 现行要求 | 进度 | 还停着 |\n| --- | --- | --- | --- | --- |\n",
+      "replace": "### 范围、文档和交付\n\n| 编号 | 提出 | 现行要求 | 进度 | 还停着 |\n| --- | --- | --- | --- | --- |\n| R-1021-16 | 10-21 | 设计交互记录缓存模块，交互记录都要保存，方便用户回头找到并继续某一次对话；研究 DeepSeek 和 Codex 的做法 | 只定规则 | [会话存档与接续设计](2026-10-21-conversation-cache/README.md)已补官方证据、源码核查、十项用户操作和数据/上下文/恢复/迁移/验收合同，方案待评阅。区分完整存档、缓存、草稿、上下文和个人记忆；现有截断/分页缺口未修，无新增业务入口、运行数据迁移、跨设备服务、模型调用或部署，打开只读、明确发送才续聊，unknown原ID与费用/采用门禁保持 |\n",
+      "guard": "仅采用R16片段，不整文件覆盖；同一条已存在则核对跳过，不同或锚点漂移交集成人处理。",
+      "dryRunAnchorMatches": 1
+    },
+    {
+      "path": "docs/design/2026-10-需求台账.md",
+      "operation": "replaceExact",
+      "purpose": "历史时点明确；不提前填写目标树检查或提交成功",
+      "targetBaseSha256": "046293afd411e11a8bf6b4149ca6ea07cd057663ad6e8fd6fa65a1bba6dbb463",
+      "newlinePolicy": "find/replace按LF规范化，写回保留目标换行。",
+      "find": "## 进度前进\n",
+      "replace": "## 进度前进\n\nR-1021-16 设计轮完成DeepSeek/Codex官方资料研究、节点真实截断/个人读取上限核查，形成全量会话/缓存/草稿/上下文分层、十项用户操作、固定轮分支及恢复/删除/迁移合同，新增仍只定规则、待评阅，无业务实施、收费调用或部署。原shared3084228c工作区专项文档检查通过，全项目features因当时旧证据引用缺失受阻且未完成Git合并；这些只记录原设计轮历史，不代表隔离集成树现状。本次集中集成的重建、检查及提交结果由集成人单独记录，见[原任务交接](../handoffs/R-1021-16-conversation-cache.md)。\n",
+      "guard": "仅采用R16片段，不整文件覆盖；同一条已存在则核对跳过，不同或锚点漂移交集成人处理。",
+      "dryRunAnchorMatches": 1
+    },
+    {
+      "path": "docs/design/2026-10-20-module-progress.md",
+      "operation": "replaceExact",
+      "purpose": "校准旧模块边界并新增R16规则模块，保留旧档",
+      "targetBaseSha256": "5f78653e04328564887fb9f9ef9847714d0f90ce791f5644883dc13f9fb95e0e",
+      "newlinePolicy": "find/replace按LF规范化，写回保留目标换行。",
+      "find": "| 历史对话 | 能走 | 搜索、归档、恢复消息。在途时不能切换。最多 20 段 | 不改文稿和节点描述 |",
+      "replace": "| 历史对话 | 能走 | 原节点话题支持搜索、归档、恢复消息。在途时不能切换，最多20段 | 原节点历史每段40消息、每条4000字且总量受限，会截掉旧内容；个人Runtime另有持久表但读取最近100轮，不等于全量存档。不改文稿和节点描述；新增范围见R-1021-16 |\n| 会话存档与接续 R-1021-16 | 只定规则 | [设计](2026-10-21-conversation-cache/README.md)区分全量存档、缓存、草稿、模型上下文和个人记忆，研究DeepSeek与Codex并核对真实截断/读取缺口；定义搜索定位、原线程接续、固定轮分支及恢复合同 | 新日志/分页/统一历史/草稿锚点/跨设备均未实施或验收，旧数据缺口不补造；打开历史不执行，unknown查原ID，原费用/采用/首帧及交付门禁保持。方案待评阅 |",
+      "guard": "仅采用R16片段，不整文件覆盖；同一条已存在则核对跳过，不同或锚点漂移交集成人处理。",
+      "dryRunAnchorMatches": 1
+    },
+    {
+      "path": "docs/design/2026-10-19-features-and-progress.md",
+      "operation": "appendSection",
+      "purpose": "仅追加R16对象与闸门一节",
+      "targetBaseSha256": "997d555ca75e7b0fa1131b43e831ef19697e062144164c03fafd9ba6e59e270b",
+      "newlinePolicy": "find/replace按LF规范化，写回保留目标换行。",
+      "find": null,
+      "replace": "\n## 会话存档与接续 R-1021-16\n\n[完整设计](2026-10-21-conversation-cache/README.md)新增只定规则、待评阅。已有节点话题会截断旧内容，个人Runtime已落库但列表与读取限最近100；本轮只核查和设计，未修业务或迁移。\n\n| 对象/动作 | 原权威与固定引用 | 闸门 | 边界 |\n| --- | --- | --- | --- |\n| 全量会话与检索 | 复用个人threadId；拟新增节点独立日志，原消息/来源键/seq及coverage | 原作者与工作室权限、原文完整分页、搜索前鉴权、旧截断标缺口 | 不以最近40/100条当全量；聊天不替代文稿/Production/Run状态 |\n| 打开/继续/分支 | 只读历史、明确新轮、固定已完成轮前缀和ContextManifest | 原请求幂等、head CAS、当前权限/目标/能力及原费用确认 | 打开/分支零新模型；unknown查原ID，旧报价批准/采用不继承，不回滚作品 |\n| 草稿/缓存/删除/导出 | 独立draft revision、设备锚点、access/deletion epoch及固定导出范围 | 冲突保两份、先同步未发稿、撤权失效、私有下载和删除水位 | 清缓存不删存档；离线撤权延迟明示，运行数据留家，未建跨设备服务或发布链接 |\n",
+      "guard": "仅采用R16片段，不整文件覆盖；同一条已存在则核对跳过，不同或锚点漂移交集成人处理。",
+      "dryRunAnchorMatches": null
+    },
+    {
+      "path": "docs/design/模块设计方案.md",
+      "operation": "replaceExact",
+      "purpose": "只增加R16阅读入口",
+      "targetBaseSha256": "cf06d7ef0df282e7ebcf37604400e6f1d036fb32502cfc791c04f98efdd51ef7",
+      "newlinePolicy": "find/replace按LF规范化，写回保留目标换行。",
+      "find": "## 2. 逐模块方案\n",
+      "replace": "## 2. 逐模块方案\n\nR-1021-16新增[会话存档、缓存与接续设计](2026-10-21-conversation-cache/README.md)，对应“素材、进度、对话”。参考DeepSeek与Codex，区分长期记录、可重建缓存、草稿、模型上下文和记忆；原线程续聊与固定轮分支不改变Run/批准/作品权威。新增只定规则、待评阅，不当业务入口或跨设备已实施。\n",
+      "guard": "仅采用R16片段，不整文件覆盖；同一条已存在则核对跳过，不同或锚点漂移交集成人处理。",
+      "dryRunAnchorMatches": 1
+    },
+    {
+      "path": ".wolf/cerebrum.md",
+      "operation": "replaceExact",
+      "purpose": "只追加R16偏好，不复制整个wolf",
+      "targetBaseSha256": "78fb81fc4c38078b76864c3a663a910958f38ba9915c2c5b82e4150bdde17bc2",
+      "newlinePolicy": "find/replace按LF规范化，写回保留目标换行。",
+      "find": "## User Preferences\n",
+      "replace": "## User Preferences\n\n- [2026-10-21] R-1021-16：用户要设计交互记录缓存，全部保存以回头继续某次对话，并研究DeepSeek/Codex。长期会话存档与可重建缓存、未发送草稿、模型上下文、经审阅个人记忆分开；节点现有40条/4000字等是真截断，个人表最近100轮是读取缺口，不能混称旧记录全丢或全在。打开历史只读、明确新消息才续聊，分支固定完成前缀、旧批准不复用；unknown原ID与原费用/采用/数据留家保持。方案只定规则，公开文档不当登录实测或新增已实现。\n",
+      "guard": "仅采用R16片段，不整文件覆盖；同一条已存在则核对跳过，不同或锚点漂移交集成人处理。",
+      "dryRunAnchorMatches": 1
+    },
+    {
+      "path": ".wolf/cerebrum.md",
+      "operation": "replaceExact",
+      "purpose": "只追加R16设计复核学习",
+      "targetBaseSha256": "78fb81fc4c38078b76864c3a663a910958f38ba9915c2c5b82e4150bdde17bc2",
+      "newlinePolicy": "find/replace按LF规范化，写回保留目标换行。",
+      "find": "## Key Learnings\n",
+      "replace": "## Key Learnings\n\n- [2026-10-21] 会话恢复设计：同requestId/digest已受理的重放先回原轮，再对新请求做head CAS；删除闸门也须挡住后台outbox、流式终结和晚到回执，不能只挡旧浏览器。原Run/账本收口与聊天正文副本/导出删除分别列清，归档/清缓存/删除/撤权不是一回事。R-1021-16独立复核仅修设计，未当运行修复。\n",
+      "guard": "仅采用R16片段，不整文件覆盖；同一条已存在则核对跳过，不同或锚点漂移交集成人处理。",
+      "dryRunAnchorMatches": 1
+    }
+  ],
+  "jsonDeltas": [
+    {
+      "path": "docs/design/feature-details-foundation.json",
+      "schemaVersion": 1,
+      "operation": "appendItemsByUniqueId",
+      "items": [
+        {
+          "id": "D-CCH-001",
+          "parentName": "会话存档与接续 R-1021-16",
+          "title": "自动保存交互",
+          "progress": "只定规则",
+          "intent": "保留可核对的完整交互，避免原消息上限造成丢失",
+          "inputs": [
+            "身份、会话、原文/附件与唯一请求号"
+          ],
+          "outputs": [
+            "已确认保存的消息与稳定来源、seq和coverage"
+          ],
+          "preconditions": [
+            "当前权限及原业务受理门禁通过"
+          ],
+          "acceptance": [
+            "超40/100条及4001字可逐字回读，丢响应同号恢复且不多派发"
+          ],
+          "boundary": "新增只定规则、待评阅；本轮未接线/迁移/业务验收，原Run/费用/采用与数据留家门禁保持。",
+          "basis": "R-1021-16官方研究及源码核查后的设计合同；完成标准为后续验收，不是已测结果。",
+          "source": {
+            "path": "docs/design/2026-10-21-conversation-cache/README.md",
+            "line": 72,
+            "anchor": "| 自动保存交互 | 当前身份、会话、已提交消息/动作及唯一请求号 | 服务端确认后显示“已保存”；消息、工具与人工决定都有稳定身份，超40/100条仍能逐页找到 | 保存失败保留待发草稿；不伪装送达 |"
+          },
+          "relations": [
+            {
+              "targetId": "D-CCH-002",
+              "type": "required",
+              "reason": "按设计先具备该来源/状态合同，再完成依赖操作，不表示本轮已实施。"
+            },
+            {
+              "targetId": "D-CCH-009",
+              "type": "required",
+              "reason": "按设计先具备该来源/状态合同，再完成依赖操作，不表示本轮已实施。"
+            }
+          ]
+        },
+        {
+          "id": "D-CCH-002",
+          "parentName": "会话存档与接续 R-1021-16",
+          "title": "查找历史对话",
+          "progress": "只定规则",
+          "intent": "找回曾经讨论的具体内容",
+          "inputs": [
+            "关键词、工程/入口/日期/归档筛选"
+          ],
+          "outputs": [
+            "授权结果、真实命中片段与消息定位"
+          ],
+          "preconditions": [
+            "完整存档或明确的旧记录缺口"
+          ],
+          "acceptance": [
+            "检索不限已加载标题，跨页不漏重、不泄露他人片段"
+          ],
+          "boundary": "新增只定规则、待评阅；本轮未接线/迁移/业务验收，原Run/费用/采用与数据留家门禁保持。",
+          "basis": "R-1021-16官方研究及源码核查后的设计合同；完成标准为后续验收，不是已测结果。",
+          "source": {
+            "path": "docs/design/2026-10-21-conversation-cache/README.md",
+            "line": 73,
+            "anchor": "| 查找历史对话 | 关键词，可筛入口、工程、时间、状态及归档 | 权限内全文搜索，显示命中消息片段，点击定位具体消息 | 不限当前已载入列表，不搜索他人私有正文 |"
+          },
+          "relations": [
+            {
+              "targetId": "D-CCH-003",
+              "type": "sequence",
+              "reason": "建议的用户阅读/操作顺序，不是新增运行硬前置。"
+            }
+          ]
+        },
+        {
+          "id": "D-CCH-003",
+          "parentName": "会话存档与接续 R-1021-16",
+          "title": "打开旧对话",
+          "progress": "只定规则",
+          "intent": "回到旧讨论而不触发新的制作",
+          "inputs": [
+            "threadId或itemId、当前身份"
+          ],
+          "outputs": [
+            "历史页、阅读锚点、运行摘要与失效提示"
+          ],
+          "preconditions": [
+            "当前拥有该范围读取权限"
+          ],
+          "acceptance": [
+            "打开/切页零新模型或业务执行，不变lastTurnAt"
+          ],
+          "boundary": "新增只定规则、待评阅；本轮未接线/迁移/业务验收，原Run/费用/采用与数据留家门禁保持。",
+          "basis": "R-1021-16官方研究及源码核查后的设计合同；完成标准为后续验收，不是已测结果。",
+          "source": {
+            "path": "docs/design/2026-10-21-conversation-cache/README.md",
+            "line": 74,
+            "anchor": "| 打开旧对话 | 原 threadId 或搜索命中的 itemId | 只读加载并恢复阅读位置；缺口、附件失效和运行状态可见 | 零模型/业务执行；项目丢失仍可读本人获准存档 |"
+          },
+          "relations": [
+            {
+              "targetId": "D-CCH-004",
+              "type": "required",
+              "reason": "按设计先具备该来源/状态合同，再完成依赖操作，不表示本轮已实施。"
+            },
+            {
+              "targetId": "D-CCH-005",
+              "type": "required",
+              "reason": "按设计先具备该来源/状态合同，再完成依赖操作，不表示本轮已实施。"
+            },
+            {
+              "targetId": "D-CCH-006",
+              "type": "sequence",
+              "reason": "建议的用户阅读/操作顺序，不是新增运行硬前置。"
+            },
+            {
+              "targetId": "D-CCH-007",
+              "type": "sequence",
+              "reason": "建议的用户阅读/操作顺序，不是新增运行硬前置。"
+            },
+            {
+              "targetId": "D-CCH-008",
+              "type": "sequence",
+              "reason": "建议的用户阅读/操作顺序，不是新增运行硬前置。"
+            }
+          ]
+        },
+        {
+          "id": "D-CCH-004",
+          "parentName": "会话存档与接续 R-1021-16",
+          "title": "继续此对话",
+          "progress": "只定规则",
+          "intent": "保留原讨论身份并追加明确的新一轮",
+          "inputs": [
+            "原threadId、baseHeadSeq、requestId、新输入和上下文引用"
+          ],
+          "outputs": [
+            "原线程新轮及实际送模ContextManifest/原Run关联"
+          ],
+          "preconditions": [
+            "当前权限/目标/并发及费用确认门禁通过"
+          ],
+          "acceptance": [
+            "旧请求先幂等回原轮，新请求再CAS；unknown原ID不重派；存档量与送模量分开"
+          ],
+          "boundary": "新增只定规则、待评阅；本轮未接线/迁移/业务验收，原Run/费用/采用与数据留家门禁保持。",
+          "basis": "R-1021-16官方研究及源码核查后的设计合同；完成标准为后续验收，不是已测结果。",
+          "source": {
+            "path": "docs/design/2026-10-21-conversation-cache/README.md",
+            "line": 75,
+            "anchor": "| 继续此对话 | 原会话最新版本、用户新输入、当前权限和上下文清单 | 新一轮追加到原线程，带原讨论的已确认决定与明确上下文范围 | 点击打开不是发送；待核旧Run先查原ID，不能换号重派 |"
+          },
+          "relations": []
+        },
+        {
+          "id": "D-CCH-005",
+          "parentName": "会话存档与接续 R-1021-16",
+          "title": "从这里另开对话",
+          "progress": "只定规则",
+          "intent": "探索另一方向同时保留原讨论",
+          "inputs": [
+            "已完成轮边界、原前缀digest和requestId"
+          ],
+          "outputs": [
+            "新threadId与固定分支来源"
+          ],
+          "preconditions": [
+            "当前有权读取且分支点不在进行中轮"
+          ],
+          "acceptance": [
+            "不继承未来轮/摘要、执行队列、旧报价批准或采用；零新Run"
+          ],
+          "boundary": "新增只定规则、待评阅；本轮未接线/迁移/业务验收，原Run/费用/采用与数据留家门禁保持。",
+          "basis": "R-1021-16官方研究及源码核查后的设计合同；完成标准为后续验收，不是已测结果。",
+          "source": {
+            "path": "docs/design/2026-10-21-conversation-cache/README.md",
+            "line": 76,
+            "anchor": "| 从这里另开对话 | 已完成轮的边界及获准历史前缀 | 新threadId，显示来源与分支点，原会话不变；打开后等待用户发送 | 不复制执行权、费用批准或候选采用，不重放工具 |"
+          },
+          "relations": []
+        },
+        {
+          "id": "D-CCH-006",
+          "parentName": "会话存档与接续 R-1021-16",
+          "title": "恢复草稿与阅读位置",
+          "progress": "只定规则",
+          "intent": "关闭/切页后能接着编辑并知道读到哪里",
+          "inputs": [
+            "本人、threadId、设备、draftRevision和消息锚点"
+          ],
+          "outputs": [
+            "按会话隔离草稿、附件可用状态和阅读位置"
+          ],
+          "preconditions": [
+            "原身份命名空间隔离，旧数据未被删除/撤权"
+          ],
+          "acceptance": [
+            "并发CAS冲突保两份，离线未同步明示，不串账号或话题"
+          ],
+          "boundary": "新增只定规则、待评阅；本轮未接线/迁移/业务验收，原Run/费用/采用与数据留家门禁保持。",
+          "basis": "R-1021-16官方研究及源码核查后的设计合同；完成标准为后续验收，不是已测结果。",
+          "source": {
+            "path": "docs/design/2026-10-21-conversation-cache/README.md",
+            "line": 77,
+            "anchor": "| 恢复草稿与阅读位置 | 本人、会话、设备与草稿修订 | 各会话互不串草稿；恢复原消息锚点，附件仍可用才显示就绪 | 本机未同步要标注；并发草稿冲突保留两份 |"
+          },
+          "relations": [
+            {
+              "targetId": "D-CCH-010",
+              "type": "required",
+              "reason": "按设计先具备该来源/状态合同，再完成依赖操作，不表示本轮已实施。"
+            }
+          ]
+        },
+        {
+          "id": "D-CCH-007",
+          "parentName": "会话存档与接续 R-1021-16",
+          "title": "归档与恢复",
+          "progress": "只定规则",
+          "intent": "整理列表且仍能找回历史",
+          "inputs": [
+            "metadataRevision和归档/恢复动作"
+          ],
+          "outputs": [
+            "新元数据修订及正常/归档列表位置"
+          ],
+          "preconditions": [
+            "当前对会话有管理权限"
+          ],
+          "acceptance": [
+            "归档不取消在途任务，不改变原正文或费用"
+          ],
+          "boundary": "新增只定规则、待评阅；本轮未接线/迁移/业务验收，原Run/费用/采用与数据留家门禁保持。",
+          "basis": "R-1021-16官方研究及源码核查后的设计合同；完成标准为后续验收，不是已测结果。",
+          "source": {
+            "path": "docs/design/2026-10-21-conversation-cache/README.md",
+            "line": 78,
+            "anchor": "| 归档与恢复 | 当前会话及 metadataRevision | 只移出默认列表，归档筛选仍可查；恢复回正常列表 | 运行中会话可归档但任务继续，界面明确提示 |"
+          },
+          "relations": []
+        },
+        {
+          "id": "D-CCH-008",
+          "parentName": "会话存档与接续 R-1021-16",
+          "title": "删除对话",
+          "progress": "只定规则",
+          "intent": "用户能管理历史并避免已删内容复活",
+          "inputs": [
+            "确认删除范围、expectedRevision"
+          ],
+          "outputs": [
+            "deletionEpoch、即时隐藏及后续处理状态"
+          ],
+          "preconditions": [
+            "明确显示分支引用/附件/运行与保留影响"
+          ],
+          "acceptance": [
+            "清索引/摘要/副本/导出，晚到outbox不复活；原Run账本收口与必要留存可解释"
+          ],
+          "boundary": "新增只定规则、待评阅；本轮未接线/迁移/业务验收，原Run/费用/采用与数据留家门禁保持。",
+          "basis": "R-1021-16官方研究及源码核查后的设计合同；完成标准为后续验收，不是已测结果。",
+          "source": {
+            "path": "docs/design/2026-10-21-conversation-cache/README.md",
+            "line": 79,
+            "anchor": "| 删除对话 | 二次确认会话及其分支/附件影响 | 立即从正常历史和搜索隐藏，设备收到删除标记；给出可核对处理状态 | 不取消/重派在途Run，不删除原账本/作品或仍被引用素材 |"
+          },
+          "relations": []
+        },
+        {
+          "id": "D-CCH-009",
+          "parentName": "会话存档与接续 R-1021-16",
+          "title": "导出自己的记录",
+          "progress": "只定规则",
+          "intent": "私下保留可核对的记录副本",
+          "inputs": [
+            "权限内threadId、throughSeq、格式和附件选择"
+          ],
+          "outputs": [
+            "Markdown/JSON、固定manifest与附件缺失清单"
+          ],
+          "preconditions": [
+            "原作者及每个附件权限核验通过"
+          ],
+          "acceptance": [
+            "导出无凭据/隐藏思维，无分享发布或新模型调用，删除撤下载授权"
+          ],
+          "boundary": "新增只定规则、待评阅；本轮未接线/迁移/业务验收，原Run/费用/采用与数据留家门禁保持。",
+          "basis": "R-1021-16官方研究及源码核查后的设计合同；完成标准为后续验收，不是已测结果。",
+          "source": {
+            "path": "docs/design/2026-10-21-conversation-cache/README.md",
+            "line": 80,
+            "anchor": "| 导出自己的记录 | 权限内会话、固定throughSeq与附件选择 | UTF-8 Markdown/JSON及manifest，说明覆盖范围、缺失与附件清单 | 私有下载；不创建分享链接、不带凭据或隐式开跑 |"
+          },
+          "relations": []
+        },
+        {
+          "id": "D-CCH-010",
+          "parentName": "会话存档与接续 R-1021-16",
+          "title": "清理加载缓存",
+          "progress": "只定规则",
+          "intent": "释放设备空间而保留已保存历史",
+          "inputs": [
+            "本设备缓存范围、未同步草稿清单"
+          ],
+          "outputs": [
+            "缓存清理结果与可重建的历史页"
+          ],
+          "preconditions": [
+            "未同步草稿先同步/导出或由用户明确丢弃"
+          ],
+          "acceptance": [
+            "清缓存不删服务端存档，不以LRU淘汰未发稿，重新登录先核删除/权限水位"
+          ],
+          "boundary": "新增只定规则、待评阅；本轮未接线/迁移/业务验收，原Run/费用/采用与数据留家门禁保持。",
+          "basis": "R-1021-16官方研究及源码核查后的设计合同；完成标准为后续验收，不是已测结果。",
+          "source": {
+            "path": "docs/design/2026-10-21-conversation-cache/README.md",
+            "line": 81,
+            "anchor": "| 清理加载缓存 | 选择设备缓存，另列未同步草稿 | 清理消息副本和缩略图后能从服务端重建 | 不清服务端历史；有未同步草稿先保存/导出/明确丢弃 |"
+          },
+          "relations": []
+        }
+      ]
+    },
+    {
+      "path": "docs/design/feature-progress-plan.json",
+      "schemaVersion": 1,
+      "operation": "appendByUniqueNameAndId",
+      "overrides": [
+        {
+          "name": "会话存档与接续 R-1021-16",
+          "priorityId": "P1",
+          "phaseId": "special",
+          "reason": "用户要求全量保存并能回头续聊；先设计避免真实截断与读取上限，再分批接入口。优先级是建议、未排工期，新增只定规则。"
+        }
+      ],
+      "dependencies": [
+        {
+          "id": "auth-to-conversation-archive",
+          "from": "账号与会话",
+          "to": "会话存档与接续 R-1021-16",
+          "type": "required",
+          "reason": "会话存档/搜索/缓存必须先核当前身份和原作者权限，不因工作室所有者身份读取他人私有会话。",
+          "source": {
+            "path": "docs/design/2026-10-21-conversation-cache/README.md",
+            "line": 242,
+            "anchor": "上述为后续开发验收，不是本轮已跑的测试。本轮只检查文档、细项关系与生成预览。前置依赖是账号权限、原会话/Run权威与稳定来源合同；R-1021-14与本模块互链是设计协作，不人为制造双向运行依赖。"
+          }
+        }
+      ]
+    },
+    {
+      "path": ".wolf/buglog.json",
+      "operation": "appendBugsByUniqueId",
+      "bugs": [
+        {
+          "id": "conversation-cache-design-deletion-idempotency-20261021",
+          "timestamp": "2026-10-21T20:17:07Z",
+          "error_message": "Conversation cache design review found late outbox writes could resurrect a deleted thread and CAS could reject a legitimate same-request replay.",
+          "file": "docs/design/2026-10-21-conversation-cache/README.md",
+          "root_cause": "Initial design covered client tombstones but not every background ingestion path; new-request head validation and accepted-request idempotency were not explicitly ordered. An unconditional history retention phrase also conflicted with deletion and access rules.",
+          "fix": "Require deletionEpoch on ingestion and streaming completion, account for Run/Attempt/request copies and private exports, return same-digest accepted requests before new-request CAS, and scope retention to saved, authorized, undeleted records. This is a design correction only; no runtime implementation or business test.",
+          "tags": [
+            "design-review",
+            "conversation",
+            "deletion",
+            "idempotency"
+          ],
+          "occurrences": 1,
+          "last_seen": "2026-10-21T20:17:07Z"
+        }
+      ]
+    }
+  ],
+  "statusSuggestedText": "R-1021-16会话存档/缓存/接续设计已集中评审接入，新增仍只定规则、待评阅；无业务接线、数据迁移、模型或部署。源设计轮shared308合并/证据缺失失败为历史记录，本次隔离集成验证与提交结果由集成人补实际回执。入口docs/design/2026-10-21-conversation-cache/README.md，冻结交接docs/handoffs/R-1021-16-conversation-cache.md。",
+  "statusUseRule": "只有集成人确已评审接入才使用建议句；ready不是已集成，不能提前填写成功。",
+  "historicalContext": [
+    {
+      "path": "docs/design/2026-10-21-conversation-cache/README.md",
+      "line": 248,
+      "meaning": "末段未完成合并/未提交指原设计轮shared308，不当隔离目标树8d0e680b当前状态。"
+    },
+    {
+      "path": "docs/handoffs/R-1021-16-conversation-cache.md",
+      "lines": [
+        12,
+        13,
+        14,
+        15,
+        36,
+        37,
+        38,
+        39,
+        40,
+        48,
+        52
+      ],
+      "meaning": "原master/308、MERGE_HEAD、R17并行、npm缺失、features缺旧证据失败及未提交均为原轮历史。保留原字节，目标树后来通过也不得倒改原轮通过；当前接续单独记录。"
+    }
+  ],
+  "integrationOrder": [
+    "核对目标真实HEAD/状态和共享文件归属。",
+    "按SHA核对后原字节复制3个冻结文件，本包可作独立交接指引。",
+    "逐条采用sharedTextEdits，已存在同内容跳过，冲突/漂移人工评阅。",
+    "按唯一ID/名称追加10细项、1个override、1条依赖；设计修正bug条目可选纳入。",
+    "由集成人写当前STATUS/接续回执；hooks管理memory/anatomy，不复制源wolf全文件。",
+    "依目标已有家里引用策略顺序跑features:build与features:check，不造证据、不降检查。",
+    "按原授权数据检查、逐路径审阅提交/推送，记录真实SHA与结果。"
+  ],
+  "excluded": [
+    "非R16源码/文档增量，包括R06/R17；源共享整文件及生成投影",
+    "运行数据、证据、媒体、测试产物、密钥、独立嵌套仓库",
+    "业务接线、真实模型、数据迁移和部署",
+    "本轮Git写操作及给其他聊天发消息"
+  ],
+  "validation": {
+    "frozenByteHashesCaptured": true,
+    "detailCount": 10,
+    "sourceAnchorsChecked": true,
+    "targetTextAnchorsCheckedInMemory": true,
+    "targetWrites": false,
+    "sourceSharedWrites": false,
+    "gitMutations": false,
+    "fullTargetFeaturesRun": false,
+    "statement": "只证明R16增量范围及来源/目标锚点，不代替目标树整体检查或业务验收。"
+  },
+  "integratorReviewPending": {
+    "source": {
+      "kind": "delegated_integrator_review",
+      "threadId": "01a15f35-f658-7be1-84d6-5c38f2f7acc8",
+      "receivedAt": "2026-10-21T20:48:05.189Z"
+    },
+    "status": "planned_by_integrator_not_applied_in_source",
+    "requirementPolicy": "R16同目标审阅细化，沿原编号；不是用户新增功能或费用/实施授权。",
+    "frozenSourcePolicy": "原三文件保持原字节；由集成人在隔离树评阅并细化，实际修改/验证由其记录。",
+    "items": [
+      {
+        "id": "r16-review-deletion-linearization",
+        "contract": "删除与正文、流checkpoint、摘要及索引登记采用同事务条件epoch或锁实现线性化；索引最终写拒绝旧epoch；补active读取→delete→旧写入反例。"
+      },
+      {
+        "id": "r16-review-server-digest",
+        "contract": "服务端按版本化规范字段重算请求digest，客户端claimed摘要不能代替实际内容；sourceDigest取原权威回执。"
+      },
+      {
+        "id": "r16-review-search-snapshot",
+        "contract": "列表/搜索采用短期冻结命中ID与sort tuple或可实现as-of快照；跨页重新鉴权，restricted占位/过期重启，异步索引覆盖范围明确。"
+      },
+      {
+        "id": "r16-review-disaster-recovery-epoch",
+        "contract": "灾备最新删除/撤权水位从独立日志或当前权威对账获取，取不到不开读、搜索或送模。"
+      },
+      {
+        "id": "r16-r14-review-copy-deletion",
+        "contract": "R14分享/过程包里的聊天投影登记来源与删除epoch；撤回读取/下载并异步清理，只留digest/removed，已下载副本不承诺召回。",
+        "coordinationOwner": "集成人协调R14交叉合同，不在源R16任务抢改R14文件。"
+      }
+    ]
+  }
+}

@@ -4,6 +4,8 @@ budget_tokens: 1000
 ---
 # STATUS — orafo
 
+R-1021-16集中集成：冻结两设计与交接的SHA已核对，六处记录/10操作/1模块/依赖已接入；独立复核后补5组合同及7交错反例，R14派生删除同步修订。新增仍只定规则、待评阅，无业务/模型/迁移/部署。源shared308失败是历史时点；本批在8d隔离树完成检查与提交，实际回执见docs/handoffs/R-1021-16-conversation-cache.md。R17旧源码与旧通过证据不一致，原任务独立恢复重验，尚未纳入；R06/R12/R14/R15业务另批。
+
 最终回执：设计/核查集成f9d3f2d1已推送origin/master并回读一致；原b28/ee与308均为祖先。464合同案例/5 Node测试/文档与任务映射/features build+check/data-home与暂存检查全部通过，业务/真实模型/媒体/部署未运行。回执跟进提交见Git历史，完整记录docs/handoffs/R-1021-13-general-creation.md；继续使用已挂隔离工作树，原共享现场保留。
 
 R-1021-13集中整合（2026-10-21）：用户要求继续细化且指定本聊天负责集中台账/分支。现行通用设计R13（旧本地R11编号碰撞已更正，远程R11数据留家与R12情绪保留）；入口docs/design/2026-10-21-通用创作平台/spec/00-索引与合同约定.md，24模块/73操作/41研发任务/12迁移包，53逻辑命令及6类响应合同，新增仍只定规则、待评阅，无业务/迁移/模型/部署。独立工作树C:/Users/qianye/.codex/worktrees/general-creation-integration/orafo，codex/general-creation-integration，从b28普通merge308；共享目录HEAD被外部恢复而merge现场仍在，来源未确证，不能在原目录再次合并/提交。实际检查/提交/推送见docs/handoffs/R-1021-13-general-creation.md。
