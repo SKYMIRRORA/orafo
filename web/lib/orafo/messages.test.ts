@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { attentionMessage, filterInbox, formatMessageWhen, messageEndInput, messageFields, messagePhase, readInboxMessage, readManagedMessage, suggestMessageAction, validateMessageDraft, type InboxMessage, type MessageDraft } from "./messages";
+import { describe, expect, it, vi } from "vitest";
+import { api, OrafoApiError } from "./http";
+import { attentionMessage, filterInbox, formatMessageWhen, messageEndInput, messageFields, messagePhase, messageWriteRecoveryRequired, messageWriteUncertain, parseMessagePendingWrite, platformMessages, readInboxMessage, readManagedMessage, sameMessageDraft, suggestMessageAction, validateMessageDraft, type InboxMessage, type MessageDraft } from "./messages";
 
 const item: InboxMessage = {
   id: "11111111-1111-4111-8111-111111111111",
@@ -51,5 +52,45 @@ describe("platform messages", () => {
     const start = new Date("2026-10-21T12:00:00");
     expect(new Date(messageEndInput(7, start)).getTime() - start.getTime()).toBe(7 * 24 * 60 * 60 * 1000);
     expect(formatMessageWhen("2026-10-20T08:05:00.000Z", new Date("2026-10-20T09:00:00"))).toMatch(/^今天 /);
+  });
+
+  it("distinguishes an unknown write from a definite refusal", () => {
+    expect(messageWriteUncertain(new OrafoApiError(0, { code: "network", message: "lost" }))).toBe(true);
+    expect(messageWriteUncertain(new OrafoApiError(200, { code: "bad_response", message: "unreadable" }))).toBe(true);
+    expect(messageWriteUncertain(new OrafoApiError(503, { code: "unavailable", message: "later" }))).toBe(true);
+    expect(messageWriteUncertain(new OrafoApiError(409, { code: "revision_conflict", message: "changed" }))).toBe(false);
+    expect(messageWriteRecoveryRequired(new OrafoApiError(409, { code: "revision_conflict", message: "changed" }))).toBe(true);
+    expect(messageWriteUncertain(new OrafoApiError(403, { code: "forbidden", message: "denied" }))).toBe(false);
+  });
+
+  it("recovers only a valid original draft request and refuses a publish replay", () => {
+    const pending = { kind: "create", expectedRevision: 0, clientRequestId: item.id, draft: draft({ publish: false }) };
+    expect(parseMessagePendingWrite(JSON.stringify(pending))).toEqual(pending);
+    expect(parseMessagePendingWrite(JSON.stringify({ ...pending, draft: draft({ publish: true }) }))).toBeNull();
+    expect(parseMessagePendingWrite(JSON.stringify({ ...pending, clientRequestId: "new-request" }))).toBeNull();
+    expect(parseMessagePendingWrite(JSON.stringify({ ...pending, kind: "publish", id: item.id, expectedRevision: 2 }))).not.toBeNull();
+    expect(parseMessagePendingWrite(JSON.stringify({ ...pending, kind: "publish", id: "", expectedRevision: 2 }))).toBeNull();
+    expect(parseMessagePendingWrite("{broken")).toBeNull();
+  });
+
+  it("compares the committed message using canonical content and exact schedule", () => {
+    const input = draft({ kind: "discount", subject: "membership", action: "membership", pinned: true, modelId: "hidden-model", replacementModelId: "hidden-replacement", title: "  本周九折 ", summary: "会员加购按九折", body: "到周日结束。\r\n", startsAt: "2026-10-20T10:00:00+08:00", endsAt: "2026-10-23T02:00:00Z" });
+    const saved = readManagedMessage({ ...item, status: "published", startsAt: "2026-10-20T02:00:00Z", endsAt: input.endsAt, readCount: 0, createdAt: item.publishedAt, updatedAt: item.publishedAt })!;
+    expect(sameMessageDraft(saved, input)).toBe(true);
+    expect(sameMessageDraft({ ...saved, startsAt: "2026-10-20T02:00:47.123Z" }, input)).toBe(true);
+    expect(sameMessageDraft({ ...saved, body: "他人的新修订" }, input)).toBe(false);
+    expect(sameMessageDraft({ ...saved, startsAt: "2026-10-20T02:01:00Z" }, input)).toBe(false);
+  });
+
+  it("keeps the caller request identity and reads an exact original message", async () => {
+    const saved = { ...item, status: "draft", publishedAt: "", readCount: 0, createdAt: item.publishedAt, updatedAt: item.publishedAt };
+    const request = vi.spyOn(api, "request").mockResolvedValue(saved);
+    try {
+      await platformMessages.create(draft({ publish: false }), item.id);
+      expect(request).toHaveBeenNthCalledWith(1, "POST", "/messages", expect.objectContaining({ clientRequestId: item.id, publish: false }));
+      await platformMessages.get(item.id);
+      expect(request).toHaveBeenNthCalledWith(2, "GET", `/messages/${item.id}`);
+      expect(request).toHaveBeenCalledTimes(2);
+    } finally { request.mockRestore(); }
   });
 });

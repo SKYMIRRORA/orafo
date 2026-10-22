@@ -1,8 +1,8 @@
 # anatomy.md
 
 > Auto-maintained by OpenWolf. Last scanned: 2026-10-21T22:22:37.085Z
-> Task delta indexed: 2026-10-22T05:30:26.016094+00:00; preserved existing records; not a full scan.
-> Files: 939 tracked | Anatomy hits: 0 | Misses: 0
+> Task delta indexed: 2026-10-22T06:54:15.895280+00:00; preserved existing records; not a full scan.
+> Files: 947 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -11,13 +11,13 @@
 ## ./
 
 - `.gitignore` — Git ignore rules (~289 tok)
-- `AGENTS.md` — OpenWolf (~5665 tok)
+- `AGENTS.md` — OpenWolf (~5913 tok)
 - `CHANGELOG.md` — Change log (~108 tok)
 - `Claude-Fable-5.1.md` — Declares model (~68652 tok)
-- `CLAUDE.md` — OpenWolf (~5713 tok)
+- `CLAUDE.md` — OpenWolf (~5961 tok)
 - `ORAFO-完全重构开发命令.md` — ORAFO 完全重构开发命令 (~35866 tok)
 - `package.json` — Node.js package manifest (~504 tok)
-- `README.md` — Project documentation (~5414 tok)
+- `README.md` — Project documentation (~5631 tok)
 - `skills-lock.json` (~80 tok)
 - `VERSION` (~2 tok)
 
@@ -1001,18 +1001,18 @@
 
 ## docs/design/
 
-- `2026-10-19-features-and-progress.md` — ORAFO 功能与进度 (~10120 tok)
-- `2026-10-20-module-progress.md` — 各模块进度 (~4223 tok)
+- `2026-10-19-features-and-progress.md` — ORAFO 功能与进度 (~10173 tok)
+- `2026-10-20-module-progress.md` — 各模块进度 (~4271 tok)
 - `2026-10-21-product-team-execution.md` — 产品团队真实开发执行 (~994 tok)
 - `2026-10-21-产品团队.md` — 产品团队 (~1660 tok)
-- `2026-10-需求台账.md` — 2026-10 需求台账 (~11286 tok)
-- `feature-details-foundation.json` — Task source or contract for integrated creation workflow (~47672 tok)
+- `2026-10-需求台账.md` — 2026-10 需求台账 (~11483 tok)
+- `feature-details-foundation.json` — Task source or contract for integrated creation workflow (~47680 tok)
 - `2026-10-21-drama-production-wave1.md` — 短剧智能体 Production 第一批实施
  (~2019 tok)
  (~2019 tok)
  (~2019 tok)
 - `2026-10-21-emotion-creation-wave1.md` — 情绪创作第一批实施 (~1108 tok)
-- `feature-details-production.json` — Task source or contract for integrated creation workflow (~71030 tok)
+- `feature-details-production.json` — Task source or contract for integrated creation workflow (~71433 tok)
 
 ## docs/design/feature-progress/
 
@@ -1035,7 +1035,10 @@
 - `R-1021-14-archive-reopen.md` — R14/R15 完整工程包回开交接 (~1735 tok)
 - `R-1021-06-main-activation.md` — R-1021-06 当前新库主台启用交接 (~2083 tok)
 - `R-1021-04-12-compatible-release.md` — R-1021-04 / R-1021-12 兼容批次交接 (~2087 tok)
-- `R-1021-06-main-activation-attempt.md` — R-1021-06 当前新库主台启用实际回执 (~1936 tok)
+- `R-1021-06-main-activation-attempt.md` — R-1021-06 当前新库主台启用实际回执 (~2448 tok)
+- `R-1021-04-12-main-upgrade.md` — R-1021-04 / R-1021-12 主工作台恢复与 e247 升级交接 (~3056 tok)
+- `R-1021-12-emotion-main.md` — R-1021-12 情绪四项主工作台更新与验收 (~3959 tok)
+- `R-1021-04-message-main.md` — R-1021-04 消息剩余问题：部署与验证收口 (~1340 tok)
 
 
 ## scripts/
@@ -1050,6 +1053,9 @@
 - `project-archive-import.css` — Task source or contract for integrated creation workflow (~1260 tok)
 - `project-archive-import.tsx` — Task source or contract for integrated creation workflow (~1976 tok)
 - `council.css` — Styles: 122 rules (~5331 tok)
+- `platform-messages.tsx` — Task source or contract for integrated creation workflow (~10640 tok)
+- `platform-messages.css` — Task source or contract for integrated creation workflow (~5446 tok)
+
 
 ## web/lib/orafo/
 
@@ -1085,6 +1091,9 @@
 - `project-archive-import.ts` — Task source or contract for integrated creation workflow (~1093 tok)
 - `project-import-safety.test.ts` — Task source or contract for integrated creation workflow (~403 tok)
 - `project-import-safety.ts` — Task source or contract for integrated creation workflow (~136 tok)
+- `messages.ts` — Task source or contract for integrated creation workflow (~3727 tok)
+- `messages.test.ts` — Task source or contract for integrated creation workflow (~1698 tok)
+
 
 ## 工程功能与进度（2026-10-20 新增）
 
@@ -1140,7 +1149,9 @@
 
 ## web/app/
 
-- `page.tsx` — Task source or contract for integrated creation workflow (~14950 tok)
+- `page.tsx` — Task source or contract for integrated creation workflow (~14998 tok)
+- `workspace-reading.css` — Task source or contract for integrated creation workflow (~102 tok)
+
 
 ## web/components/canvas/
 

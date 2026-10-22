@@ -9178,6 +9178,118 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-22T05:24:12.171134+00:00"
+    },
+    {
+      "id": "r06-recovery-doc-regex-group-20261021",
+      "timestamp": "2026-10-22T05:51:44Z",
+      "error_message": "features:build rejected R-1021-06 missing from README after a PowerShell regex replacement; an advance row was also appended outside its table.",
+      "file": "README.md; docs/design/2026-10-需求台账.md",
+      "root_cause": "Concatenating replacement $1 and a date starting with 10 produced literal $110; a table row was appended to the file instead of the existing advances table.",
+      "fix": "Recovered only the affected README paragraph from HEAD, appended the note with literal replacement, and inserted the advance in its existing table. features:build then passed. Use literal replacement or MatchEvaluator for captured text followed by digits.",
+      "tags": [
+        "documentation",
+        "powershell",
+        "regex",
+        "r06"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T05:51:44Z"
+    },
+    {
+      "id": "main-restore-tcp-enum-20261021",
+      "timestamp": "2026-10-22T06:17:08.372680+00:00",
+      "error_message": "Actual original229 API ready but owned_listener_missing_api rejected numeric TCP State 2/5.",
+      "file": "Private maintenance readonly-adapter and PowerShell collector",
+      "root_cause": "PowerShell enum JSON serialization was numeric; string-only listener logic did not match live Windows values.",
+      "fix": "Preserved v2 failure and complete own cleanup; v3 uses native State.ToString plus strict state validation and fixed development binding. Real Windows observations,43 pure tests and9 orchestration cases passed before explicit v3 recovery.",
+      "tags": [
+        "R-1021-04",
+        "R-1021-12",
+        "maintenance",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T06:17:08.372680+00:00"
+    },
+    {
+      "id": "main-backup-cua-process-false-positive-20261021",
+      "timestamp": "2026-10-22T06:17:08.372680+00:00",
+      "error_message": "Fresh stopped backup rejected four official CUA Node processes after the owned229 service group had stopped.",
+      "file": "Private protection-stopped-v2 adapter-v3",
+      "root_cause": "Old broad workspace-path test classified non-service tooling as a main business process.",
+      "fix": "Did not kill tooling. New separate frozen helper allows only four exact full identities, still rejects listeners/database clients and any drift.23 pure tests/14 file review and actual294table402row backup passed.",
+      "tags": [
+        "R-1021-04",
+        "R-1021-12",
+        "maintenance",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T06:17:08.372680+00:00"
+    },
+    {
+      "id": "main-upgrade-pg18-clone-nn-names-20261021",
+      "timestamp": "2026-10-22T06:17:08.372680+00:00",
+      "error_message": "Restored clone schema differed only in four implicit NOT NULL constraint names with suffix1.",
+      "file": "Private expected-schema PG18 rehearsal",
+      "root_cause": "PG18 custom restore renamed existing implicit constraints during clone reconstruction.",
+      "fix": "Kept initial failure; renamed only four exact names in own isolated clone, verified complete original DDL and all old rows before same data.Store.Migrate.94 migration plus idempotent replay passed; no extra main DDL permitted.",
+      "tags": [
+        "R-1021-04",
+        "R-1021-12",
+        "maintenance",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T06:17:08.372680+00:00"
+    },
+    {
+      "id": "main-upgrade-root-verification-tools-20261021",
+      "timestamp": "2026-10-22T06:17:08.372680+00:00",
+      "error_message": "Root verification guessed nonexistent healthz/api-version routes; Python launcher resolved to Windows Store and long evidence paths initially appeared missing.",
+      "file": "Private root verification helpers",
+      "root_cause": "Did not first reuse frozen route names/bundled interpreter; Windows paths over260 require extended prefix in that Python helper. An orchestration assertion also expected an older error label although a stricter earlier guard rejected safely.",
+      "fix": "Read frozen /health/live,/health/ready,/health/version routes; independent GETs all200 with e247/113. Use configured bundled Python and extended absolute path prefix. Preserve initial errors; allow only the two exact valid guard labels in the private test,9/9 passed without weakening product checks.",
+      "tags": [
+        "R-1021-04",
+        "R-1021-12",
+        "maintenance",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T06:17:08.372680+00:00"
+    },
+    {
+      "id": "message-frontend-source-host-journal-20261021",
+      "timestamp": "2026-10-22T06:42:57.084122+00:00",
+      "error_message": "e247 committed backend but new message UI remained in frozen mixed Web; copying only four files omitted host namespace and disabled sessionStorage journal.",
+      "file": "web/app/page.tsx; web/components/platform-messages.tsx",
+      "root_cause": "Frontend delivery scope initially omitted the normal host call site although TypeScript accepted optional namespace.",
+      "fix": "Compared frozen and committed files, copied only four exact R04 inputs, then patched sole PlatformMessages workspace:user key/namespace with exact line equivalence guard. Reused frozen eight-line CSS only for message mobile shell. Final39 tests,full web typecheck and2498 build passed; live frozen source/service unchanged.",
+      "tags": [
+        "R-1021-04",
+        "R-1021-12",
+        "integration",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T06:42:57.084122+00:00"
+    },
+    {
+      "id": "main-upgrade-progress-anchor-refresh-20261021",
+      "timestamp": "2026-10-22T06:42:57.084122+00:00",
+      "error_message": "features:build rejected D-PROD-161 after its authoritative deployment paragraph changed.",
+      "file": "docs/design/feature-details-production.json",
+      "root_cause": "Source anchor still described pre-upgrade state while central prose was correctly updated. Several central docs required more than two writes as actual stages completed.",
+      "fix": "Re-read unique authoritative R04 paragraph and updated only161–164 anchor/line, preserving all five-grade values and generator strictness; build/check108/87/656/256 passed. Historical/current stages explicitly labeled; final regeneration follows new receipts.",
+      "tags": [
+        "R-1021-04",
+        "R-1021-12",
+        "integration",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T06:42:57.084122+00:00"
     }
   ]
 }

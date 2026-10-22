@@ -5,7 +5,7 @@
 
 2026-10-21本机日期，以下运行时间为2026-10-22 UTC。本文件接续同一R06，记录当前结果、两次失败及第三次接入；原实现见[执行交接](R-1021-06-product-team-execution.md)，早期目标核查见[运行准备](R-1021-06-runtime-readiness.md)。历史快照不冒充当前状态，原件在本机忽略目录，不随Git同步。
 
-当前结论：第三次固定版本主台接入和设置回读已完成；一次获批M3在原529未知处保留，AI已关闭、日程false，execution配置保留true。真实商业自主改码/检查本次尚未进入，旧任务恢复另列未验；以下是实际收口，不再等待未经发生的成功回执。
+当前结论：固定版本主台接入、设置回读及电脑重启后的恢复已完成；一次获批M3在原529未知处保留，AI已关闭、日程false，execution配置保留true。真实商业自主改码/检查本次尚未进入，旧任务恢复另列未验。最新现场见末尾“电脑重启后恢复”；前文PID和维护状态只对应各自时点。
 
 ## 人类授权与当前范围
 
@@ -68,6 +68,19 @@
 本轮商业自主改码/检查未进入，原529无最终供应商结果/计费结论；旧工作室/昨天任务恢复是另一项未验，不能混成本次新529。不得重开原报告、换ID、追加第二次收费或用新行动绕过未知。
 
 旧部署guard/plan的零历史与unknown/held守卫继续严格，试跑后不能原样复用。仅可评估“唯一原未知且同核心冻结”的独立维护合同；本轮未写例外、未切下一批、未停止本组或改变未知费用。private refresh只有纯fixture验证，不是生产dryrun/prepare或启用，当前unknown+held32及原RUNNING workflow仍应被严格拒绝。不能因只读诊断通过就去取消、退款或清空历史。
+
+## 电脑重启后恢复：2026-10-21 22:43 PDT（10-22 05:43 UTC）
+
+- Windows于10-21 20:52:57 PDT重启，前文五个PID消失，旧监督器状态未完成正常停止；这不是本任务发起停止。04:19 UTC先核持久原件，原任务/费用核心行及配置未变；原报告元行revision436→476单列，不声称整份报告字节不变。
+- 唯一集成人把恢复窗口交给R12维护方；根只读复核和转交问题，未并行启动/停止。R12独立计划v3恢复同一229固定API/worker及原前端覆盖，不复用试跑前的零历史guard、不改旧plan或controller pin、不追加迁移。先备份294表/402行、91迁移、3资产及133媒体；逐段启动API、核原数据，再启动worker、核原数据，再启动web、核原数据。
+- 根复核发现Windows TCP State数值/名称差异与operator绑定缺少必需核验两项，维护方在v3修正。旧失败日志保留；v3 `restore-v3.stdout.log` 返回 `restored:true`、`controllerPinChanged:false`。新组ID为 `9f277fa8-403a-4fa0-8b83-06cf9a9a244d`，supervisor35244/API38848/worker42240/web8764；8790和5173监听归属已核。API版本仍229a4aa30068、dirty=false、迁移头096_support_feedback.sql；worker进程存活并连接本地Temporal，不以此冒充商业执行成功。
+- R12只读原件 `emotion-creation-wave1/orafo/.local/emotion-main-validation/runtime-observation/post-restore-v3.private.json`（05:45:08.140Z）仍为原4Runs/6attempts/6holds/5usage、45已结算另32held；配置revision4、v3/duty/execution=true/27/1500、AI=false、日程false。原Temporal仍RUNNING、38条history、无pending Activity/WorkflowTask；没有新调用、改码行动、采用或核账处置。
+- Temporal旧摘要算法是原CLI stdout UTF-8去首尾空白后SHA256；根用相同只读命令重算为 `e434ed8d189d67a38b17814d1d9018a491fc26be6212d53a467967b1004e1bf4`，与03:33及重启后原件完全相同。R12 parsed JSON摘要 `abcda55e2cbef8f79c0af7b88bc28d16083ce33c33aa6a94f095c36a4b1e6119` 是另一表示，不能互相比作历史变化。原PG摘要按服务端UTC、原SQL行投影和原jsonb键序核对；客户端日期显示不是SQL时区证据。
+- 根在恢复后的真实1280×720主台读取原报告3/4进度与等待原回执，设置页再次核值日/开发检查true/27/1500/AI及每日false、保存按钮禁用。截图 `.local/r06-main-operator-compatible-20261021/main-after-reboot-settings.png` 留本机。页面顶部“正在讨论”仍是持久报告state，正文“模型讨论已暂停”是当前有效开关；未把DB state改成paused。
+- 恢复不扩大一次M3批准，不重开模型、每日任务或原unknown，不把当前新库当昨天旧工作室恢复。旧运行controller pin未改，后续维护须沿唯一集成人和当前R12新组的身份/状态协调，不能直接再次执行旧启动计划。
+- 唯一集成人已确认收到R12恢复闭环及根的实页证据，维护窗口仍由R12独占到后续候选升级/消息验收；本任务不接管下一批部署。中央六账及Wolf总状态由唯一集成人在canonical树统一整合，本次跟进只提交独立R06交接与本任务文档检查的bug记录，不覆盖共享或canonical文件。任务树的功能投影生成/检查通过；本节不新增功能或提升商业改码/旧恢复进度。
+
+来源回执：上述恢复跟进来自R06本地提交`e73bafe232600ab89eb56eb86f49c5f5a89a64e4`，只消费该交接与其新增bug记录，未合799启动适配或覆盖其余业务。R06对此次正常push已被Gitee容量1033.254MB>1024MB拒绝，远端该task仍c4d；根未把本地e73报为远端可拉取，也不重写历史。
 
 ## 本次文档工作
 

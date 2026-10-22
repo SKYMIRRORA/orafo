@@ -1,5 +1,13 @@
 ---
 
+2026-10-21 PDT（2026-10-22 UTC）：e247主台API/worker/冻结Web上线及R12实体文字四项/390/320/134新增归因完成；R12收窗时539行/domain42（原20+22），不是消息验收后全库恒定计数。R04有界主API44/211、同冻结源码独立origin生产UI原key/ID未知恢复/跨人已读/确认归档/390与320长文完成，18测试消息全部归档、helper5231/5227已收，主组保持。原额度14逐key及Run/attempt/hold/slice/usage/原余额保持，新增仅同一测试工作室daily25/trial3000既有allowance；原comparison=false保留、新归因收据单列。无新收费/重派/采用，unknown32held45settled及Temporal38保持。最小6前端路径已纳canonical，workspace:user journal真宿主连接、消息独用8行手机壳，39专项/类型/2498构建通过；根未主SQL/启停，冻结e247源clean、本聊天未动原共享Git，末次只读已外部推进384/无MERGE_HEAD，不归因/不暗纳。原5173既有登录、实体手机/窄屏编辑器、专用ScriptDocument多块/rawCRLF与语义/观众效果未因此升档。集中源码与交接内容、进度生成及显式暂存检查已完成；最终本地提交/一次普通push按随后实际Git回读，Gitee既有配额拒绝不当成功同步。94维护重启/开机恢复尚未实现、旧pin/91升级plan不能复用。交接 docs/handoffs/R-1021-04-12-main-upgrade.md；专项 docs/handoffs/R-1021-12-emotion-main.md 和 docs/handoffs/R-1021-04-message-main.md。
+
+
+历史检查点（2026-10-21 PDT，已由上方e247升级接续）：原229/91迁移/现行主台已按独立v3恢复，API、worker、Web逐段保护通过；root独立ready/version229/096/dirtyfalse与5173 HTML200，R12 IAB既有会话首页实看。原unknown529、32held45settled、4Run6attempt6hold5usage/domain20/Temporal38保持。v2 Windows TCP数值枚举误判的真实失败已收全组，v3显式ToString、Councilbinding与43纯用例/9编排及实际metadata核验分别留证。
+
+历史升级前检查点：e247源码已push任务分支，canonical树仅快进e247以继续集中收尾，冻结源码树另留clean。独立PG94迁移/重放预演298表405行，仅4空表3ledger且旧行不变；新升级合同68与runner13纯测试、5046artifact/94LF/662Web完整闭包通过，等待R12精确停自己229组、fresh全backup/新plan后才执行升级和四项/消息验收。主库新DDL尚未由本聊天执行，不当新功能已上。旧devpin未改、已94不可重跑旧91升级plan；原shared308/MERGE保持。R06本地e73恢复交接已按两文件增量消费，推送被Gitee配额实际拒绝，不能报远端有；不自动GC/删历史/搬数据。当前交接 docs/handoffs/R-1021-04-12-main-upgrade.md。
+
+
 R-1021-04/R-1021-12兼容集成：固定9920基线上接消息后端，预约接上、原创建ID回读、CAS与未来置顶边界沿事务处理；113前向修草稿归档，原098不改。独立PG定向43顶层/44子例零失败零跳过、API/worker构建、完整CLI166通过/4条件跳过、全类型与2497模块Vite、684操作/626路径/1822schema合同已核。消息新增后端仍库里有，普通主台升级与验收待做，R12四项有边界/后八项规则不变。主机重启后R12单人先恢复原229/91迁移与现行共享UI；原529未知/held32不取消、不结算、不换ID。本批Git尚待最终执行；详见docs/handoffs/R-1021-04-12-compatible-release.md。旧45/667准备与原03:33保护记录只代表各自时点。R12 v2停服保护包已独立复核、29纯guard全过；真实只读备份294表402行133媒体complete及dump散列已核，最终恢复控制器/负例仍待审；R04候选曾连同PG实例的独立验收库orafo_messages_candidate_20261021，已由owner收口；不凭服务端口推断业务库，也不凭5173/8790空闲判断全局静默。
 
 description: session handoff, regenerate with /handoff when a quest finishes

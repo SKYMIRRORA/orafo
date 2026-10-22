@@ -1181,3 +1181,5 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-21 | R12兼容联合源离线准备完成：API/worker、2278web+3原条件skip、类型/Vite2497、683合同/CLI29/进度通过；Go去重289顶层545子例已有通过，首轮资源/ffprobe失败与串行三例复验分别留证 | emotion-main-compat | 无提交/主台部署/主库写入；等唯一R06安全窗口 | ~compat-final |
 
 | 2026-10-21 PDT | R04/R12固定兼容批次：两P2与113、43顶层44子例独立回归，684合同、CLI166+4skip、类型/2497构建；原229恢复另由R12单操作人 | docs/handoffs/R-1021-04-12-compatible-release.md | 源码与集中账待最终Git；无主库/服务/收费操作 | ~message-union |
+
+| 2026-10-21 PDT | R04/R12主台e247/113真实升级；R12四项实体文字/390320/134行归因，消息44/211+独立originUI/18归档及两fixture赠额归因；最小6前端39测试/类型/2498构建，中央收口 | docs/handoffs/R-1021-04-12-main-upgrade.md | 原unknown/旧账保持；94重启未实现，最终Git按实际回读，排除运行数据 | ~main-final |

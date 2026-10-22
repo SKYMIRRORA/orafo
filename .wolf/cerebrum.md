@@ -983,3 +983,12 @@ budget_tokens: 2000
 - [2026-10-21] ZIP快照的source_anchor要在所有graph/mirror/Store校验前统一canonical，冲突/非法值拒绝；仅恢复fallback会绕过前置校验。重开必须先fresh权限/实际身份，再保最新sync/UI在途稿和Production；容量沿普通上传同锁和同tx有效会员规则，原同号回放先于当前quota。
 
 - 2026-10-21，R12兼容联合源：229运行兼容能力与f0主分支须两方合并，不能整树覆盖；OpenAPI/双TS/CLI从合并源码串行重生。进度生成器会先读旧snapshot，解析冲突后先提供有效旧快照才能重生；大索引仅程序读取并提高buffer，保双方key及实际renderedHash，不通读索引。固定Go exe用Node argv传参数以避shell变形，验证失败与最终通过分开记；不动共享服务/主库。
+
+- [2026-10-21 PDT] R04/R12真实主台维护：PowerShell TCP枚举须在原生PS内State.ToString()再严格校验；数字2/5不是字符串状态，不能用离线fixture代真实Windows元数据。主服务来源与Council开发目标分开固定；只忽略原报告已枚举lease/revision元字段，不能放过整个report/checkpoint。Temporal raw trimmed UTF8历史SHA与解析JSON SHA是不同表达；唯一实例身份固定明确tuple算法，不混用旧对象属性顺序hash。
+- [2026-10-21 PDT] PG18 custom restore可能重命名四个community_follows隐式NOT NULL约束；只在预演clone精确对齐原名并先核完整旧DDL，再跑生产data.Store.Migrate。不是主库额外DDL许可。迁移后新增表和ledger精确列举，原有行及旧91迁移逐项保持；实际GUI新增业务必须另列差量。
+- [2026-10-21 PDT] 停机保护不能只因node命令含工作区路径就断言是业务服务。CUA工具例外必须精确PID/父PID/创建时间/exe路径/exeSHA/命令SHA并每次重算，仍先拒主监听与数据库客户端；不得泛放某目录、Node或工具名。原拒绝证据保留，不杀未知进程以凑空窗口。
+- [2026-10-21 PDT] e247上线不等于94库恢复/自动开机已实现：旧dev pin仍是229/零unknown，一次91→94计划不能重放到94库。API运行版本、worker构建收据和混合源冻结Web分别记；任务分支push成功与后续Gitee1033.254MB容量拒绝分开，不自动GC或重写历史。
+
+- [2026-10-21 PDT] 消息前端交付必须包括真实宿主workspace:user key/namespace；仅拷组件/库/样式和类型通过，不能证明sessionStorage原请求journal已接。冻结混合Web与Git提交逐路径核，最窄合消息调用；R20的8行手机壳CSS仅messages启用，不整包吞其它页面WIP。5173实际Vite冻结源码与5231同源码dist/独立origin是真实但不同传输证据，iframe390/320不当设备实测。
+
+- [2026-10-21 PDT] GET billing会先提交workspace级daily25/trial3000 allowance再继续读，后续HTTP失败不等于未赠额；grant无created_at，daily starts_at是上海日界。原总表hash失败必须留存，再以同算法逐旧key和新workspace/唯一键/时间/会话证据归因，不能删账还原计数。只有逐行比较布尔/新增键的收据，应明确不能脱离数据库再次重算全部旧行，不把集成人读代码/结果写成亲自查库。
