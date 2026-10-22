@@ -71,6 +71,7 @@ import type { Candidate } from '@/lib/orafo/mapping';
 import type { ProjectProduction } from '@/lib/orafo/production';
 import { getSnapshot, stillFrameOffered } from '@/lib/orafo/projects';
 import type { PlannedCommand } from '@/lib/orafo/diff';
+import type { Snapshot } from '@/lib/orafo/types';
 import type { FilmTimelineView } from '@/lib/orafo/timeline';
 import { FilmTimeline } from '@/components/timeline/film-timeline';
 import { FilmProduction, type FilmProductionSelection } from '@/components/canvas/film-production';
@@ -111,7 +112,7 @@ export function Choice({ value, onChange, options, label }: { value: string; onC
  return <Select value={value} onValueChange={onChange}><SelectTrigger aria-label={label} className="studio-select"><SelectValue /></SelectTrigger><SelectContent className="canvas-menu">{options.map(item => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectContent></Select>;
 }
 
-export default function Workbench({ project, onUpdate, onBack, onHome, onCreateProject, onDeleteProject, assets, onSkills, onImport, production, capabilities, onNewWork, onUpload, onUploadMask, onAddReference, onRemoveReference, onEnsureCard, onSave, onStillFrame, onAdoptSpeech, onEditCaption, onRefresh, onRecoverFilmPlan, onRetryFilmPlan, onContinueFilmPlan, onRepairFilmPlan, onRebuildFilmPlan, onReviewFilmImage, branchId, onAssembleFilm, onEditFilm }: { project: Project; onUpdate: (p: Project) => void; onBack: () => void; onHome?: () => void; onCreateProject?: () => void; onDeleteProject?: () => void; assets: Asset[]; onAddAsset?: (asset: Asset) => void; onSkills?: () => void; onImport?: (project: Project) => void; production?: ProjectProduction; capabilities?: Capability[]; onNewWork?: (brief: CreationStart) => void; onUpload?: (cardId: string, file: File) => Promise<{ takeId: string; url: string }>; onUploadMask?: (sourceAssetId: string, file: File) => Promise<{ assetId: string }>; onAddReference?: (file: File) => Promise<void>; onRemoveReference?: (entityId: string) => Promise<void>; onEnsureCard?: (cardId: string) => Promise<void>; onSave?: () => Promise<Project>; onStillFrame?: (shotId: string, capabilities?: Capability[]) => Promise<boolean>; onAdoptSpeech?: (shotId: string, takeId: string) => Promise<"caption" | "written" | "no-duration" | "unwritten" | "missing" | "unsent" | "caption-failed">; onEditCaption?: (shotId: string, next: { text: string; startTick: number; endTick: number }) => Promise<boolean>; onRefresh?: () => Promise<void>; onRecoverFilmPlan?: () => Promise<string>; onRetryFilmPlan?: () => Promise<string>; onContinueFilmPlan?: () => Promise<string>; onRepairFilmPlan?: () => Promise<string>; onRebuildFilmPlan?: () => Promise<string>; onReviewFilmImage?: (takeId: string, decision: "approved" | "rejected", issues: string[]) => Promise<void>; branchId?: string; onAssembleFilm?: () => Promise<FilmTimelineView | null>; onEditFilm?: (commands: PlannedCommand[]) => Promise<FilmTimelineView | null> }) {
+export default function Workbench({ project, onUpdate, onBack, onHome, onCreateProject, onDeleteProject, assets, onSkills, onImport, production, capabilities, onNewWork, onUpload, onUploadMask, onAddReference, onRemoveReference, onEnsureCard, onSave, onStillFrame, onAdoptSpeech, onEditCaption, onRefresh, onRecoverFilmPlan, onRetryFilmPlan, onContinueFilmPlan, onRepairFilmPlan, onRebuildFilmPlan, onReviewFilmImage, branchId, onAssembleFilm, onEditFilm, onReadFilm, onSaveCreationBasis, onOpenCreationProject }: { project: Project; onUpdate: (p: Project) => void; onBack: () => void; onHome?: () => void; onCreateProject?: () => void; onDeleteProject?: () => void; assets: Asset[]; onAddAsset?: (asset: Asset) => void; onSkills?: () => void; onImport?: (project: Project) => void; production?: ProjectProduction; capabilities?: Capability[]; onNewWork?: (brief: CreationStart) => void; onUpload?: (cardId: string, file: File) => Promise<{ takeId: string; url: string }>; onUploadMask?: (sourceAssetId: string, file: File) => Promise<{ assetId: string }>; onAddReference?: (file: File) => Promise<void>; onRemoveReference?: (entityId: string) => Promise<void>; onEnsureCard?: (cardId: string) => Promise<void>; onSave?: () => Promise<Project>; onStillFrame?: (shotId: string, capabilities?: Capability[]) => Promise<boolean>; onAdoptSpeech?: (shotId: string, takeId: string) => Promise<"caption" | "written" | "no-duration" | "unwritten" | "missing" | "unsent" | "caption-failed">; onEditCaption?: (shotId: string, next: { text: string; startTick: number; endTick: number }) => Promise<boolean>; onRefresh?: () => Promise<void>; onRecoverFilmPlan?: () => Promise<string>; onRetryFilmPlan?: () => Promise<string>; onContinueFilmPlan?: () => Promise<string>; onRepairFilmPlan?: () => Promise<string>; onRebuildFilmPlan?: () => Promise<string>; onReviewFilmImage?: (takeId: string, decision: "approved" | "rejected", issues: string[]) => Promise<void>; branchId?: string; onAssembleFilm?: () => Promise<FilmTimelineView | null>; onEditFilm?: (commands: PlannedCommand[]) => Promise<FilmTimelineView | null>; onReadFilm?: () => Promise<FilmTimelineView | null>; onSaveCreationBasis?: (options?: { retryRefusedEdits?: boolean }) => Promise<Snapshot>; onOpenCreationProject?: (id: string) => void }) {
  const draft = normalizeProject(project);
  const { session } = useSession();
  const [filmProductionOpen, setFilmProductionOpen] = useState(false);
@@ -2684,9 +2685,22 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
   setTimelineBusy(false);
  }
  closeTimelineRef.current = closeTimeline;
+ async function assembleTimeline() {
+  if (!onAssembleFilm || timelineBusy) return;
+  const request = timelineRequest.current;
+  setTimelineBusy(true);
+  try {
+   const next = await onAssembleFilm();
+   if (request !== timelineRequest.current) return;
+   if (!next) { toast.error('时间线没有写上，可以再试一次'); return; }
+   setTimelineView(next);
+  } catch (error) {
+   if (request === timelineRequest.current) toast.error(error instanceof Film600CoverageError ? error.message : '时间线没有写上，可以再试一次');
+  } finally { if (request === timelineRequest.current) setTimelineBusy(false); }
+ }
  async function openTimeline() {
   if (timelineRef.current) { closeTimeline(); return; }
-  if (!onAssembleFilm) { toast.error('时间线没有写上，可以再试一次'); return; }
+  if (!onReadFilm) { toast.error('时间线暂时无法读取，请刷新后再试'); return; }
   const request = timelineRequest.current + 1;
   timelineRequest.current = request;
   timelineRef.current = true;
@@ -2695,24 +2709,17 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
   setPreview(false);
   setPlaying(false);
   try {
-   const next = await onAssembleFilm();
+   const next = await onReadFilm();
    if (request !== timelineRequest.current) return;
-   if (!next) { timelineRef.current = false; setTimelineOpen(false); setPlayheadShot(null); toast.error('时间线没有写上，可以再试一次'); return; }
+   if (!next) { timelineRef.current = false; setTimelineOpen(false); setPlayheadShot(null); toast.error('时间线没有读到，请刷新后再试'); return; }
    setTimelineView(next);
   } catch (error) {
    if (request !== timelineRequest.current) return;
-   if (error instanceof Film600CoverageError) {
-    toast.error(error.message);
-    // Read existing usages for repair; do not assemble or hide a short source.
-    const inspection = await onEditFilm?.([]).catch(() => null);
-    if (request !== timelineRequest.current) return;
-    if (inspection) { setTimelineView(inspection); return; }
-   }
    timelineRef.current = false;
    setTimelineOpen(false);
    setTimelineView(null);
    setPlayheadShot(null);
-   toast.error('时间线没有写上，可以再试一次');
+   toast.error(error instanceof Film600CoverageError ? error.message : '时间线没有读到，请刷新后再试');
   } finally {
    if (request === timelineRequest.current) setTimelineBusy(false);
   }
@@ -2820,7 +2827,7 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
   {(workspaceView === 'assets' || (workspaceView === 'dialogue' && !canvasStart)) && <WorkspaceAssets variant={workspaceView === 'dialogue' ? 'rail' : 'page'} railCollapsed={workspaceView === 'dialogue' && !narrow && assetsCollapsed} onToggleRail={workspaceView === 'dialogue' && !narrow ? () => setAssetsCollapsed(value => !value) : undefined} project={draft} candidates={candidateGroups} cancelledRunIds={Object.fromEntries(Object.keys(candidateGroups).map(id => [id, production?.card(id).cancelledRunIds ?? []]))} selectedId={selectedNode.id} locatedId={locatedId} onFocus={focusNode} onAdopt={adoptCandidate} onOpenScript={openScript} onOpenPoster={setPosterEditId} onRefresh={onRefresh} onPreviewChange={setAssetPreview} ratio={draft.ratio} onRatio={ratio => commit({ ...projectRef.current, ratio, updatedAt: Date.now() })} onCompose={submitMedia} canDictate={canDictate} />}
   {workspaceView === 'workflow' && liveIds.length > 0 && !canvasStart && !selectedAuxiliary && !descriptionActive && !assetDrawer && (!narrow || !chatOpen) && <NodePrompt nodeId={selectedNode.id} title={selectedMeta.title} kind={selectedMeta.kind} onLocate={locateMention} canDictate={canDictate} layoutToken={`${pan.x}:${pan.y}:${zoom}:${positions[selectedNode.id]?.x ?? ''}:${positions[selectedNode.id]?.y ?? ''}`} onGenerate={() => generate(selectedNode.id)} generateBlocked={generateBlocked} quoteLabel={directQuoteKey && imageQuote ? generationQuoteLabel(imageQuote) : null} quotePending={!!directQuoteKey && imageQuoteLoading} quoteBlocked={directQuoteKey ? imageQuoteError : null} onOpenScript={openScript} updatedAt={draft.updatedAt} onUpload={selectedMeta.kind === 'script' ? undefined : () => { assetTarget.current = selectedNode.id; setChooseAsset(true); }} onDuplicate={() => duplicateNode(selectedNode.id)} onCopy={() => { void copyPrompt(selectedNode.id); }} onClear={selectedMeta.image && selectedMeta.kind !== 'script' ? () => clearPicture(selectedNode.id) : undefined} onStill={shot && shot.id === selectedNode.id && stillFrameOffered({ poster: shot.kind === 'poster', takeId: shot.takeId, capabilities }) ? () => { void placeStill(selectedNode.id); } : undefined} onRepaint={selectedIsPoster && nodeStudio === 'image' ? () => openRepaint(selectedNode.id) : undefined} repaintBlocked={selectedIsPoster && nodeStudio === 'image' ? editBlocked : null} onOpenStoryboard={() => setWorkspaceView('dialogue')} poster={selectedShot?.kind === 'poster'} text={isTextNode({ title: selectedShot?.title, poster: selectedShot?.kind === 'poster' })} textModel={capabilities?.find(item => item.id === 'text.generate' && item.available)?.model} scriptAsk={scriptSeed} scriptBusy={scriptBusy} onScriptAsk={text => { void sendScriptInstruction(text); }} image={selectedMeta.image} links={nodeLinks} ratio={draft.ratio} onRatio={ratio => commit({ ...projectRef.current, ratio, updatedAt: Date.now() })} count={count} onCount={chooseCount} projectStyle={draft.style} onProjectStyle={style => commit({ ...projectRef.current, style, updatedAt: Date.now() })} styleLocked={!!selectedContinuity} movement={nodeStudio === 'video' ? selectedShot?.filmContinuity?.kind === 'shot' ? selectedShot.filmContinuity.camera.movement : selectedShot?.movement : undefined} onMovement={nodeStudio === 'video' && selectedShot ? value => patchFilmMovement(selectedShot.id, value) : undefined} duration={nodeStudio === 'video' ? selectedShot?.duration : undefined} onDuration={nodeStudio === 'video' && selectedShot ? seconds => patch(selectedShot.id, { duration: seconds }) : undefined} suggestion={selectedSession.proposal?.prompt} onUseSuggestion={() => { void applyWorkspaceProposal(selectedNode.id); }} onOpenTimeline={selectedShot && selectedShot.kind !== 'poster' ? () => { void openTimeline(); } : undefined} notes={selectedShot?.notes ?? ''} onNotes={selectedShot ? value => patch(selectedShot.id, { notes: value }, false) : undefined} referencePicking={audioRefFor === selectedNode.id} onReferencePick={() => setAudioRefFor(current => current === selectedNode.id ? null : selectedNode.id)} mentions={shown.filter(node => node.id !== selectedNode.id).map(node => ({ id: node.id, title: displayTitle(node.title) || '未命名', kind: nodeLabels[node.kind] }))} audioOutput={audioNote(selectedShot?.notes)} onAudioOutput={next => { if (selectedShot && isAudioNode({ title: selectedShot.title, poster: selectedShot.kind === 'poster' })) patch(selectedShot.id, { notes: writeAudioNote(selectedShot.notes, next) }, false); }} speechReady={!speechBlocked(capabilities)} onDispatch={submitMedia} valueLimit={selectedContinuity?.kind === "shot" ? 160 : selectedContinuity ? 180 : undefined} valueHint={selectedContinuity?.kind === "shot" ? "此处只改运镜；角色、动作和起止状态在镜头连续性中编辑。" : selectedContinuity?.kind === "character" ? "此处修改角色身份与材质；轮廓、脸眼和配色在角色造型约束中编辑。" : selectedContinuity?.kind === "scene" ? "此处修改空间布局；灯具位置与状态在场景布局约束中编辑。" : undefined} continuity={(() => { const card = [...draft.characters, ...draft.scenes, ...draft.shots].find(item => item.id === selectedNode.id); return card?.filmContinuity ? <FilmContinuityEditor nodeId={card.id} value={card.filmContinuity} project={draft} onSave={(value, metadata) => patch(card.id, { ...metadata, filmContinuity: value })} /> : undefined; })()} value={selectedContinuity?.kind === 'shot' ? selectedContinuity.camera.movement : selectedContinuity?.kind === 'character' ? selectedContinuity.identity : selectedContinuity?.kind === 'scene' ? selectedContinuity.layout : selectedMeta.prompt} onChange={value => patchFilmText(selectedNode.id, value)} />}
   {workspaceView === 'anchors' && <WorkspaceAnchors project={draft} selectedId={anchorSelectionId || selectedNode.id} branchId={branchId ?? ''} onBeforeMutation={async () => { await onSave?.(); }} onRefresh={onRefresh} onFocus={focusNode} />}
-  {workspaceView === 'activity' && <WorkspaceActivity projectId={draft.id} branchId={branchId ?? ''} onFocus={focusNode} />}
+  {workspaceView === 'activity' && <WorkspaceActivity projectId={draft.id} branchId={branchId ?? ''} onFocus={focusNode} onSave={onSaveCreationBasis} onOpenProject={onOpenCreationProject} />}
   {workspaceView === 'workflow' && <>
    {canvasStart && <CanvasStart onImage={() => placeStartNode('image')} onVideo={() => placeStartNode('video')} onAudio={() => placeStartNode('audio')} onScript={() => placeStartNode('script')} onEdit={() => placeStartNode('edit')} />}
    <button type="button" className="canvas-asset-toggle" aria-pressed={assetDrawer} aria-label="资产管理" onClick={() => setAssetDrawer(open => !open)}><Images size={16} /><span className="canvas-asset-toggle-label">资产管理</span></button>
@@ -2856,18 +2863,18 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
     }
    }} onClose={() => setPlaceMenu(null)} />}
   </>}
-  {timelineOpen && <FilmTimeline view={timelineView} shots={draft.shots} candidates={timelineCandidates} busy={timelineBusy} apiRef={timelineApi} onClose={closeTimeline} onShot={setPlayheadShot} onExport={() => setFilmExportOpen(true)} onSubtitles={async captionCount => { if (!branchId) return; await downloadFilmSubtitles({ projectId: projectRef.current.id, branchId, captionCount }); }} onEdit={async commands => {
-   if (!onEditFilm) { toast.error('时间线没有写上，可以再试一次'); return; }
+  {timelineOpen && <FilmTimeline view={timelineView} shots={draft.shots} candidates={timelineCandidates} busy={timelineBusy} onAssemble={onAssembleFilm ? assembleTimeline : undefined} apiRef={timelineApi} onClose={closeTimeline} onShot={setPlayheadShot} onExport={() => setFilmExportOpen(true)} onSubtitles={async captionCount => { if (!branchId) return; await downloadFilmSubtitles({ projectId: projectRef.current.id, branchId, captionCount }); }} onEdit={async commands => {
+   if (!onEditFilm) throw new Error('时间线暂时无法保存，请刷新后再试');
    const request = timelineRequest.current;
    setTimelineBusy(true);
    try {
     const next = await onEditFilm(commands);
-    if (request !== timelineRequest.current) return;
-    if (!next) { closeTimeline(); toast.error('时间线没有写上，可以再试一次'); return; }
+    if (request !== timelineRequest.current) throw new Error('时间线已关闭或切换，请重新打开核对');
+    if (!next) throw new Error('时间线没有回读到，请刷新核对原修改');
     setTimelineView(next);
-   } catch {
-    if (request !== timelineRequest.current) return;
-    toast.error('时间线没有写上，可以再试一次');
+   } catch (error) {
+    if (request === timelineRequest.current) toast.error('时间线没有写上，请核对原记录后再试');
+    throw error;
    }
    finally { if (request === timelineRequest.current) setTimelineBusy(false); }
   }} />}
@@ -2877,9 +2884,10 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
   <div className="workspace-navigation" role="group" aria-label="画布与显示方式">
   <div className="workspace-view-switch" role="tablist" aria-label="画布显示方式">
    <button type="button" role="tab" aria-label="工作流" title="工作流" aria-selected={workspaceView === 'workflow'} onClick={() => setWorkspaceView('workflow')}><Workflow size={13} /><span>工作流</span></button>
-   <button type="button" role="tab" aria-label="故事板" title="故事板" aria-selected={workspaceView === 'dialogue'} onClick={() => setWorkspaceView('dialogue')}><PanelsTopLeft size={13} /><span>故事板</span></button>
+   <button type="button" role="tab" aria-label="故事板" title="故事板" aria-selected={workspaceView === 'dialogue'} onClick={() => { if (narrow) setMobilePane('chat'); setWorkspaceView('dialogue'); }}><PanelsTopLeft size={13} /><span>故事板</span></button>
   </div>
   {!canvasStart && <CanvasBoardSwitch boards={canvasBoards(draft)} activeId={activeCanvasId(draft)} onSelect={id => { const next = selectCanvas(projectRef.current, id); if (next !== projectRef.current) { commit(next); setSelectedIds([]); } }} onAdd={() => { const next = addCanvas(projectRef.current); if (!next) { toast.info('最多 12 张画布'); return; } commit(next); setSelectedIds([]); }} />}
+  {narrow && !canvasStart && <><button type="button" className="workspace-mobile-extra" aria-label="故事板项目素材" title="项目素材" aria-pressed={workspaceView === 'dialogue' && mobilePane === 'assets'} onClick={() => { setMobilePane('assets'); setWorkspaceView('dialogue'); }}><Images size={17} /></button><button type="button" className="workspace-mobile-extra" aria-label="创作记录" title="创作记录" aria-pressed={workspaceView === 'activity'} onClick={() => setWorkspaceView('activity')}><History size={17} /></button></>}
   </div>
   <div className="workspace-view-extra" role="tablist" aria-label="更多工作区">
    <button type="button" role="tab" aria-selected={workspaceView === 'assets'} aria-label="项目素材" onClick={() => setWorkspaceView('assets')}><Images size={15} /></button>
@@ -2925,7 +2933,6 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
   />
   {workspaceView === 'workflow' && selectedAuxiliary && <AuxiliaryInspector node={selectedAuxiliary} onClose={() => setAuxiliarySelectedId('')} onOpenAnchor={id => { setAnchorSelectionId(id); setWorkspaceView('anchors'); }} />}
   {workspaceView === 'workflow' && !chatOpen && <button type="button" className={`workspace-chat-reopen${canvasStart ? ' is-initial' : ''}`} aria-label="打开创作对话" title="打开创作对话" onClick={() => { setChatOpen(true); setAssistantFocus(value => value + 1); }}>{canvasStart ? <span className="workspace-start-orb" aria-hidden="true" /> : '打开创作对话'}</button>}
-  {narrow && <div className="workspace-mobile-nav"><div className="workspace-mobile-modes" role="group" aria-label="画布显示方式"><button type="button" aria-pressed={workspaceView === 'workflow'} onClick={() => setWorkspaceView('workflow')}>工作流</button><button type="button" aria-pressed={workspaceView === 'dialogue'} onClick={() => { setMobilePane('chat'); setWorkspaceView('dialogue'); }}>故事板</button></div>{!canvasStart && <button type="button" aria-label="故事板项目素材" aria-pressed={workspaceView === 'dialogue' && mobilePane === 'assets'} onClick={() => { setMobilePane('assets'); setWorkspaceView('dialogue'); }}>项目素材</button>}</div>}
   <div hidden={workspaceView === 'workflow' && (!!selectedAuxiliary || !chatOpen)}><WorkspaceAssistant
    initial={initialView}
    focusToken={assistantFocus}

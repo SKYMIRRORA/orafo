@@ -4615,6 +4615,240 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/creation-shares/{shareToken}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shareToken: string;
+            };
+            cookie?: never;
+        };
+        /** Open a fixed read-only share; expiry, revocation, current membership, originals and media use conditions remain enforced */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    shareToken: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Static escaped read-only page */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/html": string;
+                    };
+                };
+                /** @description Invalid scope or request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current permission or media use conditions refuse this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Record, original or capability unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Stale basis or operation identity conflict; do not silently resubmit a new operation */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/creation-shares/{shareToken}/assets/{assetID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shareToken: string;
+                assetID: string;
+            };
+            cookie?: never;
+        };
+        /** Read only an explicitly selected and still-authorized original file, with verified hash and byte Range support */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    shareToken: string;
+                    assetID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Verified selected media bytes */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/octet-stream": string;
+                    };
+                };
+                /** @description Verified partial content */
+                206: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid scope or request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current permission or media use conditions refuse this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Record, original or capability unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Stale basis or operation identity conflict; do not silently resubmit a new operation */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/creation-shares/{shareToken}/manifest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shareToken: string;
+            };
+            cookie?: never;
+        };
+        /** Read the fixed public manifest; never exposes prompts, tool payloads or provider secrets */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    shareToken: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current permissions rechecked; private, no-store */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreationPublicManifest"];
+                    };
+                };
+                /** @description Invalid scope or request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current permission or media use conditions refuse this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Record, original or capability unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Stale basis or operation identity conflict; do not silently resubmit a new operation */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/dictation": {
         parameters: {
             query?: never;
@@ -12398,6 +12632,1064 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/creation-process": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectID: string;
+            };
+            cookie?: never;
+        };
+        /** Read author-scoped durable commands, Runs, events and attempts with a fixed coverage cursor; never execute a replay */
+        get: {
+            parameters: {
+                query?: {
+                    branchId?: string;
+                    cursor?: string;
+                    limit?: number;
+                    versionId?: string;
+                };
+                header?: never;
+                path: {
+                    projectID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current permissions rechecked; private, no-store */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreationProcessPage"];
+                    };
+                };
+                /** @description Invalid scope or request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current permission or media use conditions refuse this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Record, original or capability unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Stale basis or operation identity conflict; do not silently resubmit a new operation */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/creation-shares": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectID: string;
+            };
+            cookie?: never;
+        };
+        /** List this author's prepared, published, expired and revoked shares */
+        get: {
+            parameters: {
+                query?: {
+                    branchId?: string;
+                };
+                header?: never;
+                path: {
+                    projectID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current permissions rechecked; private, no-store */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["CreationShare"][];
+                        };
+                    };
+                };
+                /** @description Invalid scope or request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current permission or media use conditions refuse this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Record, original or capability unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Stale basis or operation identity conflict; do not silently resubmit a new operation */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/creation-shares/prepare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectID: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Prepare an immutable public allowlist for explicit media and scope; enforce current public distribution conditions */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectID: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PrepareCreationShare"];
+                };
+            };
+            responses: {
+                /** @description Current permissions rechecked; private, no-store */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreationShare"];
+                    };
+                };
+                /** @description Current permissions rechecked; private, no-store */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreationShare"];
+                    };
+                };
+                /** @description Invalid scope or request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current permission or media use conditions refuse this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Record, original or capability unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Stale basis or operation identity conflict; do not silently resubmit a new operation */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/creation-shares/{shareID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectID: string;
+                shareID: string;
+            };
+            cookie?: never;
+        };
+        /** Read the original prepared manifest for review; no publishing on read */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectID: string;
+                    shareID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current permissions rechecked; private, no-store */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreationShare"];
+                    };
+                };
+                /** @description Invalid scope or request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current permission or media use conditions refuse this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Record, original or capability unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Stale basis or operation identity conflict; do not silently resubmit a new operation */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/creation-shares/{shareID}/package": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectID: string;
+                shareID: string;
+            };
+            cookie?: never;
+        };
+        /** Download only the reviewed media and public process projection as a static offline package; recheck current conditions */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectID: string;
+                    shareID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Real verified originals with manifest and fixed snapshot; unavailable originals fail before download */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/zip": string;
+                    };
+                };
+                /** @description Invalid scope or request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current permission or media use conditions refuse this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Record, original or capability unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Stale basis or operation identity conflict; do not silently resubmit a new operation */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/creation-shares/{shareID}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectID: string;
+                shareID: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish only the reviewed digest after rechecking originals and declared permissions */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectID: string;
+                    shareID: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        digest: string;
+                        /** Format: uuid */
+                        operationId: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Current permissions rechecked; private, no-store */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreationShare"];
+                    };
+                };
+                /** @description Invalid scope or request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current permission or media use conditions refuse this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Record, original or capability unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Stale basis or operation identity conflict; do not silently resubmit a new operation */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/creation-shares/{shareID}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectID: string;
+                shareID: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revoke the original share capability; downloaded offline copies cannot be recalled */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectID: string;
+                    shareID: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreationShareAction"];
+                };
+            };
+            responses: {
+                /** @description Current permissions rechecked; private, no-store */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreationShare"];
+                    };
+                };
+                /** @description Invalid scope or request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current permission or media use conditions refuse this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Record, original or capability unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Stale basis or operation identity conflict; do not silently resubmit a new operation */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/creation-versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectID: string;
+            };
+            cookie?: never;
+        };
+        /** List this author's immutable creation versions in the current project branch */
+        get: {
+            parameters: {
+                query?: {
+                    branchId?: string;
+                };
+                header?: never;
+                path: {
+                    projectID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current permissions rechecked; private, no-store */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["CreationVersion"][];
+                        };
+                    };
+                };
+                /** @description Invalid scope or request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current permission or media use conditions refuse this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Record, original or capability unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Stale basis or operation identity conflict; do not silently resubmit a new operation */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /** Freeze a fresh project revision and durable receipts atomically; retry the original operationId */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectID: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SaveCreationVersion"];
+                };
+            };
+            responses: {
+                /** @description Current permissions rechecked; private, no-store */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreationVersion"];
+                    };
+                };
+                /** @description Current permissions rechecked; private, no-store */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreationVersion"];
+                    };
+                };
+                /** @description Invalid scope or request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current permission or media use conditions refuse this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Record, original or capability unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Stale basis or operation identity conflict; do not silently resubmit a new operation */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/creation-versions/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectID: string;
+            };
+            cookie?: never;
+        };
+        /** Compare two fixed author-scoped versions without writing the project */
+        get: {
+            parameters: {
+                query: {
+                    left: string;
+                    right: string;
+                };
+                header?: never;
+                path: {
+                    projectID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current permissions rechecked; private, no-store */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreationComparison"];
+                    };
+                };
+                /** @description Invalid scope or request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current permission or media use conditions refuse this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Record, original or capability unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Stale basis or operation identity conflict; do not silently resubmit a new operation */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/creation-versions/{versionID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectID: string;
+                versionID: string;
+            };
+            cookie?: never;
+        };
+        /** Read fixed version metadata and allowlisted objects, media and receipts */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectID: string;
+                    versionID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current permissions rechecked; private, no-store */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreationVersionDetail"];
+                    };
+                };
+                /** @description Invalid scope or request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current permission or media use conditions refuse this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Record, original or capability unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Stale basis or operation identity conflict; do not silently resubmit a new operation */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/creation-versions/{versionID}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectID: string;
+                versionID: string;
+            };
+            cookie?: never;
+        };
+        /** Download the fixed editable authoring graph and real original files; no chat, private tool payloads or automatic execution flags */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectID: string;
+                    versionID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Real verified originals with manifest and fixed snapshot; unavailable originals fail before download */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/zip": string;
+                    };
+                };
+                /** @description Invalid scope or request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current permission or media use conditions refuse this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Record, original or capability unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Stale basis or operation identity conflict; do not silently resubmit a new operation */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/creation-versions/{versionID}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectID: string;
+                versionID: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Copy the frozen authoring graph into a new project with remapped identities; no Run, approval or resume dispatch */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectID: string;
+                    versionID: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        /** Format: uuid */
+                        operationId: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Current permissions rechecked; private, no-store */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            idMap: {
+                                [key: string]: string;
+                            };
+                            project: {
+                                boardId: string;
+                                /** Format: int64 */
+                                branchHeadRevision: number;
+                                branchId: string;
+                                createdAt: string;
+                                defaultBranchId: string;
+                                description: string;
+                                id: string;
+                                kind: string;
+                                name: string;
+                                /** Format: int64 */
+                                revision: number;
+                                status: string;
+                                tags: string[];
+                                timelineId: string;
+                                updatedAt: string;
+                                workspaceId: string;
+                            };
+                            replayed: boolean;
+                            warnings: string[];
+                        };
+                    };
+                };
+                /** @description Invalid scope or request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current permission or media use conditions refuse this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Record, original or capability unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Stale basis or operation identity conflict; do not silently resubmit a new operation */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -64219,6 +65511,249 @@ export interface components {
             expectedPreviewDigest: string;
             request: components["schemas"]["StoryMethodSoundRequestV1"];
         };
+        CreationComparison: {
+            added: string[];
+            changed: string[];
+            leftId: string;
+            /** Format: int64 */
+            processAdded: number;
+            removed: string[];
+            rightId: string;
+        };
+        CreationProcessPage: {
+            items: {
+                artifactIds: string[];
+                detail?: string;
+                id: string;
+                kind: string;
+                objectIds: string[];
+                operation?: string;
+                runId?: string;
+                /** Format: int64 */
+                sequence?: number;
+                sourceId: string;
+                state: string;
+                /** Format: int64 */
+                step?: number;
+                /** Format: date-time */
+                time: string;
+                title: string;
+            }[];
+            nextCursor?: string;
+            watermark: {
+                /** Format: date-time */
+                asOf: string;
+                /** Format: int64 */
+                attemptCount: number;
+                /** Format: int64 */
+                commandCount: number;
+                complete: boolean;
+                /** Format: int64 */
+                eventCount: number;
+                omissions: string[];
+                privateScope: string;
+                /** Format: int64 */
+                projectRevision: number;
+                /** Format: int64 */
+                runCount: number;
+                runSequences: {
+                    [key: string]: number;
+                };
+            };
+        };
+        CreationPublicManifest: {
+            /** Format: date-time */
+            createdAt: string;
+            media: {
+                id: string;
+                mimeType: string;
+                name: string;
+                path: string;
+                sha256: string;
+                /** Format: int64 */
+                size: number;
+            }[];
+            mode: string;
+            omissions: string[];
+            /** Format: int64 */
+            schemaVersion: number;
+            steps: {
+                artifactIds: string[];
+                detail?: string;
+                id: string;
+                kind: string;
+                objectIds: string[];
+                operation?: string;
+                runId?: string;
+                /** Format: int64 */
+                sequence?: number;
+                sourceId: string;
+                state: string;
+                /** Format: int64 */
+                step?: number;
+                /** Format: date-time */
+                time: string;
+                title: string;
+            }[];
+            title: string;
+            versionDigest: string;
+        };
+        CreationShare: {
+            /** Format: date-time */
+            createdAt: string;
+            digest: string;
+            /** Format: date-time */
+            expiresAt: string;
+            id: string;
+            manifest: {
+                /** Format: date-time */
+                createdAt: string;
+                media: {
+                    id: string;
+                    mimeType: string;
+                    name: string;
+                    path: string;
+                    sha256: string;
+                    /** Format: int64 */
+                    size: number;
+                }[];
+                mode: string;
+                omissions: string[];
+                /** Format: int64 */
+                schemaVersion: number;
+                steps: {
+                    artifactIds: string[];
+                    detail?: string;
+                    id: string;
+                    kind: string;
+                    objectIds: string[];
+                    operation?: string;
+                    runId?: string;
+                    /** Format: int64 */
+                    sequence?: number;
+                    sourceId: string;
+                    state: string;
+                    /** Format: int64 */
+                    step?: number;
+                    /** Format: date-time */
+                    time: string;
+                    title: string;
+                }[];
+                title: string;
+                versionDigest: string;
+            };
+            mode: string;
+            state: string;
+            url?: string;
+            versionId: string;
+        };
+        CreationShareAction: {
+            digest?: string;
+            operationId: string;
+        };
+        CreationVersion: {
+            /** Format: int64 */
+            assetCount: number;
+            branchId: string;
+            coverage: {
+                /** Format: date-time */
+                asOf: string;
+                /** Format: int64 */
+                attemptCount: number;
+                /** Format: int64 */
+                commandCount: number;
+                complete: boolean;
+                /** Format: int64 */
+                eventCount: number;
+                omissions: string[];
+                privateScope: string;
+                /** Format: int64 */
+                projectRevision: number;
+                /** Format: int64 */
+                runCount: number;
+                runSequences: {
+                    [key: string]: number;
+                };
+            };
+            /** Format: date-time */
+            createdAt: string;
+            digest: string;
+            /** Format: int64 */
+            entryCount: number;
+            id: string;
+            name: string;
+            /** Format: int64 */
+            projectRevision: number;
+        };
+        CreationVersionDetail: {
+            assets: {
+                id: string;
+                mimeType: string;
+                name: string;
+                sha256: string;
+                /** Format: int64 */
+                size: number;
+            }[];
+            items: {
+                artifactIds: string[];
+                detail?: string;
+                id: string;
+                kind: string;
+                objectIds: string[];
+                operation?: string;
+                runId?: string;
+                /** Format: int64 */
+                sequence?: number;
+                sourceId: string;
+                state: string;
+                /** Format: int64 */
+                step?: number;
+                /** Format: date-time */
+                time: string;
+                title: string;
+            }[];
+            objects: {
+                id: string;
+                kind: string;
+                /** Format: int64 */
+                revision: number;
+                title: string;
+            }[];
+            version: {
+                /** Format: int64 */
+                assetCount: number;
+                branchId: string;
+                coverage: {
+                    /** Format: date-time */
+                    asOf: string;
+                    /** Format: int64 */
+                    attemptCount: number;
+                    /** Format: int64 */
+                    commandCount: number;
+                    complete: boolean;
+                    /** Format: int64 */
+                    eventCount: number;
+                    omissions: string[];
+                    privateScope: string;
+                    /** Format: int64 */
+                    projectRevision: number;
+                    /** Format: int64 */
+                    runCount: number;
+                    runSequences: {
+                        [key: string]: number;
+                    };
+                };
+                /** Format: date-time */
+                createdAt: string;
+                digest: string;
+                /** Format: int64 */
+                entryCount: number;
+                id: string;
+                name: string;
+                /** Format: int64 */
+                projectRevision: number;
+            };
+        };
         CreativeCommandV1: {
             /** @constant */
             action: "create";
@@ -77431,6 +78966,14 @@ export interface components {
                 assetId?: "" | string;
                 layout: components["schemas"]["PosterExportLayout"];
             }[];
+        };
+        PrepareCreationShare: {
+            assetIds: string[];
+            /** Format: date-time */
+            expiresAt: string;
+            mode: string;
+            operationId: string;
+            versionId: string;
         };
         PreparedSeriesPackageV1: {
             archiveSHA256: string;
@@ -115164,6 +116707,13 @@ export interface components {
             sha256: string;
             sourceDigest: string;
             takeId: string;
+        };
+        SaveCreationVersion: {
+            branchId: string;
+            /** Format: int64 */
+            expectedRevision: number;
+            name: string;
+            operationId: string;
         };
         ScriptCoverageState: {
             /** Format: int64 */

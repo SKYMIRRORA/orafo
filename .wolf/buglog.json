@@ -8578,17 +8578,235 @@
     {
       "id": "r06-generated-read-during-regeneration-20261021",
       "timestamp": "2026-10-21T22:55:33.914188+00:00",
-      "error_message": "首轮59项Council专项读取未完成的生成TS，57通过2失败。",
+      "error_message": "首轮59项Council专项读取未完成的生成TS，57通过2失败。 R14最后状态码再生未结束时CLI来源hash旧c30/新e3不一致，28过1失败。",
       "file": "web/lib/orafo/council-generated.test.ts",
       "root_cause": "集中合并后的Go规范已生成，双TS尚在串行更新，专项提前读取中间状态。",
-      "fix": "保留首轮日志；规范、双TS及CLI顺序再生后同59项零失败零跳过，全类型和构建复核通过。",
+      "fix": "保留首轮日志；规范、双TS及CLI顺序再生后同59项零失败零跳过，全类型和构建复核通过。 R14等catalog生成与check实际完成后原29项全过；依赖操作必须等待最终exit，不以首个输出当完成。",
       "tags": [
         "integration",
         "contracts",
         "verification"
       ],
+      "occurrences": 2,
+      "last_seen": "2026-10-22T00:47:25.619245+00:00"
+    },
+    {
+      "id": "creation-read-reassembled-usages-20261021",
+      "file": "web/components/workbench.tsx",
+      "fix": "pure readFilm与明确组装分离，读路径不edit，onEdit传播拒绝，旧run局部catch。",
+      "timestamp": "2026-10-21T21:33:09Z",
+      "error_message": "打开原时间线会调用装配，读错误兜底会flush；保存失败吞拒绝使新预览误报成功。",
+      "root_cause": "打开原时间线会调用装配，读错误兜底会flush；保存失败吞拒绝使新预览误报成功。",
+      "tags": [
+        "R-1021-14",
+        "R-1021-15"
+      ],
       "occurrences": 1,
-      "last_seen": "2026-10-21T22:55:33.914188+00:00"
+      "last_seen": "2026-10-21T21:33:09Z"
+    },
+    {
+      "id": "creation-clone-private-autolaunch-20261021",
+      "file": "backend/internal/data/creation_process_snapshot.go",
+      "fix": "冻结及copy净化非创作载荷；真实PG与HTTP含secret/自动指令反例，copy及页面打开Run0。",
+      "timestamp": "2026-10-21T21:33:09Z",
+      "error_message": "原snapshot含legacy会话/历史评审/一次自动指令，打开copy可能派模型。",
+      "root_cause": "原snapshot含legacy会话/历史评审/一次自动指令，打开copy可能派模型。",
+      "tags": [
+        "R-1021-14",
+        "R-1021-15"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T21:33:09Z"
+    },
+    {
+      "id": "creation-pagination-sequence-and-media-handle-20261021",
+      "file": "backend/internal/data/creation_process.go",
+      "fix": "原seq组内排序/缺口显式，媒体用同句柄核hash并seek，发送前复核权限。",
+      "timestamp": "2026-10-21T21:33:09Z",
+      "error_message": "事件时间排序可逆seq，缺口误报完整；核文件path后重开有TOCTOU。",
+      "root_cause": "事件时间排序可逆seq，缺口误报完整；核文件path后重开有TOCTOU。",
+      "tags": [
+        "R-1021-14",
+        "R-1021-15"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T21:33:09Z"
+    },
+    {
+      "id": "creation-asset-use-duplicate-intent-20261021",
+      "file": "web/components/canvas/asset-use-editor.tsx",
+      "fix": "同步symbol互斥，scope+原commandID存sessionStorage，未知只GETreceipt。",
+      "timestamp": "2026-10-21T21:33:09Z",
+      "error_message": "仅React busy无法拦同帧双提交，可能覆盖原未知命令身份。",
+      "root_cause": "仅React busy无法拦同帧双提交，可能覆盖原未知命令身份。",
+      "tags": [
+        "R-1021-14",
+        "R-1021-15"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T21:33:09Z"
+    },
+    {
+      "id": "creation-mobile-entry-and-hidden-timeline-20261021",
+      "file": "web/components/canvas/workspace-shell.css",
+      "fix": "单排模式/画布/素材/记录，activity单主区；timeline-open高优先级显示main，预览放面板内，真实390/320核对。",
+      "timestamp": "2026-10-21T21:33:09Z",
+      "error_message": "手机无记录入口且导航重叠；故事板聊天的display:none隐藏时间线，低优先级覆盖首轮仍无效。",
+      "root_cause": "手机无记录入口且导航重叠；故事板聊天的display:none隐藏时间线，低优先级覆盖首轮仍无效。",
+      "tags": [
+        "R-1021-14",
+        "R-1021-15"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T21:33:09Z"
+    },
+    {
+      "id": "creation-openapi-wire-time-20261021",
+      "file": "backend/internal/httpapi/creation_process_openapi.go",
+      "fix": "仅本模块递归date-time特判、发布digest必需，独立合同专项通过；修编译strSchema未定义为明确string schema。",
+      "timestamp": "2026-10-21T21:33:09Z",
+      "error_message": "通用reflection将time.Time生为空对象，publish digest可选。",
+      "root_cause": "通用reflection将time.Time生为空对象，publish digest可选。",
+      "tags": [
+        "R-1021-14",
+        "R-1021-15"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T21:33:09Z"
+    },
+    {
+      "id": "creation-png-default-and-volume-rate-20261021",
+      "file": "web/components/timeline/timeline-edit-tools.tsx",
+      "fix": "仅图片默认3000毫秒，未知音视频保持拒绝；音量保原速率，专项通过。",
+      "timestamp": "2026-10-21T21:33:09Z",
+      "error_message": "PNG durationMs0未触发nullish默认；音量命令原先覆盖非原速。",
+      "root_cause": "PNG durationMs0未触发nullish默认；音量命令原先覆盖非原速。",
+      "tags": [
+        "R-1021-14",
+        "R-1021-15"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T21:33:09Z"
+    },
+    {
+      "id": "creation-baseline-fixtures-and-type-20261021",
+      "file": "web/lib/orafo/markdown-integration.test.ts",
+      "fix": "只补测试种子/现行notice字段与council单行union3，owner已知，全web绿。",
+      "timestamp": "2026-10-21T21:33:09Z",
+      "error_message": "旧SSR种子漏readers导致两失败；council前版previousVersion类型未容3。",
+      "root_cause": "旧SSR种子漏readers导致两失败；council前版previousVersion类型未容3。",
+      "tags": [
+        "R-1021-14",
+        "R-1021-15"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T21:33:09Z"
+    },
+    {
+      "id": "creation-save-refusal-drops-pending-draft-20261021",
+      "file": "web/lib/orafo/sync.ts;web/lib/orafo/sync.test.ts;web/lib/orafo/store.test.ts",
+      "timestamp": "2026-10-21T21:51:00Z",
+      "error_message": "400/403/422保存拒绝后文字/改名被服务器旧稿覆盖，后续版本保存可冻结旧内容。",
+      "root_cause": "recover非retryable分支无条件pending=null再reload(true)，既丢失败稿又丢请求在途的新编辑；旧store回归仅断言第一次save拒绝，未检保留状态或第二次版本POST。",
+      "fix": "仅400/403/422改pending ??= target、blocked=true、reload(false)，保401/409及原resume语义；新增8项覆盖草稿/队列/版本POST0及受校验恢复，全Web2181项通过。",
+      "tags": [
+        "R-1021-14",
+        "sync",
+        "draft",
+        "save-refusal"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T21:51:00Z"
+    },
+    {
+      "id": "creation-draft-regression-partial-create-fixture-20261021",
+      "file": "web/lib/orafo/sync.test.ts",
+      "timestamp": "2026-10-21T21:51:00Z",
+      "error_message": "部分命令成功的新增回归夹具先与已有scene ID碰撞，随后漏boardItem或独立move，断言不符。",
+      "root_cause": "测试复用了既有场景ID，且新增实体位置已在create内，不能当独立board.move；回读夹具必须包含create已落库的boardItem。",
+      "fix": "改唯一ID、补真实已成功boardItem，并移动另一个已有卡片模拟后续拒绝；验证只有首次entity.create，恢复仅board.move。未改生产命令语义。",
+      "tags": [
+        "R-1021-14",
+        "test-fixture"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T21:51:00Z"
+    },
+    {
+      "id": "creation-refused-save-user-retry-entry-20261021",
+      "file": "web/lib/orafo/sync.ts;web/lib/orafo/store.ts;web/lib/orafo/creation-version-save-entry.ts;web/components/canvas/workspace-activity.tsx;web/app/page.tsx;web/components/workbench.tsx",
+      "timestamp": "2026-10-21T22:08:34Z",
+      "error_message": "第一保稿补丁后400/422纠正内容仍无法通过实际按钮保存，重新鉴权可误解锁普通拒绝。",
+      "root_cause": "boolean blocked复用auth恢复且无用户可达的refused恢复动作；直接sync.resume测试未覆盖真实入口。",
+      "fix": "auth/refused分型，session只恢复auth；preflight失败后下一用户点击才传retryRefusedEdits，强制fresh校验，未知POST保原ID，同步锁与Scope epoch守卫。实际HTTP组件交互及共享handler+Store组合通过。",
+      "tags": [
+        "R-1021-14",
+        "save",
+        "retry-entry"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:08:34Z"
+    },
+    {
+      "id": "creation-explicit-retry-same-click-second-flush-20261021",
+      "file": "web/lib/orafo/store.ts;web/lib/orafo/store.test.ts",
+      "timestamp": "2026-10-21T22:08:34Z",
+      "error_message": "显式retry的fresh读失败被drain恢复吞掉后，随后refresh可能在同一次点击继续flush并发写。",
+      "root_cause": "同步层用onError/保pending报告失败而不throw，Store原先仅在最后检查失败计数。",
+      "fix": "retry后立即核saveFailures，有变化结束本动作；首次fresh失败/随后读可成功的回归验证本点击无命令或版本POST。",
+      "tags": [
+        "R-1021-14",
+        "sync",
+        "retry"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:08:34Z"
+    },
+    {
+      "id": "creation-import-launch-and-multiboard-remap-20261021",
+      "file": "backend/internal/data/archive.go;backend/internal/data/creation_process_snapshot.go",
+      "timestamp": "2026-10-21T22:08:34Z",
+      "error_message": "legacy手工ZIP可保pendingInstruction/paintFirst，复制新实体ID后content内boardNodes/sequence仍引用旧ID。",
+      "root_cause": "通用ImportProject原样content，remapArchive不解析嵌入字符串图结构；只净化新导出不能覆盖legacy包。",
+      "fix": "通用import调用已识别envelope的净化和已知结构位置重映helper；正文/任意UUID不替换，未识别格式不重写；真实PG/手工ZIP HTTP回读两别名多画布及零Run。",
+      "tags": [
+        "R-1021-14",
+        "import",
+        "copy",
+        "graph"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:08:34Z"
+    },
+    {
+      "id": "creation-import-nonstring-content-guard-20261021",
+      "file": "backend/internal/data/archive.go;backend/internal/data/creation_process_import_test.go;backend/internal/httpapi/creation_process_import_test.go",
+      "timestamp": "2026-10-21T22:08:34Z",
+      "error_message": "新增import helper的首次调用用domain.String，将合法对象/数组content变空字符串。",
+      "root_cause": "content权威类型为JSON，domain.String对非字符串返回空值，无条件回写破坏非envelope原文。",
+      "fix": "root独立审阅发现，改仅string内容调用helper；补对象/数组真实Import/Copy回读并重验受影响PG/HTTP，旧通过记录不当覆盖此反例。",
+      "tags": [
+        "R-1021-14",
+        "import",
+        "json"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:08:34Z"
+    },
+    {
+      "id": "creation-share-openapi-success-status-20261021",
+      "timestamp": "2026-10-21T23:12:13.491926+00:00",
+      "error_message": "通用input helper让publish/revoke多报201、固定copy多报200。",
+      "file": "backend/internal/httpapi/creation_process_openapi.go",
+      "root_cause": "以有无请求体推断成功状态，未按真实handler及原重放行为分型。",
+      "fix": "按动作精确登记：save/prepare为200+201，copy仅201，publish/revoke仅200；新增五动作成功码精确集合回归，合同和双TS/CLI再生。",
+      "tags": [
+        "R-1021-14",
+        "openapi",
+        "contract"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T23:12:13.491926+00:00"
     }
   ]
 }

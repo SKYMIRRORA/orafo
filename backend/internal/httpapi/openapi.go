@@ -308,6 +308,7 @@ func OpenAPI() domain.Row {
 	registerAssetUsageImpactOpenAPI(paths, schemas)
 	registerAssetReferenceScanOpenAPI(paths, schemas)
 	registerAssetUseRecordsOpenAPI(paths, schemas)
+	registerCreationProcessOpenAPI(paths, schemas)
 	registerProjectListOpenAPI(paths, schemas)
 	registerProjectCreationOpenAPI(paths, schemas)
 	registerRenderPlanOpenAPI(paths, schemas)

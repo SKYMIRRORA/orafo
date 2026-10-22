@@ -9546,8 +9546,8 @@
       "id": "D-CPROC-001",
       "parentName": "创作过程保存分享 R-1021-14",
       "title": "分页回看完整私有过程",
-      "progress": "只定规则",
-      "basis": "R-1021-14/15本轮研究与设计推导；新增能力未实现，规范验收不是业务通过",
+      "progress": "有边界",
+      "basis": "5组真实PG覆盖65+命令/620事件、跨作者/seq缺口/晚到分页；完整到声明范围和上限，非聊天全文。",
       "intent": "让作者知道每一步实际发生了什么",
       "inputs": [
         "固定分支/版本、游标和筛选"
@@ -9561,11 +9561,11 @@
       "acceptance": [
         "70条命令、1200事件、多Run分页不漏不重，缺口显式显示"
       ],
-      "boundary": "仅设计，待评阅；不扩大原费用确认、采用、unknown、首帧、交付和部署权限；已有底座保持原档。",
+      "boundary": "仅声明范围内的工程步骤与当前作者私有Run；50000条上限、seq/晚到缺口显式，非聊天全文。主服务未部署，技术通过不代替用户评阅。",
       "source": {
-        "path": "docs/design/2026-10-21-creation-process/README.md",
-        "line": 109,
-        "anchor": "分页游标绑定版本/索引水位、筛选条件、授权范围和投影版本。投影迟到先补齐固定范围或标partial，不能插入已翻过的页；翻到末页不单独证明来源完整。"
+        "path": "docs/design/2026-10-21-creation-process/implementation.md",
+        "line": 21,
+        "anchor": "| 过程/版本 | 当前作者commands、Run、event、Attempt允许字段分页；固定状态/原序号；比较、完整工程包、另开方案 | 65条以上命令、620事件、跨作者、晚到记录/状态变化拒绝续页、缺口显式、并发幂等通过；真实页面另开新工程且Run保持0 |"
       },
       "relations": [
         {
@@ -9579,8 +9579,8 @@
       "id": "D-CPROC-002",
       "parentName": "创作过程保存分享 R-1021-14",
       "title": "展开步骤核对输入工具与产物",
-      "progress": "只定规则",
-      "basis": "R-1021-14/15本轮研究与设计推导；新增能力未实现，规范验收不是业务通过",
+      "progress": "有边界",
+      "basis": "真实步骤展开工具操作、原ID与产物定位；原始工具参数/聊天/提示词不进新投影。",
       "intent": "分清计划、实际读取、实际送出与真实结果",
       "inputs": [
         "步骤、原Run/operation/call/command引用"
@@ -9594,11 +9594,11 @@
       "acceptance": [
         "无原回执不得从聊天补造动作，不展示隐藏思维"
       ],
-      "boundary": "仅设计，待评阅；不扩大原费用确认、采用、unknown、首帧、交付和部署权限；已有底座保持原档。",
+      "boundary": "只展示允许字段、原ID及产物定位，不提供聊天、Prompt、原始工具参数/结果，也不以摘要证明完整送模上下文。主服务未部署。",
       "source": {
-        "path": "docs/design/2026-10-21-creation-process/README.md",
-        "line": 83,
-        "anchor": "界面只合并同一手势的最终落库操作；重复轮询折叠为一条状态变化。失败的业务动作仍保留原回执。未出服务端的本地草稿单列，拖动过程中的每个像素、token流和浏览器杂项不进入作者的默认步骤列表。"
+        "path": "docs/design/2026-10-21-creation-process/implementation.md",
+        "line": 51,
+        "anchor": "历史回看目前展示固定对象、素材和步骤，不能假称逐事件重建了历史画布。过程只存允许字段，不存聊天/工具原文；固定工程快照剥离legacy聊天、历史评审/检查点及一次执行标记。R16来源删除水位、outbox防复活及跨模块派生撤回合同尚未接；当前项目权限、媒体来源代次和素材使用记录撤权已有检查。外部已下载包不可召回。"
       },
       "relations": []
     },
@@ -9606,8 +9606,8 @@
       "id": "D-CPROC-003",
       "parentName": "创作过程保存分享 R-1021-14",
       "title": "保存命名工程与过程版本",
-      "progress": "只定规则",
-      "basis": "R-1021-14/15本轮研究与设计推导；新增能力未实现，规范验收不是业务通过",
+      "progress": "有边界",
+      "basis": "同事务固定状态/快照/水位，fresh/CAS和并发幂等；页面保存两版已核。 793现行追加已接下一次明确点击重新保存、fresh后重试与失败即停；中间draftRetention的仅鉴权恢复限制已替代，unknown仍核原请求。",
       "intent": "固定可回查的创作检查点",
       "inputs": [
         "fresh branch revision、名称、幂等key"
@@ -9621,11 +9621,11 @@
       "acceptance": [
         "保存时running收集时成功仍保原状态，缺失保存为partial"
       ],
-      "boundary": "仅设计，待评阅；不扩大原费用确认、采用、unknown、首帧、交付和部署权限；已有底座保持原档。",
+      "boundary": "固定快照32MiB、版本列表200条，超限拒绝；400/403/422保最新内存稿，下一明确点击才fresh重试，失败止本点击，后台/session不解锁。401/409与unknown原请求保持；非关页持久草稿，主服务未部署。",
       "source": {
-        "path": "docs/design/2026-10-21-creation-process/README.md",
-        "line": 104,
-        "anchor": "2. 服务端校验作者对工程及私有Run的可见范围，在一致读事务中读取固定工程、command水位、Run事件末序号与产物身份，同时冻结当时Run/Attempt状态、所需事件载荷或不可变版本引用。不收尚未授权的他人私有内容；异步收集不能再读当前行冒充保存时状态。"
+        "path": "docs/design/2026-10-21-creation-process/implementation.md",
+        "line": 71,
+        "anchor": "第一补丁只保草稿，仍缺普通校验拒绝后用户可达的恢复入口；进一步入口复核指出此缺口，不能以直接调用`sync.resume()`单测当用户已能重试。现已区分auth与refused：401沿原认证恢复；400/403/422不能被会话变化、后台回读、定时或关页flush解锁。保存前检查失败后，同一按钮显示“重新保存当前版本”，下一次用户明确点击才传重试选项，并强制fresh回读后规划。Store遇本次重试失败立即结束，不由同一次点击继续第二次flush。409冲突规则保持；未知版本POST仍用原请求体、名称、revision和operationId核对，不重新保存项目或新建身份。"
       },
       "relations": [
         {
@@ -9644,8 +9644,8 @@
       "id": "D-CPROC-004",
       "parentName": "创作过程保存分享 R-1021-14",
       "title": "比较两个创作版本",
-      "progress": "只定规则",
-      "basis": "R-1021-14/15本轮研究与设计推导；新增能力未实现，规范验收不是业务通过",
+      "progress": "有边界",
+      "basis": "真实保存版本比较；页面核新增usage及一条过程，历史不写回。",
       "intent": "查清作品、素材、采用与剪辑变动",
       "inputs": [
         "两个版本及其来源"
@@ -9659,11 +9659,11 @@
       "acceptance": [
         "只读比较，不推断质量，不改写旧产物"
       ],
-      "boundary": "仅设计，待评阅；不扩大原费用确认、采用、unknown、首帧、交付和部署权限；已有底座保持原档。",
+      "boundary": "固定对象差异及过程新增量不推断语义质量，不把当前对象状态补进旧版本，也不写回历史。主服务未部署。",
       "source": {
-        "path": "docs/design/2026-10-21-creation-process/README.md",
-        "line": 162,
-        "anchor": "| 版本create/list/detail/compare | create带expectedRevision与幂等key；detail只读固定manifest；compare返回新增/修改/采用/使用变化，不猜语义质量；冲突409 |"
+        "path": "docs/design/2026-10-21-creation-process/implementation.md",
+        "line": 20,
+        "anchor": "| 保存版本前的新鲜快照 | saveCreationBasis沿原save刷新并拒pending，后端在同事务固定快照/状态/coverage | 保存剪辑前后版本、比较新增usage和步骤均经页面与数据库回读 |"
       },
       "relations": []
     },
@@ -9671,8 +9671,8 @@
       "id": "D-CPROC-005",
       "parentName": "创作过程保存分享 R-1021-14",
       "title": "从旧版本另开方案",
-      "progress": "只定规则",
-      "basis": "R-1021-14/15本轮研究与设计推导；新增能力未实现，规范验收不是业务通过",
+      "progress": "有边界",
+      "basis": "真实页面另开并打开新身份工程，原媒体/时间线回读，Run0；一次执行标记剥离。 793追加通用legacy/手工ZIP净化执行标记、已知多画布身份重映及非字符串content保护，真实PG/HTTP导入与Copy回读通过。",
       "intent": "试新方向同时保留后来的历史",
       "inputs": [
         "原版本和新方案名称"
@@ -9686,11 +9686,11 @@
       "acceptance": [
         "不复制在途任务、费用批准、原Run控制权；不开跑"
       ],
-      "boundary": "仅设计，待评阅；不扩大原费用确认、采用、unknown、首帧、交付和部署权限；已有底座保持原档。",
+      "boundary": "仅私有固定版本另开新身份工程，不恢复Run/报价/批准或自动采用；通用导入净化和多画布重映已有后端回读证据，后续普通ZIP UI不纳793。公开方法复制另待实现，主服务未部署。",
       "source": {
-        "path": "docs/design/2026-10-21-creation-process/README.md",
-        "line": 115,
-        "anchor": "撤销沿原命令留下反向变更记录。查看历史不写任何业务数据。恢复建议默认新建分支/方案并写清来源；若将来支持恢复到当前工作稿，必须CAS并先保存当前版本，生成新修订，不改写历史。未完成任务、批准单、费用、原Run控制权不随恢复迁移；unknown只查询原ID。"
+        "path": "docs/design/2026-10-21-creation-process/implementation.md",
+        "line": 75,
+        "anchor": "通用legacy/手工ZIP导入现也清理已识别`orafo-script-v1`的studio/scriptStudio一次性执行标记，不依赖新导出包预先净化。仅映射已知boardNodes键/画布归属、boards/board及sequence端点和节点会话目标；正文、消息文字、任意JSON中的UUID数据不全局替换。未识别格式及非字符串content保持原值；后者由root独立审阅发现初始调用存在空串覆盖风险后补类型守卫。archive.go只实体循环小段调用，保留R12独立emotionProvenanceImport落点供集成人合并。"
       },
       "relations": []
     },
@@ -9698,8 +9698,8 @@
       "id": "D-CPROC-006",
       "parentName": "创作过程保存分享 R-1021-14",
       "title": "只读逐步回放与定位结果",
-      "progress": "只定规则",
-      "basis": "R-1021-14/15本轮研究与设计推导；新增能力未实现，规范验收不是业务通过",
+      "progress": "有边界",
+      "basis": "固定对象/素材/步骤只读及定位；尚未逐事件重建历史画布。",
       "intent": "在原记录上解释制作过程",
       "inputs": [
         "版本、步骤、基准快照和解释器版本"
@@ -9713,11 +9713,11 @@
       "acceptance": [
         "生成/confirm/adopt/装配/时间线写均0，无法解释显示缺口"
       ],
-      "boundary": "仅设计，待评阅；不扩大原费用确认、采用、unknown、首帧、交付和部署权限；已有底座保持原档。",
+      "boundary": "现为固定对象、素材、步骤的只读查看与定位，尚未逐事件重建历史画布；回看不触发装配、确认、采用或生成。主服务未部署。",
       "source": {
-        "path": "docs/design/2026-10-21-creation-process/README.md",
-        "line": 127,
-        "anchor": "回放采用已保存基准快照、事件载荷及固定schema/投影解释器版本，里程碑提供加速快照；升级采用兼容读取或显式迁移，无法解释的事件列为缺口，不套当前业务逻辑补造旧画布。大媒体惰性加载。截图只是辅助，不能作为对象和修改的唯一保存方式。公开回放的节点为脱敏投影副本，不调用现有会自动装配的openTimeline路径。"
+        "path": "docs/design/2026-10-21-creation-process/implementation.md",
+        "line": 51,
+        "anchor": "历史回看目前展示固定对象、素材和步骤，不能假称逐事件重建了历史画布。过程只存允许字段，不存聊天/工具原文；固定工程快照剥离legacy聊天、历史评审/检查点及一次执行标记。R16来源删除水位、outbox防复活及跨模块派生撤回合同尚未接；当前项目权限、媒体来源代次和素材使用记录撤权已有检查。外部已下载包不可召回。"
       },
       "relations": []
     },
@@ -9725,8 +9725,8 @@
       "id": "D-CPROC-007",
       "parentName": "创作过程保存分享 R-1021-14",
       "title": "预览接收者可见的分享范围",
-      "progress": "只定规则",
-      "basis": "R-1021-14/15本轮研究与设计推导；新增能力未实现，规范验收不是业务通过",
+      "progress": "有边界",
+      "basis": "真实选材/许可表单/公开允许字段预览；未知条件阻断，许可更改须重新准备。",
       "intent": "避免把私人原件随过程公开",
       "inputs": [
         "固定版本、分享模式和授权字段"
@@ -9740,11 +9740,11 @@
       "acceptance": [
         "默认无Prompt/私有正文/供应商字段，允许名单与接收者实见一致"
       ],
-      "boundary": "仅设计，待评阅；不扩大原费用确认、采用、unknown、首帧、交付和部署权限；已有底座保持原档。",
+      "boundary": "仅独立白名单公开投影；未知素材条件阻断，许可改变须重新准备；登记声明不当系统认证法律许可。R16来源删除epoch/outbox派生撤回未接，主服务未部署。",
       "source": {
-        "path": "docs/design/2026-10-21-creation-process/README.md",
-        "line": 137,
-        "anchor": "分享前逐项检查文字/素材使用权，预览接收者视角；公开字段用允许名单，不能靠删除几个叫token的字段。身份换公开别名，移除本机路径、签名原地址、凭据和无关私有正文。完整Prompt和原始工具结果默认关闭，正文引用须有授权；不可共享节点可显示“作者未公开此步骤”，不把缺失包装成完整方法。"
+        "path": "docs/design/2026-10-21-creation-process/implementation.md",
+        "line": 23,
+        "anchor": "| 素材使用条件 | 分享选材可读写原assetUse记录，默认未知，保留未编辑字段，显式导入确认和原因 | 320像素实际表单保存未知→分享拒绝→恢复本轮自制素材明确条件→重新准备/发布；丢响应只查原回执，双提交/迟到响应有保护 |"
       },
       "relations": [
         {
@@ -9763,8 +9763,8 @@
       "id": "D-CPROC-008",
       "parentName": "创作过程保存分享 R-1021-14",
       "title": "发布到期撤回只读分享",
-      "progress": "只定规则",
-      "basis": "R-1021-14/15本轮研究与设计推导；新增能力未实现，规范验收不是业务通过",
+      "progress": "有边界",
+      "basis": "真实匿名页/媒体206/到期/撤回/撤权反例与页面已核；服务只本机，公网未部署。",
       "intent": "分享固定作品及可理解过程",
       "inputs": [
         "ready投影digest、有效期和权利"
@@ -9778,11 +9778,11 @@
       "acceptance": [
         "旧链接不扩入新编辑；撤回拒新请求，已下载副本不能声称收回"
       ],
-      "boundary": "仅设计，待评阅；不扩大原费用确认、采用、unknown、首帧、交付和部署权限；已有底座保持原档。",
+      "boundary": "匿名页面/媒体Range/到期/撤回与现行许可、源代次检查只在本机隔离服务验收，非公网部署；R16派生删除未接，已下载副本不能召回。",
       "source": {
-        "path": "docs/design/2026-10-21-creation-process/README.md",
-        "line": 141,
-        "anchor": "在线链接每次读取核分享状态与素材权限，媒体经分享专用短效访问授权；不能把原作者资产URL和私有Run GET直接下放。撤销立即拦截新访问和新签名，已签名访问最多延续短有效期，已下载副本无法收回，界面须如实说明。到期/撤销可保留无敏感内容的说明页。"
+        "path": "docs/design/2026-10-21-creation-process/implementation.md",
+        "line": 22,
+        "anchor": "| 分享/真实媒体 | 准备→公开预览→按digest发布→匿名页/Range/离线包→到期/撤回 | 真实PNG、206字节、ZIP、损坏原件、源代次/许可改变与撤权反例通过；页面下载工程与分享ZIP，撤回后原页404 |"
       },
       "relations": [
         {
@@ -9796,8 +9796,8 @@
       "id": "D-CPROC-009",
       "parentName": "创作过程保存分享 R-1021-14",
       "title": "导出脱敏离线过程包",
-      "progress": "只定规则",
-      "basis": "R-1021-14/15本轮研究与设计推导；新增能力未实现，规范验收不是业务通过",
+      "progress": "有边界",
+      "basis": "真实下载静态分享ZIP含明示省略与已选媒体，hash/size核对；已下载副本不能撤回。",
       "intent": "本机环境也能交出可阅读过程",
       "inputs": [
         "固定脱敏版本、获准媒体"
@@ -9811,11 +9811,11 @@
       "acceptance": [
         "离线可读，无模型网络暗补；说明发出后不可撤回"
       ],
-      "boundary": "仅设计，待评阅；不扩大原费用确认、采用、unknown、首帧、交付和部署权限；已有底座保持原档。",
+      "boundary": "静态脱敏包只含已选获准媒体及省略说明，最多100媒体/512MiB；不携聊天/工具原文，下载后不能撤回。主服务未部署，非公开方法复制。",
       "source": {
-        "path": "docs/design/2026-10-21-creation-process/README.md",
-        "line": 143,
-        "anchor": "当前项目主要在本机运行，localhost链接不能交给外部用户当成可用分享。设计提供两条交付路线：先导出脱敏只读过程包（HTML阅读入口、脱敏JSON、获准媒体、manifest），接收方离线查看；将来具备经授权的可访问服务后，再上线可撤销链接。离线包发出后不能撤回，不能冒充在线权限机制；本轮没有发布、发送或部署任何内容。"
+        "path": "docs/design/2026-10-21-creation-process/implementation.md",
+        "line": 22,
+        "anchor": "| 分享/真实媒体 | 准备→公开预览→按digest发布→匿名页/Range/离线包→到期/撤回 | 真实PNG、206字节、ZIP、损坏原件、源代次/许可改变与撤权反例通过；页面下载工程与分享ZIP，撤回后原页404 |"
       },
       "relations": []
     },
@@ -9824,7 +9824,7 @@
       "parentName": "创作过程保存分享 R-1021-14",
       "title": "复制获准创作方法",
       "progress": "只定规则",
-      "basis": "R-1021-14/15本轮研究与设计推导；新增能力未实现，规范验收不是业务通过",
+      "basis": "本批是私有版本另开工程；公开分享的copyAllowed/方法复制未接，不能混称完成。",
       "intent": "将可复用结构交给新的创作者",
       "inputs": [
         "copyAllowed分享及可复制素材清单"
@@ -9838,11 +9838,11 @@
       "acceptance": [
         "不带凭据、批准单、原任务队列及Run权限，幂等复制不开跑"
       ],
-      "boundary": "仅设计，待评阅；不扩大原费用确认、采用、unknown、首帧、交付和部署权限；已有底座保持原档。",
+      "boundary": "公开分享copyAllowed与获准方法/素材复制未接，仅只定规则；私有版本另开工程不当此项完成，不继承源作者执行、费用或Run权限。",
       "source": {
-        "path": "docs/design/2026-10-21-creation-process/README.md",
-        "line": 139,
-        "anchor": "发布状态为draft → building → ready → published，失败保草稿；published可expired/revoked。发布、改权限、撤回沿原作者身份审计并幂等处理；更新作品生成新发布版，原链接不自动展示后续私有编辑。复制副本生成新工程且不开跑，只在显式重新生成时走原报价确认。"
+        "path": "docs/design/2026-10-21-creation-process/implementation.md",
+        "line": 53,
+        "anchor": "公开方法复制、智能剪辑模型提案、J/L切、跨轨联动、帧准确/重采样与新的固定导出协议仍按设计待接。现有普通影片导出/首帧/采用/费用/unknown门禁不因本批技术验收放开。跨电脑回开尚未实测；现有ZIP和本机新身份工程回开已有实际证据。"
       },
       "relations": []
     },
@@ -9850,8 +9850,8 @@
       "id": "D-CEDIT-001",
       "parentName": "剪辑流程深化 R-1021-15",
       "title": "选源区间并组粗剪",
-      "progress": "只定规则",
-      "basis": "R-1021-14/15本轮研究与设计推导；新增能力未实现，规范验收不是业务通过",
+      "progress": "有边界",
+      "basis": "真实选材入出点、目标轨及插入预览确认已页面落库；时长未知音视频仍拒绝。",
       "intent": "先检查故事顺序和时长",
       "inputs": [
         "已采用来源、源区间、分镜与目标长度"
@@ -9865,11 +9865,11 @@
       "acceptance": [
         "缺镜有占位，选段不复制原件或自动采用"
       ],
-      "boundary": "仅设计，待评阅；不扩大原费用确认、采用、unknown、首帧、交付和部署权限；已有底座保持原档。",
+      "boundary": "毫秒原速；时长未知音视频拒绝。前端限已采用名单不当后端新采用门禁，明确候选usage沿原规则且不写take.select；主服务未部署。",
       "source": {
-        "path": "docs/design/2026-10-21-creation-process/editing.md",
-        "line": 30,
-        "anchor": "| 组粗剪 | 分镜/目标时长、作者选段、已采用来源 | 新序列或既有序列的新revision | 明确插入还是覆盖；有缺镜显示占位，导出前必须处理 |"
+        "path": "docs/design/2026-10-21-creation-process/implementation.md",
+        "line": 24,
+        "anchor": "| 精剪 | 选源区间、插入/覆盖影响预览确认、精确移动/滑移、本轨波纹、字幕编辑删除、锁定静音；沿原命令/CAS | 多usage、覆盖、波纹、撤销、过期scope及零部分写入经真实PG核对；页面插入16–18秒、另开后删除占位并移到0–2秒 |"
       },
       "relations": [
         {
@@ -9883,8 +9883,8 @@
       "id": "D-CEDIT-002",
       "parentName": "剪辑流程深化 R-1021-15",
       "title": "精剪插入覆盖裁切与波纹操作",
-      "progress": "只定规则",
-      "basis": "R-1021-14/15本轮研究与设计推导；新增能力未实现，规范验收不是业务通过",
+      "progress": "有边界",
+      "basis": "原命令插入/覆盖/精确移动/滑移/本轨波纹；PG验undo/邻居scope/CAS，无跨轨字幕自动随动。",
       "intent": "把每次编辑影响限定清楚",
       "inputs": [
         "clip/track版本、操作类型、源和目标区间"
@@ -9898,11 +9898,11 @@
       "acceptance": [
         "普通删除保空隙；波纹操作准确移动关联轨道字幕，撤销可还原"
       ],
-      "boundary": "仅设计，待评阅；不扩大原费用确认、采用、unknown、首帧、交付和部署权限；已有底座保持原档。",
+      "boundary": "仅支持已登记的原命令和本轨波纹，不自动跨轨移动音画/字幕，无J/L、帧准确或变速曲线承诺；锁定/越界/CAS失败不部分提交。主服务未部署。",
       "source": {
-        "path": "docs/design/2026-10-21-creation-process/editing.md",
-        "line": 58,
-        "anchor": "拆分后两段源区间相接且原片段来源不变。波纹操作移动哪些轨道、链接音画和字幕，作为同一事务及预览清单；遇锁定项拒绝或让作者另选范围，不能局部提交后才告知字幕错位。反向、变速曲线和源扩展未受支持时明确不可用。"
+        "path": "docs/design/2026-10-21-creation-process/implementation.md",
+        "line": 24,
+        "anchor": "| 精剪 | 选源区间、插入/覆盖影响预览确认、精确移动/滑移、本轨波纹、字幕编辑删除、锁定静音；沿原命令/CAS | 多usage、覆盖、波纹、撤销、过期scope及零部分写入经真实PG核对；页面插入16–18秒、另开后删除占位并移到0–2秒 |"
       },
       "relations": [
         {
@@ -9916,8 +9916,8 @@
       "id": "D-CEDIT-003",
       "parentName": "剪辑流程深化 R-1021-15",
       "title": "只替换选中片段使用的候选",
-      "progress": "只定规则",
-      "basis": "R-1021-14/15本轮研究与设计推导；新增能力未实现，规范验收不是业务通过",
+      "progress": "有边界",
+      "basis": "原局部替换路径保持，独立usage多处覆盖PG与30秒真实渲染仅第3镜变化；不全局take.select。",
       "intent": "局部返工保住其他使用位置",
       "inputs": [
         "clipId、新Take、source映射和revision"
@@ -9931,11 +9931,11 @@
       "acceptance": [
         "同镜头两处使用仅一处改变，越界拒绝"
       ],
-      "boundary": "仅设计，待评阅；不扩大原费用确认、采用、unknown、首帧、交付和部署权限；已有底座保持原档。",
+      "boundary": "只替换选中usage，不全局take.select；不支持的速率/source映射继续拒绝，真实30秒专项不扩为普通生成或交付已放开。主服务未部署。",
       "source": {
-        "path": "docs/design/2026-10-21-creation-process/editing.md",
-        "line": 37,
-        "anchor": "| 替换这一处素材 | clipId、合法候选/采用证据、可用时长 | 该clip的新Take绑定与revision | 同一镜头别处不受影响；禁止自动take.select全局替换 |"
+        "path": "docs/design/2026-10-21-creation-process/implementation.md",
+        "line": 41,
+        "anchor": "- 原媒体专项：2秒固定计划预览/最终50帧RGB及AAC/PCM一致、字幕像素/空隙/上层图片与独立usage通过；30秒1080p/750帧实际两版MP4核第3镜替换只改变该镜取样，其余镜头与整条PCM不变。"
       },
       "relations": []
     },
@@ -9943,8 +9943,8 @@
       "id": "D-CEDIT-004",
       "parentName": "剪辑流程深化 R-1021-15",
       "title": "分别调整声音字幕及同步关系",
-      "progress": "只定规则",
-      "basis": "R-1021-14/15本轮研究与设计推导；新增能力未实现，规范验收不是业务通过",
+      "progress": "有边界",
+      "basis": "原音量/淡入淡出保速率，锁静音和字幕修改删除可用；声音/字幕不跟本轨波纹联动。",
       "intent": "保存真实可重现的声画编排",
       "inputs": [
         "独立音轨、字幕、时基/采样与关联策略"
@@ -9958,11 +9958,11 @@
       "acceptance": [
         "30000/1001视频配48kHz多次拆分无漂移，静音核实际音轨"
       ],
-      "boundary": "仅设计，待评阅；不扩大原费用确认、采用、unknown、首帧、交付和部署权限；已有底座保持原档。",
+      "boundary": "独立音量/淡化/锁定静音及字幕修改删除不证明跨轨/字幕随波纹联动，未交付有理数帧/采样时基或重采样。主服务未部署。",
       "source": {
-        "path": "docs/design/2026-10-21-creation-process/editing.md",
-        "line": 56,
-        "anchor": "正向速率r的源消耗为时间线时长乘r，校验时用有理数运算；视频按源PTS与目标帧边界转换，音频按采样或独立tick，不跟着视频帧反复取整，禁止逐步浮点累积。混合帧率/VFR素材固定源PTS索引或明确生成代理的映射版本；播放代理不能替换原件身份。变速需显式支持保音高/变调/静音策略，不支持时拒绝，不能暗改听感。旧rate不是1/1的片段，在新source映射适配未完成时继续拒绝不安全替换，不靠推算绕过原前端守卫。"
+        "path": "docs/design/2026-10-21-creation-process/implementation.md",
+        "line": 24,
+        "anchor": "| 精剪 | 选源区间、插入/覆盖影响预览确认、精确移动/滑移、本轨波纹、字幕编辑删除、锁定静音；沿原命令/CAS | 多usage、覆盖、波纹、撤销、过期scope及零部分写入经真实PG核对；页面插入16–18秒、另开后删除占位并移到0–2秒 |"
       },
       "relations": [
         {
@@ -9977,7 +9977,7 @@
       "parentName": "剪辑流程深化 R-1021-15",
       "title": "预演并确认智能剪辑提案",
       "progress": "只定规则",
-      "basis": "R-1021-14/15本轮研究与设计推导；新增能力未实现，规范验收不是业务通过",
+      "basis": "本批预览为确定性的人工剪辑影响预览，不当模型智能剪辑提案已接。",
       "intent": "让智能体建议变成可审查编辑",
       "inputs": [
         "固定序列版本、EditDecision、选段与目标"
@@ -9991,11 +9991,11 @@
       "acceptance": [
         "base过期拒apply，提案不自动生成或修改正式成片"
       ],
-      "boundary": "仅设计，待评阅；不扩大原费用确认、采用、unknown、首帧、交付和部署权限；已有底座保持原档。",
+      "boundary": "模型智能剪辑提案及专业EditDecision链未接，仅只定规则；本批人工操作的确定性影响预览不当模型提案或自动应用能力。",
       "source": {
-        "path": "docs/design/2026-10-21-creation-process/editing.md",
-        "line": 75,
-        "anchor": "EditDecision至少含targetClipId/trackId、来源Take、source范围、目标范围、操作类型、expectedRevision、理由、依赖、影响字幕/音轨和预演结果。只允许已登记操作；模型自由JSON不能成为任意时间线写入口。"
+        "path": "docs/design/2026-10-21-creation-process/implementation.md",
+        "line": 53,
+        "anchor": "公开方法复制、智能剪辑模型提案、J/L切、跨轨联动、帧准确/重采样与新的固定导出协议仍按设计待接。现有普通影片导出/首帧/采用/费用/unknown门禁不因本批技术验收放开。跨电脑回开尚未实测；现有ZIP和本机新身份工程回开已有实际证据。"
       },
       "relations": []
     },
@@ -10003,8 +10003,8 @@
       "id": "D-CEDIT-006",
       "parentName": "剪辑流程深化 R-1021-15",
       "title": "按固定序列导出并核真实作品",
-      "progress": "只定规则",
-      "basis": "R-1021-14/15本轮研究与设计推导；新增能力未实现，规范验收不是业务通过",
+      "progress": "有边界",
+      "basis": "真实页面保存的rev6序列经原编译/重核/渲染输出2秒MP4；原30秒专项过。新固定导出协议/普通Runtime及主台未验。",
       "intent": "交付可复核的实际文件",
       "inputs": [
         "序列/字幕/素材/hash/规格digest"
@@ -10018,11 +10018,11 @@
       "acceptance": [
         "导出中编辑不进入旧输出，核时长音轨字幕与SHA"
       ],
-      "boundary": "仅设计，待评阅；不扩大原费用确认、采用、unknown、首帧、交付和部署权限；已有底座保持原档。",
+      "boundary": "真实文件沿既有编译/重核/渲染器，为隔离自制夹具；FFmpeg8.1.2已验、9.0.2参数不兼容。新固定导出协议、普通Runtime/共享主台与真实作品未验，原交付门禁不放开。",
       "source": {
-        "path": "docs/design/2026-10-21-creation-process/editing.md",
-        "line": 94,
-        "anchor": "Render准备时冻结timeline revision、所有使用的Take/asset/hash、source/target区间、速度、静音/音量/淡化、字幕文本/样式/字体、画幅/fps/编码规格与plan digest；提交仍走现有服务端Render合同。导出进程不读“最新已采用”来暗换素材。"
+        "path": "docs/design/2026-10-21-creation-process/implementation.md",
+        "line": 40,
+        "anchor": "- DB→文件：真实页面另开的隔离工程`364fa451-b51a-5847-adcf-e5afce54830e`，project/branch revision6，唯一media usage `ef4d3437-cea2-5e05-9e7a-4052be588b20`，start0/duration2000。只读SnapshotBranch→Compile→RecheckRenderPlan→RenderFromPlan→Recheck成功；实际MP4 6919字节，SHA256 `0af13cbc82bcc992a7e3e5c2d47a957d67b2caf794ae9868babf117c6707616f`，ffprobe核2秒、320×180、25fps/50帧、H.264+AAC，1秒帧真实解码并目视为原蓝绿渐变。前后数据库revision6/clip revision2不变，两个工程Run均0。此为自制夹具的真实渲染器文件，不当普通导出/工人/用户作品已验收。"
       },
       "relations": [
         {
@@ -10036,8 +10036,8 @@
       "id": "D-CEDIT-007",
       "parentName": "剪辑流程深化 R-1021-15",
       "title": "无模型跨机回开工程和过程",
-      "progress": "只定规则",
-      "basis": "R-1021-14/15本轮研究与设计推导；新增能力未实现，规范验收不是业务通过",
+      "progress": "有边界",
+      "basis": "实际完整ZIP、copy回开后继续编辑均核；没有恢复Run/批准或收费；跨电脑实操未做。 793类型守卫后data/HTTP的手工ZIP→导入GET→固定版Copy GET回归通过；旧完整页面/媒体仍对应15c690e3，未纳后续普通ZIP UI。",
       "intent": "验证工程交接可继续编辑",
       "inputs": [
         "工程包、媒体及过程coverage"
@@ -10051,11 +10051,11 @@
       "acceptance": [
         "不联网补料、不恢复原Runtime/费用，媒体和时轴核对一致"
       ],
-      "boundary": "仅设计，待评阅；不扩大原费用确认、采用、unknown、首帧、交付和部署权限；已有底座保持原档。",
+      "boundary": "仅本机ZIP/新身份工程继续编辑及后端Import/Copy回读，跨电脑实操未做，后续普通ZIP UI不纳793；不恢复Run/批准/费用或联网补料，主服务未部署。",
       "source": {
-        "path": "docs/design/2026-10-21-creation-process/editing.md",
-        "line": 100,
-        "anchor": "跨机回开在新工程身份、没有模型凭据和不自动联网补素材的环境核验：媒体hash、时间线区间/音轨/字幕、版本及过程coverage一致，能播放并继续普通编辑；不恢复旧Run、报价、批准、队列或结算。"
+        "path": "docs/design/2026-10-21-creation-process/implementation.md",
+        "line": 77,
+        "anchor": "最后冻结后的实际回归：data 4个顶层及2个别名子例、HTTP 4个顶层及3个旧ZIP反例，均PASS/exit0，无跳过。包含真实手工ZIP注入执行标记/多画布/对象与数组正文→导入GET→保存固定版→Copy GET、幂等及新工程零Run；并复验原分享PNG/Range/ZIP、旧ZIP roundtrip、路径/校验/事务失败。新增对象/数组类型保护之后重新编译并重跑，前一轮通过不当覆盖新增反例。前端独立只读复核及另一工具的按钮透传复核均未发现新阻断。"
       },
       "relations": []
     }

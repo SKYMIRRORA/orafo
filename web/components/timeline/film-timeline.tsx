@@ -7,7 +7,6 @@ import { filmCheckNotice, filmExportAction, filmExportProblems, type FilmExportP
 import {
   deleteClipCommand,
   fadeCommand,
-  reorderCommands,
   shotAtPlayhead,
   splitCommand,
   trimCommand,
@@ -18,12 +17,13 @@ import {
 } from "@/lib/orafo/timeline";
 import { replaceOffers, replaceTakeCommand, type ReplaceCandidate } from "@/lib/orafo/replace-take";
 import { formatDuration } from "@/lib/studio";
+import { TimelineEditTools } from "./timeline-edit-tools";
 import "./film-timeline.css";
 
 type Selection = { kind: "picture" | "narration" | "caption"; id: string };
 type TimelineApi = { toggle: () => void; seek: (delta: number) => void };
 
-function SyncedMedia({ clip, source, tick, playing, onBlocked }: { clip: TimelineClip; source: { url: string; mimeType: string }; tick: number; playing: boolean; onBlocked: () => void }) {
+function SyncedMedia({ clip, source, tick, playing, muted, onBlocked }: { clip: TimelineClip; source: { url: string; mimeType: string }; tick: number; playing: boolean; muted?: boolean; onBlocked: () => void }) {
   const element = useRef<HTMLVideoElement & HTMLAudioElement>(null);
   useEffect(() => {
     const media = element.current;
@@ -31,8 +31,9 @@ function SyncedMedia({ clip, source, tick, playing, onBlocked }: { clip: Timelin
     const speed = (clip.playbackRate?.numerator ?? 1) / (clip.playbackRate?.denominator ?? 1);
     const desired = (clip.sourceInTick + Math.max(0, tick - clip.startTick) * speed) / 1000;
     if (media.readyState > 0 && Math.abs(media.currentTime - desired) > .18) media.currentTime = desired;
-    media.playbackRate = speed;
-    let gain = clip.volume;
+    if (!Number.isFinite(speed) || speed <= 0 || (clip.timebase ?? 1000) !== 1000 || (clip.sourceTimebase ?? 1000) !== 1000) { media.pause(); return; }
+    try { media.playbackRate = speed; } catch { media.pause(); return; }
+    let gain = muted ? 0 : clip.volume;
     const fade = clip.audioFades;
     const local = tick - clip.startTick;
     if (fade?.fadeInTick) gain *= Math.min(1, Math.max(0, local / fade.fadeInTick));
@@ -40,7 +41,7 @@ function SyncedMedia({ clip, source, tick, playing, onBlocked }: { clip: Timelin
     media.volume = Math.max(0, Math.min(1, gain));
     if (playing && media.paused) void media.play().catch(onBlocked);
     else if (!playing && !media.paused) media.pause();
-  }, [clip, source.url, tick, playing, onBlocked]);
+  }, [clip, source.url, tick, playing, muted, onBlocked]);
   return source.mimeType.startsWith("video/") ? <video ref={element} src={source.url} playsInline preload="auto" aria-label="时间线画面" /> : <audio ref={element} src={source.url} preload="auto" />;
 }
 
@@ -67,7 +68,7 @@ function Block({ clip, title, selected, duration, className, onSelect }: { clip:
 
 type ExportShot = { id: string; duration: number; kind?: string; notes?: string; title?: string; image?: string; takeId?: string };
 
-export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, onClose, onEdit, onShot, onSubtitles, onExport }: { view: FilmTimelineView | null; shots?: ExportShot[]; candidates?: ReplaceCandidate[]; busy: boolean; apiRef: { current: TimelineApi | null }; onClose: () => void; onEdit: (commands: PlannedCommand[]) => Promise<void>; onShot: (shotId: string | null) => void; onSubtitles?: (captionCount: number) => Promise<void>; onExport?: () => void }) {
+export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, onClose, onEdit, onShot, onSubtitles, onExport, onAssemble, readOnly = false }: { view: FilmTimelineView | null; shots?: ExportShot[]; candidates?: ReplaceCandidate[]; busy: boolean; apiRef: { current: TimelineApi | null }; onClose: () => void; onEdit: (commands: PlannedCommand[]) => Promise<void>; onShot: (shotId: string | null) => void; onSubtitles?: (captionCount: number) => Promise<void>; onExport?: () => void; onAssemble?: () => Promise<void>; readOnly?: boolean }) {
   const [tick, setTick] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [selected, setSelected] = useState<Selection | null>(null);
@@ -80,6 +81,7 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
   const [volume, setVolume] = useState(1);
   const [fadeIn, setFadeIn] = useState(0);
   const [fadeOut, setFadeOut] = useState(0);
+  const [captionText, setCaptionText] = useState("");
   const durationRef = useRef(1000);
   const shotRef = useRef<string | null>(null);
   const onShotRef = useRef(onShot);
@@ -90,6 +92,7 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
   const narration = selected?.kind === "narration" ? view?.narration.find((clip) => clip.id === selected.id) : undefined;
   const caption = selected?.kind === "caption" ? view?.captions.find((item) => item.id === selected.id) : undefined;
   const clip = picture ?? narration;
+  const selectedTrackLocked = !!view?.tracks?.find(track => track.id === clip?.trackId)?.locked;
   const mediaPicture = picture?.kind === "media" ? picture : undefined;
   const offers = mediaPicture ? replaceOffers(mediaPicture, candidates) : [];
   const adoptedPictureTake = mediaPicture ? shots.find(shot => shot.id === mediaPicture.entityId)?.takeId : undefined;
@@ -147,6 +150,7 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
     } else if (caption) {
       setStartSeconds(caption.startTick / 1000);
       setEndSeconds(caption.endTick / 1000);
+      setCaptionText(caption.text);
     }
   }, [clip, caption]);
 
@@ -157,8 +161,13 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
   }
 
   async function run(commands: PlannedCommand[] | null) {
-    if (!commands?.length || busy) return;
-    await onEdit(commands);
+    if (!commands?.length || busy || readOnly) return;
+    try {
+      await onEdit(commands);
+      setNotice("");
+    } catch {
+      setNotice("修改没有完成，请核对原记录后再操作；当前输入已保留。");
+    }
   }
 
   function currentProblems() {
@@ -222,21 +231,24 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
   const lane = (kind: "picture" | "narration") => (kind === "picture" ? view?.picture ?? [] : view?.narration ?? []);
 
   return (
-    <section className="film-timeline" aria-label="时间线" aria-busy={busy}>
+    <section className="film-timeline" aria-label={readOnly ? "历史时间线" : "时间线"} aria-busy={busy}>
       <div className="film-timeline-bar">
         <button type="button" aria-label={playing ? "暂停" : "播放"} disabled={!view || busy} onClick={() => setPlaying((value) => !value)}>{playing ? "暂停" : "播放"}</button>
         <span>{clock(tick)} / {clock(duration)}</span>
-        <strong>时间线</strong>
+        <strong>{readOnly ? "历史时间线 · 只读" : "时间线"}</strong>
+        <label className="film-time-input">播放头<input aria-label="播放头秒数" type="number" min={0} max={duration / 1000} step={0.001} value={Number((tick / 1000).toFixed(3))} onChange={event => setTick(Math.max(0, Math.min(duration, Math.round(Number(event.target.value) * 1000) || 0)))} /></label>
+        {!readOnly && onAssemble && <button type="button" disabled={busy} onClick={() => { void onAssemble().catch(() => setNotice("分镜没有补齐，请核对保存状态后再操作。")); }}>按分镜补齐</button>}
         <button type="button" aria-pressed={showPicture} onClick={() => setShowPicture(value => !value)}>预览画面</button>
         <button type="button" className="film-check" disabled={!view || busy} onClick={inspectFilm}>校验</button>
-        <button type="button" className="film-export" disabled={!view || busy || exporting} onClick={() => { void exportFilm(); }}>导出</button>
+        {!readOnly && onExport && <button type="button" className="film-export" disabled={!view || busy || exporting} onClick={() => { void exportFilm(); }}>导出</button>}
         <button type="button" className="film-close" onClick={onClose}>关闭</button>
       </div>
       {showPicture && pictureSource && activePicture && <div className="film-playback" aria-label="时间线实际媒体预览">
-        {pictureSource.mimeType.startsWith("image/") ? <img src={pictureSource.url} alt="时间线采用画面" /> : <SyncedMedia key={activePicture.id + activePicture.takeId} clip={activePicture} source={pictureSource} tick={tick} playing={playing} onBlocked={onPlaybackBlocked} />}
+        {pictureSource.mimeType.startsWith("image/") ? <img src={pictureSource.url} alt="时间线采用画面" /> : <SyncedMedia key={activePicture.id + activePicture.takeId} clip={activePicture} source={pictureSource} tick={tick} playing={playing} muted={view?.tracks?.find(track => track.id === activePicture.trackId)?.muted} onBlocked={onPlaybackBlocked} />}
         {currentCaption && <p>{currentCaption.text}</p>}
+        <small>源素材预览 · 合成结果以固定导出为准</small>
       </div>}
-      {view?.narration.filter(clip => clip.takeId && view.sources?.[clip.takeId] && tick >= clip.startTick && tick < clip.startTick + clip.durationTick).map(clip => <SyncedMedia key={clip.id + clip.takeId} clip={clip} source={view.sources![clip.takeId!]} tick={tick} playing={playing} onBlocked={onPlaybackBlocked} />)}
+      {view?.narration.filter(clip => clip.takeId && view.sources?.[clip.takeId] && tick >= clip.startTick && tick < clip.startTick + clip.durationTick).map(clip => <SyncedMedia key={clip.id + clip.takeId} clip={clip} source={view.sources![clip.takeId!]} tick={tick} playing={playing} muted={view.tracks?.find(track => track.id === clip.trackId)?.muted} onBlocked={onPlaybackBlocked} />)}
       {notice ? <p className="film-export-status" role="status">{notice}</p> : null}
       {problems.length > 0 && view ? (
         <div className="film-export-problems" role="region" aria-label="短剧校验">
@@ -250,16 +262,16 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
           })}
         </div>
       ) : null}
-      {!view ? <p className="film-wait">正在排时间线</p> : (
+      <div className="film-timeline-content">
+      {!view ? <p className="film-wait">时间线暂未读出</p> : (
         <div className="film-lanes">
-          {([
-            ["画面", "picture"],
-            ["声音", "narration"],
-          ] as const).map(([label, kind]) => (
-            <div className="film-lane" key={kind}>
+          {(view.tracks ?? []).filter(track => track.kind === "video" || track.kind === "audio").map(track => {
+            const kind = track.kind === "audio" ? "narration" : "picture";
+            const label = track.name || (kind === "picture" ? "画面" : "声音");
+            return <div className="film-lane" key={track.id}>
               <span>{label}</span>
               <div className="film-lane-body" onClick={event => { const hit = event.target instanceof Element ? event.target : event.target instanceof Node ? event.target.parentElement : null; if (hit?.closest("button")) return; seek(event); }}>
-                {lane(kind).map((item) => (
+                {lane(kind).filter(item => item.trackId === track.id).map((item) => (
                   <Block
                     key={item.id}
                     clip={item}
@@ -272,15 +284,8 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
                 ))}
                 <i className="film-playhead" style={{ left: `${ratio * 100}%` }} />
               </div>
-            </div>
-          ))}
-          <div className="film-lane">
-            <span>音乐</span>
-            <div className="film-lane-body" onClick={event => { const hit = event.target instanceof Element ? event.target : event.target instanceof Node ? event.target.parentElement : null; if (hit?.closest("button")) return; seek(event); }}>
-              <span className="film-lane-empty">空着</span>
-              <i className="film-playhead" style={{ left: `${ratio * 100}%` }} />
-            </div>
-          </div>
+            </div>;
+          })}
           <div className="film-lane">
             <span>字幕</span>
             <div className="film-lane-body" onClick={event => { const hit = event.target instanceof Element ? event.target : event.target instanceof Node ? event.target.parentElement : null; if (hit?.closest("button")) return; seek(event); }}>
@@ -300,11 +305,9 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
           </div>
         </div>
       )}
-      <div className="film-timeline-tools">
+      {!readOnly && <fieldset className="film-timeline-tools" disabled={busy || selectedTrackLocked}>
         {clip && (
           <>
-            <button type="button" disabled={busy || !reorderCommands(lane(picture ? "picture" : "narration"), clip.id, -1)?.length} onClick={() => void run(reorderCommands(lane(picture ? "picture" : "narration"), clip.id, -1))}>往前</button>
-            <button type="button" disabled={busy || !reorderCommands(lane(picture ? "picture" : "narration"), clip.id, 1)?.length} onClick={() => void run(reorderCommands(lane(picture ? "picture" : "narration"), clip.id, 1))}>往后</button>
             <label>开始<input aria-label="开始" type="number" min={0} step={0.001} value={startSeconds} disabled={busy} onChange={(event) => setStartSeconds(Number(event.target.value))} /></label>
             <label>结束<input aria-label="结束" type="number" min={0} step={0.001} value={endSeconds} disabled={busy} onChange={(event) => setEndSeconds(Number(event.target.value))} /></label>
             <button type="button" disabled={busy || !trimCommand(clip, Math.round(startSeconds * 1000), Math.round(endSeconds * 1000))} onClick={() => { const command = trimCommand(clip, Math.round(startSeconds * 1000), Math.round(endSeconds * 1000)); if (command) void run([command]); }}>裁剪</button>
@@ -339,19 +342,24 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
         )}
         {caption && (
           <>
+            <label className="film-caption-text">字幕<textarea aria-label="字幕文字" value={captionText} disabled={busy} onChange={event => setCaptionText(event.target.value)} /></label>
             <label>开始<input aria-label="字幕开始" type="number" min={0} step={0.001} value={startSeconds} disabled={busy} onChange={(event) => setStartSeconds(Number(event.target.value))} /></label>
             <label>结束<input aria-label="字幕结束" type="number" min={0} step={0.001} value={endSeconds} disabled={busy} onChange={(event) => setEndSeconds(Number(event.target.value))} /></label>
             <button type="button" disabled={busy} onClick={() => {
               const command = captionEditCommand({
                 caption: { id: caption.id, revision: caption.revision, startTick: caption.startTick, endTick: caption.endTick, text: caption.text },
-                text: caption.text,
+                text: captionText,
                 startTick: Math.round(startSeconds * 1000),
                 endTick: Math.round(endSeconds * 1000),
               });
               if (command) void run([command]);
-            }}>移动字幕</button>
+            }}>保存字幕</button>
+            <button type="button" disabled={busy} onClick={() => { void run([{ type: "caption.delete", payload: { id: caption.id }, entityIds: [], expected: { [caption.id]: caption.revision }, refetchAfter: true }]); }}>删除字幕</button>
           </>
         )}
+      </fieldset>}
+      {!readOnly && view && <TimelineEditTools view={view} busy={busy} onEdit={onEdit} clip={clip} playheadTick={Math.round(tick)} />}
+      {readOnly && <p className="film-tool-note">历史时间线只读。回看不会装配、采用或重新生成。</p>}
       </div>
     </section>
   );
