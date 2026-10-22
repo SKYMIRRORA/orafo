@@ -181,15 +181,16 @@ function checkedRecord(context: EmotionContext, recordId: string, expectedRevisi
   if (context.record?.foreignOwner && !rebind) fail("这是复制来源的创作意图，请先核对当前原稿并重新绑定。", "emotion_rebind_required");
 }
 function continueOperation(isCurrent?: () => boolean) { if (isCurrent && !isCurrent()) fail("已离开原作品，没有继续提交。", "emotion_scope_changed"); }
-async function writeEmotionCommand(context: EmotionContext, recordId: string, type: string, payload: unknown, isCurrent?: () => boolean): Promise<void> {
+async function writeEmotionCommand(context: EmotionContext, recordId: string, type: string, payload: unknown, isCurrent?: () => boolean, owner?: { userId: string; workspaceId: string }): Promise<void> {
   const session = await account(), commandId = crypto.randomUUID();
   continueOperation(isCurrent);
+  if (owner && (session.user.id !== owner.userId || session.workspace.id !== owner.workspaceId)) fail("登录身份已变化，请重新打开创作意图，没有继续提交。", "emotion_scope_changed");
   const body = { schemaVersion: 1, commandId, correlationId: commandId, type, workspaceId: session.workspace.id, projectId: context.scope.projectId, branchId: context.scope.branchId, actor: { kind: "user", id: session.user.id }, scope: { entityIds: [context.scope.entityId, recordId] }, expectedRevisions: commandExpected(context), payload };
   if (new TextEncoder().encode(JSON.stringify(body)).length > 512 * 1024) fail("这份创作意图过大，请减少节拍或缩短选段。", "emotion_design_invalid");
   try { await api.request("POST", `/projects/${context.scope.projectId}/commands`, body); }
   catch (error) { if (error instanceof OrafoApiError && (error.status === 0 || error.status >= 500)) fail("保存回执尚未确认，请重新读取原记录；没有自动重发。", "emotion_save_unknown"); throw error; }
 }
-export async function saveEmotionDesign(input: { scope: EmotionScope; recordId: string; expectedRevision: number | null; draft: EmotionDraft; rebind?: boolean; isCurrent?: () => boolean }): Promise<EmotionContext> {
+export async function saveEmotionDesign(input: { scope: EmotionScope; recordId: string; expectedRevision: number | null; draft: EmotionDraft; rebind?: boolean; isCurrent?: () => boolean; owner?: { userId: string; workspaceId: string } }): Promise<EmotionContext> {
   if (!uuid.safeParse(input.recordId).success) fail("创作意图身份不完整，请重新打开。", "emotion_record_conflict");
   const context = await loadEmotionDesign(input.scope), rebind = input.rebind === true;
   continueOperation(input.isCurrent);
@@ -197,18 +198,18 @@ export async function saveEmotionDesign(input: { scope: EmotionScope; recordId: 
   const data = decodeEmotionDesign({ format: EMOTION_DESIGN_FORMAT, schemaVersion: 1, ownerProjectId: input.scope.projectId, ownerBranchId: input.scope.branchId, ownerEntityId: input.scope.entityId, ...input.draft });
   await assertEmotionAnchors(context, data, !rebind);
   const unchanged = context.record && !context.record.design.review && emotionDraftKey(emotionDraft(context.record.design)) === emotionDraftKey(input.draft);
-  try { await writeEmotionCommand(context, input.recordId, "emotion.design.save", { entityId: input.scope.entityId, recordId: input.recordId, ...emotionDraft(data), rebind }, input.isCurrent); }
+  try { await writeEmotionCommand(context, input.recordId, "emotion.design.save", { entityId: input.scope.entityId, recordId: input.recordId, ...emotionDraft(data), rebind }, input.isCurrent, input.owner); }
   catch (error) { if (!(unchanged && error instanceof OrafoApiError && error.code === "no_change")) throw error; }
   const saved = await loadEmotionDesign(input.scope);
   if (!saved.record || saved.record.id !== input.recordId || (saved.record.revision !== (input.expectedRevision ?? 0) + 1 && !(unchanged && saved.record.revision === input.expectedRevision)) || emotionDraftKey(emotionDraft(saved.record.design)) !== emotionDraftKey(input.draft) || saved.record.design.review) fail("保存后的记录尚未核对一致，请重新读取，没有自动重发。", "emotion_save_unconfirmed");
   return saved;
 }
-export async function reviewEmotionDesign(input: { scope: EmotionScope; recordId: string; expectedRevision: number; source: EmotionSource; beatIds: string[]; isCurrent?: () => boolean }): Promise<EmotionContext> {
+export async function reviewEmotionDesign(input: { scope: EmotionScope; recordId: string; expectedRevision: number; source: EmotionSource; beatIds: string[]; isCurrent?: () => boolean; owner?: { userId: string; workspaceId: string } }): Promise<EmotionContext> {
   const context = await loadEmotionDesign(input.scope);
   continueOperation(input.isCurrent);
   checkedRecord(context, input.recordId, input.expectedRevision, false);
   if (!context.record || !sameEmotionSource(input.source, context.source) || !sameEmotionSource(context.record.design.source, input.source) || !input.beatIds.length || new Set(input.beatIds).size !== input.beatIds.length || input.beatIds.some(id => !context.record!.design.beats.some(beat => beat.id === id))) fail("请先保存当前节拍，并按当前原稿选择需要审校的部分。", "emotion_review_invalid");
-  await writeEmotionCommand(context, input.recordId, "emotion.design.review", { entityId: input.scope.entityId, recordId: input.recordId, source: input.source, beatIds: input.beatIds }, input.isCurrent);
+  await writeEmotionCommand(context, input.recordId, "emotion.design.review", { entityId: input.scope.entityId, recordId: input.recordId, source: input.source, beatIds: input.beatIds }, input.isCurrent, input.owner);
   const saved = await loadEmotionDesign(input.scope), review = saved.record?.design.review;
   if (!saved.record || saved.record.id !== input.recordId || saved.record.revision !== input.expectedRevision + 1 || !review || review.noteRevision !== saved.record.revision || !sameEmotionSource(review.source, input.source) || JSON.stringify(review.beatIds) !== JSON.stringify(input.beatIds)) fail("审校结果尚未确认，请重新读取原记录。", "emotion_save_unconfirmed");
   return saved;

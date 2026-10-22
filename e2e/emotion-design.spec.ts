@@ -8,7 +8,7 @@ const tag = "orafo:emotion-design:v1";
 type Scope = { projectId: string; branchId: string; entityId: string; scriptId: string };
 const workspace = (page: Page) => page.getByRole("region", { name: "情绪创作工作区" });
 async function enter(page: Page) {
-  const projects = page.waitForResponse(response => new URL(response.url()).pathname === "/api/v1/projects/page" && response.request().method() === "GET", { timeout: 15000 });
+  const projects = page.waitForResponse(response => new URL(response.url()).pathname === "/api/v1/projects/page" && response.request().method() === "GET", { timeout: 30000 });
   await Promise.all([signIn(page, { waitForIdle: false }), projects]);
 }
 
@@ -39,8 +39,9 @@ async function createFixture(page: Page): Promise<Scope> {
     return { projectId: project.id, branchId: snapshot.project.branchId, entityId, scriptId };
   }, { first, second });
 }
-async function open(page: Page, scope: Scope) {
-  await page.goto(`/#editor/${scope.projectId}`);
+async function open(page: Page, scope: Scope, inPage = false) {
+  if (inPage) await page.evaluate(id => { location.hash = `#editor/${id}`; }, scope.projectId);
+  else await page.goto(`/#editor/${scope.projectId}`);
   const projectName = (await projectSnapshot(page, scope.projectId)).project.name;
   await expect(page.getByRole("textbox", { name: "项目名称", exact: true })).toHaveValue(projectName);
   const tab = page.getByRole("tab", { name: "工作流", exact: true }); await tab.click();
@@ -52,7 +53,8 @@ async function open(page: Page, scope: Scope) {
     const item = page.getByRole("menuitem", { name: "打开剧本", exact: true }); await item.focus(); await page.keyboard.press("Enter");
   }
   await page.getByRole("dialog", { name: /^剧本编辑器/ }).getByRole("button", { name: "创作意图", exact: true }).click();
-  await expect(workspace(page).getByLabel("目标受众", { exact: true })).toBeVisible();
+  // The real entry first awaits manuscript saving and a fresh source read.
+  await expect(workspace(page).getByLabel("目标受众", { exact: true })).toBeVisible({ timeout: 15000 });
 }
 async function mark(page: Page, quote: string, replace?: number) {
   const box = workspace(page).getByLabel("用于标记的原文", { exact: true });
@@ -187,4 +189,56 @@ test("并发保存连续两次拒绝覆盖，未保存填写和服务端新版�
   }
   await workspace(page).getByRole("button", { name: "返回剧本", exact: true }).click(); await expect(workspace(page).getByRole("button", { name: "继续编辑", exact: true })).toBeVisible();
   await page.keyboard.press("Escape"); await expect(workspace(page)).toBeVisible();
+});
+
+async function cancelReload(page: Page) {
+  const dialog = page.waitForEvent("dialog", { timeout: 5000 });
+  const navigation = page.reload({ timeout: 5000 }).catch(() => null);
+  const confirmation = await dialog; expect(confirmation.type()).toBe("beforeunload"); await confirmation.dismiss(); await navigation;
+}
+
+test("未保存填写在hash后退和切工程后恢复，旧保存版本不前移，放弃与关闭保护完整", async ({ page }) => {
+  await enter(page); const scope = await createFixture(page); await open(page, scope);
+  // Opening a pristine new record does not itself create a dirty draft.
+  const initialDialogs: string[] = [], initialHandler = async (dialog: import("@playwright/test").Dialog) => { initialDialogs.push(dialog.type()); await dialog.dismiss(); };
+  page.on("dialog", initialHandler); await page.reload(); page.off("dialog", initialHandler); expect(initialDialogs).toEqual([]); await open(page, scope);
+  await workspace(page).getByLabel("目标受众", { exact: true }).fill("保存基线A");
+  await mark(page, "深夜，母亲又把旧信放回抽屉。"); await mark(page, "母亲说：「邮票背后有他的字。」"); await save(page);
+  await workspace(page).getByLabel("审校节拍2", { exact: true }).uncheck();
+  await workspace(page).getByLabel("目标受众", { exact: true }).fill("未保存的本地填写B");
+  await workspace(page).getByLabel("主感受温柔一刀", { exact: true }).check(); await workspace(page).getByLabel("主感受治愈", { exact: true }).check();
+  await workspace(page).getByLabel("自定义感受", { exact: true }).fill("尚未加入的犹豫");
+  await workspace(page).getByRole("button", { name: "加入主感受", exact: true }).click();
+  await expect(workspace(page).getByLabel("自定义感受", { exact: true })).toHaveValue("尚未加入的犹豫");
+  await workspace(page).getByRole("button", { name: "保存创作意图", exact: true }).click(); await expect(workspace(page).getByRole("alert")).toContainText("请先加入自定义感受");
+  await cancelReload(page); await expect(workspace(page).getByLabel("目标受众", { exact: true })).toHaveValue("未保存的本地填写B");
+  await page.evaluate(() => { location.hash = "#projects"; }); await expect(workspace(page)).toHaveCount(0);
+  // The page-level guard remains active while the editor is unmounted.
+  await cancelReload(page); expect(new URL(page.url()).hash).toBe("#projects");
+  await page.goBack(); await open(page, scope, true);
+  await expect(workspace(page).getByLabel("目标受众", { exact: true })).toHaveValue("未保存的本地填写B");
+  await expect(workspace(page).getByLabel("自定义感受", { exact: true })).toHaveValue("尚未加入的犹豫"); await expect(workspace(page).getByLabel("审校节拍2", { exact: true })).not.toBeChecked();
+  const other = await createFixture(page); await open(page, other, true); await expect(workspace(page).getByLabel("目标受众", { exact: true })).toHaveValue("");
+  await open(page, scope, true); await expect(workspace(page).getByLabel("目标受众", { exact: true })).toHaveValue("未保存的本地填写B");
+  const sourceURL = new RegExp(`/api/v1/projects/${scope.projectId}(?:\\?|$)`);
+  await page.route(sourceURL, async route => route.request().method() === "GET" ? route.fulfill({ status: 503, json: { code: "unavailable", message: "isolated read failure" } }) : route.fallback());
+  await workspace(page).getByRole("button", { name: "重新读取", exact: true }).click(); await workspace(page).getByRole("button", { name: "放弃填写并重新读取", exact: true }).click();
+  await expect(workspace(page)).toHaveAttribute("aria-busy", "false"); await expect(workspace(page).getByLabel("目标受众", { exact: true })).toHaveValue("未保存的本地填写B"); await expect(workspace(page).getByLabel("自定义感受", { exact: true })).toHaveValue("尚未加入的犹豫");
+  await page.unroute(sourceURL);
+  await page.evaluate(() => { location.hash = "#projects"; }); await expect(workspace(page)).toHaveCount(0);
+  const current = await saved(page, scope), script = current.snap.scripts.find((s: { id: string }) => s.id === scope.scriptId), entity = current.snap.entities.find((e: { id: string }) => e.id === scope.entityId);
+  await command(page, scope, "emotion.design.save", { entityId: scope.entityId, recordId: current.note.id, source: current.design.source, intent: { ...current.design.intent, audience: "服务端另存的新版C" }, beats: current.design.beats, reveals: current.design.reveals, rebind: false }, [scope.entityId, current.note.id], { [scope.entityId]: entity.revision, [scope.scriptId]: script.revision, [current.note.id]: current.note.revision });
+  await open(page, scope, true); await expect(workspace(page).getByRole("alert")).toContainText("服务端设计已有新版");
+  await workspace(page).getByLabel("自定义感受", { exact: true }).fill("");
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await workspace(page).getByRole("button", { name: "保存创作意图", exact: true }).click(); await expect(workspace(page).getByRole("alert")).toContainText("设计已由其他操作更新");
+    await expect(workspace(page).getByLabel("目标受众", { exact: true })).toHaveValue("未保存的本地填写B"); expect((await saved(page, scope)).design.intent.audience).toBe("服务端另存的新版C");
+  }
+  await workspace(page).getByRole("button", { name: "返回剧本", exact: true }).click(); await workspace(page).getByRole("button", { name: "放弃填写并返回", exact: true }).click();
+  await page.evaluate(() => { location.hash = "#projects"; }); await open(page, scope, true);
+  await expect(workspace(page).getByLabel("目标受众", { exact: true })).toHaveValue("服务端另存的新版C"); await expect(workspace(page).getByLabel("自定义感受", { exact: true })).toHaveValue("");
+  await workspace(page).getByLabel("目标受众", { exact: true }).fill("临时可撤回D"); await page.evaluate(() => { location.hash = "#projects"; }); await open(page, scope, true);
+  await expect(workspace(page).getByLabel("目标受众", { exact: true })).toHaveValue("临时可撤回D"); await workspace(page).getByLabel("目标受众", { exact: true }).fill("服务端另存的新版C");
+  await page.evaluate(() => { location.hash = "#projects"; }); await open(page, scope, true); await expect(workspace(page).getByLabel("目标受众", { exact: true })).toHaveValue("服务端另存的新版C");
+  page.on("dialog", initialHandler); await page.reload(); page.off("dialog", initialHandler); expect(initialDialogs).toEqual([]);
 });

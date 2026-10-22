@@ -134,6 +134,12 @@ describe("strict saved contracts and mutation receipts", () => {
     await expect(saveEmotionDesign({ scope, recordId: id(20), expectedRevision: null, draft, isCurrent: () => current })).rejects.toMatchObject({ code: "emotion_scope_changed" });
     expect(request.mock.calls.filter(c => c[0] === "POST")).toHaveLength(0);
   });
+  it("refuses a different actual session owner even if the visible project scope has not changed", async () => {
+    const snap = snapshot(), { draft } = await draftFor(snap), request = requestMock(snap);
+    await expect(saveEmotionDesign({ scope, recordId: id(20), expectedRevision: null, draft, owner: { userId: id(99), workspaceId: session.workspace.id } })).rejects.toMatchObject({ code: "emotion_scope_changed" });
+    await expect(saveEmotionDesign({ scope, recordId: id(20), expectedRevision: null, draft, owner: { userId: session.user.id, workspaceId: id(99) } })).rejects.toMatchObject({ code: "emotion_scope_changed" });
+    expect(request.mock.calls.filter(c => c[0] === "POST")).toHaveLength(0);
+  });
   it("keeps an unknown POST result unknown and never retries", async () => {
     const snap = snapshot(), { draft } = await draftFor(snap), request = requestMock(snap);
     request.mockImplementation(async method => { if (method === "POST") throw new OrafoApiError(503, { code: "unavailable", message: "secret-url" }); return structuredClone(snap) as never; });
