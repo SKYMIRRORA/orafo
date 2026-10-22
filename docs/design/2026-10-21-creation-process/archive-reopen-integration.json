@@ -153,5 +153,8 @@
   "cleanup": "验收tab已关/默认视口；5198及8896无监听、API旧PID不存在，未杀旧PID；专属标签PG容器正常stop并保数据。共享服务未动。",
   "precommit": "20文件逐路径暂存，cached diff check通过；当前工具无npm命令，直接node scripts/home-data.mjs check通过，无运行媒体证据产物入暂存。",
   "wolfSummary": "R14/R15完整ZIP普通回开/原操作恢复、旧JSON净化、列表保草稿及待复核字幕兼容完成；2218前端/7顶层11子例PG-HTTP与实际双画布/原图/16秒时间线/零Run核验，任务专属验证环境已停止，待唯一集成人串行消费本增量。",
+  "codeCommit": "f3cbaed2fff1383952c6da1f872482606f89f7e0",
+  "verifiedRemote": "origin/codex/creation-process-implementation=f3cbaed2fff1383952c6da1f872482606f89f7e0",
+  "integrationCoordination": "已将source SHA/独立载荷/验证与Page-Workbench-Store-import.go合并注意事项发送唯一集成人，要求当前冻结批次后串行接入；未自改master或中央六账。后续纯文档提交不改业务SHA。",
   "status": "ready-for-integration"
 }
