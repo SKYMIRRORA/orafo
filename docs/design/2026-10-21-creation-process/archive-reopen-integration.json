@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "notice": "R14/R15回开后续独立增量，仅由唯一集成人消费六账/Wolf/操作目录/生成投影。implementation-integration.json及integration.json已消费，不重放。不是第二进度权威。",
+  "requirements": [
+    "R-1021-14",
+    "R-1021-15"
+  ],
+  "type": "进度前进",
+  "progress": "有边界",
+  "authorization": [
+    "按这个方案开始实现，创作过程记录、保存分享和剪辑都要接到真实流程里，和其他工具协调好，验证通过后提交推送。",
+    "继续，把剩下的验证和交接做完，提交推送，并和负责整合的工具协调好。"
+  ],
+  "baseHead": "793e4b277b949d86c2a10f52c9a20698a9e8f977",
+  "branch": "codex/creation-process-implementation",
+  "handoff": "docs/handoffs/R-1021-14-archive-reopen.md",
+  "implementation": "docs/design/2026-10-21-creation-process/archive-reopen.md",
+  "ledger": "R-1021-14/R-1021-15进度前进：完整工程ZIP可从首页/空项目列表或工作台明确确认导入，真实FormData/原幂等键，unknown跨关窗刷新只核原身份，成功后显式打开或完成刷新列表；保读取期间草稿/Production。旧JSON剥一次执行标记。含待复核字幕合法包可回开且仍拒正式字幕导出。全Web2218项/原3跳过、类型构建、真实PG+HTTP7顶层11子例及普通壳空列表导入/改名刷新/V2双画布真实图与16秒时间线已核。主服务未部署，非物理跨机，原智能提案/方法复制/R16等边界保持。",
+  "readme": "R-1021-14/R-1021-15：下载完整工程后，可在首页/项目页（含空列表）点“导入完整工程”，选ZIP和名称并确认；结果未知时重选原包点“核对原导入”，不另建操作。成功后打开可继续编辑画布、原素材与剪辑，点完成只更新列表。普通JSON草稿入口另命名且不启动旧执行标记。实际隔离回开已核；主服务未部署，物理跨机、智能模型提案和公开方法复制仍待做。",
+  "rules": "2026-10-21，R-1021-14/R-1021-15回开进度前进：普通完整工程ZIP导入已接真实服务，scoped metadata先存后POST，unknown保原ID且旧未知遇新拒绝不清身份，成功打开失败不重导；读取期间同步草稿/Production须保留。旧JSON/ZIP均剥已识别执行标记，字幕复核标记按快照和清单精确核对且不清门禁。本批2218前端/7顶层11子例PG-HTTP及真实双画布回开已核，有边界、主服务未部署、不扩费用/采用/首帧/unknown/普通交付。交接docs/handoffs/R-1021-14-archive-reopen.md。",
+  "moduleUpdates": [
+    {
+      "name": "创作过程保存分享 R-1021-14",
+      "progress": "有边界",
+      "now": "新增完整ZIP普通入口与显式恢复/打开，保原稿及执行边界；合法待复核字幕归档回开。",
+      "boundary": "主服务未部署；物理跨机、公开方法复制、R16删除水位未接。"
+    },
+    {
+      "name": "剪辑流程深化 R-1021-15",
+      "progress": "有边界",
+      "now": "固定完整包回开保四段16秒时间线、所选Take及媒体；待复核字幕仍受正式导出门禁。",
+      "boundary": "本批不重跑旧MP4渲染，原智能模型提案/时基及普通交付边界保持。"
+    }
+  ],
+  "detailUpdates": [
+    {
+      "id": "D-CPROC-005",
+      "progress": "有边界",
+      "basis": "补完整工程ZIP真实普通界面回开，空列表→导入→完成→列表→编辑刷新，以及成功回执→打开→双画布/原图/时间线。原幂等键恢复、JSON净化与保草稿竞态均有回归。"
+    }
+  ],
+  "checks": {
+    "focusedZIPFiles": 3,
+    "focusedZIPPassed": 19,
+    "webFilesPassed": 150,
+    "webFilesSkipped": 2,
+    "webPassed": 2218,
+    "webSkipped": 3,
+    "failed": 0,
+    "typecheck": "passed",
+    "productionBuild": "passed",
+    "httpPGTopLevelPassed": 7,
+    "httpPGSubcasesPassed": 11,
+    "backendSkipped": 0,
+    "backendExitCode": 0,
+    "vet": "enabled",
+    "paidRuns": 0
+  },
+  "backendEvidence": "两个空schema与不同媒体root固定ZIP回开，源后改不变包，新身份/原PNG hash与206 Range/Take/四段时间线/双画布关系/编辑GET/同key原工程/变名409/Run0。真实合成WAV+ffprobe、完整转录锚点，合法待复核镜像回开仍needsReview且正式字幕导出拒绝；8篡改反例。最终fixed-zip-reopen-primary-combined.log正常vet，7顶层11子例PASS。",
+  "browserEvidence": "本轮独立Vite5198/API8896实际普通壳：V1空列表导入后点完成，新列表出现工程，打开真实PNG640×360、16秒4clips，改名刷新保留；V2在原目标另导入并显式打开，菜单主画布/第二画布可切，真实图和4段时间线可读，返回列表2工程。V2不当空库再次验证。390/320实际viewport根无横滚，窗口字段可达；窄屏截图被登录覆盖不当视觉证据，最终桌面截图另存。",
+  "localEvidence": [
+    ".local/creation-process-verification/fixed-zip-reopen-primary-combined.log",
+    ".local/creation-process-verification/reopen-browser/ui-reopen-readback-receipt.json",
+    ".local/creation-process-verification/reopen-browser/ui-reopen-final-readback.json",
+    ".local/creation-process-verification/reopen-browser/ui-reopen-final-counts.json",
+    ".local/creation-process-verification/reopen-browser/import-dialog-final.png",
+    ".local/creation-process-verification/reopen-browser/imported-second-board-timeline.png"
+  ],
+  "wolfLearnings": [
+    "下载工程须验证普通产品中有可达的同格式导入入口；API往返通过不能代替空列表用户流程。",
+    "保草稿列表刷新须对在途新增同步实例动态检查，且await快照后二检；冻结开始时ID集合不足。",
+    "导出字幕镜像命名与导入白名单须按快照复核状态一致，不可为回开清掉复核门禁。",
+    "完整回开夹具应更新已有权威主script并断言唯一，另加script即使后端保图也不足以证明页面多画布。"
+  ],
+  "wolfBugs": [
+    {
+      "id": "creation-complete-zip-ui-entry-20261021",
+      "file": "web/app/page.tsx;web/components/workbench.tsx;web/components/canvas/canvas-chrome.tsx",
+      "error_message": "完整工程下载为ZIP，原普通导入仅JSON，空列表无完整包回开入口；JSON提前提示成功。",
+      "root_cause": "后端归档合同与普通入口格式未闭环。",
+      "fix": "新增真实ZIP FormData与显式确认/原操作恢复/成功后打开入口，JSON另命名且仅真实完成提示。",
+      "timestamp": "2026-10-22T00:47:17Z",
+      "tags": [
+        "R-1021-14",
+        "archive-reopen"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T00:47:17Z"
+    },
+    {
+      "id": "creation-unreviewed-caption-import-20261021",
+      "file": "backend/internal/httpapi/import.go",
+      "error_message": "合法导出captions-unreviewed镜像被自身导入拒绝。",
+      "root_cause": "导入白名单固定captions而未按实际复核状态选择。",
+      "fix": "manifest复核标记/IDs与快照精确集合核对，只接对应镜像，保正式导出门禁；真实WAV roundtrip及8反例。",
+      "timestamp": "2026-10-22T00:47:17Z",
+      "tags": [
+        "R-1021-14",
+        "archive-reopen"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T00:47:17Z"
+    },
+    {
+      "id": "creation-list-refresh-inflight-draft-20261021",
+      "file": "web/lib/orafo/store.ts;web/lib/orafo/store.test.ts",
+      "error_message": "列表读取期间新加载编辑的工程可能被旧快照track替换并dispose Production。",
+      "root_cause": "开始读取时固定keepLoadedIds集合，且await快照后无二检。",
+      "fix": "all动态保留已加载实例、快照后再查同步实例；延迟行列表与延迟快照两类实回归。",
+      "timestamp": "2026-10-22T00:47:17Z",
+      "tags": [
+        "R-1021-14",
+        "archive-reopen"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T00:47:17Z"
+    },
+    {
+      "id": "creation-legacy-json-launch-flags-20261021",
+      "file": "web/lib/orafo/store.ts;web/lib/orafo/project-import-safety.ts",
+      "error_message": "旧JSON导入仍携带pendingInstruction/paintFirst/reveal。",
+      "root_cause": "之前ZIP服务端净化未覆盖独立前端JSON路径。",
+      "fix": "normalize后持久化前移除三标记，保正文画布，不开跑；实际Store持久化命令回归。",
+      "timestamp": "2026-10-22T00:47:17Z",
+      "tags": [
+        "R-1021-14",
+        "archive-reopen"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T00:47:17Z"
+    },
+    {
+      "id": "creation-reopen-fixture-tooling-corrections-20261021",
+      "file": "backend/internal/httpapi/creation_process_import_test.go;backend/internal/httpapi/archive_unreviewed_import_test.go;web/lib/orafo/project-archive-import.test.ts;web/lib/orafo/store.test.ts",
+      "error_message": "首次夹具与工具失败：缺scope/转录锚点、双主script、File对象同一断言、上例mock污染及本机Go缓存缺vet。",
+      "root_cause": "验收准备未充分匹配权威合同与工具缓存。",
+      "fix": "保旧日志后补完整锚点并更新原主script，File核名称字节、mock显式ACK；只从本机同版本ZIP恢复缺失vet并核hash，最终正常vet全通过。",
+      "timestamp": "2026-10-22T00:47:17Z",
+      "tags": [
+        "R-1021-14",
+        "archive-reopen"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T00:47:17Z"
+    }
+  ],
+  "remaining": [
+    "仅由唯一集成人串行更新master/六账/Wolf/操作目录/投影；本载荷独立消费",
+    "主服务未部署，公网/第二物理机和用户视觉认可未验",
+    "公开方法复制、智能剪辑模型提案、R16删除水位与导出/导入全体积预检仍待接"
+  ],
+  "finalReadback": "最终SQL两工程/两导入/Run0、V2双画布/四段16000tick/640x360及执行标记清空；根2026-10-21 17:50 PDT再次核计数与V2存在。",
+  "cleanup": "验收tab已关/默认视口；5198及8896无监听、API旧PID不存在，未杀旧PID；专属标签PG容器正常stop并保数据。共享服务未动。",
+  "precommit": "20文件逐路径暂存，cached diff check通过；当前工具无npm命令，直接node scripts/home-data.mjs check通过，无运行媒体证据产物入暂存。",
+  "wolfSummary": "R14/R15完整ZIP普通回开/原操作恢复、旧JSON净化、列表保草稿及待复核字幕兼容完成；2218前端/7顶层11子例PG-HTTP与实际双画布/原图/16秒时间线/零Run核验，任务专属验证环境已停止，待唯一集成人串行消费本增量。",
+  "status": "ready-for-integration"
+}

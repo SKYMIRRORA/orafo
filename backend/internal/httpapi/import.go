@@ -78,6 +78,28 @@ func decodeArchiveJSON(b []byte, v any) error {
 	return nil
 }
 
+func archiveCaptionMirrors(manifest archiveManifest, snapshot domain.Snapshot) (map[string]bool, error) {
+	reviewIDs := data.CaptionReviewIDs(snapshot)
+	if manifest.CaptionReviewRequired != (len(reviewIDs) > 0) || len(manifest.CaptionReviewIDs) != len(reviewIDs) {
+		return nil, domain.E("invalid_archive", "字幕复核标记与项目快照不一致")
+	}
+	expected := map[string]bool{}
+	for _, id := range reviewIDs {
+		expected[id] = true
+	}
+	for _, id := range manifest.CaptionReviewIDs {
+		if !expected[id] {
+			return nil, domain.E("invalid_archive", "字幕复核编号缺失、重复或与项目快照不一致")
+		}
+		delete(expected, id)
+	}
+	name := "captions"
+	if manifest.CaptionReviewRequired {
+		name = "captions-unreviewed"
+	}
+	return map[string]bool{name + ".srt": true, name + ".vtt": true}, nil
+}
+
 func (s *Server) importProject(w http.ResponseWriter, r *http.Request) {
 	p, _ := Principal(r)
 	if !data.CanEdit(p) {
@@ -174,6 +196,11 @@ func (s *Server) importProject(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, e)
 		return
 	}
+	captionMirrors, e := archiveCaptionMirrors(manifest, v)
+	if e != nil {
+		fail(w, r, e)
+		return
+	}
 	byID := map[string]domain.Row{}
 	for _, a := range v.Assets {
 		byID[domain.String(a, "id")] = a
@@ -213,7 +240,7 @@ func (s *Server) importProject(w http.ResponseWriter, r *http.Request) {
 		if used[name] {
 			continue
 		}
-		if name != "captions.srt" && name != "captions.vtt" && !strings.HasPrefix(name, "documents/") {
+		if !captionMirrors[name] && !strings.HasPrefix(name, "documents/") {
 			fail(w, r, domain.E("invalid_archive", "项目包包含未登记条目："+name))
 			return
 		}

@@ -68,6 +68,65 @@ function writableRemote() {
 }
 
 describe("createStore", () => {
+  it("keeps a newly loaded draft when all-loaded list rows arrive after the edit", async () => {
+    vi.useFakeTimers();
+    const { createStore } = await import("./store"), { ProjectSync } = await import("./sync");
+    const source = snapshotFixture(); source.project.id = "11111111-1111-4111-8111-111111111112";
+    remote = () => structuredClone(source);
+    let resolveRows!: (rows: Awaited<ReturnType<typeof listProjectRows>>) => void;
+    vi.mocked(listProjectRows).mockReturnValueOnce(new Promise(resolve => { resolveRows = resolve; }));
+    const store = createStore({ session, onRemote: () => undefined, onError: () => undefined });
+    const syncDisposed = vi.spyOn(ProjectSync.prototype, "dispose");
+    try {
+      const listing = store.list("active", "all");
+      const project = await store.load(source.project.id), production = store.production(source.project.id);
+      const productionDisposed = vi.spyOn(production, "dispose");
+      const edited = { ...project, title: "列表等待期间输入的名称", script: { ...project.script, prompt: "列表等待期间尚未保存的正文" } };
+      store.update(edited);
+      resolveRows([source.project]);
+      expect(await listing).toMatchObject([{ id: project.id, title: edited.title, script: { prompt: edited.script.prompt } }]);
+      expect(store.production(project.id)).toBe(production);
+      expect(syncDisposed).not.toHaveBeenCalled(); expect(productionDisposed).not.toHaveBeenCalled();
+      expect(calls.map(call => call.type)).toEqual(["snapshot"]);
+      // The pending sync remains live for typing after the list has returned.
+      store.update({ ...edited, title: "刷新后继续输入" });
+      vi.mocked(listProjectRows).mockResolvedValueOnce([source.project]);
+      expect(await store.list("active", "all")).toMatchObject([{ title: "刷新后继续输入", script: { prompt: edited.script.prompt } }]);
+      expect(calls.map(call => call.type)).toEqual(["snapshot"]);
+    } finally { vi.restoreAllMocks(); store.dispose(); vi.useRealTimers(); }
+  });
+
+  it("keeps a concurrent load and its pending draft when an older list snapshot finally returns", async () => {
+    vi.useFakeTimers();
+    const { createStore } = await import("./store"), { ProjectSync } = await import("./sync");
+    const stale = snapshotFixture(), current = snapshotFixture(); current.project.revision = 10;
+    remote = () => structuredClone(current);
+    let resolveSnapshot!: (value: Snapshot) => void, started!: () => void;
+    const readStarted = new Promise<void>(resolve => { started = resolve; });
+    const snapshotRead = new Promise<Snapshot>(resolve => { resolveSnapshot = resolve; });
+    vi.mocked(listProjectRows).mockResolvedValueOnce([stale.project]);
+    vi.mocked(getSnapshot).mockImplementationOnce(() => { calls.push({ type: "snapshot", payload: {} }); started(); return snapshotRead; });
+    const store = createStore({ session, onRemote: () => undefined, onError: () => undefined });
+    const syncDisposed = vi.spyOn(ProjectSync.prototype, "dispose");
+    try {
+      const listing = store.list("active", "all");
+      await readStarted;
+      const project = await store.load(ids.project), production = store.production(ids.project);
+      const productionDisposed = vi.spyOn(production, "dispose");
+      const edited = { ...project, title: "并发打开后输入的名称", script: { ...project.script, prompt: "在旧列表快照在途时输入的正文" } };
+      store.update(edited);
+      resolveSnapshot(stale);
+      expect(await listing).toMatchObject([{ title: edited.title, script: { prompt: edited.script.prompt } }]);
+      expect(store.snapshot(ids.project)?.project.revision).toBe(10);
+      expect(store.production(ids.project)).toBe(production);
+      expect(syncDisposed).not.toHaveBeenCalled(); expect(productionDisposed).not.toHaveBeenCalled();
+      expect(calls.map(call => call.type)).toEqual(["snapshot", "snapshot"]);
+      vi.mocked(listProjectRows).mockResolvedValueOnce([current.project]);
+      expect(await store.list("active", "all")).toMatchObject([{ title: edited.title, script: { prompt: edited.script.prompt } }]);
+      expect(calls.map(call => call.type)).toEqual(["snapshot", "snapshot"]);
+    } finally { vi.restoreAllMocks(); store.dispose(); vi.useRealTimers(); }
+  });
+
   it("reads a timeline without flushing edits or resurrecting a deleted clip", async () => {
     const source = snapshotFixture();
     source.tracks = [{ id: "picture", kind: "video", revision: 3, locked: true }];
@@ -637,6 +696,26 @@ describe("createStore", () => {
       store.update({ ...project, characters: project.characters.map(card => card.id === ids.char2 ? { ...card, title: "回读期间的新修改" } : card) });
       resolve(snapshotFixture());
       await rejected;
+    } finally { store.dispose(); }
+  });
+
+  it("never writes legacy JSON launch markers into the imported project", async () => {
+    const { store, project } = await loaded();
+    vi.mocked(sendCommand).mockImplementation(async (_session, index, command) => {
+      calls.push({ type: command.type, payload: command.payload });
+      return { commandId: "import-ack", projectRevision: index.projectRevision + 1, revisions: command.type === "entity.create" ? { [String(command.payload.id)]: 1 } : {} };
+    });
+    const source: Project = { ...project, script: { ...project.script, prompt: "导入后保持的正文", scriptStudio: { mode: "general", section: "outline", issues: [], pendingInstruction: "不得自动派文字任务", paintFirst: true, reveal: true } } };
+    try {
+      await store.importProject(source);
+      const scriptWrites = calls.flatMap(call => {
+        if (!call.type.startsWith("entity.") || typeof call.payload.content !== "string") return [];
+        try { const content = JSON.parse(call.payload.content); return content?.format === "orafo-script-v1" ? [content] : []; } catch { return []; }
+      });
+      expect(scriptWrites).toHaveLength(1);
+      expect(scriptWrites[0]).toMatchObject({ text: source.script.prompt, studio: { mode: "general", section: "outline" } });
+      for (const key of ["pendingInstruction", "paintFirst", "reveal"]) expect(scriptWrites[0].studio).not.toHaveProperty(key);
+      expect(source.script.scriptStudio?.pendingInstruction).toBe("不得自动派文字任务");
     } finally { store.dispose(); }
   });
 

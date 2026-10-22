@@ -13,6 +13,7 @@ import { createProjectRow, duplicateProjectRemote, getSnapshot, listProjectRows,
 import { cancelRun, createImageRun, getRun, listRuns, resumeRun } from "./runtime";
 import { applyResult, ProjectSync } from "./sync";
 import { OrafoApiError } from "./http";
+import { withoutImportedLaunchIntent } from "./project-import-safety";
 import type { CaptionRow, ClipRow, Session, Snapshot } from "./types";
 
 export type NewProjectInput = Parameters<typeof createProject>[0];
@@ -306,7 +307,7 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
     await syncOf(projectId).ensureEntity(cardId);
   }
 
-  async function list(status: "active" | "archived" = "active", keepLoadedIds: readonly string[] = []) {
+  async function list(status: "active" | "archived" = "active", keepLoadedIds: readonly string[] | "all" = []) {
     const rows = await listProjectRows(status);
     const out: (Project | null)[] = new Array(rows.length).fill(null);
     let next = 0;
@@ -314,8 +315,18 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
       Array.from({ length: Math.min(4, rows.length) }, async () => {
         while (next < rows.length) {
           const i = next++;
-          const cached = keepLoadedIds.includes(rows[i].id) ? syncs.get(rows[i].id)?.project : undefined;
-          out[i] = cached ? withChats(cached) : await load(rows[i].id).catch(() => null);
+          const id = rows[i].id;
+          const cached = keepLoadedIds === "all" || keepLoadedIds.includes(id) ? syncs.get(id)?.project : undefined;
+          if (cached) out[i] = withChats(cached);
+          else if (keepLoadedIds === "all") {
+            try {
+              const snapshot = await getSnapshot(id);
+              // A project can be loaded and edited while this list read is in
+              // flight. Keep its current sync and production, including drafts.
+              const latest = syncs.get(id)?.project;
+              out[i] = latest ? withChats(latest) : track(snapshot);
+            } catch { out[i] = null; }
+          } else out[i] = await load(id).catch(() => null);
         }
       }),
     );
@@ -344,7 +355,7 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
   }
 
   function importProject(project: Project): Promise<Project> {
-    const seed = seedWithUuids(normalizeProject(project), true);
+    const seed = seedWithUuids(withoutImportedLaunchIntent(normalizeProject(project)), true);
     return build(seed, "blank", (template) => ({ ...seed, id: template.project.id, favorite: false }));
   }
 
