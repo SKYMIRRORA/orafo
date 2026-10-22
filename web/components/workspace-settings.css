@@ -1,0 +1,58 @@
+.account-settings.workspace-settings{--workspace-line:#ffffff14;--workspace-muted:#989898;width:min(760px,calc(100vw - 48px));max-width:760px!important;max-height:calc(100dvh - 48px);padding:36px 40px 28px!important;display:flex!important;flex-direction:column;gap:0!important;overflow:auto;border:1px solid #363636!important;border-radius:14px!important;background:#1c1c1c!important;color:#e7e7e7;font-family:var(--font-document,var(--font-sans));font-size:16px;font-weight:400;line-height:28px;letter-spacing:0}
+.workspace-settings .settings-head{display:block;margin:0;padding:0 40px 0 0;text-align:left}
+.workspace-settings .settings-title{margin:0!important;color:#eee;font:500 24px/34px var(--font-document,var(--font-sans))!important;letter-spacing:0}
+.workspace-settings .settings-description{margin:8px 0 0;color:var(--workspace-muted);font-size:14px;line-height:24px}
+.workspace-settings .settings-panes{display:flex;gap:28px;flex-shrink:0;margin-top:28px;border-bottom:1px solid var(--workspace-line);border-radius:0}
+.workspace-settings .settings-panes button{position:relative;min-height:48px;height:auto;padding:0 0 14px;border:0;border-radius:0;background:none;box-shadow:none;color:#969696;font-family:inherit;font-size:14px;font-weight:400;line-height:24px;white-space:nowrap}
+.workspace-settings .settings-panes button.is-on{background:none;box-shadow:none;color:#eee}
+.workspace-settings .settings-panes button.is-on:after{position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--seal,#b5e5cf);content:''}
+.workspace-settings .workspace-overview{padding-top:28px;min-width:0}
+.workspace-settings .workspace-account{display:flex;align-items:center;gap:16px;padding-bottom:32px}
+.workspace-settings .workspace-account-mark{width:48px;height:48px;flex-shrink:0;display:grid;place-items:center;border-radius:50%;background:#303632;color:#c3e9d6;font-size:20px;font-weight:400}
+.workspace-settings .workspace-account h2{margin:0;color:#eee;font:500 20px/30px var(--font-document,var(--font-sans));overflow-wrap:anywhere}
+.workspace-settings .workspace-account p{margin:2px 0 0;color:var(--workspace-muted);font-size:13px;line-height:22px;overflow-wrap:anywhere}
+.workspace-settings .workspace-settings-section{padding:28px 0;border-top:1px solid var(--workspace-line)}
+.workspace-settings .workspace-settings-section header{margin-bottom:22px}
+.workspace-settings .workspace-settings-section header h2{margin:0;font-size:16px;font-weight:500;line-height:28px;color:#e7e7e7}
+.workspace-settings .workspace-settings-section header p{margin:4px 0 0;color:var(--workspace-muted);font-size:14px;line-height:24px}
+.workspace-settings .workspace-overview-counts{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin:0 0 22px}
+.workspace-settings .workspace-overview-counts>div{min-width:0}
+.workspace-settings .workspace-overview-counts dt{display:flex;align-items:center;gap:8px;color:#999;font-size:13px;line-height:24px}
+.workspace-settings .workspace-overview-counts dd{display:flex;align-items:baseline;gap:8px;margin:4px 0 0;color:#e7e7e7;font-size:26px;line-height:36px;font-variant-numeric:tabular-nums}
+.workspace-settings .workspace-overview-counts dd span{color:#8e8e8e;font-size:13px}
+.workspace-settings .workspace-settings-row{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 0;border-top:1px solid #ffffff0c}
+.workspace-settings .workspace-settings-row h3{margin:0;font-size:16px;font-weight:400;line-height:28px}
+.workspace-settings .workspace-settings-row p{margin:3px 0 0;color:var(--workspace-muted);font-size:13px;line-height:22px}
+.workspace-settings .workspace-settings-row button{display:inline-flex;justify-content:center;align-items:center;gap:8px;flex-shrink:0;min-height:44px;padding:8px 12px;background:#ffffff05;border:1px solid #ffffff18;border-radius:6px;font-size:13px;color:#d6d6d6;cursor:pointer}
+.workspace-settings .workspace-appearance{display:flex;gap:6px;padding:12px 0}
+.workspace-settings .workspace-appearance i{width:18px;height:18px;background:#111;border:1px solid #ffffff24;border-radius:50%}
+.workspace-settings .workspace-appearance i+i{background:#b5e5cf;border-color:transparent}
+.workspace-settings .workspace-capabilities summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;list-style:none;cursor:pointer;color:#d6d6d6;font-size:14px}
+.workspace-settings .workspace-capabilities summary::-webkit-details-marker{display:none}
+.workspace-settings .workspace-capabilities[open] summary{margin-bottom:20px}
+.workspace-settings .workspace-capabilities[open] summary svg{transform:rotate(180deg)}
+.workspace-settings .model-status{gap:12px}
+.workspace-settings .model-status-title{font-family:inherit;font-size:14px;font-weight:500;line-height:24px;letter-spacing:0;color:#cecece}
+.workspace-settings .model-status-row,.workspace-settings .model-status-sub{font-size:14px;line-height:24px;gap:20px;overflow-wrap:anywhere}
+.workspace-settings .model-status-row>span:last-child,.workspace-settings .model-status-sub>span:last-child{max-width:65%;overflow-wrap:anywhere}
+.workspace-settings .model-status-hint,.workspace-settings .model-status-usage{font-size:13px;line-height:24px;overflow-wrap:anywhere}
+.workspace-settings .workspace-settings-status,.workspace-settings .workspace-settings-note{margin:0;color:#999;font-size:14px;line-height:26px}
+.workspace-settings .workspace-settings-note{padding-bottom:28px;max-width:560px}
+.workspace-settings .settings-foot{display:flex;gap:12px;justify-content:space-between;flex-shrink:0;padding-top:24px;margin-top:4px;border-top:1px solid var(--workspace-line)}
+.workspace-settings .settings-foot button{min-height:44px;padding:8px 16px;border-radius:6px;font-size:14px}
+.workspace-settings .settings-foot .secondary-button{border-color:#ffffff1c;background:none;color:#aaa}
+.workspace-settings :is(button,summary):focus-visible{outline:2px solid #eee;outline-offset:4px}
+.workspace-settings [data-slot=dialog-close]{display:grid;place-items:center;width:44px;height:44px;top:20px;right:18px;border-radius:6px;color:#aaa}
+.workspace-settings .settings-title{overflow-wrap:anywhere}
+.workspace-settings :is(.hook-settings,.personal-agent-settings){font-family:inherit;font-size:16px;font-weight:400;line-height:28px;letter-spacing:0}
+.workspace-settings :is(.hook-master,.hook-row){gap:24px;padding:20px 0}
+.workspace-settings :is(.hook-master strong,.hook-row strong){font-size:16px;font-weight:400;line-height:28px}
+.workspace-settings :is(.hook-master p,.hook-row p,.hook-lead,.hook-paused,.hook-dormant p,.pa-identity p,.pa-facts dd,.pa-lineage p){font-size:16px;font-weight:400;line-height:28px;letter-spacing:0;color:#aaa}
+.workspace-settings :is(.hook-settings h3,.pa-read h4,.pa-group>h4,.pa-section-head h4){font-size:16px;font-weight:500;line-height:28px;letter-spacing:0;color:#ddd}
+.workspace-settings :is(.hook-row small,.pa-note,.pa-empty,.pa-profile label,.pa-facts dt){font-size:13px;font-weight:400;line-height:24px;letter-spacing:0}
+.workspace-settings .personal-agent-settings :is(button,input,textarea){min-height:44px;font-family:inherit;font-size:14px;line-height:24px}
+.workspace-settings .personal-agent-settings textarea{font-size:16px;line-height:28px}
+.workspace-settings .pa-identity h3{font-size:20px;font-weight:500;line-height:30px;letter-spacing:0}
+.workspace-settings.is-personal,.workspace-settings.is-hooks{max-width:760px!important}
+.workspace-settings :is(.hook-settings,.personal-agent-settings){margin-top:28px}
+@media(max-width:600px){.account-settings.workspace-settings{width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:28px 22px 22px!important;border-radius:12px!important}.workspace-settings .settings-title{font-size:22px!important;line-height:32px!important}.workspace-settings .settings-panes{gap:22px;margin-top:22px}.workspace-settings .settings-panes button{font-size:13px}.workspace-settings .workspace-settings-row{gap:12px;align-items:flex-start}.workspace-settings .workspace-settings-row button{margin-top:4px;max-width:48%;white-space:normal;text-align:left}.workspace-settings .settings-foot{gap:10px}.workspace-settings .settings-foot button{padding-inline:12px}.workspace-settings .model-status-row,.workspace-settings .model-status-sub{gap:12px}.workspace-settings .workspace-settings-note{font-size:13px;line-height:24px}}

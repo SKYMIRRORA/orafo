@@ -13,8 +13,14 @@ export type TextTaskRecord = {
   createdAt: number;
   state: RunRow["state"];
   reply?: string;
+  recoveredFromServer?: false;
 };
 export type TextTaskPatch = Partial<Pick<TextTaskRecord, "state" | "reply">>;
+// The server does not retain the browser's original editing fingerprint.
+// Recovered entries are view-only and never acquire a replacement fingerprint.
+export type RecoveredTextTaskRecord = Omit<TextTaskRecord, "sourceHash" | "recoveredFromServer"> & { sourceHash?: never; recoveredFromServer: true; serverUpdatedAt?: number };
+export type TextTaskHistoryEntry = TextTaskRecord | RecoveredTextTaskRecord;
+export type TextTaskServerObservation = { runId: string; projectId: string; cardId: string; state: string; serverUpdatedAt: number; reply?: string };
 
 const KEY = "orafo:private:text-task-history:v1";
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
@@ -24,6 +30,9 @@ const LIMIT = 60;
 const listeners = new Set<() => void>();
 const dirty = new Set<string>();
 const refreshing = new Map<string, Promise<void>>();
+// Volatile provenance is populated only by an authenticated GET, never by
+// localStorage or put/update. It cannot grant editing/continuation authority.
+const serverObservations = new Map<string, TextTaskServerObservation>();
 let records: TextTaskRecord[] = [];
 let loaded = false;
 let listening = false;
@@ -117,6 +126,22 @@ function resultPreview(run: RunRow): string | undefined {
   } catch { return undefined; }
 }
 
+function observeServerRun(run: RunRow) {
+  load();
+  const task = records.find(value => value.runId === run.id);
+  if (!task || run.modality !== "text" || run.scope?.projectId !== task.projectId || run.scope.objectIds?.length !== 1 || run.scope.objectIds[0] !== task.cardId || !STATE.test(run.state)) return;
+  const serverUpdatedAt = Date.parse(run.updatedAt), reply = resultPreview(run);
+  if (Number.isFinite(serverUpdatedAt)) {
+    const previous = serverObservations.get(run.id);
+    // Concurrent reads can arrive out of order. Only newer server evidence may
+    // replace a terminal observation with a different state.
+    if (previous && (serverUpdatedAt < previous.serverUpdatedAt || serverUpdatedAt === previous.serverUpdatedAt && TERMINAL_STATES.includes(previous.state) && run.state !== previous.state)) return;
+    serverObservations.set(run.id, { runId: run.id, projectId: task.projectId, cardId: task.cardId, state: run.state, serverUpdatedAt, ...(reply ? { reply } : {}) });
+    while (serverObservations.size > LIMIT) serverObservations.delete(serverObservations.keys().next().value!);
+  }
+  update(task.runId, { state: run.state, reply });
+}
+
 async function refreshProject(projectId: string) {
   load();
   const pending = records.filter(value => value.projectId === projectId && isTextTaskActive(value));
@@ -127,11 +152,13 @@ async function refreshProject(projectId: string) {
     if (run.id !== task.runId || run.modality !== "text" || run.scope?.projectId !== task.projectId || run.scope.objectIds?.length !== 1 || run.scope.objectIds[0] !== task.cardId || !STATE.test(run.state)) return;
     const current = records.find(value => value.runId === task.runId);
     if (!current || current.projectId !== task.projectId || current.cardId !== task.cardId || current.sourceHash !== task.sourceHash) return;
-    update(task.runId, { state: run.state, reply: resultPreview(run) });
+    observeServerRun(run);
   }));
 }
 
 export const textTaskHistory = {
+  observeRun: observeServerRun,
+  observations(projectId: string): TextTaskServerObservation[] { return [...serverObservations.values()].filter(value => value.projectId === projectId).map(value => ({ ...value })); },
   list(projectId: string): TextTaskRecord[] { load(); return records.filter(value => value.projectId === projectId).map(value => ({ ...value })); },
   put(value: TextTaskRecord): void {
     load();

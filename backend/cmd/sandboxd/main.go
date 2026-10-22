@@ -1,5 +1,5 @@
-// sandboxd is a trusted Linux control service for one fixed no-network runsc
-// profile. Its guest entrypoint is a separate explicit command-line mode.
+// sandboxd is a trusted Linux control service for one configured no-network
+// runsc profile. Guest entrypoints are separate explicit command-line modes.
 package main
 
 import (
@@ -27,6 +27,8 @@ func main() {
 }
 func run() error {
 	guest := flag.Bool("guest-media-inspect", false, "fixed guest entrypoint; never selected by HTTP")
+	pythonGuest := flag.Bool("guest-python-offline", false, "trusted init for offline Python; never runs in daemon mode")
+	profileName := flag.String("profile-name", sandbox.Profile, "profile to measure; media digest remains compatible")
 	watchdog := flag.Bool("watchdog", false, "trusted bounded cleanup supervisor; never starts a guest")
 	operation := flag.String("operation", "", "supervised operation identity")
 	deadline := flag.Int64("deadline", 0, "supervised wall deadline")
@@ -46,8 +48,19 @@ func run() error {
 	if *guest {
 		return sandbox.RunGuestInspect()
 	}
+	if *pythonGuest {
+		return sandbox.RunGuestPython()
+	}
 	if *makeProfile {
-		c, e := sandbox.MakeProfile(*rootfs, *runsc, *root)
+		var c sandbox.DriverConfig
+		var e error
+		if *profileName == sandbox.PythonProfile {
+			c, e = sandbox.MakePythonProfile(*rootfs, *runsc, *root)
+		} else if *profileName == sandbox.Profile {
+			c, e = sandbox.MakeProfile(*rootfs, *runsc, *root)
+		} else {
+			return fmt.Errorf("unsupported profile")
+		}
 		if e != nil {
 			return e
 		}

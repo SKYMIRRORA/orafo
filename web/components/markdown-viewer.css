@@ -5,6 +5,13 @@
 .markdown-viewer,.markdown-content{--md-heading:#ededed;--md-ink:#c8c8c8;--md-muted:#a1a1a1;--md-quiet:#929292;--md-line:#303030;--md-surface:#1c1c1c;--md-accent:var(--seal,#b5e5cf);min-width:0;color:var(--md-ink);font-family:var(--font-document);font-weight:400;letter-spacing:0;text-align:left}
 .markdown-viewer{container:markdown-document / inline-size;width:100%;max-width:896px}
 .markdown-embedded{--md-title-size:24px;--md-title-line:34px;--md-section-size:20px;--md-section-line:30px}
+.markdown-viewer.markdown-embedded>.markdown-viewer-toolbar{min-height:48px;padding-bottom:8px}
+.markdown-viewer.markdown-embedded .markdown-viewer-title{display:none}
+.markdown-viewer.markdown-embedded .markdown-viewer-actions{width:100%;margin:0;gap:24px}
+.markdown-viewer.markdown-embedded .markdown-viewer-copy{margin-left:auto}
+.markdown-viewer.markdown-embedded>.markdown-viewer-layout{padding-top:32px}
+.markdown-viewer.markdown-embedded .markdown-viewer-outline-toggle{margin-left:auto}
+
 .markdown-viewer *,.markdown-content *{box-sizing:border-box}
 .markdown-viewer button{font-family:inherit;font-weight:400;letter-spacing:0;cursor:pointer}
 .markdown-viewer button:focus-visible,.markdown-content :is(a,button,[tabindex]):focus-visible,.markdown-viewer-source:focus-visible{outline:2px solid #ddd;outline-offset:4px}
@@ -44,6 +51,7 @@
 .markdown-content :where(h1,h2,h3,h4,h5,h6){margin:28px 0 12px;color:var(--md-heading);font-family:inherit;font-weight:500;letter-spacing:0;scroll-margin-block-start:32px;overflow-wrap:anywhere}
 .markdown-content h1{margin-top:0;margin-bottom:16px;font-size:var(--md-title-size,30px);line-height:var(--md-title-line,42px);text-wrap:balance}
 .markdown-content h2{margin-top:48px;margin-bottom:16px;font-size:var(--md-section-size,22px);line-height:var(--md-section-line,32px);text-wrap:balance}
+.markdown-content h1+h2{margin-top:28px}
 .markdown-content h3{font-size:16px;line-height:28px}
 .markdown-content :where(h4,h5,h6){font-size:16px;line-height:28px}
 .markdown-content> :first-child{margin-top:0}
@@ -58,7 +66,7 @@
 .markdown-content ul{list-style-type:disc}
 .markdown-content ul ul{list-style-type:circle}
 .markdown-content ol{list-style-type:decimal}
-.markdown-content li{padding-left:2px;margin-block:4px}
+.markdown-content li{padding-left:2px;margin-block:6px}
 .markdown-content li :where(ul,ol){margin-block:4px}
 .markdown-content li>p{margin-bottom:8px}
 .markdown-content li::marker{color:#999}
@@ -68,7 +76,7 @@
 .markdown-content a,.markdown-content .markdown-anchor{color:#b5d7c7;text-decoration:underline;text-decoration-color:#698879;text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
 .markdown-content .markdown-anchor{display:inline;padding:0;border:0;border-radius:0;background:none;font:inherit;line-height:1.6;text-align:inherit;vertical-align:baseline;cursor:pointer}
 .markdown-content a:hover,.markdown-content .markdown-anchor:hover{color:#e3f5eb;text-decoration-color:currentColor}
-.markdown-content blockquote{margin:24px 0;padding:0 0 0 16px;border-left:2px solid #505050;background:none;color:#aaa}
+.markdown-content blockquote{margin:28px 0;padding:0 0 0 18px;border-left:1px solid #5b5b5b;background:none;color:#b1b1b1}
 .markdown-content blockquote>:last-child{margin-bottom:0}
 .markdown-content hr{height:1px;border:0;margin:36px 0;background:var(--md-line)}
 .markdown-content :not(pre)>code{padding:2px 5px;border:0;border-radius:4px;background:#292929;color:#d3d3d3;font-family:ui-monospace,SFMono-Regular,Consolas,'Noto Sans SC Variable',monospace;font-size:.88em;box-decoration-break:clone}
@@ -77,7 +85,7 @@
 .markdown-content pre code{padding:0;border:0;background:none;color:inherit;font:inherit}
 .markdown-content table{width:100%;border-collapse:collapse;border-spacing:0;white-space:normal;font-size:14px;line-height:1.8}
 .markdown-content :where(th,td){padding:13px 14px;border-bottom:1px solid var(--md-line);vertical-align:top;min-width:100px}
-.markdown-content th{background:#ffffff02;color:#ddd;font-weight:500;text-align:left}
+.markdown-content th{background:none;color:#ddd;font-weight:500;text-align:left}
 .markdown-content tbody tr:last-child td{border-bottom:0}
 .markdown-content .footnotes{margin-top:40px;padding-top:20px;border-top:1px solid var(--md-line);color:var(--md-muted);font-size:13px}
 .markdown-content .footnotes h2{font-size:16px}
@@ -91,8 +99,8 @@
 .markdown-content .markdown-codeblock pre{padding:18px 20px}
 .markdown-content .markdown-copy-status{display:block;padding-inline:16px;color:var(--md-muted);font-size:12px;line-height:20px}
 .markdown-content .markdown-copy-status:not(:empty){padding-bottom:8px}
-@container markdown-document (min-width:880px){.markdown-viewer-layout.has-outline{grid-template-columns:minmax(0,1fr) 160px;column-gap:64px}.markdown-viewer-layout.has-outline>.markdown-viewer-document{max-width:none}.markdown-viewer-outline{display:block;grid-column:2;grid-row:1;align-self:start;position:sticky;top:28px;padding:2px 0 0;border:0;max-height:calc(100dvh - 56px);overflow-y:auto;scrollbar-width:thin}.markdown-viewer-outline-toggle{display:none}.markdown-viewer-outline-label{display:block;margin-bottom:14px;font-size:12px;line-height:20px;color:#aaa}.markdown-viewer-document{grid-row:1;grid-column:1}}
+@container markdown-document (min-width:880px){.markdown-viewer-layout.has-outline{grid-template-columns:minmax(0,1fr) 160px;column-gap:64px}.markdown-viewer-layout.has-outline>.markdown-viewer-document{max-width:none}.markdown-viewer-outline{display:block;grid-column:2;grid-row:1;align-self:start;position:sticky;top:28px;padding:2px 0 0;border:0;max-height:calc(100dvh - 56px);overflow-y:auto;scrollbar-width:thin}.markdown-viewer-outline-toggle{display:none}.markdown-viewer-outline-label{display:block;margin-bottom:10px;font-size:12px;line-height:20px;color:var(--md-quiet)}.markdown-viewer-document{grid-row:1;grid-column:1}}
 @container markdown-document (max-width:640px){.markdown-viewer-toolbar{gap:0;min-height:56px;padding-bottom:12px}.markdown-viewer-title{display:none}.markdown-viewer-actions{justify-content:space-between;gap:12px;width:100%;margin:0}.markdown-viewer-modes{gap:16px}.markdown-viewer-modes button,.markdown-viewer-copy,.markdown-viewer-outline-toggle{min-height:44px}.markdown-viewer-copy{padding-inline:10px}.markdown-viewer-layout{gap:20px;padding-top:24px}.markdown-viewer-outline-nav button{min-height:44px}.markdown-content h1{font-size:24px;line-height:34px}.markdown-content h2{margin-top:36px;font-size:20px;line-height:30px}.markdown-content h1+p+h2{margin-top:32px}.markdown-content h3{margin-top:24px}.markdown-content .markdown-codeblock pre{padding:16px}.markdown-content .markdown-code-header button{min-height:44px}}
-@container markdown-document (max-width:640px){.markdown-embedded .markdown-content h1,.markdown-content.markdown-embedded h1{font-size:22px;line-height:32px}}
+@container markdown-document (max-width:640px){.markdown-embedded .markdown-content h1,.markdown-content.markdown-embedded h1{font-size:22px;line-height:32px}.markdown-viewer.markdown-embedded>.markdown-viewer-toolbar{min-height:52px}.markdown-viewer.markdown-embedded>.markdown-viewer-layout{padding-top:28px}.markdown-viewer.markdown-embedded .markdown-viewer-actions{gap:12px}.markdown-viewer.markdown-embedded .markdown-viewer-outline-toggle+.markdown-viewer-copy{margin-left:0}.markdown-content h1+h2{margin-top:24px}}
 @media(max-width:600px){.markdown-content :where(th,td){padding:11px 12px}}
 @media(prefers-reduced-motion:reduce){.markdown-viewer *,.markdown-content *{scroll-behavior:auto!important;transition:none!important}}

@@ -62,6 +62,7 @@ type Server struct {
 	CouncilSchedulerSupported   bool
 	CouncilAIAvailable          func() bool
 	CouncilObservationAvailable func() bool
+	CouncilExecutionAvailable   func(data.Principal) bool
 	CouncilSourceCatalog        func() []data.CouncilExternalSource
 	CouncilRepair               func(context.Context, data.Principal, string, data.CouncilRepairInput) (data.CouncilReport, error)
 	CouncilRepairStatus         func(data.CouncilReport, data.CouncilConfig) data.CouncilRepairEligibility
@@ -124,10 +125,15 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 		s.registerAssetSearch(r)
 		s.registerCommunity(r)
 		s.registerBilling(r)
+		s.registerStorageSpace(r)
+		s.registerUserProfile(r)
+		s.registerAssetTrash(r)
+		s.registerAssetReuse(r)
 		s.registerAssetUsageImpact(r)
 		s.registerAssetReferenceScan(r)
 		s.registerAssetUseRecords(r)
 		s.registerProjectList(r)
+		s.registerCreativeTools(r)
 		s.registerRenderPlan(r)
 		s.registerAudioDelivery(r)
 		s.registerProgramPreview(r)
@@ -137,10 +143,12 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 		s.registerProgramPreviewV6(r)
 		r.Group(func(r chi.Router) {
 			r.Use(s.authenticate)
+			s.registerVideoEnhancements(r)
 			r.Get("/auth/session", func(w http.ResponseWriter, r *http.Request) { ss, _ := Session(r); respond(w, 200, ss) })
 			s.registerPersonalAgent(r)
 			s.registerKnowledgeMemes(r)
 			s.registerPlatformMessages(r)
+			s.registerSupportFeedback(r)
 			s.registerCouncil(r)
 			r.Post("/auth/logout", s.logout)
 			r.Get("/auth/tokens", s.tokens)

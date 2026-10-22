@@ -13,12 +13,17 @@ import (
 func (a *Activities) PurgeLoop(ctx context.Context) {
 	ticker := time.NewTicker(5 * time.Second)
 	defer ticker.Stop()
+	workspaceSweep := time.Time{}
 	for {
 		select {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
 			_ = a.PurgeOnce(ctx)
+			if time.Since(workspaceSweep) >= time.Minute {
+				_, _ = a.Repo.CollectExpiredExecutionCheckpointFiles(ctx)
+				workspaceSweep = time.Now()
+			}
 		}
 	}
 }

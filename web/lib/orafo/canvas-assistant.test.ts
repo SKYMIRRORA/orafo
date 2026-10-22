@@ -5,6 +5,8 @@ import { canvasAssistantFingerprint, canvasToolProgressFromRun, parseCanvasReply
 import type { RunRow } from "./runtime";
 import { readScriptContent, scriptContent } from "./script-content";
 import { withWorkspaceSession, workspaceContext, workspaceContextHash, workspaceSession } from "./workspace-sessions";
+import { mergeCanvasTaskHistory } from "./canvas-agent-recovery";
+import { textTaskHistory } from "./text-task-history";
 
 vi.mock("./http", async (importOriginal) => {
   const original = await importOriginal<typeof import("./http")>();
@@ -50,6 +52,78 @@ beforeEach(() => {
 });
 
 afterEach(() => vi.useRealTimers());
+
+describe("verified completion observations", () => {
+  it.each(["2026-10-15T00:00:00Z", "2026-10-15T00:00:01Z"])("holds a verified completion when an older or tied running poll arrives late: %s", async (pollTime) => {
+    vi.useFakeTimers();
+    const branchId = "66666666-6666-4666-8666-666666666666";
+    const instruction = "只读核对当前节点的原任务。";
+    const oldTime = "2026-10-15T00:00:00Z", newTime = "2026-10-15T00:00:01Z";
+    let finishPoll!: (run: RunRow) => void;
+    const delayedPoll = new Promise<RunRow>(resolve => { finishPoll = resolve; });
+    let getCount = 0;
+    request.mockImplementation((async (method: string, route: string, body?: unknown) => {
+      if (route === "/runtime/capabilities") return { capabilities: [{ id: "text.generate", available: true }] };
+      if (method === "POST") {
+        acceptedId = (body as { id: string }).id;
+        return row({ state: "queued", goal: instruction, updatedAt: oldTime, result: null });
+      }
+      if (++getCount === 1) return delayedPoll;
+      return row({ state: "succeeded", goal: instruction, updatedAt: newTime });
+    }) as typeof api.request);
+    const completed = requestCanvasReply(input({ branchId, instruction,
+      onRunPrepared: runId => textTaskHistory.put({ runId, projectId: project.id, cardId: project.shots[0].id, kind: "node", instruction, mode: "general", sourceHash: "b".repeat(64), createdAt: Date.parse(oldTime), state: "submitting" }),
+      onRunObserved: run => textTaskHistory.observeRun(run),
+    }));
+    await vi.advanceTimersByTimeAsync(0);
+    const lateRefresh = textTaskHistory.refresh(project.id);
+    expect(getCount).toBe(1);
+    await vi.runAllTimersAsync();
+    await expect(completed).resolves.toEqual(answer);
+    finishPoll(row({ state: "running", goal: instruction, updatedAt: pollTime, result: null }));
+    await lateRefresh;
+    const observation = textTaskHistory.observations(project.id).find(task => task.runId === acceptedId);
+    expect(observation).toMatchObject({ state: "succeeded", serverUpdatedAt: Date.parse(newTime) });
+    const merged = mergeCanvasTaskHistory(textTaskHistory.list(project.id), [{ runId: acceptedId, projectId: project.id, cardId: project.shots[0].id, kind: "node", instruction, mode: "general", createdAt: Date.parse(oldTime), state: "running", recoveredFromServer: true, serverUpdatedAt: Date.parse(oldTime) }], textTaskHistory.observations(project.id));
+    expect(merged.find(task => task.runId === acceptedId)?.state).toBe("succeeded");
+    expect(getCount).toBe(2);
+    expect(postCalls()).toHaveLength(1);
+  });
+
+  it("keeps a normal polled completion newer than the recovered running snapshot", async () => {
+    vi.useFakeTimers();
+    const branchId = "66666666-6666-4666-8666-666666666666";
+    const instruction = "只读核对当前节点的原任务。";
+    const oldTime = "2026-10-15T00:00:00Z", newTime = "2026-10-15T00:00:01Z";
+    request.mockImplementation((async (method: string, route: string, body?: unknown) => {
+      if (route === "/runtime/capabilities") return { capabilities: [{ id: "text.generate", available: true }] };
+      if (method === "POST") acceptedId = (body as { id: string }).id;
+      return row({ state: method === "POST" ? "queued" : "succeeded", goal: instruction, updatedAt: method === "POST" ? oldTime : newTime });
+    }) as typeof api.request);
+    const completed = requestCanvasReply(input({ branchId, instruction,
+      onRunPrepared: runId => textTaskHistory.put({ runId, projectId: project.id, cardId: project.shots[0].id, kind: "node", instruction, mode: "general", sourceHash: "b".repeat(64), createdAt: Date.parse(oldTime), state: "submitting" }),
+      onRunObserved: run => textTaskHistory.observeRun(run),
+    }));
+    await vi.runAllTimersAsync();
+    await expect(completed).resolves.toEqual(answer);
+    const merged = mergeCanvasTaskHistory(textTaskHistory.list(project.id), [{ runId: acceptedId, projectId: project.id, cardId: project.shots[0].id, kind: "node", instruction, mode: "general", createdAt: Date.parse(oldTime), state: "running", recoveredFromServer: true, serverUpdatedAt: Date.parse(oldTime) }], textTaskHistory.observations(project.id));
+    expect(merged.find(task => task.runId === acceptedId)?.state).toBe("succeeded");
+    expect(textTaskHistory.observations(project.id).find(task => task.runId === acceptedId)).toMatchObject({ state: "succeeded", serverUpdatedAt: Date.parse(newTime) });
+    expect(request.mock.calls.filter(([method, route]) => method === "GET" && route === `/runtime/runs/${acceptedId}`)).toHaveLength(1);
+    expect(postCalls()).toHaveLength(1);
+  });
+
+  it("never publishes observations from an admission with the wrong original scope", async () => {
+    const observed = vi.fn();
+    request.mockImplementation((async (method: string, route: string, body?: unknown) => {
+      if (route === "/runtime/capabilities") return { capabilities: [{ id: "text.generate", available: true }] };
+      if (method === "POST") acceptedId = (body as { id: string }).id;
+      return row({ scope: { projectId: project.id, objectIds: [project.characters[0].id] } });
+    }) as typeof api.request);
+    await expect(requestCanvasReply(input({ onRunObserved: observed }))).rejects.toThrow();
+    expect(observed).not.toHaveBeenCalled();
+  });
+});
 
 describe("canvasToolProgressFromRun", () => {
   it("leaves absent observations absent", () => {

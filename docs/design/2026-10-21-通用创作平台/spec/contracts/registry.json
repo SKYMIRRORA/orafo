@@ -1,0 +1,116 @@
+{
+  "schemaVersion": "orafo.design.contract-registry/1",
+  "requirementId": "R-1021-13",
+  "designOnly": true,
+  "description": "Only a proposed grammar registry. Does not register HTTP handlers, Agent tools, profiles, permission, billing or provider capability. Existing /r11/ schema IDs are historical stable identities.",
+  "contracts": [
+    {
+      "id": "core",
+      "kind": "command",
+      "schema": "creative-command.schema.json",
+      "cases": "cases.json",
+      "notes": "README.md",
+      "runtimeAvailable": false,
+      "operations": [
+        "brief.patch",
+        "layout.patch",
+        "mask.create",
+        "plan.propose",
+        "plan.accept",
+        "execution.prepare",
+        "execution.confirm",
+        "observation.attach",
+        "candidate.adopt",
+        "rework.prepare",
+        "variant.freeze",
+        "delivery.prepare",
+        "timeline.patch"
+      ]
+    },
+    {
+      "id": "core-extensions",
+      "kind": "command",
+      "schema": "core-extensions.schema.json",
+      "cases": "core-extensions-cases.json",
+      "notes": "core-extensions-contracts.md",
+      "runtimeAvailable": false,
+      "operations": [
+        "brief.revise-spec",
+        "source.import",
+        "plan.compile",
+        "view.layout.patch",
+        "capability.compile",
+        "preset.save",
+        "lifecycle.archive"
+      ]
+    },
+    {
+      "id": "commerce",
+      "kind": "command",
+      "schema": "commerce-operations.schema.json",
+      "cases": "commerce-cases.json",
+      "notes": "commerce-contracts.md",
+      "runtimeAvailable": false,
+      "operations": [
+        "commerce.subject.view.add",
+        "commerce.subject.reference.bind",
+        "commerce.subject.reference.replace",
+        "commerce.subject.reference.remove",
+        "commerce.catalog.previewImport",
+        "commerce.catalog.commitImport",
+        "commerce.product.freezeFacts",
+        "commerce.offer.revise",
+        "commerce.claim.recordReview",
+        "commerce.brand.pin",
+        "commerce.image.mask.save",
+        "commerce.image.edit.prepare",
+        "commerce.image.edit.confirm",
+        "commerce.layout.create",
+        "commerce.layout.patch",
+        "commerce.layout.planResize",
+        "commerce.layout.acceptResize",
+        "commerce.variants.preview",
+        "commerce.variants.freeze",
+        "commerce.variants.prepareBatch",
+        "commerce.variants.confirmBatch",
+        "commerce.variants.prepareRework",
+        "commerce.template.save",
+        "commerce.variants.overrideItem",
+        "commerce.variants.mergeTemplate"
+      ]
+    },
+    {
+      "id": "story",
+      "kind": "command",
+      "schema": "story-operations.schema.json",
+      "cases": "story-cases.json",
+      "notes": "story-contracts.md",
+      "runtimeAvailable": false,
+      "operations": [
+        "narrative.script.patch.preview",
+        "visual.constraints.check",
+        "comic.timed-panel.patch.preview",
+        "shot.plan.patch.preview",
+        "previs.render.prepare",
+        "video.edit.preview",
+        "audio.caption.apply.preview",
+        "timeline.ripple.preview"
+      ]
+    },
+    {
+      "id": "result",
+      "kind": "response",
+      "schema": "command-result.schema.json",
+      "cases": "command-result-cases.json",
+      "notes": "command-result-contracts.md",
+      "runtimeAvailable": false,
+      "operations": []
+    }
+  ],
+  "exampleSources": [
+    "../00-索引与合同约定.md",
+    "../01-核心与执行开发规格.md",
+    "../02-商品与图层开发规格.md",
+    "../03-叙事与时序开发规格.md"
+  ]
+}

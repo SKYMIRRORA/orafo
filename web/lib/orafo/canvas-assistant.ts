@@ -8,7 +8,7 @@ import { canvasAgentActionsFromRun, canvasMediaObservationsFromRun, type CanvasA
 
 export type CanvasAssistantReply = { reply: string; proposal: { title: string; prompt: string } | null; issues: string[] };
 export type CanvasToolProgress = z.infer<typeof canvasToolProgressSchema>;
-export type CanvasAssistantInput = { project: Project; branchId?: string; cardId: string; instruction: string; mode: CreativeMode; task?: ScriptTask; signal: AbortSignal; resumeId?: string; onRunPrepared?: (runId: string) => void; onRunStarted?: (runId: string) => void; onRunRejected?: (runId: string) => void; onToolProgress?: (progress: CanvasToolProgress) => void; onActionProposals?: (actions: CanvasAgentAction[]) => void; onMediaObservations?: (observations: CanvasMediaObservation[]) => void };
+export type CanvasAssistantInput = { project: Project; branchId?: string; cardId: string; instruction: string; mode: CreativeMode; task?: ScriptTask; signal: AbortSignal; resumeId?: string; onRunPrepared?: (runId: string) => void; onRunStarted?: (runId: string) => void; onRunRejected?: (runId: string) => void; onRunObserved?: (run: RunRow) => void; onToolProgress?: (progress: CanvasToolProgress) => void; onActionProposals?: (actions: CanvasAgentAction[]) => void; onMediaObservations?: (observations: CanvasMediaObservation[]) => void };
 
 const INVALID_REPLY = "助手返回的内容无法核对，节点没有改动，可以重试。";
 const TEXT_UNAVAILABLE = "文字模型还没有配置，在 backend/.env.local 填好 ORAFO_TEXT_* 后重新运行 npm run dev。";
@@ -185,6 +185,7 @@ export async function requestCanvasReply(input: CanvasAssistantInput): Promise<C
     const notify = <T,>(callback: ((value: T) => void) | undefined, value: T) => {
       try { void Promise.resolve(callback?.(value)).catch(() => undefined); } catch { /* Keep following the original run. */ }
     };
+    notify(input.onRunObserved, run);
     if (progress) notify(input.onToolProgress, progress);
     if (actions.length) notify(input.onActionProposals, actions);
     if (observations.length) notify(input.onMediaObservations, observations);

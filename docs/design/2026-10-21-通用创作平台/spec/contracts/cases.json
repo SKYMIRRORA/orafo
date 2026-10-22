@@ -1,0 +1,2855 @@
+{
+  "schemaVersion": 1,
+  "description": "Design examples only, not production service tests. serverFacts are synthetic trusted-state inputs for a normative guard model, not client request fields.",
+  "cases": [
+    {
+      "id": "positive-brief.patch",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "brief.patch",
+        "commandId": "cmd-demo-1",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "briefRef": {
+            "id": "brief-1",
+            "kind": "brief",
+            "revision": 1
+          },
+          "changes": {
+            "intent": "保留商品包装，制作三尺寸主图"
+          }
+        }
+      }
+    },
+    {
+      "id": "positive-layout.patch",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "layout.patch",
+        "commandId": "cmd-demo-2",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "layoutRef": {
+            "id": "layout-1",
+            "kind": "layout",
+            "revision": 1
+          },
+          "ops": [
+            {
+              "kind": "set_text",
+              "layerId": "price",
+              "text": "99.00元"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "positive-mask.create",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "mask.create",
+        "commandId": "cmd-demo-3",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "source": {
+            "assetId": "asset-source",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "originalWidth": 2048,
+          "originalHeight": 2048,
+          "maskAsset": {
+            "assetId": "asset-mask",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "maskWidth": 2048,
+          "maskHeight": 2048,
+          "coordinateSpace": "original_pixels",
+          "editRole": "edit"
+        }
+      }
+    },
+    {
+      "id": "positive-plan.propose",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "plan.propose",
+        "commandId": "cmd-demo-4",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "briefRef": {
+            "id": "brief-1",
+            "kind": "brief",
+            "revision": 1
+          },
+          "domain": "commerce-image",
+          "deliverableRefs": [
+            {
+              "id": "deliverable-1",
+              "kind": "deliverable",
+              "revision": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "positive-plan.accept",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "plan.accept",
+        "commandId": "cmd-demo-5",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "planRef": {
+            "id": "plan-1",
+            "kind": "plan",
+            "revision": 1
+          },
+          "candidateRef": {
+            "id": "proposal-1",
+            "kind": "candidate",
+            "revision": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "positive-execution.prepare",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.prepare",
+        "commandId": "cmd-demo-6",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "planRef": {
+            "id": "plan-1",
+            "kind": "plan",
+            "revision": 1
+          },
+          "unitIds": [
+            "background-1"
+          ],
+          "capabilityRef": {
+            "id": "cap-1",
+            "kind": "profile",
+            "revision": 1
+          },
+          "candidateCount": 1
+        }
+      }
+    },
+    {
+      "id": "positive-execution.confirm",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.confirm",
+        "commandId": "cmd-demo-7",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "preparedId": "prep-1",
+          "quoteToken": "quote-demo-opaque",
+          "expectedManifestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "id": "positive-observation.attach",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "observation.attach",
+        "commandId": "cmd-demo-8",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "candidateRef": {
+            "id": "candidate-1",
+            "kind": "candidate",
+            "revision": 1
+          },
+          "trustedReceiptRef": {
+            "id": "receipt-1",
+            "kind": "receipt",
+            "revision": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "positive-candidate.adopt",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "candidate.adopt",
+        "commandId": "cmd-demo-9",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "candidateRef": {
+            "id": "candidate-1",
+            "kind": "candidate",
+            "revision": 1
+          },
+          "targetRef": {
+            "id": "layout-1",
+            "kind": "layout",
+            "revision": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "positive-rework.prepare",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "rework.prepare",
+        "commandId": "cmd-demo-10",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "findingRef": {
+            "id": "finding-1",
+            "kind": "finding",
+            "revision": 1
+          },
+          "targetCandidateRef": {
+            "id": "candidate-1",
+            "kind": "candidate",
+            "revision": 1
+          },
+          "preserveUnitIds": [
+            "background-1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "positive-variant.freeze",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "variant.freeze",
+        "commandId": "cmd-demo-11",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "templateRef": {
+            "id": "template-1",
+            "kind": "template",
+            "revision": 1
+          },
+          "items": [
+            {
+              "itemId": "blue-square",
+              "factsRef": {
+                "id": "blue",
+                "kind": "facts",
+                "revision": 1
+              },
+              "layoutRef": {
+                "id": "layout-1",
+                "kind": "layout",
+                "revision": 1
+              },
+              "deliverableRef": {
+                "id": "deliverable-1",
+                "kind": "deliverable",
+                "revision": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "positive-delivery.prepare",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "delivery.prepare",
+        "commandId": "cmd-demo-12",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "deliverableRef": {
+            "id": "deliverable-1",
+            "kind": "deliverable",
+            "revision": 1
+          },
+          "adoptedRefs": [
+            {
+              "id": "candidate-1",
+              "kind": "candidate",
+              "revision": 1
+            }
+          ],
+          "exportProfileRef": {
+            "id": "export-1",
+            "kind": "profile",
+            "revision": 1
+          },
+          "mode": "final"
+        }
+      }
+    },
+    {
+      "id": "positive-timeline.patch",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "timeline.patch",
+        "commandId": "cmd-demo-13",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "timelineRef": {
+            "id": "timeline-1",
+            "kind": "timeline",
+            "revision": 1
+          },
+          "ops": [
+            {
+              "kind": "trim",
+              "clipId": "clip-1",
+              "range": {
+                "start": 0,
+                "end": 4000,
+                "timebase": 1000
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "reject-client-actor",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.confirm",
+        "commandId": "cmd-demo-14",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "preparedId": "prep-1",
+          "quoteToken": "quote-demo-opaque",
+          "expectedManifestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "actorId": "owner"
+      }
+    },
+    {
+      "id": "reject-client-success",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.confirm",
+        "commandId": "cmd-demo-15",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "preparedId": "prep-1",
+          "quoteToken": "quote-demo-opaque",
+          "expectedManifestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "succeeded": true
+        }
+      }
+    },
+    {
+      "id": "reject-approval-boolean",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.confirm",
+        "commandId": "cmd-demo-16",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "preparedId": "prep-1",
+          "quoteToken": "quote-demo-opaque",
+          "expectedManifestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "approved": true
+        }
+      }
+    },
+    {
+      "id": "reject-zero-revision",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "candidate.adopt",
+        "commandId": "cmd-demo-17",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "candidateRef": {
+            "id": "candidate-1",
+            "kind": "candidate",
+            "revision": 1
+          },
+          "targetRef": {
+            "id": "layout-1",
+            "kind": "layout",
+            "revision": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "reject-fractional-revision",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "plan.accept",
+        "commandId": "cmd-demo-18",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "planRef": {
+            "id": "plan-1",
+            "kind": "plan",
+            "revision": 1.1
+          },
+          "candidateRef": {
+            "id": "proposal-1",
+            "kind": "candidate",
+            "revision": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "reject-unknown-operation",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "wallet.release",
+        "commandId": "cmd-demo-19",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "planRef": {
+            "id": "plan-1",
+            "kind": "plan",
+            "revision": 1
+          },
+          "candidateRef": {
+            "id": "proposal-1",
+            "kind": "candidate",
+            "revision": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "reject-empty-unit-set",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.prepare",
+        "commandId": "cmd-demo-20",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "planRef": {
+            "id": "plan-1",
+            "kind": "plan",
+            "revision": 1
+          },
+          "unitIds": [],
+          "capabilityRef": {
+            "id": "cap-1",
+            "kind": "profile",
+            "revision": 1
+          },
+          "candidateCount": 1
+        }
+      }
+    },
+    {
+      "id": "reject-duplicate-unit",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.prepare",
+        "commandId": "cmd-demo-21",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "planRef": {
+            "id": "plan-1",
+            "kind": "plan",
+            "revision": 1
+          },
+          "unitIds": [
+            "background-1",
+            "background-1"
+          ],
+          "capabilityRef": {
+            "id": "cap-1",
+            "kind": "profile",
+            "revision": 1
+          },
+          "candidateCount": 1
+        }
+      }
+    },
+    {
+      "id": "reject-zero-candidate-count",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.prepare",
+        "commandId": "cmd-demo-22",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "planRef": {
+            "id": "plan-1",
+            "kind": "plan",
+            "revision": 1
+          },
+          "unitIds": [
+            "background-1"
+          ],
+          "capabilityRef": {
+            "id": "cap-1",
+            "kind": "profile",
+            "revision": 1
+          },
+          "candidateCount": 0
+        }
+      }
+    },
+    {
+      "id": "reject-secret-checker-pass",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "observation.attach",
+        "commandId": "cmd-demo-23",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "candidateRef": {
+            "id": "candidate-1",
+            "kind": "candidate",
+            "revision": 1
+          },
+          "trustedReceiptRef": {
+            "id": "receipt-1",
+            "kind": "receipt",
+            "revision": 1
+          },
+          "pass": true
+        }
+      }
+    },
+    {
+      "id": "reject-css-mask-space",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "mask.create",
+        "commandId": "cmd-demo-24",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "source": {
+            "assetId": "asset-source",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "originalWidth": 2048,
+          "originalHeight": 2048,
+          "maskAsset": {
+            "assetId": "asset-mask",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "maskWidth": 2048,
+          "maskHeight": 2048,
+          "coordinateSpace": "css_pixels",
+          "editRole": "edit"
+        }
+      }
+    },
+    {
+      "id": "reject-negative-time",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "timeline.patch",
+        "commandId": "cmd-demo-25",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "timelineRef": {
+            "id": "timeline-1",
+            "kind": "timeline",
+            "revision": 1
+          },
+          "ops": [
+            {
+              "kind": "trim",
+              "clipId": "clip-1",
+              "range": {
+                "start": -1,
+                "end": 4000,
+                "timebase": 1000
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "reject-float-time",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "timeline.patch",
+        "commandId": "cmd-demo-26",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "timelineRef": {
+            "id": "timeline-1",
+            "kind": "timeline",
+            "revision": 1
+          },
+          "ops": [
+            {
+              "kind": "trim",
+              "clipId": "clip-1",
+              "range": {
+                "start": 1.5,
+                "end": 4000,
+                "timebase": 1000
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "reject-zero-timebase",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "timeline.patch",
+        "commandId": "cmd-demo-27",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "timelineRef": {
+            "id": "timeline-1",
+            "kind": "timeline",
+            "revision": 1
+          },
+          "ops": [
+            {
+              "kind": "trim",
+              "clipId": "clip-1",
+              "range": {
+                "start": 0,
+                "end": 4000,
+                "timebase": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "reject-invalid-digest",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.confirm",
+        "commandId": "cmd-demo-28",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "preparedId": "prep-1",
+          "quoteToken": "quote-demo-opaque",
+          "expectedManifestDigest": "ok"
+        }
+      }
+    },
+    {
+      "id": "reject-empty-batch",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "variant.freeze",
+        "commandId": "cmd-demo-29",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "templateRef": {
+            "id": "template-1",
+            "kind": "template",
+            "revision": 1
+          },
+          "items": []
+        }
+      }
+    },
+    {
+      "id": "sem-mask-dimensions",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "MASK_DIMENSION_MISMATCH"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "mask.create",
+        "commandId": "cmd-demo-30",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "source": {
+            "assetId": "asset-source",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "originalWidth": 2048,
+          "originalHeight": 2048,
+          "maskAsset": {
+            "assetId": "asset-mask",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "maskWidth": 1024,
+          "maskHeight": 2048,
+          "coordinateSpace": "original_pixels",
+          "editRole": "edit"
+        }
+      }
+    },
+    {
+      "id": "sem-empty-changes",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "EMPTY_PATCH"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "brief.patch",
+        "commandId": "cmd-demo-31",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "briefRef": {
+            "id": "brief-1",
+            "kind": "brief",
+            "revision": 1
+          },
+          "changes": {}
+        }
+      }
+    },
+    {
+      "id": "sem-time-order",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "INVALID_INTERVAL"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "timeline.patch",
+        "commandId": "cmd-demo-32",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "timelineRef": {
+            "id": "timeline-1",
+            "kind": "timeline",
+            "revision": 1
+          },
+          "ops": [
+            {
+              "kind": "trim",
+              "clipId": "clip-1",
+              "range": {
+                "start": 0,
+                "end": 0,
+                "timebase": 1000
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sem-no-permission",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "FORBIDDEN"
+      },
+      "serverFacts": {
+        "authorized": false,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "candidate.adopt",
+        "commandId": "cmd-demo-33",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "candidateRef": {
+            "id": "candidate-1",
+            "kind": "candidate",
+            "revision": 1
+          },
+          "targetRef": {
+            "id": "layout-1",
+            "kind": "layout",
+            "revision": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "sem-stale-revisions",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "REVISION_CONFLICT"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": false,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.confirm",
+        "commandId": "cmd-demo-34",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "preparedId": "prep-1",
+          "quoteToken": "quote-demo-opaque",
+          "expectedManifestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "id": "sem-profile-unsupported",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "CAPABILITY_UNAVAILABLE"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": false,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.prepare",
+        "commandId": "cmd-demo-35",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "planRef": {
+            "id": "plan-1",
+            "kind": "plan",
+            "revision": 1
+          },
+          "unitIds": [
+            "background-1"
+          ],
+          "capabilityRef": {
+            "id": "cap-1",
+            "kind": "profile",
+            "revision": 1
+          },
+          "candidateCount": 1
+        }
+      }
+    },
+    {
+      "id": "sem-stale-quote",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "QUOTE_STALE"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": false,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.confirm",
+        "commandId": "cmd-demo-36",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "preparedId": "prep-1",
+          "quoteToken": "quote-demo-opaque",
+          "expectedManifestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "id": "sem-tampered-manifest",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "MANIFEST_MISMATCH"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": false,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.confirm",
+        "commandId": "cmd-demo-37",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "preparedId": "prep-1",
+          "quoteToken": "quote-demo-opaque",
+          "expectedManifestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "id": "sem-unknown-rework",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "RESULT_UNKNOWN"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": true,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "rework.prepare",
+        "commandId": "cmd-demo-38",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "findingRef": {
+            "id": "finding-1",
+            "kind": "finding",
+            "revision": 1
+          },
+          "targetCandidateRef": {
+            "id": "candidate-1",
+            "kind": "candidate",
+            "revision": 1
+          },
+          "preserveUnitIds": [
+            "background-1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sem-forged-receipt",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "UNTRUSTED_OBSERVATION"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": false,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "observation.attach",
+        "commandId": "cmd-demo-39",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "candidateRef": {
+            "id": "candidate-1",
+            "kind": "candidate",
+            "revision": 1
+          },
+          "trustedReceiptRef": {
+            "id": "receipt-1",
+            "kind": "receipt",
+            "revision": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "sem-wrong-reviewed-target",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "REVIEWED_REF_MISMATCH"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": false,
+        "hardChecksCurrent": true,
+        "offerValid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "rework.prepare",
+        "commandId": "cmd-demo-40",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "findingRef": {
+            "id": "finding-1",
+            "kind": "finding",
+            "revision": 1
+          },
+          "targetCandidateRef": {
+            "id": "candidate-1",
+            "kind": "candidate",
+            "revision": 1
+          },
+          "preserveUnitIds": [
+            "background-1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sem-unchecked-hard-facts",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "MANDATORY_CHECK_INCOMPLETE"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": false,
+        "offerValid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "delivery.prepare",
+        "commandId": "cmd-demo-41",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "deliverableRef": {
+            "id": "deliverable-1",
+            "kind": "deliverable",
+            "revision": 1
+          },
+          "adoptedRefs": [
+            {
+              "id": "candidate-1",
+              "kind": "candidate",
+              "revision": 1
+            }
+          ],
+          "exportProfileRef": {
+            "id": "export-1",
+            "kind": "profile",
+            "revision": 1
+          },
+          "mode": "final"
+        }
+      }
+    },
+    {
+      "id": "sem-expired-offer",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "OFFER_NOT_EFFECTIVE"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.confirm",
+        "commandId": "cmd-demo-42",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "preparedId": "prep-1",
+          "quoteToken": "quote-demo-opaque",
+          "expectedManifestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "id": "sem-expired-offer-final",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "OFFER_NOT_EFFECTIVE"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "delivery.prepare",
+        "commandId": "cmd-demo-43",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "deliverableRef": {
+            "id": "deliverable-1",
+            "kind": "deliverable",
+            "revision": 1
+          },
+          "adoptedRefs": [
+            {
+              "id": "candidate-1",
+              "kind": "candidate",
+              "revision": 1
+            }
+          ],
+          "exportProfileRef": {
+            "id": "export-1",
+            "kind": "profile",
+            "revision": 1
+          },
+          "mode": "final"
+        }
+      }
+    },
+    {
+      "id": "sem-duplicate-variant-id",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "DUPLICATE_VARIANT"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "variant.freeze",
+        "commandId": "cmd-demo-44",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "templateRef": {
+            "id": "template-1",
+            "kind": "template",
+            "revision": 1
+          },
+          "items": [
+            {
+              "itemId": "blue-square",
+              "factsRef": {
+                "id": "blue",
+                "kind": "facts",
+                "revision": 1
+              },
+              "layoutRef": {
+                "id": "layout-1",
+                "kind": "layout",
+                "revision": 1
+              },
+              "deliverableRef": {
+                "id": "deliverable-1",
+                "kind": "deliverable",
+                "revision": 1
+              }
+            },
+            {
+              "itemId": "blue-square",
+              "factsRef": {
+                "id": "blue",
+                "kind": "facts",
+                "revision": 1
+              },
+              "layoutRef": {
+                "id": "layout-1",
+                "kind": "layout",
+                "revision": 1
+              },
+              "deliverableRef": {
+                "id": "deliverable-1",
+                "kind": "deliverable",
+                "revision": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sem-normal-guard-path",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "OK"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.confirm",
+        "commandId": "cmd-demo-45",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "preparedId": "prep-1",
+          "quoteToken": "quote-demo-opaque",
+          "expectedManifestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "id": "reject-wrong-ref-kind",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.prepare",
+        "commandId": "cmd-more-101",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "planRef": {
+            "id": "plan-1",
+            "kind": "plan",
+            "revision": 1
+          },
+          "unitIds": [
+            "background-1"
+          ],
+          "capabilityRef": {
+            "id": "cap-1",
+            "kind": "offer",
+            "revision": 1
+          },
+          "candidateCount": 1
+        }
+      }
+    },
+    {
+      "id": "reject-bad-scope-field",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.prepare",
+        "commandId": "cmd-more-102",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main",
+          "owner": true
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "planRef": {
+            "id": "plan-1",
+            "kind": "plan",
+            "revision": 1
+          },
+          "unitIds": [
+            "background-1"
+          ],
+          "capabilityRef": {
+            "id": "cap-1",
+            "kind": "profile",
+            "revision": 1
+          },
+          "candidateCount": 1
+        }
+      }
+    },
+    {
+      "id": "sem-cross-scope",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "REFERENCE_SCOPE_MISMATCH"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true,
+        "scopeMatches": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "candidate.adopt",
+        "commandId": "cmd-more-103",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "candidateRef": {
+            "id": "candidate-1",
+            "kind": "candidate",
+            "revision": 1
+          },
+          "targetRef": {
+            "id": "layout-1",
+            "kind": "layout",
+            "revision": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "sem-command-id-different-digest",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "COMMAND_ID_REUSED"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true,
+        "sameCommandDigest": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.confirm",
+        "commandId": "cmd-more-104",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "preparedId": "prep-1",
+          "quoteToken": "quote-demo-opaque",
+          "expectedManifestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "id": "sem-replay-before-stale-quote",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "ORIGINAL_RESULT"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": false,
+        "profileSupported": true,
+        "quoteCurrent": false,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true,
+        "originalResultExists": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.confirm",
+        "commandId": "cmd-more-105",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "preparedId": "prep-1",
+          "quoteToken": "quote-demo-opaque",
+          "expectedManifestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "id": "sem-replay-still-check-current-auth",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "FORBIDDEN"
+      },
+      "serverFacts": {
+        "authorized": false,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true,
+        "originalResultExists": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.confirm",
+        "commandId": "cmd-more-106",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "preparedId": "prep-1",
+          "quoteToken": "quote-demo-opaque",
+          "expectedManifestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "id": "sem-unknown-prepare",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "RESULT_UNKNOWN"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": true,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.prepare",
+        "commandId": "cmd-more-107",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "planRef": {
+            "id": "plan-1",
+            "kind": "plan",
+            "revision": 1
+          },
+          "unitIds": [
+            "background-1"
+          ],
+          "capabilityRef": {
+            "id": "cap-1",
+            "kind": "profile",
+            "revision": 1
+          },
+          "candidateCount": 1
+        }
+      }
+    },
+    {
+      "id": "sem-candidate-source-stale",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "STALE_INPUT"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true,
+        "sourceBindingsCurrent": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "candidate.adopt",
+        "commandId": "cmd-more-108",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "candidateRef": {
+            "id": "candidate-1",
+            "kind": "candidate",
+            "revision": 1
+          },
+          "targetRef": {
+            "id": "layout-1",
+            "kind": "layout",
+            "revision": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "sem-observation-wrong-asset",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "OBSERVATION_ASSET_MISMATCH"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true,
+        "receiptMatchesAsset": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "observation.attach",
+        "commandId": "cmd-more-109",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "candidateRef": {
+            "id": "candidate-1",
+            "kind": "candidate",
+            "revision": 1
+          },
+          "trustedReceiptRef": {
+            "id": "receipt-1",
+            "kind": "receipt",
+            "revision": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "sem-source-range-exceeded",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "SOURCE_RANGE_EXCEEDED"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true,
+        "sourceDurationTicks": 3000
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "timeline.patch",
+        "commandId": "cmd-more-110",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "timelineRef": {
+            "id": "timeline-1",
+            "kind": "timeline",
+            "revision": 1
+          },
+          "ops": [
+            {
+              "kind": "trim",
+              "clipId": "clip-1",
+              "range": {
+                "start": 0,
+                "end": 4000,
+                "timebase": 1000
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sem-timebase-adapter-required",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "TIMEBASE_ADAPTER_REQUIRED"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true,
+        "sourceTimebase": 48000,
+        "timingAdapterAvailable": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "timeline.patch",
+        "commandId": "cmd-more-111",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "timelineRef": {
+            "id": "timeline-1",
+            "kind": "timeline",
+            "revision": 1
+          },
+          "ops": [
+            {
+              "kind": "trim",
+              "clipId": "clip-1",
+              "range": {
+                "start": 0,
+                "end": 4000,
+                "timebase": 1000
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sem-adoption-unchecked-facts",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "MANDATORY_CHECK_INCOMPLETE"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": false,
+        "offerValid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "candidate.adopt",
+        "commandId": "cmd-more-112",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "candidateRef": {
+            "id": "candidate-1",
+            "kind": "candidate",
+            "revision": 1
+          },
+          "targetRef": {
+            "id": "layout-1",
+            "kind": "layout",
+            "revision": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "strict-duplicate-key",
+      "expected": {
+        "stage": "strict-json",
+        "valid": false
+      },
+      "rawCommand": "{\"operation\":\"execution.confirm\",\"operation\":\"wallet.release\"}"
+    },
+    {
+      "id": "strict-nonfinite-number",
+      "expected": {
+        "stage": "strict-json",
+        "valid": false
+      },
+      "rawCommand": "{\"x\":NaN}"
+    },
+    {
+      "id": "strict-trailing-data",
+      "expected": {
+        "stage": "strict-json",
+        "valid": false
+      },
+      "rawCommand": "{} {}"
+    },
+    {
+      "id": "confirm-source-binding-stale",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "STALE_INPUT"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true,
+        "sourceBindingsCurrent": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.confirm",
+        "commandId": "cmd-confirm-source-binding-stale",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "preparedId": "prep-1",
+          "quoteToken": "quote-demo-opaque",
+          "expectedManifestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "id": "confirm-original-replay-source-stale",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "ORIGINAL_RESULT"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true,
+        "originalResultExists": true,
+        "sourceBindingsCurrent": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.confirm",
+        "commandId": "cmd-confirm-original-replay-source-stale",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "preparedId": "prep-1",
+          "quoteToken": "quote-demo-opaque",
+          "expectedManifestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "id": "positive-entity-adopt",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "candidate.adopt",
+        "commandId": "cmd-entity-adopt",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "candidateRef": {
+            "id": "candidate-1",
+            "kind": "candidate",
+            "revision": 1
+          },
+          "targetRef": {
+            "id": "entity-1",
+            "revision": 2,
+            "kind": "entity"
+          }
+        }
+      }
+    },
+    {
+      "id": "positive-replace-with-saved-plan",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "timeline.patch",
+        "commandId": "cmd-replace-with-plan",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "timelineRef": {
+            "id": "timeline-1",
+            "kind": "timeline",
+            "revision": 1
+          },
+          "ops": [
+            {
+              "kind": "replace_take",
+              "clipId": "clip-1",
+              "candidateRef": {
+                "id": "candidate-1",
+                "revision": 1,
+                "kind": "candidate"
+              },
+              "replacementPlanRef": {
+                "id": "replacement-plan-1",
+                "revision": 1,
+                "kind": "plan"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "reject-replace-without-plan",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "timeline.patch",
+        "commandId": "cmd-replace-without-plan",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "timelineRef": {
+            "id": "timeline-1",
+            "kind": "timeline",
+            "revision": 1
+          },
+          "ops": [
+            {
+              "kind": "replace_take",
+              "clipId": "clip-1",
+              "candidateRef": {
+                "id": "candidate-1",
+                "revision": 1,
+                "kind": "candidate"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "replace-plan-stale",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "REPLACEMENT_PLAN_STALE"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true,
+        "replacementPlanCurrent": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "timeline.patch",
+        "commandId": "cmd-replace-plan-stale",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "timelineRef": {
+            "id": "timeline-1",
+            "kind": "timeline",
+            "revision": 1
+          },
+          "ops": [
+            {
+              "kind": "replace_take",
+              "clipId": "clip-1",
+              "candidateRef": {
+                "id": "candidate-1",
+                "revision": 1,
+                "kind": "candidate"
+              },
+              "replacementPlanRef": {
+                "id": "replacement-plan-1",
+                "revision": 1,
+                "kind": "plan"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "reject-edit-bound-price-as-free-text",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "LAYER_PROTECTED"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true,
+        "layerPatchAllowed": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "layout.patch",
+        "commandId": "cmd-bound-price-edit",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "layoutRef": {
+            "id": "layout-1",
+            "kind": "layout",
+            "revision": 1
+          },
+          "ops": [
+            {
+              "kind": "set_text",
+              "layerId": "price",
+              "text": "99.00元"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "safe-max-ref-revision",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "brief.patch",
+        "commandId": "cmd-safe-max-ref-revision",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "brief-1": 9007199254740991
+        },
+        "payload": {
+          "briefRef": {
+            "id": "brief-1",
+            "kind": "brief",
+            "revision": 9007199254740991
+          },
+          "changes": {
+            "intent": "保留商品包装，制作三尺寸主图"
+          }
+        }
+      }
+    },
+    {
+      "id": "reject-unsafe-ref-revision",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "brief.patch",
+        "commandId": "cmd-reject-unsafe-ref-revision",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "brief-1": 9007199254740991
+        },
+        "payload": {
+          "briefRef": {
+            "id": "brief-1",
+            "kind": "brief",
+            "revision": 9007199254740992
+          },
+          "changes": {
+            "intent": "保留商品包装，制作三尺寸主图"
+          }
+        }
+      }
+    },
+    {
+      "id": "safe-max-cas-revision",
+      "expected": {
+        "stage": "schema",
+        "valid": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "brief.patch",
+        "commandId": "cmd-safe-max-cas-revision",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "brief-1": 9007199254740991
+        },
+        "payload": {
+          "briefRef": {
+            "id": "brief-1",
+            "kind": "brief",
+            "revision": 9007199254740991
+          },
+          "changes": {
+            "intent": "保留商品包装，制作三尺寸主图"
+          }
+        }
+      }
+    },
+    {
+      "id": "reject-unsafe-cas-revision",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "brief.patch",
+        "commandId": "cmd-reject-unsafe-cas-revision",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "brief-1": 9007199254740992
+        },
+        "payload": {
+          "briefRef": {
+            "id": "brief-1",
+            "kind": "brief",
+            "revision": 9007199254740991
+          },
+          "changes": {
+            "intent": "保留商品包装，制作三尺寸主图"
+          }
+        }
+      }
+    },
+    {
+      "id": "sem-confirmed-altered-command",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "COMMAND_ID_REUSED"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true,
+        "originalResultExists": true,
+        "sameCommandDigest": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.confirm",
+        "commandId": "cmd-demo-34",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "preparedId": "prep-1",
+          "quoteToken": "quote-demo-opaque",
+          "expectedManifestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "id": "sem-confirmed-altered-approval",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "PREPARED_APPROVAL_MISMATCH"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true,
+        "originalResultExists": true,
+        "approvedRequestMatches": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.confirm",
+        "commandId": "cmd-demo-34",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "preparedId": "prep-1",
+          "quoteToken": "quote-demo-opaque",
+          "expectedManifestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "id": "sem-shared-group-two-prepares-same",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "ORIGINAL_RESULT"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true,
+        "sharedGroupBound": true,
+        "groupRequestMatches": true
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.confirm",
+        "commandId": "cmd-demo-34",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "preparedId": "prep-1",
+          "quoteToken": "quote-demo-opaque",
+          "expectedManifestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "id": "sem-shared-group-two-prepares-conflict",
+      "expected": {
+        "stage": "semantic-spec",
+        "code": "SHARED_GROUP_BINDING_CONFLICT"
+      },
+      "serverFacts": {
+        "authorized": true,
+        "revisionsCurrent": true,
+        "profileSupported": true,
+        "quoteCurrent": true,
+        "manifestMatches": true,
+        "originalUnknown": false,
+        "receiptTrusted": true,
+        "readsTarget": true,
+        "hardChecksCurrent": true,
+        "offerValid": true,
+        "sharedGroupBound": true,
+        "groupRequestMatches": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "execution.confirm",
+        "commandId": "cmd-demo-34",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "preparedId": "prep-1",
+          "quoteToken": "quote-demo-opaque",
+          "expectedManifestDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "id": "reject-unsafe-mask-original-width",
+      "expected": {
+        "stage": "schema",
+        "valid": false
+      },
+      "command": {
+        "schemaVersion": "orafo.creative.command/1",
+        "operation": "mask.create",
+        "commandId": "cmd-reject-unsafe-original-width",
+        "scope": {
+          "workspaceId": "ws-demo",
+          "projectId": "prj-demo",
+          "branchId": "main"
+        },
+        "expectedRevisions": {
+          "plan-1": 1
+        },
+        "payload": {
+          "source": {
+            "assetId": "asset-source",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "originalWidth": 9007199254740992,
+          "originalHeight": 2048,
+          "maskAsset": {
+            "assetId": "asset-mask",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "maskWidth": 2048,
+          "maskHeight": 2048,
+          "coordinateSpace": "original_pixels",
+          "editRole": "edit"
+        }
+      }
+    }
+  ]
+}

@@ -68,6 +68,9 @@ export function mergeInspectionDetails(current: Record<string, InspectionDetail>
 export function inspectionResultsReadable(detail?: InspectionDetail) {
   return !!detail && detail.inspection.errorCode !== 'SANDBOX_SOURCE_REVOKED' && detail.resources.length > 0;
 }
+export function inspectionResultAvailable(run: InspectionRun, detail?: InspectionDetail, revoked = false) {
+  return !revoked && detail?.inspection.errorCode !== 'SANDBOX_SOURCE_REVOKED' && (run.state === 'succeeded' || run.state === 'cancelled' && detail?.inspection.state === 'succeeded');
+}
 const settledEnvironment = new Set(['cancelled', 'succeeded', 'failed', 'quarantined']);
 export function inspectionNeedsEnvironmentCheck(run: InspectionRun, detail?: InspectionDetail) {
   const environment = detail?.inspection.state;
@@ -112,7 +115,7 @@ export function readInspectionRun(value: unknown, scope: InspectionScope, expect
 }
 export async function listInspections(scope: InspectionScope): Promise<InspectionRun[]> {
   const rows = await listRuns(scope.projectId, scope.branchId);
-  return rows.filter(row => !!(row as Partial<InspectionRun>).sandboxInspection).map(row => readInspectionRun(row, scope)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return rows.filter(row => (row as Partial<InspectionRun>).sandboxInspection?.purpose === 'technical-inspect').map(row => readInspectionRun(row, scope)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 export async function getInspectionRun(id: string, scope: InspectionScope, transport: Transport = api) {
   if (!UUID.test(id) || !validScope(scope)) throw new Error('原检查任务编号无效。');

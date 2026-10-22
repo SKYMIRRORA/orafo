@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { checkDeploy } from "./check-deploy.mjs";
 import { envPath, initLocalEnv, readLocalEnv } from "./init-local-env.mjs";
 import { startMockProviders } from "./mock-providers.mjs";
+import { readDevRuntimeController, startDevRuntimeController } from "./dev-runtime-controller.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const backend = path.join(root, "backend");
@@ -22,6 +23,7 @@ const exe = process.platform === "win32" ? ".exe" : "";
 const children = new Set();
 let stopping = false;
 let mockProviders;
+let pinnedController;
 
 function fail(message) {
   console.error(`\n[dev] ${message}`);
@@ -106,7 +108,12 @@ function supervise(name, command, commandArgs, options, restart) {
   launch();
 }
 
-function shutdown() {
+function shutdown(signal = "SIGTERM") {
+  if (pinnedController) {
+    try { pinnedController.requestStop(signal); }
+    catch (error) { console.error(`[dev] 固定运行版本停止请求未保存：${error.message}`); process.exitCode = 1; }
+    return;
+  }
   if (stopping) return;
   stopping = true;
   console.log("\n[dev] 正在停止 API、worker 和前端；Docker 依赖保持运行。");
@@ -116,6 +123,14 @@ function shutdown() {
 }
 
 async function main() {
+  const controller = readDevRuntimeController({ root, profile, noWeb });
+  if (controller) {
+    pinnedController = startDevRuntimeController(controller);
+    console.log("[dev] 使用已审固定运行版本；不会重新编译或启动旧源码。");
+    const result = await pinnedController.closed;
+    process.exitCode = result.code;
+    return;
+  }
   const [major, minor] = process.versions.node.split(".").map(Number);
   if (major < 22 || (major === 22 && minor < 13)) fail("需要 Node.js 22.13 或更高版本。");
   if (!available("go", ["version"])) fail("没有找到 Go，请安装 Go 1.26 并加入 PATH。");
@@ -168,6 +183,6 @@ async function main() {
   console.log(`[dev] ${profile === "test" ? "测试档" : "开发档"}：${noWeb ? "" : `界面 http://localhost:${webPort} · `}接口 http://${apiAddr}/api/v1`);
 }
 
-process.on("SIGINT", shutdown);
-process.on("SIGTERM", shutdown);
+process.on("SIGINT", () => shutdown("SIGINT"));
+process.on("SIGTERM", () => shutdown("SIGTERM"));
 main().catch((error) => fail(error instanceof Error ? error.message : String(error)));

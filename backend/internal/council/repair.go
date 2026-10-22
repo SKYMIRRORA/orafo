@@ -32,7 +32,10 @@ func repairCount(r data.CouncilReport) int {
 	return n
 }
 func repairLimit(r data.CouncilReport) int {
-	n := r.Config.MaxModelCalls - 14
+	n := r.Config.MaxModelCalls - data.CouncilBaseModelCalls(r.Config)
+	if r.Config.ExecutionEnabled {
+		n -= 6
+	}
 	if r.RepairAuthorization != nil {
 		n = r.RepairAuthorization.MaxRepairs
 	}

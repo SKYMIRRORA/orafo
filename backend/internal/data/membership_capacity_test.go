@@ -4,10 +4,25 @@ import (
 	"context"
 	"reflect"
 	"strconv"
+	"strings"
 	"testing"
 
 	"orafo/internal/domain"
 )
+
+func TestMembershipInspectionCapacityIncludesQueuedAndUnprovenBrowsers(t *testing.T) {
+	s,p,project:=fixture(t);ctx:=context.Background()
+	if e:=s.GrantTier(ctx,p.WorkspaceID,"chenghuai");e!=nil{t.Fatal(e)}
+	tx,e:=s.Pool.Begin(ctx);if e!=nil{t.Fatal(e)};cap,e:=capacityTx(ctx,tx,p.WorkspaceID);_ =tx.Rollback(ctx);if e!=nil||cap.InspectConcurrent<1{t.Fatal(cap,e)}
+	for i:=0;i<cap.InspectConcurrent;i++{
+		id:=domain.ID()
+		if _,e=s.Pool.Exec(ctx,`INSERT INTO runtime_runs(id,workspace_id,project_id,actor_id,session_id,state,data) VALUES($1,$2,$3,$4,$1,'queued','{}')`,id,p.WorkspaceID,project.ID,p.UserID);e!=nil{t.Fatal(e)}
+		if _,e=s.Pool.Exec(ctx,`INSERT INTO sandbox_web_reads(run_id,operation_id,request_hash,request,profile_digest) VALUES($1,$1,$2,'{}',$2)`,id,strings.Repeat("a",64));e!=nil{t.Fatal(e)}
+	}
+	for _,tc:=range []struct{name,state string;dispatch int;proof,denied bool}{{"queued","queued",0,false,true},{"failed-unproven","failed",1,false,true},{"cancelled-unproven","cancelled",1,false,true},{"stopped-proven","cancelled",1,true,false},{"failed-unsent","failed",0,false,false}}{
+		t.Run(tc.name,func(t *testing.T){if _,e:=s.Pool.Exec(ctx,`UPDATE sandbox_web_reads SET state=$1,dispatch_count=$2,termination_proven=$3 WHERE run_id IN(SELECT id FROM runtime_runs WHERE workspace_id::text=$4)`,tc.state,tc.dispatch,tc.proof,p.WorkspaceID);e!=nil{t.Fatal(e)};tx,e:=s.Pool.Begin(ctx);if e!=nil{t.Fatal(e)};defer tx.Rollback(ctx);e=AdmitInspection(ctx,tx,p.WorkspaceID);if (errorCode(e)=="membership_capacity")!=tc.denied{t.Fatal("browser admission slot differed",e,tc)}})
+	}
+}
 
 func TestMembershipCapacityGatesSeatsTokensAndAdmission(t *testing.T) {
 	s, p, _ := fixture(t)

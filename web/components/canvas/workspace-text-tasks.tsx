@@ -2,15 +2,15 @@
 
 import { useRef, useState } from "react";
 import { ChevronDown, FileText, LoaderCircle, LocateFixed, RefreshCw, Square } from "lucide-react";
-import { isTextTaskActive, type TextTaskRecord } from "@/lib/orafo/text-task-history";
+import { isTextTaskActive, type TextTaskHistoryEntry } from "@/lib/orafo/text-task-history";
 import "./workspace-text-tasks.css";
 
 export type WorkspaceTextTasksProps = {
-  records: TextTaskRecord[];
+  records: TextTaskHistoryEntry[];
   cardTitle: (id: string) => string;
   onFocus: (id: string) => void;
-  onReview: (record: TextTaskRecord) => void | Promise<void>;
-  onCancel: (record: TextTaskRecord) => void | Promise<void>;
+  onReview: (record: TextTaskHistoryEntry) => void | Promise<void>;
+  onCancel: (record: TextTaskHistoryEntry) => void | Promise<void>;
   onRefresh: () => void | Promise<void>;
 };
 
@@ -50,7 +50,7 @@ export function WorkspaceTextTasks(props: WorkspaceTextTasksProps) {
             <footer><span>{MODES[task.mode]} · {new Date(task.createdAt).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })}</span><div>
               {task.state === "succeeded" && <button type="button" disabled={busy.includes(key)} onClick={() => perform(key, () => props.onReview(task))}>查看回复</button>}
               {unknown && <button type="button" disabled={busy.includes("refresh")} onClick={() => perform("refresh", props.onRefresh)}>核对状态</button>}
-              {isTextTaskActive(task) && <button type="button" disabled={busy.includes(key)} onClick={() => perform(key, () => props.onCancel(task))}><Square size={9} />取消</button>}
+              {isTextTaskActive(task) && !task.recoveredFromServer && <button type="button" disabled={busy.includes(key)} onClick={() => perform(key, () => props.onCancel(task))}><Square size={9} />取消</button>}
             </div></footer>
           </article>;
         })}

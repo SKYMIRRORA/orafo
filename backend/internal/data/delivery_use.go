@@ -460,8 +460,10 @@ func requireDeliveryUse(check domain.DeliveryUseCheck) error {
 }
 func deliveryUsePreviewMatches(raw any, check domain.DeliveryUseCheck, allUnknown bool) error {
 	digest, ok := raw.(string)
-	if raw!=nil&&!ok{return domain.E("invalid_argument","使用检查摘要必须是字符串")}
-	if (raw==nil || digest == "") && allUnknown {
+	if raw != nil && !ok {
+		return domain.E("invalid_argument", "使用检查摘要必须是字符串")
+	}
+	if (raw == nil || digest == "") && allUnknown {
 		return nil
 	}
 	if digest != check.CheckDigest {

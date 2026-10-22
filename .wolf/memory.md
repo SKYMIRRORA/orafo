@@ -1142,3 +1142,42 @@ description: chronological action log per session, consolidated weekly
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
 | 18:05 | R-1021-11 家里数据机制：提交前检查和仓库外放置 | scripts/home-data.mjs、CONTRIBUTING、台账与六账 | 有边界；家里目录未配置，未移动现有数据 | ~8k |
+
+## Session: 2026-10-21 19:33
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-21 20:24
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+| 13:22 | R-1021-17套餐参考图五卡/逐卡确认与真实权益完成；恢复既有R11文档引用补丁 | billing-center.tsx/css,e2e/billing.spec.ts,需求记录与交接 | 类型/构建/价格2/隔离UI/文档投影通过；实际主台月年只读已核，待视觉评阅；既存合并阻止提交推送 | ~14000 |
+| 14:30 | R-1020-35主服务更新已获授权；只读准备发现既有merge阻快进及新主库无原记录/Temporal认证失败；新增收费先报价，旧额度耗尽 | docs/handoffs/R-1020-35-personal-agent-main.md | 等待合并接管与数据来源答复，未部署未主台验收未收费 | 未统计 |
+| 14:36 | R35用户确认当前新库验收、旧任务恢复未验，原负责人处理合并后再部署；六账/交接同步 | docs/handoffs/R-1020-35-personal-agent-main.md | 未部署未主台验收未收费未提交；投影被R17缺README阻挡，home检查仅空暂存通过 | 未统计 |
+| 14:38 | R35后续Temporal同网络SCRAM/default namespace只读检查成功，恢复原因未确证、非本任务修复 | .local/personal-agent-main-20261021/user-authorized-new-database-followup.json; docs/handoffs/R-1020-35-personal-agent-main.md | 仍等原负责人处理合并，未部署未收费，旧任务恢复未验 | 未统计 |
+
+| 15:01 | R-1018-12沙箱智能体深化六分册，Manus当前v2及源码/历史证据重核；细化执行/权限/恢复/上下文/协作与24未来用例 | research目录、原六账/7操作、任务交接 | 静态专项通过；features因既有R17登记缺口失败保留；既存merge阻ff，未提交推送；无业务/收费/服务操作 | 未计 |
+
+| 2026-10-21 | R-1021-18三页研究：官网公开页与更新记录、当前源码口径核查；224行方案与追踪同步，登录内部待补证；合并不动、无业务代码 | docs/design/2026-10-21-assets-account-storage-study.md | 专项通过，features被R17登记阻挡 | ~6000 |
+| 15:40 | R35继续：当前外部启动主台实际核临时记忆新增/更正/停启/整页刷新，最终两行inactive；实页两提示缺陷准备本地修复草案 | docs/handoffs/R-1020-35-personal-agent-main.md; .local/personal-agent-main-20261021/main-ui-memory-summary.json | 0Run/供应商/费用，仍等原负责人合并后部署；整链与旧恢复未验，未commit/push | 未统计 |
+
+| 2026-10-21 15:47 America/Los_Angeles | R-1021-18首轮真实资产页设计开发与页面核对 | asset-library, asset-catalog, page, 六账/交接 | 43专项/Vite通过，三原件与320/390实核；现有检查/合并阻挡，未提交推送 | ~24k |
+| 16:03 | R35真实主台记忆零费预检已留5图/DOM/最终SQL；两提示问题本地草案3安全映射+类型/副本通过，产品未改 | docs/handoffs/R-1020-35-personal-agent-main.md | 仍等原负责人合并后部署；0Run/收费，两测试记忆inactive，完整主台验收未完，未commit/push | 未统计 |
+
+| 16:11 | R-1021-19帮助反馈联系三页完成，四类12文、站内原请求受理/本人记录/合作分流 | support组件/内容/API/096迁移与六账/6操作/交接 | 前端7/Go6/最终2491构建、独立桌面320三页与实提刷新通过；主服务未部署、视觉待评阅、当前并行类型/CLI/登记阻挡、原合并保留未提交 | 未计 |
+
+| 17:51 | R-1018-12 Python实际接线：真runsc14/后端203/web96/真链7组及原Run下载核SHA；短屏/辅助预检收口；原合并保留 | sandbox/harness/PythonUI/test scripts/handoff | 有边界，无付费/共享部署/提交推送 | ~9000 |
+
+| 2026-10-21 | R-1021-18三页首批实现，真实账户/空间/归档分页与上传取消回读，26前端3后端类型构建及桌面手机核；UI续传受Chrome文件权限挡，合并保留无提交 | docs/handoffs/R-1021-18-account-storage.md | 有边界，待视觉评阅 | ~12000 |
+
+| 17:58 | R-1018-12首批最终收口：短屏35→202px/草稿不丢，9源零漂移，helper三缺件0stop，2503构建/类型通过；全局CLI9缺项与featuresR17阻挡另记 | docs/handoffs/R-1018-12-python-development.md | 有边界，主站未部署，原合并未结束，未提交推送 | ~900 |
+
+| 18:13 | R15原远端找到，真实只读M3补验67/累计188，4消息保存；跨来源恢复及三类竞态修复280/类型/Vite2504和独立复审通过，最小patch冻结 | docs/handoffs/R-1020-15-canvas-main-acceptance.md | 有边界，SSH命令前断开；未部署/末核未完，原合并保留，未新增生成/采用/提交推送 | ~22000 |
+
+| 18:15 | R15用户确认原机192.168.1.232已关机、稍后开机，记录开机后续最小部署与只读末核 | docs/handoffs/R-1020-15-canvas-main-acceptance.md | 未重连/收费/部署/提交，原合并保留 | ~700 |
+
+| 19:07 | R-1021-19用户明确三页主工作台更新授权，沿原编号准备部署 | 同任务设计/交接、六账/6细项与STATUS | 准备中未报部署/UI通过，不套他任务等合并条件，原MERGE_HEAD保留、模型费用发布外发不扩 | 未计 |
+
+| 2026-10-21 20:12 America/Los_Angeles | R-1021-18简洁版实页收口与共享预览冲突修复 | asset-library/src+css, storage-space, preview tests, 六账交接 | 1280/390/320/短屏通过，tsc/45专项/Vite0；R17投影与原合并保持边界 | ~18k |

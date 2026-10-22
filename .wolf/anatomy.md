@@ -894,3 +894,12 @@
 
 - `docs/design/feature-progress/index.html` — 文档生成的本机可交互总览，不手改
 - `docs/design/feature-progress/snapshot.json` — 模块/需求/变更及来源摘要的生成快照，不手改
+
+- `web/components/asset-library.tsx` — global authorized asset browser, real original preview, upload recovery
+- `web/components/asset-library.css` — responsive asset grid, project navigation and preview layout
+- `web/lib/orafo/asset-catalog.ts` — bounded project snapshot aggregation and catalog filters
+- `web/lib/orafo/asset-catalog.test.ts` — catalog concurrency, scope, source and filter checks
+- `docs/design/2026-10-21-assets-page.md` — R1021-18 first asset page design and verified boundary
+- `docs/handoffs/R-1021-18-assets-page.md` — R1021-18 first asset page delivery and visible conversation scope
+
+- `web/lib/orafo/asset-original-preview.test.ts` — two SSR checks preserve unknown adoption and binary original download-only preview (~600 tok)

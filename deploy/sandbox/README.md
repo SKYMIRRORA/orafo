@@ -1,5 +1,9 @@
 # Fixed media inspection sandbox
 
+The separate, opt-in offline Python profile is documented in [PYTHON.md](PYTHON.md).
+It uses its own root, journal, profile digest and service identity; this page's
+legacy media request and profile are unchanged.
+
 This is the first product data plane, not a general shell endpoint. The daemon
 accepts only frozen image/audio/video bytes and runs the fixed media inspector
 under real Linux gVisor `runsc` with `systrap`, `network=none`, a non-root guest,

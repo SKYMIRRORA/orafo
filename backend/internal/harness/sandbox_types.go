@@ -24,11 +24,12 @@ type SandboxSource struct {
 	UseRevision int64  `json:"useRevision"`
 }
 type SandboxBinding struct {
-	SchemaVersion int             `json:"schemaVersion"`
-	Purpose       string          `json:"purpose"`
-	AssetIDs      []string        `json:"assetIds"`
-	OperationID   string          `json:"operationId"`
-	Sources       []SandboxSource `json:"sources"`
+	SchemaVersion int                   `json:"schemaVersion"`
+	Purpose       string                `json:"purpose"`
+	AssetIDs      []string              `json:"assetIds"`
+	OperationID   string                `json:"operationId"`
+	Sources       []SandboxSource       `json:"sources"`
+	Python        *SandboxPythonBinding `json:"python,omitempty"`
 }
 type SandboxResource struct {
 	Slot      string `json:"slot"`

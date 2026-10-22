@@ -177,6 +177,13 @@ func (r *Repository) sandboxFenceTx(ctx context.Context, tx pgx.Tx, run Run) (Ru
 	if run.SandboxInspection == nil {
 		return run, sandboxError("SANDBOX_RUN_REQUIRED", "不是素材检查任务")
 	}
+	if run.SandboxInspection.Purpose == SandboxPythonPurpose {
+		if !validSandboxPythonBinding(run.SandboxInspection) {
+			return run, sandboxError("SANDBOX_RUN_REQUIRED", "原Python执行绑定无效")
+		}
+	} else if run.SandboxInspection.Purpose != "technical-inspect" || run.SandboxInspection.Python != nil {
+		return run, sandboxError("SANDBOX_RUN_REQUIRED", "原固定检查合同无效")
+	}
 	now, e := r.sandboxSourcesTx(ctx, tx, run.Scope, run.SandboxInspection.AssetIDs)
 	if e != nil {
 		return run, e
@@ -190,6 +197,9 @@ func (r *Repository) sandboxFenceTx(ctx context.Context, tx pgx.Tx, run Run) (Ru
 	}
 	if current.PlanRevision != run.PlanRevision || !reflect.DeepEqual(current.SandboxInspection, run.SandboxInspection) {
 		return run, sandboxError("PLAN_SUPERSEDED", "检查材料不允许替换")
+	}
+	if e = r.workspaceReadFenceTx(ctx, tx, current); e != nil {
+		return run, e
 	}
 	return current, nil
 }
@@ -235,6 +245,10 @@ func (r *Repository) SandboxInspection(ctx context.Context, run Run) (SandboxIns
 			rows.Close()
 			return v, e
 		}
+		if !sandboxResourceAllowed(run, f.Slot) || f.MediaType != sandboxResourceMediaType(run, f.Slot) || f.Size < 1 || !domain.ValidSHA256(f.SHA256) {
+			rows.Close()
+			return v, sandboxError("SANDBOX_OUTPUT_INVALID", "原结果资源与固定合同不一致")
+		}
 		f.URL = fmt.Sprintf("/api/v1/runtime/runs/%s/sandbox/resources/%s", run.ID, f.Slot)
 		if v.State == "succeeded" {
 			v.Resources = append(v.Resources, f)
@@ -248,7 +262,7 @@ func (r *Repository) SandboxInspection(ctx context.Context, run Run) (SandboxIns
 	return v, tx.Commit(ctx)
 }
 func (r *Repository) sandboxArtifact(ctx context.Context, run Run, slot string) ([]byte, string, error) {
-	if slot != "report" && slot != "contact-sheet" {
+	if !sandboxResourceAllowed(run, slot) {
 		return nil, "", pgx.ErrNoRows
 	}
 	tx, e := r.Pool.Begin(ctx)
@@ -261,9 +275,14 @@ func (r *Repository) sandboxArtifact(ctx context.Context, run Run, slot string) 
 	}
 	var b []byte
 	var mime string
-	e = tx.QueryRow(ctx, `SELECT a.data,a.media_type FROM sandbox_artifacts a JOIN sandbox_inspections i ON i.run_id=a.run_id WHERE a.run_id=$1 AND a.output_slot=$2 AND i.state='succeeded'`, run.ID, slot).Scan(&b, &mime)
+	var size int64
+	var digest string
+	e = tx.QueryRow(ctx, `SELECT a.data,a.media_type,a.size,a.sha256 FROM sandbox_artifacts a JOIN sandbox_inspections i ON i.run_id=a.run_id WHERE a.run_id=$1 AND a.output_slot=$2 AND i.state='succeeded'`, run.ID, slot).Scan(&b, &mime, &size, &digest)
 	if e != nil {
 		return nil, "", e
+	}
+	if size != int64(len(b)) || sandbox.Sum(b) != digest || mime != sandboxResourceMediaType(run, slot) {
+		return nil, "", sandboxError("SANDBOX_OUTPUT_INVALID", "原资源字节与已验证摘要不一致")
 	}
 	return b, mime, tx.Commit(ctx)
 }

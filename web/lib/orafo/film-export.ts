@@ -2,6 +2,7 @@ import { speechCaptionId } from "./caption";
 import { api, OrafoApiError, type Http } from "./http";
 import type { components } from "./generated/api";
 import { assertFilm600Plan, type Film600Coverage } from "./film-600-coverage";
+import { recordDownloadHandoff } from './transfers';
 
 export type FilmExportShot = { id: string; duration: number; kind?: string; notes?: string };
 export type FilmExportAdopted = { shotId: string; mimeType: string };
@@ -224,6 +225,7 @@ export async function downloadFilmExport(prepared: PreparedFilmExport, filename 
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url; link.download = filename; link.click();
+  recordDownloadHandoff({ workspaceId: prepared.workspaceId, userId: prepared.actorId }, { projectId: prepared.projectId, name: filename, size: blob.size, source: 'film' });
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   return true;
 }
@@ -242,6 +244,7 @@ export async function downloadFixedFilmSubtitles(prepared: PreparedFilmExport, f
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url; link.download = filename; link.click();
+  recordDownloadHandoff({ workspaceId: prepared.workspaceId, userId: prepared.actorId }, { projectId: prepared.projectId, name: filename, size: blob.size, source: 'subtitle' });
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   return true;
 }

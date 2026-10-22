@@ -366,6 +366,9 @@ func (r *Repository) Production(ctx context.Context, id string) (ProductionPlan,
 	return p, e
 }
 func (r *Repository) CheckProductionAdmission(ctx context.Context, run Run) error {
+	if isCollaborationRun(run) {
+		return r.checkCollaborationRun(ctx, run)
+	}
 	if isDramaAgentRun(run) {
 		return r.checkDramaRun(ctx, run)
 	}

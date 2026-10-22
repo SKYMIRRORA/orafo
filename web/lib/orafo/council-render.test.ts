@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { ReportReading } from '../../components/council';
+import Council, { ReportReading } from '../../components/council';
 import type { CouncilReport } from './council';
 
 const report: CouncilReport = {
@@ -13,6 +13,18 @@ const report: CouncilReport = {
 const render = (value: CouncilReport) => renderToStaticMarkup(createElement(ReportReading, { report: value, roster: [], busy: false, repairPending: false, onEdit: vi.fn(), onRepair: vi.fn() }));
 
 describe('council report reading', () => {
+  it('keeps exactly one header assistant entry during initial loading and the owner boundary', () => {
+    const onAssistant = vi.fn();
+    for (const owner of [true, false]) {
+      const html = renderToStaticMarkup(createElement(Council, { owner, namespace: 'render-check', assistantTrigger: createElement('button', { onClick: onAssistant, 'aria-label': '打开小拍' }, '小拍') }));
+      expect(html.match(/aria-label="打开小拍"/g)).toHaveLength(1);
+      expect(html).toContain('class="xiaopai-inline-launcher"');
+      expect(html).not.toContain('登记信号</button>');
+      expect(html).toContain(owner ? '正在核对智囊团记录' : '智囊团由工作室所有者管理');
+    }
+    expect(onAssistant).not.toHaveBeenCalled();
+  });
+
   it('places the frozen sampling boundary before the unchanged summary and keeps report generation separate from task completion', () => {
     const html = render(report);
     const note = '报告只依据开始时冻结的采样资料；未采集证据，不代表功能未实现。采集过程未执行构建或测试，不代表项目从未执行。';
@@ -37,5 +49,39 @@ describe('council report reading', () => {
     expect(html).not.toContain('未通过格式或引用校验');
     expect(html).not.toContain('private internal text');
     expect(html).not.toContain('用户已审核');
+  });
+
+  it('renders report and finding Markdown without turning model text into navigation or executable HTML', () => {
+    const html = render({
+      ...report,
+      summary: '## 核对结论\n\n**仍需实测** [查看](#messages)\n\n<img src=x onerror=alert(1)>',
+      findings: [{ id: 'finding', severity: 'warning', title: '核对来源', detail: '| 材料 | 状态 |\n| --- | --- |\n| 原任务 | 未采用 |', evidenceIds: [] }],
+    });
+    expect(html).toContain('核对结论</h2>');
+    expect(html).toContain('<strong>仍需实测</strong>');
+    expect(html).toContain('<table>');
+    expect(html).toContain('未采用</td>');
+    expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;');
+    expect(html).not.toMatch(/<a\b|<img\b|<script\b/);
+  });
+
+  it('keeps original discussion and task IDs in closed disclosure rows after review actions without invoking callbacks', () => {
+    const onEdit = vi.fn();
+    const onRepair = vi.fn();
+    const html = renderToStaticMarkup(createElement(ReportReading, { report, roster: [], busy: false, repairPending: false, onEdit, onRepair }));
+    expect(html).toContain('<details class="council-discussion-turn">');
+    expect(html).not.toMatch(/<details[^>]*class="council-discussion-turn"[^>]*\bopen=/);
+    expect(html).toContain('原始讨论，保持不变。');
+    expect(html).toContain(`任务编号 ${report.id}`);
+    expect(html.indexOf('下一步行动')).toBeLessThan(html.indexOf('原始讨论记录'));
+    expect(onEdit).not.toHaveBeenCalled();
+    expect(onRepair).not.toHaveBeenCalled();
+  });
+
+  it('keeps succeeded report actions read only while an original repair request is being reconciled', () => {
+    const html = renderToStaticMarkup(createElement(ReportReading, { report, roster: [], busy: false, repairPending: true, onEdit: vi.fn(), onRepair: vi.fn() }));
+    expect(html).toContain('报告尚未定稿，旧行动仅供阅读，不能登记处理决定。');
+    expect(html).toMatch(/disabled=""[^>]*>记录处理决定/);
+    expect(html).toContain('原始讨论，保持不变。');
   });
 });

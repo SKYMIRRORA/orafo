@@ -44,8 +44,16 @@ type wireInput struct {
 	Path      string `json:"path"`
 }
 type wireManifest struct {
-	SchemaVersion int         `json:"schemaVersion"`
-	Files         []wireInput `json:"files"`
+	SchemaVersion int                `json:"schemaVersion"`
+	Files         []wireInput        `json:"files"`
+	ContextFiles  []wireContextInput `json:"contextFiles,omitempty"`
+}
+type wireContextInput struct {
+	Slot      string `json:"slot"`
+	MediaType string `json:"mediaType"`
+	SHA256    string `json:"sha256"`
+	Bytes     int    `json:"bytes"`
+	Path      string `json:"path"`
 }
 
 // RunGuestInspect is exclusively the fixed guest entrypoint. The daemon never

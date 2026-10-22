@@ -1,0 +1,5174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orafo.invalid/design/r11/commerce-operations.schema.json",
+  "title": "R-1021-13 commerce extension command design contract (stable r11 schema identifier)",
+  "description": "Design only; not a deployed API. Closed request schemas. New objects are omitted from expectedRevisions; zero is forbidden. Bounds are proposed first-profile limits; actual capability/profile guards may be narrower. No remote $ref.",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "workspaceId": {
+          "$ref": "#/$defs/id"
+        },
+        "projectId": {
+          "$ref": "#/$defs/id"
+        },
+        "branchId": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "workspaceId",
+        "projectId",
+        "branchId"
+      ]
+    },
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "kind": {
+          "enum": [
+            "entity",
+            "product-facts",
+            "character",
+            "location",
+            "prop",
+            "source",
+            "take",
+            "subject-view",
+            "reference-binding",
+            "layout",
+            "offer",
+            "claim",
+            "brand-kit",
+            "brand-pin",
+            "font",
+            "renderer",
+            "image-mask",
+            "capability",
+            "prepared",
+            "resize-proposal",
+            "variant-plan",
+            "variant-preview",
+            "variant-item",
+            "variant-group",
+            "finding",
+            "formatter",
+            "layout-template",
+            "variant-override",
+            "template-merge-proposal",
+            "confirmation"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "kind"
+      ]
+    },
+    "media": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "assetId": {
+          "$ref": "#/$defs/id"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      },
+      "required": [
+        "assetId",
+        "sha256"
+      ]
+    },
+    "decimal": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+    },
+    "utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
+    },
+    "rect": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ]
+    },
+    "matrix": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 9,
+      "maxItems": 9
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
+    "roles": {
+      "enum": [
+        "identity",
+        "product",
+        "style",
+        "scene",
+        "motion",
+        "brand",
+        "detail"
+      ]
+    },
+    "preserve": {
+      "enum": [
+        "identity",
+        "geometry",
+        "color",
+        "text",
+        "style",
+        "none"
+      ]
+    },
+    "quantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decimal": {
+          "$ref": "#/$defs/decimal"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[^\\u0000]*$"
+        }
+      },
+      "required": [
+        "decimal",
+        "unit"
+      ]
+    },
+    "locator": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "row": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "column": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[^\\u0000]*$"
+            }
+          },
+          "required": [
+            "row",
+            "column"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "region": {
+              "$ref": "#/$defs/rect"
+            }
+          },
+          "required": [
+            "region"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "page": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "page"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "blockId": {
+              "$ref": "#/$defs/id"
+            },
+            "startOffset": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "endOffset": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "blockId",
+            "startOffset",
+            "endOffset"
+          ]
+        }
+      ]
+    },
+    "sourceAnchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ref": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "kind": {
+              "enum": [
+                "source",
+                "subject-view",
+                "product-facts"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "revision",
+            "kind"
+          ]
+        },
+        "locator": {
+          "$ref": "#/$defs/locator"
+        },
+        "sourceNature": {
+          "enum": [
+            "user-provided",
+            "official",
+            "manufacturer",
+            "captured",
+            "ocr",
+            "derived",
+            "generated"
+          ]
+        }
+      },
+      "required": [
+        "ref",
+        "locator",
+        "sourceNature"
+      ]
+    },
+    "factDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+        },
+        "valueType": {
+          "enum": [
+            "text",
+            "decimal",
+            "quantity",
+            "enum",
+            "bool",
+            "set"
+          ]
+        },
+        "value": {},
+        "knowledge": {
+          "enum": [
+            "known",
+            "unknown",
+            "conflicting"
+          ]
+        },
+        "sourceRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sourceAnchor"
+          },
+          "minItems": 0,
+          "maxItems": 128
+        }
+      },
+      "required": [
+        "key",
+        "valueType",
+        "value",
+        "knowledge",
+        "sourceRefs"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "knowledge": {
+                "const": "known"
+              }
+            },
+            "required": [
+              "knowledge"
+            ]
+          },
+          "then": {
+            "properties": {
+              "sourceRefs": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/sourceAnchor"
+                },
+                "minItems": 1,
+                "maxItems": 128
+              }
+            },
+            "allOf": [
+              {
+                "oneOf": [
+                  {
+                    "properties": {
+                      "valueType": {
+                        "const": "text"
+                      },
+                      "value": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2000,
+                        "pattern": "^[^\\u0000]*$"
+                      }
+                    },
+                    "required": [
+                      "valueType",
+                      "value"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "valueType": {
+                        "const": "decimal"
+                      },
+                      "value": {
+                        "$ref": "#/$defs/decimal"
+                      }
+                    },
+                    "required": [
+                      "valueType",
+                      "value"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "valueType": {
+                        "const": "quantity"
+                      },
+                      "value": {
+                        "$ref": "#/$defs/quantity"
+                      }
+                    },
+                    "required": [
+                      "valueType",
+                      "value"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "valueType": {
+                        "const": "enum"
+                      },
+                      "value": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "pattern": "^[^\\u0000]*$"
+                      }
+                    },
+                    "required": [
+                      "valueType",
+                      "value"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "valueType": {
+                        "const": "bool"
+                      },
+                      "value": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "valueType",
+                      "value"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "valueType": {
+                        "const": "set"
+                      },
+                      "value": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128,
+                          "pattern": "^[^\\u0000]*$"
+                        },
+                        "minItems": 1,
+                        "maxItems": 128,
+                        "uniqueItems": true
+                      }
+                    },
+                    "required": [
+                      "valueType",
+                      "value"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "else": {
+            "properties": {
+              "value": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge": {
+                "const": "conflicting"
+              }
+            },
+            "required": [
+              "knowledge"
+            ]
+          },
+          "then": {
+            "properties": {
+              "sourceRefs": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/sourceAnchor"
+                },
+                "minItems": 2,
+                "maxItems": 128
+              }
+            }
+          }
+        }
+      ]
+    },
+    "variableBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sourceRef": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "kind": {
+              "enum": [
+                "product-facts",
+                "offer",
+                "brand-kit",
+                "claim"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "revision",
+            "kind"
+          ]
+        },
+        "field": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9]*(\\.[A-Za-z0-9]+)*$",
+          "maxLength": 128
+        },
+        "formatterRef": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "kind": {
+              "enum": [
+                "formatter"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "revision",
+            "kind"
+          ]
+        }
+      },
+      "required": [
+        "sourceRef",
+        "field",
+        "formatterRef"
+      ]
+    },
+    "imageLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "const": "image"
+        },
+        "role": {
+          "enum": [
+            "background",
+            "product",
+            "logo",
+            "copy",
+            "price",
+            "disclaimer",
+            "decoration"
+          ]
+        },
+        "rect": {
+          "$ref": "#/$defs/rect"
+        },
+        "transform": {
+          "$ref": "#/$defs/matrix"
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "lock": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "geometry": {
+              "type": "boolean"
+            },
+            "content": {
+              "type": "boolean"
+            },
+            "source": {
+              "type": "boolean"
+            },
+            "style": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "geometry",
+            "content",
+            "source",
+            "style"
+          ]
+        },
+        "media": {
+          "$ref": "#/$defs/media"
+        },
+        "fit": {
+          "enum": [
+            "contain",
+            "cover",
+            "one-to-one"
+          ]
+        },
+        "crop": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rect"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maskRef": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "image-mask"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "role",
+        "rect",
+        "opacity",
+        "visible",
+        "lock",
+        "media",
+        "fit",
+        "crop"
+      ]
+    },
+    "textLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "const": "text"
+        },
+        "role": {
+          "enum": [
+            "background",
+            "product",
+            "logo",
+            "copy",
+            "price",
+            "disclaimer",
+            "decoration"
+          ]
+        },
+        "rect": {
+          "$ref": "#/$defs/rect"
+        },
+        "transform": {
+          "$ref": "#/$defs/matrix"
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "lock": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "geometry": {
+              "type": "boolean"
+            },
+            "content": {
+              "type": "boolean"
+            },
+            "source": {
+              "type": "boolean"
+            },
+            "style": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "geometry",
+            "content",
+            "source",
+            "style"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[^\\u0000]*$"
+        },
+        "fontRef": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "kind": {
+              "enum": [
+                "font"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "revision",
+            "kind"
+          ]
+        },
+        "fontSize": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 300
+        },
+        "lineHeight": {
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 3
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "fontWeight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "letterSpacing": {
+          "type": "number"
+        },
+        "align": {
+          "enum": [
+            "left",
+            "center",
+            "right"
+          ]
+        },
+        "direction": {
+          "enum": [
+            "ltr",
+            "rtl",
+            "auto"
+          ]
+        },
+        "overflow": {
+          "enum": [
+            "error",
+            "wrap",
+            "shrink_to_min"
+          ]
+        },
+        "binding": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/variableBinding"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "role",
+        "rect",
+        "opacity",
+        "visible",
+        "lock",
+        "value",
+        "fontRef",
+        "fontSize",
+        "lineHeight",
+        "color",
+        "align",
+        "direction",
+        "overflow"
+      ]
+    },
+    "rectLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "const": "rect"
+        },
+        "role": {
+          "enum": [
+            "background",
+            "product",
+            "logo",
+            "copy",
+            "price",
+            "disclaimer",
+            "decoration"
+          ]
+        },
+        "rect": {
+          "$ref": "#/$defs/rect"
+        },
+        "transform": {
+          "$ref": "#/$defs/matrix"
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "lock": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "geometry": {
+              "type": "boolean"
+            },
+            "content": {
+              "type": "boolean"
+            },
+            "source": {
+              "type": "boolean"
+            },
+            "style": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "geometry",
+            "content",
+            "source",
+            "style"
+          ]
+        },
+        "fill": {
+          "$ref": "#/$defs/color"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "role",
+        "rect",
+        "opacity",
+        "visible",
+        "lock",
+        "fill"
+      ]
+    },
+    "layer": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/imageLayer"
+        },
+        {
+          "$ref": "#/$defs/textLayer"
+        },
+        {
+          "$ref": "#/$defs/rectLayer"
+        }
+      ]
+    },
+    "constraint": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "subjects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "minItems": 1,
+              "maxItems": 64,
+              "uniqueItems": true
+            },
+            "severity": {
+              "enum": [
+                "hard",
+                "soft"
+              ]
+            },
+            "type": {
+              "const": "anchor"
+            },
+            "value": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "edge": {
+                  "enum": [
+                    "left",
+                    "right",
+                    "top",
+                    "bottom",
+                    "centerX",
+                    "centerY"
+                  ]
+                },
+                "offset": {
+                  "type": "number"
+                },
+                "unit": {
+                  "enum": [
+                    "px",
+                    "ratio"
+                  ]
+                },
+                "relativeTo": {
+                  "oneOf": [
+                    {
+                      "enum": [
+                        "canvas",
+                        "safeArea"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/id"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "edge",
+                "offset",
+                "unit",
+                "relativeTo"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "subjects",
+            "severity",
+            "type",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "subjects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "minItems": 1,
+              "maxItems": 64,
+              "uniqueItems": true
+            },
+            "severity": {
+              "enum": [
+                "hard",
+                "soft"
+              ]
+            },
+            "type": {
+              "const": "minVisible"
+            },
+            "value": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "fraction": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "regionRef": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "$ref": "#/$defs/id"
+                        },
+                        "revision": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "kind": {
+                          "enum": [
+                            "subject-view",
+                            "image-mask"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "revision",
+                        "kind"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "excludeOccluded": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "fraction",
+                "regionRef",
+                "excludeOccluded"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "subjects",
+            "severity",
+            "type",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "subjects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "minItems": 1,
+              "maxItems": 64,
+              "uniqueItems": true
+            },
+            "severity": {
+              "enum": [
+                "hard",
+                "soft"
+              ]
+            },
+            "type": {
+              "const": "clearSpace"
+            },
+            "value": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "top": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "right": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "bottom": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "left": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "unit": {
+                  "enum": [
+                    "px",
+                    "ratio"
+                  ]
+                },
+                "aroundLayerId": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "required": [
+                "top",
+                "right",
+                "bottom",
+                "left",
+                "unit",
+                "aroundLayerId"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "subjects",
+            "severity",
+            "type",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "subjects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "minItems": 1,
+              "maxItems": 64,
+              "uniqueItems": true
+            },
+            "severity": {
+              "enum": [
+                "hard",
+                "soft"
+              ]
+            },
+            "type": {
+              "const": "maxLines"
+            },
+            "value": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "lines": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                }
+              },
+              "required": [
+                "lines"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "subjects",
+            "severity",
+            "type",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "subjects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "minItems": 1,
+              "maxItems": 64,
+              "uniqueItems": true
+            },
+            "severity": {
+              "enum": [
+                "hard",
+                "soft"
+              ]
+            },
+            "type": {
+              "const": "minFont"
+            },
+            "value": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "size": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "px"
+                }
+              },
+              "required": [
+                "size",
+                "unit"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "subjects",
+            "severity",
+            "type",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "subjects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "minItems": 1,
+              "maxItems": 64,
+              "uniqueItems": true
+            },
+            "severity": {
+              "enum": [
+                "hard",
+                "soft"
+              ]
+            },
+            "type": {
+              "const": "safeArea"
+            },
+            "value": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "rect": {
+                  "$ref": "#/$defs/rect"
+                },
+                "allowedRoles": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "background",
+                      "product",
+                      "logo",
+                      "copy",
+                      "price",
+                      "disclaimer",
+                      "decoration"
+                    ]
+                  },
+                  "minItems": 1,
+                  "maxItems": 7,
+                  "uniqueItems": true
+                },
+                "mode": {
+                  "enum": [
+                    "contain",
+                    "intersect"
+                  ]
+                }
+              },
+              "required": [
+                "rect",
+                "allowedRoles",
+                "mode"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "subjects",
+            "severity",
+            "type",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "subjects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "minItems": 1,
+              "maxItems": 64,
+              "uniqueItems": true
+            },
+            "severity": {
+              "enum": [
+                "hard",
+                "soft"
+              ]
+            },
+            "type": {
+              "const": "aspectLock"
+            },
+            "value": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "ratioNumerator": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "ratioDenominator": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "ratioNumerator",
+                "ratioDenominator"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "subjects",
+            "severity",
+            "type",
+            "value"
+          ]
+        }
+      ]
+    },
+    "canvas": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4320
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4320
+        },
+        "colorSpace": {
+          "const": "srgb"
+        },
+        "background": {
+          "$ref": "#/$defs/color"
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "colorSpace",
+        "background"
+      ]
+    },
+    "layerPatch": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "replace"
+            },
+            "layerId": {
+              "$ref": "#/$defs/id"
+            },
+            "field": {
+              "const": "rect.x"
+            },
+            "value": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "op",
+            "layerId",
+            "field",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "replace"
+            },
+            "layerId": {
+              "$ref": "#/$defs/id"
+            },
+            "field": {
+              "const": "rect.y"
+            },
+            "value": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "op",
+            "layerId",
+            "field",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "replace"
+            },
+            "layerId": {
+              "$ref": "#/$defs/id"
+            },
+            "field": {
+              "const": "rect.width"
+            },
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "op",
+            "layerId",
+            "field",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "replace"
+            },
+            "layerId": {
+              "$ref": "#/$defs/id"
+            },
+            "field": {
+              "const": "rect.height"
+            },
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "op",
+            "layerId",
+            "field",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "replace"
+            },
+            "layerId": {
+              "$ref": "#/$defs/id"
+            },
+            "field": {
+              "const": "opacity"
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "op",
+            "layerId",
+            "field",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "replace"
+            },
+            "layerId": {
+              "$ref": "#/$defs/id"
+            },
+            "field": {
+              "const": "visible"
+            },
+            "value": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "op",
+            "layerId",
+            "field",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "replace"
+            },
+            "layerId": {
+              "$ref": "#/$defs/id"
+            },
+            "field": {
+              "const": "value"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "^[^\\u0000]*$"
+            }
+          },
+          "required": [
+            "op",
+            "layerId",
+            "field",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "replace"
+            },
+            "layerId": {
+              "$ref": "#/$defs/id"
+            },
+            "field": {
+              "const": "fontSize"
+            },
+            "value": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 300
+            }
+          },
+          "required": [
+            "op",
+            "layerId",
+            "field",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "replace"
+            },
+            "layerId": {
+              "$ref": "#/$defs/id"
+            },
+            "field": {
+              "const": "lineHeight"
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0.8,
+              "maximum": 3
+            }
+          },
+          "required": [
+            "op",
+            "layerId",
+            "field",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "replace"
+            },
+            "layerId": {
+              "$ref": "#/$defs/id"
+            },
+            "field": {
+              "const": "color"
+            },
+            "value": {
+              "$ref": "#/$defs/color"
+            }
+          },
+          "required": [
+            "op",
+            "layerId",
+            "field",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "replace"
+            },
+            "layerId": {
+              "$ref": "#/$defs/id"
+            },
+            "field": {
+              "const": "fill"
+            },
+            "value": {
+              "$ref": "#/$defs/color"
+            }
+          },
+          "required": [
+            "op",
+            "layerId",
+            "field",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "replace"
+            },
+            "layerId": {
+              "$ref": "#/$defs/id"
+            },
+            "field": {
+              "const": "align"
+            },
+            "value": {
+              "enum": [
+                "left",
+                "center",
+                "right"
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "layerId",
+            "field",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "replace"
+            },
+            "layerId": {
+              "$ref": "#/$defs/id"
+            },
+            "field": {
+              "const": "overflow"
+            },
+            "value": {
+              "enum": [
+                "error",
+                "wrap",
+                "shrink_to_min"
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "layerId",
+            "field",
+            "value"
+          ]
+        }
+      ]
+    },
+    "deliveryLiteral": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4320
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4320
+        }
+      },
+      "required": [
+        "width",
+        "height"
+      ]
+    },
+    "axisValue": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/slug"
+            },
+            "ref": {
+              "$ref": "#/$defs/ref"
+            }
+          },
+          "required": [
+            "id",
+            "ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/slug"
+            },
+            "literal": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000,
+                  "pattern": "^[^\\u0000]*$"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "$ref": "#/$defs/deliveryLiteral"
+                }
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "literal"
+          ]
+        }
+      ]
+    },
+    "axis": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/slug"
+        },
+        "kind": {
+          "enum": [
+            "fact",
+            "creative",
+            "delivery"
+          ]
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/axisValue"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "key",
+        "kind",
+        "values"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "fact"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "$ref": "#/$defs/slug"
+                    },
+                    "ref": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "$ref": "#/$defs/id"
+                        },
+                        "revision": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "kind": {
+                          "enum": [
+                            "product-facts"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "revision",
+                        "kind"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "ref"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 100
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "const": "sku"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "fact"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "predicate": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "eq"
+            },
+            "axis": {
+              "$ref": "#/$defs/slug"
+            },
+            "value": {
+              "$ref": "#/$defs/slug"
+            }
+          },
+          "required": [
+            "op",
+            "axis",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "in"
+            },
+            "axis": {
+              "$ref": "#/$defs/slug"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/slug"
+              },
+              "minItems": 1,
+              "maxItems": 100,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "op",
+            "axis",
+            "values"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "enum": [
+                "and",
+                "or"
+              ]
+            },
+            "terms": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/predicate"
+              },
+              "minItems": 2,
+              "maxItems": 16
+            }
+          },
+          "required": [
+            "op",
+            "terms"
+          ]
+        }
+      ]
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxItems": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "maxCandidatesPerOperation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "maxExternalOperations": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "maxCost": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "amount": {
+              "$ref": "#/$defs/decimal"
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          },
+          "required": [
+            "amount",
+            "currency"
+          ]
+        },
+        "timeboxSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 604800
+        }
+      },
+      "required": [
+        "maxItems",
+        "maxCandidatesPerOperation",
+        "maxExternalOperations"
+      ]
+    },
+    "variable": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/slug"
+        },
+        "type": {
+          "enum": [
+            "quantity",
+            "money",
+            "exactText",
+            "imageRef"
+          ]
+        },
+        "binding": {
+          "$ref": "#/$defs/variableBinding"
+        }
+      },
+      "required": [
+        "key",
+        "type",
+        "binding"
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "commerce.subject.view.add"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "type": "object",
+          "maxProperties": 1024,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "subjectRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "entity",
+                    "product-facts",
+                    "character",
+                    "location",
+                    "prop"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "media": {
+              "$ref": "#/$defs/media"
+            },
+            "viewKind": {
+              "enum": [
+                "front",
+                "back",
+                "left",
+                "right",
+                "top",
+                "bottom",
+                "detail",
+                "full",
+                "unknown"
+              ]
+            },
+            "allowedRoles": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/roles"
+              },
+              "minItems": 1,
+              "maxItems": 7,
+              "uniqueItems": true
+            },
+            "region": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/rect"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "subjectRef",
+            "media",
+            "viewKind",
+            "allowedRoles",
+            "region"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "commerce.subject.reference.bind"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "type": "object",
+          "maxProperties": 1024,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "targetRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "layout",
+                    "entity",
+                    "character",
+                    "location",
+                    "prop"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "sourceRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "subject-view"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "role": {
+              "$ref": "#/$defs/roles"
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "preserve": {
+              "$ref": "#/$defs/preserve"
+            },
+            "priority": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "targetRef",
+            "sourceRef",
+            "role",
+            "required",
+            "preserve",
+            "priority"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "commerce.subject.reference.replace"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "type": "object",
+          "maxProperties": 1024,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "bindingId": {
+              "$ref": "#/$defs/id"
+            },
+            "newSourceRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "subject-view"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "pattern": "^[^\\u0000]*$"
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "bindingId",
+            "newSourceRef",
+            "reason"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "commerce.subject.reference.remove"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "type": "object",
+          "maxProperties": 1024,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "bindingId": {
+              "$ref": "#/$defs/id"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "pattern": "^[^\\u0000]*$"
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "bindingId",
+            "reason"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "commerce.catalog.previewImport"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "type": "object",
+          "maxProperties": 1024,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "source": {
+              "$ref": "#/$defs/media"
+            },
+            "encoding": {
+              "enum": [
+                "utf-8",
+                "utf-16le",
+                "utf-16be",
+                "gb18030"
+              ]
+            },
+            "delimiter": {
+              "enum": [
+                ",",
+                ";",
+                "\t"
+              ]
+            },
+            "mapping": {
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 128,
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^[^\\u0000]*$"
+              },
+              "additionalProperties": false,
+              "patternProperties": {
+                "^[^\\u0000]*$": {
+                  "type": "string",
+                  "pattern": "^(skuCode|displayName|familyCode|facts\\.[A-Za-z][A-Za-z0-9._-]{0,63}|packagingText\\.[A-Za-z][A-Za-z0-9._-]{0,63})$"
+                }
+              }
+            },
+            "skuNormalization": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "trim": {
+                  "type": "boolean"
+                },
+                "case": {
+                  "enum": [
+                    "sensitive",
+                    "insensitive"
+                  ]
+                }
+              },
+              "required": [
+                "trim",
+                "case"
+              ]
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "source",
+            "encoding",
+            "delimiter",
+            "mapping",
+            "skuNormalization"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "commerce.catalog.commitImport"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "type": "object",
+          "maxProperties": 1024,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "previewId": {
+              "$ref": "#/$defs/id"
+            },
+            "digest": {
+              "$ref": "#/$defs/sha256"
+            },
+            "rowDecisions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "row": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 9007199254740991
+                  },
+                  "action": {
+                    "enum": [
+                      "create",
+                      "update",
+                      "skip"
+                    ]
+                  },
+                  "existingSkuRef": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "revision": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "kind": {
+                        "enum": [
+                          "product-facts"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "revision",
+                      "kind"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000,
+                    "pattern": "^[^\\u0000]*$"
+                  }
+                },
+                "required": [
+                  "row",
+                  "action"
+                ],
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "action": {
+                          "const": "update"
+                        }
+                      },
+                      "required": [
+                        "action"
+                      ]
+                    },
+                    "then": {
+                      "required": [
+                        "existingSkuRef"
+                      ]
+                    }
+                  }
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "previewId",
+            "digest",
+            "rowDecisions"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "commerce.product.freezeFacts"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "type": "object",
+          "maxProperties": 1024,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "productId": {
+              "$ref": "#/$defs/id"
+            },
+            "sourceDraftRevision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "requiredFields": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/slug"
+              },
+              "minItems": 1,
+              "maxItems": 128,
+              "uniqueItems": true
+            },
+            "factDecisions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/factDecision"
+              },
+              "minItems": 0,
+              "maxItems": 128
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "productId",
+            "sourceDraftRevision",
+            "requiredFields",
+            "factDecisions"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "commerce.offer.revise"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "type": "object",
+          "maxProperties": 1024,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "offerId": {
+              "$ref": "#/$defs/id"
+            },
+            "amount": {
+              "$ref": "#/$defs/decimal"
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "offerPurpose": {
+              "enum": [
+                "base_price",
+                "promo",
+                "discount"
+              ]
+            },
+            "priceKind": {
+              "enum": [
+                "unit",
+                "starting",
+                "bundle",
+                "conditional"
+              ]
+            },
+            "applicableSkuRefs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "kind": {
+                    "enum": [
+                      "product-facts"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "revision",
+                  "kind"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000,
+                "pattern": "^[^\\u0000]*$"
+              },
+              "minItems": 0,
+              "maxItems": 64
+            },
+            "validityMode": {
+              "enum": [
+                "fixed_window",
+                "open_ended"
+              ]
+            },
+            "validFrom": {
+              "$ref": "#/$defs/utc"
+            },
+            "validUntil": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/utc"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "regions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z]{2}(-[A-Z0-9]{1,8})?$"
+              },
+              "minItems": 1,
+              "maxItems": 100,
+              "uniqueItems": true
+            },
+            "sourceRefs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/sourceAnchor"
+              },
+              "minItems": 1,
+              "maxItems": 128
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "offerId",
+            "amount",
+            "currency",
+            "offerPurpose",
+            "priceKind",
+            "applicableSkuRefs",
+            "conditions",
+            "validityMode",
+            "validFrom",
+            "validUntil",
+            "regions",
+            "sourceRefs"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "validityMode": {
+                    "const": "fixed_window"
+                  }
+                },
+                "required": [
+                  "validityMode"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "validUntil": {
+                    "$ref": "#/$defs/utc"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "validUntil": {
+                    "type": "null"
+                  },
+                  "offerPurpose": {
+                    "const": "base_price"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "offerPurpose": {
+                    "enum": [
+                      "promo",
+                      "discount"
+                    ]
+                  }
+                },
+                "required": [
+                  "offerPurpose"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "validityMode": {
+                    "const": "fixed_window"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "priceKind": {
+                    "const": "conditional"
+                  }
+                },
+                "required": [
+                  "priceKind"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "conditions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1000,
+                      "pattern": "^[^\\u0000]*$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 64
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "commerce.claim.recordReview"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "type": "object",
+          "maxProperties": 1024,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "claimId": {
+              "$ref": "#/$defs/id"
+            },
+            "decision": {
+              "enum": [
+                "supported",
+                "unsupported",
+                "inconclusive"
+              ]
+            },
+            "reviewedEvidenceRefs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "kind": {
+                    "enum": [
+                      "source",
+                      "subject-view",
+                      "product-facts"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "revision",
+                  "kind"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 128
+            },
+            "applicableSkuRefs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "kind": {
+                    "enum": [
+                      "product-facts"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "revision",
+                  "kind"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "pattern": "^[^\\u0000]*$"
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "claimId",
+            "decision",
+            "reviewedEvidenceRefs",
+            "applicableSkuRefs",
+            "reason"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "commerce.brand.pin"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "type": "object",
+          "maxProperties": 1024,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "pinId": {
+              "$ref": "#/$defs/id"
+            },
+            "brandRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "brand-kit"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "pattern": "^[^\\u0000]*$"
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "pinId",
+            "brandRef",
+            "reason"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "commerce.image.mask.save"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "type": "object",
+          "maxProperties": 1024,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "maskId": {
+              "$ref": "#/$defs/id"
+            },
+            "source": {
+              "$ref": "#/$defs/media"
+            },
+            "coordinateSpace": {
+              "const": "source-normalized-pixels"
+            },
+            "semantics": {
+              "const": "editable-white"
+            },
+            "geometry": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "const": "polygon"
+                },
+                "points": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "minItems": 3,
+                  "maxItems": 4096
+                }
+              },
+              "required": [
+                "type",
+                "points"
+              ]
+            },
+            "viewTransform": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "sourceToProxy": {
+                  "$ref": "#/$defs/matrix"
+                },
+                "proxyToCss": {
+                  "$ref": "#/$defs/matrix"
+                }
+              },
+              "required": [
+                "sourceToProxy",
+                "proxyToCss"
+              ]
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "maskId",
+            "source",
+            "coordinateSpace",
+            "semantics",
+            "geometry",
+            "viewTransform"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "commerce.image.edit.prepare"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "type": "object",
+          "maxProperties": 1024,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "targetRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "layout",
+                    "entity"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "subjectRef": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "kind": {
+                      "enum": [
+                        "product-facts"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "revision",
+                    "kind"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "source": {
+              "$ref": "#/$defs/media"
+            },
+            "route": {
+              "enum": [
+                "LOCK_PIXELS",
+                "RESTRICTED_EDIT",
+                "RECONSTRUCT"
+              ]
+            },
+            "operation": {
+              "enum": [
+                "background",
+                "relight",
+                "inpaint",
+                "outpaint",
+                "upscale",
+                "angle"
+              ]
+            },
+            "maskRef": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "kind": {
+                      "enum": [
+                        "image-mask"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "revision",
+                    "kind"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "backgroundPrompt": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16000,
+              "pattern": "^[^\\u0000]*$"
+            },
+            "capabilityRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "capability"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "candidateLimit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "targetRef",
+            "subjectRef",
+            "source",
+            "route",
+            "operation",
+            "maskRef",
+            "backgroundPrompt",
+            "capabilityRef",
+            "candidateLimit"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "operation": {
+                    "const": "inpaint"
+                  }
+                },
+                "required": [
+                  "operation"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "maskRef": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "revision": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "kind": {
+                        "enum": [
+                          "image-mask"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "revision",
+                      "kind"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "route": {
+                    "const": "LOCK_PIXELS"
+                  }
+                },
+                "required": [
+                  "route"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "operation": {
+                    "const": "background"
+                  },
+                  "subjectRef": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "revision": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "kind": {
+                        "enum": [
+                          "product-facts"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "revision",
+                      "kind"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "commerce.image.edit.confirm"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "type": "object",
+          "maxProperties": 1024,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "preparedRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "prepared"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "quoteToken": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 2048,
+              "pattern": "^[^\\u0000]*$"
+            },
+            "manifestDigest": {
+              "$ref": "#/$defs/sha256"
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "preparedRef",
+            "quoteToken",
+            "manifestDigest"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "commerce.layout.create"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "type": "object",
+          "maxProperties": 1024,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": 2
+            },
+            "layoutId": {
+              "$ref": "#/$defs/id"
+            },
+            "canvas": {
+              "$ref": "#/$defs/canvas"
+            },
+            "rendererRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "renderer"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "layers": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/layer"
+              },
+              "minItems": 1,
+              "maxItems": 64
+            },
+            "constraints": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/constraint"
+              },
+              "minItems": 0,
+              "maxItems": 128
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "layoutId",
+            "canvas",
+            "rendererRef",
+            "layers",
+            "constraints"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "commerce.layout.patch"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "type": "object",
+          "maxProperties": 1024,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": 2
+            },
+            "layoutId": {
+              "$ref": "#/$defs/id"
+            },
+            "operations": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/layerPatch"
+              },
+              "minItems": 1,
+              "maxItems": 128
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "pattern": "^[^\\u0000]*$"
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "layoutId",
+            "operations",
+            "reason"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "commerce.layout.planResize"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "type": "object",
+          "maxProperties": 1024,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": 2
+            },
+            "sourceRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "layout"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "targetSpecs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "key": {
+                    "$ref": "#/$defs/slug"
+                  },
+                  "width": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 4320
+                  },
+                  "height": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 4320
+                  }
+                },
+                "required": [
+                  "key",
+                  "width",
+                  "height"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 32
+            },
+            "templateRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "layout-template"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "allowGeneratedExpansion": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "sourceRef",
+            "targetSpecs",
+            "templateRef",
+            "allowGeneratedExpansion"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "commerce.layout.acceptResize"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "type": "object",
+          "maxProperties": 1024,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": 2
+            },
+            "proposalRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "resize-proposal"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "digest": {
+              "$ref": "#/$defs/sha256"
+            },
+            "selectedKeys": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/slug"
+              },
+              "minItems": 1,
+              "maxItems": 32,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "proposalRef",
+            "digest",
+            "selectedKeys"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "commerce.variants.preview"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "type": "object",
+          "maxProperties": 1024,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "templateRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "layout",
+                    "layout-template"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "axes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/axis"
+              },
+              "minItems": 1,
+              "maxItems": 8
+            },
+            "exclusions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/predicate"
+              },
+              "minItems": 0,
+              "maxItems": 128
+            },
+            "limits": {
+              "$ref": "#/$defs/limits"
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "templateRef",
+            "axes",
+            "exclusions",
+            "limits"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "commerce.variants.freeze"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "type": "object",
+          "maxProperties": 1024,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "planId": {
+              "$ref": "#/$defs/id"
+            },
+            "previewRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "variant-preview"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "previewDigest": {
+              "$ref": "#/$defs/sha256"
+            },
+            "selectedCombinationKeys": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/slug"
+              },
+              "minItems": 1,
+              "maxItems": 1000,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "planId",
+            "previewRef",
+            "previewDigest",
+            "selectedCombinationKeys"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "commerce.variants.prepareBatch"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "type": "object",
+          "maxProperties": 1024,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "planRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "variant-plan"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "itemIds": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "minItems": 1,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "reuseDecisions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "groupId": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "candidateRef": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "revision": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "kind": {
+                        "enum": [
+                          "take"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "revision",
+                      "kind"
+                    ]
+                  }
+                },
+                "required": [
+                  "groupId",
+                  "candidateRef"
+                ]
+              },
+              "minItems": 0,
+              "maxItems": 1000
+            },
+            "requestedConcurrency": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "planRef",
+            "itemIds",
+            "reuseDecisions",
+            "requestedConcurrency"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "commerce.variants.confirmBatch"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "type": "object",
+          "maxProperties": 1024,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "preparedRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "prepared"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "quoteToken": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 2048,
+              "pattern": "^[^\\u0000]*$"
+            },
+            "manifestDigest": {
+              "$ref": "#/$defs/sha256"
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "preparedRef",
+            "quoteToken",
+            "manifestDigest"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "commerce.variants.prepareRework"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "type": "object",
+          "maxProperties": 1024,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "planRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "variant-plan"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "findingRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "finding"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "targetGroupId": {
+              "$ref": "#/$defs/id"
+            },
+            "consumerStrategy": {
+              "enum": [
+                "fork-selected",
+                "replace-shared"
+              ]
+            },
+            "selectedItemIds": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "minItems": 1,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "pattern": "^[^\\u0000]*$"
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "planRef",
+            "findingRef",
+            "targetGroupId",
+            "consumerStrategy",
+            "selectedItemIds",
+            "reason"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "commerce.template.save"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "type": "object",
+          "maxProperties": 1024,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "templateId": {
+              "$ref": "#/$defs/id"
+            },
+            "sourceLayoutRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "layout"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "variables": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/variable"
+              },
+              "minItems": 0,
+              "maxItems": 128
+            },
+            "constraints": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/constraint"
+              },
+              "minItems": 0,
+              "maxItems": 128
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "pattern": "^[^\\u0000]*$"
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "templateId",
+            "sourceLayoutRef",
+            "variables",
+            "constraints",
+            "reason"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "commerce.variants.overrideItem"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "type": "object",
+          "maxProperties": 1024,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "itemRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "variant-item"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "baseTemplateRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "layout",
+                    "layout-template"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "patches": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/layerPatch"
+              },
+              "minItems": 1,
+              "maxItems": 128
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "pattern": "^[^\\u0000]*$"
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "itemRef",
+            "baseTemplateRef",
+            "patches",
+            "reason"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "commerce.variants.mergeTemplate"
+        },
+        "commandId": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "expectedRevisions": {
+          "type": "object",
+          "maxProperties": 1024,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9-]{0,63}:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "planRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "variant-plan"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "baseTemplateRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "layout",
+                    "layout-template"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "incomingTemplateRef": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "kind": {
+                  "enum": [
+                    "layout",
+                    "layout-template"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "kind"
+              ]
+            },
+            "itemIds": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "minItems": 1,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "strategy": {
+              "const": "three-way-preview"
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "planRef",
+            "baseTemplateRef",
+            "incomingTemplateRef",
+            "itemIds",
+            "strategy"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    }
+  ]
+}

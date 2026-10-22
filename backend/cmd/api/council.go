@@ -10,8 +10,13 @@ import (
 	"orafo/internal/data"
 	"orafo/internal/domain"
 	"orafo/internal/httpapi"
+	"orafo/internal/productdev"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"runtime"
+	"strings"
+	"time"
 )
 
 func configureCouncil(ctx context.Context, api *httpapi.Server, store *data.Store) {
@@ -28,11 +33,54 @@ func configureCouncil(ctx context.Context, api *httpapi.Server, store *data.Stor
 	}
 	repoRoot, workspace := councilDevelopmentBinding(os.Getenv("ORAFO_PROFILE"), os.Getenv("ORAFO_COUNCIL_REPO_ROOT"), os.Getenv("ORAFO_COUNCIL_DEVELOPMENT_WORKSPACE_ID"), filepath.Join("..", ".local", "council-development.json"))
 	svc := &council.Service{Store: store, Runner: api.DomainMethods, Context: ctx, Available: available, ObservationAvailable: available, Development: council.DevelopmentSource(repoRoot, workspace)}
+	svc.Executor = councilExecutionBinding(repoRoot, workspace)
+	api.CouncilExecutionAvailable = svc.Executor.Ready
 	api.CouncilGenerate, api.CouncilAIAvailable, api.CouncilSchedulerSupported = svc.Generate, available, true
 	api.CouncilObservationAvailable = available
 	api.CouncilSourceCatalog = council.ExternalSourceCatalog
 	api.CouncilRepair, api.CouncilRepairStatus = svc.Repair, svc.RepairEligibility
 	go svc.Run(ctx)
+}
+
+// Execution reuses the operator's fixed repository/workspace binding. Commands
+// are a fixed offline catalog; model output only selects their identifiers.
+func councilExecutionBinding(root, workspace string) *council.DevelopmentExecutor {
+	if !filepath.IsAbs(root) || !domain.ValidID(workspace) {
+		return nil
+	}
+	checks := map[string]productdev.Check{}
+	goBin := os.Getenv("ORAFO_COUNCIL_GO_BIN")
+	if goBin == "" {
+		goBin, _ = exec.LookPath("go")
+	}
+	if goBin == "" {
+		suffix := ""
+		if runtime.GOOS == "windows" {
+			suffix = ".exe"
+		}
+		candidate := filepath.Join(runtime.GOROOT(), "bin", "go"+suffix)
+		if _, err := os.Stat(candidate); err == nil {
+			goBin = candidate
+		}
+	}
+	if filepath.IsAbs(goBin) {
+		cmd := exec.Command(goBin, "env", "GOPATH", "GOCACHE", "GOMODCACHE", "GOROOT")
+		raw, err := cmd.Output()
+		if err == nil {
+			values := strings.Split(strings.TrimSpace(string(raw)), "\n")
+			if len(values) == 4 {
+				env := []string{}
+				for i, key := range []string{"GOPATH", "GOCACHE", "GOMODCACHE", "GOROOT"} {
+					env = append(env, key+"="+strings.TrimSpace(values[i]))
+				}
+				checks["go-domain"] = productdev.Check{Program: goBin, Args: []string{"test", "./internal/domain/...", "-count=1"}, Dir: "backend", Timeout: 120 * time.Second, Env: env}
+			}
+		}
+	}
+	if len(checks) == 0 {
+		return nil
+	}
+	return &council.DevelopmentExecutor{Engine: &productdev.Engine{Root: root, WorkspaceID: workspace, Checks: checks}}
 }
 
 // Dev supervisors keep their original inherited environment across child

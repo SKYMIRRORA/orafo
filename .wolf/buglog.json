@@ -2,13 +2,982 @@
   "version": 1,
   "bugs": [
     {
+      "id": "creative-tools-recovery-and-cancel-20261021",
+      "timestamp": "2026-10-22T04:26:22.075Z",
+      "error_message": "New creative tool review found restored operationId mixed into draft, non-atomic localStorage claiming, pending stuck after definitive non-admission, and synchronous video execute blocking cancel/read. Video routes were initially mounted before authentication.",
+      "file": "web/components/creative-tools.tsx; web/components/creative-video-form.tsx; web/components/creative-tool-image.tsx; web/lib/orafo/creative-tools.ts; backend/internal/httpapi/server.go",
+      "root_cause": "New workflow journals need separate input/operation identities, atomic cross-tab claim, evidence-based non-submission handling and separate long execution versus read/cancel locks. Router registration requires the existing authenticated group.",
+      "fix": "Use Web Locks claim/compare-release; strip operationId from editable values; preserve unknown only GET while definitive 4xx plus GET404 releases own journal; persist video execute-attempt marker and allow concurrent GET/cancel. Place enhancement routes immediately after authenticate. Keep partial requires_input distinct from prepared and explicitly resume only original project. Frontend focused regression tests include journals and unknown recovery; browser transport unavailable, real UI still unverified.",
+      "tags": [
+        "creative-tools",
+        "recovery",
+        "cross-tab",
+        "cancel",
+        "auth"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T04:26:22.075Z"
+    },
+    {
+      "id": "execution-workspace-optional-wire-20261021",
+      "timestamp": "2026-10-22T04:14:23Z",
+      "error_message": "W3 first tests caught optional workspace added to StrictFilmJSON required keys, uuid/text FK mismatch in 097, and one unused test context.",
+      "file": "backend/internal/harness/sandbox_http.go; backend/internal/harness/sandbox_python_repository.go; backend/migrations/097_sandbox_workspaces.sql",
+      "root_cause": "StrictFilmJSON fourth argument lists required fields; decoder already rejects unknown fields. Existing runtime_runs.id is text.",
+      "fix": "Kept original seven Python required fields; workspace/contextInputs stay optional. Corrected FK to text before final owned DB tests. W3 real31 and runner21 passed without skips.",
+      "tags": [
+        "R-1018-12",
+        "W3-W5",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T04:14:23Z"
+    },
+    {
+      "id": "execution-integration-contract-iterations-20261021",
+      "timestamp": "2026-10-22T04:14:23Z",
+      "error_message": "Parallel integration initially lacked shared flag/route symbols and optional workspace OpenAPI. Several files needed multiple passes.",
+      "file": "backend/internal/harness/execution_tool_bridge.go; backend/internal/httpapi/runtime_execution_workbench_openapi.go",
+      "root_cause": "Sibling interfaces were incomplete; async child admission and cancellation need original-ID outbox plus actual stop proof.",
+      "fix": "Coordinated contracts, server-only local admission retry, parent admission/dispatch barriers, actual bounded files and nonblocking child stop proof. Added unavailable-tool guard, optional workspace and original GET receipts. Focused OpenAPI tests and frontend tsc passed; real chain evidence tracked separately.",
+      "tags": [
+        "R-1018-12",
+        "W3-W5",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T04:14:23Z"
+    },
+    {
+      "id": "execution-development-command-paths-20261021",
+      "timestamp": "2026-10-22T04:14:23Z",
+      "error_message": "Initial vitest path used web/node_modules although dependencies are hoisted; guessed paths/PowerShell rg wildcards and two patch contexts failed. Node write to buglog returned UNKNOWN without changing it.",
+      "file": "web/lib/orafo/python-execution.test.ts; development commands; .wolf/buglog.json",
+      "root_cause": "Root node_modules and exact discovered paths are required; full patch contexts must match. Node could not open buglog for writing in this Windows session.",
+      "fix": "Used root modules/web cwd and exact discovered paths; Python80 and whole frontend tsc passed. Failed patches were atomic. Recorded logs with normal apply_patch, preserving existing entries and source.",
+      "tags": [
+        "R-1018-12",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T04:14:23Z"
+    },
+    {
+      "id": "sidebar-refinement-v2-shared-validation-blocks-20261021",
+      "timestamp": "2026-10-22T02:52:03Z",
+      "error_message": "Second-round sidebar whole-project tsc/Vite were blocked by storage-space OriginalAssetDetail export/type errors; main mobile screenshot was covered by asset-library duplicate-import HMR errors; document projection was blocked by existing R17 README registration.",
+      "file": "docs/handoffs/R-1021-21-sidebar.md",
+      "root_cause": "Concurrent storage-space changes lacked OriginalAssetDetail export and contained always-true/implicit-id diagnostics; concurrent asset-library imports duplicated libraryFileUrl/libraryError. The centralized R-1021-17 README requirement registration remained incomplete. None originated in this round's two sidebar source files.",
+      "fix": "Preserved other task sources and all failure boundaries. Sidebar-specific tsc and the 1944-module actual-component production bundle passed; main desktop and frozen component mobile UI were verified separately with source-before/after zero drift. Main mobile HMR screenshot is diagnostic only. Ran exact Node feature build then check; both exit1 with R17 error, no projection freshness claimed. Current implementation and evidence recorded under the same R-1021-21; no shared service, paid model, API business write, merge takeover, commit or push.",
+      "tags": [
+        "R-1021-21",
+        "refinement-v2",
+        "parallel-change",
+        "validation-boundary"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T02:52:03Z"
+    },
+    {
+      "id": "support-main-rollback-helper-assertion-20261021",
+      "timestamp": "2026-10-22T02:40:29.086Z",
+      "error_message": "首次撤回助手脚本断言未满足，按守卫中止且无写。",
+      "file": "one-off asset compatibility rollback helper",
+      "root_cause": "助手脚本预设断言未满足；具体未满足条件以原本机回执为准，不推定已执行回滚或数据修改。",
+      "fix": "保留当时源码，后续按实际文件精确去重并保唯一兼容导出，最终tsc通过；中止脚本无写、不动服务或数据库。",
+      "tags": [
+        "help-support",
+        "guarded-helper",
+        "assertion"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T02:40:29.086Z"
+    },
+    {
+      "id": "support-main-concurrent-asset-export-duplicates-20261021",
+      "timestamp": "2026-10-22T02:40:29.086Z",
+      "error_message": "最窄修缺导出期间另一任务也修改同一文件，出现重复imports/exports/types冲突，本轮多次修源。",
+      "file": "web/components/asset-library.tsx",
+      "root_cause": "两个任务在共享目录同时补同一兼容接口，重复声明而非独立新功能需求。",
+      "fix": "精确保留唯一OriginalAssetDetail及DetailEntry原件模式，未覆盖采用或unsupported边界；最终tsc exit0，API/worker/父进程未重启。",
+      "tags": [
+        "help-support",
+        "shared-file-concurrency",
+        "repeated-edit"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T02:40:29.086Z"
+    },
+    {
+      "id": "support-main-shell-original-asset-export-20261021",
+      "timestamp": "2026-10-22T02:40:29.086Z",
+      "error_message": "主台反馈已受理后刷新，整壳因asset-library缺OriginalAssetDetail导出空白。",
+      "file": "web/components/asset-library.tsx",
+      "root_cause": "同目录并行资产/存储页面调用需要OriginalAssetDetail，但当时源文件未提供对应兼容导出，刷新模块加载失败。",
+      "fix": "主代理最窄补兼容导出与DetailEntry原件模式，采用状态unknown不伪造、不支持格式不冒充text，预览/下载沿原只读路径；最终tsc已exit0，主台刷新继续实核。",
+      "tags": [
+        "help-support",
+        "main-workbench",
+        "missing-export"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T02:40:29.086Z"
+    },
+    {
+      "id": "support-doc-buglog-transient-unknown-write-20261021",
+      "timestamp": "2026-10-22T02:18:08.591Z",
+      "error_message": "主台续验文档子任务首次写.wolf/buglog.json收到UNKNOWN open错误，随后一次重试助手脚本混用require与顶层await被拒。",
+      "file": ".wolf/buglog.json; one-off documentation helper",
+      "root_cause": "首次文件打开写入失败原因未确证；第二次是文档助手模块语法选择失误，均不是业务或服务故障。",
+      "fix": "重读当前JSON后有限重试，助手脚本统一ESM import；授权登记与任务文档独立成功，不操作业务或服务。",
+      "tags": [
+        "help-support",
+        "documentation",
+        "tool-write"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T02:18:08.591Z"
+    },
+    {
+      "id": "support-main-port-inventory-slow-20261021",
+      "timestamp": "2026-10-22T02:18:08.591Z",
+      "error_message": "主台预检GetNetTCPConnection全表查询较慢。",
+      "file": "local read-only TCP inventory query",
+      "root_cause": "全表连接清单采样慢，不代表5173/8790服务失效。",
+      "fix": "仅中止本轮慢查询，未停止任何服务；后续已确认5173Vite/8790API健康和认证支持接口200。",
+      "tags": [
+        "help-support",
+        "main-workbench",
+        "read-only-inventory"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T02:18:08.591Z"
+    },
+    {
+      "id": "support-main-migration-readonly-column-20261021",
+      "timestamp": "2026-10-22T02:18:08.591Z",
+      "error_message": "主台更新预检首次只读查询schema_migrations误用name列报错。",
+      "file": "read-only main schema_migrations query",
+      "root_cause": "迁移表实际字段为version，查询误用了name列；不是迁移执行失败。",
+      "fix": "改用version只读验证，主库实际最大096_support_feedback.sql；未执行迁移写入，本轮不替API或重启服务。",
+      "tags": [
+        "help-support",
+        "main-workbench",
+        "readonly-query"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T02:18:08.591Z"
+    },
+    {
+      "id": "r15-server-history-cross-origin-recovery-20261021",
+      "error_message": "Original Canvas parent cards could not be discovered after changing computer or origin.",
+      "file": "web/lib/orafo/canvas-agent-recovery.ts; web/components/workbench.tsx; web/components/canvas/workspace-text-tasks.tsx",
+      "root_cause": "The task index and confirmation journal existed only in localStorage; saved node messages did not discover original private parent actions.",
+      "fix": "Discover only author-visible parents in the exact project/branch/target. GET the original parent and fixed child with existing binding validation. Restore submitted or closed unknown cards without confirm/POST, fabricated sourceHash, new Run or session mutation. V1 and records without original fingerprint remain view-only. Local280 tests/typecheck/build and independent review pass; remote deployment and fresh-origin UI remain pending SSH recovery.",
+      "tags": [
+        "canvas",
+        "recovery",
+        "cross-origin",
+        "R-1020-15"
+      ],
+      "timestamp": "2026-10-22T01:10:16.552Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-22T01:10:16.552Z"
+    },
+    {
+      "id": "r15-recovery-terminal-observation-order-20261021",
+      "error_message": "Recovered running snapshots hid later terminal tasks; a delayed old poll could overwrite newer verified terminal observations.",
+      "file": "web/lib/orafo/text-task-history.ts; web/lib/orafo/canvas-agent-recovery.ts; web/lib/orafo/canvas-assistant.ts; web/lib/orafo/canvas-agent-recovery.test.ts",
+      "root_cause": "Merge unconditionally preferred the recovered snapshot; provenance initially covered only polling, then accepted out-of-order observation writes.",
+      "fix": "Record validated original Run observations from normal requests and GET polling in bounded volatile provenance. Reject older updatedAt and same-time terminal regression; merge newer verified state while fresh server failure still corrects stale cached success. Actual client delayed-poll regressions pass in final280-test/type/build verification. Cache writes cannot manufacture provenance. The initial278-test result preceded the last fix.",
+      "tags": [
+        "canvas",
+        "race",
+        "terminal-state",
+        "R-1020-15"
+      ],
+      "timestamp": "2026-10-22T01:10:16.552Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-22T01:10:16.552Z"
+    },
+    {
+      "id": "r15-manual-history-late-child-read-20261021",
+      "error_message": "A delayed child GET when viewing an old reply could overwrite newer progress or open an obsolete reply.",
+      "file": "web/components/workbench.tsx; web/lib/orafo/canvas-agent-recovery.ts; web/lib/orafo/canvas-agent-recovery.test.ts",
+      "root_cause": "Manual review awaited child recovery without rechecking current project, branch, selected node and task epoch before later UI updates.",
+      "fix": "Bind manual reads to project/branch/node/epoch and pending-task guards. Recheck parent GET, fixed child GET and fingerprint waits before publishing receipts/progress/dialogs. Delayed-read regressions and independent review pass. No automatic generation or adoption.",
+      "tags": [
+        "canvas",
+        "race",
+        "epoch",
+        "R-1020-15"
+      ],
+      "timestamp": "2026-10-22T01:10:16.552Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-22T01:10:16.552Z"
+    },
+    {
+      "id": "r15-buglog-apply-patch-write-20261021",
+      "error_message": "apply_patch failed to write buglog.json; Node truncate-open also returned UNKNOWN. Existing-file ReadWrite open succeeded.",
+      "file": ".wolf/buglog.json",
+      "root_cause": "The exact Windows write-open failure was not established; the existing673535-byte JSON remained valid with572 entries and no partial inserted IDs.",
+      "fix": "Verified original JSON intact. Preserve a local original-byte backup, open existing file without truncation, insert only missing entries with an exact original-text guard, preserve existing text and validate resulting JSON. No ACL/configuration/service/Git action.",
+      "tags": [
+        "tooling",
+        "diagnostics",
+        "R-1020-15"
+      ],
+      "timestamp": "2026-10-22T01:10:16.552Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-22T01:10:16.552Z"
+    },
+    {
+      "id": "sandbox-python-helper-preflight-portability-20261021",
+      "timestamp": "2026-10-22T00:56:04.938Z",
+      "error_message": "测试helper强依赖未入库代理冻结目录，且restart先stop后核TLS/bin/migrations",
+      "file": "scripts/sandbox-python-test-env.mjs",
+      "root_cause": "把本轮私有准备结果当通用复跑前置，重启的配置校验放在launch内部",
+      "fix": "显式冻结路径/新版本输出/构建回执与前置文档；先纯文件预检再允许停止。三缺件实测原服务ID及启动时间不变0stop；新build成功/新机重放仍未验",
+      "tags": [
+        "sandbox",
+        "python",
+        "review",
+        "preflight"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T00:56:04.938Z"
+    },
+    {
+      "id": "account-storage-integration-order-20261021",
+      "timestamp": "2026-10-21T17:50:00-07:00",
+      "error_message": "Full build started before storage-space.css was written; feature detail id used extra hyphen; some node file writes returned UNKNOWN on Windows.",
+      "file": "web/components/storage-space.tsx; docs/design/feature-details-foundation.json",
+      "root_cause": "Parallel integration ran before all child files were ready; detail id must match D-[A-Z]+-digits; node write issue was transient and native write succeeded.",
+      "fix": "Wait for complete child CSS then rebuild; use D-ACCOUNTSPACE ids and preserve exact source anchors; use native File.WriteAllText after read-only attribute verification.",
+      "tags": [
+        "integration",
+        "parallel",
+        "docs",
+        "windows"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T17:50:00-07:00"
+    },
+    {
+      "id": "sandbox-python-unscoped-git-output-20261021",
+      "timestamp": "2026-10-22T00:41:28.192Z",
+      "error_message": "未限定Git差异命令重复产生大量CRLF警告",
+      "file": ".wolf/cerebrum.md",
+      "root_cause": "共享工作树行尾转换，未对每次Git查询应用已知的process-local safecrlf=false与范围",
+      "fix": "后续只指定本任务路径并进程内关闭该警告，不改git配置；unmerged用ls-files -u；业务数据未改",
+      "tags": [
+        "sandbox",
+        "tooling",
+        "git"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T00:41:28.192Z"
+    },
+    {
+      "id": "sandbox-python-local-transport-tooling-20261021",
+      "timestamp": "2026-10-22T00:41:28.192Z",
+      "error_message": "Windows Norton重签导致mTLS拒绝；native Go缺vet；Blob下载事件无回执",
+      "file": "scripts/sandbox-python-test-env.mjs",
+      "root_cause": "本机安全软件拦截TLS；Go缓存不全；浏览器扩展不支持Blob下载自动回执",
+      "fix": "独立Linux API/worker走专用CA客户端证书，不信任Norton不关闭验证；官方Go容器构建；实际下载文件SHA和DB核相等",
+      "tags": [
+        "sandbox",
+        "python",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T00:41:28.192Z"
+    },
+    {
+      "id": "sandbox-python-backend-test-lock-capacity-20261021",
+      "timestamp": "2026-10-22T00:41:28.192Z",
+      "error_message": "四包PG回归首次迁移53200 out of shared memory",
+      "file": "backend/internal/harness/sandbox_python_test.go",
+      "root_cause": "独占测试PG默认锁槽不足；另前测有ActorID/ProjectAccess夹具误用",
+      "fix": "修夹具并仅测试PG提高max_locks_per_transaction至1024；同源码同判据203全过，原失败保留",
+      "tags": [
+        "sandbox",
+        "python",
+        "testing"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T00:41:28.192Z"
+    },
+    {
+      "id": "sandbox-python-runsc-private-cgroup-20261021",
+      "timestamp": "2026-10-22T00:41:28.192Z",
+      "error_message": "真实runsc初轮cgroup启memory遇EBUSY，镜像解包缺bzip2",
+      "file": "deploy/sandbox/Dockerfile.python-runner",
+      "root_cause": "专用容器private cgroup根含launcher，Go基础镜像没有bzip2",
+      "fix": "仅本轮容器将launcher置子组启controllers；标准Go解tar.bz2替代额外系统安装；最终14真case零skip，保留初败",
+      "tags": [
+        "sandbox",
+        "python",
+        "runsc",
+        "environment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T00:41:28.192Z"
+    },
+    {
+      "id": "sandbox-python-source-resource-status-20261021",
+      "timestamp": "2026-10-22T00:41:28.192Z",
+      "error_message": "来源撤回后附件正确拒绝却返回400",
+      "file": "backend/internal/harness/sandbox_http.go",
+      "root_cause": "通用runtime错误映射将SANDBOX_SOURCE_REVOKED投为400",
+      "fix": "仅资源分支映403，safeGET保持；203项回归和7组真链通过",
+      "tags": [
+        "sandbox",
+        "python",
+        "authorization"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T00:41:28.192Z"
+    },
+    {
+      "id": "sandbox-python-jsonb-key-order-20261021",
+      "timestamp": "2026-10-22T00:41:28.192Z",
+      "error_message": "真实原Run已成功但界面误报代码/素材/输出不一致",
+      "file": "web/lib/orafo/python-execution.ts",
+      "root_cause": "JSON.stringify把PG jsonb对象字段换序误当输出不同；声明数组顺序并未变",
+      "fix": "逐字段逐索引核对，3个新反例先红后绿，96项通过；原Run刷新恢复，dispatch1，无重派",
+      "tags": [
+        "sandbox",
+        "python",
+        "frontend",
+        "jsonb"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T00:41:28.192Z"
+    },
+    {
+      "id": "sidebar-mobile-close-focus-spacing-20261021",
+      "timestamp": "2026-10-21T23:12:11Z",
+      "error_message": "Sidebar mobile drawer retained a duplicate default close control; navigation focus and 800px-high spacing required refinement.",
+      "file": "web/components/studio-sidebar.css",
+      "root_cause": "The previous style selector did not reliably remove the Sheet default close button. Outside focus outlines could be clipped by the scrolling navigation area; inherited sidebar layout and group spacing prevented stable left alignment and full navigation visibility.",
+      "fix": "Explicitly pass showCloseButton=false in ui/sidebar.tsx, retain one Chinese close control, use dedicated sn styles and inset 2px focus outline, align buttons left, and compact group/content spacing. Actual 390/320 drawers have one close control; keyboard focus is visible and 1280x800 nav clientHeight=scrollHeight=539 with all entries visible. Multiple CSS refinements are preserved as this single task record; final Vite result remains in the task handoff.",
+      "tags": [
+        "R-1021-21",
+        "sidebar",
+        "responsive",
+        "focus"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T23:12:11Z"
+    },
+    {
+      "id": "sidebar-doc-projection-existing-r17-block-20261021",
+      "timestamp": "2026-10-21T23:12:11Z",
+      "error_message": "features build/check stopped: R-1021-17 未同步到 README.md; npm command was unavailable in this shell.",
+      "file": "docs/handoffs/R-1021-21-sidebar.md",
+      "root_cause": "The shell PATH exposes node but no npm command. Running the exact package-script entrypoint with node then reaches the existing centralized R-1021-17 README registration blocker before projection generation.",
+      "fix": "Ran node scripts/feature-progress.mjs, then node scripts/feature-progress.mjs --check; both exited 1 with the same existing R17 registration error. Preserved other task documentation and generated projections, did not repair unrelated records or weaken checks. R21-specific registration, anchors and relation validation are checked independently.",
+      "tags": [
+        "R-1021-21",
+        "documentation",
+        "existing-blocker"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T23:12:11Z"
+    },
+    {
+      "id": "support-final-typecheck-parallel-workspace-overview-20261021",
+      "timestamp": "2026-10-21T23:10:11.37Z",
+      "error_message": "最终tsc改由web/app/page.tsx:19导入workspace-overview无default导出TS2613阻挡。",
+      "file": "web/app/page.tsx:19; workspace-overview",
+      "root_cause": "同目录并行任务持续变更，早先council版本类型错误已消失，最后一次新增导出不匹配不是支持任务代码。",
+      "fix": "如实区分历史council与最后workspace-overview阻挡；不为其他任务反复改源码或重建。最终支持2491模块静态构建快照已通过并实核，不能称持续变更的整个工作区完整通过。",
+      "tags": [
+        "help-support",
+        "parallel-change",
+        "typecheck"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T23:10:11.37Z"
+    },
+    {
+      "id": "support-doc-patch-transient-write-20261021",
+      "timestamp": "2026-10-21T23:10:11.37Z",
+      "error_message": "本任务两次apply_patch暂时无法写module-progress/features-and-progress文档。",
+      "file": "docs/design/2026-10-20-module-progress.md; docs/design/2026-10-19-features-and-progress.md",
+      "root_cause": "当次工具写失败，完整根因未确证，不推定文档权限或Git故障。",
+      "fix": "单文件重试或仅替换R19精确段落成功，后续专项检查字段/锚点/登记；未覆盖其他任务修改。",
+      "tags": [
+        "help-support",
+        "documentation",
+        "tool-write"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T23:10:11.37Z"
+    },
+    {
+      "id": "support-inline-wrapper-badge-20261021",
+      "timestamp": "2026-10-21T23:10:11.37Z",
+      "error_message": "支持页小拍改页头inline时首次缺少原wrapper，导致badge显露。",
+      "file": "web/app/page.tsx; support inline assistant wrapper",
+      "root_cause": "移入页头时未保留原xiaopai-inline-launcher布局语义。",
+      "fix": "补回原wrapper并最终重建；三页桌面/320均唯一inline入口，320打开/收起已实核，未扩个人Runtime。",
+      "tags": [
+        "help-support",
+        "inline-assistant",
+        "layout"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T23:10:11.37Z"
+    },
+    {
+      "id": "sidebar-doc-check-roadmap-field-20261021",
+      "timestamp": "2026-10-21T23:05:02Z",
+      "error_message": "Sidebar ad hoc documentation check read undefined plan.assignments.",
+      "file": "docs/design/feature-progress-plan.json",
+      "root_cause": "The one-off verification script assumed a field from generated roadmap output; the source configuration stores explicit module entries in overrides.",
+      "fix": "Verified source schema keys and reran against plan.overrides. Six registrations, four detail anchors, two relation endpoints and the sidebar roadmap override passed. No product code change required.",
+      "tags": [
+        "R-1021-21",
+        "documentation",
+        "validation-script"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T23:05:02Z"
+    },
+    {
+      "id": "personal-memory-doc-patch-transient-write-20261021",
+      "error_message": "apply_patch failed to write README.md during the final documentation wording refinement.",
+      "file": "README.md",
+      "root_cause": "Unconfirmed truncate-open failure on README: apply_patch and Node writeFileSync(open w) failed, while opening the existing file for write succeeded and disk space/attributes were normal.",
+      "fix": "Preserve the original README bytes locally, recheck current bytes immediately before opening r+, permit only a growing owned-paragraph edit, write and verify full readback. No permissions/attributes/locks were changed and no other-owner content was removed.",
+      "timestamp": "2026-10-21T23:03:14.077Z",
+      "tags": [
+        "R-1020-35",
+        "local-preparation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T23:05:15.047Z"
+    },
+    {
+      "id": "personal-memory-local-draft-anchor-preparation-20261021",
+      "error_message": "The local draft builder rejected two wrongly remembered reset anchors before any product or draft mutation; the helper needed more than two edits.",
+      "file": ".local/personal-agent-main-20261021/memory-ui-fix-draft/preparation-history.json",
+      "root_cause": "The helper used an inaccurate exact source reset fragment.",
+      "fix": "Read the exact original fragment, retain the rejected attempts, prepare a local-only patch with exact source SHA guard,3 API mapping tests/typecheck/copy application passed. No product test or service failed.",
+      "timestamp": "2026-10-21T23:03:14.077Z",
+      "tags": [
+        "R-1020-35",
+        "local-preparation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T23:03:14.077Z"
+    },
+    {
+      "id": "support-document-registry-r16-followup-20261021",
+      "timestamp": "2026-10-21T22:51:32.008Z",
+      "error_message": "帮助支持收口时features生成与--check重跑均exit1，首错变为R-1021-16 未同步到 README.md。",
+      "file": "scripts/feature-progress.mjs; README.md",
+      "root_cause": "并行共享文档登记仍在变化；当次执行报告R16未同步，R17真实使用/边界登记也未由本任务补齐。",
+      "fix": "保存两次实际失败，未降校验或伪造其他任务登记，未成功重建投影；仅本任务6登记/6操作/3关系与新文档链接另做专项。",
+      "tags": [
+        "help-support",
+        "documentation",
+        "parallel-registry"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-21T22:51:32.008Z"
+    },
+    {
+      "id": "support-isolated-vite-cold-loading-20261021",
+      "timestamp": "2026-10-21T22:50:39.892Z",
+      "error_message": "第二个专用隔离Vite出现同目录频繁HMR及冷加载空白，未能完成反馈验收。",
+      "file": "local support review Vite process 39793",
+      "root_cause": "同目录并行改动伴随HMR风暴，冷加载空白的完整根因未确证，不推定为业务失败。",
+      "fix": "仅停止本任务39793，改用已构建静态资源加原dev-session middleware，专用5321/8899继续实交；未重启共享服务，最终收据待主代理。",
+      "tags": [
+        "help-support",
+        "isolated-preview",
+        "hmr"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:50:39.892Z"
+    },
+    {
+      "id": "support-long-text-overflow-20261021",
+      "timestamp": "2026-10-21T22:50:39.892Z",
+      "error_message": "连续长pending标题或历史联系字段可能超出内容列。",
+      "file": "web/components/support-center.css",
+      "root_cause": "不可断开的长串没有局部断词策略。",
+      "fix": "为原pending标题与历史联系字段补overflow-wrap；主站390实际量测已核，未确认的320不报通过。",
+      "tags": [
+        "help-support",
+        "responsive",
+        "overflow"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:50:39.892Z"
+    },
+    {
+      "id": "support-async-receipt-unmount-draft-20261021",
+      "timestamp": "2026-10-21T22:50:39.892Z",
+      "error_message": "异步反馈提交过程中切页卸载，成功回执只更新React状态时可能留下旧会话草稿。",
+      "file": "web/components/support-center.tsx",
+      "root_cause": "卸载后的state更新不触发原保存effect，原请求已受理与持久草稿清除之间存在先后差异。",
+      "fix": "received同步清空sessionStorage草稿后再移除pending；主代理已修且独立审阅确认，最终真实提交/刷新证据另记。",
+      "tags": [
+        "help-support",
+        "async-unmount",
+        "draft-recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:50:39.892Z"
+    },
+    {
+      "id": "message-center-scheduled-supersede-open-20261021",
+      "timestamp": "2026-10-21T22:53:00Z",
+      "error_message": "定时模型消息在发布事务中立即接上旧信，新信开始前旧信可能已离开收件箱。",
+      "file": "backend/internal/data/platform_messages.go",
+      "root_cause": "接上旧信发生在publish事务，而新消息startsAt可在未来；接上时点与收件可见时点并未统一。",
+      "fix": "本轮只记录发现，未修改该生命周期语义；后续独立PostgreSQL验同模型定时上新/下架、旧信可见期和真正生效时点。前端定时留管理区的夹具通过不证明该后端问题已修，禁止宣称全后端消息链已优化验收。",
+      "tags": [
+        "platform-messages",
+        "schedule",
+        "supersede",
+        "open"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:53:00Z"
+    },
+    {
+      "id": "message-center-draft-and-revision-20261021",
+      "error_message": "切换消息会丢未保存编辑；PATCH成功、publish失败后保留旧revision导致后续保存冲突。",
+      "file": "web/components/platform-messages.tsx",
+      "root_cause": "compose被直接清空；两步保存发布只在完整成功后更新本地身份和修订。",
+      "fix": "增加编辑离开确认及beforeunload保护；PATCH成功立即保留saved身份、修订和状态。隔离真实组件实点保留/丢弃及PATCH成功→publish失败→再保存成功；未真实发布。",
+      "tags": [
+        "platform-messages",
+        "draft",
+        "revision"
+      ],
+      "timestamp": "2026-10-21T22:47:32.0980005Z",
+      "last_seen": "2026-10-21T22:47:32.0980005Z",
+      "occurrences": 1
+    },
+    {
+      "id": "message-center-selection-search-focus-20261021",
+      "error_message": "筛选后详情仍显示旧信，搜索输入与通用详情聚焦可能互相干扰。",
+      "file": "web/components/platform-messages.tsx",
+      "root_cause": "旧详情从完整数组查找而非可见集合；组件重渲染和详情聚焦可能打断正在输入的搜索。",
+      "fix": "仅从visible解析详情并清除被筛掉的选择，输入时保留焦点。隔离真实组件连续搜索保持焦点、草稿/归档筛选和390手机1376字长文返回已实点。",
+      "tags": [
+        "platform-messages",
+        "filter",
+        "focus",
+        "mobile"
+      ],
+      "timestamp": "2026-10-21T22:47:32.0980005Z",
+      "last_seen": "2026-10-21T22:47:32.0980005Z",
+      "occurrences": 1
+    },
+    {
+      "id": "message-center-load-isolation-20261021",
+      "error_message": "管理列表失败导致收件箱同时报错；重叠刷新可能旧响应覆盖新数据。",
+      "file": "web/components/platform-messages.tsx",
+      "root_cause": "收件与管理共享单一try和状态，缺少请求版本检查。",
+      "fix": "分开收件/管理状态和错误，按请求版本拒绝旧响应。隔离HTTP fixture已核管理失败时收件仍可用；不当真实权限全链通过。",
+      "tags": [
+        "platform-messages",
+        "load",
+        "race"
+      ],
+      "timestamp": "2026-10-21T22:47:32.0980005Z",
+      "last_seen": "2026-10-21T22:47:32.0980005Z",
+      "occurrences": 1
+    },
+    {
+      "id": "message-center-scheduled-destination-20261021",
+      "error_message": "未来定时消息发布后跳到空收件并提示已发出。",
+      "file": "web/components/platform-messages.tsx",
+      "root_cause": "发布后只看published，忽略startsAt仍在未来。",
+      "fix": "按开始时间决定去向，定时消息留发布管理并列精确本地时间；隔离HTTP fixture已实点定时流程，真实工作室未发布。",
+      "tags": [
+        "platform-messages",
+        "schedule",
+        "navigation"
+      ],
+      "timestamp": "2026-10-21T22:47:32.0980005Z",
+      "last_seen": "2026-10-21T22:47:32.0980005Z",
+      "occurrences": 1
+    },
+    {
+      "id": "message-center-partial-read-batch-20261021",
+      "error_message": "批量已读在所有批次成功前不更新界面，后续失败掩盖前面已成功结果。",
+      "file": "web/components/platform-messages.tsx",
+      "root_cause": "旧实现只有全部批次成功后才统一标记所有ids。",
+      "fix": "每40条一批成功后回写该批并使用服务端未读数，finally重新读取。源码已修；浏览器仅验证知道了2→1，超过40条及中间批失败尚未单独验证。",
+      "tags": [
+        "platform-messages",
+        "read",
+        "batch"
+      ],
+      "timestamp": "2026-10-21T22:47:32.0980005Z",
+      "last_seen": "2026-10-21T22:47:32.0980005Z",
+      "occurrences": 1
+    },
+    {
+      "id": "message-center-draft-end-without-start-20261021",
+      "error_message": "折扣或活动草稿仅写结束时间时可能解引用空starts。",
+      "file": "backend/internal/data/platform_messages.go; backend/internal/data/platform_messages_test.go",
+      "root_cause": "草稿允许starts为空，旧ends校验仍无条件引用starts。",
+      "fix": "starts明确时才校验顺序和跨度；发布仍补当前开始并校验到期和最大跨度。两纯专项以临时Go工具链镜像exit0；未重启或替换共享API。",
+      "tags": [
+        "platform-messages",
+        "draft",
+        "validation"
+      ],
+      "timestamp": "2026-10-21T22:47:32.0980005Z",
+      "last_seen": "2026-10-21T22:47:32.0980005Z",
+      "occurrences": 1
+    },
+    {
+      "id": "support-review-api-container-zombie-20261021",
+      "timestamp": "2026-10-21T22:46:44.237Z",
+      "error_message": "本任务原8898隔离API的Docker主PID成为zombie，Docker拒绝删除专用容器。",
+      "file": "local support review API container",
+      "root_cause": "进程状态已观测为zombie，原因未确证；不推定共享服务或应用业务故障。",
+      "fix": "保留旧专用残留，未重启Docker守护或共享服务；另建带init的本任务API8899并沿同一独立PG原数据，health200/实际登录成功供root前端5321验收。",
+      "tags": [
+        "help-support",
+        "isolated-environment",
+        "container-zombie"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:46:44.237Z"
+    },
+    {
+      "id": "support-cli-existing-drama-openapi-gap-20261021",
+      "timestamp": "2026-10-21T22:43:55.42Z",
+      "error_message": "本轮CLI生成真实chi.Walk核对被既有8条drama Runtime路由缺OpenAPI记录阻挡。",
+      "file": "backend/internal/httpapi; scripts/update-cli-catalog.mjs",
+      "root_cause": "当前其他任务既有drama Runtime路由与OpenAPI登记不完整；支持模块已补自己的4路径5操作，不能替其他任务推定合同。",
+      "fix": "未改CLI catalog、未降真实路由校验；OpenAPI/API声明按当前树真实生成并通过确定性测试，CLI失败及混合生成范围单独保留。",
+      "tags": [
+        "help-support",
+        "existing-openapi-gap",
+        "cli-generation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:43:55.42Z"
+    },
+    {
+      "id": "support-typecheck-existing-council-version-20261021",
+      "timestamp": "2026-10-21T22:40:55.385Z",
+      "error_message": "本轮全项目TypeScript检查被既有council.tsx:229的1|2|3版本联合类型不兼容阻挡。",
+      "file": "web/components/council.tsx:229",
+      "root_cause": "当前其他任务中的版本类型与调用参数不兼容，非帮助支持任务修改。",
+      "fix": "未改动他人业务或降检查；单独Vite生产构建2491模块成功，完整类型失败如实保留。",
+      "tags": [
+        "help-support",
+        "existing-typecheck-blocker"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:40:55.385Z"
+    },
+    {
+      "id": "support-multiple-edit-tool-and-test-20261021",
+      "timestamp": "2026-10-21T22:40:55.385Z",
+      "error_message": "support UI空patch失败且相关UI/数据测试文件超过两轮编辑。",
+      "file": "web/components/support-center.tsx; backend/internal/data/support_feedback_test.go",
+      "root_cause": "本轮按实际排版、搜索和恢复审阅多次修正；空patch为编辑工具失败，不推定产品运行故障。",
+      "fix": "修正均保留在本轮范围，前端7项和隔离Go4项实际通过；最终页面与完整类型结果单独记录，未以多次编辑冒充通过。",
+      "tags": [
+        "help-support",
+        "repeated-edit",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:40:55.385Z"
+    },
+    {
+      "id": "support-content-search-test-expectation-20261021",
+      "timestamp": "2026-10-21T22:40:55.385Z",
+      "error_message": "首轮帮助内容测试以正文不存在的词“原编号”断言搜索命中失败。",
+      "file": "web/lib/orafo/support-content.test.ts",
+      "root_cause": "测试期望词不来自实际正文或关键词，不能代表实际多词搜索合同。",
+      "fix": "主代理改用有依据的多词“任务 编号”验证AND搜索；最终前端2文件7测试通过。",
+      "tags": [
+        "help-support",
+        "test-expectation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:40:55.385Z"
+    },
+    {
+      "id": "support-help-search-popular-term-20261021",
+      "timestamp": "2026-10-21T22:40:55.385Z",
+      "error_message": "帮助页热门词“生成等待”缺直接命中。",
+      "file": "web/lib/orafo/support-content.ts",
+      "root_cause": "展示的热门查询词与实际文章关键词不完全对应。",
+      "fix": "主代理为相应任务恢复文章补实际热门关键词，保证页面建议的查询能够找到真实对应文章。",
+      "tags": [
+        "help-support",
+        "search",
+        "content"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:40:55.385Z"
+    },
+    {
+      "id": "support-pending-replay-preserves-request-20261021",
+      "timestamp": "2026-10-21T22:40:55.385Z",
+      "error_message": "原反馈提交重试收到401/403时，旧逻辑可能清掉pending原请求标识。",
+      "file": "web/components/support-center.tsx",
+      "root_cause": "将新提交被明确拒绝和已有未知提交的重试失败共用了清理原请求逻辑。",
+      "fix": "主代理修复重试失败保留原ID与内容；继续查询或人工同ID重放，不因401/403更换身份重复提交。",
+      "tags": [
+        "help-support",
+        "idempotency",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:40:55.385Z"
+    },
+    {
+      "id": "support-category-global-button-layout-20261021",
+      "timestamp": "2026-10-21T22:40:55.385Z",
+      "error_message": "分类入口被全局button display:flex影响而挤列。",
+      "file": "web/components/support-center.css",
+      "root_cause": "全局按钮默认flex参与本组件分类卡的排版，组件没有显式覆盖其布局。",
+      "fix": "主代理将分类入口显式设为display:block；主站5173已真开，最终窄屏验收另记。",
+      "tags": [
+        "help-support",
+        "layout",
+        "css-specificity"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:40:55.385Z"
+    },
+    {
+      "id": "personal-memory-write-conflict-reason-and-read-validity-20261021",
+      "timestamp": "2026-10-21T22:40:55.316Z",
+      "error_message": "Actual main memory settings collapse a refused old-memory activation into at-another-location wording, then mark a freshly reread list unknown in the headline.",
+      "file": "web/components/assistant/personal-agent-settings.tsx",
+      "root_cause": "409 semantic conflicts and stale revisions share a generic UI mapping; write refusal and read failure reuse memoryError/memoryKnown. The exact raw response branch was not captured and no cross-device CAS proof is claimed.",
+      "fix": "Recorded observed UI and current-source explanation. Preparing a narrow local-only draft while waiting for the original merge owner; production code and main service remain unchanged. Preserve genuine read-failure/permission boundaries and drafts in the eventual fix. Final local-only draft is ready with3 safe API mapping tests, typecheck and copy-application equality. Hook-slot SSR cases were removed from the final proposal; real lifecycle/HTTP/main verification remains pending. Product SHA unchanged; no merge/deploy action.",
+      "tags": [
+        "R-1020-35",
+        "main-ui",
+        "memory",
+        "conflict-message"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T23:03:14.077Z",
+      "status": "fix_draft_pending_merge"
+    },
+    {
+      "id": "support-document-registry-existing-r17-20261021",
+      "timestamp": "2026-10-21T22:31:36.424Z",
+      "error_message": "R-1021-19本轮features生成与--check失败：R-1021-17 未同步到 README.md。",
+      "file": "scripts/feature-progress.mjs; README.md",
+      "root_cause": "当前共享文档里既有R17登记缺失，帮助支持任务无权把其他任务历史补造成当前证据；本轮自身六处登记及新操作锚点已专项核对。",
+      "fix": "保留实际失败，不降校验、不改写其他任务；等待原任务负责人恢复登记后重跑。六处R19登记、6操作与3关系及新文档本地链接专项通过。",
+      "tags": [
+        "help-support",
+        "documentation",
+        "existing-registry-blocker"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-21T22:31:36.424Z"
+    },
+    {
+      "id": "canvas-resume-document-registry-precondition-20261021",
+      "timestamp": "2026-10-21T14:42:12.839156-07:00",
+      "error_message": "本轮功能进度生成和--check均失败：R-1021-17未同步到README.md。",
+      "file": "scripts/feature-progress.mjs; shared documentation registry",
+      "root_cause": "共享文档当前还有非本轮需求的登记缺口；R15接续只更新原任务，不能收走或擅自重写R17内容。",
+      "fix": "保留实际exit1与原输出，不降校验、不伪造来源、未成功重建投影；R15交接/原ID/链接和自身细项另做专项核对，最终命令日志留本机。原合并未结束，本轮无提交推送。",
+      "tags": [
+        "canvas-agent",
+        "documentation",
+        "shared-precondition"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-21T22:00:27.687Z",
+      "status": "preserved_unrelated_registration_gap",
+      "recurrences": [
+        {
+          "task": "R-1018-12-research",
+          "at": "2026-10-21T22:00:27.687Z",
+          "detail": "Both feature-progress build/check exit1 for same existing R-1021-17 missing README registration; retain failure, no oracle bypass or unrelated registration edit. Own six-file registry/seven operation static checks pass."
+        }
+      ]
+    },
+    {
+      "id": "canvas-resume-local-command-runtime-20261021",
+      "timestamp": "2026-10-21T14:42:12.839156-07:00",
+      "error_message": "接续本机python指向Microsoft Store别名而不可用，npm未在PATH；命令缺失后原PowerShell包装仍exit0，不能算检查通过。",
+      "file": ".local/canvas-agent-resume-20261021/update-handoff-status.py; local check commands",
+      "root_cause": "当前电脑工具路径与旧机器不同，不能继承旧python/npm可执行假设；PowerShell未找到命令不可靠地设置LASTEXITCODE，外层exit未提供真实检查结果。",
+      "fix": "通过Codex依赖定位实际bundled Python执行记账脚本成功；Node直接执行package.json同一home-data/feature-progress脚本，逐条检查真实进程退出码。数据检查实际0，文档检查实际结果单列，不沿缺失命令的exit0报通过；不安装软件或改系统PATH。",
+      "tags": [
+        "canvas-agent",
+        "local-runtime",
+        "verification-tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T14:42:12.839156-07:00"
+    },
+    {
+      "id": "personal-main-handoff-observation-timing-20261021",
+      "timestamp": "2026-10-21T21:41:23.802Z",
+      "error_message": "Handoff retained an unanswered-questions heading and a current Temporal-failure label after user decisions and a later successful authentication probe.",
+      "file": "docs/handoffs/R-1020-35-personal-agent-main.md",
+      "root_cause": "Incremental updates added the new facts but left earlier observation labels ambiguous.",
+      "fix": "Label both user answers as confirmed and distinguish the initial failed observation from the later existing-credential SCRAM/default namespace success; no recovery is attributed to this task. Refresh the seven-document hash receipt and request independent rereview. No runtime or product changes.",
+      "tags": [
+        "R-1020-35",
+        "handoff",
+        "observation-timing"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T21:41:23.802Z"
+    },
+    {
+      "id": "canvas-resume-git-preflight-warning-and-merge-20261021",
+      "timestamp": "2026-10-21T14:38:02.455305-07:00",
+      "error_message": "Git ff-only因既存MERGE_HEAD拒绝；宽范围diff/暂存统计触发海量CRLF警告导致核查输出被截断。",
+      "file": "CONTRIBUTING.md; shared Git working tree; local preflight shell",
+      "root_cause": "原合并元数据已存在且MERGE_HEAD与HEAD同3084228c，不能接手者自动结束。全树状态/默认safecrlf在含大量图标和未提交改动的共享树上放大警告输出。",
+      "fix": "fetch成功后保留原合并/暂存/他人改动，不abort/reset或私有commit绕过。后续按路径并仅进程级git -c core.safecrlf=false取所需只读摘要，未更改git config；后续检查原始输出留本机并仅显示退出码/相关原因。此轮不提交推送。",
+      "tags": [
+        "canvas-agent",
+        "git-preflight",
+        "shared-merge",
+        "tooling"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-21T22:00:27.687Z",
+      "status": "preserved_existing_merge",
+      "recurrences": [
+        {
+          "task": "R-1018-12-research",
+          "at": "2026-10-21T22:00:27.687Z",
+          "detail": "Root repeated broad diff warning output before switching to scoped process-local core.safecrlf=false. No git configuration or merge changed."
+        }
+      ]
+    },
+    {
+      "id": "canvas-resume-empty-runtime-and-ssh-access-20261021",
+      "timestamp": "2026-10-21T14:38:02.455305-07:00",
+      "error_message": "R15接续时原主库数据缺失、Temporal认证旧日志及SSH远端认证拒绝，原候选付费验收无法继续。",
+      "file": "docs/handoffs/R-1020-15-canvas-main-acceptance.md; current shared runtime",
+      "root_cause": "当前PG/Temporal及PG卷均为不同于历史的新现场，orafo业务表全0、旧Run和候选不在；限定目录无可证旧DB备份。Temporal早期认证失败后已TCP成功，不能以旧日志当当前错误。用户给出远端入口，但既有公钥未实际取得登录权限。",
+      "fix": "只读保存新库/容器/卷/旧证据身份对照，未初始化、改密码、建角色、重建/删除卷、派模型或新建替代工程。用户同意额外一次只读范围及公钥授权，不冒充公钥已登记；严格hostkey SSH仍拒后等待目标机实际登记，再找原库/对应媒体。旧121与340held仅历史证据，缺行不核销。",
+      "tags": [
+        "canvas-agent",
+        "runtime-identity",
+        "ssh-access",
+        "awaiting-source-data"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T14:38:02.455305-07:00",
+      "status": "awaiting_remote_source_access"
+    },
+    {
+      "id": "personal-main-doc-projection-and-npm-environment-20261021",
+      "timestamp": "2026-10-21T21:36:35.648Z",
+      "error_message": "npm unavailable in current PATH; equivalent feature build/check rejected unrelated requirement R-1021-17 missing from README.",
+      "file": "package.json; scripts/feature-progress.mjs; README.md",
+      "root_cause": "This environment exposes bundled Node without npm. Existing shared requirement synchronization is incomplete for another task; no cause attributed to this personal-agent change.",
+      "fix": "Run the exact Node scripts from package.json. Feature build/check remain unsuccessful with the R17 diagnostic retained; do not modify other task contents or claim projection freshness. Home-data check passed for the empty staged set only. Final resume build/check now report sidebar-navigation R-1021-21 missing detailed operations, replacing the earlier R17 diagnostic as shared tasks advance. Both actual failures are retained; no unrelated requirement was invented or modified.",
+      "tags": [
+        "R-1020-35",
+        "documentation-validation",
+        "environment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T23:05:15.047Z",
+      "status": "unresolved_external_task"
+    },
+    {
+      "id": "personal-main-preflight-merge-and-source-data-blocker-20261021",
+      "timestamp": "2026-10-21T21:30:26.578Z",
+      "error_message": "Personal main deployment preflight: ff-only rejected by pre-existing MERGE_HEAD; present main database has no original Runs and Temporal reports password authentication failure.",
+      "file": "CONTRIBUTING.md; docs/handoffs/R-1020-35-personal-agent-main.md; current local runtime",
+      "root_cause": "Unresolved prior merge metadata and current fresh database/volume identity differ from the historical accepted main environment. Why the old runtime/data is absent or Temporal authentication fails is unconfirmed.",
+      "fix": "No deployment, initialization, role password change, database/volume replacement or merge reset was performed. Preserve current state, locate the approved source database and ask for merge ownership/data-scope clarification. This entry records an unresolved precondition rather than a repaired business bug. User subsequently approved the present new database with old-task restoration explicitly unverified, and selected the original merge owner to finish the merge before deployment. Data scope is resolved; do not take over the merge or deploy before that happens. Later read-only probes succeeded with existing credentials via network SCRAM and default Temporal namespace. No credential/env/role/database repair was performed; recovery cause remains unconfirmed and the initial failure stays historical.",
+      "tags": [
+        "R-1020-35",
+        "deployment-preflight",
+        "git",
+        "data-identity"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T21:38:37.663Z",
+      "status": "waiting_original_merge_owner"
+    },
+    {
+      "id": "billing-reference-cards-qa-20261021",
+      "timestamp": "2026-10-21T20:23:14.92Z",
+      "error_message": "Initial card typecheck rejected size props on PictureMark/FilmMark; iterative screenshot review found oversized intro whitespace and legacy 8px badge / 40px mobile close styles.",
+      "file": "web/components/billing-center.tsx; web/components/billing-center.css",
+      "root_cause": "The existing billing glyphs do not accept size props and earlier compact-matrix responsive rules overlapped the new card layout.",
+      "fix": "Size glyphs through CSS, remove obsolete matrix selectors, align CTA/price baselines, reduce header/intro whitespace, shorten heading for320px and use44px mobile close controls through699px. Typecheck/build, original2billing tests and isolated full-page e2e pass; actual main page monthly/year reads verified. More than two edits required visual iteration.",
+      "tags": [
+        "billing",
+        "reference-design",
+        "responsive",
+        "typecheck"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T20:23:14.92Z"
+    },
+    {
+      "id": "feature-progress-home-policy-omitted-20261021",
+      "timestamp": "2026-10-21T20:23:14.92Z",
+      "error_message": "features:build/check ENOENT evidence/knowledge-main-20261020/workspace-media-fix-validation.json",
+      "file": "scripts/feature-progress.mjs",
+      "root_cause": "The current main script matchedHEAD without the earlier f9d3f2d1 R11 home-only reference policy wiring, while its helper/tests and documentation were already present.",
+      "fix": "Restore exact prior main-script patch11added2removed; keep canonical source/path checks strict and list homeOnlyReferences with original-evidence warning instead of fabricating missing artifacts. Existing2policy tests and regenerated108module653detail projection pass.",
+      "tags": [
+        "feature-progress",
+        "home-data",
+        "handoff"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T20:23:14.92Z"
+    },
+    {
+      "id": "conversation-cache-design-deletion-idempotency-20261021",
+      "timestamp": "2026-10-21T20:17:07Z",
+      "error_message": "Conversation cache design review found late outbox writes could resurrect a deleted thread and CAS could reject a legitimate same-request replay.",
+      "file": "docs/design/2026-10-21-conversation-cache/README.md",
+      "root_cause": "Initial design covered client tombstones but not every background ingestion path; new-request head validation and accepted-request idempotency were not explicitly ordered. An unconditional history retention phrase also conflicted with deletion and access rules.",
+      "fix": "Require deletionEpoch on ingestion and streaming completion, account for Run/Attempt/request copies and private exports, return same-digest accepted requests before new-request CAS, and scope retention to saved, authorized, undeleted records. This is a design correction only; no runtime implementation or business test.",
+      "tags": [
+        "design-review",
+        "conversation",
+        "deletion",
+        "idempotency"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T20:17:07Z"
+    },
+    {
       "id": "feature-progress-cross-document-relative-anchor-20261021",
       "timestamp": "2026-10-21T08:23:39Z",
       "error_message": "features:build failed ENOENT docs/design/docs/handoffs/TEMPLATE.md after copying a CONTRIBUTING Markdown link into a detail source anchor.",
       "file": "docs/design/feature-details-foundation.json",
       "root_cause": "The link checker scans raw catalog JSON and resolves embedded Markdown links relative to the catalog path. A source anchor copied from another directory retained that document's relative link and therefore resolved against the wrong base.",
       "fix": "Use the precise, unique plain-text source paragraph about global versus per-task handoffs; preserve its CONTRIBUTING path and line. Keep the original guide link unchanged and regenerate/check the projection.",
-      "tags": ["feature-progress", "documentation", "source-anchor", "relative-link"],
+      "tags": [
+        "feature-progress",
+        "documentation",
+        "source-anchor",
+        "relative-link"
+      ],
       "occurrences": 1,
       "last_seen": "2026-10-21T08:23:39Z"
     },
@@ -19,7 +988,11 @@
       "file": ".local/continuity-chain-20261020/qa-review20-v1-offline.py",
       "root_cause": "Shell Python is a different environment from bundled workspace Python. FFmpeg filter grammar still interprets commas even when subprocess arguments bypass shell quoting.",
       "fix": "Use bundled Python with actual numpy/PIL, implement normalized correlation with numpy FFT without installing scipy, and quote the complete select expression for FFmpeg. Preserve the original failed QA directory; successful new independent-offline-qa-v2 contains exact500PTS/25frames, original SHA checks and waveform evidence. No production code, model, service, domain or original media mutation.",
-      "tags": ["private-qa", "ffmpeg", "python-environment"],
+      "tags": [
+        "private-qa",
+        "ffmpeg",
+        "python-environment"
+      ],
       "occurrences": 1,
       "last_seen": "2026-10-20T16:58:00Z"
     },
@@ -56,7 +1029,7 @@
     },
     {
       "id": "canvas-main-evidence-summary-ledger-shape-20261021",
-      "timestamp": "2026-10-20T16:31:55.071242+00:00",
+      "timestamp": "2026-10-20T09:31:55.071242-07:00",
       "error_message": "私有最终摘要首版从只读审计对象不存在的textSettledCredits字段取值，JSON将NaN显示为null；真实账本仍是121。",
       "file": ".local/canvas-agent-wave2-main-20261020/summarize-approved-scope.mjs",
       "root_cause": "控制台摘要的派生字段不属于详细持久化审计文件，不能假定两种输出形状一致。",
@@ -67,11 +1040,11 @@
         "billing-ledger"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-20T16:31:55.071242+00:00"
+      "last_seen": "2026-10-20T09:31:55.071242-07:00"
     },
     {
       "id": "canvas-main-cua-session-error-page-20261021",
-      "timestamp": "2026-10-20T16:24:44.293896+00:00",
+      "timestamp": "2026-10-20T09:24:44.293896-07:00",
       "error_message": "续接时CUA旧变量不存在、旧tab3已无；保留tab1为内部错误页，观察被浏览器协议策略拒绝。",
       "file": "main workbench CUA session",
       "root_cause": "浏览器会话状态已失效且当时主5173不可用；内部chrome错误协议不在可观察HTTP/HTTPS范围，不能以旧ID或协议绕过。",
@@ -82,11 +1055,11 @@
         "original-task"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-20T16:24:44.293896+00:00"
+      "last_seen": "2026-10-20T09:24:44.293896-07:00"
     },
     {
       "id": "canvas-main-scoped-doc-projection-20261021",
-      "timestamp": "2026-10-20T16:24:44.293896+00:00",
+      "timestamp": "2026-10-20T09:24:44.293896-07:00",
       "error_message": "HEAD+仅R15隔离文档生成被D-MDV005/CNL024/PROD174既有失配锚点挡住，原helper首次失败不能留下可发布投影。",
       "file": ".local/canvas-agent-wave2-main-20261020/prepare-own-commit.py; progress source catalog",
       "root_cause": "其他已提交正文变更与HEAD操作目录未同步；MDV逐块复制已无同身份表格行，不能偷换为全文复制或降低校验。共享工作树另含其他任务未提交修正，与纯HEAD+R15状态不同。",
@@ -97,11 +1070,11 @@
         "original-task"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-20T16:24:44.293896+00:00"
+      "last_seen": "2026-10-20T09:24:44.293896-07:00"
     },
     {
       "id": "canvas-main-shared-tree-outage-20261021",
-      "timestamp": "2026-10-20T16:24:44.293896+00:00",
+      "timestamp": "2026-10-20T09:24:44.293896-07:00",
       "error_message": "10-21复查原主API/worker/Vite/supervisor全部不在；后普通dev新树及不同二进制出现，旧恢复/升级守卫拒绝。",
       "file": "evidence/canvas-agent-wave2-main-20261020; shared main process tree",
       "root_cause": "原停止原因及主体未确证，无新正常shutdown/exit凭证。后续node scripts/dev.mjs普通启动不能假定为本轮受控恢复，实际主bin含其它工作区代码。",
@@ -112,11 +1085,11 @@
         "original-task"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-20T16:24:44.293896+00:00"
+      "last_seen": "2026-10-20T09:24:44.293896-07:00"
     },
     {
       "id": "canvas-main-parser-test-and-binary-oracle-20261021",
-      "timestamp": "2026-10-20T16:24:44.293896+00:00",
+      "timestamp": "2026-10-20T09:24:44.293896-07:00",
       "error_message": "首版围栏测试用Go raw literal内含三反引号而编译失败；全工人比较另外三函数误报不同。",
       "file": "backend/internal/harness/canvas_agent_reply_fence_test.go; private worker comparator",
       "root_cause": "测试字符串写法不合法；比较器读短字符串时取32字节相邻字符串池而非真实4字节。",
@@ -127,11 +1100,11 @@
         "original-task"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-20T16:24:44.293896+00:00"
+      "last_seen": "2026-10-20T09:24:44.293896-07:00"
     },
     {
       "id": "canvas-main-final-reply-fence-20261021",
-      "timestamp": "2026-10-20T16:24:44.293896+00:00",
+      "timestamp": "2026-10-20T09:24:44.293896-07:00",
       "error_message": "真实主台原Run87a987a5…第三步完成M3后因完整json代码围栏返回CANVAS_AGENT_REPLY_INVALID/confirmed_failed；工具4项已成功，第二轮50积分已真实结算。",
       "file": "backend/internal/harness/canvas_agent.go; canvas_agent_reply_fence_test.go; testdata/canvas_final_reply_fence_20261020.json",
       "root_cause": "最终回复直接走StrictFilmJSON及原map解码，合法三字段JSON套完整围栏也被拒；不是供应商未调用、像素缺失或工具失败。",
@@ -142,11 +1115,11 @@
         "original-task"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-20T16:24:44.293896+00:00"
+      "last_seen": "2026-10-20T09:24:44.293896-07:00"
     },
     {
       "id": "canvas-main-readonly-trace-sql-types-20261020",
-      "timestamp": "2026-10-20T15:27:20.353796+00:00",
+      "timestamp": "2026-10-20T08:27:20.353796-07:00",
       "error_message": "只读新增对象来源审计先遇text/UUID比较错误及relations.created_at不存在。",
       "file": ".local/canvas-agent-wave2-main-20261020 protected additions trace SQL",
       "root_cause": "私有核验脚本假定运行project_id是UUID并假定relations有created_at；实际schema不同。",
@@ -157,11 +1130,11 @@
         "tooling"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-20T15:27:20.353796+00:00"
+      "last_seen": "2026-10-20T08:27:20.353796-07:00"
     },
     {
       "id": "canvas-main-live-hmr-and-billing-wording-20261020",
-      "timestamp": "2026-10-20T15:24:00.739562+00:00",
+      "timestamp": "2026-10-20T08:24:00.739562-07:00",
       "error_message": "主台真实验收23:16热更新后空白并报小拍未挂载；首父模型笼统说没有扣费。",
       "file": "web/components/assistant/xiaopai.tsx; main browser console and stored M3 reply",
       "root_cause": "浏览器真实堆栈指向共享HMR后的Provider上下文失配，具体模块机制与编辑主体未确证。模型将尚未收费的图片提案泛化为整轮无费用。",
@@ -172,11 +1145,11 @@
         "tooling"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-20T15:24:00.739562+00:00"
+      "last_seen": "2026-10-20T08:24:00.739562-07:00"
     },
     {
       "id": "canvas-main-guard-ui-tooling-20261020",
-      "timestamp": "2026-10-20T15:24:00.739562+00:00",
+      "timestamp": "2026-10-20T08:24:00.739562-07:00",
       "error_message": "共享API更新前两次现场保护检查拒绝；CUA模型/数量列表角色定位超时，早期exec只输出output丢失sessionId。",
       "file": ".local/canvas-agent-wave2-main-20261020/update-main-api.ps1; main workbench UI",
       "root_cause": "其他普通工程在采样间新增六实体，基线不能忽略；AX列表/选项不映射所猜Playwright角色。辅助脚本另有utf8-sig拼写、Windows rg通配和猜测文件路径错误。",
@@ -187,11 +1160,11 @@
         "tooling"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-20T15:24:00.739562+00:00"
+      "last_seen": "2026-10-20T08:24:00.739562-07:00"
     },
     {
       "id": "canvas-main-build-equivalence-tooling-20261020",
-      "timestamp": "2026-10-20T15:24:00.739562+00:00",
+      "timestamp": "2026-10-20T08:24:00.739562-07:00",
       "error_message": "API升级核对宽Canvas正则再次匹配无关ActualCanvas失败；初版反汇编比较误报大量差异。",
       "file": ".local/canvas-agent-wave2-main-20261020; frozen Go verification",
       "root_cause": "未锚定测试名前缀；反汇编地址、类型引用与字符串ABI长度及模型静态表重定位不能直接比较，诊断脚本多次迭代。",
@@ -202,7 +1175,7 @@
         "tooling"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-20T15:24:00.739562+00:00"
+      "last_seen": "2026-10-20T08:24:00.739562-07:00"
     },
     {
       "id": "markdown-viewer-third-font-and-rhythm-20261020",
@@ -277,15 +1250,15 @@
       "error_message": "The current feature documentation still said memory retrieval required an explicit phrase, while the verified implementation uses the per-turn UseMemories switch.",
       "file": "docs/design/2026-10-19-features-and-progress.md; docs/design/feature-details-foundation.json",
       "root_cause": "A historical description survived later per-turn memory controls and was reused as the source anchor by three operation records.",
-      "fix": "Document the actual send-time memory switch, scoped active retrieval/max8 per search, low-trust/no-permission role and no withdrawal of calls already in flight. Update all three exact source anchors, preserving operation progress and behavior. No runtime, default, test or permission changes; regenerate and recheck the projection.",
+      "fix": "Document the actual send-time memory switch, scoped active retrieval/max8 per search, low-trust/no-permission role and no withdrawal of calls already in flight. Update all three exact source anchors, preserving operation progress and behavior. No runtime, default, test or permission changes; regenerate and recheck the projection. 2026-10-21主台准备又发现D-BASE-056.boundary独立字段仍遗留固定口令说法，已按实际发送前开关/有效范围/max8修正文档字段并重定位六条原文锚点，不改业务默认。",
       "tags": [
         "R-1020-35",
         "documentation",
         "memory",
         "acceptance"
       ],
-      "occurrences": 1,
-      "last_seen": "2026-10-20T14:15:40.673Z"
+      "occurrences": 2,
+      "last_seen": "2026-10-21T21:30:26.578Z"
     },
     {
       "id": "personal-technical-summary-parent-manifest-guard-20261020",
@@ -674,7 +1647,7 @@
     },
     {
       "id": "council-docs-transient-json-write-20261020",
-      "timestamp": "2026-10-20T11:32:52.746241+00:00",
+      "timestamp": "2026-10-20T04:32:52.746241-07:00",
       "error_message": "OSError Errno22 Invalid argument opening feature-details-foundation.json for final bounded-tool progress write; prior documents were already saved.",
       "file": "docs/design/feature-details-foundation.json",
       "root_cause": "The file remained complete and readable; the exact transient Windows open failure was not established. No truncation or alternate requirement identity was inferred.",
@@ -686,11 +1659,11 @@
         "transient-write"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-20T11:32:52.746241+00:00"
+      "last_seen": "2026-10-20T04:32:52.746241-07:00"
     },
     {
       "id": "feature-progress-retired-requirement-module-20261020",
-      "timestamp": "2026-10-20T11:32:52.746241+00:00",
+      "timestamp": "2026-10-20T04:32:52.746241-07:00",
       "error_message": "features:build: 模块关联的需求不存在：首页、作品类型与创作条 → R-1020-37",
       "file": "docs/design/2026-10-20-module-progress.md",
       "root_cause": "The concurrent brand redesign correctly moved R37 to the changed-decision section and R39 to current requirements, while the module boundary still named both; the generator requires linked module IDs to exist in current requirement rows.",
@@ -702,7 +1675,7 @@
         "concurrency"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-20T11:32:52.746241+00:00"
+      "last_seen": "2026-10-20T04:32:52.746241-07:00"
     },
     {
       "id": "brand-art-film-powershell-foreach-pipeline-20261020",
@@ -1229,7 +2202,7 @@
     },
     {
       "id": "council-preview-background-policy-20261020",
-      "timestamp": "2026-10-20T09:56:47.560490Z",
+      "timestamp": "2026-10-20T09:56:47.56049Z",
       "error_message": "Automatic approval rejected hidden Start-Process launch for isolated council preview after user steering terminated foreground preview sessions.",
       "file": ".local/council-test-api.exe; .local/council-preview-processes.json",
       "root_cause": "Approval returned blocked by policy without a more detailed reason. Earlier 16 actual browser checks remain valid; the replacement background process was not started.",
@@ -1240,7 +2213,7 @@
         "preview"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-20T09:56:47.560490Z"
+      "last_seen": "2026-10-20T09:56:47.56049Z"
     },
     {
       "id": "shared-skill-detail-missing-stylesheet-20261020",
@@ -4281,9 +5254,9 @@
         "jsx",
         "build"
       ],
-      "timestamp": "2026-10-13T07:54:38.910Z",
+      "timestamp": "2026-10-13T07:54:38.91Z",
       "occurrences": 1,
-      "last_seen": "2026-10-13T07:54:38.910Z"
+      "last_seen": "2026-10-13T07:54:38.91Z"
     },
     {
       "id": "frontend-workbook-roundtrip-20261013",
@@ -4296,9 +5269,9 @@
         "storage",
         "regression"
       ],
-      "timestamp": "2026-10-13T07:54:38.910Z",
+      "timestamp": "2026-10-13T07:54:38.91Z",
       "occurrences": 1,
-      "last_seen": "2026-10-13T07:54:38.910Z"
+      "last_seen": "2026-10-13T07:54:38.91Z"
     },
     {
       "id": "frontend-home-handler-ref-lint-20261013",
@@ -4311,9 +5284,9 @@
         "lint",
         "design-iteration"
       ],
-      "timestamp": "2026-10-13T07:54:38.910Z",
+      "timestamp": "2026-10-13T07:54:38.91Z",
       "occurrences": 1,
-      "last_seen": "2026-10-13T07:54:38.910Z"
+      "last_seen": "2026-10-13T07:54:38.91Z"
     },
     {
       "id": "reference-v2-storyboard-image-paths",
@@ -5292,8 +6265,8 @@
         "tooling",
         "rg"
       ],
-      "occurrences": 1,
-      "last_seen": "2026-10-16T03:45:04Z"
+      "occurrences": 2,
+      "last_seen": "2026-10-21T21:30:26.578Z"
     },
     {
       "id": "run-evidence-e2e-relative-locator-20261016",
@@ -5359,7 +6332,7 @@
     },
     {
       "id": "workspace-reference-mode-switch-position-20261016",
-      "timestamp": "2026-10-16T17:24:00+08:00",
+      "timestamp": "2026-10-16T02:24:00-07:00",
       "error_message": "桌面故事板的工作流／故事板切换组仍居中，与参考图紧邻项目栏的位置不一致。",
       "file": "web/components/canvas/workspace-shell.css",
       "root_cause": "故事板显示方式将顶部开关固定在工作区中央，沿用了旧布局的位置假设。",
@@ -5370,11 +6343,11 @@
         "visual-qa"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-16T17:24:00+08:00"
+      "last_seen": "2026-10-16T02:24:00-07:00"
     },
     {
       "id": "save-create-error-leak-20261016",
-      "timestamp": "2026-10-16T17:53:00+08:00",
+      "timestamp": "2026-10-16T02:53:00-07:00",
       "error_message": "保存失败把 error.message 原样拼进提示，创建、导入、复制和归档也一样。",
       "file": "web/lib/orafo/sync.ts; web/app/page.tsx",
       "root_cause": "失败提示直接使用捕获到的错误文本，地址、密钥和本机路径会显示出来。",
@@ -5385,11 +6358,11 @@
         "sync"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-16T17:53:00+08:00"
+      "last_seen": "2026-10-16T02:53:00-07:00"
     },
     {
       "id": "home-composer-controls-split-20261017",
-      "timestamp": "2026-10-17T14:20:00+08:00",
+      "timestamp": "2026-10-16T23:20:00-07:00",
       "error_message": "首页创作框控件挤在左下，中间空出一大块，开始按钮单独挂在右侧。",
       "file": "web/components/studio-home.tsx; web/app/globals.css",
       "root_cause": "模式、麦克风、参考、风格、画幅和张数都在同一组，只有提交按钮被 space-between 推到右边。输入区也没有把这行钉在圆角框底部。",
@@ -5400,7 +6373,7 @@
         "layout"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-17T14:20:00+08:00"
+      "last_seen": "2026-10-16T23:20:00-07:00"
     },
     {
       "id": "billing-session-role-20261017",
@@ -5460,11 +6433,11 @@
         "404"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-17T09:34:18.940Z"
+      "last_seen": "2026-10-17T09:34:18.94Z"
     },
     {
       "id": "billing-yellow-notices-reference-20261017",
-      "timestamp": "2026-10-17T09:42:45.110Z",
+      "timestamp": "2026-10-17T09:42:45.11Z",
       "error_message": "User rejected yellow notices and requested matching the reference images again",
       "file": "web/components/billing-center.tsx; web/components/billing-center.css",
       "root_cause": "Implementation/development/payment statuses were rendered as prominent yellow banners above merchandise, unlike the reference; topup grid also used three columns and English decorative headings.",
@@ -5536,9 +6509,9 @@
         "node-prompt",
         "script"
       ],
-      "timestamp": "2026-10-17T18:50:00.000Z",
+      "timestamp": "2026-10-17T18:50:00Z",
       "occurrences": 1,
-      "last_seen": "2026-10-17T18:50:00.000Z"
+      "last_seen": "2026-10-17T18:50:00Z"
     },
     {
       "id": "account-surfaces-disconnected-20261018",
@@ -5551,9 +6524,9 @@
         "notifications",
         "frontend"
       ],
-      "timestamp": "2026-10-17T18:55:00.000Z",
+      "timestamp": "2026-10-17T18:55:00Z",
       "occurrences": 1,
-      "last_seen": "2026-10-17T18:55:00.000Z"
+      "last_seen": "2026-10-17T18:55:00Z"
     },
     {
       "id": "billing-atlas-ordinary-cards-rejected-20261018",
@@ -5777,7 +6750,7 @@
     },
     {
       "id": "canvas-shortcuts-reference-scale-rejected-20261018",
-      "timestamp": "2026-10-18T06:27:55.118460Z",
+      "timestamp": "2026-10-18T06:27:55.11846Z",
       "error_message": "User rejected the shortcut panel as too small and insufficiently spacious compared with the reference.",
       "file": "web/components/canvas/canvas-utility-panels.css; web/components/canvas/canvas-utility-panels.tsx",
       "root_cause": "The first implementation used 1152px and 12px type from the resized 2048px preview, without restoring the reference original 2553px scale; its added visible footer also changed the intended proportions.",
@@ -5789,7 +6762,7 @@
         "user-correction"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-18T06:27:55.118460Z"
+      "last_seen": "2026-10-18T06:27:55.11846Z"
     },
     {
       "id": "studio-compose-inner-frame-20261018",
@@ -6209,7 +7182,7 @@
     },
     {
       "id": "billing-editorial-capture-mjs-syntax-20261018",
-      "timestamp": "2026-10-18T07:49:07.0918660Z",
+      "timestamp": "2026-10-18T07:49:07.091866Z",
       "error_message": "The screenshot-only helper initially contained a TypeScript non-null assertion in a.mjs file and failed to start.",
       "file": "evidence/billing-editorial-20261018/capture-clean.mjs",
       "root_cause": "A TypeScript assertion was copied into a plain JavaScript module during the supplemental capture setup.",
@@ -6221,7 +7194,7 @@
         "syntax"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-18T07:49:07.0918660Z"
+      "last_seen": "2026-10-18T07:49:07.091866Z"
     },
     {
       "id": "film-export-modal-escape-closes-timeline-20261018",
@@ -6609,7 +7582,7 @@
     },
     {
       "id": "sandbox-runsc-real-challenge-fixes-20261018",
-      "timestamp": "2026-10-18T09:49:10.520Z",
+      "timestamp": "2026-10-18T09:49:10.52Z",
       "error_message": "Actual challenges exposed log cap bypass, daemon orphan, swap allocation, false PID and tmpfs oracles",
       "file": "backend/internal/sandbox/runsc_linux.go; backend/internal/sandbox/challenges_linux_test.go",
       "root_cause": "Anonymous bytes.Buffer promoted ReadFrom past capped Write; memory.max did not disable swap; shared gofer namespace and daemon SIGKILL left lifecycle gaps; initial probes could confuse per-file or generic fork failures with cgroup enforcement.",
@@ -6622,11 +7595,11 @@
         "regression"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-18T09:49:10.520Z"
+      "last_seen": "2026-10-18T09:49:10.52Z"
     },
     {
       "id": "sandbox-control-source-lifecycle-fixes-20261018",
-      "timestamp": "2026-10-18T09:49:10.520Z",
+      "timestamp": "2026-10-18T09:49:10.52Z",
       "error_message": "Stop reported cancelled before physical proof; stopping collector starved row 21; revoked source hid original recovery identity",
       "file": "backend/internal/harness/sandbox_activities.go; backend/internal/harness/sandbox_repository.go; backend/internal/harness/sandbox_http.go",
       "root_cause": "Cancellation conflated the admission barrier with remote termination, bounded scans did not rotate unknown work, and source authorization fences were applied to recovery metadata as well as payload.",
@@ -6638,11 +7611,11 @@
         "source-generation"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-18T09:49:10.520Z"
+      "last_seen": "2026-10-18T09:49:10.52Z"
     },
     {
       "id": "sandbox-report-audio-and-ui-identity-20261018",
-      "timestamp": "2026-10-18T09:49:10.520Z",
+      "timestamp": "2026-10-18T09:49:10.52Z",
       "error_message": "Audio-only sheet shape and operation UUID disagreed with actual report/client contract",
       "file": "backend/internal/harness/sandbox_activities.go; backend/internal/harness/sandbox_http.go; web/lib/orafo/sandbox-inspection.ts; web/components/assistant/sandbox-inspection.tsx",
       "root_cause": "An ad hoc operation suffix failed strict UUID validation; pure audio report used zero grid dimensions despite a real placeholder PNG; old in-flight UI payload could resurrect after a revocation response.",
@@ -6654,11 +7627,11 @@
         "resource-integrity"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-18T09:49:10.520Z"
+      "last_seen": "2026-10-18T09:49:10.52Z"
     },
     {
       "id": "sandbox-validation-fixture-and-catalog-fixes-20261018",
-      "timestamp": "2026-10-18T09:49:10.520Z",
+      "timestamp": "2026-10-18T09:49:10.52Z",
       "error_message": "Initial npm/catalog and agent-chain acceptance rounds failed",
       "file": "scripts/verify-sandbox-agent-chain.mjs; scripts/update-cli-catalog.mjs; backend/openapi.json",
       "root_cause": "New routes were absent from the generated backend spec/catalog; one follow-up fixture demanded a current-turn tool reply too early; another oracle expected total Takes zero instead of unchanged upload baseline. A live profile upgrade also correctly quarantined outputs against old worker configuration. Parallel film edits temporarily produced npm/build failures.",
@@ -6670,7 +7643,7 @@
         "test-oracle"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-18T09:49:10.520Z"
+      "last_seen": "2026-10-18T09:49:10.52Z"
     },
     {
       "id": "automatic-memory-query-goal-budget-20261018",
@@ -6707,7 +7680,7 @@
     },
     {
       "id": "personal-sandbox-private-session-id-20261018",
-      "timestamp": "2026-10-18T10:05:32.260Z",
+      "timestamp": "2026-10-18T10:05:32.26Z",
       "error_message": "个人sandbox_inspect child复制私人parent.SessionID；同项目peer可在Run列表/详情读取私人conversation UUID，新建及旧格式记录均真实HTTP复现。",
       "file": "backend/internal/harness/sandbox_personal.go; sandbox_repository.go; media_receipts.go; sandbox_personal_session_test.go",
       "root_cause": "共享inspection Run误用私人对话会话身份；仅更改producer不足以保护重放前旧记录，简单改session又会破坏原request幂等比较。",
@@ -6747,7 +7720,7 @@
         "diagnostics"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-18T10:12:34.760Z"
+      "last_seen": "2026-10-18T10:12:34.76Z"
     },
     {
       "id": "typed-reference-prompts-arrived-but-visual-qa-failed-20261018",
@@ -6902,8 +7875,8 @@
     },
     {
       "id": "explicit-image-zero-ref-authorization-20261018",
-      "timestamp": "2026-10-18T10:49:12.580Z",
-      "last_seen": "2026-10-18T10:49:12.580Z",
+      "timestamp": "2026-10-18T10:49:12.58Z",
+      "last_seen": "2026-10-18T10:49:12.58Z",
       "error_message": "STORY_METHOD_MEDIA_INVALID: 本任务未授权多参考通道",
       "file": "backend/internal/harness/story_reference_runtime.go",
       "root_cause": "Ordinary image dispatch historically inferred multireference authorization from a nonempty referenceAssetIds set. The new explicit server-frozen Seedream selector intentionally permits zero refs; the old shared guard rejected this valid frozen plan before provider dispatch.",
@@ -6919,8 +7892,8 @@
     },
     {
       "id": "explicit-image-capability-fixture-corrections-20261018",
-      "timestamp": "2026-10-18T10:49:12.580Z",
-      "last_seen": "2026-10-18T10:49:12.580Z",
+      "timestamp": "2026-10-18T10:49:12.58Z",
+      "last_seen": "2026-10-18T10:49:12.58Z",
       "error_message": "Test compile used nonexistent Repository.Attempts; zero-reference fixture expected json-excluded raw images to persist and sink returned errors instead of requires_input.",
       "file": "backend/internal/harness/image_capability_runtime_test.go",
       "root_cause": "Test assumptions diverged from existing Attempt(op) API, json:- original-image bytes and finalization/spool contract. Production sink applies ArtifactProvenance separately; independent fixture must reproduce that envelope.",
@@ -6955,7 +7928,7 @@
     },
     {
       "id": "film-control-projection-decode-row-copy-20261018",
-      "timestamp": "2026-10-18T11:03:01.460Z",
+      "timestamp": "2026-10-18T11:03:01.46Z",
       "last_seen": "2026-10-18T11:05:28.163Z",
       "error_message": "New control topology video projection retained raw controlsFixtureId after natural-language expansion.",
       "file": "backend/internal/harness/film_projection_v2.go",
@@ -7287,7 +8260,7 @@
     },
     {
       "id": "bug-316",
-      "timestamp": "2026-10-19T03:05:30.280Z",
+      "timestamp": "2026-10-19T03:05:30.28Z",
       "error_message": "Type error",
       "file": "web/components/workbench.tsx",
       "root_cause": "Missing or incorrect type annotation",
@@ -7299,7 +8272,7 @@
       ],
       "related_bugs": [],
       "occurrences": 1,
-      "last_seen": "2026-10-19T03:05:30.280Z"
+      "last_seen": "2026-10-19T03:05:30.28Z"
     },
     {
       "id": "bug-317",
@@ -7367,7 +8340,7 @@
     },
     {
       "id": "bug-321",
-      "timestamp": "2026-10-19T03:20:00.000Z",
+      "timestamp": "2026-10-19T03:20:00Z",
       "error_message": "600 !== null",
       "file": "packages/cli/test/mcp.test.mjs",
       "root_cause": "MCP catalog discovery test stopped after three 200-item pages, which only covers 600 operations. Community routes raised the catalog to 634, so offset 400 still returned nextOffset 600.",
@@ -7379,7 +8352,7 @@
       ],
       "related_bugs": [],
       "occurrences": 1,
-      "last_seen": "2026-10-19T03:20:00.000Z"
+      "last_seen": "2026-10-19T03:20:00Z"
     },
     {
       "id": "bug-322",
@@ -7399,7 +8372,7 @@
     },
     {
       "id": "bug-323",
-      "timestamp": "2026-10-19T03:39:12.510Z",
+      "timestamp": "2026-10-19T03:39:12.51Z",
       "error_message": "Missing error handling in finishNodeDrag()",
       "file": "web/components/workbench.tsx",
       "root_cause": "Code path had no error handling — exceptions would propagate uncaught",
@@ -7411,7 +8384,7 @@
       ],
       "related_bugs": [],
       "occurrences": 1,
-      "last_seen": "2026-10-19T03:39:12.510Z"
+      "last_seen": "2026-10-19T03:39:12.51Z"
     },
     {
       "id": "bug-324",
@@ -7447,7 +8420,7 @@
     },
     {
       "id": "bug-327",
-      "timestamp": "2026-10-19T06:42:34.510Z",
+      "timestamp": "2026-10-19T06:42:34.51Z",
       "error_message": "Null/undefined access in node-prompt.tsx",
       "file": "web/components/canvas/node-prompt.tsx",
       "root_cause": "Property access on potentially null/undefined value",
@@ -7459,7 +8432,7 @@
       ],
       "related_bugs": [],
       "occurrences": 1,
-      "last_seen": "2026-10-19T06:42:34.510Z"
+      "last_seen": "2026-10-19T06:42:34.51Z"
     },
     {
       "id": "bug-328",
@@ -7527,7 +8500,7 @@
     },
     {
       "id": "bug-332",
-      "timestamp": "2026-10-19T06:59:18.140Z",
+      "timestamp": "2026-10-19T06:59:18.14Z",
       "error_message": "Null/undefined access in canvas-node.tsx",
       "file": "web/components/canvas/canvas-node.tsx",
       "root_cause": "Property access on potentially null/undefined value",
@@ -7539,11 +8512,11 @@
       ],
       "related_bugs": [],
       "occurrences": 1,
-      "last_seen": "2026-10-19T06:59:18.140Z"
+      "last_seen": "2026-10-19T06:59:18.14Z"
     },
     {
       "id": "bug-333",
-      "timestamp": "2026-10-19T08:30:00.000Z",
+      "timestamp": "2026-10-19T08:30:00Z",
       "error_message": "TS2322 begin is not assignable to CanvasLogOpen; TS2339 Property action does not exist after load()",
       "file": "web/lib/orafo/canvas-log.ts",
       "root_cause": "reject and load were typed as CanvasLogResult, whose ok:true branch has no actionId or action. TypeScript then kept that branch after if (!ok) and refused to narrow.",
@@ -7555,7 +8528,7 @@
       ],
       "related_bugs": [],
       "occurrences": 1,
-      "last_seen": "2026-10-19T08:30:00.000Z"
+      "last_seen": "2026-10-19T08:30:00Z"
     },
     {
       "id": "authz-login-dictation-20261019",
@@ -7962,7 +8935,7 @@
     },
     {
       "id": "skill-detail-v6-document-tone-and-sequential-sample-20261020",
-      "timestamp": "2026-10-20T14:58:35.115631+00:00",
+      "timestamp": "2026-10-20T07:58:35.115631-07:00",
       "error_message": "用户反馈第五版Skill详情仍像说明书；首屏和示例需重新组织。多次精修后审查还发现顺序SC01/01条目会被误当互斥方向。",
       "file": "web/components/skill-detail.tsx; web/components/skill-detail.css",
       "root_cause": "字段和表单占据首屏；复用旧编号解析后，创作备选方向与连续场次未区分。最后长标签落孤字且reload保留滚动位置导致证据首屏误存页尾。",
@@ -7975,11 +8948,11 @@
         "repeated-edits"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-20T14:58:35.115631+00:00"
+      "last_seen": "2026-10-20T07:58:35.115631-07:00"
     },
     {
       "id": "skill-v6-selective-commit-shared-projection-identity-20261020",
-      "timestamp": "2026-10-20T15:06:14.026507+00:00",
+      "timestamp": "2026-10-20T08:06:14.026507-07:00",
       "error_message": "本轮只选R33提交的隔离投影树遇HEAD既有D-MDV-005、D-CNL-024出处断锚；git commit首次因缺少本机作者身份失败。",
       "file": ".local/skill-detail-v6/prepare-stage.py; .git/config",
       "root_cause": "共享工作区其他任务有已修未提交的阅读器/智囊团出处与混合生成物，不能整批混入R33提交；当前命令环境未设Git提交身份。",
@@ -7991,11 +8964,11 @@
         "shared-worktree"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-20T15:06:14.026507+00:00"
+      "last_seen": "2026-10-20T08:06:14.026507-07:00"
     },
     {
       "id": "skill-detail-v7-empty-stage-and-content-composition-20261020",
-      "timestamp": "2026-10-20T15:26:24.675667+00:00",
+      "timestamp": "2026-10-20T08:26:24.675667-07:00",
       "error_message": "用户否定第六版Skill详情不够高级，示例太空，不能只把文字放大居中。",
       "file": "web/components/skill-detail.tsx; web/components/skill-detail.css; web/lib/orafo/skill-content.ts",
       "root_cause": "5条短提案被互斥切换隐藏，每次仅约15字撑约380px展区；机械模拟媒体展厅，内容量和首屏顺序未随真实产物调整。",
@@ -8008,11 +8981,11 @@
         "repeated-edits"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-20T15:26:24.675667+00:00"
+      "last_seen": "2026-10-20T08:26:24.675667-07:00"
     },
     {
       "id": "markdown-real-host-font-and-container-20261020",
-      "timestamp": "2026-10-20T15:30:11.828526+00:00",
+      "timestamp": "2026-10-20T08:30:11.828526-07:00",
       "error_message": "实际Skill宿主与Markdown正文换字体，文档标题大于宿主；消息独立MarkdownContent未命中窄栏容器规则。",
       "file": "web/components/markdown-viewer.css; web/components/skill-detail.css; web/components/platform-messages.css",
       "root_cause": "字体只局部在viewer/content定义；嵌入和独立文档使用同一大标题；消息没有命名容器，宽视图grid又取消了672上限。",
@@ -8024,11 +8997,11 @@
         "host-integration"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-20T15:30:11.828526+00:00"
+      "last_seen": "2026-10-20T08:30:11.828526-07:00"
     },
     {
       "id": "markdown-multi-tab-viewport-proof-20261020",
-      "timestamp": "2026-10-20T15:30:11.828526+00:00",
+      "timestamp": "2026-10-20T08:30:11.828526-07:00",
       "error_message": "新建消息标签后，browser级viewport set390未改变旧Skill标签，旧标签实际仍1275，初次窄屏复采样无效。",
       "file": "evidence/markdown-viewer-20261020/actual-pages/skill-measurements.json",
       "root_cause": "假定IAB的browser viewport同时作用所有已开标签，未在截图前验证目标innerWidth。",
@@ -8039,7 +9012,7 @@
         "evidence"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-20T15:30:11.828526+00:00"
+      "last_seen": "2026-10-20T08:30:11.828526-07:00"
     },
     {
       "id": "review20-readonly-preparation-contracts-20261020",
@@ -8060,7 +9033,7 @@
     },
     {
       "id": "markdown-inline-and-browser-unavailable-20261020",
-      "timestamp": "2026-10-20T15:35:07.767157+00:00",
+      "timestamp": "2026-10-20T08:35:07.767157-07:00",
       "error_message": "真实手机Skill长文被小拍浮动入口覆盖；平台消息独立Vite两次CPU增长后挂起，静态生产服务恢复后CUA连接中断。",
       "file": "web/components/assistant/xiaopai.tsx; web/components/assistant/xiaopai.css; .local/markdown-viewer-20261020; evidence/markdown-viewer-20261020/actual-pages",
       "root_cause": "两页沿普通floating入口；Vite进程实见CPU/内存增长但无栈，具体触发点未确证；后续CUA transport中断原因未知，不混称产品错误。",
@@ -8072,7 +9045,7 @@
         "preview"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-20T15:35:07.767157+00:00"
+      "last_seen": "2026-10-20T08:35:07.767157-07:00"
     },
     {
       "id": "film-branch-fork-half-remapped-stage-source-20261021",
@@ -8166,13 +9139,18 @@
       "file": "web/components/canvas/workspace-assistant.tsx; web/components/canvas/composer-picks.tsx; web/components/ui/popover.tsx",
       "root_cause": "Radix and custom menus dismiss on a document pointerdown or the following click. Chrome shells called stopPropagation on pointerdown, so the event never reached document. Popover content did the same, which also left Radix's inside-tree flag stuck, so the next outside click was ignored. Popovers defer dismissal to click, and canvas pointerdown preventDefault suppresses that click.",
       "fix": "Stop intercepting pointerdown on chrome and portaled popover content. Keep keydown interception for shortcuts. Canvas pan and node drag ignore buttons, fields, and media instead of stopping the event. Outside listeners for custom menus use the capture phase. If a canvas gesture cancels pointerdown, replay one click so an open popover can still close.",
-      "tags": ["popover", "outside-click", "canvas", "radix"],
+      "tags": [
+        "popover",
+        "outside-click",
+        "canvas",
+        "radix"
+      ],
       "occurrences": 1,
       "last_seen": "2026-10-21T03:37:00Z"
     },
     {
       "id": "drama-agent-design-contract-review-20261021",
-      "timestamp": "2026-10-21T04:13:30.251413+00:00",
+      "timestamp": "2026-10-20T21:13:30.251413-07:00",
       "error_message": "短剧协作设计初稿在媒体和权限复核中发现字幕遮挡证据输入、工具组子操作授权、资产起步及运镜后字幕排版复核缺口；同稿修改超过两次。",
       "file": "docs/design/2026-10-21-短剧智能体协作设计.md",
       "root_cause": "初稿以工具组分配角色权限，未进一步限制收费识别子操作；字幕检测缺实际画面，局部返工与新资产前置的合同未写完整。",
@@ -8185,11 +9163,11 @@
         "repeated-edits"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-21T04:13:30.251413+00:00"
+      "last_seen": "2026-10-20T21:13:30.251413-07:00"
     },
     {
       "id": "drama-agent-research-depth-correction-20261021",
-      "timestamp": "2026-10-21T04:53:09.858801+00:00",
+      "timestamp": "2026-10-20T21:53:09.858801-07:00",
       "error_message": "用户明确指出R-1021-07工具协作研究太浅、考虑不全；制作与架构反证继续发现声画并行、案例时态/路线和派发恢复合同缺口。",
       "file": "docs/design/2026-10-21-短剧智能体协作设计.md; docs/design/2026-10-21-短剧制作系统修订.md",
       "root_cause": "前版以职责/工具/流程覆盖代替场景的表演、空间、事件、声音、剪辑和生产路线决定，缺少真实失败与固定案例反证；独立上下文与原任务查询被概括得过宽。",
@@ -8203,7 +9181,7 @@
         "repeated-edits"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-21T04:53:09.858801+00:00"
+      "last_seen": "2026-10-20T21:53:09.858801-07:00"
     },
     {
       "id": "drama-agent-devspec-contract-review-20261021",
@@ -8224,7 +9202,7 @@
     },
     {
       "id": "drama-agents-production-wave1-20261021",
-      "timestamp": "2026-10-21T07:00:32.555204+00:00",
+      "timestamp": "2026-10-21T00:00:32.555204-07:00",
       "error_message": "First-batch integration needed repeated refinement: nested PrepareAttempt Production lock deadlock; reviewer evidence and rework subject could be confused with another frozen source; original Brief and ScriptDocument-only edits crossed control boundaries. Isolated Git archive used autocrlf and broke fixed manifest hashes.",
       "file": "backend/internal/harness/drama_agents_{admission,production,runtime,tools,handoffs,rework,store_test,production_test}.go; repository.go; production_inputs.go",
       "root_cause": "Domain binding checks opened a second transaction while the attempt already held the parent lock. Resource possession was initially treated as proof of the selected reviewed subject. Live generic Brief, source revision and manifest purpose needed explicit profile boundaries. Windows archive converted pinned embedded bytes.",
@@ -8239,7 +9217,413 @@
         "windows-test-fixture"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-21T07:00:32.555204+00:00"
+      "last_seen": "2026-10-21T00:00:32.555204-07:00"
+    },
+    {
+      "id": "markdown-resume-transport-and-merge-20261021",
+      "timestamp": "2026-10-21T21:24:06.813Z",
+      "error_message": "接续R38时CUA仍无browser/transportclosed；Git ff-only被既存MERGE_HEAD拒绝，npm.cmd不在新环境PATH。",
+      "file": "docs/handoffs/R-1020-38-markdown-viewer.md; .wolf/STATUS.md",
+      "root_cause": "浏览器连接及原本机验收服务/数据当前不可用，原因未知；既有他任务合并未结束不可接管。运行时PATH只有node等命令，npm包装未提供。",
+      "fix": "只读核源码已在d02a585e、旧HTTP证据仅历史、旧UUID不存在；不新起共享服务/改其他环境，不结束既有合并。用node scripts/home-data.mjs check等价运行门禁；本轮交接未提交推送如实保留，实际UI待恢复后新隔离验。",
+      "tags": [
+        "R-1020-38",
+        "handoff",
+        "merge",
+        "cua"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T21:24:06.813Z"
+    },
+    {
+      "id": "sandbox-research-design-claims-and-epoch-fence-20261021",
+      "error_message": "Research draft overclaimed ContextManifest as model reading proof, described independent review as using different source text, left formal admission before approval ambiguous, and omitted per-use old-epoch network/credential fencing",
+      "file": "docs/design/2026-10-21-sandbox-agent-research/04-system-design.md; 05-evaluation.md; acceptance-cases.json",
+      "root_cause": "A proposed control plane can reject stale publication while a stale worker still performs an external effect. Draft wording also collapsed context compilation, sending and actual understanding, and confused review independence with input variation.",
+      "fix": "Cross-review corrected manifest versus actual attempt/request/receipt, fixed same-source independent review, placed formal Run/outbox admission after required approval, unified existing versus proposed profile naming, bound every network/credential/effect/workspace use to current operation/incarnation/epoch, preserved already accepted external effects for original receipt reconciliation, and strengthened E06. Seven source line anchors refreshed. These are design/static corrections, not implemented runtime fixes.",
+      "tags": [
+        "sandbox",
+        "research",
+        "fencing",
+        "context",
+        "authority"
+      ],
+      "occurrences": 1,
+      "timestamp": "2026-10-21T22:00:27.687Z",
+      "last_seen": "2026-10-21T22:00:27.687Z"
+    },
+    {
+      "id": "sandbox-research-tooling-patch-and-glob-20261021",
+      "error_message": "apply_patch rejected delete-and-add on the same README in one patch; PowerShell did not expand an rg path wildcard",
+      "file": "local research orchestration; docs/design/2026-10-21-sandbox-agent-research/README.md",
+      "root_cause": "The patch tool treats duplicate target operations as invalid. Shell wildcard behavior differs from POSIX paths.",
+      "fix": "Use one Update File operation with exact prior text, confirm the refused patch made no writes, and use rg directory plus -g filtering. Final static research and scoped whitespace checks pass; no business change resulted.",
+      "tags": [
+        "sandbox",
+        "research",
+        "tooling",
+        "powershell"
+      ],
+      "occurrences": 1,
+      "timestamp": "2026-10-21T22:00:27.687Z",
+      "last_seen": "2026-10-21T22:00:27.687Z"
+    },
+    {
+      "id": "assets-page-host-view-20261021",
+      "timestamp": "2026-10-21T22:45:15.819Z",
+      "error_message": "assets View不能传给旧小拍page联合类型",
+      "file": "web/app/page.tsx",
+      "root_cause": "新独立视图不在既有助手页面合同里。",
+      "fix": "沿已有其他页面的home回退，不扩大助手工具范围；完整tsc剩既有Council错误。",
+      "tags": [
+        "assets",
+        "R-1021-18"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:45:15.819Z"
+    },
+    {
+      "id": "assets-page-identity-and-usage-20261021",
+      "timestamp": "2026-10-21T22:45:15.819Z",
+      "error_message": "会话切换可能保留旧目录，原件登记被当作使用位置",
+      "file": "web/components/asset-library.tsx;web/app/page.tsx",
+      "root_cause": "全局资产组件未按身份重建，usage聚合含inventory而不是纯使用位置。",
+      "fix": "按workspace/user/role key重建，区分原件登记/候选版本/片段/画布/引用；实际IAB读回原件登记与候选。",
+      "tags": [
+        "assets",
+        "R-1021-18"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:45:15.819Z"
+    },
+    {
+      "id": "assets-page-preview-quota-20261021",
+      "timestamp": "2026-10-21T22:45:15.819Z",
+      "error_message": "媒体错误没有恢复入口，空间0显示大小未记录",
+      "file": "web/components/asset-library.tsx",
+      "root_cause": "媒体失败状态未替代播放器；bytes把0与undefined混为一谈。",
+      "fix": "大预览失败可重试，刷新重建缩略图；空间0为0B、大容量显示GB；实际上传窗口0B/100GB已核。",
+      "tags": [
+        "assets",
+        "R-1021-18"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:45:15.819Z"
+    },
+    {
+      "id": "assets-page-existing-check-blocks-20261021",
+      "timestamp": "2026-10-21T22:45:15.819Z",
+      "error_message": "tsc council.tsx229 1|2|3不兼容1|2；features R1021-17 README缺登记",
+      "file": "web/components/council.tsx;scripts/feature-progress.mjs",
+      "root_cause": "当前共享工作区其他任务有既存类型和文档登记缺口。",
+      "fix": "不改他人范围、不降检查；43资产相关专项与Vite构建另留真实结果，完整检查exit1与未提交边界写入交接。",
+      "tags": [
+        "assets",
+        "R-1021-18"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:45:15.819Z"
+    },
+    {
+      "id": "assets-page-browser-download-20261021",
+      "timestamp": "2026-10-21T22:45:15.819Z",
+      "error_message": "下载事件等待超时导致CUA内核重置",
+      "file": "browser download verification",
+      "root_cause": "IAB原件下载回执未在工具等待窗口内返回，未能确定浏览器下载结果。",
+      "fix": "保留未验；重新获取原标签继续只读预览/筛选/刷新验收，不把可见下载链接当实际文件SHA下载通过。",
+      "tags": [
+        "assets",
+        "R-1021-18"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:45:15.819Z"
+    },
+    {
+      "id": "markdown-message-state-seed-v4-20261021",
+      "error_message": "Markdown integration SSR two tests failed after parallel message readers state insertion",
+      "file": "web/lib/orafo/markdown-integration.test.ts",
+      "root_cause": "Positional test seeds used the old unread/list state order; actual PlatformMessages added readers before list loading.",
+      "fix": "Updated only test initial state order and actual message subject/replacement defaults; all existing Markdown security and limit assertions retained. Final five files 48 tests passed.",
+      "tags": [
+        "markdown",
+        "R-1020-38",
+        "test-fixture"
+      ],
+      "timestamp": "2026-10-21T22:48:09.422Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:48:09.422Z"
+    },
+    {
+      "id": "markdown-embedded-toolbar-copy-v4-20261021",
+      "error_message": "Embedded desktop copy action lost right alignment while narrowing toolbar styles",
+      "file": "web/components/markdown-viewer.css",
+      "root_cause": "Adjacent outline-toggle + copy margin reset applied beyond narrow container, even while desktop outline toggle was hidden.",
+      "fix": "Keep copy margin-left:auto and restrict adjacent reset to max-width640 container. Actual desktop copy stays right and mobile four controls each have44px height; final Vite build and screenshots checked.",
+      "tags": [
+        "markdown",
+        "R-1020-38",
+        "toolbar"
+      ],
+      "timestamp": "2026-10-21T22:48:09.422Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-21T22:48:09.422Z"
+    },
+    {
+      "id": "r15-resume-ps-json-metadata-20261021",
+      "timestamp": "2026-10-22T00:53:21.327Z",
+      "error_message": "PowerShell Get-Content extended string metadata produced excessive JSON output.",
+      "file": "R-1020-15 remote acceptance local helpers",
+      "root_cause": "Task audit output serialized provider metadata attached to strings.",
+      "fix": "Use IO.File.ReadAllText or fresh primitive strings and output only explicitly selected fields.",
+      "tags": [
+        "R-1020-15",
+        "resume",
+        "diagnostic"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T00:53:21.328Z"
+    },
+    {
+      "id": "r15-resume-namespace-array-guard-20261021",
+      "timestamp": "2026-10-22T00:53:21.328Z",
+      "error_message": "Workflow protection guard failed after namespace registration.",
+      "file": "R-1020-15 remote acceptance local helpers",
+      "root_cause": "PowerShell @(... ConvertFrom-Json) nested the JSON array; wrapper count was mistaken for workflow count.",
+      "fix": "Registration was not repeated. Read parsed JSON array Count directly and verify the exact six old IDs plus empty dedicated namespace.",
+      "tags": [
+        "R-1020-15",
+        "resume",
+        "diagnostic"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T00:53:21.328Z"
+    },
+    {
+      "id": "r15-resume-ssh-service-lifetime-20261021",
+      "timestamp": "2026-10-22T00:53:21.328Z",
+      "error_message": "Scoped API/Web missing after short SSH launch returned; startup receipts lacked exit fields.",
+      "file": "R-1020-15 remote acceptance local helpers",
+      "root_cause": "Child lifetime did not persist across that invocation; SSH job cleanup was suspected but not proven.",
+      "fix": "Preserve first receipts; use owned foreground SSH sessions with new output names, verify process/PID/bin and database protection after startup.",
+      "tags": [
+        "R-1020-15",
+        "resume",
+        "diagnostic"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T00:53:21.328Z"
+    },
+    {
+      "id": "r15-resume-forwarded-origin-20261021",
+      "timestamp": "2026-10-22T00:53:21.328Z",
+      "error_message": "Original dev-session returned502 through port15173.",
+      "file": "R-1020-15 remote acceptance local helpers",
+      "root_cause": "API rejected forwarded Origin15173 with403 before login.",
+      "fix": "Only this scoped API process appended exact loopback Origin to existing allowlist. Original env/password/CSRF stayed intact; original5173 allowed and untrusted origin403 verified.",
+      "tags": [
+        "R-1020-15",
+        "resume",
+        "diagnostic"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T00:53:21.328Z"
+    },
+    {
+      "id": "r15-resume-run-mode-role-20261021",
+      "timestamp": "2026-10-22T00:53:21.328Z",
+      "error_message": "Pending verifier expected canvasAgent.mode=discuss but actual was general.",
+      "file": "R-1020-15 remote acceptance local helpers",
+      "root_cause": "Runtime run.mode discuss and assistant role canvasAgent.mode general are distinct.",
+      "fix": "Preserve failed verifier, new verifier checks runtime discuss, role general, exact target rev2, fixed6x4000 and zero generation; same queued parent verified and executed once.",
+      "tags": [
+        "R-1020-15",
+        "resume",
+        "diagnostic"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T00:53:21.328Z"
+    },
+    {
+      "id": "r15-resume-webresponse-diagnostic-20261021",
+      "timestamp": "2026-10-22T00:53:21.328Z",
+      "error_message": "GetResponseStream missing on HttpResponseMessage.",
+      "file": "R-1020-15 remote acceptance local helpers",
+      "root_cause": "Diagnostic code used the old PowerShell web response API against PowerShell7.",
+      "fix": "Use Invoke-WebRequest SkipHttpErrorCheck and inspect status plus nonsecret response fields.",
+      "tags": [
+        "R-1020-15",
+        "resume",
+        "diagnostic"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T00:53:21.328Z"
+    },
+    {
+      "id": "r15-resume-browser-provider-reset-20261021",
+      "timestamp": "2026-10-22T00:53:21.328Z",
+      "error_message": "Browser provider and JS bindings reset while main UI acceptance was in progress.",
+      "file": "R-1020-15 remote acceptance local helpers",
+      "root_cause": "Tool/browser provider identity changed and old tabs disappeared; cause not established.",
+      "fix": "Inventory enabled surfaces and reopen the known original project URL; preserve server Run IDs and never re-send the paid request.",
+      "tags": [
+        "R-1020-15",
+        "resume",
+        "diagnostic"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T00:53:21.328Z"
+    },
+    {
+      "id": "r15-resume-final-network-timeout-20261021",
+      "timestamp": "2026-10-22T00:53:21.328Z",
+      "error_message": "SSH port22 timed out and owned local forwards were no longer present during final acceptance.",
+      "file": "R-1020-15 remote acceptance local helpers",
+      "root_cause": "Network or process-lifetime cause unconfirmed.",
+      "fix": "Keep completed67-credit Run and server evidence; continue local fix/review and mark final default-workflow/difference attribution and deployed UI checks incomplete. Do not claim all passed or create another model task.",
+      "tags": [
+        "R-1020-15",
+        "resume",
+        "diagnostic"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T00:53:21.328Z"
+    },
+    {
+      "id": "workspace-pages-transfer-mobile-overflow-20261021",
+      "error_message": "320px transfer list became339px wide; helper icon stayed56px",
+      "file": "web/components/transfer-center.css;web/components/transfer-center.tsx",
+      "root_cause": "Mobile action row width100% plus40px margin exceeded its parent; wrapper lacked shared inline launcher class.",
+      "fix": "Use calc(100% - 40px) for the row and shared44px/32px launcher wrapper. Full build and browser finalTransfer320 measured315 page width, rowRight299; screenshot retained.",
+      "tags": [
+        "R-1021-20",
+        "responsive",
+        "transfer"
+      ],
+      "timestamp": "2026-10-22T01:02:06.992Z",
+      "last_seen": "2026-10-22T01:02:06.992Z",
+      "occurrences": 1
+    },
+    {
+      "id": "workspace-pages-help-heading-focus-20261021",
+      "error_message": "Programmatically focused help h1 showed a full-width focus box despite h1:focus rule",
+      "file": "web/components/support-center.css",
+      "root_cause": "The grouped :is(...,[tabindex]):focus-visible selector had higher specificity than h1:focus.",
+      "fix": "Scope h1[tabindex=-1]:focus with sufficient specificity; keep h2 section focus visible. Final actual h1 outline none; Enter navigation to sections preserved. Page requires typography plus task-specific layout, not only Skill styles.",
+      "tags": [
+        "R-1021-20",
+        "focus",
+        "help"
+      ],
+      "timestamp": "2026-10-22T01:02:06.992Z",
+      "last_seen": "2026-10-22T01:02:06.992Z",
+      "occurrences": 1
+    },
+    {
+      "id": "assets-v2-search-voice-overlap-20261021",
+      "timestamp": "2026-10-22T03:12:39.563Z",
+      "error_message": "资产搜索首次清除未清空并弹出没有找到麦克风",
+      "file": "web/components/asset-library.tsx;web/components/asset-library.css",
+      "root_cause": "query后条件插入清除按钮改变输入框宽度，VoiceInput仍在focus时的旧几何；DOM elementFromPoint实见命中mic。label还把清除按钮加入输入可访问名。",
+      "fix": "清除槽位常驻/空时隐藏禁用、input留语音padding、显式ARIA名称、输入与按钮分离并增加焦点细线；最终1280和320 clearHit正确、overlap0、一次清除恢复3。",
+      "tags": [
+        "assets",
+        "R-1021-18",
+        "visual-v2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T03:12:39.563Z"
+    },
+    {
+      "id": "assets-v2-shared-preview-collision-20261021",
+      "timestamp": "2026-10-22T03:12:39.563Z",
+      "error_message": "主台OriginalAssetDetail缺失、重复导出及libraryFileUrl/StorageFile重复导入导致白屏",
+      "file": "web/components/asset-library.tsx;web/components/storage-space.tsx",
+      "root_cause": "两个并行会话同时衔接同一共享原件预览，新增调用与导出时序不一致，后续重复补丁互相带入。",
+      "fix": "保留单一导出与原件unknown采用/不支持二进制模式，清掉重复定义和导入，storage必填callback条件最窄对齐；最终完整tsc和标准Vite0、主台重载恢复3旧原件。新增2SSR防伪采用/元数据/二进制解码。",
+      "tags": [
+        "assets",
+        "R-1021-18",
+        "visual-v2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T03:12:39.563Z"
+    },
+    {
+      "id": "assets-v2-upload-mobile-width-20261021",
+      "timestamp": "2026-10-22T03:12:39.563Z",
+      "error_message": "320手机上传窗口贴满视口边缘",
+      "file": "web/components/asset-library.css",
+      "root_cause": "固定max-width覆盖基础手机边距，w-full撑满视口。",
+      "fix": "上传窗口width限制到viewport减24px；实测320宽296，390×480窗口宽366/高446/内容537且overflowauto，无横滚。",
+      "tags": [
+        "assets",
+        "R-1021-18",
+        "visual-v2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T03:12:39.563Z"
+    },
+    {
+      "id": "assets-v2-build-allocation-20261021",
+      "timestamp": "2026-10-22T03:12:39.563Z",
+      "error_message": "中断前Vite memory allocation of 43466665 bytes failed",
+      "file": "web build environment",
+      "root_cause": "当时整站资源编译分配失败，未确认具体分配器根因；降并发重试会话跨中断无可读结果。",
+      "fix": "保留失败历史，当前会话标准完整Vite构建实际exit0，再在最终共享导出/搜索修复后完整tsc0、45专项和Vite0收口，不修改构建设置或停止其他进程。",
+      "tags": [
+        "assets",
+        "R-1021-18",
+        "visual-v2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T03:12:39.563Z"
+    },
+    {
+      "occurrences": 1,
+      "timestamp": "2026-10-22T05:26:34.8678267Z",
+      "error_message": "Lost create/PATCH/publish responses could lead to duplicate writes or losing the original record after refresh.",
+      "root_cause": "Writes lacked persistent original request identity and exact-ID recovery beyond the 100-record management list.",
+      "fix": "Workspace/user pending-write journal before send, stable clientRequestId draft creation, explicit same-key recovery or owner-only exact GET; no automatic republish. 39 frontend checks and isolated HTTP receipt recorded; final shared deployment pending.",
+      "file": "web/components/platform-messages.tsx; web/lib/orafo/messages.ts; backend/internal/data/platform_messages.go",
+      "id": "message-center-pending-write-recovery-20261021",
+      "tags": [
+        "R-1021-04",
+        "messages",
+        "idempotency",
+        "recovery"
+      ],
+      "last_seen": "2026-10-22T05:26:34.8678267Z"
+    },
+    {
+      "occurrences": 1,
+      "timestamp": "2026-10-22T05:26:34.8678267Z",
+      "error_message": "Scheduled replacement hid predecessor before activation and draft end-only persistence hit the database time constraint.",
+      "root_cause": "Publication immediately superseded predecessors; pure input validation differed from the persisted SQL constraint and future pin reservations.",
+      "fix": "Workspace-serialized activation at DB time, interval-aware pin limits, forward message migration. Original 098 frozen; central adds113 for archived end-only drafts and archive pin rollback regression. Base229 12 top-level checks and isolated35/174 HTTP passed; final combined deployment pending.",
+      "file": "backend/internal/data/platform_messages.go; backend/migrations/098_platform_message_requests.sql",
+      "id": "message-center-scheduled-db-lifecycle-20261021",
+      "tags": [
+        "R-1021-04",
+        "messages",
+        "scheduling",
+        "migration"
+      ],
+      "last_seen": "2026-10-22T05:26:34.8678267Z"
+    },
+    {
+      "occurrences": 1,
+      "timestamp": "2026-10-22T05:26:34.8678267Z",
+      "error_message": "read-batch-40-accepted expected200 got400 invalid_argument",
+      "root_cause": "The test used Array(40).fill(absent), producing duplicate UUIDs that the product correctly rejects.",
+      "fix": "Use40 distinct confirmed-absent UUIDs and separately assert duplicate rejection. Preserve failed receipt, archive only its3 scoped candidate records; corrected35 checks174requests passed.",
+      "file": "chat work/messages-complete/verify-live.mjs",
+      "id": "message-center-http-fixture-duplicate-read-20261021",
+      "tags": [
+        "R-1021-04",
+        "messages",
+        "test-fixture"
+      ],
+      "last_seen": "2026-10-22T05:26:34.8678267Z"
     }
   ]
 }

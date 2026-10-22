@@ -80,6 +80,9 @@ func (r *Repository) acceptProductionInputTx(ctx context.Context, tx pgx.Tx, in 
 	if e != nil {
 		return p, e
 	}
+	if p.DomainProfile != nil && p.DomainProfile.Kind == CollaborationProfile {
+		return p, collaborationError("COLLABORATION_INPUT_REQUIRED", "请从原协作入口提交固定控制，不开放通用采用或改稿")
+	}
 	if p.DomainProfile != nil && p.DomainProfile.Kind == "drama-agents-v1" && !invocation {
 		return p, invocationError("DRAMA_INPUT_REQUIRED", "请从原专业制作入口提交固定输入")
 	}

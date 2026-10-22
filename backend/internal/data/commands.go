@@ -725,6 +725,8 @@ func (x *commandTx) apply() error {
 		return x.revokeDeliveryUseDecision()
 	}
 	switch x.c.Type {
+	case domain.CreativeToolPrepare:
+		return x.prepareCreativeTool()
 	case domain.InterviewProgramCommandV1:
 		return x.applyInterviewProgram()
 	case domain.ComicCommand:

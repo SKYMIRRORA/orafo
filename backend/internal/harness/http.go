@@ -21,7 +21,11 @@ import (
 )
 
 type Service struct {
+	WebReadRuntime             *WebReadRuntime
+	CollaborationTools         *CollaborationToolExecutor
 	SandboxClient              sandbox.Client
+	PythonSandboxClient        sandbox.Client
+	PythonSandboxProfileDigest string
 	Repo                       *Repository
 	Temporal                   client.Client
 	Gateway                    *gateway.Gateway
@@ -145,7 +149,7 @@ func (s *Service) accessibleRun(r *http.Request) (Run, error) {
 	if workspace != run.Scope.WorkspaceID {
 		return Run{}, pgx.ErrNoRows
 	}
-	if run.CanvasAgent != nil || run.CanvasGeneration != nil {
+	if run.CanvasAgent != nil || run.CanvasGeneration != nil || run.WebRead != nil || isCollaborationRun(run) {
 		_, actor, err := s.identity(r)
 		if err != nil {
 			return Run{}, err
@@ -180,6 +184,9 @@ func (s *Service) Handler() http.Handler {
 	s.personalRoutes(router)
 	s.canvasAgentRoutes(router)
 	s.sandboxRoutes(router)
+	s.executionWorkspaceRoutes(router)
+	s.webReadRoutes(router)
+	RegisterCollaborationRoutes(router, s)
 	s.storyOutlineRoutes(router)
 	s.filmRoutes(router)
 	s.runAdmissionRoutes(router)
@@ -916,8 +923,8 @@ func (s *Service) DispatchOnce(ctx context.Context) error {
 	callCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 	if kind == "start" {
-		var personal, inspection bool
-		if e = tx.QueryRow(ctx, `SELECT data ? 'personalAgent',data ? 'sandboxInspection' FROM runtime_runs WHERE id=$1`, run).Scan(&personal, &inspection); e != nil {
+		var personal, inspection, webRead bool
+		if e = tx.QueryRow(ctx, `SELECT data ? 'personalAgent',data ? 'sandboxInspection',data ? 'webRead' FROM runtime_runs WHERE id=$1`, run).Scan(&personal, &inspection, &webRead); e != nil {
 			return e
 		}
 		// A start row always starts the workflow, even after cancel. The workflow's first inspect sees
@@ -925,6 +932,9 @@ func (s *Service) DispatchOnce(ctx context.Context) error {
 		queue, name := "orafo-creative", "orafo.creative.v1"
 		if inspection {
 			queue, name = SandboxTaskQueue, SandboxWorkflowName
+		}
+		if webRead {
+			queue, name = WebReadTaskQueue, WebReadWorkflowName
 		}
 		_, e = s.Temporal.ExecuteWorkflow(callCtx, client.StartWorkflowOptions{ID: "orafo-run-" + run, TaskQueue: queue}, name, map[string]any{"runId": run, "personal": personal})
 		var already *serviceerror.WorkflowExecutionAlreadyStarted

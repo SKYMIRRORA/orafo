@@ -51,7 +51,8 @@ import { NovelWorkspace } from '@/components/canvas/novel-workspace';
 import { AuxiliaryCanvas, AuxiliaryInspector } from '@/components/canvas/auxiliary-canvas';
 import { auxiliaryLabels, collectAuxiliaryNodes, type AuxiliaryNode } from '@/lib/orafo/auxiliary-canvas';
 import { WorkspaceTextTasks } from '@/components/canvas/workspace-text-tasks';
-import { isTextTaskActive, textTaskHistory, type TextTaskRecord } from '@/lib/orafo/text-task-history';
+import { isTextTaskActive, textTaskHistory, type RecoveredTextTaskRecord, type TextTaskHistoryEntry, type TextTaskRecord } from '@/lib/orafo/text-task-history';
+import { mergeCanvasTaskHistory, recoverCanvasGenerationReceipt, recoverCanvasNodeHistory, sameCanvasRecoveryStamp } from '@/lib/orafo/canvas-agent-recovery';
 import '@/components/canvas/canvas-tokens.css';
 import '@/components/canvas/workspace-shell.css';
 import '@/components/canvas/canvas-surfaces.css';
@@ -197,6 +198,11 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
 	const [canvasActionReceipts, setCanvasActionReceipts] = useState<Record<string, CanvasAgentActionReceipt>>({});
 	const [canvasActionBusy, setCanvasActionBusy] = useState(false);
 	const canvasActionLock = useRef(false);
+ const [recoveredCanvasTasks, setRecoveredCanvasTasks] = useState<RecoveredTextTaskRecord[]>([]);
+ const [canvasRecoveryVersion, setCanvasRecoveryVersion] = useState(0);
+ const canvasRecoveryEpoch = useRef(0);
+ const canvasRecoveryBranch = useRef(branchId);
+ canvasRecoveryBranch.current = branchId;
  const [locatedId, setLocatedId] = useState('');
  const locateTimer = useRef(0);
  const assistantDrafts = useRef<Record<string, string>>({});
@@ -219,7 +225,7 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
  }
  const [jobs, setJobs] = useState<Record<string, AiJob>>({});
  const [textTaskVersion, setTextTaskVersion] = useState(0);
- const [textReview, setTextReview] = useState<{ task: TextTaskRecord; reply: string; eligible: boolean } | null>(null);
+ const [textReview, setTextReview] = useState<{ task: TextTaskHistoryEntry; reply: string; eligible: boolean } | null>(null);
  useEffect(() => textTaskHistory.subscribe(() => setTextTaskVersion(value => value + 1)), []);
  useEffect(() => {
   const view = storedWorkspaceView(project.id);
@@ -524,7 +530,22 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
  const nodeStudio = nodeStudioKind({ kind: selectedMeta.kind, poster: selectedShot?.kind === 'poster', title: selectedMeta.title });
  const selectedSession = workspaceSession(draft, selectedNode.id);
  const selectedJob = jobs[selectedNode.id];
- const textRecords = textTaskVersion >= 0 ? textTaskHistory.list(draft.id) : [];
+ const textRecords = textTaskVersion >= 0 ? mergeCanvasTaskHistory(textTaskHistory.list(draft.id), recoveredCanvasTasks.filter(task => task.projectId === draft.id && task.cardId === selectedNode.id), textTaskHistory.observations(draft.id)) : [];
+ useEffect(() => {
+  let cancelled = false;
+  const epoch = ++canvasRecoveryEpoch.current;
+  if (!branchId || selectedMeta.kind === 'script') return;
+  const scope = { projectId: draft.id, branchId, targetObjectId: selectedNode.id };
+  void recoverCanvasNodeHistory(scope).then(recovered => {
+   if (cancelled || epoch !== canvasRecoveryEpoch.current || projectRef.current.id !== scope.projectId || tasks.current.pending.has(scope.targetObjectId)) return;
+   setRecoveredCanvasTasks(recovered.records);
+   const key = `${scope.projectId}:${scope.targetObjectId}`;
+   setCanvasActionReceipts(previous => ({ ...previous, ...recovered.receipts }));
+   setCanvasAgentDetails(previous => ({ ...previous, [key]: { actions: recovered.actions, observations: recovered.observations } }));
+   if (recovered.progress) setCanvasToolProgress(previous => ({ ...previous, [key]: recovered.progress! }));
+  }).catch(() => { /* An unavailable history never permits confirmation or a new Run. */ });
+  return () => { cancelled = true; };
+ }, [draft.id, branchId, selectedNode.id, selectedMeta.kind, canvasRecoveryVersion]);
  const activeText = textRecords.find(task => task.cardId === selectedNode.id && isTextTaskActive(task));
  const blockedConversationCards = [...new Set([...textRecords.filter(isTextTaskActive).map(task => task.cardId), ...Object.entries(jobs).filter(([, job]) => job.status === 'running').map(([id]) => id), ...(scriptBusy ? [draft.script.id] : [])])];
  const shot = draft.shots.find(item => item.id === selectedNode.id) ?? draft.shots.at(0);
@@ -1599,6 +1620,7 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
   if (!resumedTask && textTaskHistory.list(current.id).some(task => task.cardId === current.script.id && isTextTaskActive(task))) { toast.info('这个节点已有文字任务，请先在文字创作记录核对状态'); return; }
   const controller = new AbortController();
   scriptTask.current = controller;
+  canvasRecoveryEpoch.current++;
   setScriptBusy(true);
   setScriptError('');
   setJob(current.script.id, { status: 'running', instruction, action: 'node' });
@@ -1659,6 +1681,7 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
   const context = workspaceContext(current, id);
   const task = { requestId: crypto.randomUUID(), projectId: current.id, nodeId: id, instruction, action, fingerprint: canvasAssistantFingerprint(context, id), controller: new AbortController() };
   if (!tasks.current.begin(task)) { toast.info('请等待当前生成完成，或先取消生成'); return; }
+  canvasRecoveryEpoch.current++;
   setJob(id, { status: 'running', instruction, action });
   setCanvasToolProgress(previous => ({ ...previous, [`${current.id}:${id}`]: { calls: [], completedSteps: 0, visionAvailable: false } }));
   let runId = resumedTask?.runId;
@@ -1678,7 +1701,7 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
    if (!tasks.current.isCurrent(task)) return;
    if (resumedTask && sourceHash !== resumedTask.sourceHash) { setJob(id, { status: 'failed', instruction, action, message: '相关内容已修改，原回复保留在文字创作记录中' }); return; }
    const mode = resumedTask?.mode ?? current.script.scriptStudio?.mode ?? 'general';
-   const result = await requestCanvasReply({ project: context, branchId, cardId: id, instruction, mode, task: mode === 'screenwriter' ? current.script.scriptStudio?.task : undefined, signal: task.controller.signal, resumeId: resumedTask?.runId, onToolProgress: progress => {
+   const result = await requestCanvasReply({ project: context, branchId, cardId: id, instruction, mode, task: mode === 'screenwriter' ? current.script.scriptStudio?.task : undefined, signal: task.controller.signal, resumeId: resumedTask?.runId, onRunObserved: run => textTaskHistory.observeRun(run), onToolProgress: progress => {
     if (tasks.current.isCurrent(task)) setCanvasToolProgress(previous => ({ ...previous, [`${current.id}:${id}`]: progress }));
    }, onActionProposals: actions => {
     receivedActions = actions;
@@ -1725,7 +1748,8 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
    toast.error(message);
   } finally { tasks.current.finish(task); void textTaskHistory.refresh(current.id); }
  }
- async function cancelTextTask(task: TextTaskRecord) {
+ async function cancelTextTask(task: TextTaskHistoryEntry) {
+  if (task.recoveredFromServer) return;
   if (tasks.current.pending.has(task.cardId) || task.kind === 'script' && scriptTask.current) { cancelJob(task.cardId); return; }
   try {
    const run = await getRun(task.runId);
@@ -1735,14 +1759,17 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
   } catch { toast.error('取消没有发出，可以再试一次'); }
  }
  function canvasActionContextKey(action: CanvasAgentAction) { return `orafo:canvas-action-context:${action.projectId}:${action.branchId}:${action.targetObjectId}:${action.parentRunId}`; }
- function restoreCanvasAgentDetails(run: unknown, key: string) {
+ async function restoreCanvasAgentDetails(run: unknown, key: string, isCurrent: () => boolean) {
+  if (!isCurrent()) return false;
   const actions = canvasAgentActionsFromRun(run), observations = canvasMediaObservationsFromRun(run);
+  const images = actions.filter((action): action is CanvasImageGenerationAction => action.kind === 'image_generation');
+  setCanvasActionReceipts(previous => ({ ...previous, ...Object.fromEntries(images.map(action => [action.id, { state: 'unknown' as const, runId: action.childRunId }])) }));
   setCanvasAgentDetails(previous => ({ ...previous, [key]: { actions, observations } }));
-  for (const action of actions) if (action.kind === 'image_generation') {
-   try { const journal = canvasGenerationJournal(action);
-    if (journal) setCanvasActionReceipts(previous => ({ ...previous, [action.id]: { state: journal.state === 'submitted' ? 'submitted' : journal.state === 'rejected' ? 'rejected' : 'unknown', runId: action.childRunId } }));
-   } catch { setCanvasActionReceipts(previous => ({ ...previous, [action.id]: { state: 'unknown', runId: action.childRunId } })); }
-  }
+  await Promise.all(images.map(async action => {
+   const receipt = await recoverCanvasGenerationReceipt(action, readCanvasGeneration, isCurrent);
+   if (receipt && isCurrent()) setCanvasActionReceipts(previous => ({ ...previous, [action.id]: receipt }));
+  }));
+  return isCurrent();
  }
  async function confirmCanvasAction(action: CanvasImageGenerationAction) {
   if (canvasActionLock.current) return;
@@ -1776,11 +1803,16 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
   if (receipt.run) { await productionRef.current?.start(); if (TERMINAL_STATES.includes(receipt.run.state)) await onRefresh?.(); toast.info(TERMINAL_STATES.includes(receipt.run.state) ? '已核对原任务，请在候选与生成历史查看结果' : '原任务仍在进行，未重复提交'); }
   else toast.info('原任务结果仍待核对，没有重新生成');
  }
- async function reviewTextTask(task: TextTaskRecord) {
+ async function reviewTextTask(task: TextTaskHistoryEntry) {
+  const stamp = { projectId: projectRef.current.id, branchId: canvasRecoveryBranch.current, targetObjectId: assistantNodeRef.current, epoch: canvasRecoveryEpoch.current };
+  const isCurrent = () => sameCanvasRecoveryStamp(stamp, { projectId: projectRef.current.id, branchId: canvasRecoveryBranch.current, targetObjectId: assistantNodeRef.current, epoch: canvasRecoveryEpoch.current }) && !tasks.current.pending.has(task.cardId) && !scriptTask.current;
   try {
    const run = await getRun(task.runId);
+   if (!isCurrent()) return;
    if (run.id !== task.runId || run.state !== 'succeeded' || run.modality !== 'text' || run.scope.projectId !== task.projectId || run.scope.objectIds?.length !== 1 || run.scope.objectIds[0] !== task.cardId) throw new Error('scope');
-   if (task.kind !== 'script') restoreCanvasAgentDetails(run, `${task.projectId}:${task.cardId}`);
+   if (projectRef.current.id !== task.projectId || task.kind !== 'script' && run.scope.branchId !== branchId) throw new Error('scope');
+   if (task.kind !== 'script' && !await restoreCanvasAgentDetails(run, `${task.projectId}:${task.cardId}`, isCurrent)) return;
+   if (!isCurrent()) return;
    if (task.kind !== 'script') {
     const progress = canvasToolProgressFromRun(run);
     setCanvasToolProgress(previous => {
@@ -1792,9 +1824,14 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
    const reply = task.kind === 'script' ? parseScriptReply(run.result?.text ?? '') : parseCanvasReply(run.result?.text ?? '');
    const current = projectRef.current;
    const raw = task.kind === 'script' ? scriptContextFingerprint(current) : findNode(current, task.cardId) ? canvasAssistantFingerprint(workspaceContext(current, task.cardId), task.cardId) : '';
-   const eligible = !!raw && await workspaceContextHash(raw) === task.sourceHash;
+   const eligible = !task.recoveredFromServer && !!raw && await workspaceContextHash(raw) === task.sourceHash;
+   if (!isCurrent()) return;
    setTextReview({ task, reply: reply.reply, eligible });
-  } catch { toast.error('这次文字回复无法核对，原稿没有改动'); }
+  } catch { if (isCurrent()) toast.error('这次文字回复无法核对，原稿没有改动'); }
+ }
+ async function refreshTextTaskHistory() {
+  await textTaskHistory.refresh(projectRef.current.id);
+  setCanvasRecoveryVersion(value => value + 1);
  }
  async function applyWorkspaceProposal(id: string) {
   const current = projectRef.current;
@@ -2980,7 +3017,7 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
    onOpenScript={openScript} onPrepare={() => openPreparation()} onFocus={() => focusNode(selectedNode.id)} onGenerate={() => generate(selectedNode.id)} generateBlocked={generateBlocked}
    studio={initialView || workspaceView === 'workflow' ? mediaStudio ?? undefined : undefined} onExitStudio={() => setMediaStudio(null)} onStudioSubmit={submitMedia} ratio={draft.ratio} onRatio={ratio => commit({ ...projectRef.current, ratio, updatedAt: Date.now() })}
    summary={{ ...summary, items: summary.items.map(item => ({ ...item, title: findNode(draft, item.cardId)?.title })) }} onProgress={() => setProgressOpen(true)} onFocusTask={id => { focusNode(id); productionRef.current?.markSeen(id); }}
-   activity={textRecords.length > 0 ? <WorkspaceTextTasks records={textRecords} cardTitle={id => findNode(draft, id)?.title ?? ''} onFocus={focusNode} onReview={reviewTextTask} onCancel={cancelTextTask} onRefresh={() => textTaskHistory.refresh(draft.id)} /> : undefined}
+   activity={textRecords.length > 0 ? <WorkspaceTextTasks records={textRecords} cardTitle={id => findNode(draft, id)?.title ?? ''} onFocus={focusNode} onReview={reviewTextTask} onCancel={cancelTextTask} onRefresh={refreshTextTaskHistory} /> : undefined}
   /></div>
 
   <div className="canvas-dock workspace-legacy-dock">
@@ -3093,7 +3130,7 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
    issues={draft.script.scriptStudio?.issues ?? []}
    task={draft.script.scriptStudio?.task} canDictate={canDictate} onSend={(text, mode) => { void sendScriptInstruction(text ?? scriptInstruction, mode); }}
    onCancel={() => cancelJob(draft.script.id)}
-   activity={textRecords.length > 0 ? <WorkspaceTextTasks records={textRecords} cardTitle={id => findNode(draft, id)?.title ?? ''} onFocus={id => { setScriptOpen(false); focusNode(id); }} onReview={reviewTextTask} onCancel={cancelTextTask} onRefresh={() => textTaskHistory.refresh(draft.id)} /> : undefined}
+   activity={textRecords.length > 0 ? <WorkspaceTextTasks records={textRecords} cardTitle={id => findNode(draft, id)?.title ?? ''} onFocus={id => { setScriptOpen(false); focusNode(id); }} onReview={reviewTextTask} onCancel={cancelTextTask} onRefresh={refreshTextTaskHistory} /> : undefined}
    onClose={closeScript}
    onDocument={prompt => {
     const current = projectRef.current;
@@ -3119,6 +3156,7 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
   <Dialog open={xiaopaiScriptDraft!==null} onOpenChange={open=>{if(!open)setXiaopaiScriptDraft(null)}}><DialogContent className="canvas-surface canvas-modal"><DialogHeader><DialogTitle>已有未发送的写作问题</DialogTitle><DialogDescription>原问题已保留，选择替换或追加后仍需在原创作入口发送。</DialogDescription></DialogHeader><p className="canvas-draft-copy">{xiaopaiScriptDraft?.after}</p><div className="canvas-modal-actions"><button className="primary-button" onClick={()=>{if(xiaopaiScriptDraft&&scriptInstruction===xiaopaiScriptDraft.before)setScriptInstruction(xiaopaiScriptDraft.after);setXiaopaiScriptDraft(null)}}>替换草稿</button><button className="secondary-button" onClick={()=>{if(xiaopaiScriptDraft&&scriptInstruction===xiaopaiScriptDraft.before)setScriptInstruction(`${xiaopaiScriptDraft.before}\n${xiaopaiScriptDraft.after}`);setXiaopaiScriptDraft(null)}}>追加草稿</button></div></DialogContent></Dialog>
   <Dialog open={textReview !== null} onOpenChange={open => { if (!open) setTextReview(null); }}><DialogContent className="canvas-settings-dialog canvas-surface canvas-modal" style={{ zIndex: 110 }}><DialogHeader><DialogTitle>文字创作回复</DialogTitle><DialogDescription>{textReview?.task.instruction}</DialogDescription></DialogHeader><p style={{ whiteSpace: 'pre-wrap', maxHeight: '50dvh', overflow: 'auto', lineHeight: 1.8 }}>{textReview?.reply}</p>{textReview?.eligible ? <button type="button" className="primary-button" onClick={() => {
    const task = textReview.task;
+   if (task.recoveredFromServer) return;
    setTextReview(null);
    setSelectedIds([task.cardId]);
    setDescriptionActive(false);

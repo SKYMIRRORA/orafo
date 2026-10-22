@@ -66,6 +66,11 @@ func (a *Activities) ProductionChildFailed(ctx context.Context, in ProductionDis
 
 func (a *Activities) ProductionReconcile(ctx context.Context, in ProductionTickInput) (ProductionTick, error) {
 	out := ProductionTick{Dispatch: []ProductionDispatch{}}
+	// Stop collection calls original child controls without a coordinator lock.
+	// Admission itself is fenced inside each child's local transaction.
+	if e := a.reconcileCollaborationChildStops(ctx, in.PlanID); e != nil {
+		return out, e
+	}
 	tx, e := a.Repo.Pool.Begin(ctx)
 	if e != nil {
 		return out, e

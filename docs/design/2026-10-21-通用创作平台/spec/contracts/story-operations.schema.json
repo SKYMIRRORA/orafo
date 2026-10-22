@@ -1,0 +1,1847 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orafo.invalid/design/r11/story-operations.schema.json",
+  "title": "R13 story operation draft contracts (historical R11 namespace retained)",
+  "description": "Canonical requirement R-1021-13 after correcting R-1021-11 and R-1021-12 number collisions. Existing r11 $id is retained as stable design identity. Design only: no deployed API, no permission grant. Closed first-batch grammar. Cross-field/source/time/freshness/fees/content remain actual server checks. Caps are proposed contract caps, not runtime defaults.",
+  "$defs": {
+    "ID": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "Scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "workspaceId": {
+          "$ref": "#/$defs/ID"
+        },
+        "projectId": {
+          "$ref": "#/$defs/ID"
+        },
+        "branchId": {
+          "$ref": "#/$defs/ID"
+        }
+      },
+      "required": [
+        "workspaceId",
+        "projectId",
+        "branchId"
+      ]
+    },
+    "Ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ID"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "kind": {
+          "enum": [
+            "script",
+            "script-block",
+            "shot-plan",
+            "visual-bible",
+            "timing-plan",
+            "panel",
+            "audio-cue",
+            "character",
+            "prop",
+            "spatial-previs",
+            "clip-usage",
+            "timeline",
+            "rig-binding",
+            "pose-track",
+            "viseme-track"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "kind"
+      ]
+    },
+    "MediaPin": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "takeId": {
+          "$ref": "#/$defs/ID"
+        },
+        "assetId": {
+          "$ref": "#/$defs/ID"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "takeId",
+        "assetId",
+        "sha256"
+      ]
+    },
+    "TickRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "startTick": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "endTick": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "timebase": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000
+        }
+      },
+      "required": [
+        "startTick",
+        "endTick",
+        "timebase"
+      ]
+    },
+    "TickPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tick": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "timebase": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000
+        }
+      },
+      "required": [
+        "tick",
+        "timebase"
+      ]
+    },
+    "FrameRate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "numerator": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        }
+      },
+      "required": [
+        "numerator",
+        "denominator"
+      ]
+    },
+    "Point2": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "Point3": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "Scale2": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "ExpectedRevisions": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 10000,
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      }
+    },
+    "StateMap": {
+      "type": "object",
+      "additionalProperties": false,
+      "maxProperties": 200,
+      "patternProperties": {
+        "^[A-Za-z0-9][A-Za-z0-9_:-]*\\.owner$": {
+          "anyOf": [
+            {
+              "enum": [
+                "shared",
+                "none"
+              ]
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+            }
+          ]
+        },
+        "^[A-Za-z0-9][A-Za-z0-9_:-]*\\.(?:rightGrip|leftGrip|visible|known)$": {
+          "type": "boolean"
+        },
+        "^[A-Za-z0-9][A-Za-z0-9_:-]*\\.position3$": {
+          "$ref": "#/$defs/Point3"
+        }
+      }
+    },
+    "ContactEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "grip",
+            "release",
+            "contact",
+            "hold"
+          ]
+        },
+        "actorRefs": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/Ref"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "character"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "objectRef": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Ref"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "prop"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "localRange": {
+          "$ref": "#/$defs/TickRange"
+        },
+        "preconditions": {
+          "$ref": "#/$defs/StateMap"
+        },
+        "postconditions": {
+          "$ref": "#/$defs/StateMap"
+        },
+        "orderAfter": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ID"
+          },
+          "minItems": 0,
+          "maxItems": 200,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "actorRefs",
+        "objectRef",
+        "localRange",
+        "postconditions"
+      ]
+    },
+    "ShotChange": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^events/[A-Za-z0-9][A-Za-z0-9._:-]*$"
+            },
+            "value": {
+              "$ref": "#/$defs/ContactEvent"
+            }
+          },
+          "required": [
+            "path",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^events/[A-Za-z0-9][A-Za-z0-9._:-]*/orderAfter$"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ID"
+              },
+              "minItems": 0,
+              "maxItems": 200,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "path",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "const": "purpose"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          "required": [
+            "path",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "enum": [
+                "entryState",
+                "exitState"
+              ]
+            },
+            "value": {
+              "$ref": "#/$defs/StateMap"
+            }
+          },
+          "required": [
+            "path",
+            "value"
+          ]
+        }
+      ]
+    },
+    "Constraint": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "property": {
+              "const": "camera.translation"
+            },
+            "value": {
+              "enum": [
+                "locked",
+                "orbit",
+                "dolly-in",
+                "dolly-out",
+                "truck-left",
+                "truck-right",
+                "path"
+              ]
+            },
+            "hardness": {
+              "enum": [
+                "hard",
+                "soft"
+              ]
+            },
+            "range": {
+              "$ref": "#/$defs/TickRange"
+            }
+          },
+          "required": [
+            "property",
+            "value",
+            "hardness",
+            "range"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "property": {
+              "const": "camera.focalLengthMm"
+            },
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "hardness": {
+              "enum": [
+                "hard",
+                "soft"
+              ]
+            },
+            "range": {
+              "$ref": "#/$defs/TickRange"
+            }
+          },
+          "required": [
+            "property",
+            "value",
+            "hardness",
+            "range"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "property": {
+              "const": "frame.subjectScale"
+            },
+            "value": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "minFraction": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "maxFraction": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "minFraction",
+                "maxFraction"
+              ]
+            },
+            "hardness": {
+              "enum": [
+                "hard",
+                "soft"
+              ]
+            },
+            "range": {
+              "$ref": "#/$defs/TickRange"
+            }
+          },
+          "required": [
+            "property",
+            "value",
+            "hardness",
+            "range"
+          ]
+        }
+      ]
+    },
+    "LayerBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "layerId": {
+          "$ref": "#/$defs/ID"
+        },
+        "depthOrder": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "sourceMedia": {
+          "$ref": "#/$defs/MediaPin"
+        },
+        "maskPin": {
+          "$ref": "#/$defs/MediaPin"
+        }
+      },
+      "required": [
+        "layerId",
+        "depthOrder",
+        "sourceMedia"
+      ]
+    },
+    "MotionKey": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "layerId": {
+          "$ref": "#/$defs/ID"
+        },
+        "tick": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "position2": {
+          "$ref": "#/$defs/Point2"
+        },
+        "scale2": {
+          "$ref": "#/$defs/Scale2"
+        },
+        "rotationDeg": {
+          "type": "number"
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "layerId",
+        "tick",
+        "position2",
+        "scale2",
+        "rotationDeg",
+        "opacity"
+      ]
+    },
+    "SpeechBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cueRef": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Ref"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "audio-cue"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "speakerRef": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Ref"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "character"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "captionPolicy": {
+          "enum": [
+            "bubble",
+            "subtitle",
+            "both-explicit",
+            "none"
+          ]
+        }
+      },
+      "required": [
+        "cueRef",
+        "speakerRef",
+        "captionPolicy"
+      ]
+    },
+    "ReferenceBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "identity",
+            "appearance",
+            "scene",
+            "style",
+            "motion",
+            "camera",
+            "first-frame",
+            "last-frame",
+            "continuity",
+            "product"
+          ]
+        },
+        "sourceRef": {
+          "$ref": "#/$defs/Ref"
+        },
+        "sourceMedia": {
+          "$ref": "#/$defs/MediaPin"
+        }
+      },
+      "required": [
+        "role",
+        "sourceRef",
+        "sourceMedia"
+      ]
+    },
+    "ScriptReplace": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "replace"
+        },
+        "blockRef": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Ref"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "script-block"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "newText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000000
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "op",
+        "blockRef",
+        "newText",
+        "reason"
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "narrative.script.patch.preview"
+        },
+        "commandId": {
+          "$ref": "#/$defs/ID"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "expectedRevisions": {
+          "$ref": "#/$defs/ExpectedRevisions"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "documentRef": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "script"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "patches": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ScriptReplace"
+              },
+              "minItems": 1,
+              "maxItems": 100
+            }
+          },
+          "required": [
+            "documentRef",
+            "patches"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "visual.constraints.check"
+        },
+        "commandId": {
+          "$ref": "#/$defs/ID"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "expectedRevisions": {
+          "$ref": "#/$defs/ExpectedRevisions"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "targetRef": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "shot-plan",
+                        "panel"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "bibleRef": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "visual-bible"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "constraints": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Constraint"
+              },
+              "minItems": 1,
+              "maxItems": 50
+            }
+          },
+          "required": [
+            "targetRef",
+            "bibleRef",
+            "constraints"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "comic.timed-panel.patch.preview"
+        },
+        "commandId": {
+          "$ref": "#/$defs/ID"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "expectedRevisions": {
+          "$ref": "#/$defs/ExpectedRevisions"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "panelRef": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "panel"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "route": {
+              "enum": [
+                "motion-comic",
+                "limited-animation",
+                "full-animation"
+              ]
+            },
+            "clockRef": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "timing-plan"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "durationTick": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "styleLockRef": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "visual-bible"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "layerBindings": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/LayerBinding"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            },
+            "motionKeys": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/MotionKey"
+              },
+              "minItems": 0,
+              "maxItems": 10000
+            },
+            "speechBindings": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/SpeechBinding"
+              },
+              "minItems": 0,
+              "maxItems": 1000
+            },
+            "holeFillPin": {
+              "$ref": "#/$defs/MediaPin"
+            },
+            "rigBinding": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "rig-binding"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "poseTrack": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "pose-track"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "visemeTrack": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "viseme-track"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "required": [
+            "panelRef",
+            "route",
+            "clockRef",
+            "durationTick",
+            "styleLockRef",
+            "layerBindings",
+            "motionKeys",
+            "speechBindings"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "route": {
+                    "const": "limited-animation"
+                  }
+                },
+                "required": [
+                  "route"
+                ]
+              },
+              "then": {
+                "required": [
+                  "rigBinding",
+                  "poseTrack"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "shot.plan.patch.preview"
+        },
+        "commandId": {
+          "$ref": "#/$defs/ID"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "expectedRevisions": {
+          "$ref": "#/$defs/ExpectedRevisions"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "shotRef": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "shot-plan"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "changes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ShotChange"
+              },
+              "minItems": 1,
+              "maxItems": 200
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
+          },
+          "required": [
+            "shotRef",
+            "changes",
+            "reason"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "previs.render.prepare"
+        },
+        "commandId": {
+          "$ref": "#/$defs/ID"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "expectedRevisions": {
+          "$ref": "#/$defs/ExpectedRevisions"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "sceneRef": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "spatial-previs"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "shotRef": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "shot-plan"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "clockRef": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "timing-plan"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "range": {
+              "$ref": "#/$defs/TickRange"
+            },
+            "renderOptions": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "rendererVersion": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "width": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "height": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "frameRate": {
+                  "$ref": "#/$defs/FrameRate"
+                },
+                "passes": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "color",
+                      "depth",
+                      "pose"
+                    ]
+                  },
+                  "minItems": 1,
+                  "maxItems": 3,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "rendererVersion",
+                "width",
+                "height",
+                "frameRate",
+                "passes"
+              ]
+            },
+            "exportOptions": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "formats": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "mp4",
+                      "glb",
+                      "frame-sequence",
+                      "scene-package"
+                    ]
+                  },
+                  "minItems": 1,
+                  "maxItems": 4,
+                  "uniqueItems": true
+                },
+                "includeManifest": {
+                  "type": "boolean"
+                },
+                "embedTextures": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "formats",
+                "includeManifest",
+                "embedTextures"
+              ],
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "formats": {
+                        "contains": {
+                          "const": "glb"
+                        }
+                      }
+                    },
+                    "required": [
+                      "formats"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "includeManifest": {
+                        "const": true
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "required": [
+            "sceneRef",
+            "shotRef",
+            "clockRef",
+            "range",
+            "renderOptions",
+            "exportOptions"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "video.edit.preview"
+        },
+        "commandId": {
+          "$ref": "#/$defs/ID"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "expectedRevisions": {
+          "$ref": "#/$defs/ExpectedRevisions"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "shotRef": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "shot-plan"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "editRoute": {
+              "enum": [
+                "generate-shot",
+                "extend",
+                "retake",
+                "restyle"
+              ]
+            },
+            "sourceMedia": {
+              "$ref": "#/$defs/MediaPin"
+            },
+            "sourceRange": {
+              "$ref": "#/$defs/TickRange"
+            },
+            "editRange": {
+              "$ref": "#/$defs/TickRange"
+            },
+            "handles": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "beforeTick": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "afterTick": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "timebase": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000000000
+                }
+              },
+              "required": [
+                "beforeTick",
+                "afterTick",
+                "timebase"
+              ]
+            },
+            "change": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16000
+            },
+            "preserve": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "minItems": 1,
+              "maxItems": 200,
+              "uniqueItems": true
+            },
+            "referenceBindings": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReferenceBinding"
+              },
+              "minItems": 0,
+              "maxItems": 16
+            },
+            "replacementDurationPolicy": {
+              "enum": [
+                "exact",
+                "retime-preview",
+                "ripple-preview"
+              ]
+            },
+            "extension": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "side",
+                "durationTick",
+                "timebase"
+              ],
+              "properties": {
+                "side": {
+                  "enum": [
+                    "start",
+                    "end"
+                  ]
+                },
+                "durationTick": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "timebase": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000000000
+                }
+              }
+            }
+          },
+          "required": [
+            "shotRef",
+            "editRoute",
+            "change",
+            "preserve",
+            "referenceBindings",
+            "replacementDurationPolicy"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "editRoute": {
+                    "enum": [
+                      "extend",
+                      "retake",
+                      "restyle"
+                    ]
+                  }
+                },
+                "required": [
+                  "editRoute"
+                ]
+              },
+              "then": {
+                "required": [
+                  "sourceMedia",
+                  "sourceRange",
+                  "handles"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "editRoute": {
+                    "const": "retake"
+                  }
+                },
+                "required": [
+                  "editRoute"
+                ]
+              },
+              "then": {
+                "required": [
+                  "editRange"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "editRoute": {
+                    "const": "extend"
+                  }
+                },
+                "required": [
+                  "editRoute"
+                ]
+              },
+              "then": {
+                "required": [
+                  "extension"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "editRoute": {
+                    "const": "generate-shot"
+                  }
+                },
+                "required": [
+                  "editRoute"
+                ]
+              },
+              "then": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "sourceMedia"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "sourceRange"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "editRange"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "handles"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "extension"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "editRoute": {
+                    "enum": [
+                      "generate-shot",
+                      "extend",
+                      "restyle"
+                    ]
+                  }
+                },
+                "required": [
+                  "editRoute"
+                ]
+              },
+              "then": {
+                "not": {
+                  "required": [
+                    "editRange"
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "editRoute": {
+                    "enum": [
+                      "generate-shot",
+                      "retake",
+                      "restyle"
+                    ]
+                  }
+                },
+                "required": [
+                  "editRoute"
+                ]
+              },
+              "then": {
+                "not": {
+                  "required": [
+                    "extension"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "audio.caption.apply.preview"
+        },
+        "commandId": {
+          "$ref": "#/$defs/ID"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "expectedRevisions": {
+          "$ref": "#/$defs/ExpectedRevisions"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cueRef": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "audio-cue"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "audioMedia": {
+              "$ref": "#/$defs/MediaPin"
+            },
+            "sourceSampleRange": {
+              "$ref": "#/$defs/TickRange"
+            },
+            "usageRef": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "clip-usage"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "programStart": {
+              "$ref": "#/$defs/TickPoint"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16000
+            },
+            "speakerRef": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "character"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "alignment": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 16000
+                  },
+                  "sourceRange": {
+                    "$ref": "#/$defs/TickRange"
+                  }
+                },
+                "required": [
+                  "text",
+                  "sourceRange"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 10000
+            },
+            "allowClipped": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "cueRef",
+            "audioMedia",
+            "sourceSampleRange",
+            "usageRef",
+            "programStart",
+            "text",
+            "speakerRef",
+            "alignment",
+            "allowClipped"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "orafo.creative.command/1"
+        },
+        "operation": {
+          "const": "timeline.ripple.preview"
+        },
+        "commandId": {
+          "$ref": "#/$defs/ID"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "expectedRevisions": {
+          "$ref": "#/$defs/ExpectedRevisions"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "timelineRef": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "timeline"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "targetUsageRef": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "clip-usage"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "newDuration": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tick": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "timebase": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000000000
+                }
+              },
+              "required": [
+                "tick",
+                "timebase"
+              ]
+            },
+            "editMode": {
+              "const": "ripple"
+            },
+            "linkedUsageIds": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ID"
+              },
+              "minItems": 0,
+              "maxItems": 10000,
+              "uniqueItems": true
+            },
+            "captionPolicy": {
+              "const": "follow-linked-source"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
+          },
+          "required": [
+            "timelineRef",
+            "targetUsageRef",
+            "newDuration",
+            "editMode",
+            "linkedUsageIds",
+            "captionPolicy",
+            "reason"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "commandId",
+        "scope",
+        "expectedRevisions",
+        "payload"
+      ]
+    }
+  ]
+}

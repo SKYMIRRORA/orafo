@@ -1182,7 +1182,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Read workspace subscription, granted balances, latest 50 orders and configured checkout availability */
+        /** Read workspace subscription, granted balances, latest 50 orders, membership capacity and configured checkout availability */
         get: {
             parameters: {
                 query?: never;
@@ -1543,6 +1543,3063 @@ export interface paths {
                 };
                 /** @description Internal fulfillment failure, including unavailable order lookup */
                 500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Quote the credits a confirmed generation will freeze, without reserving them
+         * @description Uses the configured provider models and the published price list. Speech credits are an estimate of one billing unit per character. This call does not create a hold. Session writes require X-CSRF-Token. An unpriced model returns price_unavailable and must not be sent.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "calls": 2,
+                     *           "modality": "image"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["BillingQuoteRequest"];
+                };
+            };
+            responses: {
+                /** @description Current authorized result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BillingQuote"];
+                    };
+                };
+                /** @description Invalid argument or operation could not complete */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current role, token scope or project access denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Resource is unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current state conflicts with the request */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Internal operation failure */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/comments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Community delete /comments/{id}; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /**
+         * Community patch /comments/{id}; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/community/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Community post /events; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        events: components["schemas"]["CommunityEvent"][];
+                    };
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: int64 */
+                            accepted: number;
+                        };
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Community get /feed; current authorization, private no-store projection and stable operation identity */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                    tab?: string;
+                    format?: string;
+                    topic?: string;
+                    language?: string;
+                    q?: string;
+                    scene?: string;
+                    rootId?: string;
+                    folderId?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/me/bookmarks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Community get /me/bookmarks; current authorization, private no-store projection and stable operation identity */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                    tab?: string;
+                    format?: string;
+                    topic?: string;
+                    language?: string;
+                    q?: string;
+                    scene?: string;
+                    rootId?: string;
+                    folderId?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/me/bookmarks/{id}/folders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Community get /me/bookmarks/{id}/folders; current authorization, private no-store projection and stable operation identity */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                    tab?: string;
+                    format?: string;
+                    topic?: string;
+                    language?: string;
+                    q?: string;
+                    scene?: string;
+                    rootId?: string;
+                    folderId?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /**
+         * Community put /me/bookmarks/{id}/folders; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/me/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Community get /me/capabilities; current authorization, private no-store projection and stable operation identity */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityCapabilities"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/me/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Community get /me/feedback; current authorization, private no-store projection and stable operation identity */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                    tab?: string;
+                    format?: string;
+                    topic?: string;
+                    language?: string;
+                    q?: string;
+                    scene?: string;
+                    rootId?: string;
+                    folderId?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/me/feedback/posts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Community put /me/feedback/posts/{id}; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /**
+         * Community delete /me/feedback/posts/{id}; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/me/folders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Community get /me/folders; current authorization, private no-store projection and stable operation identity */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                    tab?: string;
+                    format?: string;
+                    topic?: string;
+                    language?: string;
+                    q?: string;
+                    scene?: string;
+                    rootId?: string;
+                    folderId?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Community post /me/folders; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/me/folders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Community delete /me/folders/{id}; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /**
+         * Community patch /me/folders/{id}; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/community/me/media/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Community get /me/media/{id}; current authorization, private no-store projection and stable operation identity */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "image/png": string;
+                        "video/mp4": string;
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/me/mutations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Community get /me/mutations/{id}; current authorization, private no-store projection and stable operation identity */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/me/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Community get /me/notifications; current authorization, private no-store projection and stable operation identity */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                    tab?: string;
+                    format?: string;
+                    topic?: string;
+                    language?: string;
+                    q?: string;
+                    scene?: string;
+                    rootId?: string;
+                    folderId?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/me/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Community post /me/notifications/read; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/me/posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Community get /me/posts; current authorization, private no-store projection and stable operation identity */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                    tab?: string;
+                    format?: string;
+                    topic?: string;
+                    language?: string;
+                    q?: string;
+                    scene?: string;
+                    rootId?: string;
+                    folderId?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/me/posts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Community get /me/posts/{id}; current authorization, private no-store projection and stable operation identity */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/me/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Community get /me/preferences; current authorization, private no-store projection and stable operation identity */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                    tab?: string;
+                    format?: string;
+                    topic?: string;
+                    language?: string;
+                    q?: string;
+                    scene?: string;
+                    rootId?: string;
+                    folderId?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Community patch /me/preferences; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/community/me/preferences/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Community post /me/preferences/reset; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Community get /me/profile; current authorization, private no-store projection and stable operation identity */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                    tab?: string;
+                    format?: string;
+                    topic?: string;
+                    language?: string;
+                    q?: string;
+                    scene?: string;
+                    rootId?: string;
+                    folderId?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /**
+         * Community put /me/profile; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/me/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Community get /me/sources; current authorization, private no-store projection and stable operation identity */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                    tab?: string;
+                    format?: string;
+                    topic?: string;
+                    language?: string;
+                    q?: string;
+                    scene?: string;
+                    rootId?: string;
+                    folderId?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Community post /media; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        /** Format: uuid */
+                        assetId?: string;
+                        /** Format: uuid */
+                        clientMutationId: string;
+                        /** Format: binary */
+                        file?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/moderation/posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Community get /moderation/posts; current authorization, private no-store projection and stable operation identity */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                    tab?: string;
+                    format?: string;
+                    topic?: string;
+                    language?: string;
+                    q?: string;
+                    scene?: string;
+                    rootId?: string;
+                    folderId?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/moderation/posts/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Community post /moderation/posts/{id}/decision; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Community post /posts; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/posts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Community get /posts/{id}; current authorization, private no-store projection and stable operation identity */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Community patch /posts/{id}; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/community/posts/{id}/bookmark": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Community put /posts/{id}/bookmark; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /**
+         * Community delete /posts/{id}/bookmark; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/posts/{id}/comment-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Community patch /posts/{id}/comment-settings; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/community/posts/{id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Community get /posts/{id}/comments; current authorization, private no-store projection and stable operation identity */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                    tab?: string;
+                    format?: string;
+                    topic?: string;
+                    language?: string;
+                    q?: string;
+                    scene?: string;
+                    rootId?: string;
+                    folderId?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Community post /posts/{id}/comments; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/posts/{id}/like": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Community put /posts/{id}/like; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /**
+         * Community delete /posts/{id}/like; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/posts/{id}/media/{mediaId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                mediaId: string;
+            };
+            cookie?: never;
+        };
+        /** Community get /posts/{id}/media/{mediaId}; current authorization, private no-store projection and stable operation identity */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    mediaId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "image/png": string;
+                        "video/mp4": string;
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/posts/{id}/start-project": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Community post /posts/{id}/start-project; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/posts/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Community post /posts/{id}/submit; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/posts/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Community post /posts/{id}/withdraw; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/profiles/{handle}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        /** Community get /profiles/{handle}; current authorization, private no-store projection and stable operation identity */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    handle: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/profiles/{handle}/posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        /** Community get /profiles/{handle}/posts; current authorization, private no-store projection and stable operation identity */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                    tab?: string;
+                    format?: string;
+                    topic?: string;
+                    language?: string;
+                    q?: string;
+                    scene?: string;
+                    rootId?: string;
+                    folderId?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path: {
+                    handle: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/profiles/{id}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Community put /profiles/{id}/block; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /**
+         * Community delete /profiles/{id}/block; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/profiles/{id}/follow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Community put /profiles/{id}/follow; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /**
+         * Community delete /profiles/{id}/follow; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Community post /reports; current authorization, private no-store projection and stable operation identity
+         * @description Non-GET community routes reject API tokens. Use a browser cookie session from auth login, and do not send ORAFO_API_TOKEN on the same request.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommunityMutation"];
+                };
+            };
+            responses: {
+                /** @description Current safe result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommunityReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/council": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Owner reads council configuration, seven perspectives, stored signals, reports and live database health */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Workspace owner council journal. No automatic application or external fetching. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CouncilOverview"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/council/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Owner explicitly enables daily scheduling or budget-limited model discussion with revision CAS */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CouncilConfigInput"];
+                };
+            };
+            responses: {
+                /** @description Workspace owner council journal. No automatic application or external fetching. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CouncilConfig"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/council/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create or recover this day's original rules or AI report; unique per workspace/day/engine */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CouncilReportInput"];
+                };
+            };
+            responses: {
+                /** @description Workspace owner council journal. No automatic application or external fetching. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CouncilReport"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/council/reports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Owner reads original report and preserved disagreement */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Workspace owner council journal. No automatic application or external fetching. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CouncilReport"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/council/reports/{id}/actions/{actionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                actionId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Owner records acceptance, implementation and verified outcome; never applies code or changes projects */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    actionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CouncilActionInput"];
+                };
+            };
+            responses: {
+                /** @description Workspace owner council journal. No automatic application or external fetching. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CouncilReport"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/council/reports/{id}/repair": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Owner explicitly authorizes at most two separately metered synthesis repairs after all original fourteen Runs succeeded and strict synthesis failed. Original Config and member text are immutable; unknown outcomes only read the same repair Run. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CouncilRepairInput"];
+                };
+            };
+            responses: {
+                /** @description Workspace owner council journal. No automatic application or external fetching. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CouncilReport"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/council/signals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Owner records a dated source as fact, observation or inference; URL is not fetched */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CouncilSignalInput"];
+                };
+            };
+            responses: {
+                /** @description Workspace owner council journal. No automatic application or external fetching. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CouncilSignal"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -2136,6 +5193,286 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/knowledge/memes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search current workspace memes; expiry is evaluated at read time; filters run before the 500-item limit */
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    status?: "candidate" | "verified" | "expired" | "archived";
+                    mechanism?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current workspace knowledge; public feed leads remain unverified; errors never renew old evidence */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KnowledgeMemes"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/knowledge/memes/automation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Editor opts this workspace into or out of server collection every 30 minutes; disabled by default, restarts preserve consent */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SetMemeAutomation"];
+                };
+            };
+            responses: {
+                /** @description Current workspace knowledge; public feed leads remain unverified; errors never renew old evidence */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KnowledgeMemes"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/knowledge/memes/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Editor imports a sourced candidate with stable UUID; exact retries return current record, differing bodies conflict; server does not fetch submitted URLs */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["KnowledgeMemeInput"];
+                };
+            };
+            responses: {
+                /** @description Current workspace knowledge; public feed leads remain unverified; errors never renew old evidence */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KnowledgeMeme"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/knowledge/memes/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Editor checks fixed public Douyin/Bilibili sources; durable lease, one-minute cooldown, bounded requests; no model calls or automatic verification */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MemeRefreshRequest"];
+                };
+            };
+            responses: {
+                /** @description Current workspace knowledge; public feed leads remain unverified; errors never renew old evidence */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KnowledgeMemes"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/knowledge/memes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Read one workspace meme by UUID and evaluate expiry for creation-time revalidation */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current workspace knowledge; public feed leads remain unverified; errors never renew old evidence */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KnowledgeMeme"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Editor updates with revision CAS; human verification requires source, mechanism, uses, pitfalls and unexpired observation */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PatchKnowledgeMeme"];
+                };
+            };
+            responses: {
+                /** @description Current workspace knowledge; public feed leads remain unverified; errors never renew old evidence */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KnowledgeMeme"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
     "/mcp": {
         parameters: {
             query?: never;
@@ -2299,6 +5636,382 @@ export interface paths {
                 };
             };
         };
+        trace?: never;
+    };
+    "/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List messages currently visible to this member. Pinned first, then newest. At most 100. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Workspace platform message. Drafts, scheduled, expired and archived messages stay out of the member inbox. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlatformInbox"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Owner creates a draft or publishes a model update, retirement, discount, campaign or notice */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PlatformMessageInput"];
+                };
+            };
+            responses: {
+                /** @description Workspace platform message. Drafts, scheduled, expired and archived messages stay out of the member inbox. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlatformManagedMessage"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/messages/manage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Owner lists drafts, scheduled, current, expired and archived messages without reader identities */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Workspace platform message. Drafts, scheduled, expired and archived messages stay out of the member inbox. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlatformManagedMessages"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/messages/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark currently visible messages read for this member. Unknown ids are ignored. Read-scoped tokens are refused. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PlatformMessageRead"];
+                };
+            };
+            responses: {
+                /** @description Workspace platform message. Drafts, scheduled, expired and archived messages stay out of the member inbox. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlatformReadResult"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/messages/unread": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Count visible messages this member has not marked read */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Workspace platform message. Drafts, scheduled, expired and archived messages stay out of the member inbox. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlatformUnread"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/messages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Owner replaces message text with revision CAS. Published kind is frozen. Text changes clear read receipts. */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PlatformMessagePatch"];
+                };
+            };
+            responses: {
+                /** @description Workspace platform message. Drafts, scheduled, expired and archived messages stay out of the member inbox. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlatformManagedMessage"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/messages/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Owner archives a message and clears its pin. Repeating the current revision is unchanged. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PlatformMessageRevision"];
+                };
+            };
+            responses: {
+                /** @description Workspace platform message. Drafts, scheduled, expired and archived messages stay out of the member inbox. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlatformManagedMessage"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/messages/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Owner publishes a draft. Repeating the current revision of an already published message returns it unchanged. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PlatformMessageRevision"];
+                };
+            };
+            responses: {
+                /** @description Workspace platform message. Drafts, scheduled, expired and archived messages stay out of the member inbox. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlatformManagedMessage"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/openapi.json": {
@@ -33799,6 +37512,196 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/runtime/canvas-agent/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create an original bounded canvas conversation; read saved current-branch facts through typed tools, return only reviewed-target text suggestions */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "22222222-2222-4222-8222-222222222222",
+                     *       "instruction": "Read the current node and its relations, then discuss continuity.",
+                     *       "mode": "general",
+                     *       "projectId": "11111111-1111-4111-8111-111111111111",
+                     *       "targetObjectId": "33333333-3333-4333-8333-333333333333"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["RuntimeCoreCanvasAgentRunRequest"];
+                };
+            };
+            responses: {
+                /** @description Authorized result in the current workspace and project scope. */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeRun"];
+                    };
+                };
+                /** @description Malformed JSON, unsupported control, invalid source, unavailable configuration or database error. Runtime handlers preserve their typed error code. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Verified session or API token required. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Current authority revoked or insufficient. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Original visible resource or receipt not found. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Revision, original identity, source or capability conflict. Preserve the original identity; do not blindly resend. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/canvas-agent/runs/{runID}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm one original canvas image proposal through existing image admission; never adopt */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Original actor-owned V2 canvas conversation containing the exact persisted proposal. */
+                    runID: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "22222222-2222-4222-8222-222222222222",
+                     *       "projectId": "11111111-1111-4111-8111-111111111111",
+                     *       "proposalId": "33333333-3333-4333-8333-333333333333",
+                     *       "quoteToken": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["RuntimeCoreCanvasGenerationConfirmationV1"];
+                };
+            };
+            responses: {
+                /** @description Authorized result in the current workspace and project scope. */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeRun"];
+                    };
+                };
+                /** @description Malformed JSON, unsupported control, invalid source, unavailable configuration or database error. Runtime handlers preserve their typed error code. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Verified session or API token required. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Current authority revoked or insufficient. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Original visible resource or receipt not found. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Revision, original identity, source or capability conflict. Preserve the original identity; do not blindly resend. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/runtime/capabilities": {
         parameters: {
             query?: never;
@@ -33806,7 +37709,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Read configured model capabilities and the recorded model catalog; credentials are not included */
+        /** Read configured model capabilities, the recorded model catalog, and the model desk; credentials are not included */
         get: {
             parameters: {
                 query?: never;
@@ -33827,6 +37730,7 @@ export interface paths {
                             credentialsExposed: boolean;
                             durableExecutionAvailable: boolean;
                             executionEngine: string;
+                            modelDesk?: components["schemas"]["RuntimeModelDesk"];
                             models: components["schemas"]["RuntimeCatalogModel"][];
                         };
                     };
@@ -36440,7 +40344,7 @@ export interface paths {
         put?: never;
         /**
          * Record explicit confirm of one original image proposal using revision CAS and stable messageId
-         * @description Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts. Same messageId/proposal/kind/revision is idempotent. confirm requires succeeded parent, unchanged target/Brief and provider configuration, then atomically admits the exact child image Run and can incur generation cost. reject creates no child. Confirmation does not adopt a candidate; childRun and artifactRefs report observed delivery, never inferred success. Cancellation of an admitted child uses its original Run controls.
+         * @description Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts. Same messageId/proposal/kind/revision and approved quoteToken is idempotent. A new confirm explicitly binds the persisted model/count/size/credits/pricelist/quoteToken; missing or changed quotes are rejected before creating a child. Requires succeeded parent, unchanged target/Brief and provider configuration, then atomically admits the exact child image Run. The worker checks the actual request against the approved quote before usage or credit reservation. Already-confirmed legacy receipts recover only their original child; unquoted legacy pending proposals require a new explicitly reviewed proposal. reject creates no child or cost. Confirmation does not adopt a candidate; childRun and artifactRefs report observed delivery, never inferred success. Cancellation of an admitted child uses its original Run controls.
          */
         post: {
             parameters: {
@@ -36457,7 +40361,8 @@ export interface paths {
                     /**
                      * @example {
                      *       "expectedRevision": 1,
-                     *       "messageId": "44444444-4444-4444-8444-444444444444"
+                     *       "messageId": "44444444-4444-4444-8444-444444444444",
+                     *       "quoteToken": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
                      *     }
                      */
                     "application/json": components["schemas"]["RuntimePersonalProposalDecision"];
@@ -36537,7 +40442,7 @@ export interface paths {
         put?: never;
         /**
          * Record explicit reject of one original image proposal using revision CAS and stable messageId
-         * @description Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts. Same messageId/proposal/kind/revision is idempotent. confirm requires succeeded parent, unchanged target/Brief and provider configuration, then atomically admits the exact child image Run and can incur generation cost. reject creates no child. Confirmation does not adopt a candidate; childRun and artifactRefs report observed delivery, never inferred success. Cancellation of an admitted child uses its original Run controls.
+         * @description Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts. Same messageId/proposal/kind/revision and approved quoteToken is idempotent. A new confirm explicitly binds the persisted model/count/size/credits/pricelist/quoteToken; missing or changed quotes are rejected before creating a child. Requires succeeded parent, unchanged target/Brief and provider configuration, then atomically admits the exact child image Run. The worker checks the actual request against the approved quote before usage or credit reservation. Already-confirmed legacy receipts recover only their original child; unquoted legacy pending proposals require a new explicitly reviewed proposal. reject creates no child or cost. Confirmation does not adopt a candidate; childRun and artifactRefs report observed delivery, never inferred success. Cancellation of an admitted child uses its original Run controls.
          */
         post: {
             parameters: {
@@ -40674,7 +44579,7 @@ export interface paths {
         };
         /**
          * Read original inspection and source-fenced verified report resources
-         * @description Authenticated current-workspace operation. Project authoring authority, current branch, immutable asset digests and source generations are checked on admission, dispatch, publication and report reads. Cookie writes require X-CSRF-Token. Report resources do not create or adopt a Take and do not modify the timeline. Execution uses the fixed network-free media inspection profile; arbitrary code, image selection, host paths and credentials are not accepted. Run is the sole execution state machine; inspect or control the original Run after interrupted transport instead of creating a replacement.
+         * @description Read the original media inspection or explicit Python Run. Same current project and source fences apply. A revoked source exposes only safe status and empty sources/resources; it never restores report or program payloads. Purpose selects the frozen contract.
          */
         get: {
             parameters: {
@@ -40760,7 +44665,7 @@ export interface paths {
         };
         /**
          * Read verified original report bytes with source and project authority checks
-         * @description Authenticated current-workspace operation. Project authoring authority, current branch, immutable asset digests and source generations are checked on admission, dispatch, publication and report reads. Cookie writes require X-CSRF-Token. Report resources do not create or adopt a Take and do not modify the timeline. Execution uses the fixed network-free media inspection profile; arbitrary code, image selection, host paths and credentials are not accepted. Run is the sole execution state machine; inspect or control the original Run after interrupted transport instead of creating a replacement.
+         * @description Original source-fenced immutable bytes. A slot must belong to this Run purpose and original declared outputs. SHA256, size and MIME are rechecked. report and result downloads carry Content-Disposition attachment; nosniff, sandbox CSP and private no-store prevent active content. Existing media Runs cannot access Python slots.
          */
         get: {
             parameters: {
@@ -40768,7 +44673,7 @@ export interface paths {
                 header?: never;
                 path: {
                     runID: string;
-                    slot: "report" | "contact-sheet";
+                    slot: "report" | "contact-sheet" | "result-json" | "result-text" | "result-image";
                 };
                 cookie?: never;
             };
@@ -40780,8 +44685,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["RuntimeSandboxReport"];
+                        "application/json": components["schemas"]["RuntimeSandboxReport"] | components["schemas"]["RuntimeSandboxPythonReport"] | components["schemas"]["RuntimeCoreJSONValue"];
                         "image/png": string;
+                        "text/plain": string;
                     };
                 };
                 /** @description Invalid request, unsupported media, too many inputs or excessive aggregate input size */
@@ -41584,6 +45490,103 @@ export interface paths {
                     };
                 };
                 /** @description SANDBOX_UNAVAILABLE; no host-process or runc fallback */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeSandboxError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/sandbox/python-executions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Admit one explicit frozen offline Python program under its original Run identity
+         * @description Authenticated explicit code admission using a separately configured python-offline-v1 data plane. No network, provider credentials, shell or dynamic packages. Program, media source generations, outputs and profile digest are frozen before the existing Run/outbox is committed. Does not grant any natural-language model an automatic code tool. Unknown outcomes only query the original operation; no fallback to the media profile or host execution. Report and declared outputs are private no-store Run resources and create no Take or adoption. Cookie writes require X-CSRF-Token.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RuntimeSandboxPythonRequest"];
+                };
+            };
+            responses: {
+                /** @description Original Python Run admitted or exact request replayed; queued is acceptance only */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeSandboxCreated"];
+                    };
+                };
+                /** @description Invalid request, unsupported media, too many inputs or excessive aggregate input size */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeSandboxError"];
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeSandboxError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Authority, membership, token scope or CSRF rejected */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeSandboxError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Original Run or report resource is absent or inaccessible */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeSandboxError"];
+                    };
+                };
+                /** @description Original identity conflict, changed source, control pending, or superseded input scope; preserve original identity and inspect its result */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeSandboxError"];
+                    };
+                };
+                /** @description Independent Python client or profile digest unavailable; no execution or fallback */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -42634,6 +46637,232 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/support/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read configured optional support addresses; missing or invalid addresses return empty strings */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Stored receipt only; no promise of resolution or external delivery. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportContact"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/support/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List own latest 100 feedback requests in this workspace */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Stored receipt only; no promise of resolution or external delivery. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportFeedbackList"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Submit own feedback; same member/requestId and same normalized fields return original receipt. Different fields conflict. Read tokens are refused. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SupportFeedbackInput"];
+                };
+            };
+            responses: {
+                /** @description Original receipt after an idempotent replay */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportFeedbackReceipt"];
+                    };
+                };
+                /** @description Stored receipt only; no promise of resolution or external delivery. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportFeedbackReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/support/feedback/manage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Owner reads latest 100 feedback requests within this workspace */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Stored receipt only; no promise of resolution or external delivery. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportFeedbackList"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/support/feedback/requests/{requestId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        /** Read only this member's original receipt by requestId; never resubmit automatically */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    requestId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Stored receipt only; no promise of resolution or external delivery. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportFeedbackReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
                 };
             };
         };
@@ -45067,6 +49296,8 @@ export interface components {
         BillingAccount: {
             /** Format: int64 */
             balance: number;
+            capacities: components["schemas"]["BillingCapacity"][];
+            capacity: components["schemas"]["BillingCapacityUsage"];
             checkoutBase: string;
             orders: components["schemas"]["BillingOrder"][];
             paymentReady: boolean;
@@ -45076,6 +49307,85 @@ export interface components {
             subscriptionCredits: number;
             /** Format: int64 */
             topupCredits: number;
+            unsubscribedCapacity: components["schemas"]["BillingCapacity"];
+        };
+        BillingCapacity: {
+            /** Format: int64 */
+            dictationConcurrent: number;
+            /** Format: int64 */
+            dictationPer10Min: number;
+            /** Format: int64 */
+            editors: number;
+            /** Format: int64 */
+            generationConcurrent: number;
+            /** Format: int64 */
+            generationPer10Min: number;
+            /** Format: int64 */
+            inspectConcurrent: number;
+            /** Format: int64 */
+            members: number;
+            name: string;
+            /** Format: int64 */
+            storageBytes: number;
+            /** Format: int64 */
+            storageBytesEffective: number;
+            /** @enum {string} */
+            tier: "unsubscribed" | "chenghuai" | "yishi" | "yufeng" | "lingxu" | "yuhua";
+            tokenWrite: boolean;
+            /** Format: int64 */
+            tokens: number;
+            /** Format: int64 */
+            transcriptionConcurrent: number;
+            /** Format: int64 */
+            transcriptionPer10Min: number;
+        };
+        BillingCapacityUsage: {
+            /** Format: int64 */
+            dictationConcurrent: number;
+            /** Format: int64 */
+            dictationPer10Min: number;
+            /** Format: int64 */
+            editorCount: number;
+            /** Format: int64 */
+            editors: number;
+            /** Format: int64 */
+            generationConcurrent: number;
+            /** Format: int64 */
+            generationInFlight: number;
+            /** @description Current workspace generation operation IDs only; count equals generationInFlight in the same database observation. Not a reservation or permission to resend an original Run. */
+            generationInFlightSlots: string[];
+            /** Format: int64 */
+            generationPer10Min: number;
+            /** Format: int64 */
+            inspectConcurrent: number;
+            /** Format: int64 */
+            inspectInFlight: number;
+            /** Format: int64 */
+            memberCount: number;
+            /** Format: int64 */
+            members: number;
+            name: string;
+            /** Format: int64 */
+            pendingInvites: number;
+            /** Format: int64 */
+            storageBytes: number;
+            /** Format: int64 */
+            storageBytesEffective: number;
+            /** Format: int64 */
+            storageReservedBytes: number;
+            /** Format: int64 */
+            storageUsedBytes: number;
+            /** @enum {string} */
+            tier: "unsubscribed" | "chenghuai" | "yishi" | "yufeng" | "lingxu" | "yuhua";
+            /** Format: int64 */
+            tokenCount: number;
+            tokenWrite: boolean;
+            /** Format: int64 */
+            tokens: number;
+            /** Format: int64 */
+            transcriptionConcurrent: number;
+            /** Format: int64 */
+            transcriptionPer10Min: number;
         };
         BillingOrder: {
             /** Format: int64 */
@@ -45137,6 +49447,44 @@ export interface components {
             /** Format: uuid */
             requestKey: string;
             tier?: string;
+        };
+        BillingQuote: {
+            /** Format: int64 */
+            credits: number;
+            estimate: boolean;
+            lines: components["schemas"]["BillingQuoteLine"][];
+            /** @constant */
+            version: "api-cost-2026-10-19";
+        };
+        BillingQuoteItem: {
+            calls: number;
+            characters?: number;
+            durationSeconds?: number;
+            edit?: boolean;
+            firstFrame?: boolean;
+            /** @enum {string} */
+            modality: "image" | "video" | "speech";
+            /**
+             * @description Optional image model. Omission quotes the configured image.generate or edit channel.
+             * @enum {string}
+             */
+            model?: "image-01-live" | "qwen-image-3.0-pro" | "qwen-image-3.0" | "qwen-image-2.1";
+            referenceImages?: number;
+            /** @enum {string} */
+            resolution?: "768P" | "2K";
+            size?: string;
+        };
+        BillingQuoteLine: {
+            calls: number;
+            /** Format: int64 */
+            credits: number;
+            model: string;
+            /** Format: int64 */
+            perCall: number;
+            sku: string;
+        };
+        BillingQuoteRequest: {
+            items: components["schemas"]["BillingQuoteItem"][];
         };
         BillingSubscription: {
             /** @enum {string} */
@@ -50176,6 +54524,20 @@ export interface components {
                             artifactRefs?: string[] | null;
                             continuation?: {
                                 content?: string;
+                                images?: {
+                                    assetId: string;
+                                    detail: string;
+                                    /** Format: int64 */
+                                    generation: number;
+                                    /** Format: int64 */
+                                    height: number;
+                                    mime: string;
+                                    sha256: string;
+                                    /** Format: int64 */
+                                    useRevision: number;
+                                    /** Format: int64 */
+                                    width: number;
+                                }[] | null;
                                 reasoning_details?: {
                                     [key: string]: unknown;
                                 };
@@ -50227,6 +54589,20 @@ export interface components {
                             }[] | null;
                             toolMessages?: {
                                 content?: string;
+                                images?: {
+                                    assetId: string;
+                                    detail: string;
+                                    /** Format: int64 */
+                                    generation: number;
+                                    /** Format: int64 */
+                                    height: number;
+                                    mime: string;
+                                    sha256: string;
+                                    /** Format: int64 */
+                                    useRevision: number;
+                                    /** Format: int64 */
+                                    width: number;
+                                }[] | null;
                                 reasoning_details?: {
                                     [key: string]: unknown;
                                 };
@@ -51591,6 +55967,20 @@ export interface components {
                 };
                 messages: {
                     content?: string;
+                    images?: {
+                        assetId: string;
+                        detail: string;
+                        /** Format: int64 */
+                        generation: number;
+                        /** Format: int64 */
+                        height: number;
+                        mime: string;
+                        sha256: string;
+                        /** Format: int64 */
+                        useRevision: number;
+                        /** Format: int64 */
+                        width: number;
+                    }[];
                     reasoning_details?: unknown;
                     role: string;
                     tool_call_id?: string;
@@ -58278,6 +62668,102 @@ export interface components {
                 [key: string]: number;
             };
         };
+        CommunityCapabilities: {
+            moderator: boolean;
+        };
+        CommunityEvent: {
+            /** Format: int64 */
+            durationMillis?: number;
+            /** Format: uuid */
+            eventId: string;
+            foreground?: boolean;
+            /** @enum {string} */
+            kind: "exposure" | "read";
+            /** Format: int64 */
+            playedMillis?: number;
+            /** Format: uuid */
+            postId: string;
+            reachedMiddle?: boolean;
+            /** Format: uuid */
+            token: string;
+            visibleFraction?: number;
+            /** Format: int64 */
+            visibleMillis?: number;
+        };
+        CommunityList: {
+            items: {
+                [key: string]: unknown;
+            }[];
+            nextCursor: string;
+        };
+        CommunityMutation: {
+            action?: string;
+            /** Format: int64 */
+            assignmentRevision?: number;
+            bio?: string;
+            body?: string;
+            /** Format: int64 */
+            bookmarkStateRevision?: number;
+            /** Format: uuid */
+            clientMutationId: string;
+            /** Format: uuid */
+            commentId?: string;
+            commentPolicy?: string;
+            displayName?: string;
+            excludedTopics?: string[];
+            /** Format: int64 */
+            expectedRevision?: number;
+            /** Format: int64 */
+            expectedStateRevision?: number;
+            /** Format: uuid */
+            exposureToken?: string;
+            folderIds?: string[];
+            format?: string;
+            handle?: string;
+            ids?: string[];
+            mediaIds?: string[];
+            name?: string;
+            /** Format: uuid */
+            operationId?: string;
+            personalized?: boolean;
+            pinnedRootCommentId?: string;
+            /** Format: uuid */
+            postId?: string;
+            /** Format: int64 */
+            postRevision?: number;
+            reason?: string;
+            /** Format: uuid */
+            replyToId?: string;
+            reuseMode?: string;
+            /** Format: uuid */
+            rootId?: string;
+            tags?: string[];
+            /** Format: uuid */
+            targetWorkspaceId?: string;
+            title?: string;
+            topics?: string[];
+        };
+        CommunityReceipt: {
+            media?: {
+                [key: string]: unknown;
+            };
+            /** Format: uuid */
+            mutationId: string;
+            objectId: string;
+            post?: {
+                [key: string]: unknown;
+            };
+            profile?: {
+                [key: string]: unknown;
+            };
+            /** Format: uuid */
+            projectId?: string;
+            /** Format: int64 */
+            revision: number;
+            state?: unknown;
+            /** Format: int64 */
+            stateRevision?: number;
+        };
         ContextFenceV1: {
             appliedInputDigest: string;
             /** Format: int64 */
@@ -58416,6 +62902,20 @@ export interface components {
             };
             projectionMessages: {
                 content?: string;
+                images?: {
+                    assetId: string;
+                    detail: string;
+                    /** Format: int64 */
+                    generation: number;
+                    /** Format: int64 */
+                    height: number;
+                    mime: string;
+                    sha256: string;
+                    /** Format: int64 */
+                    useRevision: number;
+                    /** Format: int64 */
+                    width: number;
+                }[];
                 reasoning_details?: {
                     [key: string]: unknown;
                 }[];
@@ -58464,6 +62964,388 @@ export interface components {
             state: "published" | "no_gain" | "blocked" | "payload_deleted";
             /** Format: int64 */
             throughSeq: number;
+        };
+        CouncilAction: {
+            execution?: components["schemas"]["CouncilActionExecution"];
+            executionAttempts?: components["schemas"]["CouncilActionExecution"][];
+            history?: components["schemas"]["CouncilActionEvent"][];
+            /** Format: uuid */
+            id: string;
+            priority: string;
+            rationale: string;
+            revision: number;
+            /** @enum {string} */
+            status: "proposed" | "accepted" | "in_progress" | "verified" | "rejected" | "deferred";
+            title: string;
+            verification: string;
+        };
+        CouncilActionEvent: {
+            /** Format: uuid */
+            actorId: string;
+            /** Format: date-time */
+            changedAt: string;
+            from: string;
+            to: string;
+            verification: string;
+        };
+        /** @description Owner-private actual execution receipt. Source contents and frozen patch plans are internal and omitted from HTTP responses. Check success is not user acceptance, merge or deployment. Unknown only inspects original identities. */
+        CouncilActionExecution: {
+            changedFiles: string[];
+            checks: components["schemas"]["CouncilExecutionCheck"][];
+            error?: string;
+            /** Format: uuid */
+            id: string;
+            planHash?: string;
+            /** Format: uuid */
+            runId?: string;
+            runIds?: string[];
+            /** Format: uuid */
+            schedulerReportId?: string;
+            /** @enum {string} */
+            state: "queued" | "running" | "succeeded" | "failed" | "blocked" | "unknown";
+            step?: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CouncilActionInput: {
+            expectedRevision: number;
+            /** @enum {string} */
+            status: "proposed" | "accepted" | "in_progress" | "verified" | "rejected" | "deferred";
+            verification: string;
+        };
+        CouncilAgent: {
+            challenge: string;
+            deliver?: string;
+            id: string;
+            may?: string;
+            mustNot?: string;
+            name: string;
+            perspective: string;
+        };
+        CouncilCapabilities: {
+            aiSupported: boolean;
+            automaticFixes: boolean;
+            externalMonitoring: boolean;
+            observationToolsSupported?: boolean;
+            /** @constant */
+            pollSeconds: 30;
+            schedulerSupported: boolean;
+        };
+        CouncilCarryoverAction: {
+            action: components["schemas"]["CouncilAction"];
+            /** Format: date */
+            day: string;
+            /** Format: uuid */
+            reportId: string;
+        };
+        CouncilConfig: {
+            aiEnabled: boolean;
+            dailyHour: number;
+            enabled: boolean;
+            /**
+             * @description Explicit owner opt-in for v3 isolated source changes and fixed checks, with persisted actual receipts and unfinished-action continuation. Requires configured operator repository binding; never merges or deploys automatically.
+             * @default false
+             */
+            executionEnabled: boolean;
+            /** @description 版本1和2仍只接受14至24。新产品团队含只读观察，值日档至少21、全员档至少44；开启开发执行后至少27或50，最多64。旧报告冻结预算不变，次数不是积分。 */
+            maxModelCalls: number;
+            maxOutputTokens: number;
+            /**
+             * @description Missing/zero input preserves current config, missing old report means v1. v2 requires an explicit at-least23 model step ceiling; old reports never gain tools. Newly saved v3 uses real read-only observations and may opt into bounded developer execution. Old report budgets and tools stay frozen.
+             * @enum {integer}
+             */
+            observationVersion?: 1 | 2 | 3;
+            /**
+             * @description Product team only. duty is the six-function day roster. full is all fourteen seats. Empty on versions 1 and 2.
+             * @enum {string}
+             */
+            productTeamTier?: "" | "duty" | "full";
+            /** @description Server-frozen flag for newly saved v3 configs. An input value does not override server tool admission or upgrade old reports. */
+            readonly productTeamTools?: boolean;
+            revision: number;
+            timezone: string;
+        };
+        CouncilConfigInput: {
+            aiEnabled: boolean;
+            dailyHour: number;
+            enabled: boolean;
+            /**
+             * @description Explicit owner opt-in for v3 isolated source changes and fixed checks, with persisted actual receipts and unfinished-action continuation. Requires configured operator repository binding; never merges or deploys automatically.
+             * @default false
+             */
+            executionEnabled: boolean;
+            expectedRevision: number;
+            /** @description 版本1和2仍只接受14至24。新产品团队含只读观察，值日档至少21、全员档至少44；开启开发执行后至少27或50，最多64。旧报告冻结预算不变，次数不是积分。 */
+            maxModelCalls: number;
+            maxOutputTokens: number;
+            /**
+             * @description Missing/zero input preserves current config, missing old report means v1. v2 requires an explicit at-least23 model step ceiling; old reports never gain tools. Newly saved v3 uses real read-only observations and may opt into bounded developer execution. Old report budgets and tools stay frozen.
+             * @enum {integer}
+             */
+            observationVersion?: 1 | 2 | 3;
+            /**
+             * @description Product team only. duty is the six-function day roster. full is all fourteen seats. Empty on versions 1 and 2.
+             * @enum {string}
+             */
+            productTeamTier?: "" | "duty" | "full";
+            /** @description Server-frozen flag for newly saved v3 configs. An input value does not override server tool admission or upgrade old reports. */
+            productTeamTools?: boolean;
+            timezone: string;
+        } & (unknown & unknown & unknown);
+        CouncilDevelopmentAction: {
+            /** Format: uuid */
+            actionId: string;
+            /** Format: uuid */
+            executionId: string;
+            /** Format: uuid */
+            reportId: string;
+        };
+        CouncilDiscussion: {
+            agentId: string;
+            error?: string;
+            phase: string;
+            runId: string;
+            state: string;
+            text: string;
+        };
+        CouncilEvidence: {
+            detail: string;
+            id: string;
+            label: string;
+            /** Format: date-time */
+            observedAt: string;
+            source: string;
+            /** @enum {string} */
+            type: "fact" | "observation" | "inference";
+        };
+        CouncilExecutionCheck: {
+            exitCode: number;
+            name: string;
+            output: string;
+        };
+        CouncilExternalSource: {
+            coverage: string;
+            enabled: boolean;
+            format: string;
+            id: string;
+            sourceType: string;
+            title: string;
+            /** Format: uri */
+            url: string;
+        };
+        CouncilFinding: {
+            detail: string;
+            evidenceIds: string[];
+            id: string;
+            /** @enum {string} */
+            severity: "critical" | "warning" | "info";
+            title: string;
+        };
+        CouncilHealth: {
+            activeRuns: number;
+            evidence: components["schemas"]["CouncilEvidence"][];
+            failedRuns: number;
+            gaps: string[];
+            /** Format: date-time */
+            observedAt: string;
+            projects: number;
+            unknownRuns: number;
+        };
+        CouncilObservationLimits: {
+            /** @constant */
+            baseModelCalls: 21;
+            /** @constant */
+            maxIndependentSteps: 2;
+            /** @constant */
+            maxReceiptBytes: 16000;
+            /** @constant */
+            maxRepairs: 2;
+            /** @constant */
+            maxToolsPerTurn: 4;
+            /** @constant */
+            minimumModelCalls: 23;
+        };
+        CouncilObservationReceipt: {
+            callId: string;
+            /** @description SHA256 of canonical final returned data JSON, including empty data on overflow; not provider media integrity. */
+            contentHash: string;
+            coverage: string;
+            /** @description Bounded actual read result, untrusted. External data.status may be ok/no_content/no_matches/unavailable; observed only proves the call happened. */
+            data: {
+                [key: string]: unknown;
+            };
+            /** Format: date-time */
+            fetchedAt?: string;
+            gaps: string[];
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            observedAt: string;
+            /** Format: date-time */
+            publishedAt?: string;
+            /** Format: uuid */
+            runId: string;
+            sourceType: string;
+            /** Format: uri */
+            sourceUrl?: string;
+            /** @enum {string} */
+            status: "observed" | "unavailable" | "denied" | "failed";
+            /** @constant */
+            step: 1;
+            toolName: string;
+            /** @constant */
+            toolVersion: 2;
+        };
+        CouncilOverview: {
+            capabilities: components["schemas"]["CouncilCapabilities"];
+            config: components["schemas"]["CouncilConfig"];
+            health: components["schemas"]["CouncilHealth"];
+            observationLimits?: components["schemas"]["CouncilObservationLimits"];
+            productTeam?: components["schemas"]["CouncilAgent"][];
+            reports: components["schemas"]["CouncilReport"][];
+            roster: components["schemas"]["CouncilAgent"][];
+            signals: components["schemas"]["CouncilSignal"][];
+            sources?: components["schemas"]["CouncilExternalSource"][];
+            tools?: components["schemas"]["CouncilToolInfo"][];
+        };
+        CouncilRepairAuthorization: {
+            /** Format: uuid */
+            actorId: string;
+            /** Format: date-time */
+            approvedAt: string;
+            configRevision: number;
+            maxOutputTokens: number;
+            maxRepairs: number;
+            originalMaxModelCalls: number;
+            /** Format: uuid */
+            requestId: string;
+            reviewNotes: string[];
+        };
+        CouncilRepairEligibility: {
+            allowed: boolean;
+            /** @enum {string} */
+            reason: "ready" | "semantic_review_ready" | "actions_disposed" | "ai_disabled" | "budget_required" | "original_incomplete" | "synthesis_valid" | "report_not_failed" | "already_running" | "repair_limit_reached" | "report_expired";
+            remaining: number;
+            requiresBudgetApproval: boolean;
+        };
+        CouncilRepairInput: {
+            expectedRevision: number;
+            /** Format: uuid */
+            id: string;
+            reviewNotes?: string[];
+            /** Format: uuid */
+            reviewRunId?: string;
+        };
+        CouncilRepairReview: {
+            /** Format: uuid */
+            actorId: string;
+            previousActions: components["schemas"]["CouncilAction"][];
+            /** Format: uuid */
+            requestId: string;
+            reviewNotes: string[];
+            /** Format: date-time */
+            reviewedAt: string;
+            /** Format: uuid */
+            targetRunId: string;
+        };
+        CouncilReport: {
+            actions: components["schemas"]["CouncilAction"][];
+            branchId: string;
+            carryoverActions?: components["schemas"]["CouncilCarryoverAction"][];
+            carryoverCaptured?: boolean;
+            config: components["schemas"]["CouncilConfig"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date */
+            day: string;
+            development?: components["schemas"]["CouncilEvidence"][];
+            developmentAction?: components["schemas"]["CouncilDevelopmentAction"];
+            developmentCaptured: boolean;
+            discussion: components["schemas"]["CouncilDiscussion"][];
+            dissent?: string[];
+            /** @enum {string} */
+            engine: "rules" | "ai";
+            findings: components["schemas"]["CouncilFinding"][];
+            gaps: string[];
+            health: components["schemas"]["CouncilHealth"];
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description Missing/zero input preserves current config, missing old report means v1. v2 requires an explicit at-least23 model step ceiling; old reports never gain tools. Newly saved v3 uses real read-only observations and may opt into bounded developer execution. Old report budgets and tools stay frozen.
+             * @enum {integer}
+             */
+            observationVersion?: 1 | 2 | 3;
+            observations?: components["schemas"]["CouncilObservationReceipt"][];
+            projectId: string;
+            repairAuthorization?: components["schemas"]["CouncilRepairAuthorization"];
+            repairEligibility?: components["schemas"]["CouncilRepairEligibility"];
+            repairReviews?: components["schemas"]["CouncilRepairReview"][];
+            revision: number;
+            signals: components["schemas"]["CouncilSignal"][];
+            state: string;
+            summary: string;
+            /** Format: date-time */
+            updatedAt: string;
+            validationErrors?: components["schemas"]["CouncilValidationError"][];
+        };
+        CouncilReportInput: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            mode: "rules" | "ai";
+        };
+        CouncilSignal: {
+            body: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** @enum {string} */
+            evidenceType: "fact" | "observation" | "inference";
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "requirement" | "improvement" | "error" | "market" | "competitor" | "correction";
+            /** Format: date-time */
+            observedAt: string;
+            sourceLabel: string;
+            sourceUrl?: string;
+            title: string;
+        };
+        CouncilSignalInput: {
+            body: string;
+            /** @enum {string} */
+            evidenceType: "fact" | "observation" | "inference";
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "requirement" | "improvement" | "error" | "market" | "competitor" | "correction";
+            /** Format: date-time */
+            observedAt: string;
+            sourceLabel: string;
+            sourceUrl?: string;
+            title: string;
+        };
+        CouncilToolInfo: {
+            /** @enum {string} */
+            availability: "available" | "unavailable";
+            description: string;
+            /** @constant */
+            effectClass: "read";
+            gaps: string[];
+            id: string;
+            scope: string;
+            title: string;
+            /** @constant */
+            version: 2;
+        };
+        CouncilValidationError: {
+            /** @enum {string} */
+            code: "invalid_synthesis" | "owner_review_rejected";
+            message: string;
+            phase: string;
+            /** Format: date-time */
+            recordedAt: string;
+            /** Format: uuid */
+            runId: string;
         };
         CreateComicMethodInvocationV1: {
             expectedPreviewDigest: string;
@@ -61521,6 +66403,7 @@ export interface components {
             video: {
                 /** Format: int64 */
                 durationSeconds: number;
+                model?: string;
                 ratio: string;
                 resolution: string;
             };
@@ -63141,6 +68024,20 @@ export interface components {
                 };
                 messages: {
                     content?: string;
+                    images?: {
+                        assetId: string;
+                        detail: string;
+                        /** Format: int64 */
+                        generation: number;
+                        /** Format: int64 */
+                        height: number;
+                        mime: string;
+                        sha256: string;
+                        /** Format: int64 */
+                        useRevision: number;
+                        /** Format: int64 */
+                        width: number;
+                    }[];
                     reasoning_details?: unknown;
                     role: string;
                     tool_call_id?: string;
@@ -63678,6 +68575,54 @@ export interface components {
             status: "active" | "expired" | "revoked" | "used";
             /** Format: uuid */
             workspaceId: string;
+        };
+        KnowledgeMeme: {
+            characters: string[];
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            lastObservedAt?: string;
+            mechanism: string;
+            /** Format: date-time */
+            observedAt: string;
+            pitfalls: string[];
+            revision: number;
+            sources: components["schemas"]["MemeSource"][];
+            /** @enum {string} */
+            status: "candidate" | "verified" | "expired" | "archived";
+            summary: string;
+            tags: string[];
+            title: string;
+            uses: string[];
+            /** Format: date-time */
+            verifiedAt?: string;
+        };
+        KnowledgeMemeInput: {
+            characters?: string[];
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: uuid */
+            id: string;
+            mechanism?: string;
+            /** Format: date-time */
+            observedAt: string;
+            pitfalls?: string[];
+            sources: components["schemas"]["MemeSourceInput"][];
+            summary?: string;
+            tags?: string[];
+            title: string;
+            uses?: string[];
+        };
+        KnowledgeMemes: {
+            automation: components["schemas"]["MemeAutomation"];
+            items: components["schemas"]["KnowledgeMeme"][];
+            refresh: components["schemas"]["MemeRefreshStatus"];
+            sources: components["schemas"]["MemeFeedStatus"][];
+            truncated: boolean;
+            /** Format: date-time */
+            updatedAt: string;
         };
         LeaseAction: {
             /** @enum {string} */
@@ -64630,6 +69575,20 @@ export interface components {
                 };
                 messages: {
                     content?: string;
+                    images?: {
+                        assetId: string;
+                        detail: string;
+                        /** Format: int64 */
+                        generation: number;
+                        /** Format: int64 */
+                        height: number;
+                        mime: string;
+                        sha256: string;
+                        /** Format: int64 */
+                        useRevision: number;
+                        /** Format: int64 */
+                        width: number;
+                    }[];
                     reasoning_details?: unknown;
                     role: string;
                     tool_call_id?: string;
@@ -65525,6 +70484,57 @@ export interface components {
             /** Format: uuid */
             workspaceId: string;
         };
+        MemeAutomation: {
+            enabled: boolean;
+            /** @constant */
+            intervalMinutes: 30;
+            /** Format: date-time */
+            nextRefreshAt?: string;
+        };
+        MemeFeedStatus: {
+            enabled: boolean;
+            /** @enum {string} */
+            freshness: "current" | "observed_only" | "stale" | "unavailable";
+            id: string;
+            /** @constant */
+            intervalMinutes: 30;
+            itemCount: number;
+            /** Format: date-time */
+            lastAttemptAt?: string;
+            lastError?: string;
+            /** Format: date-time */
+            lastSuccessAt?: string;
+            /** Format: date-time */
+            sourceUpdatedAt?: string;
+            title: string;
+            url: string;
+        };
+        MemeRefreshRequest: Record<string, never>;
+        MemeRefreshStatus: {
+            /** Format: date-time */
+            lastAttemptAt?: string;
+            /** Format: date-time */
+            lastSuccessAt?: string;
+            message: string;
+            /** @enum {string} */
+            state: "idle" | "running" | "failed" | "completed";
+        };
+        MemeSource: {
+            /** Format: date-time */
+            checkedAt?: string;
+            /** Format: date-time */
+            publishedAt?: string;
+            title: string;
+            /** Format: uri */
+            url: string;
+        };
+        MemeSourceInput: {
+            /** Format: date-time */
+            publishedAt?: string;
+            title: string;
+            /** Format: uri */
+            url: string;
+        };
         MemoryContextUpdateV1: {
             confirm: boolean;
             context: components["schemas"]["MemoryContextV1"] | null;
@@ -65650,6 +70660,20 @@ export interface components {
             memoryRetrieval?: components["schemas"]["MemoryRetrievalPinV1"];
             messages: {
                 content?: string;
+                images?: {
+                    assetId: string;
+                    detail: string;
+                    /** Format: int64 */
+                    generation: number;
+                    /** Format: int64 */
+                    height: number;
+                    mime: string;
+                    sha256: string;
+                    /** Format: int64 */
+                    useRevision: number;
+                    /** Format: int64 */
+                    width: number;
+                }[];
                 reasoning_details?: {
                     [key: string]: unknown;
                 }[];
@@ -70282,6 +75306,20 @@ export interface components {
                 artifactRefs?: string[] | null;
                 continuation?: {
                     content?: string;
+                    images?: {
+                        assetId: string;
+                        detail: string;
+                        /** Format: int64 */
+                        generation: number;
+                        /** Format: int64 */
+                        height: number;
+                        mime: string;
+                        sha256: string;
+                        /** Format: int64 */
+                        useRevision: number;
+                        /** Format: int64 */
+                        width: number;
+                    }[] | null;
                     reasoning_details?: unknown;
                     role: string;
                     tool_call_id?: string;
@@ -70331,6 +75369,20 @@ export interface components {
                 }[] | null;
                 toolMessages?: {
                     content?: string;
+                    images?: {
+                        assetId: string;
+                        detail: string;
+                        /** Format: int64 */
+                        generation: number;
+                        /** Format: int64 */
+                        height: number;
+                        mime: string;
+                        sha256: string;
+                        /** Format: int64 */
+                        useRevision: number;
+                        /** Format: int64 */
+                        width: number;
+                    }[] | null;
                     reasoning_details?: unknown;
                     role: string;
                     tool_call_id?: string;
@@ -71343,6 +76395,12 @@ export interface components {
                 role: "owner" | "editor" | "reviewer" | "viewer";
             };
         };
+        PatchKnowledgeMeme: {
+            content?: components["schemas"]["KnowledgeMemeInput"];
+            expectedRevision: number;
+            /** @enum {string} */
+            status: "candidate" | "verified" | "archived";
+        };
         PatchPersonalMemory: {
             expectedRevision: number;
             /** Format: uuid */
@@ -71425,6 +76483,123 @@ export interface components {
             /** Format: int64 */
             sampleCount: number;
             sampleDigest: string;
+        };
+        PlatformInbox: {
+            items: components["schemas"]["PlatformInboxItem"][];
+            truncated: boolean;
+            unread: number;
+        };
+        PlatformInboxItem: {
+            /** @enum {string} */
+            action: "none" | "membership" | "home" | "projects" | "skills" | "knowledge" | "explore" | "director" | "console";
+            body: string;
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "model_update" | "model_retire" | "discount" | "campaign" | "notice";
+            modelId: string;
+            pinned: boolean;
+            /** Format: date-time */
+            publishedAt: string;
+            read: boolean;
+            replacementModelId: string;
+            revision: number;
+            /** Format: date-time */
+            startsAt?: string;
+            /** @enum {string} */
+            subject: "studio" | "model" | "membership";
+            summary: string;
+            title: string;
+        };
+        PlatformManagedMessage: {
+            /** @enum {string} */
+            action: "none" | "membership" | "home" | "projects" | "skills" | "knowledge" | "explore" | "director" | "console";
+            body: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "model_update" | "model_retire" | "discount" | "campaign" | "notice";
+            modelId: string;
+            pinned: boolean;
+            /** Format: date-time */
+            publishedAt?: string;
+            read: boolean;
+            readCount: number;
+            replacementModelId: string;
+            revision: number;
+            /** Format: date-time */
+            startsAt?: string;
+            /** @enum {string} */
+            status: "draft" | "published" | "archived";
+            /** @enum {string} */
+            subject: "studio" | "model" | "membership";
+            summary: string;
+            /** Format: uuid */
+            supersededBy?: string;
+            title: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        PlatformManagedMessages: {
+            items: components["schemas"]["PlatformManagedMessage"][];
+            readers: number;
+            truncated: boolean;
+        };
+        PlatformMessageInput: {
+            /** @enum {string} */
+            action?: "none" | "membership" | "home" | "projects" | "skills" | "knowledge" | "explore" | "director" | "console";
+            body: string;
+            /** Format: date-time */
+            endsAt?: string;
+            /** @enum {string} */
+            kind: "model_update" | "model_retire" | "discount" | "campaign" | "notice";
+            modelId?: string;
+            pinned?: boolean;
+            publish?: boolean;
+            replacementModelId?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            /** @enum {string} */
+            subject?: "studio" | "model" | "membership";
+            summary: string;
+            title: string;
+        };
+        PlatformMessagePatch: {
+            /** @enum {string} */
+            action?: "none" | "membership" | "home" | "projects" | "skills" | "knowledge" | "explore" | "director" | "console";
+            body: string;
+            /** Format: date-time */
+            endsAt?: string;
+            expectedRevision: number;
+            /** @enum {string} */
+            kind: "model_update" | "model_retire" | "discount" | "campaign" | "notice";
+            modelId?: string;
+            pinned?: boolean;
+            replacementModelId?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            /** @enum {string} */
+            subject?: "studio" | "model" | "membership";
+            summary: string;
+            title: string;
+        };
+        PlatformMessageRead: {
+            ids: string[];
+        };
+        PlatformMessageRevision: {
+            expectedRevision: number;
+        };
+        PlatformReadResult: {
+            unread: number;
+        };
+        PlatformUnread: {
+            count: number;
         };
         /** @description Image layers require an authorized same-project PNG/JPEG assetId, or a url containing its /assets/{UUID}/file path. Text and rect colors accept #RRGGBB or empty/default. textAlign/brandRef are accepted editor metadata and are not forwarded. Server validates renderer profile, pixel/layer/resource/transform bounds; describing a request does not provision a renderer. */
         PosterExportElement: {
@@ -79618,6 +84793,132 @@ export interface components {
                     /** Format: int64 */
                     maxVideos: number;
                 };
+                canvasActions?: {
+                    branchId: string;
+                    /** Format: int64 */
+                    briefRevision?: number;
+                    childRunId?: string;
+                    generationStarted: boolean;
+                    id: string;
+                    kind: string;
+                    model?: string;
+                    modelConfigurationId?: string;
+                    parentRunId: string;
+                    projectId: string;
+                    prompt: string;
+                    quote?: {
+                        /** Format: int64 */
+                        credits: number;
+                        estimate: boolean;
+                        lines: {
+                            /** Format: int64 */
+                            calls: number;
+                            /** Format: int64 */
+                            credits: number;
+                            model: string;
+                            /** Format: int64 */
+                            perCall: number;
+                            sku: string;
+                        }[] | null;
+                        version: string;
+                    } | null;
+                    quoteToken?: string;
+                    referencesConsumed: boolean;
+                    request?: {
+                        branchId: string;
+                        budget: {
+                            /** Format: int64 */
+                            maxAudio: number;
+                            /** Format: int64 */
+                            maxDurationSeconds: number;
+                            /** Format: int64 */
+                            maxImages: number;
+                            /** Format: int64 */
+                            maxOutputTokens: number;
+                            /** Format: int64 */
+                            maxSteps: number;
+                            /** Format: int64 */
+                            maxVideos: number;
+                        };
+                        goal: string;
+                        id: string;
+                        imageCapabilityId?: string;
+                        imageProvider?: string;
+                        modality: string;
+                        mode: string;
+                        projectId: string;
+                        sessionId: string;
+                        size: string;
+                        targetObjectId: string;
+                    } | null;
+                    requiresConfirmation: boolean;
+                    /** Format: int64 */
+                    schemaVersion: number;
+                    size?: string;
+                    state: string;
+                    targetObjectId: string;
+                    /** Format: int64 */
+                    targetRevision: number;
+                    title?: string;
+                    toolCallId: string;
+                    written: boolean;
+                }[] | null;
+                canvasAgent?: {
+                    mode: string;
+                    /** Format: int64 */
+                    schemaVersion: number;
+                    task?: string;
+                } | null;
+                canvasConversation?: {
+                    available: boolean;
+                    messages: {
+                        role: string;
+                        text: string;
+                    }[] | null;
+                    truncated: boolean;
+                } | null;
+                canvasGeneration?: {
+                    /** Format: int64 */
+                    briefRevision: number;
+                    modelConfigurationId: string;
+                    parentRunId: string;
+                    proposalId: string;
+                    quoteToken: string;
+                    /** Format: int64 */
+                    schemaVersion: number;
+                    /** Format: int64 */
+                    targetRevision: number;
+                } | null;
+                canvasMediaObservations?: {
+                    assetId: string;
+                    coverage: string;
+                    detail: string;
+                    /** Format: int64 */
+                    durationMs: number;
+                    /** Format: int64 */
+                    height: number;
+                    inputStatus: string;
+                    kind: string;
+                    limitations: string[] | null;
+                    mimeType: string;
+                    /** Format: int64 */
+                    schemaVersion: number;
+                    sha256: string;
+                    /** Format: int64 */
+                    width: number;
+                }[] | null;
+                canvasToolProgress?: {
+                    calls: {
+                        label: string;
+                        name: string;
+                        outcome: string;
+                        /** Format: int64 */
+                        step: number;
+                    }[] | null;
+                    /** Format: int64 */
+                    completedSteps: number;
+                    visionAvailable: boolean;
+                } | null;
                 characterMethodMedia?: {
                     configurationId: string;
                     digest: string;
@@ -80363,6 +85664,34 @@ export interface components {
                     schemaVersion: number;
                 } | null;
                 control?: string;
+                councilObservations?: {
+                    callId: string;
+                    contentHash: string;
+                    coverage: string;
+                    data: {
+                        [key: string]: unknown;
+                    };
+                    fetchedAt?: string;
+                    gaps: string[] | null;
+                    id: string;
+                    observedAt: string;
+                    publishedAt?: string;
+                    runId: string;
+                    sourceType: string;
+                    sourceUrl?: string;
+                    status: string;
+                    /** Format: int64 */
+                    step: number;
+                    toolName: string;
+                    /** Format: int64 */
+                    toolVersion: number;
+                }[] | null;
+                councilReportId?: string;
+                councilTools?: {
+                    /** Format: int64 */
+                    schemaVersion: number;
+                    sourceIds: string[] | null;
+                } | null;
                 /** Format: date-time */
                 createdAt: string;
                 displayGoal?: string;
@@ -80450,6 +85779,7 @@ export interface components {
                             video?: {
                                 /** Format: int64 */
                                 durationSeconds: number;
+                                model?: string;
                                 ratio: string;
                                 resolution: string;
                             } | null;
@@ -80912,6 +86242,20 @@ export interface components {
                         } | null;
                         messages: {
                             content?: string;
+                            images?: {
+                                assetId: string;
+                                detail: string;
+                                /** Format: int64 */
+                                generation: number;
+                                /** Format: int64 */
+                                height: number;
+                                mime: string;
+                                sha256: string;
+                                /** Format: int64 */
+                                useRevision: number;
+                                /** Format: int64 */
+                                width: number;
+                            }[] | null;
                             reasoning_details?: {
                                 [key: string]: unknown;
                             };
@@ -80993,6 +86337,9 @@ export interface components {
                     /** Format: int64 */
                     width: number;
                 } | null;
+                imageProvider?: string;
+                imageProviderConfigurationId?: string;
+                imageProviderModel?: string;
                 imageReferencePlan?: {
                     adapter: string;
                     configurationDigest: string;
@@ -84393,6 +89740,20 @@ export interface components {
                     artifactRefs?: string[] | null;
                     continuation?: {
                         content?: string;
+                        images?: {
+                            assetId: string;
+                            detail: string;
+                            /** Format: int64 */
+                            generation: number;
+                            /** Format: int64 */
+                            height: number;
+                            mime: string;
+                            sha256: string;
+                            /** Format: int64 */
+                            useRevision: number;
+                            /** Format: int64 */
+                            width: number;
+                        }[] | null;
                         reasoning_details?: {
                             [key: string]: unknown;
                         };
@@ -84444,6 +89805,20 @@ export interface components {
                     }[] | null;
                     toolMessages?: {
                         content?: string;
+                        images?: {
+                            assetId: string;
+                            detail: string;
+                            /** Format: int64 */
+                            generation: number;
+                            /** Format: int64 */
+                            height: number;
+                            mime: string;
+                            sha256: string;
+                            /** Format: int64 */
+                            useRevision: number;
+                            /** Format: int64 */
+                            width: number;
+                        }[] | null;
                         reasoning_details?: {
                             [key: string]: unknown;
                         };
@@ -84466,6 +89841,15 @@ export interface components {
                     assetIds: string[] | null;
                     operationId: string;
                     purpose: string;
+                    python?: {
+                        codeSHA256: string;
+                        outputs: {
+                            mediaType: string;
+                            slot: string;
+                        }[] | null;
+                        profile: string;
+                        profileDigest: string;
+                    } | null;
                     /** Format: int64 */
                     schemaVersion: number;
                     sources: {
@@ -84705,6 +90089,20 @@ export interface components {
                         } | null;
                         messages: {
                             content?: string;
+                            images?: {
+                                assetId: string;
+                                detail: string;
+                                /** Format: int64 */
+                                generation: number;
+                                /** Format: int64 */
+                                height: number;
+                                mime: string;
+                                sha256: string;
+                                /** Format: int64 */
+                                useRevision: number;
+                                /** Format: int64 */
+                                width: number;
+                            }[] | null;
                             reasoning_details?: {
                                 [key: string]: unknown;
                             };
@@ -84792,7 +90190,11 @@ export interface components {
                 size?: string;
                 skillRef?: string;
                 speech?: {
+                    format?: string;
                     language: string;
+                    model?: string;
+                    /** Format: int64 */
+                    sampleRate?: number;
                     text: string;
                     voice: string;
                 } | null;
@@ -85005,6 +90407,7 @@ export interface components {
                             video: {
                                 /** Format: int64 */
                                 durationSeconds: number;
+                                model?: string;
                                 ratio: string;
                                 resolution: string;
                             } | null;
@@ -85571,6 +90974,7 @@ export interface components {
                 video?: {
                     /** Format: int64 */
                     durationSeconds: number;
+                    model?: string;
                     ratio: string;
                     resolution: string;
                 } | null;
@@ -88445,6 +93849,20 @@ export interface components {
                 };
                 messages: {
                     content?: string;
+                    images?: {
+                        assetId: string;
+                        detail: string;
+                        /** Format: int64 */
+                        generation: number;
+                        /** Format: int64 */
+                        height: number;
+                        mime: string;
+                        sha256: string;
+                        /** Format: int64 */
+                        useRevision: number;
+                        /** Format: int64 */
+                        width: number;
+                    }[];
                     reasoning_details?: unknown;
                     role: string;
                     tool_call_id?: string;
@@ -89992,6 +95410,10 @@ export interface components {
             /** @constant */
             state: "rejected";
         };
+        RuntimeBoundChannel: {
+            name: string;
+            type: string;
+        };
         RuntimeCapability: {
             available: boolean;
             cancellation: string;
@@ -90031,6 +95453,37 @@ export interface components {
             recordedOn: string;
             summary: string;
             wait: string;
+        };
+        RuntimeCatalogVendor: {
+            /** Format: int64 */
+            count: number;
+            id: string;
+            name: string;
+        };
+        /** @description Strict complete JSON; no unknown or duplicate fields. Server owns the six-step budget and V2 read/pixel-input/review-proposal tools. Old V1 originals retain their toolset. Save project edits before admission. No automatic media production or candidate adoption. */
+        RuntimeCoreCanvasAgentRunRequest: {
+            branchId?: string | "";
+            /** Format: uuid */
+            id: string;
+            instruction: string;
+            /** @enum {string} */
+            mode: "general" | "screenwriter" | "director";
+            /** Format: uuid */
+            projectId: string;
+            /** Format: uuid */
+            targetObjectId: string;
+            /** @enum {string} */
+            task?: "original" | "adaptation";
+        } & unknown;
+        /** @description Explicit author confirmation of one persisted image proposal. Exact stable child identity and quote hash only; no client prompt, model, budget, reference or source override. Server rechecks original author, immutable proposal, target/brief revisions, configuration and current price. Repeats return the same child. */
+        RuntimeCoreCanvasGenerationConfirmationV1: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            projectId: string;
+            /** Format: uuid */
+            proposalId: string;
+            quoteToken: string;
         };
         RuntimeCoreError: components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
         RuntimeCoreHarnessError: {
@@ -90514,6 +95967,7 @@ export interface components {
         };
         RuntimeCoreReadGatewayMessage: {
             content?: string;
+            images?: components["schemas"]["RuntimeCoreReadGatewayVisionImageV1"][] | null;
             reasoning_details?: components["schemas"]["RuntimeCoreJSONValue"];
             role: string;
             tool_call_id?: string;
@@ -90543,6 +95997,7 @@ export interface components {
             /** Format: int64 */
             count: number;
             imageEdit?: components["schemas"]["RuntimeCoreReadGatewayImageEditInput"] | null;
+            imageProvider?: string;
             imageReferencePlan?: components["schemas"]["RuntimeCoreReadGatewayImageReferenceProviderPlanV1"] | null;
             /** Format: int64 */
             maxOutputTokens: number;
@@ -90575,7 +96030,11 @@ export interface components {
             usageCertainty: string;
         };
         RuntimeCoreReadGatewaySpeechInput: {
+            format?: string;
             language: string;
+            model?: string;
+            /** Format: int64 */
+            sampleRate?: number;
             text: string;
             voice: string;
         };
@@ -90593,8 +96052,23 @@ export interface components {
         RuntimeCoreReadGatewayVideoInput: {
             /** Format: int64 */
             durationSeconds: number;
+            model?: string;
             ratio: string;
             resolution: string;
+        };
+        RuntimeCoreReadGatewayVisionImageV1: {
+            assetId: string;
+            detail: string;
+            /** Format: int64 */
+            generation: number;
+            /** Format: int64 */
+            height: number;
+            mime: string;
+            sha256: string;
+            /** Format: int64 */
+            useRevision: number;
+            /** Format: int64 */
+            width: number;
         };
         RuntimeCoreReadHarnessAttempt: {
             error?: components["schemas"]["RuntimeCoreReadGatewayError"] | null;
@@ -90990,6 +96464,20 @@ export interface components {
             videoStreams: number;
             /** Format: int64 */
             width: number;
+        };
+        RuntimeCoreReadSandboxPythonInputReport: {
+            assetId: string;
+            /** Format: int64 */
+            bytes: number;
+            mediaType: string;
+            sha256: string;
+        };
+        RuntimeCoreReadSandboxPythonOutputReport: {
+            /** Format: int64 */
+            bytes: number;
+            mediaType: string;
+            sha256: string;
+            slot: string;
         };
         RuntimeCoreReadSandboxSheetReport: {
             /** Format: int64 */
@@ -91433,7 +96921,7 @@ export interface components {
             goal: string;
             id?: string;
             /**
-             * @description Optional explicit ordinary single-image route. Omission preserves the original route. image.multireference accepts 0..3 actual project images and freezes the configured Seedream model/configuration server-side; zero references omits the provider image field. It cannot be combined with fixed reference inputs, imageEdit, or dedicated method/prompt/context controls. The server-owned provider plan is not an input.
+             * @description Optional explicit ordinary single-image route. Omission preserves the original route. image.multireference accepts 0..3 actual project images and freezes the configured Seedream model/configuration server-side; zero references omits the provider image field. It cannot be combined with fixed reference inputs, imageEdit, imageProvider, or dedicated method/prompt/context controls. The server-owned provider plan is not an input.
              * @enum {string}
              */
             imageCapabilityId?: "image.generate" | "image.multireference";
@@ -91442,6 +96930,11 @@ export interface components {
                 sourceAssetId: string;
                 sourceTakeId?: string;
             } | null;
+            /**
+             * @description Optional named image model. image-01-live needs one project reference. The Qwen 3.0 models accept up to three. The local Qwen-Image 2.1 accepts one. It cannot be combined with imageCapabilityId, imageEdit, or dedicated method/prompt/context controls.
+             * @enum {string}
+             */
+            imageProvider?: "image-01-live" | "qwen-image-3.0-pro" | "qwen-image-3.0" | "qwen-image-2.1";
             methodSelection?: {
                 dependencyLockId: string;
                 /** Format: int64 */
@@ -91551,7 +97044,11 @@ export interface components {
             size?: string;
             skillRef?: string;
             speech?: {
+                format?: string;
                 language: string;
+                model?: string;
+                /** Format: int64 */
+                sampleRate?: number;
                 text: string;
                 voice: string;
             } | null;
@@ -91572,6 +97069,7 @@ export interface components {
             video?: {
                 /** Format: int64 */
                 durationSeconds: number;
+                model?: string;
                 ratio: string;
                 resolution: string;
             } | null;
@@ -91602,6 +97100,30 @@ export interface components {
             receivedAt: string;
             runId: string;
             text?: string;
+        };
+        RuntimeManagedModel: {
+            boundChannels: components["schemas"]["RuntimeBoundChannel"][];
+            endpoints: string[];
+            id: string;
+            missing: boolean;
+            /** @enum {string} */
+            modality: "image" | "video" | "audio";
+            name: string;
+            nameRule: number;
+            ready: boolean;
+            /** Format: int64 */
+            status: number;
+            summary: string;
+            /** Format: int64 */
+            syncOfficial: number;
+            tags: string;
+            upstream?: string;
+            vendor: string;
+        };
+        RuntimeModelDesk: {
+            missing: string[];
+            models: components["schemas"]["RuntimeManagedModel"][];
+            vendors: components["schemas"]["RuntimeCatalogVendor"][];
         };
         RuntimePersonalConversation: {
             /** Format: date-time */
@@ -91655,6 +97177,8 @@ export interface components {
             childRun?: components["schemas"]["RuntimeRunRead"];
             /** Format: uuid */
             childRunId: string;
+            /** @constant */
+            count?: 1;
             /** Format: date-time */
             createdAt: string;
             /** @enum {string} */
@@ -91663,9 +97187,12 @@ export interface components {
             id: string;
             /** @constant */
             kind: "image";
+            model?: string;
             /** Format: uuid */
             projectId: string;
             prompt: string;
+            quote?: components["schemas"]["BillingQuote"];
+            quoteToken?: string;
             /** Format: int64 */
             revision: number;
             /** Format: uuid */
@@ -91684,6 +97211,8 @@ export interface components {
             expectedRevision: number;
             /** Format: uuid */
             messageId: string;
+            /** @description Required for a new confirmation and must equal the original stored proposal quoteToken. Omitted only for rejection or recovery of a legacy already-confirmed receipt; legacy unquoted pending proposals cannot be confirmed. */
+            quoteToken?: string;
         };
         RuntimePersonalProposalResult: {
             proposal: components["schemas"]["RuntimePersonalProposal"];
@@ -91825,6 +97354,132 @@ export interface components {
                 /** Format: int64 */
                 maxVideos: number;
             };
+            canvasActions?: {
+                branchId: string;
+                /** Format: int64 */
+                briefRevision?: number;
+                childRunId?: string;
+                generationStarted: boolean;
+                id: string;
+                kind: string;
+                model?: string;
+                modelConfigurationId?: string;
+                parentRunId: string;
+                projectId: string;
+                prompt: string;
+                quote?: {
+                    /** Format: int64 */
+                    credits: number;
+                    estimate: boolean;
+                    lines: {
+                        /** Format: int64 */
+                        calls: number;
+                        /** Format: int64 */
+                        credits: number;
+                        model: string;
+                        /** Format: int64 */
+                        perCall: number;
+                        sku: string;
+                    }[];
+                    version: string;
+                } | null;
+                quoteToken?: string;
+                referencesConsumed: boolean;
+                request?: {
+                    branchId: string;
+                    budget: {
+                        /** Format: int64 */
+                        maxAudio: number;
+                        /** Format: int64 */
+                        maxDurationSeconds: number;
+                        /** Format: int64 */
+                        maxImages: number;
+                        /** Format: int64 */
+                        maxOutputTokens: number;
+                        /** Format: int64 */
+                        maxSteps: number;
+                        /** Format: int64 */
+                        maxVideos: number;
+                    };
+                    goal: string;
+                    id: string;
+                    imageCapabilityId?: string;
+                    imageProvider?: string;
+                    modality: string;
+                    mode: string;
+                    projectId: string;
+                    sessionId: string;
+                    size: string;
+                    targetObjectId: string;
+                } | null;
+                requiresConfirmation: boolean;
+                /** Format: int64 */
+                schemaVersion: number;
+                size?: string;
+                state: string;
+                targetObjectId: string;
+                /** Format: int64 */
+                targetRevision: number;
+                title?: string;
+                toolCallId: string;
+                written: boolean;
+            }[];
+            canvasAgent?: {
+                mode: string;
+                /** Format: int64 */
+                schemaVersion: number;
+                task?: string;
+            } | null;
+            canvasConversation?: {
+                available: boolean;
+                messages: {
+                    role: string;
+                    text: string;
+                }[];
+                truncated: boolean;
+            } | null;
+            canvasGeneration?: {
+                /** Format: int64 */
+                briefRevision: number;
+                modelConfigurationId: string;
+                parentRunId: string;
+                proposalId: string;
+                quoteToken: string;
+                /** Format: int64 */
+                schemaVersion: number;
+                /** Format: int64 */
+                targetRevision: number;
+            } | null;
+            canvasMediaObservations?: {
+                assetId: string;
+                coverage: string;
+                detail: string;
+                /** Format: int64 */
+                durationMs: number;
+                /** Format: int64 */
+                height: number;
+                inputStatus: string;
+                kind: string;
+                limitations: string[];
+                mimeType: string;
+                /** Format: int64 */
+                schemaVersion: number;
+                sha256: string;
+                /** Format: int64 */
+                width: number;
+            }[];
+            canvasToolProgress?: {
+                calls: {
+                    label: string;
+                    name: string;
+                    outcome: string;
+                    /** Format: int64 */
+                    step: number;
+                }[];
+                /** Format: int64 */
+                completedSteps: number;
+                visionAvailable: boolean;
+            } | null;
             characterMethodMedia?: {
                 configurationId: string;
                 digest: string;
@@ -92567,6 +98222,34 @@ export interface components {
             } | null;
             contextPolicy?: components["schemas"]["ContextPolicyV1"];
             control?: string;
+            councilObservations?: {
+                callId: string;
+                contentHash: string;
+                coverage: string;
+                data: {
+                    [key: string]: unknown;
+                }[];
+                fetchedAt?: string;
+                gaps: string[];
+                id: string;
+                observedAt: string;
+                publishedAt?: string;
+                runId: string;
+                sourceType: string;
+                sourceUrl?: string;
+                status: string;
+                /** Format: int64 */
+                step: number;
+                toolName: string;
+                /** Format: int64 */
+                toolVersion: number;
+            }[];
+            councilReportId?: string;
+            councilTools?: {
+                /** Format: int64 */
+                schemaVersion: number;
+                sourceIds: string[];
+            } | null;
             /** Format: date-time */
             createdAt: string;
             /** @description GET-only original invocation goal, with author wording preserved. Does not replace the raw execution goal or affect generation. Omitted for ordinary Runs. */
@@ -92656,6 +98339,7 @@ export interface components {
                         video?: {
                             /** Format: int64 */
                             durationSeconds: number;
+                            model?: string;
                             ratio: string;
                             resolution: string;
                         } | null;
@@ -93118,6 +98802,20 @@ export interface components {
                     } | null;
                     messages: {
                         content?: string;
+                        images?: {
+                            assetId: string;
+                            detail: string;
+                            /** Format: int64 */
+                            generation: number;
+                            /** Format: int64 */
+                            height: number;
+                            mime: string;
+                            sha256: string;
+                            /** Format: int64 */
+                            useRevision: number;
+                            /** Format: int64 */
+                            width: number;
+                        }[];
                         reasoning_details?: {
                             [key: string]: unknown;
                         }[];
@@ -93199,6 +98897,9 @@ export interface components {
                 /** Format: int64 */
                 width: number;
             } | null;
+            imageProvider?: string;
+            readonly imageProviderConfigurationId?: string;
+            readonly imageProviderModel?: string;
             readonly imageReferencePlan?: {
                 adapter: string;
                 configurationDigest: string;
@@ -96603,6 +102304,20 @@ export interface components {
                 artifactRefs?: string[];
                 continuation?: {
                     content?: string;
+                    images?: {
+                        assetId: string;
+                        detail: string;
+                        /** Format: int64 */
+                        generation: number;
+                        /** Format: int64 */
+                        height: number;
+                        mime: string;
+                        sha256: string;
+                        /** Format: int64 */
+                        useRevision: number;
+                        /** Format: int64 */
+                        width: number;
+                    }[];
                     reasoning_details?: {
                         [key: string]: unknown;
                     }[];
@@ -96654,6 +102369,20 @@ export interface components {
                 }[];
                 toolMessages?: {
                     content?: string;
+                    images?: {
+                        assetId: string;
+                        detail: string;
+                        /** Format: int64 */
+                        generation: number;
+                        /** Format: int64 */
+                        height: number;
+                        mime: string;
+                        sha256: string;
+                        /** Format: int64 */
+                        useRevision: number;
+                        /** Format: int64 */
+                        width: number;
+                    }[];
                     reasoning_details?: {
                         [key: string]: unknown;
                     }[];
@@ -96676,6 +102405,15 @@ export interface components {
                 assetIds: string[];
                 operationId: string;
                 purpose: string;
+                python?: {
+                    codeSHA256: string;
+                    outputs: {
+                        mediaType: string;
+                        slot: string;
+                    }[];
+                    profile: string;
+                    profileDigest: string;
+                } | null;
                 /** Format: int64 */
                 schemaVersion: number;
                 sources: {
@@ -96915,6 +102653,20 @@ export interface components {
                     } | null;
                     messages: {
                         content?: string;
+                        images?: {
+                            assetId: string;
+                            detail: string;
+                            /** Format: int64 */
+                            generation: number;
+                            /** Format: int64 */
+                            height: number;
+                            mime: string;
+                            sha256: string;
+                            /** Format: int64 */
+                            useRevision: number;
+                            /** Format: int64 */
+                            width: number;
+                        }[];
                         reasoning_details?: {
                             [key: string]: unknown;
                         }[];
@@ -97002,7 +102754,11 @@ export interface components {
             size?: string;
             skillRef?: string;
             speech?: {
+                format?: string;
                 language: string;
+                model?: string;
+                /** Format: int64 */
+                sampleRate?: number;
                 text: string;
                 voice: string;
             } | null;
@@ -97215,6 +102971,7 @@ export interface components {
                         video: {
                             /** Format: int64 */
                             durationSeconds: number;
+                            model?: string;
                             ratio: string;
                             resolution: string;
                         } | null;
@@ -97786,6 +103543,7 @@ export interface components {
             video?: {
                 /** Format: int64 */
                 durationSeconds: number;
+                model?: string;
                 ratio: string;
                 resolution: string;
             } | null;
@@ -97920,6 +103678,132 @@ export interface components {
                 /** Format: int64 */
                 maxVideos: number;
             };
+            canvasActions?: {
+                branchId: string;
+                /** Format: int64 */
+                briefRevision?: number;
+                childRunId?: string;
+                generationStarted: boolean;
+                id: string;
+                kind: string;
+                model?: string;
+                modelConfigurationId?: string;
+                parentRunId: string;
+                projectId: string;
+                prompt: string;
+                quote?: {
+                    /** Format: int64 */
+                    credits: number;
+                    estimate: boolean;
+                    lines: {
+                        /** Format: int64 */
+                        calls: number;
+                        /** Format: int64 */
+                        credits: number;
+                        model: string;
+                        /** Format: int64 */
+                        perCall: number;
+                        sku: string;
+                    }[];
+                    version: string;
+                } | null;
+                quoteToken?: string;
+                referencesConsumed: boolean;
+                request?: {
+                    branchId: string;
+                    budget: {
+                        /** Format: int64 */
+                        maxAudio: number;
+                        /** Format: int64 */
+                        maxDurationSeconds: number;
+                        /** Format: int64 */
+                        maxImages: number;
+                        /** Format: int64 */
+                        maxOutputTokens: number;
+                        /** Format: int64 */
+                        maxSteps: number;
+                        /** Format: int64 */
+                        maxVideos: number;
+                    };
+                    goal: string;
+                    id: string;
+                    imageCapabilityId?: string;
+                    imageProvider?: string;
+                    modality: string;
+                    mode: string;
+                    projectId: string;
+                    sessionId: string;
+                    size: string;
+                    targetObjectId: string;
+                } | null;
+                requiresConfirmation: boolean;
+                /** Format: int64 */
+                schemaVersion: number;
+                size?: string;
+                state: string;
+                targetObjectId: string;
+                /** Format: int64 */
+                targetRevision: number;
+                title?: string;
+                toolCallId: string;
+                written: boolean;
+            }[];
+            canvasAgent?: {
+                mode: string;
+                /** Format: int64 */
+                schemaVersion: number;
+                task?: string;
+            } | null;
+            canvasConversation?: {
+                available: boolean;
+                messages: {
+                    role: string;
+                    text: string;
+                }[];
+                truncated: boolean;
+            } | null;
+            canvasGeneration?: {
+                /** Format: int64 */
+                briefRevision: number;
+                modelConfigurationId: string;
+                parentRunId: string;
+                proposalId: string;
+                quoteToken: string;
+                /** Format: int64 */
+                schemaVersion: number;
+                /** Format: int64 */
+                targetRevision: number;
+            } | null;
+            canvasMediaObservations?: {
+                assetId: string;
+                coverage: string;
+                detail: string;
+                /** Format: int64 */
+                durationMs: number;
+                /** Format: int64 */
+                height: number;
+                inputStatus: string;
+                kind: string;
+                limitations: string[];
+                mimeType: string;
+                /** Format: int64 */
+                schemaVersion: number;
+                sha256: string;
+                /** Format: int64 */
+                width: number;
+            }[];
+            canvasToolProgress?: {
+                calls: {
+                    label: string;
+                    name: string;
+                    outcome: string;
+                    /** Format: int64 */
+                    step: number;
+                }[];
+                /** Format: int64 */
+                completedSteps: number;
+                visionAvailable: boolean;
+            } | null;
             characterMethodMedia?: {
                 configurationId: string;
                 digest: string;
@@ -98662,6 +104546,34 @@ export interface components {
             } | null;
             contextPolicy?: components["schemas"]["ContextPolicyV1"];
             control?: string;
+            councilObservations?: {
+                callId: string;
+                contentHash: string;
+                coverage: string;
+                data: {
+                    [key: string]: unknown;
+                }[];
+                fetchedAt?: string;
+                gaps: string[];
+                id: string;
+                observedAt: string;
+                publishedAt?: string;
+                runId: string;
+                sourceType: string;
+                sourceUrl?: string;
+                status: string;
+                /** Format: int64 */
+                step: number;
+                toolName: string;
+                /** Format: int64 */
+                toolVersion: number;
+            }[];
+            councilReportId?: string;
+            councilTools?: {
+                /** Format: int64 */
+                schemaVersion: number;
+                sourceIds: string[];
+            } | null;
             /** Format: date-time */
             createdAt: string;
             /** @description GET-only original invocation goal, with author wording preserved. Does not replace the raw execution goal or affect generation. Omitted for ordinary Runs. */
@@ -98787,6 +104699,20 @@ export interface components {
                     } | null;
                     messages: {
                         content?: string;
+                        images?: {
+                            assetId: string;
+                            detail: string;
+                            /** Format: int64 */
+                            generation: number;
+                            /** Format: int64 */
+                            height: number;
+                            mime: string;
+                            sha256: string;
+                            /** Format: int64 */
+                            useRevision: number;
+                            /** Format: int64 */
+                            width: number;
+                        }[];
                         reasoning_details?: {
                             [key: string]: unknown;
                         }[];
@@ -98871,6 +104797,9 @@ export interface components {
                 /** Format: int64 */
                 width: number;
             } | null;
+            imageProvider?: string;
+            readonly imageProviderConfigurationId?: string;
+            readonly imageProviderModel?: string;
             readonly imageReferencePlan?: {
                 adapter: string;
                 configurationDigest: string;
@@ -102274,6 +108203,20 @@ export interface components {
                 artifactRefs?: string[];
                 continuation?: {
                     content?: string;
+                    images?: {
+                        assetId: string;
+                        detail: string;
+                        /** Format: int64 */
+                        generation: number;
+                        /** Format: int64 */
+                        height: number;
+                        mime: string;
+                        sha256: string;
+                        /** Format: int64 */
+                        useRevision: number;
+                        /** Format: int64 */
+                        width: number;
+                    }[];
                     reasoning_details?: {
                         [key: string]: unknown;
                     }[];
@@ -102323,6 +108266,20 @@ export interface components {
                 }[];
                 toolMessages?: {
                     content?: string;
+                    images?: {
+                        assetId: string;
+                        detail: string;
+                        /** Format: int64 */
+                        generation: number;
+                        /** Format: int64 */
+                        height: number;
+                        mime: string;
+                        sha256: string;
+                        /** Format: int64 */
+                        useRevision: number;
+                        /** Format: int64 */
+                        width: number;
+                    }[];
                     reasoning_details?: {
                         [key: string]: unknown;
                     }[];
@@ -102345,6 +108302,15 @@ export interface components {
                 assetIds: string[];
                 operationId: string;
                 purpose: string;
+                python?: {
+                    codeSHA256: string;
+                    outputs: {
+                        mediaType: string;
+                        slot: string;
+                    }[];
+                    profile: string;
+                    profileDigest: string;
+                } | null;
                 /** Format: int64 */
                 schemaVersion: number;
                 sources: {
@@ -102584,6 +108550,20 @@ export interface components {
                     } | null;
                     messages: {
                         content?: string;
+                        images?: {
+                            assetId: string;
+                            detail: string;
+                            /** Format: int64 */
+                            generation: number;
+                            /** Format: int64 */
+                            height: number;
+                            mime: string;
+                            sha256: string;
+                            /** Format: int64 */
+                            useRevision: number;
+                            /** Format: int64 */
+                            width: number;
+                        }[];
                         reasoning_details?: {
                             [key: string]: unknown;
                         }[];
@@ -102671,7 +108651,11 @@ export interface components {
             size?: string;
             skillRef?: string;
             speech?: {
+                format?: string;
                 language: string;
+                model?: string;
+                /** Format: int64 */
+                sampleRate?: number;
                 text: string;
                 voice: string;
             } | null;
@@ -102889,6 +108873,7 @@ export interface components {
                         video: {
                             /** Format: int64 */
                             durationSeconds: number;
+                            model?: string;
                             ratio: string;
                             resolution: string;
                         } | null;
@@ -103227,6 +109212,7 @@ export interface components {
             video?: {
                 /** Format: int64 */
                 durationSeconds: number;
+                model?: string;
                 ratio: string;
                 resolution: string;
             } | null;
@@ -103260,6 +109246,58 @@ export interface components {
             projectId: string;
             /** @enum {string} */
             purpose: "technical-inspect";
+            /** Format: uuid */
+            sessionId: string;
+        };
+        RuntimeSandboxPythonOutputSpec: {
+            /** @enum {string} */
+            mediaType: "application/json" | "text/plain" | "image/png";
+            /** @enum {string} */
+            slot: "result-json" | "result-text" | "result-image";
+        } & ({
+            /** @constant */
+            mediaType?: "application/json";
+            /** @constant */
+            slot?: "result-json";
+        } | {
+            /** @constant */
+            mediaType?: "text/plain";
+            /** @constant */
+            slot?: "result-text";
+        } | {
+            /** @constant */
+            mediaType?: "image/png";
+            /** @constant */
+            slot?: "result-image";
+        });
+        RuntimeSandboxPythonReport: {
+            codeSHA256: string;
+            /** Format: int64 */
+            exitCode: number;
+            inputs: components["schemas"]["RuntimeCoreReadSandboxPythonInputReport"][] | null;
+            outputs: components["schemas"]["RuntimeCoreReadSandboxPythonOutputReport"][] | null;
+            profile: string;
+            /** Format: int64 */
+            schemaVersion: number;
+            stderr: string;
+            /** Format: int64 */
+            stderrDroppedBytes: number;
+            stdout: string;
+            /** Format: int64 */
+            stdoutDroppedBytes: number;
+        };
+        RuntimeSandboxPythonRequest: {
+            assetIds: string[];
+            /** Format: uuid */
+            branchId: string;
+            /** @description Explicit user-submitted UTF-8 Python source, at most 32768 encoded bytes, not a shell command or model-generated permission. Source code is kept in the server admission record; only its SHA256 appears on the public Run. */
+            code: string;
+            /** Format: uuid */
+            id: string;
+            /** @description Unique fixed slots in this exact order. JSON/plain text/PNG are validated independently and each must contain 1..1048576 bytes. No arbitrary paths, executable files or automatic adoption. */
+            outputs: components["schemas"]["RuntimeSandboxPythonOutputSpec"][];
+            /** Format: uuid */
+            projectId: string;
             /** Format: uuid */
             sessionId: string;
         };
@@ -103544,10 +109582,19 @@ export interface components {
                 run?: {
                     brief?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_BriefInputSnapshot"] | null;
                     budget: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_Budget"];
+                    canvasActions?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasActionProposalV1"][] | null;
+                    canvasAgent?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasAgentBindingV1"] | null;
+                    canvasConversation?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasConversationV1"] | null;
+                    canvasGeneration?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasGenerationBindingV1"] | null;
+                    canvasMediaObservations?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasMediaObservationV1"][] | null;
+                    canvasToolProgress?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasAgentProgressV1"] | null;
                     characterMethodMedia?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CharacterMethodMediaSelectionV1"] | null;
                     comicMethodStructure?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ComicMethodSelectionV1"] | null;
                     contextPolicy?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ContextPolicyV1"] | null;
                     control?: string;
+                    councilObservations?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_CouncilObservationReceipt"][] | null;
+                    councilReportId?: string;
+                    councilTools?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CouncilToolsBindingV2"] | null;
                     /** Format: date-time */
                     createdAt: string;
                     displayGoal?: string;
@@ -103563,6 +109610,9 @@ export interface components {
                     imageCapabilityId?: string;
                     imageCapabilityModel?: string;
                     imageEdit?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ImageEditSpec"] | null;
+                    imageProvider?: string;
+                    imageProviderConfigurationId?: string;
+                    imageProviderModel?: string;
                     imageReferencePlan?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_ImageReferenceProviderPlanV1"] | null;
                     interviewMethodProgram?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_InterviewMethodSelectionV1"] | null;
                     longVideoMethodStructure?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_LongVideoMethodSelectionV1"] | null;
@@ -104072,6 +110122,27 @@ export interface components {
             slot?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_CharacterMethodPlannedSlotV1"] | null;
             source: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_CharacterMethodSourceV1"];
             sourceDigest: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_data_CouncilObservationReceipt: {
+            callId: string;
+            contentHash: string;
+            coverage: string;
+            /** @description Arbitrary JSON value persisted by the runtime, not an executable schema. */
+            data: unknown;
+            fetchedAt?: string;
+            gaps: string[] | null;
+            id: string;
+            observedAt: string;
+            publishedAt?: string;
+            runId: string;
+            sourceType: string;
+            sourceUrl?: string;
+            status: string;
+            /** Format: int64 */
+            step: number;
+            toolName: string;
+            /** Format: int64 */
+            toolVersion: number;
         };
         RuntimeWorkflowSource_orafo_internal_domain_AssetUseExpiry: {
             at: string;
@@ -106481,6 +112552,7 @@ export interface components {
         };
         RuntimeWorkflowSource_orafo_internal_gateway_Message: {
             content?: string;
+            images?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_VisionImageV1"][] | null;
             /** @description Arbitrary JSON value persisted by the runtime, not an executable schema. */
             reasoning_details?: unknown;
             role: string;
@@ -106512,6 +112584,7 @@ export interface components {
             /** Format: int64 */
             count: number;
             imageEdit?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_ImageEditInput"] | null;
+            imageProvider?: string;
             imageReferencePlan?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_ImageReferenceProviderPlanV1"] | null;
             /** Format: int64 */
             maxOutputTokens: number;
@@ -106544,7 +112617,11 @@ export interface components {
             usageCertainty: string;
         };
         RuntimeWorkflowSource_orafo_internal_gateway_SpeechInput: {
+            format?: string;
             language: string;
+            model?: string;
+            /** Format: int64 */
+            sampleRate?: number;
             text: string;
             voice: string;
         };
@@ -106562,8 +112639,23 @@ export interface components {
         RuntimeWorkflowSource_orafo_internal_gateway_VideoInput: {
             /** Format: int64 */
             durationSeconds: number;
+            model?: string;
             ratio: string;
             resolution: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_gateway_VisionImageV1: {
+            assetId: string;
+            detail: string;
+            /** Format: int64 */
+            generation: number;
+            /** Format: int64 */
+            height: number;
+            mime: string;
+            sha256: string;
+            /** Format: int64 */
+            useRevision: number;
+            /** Format: int64 */
+            width: number;
         };
         RuntimeWorkflowSource_orafo_internal_harness_Attempt: {
             error?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_Error"] | null;
@@ -106598,6 +112690,107 @@ export interface components {
             maxSteps: number;
             /** Format: int64 */
             maxVideos: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_CanvasActionProposalV1: {
+            branchId: string;
+            /** Format: int64 */
+            briefRevision?: number;
+            childRunId?: string;
+            generationStarted: boolean;
+            id: string;
+            kind: string;
+            model?: string;
+            modelConfigurationId?: string;
+            parentRunId: string;
+            projectId: string;
+            prompt: string;
+            quote?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_QuotePreviewResult"] | null;
+            quoteToken?: string;
+            referencesConsumed: boolean;
+            request?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasImageRequestV1"] | null;
+            requiresConfirmation: boolean;
+            /** Format: int64 */
+            schemaVersion: number;
+            size?: string;
+            state: string;
+            targetObjectId: string;
+            /** Format: int64 */
+            targetRevision: number;
+            title?: string;
+            toolCallId: string;
+            written: boolean;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_CanvasAgentBindingV1: {
+            mode: string;
+            /** Format: int64 */
+            schemaVersion: number;
+            task?: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_CanvasAgentProgressV1: {
+            calls: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasAgentToolReceiptV1"][] | null;
+            /** Format: int64 */
+            completedSteps: number;
+            visionAvailable: boolean;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_CanvasAgentToolReceiptV1: {
+            label: string;
+            name: string;
+            outcome: string;
+            /** Format: int64 */
+            step: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_CanvasConversationTurnV1: {
+            role: string;
+            text: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_CanvasConversationV1: {
+            available: boolean;
+            messages: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasConversationTurnV1"][] | null;
+            truncated: boolean;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_CanvasGenerationBindingV1: {
+            /** Format: int64 */
+            briefRevision: number;
+            modelConfigurationId: string;
+            parentRunId: string;
+            proposalId: string;
+            quoteToken: string;
+            /** Format: int64 */
+            schemaVersion: number;
+            /** Format: int64 */
+            targetRevision: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_CanvasImageRequestV1: {
+            branchId: string;
+            budget: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_Budget"];
+            goal: string;
+            id: string;
+            imageCapabilityId?: string;
+            imageProvider?: string;
+            modality: string;
+            mode: string;
+            projectId: string;
+            sessionId: string;
+            size: string;
+            targetObjectId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_CanvasMediaObservationV1: {
+            assetId: string;
+            coverage: string;
+            detail: string;
+            /** Format: int64 */
+            durationMs: number;
+            /** Format: int64 */
+            height: number;
+            inputStatus: string;
+            kind: string;
+            limitations: string[] | null;
+            mimeType: string;
+            /** Format: int64 */
+            schemaVersion: number;
+            sha256: string;
+            /** Format: int64 */
+            width: number;
         };
         RuntimeWorkflowSource_orafo_internal_harness_CharacterMethodMediaRequestV1: {
             action: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_CharacterMethodActionV1"];
@@ -106655,6 +112848,11 @@ export interface components {
         RuntimeWorkflowSource_orafo_internal_harness_ContextSnapshotPinV1: {
             digest: string;
             id: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_CouncilToolsBindingV2: {
+            /** Format: int64 */
+            schemaVersion: number;
+            sourceIds: string[] | null;
         };
         RuntimeWorkflowSource_orafo_internal_harness_CreateFilmRunRequest: {
             branchId: string;
@@ -106782,10 +112980,19 @@ export interface components {
             run?: {
                 brief?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_BriefInputSnapshot"] | null;
                 budget: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_Budget"];
+                canvasActions?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasActionProposalV1"][] | null;
+                canvasAgent?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasAgentBindingV1"] | null;
+                canvasConversation?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasConversationV1"] | null;
+                canvasGeneration?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasGenerationBindingV1"] | null;
+                canvasMediaObservations?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasMediaObservationV1"][] | null;
+                canvasToolProgress?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasAgentProgressV1"] | null;
                 characterMethodMedia?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CharacterMethodMediaSelectionV1"] | null;
                 comicMethodStructure?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ComicMethodSelectionV1"] | null;
                 contextPolicy?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ContextPolicyV1"] | null;
                 control?: string;
+                councilObservations?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_CouncilObservationReceipt"][] | null;
+                councilReportId?: string;
+                councilTools?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CouncilToolsBindingV2"] | null;
                 /** Format: date-time */
                 createdAt: string;
                 displayGoal?: string;
@@ -106801,6 +113008,9 @@ export interface components {
                 imageCapabilityId?: string;
                 imageCapabilityModel?: string;
                 imageEdit?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ImageEditSpec"] | null;
+                imageProvider?: string;
+                imageProviderConfigurationId?: string;
+                imageProviderModel?: string;
                 imageReferencePlan?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_ImageReferenceProviderPlanV1"] | null;
                 interviewMethodProgram?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_InterviewMethodSelectionV1"] | null;
                 longVideoMethodStructure?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_LongVideoMethodSelectionV1"] | null;
@@ -106874,10 +113084,19 @@ export interface components {
                 run?: {
                     brief?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_BriefInputSnapshot"] | null;
                     budget: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_Budget"];
+                    canvasActions?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasActionProposalV1"][] | null;
+                    canvasAgent?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasAgentBindingV1"] | null;
+                    canvasConversation?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasConversationV1"] | null;
+                    canvasGeneration?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasGenerationBindingV1"] | null;
+                    canvasMediaObservations?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasMediaObservationV1"][] | null;
+                    canvasToolProgress?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasAgentProgressV1"] | null;
                     characterMethodMedia?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CharacterMethodMediaSelectionV1"] | null;
                     comicMethodStructure?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ComicMethodSelectionV1"] | null;
                     contextPolicy?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ContextPolicyV1"] | null;
                     control?: string;
+                    councilObservations?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_CouncilObservationReceipt"][] | null;
+                    councilReportId?: string;
+                    councilTools?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CouncilToolsBindingV2"] | null;
                     /** Format: date-time */
                     createdAt: string;
                     displayGoal?: string;
@@ -106893,6 +113112,9 @@ export interface components {
                     imageCapabilityId?: string;
                     imageCapabilityModel?: string;
                     imageEdit?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ImageEditSpec"] | null;
+                    imageProvider?: string;
+                    imageProviderConfigurationId?: string;
+                    imageProviderModel?: string;
                     imageReferencePlan?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_ImageReferenceProviderPlanV1"] | null;
                     interviewMethodProgram?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_InterviewMethodSelectionV1"] | null;
                     longVideoMethodStructure?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_LongVideoMethodSelectionV1"] | null;
@@ -107712,6 +113934,23 @@ export interface components {
             type: string;
             unit?: string;
         };
+        RuntimeWorkflowSource_orafo_internal_harness_QuoteLine: {
+            /** Format: int64 */
+            calls: number;
+            /** Format: int64 */
+            credits: number;
+            model: string;
+            /** Format: int64 */
+            perCall: number;
+            sku: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_QuotePreviewResult: {
+            /** Format: int64 */
+            credits: number;
+            estimate: boolean;
+            lines: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_QuoteLine"][] | null;
+            version: string;
+        };
         RuntimeWorkflowSource_orafo_internal_harness_ResearchMethodModelSelectionV1: {
             compiler?: string;
             configurationId: string;
@@ -107727,10 +113966,19 @@ export interface components {
         RuntimeWorkflowSource_orafo_internal_harness_Run: {
             brief?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_BriefInputSnapshot"] | null;
             budget: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_Budget"];
+            canvasActions?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasActionProposalV1"][] | null;
+            canvasAgent?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasAgentBindingV1"] | null;
+            canvasConversation?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasConversationV1"] | null;
+            canvasGeneration?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasGenerationBindingV1"] | null;
+            canvasMediaObservations?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasMediaObservationV1"][] | null;
+            canvasToolProgress?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasAgentProgressV1"] | null;
             characterMethodMedia?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CharacterMethodMediaSelectionV1"] | null;
             comicMethodStructure?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ComicMethodSelectionV1"] | null;
             contextPolicy?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ContextPolicyV1"] | null;
             control?: string;
+            councilObservations?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_CouncilObservationReceipt"][] | null;
+            councilReportId?: string;
+            councilTools?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CouncilToolsBindingV2"] | null;
             /** Format: date-time */
             createdAt: string;
             displayGoal?: string;
@@ -107746,6 +113994,9 @@ export interface components {
             imageCapabilityId?: string;
             imageCapabilityModel?: string;
             imageEdit?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ImageEditSpec"] | null;
+            imageProvider?: string;
+            imageProviderConfigurationId?: string;
+            imageProviderModel?: string;
             imageReferencePlan?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_ImageReferenceProviderPlanV1"] | null;
             interviewMethodProgram?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_InterviewMethodSelectionV1"] | null;
             longVideoMethodStructure?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_LongVideoMethodSelectionV1"] | null;
@@ -107801,9 +114052,16 @@ export interface components {
             assetIds: string[] | null;
             operationId: string;
             purpose: string;
+            python?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SandboxPythonBinding"] | null;
             /** Format: int64 */
             schemaVersion: number;
             sources: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SandboxSource"][] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_SandboxPythonBinding: {
+            codeSHA256: string;
+            outputs: components["schemas"]["RuntimeWorkflowSource_orafo_internal_sandbox_PythonOutputSpec"][] | null;
+            profile: string;
+            profileDigest: string;
         };
         RuntimeWorkflowSource_orafo_internal_harness_SandboxSource: {
             assetId: string;
@@ -108098,6 +114356,10 @@ export interface components {
             sha256: string;
             sourceDigest: string;
             takeId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_sandbox_PythonOutputSpec: {
+            mediaType: string;
+            slot: string;
         };
         ScriptCoverageState: {
             /** Format: int64 */
@@ -110638,6 +116900,20 @@ export interface components {
                 artifactRefs?: string[] | null;
                 continuation?: {
                     content?: string;
+                    images?: {
+                        assetId: string;
+                        detail: string;
+                        /** Format: int64 */
+                        generation: number;
+                        /** Format: int64 */
+                        height: number;
+                        mime: string;
+                        sha256: string;
+                        /** Format: int64 */
+                        useRevision: number;
+                        /** Format: int64 */
+                        width: number;
+                    }[] | null;
                     reasoning_details?: unknown;
                     role: string;
                     tool_call_id?: string;
@@ -110687,6 +116963,20 @@ export interface components {
                 }[] | null;
                 toolMessages?: {
                     content?: string;
+                    images?: {
+                        assetId: string;
+                        detail: string;
+                        /** Format: int64 */
+                        generation: number;
+                        /** Format: int64 */
+                        height: number;
+                        mime: string;
+                        sha256: string;
+                        /** Format: int64 */
+                        useRevision: number;
+                        /** Format: int64 */
+                        width: number;
+                    }[] | null;
                     reasoning_details?: unknown;
                     role: string;
                     tool_call_id?: string;
@@ -111281,6 +117571,20 @@ export interface components {
                 } | null;
                 messages: {
                     content?: string;
+                    images?: {
+                        assetId: string;
+                        detail: string;
+                        /** Format: int64 */
+                        generation: number;
+                        /** Format: int64 */
+                        height: number;
+                        mime: string;
+                        sha256: string;
+                        /** Format: int64 */
+                        useRevision: number;
+                        /** Format: int64 */
+                        width: number;
+                    }[] | null;
                     reasoning_details?: unknown;
                     role: string;
                     tool_call_id?: string;
@@ -111454,6 +117758,20 @@ export interface components {
                 artifactRefs?: string[] | null;
                 continuation?: {
                     content?: string;
+                    images?: {
+                        assetId: string;
+                        detail: string;
+                        /** Format: int64 */
+                        generation: number;
+                        /** Format: int64 */
+                        height: number;
+                        mime: string;
+                        sha256: string;
+                        /** Format: int64 */
+                        useRevision: number;
+                        /** Format: int64 */
+                        width: number;
+                    }[] | null;
                     reasoning_details?: unknown;
                     role: string;
                     tool_call_id?: string;
@@ -111503,6 +117821,20 @@ export interface components {
                 }[] | null;
                 toolMessages?: {
                     content?: string;
+                    images?: {
+                        assetId: string;
+                        detail: string;
+                        /** Format: int64 */
+                        generation: number;
+                        /** Format: int64 */
+                        height: number;
+                        mime: string;
+                        sha256: string;
+                        /** Format: int64 */
+                        useRevision: number;
+                        /** Format: int64 */
+                        width: number;
+                    }[] | null;
                     reasoning_details?: unknown;
                     role: string;
                     tool_call_id?: string;
@@ -112136,6 +118468,9 @@ export interface components {
                 name: string;
                 role: string;
             };
+        };
+        SetMemeAutomation: {
+            enabled: boolean;
         };
         SkillInvocationAdmissionV1: {
             canonicalRequest: string;
@@ -114199,6 +120534,20 @@ export interface components {
                 } | null;
                 messages: {
                     content?: string;
+                    images?: {
+                        assetId: string;
+                        detail: string;
+                        /** Format: int64 */
+                        generation: number;
+                        /** Format: int64 */
+                        height: number;
+                        mime: string;
+                        sha256: string;
+                        /** Format: int64 */
+                        useRevision: number;
+                        /** Format: int64 */
+                        width: number;
+                    }[] | null;
                     reasoning_details?: unknown;
                     role: string;
                     tool_call_id?: string;
@@ -114543,6 +120892,7 @@ export interface components {
             video: {
                 /** Format: int64 */
                 durationSeconds: number;
+                model?: string;
                 ratio: string;
                 resolution: string;
             } | null;
@@ -117047,6 +123397,47 @@ export interface components {
         SupplementalOperationOK: {
             /** @constant */
             ok: true;
+        };
+        SupportContact: {
+            businessEmail: string;
+            email: string;
+        };
+        SupportFeedback: {
+            body: string;
+            /** @enum {string} */
+            category: "bug" | "idea" | "billing" | "other" | "business";
+            contact?: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            projectId?: string;
+            /** Format: uuid */
+            requestId: string;
+            /** @enum {string} */
+            status: "received";
+            title: string;
+            /** Format: uuid */
+            userId: string;
+        };
+        SupportFeedbackInput: {
+            body: string;
+            /** @enum {string} */
+            category: "bug" | "idea" | "billing" | "other" | "business";
+            contact?: string;
+            /** Format: uuid */
+            projectId?: string;
+            /** Format: uuid */
+            requestId: string;
+            title: string;
+        };
+        SupportFeedbackList: {
+            items: components["schemas"]["SupportFeedback"][];
+            truncated: boolean;
+        };
+        SupportFeedbackReceipt: {
+            item: components["schemas"]["SupportFeedback"];
         };
         Take: {
             /** Format: uuid */
