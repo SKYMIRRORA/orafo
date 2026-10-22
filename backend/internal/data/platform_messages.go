@@ -2,6 +2,9 @@ package data
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"regexp"
 	"strings"
@@ -42,6 +45,7 @@ var platformActions = map[string]bool{
 }
 
 type PlatformMessageInput struct {
+	ClientRequestID    string `json:"clientRequestId,omitempty"`
 	Kind               string `json:"kind"`
 	Title              string `json:"title"`
 	Summary            string `json:"summary"`
@@ -347,15 +351,46 @@ func messageStamp(t *time.Time) string {
 	return t.UTC().Format(time.RFC3339Nano)
 }
 
-func messagePinRoom(ctx context.Context, tx pgx.Tx, workspace, except string, pinned bool) error {
-	if !pinned {
-		return nil
-	}
-	var n int
-	if e := tx.QueryRow(ctx, `SELECT count(*) FROM platform_messages WHERE workspace_id=$1 AND status='published' AND superseded_by IS NULL AND pinned AND id<>$2`, workspace, except).Scan(&n); e != nil {
+const messageBucket = `CASE WHEN kind IN ('model_update','model_retire') THEN 'model:'||model_id WHEN kind='discount' THEN 'discount:'||subject||':'||model_id ELSE id::text END`
+
+// A scheduled message takes over when it becomes effective, not when it is queued.
+// This runs under the same workspace lock for reads and writes, so inbox, unread,
+// read receipts and management all observe one transition. Historical messages
+// never become current again when their replacement expires or is archived.
+func activateDuePlatformMessages(ctx context.Context, tx pgx.Tx, workspace string) error {
+	_, e := tx.Exec(ctx, `WITH candidates AS (
+		SELECT id, first_value(id) OVER (PARTITION BY `+messageBucket+` ORDER BY greatest(starts_at,published_at) DESC, published_at DESC, created_at DESC, id DESC) AS replacement
+		FROM platform_messages WHERE workspace_id=$1 AND status='published' AND superseded_by IS NULL AND starts_at<=now()
+		AND kind IN ('model_update','model_retire','discount')
+	) UPDATE platform_messages m SET superseded_by=c.replacement, pinned=false, revision=revision+1, updated_at=now()
+	FROM candidates c WHERE m.id=c.id AND m.id<>c.replacement`, workspace)
+	return e
+}
+
+func messageCurrent(ctx context.Context, tx pgx.Tx, workspace string) error {
+	if e := messageLock(ctx, tx, workspace); e != nil {
 		return e
 	}
-	if n >= 3 {
+	return activateDuePlatformMessages(ctx, tx, workspace)
+}
+
+func messagePinRoom(ctx context.Context, tx pgx.Tx, workspace string) error {
+	var overflow bool
+	// Check every known visibility boundary. Scheduled replacements share a slot
+	// with the message they will replace; expired pins cannot consume a slot.
+	if e := tx.QueryRow(ctx, `WITH candidates AS (
+		SELECT *, `+messageBucket+` AS bucket FROM platform_messages WHERE workspace_id=$1 AND status='published' AND superseded_by IS NULL
+	), boundaries AS (
+		SELECT now() AS at UNION SELECT greatest(starts_at,published_at) FROM candidates WHERE greatest(starts_at,published_at)>now()
+	), ranked AS (
+		SELECT b.at, c.pinned, c.ends_at, row_number() OVER(PARTITION BY b.at,c.bucket ORDER BY greatest(c.starts_at,c.published_at) DESC,c.published_at DESC,c.created_at DESC,c.id DESC) AS position
+		FROM boundaries b JOIN candidates c ON c.starts_at<=b.at
+	), counts AS (
+		SELECT at,count(*) AS n FROM ranked WHERE position=1 AND pinned AND (ends_at IS NULL OR ends_at>at) GROUP BY at
+	) SELECT EXISTS(SELECT 1 FROM counts WHERE n>3)`, workspace).Scan(&overflow); e != nil {
+		return e
+	}
+	if overflow {
 		return messageInvalid("置顶最多三条。先取消一条再置顶。")
 	}
 	return nil
@@ -393,6 +428,9 @@ func (s *Store) PlatformInbox(ctx context.Context, p Principal) (PlatformInbox, 
 		if e := messageMember(ctx, tx, p); e != nil {
 			return e
 		}
+		if e := messageCurrent(ctx, tx, p.WorkspaceID); e != nil {
+			return e
+		}
 		if e := tx.QueryRow(ctx, `SELECT count(*) FROM platform_messages m WHERE m.workspace_id=$1 AND m.status='published' AND m.superseded_by IS NULL AND m.starts_at<=now() AND (m.ends_at IS NULL OR m.ends_at>now()) AND NOT EXISTS (SELECT 1 FROM platform_message_reads r WHERE r.message_id=m.id AND r.user_id=$2)`, p.WorkspaceID, p.UserID).Scan(&out.Unread); e != nil {
 			return e
 		}
@@ -427,6 +465,9 @@ func (s *Store) PlatformUnread(ctx context.Context, p Principal) (int, error) {
 		if e := messageMember(ctx, tx, p); e != nil {
 			return e
 		}
+		if e := messageCurrent(ctx, tx, p.WorkspaceID); e != nil {
+			return e
+		}
 		return tx.QueryRow(ctx, `SELECT count(*) FROM platform_messages m WHERE m.workspace_id=$1 AND m.status='published' AND m.superseded_by IS NULL AND m.starts_at<=now() AND (m.ends_at IS NULL OR m.ends_at>now()) AND NOT EXISTS (SELECT 1 FROM platform_message_reads r WHERE r.message_id=m.id AND r.user_id=$2)`, p.WorkspaceID, p.UserID).Scan(&n)
 	})
 	return n, e
@@ -451,7 +492,7 @@ func (s *Store) MarkPlatformMessagesRead(ctx context.Context, p Principal, ids [
 		if p.TokenScope == "read" {
 			return domain.E("forbidden", "只读密钥不能改阅读状态")
 		}
-		if e := messageLock(ctx, tx, p.WorkspaceID); e != nil {
+		if e := messageCurrent(ctx, tx, p.WorkspaceID); e != nil {
 			return e
 		}
 		if _, e := tx.Exec(ctx, `INSERT INTO platform_message_reads(message_id, user_id, read_at) SELECT id, $2, now() FROM platform_messages WHERE workspace_id=$1 AND id::text = ANY($3::text[]) AND status='published' AND superseded_by IS NULL AND starts_at<=now() AND (ends_at IS NULL OR ends_at>now()) ON CONFLICT DO NOTHING`, p.WorkspaceID, p.UserID, ids); e != nil {
@@ -466,6 +507,9 @@ func (s *Store) PlatformManaged(ctx context.Context, p Principal) (PlatformManag
 	out := PlatformManagedMessages{Items: []PlatformManagedMessage{}}
 	e := s.messageTx(ctx, func(tx pgx.Tx) error {
 		if e := messageOwner(ctx, tx, p); e != nil {
+			return e
+		}
+		if e := messageCurrent(ctx, tx, p.WorkspaceID); e != nil {
 			return e
 		}
 		rows, e := tx.Query(ctx, `SELECT `+managedSelect+` FROM platform_messages m WHERE m.workspace_id=$1 ORDER BY m.updated_at DESC, m.id DESC LIMIT $3`, p.WorkspaceID, p.UserID, platformMessageLimit+1)
@@ -492,38 +536,80 @@ func (s *Store) PlatformManaged(ctx context.Context, p Principal) (PlatformManag
 	return out, e
 }
 
-func supersedeCurrent(ctx context.Context, tx pgx.Tx, workspace, id string, prepared preparedMessage, now time.Time) error {
-	if prepared.Kind == "notice" || prepared.Kind == "campaign" || (prepared.Subject == "model" && prepared.ModelID == "") {
-		return nil
+// PlatformManagedMessage reads one exact owner-side identity, including records
+// older than the bounded management list. It never exposes another workspace.
+func (s *Store) PlatformManagedMessage(ctx context.Context, p Principal, id string) (PlatformManagedMessage, error) {
+	if !domain.ValidID(id) {
+		return PlatformManagedMessage{}, messageInvalid("消息编号无效")
 	}
-	_, e := tx.Exec(ctx, `UPDATE platform_messages SET superseded_by=$1, pinned=false, updated_at=$2 WHERE workspace_id=$3 AND status='published' AND superseded_by IS NULL AND id<>$1 AND (
-		($4 IN ('model_update','model_retire') AND kind IN ('model_update','model_retire') AND model_id=$5)
-		OR ($4='discount' AND kind='discount' AND subject=$6 AND (($6='membership') OR model_id=$5))
-	)`, id, now.UTC(), workspace, prepared.Kind, prepared.ModelID, prepared.Subject)
-	return e
-}
-
-func (s *Store) CreatePlatformMessage(ctx context.Context, p Principal, in PlatformMessageInput, now time.Time) (PlatformManagedMessage, error) {
-	prepared, e := preparePlatformMessage(in.Kind, in.Title, in.Summary, in.Body, in.ModelID, in.ReplacementModelID, in.Subject, in.Action, in.StartsAt, in.EndsAt, in.Pinned, in.Publish, now)
-	if e != nil {
-		return PlatformManagedMessage{}, e
-	}
-	id := domain.ID()
-	var created PlatformManagedMessage
-	e = s.messageTx(ctx, func(tx pgx.Tx) error {
+	var out PlatformManagedMessage
+	e := s.messageTx(ctx, func(tx pgx.Tx) error {
 		if e := messageOwner(ctx, tx, p); e != nil {
 			return e
 		}
-		if e := messageLock(ctx, tx, p.WorkspaceID); e != nil {
+		if e := messageCurrent(ctx, tx, p.WorkspaceID); e != nil {
+			return e
+		}
+		var e error
+		out, e = loadManaged(ctx, tx, p.WorkspaceID, p.UserID, id)
+		return e
+	})
+	return out, e
+}
+
+func platformMessageRequestHash(in PlatformMessageInput) string {
+	in.ClientRequestID = ""
+	in.Title, in.Summary = strings.TrimSpace(in.Title), strings.TrimSpace(in.Summary)
+	in.Body = strings.TrimSpace(strings.ReplaceAll(in.Body, "\r\n", "\n"))
+	in.ModelID, in.ReplacementModelID = strings.TrimSpace(in.ModelID), strings.TrimSpace(in.ReplacementModelID)
+	in.Subject, in.Action = strings.TrimSpace(in.Subject), strings.TrimSpace(in.Action)
+	in.StartsAt, in.EndsAt = strings.TrimSpace(in.StartsAt), strings.TrimSpace(in.EndsAt)
+	for _, clock := range []*string{&in.StartsAt, &in.EndsAt} {
+		if parsed, e := parseMessageClock(*clock); e == nil && parsed != nil {
+			*clock = messageTimeInput(parsed)
+		}
+	}
+	raw, _ := json.Marshal(in)
+	sum := sha256.Sum256(raw)
+	return hex.EncodeToString(sum[:])
+}
+
+func (s *Store) CreatePlatformMessage(ctx context.Context, p Principal, in PlatformMessageInput, now time.Time) (PlatformManagedMessage, error) {
+	if in.ClientRequestID != "" && !domain.ValidID(in.ClientRequestID) {
+		return PlatformManagedMessage{}, messageInvalid("创建请求编号须为 UUID")
+	}
+	id := domain.ID()
+	requestHash := platformMessageRequestHash(in)
+	var created PlatformManagedMessage
+	e := s.messageTx(ctx, func(tx pgx.Tx) error {
+		if e := messageOwner(ctx, tx, p); e != nil {
+			return e
+		}
+		if e := messageCurrent(ctx, tx, p.WorkspaceID); e != nil {
+			return e
+		}
+		if in.ClientRequestID != "" {
+			var priorHash, priorID string
+			e := tx.QueryRow(ctx, `SELECT request_hash, message_id::text FROM platform_message_requests WHERE workspace_id=$1 AND author_id=$2 AND client_request_id=$3`, p.WorkspaceID, p.UserID, in.ClientRequestID).Scan(&priorHash, &priorID)
+			if e == nil {
+				if priorHash != requestHash {
+					return domain.E("idempotency_conflict", "这个创建请求已用于其他内容，请先找回原草稿")
+				}
+				created, e = loadManaged(ctx, tx, p.WorkspaceID, p.UserID, priorID)
+				return e
+			}
+			if !errors.Is(e, pgx.ErrNoRows) {
+				return e
+			}
+		}
+		prepared, e := preparePlatformMessage(in.Kind, in.Title, in.Summary, in.Body, in.ModelID, in.ReplacementModelID, in.Subject, in.Action, in.StartsAt, in.EndsAt, in.Pinned, in.Publish, now)
+		if e != nil {
 			return e
 		}
 		status := "draft"
 		var published *time.Time
 		if prepared.Publish {
 			status = "published"
-			if e := messagePinRoom(ctx, tx, p.WorkspaceID, id, prepared.Pinned); e != nil {
-				return e
-			}
 			current := now.UTC()
 			published = &current
 		}
@@ -531,10 +617,18 @@ func (s *Store) CreatePlatformMessage(ctx context.Context, p Principal, in Platf
 			return e
 		}
 		if status == "published" {
-			if e := supersedeCurrent(ctx, tx, p.WorkspaceID, id, prepared, now); e != nil {
+			if e := activateDuePlatformMessages(ctx, tx, p.WorkspaceID); e != nil {
+				return e
+			}
+			if e := messagePinRoom(ctx, tx, p.WorkspaceID); e != nil {
 				return e
 			}
 			if e := memberAudit(ctx, tx, p.WorkspaceID, p.UserID, "message.publish", id, nil, domain.Row{"kind": prepared.Kind, "title": prepared.Title}); e != nil {
+				return e
+			}
+		}
+		if in.ClientRequestID != "" {
+			if _, e := tx.Exec(ctx, `INSERT INTO platform_message_requests(workspace_id,author_id,client_request_id,request_hash,message_id) VALUES($1,$2,$3,$4,$5)`, p.WorkspaceID, p.UserID, in.ClientRequestID, requestHash, id); e != nil {
 				return e
 			}
 		}
@@ -557,7 +651,7 @@ func (s *Store) PatchPlatformMessage(ctx context.Context, p Principal, id string
 		if e := messageOwner(ctx, tx, p); e != nil {
 			return e
 		}
-		if e := messageLock(ctx, tx, p.WorkspaceID); e != nil {
+		if e := messageCurrent(ctx, tx, p.WorkspaceID); e != nil {
 			return e
 		}
 		current, e := loadManaged(ctx, tx, p.WorkspaceID, p.UserID, id)
@@ -576,12 +670,30 @@ func (s *Store) PatchPlatformMessage(ctx context.Context, p Principal, id string
 		publishing := current.Status == "published"
 		checked := prepared
 		if publishing {
+			// Clearing an optional start during a text edit must not re-date an
+			// already published message. Future schedules remain editable.
+			if prepared.StartsAt == nil {
+				prepared.StartsAt, e = parseMessageClock(current.StartsAt)
+				if e != nil {
+					return e
+				}
+			}
 			checked, e = preparePlatformMessage(prepared.Kind, prepared.Title, prepared.Summary, prepared.Body, prepared.ModelID, prepared.ReplacementID, prepared.Subject, prepared.Action, messageTimeInput(prepared.StartsAt), messageTimeInput(prepared.EndsAt), prepared.Pinned, true, now)
 			if e != nil {
 				return e
 			}
-			if e = messagePinRoom(ctx, tx, p.WorkspaceID, id, checked.Pinned); e != nil {
+			var started bool
+			if e = tx.QueryRow(ctx, `SELECT starts_at<=now() FROM platform_messages WHERE workspace_id=$1 AND id=$2`, p.WorkspaceID, id).Scan(&started); e != nil {
 				return e
+			}
+			if started && messageStamp(checked.StartsAt) != current.StartsAt {
+				original, parseErr := parseMessageClock(current.StartsAt)
+				if parseErr != nil || original == nil || checked.StartsAt == nil || !original.Truncate(time.Minute).Equal(checked.StartsAt.Truncate(time.Minute)) {
+					return messageInvalid("已经开始的消息不能再改开始时间")
+				}
+				// datetime-local editors round to minutes; retain the authoritative
+				// instant rather than treating that round trip as a reschedule.
+				checked.StartsAt = original
 			}
 		}
 		tag, e := tx.Exec(ctx, `UPDATE platform_messages SET kind=$3, title=$4, summary=$5, body=$6, model_id=$7, replacement_model_id=$8, subject=$9, action=$10, pinned=$11, starts_at=$12, ends_at=$13, revision=revision+1, updated_at=$14 WHERE workspace_id=$1 AND id=$2 AND revision=$15`, p.WorkspaceID, id, checked.Kind, checked.Title, checked.Summary, checked.Body, checked.ModelID, checked.ReplacementID, checked.Subject, checked.Action, checked.Pinned, checked.StartsAt, checked.EndsAt, now.UTC(), in.ExpectedRevision)
@@ -595,7 +707,12 @@ func (s *Store) PatchPlatformMessage(ctx context.Context, p Principal, id string
 			if _, e = tx.Exec(ctx, `DELETE FROM platform_message_reads WHERE message_id=$1`, id); e != nil {
 				return e
 			}
-			if e = supersedeCurrent(ctx, tx, p.WorkspaceID, id, checked, now); e != nil {
+		}
+		if publishing {
+			if e = activateDuePlatformMessages(ctx, tx, p.WorkspaceID); e != nil {
+				return e
+			}
+			if e = messagePinRoom(ctx, tx, p.WorkspaceID); e != nil {
 				return e
 			}
 		}
@@ -621,7 +738,7 @@ func (s *Store) PublishPlatformMessage(ctx context.Context, p Principal, id stri
 		if e := messageOwner(ctx, tx, p); e != nil {
 			return e
 		}
-		if e := messageLock(ctx, tx, p.WorkspaceID); e != nil {
+		if e := messageCurrent(ctx, tx, p.WorkspaceID); e != nil {
 			return e
 		}
 		current, e := loadManaged(ctx, tx, p.WorkspaceID, p.UserID, id)
@@ -642,9 +759,6 @@ func (s *Store) PublishPlatformMessage(ctx context.Context, p Principal, id stri
 		if e != nil {
 			return e
 		}
-		if e = messagePinRoom(ctx, tx, p.WorkspaceID, id, prepared.Pinned); e != nil {
-			return e
-		}
 		tag, e := tx.Exec(ctx, `UPDATE platform_messages SET status='published', model_id=$3, replacement_model_id=$4, subject=$5, action=$6, pinned=$7, starts_at=$8, ends_at=$9, published_at=$10, revision=revision+1, updated_at=$10 WHERE workspace_id=$1 AND id=$2 AND revision=$11 AND status='draft'`, p.WorkspaceID, id, prepared.ModelID, prepared.ReplacementID, prepared.Subject, prepared.Action, prepared.Pinned, prepared.StartsAt, prepared.EndsAt, now.UTC(), expected)
 		if e != nil {
 			return e
@@ -652,7 +766,10 @@ func (s *Store) PublishPlatformMessage(ctx context.Context, p Principal, id stri
 		if tag.RowsAffected() != 1 {
 			return &domain.Error{Code: "revision_conflict", Message: "这条消息已经改过，请重新读取", CurrentRevision: current.Revision}
 		}
-		if e = supersedeCurrent(ctx, tx, p.WorkspaceID, id, prepared, now); e != nil {
+		if e = activateDuePlatformMessages(ctx, tx, p.WorkspaceID); e != nil {
+			return e
+		}
+		if e = messagePinRoom(ctx, tx, p.WorkspaceID); e != nil {
 			return e
 		}
 		if e = memberAudit(ctx, tx, p.WorkspaceID, p.UserID, "message.publish", id, domain.Row{"status": "draft"}, domain.Row{"kind": prepared.Kind, "title": prepared.Title}); e != nil {
@@ -673,7 +790,7 @@ func (s *Store) ArchivePlatformMessage(ctx context.Context, p Principal, id stri
 		if e := messageOwner(ctx, tx, p); e != nil {
 			return e
 		}
-		if e := messageLock(ctx, tx, p.WorkspaceID); e != nil {
+		if e := messageCurrent(ctx, tx, p.WorkspaceID); e != nil {
 			return e
 		}
 		current, e := loadManaged(ctx, tx, p.WorkspaceID, p.UserID, id)
@@ -693,6 +810,11 @@ func (s *Store) ArchivePlatformMessage(ctx context.Context, p Principal, id stri
 		}
 		if tag.RowsAffected() != 1 {
 			return &domain.Error{Code: "revision_conflict", Message: "这条消息已经改过，请重新读取", CurrentRevision: current.Revision}
+		}
+		// Cancelling a scheduled replacement can keep its predecessor pinned
+		// during later schedules, so validate those remaining boundaries too.
+		if e = messagePinRoom(ctx, tx, p.WorkspaceID); e != nil {
+			return e
 		}
 		if e = memberAudit(ctx, tx, p.WorkspaceID, p.UserID, "message.archive", id, domain.Row{"status": current.Status}, domain.Row{"kind": current.Kind, "title": current.Title}); e != nil {
 			return e

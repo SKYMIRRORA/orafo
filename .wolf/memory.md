@@ -1179,3 +1179,5 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-21 | R12兼容联合源准备：229与f0记录保双方，683路由合同重生，API/worker与类型/前端/CLI通过；PG专项及最终冻结另核 | emotion-main-compat | 零共享服务/主库操作，无提交推送 | ~compat |
 
 | 2026-10-21 | R12兼容联合源离线准备完成：API/worker、2278web+3原条件skip、类型/Vite2497、683合同/CLI29/进度通过；Go去重289顶层545子例已有通过，首轮资源/ffprobe失败与串行三例复验分别留证 | emotion-main-compat | 无提交/主台部署/主库写入；等唯一R06安全窗口 | ~compat-final |
+
+| 2026-10-21 PDT | R04/R12固定兼容批次：两P2与113、43顶层44子例独立回归，684合同、CLI166+4skip、类型/2497构建；原229恢复另由R12单操作人 | docs/handoffs/R-1021-04-12-compatible-release.md | 源码与集中账待最终Git；无主库/服务/收费操作 | ~message-union |

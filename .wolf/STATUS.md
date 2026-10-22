@@ -1,4 +1,7 @@
 ---
+
+R-1021-04/R-1021-12兼容集成：固定9920基线上接消息后端，预约接上、原创建ID回读、CAS与未来置顶边界沿事务处理；113前向修草稿归档，原098不改。独立PG定向43顶层/44子例零失败零跳过、API/worker构建、完整CLI166通过/4条件跳过、全类型与2497模块Vite、684操作/626路径/1822schema合同已核。消息新增后端仍库里有，普通主台升级与验收待做，R12四项有边界/后八项规则不变。主机重启后R12单人先恢复原229/91迁移与现行共享UI；原529未知/held32不取消、不结算、不换ID。本批Git尚待最终执行；详见docs/handoffs/R-1021-04-12-compatible-release.md。旧45/667准备与原03:33保护记录只代表各自时点。R12 v2停服保护包已独立复核、29纯guard全过；真实只读备份294表402行133媒体complete及dump散列已核，最终恢复控制器/负例仍待审；R04候选曾连同PG实例的独立验收库orafo_messages_candidate_20261021，已由owner收口；不凭服务端口推断业务库，也不凭5173/8790空闲判断全局静默。
+
 description: session handoff, regenerate with /handoff when a quest finishes
 budget_tokens: 1000
 ---

@@ -9118,6 +9118,66 @@
         "ffprobe",
         "verification"
       ]
+    },
+    {
+      "id": "message-end-only-draft-archive-113-20261021",
+      "timestamp": "2026-10-22T05:24:12.171134+00:00",
+      "error_message": "草稿只有结束时间时归档违反098时间约束",
+      "file": "backend/migrations/113_platform_message_archive_time.sql",
+      "root_cause": "098例外仅draft，归档状态切换不再满足",
+      "fix": "保留098 checksum，113前向允许draft/archived无开始但保结束；真实PG两种类型、回读和重复归档审计验证通过",
+      "tags": [
+        "message",
+        "compatibility",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T05:24:12.171134+00:00"
+    },
+    {
+      "id": "message-archive-future-pin-room-20261021",
+      "timestamp": "2026-10-22T05:24:12.171134+00:00",
+      "error_message": "归档未来非置顶替代信会取消释放名额并使未来四置顶",
+      "file": "backend/internal/data/platform_messages.go",
+      "root_cause": "Archive更新后未重新计算未来可见边界",
+      "fix": "同事务UPDATE后审计前messagePinRoom，拒绝回滚所有消息与审计，先取消未来D置顶后可成功；坏历史排期修复不在此验收",
+      "tags": [
+        "message",
+        "compatibility",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T05:24:12.171134+00:00"
+    },
+    {
+      "id": "message-patch-raw-lf-preimage-20261021",
+      "timestamp": "2026-10-22T05:24:12.171134+00:00",
+      "error_message": "冻结raw CRLF前像与Git LF hash比较不等",
+      "file": "backend/internal/data/platform_messages.go",
+      "root_cause": "磁盘换行混合，raw清单不能直接和Git blob hash对比",
+      "fix": "先证229/9920 Git blob完全相同，再精确还原CRLF逐SHA命中before，after原字节命中才应用；不取消hash检查",
+      "tags": [
+        "message",
+        "compatibility",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T05:24:12.171134+00:00"
+    },
+    {
+      "id": "message-check-tool-path-20261021",
+      "timestamp": "2026-10-22T05:24:12.171134+00:00",
+      "error_message": "npm不在PATH，web/node_modules/tsc不存在，rg显式通配路径Windows无效",
+      "file": "web/tsconfig.json",
+      "root_cause": "依赖提升到根目录；PowerShell/rg对显式路径通配不做预期展开",
+      "fix": "用node ../node_modules/typescript/bin/tsc和vite入口，完整类型/2497构建通过；rg目录配-g glob，非产品源码缺陷",
+      "tags": [
+        "message",
+        "compatibility",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T05:24:12.171134+00:00"
     }
   ]
 }

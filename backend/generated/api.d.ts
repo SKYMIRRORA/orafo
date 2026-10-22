@@ -5910,7 +5910,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Owner creates a draft or publishes a model update, retirement, discount, campaign or notice */
+        /** Owner creates a message. Optional clientRequestId replays the same normalized request and returns the original message; changed content returns idempotency_conflict. */
         post: {
             parameters: {
                 query?: never;
@@ -6098,7 +6098,38 @@ export interface paths {
             };
             cookie?: never;
         };
-        get?: never;
+        /** Owner reads one exact message identity, including older records beyond the management list. Other members and workspaces cannot read it. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Workspace platform message. Drafts, scheduled, expired and archived messages stay out of the member inbox. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlatformManagedMessage"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -79404,6 +79435,8 @@ export interface components {
             /** @enum {string} */
             action?: "none" | "membership" | "home" | "projects" | "skills" | "knowledge" | "explore" | "director" | "console";
             body: string;
+            /** Format: uuid */
+            clientRequestId?: string;
             /** Format: date-time */
             endsAt?: string;
             /** @enum {string} */

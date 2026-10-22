@@ -116221,6 +116221,10 @@
             "maxLength": 4000,
             "type": "string"
           },
+          "clientRequestId": {
+            "format": "uuid",
+            "type": "string"
+          },
           "endsAt": {
             "format": "date-time",
             "type": "string"
@@ -318957,7 +318961,7 @@
             "description": "Structured error"
           }
         },
-        "summary": "Owner creates a draft or publishes a model update, retirement, discount, campaign or notice"
+        "summary": "Owner creates a message. Optional clientRequestId replays the same normalized request and returns the original message; changed content returns idempotency_conflict."
       }
     },
     "/messages/manage": {
@@ -319052,6 +319056,31 @@
       }
     },
     "/messages/{id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformManagedMessage"
+                }
+              }
+            },
+            "description": "Workspace platform message. Drafts, scheduled, expired and archived messages stay out of the member inbox."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "summary": "Owner reads one exact message identity, including older records beyond the management list. Other members and workspaces cannot read it."
+      },
       "parameters": [
         {
           "in": "path",

@@ -1,8 +1,8 @@
 # anatomy.md
 
 > Auto-maintained by OpenWolf. Last scanned: 2026-10-21T22:22:37.085Z
-> Task delta indexed: 2026-10-22T02:35:21.480765+00:00; preserved existing records; not a full scan.
-> Files: 932 tracked | Anatomy hits: 0 | Misses: 0
+> Task delta indexed: 2026-10-22T05:30:26.016094+00:00; preserved existing records; not a full scan.
+> Files: 939 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -11,13 +11,13 @@
 ## ./
 
 - `.gitignore` — Git ignore rules (~289 tok)
-- `AGENTS.md` — OpenWolf (~5623 tok)
+- `AGENTS.md` — OpenWolf (~5665 tok)
 - `CHANGELOG.md` — Change log (~108 tok)
 - `Claude-Fable-5.1.md` — Declares model (~68652 tok)
-- `CLAUDE.md` — OpenWolf (~5671 tok)
+- `CLAUDE.md` — OpenWolf (~5713 tok)
 - `ORAFO-完全重构开发命令.md` — ORAFO 完全重构开发命令 (~35866 tok)
 - `package.json` — Node.js package manifest (~504 tok)
-- `README.md` — Project documentation (~5443 tok)
+- `README.md` — Project documentation (~5414 tok)
 - `skills-lock.json` (~80 tok)
 - `VERSION` (~2 tok)
 
@@ -933,8 +933,8 @@
 - `timeline_creation_process_test.go` — creationTimelineAudio (~1367 tok)
 - `archive_storage_quota_test.go` — archiveQuotaFixture (~4664 tok)
 - `delivery_use.go` — deliveryUseContext (~5397 tok)
-- `platform_messages_test.go` — TestPlatformMessageValidation, TestPlatformMessageDraftEndWithoutStart, TestPlatformMessageSupersede (~3078 tok)
-- `platform_messages.go` — Struct: PlatformMessageInput (~6984 tok)
+- `platform_messages_test.go` — TestPlatformMessageValidation, TestPlatformMessageDraftEndWithoutStart, TestPlatformMessageSupersede (~7717 tok)
+- `platform_messages.go` — Struct: PlatformMessageInput (~8158 tok)
 - `storage_space_test.go` — TestStorageCursorScopeAndInput (~332 tok)
 - `storage_space.go` — Struct: StorageFilesInput (~1649 tok)
 - `support_feedback_test.go` — TestSupportFeedbackValidation, TestSupportFeedbackPGIdempotencyIsolationAndRevocation (~1422 tok)
@@ -987,6 +987,10 @@
 - `support_feedback_openapi.go` — registerSupportFeedbackOpenAPI (~791 tok)
 - `support_feedback_test.go` — TestSupportFeedbackDecodeAndContact, TestSupportFeedbackHTTP (~658 tok)
 - `support_feedback.go` — HTTP handlers: supportFeedbackDecode (~818 tok)
+- `platform_messages.go` — messageDecode (~1203 tok)
+- `platform_messages_openapi.go` — registerPlatformMessagesOpenAPI (~1552 tok)
+- `platform_messages_test.go` — TestPlatformMessageOpenAPI (~966 tok)
+
 
 ## backend/internal/productdev/
 
@@ -997,18 +1001,18 @@
 
 ## docs/design/
 
-- `2026-10-19-features-and-progress.md` — ORAFO 功能与进度 (~10241 tok)
-- `2026-10-20-module-progress.md` — 各模块进度 (~4239 tok)
+- `2026-10-19-features-and-progress.md` — ORAFO 功能与进度 (~10120 tok)
+- `2026-10-20-module-progress.md` — 各模块进度 (~4223 tok)
 - `2026-10-21-product-team-execution.md` — 产品团队真实开发执行 (~994 tok)
 - `2026-10-21-产品团队.md` — 产品团队 (~1660 tok)
-- `2026-10-需求台账.md` — 2026-10 需求台账 (~11184 tok)
-- `feature-details-foundation.json` — Task source or contract for integrated creation workflow (~49197 tok)
+- `2026-10-需求台账.md` — 2026-10 需求台账 (~11286 tok)
+- `feature-details-foundation.json` — Task source or contract for integrated creation workflow (~47672 tok)
 - `2026-10-21-drama-production-wave1.md` — 短剧智能体 Production 第一批实施
  (~2019 tok)
  (~2019 tok)
  (~2019 tok)
 - `2026-10-21-emotion-creation-wave1.md` — 情绪创作第一批实施 (~1108 tok)
-- `feature-details-production.json` — Task source or contract for integrated creation workflow (~73208 tok)
+- `feature-details-production.json` — Task source or contract for integrated creation workflow (~71030 tok)
 
 ## docs/design/feature-progress/
 
@@ -1019,16 +1023,20 @@
 
 ## docs/handoffs/
 
-- `R-1021-06-product-team-execution.md` — R-1021-06 产品团队开发执行交接 (~1427 tok)
-- `R-1021-12-emotion-wave1.md` — R-1021-12 情绪创作第一批实施交接 (~2190 tok)
-- `R-1021-13-general-creation.md` — R-1021-13 通用创作设计与集中整合交接 (~3259 tok)
+- `R-1021-06-product-team-execution.md` — R-1021-06 产品团队开发执行交接 (~1530 tok)
+- `R-1021-12-emotion-wave1.md` — R-1021-12 情绪创作第一批实施交接 (~2269 tok)
+- `R-1021-13-general-creation.md` — R-1021-13 通用创作设计与集中整合交接 (~3326 tok)
 - `R-1021-14-creation-process-implementation.md` — R14 / R15 真实流程实施交接 (~1749 tok)
-- `R-1021-14-creation-process.md` — R-1021-14 / R-1021-15 创作过程保存分享与剪辑交接 (~985 tok)
+- `R-1021-14-creation-process.md` — R-1021-14 / R-1021-15 创作过程保存分享与剪辑交接
+ (~985 tok)
  (~985 tok)
  (~985 tok)
  (~985 tok)
 - `R-1021-14-archive-reopen.md` — R14/R15 完整工程包回开交接 (~1735 tok)
-- `R-1021-06-main-activation.md` — R-1021-06 当前新库主台启用交接 (~1984 tok)
+- `R-1021-06-main-activation.md` — R-1021-06 当前新库主台启用交接 (~2083 tok)
+- `R-1021-04-12-compatible-release.md` — R-1021-04 / R-1021-12 兼容批次交接 (~2087 tok)
+- `R-1021-06-main-activation-attempt.md` — R-1021-06 当前新库主台启用实际回执 (~1936 tok)
+
 
 ## scripts/
 
@@ -1093,10 +1101,14 @@
 - `095_creation_process.sql` — Task source or contract for integrated creation workflow (~503 tok)
 - `095_sandbox_python.sql` — Explicit, single-operation Python admission uses the existing Run, source (~298 tok)
 - `096_support_feedback.sql` — Private, member-authored support requests. Receipt means stored, not resolved. (~278 tok)
+- `098_platform_message_requests.sql` — Task source or contract for integrated creation workflow (~315 tok)
+- `113_platform_message_archive_time.sql` — Task source or contract for integrated creation workflow (~111 tok)
+
 
 ## docs/design/2026-10-21-creation-process/
 
-- `README.md` — 创作过程、保存版本与分享设计 (~2345 tok)
+- `README.md` — 创作过程、保存版本与分享设计
+ (~2345 tok)
  (~2345 tok)
  (~2345 tok)
  (~2345 tok)
@@ -1107,7 +1119,8 @@
 
 ## docs/design/2026-10-21-情绪创作系统/
 
-- `README.md` — 情绪怎样成为作品：跨平台调研与 ORAFO 设计方案 (~1989 tok)
+- `README.md` — 情绪怎样成为作品：跨平台调研与 ORAFO 设计方案
+ (~1989 tok)
  (~1989 tok)
  (~1989 tok)
  (~1989 tok)
@@ -1118,7 +1131,7 @@
 
 ## packages/cli/src/
 
-- `catalog.mjs` — Task source or contract for integrated creation workflow (~61040 tok)
+- `catalog.mjs` — Task source or contract for integrated creation workflow (~61121 tok)
 
 ## packages/cli/test/
 
