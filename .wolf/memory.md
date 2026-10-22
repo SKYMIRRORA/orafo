@@ -1170,3 +1170,5 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-21 | R12固定195807合入与9路径SHA核；独立PG45+107/web2236+3条件skip/类型构建/676合同与CLI29通过 | R12/R13交接 | 普通UI部署和观众效果未验，Git另核 | ~130 |
 
 | 2026-10-21 | 完整ZIP普通回开冻结f3/3749与三处补修；PG37/39、web2276+3条件skip/69专项/类型构建；部署冲突另记 | R13/R14回开交接 | 最后Git实际SHA另核，无root共享部署 | ~160 |
+
+| 2026-10-21 | 本轮44路径merge/push及远端同5d0b5f40；37/39独立Go、2276web及构建/合同/进度/数据门禁通过，原跳过与孤儿回收边界保留 | R13实际Git回执 | 本批集成收口，无共享部署或新WIP | ~100 |

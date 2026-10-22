@@ -4,6 +4,8 @@ budget_tokens: 1000
 ---
 # STATUS — orafo
 
+本轮实际收口：完整包回开和三组集中补修已普通merge并push master **5d0b5f40d0c96ab121b1a01eb5509103dbaa7ff4**，父3dfcab92/3749c873，远端回读同。44显式路径、普通hook/数据留家/无冲突与空白检查通过；37顶层39子例零失败零跳过、API/worker构建、自有PG清理通过，web2276过/3原条件skip及类型/2497模块构建通过，676合同目录核对通过。当前只追加本条实际回执，不再扩接活动WIP；原source UI证据与root补修边界分层，准入后部分发布/Commit故障孤儿回收仍待完善，未部署共享主台或做物理跨机。实际Git和最终功能检查见R13交接末尾；下面“Git另核”保早先时点，不覆盖本条。
+
 完整ZIP回开冻结f3cbaed2fff1383952c6da1f872482606f89f7e0及纯回执3749c873d684971e2679ce5c25d9a958ed0162c3按历史普通合入；前一R12主提交3dfcab92c3979195874788c3e60080090c3cf9a5已实际push/master回读同。只消费archive-reopen-integration.json，旧793实施载荷不重放。中央仅CPROC005/CEDIT007补最新依据/边界/来源，原17项仍15有边界2规则，R12仍4有边界8规则，R06/R07/R16/R17及原排期保留。
 
 集中预审另外修三组真实缺口，均在整合树补修，不改f3/3749历史：字幕source_anchor在decode后、所有图/镜像/素材校验之前统一为sourceAnchor，同值双字段可兼容，冲突/非法类型/foreign transcript或usage拒，真实导入保needsReview且SRT/VTT正式导出仍拦；重开先fresh核权限、实际用户/工作室和路由epoch，读取后复用最新同ID/branch sync与Production，保存POST未决时保当前UI稿，不自动flush/重导，普通load语义不变；完整ZIP/Copy在实际导入事务中复用当前会员有效空间及上传同锁，按workspace已用asset行＋未过期uploading/checking预留＋新增asset行字节准入，同SHA不去重，原合法幂等回放先行、满额不重复计入。HTTP素材拆为临时Stage校验/显式Publish；全部SQL语句与receipt写入成功后、Commit前且仍持quota锁才发布正式CAS/remote，配额/图/权限及Publish前SQL失败、原合法重放均不调用Publish。最终Commit失败仍可能发生在发布之后。

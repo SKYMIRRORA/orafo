@@ -1,7 +1,7 @@
 # anatomy.md
 
 > Auto-maintained by OpenWolf. Last scanned: 2026-10-21T22:22:37.085Z
-> Task delta indexed: 2026-10-22T01:35:30.347332+00:00; preserved existing records; not a full scan.
+> Task delta indexed: 2026-10-22T01:37:02.114992+00:00; preserved existing records; not a full scan.
 > Files: 886 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -977,7 +977,8 @@
 - `2026-10-21-产品团队.md` — 产品团队 (~1660 tok)
 - `2026-10-需求台账.md` — 2026-10 需求台账 (~10963 tok)
 - `feature-details-foundation.json` — Task source or contract for integrated creation workflow (~47556 tok)
-- `2026-10-21-drama-production-wave1.md` — 短剧智能体 Production 第一批实施 (~2019 tok)
+- `2026-10-21-drama-production-wave1.md` — 短剧智能体 Production 第一批实施
+ (~2019 tok)
  (~2019 tok)
  (~2019 tok)
 - `2026-10-21-emotion-creation-wave1.md` — 情绪创作第一批实施 (~1090 tok)
@@ -995,9 +996,10 @@
 
 - `R-1021-06-product-team-execution.md` — R-1021-06 产品团队开发执行交接 (~1236 tok)
 - `R-1021-12-emotion-wave1.md` — R-1021-12 情绪创作第一批实施交接 (~2163 tok)
-- `R-1021-13-general-creation.md` — R-1021-13 通用创作设计与集中整合交接 (~2985 tok)
+- `R-1021-13-general-creation.md` — R-1021-13 通用创作设计与集中整合交接 (~3221 tok)
 - `R-1021-14-creation-process-implementation.md` — R14 / R15 真实流程实施交接 (~1726 tok)
-- `R-1021-14-creation-process.md` — R-1021-14 / R-1021-15 创作过程保存分享与剪辑交接 (~985 tok)
+- `R-1021-14-creation-process.md` — R-1021-14 / R-1021-15 创作过程保存分享与剪辑交接
+ (~985 tok)
  (~985 tok)
  (~985 tok)
 - `R-1021-14-archive-reopen.md` — R14/R15 完整工程包回开交接 (~1720 tok)
@@ -1069,7 +1071,8 @@
 
 ## docs/design/2026-10-21-creation-process/
 
-- `README.md` — 创作过程、保存版本与分享设计 (~2345 tok)
+- `README.md` — 创作过程、保存版本与分享设计
+ (~2345 tok)
  (~2345 tok)
  (~2345 tok)
 - `implementation-integration.json` — Task source or contract for integrated creation workflow (~4025 tok)
@@ -1080,7 +1083,8 @@
 
 ## docs/design/2026-10-21-情绪创作系统/
 
-- `README.md` — 情绪怎样成为作品：跨平台调研与 ORAFO 设计方案 (~1989 tok)
+- `README.md` — 情绪怎样成为作品：跨平台调研与 ORAFO 设计方案
+ (~1989 tok)
  (~1989 tok)
  (~1989 tok)
 

@@ -5,8 +5,8 @@
     "fileCount": 886,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "cf6b64379e60b70f543b2d5a5f45d6a143a614f7a50d40869445507566cc68e6",
-    "storeUpdatedAt": "2026-10-22T01:35:30.347332+00:00",
+    "renderedHash": "31f1871cb1715da82a0c2b6e6ff776effbf2d9d645e5d0418a69fb0bd5c6dd64",
+    "storeUpdatedAt": "2026-10-22T01:37:02.114992+00:00",
     "rootHash": "1438211a9d051e80"
   },
   "files": {
@@ -34107,11 +34107,11 @@
     },
     "docs/handoffs/R-1021-13-general-creation.md": {
       "description": "R-1021-13 通用创作设计与集中整合交接",
-      "tokens": 2985,
-      "hash": "bb1e5a6bf9cb6a3e",
-      "size": 24969,
-      "mtimeMs": 1792632921231.4602,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 3221,
+      "hash": "c6307c963df927a2",
+      "size": 26870,
+      "mtimeMs": 1792633009874.6426,
+      "updatedAt": "2026-10-22T01:37:02.114992+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
