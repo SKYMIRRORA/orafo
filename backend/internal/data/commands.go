@@ -17,6 +17,9 @@ import (
 var tableNames = map[string]string{"projectLifecycleEvent": "project_lifecycle_events", "paperEdit": "paper_edits", "scriptDocument": "script_documents", "deliveryDraft": "delivery_drafts", "deliveryRevision": "delivery_revisions", "deliveryPackage": "delivery_packages", "transcriptionJob": "transcription_jobs", "transcript": "transcripts", "project": "projects", "entity": "creative_entities", "boardItem": "board_items", "relation": "relations", "brief": "briefs", "briefRevision": "brief_revisions", "requirementChange": "requirement_changes", "referenceBinding": "reference_bindings", "take": "takes", "clip": "clips", "clipReplacement": "clip_replacement_plans", "caption": "captions", "constraint": "constraints", "comment": "review_comments", "checkpoint": "checkpoints", "review": "review_rounds", "reviewDecision": "review_decisions", "reviewRequirement": "reviewer_requirements", "asset": "assets", "track": "tracks", "branch": "branches", "board": "boards", "timeline": "timelines"}
 
 type commandTx struct {
+	emotionDesignWrite        bool
+	emotionChangesAuthorized  bool
+	emotionProvenanceImport   bool
 	interviewAdoption         *interviewAdoptionBridge
 	comicBranchClone          bool
 	comicDependencies         []domain.ComicDependencyV1
@@ -97,6 +100,20 @@ func (s *Store) execute(ctx context.Context, p Principal, c domain.Command, prof
 		}
 	}
 	semantic := c
+	if c.Type == domain.EmotionDesignSave {
+		in, err := domain.DecodeEmotionDesignSave(c.Payload)
+		if err != nil {
+			return result, err
+		}
+		semantic.Payload, _ = json.Marshal(in)
+	}
+	if c.Type == domain.EmotionDesignReviewCommand {
+		in, err := domain.DecodeEmotionDesignReview(c.Payload)
+		if err != nil {
+			return result, err
+		}
+		semantic.Payload, _ = json.Marshal(in)
+	}
 	if c.Type == domain.GraphicClipApplyCommandV1 {
 		for _, id := range []string{c.CommandID, c.WorkspaceID, c.ProjectID, c.BranchID, c.Actor.ID} {
 			if !domain.ValidProjectRecipeID(id) {
@@ -322,6 +339,9 @@ func (s *Store) execute(ctx context.Context, p Principal, c domain.Command, prof
 	if e = x.apply(); e != nil {
 		return result, e
 	}
+	if e = x.guardEmotionChanges(); e != nil {
+		return result, e
+	}
 	if c.Type != domain.FilmStepApply {
 		if e = x.guardPictureMotionChanges(); e != nil {
 			return result, e
@@ -518,6 +538,9 @@ func (x *commandTx) load(kind, id string, expected bool) (domain.Row, error) {
 	return r, nil
 }
 func (x *commandTx) insert(kind string, r domain.Row) error {
+	if e := x.guardEmotionWrite(kind, nil, r); e != nil {
+		return e
+	}
 	if kind == "entity" {
 		if p, ok := r["properties"]; ok {
 			if cp, has, err := domain.ComicPropertiesFrom(p); has {
@@ -592,6 +615,15 @@ func sqlValue(v any) any {
 	return v
 }
 func (x *commandTx) update(kind string, before, patch domain.Row) error {
+	if kind == "entity" || kind == "relation" || kind == "boardItem" {
+		afterEmotion := domain.DecodeRow(before)
+		for k, v := range patch {
+			afterEmotion[k] = v
+		}
+		if e := x.guardEmotionWrite(kind, before, afterEmotion); e != nil {
+			return e
+		}
+	}
 	if kind == "entity" {
 		if p, ok := patch["properties"]; ok {
 			_, old, _ := domain.ComicPropertiesFrom(before["properties"])
@@ -659,6 +691,9 @@ func (x *commandTx) update(kind string, before, patch domain.Row) error {
 	return x.record(kind, before, after, fields)
 }
 func (x *commandTx) remove(kind string, before domain.Row) error {
+	if e := x.guardEmotionWrite(kind, before, nil); e != nil {
+		return e
+	}
 	_, e := x.tx.Exec(x.ctx, "DELETE FROM "+tableNames[kind]+" WHERE id=$1 AND project_id=$2", before["id"], x.c.ProjectID)
 	if e != nil {
 		return e
@@ -697,6 +732,12 @@ func (x *commandTx) record(kind string, before, after domain.Row, fields []strin
 	return e
 }
 func (x *commandTx) apply() error {
+	if x.c.Type == domain.EmotionDesignSave {
+		return x.saveEmotionDesign()
+	}
+	if x.c.Type == domain.EmotionDesignReviewCommand {
+		return x.reviewEmotionDesign()
+	}
 	if x.c.Type == domain.GraphicClipApplyCommandV1 {
 		return x.applyGraphicClip()
 	}
@@ -922,6 +963,9 @@ func (x *commandTx) apply() error {
 			return e
 		}
 		if e = x.scoped(domain.String(r, "id")); e != nil {
+			return e
+		}
+		if e = x.removeEmotionAttachments(b); e != nil {
 			return e
 		}
 		var count int
@@ -1481,6 +1525,9 @@ func (x *commandTx) undoCommand() error {
 	if actor != x.p.UserID {
 		return domain.E("forbidden", "只能撤销当前用户自己的操作")
 	}
+	if strings.HasPrefix(kind, "emotion.design.") {
+		return domain.E("not_undoable", "情绪设计保留原历史，请从创作意图入口明确修订")
+	}
 	if kind == domain.ComicCommand {
 		return domain.E("comic_undo_required", "请在漫画原命令中核对部件撤销预览")
 	}
@@ -1511,6 +1558,11 @@ func (x *commandTx) undoCommand() error {
 	var cc []domain.Change
 	if e = json.Unmarshal(changes, &cc); e != nil {
 		return e
+	}
+	if emotionDeletionUndo(kind, cc) {
+		x.emotionChangesAuthorized = true
+		x.emotionDesignWrite = true
+		defer func() { x.emotionDesignWrite = false }()
 	}
 	for _, change := range cc {
 		if comicChange(change) {

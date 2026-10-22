@@ -46535,6 +46535,669 @@
               "payload": {
                 "additionalProperties": false,
                 "properties": {
+                  "beatIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "maxItems": 64,
+                    "minItems": 1,
+                    "type": "array",
+                    "uniqueItems": true
+                  },
+                  "entityId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "recordId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "source": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "kind": {
+                        "enum": [
+                          "entity",
+                          "script"
+                        ],
+                        "type": "string"
+                      },
+                      "revision": {
+                        "maximum": 9007199254740991,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "sha256": {
+                        "pattern": "^[a-f0-9]{64}$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "id",
+                      "revision",
+                      "sha256"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "entityId",
+                  "recordId",
+                  "source",
+                  "beatIds"
+                ],
+                "type": "object"
+              },
+              "projectId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "schemaVersion": {
+                "const": 1,
+                "type": "integer"
+              },
+              "scope": {
+                "additionalProperties": false,
+                "properties": {
+                  "assetIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "boardItemIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "entityIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "usageIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "entityIds"
+                ],
+                "type": "object"
+              },
+              "type": {
+                "const": "emotion.design.review",
+                "type": "string"
+              },
+              "workspaceId": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "commandId",
+              "type",
+              "schemaVersion",
+              "workspaceId",
+              "projectId",
+              "branchId",
+              "actor",
+              "scope",
+              "expectedRevisions",
+              "payload",
+              "correlationId"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "actor": {
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "kind": {
+                    "const": "user",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ],
+                "type": "object"
+              },
+              "branchId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "causationId": {
+                "type": "string"
+              },
+              "commandId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "correlationId": {
+                "type": "string"
+              },
+              "editLeases": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "clientId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "generation": {
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "resourceId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "resourceKind": {
+                      "enum": [
+                        "timeline",
+                        "mask",
+                        "document"
+                      ],
+                      "type": "string"
+                    },
+                    "token": {
+                      "description": "Credential for this authenticated window only; omitted from shared snapshots and audit.",
+                      "maxLength": 128,
+                      "minLength": 32,
+                      "pattern": "^[A-Za-z0-9_-]+$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "resourceKind",
+                    "resourceId",
+                    "clientId",
+                    "token",
+                    "generation"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "expectedRevisions": {
+                "additionalProperties": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              "payload": {
+                "additionalProperties": false,
+                "properties": {
+                  "beats": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "anchor": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "blockId": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "blockRevision": {
+                              "maximum": 9007199254740991,
+                              "minimum": 1,
+                              "type": "integer"
+                            },
+                            "blockSHA256": {
+                              "pattern": "^[a-f0-9]{64}$",
+                              "type": "string"
+                            },
+                            "end": {
+                              "maximum": 10000000,
+                              "minimum": 1,
+                              "type": "integer"
+                            },
+                            "quote": {
+                              "maxLength": 4000,
+                              "type": "string"
+                            },
+                            "sha256": {
+                              "pattern": "^[a-f0-9]{64}$",
+                              "type": "string"
+                            },
+                            "sourceId": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "sourceKind": {
+                              "enum": [
+                                "entity",
+                                "script"
+                              ],
+                              "type": "string"
+                            },
+                            "sourceRevision": {
+                              "maximum": 9007199254740991,
+                              "minimum": 1,
+                              "type": "integer"
+                            },
+                            "start": {
+                              "maximum": 10000000,
+                              "minimum": 0,
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "sourceKind",
+                            "sourceId",
+                            "sourceRevision",
+                            "start",
+                            "end",
+                            "quote",
+                            "sha256"
+                          ],
+                          "type": "object"
+                        },
+                        "choice": {
+                          "maxLength": 500,
+                          "type": "string"
+                        },
+                        "cost": {
+                          "maxLength": 500,
+                          "type": "string"
+                        },
+                        "event": {
+                          "maxLength": 1000,
+                          "type": "string"
+                        },
+                        "feeling": {
+                          "maxLength": 200,
+                          "type": "string"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "title": {
+                          "maxLength": 120,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "title",
+                        "anchor",
+                        "event",
+                        "choice",
+                        "cost",
+                        "feeling"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 64,
+                    "type": "array",
+                    "uniqueItems": true
+                  },
+                  "entityId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "intent": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "aftertaste": {
+                        "maxLength": 500,
+                        "type": "string"
+                      },
+                      "audience": {
+                        "maxLength": 1000,
+                        "type": "string"
+                      },
+                      "constraints": {
+                        "items": {
+                          "maxLength": 500,
+                          "type": "string"
+                        },
+                        "maxItems": 20,
+                        "type": "array",
+                        "uniqueItems": true
+                      },
+                      "context": {
+                        "maxLength": 1000,
+                        "type": "string"
+                      },
+                      "medium": {
+                        "enum": [
+                          "text",
+                          "image",
+                          "image_sequence",
+                          "audio",
+                          "video",
+                          "mixed"
+                        ],
+                        "type": "string"
+                      },
+                      "primary": {
+                        "items": {
+                          "maxLength": 500,
+                          "type": "string"
+                        },
+                        "maxItems": 2,
+                        "type": "array",
+                        "uniqueItems": true
+                      },
+                      "secondary": {
+                        "items": {
+                          "maxLength": 500,
+                          "type": "string"
+                        },
+                        "maxItems": 3,
+                        "type": "array",
+                        "uniqueItems": true
+                      }
+                    },
+                    "required": [
+                      "audience",
+                      "context",
+                      "medium",
+                      "primary",
+                      "secondary",
+                      "aftertaste",
+                      "constraints"
+                    ],
+                    "type": "object"
+                  },
+                  "rebind": {
+                    "type": "boolean"
+                  },
+                  "recordId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "reveals": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "audienceAfter": {
+                          "maxLength": 1000,
+                          "type": "string"
+                        },
+                        "audienceBefore": {
+                          "maxLength": 1000,
+                          "type": "string"
+                        },
+                        "fact": {
+                          "maxLength": 1000,
+                          "type": "string"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "payoffBeatIds": {
+                          "items": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "maxItems": 16,
+                          "type": "array",
+                          "uniqueItems": true
+                        },
+                        "revealBeatId": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "setupBeatIds": {
+                          "items": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "maxItems": 16,
+                          "type": "array",
+                          "uniqueItems": true
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "fact",
+                        "setupBeatIds",
+                        "revealBeatId",
+                        "payoffBeatIds",
+                        "audienceBefore",
+                        "audienceAfter"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 32,
+                    "type": "array",
+                    "uniqueItems": true
+                  },
+                  "source": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "kind": {
+                            "enum": [
+                              "entity",
+                              "script"
+                            ],
+                            "type": "string"
+                          },
+                          "revision": {
+                            "maximum": 9007199254740991,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "sha256": {
+                            "pattern": "^[a-f0-9]{64}$",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "id",
+                          "revision",
+                          "sha256"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "entityId",
+                  "recordId",
+                  "source",
+                  "intent",
+                  "beats",
+                  "reveals"
+                ],
+                "type": "object"
+              },
+              "projectId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "schemaVersion": {
+                "const": 1,
+                "type": "integer"
+              },
+              "scope": {
+                "additionalProperties": false,
+                "properties": {
+                  "assetIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "boardItemIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "entityIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "usageIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "entityIds"
+                ],
+                "type": "object"
+              },
+              "type": {
+                "const": "emotion.design.save",
+                "type": "string"
+              },
+              "workspaceId": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "commandId",
+              "type",
+              "schemaVersion",
+              "workspaceId",
+              "projectId",
+              "branchId",
+              "actor",
+              "scope",
+              "expectedRevisions",
+              "payload",
+              "correlationId"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "actor": {
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "kind": {
+                    "const": "user",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ],
+                "type": "object"
+              },
+              "branchId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "causationId": {
+                "type": "string"
+              },
+              "commandId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "correlationId": {
+                "type": "string"
+              },
+              "editLeases": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "clientId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "generation": {
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "resourceId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "resourceKind": {
+                      "enum": [
+                        "timeline",
+                        "mask",
+                        "document"
+                      ],
+                      "type": "string"
+                    },
+                    "token": {
+                      "description": "Credential for this authenticated window only; omitted from shared snapshots and audit.",
+                      "maxLength": 128,
+                      "minLength": 32,
+                      "pattern": "^[A-Za-z0-9_-]+$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "resourceKind",
+                    "resourceId",
+                    "clientId",
+                    "token",
+                    "generation"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "expectedRevisions": {
+                "additionalProperties": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              "payload": {
+                "additionalProperties": false,
+                "properties": {
                   "content": {
                     "type": "string"
                   },

@@ -57,6 +57,8 @@ type ScriptEditorProps = {
  onMedia?: (kind: 'image' | 'video') => void;
  onPreparation?: () => void;
  onNovel?: () => void;
+ onEmotion?: () => void;
+ emotionOpening?: boolean;
  activity?: ReactNode;
  assistantSlot?: ReactNode;
  assistantLauncher?: ReactNode;
@@ -274,7 +276,7 @@ export function ScriptEditor(props: ScriptEditorProps) {
      <button type="button" aria-label="斜体" title="倾斜所选文字" disabled={!editing} onMouseDown={event => event.preventDefault()} onClick={() => format('italic')}><Italic size={16} /></button>
      <button type="button" aria-label="项目列表" title="切换所选段落为列表" disabled={!editing} onMouseDown={event => event.preventDefault()} onClick={() => format('list')}><List size={17} /></button>
     </div>
-    <div className="script-editor-toolbar-end">{props.onNovel && <button type="button" className="script-preparation-trigger" onClick={props.onNovel}><BookOpen size={14} />小说改编</button>}{props.onPreparation && <button type="button" className="script-preparation-trigger" onClick={props.onPreparation}><Clapperboard size={14} />制作准备</button>}<button type="button" className={`script-edit-toggle${editing ? ' is-active' : ''}`} aria-pressed={editing} onClick={() => { setEditing(value => !value); if (!editing) requestAnimationFrame(() => editor.current?.focus()); }}><Pencil size={14} />{editing ? '阅读文稿' : '编辑文稿'}</button><button type="button" className="script-editor-back" onClick={props.onClose}><ArrowLeft size={15} />返回画布</button></div>
+    <div className="script-editor-toolbar-end">{props.onEmotion && <button type="button" className="script-preparation-trigger" onClick={props.onEmotion} disabled={props.emotionOpening}>{props.emotionOpening ? '正在保存…' : '创作意图'}</button>}{props.onNovel && <button type="button" className="script-preparation-trigger" onClick={props.onNovel}><BookOpen size={14} />小说改编</button>}{props.onPreparation && <button type="button" className="script-preparation-trigger" onClick={props.onPreparation}><Clapperboard size={14} />制作准备</button>}<button type="button" className={`script-edit-toggle${editing ? ' is-active' : ''}`} aria-pressed={editing} onClick={() => { setEditing(value => !value); if (!editing) requestAnimationFrame(() => editor.current?.focus()); }}><Pencil size={14} />{editing ? '阅读文稿' : '编辑文稿'}</button><button type="button" className="script-editor-back" onClick={props.onClose}><ArrowLeft size={15} />返回画布</button></div>
    </header>
    <div className={`script-editor-workspace${sideCollapsed ? ' is-chat-collapsed' : ''}`}>
     <nav className="script-editor-toc" aria-label="剧本目录">

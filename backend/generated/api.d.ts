@@ -61238,6 +61238,163 @@ export interface components {
                 [key: string]: number;
             };
             payload: {
+                beatIds: string[];
+                /** Format: uuid */
+                entityId: string;
+                /** Format: uuid */
+                recordId: string;
+                source: {
+                    /** Format: uuid */
+                    id: string;
+                    /** @enum {string} */
+                    kind: "entity" | "script";
+                    revision: number;
+                    sha256: string;
+                };
+            };
+            /** Format: uuid */
+            projectId: string;
+            /** @constant */
+            schemaVersion: 1;
+            scope: {
+                assetIds?: string[];
+                boardItemIds?: string[];
+                entityIds: string[];
+                usageIds?: string[];
+            };
+            /** @constant */
+            type: "emotion.design.review";
+            /** Format: uuid */
+            workspaceId: string;
+        } | {
+            actor: {
+                /** Format: uuid */
+                id: string;
+                /** @constant */
+                kind: "user";
+            };
+            /** Format: uuid */
+            branchId: string;
+            causationId?: string;
+            /** Format: uuid */
+            commandId: string;
+            correlationId: string;
+            editLeases?: {
+                /** Format: uuid */
+                clientId: string;
+                generation: number;
+                /** Format: uuid */
+                resourceId: string;
+                /** @enum {string} */
+                resourceKind: "timeline" | "mask" | "document";
+                /** @description Credential for this authenticated window only; omitted from shared snapshots and audit. */
+                token: string;
+            }[];
+            expectedRevisions: {
+                [key: string]: number;
+            };
+            payload: {
+                beats: {
+                    anchor: {
+                        /** Format: uuid */
+                        blockId?: string;
+                        blockRevision?: number;
+                        blockSHA256?: string;
+                        end: number;
+                        quote: string;
+                        sha256: string;
+                        /** Format: uuid */
+                        sourceId: string;
+                        /** @enum {string} */
+                        sourceKind: "entity" | "script";
+                        sourceRevision: number;
+                        start: number;
+                    };
+                    choice: string;
+                    cost: string;
+                    event: string;
+                    feeling: string;
+                    /** Format: uuid */
+                    id: string;
+                    title: string;
+                }[];
+                /** Format: uuid */
+                entityId: string;
+                intent: {
+                    aftertaste: string;
+                    audience: string;
+                    constraints: string[];
+                    context: string;
+                    /** @enum {string} */
+                    medium: "text" | "image" | "image_sequence" | "audio" | "video" | "mixed";
+                    primary: string[];
+                    secondary: string[];
+                };
+                rebind?: boolean;
+                /** Format: uuid */
+                recordId: string;
+                reveals: {
+                    audienceAfter: string;
+                    audienceBefore: string;
+                    fact: string;
+                    /** Format: uuid */
+                    id: string;
+                    payoffBeatIds: string[];
+                    /** Format: uuid */
+                    revealBeatId: string;
+                    setupBeatIds: string[];
+                }[];
+                source: {
+                    /** Format: uuid */
+                    id: string;
+                    /** @enum {string} */
+                    kind: "entity" | "script";
+                    revision: number;
+                    sha256: string;
+                } | null;
+            };
+            /** Format: uuid */
+            projectId: string;
+            /** @constant */
+            schemaVersion: 1;
+            scope: {
+                assetIds?: string[];
+                boardItemIds?: string[];
+                entityIds: string[];
+                usageIds?: string[];
+            };
+            /** @constant */
+            type: "emotion.design.save";
+            /** Format: uuid */
+            workspaceId: string;
+        } | {
+            actor: {
+                /** Format: uuid */
+                id: string;
+                /** @constant */
+                kind: "user";
+            };
+            /** Format: uuid */
+            branchId: string;
+            causationId?: string;
+            /** Format: uuid */
+            commandId: string;
+            correlationId: string;
+            editLeases?: {
+                /** Format: uuid */
+                clientId: string;
+                generation: number;
+                /** Format: uuid */
+                resourceId: string;
+                /** @enum {string} */
+                resourceKind: "timeline" | "mask" | "document";
+                /** @description Credential for this authenticated window only; omitted from shared snapshots and audit. */
+                token: string;
+            }[];
+            expectedRevisions: {
+                [key: string]: number;
+            };
+            payload: {
                 content?: string;
                 /** Format: uuid */
                 id?: string;

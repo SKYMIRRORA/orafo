@@ -505,7 +505,7 @@ func (s *Store) ImportProject(ctx context.Context, p Principal, operationID, arc
 	if e != nil {
 		return out, e
 	}
-	x := &commandTx{ctx: ctx, tx: tx, p: p, c: domain.Command{Type: "project.import", CommandID: commandID, ProjectID: id, WorkspaceID: p.WorkspaceID, BranchID: branch, ExpectedRevisions: map[string]int64{}}, project: project, changes: []domain.Change{}, revisions: map[string]int64{}}
+	x := &commandTx{emotionProvenanceImport: true, ctx: ctx, tx: tx, p: p, c: domain.Command{Type: "project.import", CommandID: commandID, ProjectID: id, WorkspaceID: p.WorkspaceID, BranchID: branch, ExpectedRevisions: map[string]int64{}}, project: project, changes: []domain.Change{}, revisions: map[string]int64{}}
 	if e = x.record("project", nil, project, []string{"*"}); e != nil {
 		return out, e
 	}

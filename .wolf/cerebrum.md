@@ -959,3 +959,6 @@ budget_tokens: 2000
 - [2026-10-21] R14/R15：Windows独立Go测试程序从包目录运行以找到原helper相对迁移目录；测试标志加引号。便携媒体工具首轮探测失败不能未经证实归因Defender。
 - [2026-10-21] R14/R15：本轮实际兼容Gyan FFmpeg8.1.2；9.0.2已移除filter_complex_script，现有renderer不兼容，未改生产渲染源。
 - [2026-10-21] HTTP成功状态不能由“带请求体”推断。save/prepare首次201和重放200、copy始终201、发布/撤回始终200要逐handler精确声明；最终实际路由parity/合同生成验证后再提交。
+
+- [2026-10-21] R12导航草稿必须按实际auth user/workspace及project/branch/entity隔离，fresh只更新可见正文，不能前移旧附件CAS基线；面板卸载后需独立全局beforeunload监听，明确放弃/回保存baseline都清旧cache。RAM不当持久恢复；结构审校不当情绪/观众效果。
+- [2026-10-21] R12导入provenance内部标记与R14已识别脚本执行标记净化/已知图位置重映可并存；需要在最终集成源上真实PG/HTTP交叉复验，不能整文件替换archive或Workbench。

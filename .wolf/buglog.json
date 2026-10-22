@@ -8807,6 +8807,36 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-21T23:12:13.491926+00:00"
+    },
+    {
+      "id": "emotion-navigation-draft-loss-20261021",
+      "timestamp": "2026-10-22T00:55:27.596417+00:00",
+      "error_message": "hash后退/切工程会卸载组件并丢未存填写。",
+      "file": "web/components/canvas/emotion-workspace.tsx",
+      "root_cause": "表单draft只在组件state，导航绕过内部关闭确认。",
+      "fix": "实际身份及工程/分支/实体RAM暂留，fresh鉴权和原CAS基线，四条真实Edge及24专项/集中2236回归。",
+      "tags": [
+        "R-1021-12",
+        "draft",
+        "navigation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T00:55:27.596417+00:00"
+    },
+    {
+      "id": "emotion-unmounted-beforeunload-callback-20261021",
+      "timestamp": "2026-10-22T00:55:27.596417+00:00",
+      "error_message": "组件卸载后全页离开保护可能被连带移除，回保存基线可能复活旧draft。",
+      "file": "web/lib/orafo/emotion-draft-cache.ts",
+      "root_cause": "组件和全局监听使用同callback；回baseline未清旧cache。",
+      "fix": "独立全局callback，discard清cache及editing ref，回baseline forget；导航/刷新取消及回baseline反例通过。",
+      "tags": [
+        "R-1021-12",
+        "draft",
+        "navigation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T00:55:27.596417+00:00"
     }
   ]
 }

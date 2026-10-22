@@ -180,8 +180,8 @@
  .script-editor-name { min-width: 0; max-width: none; margin: 0; font-size: 13px; }
  .script-editor-name input { min-width: 0; }
  .script-editor-tools { grid-column: 2; gap: 0; margin: 0; }
- .script-editor-toolbar-end { grid-column: 1 / -1; justify-content: flex-end; gap: 2px; width: 100%; margin: 0; }
- .script-editor-toolbar-end button { gap: 5px; padding: 5px 8px; font-size: 13px; }
+ .script-editor-toolbar-end { grid-column: 1 / -1; justify-content: flex-start; gap: 2px; width: 100%; min-width: 0; margin: 0; overflow-x: auto; scrollbar-width: thin; }
+ .script-editor-toolbar-end button { flex: none; gap: 5px; padding: 5px 8px; font-size: 13px; }
  .script-editor-workspace { display: flex; flex-direction: column; gap: 10px; padding: 0 12px; overflow: hidden; }
  .script-editor-toc { flex: 0 0 auto; width: 100%; margin-top: 8px; padding: 4px 0; border-radius: 0; overflow-x: auto; }
  .script-toc-group { flex: 0 0 auto; }
