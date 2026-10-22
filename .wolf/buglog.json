@@ -8589,6 +8589,38 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-21T22:55:33.914188+00:00"
+    },
+    {
+      "id": "r06-archive-buildinfo-cwd-fallback-20261021",
+      "error_message": "f979归档程序未注入项目buildinfo，运行时从shared cwd回退误报308dirty。",
+      "file": "backend/internal/buildinfo; .local/product-team-release/f979a2e2-stamped/release.json",
+      "root_cause": "-buildvcs=false只禁Go自动VCS标记，不设置项目自有buildinfo.Commit/Dirty；运行fallback仍会读取cwd的Git。",
+      "fix": "同一f979源以官方ldflags显式Commit=f979全SHA/Dirty=false/Tagged=false重新构建独立stamped程序，exit0 chunk20aa66并记录双SHA；旧程序未上线，后续仍须实际部署后回读。",
+      "tags": [
+        "council",
+        "buildinfo",
+        "preflight",
+        "deployment"
+      ],
+      "timestamp": "2026-10-22T00:53:31.202Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-22T00:53:31.202Z"
+    },
+    {
+      "id": "r06-migration-directory-drift-preflight-20261021",
+      "error_message": "默认cwd迁移路径会混入shared未部署095/096；runtime tracked检出CRLF预演与数据库原LF摘要不匹配被严格拒绝。",
+      "file": "backend/cmd/api/main.go; backend/cmd/worker/main.go; runtime operator environment",
+      "root_cause": "冻结程序不等于冻结迁移；相对路径会受共享cwd影响，Git检出换行转换又会改变数据库既有SQL摘要。",
+      "fix": "正式绝对目录为C:/Users/qianye/.codex/worktrees/product-team-execution/orafo/.local/f979-migrations；89个f979 Git blob原LF已落盘，无CR，manifestSHA256 bd7210262f079fbb8b4c61d950d13d4c506bdfb03efbaa167f86dd59eb3a20b0。operator从here解析../f979-migrations，candidate/rollback同用；根回报DB89checksum相符、dryrun11c258 exit0仅缺sourcecommit。不降低校验、不改DB摘要，仍未部署。",
+      "tags": [
+        "council",
+        "migrations",
+        "preflight",
+        "deployment"
+      ],
+      "timestamp": "2026-10-22T00:53:31.202Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-22T00:53:31.202Z"
     }
   ]
 }

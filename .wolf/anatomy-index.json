@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-10-21T22:22:37.085Z",
-    "fileCount": 795,
+    "lastScanned": "2026-10-22T00:59:29.571Z",
+    "fileCount": 797,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "a155588afcdd7ef8687070e71e42eb9d662407d05dd97bdc0b87658ec3e6900f",
-    "storeUpdatedAt": "2026-10-21T22:22:37.097Z",
-    "rootHash": "1438211a9d051e80"
+    "renderedHash": "8b5f2f3a3b7d7373f64bdf8aec7603fd9bad756465660d7cdd18f6e1a426d2f4",
+    "storeUpdatedAt": "2026-10-22T00:59:29.588Z",
+    "rootHash": "f4943f81c639caaa"
   },
   "files": {
     ".gitignore": {
@@ -30748,11 +30748,11 @@
     },
     "AGENTS.md": {
       "description": "OpenWolf",
-      "tokens": 4889,
-      "hash": "812f1bccdee6aa09",
-      "size": 43104,
-      "mtimeMs": 1792616763157.4377,
-      "updatedAt": "2026-10-21T21:40:11.129Z",
+      "tokens": 5170,
+      "hash": "6bb5daaa52706dc2",
+      "size": 45548,
+      "mtimeMs": 1792630723568.9768,
+      "updatedAt": "2026-10-22T00:59:29.527Z",
       "source": "manual-no-hooks"
     },
     "CHANGELOG.md": {
@@ -30777,11 +30777,11 @@
     },
     "CLAUDE.md": {
       "description": "OpenWolf",
-      "tokens": 4937,
-      "hash": "8d864113d4f7ee94",
-      "size": 43310,
-      "mtimeMs": 1792616763158.4417,
-      "updatedAt": "2026-10-21T21:40:11.130Z",
+      "tokens": 5218,
+      "hash": "8547409d69accd22",
+      "size": 45754,
+      "mtimeMs": 1792630723569.694,
+      "updatedAt": "2026-10-22T00:59:29.529Z",
       "source": "manual-no-hooks"
     },
     "ORAFO-完全重构开发命令.md": {
@@ -30806,11 +30806,11 @@
     },
     "README.md": {
       "description": "Project documentation",
-      "tokens": 4852,
-      "hash": "4787b0ff5ad6a651",
-      "size": 40074,
-      "mtimeMs": 1792616763152.9229,
-      "updatedAt": "2026-10-21T21:40:11.131Z",
+      "tokens": 5118,
+      "hash": "01f2cc171e1f3f33",
+      "size": 42470,
+      "mtimeMs": 1792630723568.4658,
+      "updatedAt": "2026-10-22T00:59:29.529Z",
       "source": "manual-no-hooks"
     },
     "skills-lock.json": {
@@ -32342,20 +32342,20 @@
     },
     "docs/design/2026-10-19-features-and-progress.md": {
       "description": "ORAFO 功能与进度",
-      "tokens": 9197,
-      "hash": "b6a53ee662e5b6ce",
-      "size": 81858,
-      "mtimeMs": 1792616763156.9275,
-      "updatedAt": "2026-10-21T21:40:11.185Z",
+      "tokens": 9548,
+      "hash": "5fb04f851f16a8eb",
+      "size": 84987,
+      "mtimeMs": 1792630723571.7878,
+      "updatedAt": "2026-10-22T00:59:29.531Z",
       "source": "manual-no-hooks"
     },
     "docs/design/2026-10-20-module-progress.md": {
       "description": "各模块进度",
-      "tokens": 3879,
-      "hash": "70db70849973475e",
-      "size": 34310,
-      "mtimeMs": 1792616763154.9226,
-      "updatedAt": "2026-10-21T21:40:11.185Z",
+      "tokens": 4026,
+      "hash": "ef9215ba5d4e4fac",
+      "size": 35683,
+      "mtimeMs": 1792630723570.7354,
+      "updatedAt": "2026-10-22T00:59:29.531Z",
       "source": "manual-no-hooks"
     },
     "docs/design/2026-10-21-产品团队.md": {
@@ -32369,56 +32369,56 @@
     },
     "docs/design/2026-10-需求台账.md": {
       "description": "2026-10 需求台账",
-      "tokens": 9956,
-      "hash": "21738c6fee755943",
-      "size": 90302,
-      "mtimeMs": 1792616763161.443,
-      "updatedAt": "2026-10-21T21:40:11.186Z",
+      "tokens": 10504,
+      "hash": "f1224a69afd4fb59",
+      "size": 95286,
+      "mtimeMs": 1792630723570.215,
+      "updatedAt": "2026-10-22T00:59:29.533Z",
       "source": "manual-no-hooks"
     },
     "docs/design/feature-details-foundation.json": {
       "description": "",
-      "tokens": 51160,
-      "hash": "8331bf1f8089f78e",
-      "size": 290785,
-      "mtimeMs": 1792619164316.3164,
-      "updatedAt": "2026-10-21T21:55:15.255Z",
+      "tokens": 54415,
+      "hash": "52051fe213d9e503",
+      "size": 309298,
+      "mtimeMs": 1792630723579.161,
+      "updatedAt": "2026-10-22T00:59:29.536Z",
       "source": "manual-no-hooks"
     },
     "docs/design/feature-progress/index.html": {
       "description": "功能与进度 · ORAFO",
-      "tokens": 226288,
-      "hash": "fcf8447a75b3a2a2",
-      "size": 1327538,
-      "mtimeMs": 1792619164689.7598,
-      "updatedAt": "2026-10-21T21:55:15.261Z",
+      "tokens": 231158,
+      "hash": "cd570554a708283b",
+      "size": 1358495,
+      "mtimeMs": 1792630723735.384,
+      "updatedAt": "2026-10-22T00:59:29.547Z",
       "source": "manual-no-hooks"
     },
     "docs/design/feature-progress/snapshot.json": {
       "description": "",
-      "tokens": 272103,
-      "hash": "93548cb549d8e720",
-      "size": 1482714,
-      "mtimeMs": 1792619164686.7598,
-      "updatedAt": "2026-10-21T21:55:15.268Z",
+      "tokens": 278492,
+      "hash": "7d755e858f11c966",
+      "size": 1518984,
+      "mtimeMs": 1792630723732.6843,
+      "updatedAt": "2026-10-22T00:59:29.560Z",
       "source": "manual-no-hooks"
     },
     "docs/design/feature-progress/功能细项.md": {
       "description": "ORAFO 功能操作细项",
-      "tokens": 82414,
-      "hash": "8c96e30cc748bc34",
-      "size": 673010,
-      "mtimeMs": 1792619164692.2534,
-      "updatedAt": "2026-10-21T21:55:15.272Z",
+      "tokens": 84253,
+      "hash": "b1b48efa8b9bb2c5",
+      "size": 688153,
+      "mtimeMs": 1792630723737.6787,
+      "updatedAt": "2026-10-22T00:59:29.566Z",
       "source": "manual-no-hooks"
     },
     "docs/design/feature-progress/工程脑图.md": {
       "description": "ORAFO 工程脑图",
-      "tokens": 14659,
-      "hash": "a0f0e04d3e5b8807",
-      "size": 96308,
-      "mtimeMs": 1792619164690.7595,
-      "updatedAt": "2026-10-21T21:55:15.272Z",
+      "tokens": 14897,
+      "hash": "eedad39340b6ad41",
+      "size": 97816,
+      "mtimeMs": 1792630723736.3882,
+      "updatedAt": "2026-10-22T00:59:29.567Z",
       "source": "manual-no-hooks"
     },
     "web/components/council-observation.tsx": {
@@ -32476,116 +32476,116 @@
     },
     "web/components/council.tsx": {
       "description": "panes",
-      "tokens": 13754,
-      "hash": "be02e07daa22cfca",
-      "size": 55971,
-      "mtimeMs": 1792618177928.3037,
-      "updatedAt": "2026-10-21T21:40:11.207Z",
+      "tokens": 14014,
+      "hash": "db942435b2df36f4",
+      "size": 56810,
+      "mtimeMs": 1792630405702.4768,
+      "updatedAt": "2026-10-22T00:59:29.570Z",
       "source": "manual-no-hooks",
       "symbols": [
         {
           "name": "ProductTeamMembers",
           "kind": "fn",
-          "startLine": 16,
-          "endLine": 20,
+          "startLine": 17,
+          "endLine": 21,
           "tokens": 419
         },
         {
           "name": "ProductTeamSettings",
           "kind": "fn",
-          "startLine": 21,
-          "endLine": 25,
+          "startLine": 22,
+          "endLine": 26,
           "tokens": 354
         },
         {
           "name": "CouncilExecutionSetting",
           "kind": "fn",
-          "startLine": 26,
-          "endLine": 30,
+          "startLine": 27,
+          "endLine": 31,
           "tokens": 209
         },
         {
           "name": "CouncilBudgetFields",
           "kind": "fn",
-          "startLine": 31,
-          "endLine": 35,
+          "startLine": 32,
+          "endLine": 36,
           "tokens": 308
+        },
+        {
+          "name": "ExecutionReceipt",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 40,
+          "tokens": 418
         },
         {
           "name": "HealthStrip",
           "kind": "fn",
-          "startLine": 36,
-          "endLine": 39,
+          "startLine": 41,
+          "endLine": 44,
           "tokens": 143
         },
         {
           "name": "EvidenceRail",
           "kind": "fn",
-          "startLine": 40,
-          "endLine": 45,
+          "startLine": 45,
+          "endLine": 50,
           "tokens": 468
-        },
-        {
-          "name": "ExecutionReceipt",
-          "kind": "fn",
-          "startLine": 46,
-          "endLine": 49,
-          "tokens": 418
         },
         {
           "name": "ActionItem",
           "kind": "fn",
-          "startLine": 50,
-          "endLine": 53,
-          "tokens": 396
+          "startLine": 51,
+          "endLine": 54,
+          "tokens": 419
         },
         {
           "name": "DiscussionProgress",
           "kind": "fn",
-          "startLine": 54,
-          "endLine": 60,
+          "startLine": 55,
+          "endLine": 61,
           "tokens": 265
         },
         {
           "name": "SynthesisRepairs",
           "kind": "fn",
-          "startLine": 61,
-          "endLine": 80,
-          "tokens": 1250
+          "startLine": 62,
+          "endLine": 81,
+          "tokens": 1273
         },
         {
           "name": "ReportReading",
           "kind": "fn",
-          "startLine": 81,
-          "endLine": 86,
-          "tokens": 1312
+          "startLine": 82,
+          "endLine": 132,
+          "tokens": 1537
         },
         {
           "name": "Council",
           "kind": "fn",
-          "startLine": 87,
-          "endLine": 275,
-          "tokens": 5926
+          "startLine": 133,
+          "endLine": 323,
+          "tokens": 5973
         },
         {
           "name": "SignalDialog",
           "kind": "fn",
-          "startLine": 276,
-          "endLine": 291,
+          "startLine": 324,
+          "endLine": 339,
           "tokens": 953
         },
         {
           "name": "ActionStatusSelect",
           "kind": "fn",
-          "startLine": 292,
-          "endLine": 295,
+          "startLine": 340,
+          "endLine": 343,
           "tokens": 134
         },
         {
           "name": "ActionDialog",
           "kind": "fn",
-          "startLine": 296,
-          "endLine": 300,
+          "startLine": 344,
+          "endLine": 348,
           "tokens": 557
         }
       ]
@@ -32666,19 +32666,19 @@
     },
     "web/lib/orafo/council-render.test.ts": {
       "description": "Declares CouncilConfig",
-      "tokens": 2820,
-      "hash": "090bc0547a4ea869",
-      "size": 10856,
-      "mtimeMs": 1792618212786.4636,
-      "updatedAt": "2026-10-21T21:40:11.207Z",
+      "tokens": 3180,
+      "hash": "0e9733936c9160f2",
+      "size": 12238,
+      "mtimeMs": 1792630271050.91,
+      "updatedAt": "2026-10-22T00:59:29.570Z",
       "source": "manual-no-hooks",
       "symbols": [
         {
           "name": "render",
           "kind": "fn",
           "startLine": 13,
-          "endLine": 117,
-          "tokens": 2516
+          "endLine": 136,
+          "tokens": 2885
         }
       ]
     },
@@ -33709,20 +33709,20 @@
     },
     "docs/design/2026-10-21-product-team-execution.md": {
       "description": "产品团队真实开发执行",
-      "tokens": 666,
-      "hash": "6602690ab913c0ae",
-      "size": 6414,
-      "mtimeMs": 1792619164313.1335,
-      "updatedAt": "2026-10-21T21:55:15.254Z",
+      "tokens": 886,
+      "hash": "fcef957d2d2fee86",
+      "size": 8329,
+      "mtimeMs": 1792630723572.3074,
+      "updatedAt": "2026-10-22T00:59:29.532Z",
       "source": "manual-no-hooks"
     },
     "docs/handoffs/R-1021-06-product-team-execution.md": {
       "description": "R-1021-06 产品团队开发执行交接",
-      "tokens": 1092,
-      "hash": "2debf7904a9cc06b",
-      "size": 8694,
-      "mtimeMs": 1792621356563.6943,
-      "updatedAt": "2026-10-21T22:22:37.084Z",
+      "tokens": 1327,
+      "hash": "bd232d184ff596e3",
+      "size": 10766,
+      "mtimeMs": 1792630723572.8274,
+      "updatedAt": "2026-10-22T00:59:29.568Z",
       "source": "manual-no-hooks"
     },
     "scripts/check-product-sources.mjs": {
@@ -33760,6 +33760,24 @@
           "tokens": 668
         }
       ]
+    },
+    "web/components/council.css": {
+      "description": "Styles: 122 rules",
+      "tokens": 6085,
+      "hash": "8ff23e7e88fd3176",
+      "size": 21296,
+      "mtimeMs": 1792629596425.5862,
+      "updatedAt": "2026-10-22T00:59:29.568Z",
+      "source": "manual-no-hooks"
+    },
+    "docs/handoffs/R-1021-06-main-activation.md": {
+      "description": "R-1021-06 当前新库主台启用交接",
+      "tokens": 1352,
+      "hash": "9a8061fe55b915a4",
+      "size": 10412,
+      "mtimeMs": 1792630723575.984,
+      "updatedAt": "2026-10-22T00:59:29.571Z",
+      "source": "manual-no-hooks"
     }
   },
   "preamble": [

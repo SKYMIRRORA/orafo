@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-10-21T22:22:37.085Z
-> Files: 795 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-10-22T00:59:29.571Z
+> Files: 797 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -10,13 +10,13 @@
 ## ./
 
 - `.gitignore` — Git ignore rules (~289 tok)
-- `AGENTS.md` — OpenWolf (~4889 tok)
+- `AGENTS.md` — OpenWolf (~5170 tok)
 - `CHANGELOG.md` — Change log (~108 tok)
 - `Claude-Fable-5.1.md` — Declares model (~68652 tok)
-- `CLAUDE.md` — OpenWolf (~4937 tok)
+- `CLAUDE.md` — OpenWolf (~5218 tok)
 - `ORAFO-完全重构开发命令.md` — ORAFO 完全重构开发命令 (~35866 tok)
 - `package.json` — Node.js package manifest (~504 tok)
-- `README.md` — Project documentation (~4852 tok)
+- `README.md` — Project documentation (~5118 tok)
 - `skills-lock.json` (~80 tok)
 - `VERSION` (~2 tok)
 
@@ -944,23 +944,24 @@
 
 ## docs/design/
 
-- `2026-10-19-features-and-progress.md` — ORAFO 功能与进度 (~9197 tok)
-- `2026-10-20-module-progress.md` — 各模块进度 (~3879 tok)
-- `2026-10-21-product-team-execution.md` — 产品团队真实开发执行 (~666 tok)
+- `2026-10-19-features-and-progress.md` — ORAFO 功能与进度 (~9548 tok)
+- `2026-10-20-module-progress.md` — 各模块进度 (~4026 tok)
+- `2026-10-21-product-team-execution.md` — 产品团队真实开发执行 (~886 tok)
 - `2026-10-21-产品团队.md` — 产品团队 (~1658 tok)
-- `2026-10-需求台账.md` — 2026-10 需求台账 (~9956 tok)
-- `feature-details-foundation.json` (~51160 tok)
+- `2026-10-需求台账.md` — 2026-10 需求台账 (~10504 tok)
+- `feature-details-foundation.json` (~54415 tok)
 
 ## docs/design/feature-progress/
 
-- `index.html` — 功能与进度 · ORAFO (~226288 tok)
-- `snapshot.json` (~272103 tok)
-- `功能细项.md` — ORAFO 功能操作细项 (~82414 tok)
-- `工程脑图.md` — ORAFO 工程脑图 (~14659 tok)
+- `index.html` — 功能与进度 · ORAFO (~231158 tok)
+- `snapshot.json` (~278492 tok)
+- `功能细项.md` — ORAFO 功能操作细项 (~84253 tok)
+- `工程脑图.md` — ORAFO 工程脑图 (~14897 tok)
 
 ## docs/handoffs/
 
-- `R-1021-06-product-team-execution.md` — R-1021-06 产品团队开发执行交接 (~1092 tok)
+- `R-1021-06-main-activation.md` — R-1021-06 当前新库主台启用交接 (~1352 tok)
+- `R-1021-06-product-team-execution.md` — R-1021-06 产品团队开发执行交接 (~1327 tok)
 
 ## scripts/
 
@@ -969,13 +970,14 @@
 ## web/components/
 
 - `council-observation.tsx` — SourceLink (~2422 tok)
-- `council.tsx` — panes (~13754 tok)
+- `council.css` — Styles: 122 rules (~6085 tok)
+- `council.tsx` — panes (~14014 tok)
 
 ## web/lib/orafo/
 
 - `council-generated.test.ts` — The pre-existing generated file trails other API modules. Verify the exact (~918 tok)
 - `council-observation.ts` — Exports councilObservationWhen, councilExternalFailureLabel, councilReceiptRecorded, councilExternal (~1531 tok)
-- `council-render.test.ts` — Declares CouncilConfig (~2820 tok)
+- `council-render.test.ts` — Declares CouncilConfig (~3180 tok)
 - `council.test.ts` — Declares CouncilAction (~7271 tok)
 - `council.ts` — Exports SIGNAL_KINDS, SignalKind, signalLabels, evidenceLabels + 32 more (~6024 tok)
 
