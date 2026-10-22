@@ -894,3 +894,24 @@
 
 - `docs/design/feature-progress/index.html` — 文档生成的本机可交互总览，不手改
 - `docs/design/feature-progress/snapshot.json` — 模块/需求/变更及来源摘要的生成快照，不手改
+
+## R16节点完整存档（2026-10-21，无OpenWolf CLI/hooks时手动补索引）
+
+- `backend/internal/harness/node_conversation_types.go` — 私有节点线程/turn/选择与绑定DTO
+- `backend/internal/harness/node_conversation_repository.go` — 原子受理、权限、线程busy和精确原Run归集
+- `backend/internal/harness/node_conversation_http.go` — 节点历史私有HTTP入口与严格校验
+- `backend/internal/harness/node_conversation_history.go` — 固定快照、索引分页与原turn回读
+- `backend/internal/harness/node_conversation_legacy.go` — 真实服务端旧来源导入及客户端提示存档
+- `backend/internal/harness/node_conversation_test.go` — 节点日志PG与HTTP专项
+- `backend/internal/harness/node_conversation_adversarial_test.go` — 中断恢复与不可变输入独立反例
+- `backend/migrations/096_node_conversations.sql` — 私有线程/turn/顺序/游标/来源映射与保护
+- `backend/internal/httpapi/runtime_node_conversation_openapi.go` — 节点历史6路径7操作合同
+- `backend/internal/httpapi/runtime_node_conversation_openapi_test.go` — 节点真实DTO与分页合同专项
+- `web/lib/orafo/node-conversation-history.ts` — 服务端历史controller/分页/权限代次/原ID恢复
+- `web/lib/orafo/node-conversation-history.test.ts` — controller撤权/分页/notice/恢复回归
+- `web/lib/orafo/node-conversation-context.ts` — 原Run冻结prefix及原轮proposal上下文
+- `web/lib/orafo/node-conversation-context.test.ts` — 失响应原Run恢复/原始空白指纹反例
+- `web/lib/orafo/use-node-conversation-history.ts` — 按账号/工程/方案隔离React历史Hook
+- `web/lib/orafo/node-conversation-ui.test.ts` — 真实历史与助手组件SSR专项
+- `docs/design/2026-10-21-conversation-cache/implementation-node-history.md` — R16节点批实施与五项用户操作
+- `docs/handoffs/R-1021-16-node-history.md` — 节点批范围/验证/边界/交付回执

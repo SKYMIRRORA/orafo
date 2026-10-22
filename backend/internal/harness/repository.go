@@ -112,7 +112,14 @@ func (r *Repository) createRunTx(ctx context.Context, tx pgx.Tx, run Run) error 
 	if e = r.lockPersonalImageChild(ctx, tx, run); e != nil {
 		return e
 	}
+	run, e = admitNodeConversationTx(ctx, tx, run)
+	if e != nil {
+		return e
+	}
 	if e = r.insertRun(ctx, tx, run); e != nil {
+		return e
+	}
+	if e = persistNodeConversationTurnTx(ctx, tx, run); e != nil {
 		return e
 	}
 	return nil
@@ -163,6 +170,7 @@ func scanRun(row rowScanner) (Run, error) {
 	r.CouncilTools = saved.CouncilTools
 	r.CanvasAgent = saved.CanvasAgent
 	r.CanvasConversation = saved.CanvasConversation
+	r.NodeConversation = saved.NodeConversation
 	r.CanvasGeneration = saved.CanvasGeneration
 	r.SandboxInspection = saved.SandboxInspection
 	r.PersonalAgent = saved.PersonalAgent
@@ -349,6 +357,9 @@ func (r *Repository) AcceptInput(ctx context.Context, in Input) (Input, error) {
 	if (run.CanvasAgent != nil || run.CanvasGeneration != nil) && (in.Kind == "steer" || in.Kind == "material") {
 		return in, &RuntimeError{"CANVAS_AGENT_INPUT_IMMUTABLE", "请在画布对话中发送新要求，原任务只核对、暂停、继续或取消"}
 	}
+	if run.NodeConversation != nil && (in.Kind == "steer" || in.Kind == "material") {
+		return in, nodeError("NODE_CONVERSATION_INPUT_IMMUTABLE", "请在原对话显式发送新一轮，已受理的要求与任务输入保持不变")
+	}
 	if run.SandboxInspection != nil && (in.Kind == "steer" || in.Kind == "material") {
 		return in, sandboxError("SANDBOX_INPUT_IMMUTABLE", "检查来源已经固定；新的材料请明确新建检查")
 	}
@@ -469,6 +480,10 @@ func applyRuntimeInputsTx(ctx context.Context, tx pgx.Tx, id string) (Run, error
 		} else if in.ExpectedPlanRevision != run.PlanRevision {
 			receipt = "superseded"
 			reason = "The input targets an older plan revision"
+		} else if run.NodeConversation != nil && (in.Kind == "steer" || in.Kind == "material") {
+			receipt, reason = "rejected", "NODE_CONVERSATION_INPUT_IMMUTABLE: 已受理的对话原文和任务输入不能由排队输入改写"
+		} else if (run.CanvasAgent != nil || run.CanvasGeneration != nil) && (in.Kind == "steer" || in.Kind == "material") {
+			receipt, reason = "rejected", "CANVAS_AGENT_INPUT_IMMUTABLE: 原画布任务输入已经固定"
 		} else if run.SandboxInspection != nil && (in.Kind == "steer" || in.Kind == "material") {
 			receipt, reason = "rejected", "SANDBOX_INPUT_IMMUTABLE: 检查来源已固定，请明确新建检查"
 		} else if run.ProtectedImageAdmissionVersion != 0 && (in.Kind == "steer" || in.Kind == "material") {

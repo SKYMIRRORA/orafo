@@ -101,6 +101,7 @@ func (r *Repository) CanvasAgentProgress(ctx context.Context, run Run) (*CanvasA
 	if e = rows.Err(); e != nil {
 		return nil, e
 	}
+	rows.Close()
 	if e = productionAuthority(ctx, r.Pool, scope, run.Scope.ActorID, false); e != nil {
 		return nil, e
 	}

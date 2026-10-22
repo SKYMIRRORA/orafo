@@ -1157,3 +1157,5 @@ description: chronological action log per session, consolidated weekly
 | 21:08 UTC | R17恢复三源hash绑定后独立类型/构建/2单测/1页面25秒及目视通过，套餐账/改口/继承权限并齐 | billing-center/e2e/六账/交接 | 有边界、待评阅；全web原council类型错保留，无真实支付/模型/部署 | ~integration |
 
 | 22:14 UTC | R16第一批个人完整历史分页/原请求GET恢复；十万旧轮真实升级与16组后端、OpenAPI2项、前端118项/专项类型/构建通过 | personal_history/095/个人工作区/R16交接 | 库里有；共享部署/实页与节点日志未做，原费用/采用/unknown保持 | ~history |
+
+| 03:28 UTC | R16节点独立完整日志/原话题续聊与旧来源显式导入；受理原子存档/失败恢复/私有边界及终审修复 | node_conversation/096/Workbench/两助手/OpenAPI/节点交接 | 库里有；Node8组/宽回归119s/OpenAPI9组/前端289项/专项类型/Vite2484通过，主台HTTP/手机/真实模型/共享部署未验 | ~node-history |

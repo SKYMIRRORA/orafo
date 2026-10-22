@@ -145,7 +145,7 @@ func (s *Service) accessibleRun(r *http.Request) (Run, error) {
 	if workspace != run.Scope.WorkspaceID {
 		return Run{}, pgx.ErrNoRows
 	}
-	if run.CanvasAgent != nil || run.CanvasGeneration != nil {
+	if run.CanvasAgent != nil || run.CanvasGeneration != nil || run.NodeConversation != nil {
 		_, actor, err := s.identity(r)
 		if err != nil {
 			return Run{}, err
@@ -176,9 +176,18 @@ func (s *Service) accessibleRun(r *http.Request) (Run, error) {
 }
 func (s *Service) Handler() http.Handler {
 	router := chi.NewRouter()
+	// Runtime responses contain private instructions, decisions and live state,
+	// including generic script Runs and their event/input subroutes.
+	router.Use(func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Cache-Control", "private, no-store")
+			next.ServeHTTP(w, r)
+		})
+	})
 	s.textRevisionRoutes(router)
 	s.personalRoutes(router)
 	s.canvasAgentRoutes(router)
+	s.nodeConversationRoutes(router)
 	s.sandboxRoutes(router)
 	s.storyOutlineRoutes(router)
 	s.filmRoutes(router)
@@ -265,7 +274,7 @@ func (s *Service) Handler() http.Handler {
 			if run.CouncilReportID != "" {
 				return false
 			}
-			if run.CanvasAgent != nil || run.CanvasGeneration != nil {
+			if run.CanvasAgent != nil || run.CanvasGeneration != nil || run.NodeConversation != nil {
 				_, actor, err := s.identity(r)
 				if err != nil || run.Scope.ActorID != actor {
 					return false
@@ -521,6 +530,7 @@ func (s *Service) Handler() http.Handler {
 }
 
 type CreateRunRequest struct {
+	NodeConversation       *NodeConversationSelection `json:"nodeConversation,omitempty"`
 	CanvasAgent            *CanvasAgentBindingV1      `json:"-"`
 	CanvasGeneration       *CanvasGenerationBindingV1 `json:"-"`
 	ContextPolicy          *ContextPolicyV1           `json:"contextPolicy,omitempty"`
@@ -773,7 +783,15 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 			return
 		}
 	}
+	if e = prepareNodeConversation(&run, in.NodeConversation); e != nil {
+		writeError(w, e)
+		return
+	}
 	if old, e := s.Repo.Get(r.Context(), run.ID); e == nil {
+		if !sameNodeConversationRequest(old, run) {
+			writeError(w, nodeError("IDEMPOTENCY_CONFLICT", "原请求已属于不同对话或原文"))
+			return
+		}
 		if old.CouncilReportID != "" {
 			writeError(w, &RuntimeError{"IDEMPOTENCY_CONFLICT", "原运行属于智囊团专用入口"})
 			return
@@ -823,7 +841,7 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 		writeError(w, e)
 		return
 	}
-	if run.CanvasAgent != nil {
+	if run.CanvasAgent != nil && run.NodeConversation == nil {
 		run.CanvasConversation, e = s.Repo.freezeCanvasConversation(r.Context(), run)
 		if e != nil {
 			writeError(w, e)
@@ -846,6 +864,19 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 		return
 	}
 	if e = s.Repo.Create(r.Context(), run); e != nil {
+		// A concurrent identical request can commit while this admission waits
+		// on its thread. Recover that exact original receipt without retrying or
+		// accepting another Run. The stored private scope/digest must still match.
+		if run.NodeConversation != nil {
+			if original, lookupErr := s.Repo.Get(r.Context(), run.ID); lookupErr == nil && original.NodeConversation != nil && sameNodeConversationRequest(original, run) {
+				if authErr := nodeReadAuthority(r.Context(), s.Repo.Pool, original.Scope); authErr != nil {
+					writeError(w, authErr)
+					return
+				}
+				writeJSON(w, 202, original)
+				return
+			}
+		}
 		if run.CanvasGeneration != nil {
 			s.canvasGenerationCreateError(w, r, run, e)
 			return

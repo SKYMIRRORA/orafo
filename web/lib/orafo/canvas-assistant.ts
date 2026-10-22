@@ -5,10 +5,11 @@ import { getCapabilities, getRun, TERMINAL_STATES, type RunRow } from "./runtime
 import { noteHook } from "./agent-hooks";
 import type { CreativeMode, ScriptTask } from "./script-assistant";
 import { canvasAgentActionsFromRun, canvasMediaObservationsFromRun, type CanvasAgentAction, type CanvasMediaObservation } from "./canvas-agent-actions";
+import type { NodeConversationBinding } from './node-conversation-history';
 
 export type CanvasAssistantReply = { reply: string; proposal: { title: string; prompt: string } | null; issues: string[] };
 export type CanvasToolProgress = z.infer<typeof canvasToolProgressSchema>;
-export type CanvasAssistantInput = { project: Project; branchId?: string; cardId: string; instruction: string; mode: CreativeMode; task?: ScriptTask; signal: AbortSignal; resumeId?: string; onRunPrepared?: (runId: string) => void; onRunStarted?: (runId: string) => void; onRunRejected?: (runId: string) => void; onToolProgress?: (progress: CanvasToolProgress) => void; onActionProposals?: (actions: CanvasAgentAction[]) => void; onMediaObservations?: (observations: CanvasMediaObservation[]) => void };
+export type CanvasAssistantInput = { project: Project; branchId?: string; nodeConversation?: NodeConversationBinding; stillCurrent?: () => boolean; cardId: string; instruction: string; mode: CreativeMode; task?: ScriptTask; signal: AbortSignal; resumeId?: string; onRunPrepared?: (runId: string) => void; onRunStarted?: (runId: string) => void; onRunRejected?: (runId: string) => void; onToolProgress?: (progress: CanvasToolProgress) => void; onActionProposals?: (actions: CanvasAgentAction[]) => void; onMediaObservations?: (observations: CanvasMediaObservation[]) => void };
 
 const INVALID_REPLY = "助手返回的内容无法核对，节点没有改动，可以重试。";
 const TEXT_UNAVAILABLE = "文字模型还没有配置，在 backend/.env.local 填好 ORAFO_TEXT_* 后重新运行 npm run dev。";
@@ -144,6 +145,7 @@ function failure(error: unknown): CanvasAssistantError {
   if (error instanceof CanvasAssistantError) return error;
   const code = error instanceof OrafoApiError ? error.code : "";
   if (code === "UNAUTHORIZED" || error instanceof OrafoApiError && error.status === 401) return new CanvasAssistantError("登录已过期，请重新登录后继续创作。");
+  if (code === 'NODE_CONVERSATION_HEAD_CONFLICT') return new CanvasAssistantError('这个对话已在别处更新，请重新读取后核对原输入，再明确发送。');
   if (code === "PROVIDER_NOT_CONFIGURED" || code === "CAPABILITY_UNAVAILABLE") return new CanvasAssistantError(TEXT_UNAVAILABLE);
   if (code === "PROVIDER_OUTCOME_UNKNOWN" || code === "PROVIDER_RECONCILE_REQUIRED") return new CanvasAssistantError(UNKNOWN_RESULT);
   if (code === "network") return new CanvasAssistantError("暂时连不上本机服务，确认 npm run dev 在运行后重试。");
@@ -158,6 +160,8 @@ function notifyRun(callback: ((runId: string) => void) | undefined, runId: strin
 
 export async function requestCanvasReply(input: CanvasAssistantInput): Promise<CanvasAssistantReply> {
   const { project, cardId, instruction, signal } = input;
+  const checkCurrent = () => { if (input.stillCurrent && !input.stillCurrent()) throw abortError(); };
+  checkCurrent();
   if (signal.aborted) throw abortError();
   if (!input.resumeId) noteHook("UserPromptSubmit", instruction, "工作流");
   selectedCard(project, cardId);
@@ -175,6 +179,8 @@ export async function requestCanvasReply(input: CanvasAssistantInput): Promise<C
     // Historical ordinary text runs may not record a branch; a recorded branch
     // still must never be recovered through a different current branch.
     if (input.branchId !== undefined && run.scope.branchId !== undefined && run.scope.branchId !== input.branchId) throw new CanvasAssistantError(RESUME_MISMATCH);
+    const thread = (run as RunRow & { nodeConversation?: { threadId?: string; turnId?: string } }).nodeConversation;
+    if (input.nodeConversation && (thread?.threadId !== input.nodeConversation.threadId || thread.turnId !== id)) throw new CanvasAssistantError(RESUME_MISMATCH);
   };
   const notifyObserved = (run: RunRow) => {
     const progress = canvasToolProgressFromRun(run);
@@ -194,10 +200,12 @@ export async function requestCanvasReply(input: CanvasAssistantInput): Promise<C
   try {
     if (resuming) {
       current = await abortable(getRun(id), signal);
+      checkCurrent();
       validateScope(current);
       dispatched = true;
     } else {
       const capabilities = await abortable(getCapabilities(), signal);
+      checkCurrent();
       if (!capabilities.some((capability) => capability.id === "text.generate" && capability.available)) throw new CanvasAssistantError(TEXT_UNAVAILABLE);
       if (signal.aborted) throw abortError();
       dispatched = true;
@@ -207,6 +215,7 @@ export async function requestCanvasReply(input: CanvasAssistantInput): Promise<C
       try {
         current = await api.request<RunRow>("POST", "/runtime/canvas-agent/runs", {
           id, projectId: project.id, ...(input.branchId ? { branchId: input.branchId } : {}), targetObjectId: cardId,
+          ...(input.nodeConversation ?? {}),
           instruction: instruction.trim(), mode: input.mode,
           ...(input.mode === "screenwriter" && input.task ? { task: input.task } : {}),
         });
@@ -216,6 +225,7 @@ export async function requestCanvasReply(input: CanvasAssistantInput): Promise<C
         if (error instanceof OrafoApiError && [400, 401, 403, 404, 409, 422].includes(error.status)) notifyRun(input.onRunRejected, id);
         throw error;
       }
+      checkCurrent();
       validateScope(current);
       notifyRun(input.onRunStarted, current.id);
     }
@@ -228,6 +238,7 @@ export async function requestCanvasReply(input: CanvasAssistantInput): Promise<C
       if (Date.now() - started >= WAIT_MS) throw new CanvasAssistantError("这次创作等待较久，可以稍后在文字创作记录中查询原任务。");
       await sleep(signal);
       current = await abortable(getRun(id), signal);
+      checkCurrent();
       validateScope(current);
       notifyObserved(current);
     }
@@ -240,6 +251,7 @@ export async function requestCanvasReply(input: CanvasAssistantInput): Promise<C
     const reply = parseCanvasReply(current.result?.text ?? "");
     return requestsEdit(instruction) ? reply : { ...reply, proposal: null };
   } catch (error) {
+    if (input.stillCurrent && !input.stillCurrent()) throw abortError();
     if (signal.aborted) {
       if (dispatched && (!current || !TERMINAL_STATES.includes(current.state))) {
         try {

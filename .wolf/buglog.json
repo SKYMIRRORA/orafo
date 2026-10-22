@@ -2,6 +2,148 @@
   "version": 1,
   "bugs": [
     {
+      "id": "r16-node-git-identity-20261021",
+      "timestamp": "2026-10-22T03:30:00Z",
+      "error_message": "节点批收口git var GIT_AUTHOR_IDENT仍为Author identity unknown。",
+      "file": "Git author/committer environment for codex/conversation-history-wave1",
+      "root_cause": "无本机提交身份，上一笔个人批授权限一次提交。",
+      "fix": "56文件完成验证与暂存后询问，用户明确本批沿用skymirrora / hrqqianye@163.com；仅给本批提交进程环境传入，不改配置。",
+      "tags": ["git", "authorization"],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T03:30:00Z"
+    },
+    {
+      "id": "r16-node-projection-refresh-20261021",
+      "error_message": "最终features:check在台账尾行修正后提示功能预览已过期；cerebrum字符串插入未命中CRLF。",
+      "file": "docs/design/feature-progress; .wolf/cerebrum.md",
+      "root_cause": "生成投影引用最终台账，末尾变化也需重建；临时记录脚本仅匹配LF空行。",
+      "fix": "记录脚本兼容CRLF，最终文档收口后顺序features build/check并仅重暂存四个生成文件及修正文档，不改变业务验证结果。",
+      "tags": [
+        "docs",
+        "verification"
+      ],
+      "timestamp": "2026-10-22T03:32:05.786Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-22T03:32:05.786Z"
+    },
+    {
+      "id": "r16-node-prefix-notice-namespace-20261021",
+      "error_message": "原Run掉响应恢复把自身turn加入fingerprint而误报修改；notice确定4xx后未决锁不清；换账号迟到回调可回填；trim后的reply指纹与原文不一致。",
+      "file": "web/components/workbench.tsx; web/lib/orafo/node-conversation-history.ts; node-conversation-context.ts",
+      "root_cause": "刷新tail不能代替受理时prefix；未区分确定未受理与网络未知；refs只按cardId且await后缺scope/thread复核；展示解析trim不能作为日志权威。",
+      "fix": "从原Run不可变prefix恢复；notice400/401/403/404/409/422清pointer保输入，network/5xx保原ID并精确GET；身份/工程/方案变更清refs并每个await复核；从原succeeded turn原文按统一4000 Unicode标量算指纹。多次修改后10文件289项/专项tsc/Vite2484通过，独立终审无新增阻塞。",
+      "tags": [
+        "recovery",
+        "privacy",
+        "frontend",
+        "adversarial"
+      ],
+      "timestamp": "2026-10-22T03:28:48.733Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-22T03:28:48.733Z"
+    },
+    {
+      "id": "r16-node-closeout-whitespace-20261021",
+      "error_message": "git diff --check发现cerebrum和需求台账新增空白EOF。",
+      "file": ".wolf/cerebrum.md; docs/design/2026-10-需求台账.md",
+      "root_cause": "集中记录插入保留了额外尾部空行。",
+      "fix": "收口统一保留单个EOF换行，随后重跑暂存diff检查。",
+      "tags": [
+        "docs",
+        "verification"
+      ],
+      "timestamp": "2026-10-22T03:28:48.733Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-22T03:28:48.733Z"
+    },
+    {
+      "id": "r16-node-atomic-archive-20261021",
+      "timestamp": "2026-10-22T03:16:05.114Z",
+      "error_message": "节点聊天仅成功且指纹未变才回写作品，40消息/4000字与20话题投影会丢记录。",
+      "file": "backend/internal/harness/node_conversation*; web/components/workbench.tsx",
+      "root_cause": "长期聊天混用作品快照和受限UI投影，失败/关页/目标变化没有独立受理日志。",
+      "fix": "096私有线程与Run受理同事务；原文/原Run稳定身份，完整分页、明确旧来源导入；新聊天不写共享作品，打开只GET。旧已截断内容无法恢复。",
+      "tags": [
+        "node-history",
+        "persistence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T03:16:05.114Z"
+    },
+    {
+      "id": "r16-node-pg-compile-20261021",
+      "timestamp": "2026-10-22T03:16:05.114Z",
+      "error_message": "初次Go编译unused github.com/google/uuid；初次PG受理SQL42P08 could not determine data type of parameter $1。",
+      "file": "backend/internal/harness/node_conversation_repository.go",
+      "root_cause": "移除旧代码后遗留import；同一占位符同时作为UUID主键和text run_id被推断。",
+      "fix": "移除unused import，run_id独立$10参数；保留最初失败，最终Node8组20.981s零跳过通过。",
+      "tags": [
+        "go",
+        "postgres",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T03:16:05.114Z"
+    },
+    {
+      "id": "r16-node-interrupted-frozen-inputs-20261021",
+      "timestamp": "2026-10-22T03:16:05.114Z",
+      "error_message": "独立反例证实interrupted原Run恢复后可误接第二任务；Node Script steer/material可改Goal但日志原指令不变。",
+      "file": "backend/migrations/096_node_conversations.sql; backend/internal/harness/node_conversation_adversarial_test.go; http.go; repository.go",
+      "root_cause": "错误把interrupted视为不可逆终态；通用输入路径未尊重节点不可变绑定。",
+      "fix": "finished只succeeded/failed/cancelled且busy查实际Run；AcceptInput/ApplyInputs双重拒steer/material，含旧排队注入。反例先失败后通过，原Run恢复仍沿原ID。",
+      "tags": [
+        "runtime",
+        "concurrency",
+        "adversarial"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T03:16:05.114Z"
+    },
+    {
+      "id": "r16-node-private-run-single-connection-20261021",
+      "timestamp": "2026-10-22T03:16:05.114Z",
+      "error_message": "绑定Node Script可能经旧Run读取/工具列表/自动JSON候选暴露私有原文；进度查询单连接可能自锁。",
+      "file": "backend/internal/harness/canvas_agent_progress.go; canvas_agent_tools.go; personal_runtime.go; text_draft.go; http.go",
+      "root_cause": "新私有日志还依赖旧共享Run投影；rows延迟Close时又做最终权限读取。",
+      "fix": "Node owner门禁覆盖原Run入口与工具；Node Script不自动建共享JSON草稿，显式正文审阅采用照旧；进度rows先Close再最终鉴权。单连接专项和相关宽回归通过。",
+      "tags": [
+        "privacy",
+        "postgres"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T03:16:05.114Z"
+    },
+    {
+      "id": "r16-node-openapi-verifier-20261021",
+      "timestamp": "2026-10-22T03:16:05.114Z",
+      "error_message": "完整反射内部Run导致unsupported [2]int panic；临时静态核查git show输出超过10MiB触发ENOBUFS。",
+      "file": "backend/internal/httpapi/runtime_node_conversation_openapi.go; .local/r16-node-contract-check.mjs",
+      "root_cause": "公共turn反射误遍历内部运输类型；静态核查maxBuffer小于既有10MiB以上OpenAPI。",
+      "fix": "turn显式引用公共RuntimeRunRead并按真实字段合同单测；临时核查缓冲32MiB，6路径7操作/4097引用/原路径零改变通过。源/合同多次修订均最终复核。",
+      "tags": [
+        "openapi",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T03:16:05.114Z"
+    },
+    {
+      "id": "r16-node-ui-environment-baseline-20261021",
+      "timestamp": "2026-10-22T03:16:05.114Z",
+      "error_message": "全web仍council.tsx229 TS2345；CLI基线8个drama-agent路由缺合同；手机CUA超时且两次恢复超时。",
+      "file": "web/components/council.tsx; scripts/update-cli-catalog.mjs; isolated node UI verification",
+      "root_cause": "既有无关类型/合同缺口；浏览器连接在桌面组件核对后失效，不能把未观测手机操作算通过。",
+      "fix": "保留失败，不改他任务源码；专项类型/构建另验。桌面合成组件30到55话题与40到100消息锚点0.5px可核，主台HTTP/手机未验。5337被占后改自有5338，不停止他进程；夹具HMR createRoot警告在后续reload出现，夹具不入产品/提交，专有Vite停止。",
+      "tags": [
+        "verification",
+        "browser",
+        "baseline"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T03:16:05.114Z"
+    },
+    {
       "id": "r16-git-identity-confirmed-once-20261021",
       "timestamp": "2026-10-21T22:17:33.384Z",
       "error_message": "git var GIT_AUTHOR_IDENT报告Author identity unknown，提交前无本机Git身份。",

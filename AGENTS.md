@@ -23,6 +23,8 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 ### 清单
 
+- 2026-10-21，R-1021-16节点批：完整存档与原话题续聊已接，库里有、独立分支未共享部署。原文与Run受理同事务，失败/中断/目标变化仍留，打开只GET不回写作品；Canvas近期上下文按所选线程冻结，原模型预算保持。旧导入取真实服务端来源并标作者未知/部分，节点删除保历史拒新执行。Node8组/相关宽回归/OpenAPI9组通过，桌面合成组件分页/锚点已核，主台HTTP整链/手机/真实模型未验；旧截断不可恢复，unknown/费用/采用不扩。实施docs/design/2026-10-21-conversation-cache/implementation-node-history.md，完整回执docs/handoffs/R-1021-16-node-history.md。
+
 - 2026-10-21，R-1021-16第一批：用户在设计集中收口后说“继续”，首批实际接个人助手完整分页和窗口外原请求GET恢复。原会话/turn/Run/批准/费用权威与12成功轮送模限制保持；turn高水位索引分页不复制全量，列表按服务端版本冻结/复用，明确撤权清私有投影并拒迟到页，断网保旧内容，404不推断未受理。节点独立日志与全文搜索/跨设备/分支/删除未接；不扩收费/采用/部署。实施docs/design/2026-10-21-conversation-cache/implementation-wave1.md，交接docs/handoffs/R-1021-16-history-wave1.md；独立分支交付，不碰原shared308/MERGE或其他任务。
 
 - 2026-10-21，R-1021-17：用户以新参考图要求优化套餐页，五卡/逐卡确认替代R-1018-08无卡片和共用购买区，仅呈现与选择方式被改口；原成员/编辑/密钥/素材检查/已标价模型权限及真实价格、积分周期、支付确认继续有效。有边界；新视觉待用户评阅。集成树专项类型、Vite、2项价格单测和1项综合UI约25秒通过，1440 overview与390代理目视已核；完整web类型仍有既存council.tsx:229错误。无真实建单、支付、充值、模型调用或共享部署。 只UI恢复和核验不当用户已选；交接docs/handoffs/R-1021-17-membership-cards.md。

@@ -359,6 +359,7 @@ func OpenAPI() domain.Row {
 	registerRuntimeWorkflowOpenAPI(paths, schemas)
 	registerSupplementalAPIOpenAPI(paths, schemas)
 	registerRuntimePersonalOpenAPI(paths, schemas)
+	registerRuntimeNodeConversationOpenAPI(paths, schemas)
 	registerRuntimeSandboxOpenAPI(paths, schemas)
 	registerRuntimeRequestDefaultsOpenAPI(schemas)
 	completeOpenAPIPathParameters(paths)

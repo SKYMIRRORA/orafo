@@ -68,6 +68,19 @@ describe("canvasToolProgressFromRun", () => {
   });
 });
 
+describe('node thread canvas binding', () => {
+  it('adds an immutable thread and decimal baseHead to the original creation endpoint', async () => {
+    const threadId = '77777777-7777-4777-8777-777777777777', branchId = '88888888-8888-4888-8888-888888888888';
+    request.mockImplementation((async (method, path, body) => {
+      if (path === '/runtime/capabilities') return { capabilities: [{ id: 'text.generate', available: true }] };
+      if (method === 'POST') acceptedId = (body as { id: string }).id;
+      return { ...row(), nodeConversation: { threadId, turnId: acceptedId } };
+    }) as typeof api.request);
+    await requestCanvasReply(input({ branchId, nodeConversation: { threadId, baseHead: '9007199254740993' } }));
+    expect(postCalls()[0][2]).toMatchObject({ branchId, threadId, baseHead: '9007199254740993', targetObjectId: project.shots[0].id });
+  });
+});
+
 describe("parseCanvasReply", () => {
   it("accepts conversational replies and complete node proposals without applying them", () => {
     expect(parseCanvasReply(JSON.stringify(answer))).toEqual(answer);

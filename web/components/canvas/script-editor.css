@@ -72,6 +72,10 @@
 .script-chat-header { display: flex; flex: 0 0 48px; align-items: center; justify-content: space-between; padding: 0 17px; }
 .script-chat-header > span { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 550; color: #dedede; }
 .script-chat-header-actions { display: flex; flex-shrink: 0; align-items: center; gap: 6px; }
+@media (max-width: 760px) {
+ .script-chat-header { flex-basis: auto; flex-wrap: wrap; gap: 8px; min-height: 48px; padding-top: 8px; padding-bottom: 8px; }
+ .script-chat-header-actions { margin-left: auto; }
+}
 @media (max-width: 760px) { .script-editor-chat .workspace-text-tasks-body { max-height: 90px; overflow: auto; } }
 .script-chat-header > button, .script-chat-header-actions > button { display: flex; align-items: center; justify-content: center; padding: 5px; border: 0; border-radius: 5px; color: #929292; background: transparent; }
 .script-chat-header > button:hover, .script-chat-header-actions > button:hover { color: #ddd; background: #303030; }

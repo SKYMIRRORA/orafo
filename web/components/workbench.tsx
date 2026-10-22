@@ -62,7 +62,10 @@ import { canvasAssistantFingerprint, canvasToolProgressFromRun, parseCanvasReply
 import { canvasAgentActionsFromRun, canvasMediaObservationsFromRun, type CanvasAgentAction, type CanvasImageGenerationAction, type CanvasMediaObservation } from '@/lib/orafo/canvas-agent-actions';
 import { confirmCanvasGeneration, readCanvasGeneration, canvasGenerationJournal } from '@/lib/orafo/canvas-agent-generation';
 import { workspaceContext, workspaceContextHash, workspaceSession, withWorkspaceSession } from '@/lib/orafo/workspace-sessions';
-import { currentConversationId, listConversations, resumeConversation, startConversation, touchConversation } from '@/lib/orafo/conversation-history';
+import { currentConversationId, listConversations } from '@/lib/orafo/conversation-history';
+import { nodeConversationContext, nodeConversationMessages, type NodeConversationBinding } from '@/lib/orafo/node-conversation-history';
+import { useNodeConversationHistory } from '@/lib/orafo/use-node-conversation-history';
+import { completedNodeTurnContext, nodeConversationProject, originalNodeRunContext, scriptConversationFingerprint as scriptContextFingerprint } from '@/lib/orafo/node-conversation-context';
 import { StudioModules } from '@/components/studio-modules';
 import { type AiAction, type AiJob } from '@/lib/ai-contract';
 import { AiTasks } from '@/lib/ai-jobs';
@@ -87,17 +90,6 @@ import { posterExportFile, posterExportPages, requestPosterExport } from '@/lib/
 import { agentNames, alignMove, alignSelection, arrangePipeline, boxFromPoints, canLinkNodes, canvasNodeIds, captureNodeClipboard, collectGraph, displayTitle, distributeSelection, duplicateNodes, edgePath, emptyImageIds, facingAnchors, fillMissingPositions, findNode, formatDuration, graphEdges, layoutCharacter, layoutScene, linkRefusal, movedFar, neighborShot, nextCardPosition, nextShotPosition, NODE_CLIPBOARD_MARKER, NODE_SIZE, nodeAnchor, nodeLabels, nodesInBox, normalizeProject, parseImportedProject, pasteNodeClipboard, placeNodes, relatedEdges, removeNodes, reorderShots, shotNodeSize, linkSequence, unlinkSequence, toggleNodeLink, updateNode, visualStyles, type Asset, type AlignEdge, type GraphNode, type GuideLine, type NodeClipboard, type Point, type PosterLayout, type Project, type Shot } from '@/lib/studio';
 
 type DragState = { kind: 'pan' | 'node' | 'link' | 'marquee'; id?: string; ids?: string[]; side?: 'left' | 'right'; start: Point; origin: Point; current: Point; scale: number; origins?: Record<string, Point> };
-
-function scriptContextFingerprint(project: Project, includeShots = true) {
- const card = ({ id, title, prompt }: { id: string; title: string; prompt: string }) => ({ id, title, prompt });
- return JSON.stringify({
-  title: project.title, style: project.style, ratio: project.ratio, idea: project.prompt,
-  mode: project.script.scriptStudio?.mode ?? null, section: project.script.scriptStudio?.section ?? 'outline',
-  recentMessages: project.script.messages?.slice(-8) ?? [],
-  script: card(project.script), characters: project.characters.map(card), scenes: project.scenes.map(card),
-  ...(includeShots ? { shots: project.shots.map(shot => ({ ...card(shot), duration: shot.duration, movement: shot.movement, characters: shot.characters, scenes: shot.scenes })) } : {}),
- });
-}
 
 function storedChatLayout(project: Project): { open: boolean; form: 'dock' | 'float' } {
  try {
@@ -523,6 +515,65 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
  const nodeLinks = [{ id: draft.script.id, title: displayTitle(draft.script.title) || '剧本', kind: 'script' as const, image: '', text: draft.script.prompt }, ...selectedLinks, ...materialLinks.filter(link => link.id !== draft.script.id && !selectedLinks.some(item => item.id === link.id))];
  const nodeStudio = nodeStudioKind({ kind: selectedMeta.kind, poster: selectedShot?.kind === 'poster', title: selectedMeta.title });
  const selectedSession = workspaceSession(draft, selectedNode.id);
+ const nodeHistory = useNodeConversationHistory(`${session.workspace.id}:${session.user.id}`, draft.id, branchId ?? '', selectedNode.id);
+ const frozenConversationMessages = useRef(new Map<string, { threadId: string; messages: { role: 'user' | 'agent'; text: string }[] }>());
+ const cachedConversationThreads = useRef(new Map<string, string>());
+ const conversationIdentity = `${session.workspace.id}:${session.user.id}:${draft.id}:${branchId ?? ''}`;
+ const conversationIdentityRef = useRef(conversationIdentity);
+ if (conversationIdentityRef.current !== conversationIdentity) {
+  conversationIdentityRef.current = conversationIdentity;
+  frozenConversationMessages.current.clear(); cachedConversationThreads.current.clear();
+ }
+ const conversationScopeCurrent = () => conversationIdentityRef.current === conversationIdentity;
+ useEffect(() => {
+  setCanvasAgentDetails({}); setCanvasToolProgress({}); setCanvasActionReceipts({}); setTextReview(null);
+ }, [conversationIdentity]);
+ const [legacySelection, setLegacySelection] = useState<string | null>(null);
+ const legacyConversations = listConversations(draft);
+ const selectedLegacy = legacySelection?.startsWith('legacy:') ? legacyConversations.find(entry => `legacy:${entry.id}` === legacySelection) : !nodeHistory.snapshot.detail && !nodeHistory.snapshot.loading && !nodeHistory.snapshot.loadingList ? legacyConversations.find(entry => entry.cardId === selectedNode.id && entry.id === currentConversationId(draft, selectedNode.id)) : undefined;
+ const serverDetail = nodeHistory.snapshot.detail && (nodeHistory.snapshot.detail.conversation.targetObjectId === selectedNode.id || !findNode(draft, nodeHistory.snapshot.detail.conversation.targetObjectId)) ? nodeHistory.snapshot.detail : null;
+ const hasCurrentConversationCache = !!serverDetail && cachedConversationThreads.current.get(selectedNode.id) === serverDetail.conversation.id;
+ const historyMessages = selectedLegacy ? selectedLegacy.messages.map((message, index) => ({ ...message, id: `legacy:${selectedLegacy.id}:${index}`, source: 'legacy' as const })) : nodeConversationMessages(serverDetail);
+ const conversationEntries = [...nodeHistory.snapshot.conversations.map(head => ({ id: head.id, cardId: head.targetObjectId, title: head.title || head.targetTitle, messages: [], updatedAt: Date.parse(head.updatedAt) || undefined })), ...legacyConversations.map(entry => ({ ...entry, id: `legacy:${entry.id}`, title: `旧版 · ${entry.title}` }))];
+ const nodeHistoryControls = {
+  loading: nodeHistory.snapshot.loading || nodeHistory.snapshot.loadingList,
+  error: nodeHistory.snapshot.error, loadingOlder: nodeHistory.snapshot.loadingOlder, olderError: nodeHistory.snapshot.olderError,
+  hasOlder: !!nodeHistory.snapshot.olderCursor && !nodeHistory.snapshot.olderExpired && !selectedLegacy,
+  onLoadOlder: () => nodeHistory.client.loadOlder(), onRefresh: () => nodeHistory.snapshot.accessRevoked ? nodeHistory.client.initialize(selectedNode.id) : nodeHistory.client.refresh().catch(() => undefined),
+  legacyAvailable: !!selectedLegacy, onImportLegacy: () => importLegacyConversation(), importing: nodeHistory.snapshot.working,
+  coverage: selectedLegacy ? 'legacy_partial' as const : serverDetail?.conversation.coverage,
+  threadsLoading: nodeHistory.snapshot.loadingList || nodeHistory.snapshot.loadingMore, threadsError: nodeHistory.snapshot.listError,
+  hasMoreThreads: !!nodeHistory.snapshot.nextCursor && !nodeHistory.snapshot.listExpired,
+  onMoreThreads: () => nodeHistory.client.loadMore(), onRefreshThreads: () => nodeHistory.client.refreshList(),
+  readOnlyReason: selectedLegacy ? '这段旧版记录尚未存档，请先保存并读取，再继续对话。' : nodeHistory.snapshot.accessRevoked ? '访问权限已失效，请恢复登录后重新读取。' : serverDetail?.conversation.readOnly || serverDetail?.conversation.sourceAvailable === false ? '原节点已不可用，可阅读原对话。' : undefined,
+ };
+ function conversationContext(current: Project, cardId: string, messages = frozenConversationMessages.current.get(cardId)?.messages ?? (nodeHistory.client.getSnapshot().detail?.conversation.targetObjectId === cardId ? nodeConversationContext(nodeHistory.client.getSnapshot().detail) : undefined)): Project {
+  if (!messages) return workspaceContext(current, cardId);
+  return nodeConversationProject(current, cardId, messages);
+ }
+ async function importLegacyConversation() {
+  if (!selectedLegacy || nodeHistory.snapshot.working) return;
+  try {
+   const snapshot = await getSnapshot(draft.id);
+   if (snapshot.project.branchId !== branchId) throw new Error('branch');
+   const source = snapshot.entities.find(entity => entity.id === draft.script.id);
+   if (!source) throw new Error('source');
+   if (await nodeHistory.client.importLegacy(selectedLegacy.cardId, { sourceEntityId: source.id, expectedSourceRevision: source.revision, legacyTopicId: selectedLegacy.id })) setLegacySelection(null);
+  } catch { toast.error('旧版记录尚未确认保存，原内容仍保留，请重新读取后核对。'); }
+ }
+ async function readConversationRun(runId: string) {
+  const detail = nodeHistory.client.getSnapshot().detail;
+  const original = detail?.turns.find(turn => turn.runId === runId);
+  if (!detail || !original) return;
+  try {
+   const run = await getRun(runId);
+   const binding = (run as typeof run & { nodeConversation?: { threadId: string; turnId: string } }).nodeConversation;
+   if (!conversationScopeCurrent() || !nodeHistory.client.isActiveThread(detail.conversation.id, detail.conversation.targetObjectId) || run.id !== runId || run.scope.projectId !== draft.id || run.scope.branchId !== branchId || run.scope.objectIds?.length !== 1 || run.scope.objectIds[0] !== detail.conversation.targetObjectId || binding?.threadId !== detail.conversation.id || binding.turnId !== original.id) throw new Error('scope');
+   if (detail.conversation.targetObjectId !== draft.script.id) restoreCanvasAgentDetails(run, `${draft.id}:${detail.conversation.targetObjectId}`);
+   await nodeHistory.client.refresh();
+   toast.info('已读取原任务，记录和费用沿原编号保留。');
+  } catch { toast.info('原任务暂未核实，已保留原编号，没有重新发送。'); }
+ }
  const selectedJob = jobs[selectedNode.id];
  const textRecords = textTaskVersion >= 0 ? textTaskHistory.list(draft.id) : [];
  const activeText = textRecords.find(task => task.cardId === selectedNode.id && isTextTaskActive(task));
@@ -573,7 +624,7 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
   projectRef.current = next;
   for (const task of [...tasks.current.pending.values()]) {
    const node = findNode(next, task.nodeId);
-   if (!node || canvasAssistantFingerprint(workspaceContext(next, task.nodeId), task.nodeId) !== task.fingerprint) cancelJob(task.nodeId, '内容已修改，已取消旧请求');
+   if (!node || canvasAssistantFingerprint(conversationContext(next, task.nodeId), task.nodeId) !== task.fingerprint) cancelJob(task.nodeId, '内容已修改，已取消旧请求');
   }
   onUpdate(next);
  }
@@ -1210,24 +1261,26 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
  function conversationBlocked(cardId: string) {
   return tasks.current.pending.has(cardId) || cardId === projectRef.current.script.id && !!scriptTask.current || textTaskHistory.list(projectRef.current.id).some(task => task.cardId === cardId && isTextTaskActive(task));
  }
- function newConversation() {
+ async function newConversation() {
   const current = projectRef.current;
   const id = selectedNode.id;
   if (conversationBlocked(id)) return;
   setJob(id);
   if (id === current.script.id) { setScriptError(''); setScriptInstruction(''); }
   setAssistantForNode(id, '');
-  commit(startConversation(current, id));
+  try { await onEnsureCard?.(id); await nodeHistory.client.create(id); setLegacySelection(null); }
+  catch { toast.error('新对话尚未核实，请重新读取列表。'); return; }
   setAssistantFocus(value => value + 1);
  }
- function openConversation(entryId: string) {
+ async function openConversation(entryId: string) {
   const current = projectRef.current;
-  const entry = listConversations(current).find(item => item.id === entryId);
-  if (!entry || !findNode(current, entry.cardId) || conversationBlocked(entry.cardId)) return false;
-  commit(resumeConversation(current, entryId));
+  const entry = conversationEntries.find(item => item.id === entryId);
+  if (!entry || conversationBlocked(entry.cardId)) return false;
+  if (entryId.startsWith('legacy:')) setLegacySelection(entryId);
+  else { if (!await nodeHistory.client.open(entryId, entry.cardId)) return false; setLegacySelection(null); }
   setJob(entry.cardId);
   if (entry.cardId === current.script.id) setScriptError('');
-  setSelectedIds([entry.cardId]);
+  if (findNode(current, entry.cardId)) setSelectedIds([entry.cardId]);
   setAuxiliarySelectedId('');
   setDescriptionActive(false);
   setMediaStudio(null);
@@ -1595,6 +1648,7 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
  }
  async function sendScriptInstruction(instruction: string, requestedMode?: CreativeMode, resumedTask?: TextTaskRecord, ignoreShotChanges = false) {
   if (!instruction.trim() || scriptTask.current) return;
+  if (selectedLegacy && !resumedTask) { setScriptError('请先保存并读取旧版记录，再继续这段对话。'); return; }
   const current = projectRef.current;
   if (!resumedTask && textTaskHistory.list(current.id).some(task => task.cardId === current.script.id && isTextTaskActive(task))) { toast.info('这个节点已有文字任务，请先在文字创作记录核对状态'); return; }
   const controller = new AbortController();
@@ -1602,43 +1656,62 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
   setScriptBusy(true);
   setScriptError('');
   setJob(current.script.id, { status: 'running', instruction, action: 'node' });
-  const original = scriptContextFingerprint(current, !ignoreShotChanges);
+  let original = '';
+  let binding: NodeConversationBinding | undefined;
+  let contextMessages: { role: 'user' | 'agent'; text: string }[] = [];
+  let originalContext: { role: 'user' | 'agent'; text: string }[] | null = null;
   const mode = requestedMode ?? current.script.scriptStudio?.mode ?? 'screenwriter';
   const section = current.script.scriptStudio?.section ?? 'outline';
   let runId = resumedTask?.runId;
   try {
+   await onEnsureCard?.(current.script.id);
+   if (controller.signal.aborted || !conversationScopeCurrent()) return;
+   if (!resumedTask) binding = await nodeHistory.client.prepare(current.script.id);
+   else {
+    const originalRun = await getRun(resumedTask.runId);
+    originalContext = originalNodeRunContext(originalRun, 'script');
+    const thread = (originalRun as typeof originalRun & { nodeConversation?: { threadId: string } }).nodeConversation;
+    if (thread) { if (!originalContext || !await nodeHistory.client.open(thread.threadId, current.script.id)) throw new Error('history'); binding = { threadId: thread.threadId, baseHead: nodeHistory.client.getSnapshot().detail!.conversation.headOrder }; }
+   }
+   contextMessages = originalContext ?? nodeConversationContext(nodeHistory.client.getSnapshot().detail);
+   const contextual = conversationContext(current, current.script.id, contextMessages);
+   original = scriptContextFingerprint(contextual, !ignoreShotChanges);
    const sourceHash = await workspaceContextHash(original);
    if (controller.signal.aborted) return;
    if (resumedTask && sourceHash !== resumedTask.sourceHash) { setScriptError('相关内容已修改，原回复保留在文字创作记录中'); setJob(current.script.id); return; }
-   await onEnsureCard?.(current.script.id);
-   if (controller.signal.aborted) return;
-   const result = await requestScriptReply({ project: current, instruction, mode, section, task: current.script.scriptStudio?.task, signal: controller.signal, resumeId: resumedTask?.runId, onRunPrepared: id => {
+   const result = await requestScriptReply({ project: contextual, branchId, nodeConversation: binding, stillCurrent: () => conversationScopeCurrent() && (!binding || nodeHistory.client.isActiveThread(binding.threadId, current.script.id)), instruction, mode, section, task: current.script.scriptStudio?.task, signal: controller.signal, resumeId: resumedTask?.runId, onRunPrepared: id => {
     runId = id;
-    textTaskHistory.put({ runId: id, projectId: current.id, cardId: current.script.id, kind: 'script', instruction, mode, section, sourceHash, createdAt: Date.now(), state: 'submitting' });
-   }, onRunRejected: id => textTaskHistory.update(id, { state: 'failed' }), onRunStarted: id => {
+    if (binding) nodeHistory.client.noteRun(binding.threadId, id);
+    if (!binding) textTaskHistory.put({ runId: id, projectId: current.id, cardId: current.script.id, kind: 'script', instruction, mode, section, sourceHash, createdAt: Date.now(), state: 'submitting' });
+   }, onRunRejected: id => { textTaskHistory.update(id, { state: 'failed' }); nodeHistory.client.rejectRun(id); }, onRunStarted: id => {
     runId = id;
-    textTaskHistory.put({ runId: id, projectId: current.id, cardId: current.script.id, kind: 'script', instruction, mode, section, sourceHash, createdAt: Date.now(), state: 'queued' });
+    if (!binding) textTaskHistory.put({ runId: id, projectId: current.id, cardId: current.script.id, kind: 'script', instruction, mode, section, sourceHash, createdAt: Date.now(), state: 'queued' });
    } });
+   if (result.notice) {
+    if (!binding) throw new Error('notice binding');
+    await nodeHistory.client.saveNotice(binding, { id: crypto.randomUUID(), instruction, creativeMode: mode, section, ...(current.script.scriptStudio?.task ? { task: current.script.scriptStudio.task } : {}), notice: result.notice });
+   } else if (binding) await nodeHistory.client.refresh().catch(() => undefined);
    if (runId) textTaskHistory.update(runId, { state: 'succeeded', reply: result.reply });
-   if (controller.signal.aborted || scriptTask.current !== controller) return;
+   if (controller.signal.aborted || scriptTask.current !== controller || !conversationScopeCurrent() || binding && !nodeHistory.client.isActiveThread(binding.threadId, current.script.id)) return;
    const latest = projectRef.current;
-   if (latest.id !== current.id || latest.script.id !== current.script.id || original !== scriptContextFingerprint(latest, !ignoreShotChanges)) {
+   if (latest.id !== current.id || latest.script.id !== current.script.id || original !== scriptContextFingerprint(conversationContext(latest, current.script.id, contextMessages), !ignoreShotChanges)) {
     setScriptError('正文已修改，这次结果没有写入，请按新稿继续对话');
     setJob(current.script.id);
     return;
    }
-   commit(touchConversation({ ...latest, script: {
+   commit({ ...latest, script: {
     ...latest.script,
     prompt: result.document != null && result.issues.length === 0 ? result.document : latest.script.prompt,
-    messages: [...latest.script.messages ?? [], { role: 'user' as const, text: instruction }, { role: 'agent' as const, text: result.reply }].slice(-40),
+    messages: latest.script.messages,
     scriptStudio: { mode, section, ...latest.script.scriptStudio, issues: result.issues },
-   }, updatedAt: Date.now() }, current.script.id));
+   }, updatedAt: Date.now() });
+   if (binding && conversationScopeCurrent()) cachedConversationThreads.current.set(current.script.id, binding.threadId);
    setScriptInstruction(value => value.trim() === instruction.trim() ? '' : value);
    setJob(current.script.id);
    clearSentAssistant(current.script.id, instruction);
   } catch (error) {
-   if (controller.signal.aborted || scriptTask.current !== controller) {
-    if (error instanceof Error && error.name === 'ScriptAssistantError' && error.message === '取消没有发出，可以再试一次') setScriptError(error.message);
+   if (controller.signal.aborted || scriptTask.current !== controller || !conversationScopeCurrent()) {
+    if (conversationScopeCurrent() && error instanceof Error && error.name === 'ScriptAssistantError' && error.message === '取消没有发出，可以再试一次') setScriptError(error.message);
     return;
    }
    // Only our assistant's fixed messages are suitable for the interface.
@@ -1648,17 +1721,34 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
   } finally {
    if (scriptTask.current === controller) { scriptTask.current = null; setScriptBusy(false); }
    void textTaskHistory.refresh(current.id);
+   if (binding && conversationScopeCurrent() && nodeHistory.client.isActiveThread(binding.threadId, current.script.id)) void nodeHistory.client.refresh().catch(() => undefined);
   }
  }
  async function runAi(id: string, instruction: string, action: AiAction, resumedTask?: TextTaskRecord) {
   const current = projectRef.current;
   const node = findNode(current, id);
   if (!node || !instruction.trim()) return;
+  if (selectedLegacy && !resumedTask) { toast.info('请先保存并读取旧版记录，再继续这段对话。'); return; }
   if (node.kind === 'script') { await sendScriptInstruction(instruction, resumedTask?.mode ?? current.script.scriptStudio?.mode ?? 'general', resumedTask); return; }
   if (!resumedTask && textTaskHistory.list(current.id).some(task => task.cardId === id && isTextTaskActive(task))) { toast.info('这个节点已有文字任务，请先在文字创作记录核对状态'); return; }
-  const context = workspaceContext(current, id);
+  let binding: NodeConversationBinding | undefined;
+  let originalContext: { role: 'user' | 'agent'; text: string }[] | null = null;
+  try {
+   await onEnsureCard?.(id);
+   if (!resumedTask) binding = await nodeHistory.client.prepare(id);
+   else {
+    const original = await getRun(resumedTask.runId);
+    originalContext = originalNodeRunContext(original, 'node');
+    const thread = (original as typeof original & { nodeConversation?: { threadId: string } }).nodeConversation;
+    if (thread) { if (!originalContext || !await nodeHistory.client.open(thread.threadId, id)) throw new Error('history'); binding = { threadId: thread.threadId, baseHead: nodeHistory.client.getSnapshot().detail!.conversation.headOrder }; }
+   }
+  } catch { toast.error('原对话尚未核实，请重新读取后发送。'); return; }
+  if (!conversationScopeCurrent()) return;
+  const contextMessages = originalContext ?? nodeConversationContext(nodeHistory.client.getSnapshot().detail);
+  const context = conversationContext(current, id, contextMessages);
   const task = { requestId: crypto.randomUUID(), projectId: current.id, nodeId: id, instruction, action, fingerprint: canvasAssistantFingerprint(context, id), controller: new AbortController() };
   if (!tasks.current.begin(task)) { toast.info('请等待当前生成完成，或先取消生成'); return; }
+  if (binding) frozenConversationMessages.current.set(id, { threadId: binding.threadId, messages: contextMessages });
   setJob(id, { status: 'running', instruction, action });
   setCanvasToolProgress(previous => ({ ...previous, [`${current.id}:${id}`]: { calls: [], completedSteps: 0, visionAvailable: false } }));
   let runId = resumedTask?.runId;
@@ -1668,9 +1758,9 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
    if (!resumedTask) {
     await onEnsureCard?.(id);
     const saved = await onSave?.();
-    if (!tasks.current.isCurrent(task)) return;
+    if (!conversationScopeCurrent() || !tasks.current.isCurrent(task) || binding && !nodeHistory.client.isActiveThread(binding.threadId, id)) return;
     const latest = projectRef.current;
-    if (latest.id !== current.id || canvasAssistantFingerprint(workspaceContext(latest, id), id) !== task.fingerprint || saved && canvasAssistantFingerprint(workspaceContext(saved, id), id) !== task.fingerprint) {
+    if (latest.id !== current.id || canvasAssistantFingerprint(conversationContext(latest, id, contextMessages), id) !== task.fingerprint || saved && canvasAssistantFingerprint(conversationContext(saved, id, contextMessages), id) !== task.fingerprint) {
      cancelJob(id, '相关内容在保存时变化，请核对后重新发送'); return;
     }
    }
@@ -1678,52 +1768,60 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
    if (!tasks.current.isCurrent(task)) return;
    if (resumedTask && sourceHash !== resumedTask.sourceHash) { setJob(id, { status: 'failed', instruction, action, message: '相关内容已修改，原回复保留在文字创作记录中' }); return; }
    const mode = resumedTask?.mode ?? current.script.scriptStudio?.mode ?? 'general';
-   const result = await requestCanvasReply({ project: context, branchId, cardId: id, instruction, mode, task: mode === 'screenwriter' ? current.script.scriptStudio?.task : undefined, signal: task.controller.signal, resumeId: resumedTask?.runId, onToolProgress: progress => {
-    if (tasks.current.isCurrent(task)) setCanvasToolProgress(previous => ({ ...previous, [`${current.id}:${id}`]: progress }));
+   const result = await requestCanvasReply({ project: context, branchId, nodeConversation: binding, stillCurrent: () => conversationScopeCurrent() && (!binding || nodeHistory.client.isActiveThread(binding.threadId, id)), cardId: id, instruction, mode, task: mode === 'screenwriter' ? current.script.scriptStudio?.task : undefined, signal: task.controller.signal, resumeId: resumedTask?.runId, onToolProgress: progress => {
+    if (conversationScopeCurrent() && tasks.current.isCurrent(task)) setCanvasToolProgress(previous => ({ ...previous, [`${current.id}:${id}`]: progress }));
    }, onActionProposals: actions => {
     receivedActions = actions;
-    if (tasks.current.isCurrent(task)) setCanvasAgentDetails(previous => ({ ...previous, [`${current.id}:${id}`]: { actions, observations: previous[`${current.id}:${id}`]?.observations ?? [] } }));
+    if (conversationScopeCurrent() && tasks.current.isCurrent(task)) setCanvasAgentDetails(previous => ({ ...previous, [`${current.id}:${id}`]: { actions, observations: previous[`${current.id}:${id}`]?.observations ?? [] } }));
    }, onMediaObservations: observations => {
-    if (tasks.current.isCurrent(task)) setCanvasAgentDetails(previous => ({ ...previous, [`${current.id}:${id}`]: { actions: previous[`${current.id}:${id}`]?.actions ?? [], observations } }));
+    if (conversationScopeCurrent() && tasks.current.isCurrent(task)) setCanvasAgentDetails(previous => ({ ...previous, [`${current.id}:${id}`]: { actions: previous[`${current.id}:${id}`]?.actions ?? [], observations } }));
    }, onRunPrepared: run => {
     runId = run;
-    textTaskHistory.put({ runId: run, projectId: current.id, cardId: id, kind: 'node', instruction, mode, sourceHash, createdAt: Date.now(), state: 'submitting' });
-   }, onRunRejected: run => textTaskHistory.update(run, { state: 'failed' }), onRunStarted: run => {
+    if (binding) nodeHistory.client.noteRun(binding.threadId, run);
+    if (!binding) textTaskHistory.put({ runId: run, projectId: current.id, cardId: id, kind: 'node', instruction, mode, sourceHash, createdAt: Date.now(), state: 'submitting' });
+   }, onRunRejected: run => { textTaskHistory.update(run, { state: 'failed' }); nodeHistory.client.rejectRun(run); }, onRunStarted: run => {
     runId = run;
-    textTaskHistory.put({ runId: run, projectId: current.id, cardId: id, kind: 'node', instruction, mode, sourceHash, createdAt: Date.now(), state: 'queued' });
+    if (!binding) textTaskHistory.put({ runId: run, projectId: current.id, cardId: id, kind: 'node', instruction, mode, sourceHash, createdAt: Date.now(), state: 'queued' });
    } });
+   if (binding) await nodeHistory.client.refresh().catch(() => undefined);
    if (runId) textTaskHistory.update(runId, { state: 'succeeded', reply: result.reply });
-   if (!tasks.current.isCurrent(task)) return;
+   if (!conversationScopeCurrent() || !tasks.current.isCurrent(task) || binding && !nodeHistory.client.isActiveThread(binding.threadId, id)) return;
    const latest = projectRef.current;
-   if (latest.id !== task.projectId || !findNode(latest, id) || canvasAssistantFingerprint(workspaceContext(latest, id), id) !== task.fingerprint) {
+   if (latest.id !== task.projectId || !findNode(latest, id) || canvasAssistantFingerprint(conversationContext(latest, id, contextMessages), id) !== task.fingerprint) {
     cancelJob(id, '内容已修改，旧结果未写入'); return;
    }
-   const session = { messages: [...workspaceSession(latest, id).messages, { role: 'user' as const, text: instruction }, { role: 'agent' as const, text: result.reply }].slice(-40), issues: result.issues };
+   const session = { messages: workspaceSession(latest, id).messages, issues: result.issues };
    let next = withWorkspaceSession(latest, id, session);
    if (result.proposal) {
-    const sourceHash = await workspaceContextHash(canvasAssistantFingerprint(workspaceContext(next, id), id));
-    if (!tasks.current.isCurrent(task)) return;
+    const originalTurn = nodeHistory.client.getSnapshot().detail?.turns.find(turn => turn.runId === runId);
+    const proposalContext = originalTurn ? completedNodeTurnContext(contextMessages, originalTurn) : null;
+    if (binding && !proposalContext) { setJob(id, { status: 'failed', instruction, action, message: '原提案回执尚未核实，请读取原任务后继续。' }); return; }
+    const sourceHash = await workspaceContextHash(canvasAssistantFingerprint(conversationContext(next, id, proposalContext ?? contextMessages), id));
+    if (!conversationScopeCurrent() || !tasks.current.isCurrent(task) || binding && !nodeHistory.client.isActiveThread(binding.threadId, id)) return;
     const newest = projectRef.current;
-    if (canvasAssistantFingerprint(workspaceContext(newest, id), id) !== task.fingerprint) { cancelJob(id, '内容已修改，旧结果未写入'); return; }
+    if (canvasAssistantFingerprint(conversationContext(newest, id, contextMessages), id) !== task.fingerprint) { cancelJob(id, '内容已修改，旧结果未写入'); return; }
     next = withWorkspaceSession(newest, id, { ...session, proposal: { ...result.proposal, sourceHash } });
    }
    tasks.current.finish(task);
    setJob(id);
-   commit(touchConversation(next, id));
+   if (conversationScopeCurrent()) frozenConversationMessages.current.delete(id);
+   if (binding && conversationScopeCurrent()) cachedConversationThreads.current.set(id, binding.threadId);
+   commit(next);
    if (receivedActions.length) {
-    const hash = await workspaceContextHash(canvasAssistantFingerprint(workspaceContext(next, id), id));
+    const hash = await workspaceContextHash(canvasAssistantFingerprint(conversationContext(next, id), id));
+    if (!conversationScopeCurrent() || binding && !nodeHistory.client.isActiveThread(binding.threadId, id)) return;
     for (const proposal of receivedActions) try { localStorage.setItem(canvasActionContextKey(proposal), hash); } catch { /* Missing durable context keeps a later confirmation closed. */ }
    }
-   clearSentAssistant(id, instruction);
+   if (conversationScopeCurrent() && (!binding || nodeHistory.client.isActiveThread(binding.threadId, id))) clearSentAssistant(id, instruction);
   } catch (error) {
-   if (!tasks.current.isCurrent(task)) {
-    if (error instanceof Error && error.name === 'CanvasAssistantError' && error.message === '取消没有发出，可以再试一次') toast.error(error.message);
+   if (!conversationScopeCurrent() || !tasks.current.isCurrent(task)) {
+    if (conversationScopeCurrent() && error instanceof Error && error.name === 'CanvasAssistantError' && error.message === '取消没有发出，可以再试一次') toast.error(error.message);
     return;
    }
    const message = error instanceof Error && error.name === 'CanvasAssistantError' ? error.message : '创作没有完成，可以再试一次';
    setJob(id, { status: 'failed', message, instruction, action });
    toast.error(message);
-  } finally { tasks.current.finish(task); void textTaskHistory.refresh(current.id); }
+  } finally { tasks.current.finish(task); if (conversationScopeCurrent()) frozenConversationMessages.current.delete(id); void textTaskHistory.refresh(current.id); if (binding && conversationScopeCurrent() && nodeHistory.client.isActiveThread(binding.threadId, id)) void nodeHistory.client.refresh().catch(() => undefined); }
  }
  async function cancelTextTask(task: TextTaskRecord) {
   if (tasks.current.pending.has(task.cardId) || task.kind === 'script' && scriptTask.current) { cancelJob(task.cardId); return; }
@@ -1745,19 +1843,21 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
   }
  }
  async function confirmCanvasAction(action: CanvasImageGenerationAction) {
-  if (canvasActionLock.current) return;
+  if (canvasActionLock.current || !conversationScopeCurrent()) return;
   const current = projectRef.current;
   if (current.id !== action.projectId || branchId !== action.branchId || !findNode(current, action.targetObjectId)) return;
   canvasActionLock.current = true; setCanvasActionBusy(true);
   try {
    if (!canvasGenerationJournal(action)) {
     let reviewedHash = ''; try { reviewedHash = localStorage.getItem(canvasActionContextKey(action)) ?? ''; } catch { /* Confirmation requires the original local review context. */ }
-    const fingerprint = canvasAssistantFingerprint(workspaceContext(current, action.targetObjectId), action.targetObjectId);
+    const fingerprint = canvasAssistantFingerprint(conversationContext(current, action.targetObjectId), action.targetObjectId);
     if (!reviewedHash || await workspaceContextHash(fingerprint) !== reviewedHash) { toast.info('相关内容已更新或原审阅记录缺失，请重新提出生成要求'); return; }
+    if (!conversationScopeCurrent()) return;
     await onSave?.();
     const latest = projectRef.current;
-    if (latest.id !== current.id || canvasAssistantFingerprint(workspaceContext(latest, action.targetObjectId), action.targetObjectId) !== fingerprint) { toast.info('保存时内容发生变化，请重新提出生成要求'); return; }
+    if (!conversationScopeCurrent() || latest.id !== current.id || canvasAssistantFingerprint(conversationContext(latest, action.targetObjectId), action.targetObjectId) !== fingerprint) { toast.info('保存时内容发生变化，请重新提出生成要求'); return; }
    }
+   if (!conversationScopeCurrent()) return;
    setCanvasActionReceipts(previous => ({ ...previous, [action.id]: { state: 'submitting', runId: action.childRunId } }));
    const receipt = await confirmCanvasGeneration(action);
    setCanvasActionReceipts(previous => ({ ...previous, [action.id]: { state: receipt.state === 'submitted' ? 'submitted' : receipt.state === 'unknown' ? 'unknown' : 'rejected', runId: receipt.runId } }));
@@ -1779,6 +1879,7 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
  async function reviewTextTask(task: TextTaskRecord) {
   try {
    const run = await getRun(task.runId);
+   if (!conversationScopeCurrent()) return;
    if (run.id !== task.runId || run.state !== 'succeeded' || run.modality !== 'text' || run.scope.projectId !== task.projectId || run.scope.objectIds?.length !== 1 || run.scope.objectIds[0] !== task.cardId) throw new Error('scope');
    if (task.kind !== 'script') restoreCanvasAgentDetails(run, `${task.projectId}:${task.cardId}`);
    if (task.kind !== 'script') {
@@ -1793,18 +1894,22 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
    const current = projectRef.current;
    const raw = task.kind === 'script' ? scriptContextFingerprint(current) : findNode(current, task.cardId) ? canvasAssistantFingerprint(workspaceContext(current, task.cardId), task.cardId) : '';
    const eligible = !!raw && await workspaceContextHash(raw) === task.sourceHash;
+   if (!conversationScopeCurrent()) return;
    setTextReview({ task, reply: reply.reply, eligible });
   } catch { toast.error('这次文字回复无法核对，原稿没有改动'); }
  }
  async function applyWorkspaceProposal(id: string) {
   const current = projectRef.current;
+  const threadId = nodeHistory.client.getSnapshot().detail?.conversation.id;
+  if (cachedConversationThreads.current.get(id) !== nodeHistory.client.getSnapshot().detail?.conversation.id || nodeHistoryControls.readOnlyReason) return;
   const session = workspaceSession(current, id);
   if (!session.proposal || session.issues.length || tasks.current.pending.has(id)) return;
-  const fingerprint = canvasAssistantFingerprint(workspaceContext(current, id), id);
+  const fingerprint = canvasAssistantFingerprint(conversationContext(current, id), id);
   const hash = await workspaceContextHash(fingerprint);
+  if (!conversationScopeCurrent() || !threadId || cachedConversationThreads.current.get(id) !== threadId || !nodeHistory.client.isActiveThread(threadId, id)) return;
   const latest = projectRef.current;
   if (tasks.current.pending.has(id) || workspaceSession(latest, id).issues.length) return;
-  if (!findNode(latest, id) || JSON.stringify(workspaceSession(latest, id).proposal) !== JSON.stringify(session.proposal) || hash !== session.proposal.sourceHash || canvasAssistantFingerprint(workspaceContext(latest, id), id) !== fingerprint) {
+  if (!findNode(latest, id) || JSON.stringify(workspaceSession(latest, id).proposal) !== JSON.stringify(session.proposal) || hash !== session.proposal.sourceHash || canvasAssistantFingerprint(conversationContext(latest, id), id) !== fingerprint) {
    toast.info('相关内容已修改，请按新稿重新提出修改要求');
    return;
   }
@@ -2945,13 +3050,14 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
    title={displayTitle(selectedMeta.title) || '未命名'} kind={selectedMeta.kind} prompt={selectedMeta.prompt} image={selectedMeta.image}
    mode={draft.script.scriptStudio?.mode ?? 'general'} task={draft.script.scriptStudio?.task} canDictate={canDictate} onMode={(mode, task) => scriptSettings({ mode, task: mode === 'screenwriter' ? task ?? 'original' : null })}
    instruction={assistant} onInstruction={value => { assistantRef.current = value; setAssistant(value); }}
-   messages={selectedMeta.kind === 'script' ? draft.script.messages ?? [] : selectedSession.messages}
-   conversations={listConversations(draft)} activeConversationId={currentConversationId(draft, selectedNode.id)} scriptId={draft.script.id} blockedConversationCards={blockedConversationCards} onConversation={openConversation}
+   messages={historyMessages}
+   history={nodeHistoryControls} onReadRun={readConversationRun}
+   conversations={conversationEntries} activeConversationId={selectedLegacy ? `legacy:${selectedLegacy.id}` : serverDetail?.conversation.id ?? ''} scriptId={draft.script.id} blockedConversationCards={blockedConversationCards} onConversation={openConversation}
    busy={!!activeText || (selectedMeta.kind === 'script' ? scriptBusy : jobs[selectedNode.id]?.status === 'running')}
-   toolProgress={selectedMeta.kind === 'script' ? undefined : canvasToolProgress[`${draft.id}:${selectedNode.id}`]}
-   toolActivity={selectedMeta.kind === 'script' ? undefined : <><CanvasMediaObservations observations={canvasAgentDetails[`${draft.id}:${selectedNode.id}`]?.observations ?? []} /><CanvasAgentActions actions={(canvasAgentDetails[`${draft.id}:${selectedNode.id}`]?.actions ?? []).filter(action => action.kind === 'image_generation')} targetTitle={selectedMeta.title} busy={canvasActionBusy || !!activeText} receipts={canvasActionReceipts} onConfirmGeneration={action => { void confirmCanvasAction(action); }} onDiscard={action => setCanvasAgentDetails(previous => ({ ...previous, [`${draft.id}:${selectedNode.id}`]: { actions: (previous[`${draft.id}:${selectedNode.id}`]?.actions ?? []).filter(value => value.id !== action.id), observations: previous[`${draft.id}:${selectedNode.id}`]?.observations ?? [] } }))} onViewRun={id => { void viewCanvasActionRun(id); }} /></>}
+   toolProgress={selectedMeta.kind === 'script' || !hasCurrentConversationCache ? undefined : canvasToolProgress[`${draft.id}:${selectedNode.id}`]}
+   toolActivity={selectedMeta.kind === 'script' || selectedLegacy ? undefined : <><CanvasMediaObservations observations={hasCurrentConversationCache ? canvasAgentDetails[`${draft.id}:${selectedNode.id}`]?.observations ?? [] : []} /><CanvasAgentActions actions={(canvasAgentDetails[`${draft.id}:${selectedNode.id}`]?.actions ?? []).filter(action => action.kind === 'image_generation' && serverDetail?.turns.some(turn => turn.runId === action.parentRunId))} targetTitle={selectedMeta.title} busy={canvasActionBusy || !!activeText || !!nodeHistoryControls.readOnlyReason} receipts={canvasActionReceipts} onConfirmGeneration={action => { void confirmCanvasAction(action); }} onDiscard={action => setCanvasAgentDetails(previous => ({ ...previous, [`${draft.id}:${selectedNode.id}`]: { actions: (previous[`${draft.id}:${selectedNode.id}`]?.actions ?? []).filter(value => value.id !== action.id), observations: previous[`${draft.id}:${selectedNode.id}`]?.observations ?? [] } }))} onViewRun={id => { void viewCanvasActionRun(id); }} /></>}
    error={selectedMeta.kind === 'script' ? scriptError : selectedJob && 'message' in selectedJob ? selectedJob.message : undefined}
-   proposal={selectedSession.proposal} issues={selectedMeta.kind === 'script' ? draft.script.scriptStudio?.issues ?? [] : selectedSession.issues}
+   proposal={hasCurrentConversationCache && !selectedLegacy ? selectedSession.proposal : undefined} issues={hasCurrentConversationCache ? selectedMeta.kind === 'script' ? draft.script.scriptStudio?.issues ?? [] : selectedSession.issues : []}
    onSend={() => {
     const text = assistantRef.current.trim();
     const mode = projectRef.current.script.scriptStudio?.mode ?? 'general';
@@ -3000,7 +3106,7 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
      title={selectedMeta.title}
      prompt={selectedMeta.prompt}
      assistant={assistant}
-     messages={selectedSession.messages}
+     messages={historyMessages}
      image={selectedMeta.image}
      style={draft.style}
      ratio={draft.ratio}
@@ -3087,7 +3193,9 @@ export default function Workbench({ project, onUpdate, onBack, onHome, onCreateP
    onSection={section => scriptSettings({ section })}
    instruction={scriptInstruction}
    onInstruction={setScriptInstruction}
-   messages={draft.script.messages ?? []}
+   messages={historyMessages}
+   history={nodeHistoryControls} onReadRun={readConversationRun}
+   conversations={conversationEntries} activeConversationId={selectedLegacy ? `legacy:${selectedLegacy.id}` : serverDetail?.conversation.id ?? ''} blockedConversationCards={blockedConversationCards} onConversation={openConversation} onReset={newConversation}
    busy={scriptBusy || textRecords.some(task => task.cardId === draft.script.id && isTextTaskActive(task))}
    error={scriptError}
    issues={draft.script.scriptStudio?.issues ?? []}

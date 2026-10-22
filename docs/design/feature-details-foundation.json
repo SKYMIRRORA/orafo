@@ -6331,6 +6331,159 @@
         "anchor": "| 核对窗口外原请求 | 原turnId或原parent/提案childRunId，当前作者/会话权限 | 精确GET同一原turn、原审批/控制回执；404/失配仍保未决指针，不据此重派 | 只读恢复，不增加新生成/批准，原Run仍是执行权威 |"
       },
       "relations": []
+    },
+    {
+      "id": "D-CCH-014",
+      "parentName": "会话存档与接续 R-1021-16",
+      "title": "找回节点原话题",
+      "progress": "库里有",
+      "intent": "在节点历史中找到原服务端话题",
+      "inputs": [
+        "当前作者、工程/方案和可选节点范围"
+      ],
+      "outputs": [
+        "分页话题列表与原threadId"
+      ],
+      "preconditions": [
+        "当前工程/方案可读"
+      ],
+      "acceptance": [
+        "超过20话题仍可读；打开不更新作品也不增Run"
+      ],
+      "boundary": "独立分支未共享部署；后端及客户端专项与桌面实际组件有限核对见节点交接，主台HTTP整链/手机/真实模型未验。旧截断不可恢复，标题筛选非全文搜索，原费用/采用/unknown保持。",
+      "basis": "本批独立私有节点日志、原子受理与原话题续聊已接；Node8组、相关宽回归和OpenAPI9组通过，桌面组件30到55话题、40到100消息及锚点已核，详细最终回执见R16节点交接。",
+      "source": {
+        "path": "docs/design/2026-10-21-conversation-cache/implementation-node-history.md",
+        "line": 19,
+        "anchor": "| 找回节点原话题 | 当前作者与工程/方案权限，选择原节点或跨节点历史 | 超20话题仍可分页查找，选择只GET，不回写作品或触发任务 | 列表筛选只针对已载标题，不当全文搜索 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-CCH-015",
+          "type": "sequence",
+          "reason": "先定位原话题，再读取其更早记录。"
+        }
+      ]
+    },
+    {
+      "id": "D-CCH-015",
+      "parentName": "会话存档与接续 R-1021-16",
+      "title": "读取节点完整记录",
+      "progress": "库里有",
+      "intent": "阅读超出旧40条/4000字窗口的完整存档",
+      "inputs": [
+        "原threadId、olderCursor"
+      ],
+      "outputs": [
+        "完整原文与原Run/notice/legacy来源"
+      ],
+      "preconditions": [
+        "作者和工程权限仍有效"
+      ],
+      "acceptance": [
+        "页合并不漏重，撤权拒迟到，旧缺口明确可见"
+      ],
+      "boundary": "独立分支未共享部署；后端及客户端专项与桌面实际组件有限核对见节点交接，主台HTTP整链/手机/真实模型未验。旧截断不可恢复，标题筛选非全文搜索，原费用/采用/unknown保持。",
+      "basis": "本批独立私有节点日志、原子受理与原话题续聊已接；Node8组、相关宽回归和OpenAPI9组通过，桌面组件30到55话题、40到100消息及锚点已核，详细最终回执见R16节点交接。",
+      "source": {
+        "path": "docs/design/2026-10-21-conversation-cache/implementation-node-history.md",
+        "line": 20,
+        "anchor": "| 读取节点完整记录 | 原线程与私有游标 | 超40消息、4000字仍保存完整原记录；更早页、刷新与迟到结果按稳定身份合并 | 已截断旧数据标部分，不补写原话 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-CCH-016",
+          "type": "sequence",
+          "reason": "读清原话题后明确新输入才继续，打开并不执行。"
+        }
+      ]
+    },
+    {
+      "id": "D-CCH-016",
+      "parentName": "会话存档与接续 R-1021-16",
+      "title": "继续原节点话题",
+      "progress": "库里有",
+      "intent": "回到原话题继续讨论而不新建重复任务",
+      "inputs": [
+        "原thread/head、新用户输入、当前目标"
+      ],
+      "outputs": [
+        "同线程新增原消息和原Run"
+      ],
+      "preconditions": [
+        "当前可写目标及原执行权限有效"
+      ],
+      "acceptance": [
+        "用户/Run同事务、同号回原轮，所选thread近期上下文不串题"
+      ],
+      "boundary": "独立分支未共享部署；后端及客户端专项与桌面实际组件有限核对见节点交接，主台HTTP整链/手机/真实模型未验。旧截断不可恢复，标题筛选非全文搜索，原费用/采用/unknown保持。",
+      "basis": "本批独立私有节点日志、原子受理与原话题续聊已接；Node8组、相关宽回归和OpenAPI9组通过，桌面组件30到55话题、40到100消息及锚点已核，详细最终回执见R16节点交接。",
+      "source": {
+        "path": "docs/design/2026-10-21-conversation-cache/implementation-node-history.md",
+        "line": 21,
+        "anchor": "| 继续原节点话题 | 原thread/head、新输入、当前节点和执行权限 | 用户消息与原Run原子归集，续聊上下文只来自所选话题；同号重放不重复受理 | unknown只查原ID，旧报价/采用不复用 |"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-CCH-017",
+      "parentName": "会话存档与接续 R-1021-16",
+      "title": "保存旧版节点记录",
+      "progress": "库里有",
+      "intent": "把仍在服务端作品快照的旧话题固定保存",
+      "inputs": [
+        "真实实体/修订与legacyTopicId"
+      ],
+      "outputs": [
+        "稳定来源关联与legacy_partial线程"
+      ],
+      "preconditions": [
+        "服务端实际旧来源可读"
+      ],
+      "acceptance": [
+        "重复导入无副本，不接受浏览器旧messages，作者未知不猜"
+      ],
+      "boundary": "独立分支未共享部署；后端及客户端专项与桌面实际组件有限核对见节点交接，主台HTTP整链/手机/真实模型未验。旧截断不可恢复，标题筛选非全文搜索，原费用/采用/unknown保持。",
+      "basis": "本批独立私有节点日志、原子受理与原话题续聊已接；Node8组、相关宽回归和OpenAPI9组通过，桌面组件30到55话题、40到100消息及锚点已核，详细最终回执见R16节点交接。",
+      "source": {
+        "path": "docs/design/2026-10-21-conversation-cache/implementation-node-history.md",
+        "line": 22,
+        "anchor": "| 保存旧版节点记录 | 真实sourceEntityId/revision及legacyTopicId | 服务端读取原数据，同来源重复导入回同线程，作者未知与覆盖缺口可见 | 不上传本地缓存冒充服务器旧原文 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-CCH-014",
+          "type": "sequence",
+          "reason": "旧话题经真实来源导入后进入同一服务端历史列表。"
+        }
+      ]
+    },
+    {
+      "id": "D-CCH-018",
+      "parentName": "会话存档与接续 R-1021-16",
+      "title": "找回失败或移除来源的历史",
+      "progress": "库里有",
+      "intent": "回看失败、取消或节点移除后的本人旧讨论",
+      "inputs": [
+        "原thread/Run及当前工程/方案读权限"
+      ],
+      "outputs": [
+        "原任务状态和只读历史"
+      ],
+      "preconditions": [
+        "本人和工程仍可读"
+      ],
+      "acceptance": [
+        "节点删除不删日志且拒新执行，查看不重派unknown或采用"
+      ],
+      "boundary": "独立分支未共享部署；后端及客户端专项与桌面实际组件有限核对见节点交接，主台HTTP整链/手机/真实模型未验。旧截断不可恢复，标题筛选非全文搜索，原费用/采用/unknown保持。",
+      "basis": "本批独立私有节点日志、原子受理与原话题续聊已接；Node8组、相关宽回归和OpenAPI9组通过，桌面组件30到55话题、40到100消息及锚点已核，详细最终回执见R16节点交接。",
+      "source": {
+        "path": "docs/design/2026-10-21-conversation-cache/implementation-node-history.md",
+        "line": 23,
+        "anchor": "| 找回失败或移除来源的历史 | 原作者仍有工程/方案读权限 | 失败/取消/节点变化仍可回读原任务；节点删除不级联删历史 | 来源已移除只读，禁止新执行或暗换节点 |"
+      },
+      "relations": []
     }
   ]
 }
