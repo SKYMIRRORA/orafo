@@ -4,6 +4,18 @@ budget_tokens: 1000
 ---
 # STATUS — orafo
 
+完整ZIP回开冻结f3cbaed2fff1383952c6da1f872482606f89f7e0及纯回执3749c873d684971e2679ce5c25d9a958ed0162c3按历史普通合入；前一R12主提交3dfcab92c3979195874788c3e60080090c3cf9a5已实际push/master回读同。只消费archive-reopen-integration.json，旧793实施载荷不重放。中央仅CPROC005/CEDIT007补最新依据/边界/来源，原17项仍15有边界2规则，R12仍4有边界8规则，R06/R07/R16/R17及原排期保留。
+
+集中预审另外修三组真实缺口，均在整合树补修，不改f3/3749历史：字幕source_anchor在decode后、所有图/镜像/素材校验之前统一为sourceAnchor，同值双字段可兼容，冲突/非法类型/foreign transcript或usage拒，真实导入保needsReview且SRT/VTT正式导出仍拦；重开先fresh核权限、实际用户/工作室和路由epoch，读取后复用最新同ID/branch sync与Production，保存POST未决时保当前UI稿，不自动flush/重导，普通load语义不变；完整ZIP/Copy在实际导入事务中复用当前会员有效空间及上传同锁，按workspace已用asset行＋未过期uploading/checking预留＋新增asset行字节准入，同SHA不去重，原合法幂等回放先行、满额不重复计入。HTTP素材拆为临时Stage校验/显式Publish；全部SQL语句与receipt写入成功后、Commit前且仍持quota锁才发布正式CAS/remote，配额/图/权限及Publish前SQL失败、原合法重放均不调用Publish。最终Commit失败仍可能发生在发布之后。
+
+最后源码针对集成树的独立PostgreSQL与本机ffprobe8.1.2专项37顶层/39子例0失败0跳过，API/worker构建通过，自有测试PG已停止；含R12/R14导入交叉及新quota并发/重放/拒绝原子性回归。最终assets/data/HTTP及双构建由R14任务另一聊天在根冻结集成树只读执行，本聊天逐项核回执及2022份backend Go/SQL/OpenAPI当前hash，两阶段只改一个HTTP夹具；此前根data14/8子例与alias修补版data5/2子例+HTTP11/21子例另保其时点，不叠加充数。最终前端153文件通过/2条件skip，2276通过/3原条件skip，Store+入口69专项、studio、全tsc和2497模块Vite全部通过；前端源码/合同hash冻结不变，本次未重跑浏览器。676操作/620路径/1809schema、双TS同hash和CLI目录check保持通过，没有新增接口合同需再生。features108/87/656/256及data-home/显式路径暂存检查以实际命令为准。
+
+原f3/3749的2218前端/7顶层11子例PG-HTTP与真实双画布/640×360/四段16秒UI是源任务对应证据，不冒充根新三修已做实页；本次结构/HTTP/Store回归不当创意质量或用户认可。物理跨机、公网、公开方法复制、智能模型剪辑、R16删除水位、全体积预检和普通Runtime交付仍待接或待验。Stage仍需临时磁盘校验，返回时仅清本次临时文件；配额拒绝保证无部分project/import/asset/Run及无新正式本地/远端对象，不能承诺过程零临时占用。准入后部分素材已发布而后续远端发布或最终Commit失败时，数据库可回滚但正式CAS/远端可能留孤儿对象，物理占用不等于数据库记账用量；本批没有完整发布预留/回收协议，不能宣称该故障边界已闭合。不能擅删可能被旧资产共享的同hash文件，Commit结果未知沿原operationId核结果，不假称跨数据库/对象存储原子事务。本机S3协议回环和远端零请求trap只证明受测路径，不当生产云存储或跨物理机验收。
+
+本聊天不改共享服务/部署/生产数据库。R06另一聊天已获当前新库启用授权，随后报告外部WorkBuddy dev.mjs同时起主台导致其受控f979 API端口冲突并整组退出；该部署不能报成功。其报告现主库另有095_sandbox_python.sql/096_support_feedback.sql，与已推R14的095_creation_process出现数字前缀预约碰撞。根只读核store.go/migration_ledger.go：账以完整basename（含.sql）为key而非数字，文本去BOM/统一换行后校checksum，三份DDL对象/约束未见覆盖；不据同095推断数据损坏。096最高号不证明creation已执行，已执行文件不能改名/改账/倒迁，否则当新迁移重跑。保三原名与内容，095/096不再分配；Python与support业务/原迁移/合同测试待各自冻结后整批接，不只拷SQL或接shared活动片段。两种旧账集合升级路径与实际主库filename/checksum全量另待部署负责者验证，本轮未连共享库。最新运行源不假定仍094/f979；原shared308/MERGE保留，源码集成不当这些批次已在主台。
+
+本批最终Git回执另核；下文较早记录保时点，不覆盖本条。
+
 R12固定首批78d25660及导航追加195807cbae6b3b54422d7f597f3c7ce1e5d6ecf7已按历史普通合并进入本集成树；追加9文件raw manifest SHA05c6b9461bcd96049de4e04e8522cd0a27dbca3d52026a71dfacce18be1d283e、147742字节逐份核对，同命令级人类身份实际commit/push 195807并回读任务远端一致。原P2导航丢稿及独立卸载监听/回baseline不复活经静态复核关闭，无新确认P1/P2。根独立PG隔离环境执行domain/data/httpapi/harness共45顶层/107子例0失败0跳过，含R12保留附件与Unicode/锁/CAS/删除撤销/重绑和R14安全导入/复制/分享/时间线交叉回归；API/worker构建过。自有PG已stop，不改任何共享库。
 
 集中全web2236项通过/3原条件skip（149文件通过/2文件skip）、studio/全tsc与2492模块Vite通过，规范与双TS前后hash稳定。Go规范/双TS/CLI已顺序再生，676注册/676文档、620路径/1809schema，CLI29/29和目录check通过。规范SHA256 7414ce7e5b56936989198a09130a0821a0dff2456ab48fba8c36991f52317f6e；两份TS同hash4b95866b（完整值在本机验证汇总）。features与data-home以本批实际命令确认，源资料、测试程序、媒体和日志不提交。

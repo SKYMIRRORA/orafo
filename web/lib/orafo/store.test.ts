@@ -4,6 +4,7 @@ import { api, OrafoApiError } from "./http";
 import type { Project } from "@/lib/studio";
 import { prepareCreationVersionSave, saveCreationVersion } from "./creation-process";
 import { CreationVersionSaveEntry } from "./creation-version-save-entry";
+import { ProjectArchiveImportEntry } from "./project-archive-import-entry";
 import { duplicateProjectRemote, getSnapshot, listProjectRows, sendCommand, uploadAsset } from "./projects";
 import type { Session, Snapshot } from "./types";
 import { isCanvasStart } from "@/lib/orafo/canvas-start";
@@ -68,6 +69,65 @@ function writableRemote() {
 }
 
 describe("createStore", () => {
+  it("keeps a newly loaded draft when all-loaded list rows arrive after the edit", async () => {
+    vi.useFakeTimers();
+    const { createStore } = await import("./store"), { ProjectSync } = await import("./sync");
+    const source = snapshotFixture(); source.project.id = "11111111-1111-4111-8111-111111111112";
+    remote = () => structuredClone(source);
+    let resolveRows!: (rows: Awaited<ReturnType<typeof listProjectRows>>) => void;
+    vi.mocked(listProjectRows).mockReturnValueOnce(new Promise(resolve => { resolveRows = resolve; }));
+    const store = createStore({ session, onRemote: () => undefined, onError: () => undefined });
+    const syncDisposed = vi.spyOn(ProjectSync.prototype, "dispose");
+    try {
+      const listing = store.list("active", "all");
+      const project = await store.load(source.project.id), production = store.production(source.project.id);
+      const productionDisposed = vi.spyOn(production, "dispose");
+      const edited = { ...project, title: "列表等待期间输入的名称", script: { ...project.script, prompt: "列表等待期间尚未保存的正文" } };
+      store.update(edited);
+      resolveRows([source.project]);
+      expect(await listing).toMatchObject([{ id: project.id, title: edited.title, script: { prompt: edited.script.prompt } }]);
+      expect(store.production(project.id)).toBe(production);
+      expect(syncDisposed).not.toHaveBeenCalled(); expect(productionDisposed).not.toHaveBeenCalled();
+      expect(calls.map(call => call.type)).toEqual(["snapshot"]);
+      // The pending sync remains live for typing after the list has returned.
+      store.update({ ...edited, title: "刷新后继续输入" });
+      vi.mocked(listProjectRows).mockResolvedValueOnce([source.project]);
+      expect(await store.list("active", "all")).toMatchObject([{ title: "刷新后继续输入", script: { prompt: edited.script.prompt } }]);
+      expect(calls.map(call => call.type)).toEqual(["snapshot"]);
+    } finally { vi.restoreAllMocks(); store.dispose(); vi.useRealTimers(); }
+  });
+
+  it("keeps a concurrent load and its pending draft when an older list snapshot finally returns", async () => {
+    vi.useFakeTimers();
+    const { createStore } = await import("./store"), { ProjectSync } = await import("./sync");
+    const stale = snapshotFixture(), current = snapshotFixture(); current.project.revision = 10;
+    remote = () => structuredClone(current);
+    let resolveSnapshot!: (value: Snapshot) => void, started!: () => void;
+    const readStarted = new Promise<void>(resolve => { started = resolve; });
+    const snapshotRead = new Promise<Snapshot>(resolve => { resolveSnapshot = resolve; });
+    vi.mocked(listProjectRows).mockResolvedValueOnce([stale.project]);
+    vi.mocked(getSnapshot).mockImplementationOnce(() => { calls.push({ type: "snapshot", payload: {} }); started(); return snapshotRead; });
+    const store = createStore({ session, onRemote: () => undefined, onError: () => undefined });
+    const syncDisposed = vi.spyOn(ProjectSync.prototype, "dispose");
+    try {
+      const listing = store.list("active", "all");
+      await readStarted;
+      const project = await store.load(ids.project), production = store.production(ids.project);
+      const productionDisposed = vi.spyOn(production, "dispose");
+      const edited = { ...project, title: "并发打开后输入的名称", script: { ...project.script, prompt: "在旧列表快照在途时输入的正文" } };
+      store.update(edited);
+      resolveSnapshot(stale);
+      expect(await listing).toMatchObject([{ title: edited.title, script: { prompt: edited.script.prompt } }]);
+      expect(store.snapshot(ids.project)?.project.revision).toBe(10);
+      expect(store.production(ids.project)).toBe(production);
+      expect(syncDisposed).not.toHaveBeenCalled(); expect(productionDisposed).not.toHaveBeenCalled();
+      expect(calls.map(call => call.type)).toEqual(["snapshot", "snapshot"]);
+      vi.mocked(listProjectRows).mockResolvedValueOnce([current.project]);
+      expect(await store.list("active", "all")).toMatchObject([{ title: edited.title, script: { prompt: edited.script.prompt } }]);
+      expect(calls.map(call => call.type)).toEqual(["snapshot", "snapshot"]);
+    } finally { vi.restoreAllMocks(); store.dispose(); vi.useRealTimers(); }
+  });
+
   it("reads a timeline without flushing edits or resurrecting a deleted clip", async () => {
     const source = snapshotFixture();
     source.tracks = [{ id: "picture", kind: "video", revision: 3, locked: true }];
@@ -117,6 +177,173 @@ describe("createStore", () => {
   beforeEach(() => {
     calls.length = 0;
     remote = snapshotFixture;
+  });
+
+  it.each([false, true])("opens a recovered unknown import without replacing its edited sync or production (refused=%s)", async (refused) => {
+    vi.useFakeTimers();
+    const storage = new Map<string, string>();
+    vi.stubGlobal("sessionStorage", { getItem: (key: string) => storage.get(key) ?? null, setItem: (key: string, value: string) => storage.set(key, value), removeItem: (key: string) => storage.delete(key) });
+    const receipt = { project: snapshotFixture().project, replayed: true };
+    const request = vi.spyOn(api, "request").mockRejectedValueOnce(new Error("lost import response")).mockResolvedValueOnce(receipt);
+    const archive = new File(["synthetic complete archive"], "原工程.zip", { type: "application/zip" });
+    const entry = new ProjectArchiveImportEntry("w:u"); entry.restore();
+    let cleanupStore: Awaited<ReturnType<typeof loaded>>["store"] | undefined;
+    let restoreSpies = () => {};
+    try {
+      await expect(entry.submit(archive, "原导入名", () => true, vi.fn())).rejects.toThrow("lost import response");
+      const original = entry.state.pending;
+      const { store, project } = await loaded(); cleanupStore = store;
+      const { ProjectSync } = await import("./sync");
+      const syncDisposed = vi.spyOn(ProjectSync.prototype, "dispose"), production = store.production(ids.project), productionDisposed = vi.spyOn(production, "dispose");
+      restoreSpies = () => { syncDisposed.mockRestore(); productionDisposed.mockRestore(); };
+      const edited = { ...project, title: "从列表打开后尚未保存的名字", script: { ...project.script, prompt: "原导入响应未知后继续写的正文" } };
+      store.update(edited);
+      if (refused) {
+        vi.mocked(sendCommand).mockRejectedValueOnce(new OrafoApiError(422, { code: "save_refused", message: "保留待纠正的稿件" }));
+        await store.flushAll();
+      }
+      const basis = store.snapshot(ids.project), recheck = new ProjectArchiveImportEntry("w:u"); recheck.restore();
+      expect(recheck.state.pending).toEqual(original);
+      const recovered = await recheck.submit(archive, "不能替换原名称", () => true, vi.fn());
+      expect(recovered?.projectId).toBe(ids.project);
+      expect(request.mock.calls[1][3]).toEqual(request.mock.calls[0][3]);
+      expect((request.mock.calls[1][2] as FormData).get("name")).toBe("原导入名");
+      calls.length = 0;
+      const opened = await store.openImported(recovered!.projectId, "w:u", () => true, () => edited);
+      expect(opened).toMatchObject({ title: edited.title, script: { prompt: edited.script.prompt } });
+      expect(store.production(ids.project)).toBe(production);
+      expect(store.snapshot(ids.project)).toBe(basis);
+      expect(syncDisposed).not.toHaveBeenCalled(); expect(productionDisposed).not.toHaveBeenCalled();
+      expect(calls.map(call => call.type)).toEqual(["snapshot"]);
+      expect(request).toHaveBeenCalledTimes(2);
+      // The original queue, including a refusal, remains live and can still
+      // retain a newer edit; opening must not silently retry it.
+      store.update({ ...opened, script: { ...opened.script, prompt: "打开后继续输入的最新正文" } });
+      vi.mocked(listProjectRows).mockResolvedValueOnce([snapshotFixture().project]);
+      expect(await store.list("active", [ids.project])).toMatchObject([{ script: { prompt: "打开后继续输入的最新正文" } }]);
+      expect(calls.map(call => call.type)).toEqual(["snapshot"]);
+      if (refused) await expect(store.saveCreationBasis(ids.project)).rejects.toThrow("保存失败");
+      expect(request).toHaveBeenCalledTimes(2);
+    } finally { request.mockRestore(); restoreSpies(); cleanupStore?.dispose(); vi.unstubAllGlobals(); vi.useRealTimers(); }
+  });
+
+  it("keeps the current imported-project view while its original save POST is unresolved", async () => {
+    vi.useFakeTimers();
+    const { ack } = writableRemote(), { store, project } = await loaded(), production = store.production(ids.project);
+    const { ProjectSync } = await import("./sync"), syncDisposed = vi.spyOn(ProjectSync.prototype, "dispose"), productionDisposed = vi.spyOn(production, "dispose");
+    const edited = { ...project, script: { ...project.script, prompt: "原保存仍在途时不能退回旧正文" } };
+    let resolve!: () => void, started!: () => void;
+    const sent = new Promise<void>(done => { started = done; }), released = new Promise<void>(done => { resolve = done; });
+    vi.mocked(sendCommand).mockImplementationOnce(async (...args) => { started(); await released; return ack(...args); });
+    let saving: Promise<void> | undefined;
+    try {
+      store.update(edited); saving = store.flushAll(); await sent;
+      const basis = store.snapshot(ids.project);
+      expect(await store.openImported(ids.project, "w:u", () => true, () => edited)).toMatchObject({ script: { prompt: edited.script.prompt } });
+      expect(store.production(ids.project)).toBe(production); expect(store.snapshot(ids.project)).toBe(basis);
+      expect(syncDisposed).not.toHaveBeenCalled(); expect(productionDisposed).not.toHaveBeenCalled();
+      expect(calls.map(call => call.type)).toEqual(["snapshot"]);
+      resolve(); await saving;
+      expect(store.production(ids.project)).toBe(production);
+      expect(calls.filter(call => call.type === "entity.update")).toHaveLength(1);
+      expect(calls.filter(call => call.type === "entity.update")[0].payload.content).toBe(edited.script.prompt);
+    } finally { resolve(); await saving; syncDisposed.mockRestore(); productionDisposed.mockRestore(); store.dispose(); vi.useRealTimers(); }
+  });
+
+  it.each([401, 403, 404, 503])("refuses imported-project opening after a fresh %s read failure without discarding its draft", async (status) => {
+    vi.useFakeTimers();
+    const { store, project } = await loaded(), production = store.production(ids.project);
+    const dispose = vi.spyOn(production, "dispose"), failure = new OrafoApiError(status, { code: "unavailable", message: "不可读取" });
+    const edited = { ...project, script: { ...project.script, prompt: "拒绝后仍保留的本地稿" } };
+    const reads = vi.mocked(getSnapshot).mock.calls.length;
+    store.update(edited); vi.mocked(getSnapshot).mockRejectedValueOnce(failure);
+    try {
+      await expect(store.openImported(ids.project, "w:u", () => true, () => edited)).rejects.toBe(failure);
+      expect(vi.mocked(getSnapshot).mock.calls.length).toBe(reads + 1);
+      vi.mocked(listProjectRows).mockResolvedValueOnce([snapshotFixture().project]);
+      expect(await store.list("active", [ids.project])).toMatchObject([{ script: { prompt: edited.script.prompt } }]);
+      expect(store.production(ids.project)).toBe(production); expect(dispose).not.toHaveBeenCalled();
+      expect(calls).toEqual([]);
+    } finally { dispose.mockRestore(); store.dispose(); vi.useRealTimers(); }
+  });
+
+  it("keeps a sync loaded and edited while the imported-project permission read is in flight", async () => {
+    vi.useFakeTimers();
+    const { createStore } = await import("./store"), { ProjectSync } = await import("./sync");
+    const store = createStore({ session, onRemote: () => undefined, onError: () => undefined });
+    let resolve!: (snapshot: Snapshot) => void;
+    vi.mocked(getSnapshot).mockImplementationOnce(() => new Promise<Snapshot>(done => { resolve = done; }));
+    const dispose = vi.spyOn(ProjectSync.prototype, "dispose");
+    try {
+      const opening = store.openImported(ids.project, "w:u", () => true, () => undefined);
+      const project = await store.load(ids.project), production = store.production(ids.project);
+      const edited = { ...project, title: "读权限期间已打开并输入" }; store.update(edited);
+      resolve(snapshotFixture());
+      expect(await opening).toMatchObject({ title: edited.title });
+      expect(store.production(ids.project)).toBe(production); expect(dispose).not.toHaveBeenCalled();
+      expect(calls.map(call => call.type)).toEqual(["snapshot"]);
+    } finally { dispose.mockRestore(); store.dispose(); vi.useRealTimers(); }
+  });
+
+  it.each(["project", "branch"])("rejects a changed imported %s identity without replacing the loaded sync", async (changed) => {
+    vi.useFakeTimers();
+    const { store, project } = await loaded(), production = store.production(ids.project);
+    const dispose = vi.spyOn(production, "dispose"), source = snapshotFixture();
+    if (changed === "project") source.project.id = "11111111-1111-4111-8111-111111111112";
+    else source.project.branchId = "22222222-2222-4222-8222-222222222223";
+    const edited = { ...project, title: "范围错误也保留的改名" }; store.update(edited);
+    vi.mocked(getSnapshot).mockResolvedValueOnce(source);
+    try {
+      await expect(store.openImported(ids.project, "w:u", () => true, () => edited)).rejects.toThrow("读取范围已变化");
+      vi.mocked(listProjectRows).mockResolvedValueOnce([snapshotFixture().project]);
+      expect(await store.list("active", [ids.project])).toMatchObject([{ title: edited.title }]);
+      expect(store.production(ids.project)).toBe(production); expect(dispose).not.toHaveBeenCalled();
+      expect(calls).toEqual([]);
+    } finally { dispose.mockRestore(); store.dispose(); vi.useRealTimers(); }
+  });
+
+  it.each(["navigation", "disposed store"])("does not track a late imported-project read after %s", async (changed) => {
+    const { createStore } = await import("./store"), onSnapshot = vi.fn();
+    const store = createStore({ session, onSnapshot, onRemote: () => undefined, onError: () => undefined });
+    let epoch = 1, resolve!: (snapshot: Snapshot) => void;
+    vi.mocked(getSnapshot).mockImplementationOnce(() => new Promise<Snapshot>(done => { resolve = done; }));
+    const opening = store.openImported(ids.project, "w:u", () => epoch === 1, () => undefined);
+    const rejected = expect(opening).rejects.toThrow("页面已切换");
+    if (changed === "navigation") epoch++; else store.dispose();
+    resolve(snapshotFixture());
+    try { await rejected; expect(onSnapshot).not.toHaveBeenCalled(); expect(store.snapshot(ids.project)).toBeUndefined(); }
+    finally { store.dispose(); }
+  });
+
+  it.each(["navigation", "workspace"])("keeps the original draft when the imported-project read outlives its %s scope", async (changed) => {
+    vi.useFakeTimers();
+    const { store, project } = await loaded(), production = store.production(ids.project), dispose = vi.spyOn(production, "dispose");
+    const edited = { ...project, script: { ...project.script, prompt: "范围切走前的原稿仍归原工程" } }, visible = vi.fn(() => edited);
+    let epoch = 1, liveScope = "w:u", resolve!: (snapshot: Snapshot) => void;
+    store.update(edited); vi.mocked(getSnapshot).mockImplementationOnce(() => new Promise<Snapshot>(done => { resolve = done; }));
+    const opening = store.openImported(ids.project, "w:u", () => epoch === 1 && liveScope === "w:u", visible), rejected = expect(opening).rejects.toThrow("页面已切换");
+    if (changed === "navigation") epoch++; else liveScope = "next-workspace:u";
+    resolve(snapshotFixture());
+    try {
+      await rejected; expect(visible).not.toHaveBeenCalled();
+      vi.mocked(listProjectRows).mockResolvedValueOnce([snapshotFixture().project]);
+      expect(await store.list("active", [ids.project])).toMatchObject([{ script: { prompt: edited.script.prompt } }]);
+      expect(store.production(ids.project)).toBe(production); expect(dispose).not.toHaveBeenCalled(); expect(calls).toEqual([]);
+    } finally { dispose.mockRestore(); store.dispose(); vi.useRealTimers(); }
+  });
+
+  it.each(["other-workspace:u", "w:other-user"])("rejects imported-project opening from %s before reading or replacing the original scope", async (scope) => {
+    vi.useFakeTimers();
+    const { store, project } = await loaded(), production = store.production(ids.project), dispose = vi.spyOn(production, "dispose");
+    const edited = { ...project, title: "原身份下尚未保存的改名" }, visible = vi.fn(() => edited), reads = vi.mocked(getSnapshot).mock.calls.length;
+    store.update(edited);
+    try {
+      await expect(store.openImported(ids.project, scope, () => true, visible)).rejects.toThrow("工作室或账号已切换");
+      expect(vi.mocked(getSnapshot).mock.calls.length).toBe(reads); expect(visible).not.toHaveBeenCalled();
+      vi.mocked(listProjectRows).mockResolvedValueOnce([snapshotFixture().project]);
+      expect(await store.list("active", [ids.project])).toMatchObject([{ title: edited.title }]);
+      expect(store.production(ids.project)).toBe(production); expect(dispose).not.toHaveBeenCalled(); expect(calls).toEqual([]);
+    } finally { dispose.mockRestore(); store.dispose(); vi.useRealTimers(); }
   });
 
   it("creates the requested poster cards for an image project and leaves the story template alone", async () => {
@@ -637,6 +864,26 @@ describe("createStore", () => {
       store.update({ ...project, characters: project.characters.map(card => card.id === ids.char2 ? { ...card, title: "回读期间的新修改" } : card) });
       resolve(snapshotFixture());
       await rejected;
+    } finally { store.dispose(); }
+  });
+
+  it("never writes legacy JSON launch markers into the imported project", async () => {
+    const { store, project } = await loaded();
+    vi.mocked(sendCommand).mockImplementation(async (_session, index, command) => {
+      calls.push({ type: command.type, payload: command.payload });
+      return { commandId: "import-ack", projectRevision: index.projectRevision + 1, revisions: command.type === "entity.create" ? { [String(command.payload.id)]: 1 } : {} };
+    });
+    const source: Project = { ...project, script: { ...project.script, prompt: "导入后保持的正文", scriptStudio: { mode: "general", section: "outline", issues: [], pendingInstruction: "不得自动派文字任务", paintFirst: true, reveal: true } } };
+    try {
+      await store.importProject(source);
+      const scriptWrites = calls.flatMap(call => {
+        if (!call.type.startsWith("entity.") || typeof call.payload.content !== "string") return [];
+        try { const content = JSON.parse(call.payload.content); return content?.format === "orafo-script-v1" ? [content] : []; } catch { return []; }
+      });
+      expect(scriptWrites).toHaveLength(1);
+      expect(scriptWrites[0]).toMatchObject({ text: source.script.prompt, studio: { mode: "general", section: "outline" } });
+      for (const key of ["pendingInstruction", "paintFirst", "reveal"]) expect(scriptWrites[0].studio).not.toHaveProperty(key);
+      expect(source.script.scriptStudio?.pendingInstruction).toBe("不得自动派文字任务");
     } finally { store.dispose(); }
   });
 

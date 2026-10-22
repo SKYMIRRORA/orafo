@@ -1,8 +1,8 @@
 # anatomy.md
 
 > Auto-maintained by OpenWolf. Last scanned: 2026-10-21T22:22:37.085Z
-> Task delta indexed: 2026-10-22T00:55:41.190203+00:00; preserved existing records; not a full scan.
-> Files: 866 tracked | Anatomy hits: 0 | Misses: 0
+> Task delta indexed: 2026-10-22T01:35:30.347332+00:00; preserved existing records; not a full scan.
+> Files: 886 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -11,13 +11,13 @@
 ## ./
 
 - `.gitignore` — Git ignore rules (~289 tok)
-- `AGENTS.md` — OpenWolf (~5270 tok)
+- `AGENTS.md` — OpenWolf (~5395 tok)
 - `CHANGELOG.md` — Change log (~108 tok)
 - `Claude-Fable-5.1.md` — Declares model (~68652 tok)
-- `CLAUDE.md` — OpenWolf (~5318 tok)
+- `CLAUDE.md` — OpenWolf (~5443 tok)
 - `ORAFO-完全重构开发命令.md` — ORAFO 完全重构开发命令 (~35866 tok)
 - `package.json` — Node.js package manifest (~504 tok)
-- `README.md` — Project documentation (~5291 tok)
+- `README.md` — Project documentation (~5322 tok)
 - `skills-lock.json` (~80 tok)
 - `VERSION` (~2 tok)
 
@@ -920,7 +920,7 @@
 - `council_product_team.go` — Struct: CouncilTurn (~1701 tok)
 - `council_test.go` — TestCouncilValidationAndLocalDay, TestCouncilPGOwnerIsolationSignalIdempotencyAndDailyReport, TestCo (~3165 tok)
 - `council.go` — Struct: CouncilAgent (~8969 tok)
-- `archive.go` — ValidateArchiveGraph (~7467 tok)
+- `archive.go` — ValidateArchiveGraph (~7943 tok)
 - `commands.go` — payload (~13811 tok)
 - `creation_process.go` — creationHash (~6963 tok)
 - `creation_process_import_test.go` — creationImportFixtureContent (~2592 tok)
@@ -930,6 +930,7 @@
 - `emotion_design.go` — emotionAnchorCurrent (~4249 tok)
 - `emotion_design_test.go` — emotionFixture (~3246 tok)
 - `timeline_creation_process_test.go` — creationTimelineAudio (~1367 tok)
+- `archive_storage_quota_test.go` — archiveQuotaFixture (~4563 tok)
 
 
 ## backend/internal/harness/
@@ -947,7 +948,7 @@
 - `council.go` — sanitizeCouncilReport (~2075 tok)
 - `server.go` — Struct: Server (~8231 tok)
 - `creation_process.go` — creationHeaders (~4736 tok)
-- `creation_process_import_test.go` — TestCreationHTTPHandmadeLegacyZIPImportAndCopyKeepLayoutWithoutLaunch (~1881 tok)
+- `creation_process_import_test.go` — TestCreationHTTPHandmadeLegacyZIPImportAndCopyKeepLayoutWithoutLaunch (~5016 tok)
 - `creation_process_openapi.go` — creationTypeSchema (~2097 tok)
 - `creation_process_openapi_test.go` — TestCreationOpenAPIMutationSuccessStatusesMatchHandlers (~865 tok)
 - `creation_process_test.go` — TestCreationHTTPRealMediaShareRightsRangeArchiveAndRevocation (~2973 tok)
@@ -955,6 +956,10 @@
 - `drama_production_openapi_test.go` — dramaProductionOpenAPIFixture (~5001 tok)
 - `emotion_design_test.go` — emotionHTTPSnapshot (~3814 tok)
 - `openapi.go` — StringSchema (~9001 tok)
+- `archive_media_publication_test.go` — archivePhysicalFiles (~1729 tok)
+- `archive_storage_quota_test.go` — archiveHTTPQuotaFixture (~1885 tok)
+- `archive_unreviewed_import_test.go` — TestCreationVersionUnreviewedArchiveRoundTripKeepsReviewGate (~3145 tok)
+- `import.go` — archiveEntryName (~2686 tok)
 
 
 ## backend/internal/productdev/
@@ -966,16 +971,17 @@
 
 ## docs/design/
 
-- `2026-10-19-features-and-progress.md` — ORAFO 功能与进度 (~9995 tok)
-- `2026-10-20-module-progress.md` — 各模块进度 (~4126 tok)
+- `2026-10-19-features-and-progress.md` — ORAFO 功能与进度 (~10018 tok)
+- `2026-10-20-module-progress.md` — 各模块进度 (~4174 tok)
 - `2026-10-21-product-team-execution.md` — 产品团队真实开发执行 (~809 tok)
 - `2026-10-21-产品团队.md` — 产品团队 (~1660 tok)
-- `2026-10-需求台账.md` — 2026-10 需求台账 (~10843 tok)
+- `2026-10-需求台账.md` — 2026-10 需求台账 (~10963 tok)
 - `feature-details-foundation.json` — Task source or contract for integrated creation workflow (~47556 tok)
 - `2026-10-21-drama-production-wave1.md` — 短剧智能体 Production 第一批实施 (~2019 tok)
  (~2019 tok)
+ (~2019 tok)
 - `2026-10-21-emotion-creation-wave1.md` — 情绪创作第一批实施 (~1090 tok)
-- `feature-details-production.json` — Task source or contract for integrated creation workflow (~73097 tok)
+- `feature-details-production.json` — Task source or contract for integrated creation workflow (~70693 tok)
 
 
 ## docs/design/feature-progress/
@@ -989,10 +995,12 @@
 
 - `R-1021-06-product-team-execution.md` — R-1021-06 产品团队开发执行交接 (~1236 tok)
 - `R-1021-12-emotion-wave1.md` — R-1021-12 情绪创作第一批实施交接 (~2163 tok)
-- `R-1021-13-general-creation.md` — R-1021-13 通用创作设计与集中整合交接 (~2302 tok)
+- `R-1021-13-general-creation.md` — R-1021-13 通用创作设计与集中整合交接 (~2985 tok)
 - `R-1021-14-creation-process-implementation.md` — R14 / R15 真实流程实施交接 (~1726 tok)
 - `R-1021-14-creation-process.md` — R-1021-14 / R-1021-15 创作过程保存分享与剪辑交接 (~985 tok)
  (~985 tok)
+ (~985 tok)
+- `R-1021-14-archive-reopen.md` — R14/R15 完整工程包回开交接 (~1720 tok)
 
 
 ## scripts/
@@ -1003,7 +1011,9 @@
 
 - `council-observation.tsx` — SourceLink (~2119 tok)
 - `council.tsx` — panes (~12041 tok)
-- `workbench.tsx` — Task source or contract for integrated creation workflow (~53198 tok)
+- `workbench.tsx` — Task source or contract for integrated creation workflow (~53208 tok)
+- `project-archive-import.css` — Task source or contract for integrated creation workflow (~1260 tok)
+- `project-archive-import.tsx` — Task source or contract for integrated creation workflow (~1976 tok)
 
 
 ## web/lib/orafo/
@@ -1025,14 +1035,21 @@
 - `emotion-draft-cache.test.ts` — Task source or contract for integrated creation workflow (~1702 tok)
 - `emotion-draft-cache.ts` — Task source or contract for integrated creation workflow (~934 tok)
 - `markdown-integration.test.ts` — Task source or contract for integrated creation workflow (~1962 tok)
-- `store.test.ts` — Task source or contract for integrated creation workflow (~11096 tok)
-- `store.ts` — Task source or contract for integrated creation workflow (~8890 tok)
+- `store.test.ts` — Task source or contract for integrated creation workflow (~15693 tok)
+- `store.ts` — Task source or contract for integrated creation workflow (~9374 tok)
 - `sync.test.ts` — Task source or contract for integrated creation workflow (~6066 tok)
 - `sync.ts` — Task source or contract for integrated creation workflow (~3538 tok)
 - `timeline-edit-plan.test.ts` — Task source or contract for integrated creation workflow (~2593 tok)
 - `timeline-edit-plan.ts` — Task source or contract for integrated creation workflow (~3135 tok)
 - `timeline.ts` — Task source or contract for integrated creation workflow (~4504 tok)
 - `types.ts` — Task source or contract for integrated creation workflow (~820 tok)
+- `project-archive-import-entry.test.ts` — Task source or contract for integrated creation workflow (~2204 tok)
+- `project-archive-import-entry.ts` — Task source or contract for integrated creation workflow (~753 tok)
+- `project-archive-import-render.test.ts` — Task source or contract for integrated creation workflow (~765 tok)
+- `project-archive-import.test.ts` — Task source or contract for integrated creation workflow (~1309 tok)
+- `project-archive-import.ts` — Task source or contract for integrated creation workflow (~1093 tok)
+- `project-import-safety.test.ts` — Task source or contract for integrated creation workflow (~403 tok)
+- `project-import-safety.ts` — Task source or contract for integrated creation workflow (~136 tok)
 
 
 ## 工程功能与进度（2026-10-20 新增）
@@ -1054,13 +1071,17 @@
 
 - `README.md` — 创作过程、保存版本与分享设计 (~2345 tok)
  (~2345 tok)
+ (~2345 tok)
 - `implementation-integration.json` — Task source or contract for integrated creation workflow (~4025 tok)
 - `implementation.md` — R14 / R15 真实流程实施记录 (~1703 tok)
+- `archive-reopen-integration.json` — Task source or contract for integrated creation workflow (~1870 tok)
+- `archive-reopen.md` — 完整工程包的普通界面回开 (~1325 tok)
 
 
 ## docs/design/2026-10-21-情绪创作系统/
 
 - `README.md` — 情绪怎样成为作品：跨平台调研与 ORAFO 设计方案 (~1989 tok)
+ (~1989 tok)
  (~1989 tok)
 
 ## e2e/
@@ -1079,7 +1100,7 @@
 
 ## web/app/
 
-- `page.tsx` — Task source or contract for integrated creation workflow (~14453 tok)
+- `page.tsx` — Task source or contract for integrated creation workflow (~14950 tok)
 
 ## web/components/canvas/
 
@@ -1092,6 +1113,7 @@
 - `workspace-activity.css` — Task source or contract for integrated creation workflow (~4898 tok)
 - `workspace-activity.tsx` — Task source or contract for integrated creation workflow (~7395 tok)
 - `workspace-shell.css` — Task source or contract for integrated creation workflow (~12421 tok)
+- `canvas-chrome.tsx` — Task source or contract for integrated creation workflow (~3700 tok)
 
 
 ## web/components/timeline/
@@ -1099,3 +1121,8 @@
 - `film-timeline.css` — Task source or contract for integrated creation workflow (~2186 tok)
 - `film-timeline.tsx` — Task source or contract for integrated creation workflow (~5445 tok)
 - `timeline-edit-tools.tsx` — Task source or contract for integrated creation workflow (~2121 tok)
+
+## backend/internal/assets/
+
+- `archive.go` — Task source or contract for integrated creation workflow (~1851 tok)
+- `archive_staging_test.go` — archiveStagingPNG (~3865 tok)

@@ -962,3 +962,9 @@ budget_tokens: 2000
 
 - [2026-10-21] R12导航草稿必须按实际auth user/workspace及project/branch/entity隔离，fresh只更新可见正文，不能前移旧附件CAS基线；面板卸载后需独立全局beforeunload监听，明确放弃/回保存baseline都清旧cache。RAM不当持久恢复；结构审校不当情绪/观众效果。
 - [2026-10-21] R12导入provenance内部标记与R14已识别脚本执行标记净化/已知图位置重映可并存；需要在最终集成源上真实PG/HTTP交叉复验，不能整文件替换archive或Workbench。
+
+- [2026-10-21] 完整ZIP回开：下载工程须验证普通产品中有可达的同格式导入入口；API往返通过不能代替空列表用户流程。
+- [2026-10-21] 完整ZIP回开：保草稿列表刷新须对在途新增同步实例动态检查，且await快照后二检；冻结开始时ID集合不足。
+- [2026-10-21] 完整ZIP回开：导出字幕镜像命名与导入白名单须按快照复核状态一致，不可为回开清掉复核门禁。
+- [2026-10-21] 完整ZIP回开：完整回开夹具应更新已有权威主script并断言唯一，另加script即使后端保图也不足以证明页面多画布。
+- [2026-10-21] ZIP快照的source_anchor要在所有graph/mirror/Store校验前统一canonical，冲突/非法值拒绝；仅恢复fallback会绕过前置校验。重开必须先fresh权限/实际身份，再保最新sync/UI在途稿和Production；容量沿普通上传同锁和同tx有效会员规则，原同号回放先于当前quota。
