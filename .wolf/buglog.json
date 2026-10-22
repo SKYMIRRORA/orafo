@@ -8621,6 +8621,38 @@
       "timestamp": "2026-10-22T00:53:31.202Z",
       "occurrences": 1,
       "last_seen": "2026-10-22T00:53:31.202Z"
+    },
+    {
+      "id": "r06-main-enable-external-dev-port-race-20261021",
+      "timestamp": "2026-10-22T01:32:06.445Z",
+      "error_message": "首轮R06候选API48216因外部WorkBuddy60684同时起shared开发组抢8790而退出1，本组supervisor62828全停。",
+      "file": ".local/r06-main-operator-20261021/candidate-api.stdout.log; supervisor-events.jsonl; supervisor-state.json",
+      "root_cause": "并行共享启动破坏独占窗口；外部后续095_sandbox_python.sql/096_support_feedback.sql迁移使旧094候选守卫不再适用。",
+      "fix": "本组fail-closed不自动重启、未降库；根改为308+ce85+shared真实差异兼容冻结45路径，保R06/master与完整迁移。此时源码测试/最终SHA/再次部署未完成，不能以兼容apply冒充成功或新功能实施。",
+      "tags": [
+        "council",
+        "deployment",
+        "port-race",
+        "compatible-source"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T01:32:06.445Z"
+    },
+    {
+      "id": "r06-compatible-preparation-path-and-plan-20261022",
+      "timestamp": "2026-10-22T01:32:25.789Z",
+      "error_message": "兼容准备旧plan受CRLF rawSHA变化被拒绝0写；CLI初missing ajv-formats；根目录tsc无tsconfig失败。",
+      "file": ".local/r06-compatible-source; packages/cli/node_modules; web/tsconfig.json",
+      "root_cause": "跨工作树换行使物理字节摘要变化；本机CLI依赖解析和tsc工作目录不匹配。",
+      "fix": "换新plan核actual rawSHA与LF双摘要后apply45；本树独立junction复用已锁CLI依赖后29/29过，不改shared依赖；改web/tsconfig调用后exit0。667合同/CLI29/web类型回执b796af/7bae99/84c85f；固定新SHA、Go八组PG与stamp尚待根，未启用。",
+      "tags": [
+        "council",
+        "compatible-source",
+        "verification",
+        "local-dependencies"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T01:32:25.789Z"
     }
   ]
 }

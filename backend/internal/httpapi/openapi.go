@@ -212,6 +212,8 @@ func OpenAPI() domain.Row {
 	registerPersonalAgentOpenAPI(paths, schemas)
 	registerKnowledgeMemesOpenAPI(paths, schemas)
 	registerPlatformMessagesOpenAPI(paths, schemas)
+	registerSupportFeedbackOpenAPI(paths, schemas)
+	registerStorageSpaceOpenAPI(paths, schemas)
 	registerCouncilOpenAPI(paths, schemas)
 	registerCommunityOpenAPI(paths, schemas)
 	token := obj(domain.Row{"id": id, "name": str, "scope": domain.Row{"type": "string", "enum": []string{"read", "write"}}, "expiresAt": stamp, "revokedAt": nullable(stamp)}, "id", "name", "scope", "expiresAt", "revokedAt")

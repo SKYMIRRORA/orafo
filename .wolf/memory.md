@@ -1166,3 +1166,5 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-21 | R06固定902普通合并，保集中记录；59前端/全类型/Vite、HTTP13+79/构建/CLI29通过；无共享部署 | R13/R06交接 | 待本批Git实际回执 | ~100 |
 
 | 2026-10-21 | R06当前新库启用授权及旧恢复未验入六账/交接；值日27/1500、AI日程关闭，部署/保存仍准备中 | R06-main-activation/六账 | 零服务/库/模型操作，待根原回执 | ~docs |
+
+| 2026-10-22 UTC | R06首轮抢端口失败/外部迁移到096；根在runtime apply45兼容路径，保R06最终/master，准备固定源 | R06-main-activation/六账 | 完整Go/PG、stamp、SHA和再次启用待根，不当新功能实施，旧task未提交保留 | ~compat-docs |

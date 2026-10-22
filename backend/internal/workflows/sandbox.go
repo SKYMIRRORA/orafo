@@ -70,7 +70,11 @@ func Sandbox(ctx workflow.Context, input CreativeInput) error {
 		switch result.Outcome {
 		case "completed":
 			var finished harness.Run
-			if e = workflow.ExecuteActivity(db, "RuntimeSetState", harness.StateChange{RunID: input.RunID, State: harness.Succeeded, Reason: "技术报告与接触表已保存；未修改或采用作品"}).Get(db, &finished); e != nil {
+			reason := "技术报告与接触表已保存；未修改或采用作品"
+			if run.SandboxInspection != nil && run.SandboxInspection.Purpose == harness.SandboxPythonPurpose {
+				reason = "Python执行报告与声明结果已保存；未修改或采用作品"
+			}
+			if e = workflow.ExecuteActivity(db, "RuntimeSetState", harness.StateChange{RunID: input.RunID, State: harness.Succeeded, Reason: reason}).Get(db, &finished); e != nil {
 				return e
 			}
 			if finished.State == harness.Succeeded {

@@ -15,22 +15,24 @@ import (
 )
 
 type Activities struct {
-	CouncilExternalRead  func(context.Context, Run, gateway.ToolCall) (gateway.Message, error)
-	SandboxClient        sandbox.Client
-	SandboxLoadAsset     SandboxLoader
-	SandboxProfileDigest string
-	LongVideoLocal       *LongVideoLocal
-	ReferenceVideoLocal  *ReferenceVideoLocal
-	ProductVisualLocal   *ProductVisualLocal
-	InterviewLocal       *InterviewLocal
-	Repo                 *Repository
-	Gateway              *gateway.Gateway
-	Meter                ProviderMeter
-	DevImageCap          int
-	Authorize            ProjectAccess
-	Sink                 ArtifactSink
-	LoadAsset            AssetLoader
-	SeriesLocal          *SeriesLocal
+	CouncilExternalRead        func(context.Context, Run, gateway.ToolCall) (gateway.Message, error)
+	SandboxClient              sandbox.Client
+	SandboxLoadAsset           SandboxLoader
+	SandboxProfileDigest       string
+	PythonSandboxClient        sandbox.Client
+	PythonSandboxProfileDigest string
+	LongVideoLocal             *LongVideoLocal
+	ReferenceVideoLocal        *ReferenceVideoLocal
+	ProductVisualLocal         *ProductVisualLocal
+	InterviewLocal             *InterviewLocal
+	Repo                       *Repository
+	Gateway                    *gateway.Gateway
+	Meter                      ProviderMeter
+	DevImageCap                int
+	Authorize                  ProjectAccess
+	Sink                       ArtifactSink
+	LoadAsset                  AssetLoader
+	SeriesLocal                *SeriesLocal
 	// Audio methods have a separate bounded, authorized loader. Image callers
 	// retain their smaller decoder limit; no public caller chooses this loader.
 	NarrationLoadAudio AssetLoader

@@ -307,11 +307,13 @@ func preparePlatformMessage(kind, title, summary, body, modelID, replacementID, 
 		return preparedMessage{}, messageInvalid("开始时间要在过去一年到未来 90 天之间")
 	}
 	if ends != nil {
-		if starts == nil || !ends.After(*starts) {
-			return preparedMessage{}, messageInvalid("结束时间要晚于开始时间")
-		}
-		if ends.Sub(*starts) > 366*24*time.Hour {
-			return preparedMessage{}, messageInvalid("开始和结束不能隔超过 366 天")
+		if starts != nil {
+			if !ends.After(*starts) {
+				return preparedMessage{}, messageInvalid("结束时间要晚于开始时间")
+			}
+			if ends.Sub(*starts) > 366*24*time.Hour {
+				return preparedMessage{}, messageInvalid("开始和结束不能隔超过 366 天")
+			}
 		}
 		if publish && !ends.After(now) {
 			return preparedMessage{}, messageInvalid("结束时间要晚于现在")

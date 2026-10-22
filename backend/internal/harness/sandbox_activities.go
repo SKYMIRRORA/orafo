@@ -103,9 +103,10 @@ func (a *Activities) SandboxStop(ctx context.Context, id string) error {
 	if count == 0 {
 		return a.sandboxObservation(ctx, id, "cancelled", "")
 	}
-	if a.SandboxClient != nil {
+	client, _ := a.sandboxRuntime(run)
+	if client != nil {
 		c, cancel := context.WithTimeout(ctx, 5*time.Second)
-		op, err := a.SandboxClient.Cancel(c, run.SandboxInspection.OperationID)
+		op, err := client.Cancel(c, run.SandboxInspection.OperationID)
 		cancel()
 		if err == nil && sandboxTerminationProof(op, run.SandboxInspection.OperationID, requestHash, profile) {
 			return a.sandboxObservation(ctx, id, "cancelled", "")
@@ -130,7 +131,7 @@ func (a *Activities) SandboxStopRecoveryLoop(ctx context.Context) {
 			return
 		case <-ticker.C:
 		}
-		if a.SandboxClient == nil {
+		if a.SandboxClient == nil && a.PythonSandboxClient == nil {
 			continue
 		}
 		rows, e := a.Repo.Pool.Query(ctx, `SELECT run_id,operation_id,exec_hash,profile_digest FROM sandbox_inspections WHERE state='stopping' ORDER BY updated_at,run_id LIMIT 20`)
@@ -150,8 +151,16 @@ func (a *Activities) SandboxStopRecoveryLoop(ctx context.Context) {
 			// observations. A permanently lost journal must not starve later
 			// stop proofs; this changes scheduling time, not receipt facts.
 			_, _ = a.Repo.Pool.Exec(ctx, `UPDATE sandbox_inspections SET updated_at=clock_timestamp() WHERE run_id=$1 AND state='stopping'`, p[0])
+			run, readErr := a.Repo.Get(ctx, p[0])
+			if readErr != nil {
+				continue
+			}
+			client, _ := a.sandboxRuntime(run)
+			if client == nil {
+				continue
+			}
 			c, cancel := context.WithTimeout(ctx, 3*time.Second)
-			op, err := a.SandboxClient.Get(c, p[1])
+			op, err := client.Get(c, p[1])
 			cancel()
 			if err == nil && sandboxTerminationProof(op, p[1], p[2], p[3]) {
 				_ = a.sandboxObservation(ctx, p[0], "cancelled", "")
@@ -172,7 +181,8 @@ func (a *Activities) SandboxStep(ctx context.Context, id string) (StepResult, er
 		out.Outcome = "controlled"
 		return out, nil
 	}
-	if a.SandboxClient == nil || a.SandboxLoadAsset == nil || a.SandboxProfileDigest == "" {
+	client, configuredProfile := a.sandboxRuntime(run)
+	if client == nil || a.SandboxLoadAsset == nil || configuredProfile == "" {
 		out.Outcome = "requires_input"
 		out.Reason = "SANDBOX_UNAVAILABLE: 素材检查环境尚未配置，原请求已保留"
 		return out, nil
@@ -180,6 +190,15 @@ func (a *Activities) SandboxStep(ctx context.Context, id string) (StepResult, er
 	// Load and hash outside the DB transaction. No network effect is admitted
 	// until the exact metadata generations are locked and checked again below.
 	req := sandbox.Request{OperationID: run.SandboxInspection.OperationID, Manifest: sandbox.Manifest{SchemaVersion: 1, Files: []sandbox.InputFile{}}}
+	if run.SandboxInspection.Purpose == SandboxPythonPurpose {
+		program, err := a.Repo.sandboxPythonProgram(ctx, run)
+		if err != nil {
+			out.Outcome = "requires_input"
+			out.Reason = "SANDBOX_PYTHON_INPUT_INVALID: 原程序绑定无法核对，未重新执行"
+			return out, nil
+		}
+		req.Profile, req.Program, req.Outputs = sandbox.PythonProfile, program, append([]sandbox.PythonOutputSpec{}, run.SandboxInspection.Python.Outputs...)
+	}
 	for _, source := range run.SandboxInspection.Sources {
 		b, err := a.SandboxLoadAsset(ctx, run.Scope, source.AssetID)
 		if err != nil || int64(len(b)) != source.Size || sandbox.Sum(b) != source.SHA256 {
@@ -223,8 +242,13 @@ func (a *Activities) SandboxStep(ctx context.Context, id string) (StepResult, er
 		return out, nil
 	}
 	if start {
-		frozenProfile = a.SandboxProfileDigest
-		if _, e = tx.Exec(ctx, `UPDATE sandbox_inspections SET dispatch_count=1,exec_hash=$2,state='committed',profile_digest=$3,updated_at=now() WHERE run_id=$1`, id, hash, a.SandboxProfileDigest); e != nil {
+		frozenProfile = configuredProfile
+		if run.SandboxInspection.Purpose == SandboxPythonPurpose && configuredProfile != run.SandboxInspection.Python.ProfileDigest {
+			out.Outcome = "requires_input"
+			out.Reason = "SANDBOX_PROFILE_CHANGED: 原Python环境版本不匹配，未执行"
+			return out, nil
+		}
+		if _, e = tx.Exec(ctx, `UPDATE sandbox_inspections SET dispatch_count=1,exec_hash=$2,state='committed',profile_digest=$3,updated_at=now() WHERE run_id=$1`, id, hash, frozenProfile); e != nil {
 			return out, e
 		}
 		if e = appendEvent(ctx, tx, id, "sandbox.send_committed", map[string]any{"operationId": req.OperationID, "requestHash": hash, "sourceCount": len(req.Manifest.Files)}); e != nil {
@@ -236,9 +260,9 @@ func (a *Activities) SandboxStep(ctx context.Context, id string) (StepResult, er
 	}
 	var op sandbox.Operation
 	if start {
-		op, e = a.SandboxClient.Start(ctx, req)
+		op, e = client.Start(ctx, req)
 	} else {
-		op, e = a.SandboxClient.Get(ctx, req.OperationID)
+		op, e = client.Get(ctx, req.OperationID)
 	}
 	until := time.Now().Add(140 * time.Second)
 	for e == nil && !op.Terminal() && time.Now().Before(until) {
@@ -263,7 +287,7 @@ func (a *Activities) SandboxStep(ctx context.Context, id string) (StepResult, er
 			return out, ctx.Err()
 		case <-timer.C:
 		}
-		op, e = a.SandboxClient.Get(ctx, req.OperationID)
+		op, e = client.Get(ctx, req.OperationID)
 	}
 	if e != nil || !op.Terminal() || op.State == "unknown" {
 		code := sandbox.ErrorCode(e)
@@ -286,7 +310,12 @@ func (a *Activities) SandboxStep(ctx context.Context, id string) (StepResult, er
 		out.Reason = "SANDBOX_INSPECTION_FAILED: 检查未完成，原素材与作品保持"
 		return out, nil
 	}
-	if e = verifySandboxResult(run, op, hash, frozenProfile); e != nil {
+	if req.Profile == sandbox.PythonProfile {
+		e = verifySandboxPythonResult(run, req, op, hash, frozenProfile)
+	} else {
+		e = verifySandboxResult(run, op, hash, frozenProfile)
+	}
+	if e != nil {
 		_ = a.sandboxObservation(ctx, id, "quarantined", "output_invalid")
 		out.Outcome = "requires_input"
 		out.Reason = "SANDBOX_OUTPUT_INVALID: 结果未通过独立检查，未发布"
@@ -313,11 +342,35 @@ func (a *Activities) publishSandboxResult(ctx context.Context, run Run, op sandb
 	if current.Control != "" || current.State != Running {
 		return sandboxError("CONTROL_PENDING", "原检查已停止新结果发布")
 	}
-	for _, f := range []struct {
+	files := []struct {
 		slot, mime string
 		b          []byte
 		sha        string
-	}{{"report", "application/json", op.Report, op.ReportSHA256}, {"contact-sheet", "image/png", op.ContactSheet, op.ContactSheetSHA256}} {
+	}{{"report", "application/json", op.Report, op.ReportSHA256}}
+	message := "技术报告与接触表已保存；未修改作品或采用素材"
+	checker := "orafo-sandbox-report-v1"
+	if run.SandboxInspection.Purpose == SandboxPythonPurpose {
+		checker = "orafo-sandbox-python-v1"
+		message = "Python执行报告与声明结果已保存；未修改作品或采用素材"
+		for _, output := range op.Outputs {
+			files = append(files, struct {
+				slot, mime string
+				b          []byte
+				sha        string
+			}{output.Slot, output.MediaType, output.Data, output.SHA256})
+		}
+	} else {
+		files = append(files, struct {
+			slot, mime string
+			b          []byte
+			sha        string
+		}{"contact-sheet", "image/png", op.ContactSheet, op.ContactSheetSHA256})
+	}
+	slots, refs := []string{}, []string{}
+	for _, f := range files {
+		if !sandboxResourceAllowed(run, f.slot) || len(f.b) == 0 || sandbox.Sum(f.b) != f.sha {
+			return sandboxError("SANDBOX_OUTPUT_INVALID", "结果槽与原合同不一致")
+		}
 		var existing string
 		e = tx.QueryRow(ctx, `SELECT sha256 FROM sandbox_artifacts WHERE run_id=$1 AND output_slot=$2`, run.ID, f.slot).Scan(&existing)
 		if e == nil && existing != f.sha {
@@ -326,7 +379,7 @@ func (a *Activities) publishSandboxResult(ctx context.Context, run Run, op sandb
 		if e != nil && e != pgx.ErrNoRows {
 			return e
 		}
-		proof := map[string]any{"checker": "orafo-sandbox-report-v1", "operationId": op.OperationID, "requestHash": op.RequestHash, "profileDigest": op.ProfileDigest, "sealed": true, "terminationProven": true, "sha256": f.sha}
+		proof := map[string]any{"checker": checker, "operationId": op.OperationID, "requestHash": op.RequestHash, "profileDigest": op.ProfileDigest, "sealed": true, "terminationProven": true, "sha256": f.sha}
 		if _, e = tx.Exec(ctx, `INSERT INTO sandbox_artifacts(run_id,output_slot,sha256,media_type,size,data,verification) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(run_id,output_slot) DO NOTHING`, run.ID, f.slot, f.sha, f.mime, len(f.b), f.b, marshal(proof)); e != nil {
 			return e
 		}
@@ -335,14 +388,16 @@ func (a *Activities) publishSandboxResult(ctx context.Context, run Run, op sandb
 				return e
 			}
 		}
+		slots = append(slots, f.slot)
+		refs = append(refs, fmt.Sprintf("sandbox:%s/%s", run.ID, f.slot))
 	}
 	if _, e = tx.Exec(ctx, `UPDATE sandbox_inspections SET state='succeeded',error_code='',updated_at=now() WHERE run_id=$1`, run.ID); e != nil {
 		return e
 	}
-	if e = appendEvent(ctx, tx, run.ID, "sandbox.report_published", map[string]any{"operationId": op.OperationID, "slots": []string{"report", "contact-sheet"}, "createdTakes": 0}); e != nil {
+	if e = appendEvent(ctx, tx, run.ID, "sandbox.report_published", map[string]any{"operationId": op.OperationID, "slots": slots, "createdTakes": 0}); e != nil {
 		return e
 	}
-	if _, e = tx.Exec(ctx, `UPDATE runtime_runs SET result=$2,step=1,revision=revision+1,updated_at=now() WHERE id=$1`, run.ID, marshal(map[string]any{"text": "技术报告与接触表已保存；未修改作品或采用素材", "artifactRefs": []string{fmt.Sprintf("sandbox:%s/report", run.ID), fmt.Sprintf("sandbox:%s/contact-sheet", run.ID)}})); e != nil {
+	if _, e = tx.Exec(ctx, `UPDATE runtime_runs SET result=$2,step=1,revision=revision+1,updated_at=now() WHERE id=$1`, run.ID, marshal(map[string]any{"text": message, "artifactRefs": refs})); e != nil {
 		return e
 	}
 	return tx.Commit(ctx)

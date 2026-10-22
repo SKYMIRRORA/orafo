@@ -142,7 +142,7 @@ func (r *Repository) personalSandboxReport(ctx context.Context, parent Run, id s
 	if e != nil {
 		return nil, e
 	}
-	if child.SandboxInspection == nil || child.Modality != "inspection" || child.Scope.WorkspaceID != parent.Scope.WorkspaceID || child.Scope.ActorID != parent.Scope.ActorID || child.Scope.ProjectID != b.ProjectID || child.Scope.BranchID != b.BranchID {
+	if child.SandboxInspection == nil || child.SandboxInspection.Purpose != "technical-inspect" || child.SandboxInspection.Python != nil || child.Modality != "inspection" || child.Scope.WorkspaceID != parent.Scope.WorkspaceID || child.Scope.ActorID != parent.Scope.ActorID || child.Scope.ProjectID != b.ProjectID || child.Scope.BranchID != b.BranchID {
 		return nil, personalError("TOOL_DENIED", "只能读取当前项目与方案中当前用户原检查的技术报告")
 	}
 	v, e := r.SandboxInspection(ctx, child)
@@ -280,7 +280,7 @@ func (r *Repository) lockPersonalSandboxReportsTx(ctx context.Context, tx pgx.Tx
 			return e
 		}
 		b := parent.PersonalAgent
-		if child.SandboxInspection == nil || child.Modality != "inspection" || child.Scope.WorkspaceID != parent.Scope.WorkspaceID || child.Scope.ActorID != parent.Scope.ActorID || child.Scope.ProjectID != b.ProjectID || child.Scope.BranchID != b.BranchID {
+		if child.SandboxInspection == nil || child.SandboxInspection.Purpose != "technical-inspect" || child.SandboxInspection.Python != nil || child.Modality != "inspection" || child.Scope.WorkspaceID != parent.Scope.WorkspaceID || child.Scope.ActorID != parent.Scope.ActorID || child.Scope.ProjectID != b.ProjectID || child.Scope.BranchID != b.BranchID {
 			return personalError("TOOL_DENIED", "模型上下文报告不属于当前明确项目、方案和用户")
 		}
 		// The source/project/asset locks precede child and parent Run locks,

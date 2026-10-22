@@ -52,10 +52,10 @@
 
 | 项目 | 必须记录的原回执 | 当前状态 |
 | --- | --- | --- |
-| 人类授权来源 | 本轮原消息/问答回执定位、当前新库、部署/绑定/保存范围；收费另批 | 主代理传达明确授权，原定位待补 |
-| 固定源与程序 | source HEAD/tree/dirty清单、API/worker SHA256、前端manifest与入口资源SHA | 同源stamped后端已构建未部署；前端准备61专项/全类型已过，待主代理准备提交及正式资源回执 |
+| 人类授权来源 | 本轮原消息/问答回执定位、当前新库、部署/绑定/保存范围；收费另批 | 用户逐字授权已补本文件后段；旧恢复/新收费边界保持 |
+| 固定源与程序 | source HEAD/tree/dirty清单、API/worker SHA256、前端manifest与入口资源SHA | ce85首轮准备版仅历史；当前45路径兼容源已apply，667合同/CLI29与web类型已过，最终SHA、Go/PG和stamp待根 |
 | 保护基线与回退 | fresh PID/路径/创建时间、DB/Temporal目标、迁移、Run/attempt/unknown/hold/usage计数；当前程序备份SHA | 待主代理采集 |
-| 部署与健康 | 串行起停/替换原回执、更新后PID/程序SHA、ready和health/version、新旧数据不变量 | 未部署 |
+| 部署与健康 | 串行起停/替换原回执、更新后PID/程序SHA、ready和health/version、受保护账本不变量 | 首轮短时f979/094后失败/本组全停；兼容候选仍准备中未启用 |
 | operator绑定 | 当前workspace/owner（必要摘要）、固定repoRoot、已注册检查与automaticFixes fresh回读 | 绑定文件已写且SHA已核；服务回读未验，待重启 |
 | 主台保存与刷新 | 真实入口/视口、保存前后revision、v3+duty+27+1500+execution真、AI/日程假，HTTP与刷新回读 | 未保存 |
 | 零新调用核对 | 配置保存前后原Run/attempt/provider_usage/hold与余额变化；没有生成日报/模型请求 | 待保存后回执 |
@@ -65,3 +65,27 @@
 ## 本轮文档验证和Git
 
 当前只更新本runtime独立树R06的六账、操作细项和交接；不抄其他聊天尚未合入的WIP。未提交Git，不操作master。实际features build及check通过108模块/87现行需求/656操作/256关系，原45历史模块待关联、27父档与18细项待核定保留；Git diff检查通过，无本子代理web/backend源码改动。初次文档核对工具chunk `8a3ca0`；后续部署回执收口后需再生投影复核，模板不等于业务通过。
+
+## 2026-10-22 UTC 首轮失败与兼容源码冻结准备
+
+本段为后续实际进展；上文“未部署/旧094预检/旧PID”保留其历史时点，不当最终现场。用户最新明确原话为：
+
+> 先用当前新库把产品团队接起来，旧任务恢复单独记着，继续把新版在主台启用，别卡在这里。
+
+这授权继续当前新库接入，旧工作室/昨天任务恢复单列未验；不将该话扩成新收费批准。值日27/1500、execution=true仍为最小准备范围，AI和每日日程保持关闭，主台真实配置保存回读尚未完成。
+
+首轮曾执行受控切换：原组停止后候选短暂回f979版本、迁移094；外部WorkBuddy60684同时运行共享scripts/dev.mjs并抢8790，candidate API48216退出1，supervisor62828按fail-closed全组停止。原件candidate-api.stdout.log记录端口bind失败，supervisor-events.jsonl在2026-10-22T01:03:40.785Z记录api exit/code1，state为“child exited; no blind restart”。根随后核外部API47404/worker67592/web70392及095_sandbox_python.sql、096_support_feedback.sql已执行。原094 guard已不适用，未盲重试、未降库或改checksum、未报稳定启用成功；短时health与“API listening”日志不等于成功上线。上述PID仅是该失败回执时点，下一次须fresh核归属，不接管未知进程。
+
+因此根另准备兼容当前库的固定源码，避免回退正在共享树运行的Python/support/storage等已有改动。本次是运行兼容整合，不是新功能实施或这些功能的业务验收，也不提升其需求五档：
+
+- 三方基线为shared Git `3084228cec43ecc6df6b103a8c8ebbfffc631528`、runtime固定准备版 `ce85b11bd52ad75875f22f0fbdada667f237f3b3` 及shared实际本地差异快照。根回报已向runtime真实apply45路径，shared源码保留未改；43份真实本地差异加server/openapi两处明确合并，不泛拷共享脏树。
+- `server.go`保留R06最终内容并仅接storage/support两处注册；`openapi.go`按三方合并保留两边合同。R06最终29个保护路径及price等master结果保持，不以308或早期本地片段覆盖最终R06。
+- 本机方案原件 `.local/r06-compatible-source/plans/2026-10-22T01-26-09-844Z/plan.json`，plan SHA256 `0ea7b59df4f659f00afd3853f74faa2914735d08777afd56f2b4b0626bd6cc22`；原件统计2236文件、45写/0删/2191保留/0冲突。子代理只读核见这些metadata，实际apply由根执行。metadata不代源码测试或部署。
+- 根已串行再生OpenAPI、两份TS和CLI四个合同文件，并回报667条实际路由合同生成通过、CLI29/29及web类型检查exit0（根工具回执b796af/7bae99/84c85f）；本子代理不写这些合同文件、后端或前端源码。固定sourceCommit/tree尚待根提交，随后才并行执行Go八组真实PG回归和新双程序stamp构建；本段不把尚未执行项标pass。原ce85的61专项只对应旧准备版，不代兼容树完整验证。
+- 第二版operator私有包已准备明确空参数，最终sourceCommit、新release与完整迁移清单必须在根固定源码后填入；预计91个Git原始blob须含完整095sandbox/096support basename，并与DB条数、basename、逐checksum严格相等，不能忽略新增SQL或沿旧f979 stamp。迁移按完整basename作账键，另一个尚未部署的095 creation迁移不因数字前缀而与sandbox撞主键。
+
+当前兼容准备仍未启用；不得将源码apply、合同生成或静态检查冒充新双程序已部署、operator能力已回读或设置已保存。再次启用须根串行核独占窗口、实际进程/端口、当前新库和迁移、保护账本、原件备份及兼容回退；不跑共享scripts/dev.mjs重编、不强停未知组、不降库或恢复旧DB。其他任务可新增工程/记录，保护的是明确原Run/attempt/unknown/hold/provider_usage等，不承诺全库字节不变。
+
+本机准备中三项失败及修正保持真实：旧merge plan因CRLF实际rawSHA变化被正确拒绝、零写入，换新plan后同时核actual rawSHA和LF摘要才apply；CLI初次缺ajv-formats为本树安装路径问题，用本树packages/cli/node_modules独立junction复用已锁依赖后29项通过，未改shared依赖；tsc初从根无tsconfig调用失败，改用web/tsconfig后通过。它们是准备工具/路径纠正，不当新增功能或共享部署。
+
+本次文档在新源码commit前一次补齐，最终SHA由根提交后用原task另行终态回执记录，届时不再改锁定runtime HEAD。实际新模型/价目和一次付费范围另核另批，旧恢复继续未验。

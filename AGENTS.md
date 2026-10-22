@@ -23,6 +23,8 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 ### 清单
 
+- 2026-10-22 UTC，R-1021-06兼容冻结准备：2026-10-22 UTC首轮受控启用因外部WorkBuddy并行起共享服务抢8790而失败，本轮监督器fail-closed全停；外部已执行095sandbox/096support，旧094 guard失效。现从308基线、ce85准备版和shared真实差异冻结兼容源码，根已apply45路径，保R06最终29保护路径及price等master；667合同/CLI29和web类型已过，最终SHA、Go/PG及stamp程序/再次部署待根，仍准备中、未启用。 属运行兼容整合，不当新功能验收；当前新库授权保持，旧恢复单列未验、新收费另核价批准。不得沿旧094计划盲启、降库或拿源码apply当已保存/已启用。交接 `docs/handoffs/R-1021-06-main-activation.md`。
+
 - 2026-10-21，R-1021-06新库启用：用户已明确授权使用当前新库启用产品团队主台，旧任务恢复单列未验。实施先采用最低值日开发档（v3、execution=true、27次、每次1500输出token），模型讨论与每日调度均关闭；部署和主台保存回读准备中，尚未部署；operator绑定文件已写，服务能力回读待重启后核对。新收费须先核实际模型、价目与本轮范围并获批准，不能因27次或输出token上限推断货币硬预算。 不把当前空库冒充旧工作室或原任务已恢复，不把磁盘env、旧release metadata或源码合并当live；实际程序哈希、绑定、配置回读与零新调用另留证。交接 `docs/handoffs/R-1021-06-main-activation.md`。
 
 - 2026-10-21，R-1021-07接口发现修复：已为现有drama-agents/v1八条专用HTTP补齐请求/公开回执、参数与鉴权说明，并再生Go规范、两份TS类型及CLI离线目录；实际路由/文档660对660，12组Go检查含79子例和29项CLI检查通过。仍库里有，普通UI/共享部署未开；准备不批准、交接签收不采用、unknown沿原ID及原费用/首帧/交付门禁保持。

@@ -54,6 +54,43 @@ func TestPlatformMessageValidation(t *testing.T) {
 	}
 }
 
+func TestPlatformMessageDraftEndWithoutStart(t *testing.T) {
+	now := time.Date(2026, 10, 21, 6, 0, 0, 0, time.UTC)
+	end := now.Add(72 * time.Hour).Format(time.RFC3339Nano)
+	for _, kind := range []string{"discount", "campaign"} {
+		t.Run(kind, func(t *testing.T) {
+			prepare := func(startsAt, endsAt string, publish bool) (preparedMessage, error) {
+				return preparePlatformMessage(kind, "标题", "摘要", "正文", "", "", "", "membership", startsAt, endsAt, false, publish, now)
+			}
+			draft, e := prepare("", end, false)
+			if e != nil || draft.StartsAt != nil || draft.EndsAt == nil || draft.EndsAt.Format(time.RFC3339Nano) != end {
+				t.Fatal("draft with only an end must keep its start unspecified", draft, e)
+			}
+			published, e := prepare("", end, true)
+			if e != nil || published.StartsAt == nil || !published.StartsAt.Equal(now) {
+				t.Fatal("publishing must supply and validate the current start", published, e)
+			}
+			expired := now.Add(-time.Hour).Format(time.RFC3339Nano)
+			if _, e := prepare("", expired, false); e != nil {
+				t.Fatal("expired draft remains editable before publication", e)
+			}
+			if _, e := prepare("", expired, true); errorCode(e) != "invalid_argument" {
+				t.Fatal("publication must reject an expired end", e)
+			}
+			if _, e := prepare(end, end, false); errorCode(e) != "invalid_argument" {
+				t.Fatal("explicit draft interval must remain ordered", e)
+			}
+			tooFar := now.Add(367 * 24 * time.Hour).Format(time.RFC3339Nano)
+			if _, e := prepare("", tooFar, false); e != nil {
+				t.Fatal("unscheduled draft does not yet have a duration", e)
+			}
+			if _, e := prepare("", tooFar, true); errorCode(e) != "invalid_argument" {
+				t.Fatal("publication must retain the maximum duration", e)
+			}
+		})
+	}
+}
+
 func TestPlatformMessageSupersede(t *testing.T) {
 	s, owner, _ := fixture(t)
 	ctx := context.Background()
