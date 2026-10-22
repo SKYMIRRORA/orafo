@@ -427,9 +427,64 @@ func remapArchive(v any, ids map[string]string) any {
 	return v
 }
 
+// admitArchiveStorage uses the same workspace advisory key as upload reservation.
+// Hold it before creating any workspace-scoped rows and until the import commits.
+func admitArchiveStorage(ctx context.Context, tx pgx.Tx, workspace string, assets []domain.Row, prepared map[string]domain.Row) error {
+	quotaExceeded := func() error {
+		return domain.E("storage_quota_exceeded", "工作室可用空间不足，请减少待上传内容或联系所有者调整额度")
+	}
+	var incoming int64
+	for _, asset := range assets {
+		r, ok := prepared[domain.String(asset, "id")]
+		if !ok || r["sha256"] != asset["sha256"] || domain.Number(r, "size") != domain.Number(asset, "size") {
+			return domain.E("checksum_mismatch", "素材登记与已验证内容不一致")
+		}
+		// A prepared byte count must also fit the bigint that assets.size stores.
+		raw, err := json.Marshal(r["size"])
+		var size int64
+		if err != nil || json.Unmarshal(raw, &size) != nil || size <= 0 {
+			return domain.E("invalid_archive", "已验证素材的字节数无效")
+		}
+		// Every new asset row counts, including rows sharing an existing SHA.
+		if size > math.MaxInt64-incoming {
+			return quotaExceeded()
+		}
+		incoming += size
+	}
+	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,0))`, "orafo.upload:workspace:"+workspace); err != nil {
+		return err
+	}
+	// Authoring-only copies add no storage, just as ordinary project creation.
+	if incoming == 0 {
+		return nil
+	}
+	capacity, err := capacityTx(ctx, tx, workspace)
+	if err != nil {
+		return err
+	}
+	var used, reserved int64
+	if err = tx.QueryRow(ctx, `SELECT COALESCE((SELECT sum(size) FROM assets WHERE workspace_id=$1),0), COALESCE((SELECT sum(size) FROM upload_sessions WHERE workspace_id=$1 AND state IN ('uploading','checking') AND expires_at>now()),0)`, workspace).Scan(&used, &reserved); err != nil {
+		return err
+	}
+	limit := capacity.StorageBytesEffective
+	if used > limit || reserved > limit-used || incoming > limit-used-reserved {
+		return quotaExceeded()
+	}
+	return nil
+}
+
 // ImportProject establishes one new lineage atomically. Historical authors and
 // approvals remain source evidence, never current workspace authorization.
 func (s *Store) ImportProject(ctx context.Context, p Principal, operationID, archiveHash, name string, v domain.Snapshot, prepared map[string]domain.Row, audit json.RawMessage) (ImportResult, error) {
+	return s.ImportProjectWithMediaPublisher(ctx, p, operationID, archiveHash, name, v, prepared, audit, nil)
+}
+
+// ImportProjectWithMediaPublisher admits and writes the complete graph before
+// publishing staged media. The publisher runs once before commit, while the
+// workspace quota lock is held; replay and earlier rejection never publish.
+// A publisher error rolls back SQL. Media storage is not a PostgreSQL transaction:
+// the caller retains responsibility for partial publication and commit failures.
+func (s *Store) ImportProjectWithMediaPublisher(ctx context.Context, p Principal, operationID, archiveHash, name string, v domain.Snapshot, prepared map[string]domain.Row, audit json.RawMessage, publish func(context.Context) error) (ImportResult, error) {
 	out := ImportResult{Warnings: []string{"已建立新的项目版本线；原作者、审核、检查点和命令记录保留在只读来源资料中，未作为新项目的批准决定。"}}
 	if !CanEdit(p) {
 		return out, domain.E("forbidden", "需要项目导入权限")
@@ -486,6 +541,9 @@ func (s *Store) ImportProject(ctx context.Context, p Principal, operationID, arc
 	if len(prepared) != len(v.Assets) {
 		return out, domain.E("invalid_archive", "项目包素材没有完成完整校验")
 	}
+	if e = admitArchiveStorage(ctx, tx, p.WorkspaceID, v.Assets, prepared); e != nil {
+		return out, e
+	}
 	tags := v.Project.Tags
 	if tags == nil {
 		tags = []string{}
@@ -505,7 +563,7 @@ func (s *Store) ImportProject(ctx context.Context, p Principal, operationID, arc
 	if e != nil {
 		return out, e
 	}
-	x := &commandTx{ctx: ctx, tx: tx, p: p, c: domain.Command{Type: "project.import", CommandID: commandID, ProjectID: id, WorkspaceID: p.WorkspaceID, BranchID: branch, ExpectedRevisions: map[string]int64{}}, project: project, changes: []domain.Change{}, revisions: map[string]int64{}}
+	x := &commandTx{emotionProvenanceImport: true, ctx: ctx, tx: tx, p: p, c: domain.Command{Type: "project.import", CommandID: commandID, ProjectID: id, WorkspaceID: p.WorkspaceID, BranchID: branch, ExpectedRevisions: map[string]int64{}}, project: project, changes: []domain.Change{}, revisions: map[string]int64{}}
 	if e = x.record("project", nil, project, []string{"*"}); e != nil {
 		return out, e
 	}
@@ -531,6 +589,9 @@ func (s *Store) ImportProject(ctx context.Context, p Principal, operationID, arc
 	}
 	for _, ent := range v.Entities {
 		r := mapped(ent, "id", "type", "title", "content", "properties")
+		if content, ok := r["content"].(string); ok {
+			r["content"] = creationImportScriptContent(content, plan.IDs)
+		}
 		if comic, ok, err := domain.ComicPropertiesFrom(r["properties"]); ok {
 			if err != nil {
 				return out, err
@@ -545,10 +606,7 @@ func (s *Store) ImportProject(ctx context.Context, p Principal, operationID, arc
 	}
 	for _, a := range v.Assets {
 		old := domain.String(a, "id")
-		r, ok := prepared[old]
-		if !ok || r["sha256"] != a["sha256"] || domain.Number(r, "size") != domain.Number(a, "size") {
-			return out, domain.E("checksum_mismatch", "素材登记与已验证内容不一致")
-		}
+		r := prepared[old]
 		r = archivePick(r, "name", "mime_type", "size", "sha256", "storage_key", "width", "height", "duration_ms", "metadata")
 		r["id"] = plan.IDs[old]
 		originalMeta := domain.DecodeRow(a["metadata"])
@@ -731,6 +789,11 @@ func (s *Store) ImportProject(ctx context.Context, p Principal, operationID, arc
 	}
 	if e = x.captureTranscriptRevisions(); e != nil {
 		return out, e
+	}
+	if publish != nil {
+		if e = publish(ctx); e != nil {
+			return out, e
+		}
 	}
 	if e = tx.Commit(ctx); e != nil {
 		return out, e

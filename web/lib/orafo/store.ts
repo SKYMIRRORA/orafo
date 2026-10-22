@@ -13,6 +13,7 @@ import { createProjectRow, duplicateProjectRemote, getSnapshot, listProjectRows,
 import { cancelRun, createImageRun, getRun, listRuns, resumeRun } from "./runtime";
 import { applyResult, ProjectSync } from "./sync";
 import { OrafoApiError } from "./http";
+import { withoutImportedLaunchIntent } from "./project-import-safety";
 import type { CaptionRow, ClipRow, Session, Snapshot } from "./types";
 
 export type NewProjectInput = Parameters<typeof createProject>[0];
@@ -153,6 +154,8 @@ function timelineClip(clip: ClipRow, tracks: { id: string; revision?: number }[]
     startTick,
     durationTick,
     sourceInTick,
+    ...(Number.isSafeInteger(clip.timebase) ? { timebase: clip.timebase } : {}),
+    ...(Number.isSafeInteger(clip.sourceTimebase) ? { sourceTimebase: clip.sourceTimebase } : {}),
     volume: typeof clip.volume === "number" && Number.isFinite(clip.volume) ? clip.volume : 1,
     ...(clip.takeId ? { takeId: clip.takeId } : {}),
     revision: clip.revision,
@@ -186,6 +189,8 @@ function timelineInput(snapshot: Snapshot) {
     kind: track.kind,
     name: track.name,
     order: track.order ?? track.sortOrder,
+    locked: track.locked === true,
+    muted: track.muted === true,
     ...(Number.isSafeInteger(track.revision) ? { revision: track.revision } : {}),
   }));
   return {
@@ -206,10 +211,18 @@ function timelineInput(snapshot: Snapshot) {
     }),
     speech,
     media,
+    materials: snapshot.takes.flatMap(take => {
+      const asset = assets.get(take.assetId);
+      if (!take.selected || take.status === "rejected" || !asset?.mimeType || !/^(image|video|audio)\//.test(asset.mimeType)) return [];
+      const entity = snapshot.entities.find(item => item.id === take.entityId);
+      return [{ takeId: take.id, entityId: take.entityId, mimeType: asset.mimeType, durationMs: asset.durationMs, title: entity?.title || asset.name || "已采用素材" }];
+    }),
   };
 }
 
 export function createStore(deps: { session: Session; onRemote: (project: Project) => void; onError: (message: string) => void; onSnapshot?: (projectId: string, snapshot: Snapshot) => void }) {
+  let disposed = false;
+  const scopeKey = `${deps.session.workspace.id}:${deps.session.user.id}`;
   const syncs = new Map<string, ProjectSync>();
   const snapshots = new Map<string, Snapshot>();
   const productions = new Map<string, ProjectProduction>();
@@ -262,13 +275,41 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
     return track(await getSnapshot(id));
   }
 
+  async function openImported(id: string, expectedScope: string, isCurrent: () => boolean, currentView: () => Project | undefined): Promise<Project> {
+    const assertCurrent = () => {
+      if (disposed || !isCurrent()) throw new Error("页面已切换，可从项目列表打开已导入工程");
+      if (expectedScope !== scopeKey) throw new Error("工作室或账号已切换，请重新打开工程");
+    };
+    assertCurrent();
+    // Recheck current access, but do not flush or replace a sync that may hold
+    // edits made after an earlier unknown import was opened from the list.
+    const snapshot = await getSnapshot(id);
+    assertCurrent();
+    const current = syncs.get(id);
+    if (snapshot.project.id !== id || current && snapshot.project.branchId !== current.index.branchId) {
+      throw new Error("导入工程的读取范围已变化，请重新核对当前工程");
+    }
+    if (!current) return track(snapshot);
+    // Sync's pending edit is temporarily absent while its POST is in flight.
+    // Keep the current view in that window, after access and branch checks.
+    const visible = currentView();
+    if (visible && visible.id !== id) throw new Error("导入工程的读取范围已变化，请重新核对当前工程");
+    return withChats(visible ?? current.project);
+  }
+
   async function refresh(projectId: string) {
     await syncOf(projectId).refresh();
   }
 
-  async function save(projectId: string): Promise<Project> {
+  async function save(projectId: string, options?: { retryRefusedEdits?: boolean }): Promise<Project> {
     const sync = syncOf(projectId), failuresBefore = saveFailures.get(sync) ?? 0;
     try {
+      if (options?.retryRefusedEdits) {
+        await sync.retryRefusedEdits();
+        // drain() reports failures without throwing. Do not let refresh() flush
+        // a failed retry again during this same explicit action.
+        if ((saveFailures.get(sync) ?? 0) !== failuresBefore) throw new Error("save");
+      }
       // flush() updates sync.project after ordinary entity.update, while the
       // snapshot cache intentionally waits for a read. Use the existing refresh
       // path to flush/rebase and then obtain an actual server snapshot.
@@ -290,7 +331,7 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
     await syncOf(projectId).ensureEntity(cardId);
   }
 
-  async function list(status: "active" | "archived" = "active", keepLoadedIds: readonly string[] = []) {
+  async function list(status: "active" | "archived" = "active", keepLoadedIds: readonly string[] | "all" = []) {
     const rows = await listProjectRows(status);
     const out: (Project | null)[] = new Array(rows.length).fill(null);
     let next = 0;
@@ -298,8 +339,18 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
       Array.from({ length: Math.min(4, rows.length) }, async () => {
         while (next < rows.length) {
           const i = next++;
-          const cached = keepLoadedIds.includes(rows[i].id) ? syncs.get(rows[i].id)?.project : undefined;
-          out[i] = cached ? withChats(cached) : await load(rows[i].id).catch(() => null);
+          const id = rows[i].id;
+          const cached = keepLoadedIds === "all" || keepLoadedIds.includes(id) ? syncs.get(id)?.project : undefined;
+          if (cached) out[i] = withChats(cached);
+          else if (keepLoadedIds === "all") {
+            try {
+              const snapshot = await getSnapshot(id);
+              // A project can be loaded and edited while this list read is in
+              // flight. Keep its current sync and production, including drafts.
+              const latest = syncs.get(id)?.project;
+              out[i] = latest ? withChats(latest) : track(snapshot);
+            } catch { out[i] = null; }
+          } else out[i] = await load(id).catch(() => null);
         }
       }),
     );
@@ -328,7 +379,7 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
   }
 
   function importProject(project: Project): Promise<Project> {
-    const seed = seedWithUuids(normalizeProject(project), true);
+    const seed = seedWithUuids(withoutImportedLaunchIntent(normalizeProject(project)), true);
     return build(seed, "blank", (template) => ({ ...seed, id: template.project.id, favorite: false }));
   }
 
@@ -356,6 +407,7 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
   return {
     list,
     load,
+    openImported,
     create,
     importProject,
     update(project: Project) {
@@ -555,6 +607,21 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
       await refresh(projectId);
       return true;
     },
+    async saveCreationBasis(projectId: string, options?: { retryRefusedEdits?: boolean }): Promise<Snapshot> {
+      await save(projectId, options);
+      const sync = syncOf(projectId);
+      const saved = snapshots.get(projectId);
+      if (!saved || saved.project.id !== projectId || sync.hasPendingEdits) throw new Error("保存失败：请先完成当前修改的保存");
+      return saved;
+    },
+    async readFilm(projectId: string) {
+      const expectedBranch = snapshots.get(projectId)?.project.branchId;
+      const source = await getSnapshot(projectId);
+      if (source.project.id !== projectId || expectedBranch && source.project.branchId !== expectedBranch) throw new Error("时间线读取范围已改变，请重新打开");
+      // Inspecting the timeline must neither flush pending edits nor recreate
+      // clips the author deliberately removed. Assembly is an explicit action.
+      return presentFilmTimeline(timelineInput(source));
+    },
     async assembleFilm(projectId: string) {
       const sync = syncOf(projectId);
       await sync.flush();
@@ -593,6 +660,7 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
       for (const sync of syncs.values()) sync.resume();
     },
     dispose() {
+      disposed = true;
       for (const id of [...syncs.keys()]) release(id);
     },
   };

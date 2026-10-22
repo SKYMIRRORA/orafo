@@ -134,9 +134,10 @@ describe('Markdown reading in existing pages', () => {
     const item = {
       id: '3f66f608-4638-4c20-884e-470713a734d2', kind: 'notice', title: '平台公告', summary: '正文阅读验证',
       body: '## 公告正文\n\n**新功能** [使用说明](https://example.com/docs) [危险链接](javascript:alert%281%29)\n\n| 功能 | 状态 |\n| --- | --- |\n| Markdown | 可阅读 |',
-      modelId: '', action: 'none', pinned: false, publishedAt: '2026-10-20T09:00:00Z', read: false, revision: 1,
+      modelId: '', replacementModelId: '', subject: 'studio', action: 'none', pinned: false, publishedAt: '2026-10-20T09:00:00Z', read: false, revision: 1,
     };
-    reading.state = ['inbox', 'unread', [item], [], false, 'ready', item.id, null, '', false];
+    // PlatformMessages stores the reader count before its truncation flag.
+    reading.state = ['inbox', 'unread', [item], [], 0, false, 'ready', item.id, null, '', false];
     const html = renderToStaticMarkup(createElement(PlatformMessages, { owner: false, onOpen: vi.fn() }));
     expect(html).toContain('platform-message-body');
     expect(html).toContain('公告正文');
@@ -148,9 +149,9 @@ describe('Markdown reading in existing pages', () => {
   });
 
   it('explains Markdown at the original message editor while keeping the body limit', () => {
-    reading.state = ['inbox', 'unread', [], [], false, 'ready', null, {
+    reading.state = ['inbox', 'unread', [], [], 0, false, 'ready', null, {
       revision: 1, status: 'draft', draft: {
-        kind: 'notice', title: '', summary: '', body: '## 公告', modelId: '', action: 'none', pinned: false,
+        kind: 'notice', title: '', summary: '', body: '## 公告', modelId: '', replacementModelId: '', subject: 'studio', action: 'none', pinned: false,
         startsAt: '', endsAt: '', publish: false,
       },
     }, '', false];

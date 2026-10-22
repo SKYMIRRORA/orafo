@@ -46535,6 +46535,669 @@
               "payload": {
                 "additionalProperties": false,
                 "properties": {
+                  "beatIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "maxItems": 64,
+                    "minItems": 1,
+                    "type": "array",
+                    "uniqueItems": true
+                  },
+                  "entityId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "recordId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "source": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "kind": {
+                        "enum": [
+                          "entity",
+                          "script"
+                        ],
+                        "type": "string"
+                      },
+                      "revision": {
+                        "maximum": 9007199254740991,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "sha256": {
+                        "pattern": "^[a-f0-9]{64}$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "id",
+                      "revision",
+                      "sha256"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "entityId",
+                  "recordId",
+                  "source",
+                  "beatIds"
+                ],
+                "type": "object"
+              },
+              "projectId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "schemaVersion": {
+                "const": 1,
+                "type": "integer"
+              },
+              "scope": {
+                "additionalProperties": false,
+                "properties": {
+                  "assetIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "boardItemIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "entityIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "usageIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "entityIds"
+                ],
+                "type": "object"
+              },
+              "type": {
+                "const": "emotion.design.review",
+                "type": "string"
+              },
+              "workspaceId": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "commandId",
+              "type",
+              "schemaVersion",
+              "workspaceId",
+              "projectId",
+              "branchId",
+              "actor",
+              "scope",
+              "expectedRevisions",
+              "payload",
+              "correlationId"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "actor": {
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "kind": {
+                    "const": "user",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ],
+                "type": "object"
+              },
+              "branchId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "causationId": {
+                "type": "string"
+              },
+              "commandId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "correlationId": {
+                "type": "string"
+              },
+              "editLeases": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "clientId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "generation": {
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "resourceId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "resourceKind": {
+                      "enum": [
+                        "timeline",
+                        "mask",
+                        "document"
+                      ],
+                      "type": "string"
+                    },
+                    "token": {
+                      "description": "Credential for this authenticated window only; omitted from shared snapshots and audit.",
+                      "maxLength": 128,
+                      "minLength": 32,
+                      "pattern": "^[A-Za-z0-9_-]+$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "resourceKind",
+                    "resourceId",
+                    "clientId",
+                    "token",
+                    "generation"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "expectedRevisions": {
+                "additionalProperties": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              "payload": {
+                "additionalProperties": false,
+                "properties": {
+                  "beats": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "anchor": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "blockId": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "blockRevision": {
+                              "maximum": 9007199254740991,
+                              "minimum": 1,
+                              "type": "integer"
+                            },
+                            "blockSHA256": {
+                              "pattern": "^[a-f0-9]{64}$",
+                              "type": "string"
+                            },
+                            "end": {
+                              "maximum": 10000000,
+                              "minimum": 1,
+                              "type": "integer"
+                            },
+                            "quote": {
+                              "maxLength": 4000,
+                              "type": "string"
+                            },
+                            "sha256": {
+                              "pattern": "^[a-f0-9]{64}$",
+                              "type": "string"
+                            },
+                            "sourceId": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "sourceKind": {
+                              "enum": [
+                                "entity",
+                                "script"
+                              ],
+                              "type": "string"
+                            },
+                            "sourceRevision": {
+                              "maximum": 9007199254740991,
+                              "minimum": 1,
+                              "type": "integer"
+                            },
+                            "start": {
+                              "maximum": 10000000,
+                              "minimum": 0,
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "sourceKind",
+                            "sourceId",
+                            "sourceRevision",
+                            "start",
+                            "end",
+                            "quote",
+                            "sha256"
+                          ],
+                          "type": "object"
+                        },
+                        "choice": {
+                          "maxLength": 500,
+                          "type": "string"
+                        },
+                        "cost": {
+                          "maxLength": 500,
+                          "type": "string"
+                        },
+                        "event": {
+                          "maxLength": 1000,
+                          "type": "string"
+                        },
+                        "feeling": {
+                          "maxLength": 200,
+                          "type": "string"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "title": {
+                          "maxLength": 120,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "title",
+                        "anchor",
+                        "event",
+                        "choice",
+                        "cost",
+                        "feeling"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 64,
+                    "type": "array",
+                    "uniqueItems": true
+                  },
+                  "entityId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "intent": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "aftertaste": {
+                        "maxLength": 500,
+                        "type": "string"
+                      },
+                      "audience": {
+                        "maxLength": 1000,
+                        "type": "string"
+                      },
+                      "constraints": {
+                        "items": {
+                          "maxLength": 500,
+                          "type": "string"
+                        },
+                        "maxItems": 20,
+                        "type": "array",
+                        "uniqueItems": true
+                      },
+                      "context": {
+                        "maxLength": 1000,
+                        "type": "string"
+                      },
+                      "medium": {
+                        "enum": [
+                          "text",
+                          "image",
+                          "image_sequence",
+                          "audio",
+                          "video",
+                          "mixed"
+                        ],
+                        "type": "string"
+                      },
+                      "primary": {
+                        "items": {
+                          "maxLength": 500,
+                          "type": "string"
+                        },
+                        "maxItems": 2,
+                        "type": "array",
+                        "uniqueItems": true
+                      },
+                      "secondary": {
+                        "items": {
+                          "maxLength": 500,
+                          "type": "string"
+                        },
+                        "maxItems": 3,
+                        "type": "array",
+                        "uniqueItems": true
+                      }
+                    },
+                    "required": [
+                      "audience",
+                      "context",
+                      "medium",
+                      "primary",
+                      "secondary",
+                      "aftertaste",
+                      "constraints"
+                    ],
+                    "type": "object"
+                  },
+                  "rebind": {
+                    "type": "boolean"
+                  },
+                  "recordId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "reveals": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "audienceAfter": {
+                          "maxLength": 1000,
+                          "type": "string"
+                        },
+                        "audienceBefore": {
+                          "maxLength": 1000,
+                          "type": "string"
+                        },
+                        "fact": {
+                          "maxLength": 1000,
+                          "type": "string"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "payoffBeatIds": {
+                          "items": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "maxItems": 16,
+                          "type": "array",
+                          "uniqueItems": true
+                        },
+                        "revealBeatId": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "setupBeatIds": {
+                          "items": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "maxItems": 16,
+                          "type": "array",
+                          "uniqueItems": true
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "fact",
+                        "setupBeatIds",
+                        "revealBeatId",
+                        "payoffBeatIds",
+                        "audienceBefore",
+                        "audienceAfter"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 32,
+                    "type": "array",
+                    "uniqueItems": true
+                  },
+                  "source": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "kind": {
+                            "enum": [
+                              "entity",
+                              "script"
+                            ],
+                            "type": "string"
+                          },
+                          "revision": {
+                            "maximum": 9007199254740991,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "sha256": {
+                            "pattern": "^[a-f0-9]{64}$",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "id",
+                          "revision",
+                          "sha256"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "entityId",
+                  "recordId",
+                  "source",
+                  "intent",
+                  "beats",
+                  "reveals"
+                ],
+                "type": "object"
+              },
+              "projectId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "schemaVersion": {
+                "const": 1,
+                "type": "integer"
+              },
+              "scope": {
+                "additionalProperties": false,
+                "properties": {
+                  "assetIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "boardItemIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "entityIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "usageIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "entityIds"
+                ],
+                "type": "object"
+              },
+              "type": {
+                "const": "emotion.design.save",
+                "type": "string"
+              },
+              "workspaceId": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "commandId",
+              "type",
+              "schemaVersion",
+              "workspaceId",
+              "projectId",
+              "branchId",
+              "actor",
+              "scope",
+              "expectedRevisions",
+              "payload",
+              "correlationId"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "actor": {
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "kind": {
+                    "const": "user",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ],
+                "type": "object"
+              },
+              "branchId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "causationId": {
+                "type": "string"
+              },
+              "commandId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "correlationId": {
+                "type": "string"
+              },
+              "editLeases": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "clientId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "generation": {
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "resourceId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "resourceKind": {
+                      "enum": [
+                        "timeline",
+                        "mask",
+                        "document"
+                      ],
+                      "type": "string"
+                    },
+                    "token": {
+                      "description": "Credential for this authenticated window only; omitted from shared snapshots and audit.",
+                      "maxLength": 128,
+                      "minLength": 32,
+                      "pattern": "^[A-Za-z0-9_-]+$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "resourceKind",
+                    "resourceId",
+                    "clientId",
+                    "token",
+                    "generation"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "expectedRevisions": {
+                "additionalProperties": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              "payload": {
+                "additionalProperties": false,
+                "properties": {
                   "content": {
                     "type": "string"
                   },
@@ -62880,6 +63543,881 @@
         "required": [
           "request",
           "expectedPreviewDigest"
+        ],
+        "type": "object"
+      },
+      "CreationComparison": {
+        "additionalProperties": false,
+        "properties": {
+          "added": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "changed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "leftId": {
+            "type": "string"
+          },
+          "processAdded": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "removed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "rightId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "leftId",
+          "rightId",
+          "added",
+          "removed",
+          "changed",
+          "processAdded"
+        ],
+        "type": "object"
+      },
+      "CreationProcessPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "artifactIds": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "objectIds": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "operation": {
+                  "type": "string"
+                },
+                "runId": {
+                  "type": "string"
+                },
+                "sequence": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "sourceId": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "step": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "time": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "sourceId",
+                "time",
+                "title",
+                "state",
+                "objectIds",
+                "artifactIds"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "type": "string"
+          },
+          "watermark": {
+            "additionalProperties": false,
+            "properties": {
+              "asOf": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "attemptCount": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "commandCount": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "complete": {
+                "type": "boolean"
+              },
+              "eventCount": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "omissions": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "privateScope": {
+                "type": "string"
+              },
+              "projectRevision": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "runCount": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "runSequences": {
+                "additionalProperties": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "type": "object"
+              }
+            },
+            "required": [
+              "asOf",
+              "projectRevision",
+              "commandCount",
+              "runCount",
+              "eventCount",
+              "attemptCount",
+              "privateScope",
+              "complete",
+              "omissions",
+              "runSequences"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "items",
+          "watermark"
+        ],
+        "type": "object"
+      },
+      "CreationPublicManifest": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "media": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "mimeType": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "type": "string"
+                },
+                "size": {
+                  "format": "int64",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "mimeType",
+                "size",
+                "sha256",
+                "path"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "omissions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "schemaVersion": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "artifactIds": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "objectIds": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "operation": {
+                  "type": "string"
+                },
+                "runId": {
+                  "type": "string"
+                },
+                "sequence": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "sourceId": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "step": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "time": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "sourceId",
+                "time",
+                "title",
+                "state",
+                "objectIds",
+                "artifactIds"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          },
+          "versionDigest": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "title",
+          "mode",
+          "versionDigest",
+          "createdAt",
+          "steps",
+          "media",
+          "omissions"
+        ],
+        "type": "object"
+      },
+      "CreationShare": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "digest": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "manifest": {
+            "additionalProperties": false,
+            "properties": {
+              "createdAt": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "media": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "mimeType": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "sha256": {
+                      "type": "string"
+                    },
+                    "size": {
+                      "format": "int64",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "mimeType",
+                    "size",
+                    "sha256",
+                    "path"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "mode": {
+                "type": "string"
+              },
+              "omissions": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "schemaVersion": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "steps": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "artifactIds": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "objectIds": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "operation": {
+                      "type": "string"
+                    },
+                    "runId": {
+                      "type": "string"
+                    },
+                    "sequence": {
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "sourceId": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "step": {
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "time": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "sourceId",
+                    "time",
+                    "title",
+                    "state",
+                    "objectIds",
+                    "artifactIds"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "title": {
+                "type": "string"
+              },
+              "versionDigest": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "schemaVersion",
+              "title",
+              "mode",
+              "versionDigest",
+              "createdAt",
+              "steps",
+              "media",
+              "omissions"
+            ],
+            "type": "object"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "versionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "versionId",
+          "mode",
+          "state",
+          "digest",
+          "expiresAt",
+          "createdAt",
+          "manifest"
+        ],
+        "type": "object"
+      },
+      "CreationShareAction": {
+        "additionalProperties": false,
+        "properties": {
+          "digest": {
+            "type": "string"
+          },
+          "operationId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operationId"
+        ],
+        "type": "object"
+      },
+      "CreationVersion": {
+        "additionalProperties": false,
+        "properties": {
+          "assetCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "branchId": {
+            "type": "string"
+          },
+          "coverage": {
+            "additionalProperties": false,
+            "properties": {
+              "asOf": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "attemptCount": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "commandCount": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "complete": {
+                "type": "boolean"
+              },
+              "eventCount": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "omissions": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "privateScope": {
+                "type": "string"
+              },
+              "projectRevision": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "runCount": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "runSequences": {
+                "additionalProperties": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "type": "object"
+              }
+            },
+            "required": [
+              "asOf",
+              "projectRevision",
+              "commandCount",
+              "runCount",
+              "eventCount",
+              "attemptCount",
+              "privateScope",
+              "complete",
+              "omissions",
+              "runSequences"
+            ],
+            "type": "object"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "digest": {
+            "type": "string"
+          },
+          "entryCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "projectRevision": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "branchId",
+          "projectRevision",
+          "digest",
+          "createdAt",
+          "coverage",
+          "entryCount",
+          "assetCount"
+        ],
+        "type": "object"
+      },
+      "CreationVersionDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "assets": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "mimeType": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "type": "string"
+                },
+                "size": {
+                  "format": "int64",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "mimeType",
+                "size",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "artifactIds": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "objectIds": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "operation": {
+                  "type": "string"
+                },
+                "runId": {
+                  "type": "string"
+                },
+                "sequence": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "sourceId": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "step": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "time": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "sourceId",
+                "time",
+                "title",
+                "state",
+                "objectIds",
+                "artifactIds"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "objects": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "revision": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "title",
+                "revision"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "version": {
+            "additionalProperties": false,
+            "properties": {
+              "assetCount": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "branchId": {
+                "type": "string"
+              },
+              "coverage": {
+                "additionalProperties": false,
+                "properties": {
+                  "asOf": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "attemptCount": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "commandCount": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "complete": {
+                    "type": "boolean"
+                  },
+                  "eventCount": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "omissions": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "privateScope": {
+                    "type": "string"
+                  },
+                  "projectRevision": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "runCount": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "runSequences": {
+                    "additionalProperties": {
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "asOf",
+                  "projectRevision",
+                  "commandCount",
+                  "runCount",
+                  "eventCount",
+                  "attemptCount",
+                  "privateScope",
+                  "complete",
+                  "omissions",
+                  "runSequences"
+                ],
+                "type": "object"
+              },
+              "createdAt": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "digest": {
+                "type": "string"
+              },
+              "entryCount": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "projectRevision": {
+                "format": "int64",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "branchId",
+              "projectRevision",
+              "digest",
+              "createdAt",
+              "coverage",
+              "entryCount",
+              "assetCount"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "version",
+          "items",
+          "objects",
+          "assets"
         ],
         "type": "object"
       },
@@ -115091,6 +116629,38 @@
         },
         "required": [
           "pages"
+        ],
+        "type": "object"
+      },
+      "PrepareCreationShare": {
+        "additionalProperties": false,
+        "properties": {
+          "assetIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "operationId": {
+            "type": "string"
+          },
+          "versionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operationId",
+          "versionId",
+          "mode",
+          "assetIds",
+          "expiresAt"
         ],
         "type": "object"
       },
@@ -269868,6 +271438,31 @@
         ],
         "type": "object"
       },
+      "SaveCreationVersion": {
+        "additionalProperties": false,
+        "properties": {
+          "branchId": {
+            "type": "string"
+          },
+          "expectedRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "operationId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operationId",
+          "name",
+          "branchId",
+          "expectedRevision"
+        ],
+        "type": "object"
+      },
       "ScriptCoverageState": {
         "additionalProperties": false,
         "properties": {
@@ -315092,6 +316687,148 @@
         "summary": "Owner records a dated source as fact, observation or inference; URL is not fetched"
       }
     },
+    "/creation-shares/{shareToken}": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Static escaped read-only page"
+          },
+          "400": {
+            "description": "Invalid scope or request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Current permission or media use conditions refuse this action"
+          },
+          "404": {
+            "description": "Record, original or capability unavailable"
+          },
+          "409": {
+            "description": "Stale basis or operation identity conflict; do not silently resubmit a new operation"
+          }
+        },
+        "security": [],
+        "summary": "Open a fixed read-only share; expiry, revocation, current membership, originals and media use conditions remain enforced"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "shareToken",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/creation-shares/{shareToken}/assets/{assetID}": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Verified selected media bytes"
+          },
+          "206": {
+            "description": "Verified partial content"
+          },
+          "400": {
+            "description": "Invalid scope or request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Current permission or media use conditions refuse this action"
+          },
+          "404": {
+            "description": "Record, original or capability unavailable"
+          },
+          "409": {
+            "description": "Stale basis or operation identity conflict; do not silently resubmit a new operation"
+          }
+        },
+        "security": [],
+        "summary": "Read only an explicitly selected and still-authorized original file, with verified hash and byte Range support"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "shareToken",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "assetID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/creation-shares/{shareToken}/manifest": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreationPublicManifest"
+                }
+              }
+            },
+            "description": "Current permissions rechecked; private, no-store"
+          },
+          "400": {
+            "description": "Invalid scope or request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Current permission or media use conditions refuse this action"
+          },
+          "404": {
+            "description": "Record, original or capability unavailable"
+          },
+          "409": {
+            "description": "Stale basis or operation identity conflict; do not silently resubmit a new operation"
+          }
+        },
+        "security": [],
+        "summary": "Read the fixed public manifest; never exposes prompts, tool payloads or provider secrets"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "shareToken",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    },
     "/dictation": {
       "post": {
         "requestBody": {
@@ -323773,6 +325510,921 @@
           }
         }
       ]
+    },
+    "/projects/{projectID}/creation-process": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "maxLength": 4096,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "versionId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreationProcessPage"
+                }
+              }
+            },
+            "description": "Current permissions rechecked; private, no-store"
+          },
+          "400": {
+            "description": "Invalid scope or request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Current permission or media use conditions refuse this action"
+          },
+          "404": {
+            "description": "Record, original or capability unavailable"
+          },
+          "409": {
+            "description": "Stale basis or operation identity conflict; do not silently resubmit a new operation"
+          }
+        },
+        "summary": "Read author-scoped durable commands, Runs, events and attempts with a fixed coverage cursor; never execute a replay"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "projectID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/projects/{projectID}/creation-shares": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "items": {
+                        "$ref": "#/components/schemas/CreationShare"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Current permissions rechecked; private, no-store"
+          },
+          "400": {
+            "description": "Invalid scope or request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Current permission or media use conditions refuse this action"
+          },
+          "404": {
+            "description": "Record, original or capability unavailable"
+          },
+          "409": {
+            "description": "Stale basis or operation identity conflict; do not silently resubmit a new operation"
+          }
+        },
+        "summary": "List this author's prepared, published, expired and revoked shares"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "projectID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/projects/{projectID}/creation-shares/prepare": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "projectID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrepareCreationShare"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreationShare"
+                }
+              }
+            },
+            "description": "Current permissions rechecked; private, no-store"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreationShare"
+                }
+              }
+            },
+            "description": "Current permissions rechecked; private, no-store"
+          },
+          "400": {
+            "description": "Invalid scope or request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Current permission or media use conditions refuse this action"
+          },
+          "404": {
+            "description": "Record, original or capability unavailable"
+          },
+          "409": {
+            "description": "Stale basis or operation identity conflict; do not silently resubmit a new operation"
+          }
+        },
+        "summary": "Prepare an immutable public allowlist for explicit media and scope; enforce current public distribution conditions"
+      }
+    },
+    "/projects/{projectID}/creation-shares/{shareID}": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreationShare"
+                }
+              }
+            },
+            "description": "Current permissions rechecked; private, no-store"
+          },
+          "400": {
+            "description": "Invalid scope or request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Current permission or media use conditions refuse this action"
+          },
+          "404": {
+            "description": "Record, original or capability unavailable"
+          },
+          "409": {
+            "description": "Stale basis or operation identity conflict; do not silently resubmit a new operation"
+          }
+        },
+        "summary": "Read the original prepared manifest for review; no publishing on read"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "projectID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "shareID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/projects/{projectID}/creation-shares/{shareID}/package": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Real verified originals with manifest and fixed snapshot; unavailable originals fail before download"
+          },
+          "400": {
+            "description": "Invalid scope or request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Current permission or media use conditions refuse this action"
+          },
+          "404": {
+            "description": "Record, original or capability unavailable"
+          },
+          "409": {
+            "description": "Stale basis or operation identity conflict; do not silently resubmit a new operation"
+          }
+        },
+        "summary": "Download only the reviewed media and public process projection as a static offline package; recheck current conditions"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "projectID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "shareID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/projects/{projectID}/creation-shares/{shareID}/publish": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "projectID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "shareID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "digest": {
+                    "pattern": "^[a-f0-9]{64}$",
+                    "type": "string"
+                  },
+                  "operationId": {
+                    "format": "uuid",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "operationId",
+                  "digest"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreationShare"
+                }
+              }
+            },
+            "description": "Current permissions rechecked; private, no-store"
+          },
+          "400": {
+            "description": "Invalid scope or request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Current permission or media use conditions refuse this action"
+          },
+          "404": {
+            "description": "Record, original or capability unavailable"
+          },
+          "409": {
+            "description": "Stale basis or operation identity conflict; do not silently resubmit a new operation"
+          }
+        },
+        "summary": "Publish only the reviewed digest after rechecking originals and declared permissions"
+      }
+    },
+    "/projects/{projectID}/creation-shares/{shareID}/revoke": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "projectID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "shareID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreationShareAction"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreationShare"
+                }
+              }
+            },
+            "description": "Current permissions rechecked; private, no-store"
+          },
+          "400": {
+            "description": "Invalid scope or request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Current permission or media use conditions refuse this action"
+          },
+          "404": {
+            "description": "Record, original or capability unavailable"
+          },
+          "409": {
+            "description": "Stale basis or operation identity conflict; do not silently resubmit a new operation"
+          }
+        },
+        "summary": "Revoke the original share capability; downloaded offline copies cannot be recalled"
+      }
+    },
+    "/projects/{projectID}/creation-versions": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "items": {
+                        "$ref": "#/components/schemas/CreationVersion"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Current permissions rechecked; private, no-store"
+          },
+          "400": {
+            "description": "Invalid scope or request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Current permission or media use conditions refuse this action"
+          },
+          "404": {
+            "description": "Record, original or capability unavailable"
+          },
+          "409": {
+            "description": "Stale basis or operation identity conflict; do not silently resubmit a new operation"
+          }
+        },
+        "summary": "List this author's immutable creation versions in the current project branch"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "projectID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCreationVersion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreationVersion"
+                }
+              }
+            },
+            "description": "Current permissions rechecked; private, no-store"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreationVersion"
+                }
+              }
+            },
+            "description": "Current permissions rechecked; private, no-store"
+          },
+          "400": {
+            "description": "Invalid scope or request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Current permission or media use conditions refuse this action"
+          },
+          "404": {
+            "description": "Record, original or capability unavailable"
+          },
+          "409": {
+            "description": "Stale basis or operation identity conflict; do not silently resubmit a new operation"
+          }
+        },
+        "summary": "Freeze a fresh project revision and durable receipts atomically; retry the original operationId"
+      }
+    },
+    "/projects/{projectID}/creation-versions/compare": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "left",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "right",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreationComparison"
+                }
+              }
+            },
+            "description": "Current permissions rechecked; private, no-store"
+          },
+          "400": {
+            "description": "Invalid scope or request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Current permission or media use conditions refuse this action"
+          },
+          "404": {
+            "description": "Record, original or capability unavailable"
+          },
+          "409": {
+            "description": "Stale basis or operation identity conflict; do not silently resubmit a new operation"
+          }
+        },
+        "summary": "Compare two fixed author-scoped versions without writing the project"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "projectID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/projects/{projectID}/creation-versions/{versionID}": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreationVersionDetail"
+                }
+              }
+            },
+            "description": "Current permissions rechecked; private, no-store"
+          },
+          "400": {
+            "description": "Invalid scope or request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Current permission or media use conditions refuse this action"
+          },
+          "404": {
+            "description": "Record, original or capability unavailable"
+          },
+          "409": {
+            "description": "Stale basis or operation identity conflict; do not silently resubmit a new operation"
+          }
+        },
+        "summary": "Read fixed version metadata and allowlisted objects, media and receipts"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "projectID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "versionID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/projects/{projectID}/creation-versions/{versionID}/archive": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Real verified originals with manifest and fixed snapshot; unavailable originals fail before download"
+          },
+          "400": {
+            "description": "Invalid scope or request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Current permission or media use conditions refuse this action"
+          },
+          "404": {
+            "description": "Record, original or capability unavailable"
+          },
+          "409": {
+            "description": "Stale basis or operation identity conflict; do not silently resubmit a new operation"
+          }
+        },
+        "summary": "Download the fixed editable authoring graph and real original files; no chat, private tool payloads or automatic execution flags"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "projectID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "versionID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/projects/{projectID}/creation-versions/{versionID}/copy": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "projectID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "versionID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "maxLength": 120,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "operationId": {
+                    "format": "uuid",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "operationId",
+                  "name"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "idMap": {
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "type": "object"
+                    },
+                    "project": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "boardId": {
+                          "type": "string"
+                        },
+                        "branchHeadRevision": {
+                          "format": "int64",
+                          "type": "integer"
+                        },
+                        "branchId": {
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "defaultBranchId": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "kind": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "revision": {
+                          "format": "int64",
+                          "type": "integer"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "tags": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "timelineId": {
+                          "type": "string"
+                        },
+                        "updatedAt": {
+                          "type": "string"
+                        },
+                        "workspaceId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "defaultBranchId",
+                        "branchHeadRevision",
+                        "id",
+                        "workspaceId",
+                        "branchId",
+                        "boardId",
+                        "timelineId",
+                        "name",
+                        "kind",
+                        "description",
+                        "status",
+                        "tags",
+                        "revision",
+                        "createdAt",
+                        "updatedAt"
+                      ],
+                      "type": "object"
+                    },
+                    "replayed": {
+                      "type": "boolean"
+                    },
+                    "warnings": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "project",
+                    "idMap",
+                    "warnings",
+                    "replayed"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Current permissions rechecked; private, no-store"
+          },
+          "400": {
+            "description": "Invalid scope or request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Current permission or media use conditions refuse this action"
+          },
+          "404": {
+            "description": "Record, original or capability unavailable"
+          },
+          "409": {
+            "description": "Stale basis or operation identity conflict; do not silently resubmit a new operation"
+          }
+        },
+        "summary": "Copy the frozen authoring graph into a new project with remapped identities; no Run, approval or resume dispatch"
+      }
     },
     "/projects/{projectID}/delivery": {
       "get": {
