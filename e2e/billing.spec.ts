@@ -162,6 +162,7 @@ test('membership and topup checkout, cancellation and responsive layout',async({
  await expect(dialog.locator('.membership-plan[data-recommended="true"]')).toHaveCount(1);
  await expect(dialog.locator('.membership-plan[data-tier="yufeng"][data-recommended="true"]')).toContainText('推荐');
  await expect(dialog.locator('.realm-sculpture, .membership-atlas')).toHaveCount(0);
+ await expect(dialog.locator('.plan-landscape[aria-hidden="true"] .tier-artwork')).toHaveCount(5);
  for(const plan of plans) {
   const column=dialog.locator(`.membership-plan[data-tier="${plan.id}"]`);
   await expect(column).toHaveAccessibleName(plan.name);
@@ -218,6 +219,7 @@ test('membership and topup checkout, cancellation and responsive layout',async({
  const chenghuai=dialog.locator('.membership-plan[data-tier="chenghuai"]');
  await chenghuai.getByRole('button',{name:'选择澄怀',exact:true}).click();
  await expect(chenghuai).toHaveAttribute('data-selected','true');
+ await expect(chenghuai.getByRole('button',{name:'选择澄怀',exact:true})).toHaveAttribute('aria-pressed','true');
  await expect(dialog.getByRole('region',{name:'确认订单'})).toBeFocused();
  await dialog.getByRole('button',{name:'选择遗世',exact:true}).click();
  await expect(dialog.getByRole('region',{name:'确认订单'})).toContainText('遗世 · 年付');
@@ -268,10 +270,11 @@ test('membership and topup checkout, cancellation and responsive layout',async({
  await expect(dialog.getByText('待支付',{exact:true})).toBeVisible();
  await expect(dialog.getByText('已取消',{exact:true})).toBeVisible();
  for(const width of [1180,1024,768,699,641]) await captureTabs(page,width);
- for(const size of [{width:1024,height:640},{width:320,height:568}]) {
+ for(const size of [{width:1280,height:720},{width:1024,height:640},{width:320,height:568}]) {
   await page.setViewportSize(size);
   await dialog.getByRole('button',{name:'会员订阅',exact:true}).click();
   await assertPlanLayout(page,dialog);
+  if(size.width>=1180) await assertDesktopMatrix(page,dialog);
   await dialog.getByRole('button',{name:'选择羽化',exact:true}).click();
   const confirmation=dialog.getByRole('region',{name:'确认订单'});
   await expect(confirmation).toBeFocused();

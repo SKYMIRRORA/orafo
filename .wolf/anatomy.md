@@ -1267,3 +1267,9 @@
 - `web/lib/orafo/transfers.ts` — 项目分支上传列表与账户工作室隔离交付日志 (~1700 tok)
 - `backend/internal/httpapi/developer_access.go` — 服务端显式UUID白名单与council专用路径门禁 (~400 tok)
 - `docs/handoffs/R-1023-09-developer-center.md` — 任务范围、接线、验证与未部署边界
+
+## R-1021-17 订阅精修（2026-10-23，任务增量）
+
+- `web/components/billing-center.tsx` — 真实会员数据/逐卡确认、五境SVG与手机余额入口。
+- `web/components/billing-center.css` — 会员卡层级、五档色调、短屏与320px宿主适配。
+- `e2e/billing.spec.ts` — 隔离账单模拟，价格/确认/权限/桌面手机完整流程。

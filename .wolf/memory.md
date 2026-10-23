@@ -1239,3 +1239,5 @@ description: chronological action log per session, consolidated weekly
 
 | 2026-10-23 SGT | R-1023-09部署接续授权及管理通道事实同步 | 台账/README/AGENTS/CLAUDE/STATUS/交接 | 用户已授权精确账号部署，目标HTTP活但SSH通道超时，用户暂不能操作目标，兼容包已备；未写远端/授予/部署，待管理恢复，功能状态仍有边界 | ~1200 |
 | 2026-10-23 SGT | R-1023-09按用户改口部署本机与真实双账号验收 | API后台开关/本机登录developer投影/需求与交接 | localhost5173真实开发者三工具可见、普通owner七路径拒绝/API403；备份升113，后台关闭不启worker，远端未动 | ~1800 |
+
+| 2026-10-23 SGT | R-1021-17订阅页精修 | billing-center.tsx/css、billing.spec.ts及原交接 | 五境线稿/价格与选择层级/选中反馈；修320宿主挤出。全类型、2522模块、价格2项、完整UI1项及240万余额专项通过；待用户评阅、未部署，Git回执见交接 | ~6500 |
