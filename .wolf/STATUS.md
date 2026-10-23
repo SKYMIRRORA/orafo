@@ -1,3 +1,5 @@
+R-1023-06补充（2026-10-23 Asia/Singapore）：用户暂时无法操作10.88.0.6，Restart-Service sshd未执行。SSH请求无ACK的阻断保持，源码a17487ac与验证保留，远端未应用/未验收；等待目标机可操作或SSH恢复后按原授权继续。无后台监控/自动重试安排。
+
 2026-10-23 R-1023-06 SSH接续：用户明确要求本聊天重试SSH并直接在10.88.0.6应用a17487ac、确认普通画布入口。默认及IPQoS=none的OpenSSH仍超时；独立Paramiko严格known_hosts/既有RSA约0.52秒认证、0.66秒session channel ACK，但exec hostname与新连接SFTP subsystem请求均20秒无ACK。未触及远端文件或服务，HTTP源码仍无兼容导入，页面未恢复。已请求用户在目标机管理员PowerShell恢复sshd并回报（会断SSH/SFTP），收到后本聊天继续精准备份/应用和浏览器验证，无需再确认源码应用授权。详见原任务交接；不接管原master并行改动。
 
 R-1023-06：内网HTTP画布入口UUID兼容修复a17487ac已推GitHub分支codex/canvas-http-uuid。6专项、完整类型/2501模块构建及真实10.88.0.2内网HTTP项目种子/128个UUID检查通过；10.88.0.6原页失败已复现，但SSH/SFTP认证后无响应，远端修复未写入、页面尚未恢复，用户已确认可在目标机接续并收到精准应用指令。原API/worker/数据库及模型/费用/采用/unknown未动。交接 docs/handoffs/R-1023-06-canvas-open.md。
