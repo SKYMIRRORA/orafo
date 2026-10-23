@@ -151,3 +151,26 @@
 本轮源码交付52ade31b已提交并普通推送GitHub的codex/subscription-refinement。根从最新origin/master（6ab1ebcd）建立codex/subscription-integration，正常合入本任务；并发R09本机部署记录全部保留，冲突仅为同处追加的上下文/清单/进度文字、bug JSON尾部与生成投影。按原文保双方、bug按ID合并、投影重建；订阅源码与整个web树相对52ade31b逐项无差异，保本轮UI证据范围。整合后features:build/check再次通过112/98/742/298。原共享master脏改和已运行本机部署均未操作，本次订阅改动未部署；集成提交及origin/master实际SHA以Git历史和最终远端回读为准。
 
 2026-10-23 Git最终回执：任务源码52ade31b已推origin/codex/subscription-refinement；基于6ab1ebcd的正常整合提交dce775cb已本地完成。推origin/master时因并发前进被fetch-first拒绝，远端只读回读为a1450abf44e43221eab59c4b6864267360caa505。按CONTRIBUTING/R-1020-40远程拒绝时保留现场，不再尝试主分支推送或强推；完整整合与本回执另推origin/codex/subscription-integration。原共享目录/运行服务未改，订阅精修未部署。后续先取最新主分支，再由指定集成人核对接续；当前可在本任务独立工作树审阅，桌面与手机预览留.local/subscription-refinement/preview-{desktop,mobile}.png。
+
+## 2026-10-23 用户否定与游戏界面研究接续（Asia/Singapore）
+
+来源为本轮可见用户原话「还不行 游戏之类的怎么设计的」。这是对上一版视觉的明确否定，不能继续只写待评阅，也不把功能测试通过当审美通过。目标仍为R-1021-17订阅页优化，不新编号、不将同目标修订标成被改口。当前自有工作树为C:/Users/qianye/.codex/worktrees/subscription-refinement/orafo、分支codex/subscription-integration、接续4935c310；根已fetch但未合并最新origin/master。上轮master并发拒绝事实保留，本轮只在自有分支记录并推送，不重试覆盖主分支，原共享目录不动。
+
+### 研究覆盖与区别
+
+| 来源 | 本轮可核对内容 | 适用边界 |
+| --- | --- | --- |
+| [PlayStation Plus官网](https://www.playstation.com/en-us/ps-plus/) | 围绕加入会员与横向比较，档位、所含权益、周期和价格是购买决策主体 | 这是游戏官网订阅页，不能把它当游戏内商城或直接当用户想要的游戏品质感 |
+| [Fortnite Crew官网](https://www.fortnite.com/fortnite-crew-subscription) | 月费与加入入口集中，套装、多个通行证和币分别作为可视权益单元，再展开获取条件 | 也是网页宣传/订阅页；具体游戏商品与赠送规则不移入ORAFO |
+| [LoL Progression Identity Changes](https://www.leagueoflegends.com/en-us/news/dev/progression-identity-changes/)（2021-07-14） | 官方讨论段位徽记、金属边框、形状识别、翼形复用和减少无关装饰，服务玩家身份展示 | 原文明示concept/design phase和WIP，是历史概念探索；不能称2026现行完整界面或全部上线，不把比赛成绩/经验身份当付费档位 |
+| [VALORANT interface介绍](https://playvalorant.com/en-us/news/game-updates/preview-the-future-of-valorant-s-interface/)（2022-10-10） | 官方说明Agent Browser采用2D主视觉，Lobby删无用装饰、增强对比并简化形状，让Playercard和明确动作优先；对阵页强化玩家卡、称号与段位身份 | 属客户端局外界面改版介绍，不是会员商城；历史预告不当当前客户端逐项实机核验 |
+
+网页订阅页主要解决多档权益和价格的购买比较，游戏客户端更重视所选主体、身份与可获得内容的展示，再把具体操作集中到清楚的位置。根任务已实看PS Plus订阅选择区，以及LoL文章内Banner-2官方2021概念图中的旧头盔与新晶体翼形对比；Crew浏览器安全检查未继续，仅官方web文字可确认获得物分组。本研究子任务核对官方正文和页面结构，未进入游戏客户端实机操作。历史概念图或文字存在不冒充当前完整客户端已目视。
+
+### 本轮判断与未确认建议
+
+上一版仍以五个同构价格卡为主，细线稿与淡色主要承担装饰，尚未解决用户要求的独特感。可以继续研究一套统一轮廓语法下的徽章材质与层级，选中档位更明确地展示主体，将真实积分、同时生成、空间和人数按获得物格分组；这些都是代理建议，用户未选定，不当本轮已确认设计规格。不能直接移植经验升级、赛季进度、领奖、倒计时、限定库存、礼包或新权益，也不把高价会员描述为创作能力更强。
+
+### 系统关联和本轮边界
+
+本轮仍归会员档位模块，研究解决的是创作者选档时的识别与比较。若后续确定方向，继续复用BillingCenter、原account.plans/capacities与Selection，输出仍交原确认订单和buyBilling；价格、积分、生效空间、所有者/有效会员限制、请求身份、锁与最终确认才建单保持。没有新增权威对象、接口、账本或跨模块依赖。本轮未改业务UI源码、未调用模型、未建单或支付、未部署；旧类型/构建/页面检查只保原实现功能证据，上一版视觉明确未获认可。新视觉方案待定，整体仍有边界，研究建议未升成普通入口或实现结果。集中记录8文件由文档子任务维护，.wolf、生成投影、检查和自有分支提交推送由根串行完成。

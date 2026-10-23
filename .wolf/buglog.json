@@ -10199,6 +10199,21 @@
       "timestamp": "2026-10-23T08:20:17.719Z",
       "occurrences": 1,
       "last_seen": "2026-10-23T08:20:17.719Z"
+    },
+    {
+      "id": "billing-line-art-direction-rejected-20261023",
+      "timestamp": "2026-10-23T08:31:27.068Z",
+      "error_message": "User rejected the five-realm line-art subscription refinement and asked how game interfaces are designed.",
+      "file": "web/components/billing-center.tsx; web/components/billing-center.css; docs/handoffs/R-1021-17-membership-cards.md",
+      "root_cause": "The iteration reused small scene illustrations inside five similarly structured price cards. Functional and visual-layout QA did not establish that this aesthetic matched the user preference.",
+      "fix": "Record the rejection explicitly and research official game subscription pages and client design articles before choosing a new direction. Treat coherent emblem shapes/material progression, visible entitlements and selection feedback as proposals, preserving actual billing rules. No new business UI was implemented in this research response.",
+      "tags": [
+        "design",
+        "user-feedback",
+        "R-1021-17"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T08:31:27.068Z"
     }
   ]
 }

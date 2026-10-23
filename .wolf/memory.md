@@ -1243,3 +1243,5 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-23 SGT | R-1021-17订阅页精修 | billing-center.tsx/css、billing.spec.ts及原交接 | 五境线稿/价格与选择层级/选中反馈；修320宿主挤出。全类型、2522模块、价格2项、完整UI1项及240万余额专项通过；待用户评阅、未部署，Git回执见交接 | ~6500 |
 
 | 2026-10-23 SGT | R-1021-17 Git回执 | 原交接/STATUS | 52ade31b任务分支已推；整合dce775cb推master遇并发fetch-first拒绝，按规范停止主分支重试，另保整合分支，无强推/部署 | ~300 |
+
+| 2026-10-23 SGT | R-1021-17游戏设计研究 | 原交接/台账及工程入口 | 用户否定线稿版；核官网会员、历史客户端概念与通行证设计，提议统一徽章/权益可视化/选择反馈，未当用户已选或改业务UI | ~1800 |
