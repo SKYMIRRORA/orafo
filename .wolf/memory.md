@@ -1257,3 +1257,5 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-23 SGT | R-1023-08按新授权整合远端 | 621d14ba + 993bbd10；集中记录/交接 | 正常merge保双方，五记录冲突逐段并存；源码验证/提交/普通推送待根回执，不部署/改服务或模型 | ~3500 |
 
 | 2026-10-23 SGT | R-1023-08双方源码与记录合并收口 | 本地621d14ba/远端993bbd10；原649日志全保 | 类型/25前端/Vite/harness编译通过；仅编译不当PG验收，无部署/服务变更；提交推送见本轮Git历史 | ~7000 |
+
+| 17:50 | R-1023-11 searchable help, 8 shared Markdown articles and Apifox import bundle; final 6 UI/27 helper/4 export/build checks passed, no Apifox project/publication/shared deployment | help-center, docs/help, export tool, task handoff | 有边界，原WIP保留 | ~12000 |

@@ -2,6 +2,96 @@
   "version": 1,
   "bugs": [
     {
+      "id": "help-center-profile-focus-r11",
+      "timestamp": "2026-10-23T09:50:19.670Z",
+      "error_message": "Closing help opened from the profile menu lost keyboard focus.",
+      "file": "web/components/help-center.tsx;web/app/page.tsx",
+      "root_cause": "The menu action element was unmounted before help closed, so the stored focus target was disconnected.",
+      "fix": "Use an explicit stable profile trigger fallback when the original element is gone; both help entry focus paths passed real App browser acceptance.",
+      "tags": [
+        "R-1023-11",
+        "help",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:50:19.670Z"
+    },
+    {
+      "id": "help-center-reopen-scroll-r11",
+      "timestamp": "2026-10-23T09:50:19.670Z",
+      "error_message": "Help list scrollTop was restored after articles but reset to zero after closing and reopening.",
+      "file": "web/components/help-center.tsx",
+      "root_cause": "The parent open effect could run before Dialog portal refs were mounted.",
+      "fix": "Restore list position in onOpenAutoFocus after portal mount, and continuously remember scroll events; dedicated browser regression passed.",
+      "tags": [
+        "R-1023-11",
+        "help",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:50:19.670Z"
+    },
+    {
+      "id": "help-apifox-fixture-setup-r11",
+      "timestamp": "2026-10-23T09:50:19.670Z",
+      "error_message": "Help browser and unit acceptance initially failed before effective product checks.",
+      "file": "e2e/help-center.config.ts;e2e/help-center.spec.ts",
+      "root_cause": "Hoisted dependencies were addressed under web/node_modules, dev-server cold loading timed out, category selectors omitted accessible-name whitespace and two read-only API fixtures were missing.",
+      "fix": "Use root hoisted runner and frozen isolated Vite preview, exact accessible labels and explicit read-only fixtures; wait finite animations before screenshots and geometry. Preserve failed evidence, zero network mutation.",
+      "tags": [
+        "R-1023-11",
+        "help",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:50:19.670Z"
+    },
+    {
+      "id": "help-records-line-endings-r11",
+      "timestamp": "2026-10-23T09:50:19.670Z",
+      "error_message": "Scoped requirement insertion anchor did not match the Windows checkout.",
+      "file": ".local/update-help-records.mjs",
+      "root_cause": "Exact LF anchors were applied to CRLF input; the uniqueness assertion rejected the write.",
+      "fix": "Normalize read text before unique section-and-table insertion; no partial source write occurred.",
+      "tags": [
+        "R-1023-11",
+        "help",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:50:19.670Z"
+    },
+    {
+      "id": "help-export-test-maintenance-r11",
+      "timestamp": "2026-10-23T09:50:19.670Z",
+      "error_message": "The help export test file required more than two edits during setup.",
+      "file": "scripts/export-help-apifox.test.mjs",
+      "root_cause": "Temporary-folder cleanup needed an absolute scope guard and a default-unpublished configuration assertion would fail after future real links were configured.",
+      "fix": "Verify cleanup targets stay in the named temp prefix and assert valid config types rather than empty values; four tests passed.",
+      "tags": [
+        "R-1023-11",
+        "help",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:50:19.670Z"
+    },
+    {
+      "id": "openwolf-help-scan-scope-r11",
+      "timestamp": "2026-10-23T09:50:19.670Z",
+      "error_message": "A force anatomy scan indexed local test evidence and replaced unrelated baseline index content.",
+      "file": ".wolf/anatomy.md;.wolf/anatomy-index.json",
+      "root_cause": "The installed scanner scope differed from the existing combined index.",
+      "fix": "Restore only this task's scan outputs and preserve baseline descriptions; add narrowly scoped task navigation entries without editing unrelated file descriptions.",
+      "tags": [
+        "R-1023-11",
+        "help",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:50:19.670Z"
+    },
+    {
       "id": "creation-skill-g1-g2-semantic-merge-r10",
       "error_message": "Automatic Git merge missed scoped chat, pending-save and bound reference source revision interactions.",
       "file": "web/lib/orafo/store.ts;web/lib/orafo/sync.ts;web/lib/orafo/creation-skills.ts;web/app/page.tsx",
