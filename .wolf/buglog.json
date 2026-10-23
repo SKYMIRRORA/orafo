@@ -9322,6 +9322,22 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-23T03:46:25.385Z"
+    },
+    {
+      "id": "github-publish-gitee-quota-20261023",
+      "timestamp": "2026-10-23T03:58:28.951Z",
+      "error_message": "Repo size: 1037.230MB, exceeds quota 1024MB; pre-receive hook declined",
+      "file": "docs/handoffs/R-1023-01-github-publish.md",
+      "root_cause": "Gitee 远端已超过仓库容量限制，普通 fast-forward 推送在服务端被拒绝；本地提交身份和 GitHub 推送正常。",
+      "fix": "停止该远端重试，保留 Gitee f0ef10d1 与完整历史；交付3c58dedc已推GitHub并回读一致，失败回执另追加GitHub。不执行GC、强推或改写历史。",
+      "tags": [
+        "git",
+        "gitee",
+        "quota",
+        "R-1023-01"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T03:58:28.951Z"
     }
   ]
 }

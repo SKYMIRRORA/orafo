@@ -41,3 +41,9 @@ Gitee master 仍为 f0ef10d1；其他任务已记录容量问题，未解决。�
 本次新增需求登记为 R-1023-01，同步 README、AGENTS、CLAUDE、台账、仓库同步模块、D-BASE-145 和生成投影。推送本轮记录时按实际 Git 输出区分 Gitee 与 GitHub 成功结果；交付 SHA 从 Git 历史核对，不为嵌入自身 SHA 改写提交。
 
 下一位接手者先读 CONTRIBUTING 与本交接，核对两个远端 master 的实际 SHA；后续 Git 提交沿用用户明确的统一姓名和邮箱，除非用户另有修改。原目录未提交修改及残留冲突仍须由对应任务辨认和处理；不要拿旧目录整体覆盖最新已提交树。GitHub 仓库权限、新电脑克隆与运行、自动双推和网站部署未验。
+
+## 本轮最终推送回执
+
+- 统一身份实际用于作者与提交者，均为 skymirrora <hrqqianye@163.com>。本轮文档交付提交 3c58dedce396ffd271a306baa45c3ef5381f33c6 已普通推到 GitHub master，git ls-remote 回读一致；它以 e5cd3f1f 为父，保留其六个已有可达提交。
+- Gitee 普通推送 origin HEAD:master 实际被 pre-receive hook 拒绝：Repo size 1037.230MB exceeds quota 1024MB。随后 ls-remote 确认 Gitee master 仍是 f0ef10d1b41a3d9cdfa454ef432552464f3fb06e，没有同步成功；本轮停止对该远端重试，不执行 GC、强推或历史改写。
+- features:build/check、data:home:check、暂存差异和 JSON 检查通过；独立复核确认只变更文档和生成投影。此回执作为后续普通文档提交追加到 GitHub，实际追加 SHA 从 Git 历史核对。原共享目录冲突/未提交修改与运行服务保持本轮未操作范围。
