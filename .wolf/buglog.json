@@ -9592,6 +9592,37 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-23"
+    },
+    {
+      "id": "github-primary-merge-historical-requirement-r09-20261022",
+      "timestamp": "2026-10-23T04:18:37.056Z",
+      "error_message": "功能与进度：模块关联的需求不存在：仓库同步 → R-1023-01",
+      "file": "docs/design/2026-10-20-module-progress.md",
+      "root_cause": "并发主仓文档合并保留了首次试推历史编号，但远端已把该编号转为被改口历史，当前模块不能关联非现行需求。",
+      "fix": "模块只关联现行R09/R02/R40/R11，首次试推事实留历史交接；同步操作来源锚点并重建投影，features build/check通过108模块88需求656操作256关系。",
+      "tags": [
+        "git",
+        "documentation",
+        "features",
+        "R-1021-09"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T04:18:37.056Z"
+    },
+    {
+      "id": "local-consolidation-check-flow-20261023",
+      "timestamp": "2026-10-23",
+      "error_message": "staged diff check found redundant EOF blank but subsequent PowerShell lines still committed unpublished checkpoint",
+      "file": "docs/design/assets/2026-10-20-et-brand/prompts-v5-fold-gap-refinement.md",
+      "root_cause": "脚本退出码未在shell下一步显式阻断；预提交检查失败后不应继续。",
+      "fix": "已去冗余EOF空行而保完整提示词，后续每一步显式检查LASTEXITCODE；发布前最终diff-check/data-home必须通过，保留初次失败记录。",
+      "tags": [
+        "integration",
+        "git",
+        "R-1023-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
     }
   ]
 }

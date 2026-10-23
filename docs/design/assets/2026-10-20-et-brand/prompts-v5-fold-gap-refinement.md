@@ -22,4 +22,3 @@ Retain the exact current identity lettering and hierarchy as closely as possible
 Keep the existing black hero field, generous spacing, ivory bottom application strip, name/tagline positions, and composition. Apply precisely the SAME newly refined icon to the main logo, ivory/color sample, monochrome sample and app tile. Each version must have the same two planes, fold gap and central open window. Negative space is always the background, not a white extra plane. Keep app preview icon centered optically.
 Avoid curved ribbons, S-shaped marks, infinite loops, circles, stars, play buttons, extra ornament, extra panels, 3D, gradients, glows, material effects, extra labels, watermarks. Deliver ONE polished refinement board, not several alternative identities.
 ```
-

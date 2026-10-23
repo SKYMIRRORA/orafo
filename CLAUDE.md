@@ -6,7 +6,7 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ## 多电脑与多工具协作
 
-所有开发工具先读 [CONTRIBUTING.md](CONTRIBUTING.md)。跨电脑、账号或工具接手时，使用 [任务交接模板](docs/handoffs/TEMPLATE.md)读取和记录任务，不依赖聊天自动同步。Git 流程、分工和本机数据边界统一由该规范说明；工具无法自动加载时须手动提供。R-1021-09，仍保留 R-1020-40 默认轮流同步提交规则。
+所有开发工具先读 [CONTRIBUTING.md](CONTRIBUTING.md)。跨电脑、账号或工具接手时，使用 [任务交接模板](docs/handoffs/TEMPLATE.md)读取和记录任务，不依赖聊天自动同步。Git 流程、分工和本机数据边界统一由该规范说明；工具无法自动加载时须手动提供。R-1021-09：现行主仓为 GitHub `origin`，Gitee 以 `gitee` 保留；仍沿用 R-1020-40 轮流同步提交流程，迁移步骤与旧任务上游例外看 CONTRIBUTING。
 
 ## 用户需求与功能点
 
@@ -27,7 +27,11 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 - 2026-10-23，R-1023-02：以后只用 GitHub，origin fetch/push 统一为 https://github.com/SKYMIRRORA/orafo.git，默认推送远程 origin、主分支 master；不再向 Gitee 推送。统一身份 `skymirrora <hrqqianye@163.com>` 已按用户授权设为仓库级配置，未改全局；开发前同步、开发后自动提交推送保持。其他独立克隆各自切换，保留本机冲突/未提交修改、原历史和数据留家边界。此条取代 R-1023-01 保留 Gitee origin 的决定。
 
-- 历史记录（保留 Gitee origin 的决定已被 R-1023-02 改口），2026-10-23，R-1023-01：用户指定 GitHub SKYMIRRORA/orafo，首次同步最新已提交代码及完整历史并回读 master SHA；保留 Gitee origin 和 R-1020-40 默认流程，不推原目录未提交改动，不处理或覆盖遗留冲突，不夹带本机秘密/运行数据/独立仓库，不把源码推送当网站部署。交接 docs/handoffs/R-1023-01-github-publish.md。 用户后续明确 Git 提交身份统一为 `skymirrora <hrqqianye@163.com>`，使用进程级作者/提交者环境变量，不改全局配置；追加记录须沿 GitHub 最新提交，保留其他任务成果。
+- 2026-10-22（来源副本回执），R-1021-09：GitHub 已按用户授权成为本机主仓，origin 指向 https://github.com/SKYMIRRORA/orafo.git，master 跟踪 origin/master；旧 Gitee 以 gitee 保留原引用和旧任务上游，不自动双推。仓库级默认推送为 origin/simple；旧任务无参数 pull 仍读 Gitee，须逐分支审迁移。10个工作树共享此远程配置，独立克隆另按交接切换；未合并或重置部署目录，未迁移数据。新机/双机实操未验，见 CONTRIBUTING 与家里接手指令。
+
+- 2026-10-23，R-1023-02：以后只用 GitHub，origin fetch/push 统一为 https://github.com/SKYMIRRORA/orafo.git，默认推送远程 origin、主分支 master；不再向 Gitee 推送。统一身份 `skymirrora <hrqqianye@163.com>` 由该任务在其独立副本按用户授权配置，不能据此推断每个副本均已配置，未改全局；开发前同步、开发后自动提交推送保持。其他独立克隆各自切换，保留本机冲突/未提交修改、原历史和数据留家边界。此条取代 R-1023-01 保留 Gitee origin 为默认源的决定；R09 要求旧 gitee 引用继续保留、停止日常同步。
+
+- 2026-10-23，R-1023-01：用户指定 GitHub SKYMIRRORA/orafo，首次同步最新已提交代码及完整历史并回读 master SHA；首次试推时保留 Gitee origin 和 R-1020-40 默认流程（现行主仓按 R-1021-09 为 GitHub origin、旧仓 gitee），不推原目录未提交改动，不处理或覆盖遗留冲突，不夹带本机秘密/运行数据/独立仓库，不把源码推送当网站部署。交接 docs/handoffs/R-1023-01-github-publish.md。 用户后续明确 Git 提交身份统一为 `skymirrora <hrqqianye@163.com>`，使用进程级作者/提交者环境变量，不改全局配置；追加记录须沿 GitHub 最新提交，保留其他任务成果。
 
 - 2026-10-21 PDT，R-1021-04部署验收：e247/113主API与冻结前端已上线，44/211及同冻结源码独立origin真实页面的原key/ID未知恢复、跨人已读、确认归档和390/320长文有界通过；18测试消息全归档。原14grant及原Run/attempt/hold/slice/usage/余额保持，测试工作室daily25/trial3000新增按既有规则单独归因，原整体false不改；无新收费/重派。最小六前端路径含真实Page身份journal与仅messages手机壳，39专项/类型/2498构建通过，不整包收WIP；原5173既有登录/真实手机/手机编辑器及视觉未验，85批量失败只无DB组件，不统一升普通细项。R04 helper已收，原主组保持；本聊天不接管原共享Git，最后只读见外部已推进384且MERGE_HEAD消失（不归因、不纳本批）。交接 docs/handoffs/R-1021-04-message-main.md。
 

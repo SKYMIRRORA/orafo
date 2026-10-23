@@ -1,5 +1,7 @@
 # R-1023-02 GitHub 唯一默认远程
 
+集成说明（2026-10-22 America/Los_Angeles）：下文保留该聊天独立副本与旧原目录时点；当前共享部署树的身份和 WIP 应现场核对。R09 用户要求保留旧 Gitee，因此 `gitee` 远程及旧引用保留、停止日常同步；现行迁移步骤按 [CONTRIBUTING](../../CONTRIBUTING.md#已有副本切换主仓)。本共享仓身份未由本轮写入配置，提交按用户确认身份逐命令使用，不把下文“已配本仓身份”当作所有副本均已配置。
+
 2026-10-23，Asia/Singapore。此交接只覆盖本聊天的默认远程改口及实际执行。
 
 用户原话“以后就统一推到 GitHub，Gitee 不用了，把默认远程也改好。”取代 R-1023-01 保留 Gitee origin 的决定；首次上传、统一身份 `skymirrora <hrqqianye@163.com>` 和数据留家要求承接，旧回执与当天快照保留。
@@ -7,9 +9,9 @@
 ## 实际配置
 
 - 本仓库 origin fetch 和 push 均为 https://github.com/SKYMIRRORA/orafo.git，remote.pushDefault=origin，origin/HEAD 指向 master，master 继续跟踪 origin/master。
-- 用户确认的 user.name=skymirrora、user.email=hrqqianye@163.com 已设在本仓库 .git/config；全局配置未修改。所有共用该 Git common directory 的工作树共用此配置。
+- 该任务当轮独立副本中，用户确认的 user.name=skymirrora、user.email=hrqqianye@163.com 已设在该副本 .git/config；全局配置未修改。只有共用该副本 Git common directory 的工作树共用此配置，其他副本需另核。
 - origin/master 已从旧 Gitee f0ef10d1 更新到 GitHub e6907aa4，并回读 GitHub HEAD/master 一致。本轮分支 codex/github-default-20261023 从该基线建立，集中记录和现行入口由根代理串行修改；子代理仅只读核查。
-- 原主目录 master=85e4d38f，仍有 .wolf/memory.md UU 及登录/邀请码等已有未提交修改；没有在该 index 上 merge、stash、reset 或提交，没有覆盖他人文件。
+- 该任务当时所见原主目录 master=85e4d38f，仍有 .wolf/memory.md UU 及登录/邀请码等已有未提交修改；该任务没有在该 index 上 merge、stash、reset 或提交，没有覆盖他人文件。这是其历史快照，非 R09 当前共享部署树状态。
 
 ## 现行入口与验证
 
