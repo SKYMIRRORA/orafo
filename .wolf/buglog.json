@@ -10315,6 +10315,68 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-23T08:49:49.855Z"
+    },
+    {
+      "id": "creation-skill-live-old-queue-and-mutable-input-20261023",
+      "error_message": "Local deployment had six old Creative workflows; the newly bounded skill Goal could still be changed by generic queued steer/material input.",
+      "file": "backend/internal/harness/creation_skill_runtime.go; backend/internal/harness/http.go; backend/internal/harness/repository.go; backend/cmd/creation-skill-worker/main.go",
+      "root_cause": "Starting the full worker would consume the shared old queue; the new protocol had not joined the immutable original-input gates.",
+      "fix": "Add a permanent strictly validated skill queue and dedicated worker with fresh stored-Run guards. Keep old routing and namespace. Reject new and previously queued steer/material, retain original pause/resume/cancel. Actual isolated PG routing and replay regressions passed.",
+      "tags": [
+        "creation-skills",
+        "deployment",
+        "unknown",
+        "immutable-input"
+      ],
+      "timestamp": "2026-10-23T09:32:32.633Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:32:32.633Z"
+    },
+    {
+      "id": "creation-skill-live-reference-preflight-20261023",
+      "error_message": "Unsupported non-text Brief references could leave a newly accepted skill Run waiting_input with no consumable result.",
+      "file": "backend/internal/harness/http.go; web/lib/orafo/creation-skill-run.ts",
+      "root_cause": "The ordinary reference-consumption check ran only in ExecuteStep after creating the Run, while the UI flow required a bounded text proposal.",
+      "fix": "Run the original scoped Brief check before creating a new skill Run, outbox, attempt or hold. Keep existing valid text and fixed-first-frame rules, preserve materials, map only controlled user-readable error codes. Real PG tests assert zero rejected-Run side effects and no provider calls.",
+      "tags": [
+        "creation-skills",
+        "references",
+        "preflight"
+      ],
+      "timestamp": "2026-10-23T09:32:32.633Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:32:32.633Z"
+    },
+    {
+      "id": "creation-skill-live-pg-fixture-scope-20261023",
+      "error_message": "New other-target reference preflight test failed in its reference.update setup before reaching the skill request.",
+      "file": "backend/internal/harness/creation_skill_admission_test.go",
+      "root_cause": "After switching the fixture target to a real script, its command Scope omitted the original target still named by the reference spec.",
+      "fix": "Include source, new script and original target in the fixture command Scope, keep CAS and every product guard. Preserve the failed receipt; actual PG retry passed 10 top-level and 64 subtests without skips.",
+      "tags": [
+        "test-fixture",
+        "creation-skills",
+        "scope"
+      ],
+      "timestamp": "2026-10-23T09:32:32.633Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:32:32.633Z"
+    },
+    {
+      "id": "creation-skill-live-validation-workflow-20261023",
+      "error_message": "Existing checkout release bytes were physically stale; first full frontend run timed out in an unchanged audio-use case during concurrent Go builds, then leaked its unfinished async work into the next case.",
+      "file": "CONTRIBUTING.md; web/lib/orafo/film-audio-use.test.ts; .local/creation-skill-live-web-all.log",
+      "root_cause": "Existing unchanged blobs retained pre-attribute CRLF bytes. Unbounded frontend workers competed with multiple Go builds. A separate initial ff attempted in the dirty shared directory was safely refused, and some guessed paths/globs were invalid on PowerShell.",
+      "fix": "Preserve and refresh only the exact nine fixed-package directories and two JSON files, verify identical index tree and strict byte tests. Once builds ended, rerun the whole frontend with four workers: 2608 pass, three original conditional skips, studio checks pass; no timeout or product assertion was relaxed. Use the isolated task checkout and rg-discovered exact paths; original shared HEAD/WIP preserved.",
+      "tags": [
+        "validation",
+        "checkout-bytes",
+        "resource-contention",
+        "tool-workflow"
+      ],
+      "timestamp": "2026-10-23T09:32:32.633Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:32:32.633Z"
     }
   ]
 }

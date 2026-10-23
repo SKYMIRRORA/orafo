@@ -25,6 +25,9 @@ const messages = {
   failed: "原文字任务已明确失败，当前稿件未改动。核对原任务后可再次明确生成新候选。",
   invalid: "原任务已返回，但结果格式无法核对，当前稿件未改动。请核对原运行记录。",
   rejected: "这次生成请求已明确被拒绝，当前稿件未改动。请核对账号、配置或输入后再试。",
+  reference: "当前技能仅处理文字，工程绑定了当前文字通道尚不支持的参考控制。已有素材已保留，请选择可由文字完成的工程；本次未创建任务或调用模型。",
+  material: "工程缺少本次创作必需的事实或来源，请先补全需求材料。原稿和素材已保留；本次未创建任务或调用模型。",
+  exhausted: "已达单步上限，未返回可采用方案；原运行及费用记录保留，新候选需要再次明确生成并单独计费。",
   aborted: "已停止等待。原任务身份已保留，稍后可继续查询；没有取消或重新发送生成请求。",
   input: "请填写本次创作要求，控制在 4000 字以内。",
   size: "本次完整创作材料超过文字请求范围，请缩小任务范围后再试；原稿没有被截短。",
@@ -135,7 +138,20 @@ type Input = {
   project: Project; branchId: string; skillId: CreationSkillId; instruction: string; scope: string;
   signal?: AbortSignal; resume?: CreationSkillJob; onJob?: (job: CreationSkillJob) => void;
 };
-type BoundRun = RunRow & { sessionId?: string; mode?: string; skillRef?: string; method?: unknown; budget?: typeof BUDGET; canvasAgent?: unknown };
+type BoundRun = Omit<RunRow, "result"> & {
+  sessionId?: string; mode?: string; skillRef?: string; method?: unknown; budget?: typeof BUDGET; canvasAgent?: unknown;
+  result?: (NonNullable<RunRow["result"]> & { outcome?: unknown; usageCertainty?: unknown; inputTokens?: unknown; outputTokens?: unknown }) | null;
+};
+function confirmedSingleStepWithoutProposal(run: BoundRun): boolean {
+  const receipt = run.result;
+  // This confirms only a completed provider response with no candidate and no
+  // remaining step budget. It never asserts or changes billing settlement.
+  return run.state === "paused" && run.reason === "MAX_STEPS_REACHED: existing outputs are preserved" && run.step === 1 && run.budget?.maxSteps === 1
+    && receipt !== null && receipt !== undefined && receipt.outcome === "confirmed_succeeded" && receipt.usageCertainty === "reported"
+    && typeof receipt.inputTokens === "number" && Number.isSafeInteger(receipt.inputTokens) && receipt.inputTokens >= 0
+    && typeof receipt.outputTokens === "number" && Number.isSafeInteger(receipt.outputTokens) && receipt.outputTokens > 0
+    && (receipt.text === undefined || receipt.text === "");
+}
 async function verifyRun(run: BoundRun, job: CreationSkillJob, goalHash: string, scope: string): Promise<void> {
   const [workspaceId, actorId] = scopeParts(scope);
   const actual = run?.scope as (RunRow["scope"] & { workspaceId?: string; actorId?: string }) | undefined;
@@ -185,7 +201,10 @@ export async function requestCreationSkill(input: Input): Promise<{ proposal: Cr
         current = await bounded(api.request<BoundRun>("POST", "/runtime/runs", { id: job.runId, sessionId: job.runId, projectId: project.id, branchId, targetObjectId: project.script.id, goal, modality: "text", mode: "delegate", budget: { ...BUDGET } }), signal, deadline);
       } catch (cause) {
         if (cause instanceof OrafoApiError && [400, 401, 403, 404, 422].includes(cause.status)) {
-          job = markCreationSkillJob(scope, job, "failed"); notify(onJob, job); throw error("rejected");
+          job = markCreationSkillJob(scope, job, "failed"); notify(onJob, job);
+          if (cause.code === "CREATION_SKILL_REFERENCE_UNSUPPORTED") throw error("reference");
+          if (cause.code === "CREATION_SKILL_MATERIAL_REQUIRED") throw error("material");
+          throw error("rejected");
         }
         if (cause instanceof CreationSkillRunError) throw cause;
         throw error("pending"); // Includes 409: another admission may already own this exact original identity.
@@ -208,6 +227,12 @@ export async function requestCreationSkill(input: Input): Promise<{ proposal: Cr
         job = markCreationSkillJob(scope, job, "failed"); notify(onJob, job); throw error("failed");
       }
       job = markCreationSkillJob(scope, job, "pending");
+      if (confirmedSingleStepWithoutProposal(current)) {
+        // Local candidate failure only: the original server Run stays paused,
+        // and its operation/usage/ledger are retained. No new POST occurs here.
+        job = markCreationSkillJob(scope, job, "failed"); notify(onJob, job);
+        throw error("exhausted");
+      }
       if (["waiting_external", "cancelled", "interrupted", "paused", "requires_input"].includes(current.state)) throw error("pending");
       await pause(signal, deadline);
       checkAbort(signal);

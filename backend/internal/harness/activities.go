@@ -456,7 +456,7 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 			// Project memory is not an additional, unfrozen source for this path.
 			var memories []MemoryEntry
 			var memoryPin *MemoryRetrievalPinV1
-			if run.TextRevisionSelection == nil && run.StoryOutlineSelection == nil && run.FilmSelection == nil && invocation == nil && run.ProductionDomain == nil && run.CharacterMethodMedia == nil && !strings.Contains(run.Goal, "[[xiaopai-assistant:v1]]") {
+			if run.TextRevisionSelection == nil && run.StoryOutlineSelection == nil && run.FilmSelection == nil && invocation == nil && run.ProductionDomain == nil && run.CharacterMethodMedia == nil && !strings.Contains(run.Goal, "[[xiaopai-assistant:v1]]") && !claimsCreationSkillProtocol(run.Goal) {
 				memories, memoryPin, e = a.Repo.RetrieveStepMemories(ctx, run, in.Step)
 				if e != nil {
 					if failed, ok := memoryStepFailure(in.Step, e); ok {
@@ -680,6 +680,11 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 				return StepResult{Step: in.Step, Outcome: "requires_input", Reason: e.Error()}, nil
 			}
 		}
+		if claimsCreationSkillProtocol(run.Goal) {
+			// Also covers older persisted creation Runs carrying the ordinary
+			// read-tool defaults. This does not rewrite or restart those Runs.
+			req.Tools = nil
+		}
 	}
 	if run.Modality == "image" && !run.Scope.AllowGeneration {
 		out.Outcome = "blocked"
@@ -902,7 +907,10 @@ func (a *Activities) finalize(ctx context.Context, run Run, attempt Attempt) (St
 			return attemptStep(attempt), nil
 		}
 	}
-	if current.CouncilReportID == "" && current.CanvasAgent == nil && strings.Contains(current.Goal, "[[xiaopai-assistant:v1]]") && len(attempt.Result.ToolCalls) > 0 {
+	if claimsCreationSkillProtocol(current.Goal) && len(attempt.Result.ToolCalls) > 0 {
+		attempt.Status = "failed"
+		attempt.Error = &gateway.Error{Code: "CREATION_SKILL_TOOL_DENIED", Message: "创作技能只接受本次文字候选，不能用工具调用代替结果。", Certainty: "confirmed_failed"}
+	} else if current.CouncilReportID == "" && current.CanvasAgent == nil && strings.Contains(current.Goal, "[[xiaopai-assistant:v1]]") && len(attempt.Result.ToolCalls) > 0 {
 		attempt.Status = "failed"
 		attempt.Error = &gateway.Error{Code: "TOOL_DENIED", Message: "Frozen local assistant plans cannot call project tools", Certainty: "confirmed_failed"}
 	} else if len(attempt.Result.ToolCalls) > 8 {

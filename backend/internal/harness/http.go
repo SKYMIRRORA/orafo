@@ -728,6 +728,11 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 	if strings.Contains(in.Goal, "[[xiaopai-assistant:v1]]") {
 		allowedTools = []string{}
 	}
+	if claimsCreationSkillProtocol(in.Goal) {
+		// Each creation skill has one output step. It consumes the frozen
+		// supplied context directly, without spending that step on read tools.
+		allowedTools = nil
+	}
 	for i := range in.Prompt.Sections {
 		in.Prompt.Sections[i].Trusted = false
 		if in.Prompt.Sections[i].Role == "system" {
@@ -875,6 +880,28 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 		writeError(w, e)
 		return
 	}
+	if claimsCreationSkillProtocol(run.Goal) {
+		if e = ValidateCreationSkillRun(run); e != nil {
+			writeError(w, e)
+			return
+		}
+		// Refuse inputs that this text-only protocol cannot consume before
+		// creating an original Run/outbox identity. Keep the existing Brief's
+		// exact target scope, required facts and fixed-first-frame exceptions.
+		if e = s.Repo.checkBrief(r.Context(), run); e != nil {
+			var problem *RuntimeError
+			if errors.As(e, &problem) {
+				switch problem.Code {
+				case "CONTROL_UNSUPPORTED":
+					e = &RuntimeError{"CREATION_SKILL_REFERENCE_UNSUPPORTED", "当前技能仅处理文字，工程绑定了当前文字通道尚不支持的参考控制。已有素材已保留；请选择可由文字完成的工程。本次没有创建任务或调用模型。"}
+				case "BRIEF_INPUT_REQUIRED":
+					e = &RuntimeError{"CREATION_SKILL_MATERIAL_REQUIRED", "工程缺少本次创作必需的事实或来源，请先补全需求材料。原稿和素材已保留；本次没有创建任务或调用模型。"}
+				}
+			}
+			writeError(w, e)
+			return
+		}
+	}
 	if e = s.Repo.Create(r.Context(), run); e != nil {
 		// A concurrent identical request can commit while this admission waits
 		// on its thread. Recover that exact original receipt without retrying or
@@ -960,7 +987,8 @@ func (s *Service) DispatchOnce(ctx context.Context) error {
 	defer cancel()
 	if kind == "start" {
 		var personal, inspection bool
-		if e = tx.QueryRow(ctx, `SELECT data ? 'personalAgent',data ? 'sandboxInspection' FROM runtime_runs WHERE id=$1`, run).Scan(&personal, &inspection); e != nil {
+		var raw []byte
+		if e = tx.QueryRow(ctx, `SELECT data,data ? 'personalAgent',data ? 'sandboxInspection' FROM runtime_runs WHERE id=$1`, run).Scan(&raw, &personal, &inspection); e != nil {
 			return e
 		}
 		// A start row always starts the workflow, even after cancel. The workflow's first inspect sees
@@ -968,6 +996,15 @@ func (s *Service) DispatchOnce(ctx context.Context) error {
 		queue, name := "orafo-creative", "orafo.creative.v1"
 		if inspection {
 			queue, name = SandboxTaskQueue, SandboxWorkflowName
+		} else if !personal {
+			var queued Run
+			// Old payloads keep the original queue even if they cannot decode
+			// into today's complete Run shape. The existing personal-key
+			// presence branch also stays ordinary. Only validated new Runs opt in.
+			if json.Unmarshal(raw, &queued) == nil {
+				queued.ID = run
+				queue = QueueForRun(queued)
+			}
 		}
 		_, e = s.Temporal.ExecuteWorkflow(callCtx, client.StartWorkflowOptions{ID: "orafo-run-" + run, TaskQueue: queue}, name, map[string]any{"runId": run, "personal": personal})
 		var already *serviceerror.WorkflowExecutionAlreadyStarted

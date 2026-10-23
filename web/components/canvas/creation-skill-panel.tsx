@@ -196,7 +196,7 @@ function CreationSkillPanelBody(props: Omit<CreationSkillPanelProps, "skillId"> 
       }} />
       {missingScript && <p className="creation-skill-note">先在当前工程写下需要处理的剧本，再使用这项技能。</p>}
       {!props.branchId && <p className="creation-skill-note">项目分支尚未准备好，请先完成保存。</p>}
-      {job && <div className="creation-skill-job"><span>{job.state === "applied" ? "已采用" : job.state === "dismissed" ? "原方案已保留" : job.state === "failed" ? "原任务未完成" : job.state === "succeeded" ? "原任务已返回" : "原任务待核对"}</span><code>{job.runId}</code>{original && <p>保留原任务编号；查询只读取原结果，不会重新生成。</p>}</div>}
+      {job && <div className="creation-skill-job"><span>{job.state === "applied" ? "已采用" : job.state === "dismissed" ? "原方案已保留" : job.state === "failed" ? "原方案未完成" : job.state === "succeeded" ? "原任务已返回" : "原任务待核对"}</span><code>{job.runId}</code>{original && <p>保留原任务编号；查询只读取原结果，不会重新生成。</p>}{job.state === "failed" && <p>再次生成会创建新任务并单独计费；原任务编号保留。</p>}</div>}
       {error && <p className="creation-skill-error" role="alert">{error}</p>}
       {proposal && <CreationSkillPreview proposal={proposal} project={props.project} adopted={saved} />}
       {stale && <p className="creation-skill-note" role="status">剧本或相关设定已经改变，这份旧方案不能直接采用。候选仍保留供核对。</p>}
@@ -209,7 +209,7 @@ function CreationSkillPanelBody(props: Omit<CreationSkillPanelProps, "skillId"> 
         {job && (job.state === "succeeded" || job.state === "applied") && <button type="button" className="secondary-button" disabled={busy !== null} onClick={makeAnother}>保留原记录，另做方案</button>}
         {proposal && !saved && <button type="button" className="primary-button" disabled={busy !== null || !applyAllowed} onClick={() => { void adopt(); }}>{busy === "save" ? <LoaderCircle size={14} className="creation-skill-spinner" /> : <Check size={14} />}{retryProject ? "重试保存" : "采用并保存"}</button>}
         {!proposal && original && job?.state !== "applied" && <button type="button" className="primary-button" disabled={busy !== null} onClick={() => { void run(true); }}>{busy === "recover" ? <LoaderCircle size={14} className="creation-skill-spinner" /> : <RefreshCw size={14} />}查询原任务</button>}
-        {!original && !proposal && <button type="button" className="primary-button" disabled={busy !== null || missingScript || !props.branchId || !instruction.trim() || instruction.length > 4000} onClick={() => { void run(false); }}>{busy === "generate" ? <LoaderCircle size={14} className="creation-skill-spinner" /> : <Sparkles size={14} />}生成待审方案</button>}
+        {!original && !proposal && <button type="button" className="primary-button" disabled={busy !== null || missingScript || !props.branchId || !instruction.trim() || instruction.length > 4000} onClick={() => { void run(false); }}>{busy === "generate" ? <LoaderCircle size={14} className="creation-skill-spinner" /> : <Sparkles size={14} />}{job?.state === "failed" ? "明确生成新候选" : "生成待审方案"}</button>}
       </div>
     </footer>
   </DialogContent>;

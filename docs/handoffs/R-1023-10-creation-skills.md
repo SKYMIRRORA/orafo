@@ -126,3 +126,37 @@ Drama Skills有[作者公开产出节选](https://github.com/zenstory-ai/drama-s
 本轮仍有边界，未部署共享主站或改账号/模型配置；多块canonical对白、正式连续性及多命令非原子边界保持。实际最终合并提交/推送及PR主仓回读由Git历史核对，不能把本段源码与隔离验证当上线。
 
 最终推送前主仓再推进6ab1ebcd（R09本机开发者中心部署/后台开关与验证）。已在既有冲突处理授权内正常合入，保R09最新正文与历史来源；只解决集中记录与重建投影，web树与已验证6bf375a8完全相同，故2606/最终构建证据仍适用。此处R09本机已部署不代表本任务三技能已部署，后端/脚本原验证沿该任务交接，本任务未额外启停或迁移。
+
+### 本机部署与真实创作验收接续（2026-10-23 Asia/Singapore，进行中）
+
+PR #1已在GitHub合入master（a1450abf44e43221eab59c4b6864267360caa505）。用户最新原话为“把这三个技能部署到本机现在用的页面上，再实际跑一遍生成、审阅、采用和保存流程，确认能正常接着创作”，属R10同目标进度前进。目标已核为Chrome实际localhost:5173，不接管10.88.0.6或原共享WIP。独立任务树正常快进399f1eb5，原共享master2041/WIP保持；首次误在原目录尝试ff被Git安全拒绝，未改变原HEAD或文件，之后全部源码沿任务树。
+
+用户另明确回复“允许这3次文字生成”。本轮批准MiniMax-M3三个技能各一次，按api-cost-2026-10-19现行文字价目（每百万输入2100积分、输出8400积分）结算，每次8192输出token、一步、零图像/音视频，不自动重试或借其他任务额度；tokens不是货币硬预算。原创测试工程“三技能实测·末班车·1023”已通过当前真实UI创建并保存，不修改作者原工程。
+
+原本机R09 API/前端无文字凭据与worker，且default Temporal仍有六个旧Creative流程，不能直接开全量worker。R10补永久专用队列orafo-creation-skills-v1，首行独立marker且完整普通纯文字范围验证后分流；旧格式、普通任务与sandbox保原路由。新creation-skill-worker只注册原Creative与三个逐次fresh原Run核验活动，复用真实Gateway/Meter/Brief/候选存档，不运行迁移、全局派发、生产/媒体/清理或恢复。标准worker兼容新队列，但本机仅启动专用工人；API原全局dispatcher仍在，切换前需核原派发pending为0，不能写成全局关闭。steer/material首次投递、幂等再投与旧入库重放均拒，原暂停/继续/取消保持。不可消费参考或缺必需事实须在新Run落库前预检拒绝，不清空/假读素材。
+
+原库保护快照为298表/12488行/94迁移head113。已用PG18.6容器工具完成fresh custom全库备份与独立还原，每列、PK和每行hash完全一致，零差异；备份4355043字节，SHA256 b6a533672e22b431aa54d59892bdd8b77021c9dc0f00cf1efee3c7594f084a7e，还原库r102310_restore_20261023091530725保留。证据原目录.local/creation-skill-live-20261023/backup-restore-20261023091530725.json，不入Git。便携pg_dump17未用于备份。旧发布包物理CRLF问题按CONTRIBUTING九目录两文件原件保全刷新，index树不变，严格release bytes检查通过，无修改manifest/hash。
+
+此段是部署前准备记录，不能当已切换、已收费或三技能真实流程通过；实际程序hash、迁移与主库保护、三个原Run/账本和UI回读在下方续记。
+
+### 本机操作权与首次真实回合（验收仍未收窗）
+
+2026-10-23 09:28 UTC已切换首个冻结版本，loopback API8790/Web5173均200，97迁移/head116；原94迁移文件字节全部相同，追加114-116。首API SHA256 fda6d748635edb466df4ecec573952a1892b0838a60169dfe005fa76d6717ea5、专worker d7c58095b5a08719e05934e532b7c7cd9976d347a6f0bf5d0c8806099372ee76，manifest f984fabc8cf2f540f838438d8eebb6e02c10fff5e363a5b2a57f3359dc019e64。首进程controller41532/API77464/worker46656/Web50120，原R09三个进程已按路径/hash守卫停止；当前实际状态须核后续修正版清单，不能照此旧PID盲停。sourceBase399f1eb5+本任务源码变更，dirty=true，不能把base SHA冒充完整已提交版本。
+
+原12488行中12486原列hash保持，2条auth_sessions只有expires_at改变，精确从余约4天续至30天；身份、token/CSRF、user/workspace/membership/role/disabled逐字段hash相同。不是全原行零变化，原strict报告false保留，精确续期对照另证，不笼统豁免。新239行=测试工程236+迁移3，原Run/attempt/预算/hold/slice/usage/授权额度hash仍保持，原runtime/production派发pending0。default仍只有原6个Running Creative、旧queue poller0、新queue poller2（workflow/activity）；不声称全局API dispatcher关闭。
+
+首次对白实际Run aab9c780-a6f3-490e-a187-7acb6da8b674在09:32:58 UTC进入专队。供应商M3返回一次成功工具回合，reported输入2586/输出809，主动调用memory_search/skill_load而无JSON文字候选；原单步上限将Run停为paused/MAX_STEPS_REACHED，未重新发送、未采用，不把succeeded attempt当完整技能成功或结算证明。原费用待实际账本逐操作核对。当前在修复三技能的新执行请求不暴露通用工具，并在无正文的已确认单步耗尽时给明确反馈；不改原Run或费用、未知不新派。
+
+另一个R09聊天（01a16780-34ba-73a0-8197-eb5f342ed6dd）转来运行协调，表示人类在其处授权开启通用worker和后台任务；它已发现本任务116新服务并保持现场不动。**本聊天仍保留本机启停操作权，验收尚未收窗；任何其他操作人现在不得并行启停、替换或启动full worker。**此消息不授权本聊天代它启用后台/旧任务。本聊天不向它发送消息；它可只读本交接及当前聊天了解进展。后续将交当前冻结源码/程序/迁移、实际进程和费用边界，明确收窗后再让该任务fresh审原旧工作流和自己的授权，不能以本轮三次文字批准开启旧日报或旧unknown重派。
+
+### 纯文字修版与当前运行窗口（验收尚未收窗）
+
+用户已进一步明确批准“允许追加1次对白生成”，本轮总数4次（原三次+一次额外对白复测），仍一步8192输出token、原M3价目、不自动重试或媒体调用；其他R09任务另称获准23次日报属于另一聊天独立授权，不占本轮额度，也不由本聊天执行。
+
+当前实际服务目录为原仓.local/creation-skill-live-20261023/text-only-revision，97迁移/head116不变；2026-10-23 09:49:33 UTC启动controller65416/API69404/专worker54524/Web59820。manifest SHA256 a78ae5bf4e47f161c62d5630984ed52a79314b157bf7088d04a8cdce631f1f0a，API 1d11fd861efede48cce72170bd93d46cf50eb8c68719dff4caf7539d376e020b，worker 69eb5628a0f5a3abe95b1b0f5ba3770a4eb9600dea06474e8f36eb1a083453eb。首版进程41532/77464/46656/50120均已按路径/hash守卫退役，原首版程序/manifest/evidence保留，不再按旧running.json操作。父目录active-deployment.json指向新目录。
+
+修版对新技能准入清空AllowedTools，执行末端再次清空wire工具，排除自动RetrieveStepMemories，若供应商擅回ToolCalls则明确失败且不执行工具；普通文字两只读工具保持。原首Run不改元数据或费用、不重派。已确认供应商完成且reported用量、原精确单步耗尽无text的候选，可在核原scope/goal/budget后仅将local journal标未完成，并显示单独计费的明确新候选入口；不宣称公开Run能证明ledger结算。其他暂停、未知结果/用量或非空text等均不能放开新Run。
+
+本修版完整前端2623通过/原3skip、类型构建和7Go包通过；真实隔离PG13顶层/67子例0fail0skip，证明新/旧存默认tools的技能wire无工具、单步Succeeded且完整JSON存原Attempt/Run、恰一未采用文字Take、零动态memory检索，普通text两工具与擅回工具拒绝保持。追加fixture首次失败只因误把隐私剥正文的Temporal返回当持久结果，已改核原持久Attempt/Run，不改产品、保失败证据；全部用私有测试DB，无真实provider。
+
+实际角色Run 28608774-1e70-4369-84c6-64eb358d2f74已经从本机真实UI生成、逐卡审阅、采用并成功保存/回读，新增林夏、周叔、车站候车室三卡，原空白占位保留。当前导演Run 81677c43-80c9-4890-bdf5-b476d2cb24e5正在使用这三张已保存卡生成4镜方案，仍在途；此前其他聊天根据摘要推断“3次已结束”不准确。当前窗口仍由本聊天独占，交还条件为导演及追加对白的审阅/采用/保存、继续编辑刷新回开、费用和旧数据归因核对完成；若当前有新source对旧manifest差异，是在途修复/待整合源码，不代表正在服务的冻结二进制已变。后续最终source/冻结程序与收窗清单将在本交接明确给出，不能现在并行起full worker。

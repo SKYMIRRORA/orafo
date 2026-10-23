@@ -324,6 +324,9 @@ func (r *Repository) AcceptInput(ctx context.Context, in Input) (Input, error) {
 	if e != nil {
 		return in, e
 	}
+	if claimsCreationSkillProtocol(run.Goal) && (in.Kind == "steer" || in.Kind == "material") {
+		return in, &RuntimeError{"CREATION_SKILL_INPUT_IMMUTABLE", "原创作技能的目标和材料已经固定；请保留原任务记录，另行明确生成新候选。"}
+	}
 	if run.ProductionDomain != nil {
 		return in, invocationError("PRODUCTION_DOMAIN_INPUT_REQUIRED", "请从原方法阶段核对和操作，不能单独改写其 Run")
 	}
@@ -484,6 +487,8 @@ func applyRuntimeInputsTx(ctx context.Context, tx pgx.Tx, id string) (Run, error
 		} else if in.ExpectedPlanRevision != run.PlanRevision {
 			receipt = "superseded"
 			reason = "The input targets an older plan revision"
+		} else if claimsCreationSkillProtocol(run.Goal) && (in.Kind == "steer" || in.Kind == "material") {
+			receipt, reason = "rejected", "CREATION_SKILL_INPUT_IMMUTABLE: 原创作技能的目标和材料不能由排队输入改写"
 		} else if run.NodeConversation != nil && (in.Kind == "steer" || in.Kind == "material") {
 			receipt, reason = "rejected", "NODE_CONVERSATION_INPUT_IMMUTABLE: 已受理的对话原文和任务输入不能由排队输入改写"
 		} else if (run.CanvasAgent != nil || run.CanvasGeneration != nil) && (in.Kind == "steer" || in.Kind == "material") {
