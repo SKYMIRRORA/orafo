@@ -1264,3 +1264,7 @@
 - `web/lib/orafo/transfers.ts` — 项目分支上传列表与账户工作室隔离交付日志 (~1700 tok)
 - `backend/internal/httpapi/developer_access.go` — 服务端显式UUID白名单与council专用路径门禁 (~400 tok)
 - `docs/handoffs/R-1023-09-developer-center.md` — 任务范围、接线、验证与未部署边界
+
+## backend/internal/harness/ 最后本地派发准入
+
+- `backend/internal/harness/reference_fence_dispatch_gate_test.go` — ExecuteStep经Meter等待的来源/权限晚变化、原件顺序与unknown不重派回归 (~4200 tok)

@@ -383,6 +383,8 @@ budget_tokens: 2000
 
 ## Key Learnings
 
+- [2026-10-23] Source fence不能只放PrepareAttempt前，后续Meter预留可能等待；新owned首派在计费后最后本地门再核当前权限和持久原fence，事务不跨网络。拒绝须原not_dispatched收尾，runtime_budget settled与Meter released是两个既有层次；unknown恢复先返回，不重核后伪造未派发。补7+邻32真实PG与两构建通过，仍不承诺DB/网络原子。
+
 - [2026-10-23] R-1023-09：开发者权限fresh读取不能先remember/写全局CSRF，否则旧身份回执即使被epoch丢弃也能污染新会话。核验时保留工具导航DOM，避免聚焦引发卸载吞点击；数据内容通过fresh后才挂载。CLI runtimeSourcesSha256须在实际交付树再生，不能直接搬另一路径的旧目录结果。
 
 - [2026-10-23] R-1023-08目录卡片复用button时，text-align:left仍会继承全局flex居中；用浏览器computed确认后显式align-items:stretch/justify-content:flex-start。Tailwind 4 Dialog还须同时清除独立translate和transform，目录右侧详情使用局部translate:none!important与transform:none!important。

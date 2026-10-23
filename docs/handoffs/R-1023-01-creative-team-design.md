@@ -127,3 +127,53 @@
 用户明确选择“授权协调并整合（推荐）”；已向01a166f0聊天发送分工并收到确认。它独占G1/G2后端、114/115迁移、前端草稿/历史/素材，以及独立PG55631/API8876/Vite5276。我们只读审阅，未冻结前不写它的数据和工作树。此处先把设计正常合master并给SHA，业务方随后fetch合入再集中登记，避免同时改集中账/推master；同一业务冻结后再独立核结果，不能仅交本设计合并便称用户实施目标完成。
 
 当前关系R-1023-06/总览R-1023-07，分别承接本包历史R03/R04；保留R03源码整理、R04系统机制与D-SYS，D-CST/D-TEAM保持。原七/十一/十五文档和早先SHA均是历史时点，不重写旧提交。
+
+### 独立对抗审阅记录（未冻结阶段）
+
+设计集中合入6f448d2f3dd3fc6ee806200578a4bf8a45e92a1e已正常push GitHub master与任务分支并回读相同；主业务树随后已快进该版，集中源保双方记忆631/648行、进度111模块95需求736细项297关系检查通过，backend/web与2041f1a5完全一致。共享原目录Go验证WIP未动。
+
+用户授权跨聊天协调后，三组只读审阅依次交实现方以下可复现缺口：首发create后POST前刷新草稿键断联；删除B历史借当前A画面；legacy与fixed双来源解除不全；新reference校验未接真实生成链；异步切项目晚到导航；节点同RunID不同Prompt并发幂等误判；任务准入后到首次派发缺reference fence；同文新草稿修订被旧ack清除；原ID journal落盘失败仍允许POST；认证后并发撤权404与前端失效清屏合同不一致；compact/full两实例准备期可串会话。附件仅文字草稿的覆盖亦已要求明确，不把当前工程图片冒充旧附件。
+
+以上为当时持续变化WIP发现，不当最终冻结仍有问题。实现方已反馈吸收并在修，先前digest竞态已见精确参数和锁屏障用例；实际是否通过必须等最终源码与零跳过PG/前端/真实UI回执，不能只凭看到补丁关单。我们未编辑对方工作树、写其测试数据或启停其服务。
+
+## 首批真实实施与末次派发补修验收
+
+2026-10-23，R-1023-04/R-1021-16实施收口：G1会话存档/分页、草稿及G2原件上传/固定引用已由真实后端接通；本聊天再补计费预留等待后的最后派发准入。已提交在该检查之前的解绑/撤权/Take变化拒绝供应商发送，原Run/attempt以not_dispatched收尾；已派发unknown仍按原身份恢复。新7项与邻近32项真实隔离PG测试全过、0跳过，API/worker编译；首批合并3f16的158 PG/930前端/6浏览器证据独立回读同源，不能冒充本次末补重跑整页。整体有边界，未部署共享服务或调用收费模型，不扩大后续G3、全文搜索、分支和跨设备草稿。
+
+### 系统关联与实际流程
+
+使用者为已有工程创作者，解决已发送历史被短数组覆盖、未发稿因刷新/切会话丢失、素材库与制作引用分裂的问题。G1复用原Run/turn、私有会话与工程原作者权限；G2复用原Asset/Take、上传、fixed/confirmed绑定及usage-impact。上游为当前工程/分支/账号、实际原件与固定版本；下游为真实历史UI、恢复入口、画布编译/报价和原制作请求，不建第二账本或媒体库。用户从素材页上传PNG后固定为参考，画布与刷新仍读取同一Asset/Take/SHA；正文历史跨页/刷新读取原记录，查看不派模型；草稿来源变化显式提示，不能借当前图冒充旧附件。
+
+### 已消费的业务交付
+
+业务owner先推0701582cd97e7e6c3988e0501ea514bf1e4925de，再正常合入最新master，最终3f16f9d147b8c092dbe65b85d40ae4d8a76d3906已push/master与业务分支回读一致。本聊天已正常快进该版，没有重写原历史或接共享活动WIP。三组独立审阅的原问题已按冻结源码复核修订接通，个人/节点真实HTTP、旧数组保护、原ID先落盘/失败阻POST、精确草稿revision、双视图准备锁、删除节点只读、per-card参考计划和双来源解除均有对应证据。
+
+原070证据5份报告SHA核同，逐例最新67 PASS、0FAIL/0SKIP，885前端及6真实浏览器；113源码与Git同版（64原字节/49 EOL），另一个.local报告排除源码计数。最终3f16证据5份SHA同、154源码（67原字节/87仅EOL）零不匹配，158 PG/API（33顶层125子例）、930前端31文件、6真实浏览器17.3秒全部通过，CLI169通过/4原条件跳过。summarySHA=fca3554b91e3989d333636368af6a58fe77aef6b691b45aeeb89e33ad81d1e17。验证器只回读本机证据/Git，不伪称重跑数据库或浏览器；禁止读取browser/state.json，未读取凭据。
+
+本聊天另用实际LocalConversationDraftStore做5个纯内存对抗，完整Unicode与scope隔离、首发UUID恢复、旧ACK不清同文新修订、quota阻发保稿、来源变化/准备期再变阻发通过；两个源码与070/3f16固定blob一致，不当真实浏览器另5场。
+
+### 最后窄缺口与真实修复
+
+非作者复核指出PrepareAttempt事务后，Meter.ReserveProvider可能等待，普通fenced image在该等待中解绑/撤权仍可走到Generate。经用户已有实施/协调授权，与业务owner明确新独占范围：本聊天仅改activities.go、reference_fence.go和新reference_fence_dispatch_gate_test.go，对方不并行改Runtime。门在原计费准入成功后、Generate前，只作用于新owned首派，先核当前Authorize，再按原project/member/source→Run锁序重核持久化fence/scope/引用/计划/控制，事务结束才调用供应商。拒绝沿原finishProviderResponse+gateDenied(not_dispatched)，不另建Run/operation；原runtime_budget按旧Settle为settled，Meter收到released/actual0及同op End。恢复既有attempt/spool/unknown的分支先返回，不经过新门、不误释放或重派。
+
+新真实PG3顶层4子例共7 PASS，21.124秒；4个Meter等待变化反例provider=0且原Run/attempt各1，双图正例检查原件字节顺序/SHA，unknown正例第一次provider1且held，解绑后的两次恢复零新增调用、原attempt不变。根另串行跑13顶层19子例32 PASS，127.277秒、0FAIL/0SKIP，涵盖原参考/首派/并发、计费拒绝、Canvas撤权和unknown。无重复统计新7和邻32，也不把旧158/930/6累计成同轮。API与worker仅编译不运行；前端源码未改，不用旧浏览器报告冒充新API整页复验。三文件经非作者复核及原owner独立只读复核未见阻塞。
+
+自有PG17.11只监听127.0.0.1:55633，库orafo_fence_tests，数据在本任务.local/reference-dispatch-final/pgdata；未连原主库或owner55631旧集群。所有供应商为loopback/fake，无收费调用。清理须按本任务data_directory/PID核准后精确停止并保数据，不按端口杀进程。最终清理、Git回执随后追加。
+
+源码与本机日志SHA256：
+
+```json
+{
+  ".local/fence-dispatch-gate/new-tests.jsonl": "ca65c43f792d90217dcf8324a60911c65ebb3ca2fb61b3c1a78db1d02706922c",
+  ".local/reference-dispatch-final/adjacent-tests.jsonl": "e42cf3a82264fc76303f989e476d6896203ab482c33637439079a16e218813ca",
+  "backend/internal/harness/activities.go": "a8e5d0395310031271923aba23eaab79278c326e5652b577e252bf1f7cca2abe",
+  "backend/internal/harness/reference_fence.go": "ac2b11ae11a07d7996097d019bb115563d4f58f4b7781c39f712b348a1f47551",
+  "backend/internal/harness/reference_fence_dispatch_gate_test.go": "15967eeed905a83e16e0acf28b0aea84e469151e5ad96253330ba02ad030621a"
+}
+```
+
+边界：保证最后本地派发准入之前已提交的来源/权限变更不发新请求，不承诺DB与网络原子或撤回已发送字节；后续搜索/分支/跨设备、G3及新专业员工仍按原规划逐项实施。本批未共享部署、未启动worker/真实付费模型，不消费其他聊天的R09部署授权。
+
+### 本轮验证与专属服务实际清理
+
+features build/check112模块98需求742细项298关系、本包15文档29链接/14旧岗/52工具、差异空白均过。专属PG经psql data_directory及postmaster PID/命令行双核为本树pgdata，精确停止PID 33604，55633无监听，数据和证据保留；API/worker未启动。编译API SHA256=6B75A9EE4EEC868302EBAB2B0A95EA1FAEB1CCBD2CB86E9A97F4A58DF169643D；worker=B92B76DC594E434A06032EA3D3C879FE5D80CAC346E619AF8AB90394AA8C4EFA。未接原owner已关闭55631或任何共享服务。最终暂存、数据留家、正常commit/push与Git回读随后记录。

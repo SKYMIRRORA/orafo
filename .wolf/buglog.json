@@ -10109,6 +10109,38 @@
       ],
       "occurrences": 3,
       "last_seen": "2026-10-23"
+    },
+    {
+      "id": "reference-fence-meter-wait-before-provider-20261023",
+      "timestamp": "2026-10-23T08:35:58.517Z",
+      "error_message": "ReferenceFence只在Run/PrepareAttempt事务复核，Meter预留等待期间来源变更后仍可发供应商。",
+      "file": "backend/internal/harness/activities.go",
+      "root_cause": "PrepareAttempt已提交并释放来源锁；计费闸门可等待，普通fenced image缺最后本地发送准入。",
+      "fix": "计费准入后只对新owned fenced image复核当前权限与持久原fence/scope/引用/计划/控制，事务不跨网络；拒绝沿原not_dispatched/Settle/Meter released收尾，既有unknown恢复分支保持。新7+邻32真实PG零失败零跳过，双非作者只读核。",
+      "tags": [
+        "reference",
+        "concurrency",
+        "billing",
+        "dispatch",
+        "unknown"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T08:35:58.518Z"
+    },
+    {
+      "id": "independent-review-typescript-resolution-and-eol-20261023",
+      "timestamp": "2026-10-23T08:35:58.518Z",
+      "error_message": "独立本地验证器首轮找不到typescript；冻结原始散列按统一CRLF推导时误报mixed-EOL Workbench不匹配。",
+      "file": ".local/verify-draft-adversarial.cjs",
+      "root_cause": "TypeScript依赖在web包；真实工作文件可混合换行，Git归一LF。一次rg命令还在backend cwd多写backend前缀，Go本体仍正常执行。",
+      "fix": "按明确源树web/package createRequire加载依赖；仅在raw SHA等于记录且规范化内容等于Git时认可EOL差异。纯内存5场和113/154源码证据复核通过；不把工具准备失败算业务失败或测试通过。",
+      "tags": [
+        "local-tooling",
+        "evidence",
+        "line-endings"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T08:35:58.518Z"
     }
   ]
 }

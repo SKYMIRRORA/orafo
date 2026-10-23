@@ -3,6 +3,7 @@ package harness
 import (
 	"context"
 	"encoding/json"
+	"reflect"
 	"strings"
 
 	"github.com/jackc/pgx/v5"
@@ -116,4 +117,34 @@ func lockReferenceFence(ctx context.Context, tx pgx.Tx, run Run) error {
 		}
 	}
 	return nil
+}
+
+// checkReferenceFenceDispatch is only for a newly owned, not-yet-sent attempt.
+// Recovery of an existing attempt must keep its original receipt, even if the
+// reference is later withdrawn. This transaction ends before any network send;
+// it narrows the local wait window without claiming database/network atomicity.
+func (r *Repository) checkReferenceFenceDispatch(ctx context.Context, run Run) error {
+	tx, err := r.Pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+	// Keep the same project/member/source -> Run lock order as admission.
+	if err = lockReferenceFence(ctx, tx, run); err != nil {
+		return err
+	}
+	current, err := scanRun(tx.QueryRow(ctx, `SELECT `+runColumns+` FROM runtime_runs WHERE id=$1 FOR SHARE`, run.ID))
+	if err != nil {
+		return err
+	}
+	if !reflect.DeepEqual(current.ReferenceFence, run.ReferenceFence) || !reflect.DeepEqual(current.ReferenceAssetIDs, run.ReferenceAssetIDs) || !reflect.DeepEqual(current.Scope, run.Scope) || current.Modality != run.Modality {
+		return referenceFenceError()
+	}
+	if current.Control != "" || current.State != Running {
+		return &RuntimeError{"CONTROL_PENDING", "原运行已停止新派发，保留原任务与参考快照"}
+	}
+	if current.PlanRevision != run.PlanRevision {
+		return &RuntimeError{"PLAN_SUPERSEDED", "原运行计划已变化，本次没有发送旧参考"}
+	}
+	return tx.Commit(ctx)
 }
