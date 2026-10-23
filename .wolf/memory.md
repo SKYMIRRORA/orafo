@@ -1242,3 +1242,5 @@ description: chronological action log per session, consolidated weekly
 | 16:18 SGT | R-1023-10按用户授权合G1/G2并解决语义冲突，保双方636原日志 | PR#1；page/store/sync/creation-skill；固定交接 | 2606前端、15store交叉与类型/构建通过，未部署/跑真模型或三技能PG | ~14000 |
 
 | 2026-10-23 SGT | R-1023-09按用户改口部署本机与真实双账号验收 | API后台开关/本机登录developer投影/需求与交接 | localhost5173真实开发者三工具可见、普通owner七路径拒绝/API403；备份升113，后台关闭不启worker，远端未动 | ~1800 |
+
+| 2026-10-23 SGT | R-1023-08按「本地搞」接本机工具/插件目录与手动准备 | local-tools/catalog/page/sidebar/集中记录 | 23helper/类型/冻结构建通过，真实两工程与参考上传重载已核，390/320有界；只更新本机前端，API不重启/无模型，视觉待评阅 | ~19000 |

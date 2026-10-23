@@ -1282,3 +1282,8 @@
 - `web/dev/creation-skill-review.html` — 隔离UI核验入口 (~68 tok)
 - `web/dev/creation-skill-review.tsx` — 真实组件与浏览器本地模拟核验 (~3282 tok)
 - `web/lib/orafo/THIRD_PARTY_CREATION_SKILLS.md` — 固定上游commit与MIT许可保留 (~612 tok)
+
+- `web/components/local-tools.tsx` — 本机工具hash路由、namespace草稿、真实参考图、手动工程准备和待核对防重 (~3300 tok)
+- `web/components/local-tools.css` — 工具准备表单、参考图预览及窄屏宿主局部样式 (~2000 tok)
+- `web/lib/orafo/local-tool-catalog.ts` — 本机12工具/6连接定义、能力配置回执与建工程材料/比例校验 (~4000 tok)
+- `web/lib/orafo/local-tool-catalog.test.ts` — 13项准备配方、真实studio比例合同和模型/引擎边界检查 (~1700 tok)

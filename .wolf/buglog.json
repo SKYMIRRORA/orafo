@@ -10300,6 +10300,68 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-23"
+    },
+    {
+      "id": "tools-local-xiaopai-page-union-20261023",
+      "error_message": "Type tools is not assignable to XiaopaiContext page",
+      "file": "web/app/page.tsx",
+      "root_cause": "新增tools视图进入既有小拍page参数，但小拍协议没有该页专用上下文。",
+      "fix": "沿现有非创作专页策略将tools映到home，不扩小拍可执行协议；最终全量web TypeScript通过。",
+      "tags": [
+        "R-1023-08",
+        "typecheck",
+        "local-tools"
+      ],
+      "timestamp": "2026-10-23T08:52:19.682Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T08:52:19.682Z"
+    },
+    {
+      "id": "tools-local-stale-create-navigation-20261023",
+      "error_message": "Late manual create receipt can navigate away and clear a newer home draft",
+      "file": "web/app/page.tsx;web/components/local-tools.tsx",
+      "root_cause": "原commitNew成功后总会openCreated并清首页输入；组件alive仅保护局部错误。",
+      "fix": "本地入口传alive，宿主核store/epoch/scope/hash再导航，preserveHomeDraft不清无关草稿；迟到成功保工程列表但不抢导航。独立源码复审通过，正常创建/重开实测。",
+      "tags": [
+        "R-1023-08",
+        "async",
+        "draft",
+        "review-iterations"
+      ],
+      "timestamp": "2026-10-23T08:52:19.682Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T08:52:19.682Z"
+    },
+    {
+      "id": "tools-local-ratio-pending-fence-20261023",
+      "error_message": "Unsupported story aspect ratio could fail validation after writing the pending fence",
+      "file": "web/components/local-tools.tsx;web/lib/orafo/local-tool-catalog.ts",
+      "root_cause": "初稿表单向所有kind提供4:3和3:4，但故事/视频/音频构造器仅支持四项story ratio。",
+      "fix": "localToolRatios按既有studio合同区分image七项与其他kind四项；草稿、下拉和localToolInput共用，空白prompt/不兼容比例在marker前拒绝。helper13项含实际createProject合同通过。",
+      "tags": [
+        "R-1023-08",
+        "validation",
+        "pending",
+        "review-iterations"
+      ],
+      "timestamp": "2026-10-23T08:52:19.682Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T08:52:19.682Z"
+    },
+    {
+      "id": "tools-local-mobile-header-one-pixel-20261023",
+      "error_message": "320px tools form host header overflowed document by about one pixel",
+      "file": "web/components/local-tools.css",
+      "root_cause": "共享页头的top-actions八像素间隔加积分/账号内容在320视窗超过315px client宽。",
+      "fix": "只在local-tools挂载且max-width360时把页头动作间距收为4px；最终真实页面320 clientWidth/scrollWidth均315，390目录及320抽屉有界。",
+      "tags": [
+        "R-1023-08",
+        "responsive",
+        "css"
+      ],
+      "timestamp": "2026-10-23T08:52:19.682Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T08:52:19.682Z"
     }
   ]
 }
