@@ -177,3 +177,13 @@
 ### 本轮验证与专属服务实际清理
 
 features build/check112模块98需求742细项298关系、本包15文档29链接/14旧岗/52工具、差异空白均过。专属PG经psql data_directory及postmaster PID/命令行双核为本树pgdata，精确停止PID 33604，55633无监听，数据和证据保留；API/worker未启动。编译API SHA256=6B75A9EE4EEC868302EBAB2B0A95EA1FAEB1CCBD2CB86E9A97F4A58DF169643D；worker=B92B76DC594E434A06032EA3D3C879FE5D80CAC346E619AF8AB90394AA8C4EFA。未接原owner已关闭55631或任何共享服务。最终暂存、数据留家、正常commit/push与Git回读随后记录。
+
+### 最新主仓整合与再次验证
+
+内容修复已提交0da37f0935644a2dfd172f6675aee8999546d93b（正常hook与数据留家检查通过）。随后正常合入origin/master a1450abf44e43221eab59c4b6864267360caa505，保R09本机部署和R10三项创作技能全部代码/记录；冲突仅集中元数据与生成投影，正文保双方、buglog按ID并集，投影由合后源重建112模块99需求745细项298关系。三份Runtime/测试修复原SHA未变，Web与a145完全一致，不覆盖他任务或操作其运行服务。
+
+业务owner在自己独立树，以a145后端加Go官方overlay映射0da的两份精确Go源码编译，配最新Web2527模块、独立PG/API/真实Cookie重新跑6条浏览器，18.6秒全通过/0跳过/0flaky；176文件2606前端通过/0失败/3原条件跳过，完整类型和Web构建通过。3跳过为两份历史连续性证据缺失和未启NOVEL_LOCAL_CONTRACT，未当本轮通过。overlay的两原件SHA、a145 Web无差异及实际测试计数经本聊天非作者独立回读；组合构建起初以base+overlay标识，最终合并Git回执另记，不能把它冒充当时已发布提交。完整对照与本机报告见.local/integration-verification/frontend-latest-main.json、browser-latest-test-results.json、dispatch-overlay-provenance.json，证据/会话不入Git。
+
+本聊天在合并源码再编API和worker通过，并跑cmd/api::TestBackgroundJobStartup，1顶层6子例共7 PASS/0FAIL/0SKIP。8相关源码前后SHA相同，新API SHA256=bb8b12ccf3cf27e56b3692fd78fcae2d0e634f04afc45104b3a5d0aa0b6cebda，worker仍b92b76dc594e434a06032ea3d3c879fe5d80cac346e619af8ab90394aa8c4efa；本机verification-summary.json留日志与前后冻结。新7后台纯测试与先前7+32真实PG分开，不重复统计；3f16的158/930/6仍按原冻结记录。
+
+业务owner报告自有API29552/preview26780/PG63464已按身份停止，8876/5276/55631关闭、数据保留；本聊天自己的PG33604/55633此前已核身份停止。无共享主台更新、真实供应商费用或worker启动。本批实现已走真实HTTP/数据库/浏览器，后续G3、完整检索/分支/跨设备草稿和后续岗位仍按各自边界接续，不因本轮合并自动完成。最终提交推送及分支回读随后补记。

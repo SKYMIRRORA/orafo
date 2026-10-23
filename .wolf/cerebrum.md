@@ -10,9 +10,13 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- [2026-10-23] R-1023-09改为本机：用户明确「部署在本机」，又选择既有「ORAFO 本地工作室」账号设开发者；远端qianye不是本机同一身份，不能迁用UUID或owner/套餐。localhost:5173真实普通owner七路拒绝与开发者三工具已核。本机部署原库87+7至113前备份、原任务/费用保持；启动档禁后台三循环、不起worker且不装模型凭据，远端未动，部署授权无需重问。
+
 - [2026-10-23] R-1023-09部署接续：用户明确要求部署到10.88.0.6，把当前使用账号设开发者，并验证普通用户看不到三个入口。部署和精确账号授予已经授权，不再重问；当前Chrome确认qianye，用户UUID仅留本机部署回执，不按owner/套餐推断或批量授权。保留目标WIP并按fresh摘要窄补构建，用户暂时无法操作目标电脑，兼容包仅留本机待管理恢复；管理通道故障不当部署已成，真实普通账号验收必须另留证。
 
 - [2026-10-23] R-1023-05用户明确要求把遗留5项Go失败和路由复查超时修好，验证通过后再提交推GitHub。不得用改hash、降严格校验、skip、盲加超时或把另一路径旧结果替代本轮原目录通过。
+
+- [2026-10-23] 2026-10-23，R-1023-10进度前进：用户明确选对白打磨、角色与视觉设定、导演分镜并要求真实接入/替换/验证。保留script-rewrite/cast-sheet/shot-prompt原ID与收藏链接；三项使用改为选已有工程、专用纯文字Run、待审、明确采用并保存回读。原句精确局改、角色场景对象、镜头时长/运镜/真实引用分型校验，陈旧及原任务unknown不重派。多块结构化对白暂在调用前拒绝、已有正式连续性卡修改拒绝；沿原编辑器处理。不把模拟服务验证当真实模型质量、主站部署或普通SkillInvocation已开放。交接docs/handoffs/R-1023-10-creation-skills.md。
 
 - [2026-10-23] R-1023-09：用户明确传输台、智囊团、参数台都进开发者中心，仅开发者可见；补充传输台是10.88.0.6:5173/#transfers，不是3D导演台。developer必须由服务端显式用户授权，owner/赠送套餐/本地深度不能替代；旧链接同拦，失效/核验失败收起工具但保创作草稿，原费用/owner/执行/unknown权限保持。源码与远端运行分开记录。
 
@@ -384,6 +388,12 @@ budget_tokens: 2000
 ## Key Learnings
 
 - [2026-10-23] Source fence不能只放PrepareAttempt前，后续Meter预留可能等待；新owned首派在计费后最后本地门再核当前权限和持久原fence，事务不跨网络。拒绝须原not_dispatched收尾，runtime_budget settled与Meter released是两个既有层次；unknown恢复先返回，不重核后伪造未派发。补7+邻32真实PG与两构建通过，仍不承诺DB/网络原子。
+
+- [2026-10-23] R10合G1/G2：无文本冲突也须核scopedChats、strictAdoption在途保存状态和bound reference自身entityRevision。只归一当前完整冻结创作卡的自身绑定源修订，Take/hash/绑定代次/来源身份仍严核。普通text Run会存JSON文字候选Asset/Take，待审不采用不代表后端零写入；UI区分候选保存与正文采用。
+
+
+- [2026-10-23] R10：模型候选不能进入普通ProjectSync自动rebase队列，首次fresh后仍可能CAS409；严格采用只试原CAS，冲突后flushAll不得重发。多命令非事务，partial不得报全回滚。mapping可把Brief映成虚拟script，派Run前必须确认真实text/script实体。安全任务journal依赖Web Crypto/Web Locks；私网HTTP不能据localhost通过称可用。Dialog duration-200会让resize宽度短暂插值，稳定后再核手机几何。
+
 
 - [2026-10-23] R-1023-09：开发者权限fresh读取不能先remember/写全局CSRF，否则旧身份回执即使被epoch丢弃也能污染新会话。核验时保留工具导航DOM，避免聚焦引发卸载吞点击；数据内容通过fresh后才挂载。CLI runtimeSourcesSha256须在实际交付树再生，不能直接搬另一路径的旧目录结果。
 

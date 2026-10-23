@@ -9,6 +9,7 @@ import { CreationModeMenu } from '@/components/canvas/creation-mode-menu';
 import { ScriptClassificationPanel } from '@/components/canvas/script-classification-panel';
 import { ConversationHistory, ConversationMessageOrigin, ConversationRecordControls, type NodeConversationHistoryControls, type NodeConversationMessage } from '@/components/canvas/conversation-history';
 import { planScriptSkills } from '@/lib/orafo/script-skill-recommend';
+import { creationSkillIds, creationSkillName, isCreationSkillId, type CreationSkillId } from '@/lib/orafo/creation-skills';
 import { insertDictationText } from '@/lib/orafo/dictation';
 import type { CreativeMode, ScriptTask } from '@/lib/orafo/script-assistant';
 import { creationLabel } from '@/lib/orafo/creation-brief';
@@ -66,6 +67,7 @@ type ScriptEditorProps = {
  onPreparation?: () => void;
  onNovel?: () => void;
  onEmotion?: () => void;
+ onCreationSkill?: (id: CreationSkillId) => void;
  emotionOpening?: boolean;
  activity?: ReactNode;
  assistantSlot?: ReactNode;
@@ -347,7 +349,8 @@ export function ScriptEditor(props: ScriptEditorProps) {
       <div ref={chatEnd} />
      </div>
      {props.activity}
-     {skillPlan.picks.length > 0 && <section className="script-skill-plan" aria-label="按剧本类型推荐的技能"><h3>认出{skillPlan.type}</h3><p>{skillPlan.note}</p><ol>{skillPlan.picks.map(pick => <li key={pick.id}><strong>{pick.name}</strong><small>{pick.scene}</small><small>{pick.gap}</small><button type="button" disabled={busy} onClick={() => { props.onInstruction(pick.instruction); instructionBox.current?.focus(); }}>写入这一步</button></li>)}</ol></section>}
+     {props.onCreationSkill&&<section className="script-skill-plan" aria-label="已接入的创作技能"><h3>继续打磨当前作品</h3><div>{creationSkillIds.map(id=><button type="button" key={id} disabled={busy} onClick={()=>props.onCreationSkill?.(id)}>{creationSkillName(id)}</button>)}</div></section>}
+     {skillPlan.picks.length > 0 && <section className="script-skill-plan" aria-label="按剧本类型推荐的技能"><h3>认出{skillPlan.type}</h3><p>{skillPlan.note}</p><ol>{skillPlan.picks.map(pick => <li key={pick.id}><strong>{pick.name}</strong><small>{pick.scene}</small><small>{pick.gap}</small><button type="button" disabled={busy} onClick={() => { if(isCreationSkillId(pick.id)&&props.onCreationSkill)props.onCreationSkill(pick.id);else{props.onInstruction(pick.instruction); instructionBox.current?.focus();} }}>写入这一步</button></li>)}</ol></section>}
      <div className="script-chat-compose">
       <div className="script-chat-target"><BookOpen size={12} /><span>{project.script.title || '当前剧本'}</span><span>· {currentSection.label}</span></div>
       <textarea ref={instructionBox} data-voice-ignore aria-label="剧本创作指令" value={instruction} maxLength={4000} placeholder={props.task === 'adaptation' ? '讲一下要改编的故事…' : mode === 'screenwriter' ? '用一句话讲你的原创故事…' : mode === 'director' ? '描述你想呈现的场面与镜头…' : '说一句话：短剧、广告、图片、视频或电影'} onChange={event => props.onInstruction(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) { event.preventDefault(); if (ready) props.onSend(); } }} />

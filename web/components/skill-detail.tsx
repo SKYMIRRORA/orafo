@@ -4,6 +4,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowUpRight, ChevronDown, Heart, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { skillFilters, type Skill } from '@/lib/studio';
+import { isCreationSkillId } from '@/lib/orafo/creation-skills';
 import { compileSkillDocument, getSkillGuide, skillAuthoringRules, skillAuthoringTemplate, skillUseNotice, type SkillGuide } from '@/lib/orafo/skill-content';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog';
 import { MarkdownContent } from './markdown-content';
@@ -68,6 +69,7 @@ export default function SkillDetail(props: SkillDetailProps) {
  const [useOpen, setUseOpen] = useState(false);
  const ideaInput = useRef<HTMLTextAreaElement>(null);
  const category = skillFilters.find(item => item.id === props.skill.category)?.name;
+ const integrated = isCreationSkillId(props.skill.id);
  const guide = getSkillGuide(props.skill);
  const document = compileSkillDocument(props.skill);
  async function copy(text: string, notice: string) {
@@ -118,7 +120,7 @@ export default function SkillDetail(props: SkillDetailProps) {
    <section className="skill-section" aria-labelledby="skill-output-title"><h2 id="skill-output-title">怎样算完成</h2><ul className="skill-checks">{guide.checks.map(check => <li key={check}><span aria-hidden>✓</span><span>{check}</span></li>)}</ul></section>
    <section className="skill-section skill-boundaries" aria-labelledby="skill-boundary-title"><h2 id="skill-boundary-title">使用边界</h2><ul>{guide.boundaries.map(boundary => <li key={boundary}>{boundary}</li>)}</ul><p className="skill-source-note">{guide.source.url ? <a href={guide.source.url} target="_blank" rel="noreferrer">{guide.source.label}<ArrowUpRight size={13} /></a> : <span>{guide.source.label}</span>}<span>{guide.source.note}</span></p></section>
   </div>}
-  {view === 'document' && <section className="skill-section skill-document" aria-labelledby="skill-document-title"><div className="skill-section-heading"><div><h2 id="skill-document-title">完整创作指令</h2><p>创建项目时带入这一份文字，再加上你的要求。</p></div></div><MarkdownViewer className="markdown-embedded" text={document} title="创作指令" linkMode="inert" copyLabel="复制指令" /></section>}
+  {view === 'document' && <section className="skill-section skill-document" aria-labelledby="skill-document-title"><div className="skill-section-heading"><div><h2 id="skill-document-title">完整创作指令</h2><p>{integrated ? '这份方法与当前工程的剧本和设定一起进入本次任务。' : '创建项目时带入这一份文字，再加上你的要求。'}</p></div></div><MarkdownViewer className="markdown-embedded" text={document} title="创作指令" linkMode="inert" copyLabel="复制指令" /></section>}
   {view === 'standard' && <section className="skill-section skill-standard" aria-labelledby="skill-standard-title"><div className="skill-section-heading"><div><h2 id="skill-standard-title">写一份能反复使用的 Skill</h2><p>把任务、方法和判断标准写清楚，留出每次创作要填的内容。</p></div></div><dl className="skill-standard-rules">{skillAuthoringRules.map(rule => <div key={rule.title}><dt>{rule.title}</dt><dd>{rule.text}</dd></div>)}</dl><div className="skill-standard-template"><MarkdownViewer className="markdown-embedded" text={skillAuthoringTemplate} title="创作模板" linkMode="inert" copyLabel="复制模板" /></div><p className="skill-source-note">模板可复制后自行编写。自定义技能保存、文件导入和发布入口尚未接入此页。</p></section>}
   {props.related.length > 0 && <section className="skill-section skill-next" aria-labelledby="skill-next-title"><h2 id="skill-next-title">也可以看看</h2><div className="skill-next-list">{props.related.map(item => <button type="button" key={item.id} onClick={() => props.onOpen(item)}><span><strong>{item.name}</strong><small>{item.summary}</small></span><ArrowUpRight size={17} /></button>)}</div></section>}
   </div>
@@ -131,8 +133,8 @@ export default function SkillDetail(props: SkillDetailProps) {
    <div className="skill-idea-label"><label htmlFor="skill-idea">这次的创作要求<span>可选</span></label><span>{idea.length} / 600</span></div>
    <textarea ref={ideaInput} id="skill-idea" value={idea} maxLength={600} rows={4} onChange={event => setIdea(event.target.value)} placeholder="你想做什么？写下题材、范围或需要保留的内容。" />
    <details className="skill-preparation"><summary>需要准备哪些材料<ChevronDown size={15} /></summary><dl className="skill-inputs">{guide.inputs.map(input => <div key={input.name}><dt>{input.name}<small>{input.required ? '必需' : '可选'}</small></dt><dd>{input.help}</dd></div>)}</dl></details>
-   <button type="button" className="primary-button skill-use" disabled={using} onClick={() => { void use(); }}>{using ? '正在创建…' : '创建项目并使用'}</button>
-   <p className="skill-action-note">{skillUseNotice}</p>
+   <button type="button" className="primary-button skill-use" disabled={using} onClick={() => { void use(); }}>{using ? '正在打开…' : integrated ? '选择工程并使用' : '创建项目并使用'}</button>
+   <p className="skill-action-note">{integrated ? '先选择工程，再明确生成待审文字方案。审阅后采用并保存；图片和视频仍通过原制作入口生成。' : skillUseNotice}</p>
    </div>
   </DialogContent>
  </Dialog>;

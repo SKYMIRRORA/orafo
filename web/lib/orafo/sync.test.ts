@@ -5,6 +5,7 @@ import { ids, snapshotFixture } from "./fixtures";
 import { OrafoApiError } from "./http";
 import { snapshotToProject, type SyncIndex } from "./mapping";
 import { applyResult, ProjectSync } from "./sync";
+import { creationSkillFingerprint } from "./creation-skills";
 import type { CommandResult, Snapshot } from "./types";
 
 type Sent = { command: PlannedCommand; expected: Record<string, number> };
@@ -102,6 +103,84 @@ describe("ProjectSync", () => {
     sync.update(rename(sync.project, "二"));
     await sync.flush();
     expect(sent.map((s) => s.expected[ids.char2])).toEqual([2, 3]);
+  });
+
+  it("never rebases a strict creation candidate after CAS conflict or queues it for later automatic saving", async () => {
+    let reads = 0;
+    const competing = snapshotFixture();
+    competing.entities.find(entity => entity.id === ids.char2)!.content = "另一位作者刚保存的人物设定";
+    competing.entities.find(entity => entity.id === ids.char2)!.revision++;
+    const { sync, sent } = harness({ fail: () => conflict(), snapshot: () => reads++ === 0 ? snapshotFixture() : competing });
+    const source = creationSkillFingerprint(sync.project);
+    const next = { ...sync.project, characters: sync.project.characters.map(card => card.id === ids.char2 ? { ...card, prompt: "等待审阅的模型设定" } : card) };
+    try {
+      await expect(sync.adoptCreationSkill(next, source, creationSkillFingerprint)).rejects.toMatchObject({ code: "revision_conflict" });
+      expect(sent).toHaveLength(1);
+      expect(sync.project.characters.find(card => card.id === ids.char2)?.prompt).toBe("另一位作者刚保存的人物设定");
+      expect(sync.hasPendingEdits).toBe(false);
+      await sync.flush();
+      await vi.advanceTimersByTimeAsync(60_000);
+      await expect(sync.adoptCreationSkill(next, source, creationSkillFingerprint)).rejects.toThrow("已改变");
+      expect(sent).toHaveLength(1);
+    } finally { sync.dispose(); }
+  });
+
+  it("confirms an already persisted same candidate after a lost acknowledgement without sending a second command", async () => {
+    const database = snapshotFixture();
+    const { sync, sent } = harness({ snapshot: () => structuredClone(database), fail: command => {
+      const entity = database.entities.find(item => item.id === command.payload.id)!;
+      entity.content = command.payload.content;
+      entity.revision++;
+      return new Error("original acknowledgement lost");
+    } });
+    const source = creationSkillFingerprint(sync.project);
+    const next = { ...sync.project, characters: sync.project.characters.map(card => card.id === ids.char2 ? { ...card, prompt: "确已保存的人物设定" } : card) };
+    try {
+      await expect(sync.adoptCreationSkill(next, source, creationSkillFingerprint)).rejects.toThrow("acknowledgement lost");
+      expect(sync.hasPendingEdits).toBe(false);
+      const saved = await sync.adoptCreationSkill(next, source, creationSkillFingerprint);
+      expect(creationSkillFingerprint(saved)).toBe(creationSkillFingerprint(next));
+      expect(sent).toHaveLength(1);
+    } finally { sync.dispose(); }
+  });
+
+  it("stops the remaining strict batch when newer typing arrives in flight and saves that draft without undoing the completed card", async () => {
+    const database = snapshotFixture(), remote: Project[] = [], sent: PlannedCommand[] = [];
+    let release!: () => void, entered!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const firstCommand = new Promise<void>(resolve => { entered = resolve; });
+    const sync = new ProjectSync({ initial: snapshotToProject(structuredClone(database)),
+      fetchSnapshot: async () => structuredClone(database), onRemote: project => remote.push(project), onError: message => { throw new Error(message); },
+      transport: async command => {
+        sent.push(command);
+        if (sent.length === 1) { entered(); await gate; }
+        expect(command.type).toBe("entity.update");
+        const entity = database.entities.find(row => row.id === command.payload.id)!;
+        expect(command.expected[entity.id]).toBe(entity.revision);
+        if (Object.hasOwn(command.payload, "content")) entity.content = structuredClone(command.payload.content);
+        if (command.payload.properties) entity.properties = structuredClone(command.payload.properties as Record<string, unknown>);
+        return { commandId: crypto.randomUUID(), projectRevision: ++database.project.revision, revisions: { [entity.id]: ++entity.revision } };
+      },
+    });
+    const original = sync.project, source = creationSkillFingerprint(original);
+    const next = { ...original, characters: original.characters.map(card => ({ ...card, prompt: `模型设定：${card.title}` })) };
+    try {
+      const adoption = sync.adoptCreationSkill(next, source, creationSkillFingerprint);
+      const rejected = expect(adoption).rejects.toThrow("新稿");
+      await firstCommand;
+      const newDraft = { ...original, script: { ...original.script, prompt: "作者在保存途中继续写下的新正文。" } };
+      sync.update(newDraft);
+      release(); await rejected;
+      expect(sent.map(command => command.payload.id)).toEqual([ids.char1]);
+      expect(sync.project.script.prompt).toBe(newDraft.script.prompt);
+      expect(sync.hasPendingEdits).toBe(true); expect(remote).toEqual([]);
+      await sync.flush(); await sync.refresh();
+      expect(sent.map(command => command.payload.id)).toEqual([ids.char1, ids.story]);
+      expect(sync.project.script.prompt).toBe(newDraft.script.prompt);
+      expect(sync.project.characters.find(card => card.id === ids.char1)?.prompt).toBe(`模型设定：${original.characters[0].title}`);
+      expect(sync.project.characters.find(card => card.id === ids.char2)?.prompt).toBe(original.characters[1].prompt);
+      expect(sync.hasPendingEdits).toBe(false);
+    } finally { release(); sync.dispose(); }
   });
 
   it("reloads and reports when the server has a newer version", async () => {
