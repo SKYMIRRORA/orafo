@@ -1,0 +1,357 @@
+/* B · 安静精致。设计研究覆盖层，载入于原 billing-center.css 之后。 */
+.billing-dialog .membership-heading {
+  gap: 24px;
+  padding: 38px 0 34px;
+}
+
+.billing-dialog .membership-heading h2 {
+  font-size: 31px;
+  font-weight: 450;
+  line-height: 1.4;
+  letter-spacing: -.025em;
+}
+
+.billing-dialog .membership-heading p {
+  margin-top: 11px;
+  color: #a8b0a9;
+  font-size: 13px;
+  line-height: 1.85;
+}
+
+.billing-dialog .membership-heading .billing-cycle {
+  padding: 4px;
+  gap: 3px;
+  border-color: #ffffff12;
+  border-radius: 12px;
+  background: #1c1f1d;
+}
+
+.billing-dialog .membership-heading .billing-cycle button {
+  min-height: 40px;
+  padding: 0 19px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #a8b0a9;
+}
+
+.billing-dialog .membership-heading .billing-cycle button[aria-pressed=true] {
+  background: #e5e9e3;
+  color: #202621;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.billing-dialog .membership-plans {
+  gap: 14px;
+  align-items: stretch;
+}
+
+.billing-dialog .membership-plan {
+  padding: 28px 22px 24px;
+  border: 1px solid #343a36;
+  border-radius: 20px;
+  background: #1b1d1c;
+  box-shadow: none;
+}
+
+.billing-dialog .membership-plan[data-recommended=true] {
+  border-color: #6f9780;
+  background: #202822;
+}
+
+.billing-dialog .membership-plan[data-selected=true] {
+  border-color: #c0ddcb;
+  box-shadow: inset 0 0 0 1px #c0ddcb;
+}
+
+.billing-dialog .membership-plan:focus-within {
+  border-color: #b7cdbc;
+}
+
+.billing-dialog .membership-plan .plan-heading {
+  order: 0;
+  gap: 9px;
+  min-height: 32px;
+}
+
+.billing-dialog .membership-plan .plan-heading > .plan-mark {
+  width: 22px;
+  height: 22px;
+  color: #b7c4bb;
+}
+
+.billing-dialog .membership-plan .plan-heading h3 {
+  color: #edf0eb;
+  font-size: 22px;
+  font-weight: 450;
+  line-height: 32px;
+  letter-spacing: .015em;
+}
+
+.billing-dialog .membership-plan .plan-badge {
+  padding: 4px 7px;
+  border: 1px solid #8cb79d35;
+  border-radius: 5px;
+  background: transparent;
+  color: #bed9c7;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.billing-dialog .membership-plan .plan-badge svg {
+  display: none;
+}
+
+.billing-dialog .membership-plan .plan-status {
+  border-color: #ffffff20;
+  color: #c5cdc6;
+}
+
+.billing-dialog .membership-plan .plan-intro {
+  order: 1;
+  margin: 22px 0 24px;
+  min-height: 92px;
+}
+
+.billing-dialog .membership-plan .plan-purpose {
+  color: #d4dcd5;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
+.billing-dialog .membership-plan .plan-description {
+  margin-top: 9px;
+  color: #a8b0a9;
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+.billing-dialog .membership-plan .plan-cta {
+  order: 3;
+  min-height: 44px;
+  margin: 22px 0 0;
+  padding: 11px 12px;
+  border: 1px solid #4b554d;
+  border-radius: 9px;
+  background: #252b27;
+  color: #dce4dc;
+  font-size: 13px;
+  font-weight: 450;
+}
+
+.billing-dialog .membership-plan .plan-cta:hover:not(:disabled) {
+  border-color: #7c9785;
+  background: #2c352f;
+}
+
+.billing-dialog .membership-plan[data-recommended=true] .plan-cta {
+  border-color: #bce4ce;
+  background: #bce4ce;
+  color: #1a3525;
+}
+
+.billing-dialog .membership-plan[data-recommended=true] .plan-cta:hover:not(:disabled) {
+  border-color: #d1eddd;
+  background: #d1eddd;
+}
+
+.billing-dialog .membership-plan .plan-cta[aria-pressed=true] {
+  border-color: #d0e4d7;
+  background: #d0e4d7;
+  color: #203c2b;
+}
+
+.billing-dialog .membership-plan .plan-cta:disabled {
+  border-color: #ffffff1b;
+  background: #ffffff03;
+  color: #a4aea6;
+}
+
+.billing-dialog .membership-plan .plan-pricing {
+  order: 2;
+  margin-top: 0;
+  min-height: 80px;
+}
+
+.billing-dialog .membership-plan .plan-pricing .billing-price {
+  gap: 2px;
+  color: #edf0eb;
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -.04em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.billing-dialog .membership-plan .plan-pricing .billing-price > span {
+  margin-right: 2px;
+  font-size: 14px;
+}
+
+.billing-dialog .membership-plan .plan-pricing .billing-price small {
+  margin-left: 4px;
+  color: #a8b0a9;
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+.billing-dialog .membership-plan .tier-equiv {
+  min-height: 20px;
+  margin-top: 9px;
+  color: #a8b0a9;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.billing-dialog .membership-plan .plan-allowance {
+  order: 4;
+  margin-top: 18px;
+  padding-top: 21px;
+  border-top: 1px solid #ffffff11;
+}
+
+.billing-dialog .membership-plan .plan-credit {
+  gap: 10px;
+  align-items: flex-start;
+  color: #e1e8df;
+}
+
+.billing-dialog .membership-plan .plan-credit > svg {
+  width: 17px;
+  height: 17px;
+  margin-top: 7px;
+  color: #b3c0b6;
+}
+
+.billing-dialog .membership-plan .plan-credit strong {
+  font-size: 22px;
+  font-weight: 450;
+  line-height: 1.45;
+  letter-spacing: -.02em;
+}
+
+.billing-dialog .membership-plan .plan-credit small {
+  margin-left: 1px;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.billing-dialog .membership-plan .plan-credit span {
+  margin-top: 2px;
+  color: #a8b0a9;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.billing-dialog .membership-plan .plan-includes {
+  margin-top: 20px;
+  gap: 10px;
+  color: #bac4bc;
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.billing-dialog .membership-plan .plan-includes > div,
+.billing-dialog .membership-plan .plan-benefits li {
+  gap: 10px;
+}
+
+.billing-dialog .membership-plan .plan-includes svg,
+.billing-dialog .membership-plan .plan-benefits svg {
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  color: #a9b7ad;
+  stroke-width: 1.5;
+}
+
+.billing-dialog .membership-plan .plan-benefits {
+  margin-top: 22px;
+  padding-top: 22px;
+  border-top: 1px solid #ffffff11;
+  gap: 12px;
+  color: #c4cec5;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.billing-dialog .membership-plan[data-recommended=true] .plan-credit > svg,
+.billing-dialog .membership-plan[data-recommended=true] .plan-includes svg,
+.billing-dialog .membership-plan[data-recommended=true] .plan-benefits svg {
+  color: #a9cbb7;
+}
+
+.billing-dialog .membership-plan .plan-footer {
+  order: 5;
+  padding-top: 28px;
+  color: #98a59c;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+@media (min-width: 1180px) and (max-width: 1379px) {
+  .billing-dialog .membership-plans { gap: 12px; }
+  .billing-dialog .membership-plan { padding: 26px 18px 23px; }
+  .billing-dialog .membership-plan .plan-heading { gap: 7px; }
+  .billing-dialog .membership-plan .plan-heading > .plan-mark { width: 20px; height: 20px; }
+  .billing-dialog .membership-plan .plan-heading h3 { font-size: 20px; }
+  .billing-dialog .membership-plan .plan-badge { padding: 3px 5px; font-size: 9px; }
+  .billing-dialog .membership-plan .plan-intro { min-height: 108px; }
+  .billing-dialog .membership-plan .plan-purpose { font-size: 15px; }
+  .billing-dialog .membership-plan .plan-pricing .billing-price { font-size: 32px; }
+  .billing-dialog .membership-plan .plan-credit strong { font-size: 21px; }
+}
+
+@media (min-width: 700px) and (max-width: 1179px) {
+  .billing-dialog .membership-plans { gap: 18px; }
+  .billing-dialog .membership-plan { padding: 29px 26px 26px; }
+  .billing-dialog .membership-plan .plan-intro { min-height: 90px; }
+  .billing-dialog .membership-plan .plan-heading h3 { font-size: 23px; }
+  .billing-dialog .membership-plan .plan-purpose { font-size: 17px; }
+  .billing-dialog .membership-plan .plan-description { font-size: 13px; }
+  .billing-dialog .membership-plan .plan-pricing .billing-price { font-size: 40px; }
+  .billing-dialog .membership-plan .plan-includes,
+  .billing-dialog .membership-plan .plan-benefits { font-size: 13px; }
+}
+
+@media (max-width: 699px) {
+  .billing-dialog .membership-heading { gap: 21px; padding: 32px 0 30px; }
+  .billing-dialog .membership-heading h2 { font-size: 27px; }
+  .billing-dialog .membership-heading p { font-size: 13px; line-height: 1.85; }
+  .billing-dialog .membership-heading .billing-cycle button { min-height: 44px; padding: 0 22px; }
+  .billing-dialog .membership-plans { gap: 18px; }
+  .billing-dialog .membership-plan { padding: 28px 22px 25px; border-radius: 18px; }
+  .billing-dialog .membership-plan .plan-heading { min-height: 34px; }
+  .billing-dialog .membership-plan .plan-heading h3 { font-size: 24px; line-height: 34px; }
+  .billing-dialog .membership-plan .plan-heading > .plan-mark { width: 23px; height: 23px; }
+  .billing-dialog .membership-plan .plan-badge { padding: 4px 7px; font-size: 10px; }
+  .billing-dialog .membership-plan .plan-intro { min-height: 0; margin: 19px 0 25px; }
+  .billing-dialog .membership-plan .plan-purpose { font-size: 18px; line-height: 1.6; }
+  .billing-dialog .membership-plan .plan-description { margin-top: 10px; font-size: 14px; line-height: 1.85; }
+  .billing-dialog .membership-plan .plan-cta { min-height: 46px; margin-top: 24px; border-radius: 9px; font-size: 13px; }
+  .billing-dialog .membership-plan .plan-pricing { min-height: 80px; margin-top: 0; }
+  .billing-dialog .membership-plan .plan-pricing .billing-price { font-size: 40px; }
+  .billing-dialog .membership-plan .plan-pricing .billing-price > span { font-size: 15px; }
+  .billing-dialog .membership-plan .plan-pricing .billing-price small { font-size: 12px; }
+  .billing-dialog .membership-plan .tier-equiv { font-size: 12px; }
+  .billing-dialog .membership-plan .plan-allowance { margin-top: 18px; padding-top: 23px; }
+  .billing-dialog .membership-plan .plan-credit strong { font-size: 24px; }
+  .billing-dialog .membership-plan .plan-credit small { font-size: 14px; }
+  .billing-dialog .membership-plan .plan-credit span { font-size: 12px; }
+  .billing-dialog .membership-plan .plan-includes { margin-top: 21px; gap: 12px; font-size: 14px; }
+  .billing-dialog .membership-plan .plan-benefits { margin-top: 23px; padding-top: 23px; gap: 14px; font-size: 14px; }
+  .billing-dialog .membership-plan .plan-footer { padding-top: 28px; font-size: 12px; }
+}
+
+@media (max-width: 359px) {
+  .billing-dialog .membership-plan .plan-pricing .billing-price { font-size: 38px; }
+}
+
+@media (min-width: 1180px) and (max-height: 760px) {
+  .billing-dialog .membership-heading { gap: 18px; padding: 23px 0 25px; }
+  .billing-dialog .membership-plan { padding-top: 23px; }
+  .billing-dialog .membership-plan .plan-intro { margin: 16px 0 20px; }
+}
