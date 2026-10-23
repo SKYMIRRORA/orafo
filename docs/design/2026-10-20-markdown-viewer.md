@@ -119,3 +119,28 @@ Markdown解析、原文/代码复制、应用hash路由与原业务门禁保持�
 手机真实图发现小拍悬浮入口压住正文，本轮将Skill与消息页的入口移入页头inline位置，其余页面默认悬浮；保留原trigger、展开行为、上下文和Runtime。最新源码在这项改动之后已通过5文件48项专项、TypeScript及2477模块production构建，均exit0。该入口的最终单入口、开合及移动几何尚未做真实UI核对，48项自动检查不作为这项UI已验依据。
 
 浏览器控制在最后核对时发生transport关闭与kernel重置，恢复后浏览器列表为空，因而未完成消息长文实页和最后inline入口的目视。当前保持「有边界」，整体视觉仍待用户评阅；主站Skill已核范围、隔离草稿HTTP和未完成UI分别记述。既有只读同源展示、安全Markdown、解析/复制/路由、600字/manual、收费确认及生成/采用权限不变，第三轮剪贴板尝试回读未完成也不改判为本轮通过。
+
+## 2026-10-23 接续与系统关联
+
+本轮继续 R-1020-38，补平台消息长文、Skill与消息页小拍inline单入口开合及390px/320px布局。浏览器reset后已恢复，已用真实生产SkillDetail、PlatformMessages和XiaopaiProvider组件接独立GET-only HTTP fixture完成本轮UI核对。主站 `http://10.88.0.6:5173/` 仍为登录页，最终 `loginVisible=1`；用户表示会在浏览器完成登录，但不能据此写成登录后主壳已验。五档保持「有边界」，整体视觉仍待用户评阅。
+
+本轮从GitHub `origin/master` 的 `1fb3fc83f761ac67a8768916b3cb3b509298c611` 在独立分支 `codex/markdown-host-acceptance-20261023` 接续。固定[任务交接](../handoffs/R-1020-38-markdown-viewer.md)记录本轮分工、验证与交付；原共享目录的R05/R06/R39等在途改动不纳入本任务。
+
+| 系统关联六项 | 本轮具体接线与检查范围 |
+| --- | --- |
+| 用处 | 创作者在Skill详情读完整指令和创作模板，所有者或成员在消息页读自己有权访问的长文；减少窄屏遮挡、标题比例不一致及阅读后找不到小拍入口的问题。 |
+| 位置与能力 | 仍归共用Markdown阅读和两个既有宿主，复用MarkdownContent、MarkdownViewer、局部font-document/markdown-embedded及原assistantTrigger。负责只读排版、目录/原文和入口避让，不另建编辑器、消息权威正文或Runtime。 |
+| 上游 | 生产权威仍为Skill同源指令/模板和会话授权的消息body、id、revision、status；本轮UI使用revision 3冻结HTTP样本与17源摘要，消息原文2810字符、编辑器trim后2809。样本身份不冒充真实数据库消息或原2154字草稿。 |
+| 下游 | 直接交给已获准访问的用户阅读、目录定位或复制；需要协助时用原trigger打开小拍，沿原上下文。Skill创建仍按已有600字/manual边界；阅读和打开助手不自行提交模型、生成或采用。 |
+| 接入 | Skill详情使用MarkdownViewer inert，平台消息使用MarkdownContent safe，两页通过既有assistantTrigger显示inline入口。原会话/角色、消息修订与unknown恢复、Markdown安全、费用及采用门禁保持，本轮不把只读阅读变成写回或自动发送。 |
+| 验收 | 沿同一冻结样本核真实生产组件的来源→长文→末尾/焦点→inline开合与390/320几何，记录fixture和主站边界。两页单入口/开合、首页浮动恢复、预览关闭及Skill600字均在fixture实测；主站登录后主壳、真实消息持久链与本轮复制逐字仍未验。 |
+
+本轮修两处CSS问题。消息页内跳转曾让目标top32.125px落到toolbar bottom52.4px后面，现给 `.platform-message-body [id]` 加68px scroll-margin；修后桌面目标top68.125px高于toolbar bottom45.2px，窄屏目标top67.75px，脚注去返聚焦原命名ID且 `#messages` 不变。Skill在720px继承居中页头导致错位，仅将四组页头规则的断点从700px调整至767px，正文、样稿和返回按钮的原700px规则不动；修后文案与操作区左缘同x56px，页头与返回同y144.8px。
+
+1280px正文实测672px，computed字体为Noto Sans SC Variable、16/400/28；h1为24/500/34、h2为20/500/30。390px与320px的h1为22/500/32、h3为16/500/28，正文分别345.6px与275.2px，无整页横向溢出。320px正文与脚注END标记完整可见，表格client275/scroll300px、键盘滚至5.6px，代码client274/scroll1775px、滚至9.6px，焦点轮廓1.6px。computed与FontFace检查不当逐字实际字体命中证明。
+
+Skill390与消息320都只有一个小拍入口，面板x0、宽385.6/315.2px、底844/780px，可正常开合；在同一个Provider切回首页恢复一个floating入口，未发送。Skill320 Dialog实测288×509.2px、16/28，实际输入600字符且maxlength600，未创建工程。消息320预览同字体、末尾标记可见，关闭未保存。HTTP快照共85请求，3次非GET仅为guard探针且全部403；GUI未保存、发布、标已读、生成或发送，不把这些交互当真实消息业务写入或模型运行验收。
+
+最终5文件52项专项、类型检查、2500模块production构建与2247模块MPA构建通过。revision 3已包含两项CSS修复，17源摘要对应本轮冻结输入。本机证据在 `.local/md-host-acceptance-20261023/ui/`，完整范围见其中 `verification-summary.json`；证据、样本、构建与临时入口不纳Git。四个临时入口与本机inputs逐一核hash后已清理，保留编译产物的只读预览 `http://127.0.0.1:5288/dev/md-host-acceptance.html`，不推定另一台克隆即有这些本机产物。
+
+主站登录后主壳与真实持久消息、本轮精确剪贴板回读及用户视觉认可仍未完成，旧2154字HTTP、48专项和首版复制记录只保历史。正文16/400、正式OFL局部字体、安全同源、600字/manual以及原费用/生成/采用权限保持。

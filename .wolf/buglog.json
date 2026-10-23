@@ -9770,6 +9770,54 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-23T04:33:34.692Z"
+    },
+    {
+      "id": "markdown-message-sticky-anchor-20261023",
+      "error_message": "消息长文页内跳转后的标题上半部被52px sticky阅读工具栏遮挡。",
+      "file": "web/components/platform-messages.css",
+      "root_cause": "共用Markdown标题scroll-margin32px未计入宿主的52px工具栏；桌面真实组件实测目标top32.125而工具栏bottom52.4。",
+      "fix": "仅消息正文[id]设scroll-margin-block-start68px，同时覆盖标题与脚注；复验desktop目标68.125、工具栏bottom45.2，320/390末尾及脚注往返保持hash和焦点。",
+      "tags": [
+        "markdown",
+        "message",
+        "scroll-margin",
+        "sticky",
+        "typography"
+      ],
+      "timestamp": "2026-10-23T07:29:06.611Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:29:06.611Z"
+    },
+    {
+      "id": "skill-header-tablet-breakpoint-20261023",
+      "error_message": "720px Skill页头文字居中偏移，和操作行、正文左轨不一致。",
+      "file": "web/components/skill-detail.css",
+      "root_cause": "旧全局壳在767px变column，局部样式align-items:center仍生效，局部display:block到700px才切换，产生701–767px断档。",
+      "fix": "仅将页头block/标题44px留轨/操作上距/使用按钮伸缩四组规则对齐767px；正文、样稿、back top与整体padding仍700px。720px复验copy和actions同x56、返回与标题同y144.8，320/390无整页横溢。",
+      "tags": [
+        "skill",
+        "responsive",
+        "breakpoint",
+        "typography"
+      ],
+      "timestamp": "2026-10-23T07:29:06.611Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:29:06.611Z"
+    },
+    {
+      "id": "markdown-host-fixture-callback-type-20261023",
+      "timestamp": "2026-10-23T07:31:51.695Z",
+      "error_message": "本地临时验收入口的onUse拒绝回调返回boolean，首次类型检查不符合SkillDetail的void或Promise回调合同。",
+      "file": ".local/md-host-acceptance-20261023/inputs/md-host-acceptance.tsx",
+      "root_cause": "仅临时harness为阻止创建返回同步false，未匹配产品回调的异步拒绝约定。",
+      "fix": "临时回调改为async返回false；后续全类型与MPA/正式构建通过。产品回调与创建逻辑未改，临时输入只留.local，不入库。",
+      "tags": [
+        "fixture",
+        "typescript",
+        "callback"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:31:51.695Z"
     }
   ]
 }

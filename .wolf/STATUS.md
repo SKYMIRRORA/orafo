@@ -528,3 +528,7 @@ ownedAPI8796 PID19332/worker53652/supervisor57312 launcher11151（以processes.j
 R-1021-02电影语言补充：见docs/design/2026-10-21-全能创作电影语言补充.md与docs/handoffs/R-1021-02-cinematic-language.md。新增设计只定规则、待评阅，无源码或制作。
 
 R-1023-03原目录额外复查：36c34de3交付回执后，cli:catalog:check的Go路由探针120秒超时，未通过；临时探针已自动清理，不重跑或改合同。集成树685目录check通过保其范围，原目录额外未完成如实见交接；主分支同步/无冲突/配置已独立核对。
+
+## R-1020-38 2026-10-23 宿主续验（独立任务树）
+
+本轮在 codex/markdown-host-acceptance-20261023（基线1fb3fc83）修消息锚点被52px工具栏遮挡和Skill701–767px页头对齐。真实SkillDetail/PlatformMessages/XiaopaiProvider加本地只读HTTP样本已验1280/720/390/320，字体/末尾/焦点/hash/独立横滚及单入口开合正常；52相关测试、类型与2500模块正式构建通过。视觉仍待用户评阅，主站10.88.0.6仍停登录页，不能把fixture当主站或原持久草稿。完整结论与Git回执见docs/handoffs/R-1020-38-markdown-viewer.md；证据留本树.local/md-host-acceptance-20261023，不入库。原共享目录及服务/数据库不动。

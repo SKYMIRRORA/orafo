@@ -24,7 +24,7 @@
 | 项目 | 能走 | 搜索、筛选、收藏、改名、复制、归档、删除。修订对不上就拒绝 | 页面不把分支当日常操作 |
 | 版本平面 | 有边界 | 仓库根 `VERSION` 是 `0.4.0`。`GET /health/version` 报提交、工作区差异、迁移头和价目 | 没有 `v0.4.0` 标签。工作区不干净时带 `.dirty` |
 | 仓库同步 | 能走 | R-1023-03已保全原文件/index后整合本地有效源码与文档、解除memory残留UU，GitHub交付0e4f118a与原master快进回读一致，tracked/暂存清洁；日志288条保全。R-1023-02日常唯一origin为https://github.com/SKYMIRRORA/orafo.git，fetch/push均GitHub、默认origin/simple、master上游origin/master；仓库级统一身份skymirrora / hrqqianye@163.com已确认。R-1020-40开发前同步、开发后按路径检查提交推送保持；R-1021-11数据留家、R-1021-09多工具按[规范](../../CONTRIBUTING.md)与[集中交接](../handoffs/R-1023-03-local-consolidation.md)接续 | Gitee停止日常取推，无双推/回退；来源副本旧gitee引用保留不当本机事实，其他独立克隆各自核对。5个独立嵌套仓库、数据/媒体/测试产物不进Git，本机保全和证据仍留.local。源码同步不当部署、数据迁移或认证DB验收；5项Go固定包既存失败/真实PG审批阻断如实保留，原费用/采用/unknown门禁不变 |
-| Markdown文档查看器 R-1020-38 | 有边界 | [实际宿主规范](2026-10-20-markdown-viewer.md)已统一局部字体/嵌入字级/672正文；主站Skill桌面/390/320长文与指南/规范末尾、目录/hash及600 Dialog在inline改动前实核；消息HTTP仅验2154字隔离草稿、零发布/模型。最后两页小拍改页头inline，5文件48专项/类型/2477构建通过 | 浏览器控制断开，消息长文实页及最新inline单入口/开合/手机几何未UI验，不称两处均已核；整体视觉待评阅，第三轮剪贴板回读未完成保持。原安全同源、600字/manual与费用/生成/采用权限不变 |
+| Markdown文档查看器 R-1020-38 | 有边界 | [10月23日交接](../handoffs/R-1020-38-markdown-viewer.md)的真实生产组件+独立只读HTTP fixture已核长文、390/320、两页inline开合及首页floating1；修消息锚点遮挡和720头部，5文件52项/类型/2500production、2247MPA构建通过 | 主站10.88.0.6仍loginVisible1，登录后主壳/真实数据库消息未验；2810字fixture与原2154草稿分开，精确剪贴板和用户视觉仍待，不纳原目录WIP或改16/400局部字体、600字/manual与原费用/生成/采用权限 |
 
 ## 首页与创作
 

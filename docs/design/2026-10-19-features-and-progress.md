@@ -14,7 +14,7 @@
 
 R-1020-12、R-1020-13 新增[功能与进度交互预览](feature-progress/index.html)，集中读模块、需求、变更与记录缺项；[模块方案](2026-10-20-feature-progress-module.md)说明更新监督与正式入口。当前是独立文档投影，尚未接工作台，不改变本文任何作品对象、付费、采用或成片闸门。
 
-R-1020-38 的[实际宿主规范](2026-10-20-markdown-viewer.md)统一Skill与消息阅读区的局部字体、嵌入标题和672px正文。主站Skill桌面/390/320长文、指南/规范末尾、目录/hash及600 Dialog在最后inline改动前已实核；消息只通过真实HTTP保存回读2154字隔离草稿，零发布、零模型，不等收件箱或消息长文页面已验。两页小拍入口已改页头inline，沿原trigger/上下文/Runtime，其余页默认悬浮；最终5文件48专项、类型及2477模块构建通过。浏览器transport关闭后，消息长文实页及最后inline单入口/开合/手机几何未完成UI核对，保持有边界、视觉待评阅。正文仍只读同一来源，不新增作品对象或写回记录，不扩解析/复制/路由、600字/manual或付费/生成/采用门禁。
+R-1020-38 的[10月23日交接](../handoffs/R-1020-38-markdown-viewer.md)已核真实生产SkillDetail/PlatformMessages/XiaopaiProvider组件接独立GET-only HTTP fixture的长文、390/320、inline单入口开合及首页恢复floating1；修消息body[id] scroll-margin68与Skill四组header断点700→767，正文/样稿/back700不动。revision3为2810字样本（编辑器trim后2809）与17源摘要，52专项/类型/2500production和2247MPA构建过。样本不等真实持久消息或旧2154草稿；10.88.0.6主站仍登录页，登录后主壳、真实数据库消息、精确剪贴板与用户视觉未验，故仍有边界。阅读/入口开合不新增正文或Runtime，不扩安全同源、600字/manual、费用/生成/采用及unknown门禁。
 
 ## 1. 一个项目里实际存着什么
 
