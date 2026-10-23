@@ -6326,7 +6326,7 @@
     },
     {
       "id": "D-ADC-001",
-      "parentName": "开发者智能体总览 R-1023-02",
+      "parentName": "开发者智能体总览 R-1023-04",
       "title": "总览智能体定义与能力状态",
       "progress": "只定规则",
       "intent": "宏观看清岗位配置和缺口",
@@ -6353,7 +6353,7 @@
     },
     {
       "id": "D-ADC-002",
-      "parentName": "开发者智能体总览 R-1023-02",
+      "parentName": "开发者智能体总览 R-1023-04",
       "title": "预览上下文装配和实际读取",
       "progress": "只定规则",
       "intent": "知道任务真正使用什么资料",
@@ -6386,7 +6386,7 @@
     },
     {
       "id": "D-ADC-003",
-      "parentName": "开发者智能体总览 R-1023-02",
+      "parentName": "开发者智能体总览 R-1023-04",
       "title": "检查工具白名单与副作用",
       "progress": "只定规则",
       "intent": "明确每岗能做什么和缺什么",
@@ -6413,7 +6413,7 @@
     },
     {
       "id": "D-ADC-004",
-      "parentName": "开发者智能体总览 R-1023-02",
+      "parentName": "开发者智能体总览 R-1023-04",
       "title": "管理知识与制作记忆范围",
       "progress": "只定规则",
       "intent": "看清资料出处和记忆适用范围",
@@ -6440,7 +6440,7 @@
     },
     {
       "id": "D-ADC-005",
-      "parentName": "开发者智能体总览 R-1023-02",
+      "parentName": "开发者智能体总览 R-1023-04",
       "title": "追踪运行消息和原产物",
       "progress": "只定规则",
       "intent": "从真实任务定位协作问题",
@@ -6467,7 +6467,7 @@
     },
     {
       "id": "D-ADC-006",
-      "parentName": "开发者智能体总览 R-1023-02",
+      "parentName": "开发者智能体总览 R-1023-04",
       "title": "评测发布并回滚新岗位版本",
       "progress": "只定规则",
       "intent": "受控改进专业能力",
@@ -6531,8 +6531,8 @@
       "relations": []
     },
     {
-      "id": "D-SYS-023",
-      "parentName": "开发者智能体总览 R-1023-02",
+      "id": "D-CST-023",
+      "parentName": "开发者智能体总览 R-1023-04",
       "title": "用失败样本评测灰度和回滚岗位",
       "progress": "只定规则",
       "intent": "控制能力更新的退化风险",
@@ -6557,15 +6557,15 @@
       },
       "relations": [
         {
-          "targetId": "D-SYS-022",
+          "targetId": "D-CST-022",
           "type": "required",
           "reason": "本操作的判断或处理需要该具体输入/依据能力，实施时仍逐项真实准入。"
         }
       ]
     },
     {
-      "id": "D-SYS-024",
-      "parentName": "开发者智能体总览 R-1023-02",
+      "id": "D-CST-024",
+      "parentName": "开发者智能体总览 R-1023-04",
       "title": "区分成本事实和产能估计",
       "progress": "只定规则",
       "intent": "使创作预算与排产可信",
@@ -6590,15 +6590,15 @@
       },
       "relations": [
         {
-          "targetId": "D-SYS-029",
+          "targetId": "D-CST-029",
           "type": "required",
           "reason": "本操作的判断或处理需要该具体输入/依据能力，实施时仍逐项真实准入。"
         }
       ]
     },
     {
-      "id": "D-SYS-025",
-      "parentName": "开发者智能体总览 R-1023-02",
+      "id": "D-CST-025",
+      "parentName": "开发者智能体总览 R-1023-04",
       "title": "从中断停点找回原任务和待办",
       "progress": "只定规则",
       "intent": "让长作和失败工作继续",
@@ -6623,7 +6623,7 @@
       },
       "relations": [
         {
-          "targetId": "D-SYS-030",
+          "targetId": "D-CST-030",
           "type": "required",
           "reason": "本操作的判断或处理需要该具体输入/依据能力，实施时仍逐项真实准入。"
         }

@@ -9055,6 +9055,23 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-23T12:04:24+08:00"
+    },
+    {
+      "id": "creative-role-profile-io-handoff-preconditions-20261023",
+      "timestamp": "2026-10-23T04:33:34.692Z",
+      "error_message": "设计复核发现本包编号与他任务碰撞、知识编审task/output不一致、目标三交接目的混现行两目的、预演/字形审阅前置产物不足。",
+      "file": "docs/design/2026-10-23-创作团队系统/13-团队编排与协作协议.md",
+      "root_cause": "任务分支落后集中登记且同日并行起号；独立分册术语未统一；从规范目标推成当前能力；先写接收动作却缺真实输入产物。",
+      "fix": "只校正本包当前R03/R04和D-CST，历史映射保原交接；knowledge_editor统一12任务/输出，Agent无采用工具；handoff明确现行两目的；先草声与初步分镜装预演、先双尺寸候选渲染后审字形、原有权操作发布引用。纯设计修订未改业务。",
+      "tags": [
+        "design-contract",
+        "agent-team",
+        "identity",
+        "handoff",
+        "preconditions"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T04:33:34.692Z"
     }
   ]
 }
