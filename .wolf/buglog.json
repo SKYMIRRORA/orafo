@@ -9793,7 +9793,7 @@
       "error_message": "720px Skill页头文字居中偏移，和操作行、正文左轨不一致。",
       "file": "web/components/skill-detail.css",
       "root_cause": "旧全局壳在767px变column，局部样式align-items:center仍生效，局部display:block到700px才切换，产生701–767px断档。",
-      "fix": "仅将页头block/标题44px留轨/操作上距/使用按钮伸缩四组规则对齐767px；正文、样稿、back top与整体padding仍700px。720px复验copy和actions同x56、返回与标题同y144.8，320/390无整页横溢。",
+      "fix": "仅将页头block/标题44px留轨/操作上距/使用按钮伸缩四组规则对齐767px；正文、样稿、back top与整体padding仍700px。720px复验copy和actions同x56、返回与标题同y144.8，320/390无整页横溢。 本轮登录127.0.0.1:5173真实冻结前端再见旧问题：720px文案x141.6、actions x40；已核源码候选修复仍在3264d336，但当前index-CECug3zb.css未包含，未变更该冻结部署。",
       "tags": [
         "skill",
         "responsive",
@@ -9801,8 +9801,8 @@
         "typography"
       ],
       "timestamp": "2026-10-23T07:29:06.611Z",
-      "occurrences": 1,
-      "last_seen": "2026-10-23T07:29:06.611Z"
+      "occurrences": 2,
+      "last_seen": "2026-10-23T08:38:54.405Z"
     },
     {
       "id": "markdown-host-fixture-callback-type-20261023",
