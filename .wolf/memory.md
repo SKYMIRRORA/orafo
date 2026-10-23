@@ -1247,3 +1247,5 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-23 SGT | R-1023-09按用户改口部署本机与真实双账号验收 | API后台开关/本机登录developer投影/需求与交接 | localhost5173真实开发者三工具可见、普通owner七路径拒绝/API403；备份升113，后台关闭不启worker，远端未动 | ~1800 |
 
 | 2026-10-23 | 0da派发末门正常合a145源码，保R09/R10；独立回读新2606前端/6UI，合并源码7背景纯测+API/worker编译；先前7+32PG不重复，专属服务已清理，投影112/99/745/298，Git收口随后回执 | R-1023-01固定交接、Runtime三文件 | 业务实施与验证通过/未部署主台 | ~1500 |
+
+| 2026-10-23 SGT | R-1021-17原版雕琢 | billing-center.tsx/css、billing.spec.ts与原交接 | 保五卡/小徽记/文案/CTA顺序，细修字体留白/分区/状态，修320宿主。类型/构建/价格2/完整UI1通过，无真实写入或部署，视觉待评阅 | ~2200 |

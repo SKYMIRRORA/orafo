@@ -10302,6 +10302,21 @@
       "last_seen": "2026-10-23"
     },
     {
+      "id": "billing-original-polish-host-320-20261023",
+      "timestamp": "2026-10-23T08:49:49.855Z",
+      "error_message": "Frozen original a145 billing e2e failed at320x568 with document width328.453 while the dialog fit320.",
+      "file": "web/components/billing-center.css; web/components/billing-center.tsx; e2e/billing.spec.ts",
+      "root_cause": "The original homepage top-actions combined the import action, messages, four billing/account controls and gaps wider than the320px viewport. Same synthetic session reproduced it with the dialog open and closed before polishing.",
+      "fix": "Apply only the below360px billing-host gap2px and hidden header balance-value layout, retaining all four44px billing/account controls and full wallet balance. Final full UI passed32.5s, plus2400000 balance checks at320/390. Preserve baseline failure evidence and verify polished UI on the frozen a145 base.",
+      "tags": [
+        "billing",
+        "responsive",
+        "R-1021-17"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T08:49:49.855Z"
+    },
+    {
       "id": "reference-fence-meter-wait-before-provider-20261023",
       "timestamp": "2026-10-23T08:35:58.517Z",
       "error_message": "ReferenceFence只在Run/PrepareAttempt事务复核，Meter预留等待期间来源变更后仍可发供应商。",

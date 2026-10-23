@@ -1286,3 +1286,9 @@
 - `web/dev/creation-skill-review.html` — 隔离UI核验入口 (~68 tok)
 - `web/dev/creation-skill-review.tsx` — 真实组件与浏览器本地模拟核验 (~3282 tok)
 - `web/lib/orafo/THIRD_PARTY_CREATION_SKILLS.md` — 固定上游commit与MIT许可保留 (~612 tok)
+
+## R-1021-17 原订阅页雕琢（2026-10-23任务增量）
+
+- `web/components/billing-center.tsx` — 原会员五卡、真实数据和逐卡确认；补选中语义与窄屏余额显示。
+- `web/components/billing-center.css` — 原黑灰薄荷订阅页字号/间距/分区/状态细修与320px宿主适配。
+- `e2e/billing.spec.ts` — 原选购/权限/模拟订单全流程，补短桌面与选中语义核对。
