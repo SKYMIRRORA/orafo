@@ -2,6 +2,55 @@
   "version": 1,
   "bugs": [
     {
+      "id": "drama-g3-real-flow-ui-20261023",
+      "timestamp": "2026-10-23T10:10:00Z",
+      "error_message": "Real browser could not click the off-viewport drama dialog action; admitted original plans disappeared from a summary-only list; muted labels were unreadable. Reload lost adoption state, and recovering another candidate's receipt could mislabel the current candidate.",
+      "file": "web/components/canvas/drama-rework-panel.css;web/components/workbench.tsx;web/lib/orafo/drama-production.ts;e2e/drama-rework.integration.spec.ts",
+      "root_cause": "Removing Dialog translation left the 50 percent origin unchanged; generic Production list omits tasks/artifacts; shadcn muted is a background token. Adoption state was only a component boolean instead of durable provenance bound to the original artifact. Early test locator also matched both dialog and inner workspace and resize geometry was sampled mid transition. Go time.Time returns valid RFC3339 +08:00 from PostgreSQL while Zod datetime defaults to Z-only.",
+      "fix": "Use bounded inset/flex/internal scrolling and foreground tokens; filter scoped spec.tasks summaries then GET original full plans in bounded batches; use role dialog and poll settled geometry. Read successful original adoption provenance with the candidate; distinguish past save from current prose and bind local confirmation to plan/artifact identity. Browser covers full rework/recheck/adopt, later human edits, read-only reload, and recovering A while viewing B. Preserve custom instructions when changing work types. Accept explicit RFC3339 offsets with timezone required and retain malformed/no-zone rejection; real refresh exposed this beyond synthetic UTC fixtures.",
+      "tags": [
+        "R-1023-04",
+        "G3a",
+        "real-browser",
+        "multi-edit"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T10:10:00Z"
+    },
+    {
+      "id": "drama-g3-canonical-adoption-receipts-20261023",
+      "timestamp": "2026-10-23T10:10:00Z",
+      "error_message": "Patch reports were not readable full review inputs; independently resolving a subset could strand adoption; separate reservation commit could leave a permanently pending command.",
+      "file": "backend/internal/harness/drama_agents_materialize.go;backend/internal/harness/drama_agents_review.go;backend/internal/harness/drama_agents_candidates_http.go;backend/internal/data/drama_script_adoption.go",
+      "root_cause": "Lossy block projection cannot replace canonical ScriptDocument; source document hash differs from canonical drama hash; authoritative Run output is runtime_runs.result; final-result proposal stores the full envelope; JSONB command ordering alters byte fingerprints. Nested pool reads under a held transaction can exhaust connections.",
+      "fix": "Materialize from the producer's frozen generation and preserve the original patch; recheck the exact entire frozen finding set using candidate read receipts. Apply IDs on full canonical metadata through original script.save; command reservation, prose and receipt commit together. Normalize stored command payload, allow original tool or final-envelope proof, read authoritative result column, and keep locked reads on one transaction connection. Injected command failure rolls back all effects, concurrent original ID writes once, lost response recovers by GET. Compile Change.Kind was corrected to ResourceType; contract fixtures now use JSON values and real UUIDs.",
+      "tags": [
+        "R-1023-04",
+        "G3a",
+        "atomicity",
+        "provenance",
+        "multi-edit"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T10:10:00Z"
+    },
+    {
+      "id": "drama-g3-review-settlement-authority-20261023",
+      "timestamp": "2026-10-23T10:10:00Z",
+      "error_message": "A completed Run could append findings or close issues after author revocation; own successful recheck could block later task acceptance.",
+      "file": "backend/internal/harness/production_activities.go;backend/internal/harness/drama_agents_production.go;backend/internal/harness/drama_agents_candidates_http.go;backend/internal/data/document_catalog.go",
+      "root_cause": "Dedicated finish skipped a transaction-held current-authority check, source validation treated its own completed closure as foreign, and UI eligibility only recognized delivered reports. New adoption provenance also needed the existing runtime document plane.",
+      "fix": "Lock original parent/project/member before settlement; revoked/archived output is retained without finding writes. Exclude only the same reviewer generation's closure from foreign-change checks, allow delivered/accepted reviewed artifacts, classify drama_script_ records as runtime. Real PG normal/revoked/archived and real browser acceptance-versus-adoption paths are covered.",
+      "tags": [
+        "R-1023-04",
+        "G3a",
+        "authority",
+        "system-integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T10:10:00Z"
+    },
+    {
       "id": "creation-skill-g1-g2-semantic-merge-r10",
       "error_message": "Automatic Git merge missed scoped chat, pending-save and bound reference source revision interactions.",
       "file": "web/lib/orafo/store.ts;web/lib/orafo/sync.ts;web/lib/orafo/creation-skills.ts;web/app/page.tsx",

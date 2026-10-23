@@ -26,6 +26,7 @@ type DramaPrepareRequest struct {
 	TaskType               string         `json:"taskType"`
 	Goal                   string         `json:"goal"`
 	CandidateArtifactID    string         `json:"candidateArtifactId,omitempty"`
+	RecheckFindingIDs      []string       `json:"recheckFindingIds,omitempty"`
 	ReplaceTaskID          string         `json:"replaceTaskId,omitempty"`
 	ExpectedTaskRevision   int64          `json:"expectedTaskRevision,omitempty"`
 	ReworkReceiptID        string         `json:"reworkReceiptId,omitempty"`
@@ -69,6 +70,18 @@ func validateDramaPrepare(in DramaPrepareRequest) (drama.TaskDefinition, error) 
 	}
 	if _, e = uuid.Parse(in.TargetObjectID); e != nil {
 		return task, invocationError("DRAMA_SCOPE_INVALID", "需要实际目标对象")
+	}
+	if len(in.RecheckFindingIDs) > 0 {
+		if in.TaskType != "script.recheck" || in.PlanID == "" || in.CandidateArtifactID == "" || len(in.RecheckFindingIDs) > 16 {
+			return task, invocationError("DRAMA_RECHECK_FINDING_INVALID", "问题复验须为同计划具体候选的独立复验任务")
+		}
+		seen := map[string]bool{}
+		for _, id := range in.RecheckFindingIDs {
+			if _, err := uuid.Parse(id); err != nil || seen[id] {
+				return task, invocationError("DRAMA_RECHECK_FINDING_INVALID", "复验问题身份无效或重复")
+			}
+			seen[id] = true
+		}
 	}
 	if in.PlanID != "" {
 		if _, e = uuid.Parse(in.PlanID); e != nil || in.ExpectedPlanRevision < 1 {
@@ -232,6 +245,7 @@ func (r *Repository) PrepareDrama(ctx context.Context, scope Scope, in DramaPrep
 	if e != nil {
 		return out, e
 	}
+	var materialized *DramaMaterializedCandidate
 	if in.CandidateArtifactID != "" {
 		if in.ReplaceTaskID != "" {
 			var owner string
@@ -253,38 +267,25 @@ func (r *Repository) PrepareDrama(ctx context.Context, scope Scope, in DramaPrep
 			return out, invocationError("DRAMA_CANDIDATE_UNAVAILABLE", "需要同计划当前代次的真实候选产物")
 		}
 		out.Resources = append(out.Resources, DramaFrozenResource{InputRefID: "candidate-source", Kind: "production_artifact", ID: artifactID, Revision: int64(generation), Digest: dramaHash(json.RawMessage(report)), Data: report})
-		var envelope struct {
-			Payload struct {
-				Mode   string           `json:"mode"`
-				Blocks []map[string]any `json:"blocks"`
-			} `json:"payload"`
-		}
-		if e = json.Unmarshal(report, &envelope); e != nil {
-			return out, e
-		}
 		if task.RoleID == "script_reviewer" {
-			if envelope.Payload.Mode != "create" || len(envelope.Payload.Blocks) == 0 {
-				return out, invocationError("DRAMA_CANDIDATE_MATERIALIZATION_REQUIRED", "首批审校需要完整正文候选；差异提案须先明确回套")
+			candidate, err := r.MaterializeDramaCandidateTx(ctx, tx, ProductionPlan{ID: in.PlanID}, artifactID)
+			if err != nil {
+				return out, err
 			}
-			ids := []string{}
-			scenes := []string{}
-			for _, b := range envelope.Payload.Blocks {
-				id, ok := b["blockId"].(string)
-				if !ok {
-					return out, invocationError("DRAMA_CANDIDATE_INVALID", "候选缺正文块身份")
-				}
-				ids = append(ids, id)
-				if s, ok := b["sceneId"].(string); ok {
-					scenes = append(scenes, s)
-				}
-			}
-			view := map[string]any{"scriptRefId": "candidate-script", "scriptRevision": int64(generation), "documentDigest": dramaHash(json.RawMessage(report)), "blocks": envelope.Payload.Blocks, "sceneIds": scenes, "coverage": map[string]any{"readReceiptId": "candidate-read", "complete": true, "coveredIds": ids, "omittedIds": []string{}}, "nextCursor": nil}
-			data := marshal(view)
-			if e = drama.ValidateResult("drama.script.revision.read", data); e != nil {
-				return out, e
-			}
+			materialized = &candidate
+			data := marshal(candidate.View)
 			out.Resources = append(out.Resources, DramaFrozenResource{InputRefID: "candidate-script", Kind: "candidate_script", ID: artifactID, Revision: int64(generation), Digest: dramaHash(json.RawMessage(data)), Data: data})
 		}
+	}
+	if len(in.RecheckFindingIDs) > 0 {
+		if materialized == nil {
+			return out, invocationError("DRAMA_RECHECK_FINDING_INVALID", "复验缺少可读取的原候选全文")
+		}
+		resources, err := r.dramaRecheckResourcesTx(ctx, tx, in.PlanID, *materialized, in.RecheckFindingIDs)
+		if err != nil {
+			return out, err
+		}
+		out.Resources = append(out.Resources, resources...)
 	}
 	if in.ReplaceTaskID != "" {
 		if in.PlanID == "" || in.ReworkReceiptID == "" || in.ExpectedTaskRevision < 1 {
@@ -534,6 +535,21 @@ func (r *Repository) AdmitDrama(ctx context.Context, scope Scope, in DramaAdmitR
 			digest = dramaHash(json.RawMessage(report))
 			if digest != res.Digest {
 				return out, invocationError("DRAMA_CANDIDATE_CONFLICT", "原候选内容已变化")
+			}
+		}
+	}
+	if len(request.RecheckFindingIDs) > 0 {
+		candidate, err := r.MaterializeDramaCandidateTx(ctx, tx, p, request.CandidateArtifactID)
+		if err != nil {
+			return out, err
+		}
+		resources, err := r.dramaRecheckResourcesTx(ctx, tx, p.ID, candidate, request.RecheckFindingIDs)
+		if err != nil {
+			return out, err
+		}
+		for _, resource := range resources {
+			if !dramaFindResource(DramaTaskBinding{Resources: prepared.Resources}, "drama_finding", resource.ID, resource.Digest) {
+				return out, invocationError("DRAMA_RECHECK_FINDING_INVALID", "准备后复验问题来源已变化")
 			}
 		}
 	}

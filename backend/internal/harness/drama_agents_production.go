@@ -112,7 +112,7 @@ func (r *Repository) checkDramaSourcesTx(ctx context.Context, tx pgx.Tx, run Run
 		if res.Kind == "drama_finding" {
 			var raw []byte
 			var resolved bool
-			if e = tx.QueryRow(ctx, `SELECT finding,EXISTS(SELECT 1 FROM drama_agent_finding_reviews WHERE finding_id=f.id) FROM drama_agent_findings f WHERE id=$1`, res.ID).Scan(&raw, &resolved); e != nil || resolved || dramaHash(json.RawMessage(raw)) != res.Digest {
+			if e = tx.QueryRow(ctx, `SELECT finding,EXISTS(SELECT 1 FROM drama_agent_finding_reviews WHERE finding_id=f.id AND NOT(reviewer_task_id=$2 AND reviewer_generation=$3)) FROM drama_agent_findings f WHERE id=$1`, res.ID, b.TaskID, b.Generation).Scan(&raw, &resolved); e != nil || resolved || dramaHash(json.RawMessage(raw)) != res.Digest {
 				return invocationError("DRAMA_REWORK_STALE", "原返工问题已换版或已有复验决定")
 			}
 		}

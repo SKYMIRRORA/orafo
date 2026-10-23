@@ -32,6 +32,19 @@ func configureRuntime(ctx context.Context, api *httpapi.Server, store *data.Stor
 		temporalClient = nil
 	}
 	svc := harness.NewService(store.Pool, temporalClient, gateway.FromEnv())
+	svc.SetDramaScriptAdopter(func(r *http.Request, p harness.ProductionPlan, artifact string, in data.DramaScriptAdoptionRequest) (domain.Result, error) {
+		principal, ok := httpapi.Principal(r)
+		if !ok {
+			return domain.Result{}, domain.E("forbidden", "需要当前登录身份")
+		}
+		return store.AdoptDramaCandidate(r.Context(), principal, p.Scope.ProjectID, p.ID, artifact, in)
+	}, func(r *http.Request, p harness.ProductionPlan, artifact, command string) (domain.Result, error) {
+		principal, ok := httpapi.Principal(r)
+		if !ok {
+			return domain.Result{}, domain.E("forbidden", "需要当前登录身份")
+		}
+		return store.ReadDramaCandidateAdoption(r.Context(), principal, p.Scope.ProjectID, p.ID, artifact, command)
+	})
 	svc.SandboxClient = harness.SandboxClientFromEnv()
 	svc.PythonSandboxClient = harness.PythonSandboxClientFromEnv()
 	svc.PythonSandboxProfileDigest = os.Getenv("ORAFO_PYTHON_SANDBOX_PROFILE_DIGEST")

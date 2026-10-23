@@ -39281,6 +39281,113 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/runtime/drama-agents/v1/commands/{commandID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recover an original drama command receipt
+         * @description Looks up the original actor/workspace/project/resolved-branch command and returns its method, receipt and planId. Use after a lost admission, handoff or rework response; never issue a replacement command to resolve an unknown response. The catalog requires identity only; all other operations recheck project authoring/production authority and original actor scope, including reads. Cookie writes require CSRF; scoped bearer access follows platform middleware. Unknown execution outcomes are queried under the original identity, never replaced.
+         */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                    branchId?: string | "";
+                };
+                header?: never;
+                path: {
+                    commandID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original author-scoped handler response, not a new execution permission. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionCommandReceipt"];
+                    };
+                };
+                /** @description Malformed/duplicate/unknown/trailing JSON, invalid contract or unsupported control. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Verified session or API token required before parsing the request. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Current project authoring authority, bearer write scope or CSRF denied. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Missing or inaccessible original author, plan or scoped identity. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Original ID, revision, source or idempotency conflict; read original state. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Request body exceeds 256KiB or a bounded source is too large. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Dedicated capability/operation unavailable; no substitute provider is selected. */
+                424: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/runtime/drama-agents/v1/plans": {
         parameters: {
             query?: never;
@@ -39560,6 +39667,439 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["DramaProductionPlan"];
+                    };
+                };
+                /** @description Malformed/duplicate/unknown/trailing JSON, invalid contract or unsupported control. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Verified session or API token required before parsing the request. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Current project authoring authority, bearer write scope or CSRF denied. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Missing or inaccessible original author, plan or scoped identity. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Original ID, revision, source or idempotency conflict; read original state. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Request body exceeds 256KiB or a bounded source is too large. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Dedicated capability/operation unavailable; no substitute provider is selected. */
+                424: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/drama-agents/v1/plans/{planID}/candidates/{artifactID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the original candidate as a derived complete review view
+         * @description Returns candidate provenance, original mode/payload/patches, baseSource/baseDocumentDigest, changes, baseView/view/contentDigest, matching reviews and original findingIds. view.documentDigest retains original artifact identity. This projection omits native document metadata and is never a canonical save payload. Reading remains available after findings close and does not adopt or dispatch. The catalog requires identity only; all other operations recheck project authoring/production authority and original actor scope, including reads. Cookie writes require CSRF; scoped bearer access follows platform middleware. Unknown execution outcomes are queried under the original identity, never replaced.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    planID: string;
+                    artifactID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original author-scoped handler response, not a new execution permission. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionCandidateResponse"];
+                    };
+                };
+                /** @description Malformed/duplicate/unknown/trailing JSON, invalid contract or unsupported control. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Verified session or API token required before parsing the request. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Current project authoring authority, bearer write scope or CSRF denied. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Missing or inaccessible original author, plan or scoped identity. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Original ID, revision, source or idempotency conflict; read original state. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Request body exceeds 256KiB or a bounded source is too large. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Dedicated capability/operation unavailable; no substitute provider is selected. */
+                424: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/drama-agents/v1/plans/{planID}/candidates/{artifactID}/adopt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Explicitly adopt one independently reviewed original patch
+         * @description Requires the chosen original independent recheck and all original finding closures, current authoring permission, source document digest, entity/document CAS and native edit leases. The original command compiles a script.save in the same domain transaction; unchanged native metadata and source history are retained. A changed source rejects; unknown responses recover only the same command. Only structured ScriptDocument patch adoption is supported. The catalog requires identity only; all other operations recheck project authoring/production authority and original actor scope, including reads. Cookie writes require CSRF; scoped bearer access follows platform middleware. Unknown execution outcomes are queried under the original identity, never replaced.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    planID: string;
+                    artifactID: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    /**
+                     * @example {
+                     *       "commandId": "11111111-1111-4111-8111-111111111111",
+                     *       "expectedDocumentDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                     *       "expectedDocumentRevision": 1,
+                     *       "expectedEntityRevision": 1,
+                     *       "reviewArtifactId": "22222222-2222-4222-8222-222222222222"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["DramaProductionAdoptRequest"];
+                };
+            };
+            responses: {
+                /** @description Original author-scoped handler response, not a new execution permission. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionAdoptionResult"];
+                    };
+                };
+                /** @description Malformed/duplicate/unknown/trailing JSON, invalid contract or unsupported control. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Verified session or API token required before parsing the request. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Current project authoring authority, bearer write scope or CSRF denied. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Missing or inaccessible original author, plan or scoped identity. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Original ID, revision, source or idempotency conflict; read original state. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Request body exceeds 256KiB or a bounded source is too large. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Dedicated capability/operation unavailable; no substitute provider is selected. */
+                424: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/drama-agents/v1/plans/{planID}/candidates/{artifactID}/adoptions/{commandID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recover the original human adoption receipt
+         * @description Returns the original native domain command result for this exact plan/candidate/command and author. Read after an unknown POST response; recovery does not rerun model work or reapply text. Native source freshness is not used to erase an already completed receipt. The catalog requires identity only; all other operations recheck project authoring/production authority and original actor scope, including reads. Cookie writes require CSRF; scoped bearer access follows platform middleware. Unknown execution outcomes are queried under the original identity, never replaced.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    planID: string;
+                    artifactID: string;
+                    commandID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original author-scoped handler response, not a new execution permission. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionAdoptionResult"];
+                    };
+                };
+                /** @description Malformed/duplicate/unknown/trailing JSON, invalid contract or unsupported control. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Verified session or API token required before parsing the request. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Current project authoring authority, bearer write scope or CSRF denied. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Missing or inaccessible original author, plan or scoped identity. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Original ID, revision, source or idempotency conflict; read original state. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Request body exceeds 256KiB or a bounded source is too large. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Dedicated capability/operation unavailable; no substitute provider is selected. */
+                424: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/drama-agents/v1/plans/{planID}/findings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read original findings and their current writer target
+         * @description Returns original finding identity, report, resolved state and targetTaskId/targetGeneration/targetInputDigest for this author-private plan. Reading does not resolve a finding or start rework. The catalog requires identity only; all other operations recheck project authoring/production authority and original actor scope, including reads. Cookie writes require CSRF; scoped bearer access follows platform middleware. Unknown execution outcomes are queried under the original identity, never replaced.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    planID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original author-scoped handler response, not a new execution permission. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionFindingsResponse"];
                     };
                 };
                 /** @description Malformed/duplicate/unknown/trailing JSON, invalid contract or unsupported control. */
@@ -68018,6 +68558,73 @@ export interface components {
             /** Format: uuid */
             projectId: string;
         };
+        /** @description Explicit human adoption of one independently rechecked patch candidate. The server compiles the original patch against the exact complete structured ScriptDocument digest and native revisions, preserving untouched metadata, scenes and empty blocks. The materialized review projection is not a script.save payload. Same original command identity recovers its receipt; editLeases only provide current native editing proof and do not grant authority. No model call, automatic adoption or replacement Run. */
+        DramaProductionAdoptRequest: {
+            /** Format: uuid */
+            commandId: string;
+            editLeases?: {
+                clientId: string;
+                /** Format: int64 */
+                generation: number;
+                /** Format: uuid */
+                resourceId: string;
+                resourceKind: string;
+                token: string;
+            }[] | null;
+            expectedDocumentDigest: string;
+            /** Format: int64 */
+            expectedDocumentRevision: number;
+            /** Format: int64 */
+            expectedEntityRevision: number;
+            /** Format: uuid */
+            reviewArtifactId: string;
+        };
+        DramaProductionAdoptionResult: {
+            /** Format: int64 */
+            branchHeadRevision?: number;
+            branchId?: string;
+            changes: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_Change"][] | null;
+            commandId: string;
+            /** Format: int64 */
+            eventId: number;
+            /** Format: int64 */
+            projectRevision: number;
+            replayed?: boolean;
+            revisions: {
+                [key: string]: number;
+            } | null;
+        };
+        DramaProductionCandidateAdoption: {
+            /** Format: date-time */
+            appliedAt: string;
+            artifactId: string;
+            commandId: string;
+            result: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_Result"];
+            reviewArtifactId: string;
+        };
+        DramaProductionCandidateResponse: {
+            adoption?: components["schemas"]["DramaProductionCandidateAdoption"] | null;
+            candidate: components["schemas"]["DramaProductionMaterializedCandidate"];
+            findingIds: string[];
+            reviews: components["schemas"]["DramaProductionCandidateReview"][];
+        };
+        DramaProductionCandidateReview: {
+            /** Format: uuid */
+            artifactId: string;
+            /** Format: uuid */
+            candidateArtifactId: string;
+            eligible: boolean;
+            /** Format: int64 */
+            generation: number;
+            reason: string;
+            report: {
+                [key: string]: unknown;
+            };
+            /** Format: uuid */
+            runId: string;
+            /** Format: uuid */
+            taskId: string;
+        };
         DramaProductionCatalog: {
             digest: string;
             operations: components["schemas"]["RuntimeWorkflowSource_orafo_internal_drama_OperationDefinition"][] | null;
@@ -68026,6 +68633,13 @@ export interface components {
             revision: number;
             roles: components["schemas"]["RuntimeWorkflowSource_orafo_internal_drama_RoleDefinition"][] | null;
             tasks: components["schemas"]["RuntimeWorkflowSource_orafo_internal_drama_TaskDefinition"][] | null;
+        };
+        DramaProductionCommandReceipt: {
+            /** @enum {string} */
+            method: "admit" | "handoff" | "rework.prepare";
+            /** Format: uuid */
+            planId: string;
+            receipt: components["schemas"]["DramaProductionAdmissionReceipt"] | components["schemas"]["DramaProductionHandoffReceipt"] | components["schemas"]["DramaProductionReworkReceipt"];
         };
         DramaProductionControlRequest: {
             /** Format: int64 */
@@ -68047,6 +68661,27 @@ export interface components {
                 message: string;
             };
         } | components["schemas"]["Error"];
+        DramaProductionFinding: {
+            /** Format: uuid */
+            artifactId: string;
+            finding: {
+                [key: string]: unknown;
+            };
+            /** Format: int64 */
+            generation: number;
+            /** Format: uuid */
+            id: string;
+            resolved: boolean;
+            /** Format: int64 */
+            targetGeneration: number;
+            targetInputDigest: string | "";
+            targetTaskId: string | "";
+            /** Format: uuid */
+            taskId: string;
+        };
+        DramaProductionFindingsResponse: {
+            findings: components["schemas"]["DramaProductionFinding"][];
+        };
         DramaProductionHandoffReceipt: {
             action: string;
             artifactDigest: string;
@@ -68083,6 +68718,26 @@ export interface components {
             /** Format: uuid */
             recipientTaskId: string;
         } & unknown;
+        DramaProductionMaterializedCandidate: {
+            artifactDigest: string;
+            artifactId: string;
+            baseDocumentDigest: string;
+            baseRefId: string;
+            baseSource: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaCandidateBaseSource"];
+            baseView: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_dramaBlockRead"];
+            changes: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaScriptChange"][] | null;
+            contentDigest: string;
+            /** Format: int64 */
+            generation: number;
+            inputDigest: string;
+            mode: string;
+            patches: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaScriptPatch"][] | null;
+            /** @description Arbitrary JSON value persisted by the runtime, not an executable schema. */
+            payload: unknown;
+            runId: string;
+            taskId: string;
+            view: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_dramaBlockRead"];
+        };
         DramaProductionPlan: {
             artifacts: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ProductionArtifact"][] | null;
             control?: string;
@@ -68101,7 +68756,7 @@ export interface components {
             state: string;
             tasks: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ProductionTask"][] | null;
         };
-        /** @description Only the four implemented text task types. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references are checked against the same original author, plan, task generation, fixed source and real receipt. Omitted/empty/null branchId resolves the default branch. Null optional scalar references/revisions decode to zero values; unused optional revisions are not interpreted as a source version. */
+        /** @description Only the four implemented text task types. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references are checked against the same original author, plan, task generation, fixed source and real receipt. Nonempty recheckFindingIds is limited to script.recheck of a current same-plan candidate and must exactly equal its producer generation's entire nonempty frozen finding set; partial closures and aggregation of separate review reports are not supported. Each unresolved finding must trace to an independent original review of that writer task. Candidate patches are materialized from their original immutable binding, never silently converted to create or applied to the active document. Omitted/empty/null branchId resolves the default branch. Null optional scalar references/revisions decode to zero values; unused optional revisions are not interpreted as a source version. */
         DramaProductionPrepareRequest: {
             branchId?: (string | "") | null;
             budget: {
@@ -68138,13 +68793,14 @@ export interface components {
             planId?: (string | "") | null;
             /** Format: uuid */
             projectId: string;
+            recheckFindingIds?: string[] | null;
             replaceTaskId?: (string | "") | null;
             reworkReceiptId?: (string | "") | null;
             /** Format: uuid */
             targetObjectId: string;
             /** @enum {string} */
             taskType: "episode.draft" | "episode.revise" | "script.audit" | "script.recheck";
-        } & (unknown & unknown & unknown);
+        } & (unknown & unknown & unknown & unknown);
         DramaProductionPrepared: {
             approvalRequired: string;
             commandId: string;
@@ -114451,6 +115107,17 @@ export interface components {
             /** Format: int64 */
             yBP: number;
         };
+        RuntimeWorkflowSource_orafo_internal_domain_Change: {
+            after: {
+                [key: string]: unknown;
+            } | null;
+            before: {
+                [key: string]: unknown;
+            } | null;
+            fields: string[] | null;
+            resourceId: string;
+            resourceType: string;
+        };
         RuntimeWorkflowSource_orafo_internal_domain_CharacterMethodActionV1: {
             branchId: string;
             /** Format: int64 */
@@ -116007,6 +116674,21 @@ export interface components {
             translationReviews: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_ResearchMethodTranslationReviewV1"][] | null;
             translations: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_ResearchMethodTranslationV1"][] | null;
         };
+        RuntimeWorkflowSource_orafo_internal_domain_Result: {
+            /** Format: int64 */
+            branchHeadRevision?: number;
+            branchId?: string;
+            changes: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_Change"][] | null;
+            commandId: string;
+            /** Format: int64 */
+            eventId: number;
+            /** Format: int64 */
+            projectRevision: number;
+            replayed?: boolean;
+            revisions: {
+                [key: string]: number;
+            } | null;
+        };
         RuntimeWorkflowSource_orafo_internal_domain_ScriptAnchor: {
             /** Format: int64 */
             blockContentRevision: number;
@@ -116948,6 +117630,21 @@ export interface components {
             runId: string;
             taskId: string;
         };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaCandidateAdoption: {
+            /** Format: date-time */
+            appliedAt: string;
+            artifactId: string;
+            commandId: string;
+            result: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_Result"];
+            reviewArtifactId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaCandidateBaseSource: {
+            digest: string;
+            id: string;
+            kind: string;
+            /** Format: int64 */
+            revision: number;
+        };
         RuntimeWorkflowSource_orafo_internal_harness_DramaFrozenResource: {
             /** @description Arbitrary JSON value persisted by the runtime, not an executable schema. */
             data: unknown;
@@ -116970,6 +117667,26 @@ export interface components {
             recipientTaskId: string;
             validationPassed: boolean;
         };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaMaterializedCandidate: {
+            artifactDigest: string;
+            artifactId: string;
+            baseDocumentDigest: string;
+            baseRefId: string;
+            baseSource: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaCandidateBaseSource"];
+            baseView: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_dramaBlockRead"];
+            changes: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaScriptChange"][] | null;
+            contentDigest: string;
+            /** Format: int64 */
+            generation: number;
+            inputDigest: string;
+            mode: string;
+            patches: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaScriptPatch"][] | null;
+            /** @description Arbitrary JSON value persisted by the runtime, not an executable schema. */
+            payload: unknown;
+            runId: string;
+            taskId: string;
+            view: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_dramaBlockRead"];
+        };
         RuntimeWorkflowSource_orafo_internal_harness_DramaPrepareRequest: {
             budget: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_Budget"];
             candidateArtifactId?: string;
@@ -116985,6 +117702,7 @@ export interface components {
                 [key: string]: number;
             } | null;
             planId?: string;
+            recheckFindingIds?: string[] | null;
             replaceTaskId?: string;
             reworkReceiptId?: string;
             targetObjectId: string;
@@ -117015,6 +117733,18 @@ export interface components {
             retainTaskIds: string[] | null;
             targetTaskId: string;
             targetTaskType: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaScriptChange: {
+            blockId: string;
+            op: string;
+            resultBlockIds: string[] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaScriptPatch: {
+            blockId: string;
+            /** Format: int64 */
+            expectedContentRevision: number;
+            newBlocks: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_dramaScriptBlock"][] | null;
+            op: string;
         };
         RuntimeWorkflowSource_orafo_internal_harness_ExperimentCase: {
             bindings: {
@@ -118510,6 +119240,29 @@ export interface components {
             schema?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_PromptValueSchema"] | null;
             type: string;
             unit?: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_dramaBlockRead: {
+            blocks: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_dramaScriptBlock"][] | null;
+            coverage: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_dramaReadCoverage"];
+            documentDigest: string;
+            nextCursor: string | null;
+            sceneIds: string[] | null;
+            scriptRefId: string;
+            /** Format: int64 */
+            scriptRevision: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_dramaReadCoverage: {
+            complete: boolean;
+            coveredIds: string[] | null;
+            omittedIds: string[] | null;
+            readReceiptId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_dramaScriptBlock: {
+            blockId: string;
+            kind: string;
+            sceneId: string;
+            speakerId: string | null;
+            text: string;
         };
         RuntimeWorkflowSource_orafo_internal_harness_filmReviewedImageV1: {
             assetId: string;

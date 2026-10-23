@@ -1300,3 +1300,24 @@
 
 - `web/components/billing-membership.css` — 会员五卡独立视觉规范，价→选择→额度、响应式/状态与全宽表/双列FAQ。
 - `web/dev/subscription-review/` — A/B/C完整设计研究、冻结原版与正式精修的本机只读对照，源码含合成fixture，无真实API代理。
+
+## R-1023-04 G3a 文字返工接线（2026-10-23任务增量）
+
+- `backend/internal/harness/drama_agents_materialize.go` — 原artifact代次冻结基稿的文字补丁物化、完整阅读候选及稳定来源摘要。
+- `backend/internal/harness/drama_agents_materialize_test.go` — replace/insert/retire、修订/冲突及冻结基稿纯合同验证。
+- `backend/internal/harness/drama_agents_materialize_pg_test.go` — 真实PG原代候选、完整问题集与独立复验整链。
+- `backend/internal/harness/drama_agents_review.go` — 原独立复验的候选实际读取、全问题闭合和结算处置事务。
+- `backend/internal/harness/drama_agents_review_test.go` — 复验范围、真实读取引用与原问题处置合同。
+- `backend/internal/harness/drama_agents_candidates_http.go` — 私有候选/原finding/原操作与采用HTTP、持久采用历史读取。
+- `backend/internal/harness/drama_agents_settlement_pg_test.go` — Run成功到产物结算间的正常/撤权/归档真实PG门禁。
+- `backend/internal/data/drama_script_adoption.go` — 在完整原ScriptDocument上回套补丁，预约/原script.save/回执原子提交与只读恢复。
+- `backend/internal/data/drama_script_adoption_test.go` — canonical元数据保全、稳定ID与原意图校验。
+- `backend/migrations/117_drama_script_adoptions.sql` — 原候选人工采用来源及原命令回执关联。
+- `backend/internal/httpapi/drama_rework_browser_pg_test.go` — 自有PG/真实HTTP与Runtime/本地HTTP供应商的浏览器配套fixture。
+- `web/lib/orafo/drama-production.ts` — 原计划/候选/复验/采用client、先落原操作journal及只GET未知恢复。
+- `web/lib/orafo/drama-production.test.ts` — 私有scope、摘要详情、原ID恢复、采用历史及陈旧稿拒绝测试。
+- `web/components/canvas/drama-rework-panel.tsx` — 普通剧本返工、独立审校、差异/全稿与明确人工采用实际交互。
+- `web/components/canvas/drama-rework-panel.css` — 文字返工Dialog阅读、候选差异与1440/390/320内部滚动。
+- `web/lib/orafo/drama-rework-panel.test.ts` — 完整候选/结论/持久采用呈现及跨候选晚回执归属验证。
+- `e2e/drama-rework.integration.config.ts` — 仅指向自有5276/8876的真实浏览器验收配置。
+- `e2e/drama-rework.integration.spec.ts` — 原任务返工→独立复验→原稿采用、PG故障回滚/同ID并发/丢响应/陈旧与刷新只读。

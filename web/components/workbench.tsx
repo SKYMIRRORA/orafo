@@ -19,6 +19,7 @@ import { CanvasNode, type NodeTry } from '@/components/canvas/canvas-node';
 import { PosterEditor } from '@/components/canvas/poster-editor';
 import { PosterRepaint } from '@/components/canvas/poster-repaint';
 import { ScriptEditor } from '@/components/canvas/script-editor';
+import { DramaReworkPanel } from '@/components/canvas/drama-rework-panel';
 import { WorkspaceAssistant } from '@/components/canvas/workspace-assistant';
 import { CanvasAgentActions, CanvasMediaObservations, type CanvasAgentActionReceipt } from '@/components/canvas/canvas-agent-actions';
 import type { MediaComposeRequest, MediaKind } from '@/lib/orafo/model-catalog';
@@ -116,6 +117,7 @@ export default function Workbench({ project, onUseCreationSkill, onUpdate, onBac
  const draft = normalizeProject(project);
  const { session } = useSession();
  const [filmProductionOpen, setFilmProductionOpen] = useState(false);
+ const [dramaReworkOpen, setDramaReworkOpen] = useState(false);
  const [filmProductionSelection, setFilmProductionSelection] = useState<FilmProductionSelection>();
  const [filmExportOpen, setFilmExportOpen] = useState(false);
  const [selectedIds, setSelectedIds] = useState<string[]>([draft.shots[0]?.id ?? draft.script.id]);
@@ -3265,7 +3267,9 @@ export default function Workbench({ project, onUseCreationSkill, onUpdate, onBac
   <Dialog open={preparationOpen} onOpenChange={setPreparationOpen}><DialogContent className="workspace-preparation-dialog canvas-surface" style={{ translate: 'none', transform: 'none' }}><DialogHeader><DialogTitle>剧本制作准备</DialogTitle><DialogDescription>先读当前章节，整理人物、场景和道具。核对后再写入已有分镜，这一步不出图。</DialogDescription></DialogHeader><ScriptPreparation project={draft} branchId={branchId ?? ''} section={draft.script.scriptStudio?.section ?? 'outline'} onBeforeMutation={async () => { await onSave?.(); }} onRefresh={onRefresh} onFocus={id => { setPreparationOpen(false); setScriptOpen(false); focusNode(id); }} onApplyShots={applyPreparedShots} /></DialogContent></Dialog>
   <Dialog open={novelOpen} onOpenChange={open => { setNovelOpen(open); if (!open) setScriptOpen(true); }}><DialogContent className="novel-workspace-dialog canvas-surface" showCloseButton={false} style={{ translate: 'none', transform: 'none' }}><DialogTitle className="sr-only">小说改编工作区</DialogTitle><DialogDescription className="sr-only">核对原著章节、梳理全书资料、设置改编目标、编排并编辑全部分集，逐集交给制作。</DialogDescription>{novelOpen && <NovelWorkspace project={draft} branchId={branchId ?? ''} onBeforeMutation={async () => { await onSave?.(); }} onRefresh={onRefresh} onClose={() => { setNovelOpen(false); setScriptOpen(true); }} />}</DialogContent></Dialog>
   <Dialog open={emotionOpen} onOpenChange={open => { setEmotionOpen(open); if (!open) setScriptOpen(true); }}><DialogContent className="emotion-workspace-dialog canvas-surface" showCloseButton={false} onEscapeKeyDown={event => event.preventDefault()} onPointerDownOutside={event => event.preventDefault()} style={{ translate: 'none', transform: 'none' }}><DialogTitle className="sr-only">创作意图与关键节拍</DialogTitle><DialogDescription className="sr-only">保存情绪意图，引用原文标记关键节拍，安排信息揭示，并对选中节拍做结构审校。</DialogDescription>{emotionOpen && <EmotionWorkspace project={draft} branchId={branchId ?? ''} onBeforeMutation={async () => { const scope = emotionScopeRef.current; const subjectId = projectRef.current.script.id; if (!onSave || !branchId) return false; const saved = await onSave(); return emotionScopeRef.current === scope && saved.id === projectRef.current.id && saved.script.id === subjectId; }} onRefresh={onRefresh} onClose={() => { setEmotionOpen(false); setScriptOpen(true); }} />}</DialogContent></Dialog>
+  <Dialog open={dramaReworkOpen} onOpenChange={open => { setDramaReworkOpen(open); if (!open) setScriptOpen(true); }}><DialogContent className="drama-rework-dialog canvas-surface" showCloseButton={false} style={{ translate: 'none', transform: 'none' }}><DialogTitle className="sr-only">文字返工与审校</DialogTitle><DialogDescription className="sr-only">沿原计划和任务核对文字差异、独立复验，并明确采用到当前原稿。</DialogDescription>{dramaReworkOpen && branchId && onSaveCreationBasis && onRefresh && <DramaReworkPanel key={`${session.workspace.id}:${session.user.id}:${draft.id}:${branchId}:${draft.script.id}`} project={draft} branchId={branchId} session={session} onBeforeMutation={onSaveCreationBasis} onRefresh={onRefresh} onClose={() => { setDramaReworkOpen(false); setScriptOpen(true); }} />}</DialogContent></Dialog>
   <ScriptEditor
+   onDramaRework={branchId && onSaveCreationBasis && onRefresh ? () => { setScriptOpen(false); setDramaReworkOpen(true); } : undefined}
    onCreationSkill={onUseCreationSkill ? id=>{setScriptOpen(false);onUseCreationSkill(id)} : undefined}
    onEmotion={() => {
     if (emotionOpeningRef.current || !onSave || !branchId) {

@@ -1,0 +1,235 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, Check, LoaderCircle, RefreshCw } from "lucide-react";
+import type { Project } from "@/lib/studio";
+import { snapshotToProject } from "@/lib/orafo/mapping";
+import type { Session, Snapshot } from "@/lib/orafo/types";
+import { DramaProductionClient, DramaProductionError, dramaAccessDenied, dramaAdoptionProblem, dramaArtifactCurrent, dramaArtifactType, dramaBudget, dramaScope, dramaTaskLabel, type DramaArtifact, type DramaCandidateRead, type DramaFinding, type DramaOperation, type DramaPlan, type DramaPrepared, type DramaReview, type DramaTaskType } from "@/lib/orafo/drama-production";
+import "./drama-rework-panel.css";
+
+export type DramaReworkPanelProps = {
+  project: Project; branchId: string; session: Session;
+  onBeforeMutation: () => Promise<Snapshot>;
+  onRefresh: () => Promise<void>;
+  onClose: () => void;
+};
+const source = (project: Project) => JSON.stringify([project.id, project.script.id, project.script.title, project.script.prompt]);
+const object = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
+const rows = (value: unknown): Record<string, unknown>[] => Array.isArray(value) ? value.filter(object) : [];
+const text = (value: unknown) => typeof value === "string" ? value : "";
+const names: Record<string, string> = { queued: "排队中", running: "执行中", succeeded: "已完成", delivered: "候选已交付", blocked: "等待处理", failed: "未完成", cancelled: "已取消", waiting_input: "等待补充", waiting_approval: "等待确认", waiting_external: "结果待核对", interrupted: "结果待核对", accepted: "任务已接收" };
+const outcomes: Record<string, string> = { supported: "受正文支持", missing: "缺失", conflicting: "存在冲突", not_assessable: "暂不能判断" };
+const criterionNames: Record<string, string> = { filmability: "可拍性" };
+export const dramaDefaultInstructions: Record<DramaTaskType, string> = {
+  "episode.revise": "保留原有情节与人物，只修改明确需要返工的正文块，提交可逐块核对的差异候选。",
+  "episode.draft": "依据当前固定原稿及作者要求，形成完整待审剧本候选，保留明确的人物、情节与场景事实。",
+  "script.audit": "独立审校当前固定正文，逐项核对因果、行动结果与可拍性，记录有原文证据的问题与复验要求；只给出审校结论。",
+  "script.recheck": "独立复验这份固定完整候选，逐项核对原问题与全文覆盖，说明仍未满足的项；不得改写正文或自行采用。",
+};
+export function dramaInstructionForTask(instruction: string, type: DramaTaskType): string {
+  return Object.values(dramaDefaultInstructions).includes(instruction) ? dramaDefaultInstructions[type] : instruction;
+}
+export type DramaConfirmedAdoption = { planId: string; artifactId: string };
+export function dramaAdoptionConfirmed(confirmed: DramaConfirmedAdoption | null, planId: string | undefined, artifactId: string | undefined): boolean {
+  return !!confirmed && confirmed.planId === planId && confirmed.artifactId === artifactId;
+}
+
+/** Both sides come from the original immutable server candidate; current editor text is never substituted. */
+export function DramaCandidatePreview({ read, confirmed = false }: { read: DramaCandidateRead; confirmed?: boolean }) {
+  const candidate = read.candidate;
+  return <section className="drama-candidate" aria-label="原候选差异">
+    <header><h3>原候选 · 第 {candidate.generation} 代</h3><span>{read.adoption || confirmed ? "已人工采用" : "尚未采用"}</span></header>
+    {read.adoption && <p className="drama-note" aria-label="原采用回执">原回执 {read.adoption.commandId} · {new Date(read.adoption.appliedAt).toLocaleString("zh-CN")}<br />此记录证明本候选曾成功保存；当前原稿可能已继续修改。</p>}
+    <p className="drama-source-pin">固定基稿修订 {candidate.baseSource.revision} · 候选 {candidate.contentDigest.slice(0, 12)}</p>
+    {candidate.changes.length > 0 ? <ol className="drama-changes">{candidate.changes.map(change => {
+      const before = candidate.baseView.blocks.find(block => block.blockId === change.blockId);
+      const after = change.resultBlockIds.map(id => candidate.view.blocks.find(block => block.blockId === id)?.text ?? "").join("\n\n");
+      return <li key={`${change.op}:${change.blockId}`}><h4>{change.op === "retire_block" ? "移除原块" : change.op === "insert_after" ? "在原块后新增" : "替换原块"}</h4><div className="drama-compare"><section><span>原文</span><p>{before?.text ?? "原块无法读取"}</p></section><section><span>改后</span><p>{after || "此块移除"}</p></section></div></li>;
+    })}</ol> : <p className="drama-note">这份产物为全文候选；请核对下面的完整正文。</p>}
+    <details className="drama-fulltext"><summary>完整候选正文 · {candidate.view.blocks.length} 块</summary><div>{candidate.view.blocks.map(block => <p key={block.blockId}>{block.text}</p>)}</div></details>
+  </section>;
+}
+
+export function DramaReviewResult({ review }: { review: DramaReview }) {
+  const payload = object(review.report.payload) ? review.report.payload : {};
+  const findings = rows(payload.findings);
+  const criteria = rows(payload.criteria);
+  return <article className={`drama-review${review.eligible ? " is-eligible" : ""}`} aria-label="原审校结论">
+    <header><h4>{dramaTaskLabel(text(review.report.taskType))} · 第 {review.generation} 代</h4><span>{review.eligible ? "可提交人工采用" : "尚不可采用"}</span></header>
+    {text(payload.summary) && <p>{text(payload.summary)}</p>}
+    {text(payload.verdict) && <p>审校判断：{text(payload.verdict)}</p>}
+    {review.reason && <p className="drama-note">{review.reason}</p>}
+    {criteria.length > 0 && <ul className="drama-review-criteria">{criteria.map((criterion, index) => { const name = text(criterion.criterion) || text(criterion.criterionId) || text(criterion.name); return <li key={index}><strong>{criterionNames[name] ?? (name || `检查 ${index + 1}`)}</strong><span>{outcomes[text(criterion.outcome)] ?? "结论待核对"}</span>{text(criterion.explanation) && <p>{text(criterion.explanation)}</p>}</li>; })}</ul>}
+    {findings.length > 0 ? <ol className="drama-findings">{findings.map((finding, index) => <li key={text(finding.findingId) || index}><strong>{text(finding.code)} · {text(finding.severity)}</strong><p>{text(finding.description) || text(finding.expectedChange)}</p>{text(finding.recheckRule) && <small>复验要求：{text(finding.recheckRule)}</small>}</li>)}</ol> : <p className="drama-note">本次报告没有列出新的问题；是否可采用以原候选的独立复验绑定为准。</p>}
+  </article>;
+}
+
+export function DramaReworkPanel(props: DramaReworkPanelProps) {
+  const scope = useMemo(() => dramaScope(props.session, props.project.id, props.branchId, props.project.script.id), [props.session.workspace.id, props.session.user.id, props.project.id, props.project.script.id, props.branchId]);
+  const client = useMemo(() => new DramaProductionClient(scope), [scope]);
+  const [plans, setPlans] = useState<DramaPlan[]>([]);
+  const [plan, setPlan] = useState<DramaPlan | null>(null);
+  const [read, setRead] = useState<DramaCandidateRead | null>(null);
+  const [basis, setBasis] = useState<Snapshot | null>(null);
+  const [findings, setFindings] = useState<DramaFinding[]>([]);
+  const [selectedFindings, setSelectedFindings] = useState<string[]>([]);
+  const [prepared, setPrepared] = useState<DramaPrepared | null>(null);
+  const [operation, setOperation] = useState<DramaOperation | null>(null);
+  const [taskType, setTaskType] = useState<DramaTaskType>("episode.revise");
+  const [instruction, setInstruction] = useState(dramaDefaultInstructions["episode.revise"]);
+  const [confirmed, setConfirmed] = useState(false);
+  const [humanConfirmed, setHumanConfirmed] = useState(false);
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [confirmedAdoption, setConfirmedAdoption] = useState<DramaConfirmedAdoption | null>(null);
+  const alive = useRef(true), lock = useRef(false), selection = useRef(0);
+  const latest = useRef(props); latest.current = props;
+  useEffect(() => { alive.current = true; return () => { alive.current = false; selection.current++; }; }, [client]);
+  const clearPrivate = () => { setPlans([]); setPlan(null); setRead(null); setPrepared(null); setBasis(null); setFindings([]); setSelectedFindings([]); };
+  const reportError = (value: unknown) => {
+    if (!alive.current) return;
+    if (dramaAccessDenied(value) || value instanceof DramaProductionError && value.code === "scope") clearPrivate();
+    setError(value instanceof DramaProductionError ? value.message : "原任务暂时无法核对，请稍后刷新；当前稿件没有改动。");
+  };
+  async function perform(label: string, action: () => Promise<void>) {
+    if (lock.current) return;
+    lock.current = true; setBusy(label); setError(""); setNotice("");
+    try { await action(); } catch (value) { reportError(value); }
+    finally {
+      if (alive.current) { try { setOperation(client.operations().at(-1) ?? null); } catch (value) { reportError(value); } setBusy(""); }
+      lock.current = false;
+    }
+  }
+  async function refreshPlans(selectedId?: string) {
+    const epoch = selection.current;
+    const [nextPlans, snapshot] = await Promise.all([client.list(), client.readBasis()]);
+    if (!alive.current || epoch !== selection.current) return;
+    setPlans(nextPlans); setBasis(snapshot);
+    const next = selectedId ? nextPlans.find(value => value.id === selectedId) : null;
+    setPlan(next ?? null);
+    const nextFindings = next ? await client.findings(next) : [];
+    if (!alive.current || epoch !== selection.current) return;
+    setFindings(nextFindings); setSelectedFindings(ids => ids.filter(id => nextFindings.some(finding => finding.id === id && !finding.resolved)));
+    if (next && read) {
+      const artifact = next.artifacts?.find(value => value.id === read.candidate.artifactId);
+      if (artifact) { const candidate = await client.readCandidate(next, artifact); if (alive.current && epoch === selection.current) setRead(candidate); }
+      else setRead(null);
+    }
+  }
+  useEffect(() => {
+    void perform("读取", async () => {
+      await refreshPlans();
+      const original = client.operations().at(-1);
+      if (!original || original.state === "rejected") return;
+      setOperation(original);
+      if (original.kind === "prepare") {
+        const recovered = await client.recover(original);
+        if (!alive.current) return;
+        if (recovered.prepared) { setPrepared(recovered.prepared); setInstruction(recovered.prepared.request.goal); setTaskType(recovered.prepared.request.taskType as DramaTaskType); }
+      }
+    });
+  }, [client]);
+  const sourceFingerprint = source(props.project);
+  useEffect(() => { setConfirmed(false); setHumanConfirmed(false); }, [sourceFingerprint, plan?.revision, read?.candidate.contentDigest]);
+  function current(before: string) {
+    if (!alive.current || source(latest.current.project) !== before) throw new DramaProductionError("stale", "文稿已在等待期间变化，请按新稿重新准备；原任务身份已保留。");
+  }
+  async function saveBasis(before: string) {
+    const snapshot = await latest.current.onBeforeMutation(); current(before);
+    const saved = snapshotToProject(snapshot).project;
+    if (saved.id !== scope.projectId || saved.script.id !== scope.targetId || saved.script.prompt !== latest.current.project.script.prompt) throw new DramaProductionError("stale", "服务端原稿与当前编辑稿不同，请先刷新核对，没有提交新的任务。");
+    setBasis(snapshot); return snapshot;
+  }
+  async function prepare() {
+    const before = source(latest.current.project);
+    const snapshot = await saveBasis(before);
+    const originalPlan = plan ? await client.readPlan(plan.id) : undefined; current(before);
+    let rework;
+    if (originalPlan && taskType === "episode.revise" && selectedFindings.length) {
+      const freshFindings = await client.findings(originalPlan); current(before);
+      const chosen = freshFindings.filter(finding => selectedFindings.includes(finding.id));
+      const task = originalPlan.tasks?.find(task => task.id === chosen[0]?.targetTaskId);
+      if (!task || chosen.length !== selectedFindings.length) throw new DramaProductionError("stale", "原问题或返工目标已变化，请重新选择。");
+      const saved = [...client.operations()].reverse().find(value => value.kind === "rework" && value.state === "accepted" && value.planId === originalPlan.id && value.request.targetTaskId === task.id && value.request.generation === task.generation && JSON.stringify(value.request.findingIds) === JSON.stringify(chosen.map(finding => finding.id)));
+      const receipt = saved ? (await client.recover(saved)).rework! : await client.prepareRework(originalPlan, task, chosen, instruction);
+      current(before); rework = { task, receipt };
+    }
+    const result = await client.prepare({ taskType, goal: instruction, basis: snapshot, ...(originalPlan ? { plan: originalPlan } : {}), ...(read && (taskType === "script.audit" || taskType === "script.recheck") ? { candidate: read.candidate } : {}), ...(read && taskType === "script.recheck" ? { recheckFindingIds: read.candidate.findingIds } : {}), ...(rework ? { rework } : {}) });
+    if (!alive.current) return;
+    setPrepared(result); setConfirmed(false); setNotice("已固定本次原稿、目标与预算，请核对后明确执行。");
+  }
+  async function execute() {
+    if (!prepared || !confirmed) return;
+    const before = source(latest.current.project);
+    await saveBasis(before); current(before);
+    const receipt = await client.admit(prepared);
+    if (!alive.current) return;
+    setPrepared(null); setConfirmed(false); setSelectedFindings([]);
+    await refreshPlans(receipt.planId);
+    setNotice("已受理原文字任务。结果留在本计划的候选中，请刷新核对。");
+  }
+  async function choosePlan(id: string) {
+    const epoch = ++selection.current; setRead(null); setPrepared(null); setHumanConfirmed(false); setConfirmedAdoption(null); setSelectedFindings([]);
+    if (!id) { setPlan(null); setFindings([]); return; }
+    const next = await client.readPlan(id);
+    const found = await client.findings(next);
+    if (alive.current && epoch === selection.current) { setPlan(next); setFindings(found); }
+  }
+  async function chooseCandidate(artifact: DramaArtifact) {
+    if (!plan) return;
+    const epoch = ++selection.current; setRead(null); setHumanConfirmed(false); setConfirmedAdoption(null);
+    const next = await client.readCandidate(plan, artifact);
+    if (!alive.current || epoch !== selection.current) return;
+    setRead(next); setPrepared(null); changeTaskType("script.recheck");
+  }
+  function changeTaskType(type: DramaTaskType) {
+    setTaskType(type); setInstruction(value => dramaInstructionForTask(value, type)); setConfirmed(false);
+  }
+  async function recover() {
+    const original = operation;
+    if (!original) return;
+    const result = await client.recover(original);
+    if (!alive.current) return;
+    if (result.prepared) { setPrepared(result.prepared); setConfirmed(false); }
+    if (result.admission) { setPrepared(null); setRead(null); await refreshPlans(result.admission.planId); }
+    if (result.adopted) {
+      if (!original.planId || !original.artifactId) throw new DramaProductionError("scope", "原采用回执缺少候选身份，请重新读取原记录。");
+      await confirmSaved(result.adopted.revisions, { planId: original.planId, artifactId: original.artifactId });
+    }
+    if (result.handoff && original.planId) await refreshPlans(original.planId);
+    setNotice("已核对原操作回执，没有重新派发模型。");
+  }
+  async function confirmSaved(revisions: Record<string, number>, identity: DramaConfirmedAdoption) {
+    let saved: Snapshot;
+    try { saved = await client.readBasis(); }
+    catch { throw new DramaProductionError("pending", "采用已受理，但服务端回读尚未完成。请查询原采用操作，避免重复提交。"); }
+    const entity = saved.entities.find(value => value.id === scope.targetId);
+    if (!entity || !revisions[scope.targetId] || entity.revision < revisions[scope.targetId]) throw new DramaProductionError("pending", "采用已受理，但服务端回读尚未完成。请查询原采用操作，避免重复提交。");
+    if (!alive.current) return;
+    setBasis(saved); setConfirmedAdoption(identity); setHumanConfirmed(false);
+    try { await latest.current.onRefresh(); }
+    catch { throw new DramaProductionError("pending", "原稿已采用并完成服务端回读，页面同步尚未完成；请核对原采用操作。"); }
+  }
+  const eligibleReview = read?.reviews.find(value => value.eligible);
+  const adopted = dramaAdoptionConfirmed(confirmedAdoption, plan?.id, read?.candidate.artifactId);
+  const basisMatchesCurrent = basis && snapshotToProject(basis).project.script.prompt === props.project.script.prompt;
+  const adoptionProblem = !basisMatchesCurrent ? "当前编辑稿与已读取原稿不同，请先保存并刷新核对，旧候选保留。" : read && basis ? dramaAdoptionProblem(scope, basis, read.candidate, eligibleReview) : "请先读取原候选与审校结论。";
+  const pending = operation?.state === "pending";
+  const currentCandidate = !!plan && !!read && !!plan.artifacts?.some(artifact => artifact.id === read.candidate.artifactId && dramaArtifactCurrent(plan, artifact));
+  const artifacts = plan?.artifacts ?? [];
+  let handoff: ReturnType<DramaProductionClient["pendingHandoff"]> = null;
+  try { if (plan) handoff = client.pendingHandoff(plan); } catch { /* The action path reports journal failures and refuses writes. */ }
+  return <div className="drama-rework-workspace" aria-label="文字返工与审校">
+    <header className="drama-workspace-header"><div><h2>文字返工与审校</h2><p>{props.project.script.title} · 原任务与候选保留在当前工程</p></div><button type="button" onClick={props.onClose}><ArrowLeft size={15} />返回文稿</button></header>
+    <div className="drama-workspace-toolbar"><label>原制作计划<select aria-label="原制作计划" value={plan?.id ?? ""} disabled={!!busy || !!pending} onChange={event => void perform("读取计划", () => choosePlan(event.target.value))}><option value="">新建文字计划</option>{plans.map(value => <option key={value.id} value={value.id}>{value.spec.goal.slice(0, 48)} · {names[value.state] ?? value.state}</option>)}</select></label><button type="button" disabled={!!busy} onClick={() => void perform("刷新", () => refreshPlans(plan?.id))}><RefreshCw size={14} />刷新原任务</button></div>
+    {error && <p className="drama-error" role="alert">{error}</p>}{notice && <p className="drama-notice" role="status">{notice}</p>}
+    {operation && operation.state !== "rejected" && <div className="drama-operation"><span>{operation.state === "pending" ? "原操作待核对" : "原操作身份已保存"} · {operation.id.slice(0, 8)}</span><button type="button" disabled={!!busy} onClick={() => void perform("查询原操作", recover)}>查询原操作</button></div>}
+    {handoff && <div className="drama-handoff"><p>原审校任务已受理，候选还需完成交接签收才能执行。</p><button type="button" disabled={!!busy || !!pending} onClick={() => void perform("交给审校", async () => { if (!plan || !handoff) return; const fresh = await client.readPlan(plan.id); const recipient = fresh.tasks?.find(task => task.id === handoff!.recipient.id); const artifact = fresh.artifacts?.find(artifact => artifact.id === handoff!.artifact.id); if (!recipient || !artifact) throw new DramaProductionError("stale", "原交接目标已变化，请刷新核对。"); await client.handoff(fresh, artifact, recipient, handoff.inputDigest); await refreshPlans(fresh.id); setNotice("原候选已完成交接核验与上下文签收，可继续核对原审校任务。"); })}>交给审校</button></div>}
+    <div className="drama-workspace-body"><aside className="drama-task-sidebar"><h3>原任务</h3>{!plan && <p className="drama-note">先准备当前稿件，再明确执行。后续候选和审校沿同一个计划继续。</p>}{plan?.tasks?.map(task => <article key={task.id} className="drama-task"><header><strong>{task.spec.roleId === "script_reviewer" ? "剧本审校" : "编剧"}</strong><span>{names[task.state] ?? task.state}</span></header><p>{task.spec.goal}</p><small>第 {task.generation} 代 · {task.id.slice(0, 8)} · Run {task.runId.slice(0, 8)}</small>{task.reason && <p className="drama-note">{task.reason}</p>}{artifacts.filter(value => value.taskId === task.id).map(artifact => <div className="drama-task-artifact" key={artifact.id}><span>{dramaTaskLabel(dramaArtifactType(artifact))} · 第 {artifact.generation} 代{!dramaArtifactCurrent(plan, artifact) && " · 历史记录"}</span>{["episode.draft", "episode.revise"].includes(dramaArtifactType(artifact)) && artifact.contractPassed ? <button type="button" disabled={!!busy} onClick={() => void perform("读取候选", () => chooseCandidate(artifact))}>查看差异候选</button> : <details><summary>原产物报告</summary><pre>{JSON.stringify(artifact.report, null, 2)}</pre></details>}</div>)}</article>)}</aside>
+      <main className="drama-review-main">{read && <><DramaCandidatePreview read={read} confirmed={adopted} />{!currentCandidate && <p className="drama-note">这份产物已不属于当前任务代次，仅可查看；请读取当前候选。</p>}<section aria-label="候选独立复验"><h3>审校与独立复验</h3>{read.reviews.map(review => <DramaReviewResult key={review.artifactId} review={review} />)}{read.reviews.length === 0 && <p className="drama-note">这份候选还没有独立复验结果。使用下方“独立复验”准备原任务。</p>}</section>{adopted || read.adoption ? <p className="drama-adopted" role="status"><Check size={16} />{adopted ? "本次人工采用已完成服务端回读" : "这份候选曾人工采用，原回执已保留。"}</p> : <section className="drama-adoption" aria-label="人工采用"><h3>人工采用</h3>{adoptionProblem && <p className="drama-note">{adoptionProblem}</p>}<label><input type="checkbox" checked={humanConfirmed} disabled={!!busy || !!adoptionProblem || !currentCandidate || !!pending} onChange={event => setHumanConfirmed(event.target.checked)} />我已核对完整候选、差异和独立复验结论，采用到当前原稿。</label><button type="button" className="primary-button" disabled={!!busy || !!adoptionProblem || !humanConfirmed || !currentCandidate || !!pending} onClick={() => void perform("人工采用", async () => { if (!plan || !read || !eligibleReview) return; const before = source(latest.current.project); const snapshot = await saveBasis(before); const latestPlan = await client.readPlan(plan.id); const artifact = latestPlan.artifacts?.find(value => value.id === read.candidate.artifactId); if (!artifact) throw new DramaProductionError("stale", "原候选已移除，请刷新核对。"); const currentRead = await client.readCandidate(latestPlan, artifact); current(before); const review = currentRead.reviews.find(value => value.artifactId === eligibleReview.artifactId); if (!review) throw new DramaProductionError("review", "原复验已变化，请重新核对。"); const result = await client.adopt(latestPlan, currentRead, review, snapshot); await confirmSaved(result.revisions, { planId: latestPlan.id, artifactId: currentRead.candidate.artifactId }); setNotice("已采用到原稿并从服务端回读；原候选与审校记录保留。"); })}>采用到原稿并保存</button></section>}</>}
+        <section className="drama-task-compose" aria-label="准备文字任务"><h3>{plan ? "沿原计划继续" : "准备当前原稿"}</h3><label>工作类型<select aria-label="文字工作类型" value={taskType} disabled={!!busy || !!pending || !!prepared} onChange={event => changeTaskType(event.target.value as DramaTaskType)}><option value="episode.revise">局部返工 · 差异候选</option><option value="episode.draft">草拟全文候选</option><option value="script.audit">剧本审校</option><option value="script.recheck">独立复验</option></select></label>{taskType === "episode.revise" && findings.length > 0 && <fieldset className="drama-rework-findings"><legend>沿原问题返工</legend>{findings.map(finding => <label key={finding.id}><input type="checkbox" checked={selectedFindings.includes(finding.id)} disabled={!!busy || !!prepared || !!pending || finding.resolved || !finding.targetTaskId} onChange={event => setSelectedFindings(ids => event.target.checked ? [...ids, finding.id] : ids.filter(id => id !== finding.id))} /><span>{text(finding.finding.code)} · {text(finding.finding.expectedChange)}{finding.resolved ? "（已有复验决定）" : !finding.targetTaskId ? "（尚无可返工目标）" : ""}</span></label>)}<p className="drama-note">选中问题后沿同一编剧任务建立下一代；问题关闭由后续独立复验决定。</p></fieldset>}<label>本次要求<textarea aria-label="文字返工要求" rows={4} maxLength={4000} value={instruction} disabled={!!busy || !!pending || !!prepared} onChange={event => setInstruction(event.target.value)} /></label>{read && (taskType === "script.audit" || taskType === "script.recheck") && <p className="drama-note">受审对象为已打开的固定候选{read.candidate.findingIds.length > 0 && `，包含 ${read.candidate.findingIds.length} 项原问题的持久身份`}。</p>}<p className="drama-note">编剧提出候选，审校给出结论；通过后仍由你明确采用。</p>{prepared ? <div className="drama-execution-confirm" aria-label="文字执行确认"><h4>本次执行范围</h4><p>{dramaTaskLabel(prepared.request.taskType)} · 原稿修订 {prepared.frozen.objectRevision}</p><p>最多 {prepared.request.budget.maxSteps} 次文字模型调用，每次最多 {prepared.request.budget.maxOutputTokens.toLocaleString()} 输出 token。费用按当前文字通道结算。</p><label><input type="checkbox" checked={confirmed} disabled={!!busy || !!pending} onChange={event => setConfirmed(event.target.checked)} />确认以上原稿、要求与调用额度</label><div><button type="button" className="primary-button" disabled={!!busy || !confirmed || !!pending} onClick={() => void perform("执行文字任务", execute)}>确认并执行文字任务</button><button type="button" disabled={!!busy || !!pending} onClick={() => { setPrepared(null); setConfirmed(false); }}>重新准备</button></div></div> : <><p className="drama-budget">准备后核对调用额度：最多 {dramaBudget.maxSteps} 次，每次 {dramaBudget.maxOutputTokens.toLocaleString()} 输出 token。</p><button type="button" className="secondary-button" disabled={!!busy || !instruction.trim() || !!pending || !!read && !currentCandidate} onClick={() => void perform("准备", prepare)}>准备并核对执行范围</button></>}</section>
+      </main></div>{busy && <div className="drama-busy" role="status"><LoaderCircle size={14} className="is-spinning" />{busy}…</div>}
+  </div>;
+}

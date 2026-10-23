@@ -3008,7 +3008,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-21-drama-production-wave1.md",
-        "line": 15,
+        "line": 25,
         "anchor": "backend/internal/drama 嵌入已经审阅的 common、roles、tasks、operations、rework 合同，并以来源逐字节一致性测试约束运行副本。Draft 2020-12 验证器只加载本机已登记 schema；角色输出、工具参数和工具结果必须通过对应合同，未知字段、重复 JSON 键、尾随数据、无效 Unicode、任务判别不一致均拒绝。字段合法不代替真实引用、权限或专业判断。"
       }
     },
@@ -3041,7 +3041,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-21-drama-production-wave1.md",
-        "line": 35,
+        "line": 45,
         "anchor": "执行工具前从原 Run 回读真实绑定、当前权限、任务代次和具体白名单，再验证参数与 inputDigest。工具请求、参数摘要和回执沿 task/generation/callId 持久化；同身份同参数回原结果，异参数拒绝。提案工具只保存不可变候选，不能触发正式采用或扩出新的收费子任务。"
       }
     },
@@ -3074,15 +3074,15 @@
       ],
       "source": {
         "path": "docs/design/2026-10-21-drama-production-wave1.md",
-        "line": 27,
+        "line": 37,
         "anchor": "正文工具读取固定 CreativeBlockRead 视图，逐页返回真实 block、source revision/digest、readReceiptId、覆盖范围和 nextCursor。cursor 必须由同 task/generation 的实际旧读取回执签发且范围一致；仅知道其编码字段不能自造 offset。固定资源被列在 manifest 里不等于已经读取，未读全本任务必需正文不能提交完整结论。"
       }
     },
     {
       "id": "D-DRTEAM-033",
       "parentName": "短剧智能体分工建议 R-1021-07",
-      "progress": "库里有",
-      "basis": "R-1021-07第一批源码和专用HTTP已接；普通入口/部署/真实内容质量未验，验收范围回实施记录",
+      "progress": "有边界",
+      "basis": "R-1023-04 G3a普通剧本入口已接，真实PG/HTTP/浏览器验证见固定交接；共享服务与商业内容质量未验",
       "title": "按用途交接并签收真实候选",
       "intent": "下一岗位接到原任务真实产物和明确用途，签收不转成用户采用。",
       "inputs": [
@@ -3097,7 +3097,7 @@
       "acceptance": [
         "同命令可回读；旧代候选不冒充新输入，adopted_input在首批拒绝"
       ],
-      "boundary": "独立角色交接不写人接管状态；专业通过、任务accepted与用户采用分别保留。",
+      "boundary": "普通页面显式交接原候选，签收只供上下文；不当正文采用，unknown原ID查询。",
       "relations": [
         {
           "targetId": "D-DRTEAM-034",
@@ -3107,15 +3107,15 @@
       ],
       "source": {
         "path": "docs/design/2026-10-21-drama-production-wave1.md",
-        "line": 43,
+        "line": 53,
         "anchor": "角色交接使用独立 DramaHandoff 事件，执行 offer、validate、accept_for_context、reject，不复用原 production_handoffs 的人接管/归还状态。每次命令核原作者、同计划双方 task/generation、真实 artifact、固定 digest、当前 CAS 和未决控制；重复命令返回原收据，旧 generation 不能冒充新候选。"
       }
     },
     {
       "id": "D-DRTEAM-034",
       "parentName": "短剧智能体分工建议 R-1021-07",
-      "progress": "库里有",
-      "basis": "R-1021-07第一批源码和专用HTTP已接；普通入口/部署/真实内容质量未验，验收范围回实施记录",
+      "progress": "有边界",
+      "basis": "R-1023-04 G3a普通剧本入口已接，真实PG/HTTP/浏览器验证见固定交接；共享服务与商业内容质量未验",
       "title": "按原问题计算局部返工并另行准入",
       "intent": "审阅问题能准确退回目标并保留无关成果，返工准备不偷偷增加收费执行。",
       "inputs": [
@@ -3130,11 +3130,11 @@
       "acceptance": [
         "按真实依赖和候选使用传播影响；新代次独立批准，旧Run/费用/问题保留"
       ],
-      "boundary": "只准备范围不自动重派，unknown保原身份；普通UI/共享部署与真实付费质量未验。",
+      "boundary": "同task新generation并独立批准，原Run/问题保留；普通页面已接，复验及人工采用另按固定候选核验，共享部署与真实收费质量未验。",
       "relations": [],
       "source": {
         "path": "docs/design/2026-10-21-drama-production-wave1.md",
-        "line": 49,
+        "line": 59,
         "anchor": "审校 finding 保存原报告、问题身份、错误码、锚点、证据与复验要求；原 finding 不改写。返工命令只接受已登记错误路由，核审阅来源是否实际覆盖目标，并按原任务依赖和候选使用关系计算 retainTaskIds、invalidateTaskIds。模型自行列出的影响范围不能替代服务端引用图。"
       }
     },
@@ -12050,6 +12050,114 @@
           "targetId": "D-PROD-136",
           "type": "sequence",
           "reason": "先进入所属项目同源素材，再明确固定或解除；不是生成或采用的新许可。"
+        }
+      ]
+    },
+    {
+      "parentName": "短剧智能体分工建议 R-1021-07",
+      "progress": "有边界",
+      "basis": "R-1023-04 G3a真实PG/HTTP/浏览器实际接线验证，具体范围与回执见docs/handoffs/R-1023-04-conversation-assets-integration.md",
+      "source": {
+        "path": "docs/design/2026-10-21-drama-production-wave1.md",
+        "line": 3,
+        "anchor": "## R-1023-04 G3a文字回套接续（2026-10-23）"
+      },
+      "id": "D-DRTEAM-035",
+      "title": "查看原返工差异和完整候选",
+      "intent": "让原patch成为独立审校实际可读的完整稿",
+      "inputs": [
+        "原artifact/task/generation/Run/inputDigest与冻结baseRefId"
+      ],
+      "outputs": [
+        "原patch、baseView、完整候选view、变更映射及来源/正文摘要"
+      ],
+      "preconditions": [
+        "原作者/工程/分支权限，原代次和冻结来源可核对"
+      ],
+      "acceptance": [
+        "replace/insert/retire沿基稿顺序确定性回套，不借其他来源同名块",
+        "旧产物不改写，刷新只GET，不把有损投影当canonical全文"
+      ],
+      "boundary": "最多200个非空投影块，缺失/冲突拒绝而不截断；完整原稿元数据在采用时从canonical保留。",
+      "relations": [
+        {
+          "targetId": "D-DRTEAM-032",
+          "type": "required",
+          "reason": "回套必须使用产生原patch的冻结基稿。"
+        }
+      ]
+    },
+    {
+      "parentName": "短剧智能体分工建议 R-1021-07",
+      "progress": "有边界",
+      "basis": "R-1023-04 G3a真实PG/HTTP/浏览器实际接线验证，具体范围与回执见docs/handoffs/R-1023-04-conversation-assets-integration.md",
+      "source": {
+        "path": "docs/design/2026-10-21-drama-production-wave1.md",
+        "line": 3,
+        "anchor": "## R-1023-04 G3a文字回套接续（2026-10-23）"
+      },
+      "id": "D-DRTEAM-036",
+      "title": "独立复验全部原返工问题",
+      "intent": "确保返工结果真正被审校使用并有逐项处置证据",
+      "inputs": [
+        "完整固定候选、原返工代次携带的全部持久finding ID与recheckRule"
+      ],
+      "outputs": [
+        "原script.recheck Run/实际读取回执和专业复验处置"
+      ],
+      "preconditions": [
+        "原问题来源实际审阅同编剧任务，候选交接及明确准入完成"
+      ],
+      "acceptance": [
+        "完整候选范围与引用回执覆盖一致，无问题/遗漏/未决且准则受正文支持才整组关闭",
+        "编剧自关、普通audit冒领、子集问题/陈旧代次拒绝；成功Run后撤权/归档只保留产物不关闭问题"
+      ],
+      "boundary": "本批一次复验完整问题集，不聚合多个部分关闭报告；专业处置和任务接收不等于用户采用。",
+      "relations": [
+        {
+          "targetId": "D-DRTEAM-035",
+          "type": "required",
+          "reason": "受审对象须为原patch回套的完整候选。"
+        },
+        {
+          "targetId": "D-DRTEAM-034",
+          "type": "required",
+          "reason": "需原返工代次明确冻结的真实问题集。"
+        }
+      ]
+    },
+    {
+      "parentName": "短剧智能体分工建议 R-1021-07",
+      "progress": "有边界",
+      "basis": "R-1023-04 G3a真实PG/HTTP/浏览器实际接线验证，具体范围与回执见docs/handoffs/R-1023-04-conversation-assets-integration.md",
+      "source": {
+        "path": "docs/design/2026-10-21-drama-production-wave1.md",
+        "line": 3,
+        "anchor": "## R-1023-04 G3a文字回套接续（2026-10-23）"
+      },
+      "id": "D-DRTEAM-037",
+      "title": "明确人工采用返工到原稿并回读",
+      "intent": "将通过复验的返工写回同一ScriptDocument且保住人工新稿",
+      "inputs": [
+        "人明确选择的候选/独立复验及commandId、完整原稿版本摘要"
+      ],
+      "outputs": [
+        "原script.save修订、采用来源与原命令结果、刷新同稿"
+      ],
+      "preconditions": [
+        "已有结构化ScriptDocument、episode.revise patch、完整原问题同次复验通过、当前权限/版本匹配"
+      ],
+      "acceptance": [
+        "按完整canonical稳定块ID改动，空块/场次/lineage/引用等未改字段保留",
+        "reservation/正文/命令结果同事务，故障整笔回滚；同ID并发仅一版、丢响应GET恢复、异意图拒",
+        "人工先改稿时409保留新稿，不新建Run、不重派、不自动采用"
+      ],
+      "boundary": "纯实体稿及create全文候选采用未接；共享部署和收费内容质量未验，原费用/unknown/首帧/交付门禁不变。",
+      "relations": [
+        {
+          "targetId": "D-DRTEAM-036",
+          "type": "required",
+          "reason": "采用必须绑定同一候选的完整独立复验证据。"
         }
       ]
     }

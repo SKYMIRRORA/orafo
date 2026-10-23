@@ -34,6 +34,8 @@ type Service struct {
 	experimentSink             ArtifactSink
 	textRevisionReauthenticate func(*http.Request) (string, string, error)
 	storyOutlineReauthenticate func(*http.Request, bool) (string, string, error)
+	dramaScriptAdopter         DramaScriptAdopter
+	dramaScriptAdoptionReader  DramaScriptAdoptionReader
 }
 
 func NewService(pool *pgxpool.Pool, temporal client.Client, g *gateway.Gateway) *Service {

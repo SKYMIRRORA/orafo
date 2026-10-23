@@ -64,6 +64,11 @@ func (r *Repository) RecordDramaFindingsTx(ctx context.Context, tx pgx.Tx, b Dra
 	if e := json.Unmarshal(result, &envelope); e != nil {
 		return nil, e
 	}
+	if len(envelope.Payload.Resolved) > 0 {
+		if e := r.validateDramaResolutionTx(ctx, tx, b, artifactID, result); e != nil {
+			return nil, e
+		}
+	}
 	for _, finding := range envelope.Payload.Findings {
 		if finding.FindingID == "" || finding.Code == "" || finding.RecheckRule == "" || len(finding.AnchorIDs) == 0 {
 			return nil, dramaStoreError("DRAMA_FINDING_INVALID", "问题必须有稳定身份、定位和复验条件")

@@ -41,11 +41,12 @@ func registerDramaProductionOpenAPI(paths, schemas domain.Row) {
 		"targetObjectId": id, "expectedObjectRevision": revision,
 		"taskType": rwfEnum("episode.draft", "episode.revise", "script.audit", "script.recheck"),
 		"goal":     rwfNonblank(8000), "candidateArtifactId": bodyOptionalID, "replaceTaskId": bodyOptionalID,
+		"recheckFindingIds":    nullable(domain.Row{"type": "array", "items": id, "maxItems": 16, "uniqueItems": true}),
 		"expectedTaskRevision": optionalRevision, "reworkReceiptId": bodyOptionalID,
 		"budget": budget, "limits": limits,
 	}, "projectId", "commandId", "targetObjectId", "expectedObjectRevision", "taskType", "goal", "budget", "limits")
 	prepareSchema := schemas[prefix+"PrepareRequest"].(domain.Row)
-	prepareSchema["description"] = "Only the four implemented text task types. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references are checked against the same original author, plan, task generation, fixed source and real receipt. Omitted/empty/null branchId resolves the default branch. Null optional scalar references/revisions decode to zero values; unused optional revisions are not interpreted as a source version."
+	prepareSchema["description"] = "Only the four implemented text task types. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references are checked against the same original author, plan, task generation, fixed source and real receipt. Nonempty recheckFindingIds is limited to script.recheck of a current same-plan candidate and must exactly equal its producer generation's entire nonempty frozen finding set; partial closures and aggregation of separate review reports are not supported. Each unresolved finding must trace to an independent original review of that writer task. Candidate patches are materialized from their original immutable binding, never silently converted to create or applied to the active document. Omitted/empty/null branchId resolves the default branch. Null optional scalar references/revisions decode to zero values; unused optional revisions are not interpreted as a source version."
 	prepareSchema["allOf"] = []domain.Row{{
 		"if":   domain.Row{"required": []string{"planId"}, "properties": domain.Row{"planId": domain.Row{"type": "string", "minLength": 1}}},
 		"then": domain.Row{"required": []string{"expectedPlanRevision"}, "properties": domain.Row{"expectedPlanRevision": revision}},
@@ -57,6 +58,9 @@ func registerDramaProductionOpenAPI(paths, schemas domain.Row) {
 		"then": domain.Row{"required": []string{"planId", "reworkReceiptId", "expectedTaskRevision"}, "properties": domain.Row{
 			"planId": id, "reworkReceiptId": id, "expectedTaskRevision": revision,
 		}},
+	}, {
+		"if":   domain.Row{"required": []string{"recheckFindingIds"}, "properties": domain.Row{"recheckFindingIds": domain.Row{"type": "array", "minItems": 1}}},
+		"then": domain.Row{"required": []string{"planId", "candidateArtifactId"}, "properties": domain.Row{"taskType": rwfEnum("script.recheck"), "planId": id, "candidateArtifactId": id}},
 	}}
 	schemas[prefix+"AdmitRequest"] = obj(domain.Row{
 		"projectId": id, "branchId": bodyOptionalID, "commandId": id, "prepareCommandId": id,
@@ -97,9 +101,33 @@ func registerDramaProductionOpenAPI(paths, schemas domain.Row) {
 		{"Catalog", drama.CatalogSnapshot{}}, {"Prepared", harness.DramaPrepared{}},
 		{"AdmissionReceipt", harness.DramaAdmissionReceipt{}}, {"Plan", harness.ProductionPlan{}},
 		{"HandoffReceipt", harness.DramaHandoffReceipt{}}, {"ReworkReceipt", harness.DramaReworkReceipt{}},
+		{"MaterializedCandidate", harness.DramaMaterializedCandidate{}}, {"AdoptionResult", domain.Result{}},
+		{"CandidateAdoption", harness.DramaCandidateAdoption{}},
 	} {
 		schemas[prefix+item.name] = rwfResponse(schemas, item.value)
 	}
+	schemas[prefix+"CandidateReview"] = obj(domain.Row{
+		"artifactId": id, "taskId": id, "generation": revision, "runId": id, "candidateArtifactId": id,
+		"eligible": boolSchema(), "reason": StringSchema(), "report": domain.Row{"type": "object", "additionalProperties": true},
+	}, "artifactId", "taskId", "generation", "runId", "candidateArtifactId", "eligible", "reason", "report")
+	schemas[prefix+"CandidateResponse"] = obj(domain.Row{
+		"candidate": ref(prefix + "MaterializedCandidate"), "reviews": arr(ref(prefix + "CandidateReview")), "findingIds": arr(id),
+		"adoption": nullable(ref(prefix + "CandidateAdoption")),
+	}, "candidate", "reviews", "findingIds")
+	schemas[prefix+"Finding"] = obj(domain.Row{
+		"id": id, "taskId": id, "generation": revision, "artifactId": id, "finding": domain.Row{"type": "object", "additionalProperties": true},
+		"resolved": boolSchema(), "targetTaskId": queryOptionalID, "targetGeneration": intSchema(), "targetInputDigest": domain.Row{"anyOf": []domain.Row{hash, {"type": "string", "const": ""}}},
+	}, "id", "taskId", "generation", "artifactId", "finding", "resolved", "targetTaskId", "targetGeneration", "targetInputDigest")
+	schemas[prefix+"FindingsResponse"] = obj(domain.Row{"findings": arr(ref(prefix + "Finding"))}, "findings")
+	schemas[prefix+"CommandReceipt"] = obj(domain.Row{
+		"method": rwfEnum("admit", "handoff", "rework.prepare"), "planId": id,
+		"receipt": domain.Row{"anyOf": []domain.Row{ref(prefix + "AdmissionReceipt"), ref(prefix + "HandoffReceipt"), ref(prefix + "ReworkReceipt")}},
+	}, "method", "planId", "receipt")
+	schemas[prefix+"AdoptRequest"] = obj(domain.Row{
+		"commandId": id, "reviewArtifactId": id, "expectedEntityRevision": revision, "expectedDocumentRevision": revision, "expectedDocumentDigest": hash,
+		"editLeases": nullable(arr(obj(domain.Row{"resourceKind": StringSchema(), "resourceId": id, "clientId": StringSchema(), "token": StringSchema(), "generation": revision}, "resourceKind", "resourceId", "clientId", "token", "generation"))),
+	}, "commandId", "reviewArtifactId", "expectedEntityRevision", "expectedDocumentRevision", "expectedDocumentDigest")
+	schemas[prefix+"AdoptRequest"].(domain.Row)["description"] = "Explicit human adoption of one independently rechecked patch candidate. The server compiles the original patch against the exact complete structured ScriptDocument digest and native revisions, preserving untouched metadata, scenes and empty blocks. The materialized review projection is not a script.save payload. Same original command identity recovers its receipt; editLeases only provide current native editing proof and do not grant authority. No model call, automatic adoption or replacement Run."
 	schemas[prefix+"Error"] = domain.Row{"oneOf": []domain.Row{
 		obj(domain.Row{"error": obj(domain.Row{"code": StringSchema(), "message": StringSchema()}, "code", "message")}, "error"), ref("Error"),
 	}, "description": "Harness errors use {error:{code,message}}; outer authentication, bearer scope and CSRF middleware can return the platform Error directly."}
@@ -154,4 +182,10 @@ func registerDramaProductionOpenAPI(paths, schemas domain.Row) {
 	set("/plans/{planID}/handoffs", "post", operation("Record or validate an original role handoff", "Recipient must belong to path planID. Producer/artifact/recipient generations, exact frozen input and purpose are rechecked. accept_for_context only admits evidence into that role's context; it never adopts text or a Take.", "200", "HandoffReceipt", "HandoffRequest", planPath, domain.Row{"commandId": a, "action": "offer", "producerTaskId": b, "producerGeneration": 1, "artifactId": c, "recipientTaskId": d, "recipientGeneration": 1, "purpose": "candidate_for_review", "expectedPlanRevision": 1, "expectedRecipientRevision": 1, "expectedInputDigest": digest}))
 	set("/plans/{planID}/reworks/prepare", "post", operation("Prepare scoped rework from real reviewer findings", "Target task belongs to path planID; unique finding IDs must be frozen, current and from the same plan/reviewed subject. Returns retained/invalidated task IDs and requiresAdmission:true. It does not dispatch a replacement or reuse old approval.", "200", "ReworkReceipt", "ReworkRequest", planPath, domain.Row{"commandId": a, "targetTaskId": b, "generation": 1, "expectedPlanRevision": 1, "expectedTaskRevision": 1, "inputDigest": digest, "findingIds": []string{e}, "reason": "Address this original reviewer finding."}))
 	set("/plans/{planID}/inputs", "post", operation("Control original drama tasks or accept their task contracts", "Strict DTO only allows pause/resume/cancel/accept and explicit task revisions. Server supplies actorId/planId and receipt fields. resume/accept recheck frozen sources. Task acceptance is not user text/candidate adoption; cancellation does not assert supplier cancellation or refund.", "202", "Plan", "ControlRequest", planPath, domain.Row{"messageId": a, "kind": "pause", "taskIds": []string{b}, "expectedPlanRevision": 1, "expectedTaskRevisions": domain.Row{b: 1}}))
+	set("/plans/{planID}/findings", "get", operation("Read original findings and their current writer target", "Returns original finding identity, report, resolved state and targetTaskId/targetGeneration/targetInputDigest for this author-private plan. Reading does not resolve a finding or start rework.", "200", "FindingsResponse", "", planPath, nil))
+	set("/commands/{commandID}", "get", operation("Recover an original drama command receipt", "Looks up the original actor/workspace/project/resolved-branch command and returns its method, receipt and planId. Use after a lost admission, handoff or rework response; never issue a replacement command to resolve an unknown response.", "200", "CommandReceipt", "", []domain.Row{parameter("commandID", "path", true), parameter("projectId", "query", true), parameter("branchId", "query", false)}, nil))
+	candidatePath := []domain.Row{parameter("planID", "path", true), parameter("artifactID", "path", true)}
+	set("/plans/{planID}/candidates/{artifactID}", "get", operation("Read the original candidate as a derived complete review view", "Returns candidate provenance, original mode/payload/patches, baseSource/baseDocumentDigest, changes, baseView/view/contentDigest, matching reviews and original findingIds. view.documentDigest retains original artifact identity. This projection omits native document metadata and is never a canonical save payload. Reading remains available after findings close and does not adopt or dispatch.", "200", "CandidateResponse", "", candidatePath, nil))
+	set("/plans/{planID}/candidates/{artifactID}/adopt", "post", operation("Explicitly adopt one independently reviewed original patch", "Requires the chosen original independent recheck and all original finding closures, current authoring permission, source document digest, entity/document CAS and native edit leases. The original command compiles a script.save in the same domain transaction; unchanged native metadata and source history are retained. A changed source rejects; unknown responses recover only the same command. Only structured ScriptDocument patch adoption is supported.", "200", "AdoptionResult", "AdoptRequest", candidatePath, domain.Row{"commandId": a, "reviewArtifactId": b, "expectedEntityRevision": 1, "expectedDocumentRevision": 1, "expectedDocumentDigest": digest}))
+	set("/plans/{planID}/candidates/{artifactID}/adoptions/{commandID}", "get", operation("Recover the original human adoption receipt", "Returns the original native domain command result for this exact plan/candidate/command and author. Read after an unknown POST response; recovery does not rerun model work or reapply text. Native source freshness is not used to erase an already completed receipt.", "200", "AdoptionResult", "", []domain.Row{parameter("planID", "path", true), parameter("artifactID", "path", true), parameter("commandID", "path", true)}, nil))
 }

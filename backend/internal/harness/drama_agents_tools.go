@@ -400,7 +400,9 @@ func validateDramaEvidence(binding DramaTaskBinding, payload json.RawMessage, re
 			}
 		}
 		if len(review.Resolved) > 0 {
-			return invocationError("DRAMA_REVIEW_RESOLUTION_REQUIRED", "问题处置须独立复验命令；岗位提案不能自行消除问题")
+			if err := validateDramaRecheckResolution(binding, payload, receipts); err != nil {
+				return err
+			}
 		}
 	} else {
 		var proposal struct {
@@ -439,6 +441,9 @@ func validateDramaEvidence(binding DramaTaskBinding, payload json.RawMessage, re
 				return invocationError("DRAMA_PATCH_SCOPE_INVALID", "局部修改目标必须属于已读取的固定正文")
 			}
 			seenPatches[patch.BlockID] = true
+		}
+		if proposal.Mode == "patch" {
+			return validateDramaWriterPatch(binding, payload, receipts)
 		}
 	}
 	return nil

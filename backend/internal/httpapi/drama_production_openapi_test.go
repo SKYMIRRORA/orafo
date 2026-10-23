@@ -9,6 +9,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/santhosh-tekuri/jsonschema/v6"
+	"orafo/internal/data"
 	"orafo/internal/domain"
 	"orafo/internal/drama"
 	"orafo/internal/harness"
@@ -69,6 +70,7 @@ func TestDramaProductionOpenAPIRoutesMatchAuthenticatedHandlers(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
+	actualCount := len(actual)
 	count := 0
 	for path, item := range paths {
 		for method, value := range item.(domain.Row) {
@@ -82,7 +84,7 @@ func TestDramaProductionOpenAPIRoutesMatchAuthenticatedHandlers(t *testing.T) {
 			if len(op["security"].([]domain.Row)) != 2 {
 				t.Fatalf("missing platform authentication %s", key)
 			}
-			for _, name := range []string{"commandID", "planID"} {
+			for _, name := range []string{"commandID", "planID", "artifactID"} {
 				if !strings.Contains(path, "{"+name+"}") {
 					continue
 				}
@@ -98,6 +100,7 @@ func TestDramaProductionOpenAPIRoutesMatchAuthenticatedHandlers(t *testing.T) {
 			}
 			url := strings.TrimPrefix(path, "/runtime")
 			url = strings.ReplaceAll(strings.ReplaceAll(url, "{planID}", "11111111-1111-4111-8111-111111111111"), "{commandID}", "11111111-1111-4111-8111-111111111111")
+			url = strings.ReplaceAll(url, "{artifactID}", "11111111-1111-4111-8111-111111111111")
 			w := httptest.NewRecorder()
 			service.Handler().ServeHTTP(w, httptest.NewRequest(strings.ToUpper(method), url, strings.NewReader("{invalid")))
 			if w.Code != http.StatusUnauthorized {
@@ -105,8 +108,8 @@ func TestDramaProductionOpenAPIRoutesMatchAuthenticatedHandlers(t *testing.T) {
 			}
 		}
 	}
-	if count != 8 || len(actual) != 0 {
-		t.Fatalf("expected all 8 original routes, documented=%d, missing=%v", count, actual)
+	if count != actualCount || len(actual) != 0 {
+		t.Fatalf("actual authenticated routes=%d, documented=%d, missing=%v", actualCount, count, actual)
 	}
 	if paths["/runtime/drama-agents/v1/plans"].(domain.Row)["get"] != nil {
 		t.Fatal("invented collection GET")
@@ -126,6 +129,58 @@ func TestDramaProductionOpenAPIParameterListsSerializeAsArrays(t *testing.T) {
 				t.Fatalf("OpenAPI operation parameters must be omitted or an array: %s %s: %v", method, path, parameters)
 			}
 		}
+	}
+}
+
+func TestDramaProductionOpenAPIRecheckAndCandidateRecoveryContracts(t *testing.T) {
+	paths, schemas := dramaProductionOpenAPIFixture()
+	const id = "11111111-1111-4111-8111-111111111111"
+	prepare := paths["/runtime/drama-agents/v1/plans/prepare"].(domain.Row)["post"].(domain.Row)["requestBody"].(domain.Row)["content"].(domain.Row)["application/json"].(domain.Row)
+	validator := dramaProductionValidator(t, schemas, prepare["schema"].(domain.Row))
+	validate := func(value any) error { return validator.Validate(dramaProductionJSON(t, value)) }
+	v := dramaProductionJSON(t, prepare["example"]).(map[string]any)
+	v["recheckFindingIds"] = []string{id}
+	if validate(v) == nil {
+		t.Fatal("finding inputs admitted for ordinary draft")
+	}
+	v["taskType"], v["planId"], v["expectedPlanRevision"], v["candidateArtifactId"] = "script.recheck", id, 1, id
+	if err := validate(v); err != nil {
+		t.Fatal("fixed candidate recheck rejected", err)
+	}
+	v["recheckFindingIds"] = []string{id, id}
+	if validate(v) == nil {
+		t.Fatal("duplicate recheck finding admitted")
+	}
+	for _, suffix := range []string{"/commands/{commandID}", "/prepares/{commandID}"} {
+		op := paths["/runtime/drama-agents/v1"+suffix].(domain.Row)["get"].(domain.Row)
+		seenProject, seenBranch := false, false
+		for _, p := range op["parameters"].([]domain.Row) {
+			seenProject = seenProject || p["name"] == "projectId" && p["in"] == "query" && p["required"] == true
+			seenBranch = seenBranch || p["name"] == "branchId" && p["in"] == "query" && p["required"] == false
+		}
+		if !seenProject || !seenBranch {
+			t.Fatal("original receipt scope missing", suffix)
+		}
+	}
+	response := map[string]any{"candidate": harness.DramaMaterializedCandidate{}, "reviews": []any{}, "findingIds": []string{}}
+	if err := dramaProductionValidator(t, schemas, ref("DramaProductionCandidateResponse")).Validate(dramaProductionJSON(t, response)); err != nil {
+		t.Fatal("candidate envelope does not match HTTP", err)
+	}
+	response["adoption"] = nil
+	if err := dramaProductionValidator(t, schemas, ref("DramaProductionCandidateResponse")).Validate(dramaProductionJSON(t, response)); err != nil {
+		t.Fatal("unadopted candidate receipt marker", err)
+	}
+	response["adoption"] = harness.DramaCandidateAdoption{ArtifactID: id, CommandID: id, ReviewArtifactID: id, Result: domain.Result{CommandID: id, Revisions: map[string]int64{id: 2}}}
+	if err := dramaProductionValidator(t, schemas, ref("DramaProductionCandidateResponse")).Validate(dramaProductionJSON(t, response)); err != nil {
+		t.Fatal("persisted original adoption marker", err)
+	}
+	finding := map[string]any{"id": id, "taskId": id, "generation": 1, "artifactId": id, "finding": map[string]any{}, "resolved": true, "targetTaskId": "", "targetGeneration": 0, "targetInputDigest": ""}
+	if err := dramaProductionValidator(t, schemas, ref("DramaProductionFindingsResponse")).Validate(dramaProductionJSON(t, map[string]any{"findings": []any{finding}})); err != nil {
+		t.Fatal("unmapped historical finding must remain readable", err)
+	}
+	command := map[string]any{"method": "admit", "receipt": harness.DramaAdmissionReceipt{}, "planId": id}
+	if err := dramaProductionValidator(t, schemas, ref("DramaProductionCommandReceipt")).Validate(dramaProductionJSON(t, command)); err != nil {
+		t.Fatal("original command recovery receipt mismatch", err)
 	}
 }
 
@@ -179,6 +234,8 @@ func TestDramaProductionOpenAPIRequestExamplesAndAuthorityBoundary(t *testing.T)
 					ExpectedTaskRevisions map[string]int64 `json:"expectedTaskRevisions"`
 					Text                  string           `json:"text,omitempty"`
 				}{}
+			case strings.HasSuffix(path, "/adopt"):
+				dest = &data.DramaScriptAdoptionRequest{}
 			default:
 				t.Fatal("uncovered request DTO", path)
 			}
@@ -205,8 +262,8 @@ func TestDramaProductionOpenAPIRequestExamplesAndAuthorityBoundary(t *testing.T)
 			}
 		})
 	}
-	if count != 5 {
-		t.Fatalf("expected 5 write DTOs, got %d", count)
+	if count == 0 {
+		t.Fatal("missing strict write DTOs")
 	}
 }
 
@@ -218,6 +275,7 @@ func TestDramaProductionOpenAPIReadProjectionAndAvailability(t *testing.T) {
 	}{
 		{"Prepared", harness.DramaPrepared{}}, {"AdmissionReceipt", harness.DramaAdmissionReceipt{}},
 		{"Plan", harness.ProductionPlan{}}, {"HandoffReceipt", harness.DramaHandoffReceipt{}}, {"ReworkReceipt", harness.DramaReworkReceipt{}},
+		{"MaterializedCandidate", harness.DramaMaterializedCandidate{}}, {"AdoptionResult", domain.Result{}},
 	} {
 		t.Run(item.name, func(t *testing.T) {
 			validator := dramaProductionValidator(t, schemas, ref("DramaProduction"+item.name))

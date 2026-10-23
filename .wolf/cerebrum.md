@@ -2,6 +2,9 @@
 description: learned preferences, project conventions, and Do-Not-Repeat rules
 budget_tokens: 2000
 ---
+
+- [2026-10-23 R-1023-04 G3a] 文字返工必须沿原Production/task新generation及冻结artifact/baseRef回套，dramaBlockRead有损且漏空块/元数据，不能作为全文script.save。采用须核PG原document字节的textRevisionHash，再在完整canonical上按ID补丁，新增ID稳定映射；Run输出读result列、final proposal是整个RoleResult。复验本批必须全部原finding同次关闭，防部分关闭后再也无法采用；自己的原复验处置不拦任务accept，accept仍不当正文采用。reservation/正文/命令收据同事务，查询只读，故障回滚/同ID并发/丢响应GET/陈旧稿保留需真实验证。
+- [2026-10-23 G3a实页教训] 原Production list只含spec摘要，续原计划须再GET详情，不能用缺tasks字段过滤成空。新Dialog去translate须同时明确inset及内部滚动；muted是背景色，要用muted-foreground。采用历史从原成功回执读取，当前正文可能后改；本机确认绑定plan/artifact，恢复A不能把当前B标已采用。持tx/rows时再借Pool会饿死单连接。Run成功到artifact提交之间仍须持project/member权限锁；撤权只保留旧产物，不落finding/closure。117采用来源归runtime文档平面；共享部署/商业质量另验。
 # Cerebrum
 
 > OpenWolf's learning memory. Updated automatically as the AI learns from interactions.

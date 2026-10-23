@@ -1,5 +1,33 @@
 # R-1023-04 会话防丢与素材同源实施交接
 
+## G3a继续实施（2026-10-23）
+
+用户原话：“继续推进文字差异回套，把返工结果真正接回审校和人工采用流程，沿用原稿和原任务，接通真实流程并验证，完成后提交推送，不要只停在接口和文档上。”
+
+这次授权覆盖完整审校及人工采用链，取代下文只读核查中“先只物化”的代理切片建议，同一目标进度前进，不新增需求编号。基线993bbd10；工作树codex/conversation-assets-integration。后端代理独占物化器/测试与admission，前端代理独占专用client/panel及script-editor/workbench入口；主代理负责review处置、原script.save事务桥、HTTP、文档、验收与Git。共享服务不更新，不调用收费模型。
+
+系统关联检查：用途为返工差异真正可审、可被人工写回原稿；位置为既有Production二岗四任务流程；复用原artifact/task/generation/Run和ScriptDocument；上游原finding及冻结基稿，下游独立script.recheck和明确人工采用；接入包括普通剧本页真实入口、持久结果和刷新回读；验收使用隔离PG/HTTP/浏览器并核对原稿身份、未改元数据、陈旧拒绝和原命令恢复。候选投影仅供阅读，采用在完整canonical原稿上按稳定ID改动，不能把有损投影当全稿保存。
+
+### G3a实际接线与边界
+
+- 普通剧本编辑器「文字返工」进入原Production计划。列表先读摘要再按原ID读详情，原问题经原审校binding/受审artifact定位同一编剧task；返工准备和新代次均显示范围、明确批准，旧generation/Run/产物保留。
+- 原artifact patch按其原代冻结baseRefId回套完整候选，replace/insert/retire目标唯一、修订/顺序/新ID冲突拒绝，不裁短、不从后来当前稿重建。页面展示原文/改后与完整候选，打开和刷新只GET。
+- script.recheck明确冻结全部原finding及当前候选，offer/validate/accept_for_context接真实流程；实际读全候选与基稿，报告范围/引用回执核对，无新问题/缺口/未决且准则有正文支持才在原最终产物事务写专业处置。只允许整组问题同次复验，部分集合拒绝。撤权/归档发生于Run成功到产物提交之间时只保留旧结果，不新写finding或closure。
+- 人明确核对后采用，专门来源预约、原script.save、原命令结果同事务；原完整ScriptDocument版本与PG原document字节摘要匹配后按ID改动，保留空块/场次/lineage/主体及其他元数据。采用限已有结构稿episode.revise patch，纯实体/create采用未开；未知场次/人物不凭模型名称绑定，实际引用仍走原save校验。
+- 任务accept、专业复验与人工正文采用分开；自己的已完成复验不误拦原任务接收。丢响应只GET原采用回执；同commandId并发/重放只一次版本变动，改意图拒绝；人工新稿抢先则409保留新稿，不新Run或重派。117仅新增采用来源表，归现有runtime文档平面。
+- 候选GET带本人原成功采用回执，刷新仍显示“曾人工采用”及原commandId、隐藏重复采用；这是历史事实，不声称当前正文仍等于候选。采用后继续人工改稿保留；本机恢复状态也绑定原plan/artifact，查看B时查询A回执不会误标B。
+- 共享API/worker/前端与10.88.0.6未更新，未调用收费模型。商业创作质量、后续十二岗/音视频、多份部分关闭报告聚合、G3b道具迁移仍未验或未接；原费用/unknown/采用/首帧/交付门禁保持。
+
+### G3a验证证据
+
+证据均留本工作树`.local/integration-verification/`，不进Git。真实测试使用自有PG55631；专用native HTTP fixture在全新schema运行原httpapi路由、原Runtime Activities、原Production和原命令，仅外部模型替换为本地确定性HTTP服务，不冒充商业质量。浏览器通过实际构建页面操作，未拦截业务数据/持久化响应。
+
+已完成两条真实浏览器整链：同编剧task第二代返工、完整候选、原问题独立复验、task accept不采用、明确人工采用与刷新原稿；第二条人工新稿抢先后拒绝旧候选。第一条在commands插入点注入PG触发器故障，证明正文/采用预约/命令一起回滚，删除触发器后原ID并发只写一次，再模拟成功丢响应，GET恢复并拒绝同ID异review/digest。空块、未改块、lineage及原文档ID逐项回读一致；打开/刷新无新POST。1440/390/320的真实Dialog边界/横滚检查通过。最终重建及复验统计在本节随后补实际回执，不以早期失败截图或旧二进制替代。
+
+原始失败均已记录：开发Vite冷加载超时改用实际生产构建；定位去translate未配inset导致按钮在视口外；背景muted token导致说明不可读；summary列表无tasks被误过滤；早期测试locator重复、viewport切换瞬时几何、SSR临时非UUID、JSON-schema fixture Go数组均分开修复。源码审计还收口单连接饥饿、部分复验死路、Run.result与完整final proposal、JSONB命令指纹、预约中断窗及最终权限窗口，具体在buglog。
+
+最终追加刷新历史验收时，实际PG/Go回执的`appliedAt`为带`+08:00`的合法RFC3339，客户端原Z-only解析拒绝，导致原采用候选不能打开。按真实响应修为允许明确时区offset并继续拒绝无时区/非法值；初轮1过1失败证据保留为`g3-browser/results-before-offset-fix.json`。最终合并和修后回执须以下方实际结果为准，不把该失败轮算通过。
+
 2026-10-23，Asia/Singapore。本聊天负责G1/G2实施、集成与验收；[系统整合方案](../design/2026-10-23-system-integration-review.md)为来源。原审计滞后树/UU已经R-1023-03整理，不套用为本轮现场。
 
 ## 用户原话与范围

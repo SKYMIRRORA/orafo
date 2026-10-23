@@ -1,0 +1,309 @@
+import { z } from "zod";
+import type { components } from "./generated/api";
+import { api, OrafoApiError, type Http } from "./http";
+import type { CommandResult, Session, Snapshot } from "./types";
+
+export type DramaPlan = components["schemas"]["DramaProductionPlan"];
+export type DramaTask = NonNullable<DramaPlan["tasks"]>[number];
+export type DramaArtifact = NonNullable<DramaPlan["artifacts"]>[number];
+export type DramaPrepared = components["schemas"]["DramaProductionPrepared"];
+export type DramaAdmission = components["schemas"]["DramaProductionAdmissionReceipt"];
+export type DramaTaskType = "episode.draft" | "episode.revise" | "script.audit" | "script.recheck";
+export type DramaScope = { workspaceId: string; userId: string; projectId: string; branchId: string; targetId: string };
+type PrepareRequest = components["schemas"]["DramaProductionPrepareRequest"] & { recheckFindingIds?: string[] };
+export type DramaPrepareInput = { taskType: DramaTaskType; goal: string; basis: Snapshot; plan?: DramaPlan; candidate?: DramaCandidate; recheckFindingIds?: string[]; rework?: { task: DramaTask; receipt: DramaRework } };
+export type DramaFinding = { id: string; taskId: string; generation: number; artifactId: string; finding: Record<string, unknown>; resolved: boolean; targetTaskId?: string; targetGeneration?: number; targetInputDigest?: string };
+export type DramaRework = components["schemas"]["DramaProductionReworkReceipt"];
+export type DramaHandoff = components["schemas"]["DramaProductionHandoffReceipt"];
+
+const uuid = z.string().uuid();
+const digest = z.string().regex(/^[a-f0-9]{64}$/);
+const block = z.object({ blockId: z.string().min(1), kind: z.string(), sceneId: z.string(), speakerId: z.string().nullable(), text: z.string() }).passthrough();
+const candidateSchema = z.object({
+  artifactId: uuid, taskId: uuid, generation: z.number().int().positive(), runId: uuid,
+  inputDigest: digest, artifactDigest: digest, baseRefId: z.string().min(1),
+  baseSource: z.object({ kind: z.string(), id: z.string(), revision: z.number().int().positive(), digest }),
+  baseDocumentDigest: z.string().optional(), contentDigest: digest,
+  baseView: z.object({ blocks: z.array(block) }).passthrough(),
+  view: z.object({ scriptRefId: z.string(), scriptRevision: z.number().int().positive(), documentDigest: digest, blocks: z.array(block) }).passthrough(),
+  mode: z.enum(["create", "patch"]).optional(), patches: z.array(z.record(z.string(), z.unknown())),
+  changes: z.array(z.object({ op: z.enum(["replace_block", "insert_after", "retire_block"]), blockId: z.string(), resultBlockIds: z.array(z.string()) })), retiredBlockIds: z.array(z.string()).default([]), findingIds: z.array(uuid).default([]),
+}).passthrough();
+export type DramaCandidate = z.infer<typeof candidateSchema>;
+export type DramaReview = { artifactId: string; taskId: string; generation: number; runId: string; candidateArtifactId: string; eligible: boolean; reason: string; report: Record<string, unknown> };
+const reviewSchema = z.object({ artifactId: uuid, taskId: uuid, generation: z.number().int().positive(), runId: uuid, candidateArtifactId: uuid, eligible: z.boolean(), reason: z.string(), report: z.record(z.string(), z.unknown()) });
+const commandResultSchema = z.object({ commandId: uuid, projectRevision: z.number().int().nonnegative(), revisions: z.record(z.string(), z.number().int().nonnegative()), replayed: z.boolean().optional() }).passthrough();
+const adoptionSchema = z.object({ artifactId: uuid, commandId: uuid, reviewArtifactId: uuid, result: commandResultSchema, appliedAt: z.string().datetime({ offset: true }) });
+export type DramaAdoption = z.infer<typeof adoptionSchema>;
+export type DramaCandidateRead = { candidate: DramaCandidate; reviews: DramaReview[]; adoption: DramaAdoption | null };
+
+const operationSchema = z.object({
+  id: uuid, kind: z.enum(["prepare", "admit", "adopt", "rework", "handoff"]), state: z.enum(["pending", "accepted", "rejected"]),
+  request: z.record(z.string(), z.unknown()), planId: z.string().optional(), artifactId: z.string().optional(), createdAt: z.string().datetime(),
+  receipt: z.record(z.string(), z.unknown()).optional(),
+}).strict();
+export type DramaOperation = z.infer<typeof operationSchema>;
+const journalSchema = z.object({ version: z.literal(1), scope: z.string(), operations: z.array(operationSchema).max(200) }).strict();
+export const dramaBudget = { maxSteps: 3, maxImages: 0, maxAudio: 0, maxVideos: 0, maxOutputTokens: 4096, maxDurationSeconds: 900 } as const;
+export const dramaLimits = { inputTokenLimit: 200000, outputTokenLimit: dramaBudget.maxOutputTokens, maxModelSteps: dramaBudget.maxSteps, maxToolCalls: 8, maxContextBytes: 1000000, maxContextItems: 16, maxObservationFrames: 0, maxAudioSeconds: 0, deadlineMs: dramaBudget.maxDurationSeconds * 1000, maxSchemaRepairRounds: 0, maxSemanticReworkRounds: 1 } as const;
+const base = "/runtime/drama-agents/v1";
+const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
+const denied = (error: unknown) => error instanceof OrafoApiError && [401, 403, 404].includes(error.status);
+export { denied as dramaAccessDenied };
+
+export class DramaProductionError extends Error {
+  constructor(readonly code: "scope" | "journal" | "pending" | "stale" | "review" | "invalid" | "rejected", message: string) { super(message); this.name = "DramaProductionError"; }
+}
+const mismatch = () => new DramaProductionError("scope", "原计划、任务或候选身份无法核对，当前文稿没有改动。");
+const invalid = () => new DramaProductionError("invalid", "原服务回执不完整，请核对原任务；当前文稿没有改动。");
+const journalError = () => new DramaProductionError("journal", "原操作身份无法安全保存或读取，没有发送新请求。请恢复浏览器存储后再试。");
+const pendingError = () => new DramaProductionError("pending", "原操作结果仍待核对，可能已经受理。请查询原操作，不要重新提交。");
+function definitelyRejected(error: unknown) { return error instanceof OrafoApiError && error.status >= 400 && error.status < 500 && ![408, 425, 429].includes(error.status); }
+
+export function dramaTaskLabel(type: string) { return ({ "episode.draft": "草拟全文", "episode.revise": "局部返工", "script.audit": "剧本审校", "script.recheck": "独立复验" } as Record<string, string>)[type] ?? type; }
+export function dramaArtifactType(artifact: DramaArtifact): string { return typeof artifact.report?.taskType === "string" ? artifact.report.taskType : ""; }
+export function dramaArtifactCurrent(plan: DramaPlan, artifact: DramaArtifact): boolean {
+  const task = plan.tasks?.find(task => task.id === artifact.taskId);
+  return !!task && task.generation === artifact.generation && task.runId === artifact.runId && artifact.contractPassed && ["delivered", "accepted"].includes(artifact.disposition);
+}
+export function dramaAdoptionProblem(scope: DramaScope, basis: Snapshot, candidate: DramaCandidate, review?: DramaReview): string | null {
+  if (basis.project.id !== scope.projectId || basis.project.branchId !== scope.branchId) return "工程或分支已切换，请重新打开原计划。";
+  if (!review?.eligible || review.candidateArtifactId !== candidate.artifactId) return "请先完成这份候选的独立复验，处理所有阻断问题。";
+  if (candidate.mode === "create") return "全文草拟候选仅供审校；请先沿原问题返工形成可核对的差异候选。";
+  if (candidate.baseSource.kind !== "script" || !digest.safeParse(candidate.baseDocumentDigest).success) return "这份候选没有可核对的结构化原稿，本入口暂不能采用。";
+  const entity = basis.entities.find(entity => entity.id === scope.targetId);
+  const document = basis.scripts?.find(row => row.id === candidate.baseSource.id) as { id: string; entityId?: string | null; revision?: number } | undefined;
+  if (!entity || !document || document.entityId !== scope.targetId || document.revision !== candidate.baseSource.revision) return "原文稿已换版或已移除，请按最新原稿重新准备；旧候选保留。";
+  return null;
+}
+
+/** The journal stores original operation identities, never an executable retry queue. */
+export class DramaProductionClient {
+  private readonly http: Pick<Http, "request">;
+  private readonly storage: Pick<Storage, "getItem" | "setItem"> | undefined;
+  private readonly identity: string;
+  private readonly slot: string;
+  private lock = false;
+  constructor(readonly scope: DramaScope, deps: { http?: Pick<Http, "request">; storage?: Pick<Storage, "getItem" | "setItem"> } = {}) {
+    if (Object.values(scope).some(value => !uuid.safeParse(value).success)) throw mismatch();
+    this.http = deps.http ?? api;
+    try { this.storage = deps.storage ?? (typeof localStorage !== "undefined" ? localStorage : undefined); } catch { this.storage = undefined; }
+    this.identity = [scope.workspaceId, scope.userId, scope.projectId, scope.branchId, scope.targetId].join(":");
+    this.slot = `orafo:drama-production:v1:${this.identity}`;
+  }
+  operations(): DramaOperation[] {
+    try {
+      if (!this.storage) throw journalError();
+      const raw = this.storage.getItem(this.slot);
+      if (raw === null) return [];
+      const saved = journalSchema.parse(JSON.parse(raw));
+      if (saved.scope !== this.identity) throw journalError();
+      return saved.operations;
+    } catch { throw journalError(); }
+  }
+  private save(operation: DramaOperation) {
+    const operations = this.operations();
+    const current = operations.find(value => value.id === operation.id);
+    if (current && (current.kind !== operation.kind || JSON.stringify(current.request) !== JSON.stringify(operation.request))) throw mismatch();
+    const next = operations.filter(value => value.id !== operation.id);
+    next.push(operationSchema.parse(operation));
+    while (next.length > 200) { const index = next.findIndex(value => value.state !== "pending"); if (index === -1) throw journalError(); next.splice(index, 1); }
+    const raw = JSON.stringify({ version: 1, scope: this.identity, operations: next });
+    try { if (!this.storage) throw journalError(); this.storage.setItem(this.slot, raw); if (this.storage.getItem(this.slot) !== raw) throw journalError(); }
+    catch { throw journalError(); }
+  }
+  private query() { return new URLSearchParams({ projectId: this.scope.projectId, branchId: this.scope.branchId }).toString(); }
+  private checkPlan(plan: DramaPlan, id?: string): DramaPlan {
+    if (!plan || !uuid.safeParse(plan.id).success || id && plan.id !== id || plan.scope?.workspaceId !== this.scope.workspaceId || plan.scope.actorId !== this.scope.userId || plan.scope.projectId !== this.scope.projectId || plan.scope.branchId !== this.scope.branchId || plan.domainProfile?.kind !== "drama-agents-v1" || !plan.tasks?.some(task => task.spec.targetObjectId === this.scope.targetId)) throw mismatch();
+    return plan;
+  }
+  async list(): Promise<DramaPlan[]> {
+    const result = await this.http.request<{ plans: DramaPlan[] }>("GET", `/runtime/plans?${this.query()}`);
+    if (!Array.isArray(result?.plans) || result.plans.length > 100) throw invalid();
+    // The generic list contains spec/scope summaries, not hydrated task or
+    // artifact rows. Resolve only this author's matching original plans through
+    // their dedicated read route, with bounded parallelism and no writes.
+    const summaries = result.plans.filter(plan => plan.domainProfile?.kind === "drama-agents-v1" && plan.scope?.workspaceId === this.scope.workspaceId && plan.scope.actorId === this.scope.userId && plan.scope.projectId === this.scope.projectId && plan.scope.branchId === this.scope.branchId && plan.spec?.tasks?.some(task => task.targetObjectId === this.scope.targetId));
+    const plans: DramaPlan[] = [];
+    for (let index = 0; index < summaries.length; index += 8) {
+      plans.push(...await Promise.all(summaries.slice(index, index + 8).map(summary => this.readPlan(summary.id))));
+    }
+    return plans;
+  }
+  async readBasis(): Promise<Snapshot> {
+    const basis = await this.http.request<Snapshot>("GET", `/projects/${this.scope.projectId}`);
+    if (basis.project?.id !== this.scope.projectId || basis.project.branchId !== this.scope.branchId || !basis.entities?.some(entity => entity.id === this.scope.targetId)) throw mismatch();
+    return basis;
+  }
+  async readPlan(id: string): Promise<DramaPlan> {
+    uuid.parse(id);
+    return this.checkPlan(await this.http.request<DramaPlan>("GET", `${base}/plans/${id}`), id);
+  }
+  async findings(plan: DramaPlan): Promise<DramaFinding[]> {
+    this.checkPlan(plan);
+    const raw = await this.http.request<unknown>("GET", `${base}/plans/${plan.id}/findings`);
+    const parsed = z.object({ findings: z.array(z.object({ id: uuid, taskId: uuid, generation: z.number().int().positive(), artifactId: uuid, finding: z.record(z.string(), z.unknown()), resolved: z.boolean(), targetTaskId: z.string().optional(), targetGeneration: z.number().int().optional(), targetInputDigest: z.string().optional() })) }).safeParse(raw);
+    if (!parsed.success || parsed.data.findings.some(finding => !plan.tasks?.some(task => task.id === finding.taskId))) throw invalid();
+    return parsed.data.findings;
+  }
+  async readCandidate(plan: DramaPlan, artifact: DramaArtifact): Promise<DramaCandidateRead> {
+    this.checkPlan(plan);
+    if (!plan.artifacts?.some(value => value.id === artifact.id) || !["episode.draft", "episode.revise"].includes(dramaArtifactType(artifact))) throw mismatch();
+    const raw = await this.http.request<unknown>("GET", `${base}/plans/${plan.id}/candidates/${artifact.id}`);
+    const parsed = z.object({ candidate: candidateSchema, reviews: z.array(reviewSchema), findingIds: z.array(uuid), adoption: adoptionSchema.nullable() }).safeParse(raw);
+    if (!parsed.success) throw invalid();
+    const { candidate, reviews, adoption } = parsed.data;
+    candidate.findingIds = parsed.data.findingIds;
+    candidate.retiredBlockIds = candidate.changes.filter(change => change.op === "retire_block").map(change => change.blockId);
+    if (candidate.artifactId !== artifact.id || candidate.taskId !== artifact.taskId || candidate.generation !== artifact.generation || candidate.runId !== artifact.runId || candidate.inputDigest !== artifact.report?.inputDigest || reviews.some(review => review.candidateArtifactId !== artifact.id || !plan.artifacts?.some(value => value.id === review.artifactId && value.taskId === review.taskId && value.generation === review.generation && value.runId === review.runId))) throw mismatch();
+    if (adoption && (adoption.artifactId !== candidate.artifactId || adoption.commandId !== adoption.result.commandId || !reviews.some(review => review.artifactId === adoption.reviewArtifactId && review.candidateArtifactId === candidate.artifactId) || !adoption.result.revisions[this.scope.targetId] || !adoption.result.revisions[candidate.baseSource.id])) throw mismatch();
+    return { candidate, reviews, adoption };
+  }
+  private begin(kind: DramaOperation["kind"], request: Record<string, unknown>, extra: Partial<DramaOperation> = {}): DramaOperation {
+    if (this.operations().some(value => value.state === "pending")) throw pendingError();
+    const operation: DramaOperation = { id: String(request.commandId), kind, state: "pending", request, createdAt: new Date().toISOString(), ...extra };
+    this.save(operation);
+    return operation;
+  }
+  private async mutation<T>(operation: DramaOperation, path: string, check: (value: unknown) => T): Promise<T> {
+    try {
+      const value = check(await this.http.request<unknown>("POST", path, operation.request, {}, { keepalive: true }));
+      this.save({ ...operation, state: "accepted", ...(operation.kind !== "prepare" && record(value) ? { receipt: value } : {}) });
+      return value;
+    } catch (error) {
+      if (definitelyRejected(error)) { this.save({ ...operation, state: "rejected" }); throw new DramaProductionError("rejected", error instanceof OrafoApiError ? error.message : "请求已被拒绝，原稿没有改动。"); }
+      throw error instanceof DramaProductionError && error.code === "journal" ? error : pendingError();
+    }
+  }
+  private async exclusive<T>(action: () => Promise<T>): Promise<T> {
+    if (this.lock) throw pendingError();
+    this.lock = true;
+    try { return await action(); } finally { this.lock = false; }
+  }
+  async prepare(input: DramaPrepareInput): Promise<DramaPrepared> {
+    return this.exclusive(async () => {
+      const entity = input.basis.entities.find(entity => entity.id === this.scope.targetId);
+      if (input.basis.project.id !== this.scope.projectId || input.basis.project.branchId !== this.scope.branchId || !entity || !input.goal.trim() || input.goal.length > 4000) throw mismatch();
+      if (input.plan) this.checkPlan(input.plan);
+      if (input.candidate && !input.plan?.artifacts?.some(artifact => artifact.id === input.candidate!.artifactId && dramaArtifactCurrent(input.plan!, artifact))) throw mismatch();
+      if (input.rework && (!input.plan?.tasks?.some(task => task.id === input.rework!.task.id && task.generation === input.rework!.receipt.generation) || input.rework.receipt.targetTaskId !== input.rework.task.id || input.rework.receipt.targetTaskType !== input.taskType)) throw mismatch();
+      const request: PrepareRequest = { commandId: crypto.randomUUID(), projectId: this.scope.projectId, branchId: this.scope.branchId, targetObjectId: this.scope.targetId, expectedObjectRevision: entity.revision, taskType: input.taskType, goal: input.goal.trim(), budget: { ...dramaBudget }, limits: { ...dramaLimits }, ...(input.plan ? { planId: input.plan.id, expectedPlanRevision: input.plan.revision } : {}), ...(input.candidate ? { candidateArtifactId: input.candidate.artifactId } : {}), ...(input.recheckFindingIds?.length ? { recheckFindingIds: [...input.recheckFindingIds] } : {}), ...(input.rework ? { replaceTaskId: input.rework.task.id, expectedTaskRevision: input.rework.task.revision, reworkReceiptId: input.rework.receipt.id } : {}) };
+      const operation = this.begin("prepare", request, input.plan ? { planId: input.plan.id } : {});
+      return this.mutation(operation, `${base}/plans/prepare`, raw => this.checkPrepared(raw, operation));
+    });
+  }
+  private checkPrepared(raw: unknown, operation: DramaOperation): DramaPrepared {
+    if (!record(raw) || raw.commandId !== operation.id || !digest.safeParse(raw.inputDigest).success || !record(raw.request) || raw.request.targetObjectId !== this.scope.targetId || raw.request.commandId !== operation.id || raw.request.expectedObjectRevision !== operation.request.expectedObjectRevision || raw.request.taskType !== operation.request.taskType || raw.request.goal !== operation.request.goal || raw.request.planId !== operation.request.planId && !!(raw.request.planId || operation.request.planId) || !record(raw.request.budget) || !record(operation.request.budget) || ["maxSteps", "maxOutputTokens", "maxDurationSeconds"].some(key => (raw.request as Record<string, Record<string, unknown>>).budget[key] !== (operation.request.budget as Record<string, unknown>)[key]) || !record(raw.frozen) || raw.frozen.objectId !== this.scope.targetId || raw.frozen.objectRevision !== operation.request.expectedObjectRevision || !Array.isArray(raw.resources)) throw invalid();
+    return raw as unknown as DramaPrepared;
+  }
+  async admit(prepared: DramaPrepared): Promise<DramaAdmission> {
+    return this.exclusive(async () => {
+      const original = this.operations().find(value => value.id === prepared.commandId && value.kind === "prepare" && value.state === "accepted");
+      if (!original) throw mismatch();
+      if (this.operations().some(value => value.kind === "admit" && value.request.prepareCommandId === prepared.commandId && value.state !== "rejected")) throw pendingError();
+      this.checkPrepared(prepared, original);
+      const request = { commandId: crypto.randomUUID(), prepareCommandId: prepared.commandId, expectedInputDigest: prepared.inputDigest, projectId: this.scope.projectId, branchId: this.scope.branchId, approveTextCalls: prepared.request.budget.maxSteps, approveOutputTokensPerCall: prepared.request.budget.maxOutputTokens };
+      const operation = this.begin("admit", request, prepared.request.planId ? { planId: prepared.request.planId } : {});
+      return this.mutation(operation, `${base}/plans`, raw => this.checkAdmission(raw, operation));
+    });
+  }
+  private checkAdmission(raw: unknown, operation: DramaOperation): DramaAdmission {
+    const parsed = z.object({ commandId: uuid, planId: uuid, taskId: uuid, generation: z.number().int().positive(), runId: uuid, inputDigest: digest }).safeParse(raw);
+    if (!parsed.success || parsed.data.commandId !== operation.id || parsed.data.inputDigest !== operation.request.expectedInputDigest || operation.planId && parsed.data.planId !== operation.planId || !operation.planId && parsed.data.planId !== operation.id) throw invalid();
+    return parsed.data;
+  }
+  async prepareRework(plan: DramaPlan, task: DramaTask, findings: DramaFinding[], reason: string): Promise<DramaRework> {
+    return this.exclusive(async () => {
+      this.checkPlan(plan);
+      if (!reason.trim() || !findings.length || !plan.tasks?.some(value => value.id === task.id && value.revision === task.revision) || findings.some(finding => finding.resolved || finding.targetTaskId !== task.id || finding.targetGeneration !== task.generation || !digest.safeParse(finding.targetInputDigest).success || finding.targetInputDigest !== findings[0].targetInputDigest)) throw mismatch();
+      const request = { commandId: crypto.randomUUID(), targetTaskId: task.id, generation: task.generation, expectedPlanRevision: plan.revision, expectedTaskRevision: task.revision, inputDigest: findings[0].targetInputDigest!, findingIds: findings.map(finding => finding.id), reason: reason.trim() };
+      const operation = this.begin("rework", request, { planId: plan.id });
+      return this.mutation(operation, `${base}/plans/${plan.id}/reworks/prepare`, raw => this.checkRework(raw, operation));
+    });
+  }
+  private checkRework(raw: unknown, operation: DramaOperation): DramaRework {
+    if (!record(raw) || !uuid.safeParse(raw.id).success || raw.targetTaskId !== operation.request.targetTaskId || raw.generation !== operation.request.generation || raw.inputDigest !== operation.request.inputDigest || !Array.isArray(raw.findingIds) || JSON.stringify(raw.findingIds) !== JSON.stringify(operation.request.findingIds) || typeof raw.targetTaskType !== "string") throw invalid();
+    return raw as DramaRework;
+  }
+  pendingHandoff(plan: DramaPlan): { artifact: DramaArtifact; recipient: DramaTask; inputDigest: string } | null {
+    this.checkPlan(plan);
+    const operations = this.operations();
+    for (const admission of [...operations].reverse()) {
+      if (admission.kind !== "admit" || admission.state !== "accepted" || !admission.receipt || admission.receipt.planId !== plan.id) continue;
+      const prepare = operations.find(value => value.id === admission.request.prepareCommandId && value.kind === "prepare");
+      if (!prepare || !["script.audit", "script.recheck"].includes(String(prepare.request.taskType))) continue;
+      const artifact = plan.artifacts?.find(value => value.id === prepare.request.candidateArtifactId);
+      const recipient = plan.tasks?.find(value => value.id === admission.receipt!.taskId && value.generation === admission.receipt!.generation);
+      if (!artifact || !recipient || recipient.state !== "queued") continue;
+      if (operations.some(value => value.kind === "handoff" && value.state === "accepted" && value.request.action === "accept_for_context" && value.request.recipientTaskId === recipient.id && value.request.recipientGeneration === recipient.generation && value.request.artifactId === artifact.id)) continue;
+      return { artifact, recipient, inputDigest: String(admission.receipt.inputDigest) };
+    }
+    return null;
+  }
+  /** A single explicit handoff action completes only the remaining original steps; it grants no model budget. */
+  async handoff(plan: DramaPlan, artifact: DramaArtifact, recipient: DramaTask, inputDigest: string): Promise<void> {
+    return this.exclusive(async () => {
+      this.checkPlan(plan);
+      if (!dramaArtifactCurrent(plan, artifact) || !plan.tasks?.some(task => task.id === recipient.id && task.generation === recipient.generation) || !digest.safeParse(inputDigest).success) throw mismatch();
+      let offerId = "";
+      for (const action of ["offer", "validate", "accept_for_context"] as const) {
+        const original = this.operations().find(operation => operation.kind === "handoff" && operation.request.action === action && operation.request.recipientTaskId === recipient.id && operation.request.recipientGeneration === recipient.generation && operation.request.artifactId === artifact.id && operation.state !== "rejected");
+        if (original?.state === "pending") throw pendingError();
+        if (original?.receipt) { const receipt = this.checkHandoff(original.receipt, original); offerId = receipt.offerId; continue; }
+        const request = { commandId: crypto.randomUUID(), action, producerTaskId: artifact.taskId, producerGeneration: artifact.generation, artifactId: artifact.id, recipientTaskId: recipient.id, recipientGeneration: recipient.generation, purpose: "candidate_for_review", expectedPlanRevision: plan.revision, expectedRecipientRevision: recipient.revision, expectedInputDigest: inputDigest, ...(offerId ? { offerId } : {}) };
+        const operation = this.begin("handoff", request, { planId: plan.id, artifactId: artifact.id });
+        const receipt = await this.mutation(operation, `${base}/plans/${plan.id}/handoffs`, raw => this.checkHandoff(raw, operation));
+        offerId = receipt.offerId;
+      }
+    });
+  }
+  private checkHandoff(raw: unknown, operation: DramaOperation): DramaHandoff {
+    if (!record(raw) || !uuid.safeParse(raw.offerId).success || raw.action !== operation.request.action || raw.artifactId !== operation.request.artifactId || raw.recipientTaskId !== operation.request.recipientTaskId || raw.recipientGeneration !== operation.request.recipientGeneration || raw.inputDigest !== operation.request.expectedInputDigest || raw.purpose !== "candidate_for_review" || operation.request.action !== "offer" && raw.validationPassed !== true) throw invalid();
+    return raw as DramaHandoff;
+  }
+  async adopt(plan: DramaPlan, read: DramaCandidateRead, review: DramaReview, basis: Snapshot): Promise<CommandResult> {
+    return this.exclusive(async () => {
+      this.checkPlan(plan);
+      if (read.adoption) throw new DramaProductionError("stale", "这份候选已有成功采用的原回执；请保留当前稿件，查看原采用记录。");
+      if (this.operations().some(operation => operation.kind === "adopt" && operation.planId === plan.id && operation.artifactId === read.candidate.artifactId && operation.state !== "rejected")) throw pendingError();
+      const artifact = plan.artifacts?.find(artifact => artifact.id === read.candidate.artifactId);
+      const problem = dramaAdoptionProblem(this.scope, basis, read.candidate, review);
+      if (problem) throw new DramaProductionError("stale", problem);
+      if (!artifact || !dramaArtifactCurrent(plan, artifact) || !read.reviews.some(value => value.artifactId === review.artifactId && value.eligible)) throw mismatch();
+      const entity = basis.entities.find(entity => entity.id === this.scope.targetId)!;
+      const request = { commandId: crypto.randomUUID(), reviewArtifactId: review.artifactId, expectedEntityRevision: entity.revision, expectedDocumentRevision: read.candidate.baseSource.revision, expectedDocumentDigest: read.candidate.baseDocumentDigest, editLeases: [] };
+      const operation = this.begin("adopt", request, { planId: plan.id, artifactId: artifact.id });
+      return this.mutation(operation, `${base}/plans/${plan.id}/candidates/${artifact.id}/adopt`, raw => this.checkCommand(raw, operation));
+    });
+  }
+  private checkCommand(raw: unknown, operation: DramaOperation): CommandResult {
+    if (!record(raw) || raw.commandId !== operation.id || !record(raw.revisions)) throw invalid();
+    return raw as CommandResult;
+  }
+  async recover(operation: DramaOperation): Promise<{ prepared?: DramaPrepared; admission?: DramaAdmission; adopted?: CommandResult; rework?: DramaRework; handoff?: DramaHandoff }> {
+    return this.exclusive(async () => {
+      const saved = this.operations().find(value => value.id === operation.id && value.kind === operation.kind && JSON.stringify(value.request) === JSON.stringify(operation.request));
+      if (!saved || saved.state === "rejected") throw mismatch();
+      try {
+        if (operation.kind === "prepare") {
+          const prepared = this.checkPrepared(await this.http.request<unknown>("GET", `${base}/prepares/${operation.id}?${this.query()}`), operation);
+          this.save({ ...saved, state: "accepted" });
+          return { prepared };
+        }
+        if (operation.kind === "adopt") {
+          if (!operation.planId || !operation.artifactId) throw invalid();
+          const adopted = this.checkCommand(await this.http.request<unknown>("GET", `${base}/plans/${operation.planId}/candidates/${operation.artifactId}/adoptions/${operation.id}`), operation);
+          this.save({ ...saved, state: "accepted" });
+          return { adopted };
+        }
+        const raw = await this.http.request<{ method: string; receipt: unknown }>("GET", `${base}/commands/${operation.id}?${this.query()}`);
+        if (raw.method !== (operation.kind === "rework" ? "rework.prepare" : operation.kind)) throw invalid();
+        const result = operation.kind === "admit" ? { admission: this.checkAdmission(raw.receipt, operation) } : operation.kind === "handoff" ? { handoff: this.checkHandoff(raw.receipt, operation) } : { rework: this.checkRework(raw.receipt, operation) };
+        this.save({ ...saved, state: "accepted", ...(record(raw.receipt) ? { receipt: raw.receipt } : {}) });
+        return result;
+      } catch (error) { if (denied(error) && error instanceof OrafoApiError && error.status !== 404) throw error; throw pendingError(); }
+    });
+  }
+}
+
+export function dramaScope(session: Session, projectId: string, branchId: string, targetId: string): DramaScope { return { workspaceId: session.workspace.id, userId: session.user.id, projectId, branchId, targetId }; }

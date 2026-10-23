@@ -347,6 +347,23 @@ func (a *Activities) settleProduction(ctx context.Context, t ProductionTask, art
 	if e != nil {
 		return out, e
 	}
+	dramaAuthorityBlocked := false
+	if p.DomainProfile != nil && p.DomainProfile.Kind == "drama-agents-v1" {
+		// A completed provider receipt survives loss of authority. Publishing its
+		// findings or closing an original issue is a new domain write, however.
+		// Keep the parent -> project -> member -> task lock order, and hold the
+		// authoring locks until artifact/decision commit so a concurrent archive
+		// or role change cannot slip between a preflight check and settlement.
+		if err := projectAuthoringAuthority(ctx, tx, p.Scope); err != nil {
+			var denied *RuntimeError
+			if !errors.As(err, &denied) {
+				return out, err
+			}
+			dramaAuthorityBlocked = true
+			artifact.Disposition = "retained_previous_direction"
+			reason = denied.Code + ": 原岗位结果已保留，当前工程权限不允许继续记录问题或复验"
+		}
+	}
 	current, e := scanProductionTask(tx.QueryRow(ctx, `SELECT `+taskColumns+` FROM production_tasks WHERE id=$1 FOR UPDATE`, t.ID))
 	if e != nil {
 		return out, e
@@ -462,7 +479,9 @@ func (a *Activities) settleProduction(ctx context.Context, t ProductionTask, art
 		}
 		if artifact.Disposition != "delivered" {
 			state = "blocked"
-			reason = "SOURCE_REVISION_CONFLICT: 旧来源产物已保留，需重新核对"
+			if !dramaAuthorityBlocked {
+				reason = "SOURCE_REVISION_CONFLICT: 旧来源产物已保留，需重新核对"
+			}
 		}
 		if _, e = tx.Exec(ctx, `UPDATE production_tasks SET state=$2,reason=$3,revision=revision+1,updated_at=now() WHERE id=$1`, t.ID, state, reason); e != nil {
 			return out, e
