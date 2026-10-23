@@ -97,3 +97,12 @@ UI证据单独保存在.local/help-merge-evidence，上一轮帮助证据未覆�
 合并辅助脚本曾因Node execFileSync默认1MiB缓冲不足触发ENOBUFS，继而无效投影JSON被生成器拒绝。已改Git blob直接流到文件，保留合后源JSON并重新生成；最终无冲突标记、无unmerged条目，源业务文件未因此改动。原缓存整理仍不重试，web/.local保留不提交。
 
 本轮验证结束，普通合并提交与GitHub推送由根随后实际执行；回读后在本记录补实际SHA，不改写历史或强推。
+
+
+### 本轮实际整合交付
+
+- 普通合并提交 57d3f9dcf0ec3e2b32fded5bdd2ca7acdc55d953，父提交为本地2a6ad5271500a35122c0d3ebbf89fea83fa410bb与远端1f20bdfafefdbd6880f3023065d5b2a810bd0d52；双方祖先关系检查通过。
+- 正常push origin HEAD:master成功，GitHub refs/heads/master回读同57d3f9dcf0ec3e2b32fded5bdd2ca7acdc55d953。此前拒绝及未交付回执作为历史保留，当前帮助与套餐源码均已交付GitHub。
+- 上述全类型/2549构建、2622前端/原3条件跳过、4导出、套餐1项与帮助6组UI均为本合并树实际验证。后续此回执只改记录与生成投影，不改已验业务源码。
+- 本任务tracked与暂存差异收口；仅本机web/.local旧缓存继续留存不提交，.local数据/证据和原共享目录WIP不动。没有共享部署或真实Apifox发布。
+- 回执本身后续提交号以Git历史核对，不为在自身正文记自身SHA重写提交。
