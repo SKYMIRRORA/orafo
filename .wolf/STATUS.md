@@ -1,3 +1,9 @@
+# 当前交接 — 2026-10-23
+
+R-1023-02（2026-10-23）：用户改为以后只用 GitHub，Gitee 停用。主仓库已将 origin fetch/push 设为 https://github.com/SKYMIRRORA/orafo.git，remote.pushDefault=origin，master 仍跟踪 origin/master；用户统一身份已设本仓库 user.name=skymirrora、user.email=hrqqianye@163.com，全局未改。GitHub e6907aa4 基线已 fetch；本轮独立树 codex/github-default-20261023 更新现行规则/台账与交接，旧首次上传/Gitee容量回执保留。原共享目录 UU/未提交源码仍在，未合并或覆盖。其他独立克隆未代改，部署与运行数据未操作。交接 docs/handoffs/R-1023-02-github-default.md，本轮实际提交/推送以 Git 历史及远端回读为准。
+
+以下为此前交接记录；远程选择以本条 R-1023-02 为准。
+
 
 **2026-10-22 GitHub 完整交付接续。** 已按用户追加地址向私有 https://github.com/SKYMIRRORA/orafo 普通推送源提交c2033ebb（完整61次历史）并回读master/HEAD一致；本次只追加交付文档，不改已验证业务源码。原origin/Gitee9分支、本地代码/工作树与部署保持，所有引用bundle备份verify通过；未GC/强推/清空或改权限，Gitee容量尚未解决不当同步成功。运行数据、私有验收及凭据留本机；Git不替代数据库/媒体迁移。实际当轮主384dirty/113及API14444、Web40304前后不变，不沿旧e247部署身份。见docs/handoffs/R-1021-04-message-main.md末尾和本聊天work/github-push回执。
 ---

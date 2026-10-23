@@ -3,6 +3,8 @@ description: OpenWolf protocol enforcement, active on all files
 globs: **/*
 ---
 
+- R-1023-02: GitHub https://github.com/SKYMIRRORA/orafo.git is the only origin for fetch/push; stop Gitee pushes. Use the confirmed repository-local Git identity skymirrora / hrqqianye@163.com. Follow CONTRIBUTING for independent-clone migration.
+
 - Read CONTRIBUTING.md for the shared multi-computer, multi-account and multi-tool workflow (R-1021-09); use docs/handoffs/TEMPLATE.md for task handoffs. Keep the default R-1020-40 Git workflow; parallel branches are a conditional plan, not enabled by these docs.
 
 - To locate a symbol or file, run `openwolf find <name>` first (ranked shortlist, under 1k tokens). For one file's description and symbol ranges: `openwolf find --file <path>`. Never read .wolf/anatomy.md whole; it is an index.

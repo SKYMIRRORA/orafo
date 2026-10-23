@@ -10,6 +10,8 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- [2026-10-23] R-1023-02：用户明确“以后就统一推到 GitHub，Gitee 不用了，把默认远程也改好”。origin fetch/push 唯一地址为 https://github.com/SKYMIRRORA/orafo.git，默认推送 origin，主分支 master，停止 Gitee 推送。已授权本仓库远程与统一身份 `skymirrora <hrqqianye@163.com>` 的仓库级配置；不改全局。R-1023-01 的保留 Gitee 决定被改口，首次上传/身份及数据边界保留。其他独立克隆需各自切换，历史记录不倒改。
+
 - [2026-10-23] R-1023-01：用户指定 https://github.com/SKYMIRRORA/orafo.git 并要求“推到github看一下”。按授权首次同步已提交最新代码和完整历史，保留现有 Gitee origin 及默认流程；不推断为自动双推、替换默认远程或部署服务。原共享目录残留冲突和未提交修改须保留，交接区分实际推送 SHA 与未包含范围。用户后续明确 Git 提交身份统一使用 `skymirrora <hrqqianye@163.com>`；本轮以进程级 GIT_AUTHOR/GIT_COMMITTER 环境变量使用，不改全局配置。追加记录须沿 GitHub 最新提交，保留其他任务成果。
 
 - [2026-10-21] 55432 established仅证明连接同PostgreSQL实例，不能由端口推断数据库名；R04候选实际使用独立orafo_messages_candidate_20261021，须以活动库名/身份实证区分主orafo。stopped守卫可保守拒未知实例客户端，但文档不能写成已改主库。

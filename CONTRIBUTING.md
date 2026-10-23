@@ -1,6 +1,6 @@
 # 多电脑、多账号、多工具开发协作
 
-适用需求 R-1021-09，更新于 2026-10-21。适用于家里和当前电脑、不同账号，以及 Codex、其他 AI 开发工具、IDE 和命令行。代码与已提交的项目记录通过 Git 交接；使用哪种工具不改变项目约定。
+适用需求 R-1021-09、R-1020-40、R-1023-02，更新于 2026-10-23。适用于家里和当前电脑、不同账号，以及 Codex、其他 AI 开发工具、IDE 和命令行。代码与已提交的项目记录通过 Git 交接；使用哪种工具不改变项目约定。
 
 本规范已入仓。新电脑的权限和运行环境、其他工具的规则加载、双机并行仍待实操核对。默认继续执行 R-1020-40 的轮流开发流程；下文并行模式是待明确分工后使用的方案，本轮没有创建协作分支、改主分支规则或部署服务。
 
@@ -24,17 +24,17 @@
 | 项目 | 用途 | 新电脑怎么处理 |
 | --- | --- | --- |
 | 开发工具账号 | 使用该工具的模型、会话和配置 | 各自登录；不同账号的聊天和配置不默认共享 |
-| Gitee / Git 权限 | 克隆、拉取和推送源码 | 使用本机自己的 SSH 密钥，或经授权的 HTTPS 凭据；访问者须有仓库权限 |
+| GitHub / Git 权限 | 克隆、拉取和推送源码 | 使用本机自己的 SSH 密钥，或经授权的 HTTPS 凭据；访问者须有仓库权限 |
 | ORAFO 运行身份与模型凭据 | 访问工作室、数据库和供应商 | 另行配置并核对范围；源码权限不等于运行权限或费用批准 |
 
-不复制整份用户目录、工具登录文件或 SSH 私钥来实现协作。公开密钥可以登记到获准的 Gitee 账号，私钥留在各自机器。当前机器的 `C:\Users\qianye` 和 SSH 路径不当作新电脑必须相同的路径。
+不复制整份用户目录、工具登录文件或 SSH 私钥来实现协作。公开密钥可以登记到获准的 GitHub 账号，私钥留在各自机器。当前机器的 `C:\Users\qianye` 和 SSH 路径不当作新电脑必须相同的路径。
 
 ## 新电脑接手步骤
 
 先准备 Git、Node.js 22.13 以上、Go（以 `backend/go.mod` 为准，当前为 1.26.4）、Docker Desktop 和 FFmpeg。下列命令在新电脑自己的目录执行。
 
 ```powershell
-git clone git@gitee.com:SKYMIRRORA/orafo.git
+git clone https://github.com/SKYMIRRORA/orafo.git
 cd orafo
 git remote -v
 git status --short --branch
@@ -42,7 +42,7 @@ git log -1 --oneline
 npm run install:ci
 ```
 
-克隆失败时先核对仓库权限和本机 SSH / HTTPS 配置，不把开发工具账号误当成 Gitee 账号。检查 Git 提交身份；工具不擅自更改 `git config`。
+克隆失败时先核对仓库权限和本机 SSH / HTTPS 配置，不把开发工具账号误当成 GitHub 账号。Git 提交身份统一使用 `skymirrora <hrqqianye@163.com>`。本次用户已授权修改本仓库远程及统一身份；其他或全局 Git 配置未经授权不改。
 
 打开项目后按第一节载入规则。要核对项目能否启动，先用隔离测试档。
 
@@ -56,7 +56,24 @@ npm run dev:test
 
 ## 轮流开发，沿用当前默认流程
 
-默认远程 `origin` 为 `git@gitee.com:SKYMIRRORA/orafo.git`，主分支为 `master`。切换机器或工具前，先让当前任务落成可交接的提交。
+R-1023-02 为当前唯一远程规则。以后只向 GitHub 拉取和推送，Gitee 停用；这取代 R-1023-01 中保留 Gitee origin 的子决定，首次上传事实、统一提交身份和数据边界继续有效。主分支仍为 master，开发前同步、开发后自动提交推送的 R-1020-40 流程保持。
+
+已有独立克隆须在各自仓库执行以下命令；本机共用同一 Git common directory 的工作树会共用仓库级远程配置。先核对已有远程与工作区，保留未提交改动和冲突，不为换远程 reset、stash 或覆盖历史。
+
+```powershell
+git remote set-url origin https://github.com/SKYMIRRORA/orafo.git
+git remote set-url --push origin https://github.com/SKYMIRRORA/orafo.git
+git config --local remote.pushDefault origin
+git config --local user.name skymirrora
+git config --local user.email hrqqianye@163.com
+git fetch origin
+git remote set-head origin master
+git remote -v
+```
+
+本机已按用户确认设置上述仓库级远程、默认推送远程与姓名邮箱；不修改全局配置。其他电脑或独立克隆须各自执行并验证，不能只拉取这份文档就认为它们的 .git/config 已更新。没有 Gitee 回退、双推或定时同步；Gitee 现有仓库与历史不删除。
+
+默认远程 `origin` 为 `https://github.com/SKYMIRRORA/orafo.git`，主分支为 `master`。切换机器或工具前，先让当前任务落成可交接的提交。
 
 开始时先检查，确认当前处于用于本轮任务的 `master`。
 
@@ -125,7 +142,7 @@ git push origin master
 
 ## 数据放在家里电脑
 
-R-1021-11：运行数据、证据、媒体、测试产物和超过 20MiB 的新文件放在家里电脑的数据目录，提交前用 `npm run data:home:check` 拦住，不推进 Gitee。
+R-1021-11：运行数据、证据、媒体、测试产物和超过 20MiB 的新文件放在家里电脑的数据目录，提交前用 `npm run data:home:check` 拦住，不推进 GitHub。
 
 家里电脑把仓库外的绝对路径写进 `ORAFO_HOME_DATA` 或 `.local/home-data-root`，再运行 `npm run data:home:place`。说明见 [家里数据](docs/design/2026-10-21-home-data.md)。已推送历史里的大文件不靠改写历史删除。当前电脑还没配置这个目录，也还没把文件放到家里那台电脑。
 

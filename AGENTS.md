@@ -23,7 +23,9 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 ### 清单
 
-- 2026-10-23，R-1023-01：用户指定 GitHub SKYMIRRORA/orafo，首次同步最新已提交代码及完整历史并回读 master SHA；保留 Gitee origin 和 R-1020-40 默认流程，不推原目录未提交改动，不处理或覆盖遗留冲突，不夹带本机秘密/运行数据/独立仓库，不把源码推送当网站部署。交接 docs/handoffs/R-1023-01-github-publish.md。 用户后续明确 Git 提交身份统一为 `skymirrora <hrqqianye@163.com>`，使用进程级作者/提交者环境变量，不改全局配置；追加记录须沿 GitHub 最新提交，保留其他任务成果。
+- 2026-10-23，R-1023-02：以后只用 GitHub，origin fetch/push 统一为 https://github.com/SKYMIRRORA/orafo.git，默认推送远程 origin、主分支 master；不再向 Gitee 推送。统一身份 `skymirrora <hrqqianye@163.com>` 已按用户授权设为仓库级配置，未改全局；开发前同步、开发后自动提交推送保持。其他独立克隆各自切换，保留本机冲突/未提交修改、原历史和数据留家边界。此条取代 R-1023-01 保留 Gitee origin 的决定。
+
+- 历史记录（保留 Gitee origin 的决定已被 R-1023-02 改口），2026-10-23，R-1023-01：用户指定 GitHub SKYMIRRORA/orafo，首次同步最新已提交代码及完整历史并回读 master SHA；保留 Gitee origin 和 R-1020-40 默认流程，不推原目录未提交改动，不处理或覆盖遗留冲突，不夹带本机秘密/运行数据/独立仓库，不把源码推送当网站部署。交接 docs/handoffs/R-1023-01-github-publish.md。 用户后续明确 Git 提交身份统一为 `skymirrora <hrqqianye@163.com>`，使用进程级作者/提交者环境变量，不改全局配置；追加记录须沿 GitHub 最新提交，保留其他任务成果。
 
 - 2026-10-21 PDT，R-1021-04部署验收：e247/113主API与冻结前端已上线，44/211及同冻结源码独立origin真实页面的原key/ID未知恢复、跨人已读、确认归档和390/320长文有界通过；18测试消息全归档。原14grant及原Run/attempt/hold/slice/usage/余额保持，测试工作室daily25/trial3000新增按既有规则单独归因，原整体false不改；无新收费/重派。最小六前端路径含真实Page身份journal与仅messages手机壳，39专项/类型/2498构建通过，不整包收WIP；原5173既有登录/真实手机/手机编辑器及视觉未验，85批量失败只无DB组件，不统一升普通细项。R04 helper已收，原主组保持；本聊天不接管原共享Git，最后只读见外部已推进384且MERGE_HEAD消失（不归因、不纳本批）。交接 docs/handoffs/R-1021-04-message-main.md。
 

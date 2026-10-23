@@ -1,11 +1,11 @@
 # 给家里电脑开发工具的接手指令
 
-R-1021-09，2026-10-21。下面整段可直接复制给任意具有本机文件与 Git 操作能力的开发工具。指令已整理；新电脑执行、权限、环境和跨工具接手仍未实测。
+R-1021-09 / R-1023-02，2026-10-23。下面整段可直接复制给任意具有本机文件与 Git 操作能力的开发工具。指令已整理；新电脑执行、权限、环境和跨工具接手仍未实测。
 
 ```text
 请在这台电脑实际接手 ORAFO 项目，完成拉取、阅读交接、继续开发、验证、提交和推送，不要只给方案。
 
-仓库是 git@gitee.com:SKYMIRRORA/orafo.git。没有本地副本就克隆；已有副本先核对 origin、当前分支和未提交改动，保留现场，再 git fetch origin。默认 master 流程只做快进同步 origin/master；已有任务分支按已确认的分工处理。无法快进或遇到冲突时说明原因，不自动 stash、reset、丢弃改动或强推。
+唯一源码仓库是 https://github.com/SKYMIRRORA/orafo.git，以后只拉取和推送 GitHub，Gitee 已停用。没有本地副本就克隆；已有副本先核对 origin、当前分支和未提交改动，保留现场；按 CONTRIBUTING 中已授权的命令将 origin 的 fetch/push 均改为 https://github.com/SKYMIRRORA/orafo.git、remote.pushDefault 设为 origin，再 git fetch origin。统一 Git 姓名邮箱使用 skymirrora / hrqqianye@163.com，仅设本仓库、不改全局。默认 master 流程只做快进同步 origin/master；已有任务分支按已确认的分工处理。无法快进或遇到冲突时说明原因，不自动 stash、reset、丢弃改动或强推。
 
 同步后先读 CONTRIBUTING.md、AGENTS.md、README.md、.wolf/OPENWOLF.md、.wolf/STATUS.md，以及 docs/handoffs/ 中最新相关任务记录；再查需求台账、设计和 cerebrum 的相关规则，按 OpenWolf 查索引，别通读大文件。无论使用哪种开发工具，都遵守这些共同约定，不假定聊天、技能、凭据或数据库已同步。
 
@@ -17,7 +17,7 @@ R-1021-09，2026-10-21。下面整段可直接复制给任意具有本机文件�
 
 我授权你检查并提交本项目所有应入库的修改，包括接手时已有的相关未提交源码和文档，以及本轮新增修改。先逐项检查差异、按明确路径暂存并检查暂存内容；排除密钥、.env、运行数据库和媒体、缓存、测试产物及独立嵌套仓库，不直接 git add .。提交前运行 npm run data:home:check。运行数据、证据、媒体和测试产物留在家里电脑的数据目录，不暂存、不提交。
 
-检查完成后实际 git commit 并推送；默认 master 流程推送 origin master，已明确采用的任务分支只推对应分支。不要等我再提醒提交。权限、提交身份或远程拒绝阻碍操作时保留修改并说明，不冒用其他作者身份、不擅改 git config、不绕过检查。
+检查完成后实际 git commit 并推送；默认 master 流程推送 origin master，已明确采用的任务分支只推对应分支。不要等我再提醒提交。权限、提交身份或远程拒绝阻碍操作时保留修改并说明，不冒用其他作者身份；除已明确授权的本仓库 GitHub 远程与统一身份外，不擅改其他或全局 Git 配置，不绕过检查。
 
 最后报告完成了什么、验证结果、剩余事项、提交号、推送结果，以及哪些文件因项目规则未提交。
 ```

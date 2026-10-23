@@ -539,7 +539,7 @@
       "parentName": "仓库同步",
       "title": "开发前同步远程主分支",
       "progress": "能走",
-      "intent": "动手前先对齐 Gitee 上的 master，避免盖掉别人刚推上去的提交",
+      "intent": "动手前对齐 GitHub origin/master，保留别人刚推送的提交",
       "inputs": [
         "origin/master"
       ],
@@ -547,7 +547,7 @@
         "本地 master 快进到远程，或当轮写明无法快进的原因"
       ],
       "preconditions": [
-        "当前仓库已设置 origin，并且本机公钥能连上 Gitee"
+        "origin 的 fetch/push 均为 https://github.com/SKYMIRRORA/orafo.git，且本机具备该 GitHub 仓库访问权限"
       ],
       "acceptance": [
         "开始改文件前已经 fetch，并能快进时已经合并 origin/master"
@@ -556,7 +556,7 @@
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
         "line": 24,
-        "anchor": "| 仓库同步 | 能走 | 开发前快进 `origin/master`。开发结束后提交本次源码和文档并推送（R-1020-40）。R-1023-01 已将 f0ef10d1 的完整已提交历史推到 [GitHub](https://github.com/SKYMIRRORA/orafo) 的 master 并核对 SHA，Git 提交身份按用户确认统一为 `skymirrora <hrqqianye@163.com>`，本轮沿同期 GitHub 最新 e5cd3f1f 追加记录；操作及未提交范围见[交接](../handoffs/R-1023-01-github-publish.md)。R-1021-09 已补[多电脑多工具协作规范](../../CONTRIBUTING.md)、逐任务交接模板、可复制接手指令、任务对话摘要及现有工具规则入口。R-1021-11 提交前用 data:home:check 把运行数据、证据、媒体和测试产物留在家里电脑 | 密钥、本机运行数据和独立嵌套仓库不提交。GitHub 首次同步不包含原目录未提交的登录/邀请码等改动，不修改 Gitee origin 或建立自动双推，也不部署运行服务。冲突或远程拒绝时停在当轮说明。R-1021-09 仍只定规则：新机权限/环境、其他工具读取与双机实操未验，并行分工/任务分支/集成是条件方案，未替换当前主分支规则；原生聊天、个人技能、数据库和媒体不随 Git 同步，已提交对话摘要可拉取读取，不是后台全文同步。R-1021-11 家里数据目录未在这台电脑配置，跨机放置和家里电脑实放未验，已进历史的大文件不靠改写历史删除 |"
+        "anchor": "| 仓库同步 | 能走 | R-1023-02：唯一 origin 为 https://github.com/SKYMIRRORA/orafo.git，fetch/push 与默认推送远程均已切到 GitHub，master 继续跟踪 origin/master；用户确认的统一提交身份 `skymirrora <hrqqianye@163.com>` 已设置在本仓库。开发前 fetch 并在可快进时同步，开发后检查、按路径提交并推送 origin（R-1020-40）；多电脑多工具（R-1021-09）按[协作规范](../../CONTRIBUTING.md)与[本次交接](../handoffs/R-1023-02-github-default.md)执行。R-1021-11 提交前检查运行数据、证据和媒体留在家里电脑 | Gitee 停用，不再尝试推送或回退，不删除其现有仓库或历史。其他电脑和独立克隆需各自切换配置；本机共享原目录仍有 UU 和未提交修改，切换远程不替代解决冲突或源码整合。密钥/运行数据/独立嵌套仓库不提交；新机运行、跨机数据迁移与部署未因此验收，unknown与费用/采用门禁保持 |"
       },
       "relations": [
         {
@@ -571,29 +571,27 @@
       "parentName": "仓库同步",
       "title": "开发后提交并推送",
       "progress": "能走",
-      "intent": "一轮开发结束后把这次的源码和文档推到 Gitee，不等用户提醒",
+      "intent": "一轮开发结束后把本次源码和文档推到 GitHub origin，不等用户提醒",
       "inputs": [
-        "这一轮改过的源码和文档",
-        "用户本轮明确指定的额外 Git 目标仓库；R-1023-01 为 GitHub SKYMIRRORA/orafo"
+        "这一轮经检查的源码和文档",
+        "唯一 GitHub origin 与已确认的统一 Git 姓名/邮箱"
       ],
       "outputs": [
-        "origin/master 上的新提交，以及当轮告知的提交号",
-        "本轮明确指定的 GitHub master 与回读 SHA；原目录未提交修改单独保留"
+        "GitHub origin/master 的新提交与回读 SHA，以及当轮告知的提交号"
       ],
       "preconditions": [
-        "这一轮该做的核对已经做完",
-        "远程主分支已经在本轮开始时同步过",
-        "提交作者和提交者使用用户确认的统一身份 skymirrora <hrqqianye@163.com>，本轮以进程级环境变量使用，不擅改全局 Git 配置"
+        "本轮相关检查已完成，工作基线已核对 GitHub origin/master",
+        "提交作者和提交者使用用户确认的 skymirrora <hrqqianye@163.com>，仅配置本仓库、不改全局"
       ],
       "acceptance": [
-        "提交说明写明为什么改，并且 git push origin master 成功或当轮说明拒绝原因",
-        "额外仓库只按明确指定的分支正常推送，并用 git ls-remote 对照实际交付 SHA；区分已提交代码、未提交修改和运行部署"
+        "正常推送 GitHub origin 对应分支，并回读实际交付 SHA；失败当轮说明，不强推",
+        "R-1023-02 后不再向 Gitee 推送、重试或回退；区分源码交付、未提交修改与运行部署"
       ],
-      "boundary": "密钥、本机运行数据和各自独立的嵌套仓库不提交。不强制推送，不改 git config，不改已经推送的提交。 R-1023-01 仅首次同步已提交历史到指定 GitHub；保留原 Gitee origin，未配置自动双推。原目录残留冲突与登录/邀请码未提交修改不混入该快照。",
+      "boundary": "密钥、本机运行数据和独立嵌套仓库不提交；保留原目录冲突与未提交修改。GitHub 为唯一远程，不双推、不改写已推送历史。只有用户已明确授权的本仓库远程和统一身份可配置，其他与全局 Git 配置未经授权不改。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
         "line": 24,
-        "anchor": "| 仓库同步 | 能走 | 开发前快进 `origin/master`。开发结束后提交本次源码和文档并推送（R-1020-40）。R-1023-01 已将 f0ef10d1 的完整已提交历史推到 [GitHub](https://github.com/SKYMIRRORA/orafo) 的 master 并核对 SHA，Git 提交身份按用户确认统一为 `skymirrora <hrqqianye@163.com>`，本轮沿同期 GitHub 最新 e5cd3f1f 追加记录；操作及未提交范围见[交接](../handoffs/R-1023-01-github-publish.md)。R-1021-09 已补[多电脑多工具协作规范](../../CONTRIBUTING.md)、逐任务交接模板、可复制接手指令、任务对话摘要及现有工具规则入口。R-1021-11 提交前用 data:home:check 把运行数据、证据、媒体和测试产物留在家里电脑 | 密钥、本机运行数据和独立嵌套仓库不提交。GitHub 首次同步不包含原目录未提交的登录/邀请码等改动，不修改 Gitee origin 或建立自动双推，也不部署运行服务。冲突或远程拒绝时停在当轮说明。R-1021-09 仍只定规则：新机权限/环境、其他工具读取与双机实操未验，并行分工/任务分支/集成是条件方案，未替换当前主分支规则；原生聊天、个人技能、数据库和媒体不随 Git 同步，已提交对话摘要可拉取读取，不是后台全文同步。R-1021-11 家里数据目录未在这台电脑配置，跨机放置和家里电脑实放未验，已进历史的大文件不靠改写历史删除 |"
+        "anchor": "| 仓库同步 | 能走 | R-1023-02：唯一 origin 为 https://github.com/SKYMIRRORA/orafo.git，fetch/push 与默认推送远程均已切到 GitHub，master 继续跟踪 origin/master；用户确认的统一提交身份 `skymirrora <hrqqianye@163.com>` 已设置在本仓库。开发前 fetch 并在可快进时同步，开发后检查、按路径提交并推送 origin（R-1020-40）；多电脑多工具（R-1021-09）按[协作规范](../../CONTRIBUTING.md)与[本次交接](../handoffs/R-1023-02-github-default.md)执行。R-1021-11 提交前检查运行数据、证据和媒体留在家里电脑 | Gitee 停用，不再尝试推送或回退，不删除其现有仓库或历史。其他电脑和独立克隆需各自切换配置；本机共享原目录仍有 UU 和未提交修改，切换远程不替代解决冲突或源码整合。密钥/运行数据/独立嵌套仓库不提交；新机运行、跨机数据迁移与部署未因此验收，unknown与费用/采用门禁保持 |"
       }
     },
     {
@@ -601,9 +599,9 @@
       "parentName": "仓库同步",
       "title": "多电脑多账号多工具的独立克隆与环境准备",
       "progress": "只定规则",
-      "intent": "让不同电脑上的开发工具通过同一 Gitee 仓库取得一致源码，同时分别核对工具、Git 和运行环境身份",
+      "intent": "让不同电脑上的开发工具通过同一 GitHub 仓库取得一致源码，并分别核对工具、Git 和运行身份",
       "inputs": [
-        "现有 Gitee 仓库与本机获准的 SSH 或 HTTPS 访问权限",
+        "GitHub SKYMIRRORA/orafo 与本机获准访问权限；已有独立克隆先按 R-1023-02 切换 origin fetch/push",
         "本机开发工具、Git 提交身份、依赖和独立运行配置"
       ],
       "outputs": [
@@ -620,7 +618,7 @@
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 23,
-        "anchor": "| R-1021-09 | 10-21 | 家里新电脑使用其他账号，并且开发会使用 Codex 以外的工具；多电脑、多账号、多工具协作方法和任务交接都要认真写入项目文档，并提供可直接拉取、读交接、续开发及提交所有应入库修改的指令，并说明对话如何跨账号和工具接续 | 只定规则 | 已补[通用协作规范](../../CONTRIBUTING.md)、任务交接模板、[完整接手指令](../handoffs/home-development-prompt.md)、[当前讨论摘要](../handoffs/R-1021-09-conversation-context.md)及各工具现有规则入口，代码和已提交上下文通过 Gitee 同步，账号与本机数据分开。轮流开发沿用 R-1020-40；并行分支、任务分工和指定集成为条件方案，未替换当前主分支规则。新电脑权限/依赖/数据、其他工具读取规则及双机协作未实测，对话摘要和每轮文档交接不当原生会话迁移、自动全文/实时同步，模板不当自动锁，不改共享服务及付费/采用/unknown门禁 |"
+        "anchor": "| R-1021-09 | 10-21 | 家里新电脑使用其他账号，并且开发会使用 Codex 以外的工具；多电脑、多账号、多工具协作方法和任务交接都要认真写入项目文档，并提供可直接拉取、读交接、续开发及提交所有应入库修改的指令，并说明对话如何跨账号和工具接续 | 只定规则 | 已补[通用协作规范](../../CONTRIBUTING.md)、任务交接模板、[完整接手指令](../handoffs/home-development-prompt.md)、[当前讨论摘要](../handoffs/R-1021-09-conversation-context.md)及各工具现有规则入口，代码和已提交上下文按 R-1023-02 通过 GitHub 同步，账号与本机数据分开。轮流开发沿用 R-1020-40；并行分支、任务分工和指定集成为条件方案，未替换当前主分支规则。新电脑权限/依赖/数据、其他工具读取规则及双机协作未实测，对话摘要和每轮文档交接不当原生会话迁移、自动全文/实时同步，模板不当自动锁，不改共享服务及付费/采用/unknown门禁 |"
       },
       "relations": [
         {
@@ -784,7 +782,7 @@
       "parentName": "仓库同步",
       "title": "把运行数据留在家里电脑",
       "progress": "有边界",
-      "intent": "让证据、媒体、测试产物和其他大块数据留在家里电脑，避免继续把仓库推过 Gitee 的单仓库额度",
+      "intent": "让证据、媒体、测试产物和其他大块数据留在家里电脑，避免把运行数据与源码混入 GitHub；20MiB 为项目规则",
       "inputs": [
         "暂存文件列表、家里数据目录的绝对路径，以及 evidence、backend/.data、backend/.bin、.local、沙箱运行目录和 e2e/test-results 目录"
       ],
@@ -803,7 +801,7 @@
       "source": {
         "path": "CONTRIBUTING.md",
         "line": 128,
-        "anchor": "R-1021-11：运行数据、证据、媒体、测试产物和超过 20MiB 的新文件放在家里电脑的数据目录，提交前用 `npm run data:home:check` 拦住，不推进 Gitee。"
+        "anchor": "R-1021-11：运行数据、证据、媒体、测试产物和超过 20MiB 的新文件放在家里电脑的数据目录，提交前用 `npm run data:home:check` 拦住，不推进 GitHub。"
       },
       "relations": [
         {
