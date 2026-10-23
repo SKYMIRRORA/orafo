@@ -5,6 +5,7 @@ budget_tokens: 2000
 
 - [2026-10-23 R-1023-04 G3a] 文字返工必须沿原Production/task新generation及冻结artifact/baseRef回套，dramaBlockRead有损且漏空块/元数据，不能作为全文script.save。采用须核PG原document字节的textRevisionHash，再在完整canonical上按ID补丁，新增ID稳定映射；Run输出读result列、final proposal是整个RoleResult。复验本批必须全部原finding同次关闭，防部分关闭后再也无法采用；自己的原复验处置不拦任务accept，accept仍不当正文采用。reservation/正文/命令收据同事务，查询只读，故障回滚/同ID并发/丢响应GET/陈旧稿保留需真实验证。
 - [2026-10-23 G3a实页教训] 原Production list只含spec摘要，续原计划须再GET详情，不能用缺tasks字段过滤成空。新Dialog去translate须同时明确inset及内部滚动；muted是背景色，要用muted-foreground。采用历史从原成功回执读取，当前正文可能后改；本机确认绑定plan/artifact，恢复A不能把当前B标已采用。持tx/rows时再借Pool会饿死单连接。Run成功到artifact提交之间仍须持project/member权限锁；撤权只保留旧产物，不落finding/closure。117采用来源归runtime文档平面；共享部署/商业质量另验。
+- [2026-10-23 G3a合主线] 专用drama工具由服务端实际binding决定，用户goal里即使有creation-skill标记，也不能覆盖已验证的专用schema；普通三技能旧/畸形协议仍保持无工具保护。PG读取time.Time可能返回+08:00，前端date-time合同须接受合法RFC3339明确offset，不能只用UTC夹具验刷新。
 # Cerebrum
 
 > OpenWolf's learning memory. Updated automatically as the AI learns from interactions.
@@ -12,6 +13,14 @@ budget_tokens: 2000
 > Last updated: 2026-10-16
 
 ## User Preferences
+
+- [2026-10-23] R10真实验证获原3次+追加对白1次共4次批准，均已用；第五次独立分镜仍待答，不能借R09另批23次额度。原导演unknown/held94保持。
+
+- [2026-10-23] R-1023-10继续：用户要求三技能部署到当前本机页面并跑真实生成、审阅、采用、保存、继续创作；已批准MiniMax-M3各一次共三次（8192输出token，原价目），不得以原模拟或源码合入代验，不自动重试或扩大媒体费用。
+
+- [2026-10-23] R-1023-11同目标接续：用户已明确授权远程更新正常合并、保双方、解冲突并验证后推GitHub，撤销本任务此前等待整合的停止条件；不因此授权强推、共享部署或清理此前被自动审批拒绝的缓存。
+
+- [2026-10-23] R-1023-11 用户要求「帮助功能使用apifox 好好设置交互和对应文档」，确认尚无项目。先完成站内检索/阅读与同源Markdown导入包，缺真实地址不伪造已发布；普通帮助与开发者API可见性分开，不能把代理准备当真实发布。
 
 - [2026-10-23] R-1021-17用户反馈「没看到有多少设计稿 好好打磨页面」。同目标继续，需要真正展示可比较的完整页面稿和实图，不能用记录/测试/零碎CSS细调代替设计；本轮三稿比较后由代理选择方向继续精修，仍非用户视觉认可。五卡内价格/CTA主次可优化，原真实数据与逐卡确认购买保持。
 
@@ -393,6 +402,14 @@ budget_tokens: 2000
 - [2026-10-20] 续做原连续性作品沿R-1018-09、R-1018-10记同目标进度前进。旧tmpfs验收库丢失，残存18份匹配媒体/22成功spool但缺一份最终文字响应，不能伪称完整工程恢复。用户明确授权新持久化项目重跑并接受新增模型费用，旧三个未知请求仍待核账，不把新任务冒充旧单重试。新环境真实停启/备份还原通过也不等于完整备份产品，专项与普通按钮、收费确认、审阅/采用/固定首帧/入片/文件各关继续分开。
 
 ## Key Learnings
+
+- [2026-10-23] 三技能M3严格协议只新attempt冻结thinking=disabled；普通文字、旧attempt恢复、Run.Text/价目/8192输出保持。实测导演180.100秒unknown与HTTP180吻合但无底层网络错误，因果只能推断；另有活动240，单改HTTP900无效，原unknown不因修复变可重派。源码/冻结manifest/live分开读，其他工具可替换当前服务，旧PID不可盲停。
+
+- [2026-10-23] 本机default Temporal仍有六个旧Creative流程；backlog=0不能当无旧任务。R10新增严格专用队列和仅三原活动的专worker，当前只消费新队列，旧namespace/queue/unknown/held保留。API原dispatcher仍存在，不声称关闭；切换前核旧pending=0并逐原行hash对照。备份须用PG18容器工具，pg_dump17不适配PG18.6；原共享WIP不做快进，独立树同步与冻结。
+
+- [2026-10-23] R-1023-11合并：超过1MiB的生成投影用Git stdout直接流文件，不用execFileSync默认缓冲；先保证JSON种子可解析再再生，依赖命令失败须立即停止，不把冲突标记暂存当解决。双方业务文件逐blob核对，当前规则采用较新纠正、历史日志全保。
+
+- [2026-10-23] R-1023-11：从会卸载的菜单打开Dialog时，关闭焦点必须有稳定触发器兜底；portal可能晚于父open effect挂载，重开滚动位置在onOpenAutoFocus恢复并持续记scroll。帮助与导出共用单一Markdown及同一URL校验，不把缺实际Apifox项目当已发布。
 
 - [2026-10-23] R-1023-08本机5173实际是冻结preview，修改源码不会HMR；本轮以现行developer-center部署源码加8个前端文件构建，先写hashedassets、保旧assets、最后index，不重启API或部署整个a145。前端0.4.0-local-tools/a1450abf-tools-local只是前端标识。LocalTools的manual创建须带第五guard与preserveHomeDraft，晚回执核store/epoch/scope/hash/alive；ratio逐kind沿studio合同，写待核对marker前拒绝不合合同的输入。
 
@@ -1084,3 +1101,12 @@ budget_tokens: 2000
 - [2026-10-23合并实测] pgx时间参数参与SQL区间运算要明确::timestamptz，不能凭Go time.Time值或SET目标列假定PG推断正确；TouchSession续期应过真实PG重启/不足29天续满/过期不复活，纯路由/编译或跳过DB不能证明续期有效。
 
 - [2026-10-23] R-1023-08用户在621d14ba因远端前进拒推后，明确授权正常合远端、保双方、解冲突后再推。不要把上一轮按R40保留现场当本轮仍禁止整合；在本任务独立树保全基线与双方记录，源JSON/正文合并后重建四投影，业务源码自动合并仍复核接触点。本轮源码整合不等于更新5173冻结前端/API或部署远端。
+
+- [2026-10-23] 文字替换必须用replace(anchor, () => literalText)，不能把含美元元序列的命令直接作为替换串。JavaScript会展开美元加单引号等后缀标记，单引号PowerShell here-string不能阻止JS这一层解释。
+
+- [2026-10-23 R08本机发布] Git已推送不等于运行组仍为上次源码；fresh核PID/父进程/程序/冻结源manifest，源hash漂移或组更换先拒切换，再按实际上线版复合。保扩展时按manifest原字节取16路径，activities三路合并保新末门，不吞来源工作树新WIP。Windows停controller后child可能已自行退出，Stop-Process与Get-Process间竞态只在复核原身份且确实已退出时作为完成，不能泛忽略错误。
+- [2026-10-23 R08备份] Node同步docker exec经stdin喂custom dump给pg_restore --list可能因TOC先读完而EOF/管道错误；进程返回0不够证明档案完整。将同SHA已备份文件复制进精确容器临时路径，按文件读取TOC；TOC通过不等于完整恢复验证。
+
+- [2026-10-23 R08后续观察] 保护表在切换前后某一时窗全等，不保证并行创作之后永远相等。重跑比较须另存阶段结果，避免覆盖首轮证据；仅前端补更时新的Run/资产/费用可能来自别的活动，保原行身份并只读归因，不为了表hash回绿回滚或结算外部任务。后端e1a复合与后来前端1f20分别标sourceBase，不能用一次前端metadata冒充全后端提交。
+
+- [2026-10-23 R08收尾] 私有CRLF文件与Git blob LF直接merge-file会虚报整页冲突；先保raw原件/hash，再规范三方换行为LF，确认语义差异后合并。无冲突后仍逐项核16运行扩展hash，不以行尾归一掩盖业务差异。含引号的较长JS生成脚本应保存为.mjs执行，避免PowerShell与node -e双层解析把字面值截断。

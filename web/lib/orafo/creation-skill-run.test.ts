@@ -18,6 +18,11 @@ function serverRun(body: Body) {
     scope: { workspaceId: workspace, actorId: user, projectId: body.projectId, branchId: body.branchId, objectIds: [body.targetObjectId] },
     budget: body.budget, skillRef: "", result: { text: JSON.stringify(proposal) }, createdAt: "2026-10-23T00:00:00Z", updatedAt: "2026-10-23T00:00:00Z" };
 }
+function exhaustedRun(body: Body) {
+  const original = serverRun(body);
+  return { ...original, state: "paused", step: 1, reason: "MAX_STEPS_REACHED: existing outputs are preserved",
+    result: { ...original.result, text: "", outcome: "confirmed_succeeded", usageCertainty: "reported", inputTokens: 2586, outputTokens: 809 } };
+}
 class MemoryStorage implements Storage {
   private values = new Map<string, string>();
   get length() { return this.values.size; }
@@ -114,6 +119,74 @@ describe("creation skill original-run journal", () => {
     const first = originalJob(); override = undefined;
     await expect(requestCreationSkill(input())).rejects.toMatchObject({ code: "pending" });
     expect(originalJob().runId).toBe(first.runId); expect(posts()).toHaveLength(1);
+  });
+
+  it("records only local candidate failure after verified confirmed single-step exhaustion and waits for an explicit new submission", async () => {
+    const project = source(), before = JSON.stringify(project);
+    override = (_url, init) => {
+      if (init.method !== "POST") return undefined;
+      body = JSON.parse(String(init.body)) as Body; observed = exhaustedRun(body);
+      return Response.json(observed);
+    };
+    await expect(requestCreationSkill({ ...input(), project })).rejects.toMatchObject({ code: "exhausted", message: expect.stringContaining("再次明确生成并单独计费") });
+    const original = originalJob(), originalServerReceipt = observed; expect(original.state).toBe("failed"); expect(posts()).toHaveLength(1);
+    expect(JSON.stringify(project)).toBe(before);
+    expect(() => markCreationSkillJob(scope, original, "dismissed")).toThrow();
+    await Promise.resolve(); await Promise.resolve();
+    expect(originalJob()).toEqual(original); expect(posts()).toHaveLength(1);
+    override = undefined;
+    const next = await requestCreationSkill(input());
+    expect(next.job.runId).not.toBe(original.runId); expect(posts()).toHaveLength(2);
+    expect(originalServerReceipt).toMatchObject({ id: original.runId, state: "paused", step: 1, budget: { maxSteps: 1 }, result: { outcome: "confirmed_succeeded", usageCertainty: "reported" } });
+    expect(fetchMock.mock.calls.some(([url, init]) => String(url).includes("/inputs") || init?.method === "DELETE")).toBe(false);
+  });
+
+  it.each(["unknown provider outcome", "unreported usage", "missing result", "missing output count", "non-numeric usage", "text present", "different pause", "reason substring", "wrong step", "waiting external"] as const)("does not infer confirmed exhaustion or enable a new admission from %s", async change => {
+    override = (_url, init) => {
+      if (init.method !== "POST") return undefined;
+      body = JSON.parse(String(init.body)) as Body;
+      const receipt: Record<string, unknown> = exhaustedRun(body);
+      const result = receipt.result as Record<string, unknown>;
+      if (change === "unknown provider outcome") result.outcome = "unknown_outcome";
+      if (change === "unreported usage") result.usageCertainty = "unreported";
+      if (change === "missing result") delete receipt.result;
+      if (change === "missing output count") delete result.outputTokens;
+      if (change === "non-numeric usage") result.inputTokens = "2586";
+      if (change === "text present") result.text = "我先检查一下记忆。";
+      if (change === "different pause") receipt.reason = "Paused by user";
+      if (change === "reason substring") receipt.reason = "MAX_STEPS_REACHED: existing outputs are preserved extra";
+      if (change === "wrong step") receipt.step = 0;
+      if (change === "waiting external") receipt.state = "waiting_external";
+      observed = receipt as ServerRun;
+      return Response.json(observed);
+    };
+    await expect(requestCreationSkill(input())).rejects.toMatchObject({ code: "pending" });
+    const original = originalJob(); expect(original.state).toBe("pending");
+    override = undefined;
+    await expect(requestCreationSkill({ ...input(), instruction: "再做一份" })).rejects.toMatchObject({ code: "pending" });
+    expect(originalJob().runId).toBe(original.runId); expect(posts()).toHaveLength(1);
+  });
+
+  it("verifies the original goal and scope before diagnosing an otherwise confirmed exhausted receipt", async () => {
+    override = (_url, init) => {
+      if (init.method !== "POST") return undefined;
+      body = JSON.parse(String(init.body)) as Body;
+      const wrong = exhaustedRun(body); wrong.goal += "changed original material";
+      observed = wrong; return Response.json(wrong);
+    };
+    await expect(requestCreationSkill(input())).rejects.toMatchObject({ code: "mismatch" });
+    expect(originalJob().state).toBe("pending"); expect(posts()).toHaveLength(1);
+  });
+
+  it("recognizes an absent text field as the actual public omitempty representation of a confirmed empty response", async () => {
+    override = (_url, init) => {
+      if (init.method !== "POST") return undefined;
+      body = JSON.parse(String(init.body)) as Body;
+      const exhausted = exhaustedRun(body), { text: _empty, ...publicResult } = exhausted.result;
+      return Response.json({ ...exhausted, result: publicResult });
+    };
+    await expect(requestCreationSkill(input())).rejects.toMatchObject({ code: "exhausted" });
+    expect(originalJob().state).toBe("failed"); expect(posts()).toHaveLength(1);
   });
 
   it("rejects a foreign journal passed from another user without reading or submitting any Run", async () => {
@@ -252,5 +325,22 @@ describe("creation skill original-run journal", () => {
     override = (_url, init) => init.method === "POST" ? Response.json({ code: "fixture_rejection", message: "private details" }, { status }) : undefined;
     await expect(requestCreationSkill(input())).rejects.toMatchObject({ code });
     expect(originalJob().state).toBe(expectedState); expect(posts()).toHaveLength(1);
+  });
+
+  it.each([["CREATION_SKILL_REFERENCE_UNSUPPORTED", "reference", "参考控制"], ["CREATION_SKILL_MATERIAL_REQUIRED", "material", "必需的事实或来源"]] as const)("shows a controlled %s preflight reason and permits only a later explicit new submission", async (serverCode, code, phrase) => {
+    const project = source(), before = JSON.stringify(project);
+    override = (_url, init) => init.method === "POST" ? Response.json({ error: { code: serverCode, message: "PRIVATE_SERVER_DETAIL_MUST_NOT_BE_SHOWN" } }, { status: 400 }) : undefined;
+    const failure = await requestCreationSkill({ ...input(), project }).catch(error => error as Error & { code: string });
+    expect(failure).toMatchObject({ code });
+    expect((failure as Error).message).toContain(phrase);
+    expect((failure as Error).message).toContain("未创建任务或调用模型");
+    expect((failure as Error).message).toContain("素材已保留");
+    expect((failure as Error).message).not.toContain("PRIVATE_SERVER_DETAIL");
+    const rejected = originalJob(); expect(rejected.state).toBe("failed");
+    expect(posts()).toHaveLength(1); expect(JSON.stringify(project)).toBe(before);
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/runtime/runs/"))).toBe(false);
+    override = undefined;
+    const next = await requestCreationSkill({ ...input(), project });
+    expect(next.job.runId).not.toBe(rejected.runId); expect(posts()).toHaveLength(2);
   });
 });

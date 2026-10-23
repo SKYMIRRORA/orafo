@@ -26,6 +26,8 @@
     "test:backend": "cd backend && go test ./internal/domain/... -count=1",
     "test:backend:db": "node scripts/go-test.mjs",
     "typecheck": "npm run typecheck -w orafo-web",
+    "help:apifox:export": "node scripts/export-help-apifox.mjs",
+    "help:apifox:check": "node scripts/export-help-apifox.mjs --check",
     "features:build": "node scripts/feature-progress.mjs",
     "features:check": "node scripts/feature-progress.mjs --check",
     "cli": "node packages/cli/bin/orafo.mjs",

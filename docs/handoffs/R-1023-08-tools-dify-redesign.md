@@ -127,7 +127,44 @@ Git实际回执：整合提交b477d52db42e7988d4d2eba43edd1adc6093cc63已普通�
 
 接手者先核最终Git历史与回读，再决定后续任务；如果远端继续前进，仍按用户本轮保双方的授权核对新差异、正常整合，不强制覆盖。原8准备/4禁用、模型配置不当连通/安装和视觉待用户评阅边界保持。
 
-本轮根代理已回执的检查：远端6个业务文件逐字等993bbd10，本地8个工具文件逐字等621d14ba；订阅页与工具页的窄屏CSS共存，无业务源码冲突。合并后TypeScript通过，工具23项加价格2项共25项通过。Vite最终11.73秒通过；`go test ./internal/harness -run '^；本轮不跑真实PG，不把Go仅编译或0测试当真实数据库验收，未更新本机运行服务。
- -count=1` 4.286秒通过，仅编译且无测试运行；本轮不跑真实PG，不把Go仅编译或0测试当真实数据库验收，未更新本机运行服务。
+本轮根代理已回执的检查：远端6个业务文件逐字等993bbd10，本地8个工具文件逐字等621d14ba；订阅页与工具页的窄屏CSS共存，无业务源码冲突。合并后TypeScript通过，工具23项加价格2项共25项通过。Vite最终11.73秒通过；Go harness以仅编译方式通过，耗时4.286秒、无测试运行；本轮不跑真实PG，不把Go仅编译或0测试当真实数据库验收，未更新本机运行服务。
 
 根最终保全核对：本地9份源码/测试与621d14ba逐字相同，远端6份业务/测试与993bbd10逐字相同；机器核对清单为任务树 `.local/merge-latest-20261023/business-preservation.json`。buglog原642条共同基线、本地646条、远端645条，合并后双方649条原对象逐项完整保留，另加本轮Git冲突学习1条，计650条。十个Git冲突均限记录/派生投影，四派生投影以合法最新基线重建，最终features/data边界与推送由随后Git实际回执核对，不嵌入自身SHA或改写历史。备份分支在before.json，原共享目录、运行服务与数据保持。
+
+## 2026-10-23 合并版本实际更新本机
+
+用户原话「把合并后的最新代码更新到本机，打开工具和插件页面让我看看」。这是R-1023-08同目标进度前进，不新编号、不标被改口。上轮正常合并提交e1a94a6d49d3b5c8cb65ef1000c43a600a8fabee已经普通推送origin/master并回读一致；Git交付与本段本机发布分开记。
+
+本轮发现本机API/前端已由另一个任务升级为creation-skill-live/text-only-revision，不能沿旧113/无worker/无模型配置快照覆盖。以e1a94a6d归档源码为基线，保全该运行版16份扩展及冻结清单原SHA；activities.go按真实共同基线三路合并，保最新ReferenceFence派发末门及现行text-only约束。其它15份扩展原字节保留，未把来源工作树持续修改的WIP整包纳入Git。复合源码、程序和Web的实际hash为发布身份，不称纯净e1a全量程序。
+
+| 本机发布证据 | 实际结果与边界 |
+| --- | --- |
+| 发布目录 | 原目录.local/merged-latest-live-20261023；compiledSource为其中source，工作流工具的运行上下文沿原creation-skill-research来源。compatible-source.json记录16路径与v2源hash，frozen-files.json记录303件产物 |
+| 后端与Web | 新API69144、专用creation-skill-worker39156、Web63984，controller84384；8790/5173仅回环。队列仍orafo-creation-skills-v1/default，背景三循环仍关；沿原文字配置，图像/音频/视频不载入，不派通用worker |
+| 实际程序 | API SHA256 b9ae571e9724178e5b6e458123baefd86126b6526b9ee6181c8a56bf7ff96441；专用worker SHA256 4cd54765496ea5dd568e3192cc45be1f500d0a60b17b8b27ba296388fe6c08e6 |
+| 备份与迁移 | fresh全库custom dump4503857字节，SHA256 78b2322f3fc2d49ec9475896278bd6f864848a72d2b85b7b9d92f183226dd399，1910项TOC可读；未作完整恢复演练。现库97份迁移/head116与候选逐checksum相同，本轮不迁移、不启停PG/Temporal |
+| 原任务保护 | 精确切换前后20张保护表的数量与逐行摘要完全相等；原unknown2、held3及legacy dispatching1保持。另一个任务在准备期间产生的真实调用进入unknown，本轮不发起、不取消、不结算、不重派；不把它记成此任务调用或成功 |
+| 匹配检查 | 复合树TypeScript、6文件87项前端测试、生产Vite、API及专用worker构建通过；专用worker Go测试4.703秒、Runtime/Tool定向Go测试5.449秒通过。此为纯测试，不当真实PG或商业模型质量验收 |
+| 切换守卫 | 旧源SHA漂移、运行组被并行更新时均拒绝切换；最后以text-only-revision精确PID/父进程/exe核准，活跃Run与outbox均0才停组。Windows无协作退出，controller停止后child已自然退出造成Stop-Process竞态，确认已退出后仅清理仍属旧组者，再启动新组；不称优雅排空 |
+| 发布回读 | health/ready200；HTTP index与冻结Web原字节一致，303文件逐hash匹配；PID/parent/path及97迁移校验全通过。final-readback-audit.json为只读回执 |
+| 实际开页 | 在单独可见内置浏览器tab5打开127.0.0.1:5173/#tools并保留；12工具/分类搜索及6连接已显示，文字服务已配置，另3模型与2本地引擎未就绪。返回创作工具页停留供用户看，原编辑器tab3未刷新；本轮不新建项目或发生成 |
+
+截图tools-latest-live.png与plugins-latest-live.png及全部备份/清单/日志保留发布目录，数据不入Git。8配方准备/4项禁用、配置不证明连通或安装、原unknown/费用/采用门禁保持；视觉仍待用户评阅。回滚只可使用发布目录rollback-launch.mjs指向刚替换的text-only-revision，不回退到旧113版本。
+
+### 本轮收尾吸收新增远端前端
+
+发布后fresh fetch发现origin/master新增1f20bdfafefdbd6880f3023065d5b2a810bd0d52订阅精修与三稿参考，后端无新差异。根先将本轮发布记录提交e619d58e，再正常合该远端，业务源码自动合并，集中记录逐段保双方，生成投影从最新合法快照重建。buglog共同650、本地655、远端654，最终659条原对象逐项相等保留，零重复ID；AGENTS/CLAUDE及六账双方相对base贡献已核，不以整边覆盖解记录冲突。
+
+将其中billing-center.tsx/css与billing-membership.css三生产文件按Git原字节补进复合Web，前端基线前进至1f20bdfa；原e1a后端加16扩展继续运行。TypeScript与工具/价格3文件25项测试、Vite16.33秒通过，先核旧303产物全同，再保旧assets、复制新hash资源并最后原子替换index；新305件产物逐hash和HTTP index全等，前端index SHA256 8f7db3a4e12a47997f4f5d56c863e6b3feef253e5e9a830ca509561dc88959d4，manifest SHA256 3f4364530ea027e1b0c87ed6f8030050df95a6326906ad927504929fb356a4c9。API69144/worker39156/Web63984及controller84384未再启停。frozen-files.json区分backendSourceBase与frontendSourceBase，原manifest/index备份位于before-web-1f20，实际回执frontend-1f20-receipt.json。
+
+已刷新本任务工具tab5，12工具目录继续正常显示并重新保存tools-latest-live.png，原编辑器未刷新；此页已保留供用户查看。前述切换后首次20表全等为当时实际结果，不能外推后续数据库一直静止。仅Web补更后再次复查时，其他正在创作的活动已产生新Run、素材和相关费用差量，第二次comparison为false，原始结果保留；本轮无创建/生成调用，不取消、不重派、不结算外部原任务。详细差量归因另见本机只读报告，不能把新增写入说成本轮模型验收。最新工具页仍保8准备/4禁用与配置不当连通边界，视觉待评阅。
+
+### 最终帮助中心兼容与页面交付
+
+42751c26合并记录提交普通推送时，远端已并行前进至c870447f097457005059cf1a1e819fd7eb9c3058，因此保留拒推现场并按用户保双方授权继续正常merge。此次新内容是帮助中心与文档导出，无backend差异；业务源码自动合并，四文本冲突各块逐段保留双方。buglog自动合并667条/零重复后追加本轮真实学习，源JSON保新增帮助细项，四投影从c870合法快照再生，不纳原共享WIP或强推。
+
+当前私有page与1f20共同基线先归一CRLF/LF后三路合入c870；首次raw整页冲突守卫零写，原件完整保留。原16份运行扩展compositeSHA全部不变，新增6份Web生产路径和10份帮助内容分别记录，未覆盖三技能或工具功能。复合树TypeScript、4文件28项工具/价格/帮助导航测试、Vite13.34秒通过。候选证据为help-c870-preparation/verified-candidate.json。实际仅补Web资源并最后原子换index，保所有旧assets，API69144/worker39156/Web63984/controller84384未再启停。
+
+最终frontendSourceBase为c870447f，backendSourceBase仍e1a94a6d加16运行扩展；307件产物逐hash与HTTP首页一致，index SHA256 dd2355c6150679ad547ad897675d0801114a1fe2247372231ba05ba4fe6db959，manifest SHA256 ce85c3e4dc425a8ce6a5c09fb535e87555b1239738122acd6c68582b630a0cae。实际回执frontend-c870-receipt.json，上一Web清单/index保存在before-web-c870。工具tab5已再次刷新核12工具与6连接，文字已配置/其它未就绪，两个截图均更新并保留在工具目录页；原编辑器未刷新，本轮无生成。
+
+后续DB只读归因已独立收口于web-only-database-delta-audit.json：10:01:26Z→10:09:44Z差量对应新增文字技能Run/attempt/budget/outbox/usage/hold/slice/admit/asset/take各1、events5。新Run创建于10:05:25Z，当前回读成功/settled25；这只是当前行状态，不冒充旧快照逐行证据。排除新增关联键后当前19/20原表投影精确匹配，creative_entities在latest-after仍同基线而更后读又变化，不继续追查或推断操作者。首轮切换equal:true有效；后续comparison:false及当前并发边界保留，不以恢复/取消外部任务让hash回绿，不将外部活动当本轮模型质量验收。

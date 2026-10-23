@@ -1025,6 +1025,7 @@
 - `工程脑图.md` — ORAFO 工程脑图 (~14659 tok)
 
 ## docs/handoffs/
+- `R-1023-11-help-apifox.md` — Help center integration, evidence, and unpublished Apifox handoff (~2000 tok)
 - `docs/handoffs/R-1023-03-local-consolidation.md` — 本地未提交整理、日志冲突保全、编号校正、测试与GitHub交付 (~2300 tok)
 - `docs/handoffs/R-1023-04-system-design.md` — 系统关联六项检查与本地编号碰撞校正 (~1500 tok)
 - `docs/handoffs/R-1023-02-github-default.md` — GitHub 唯一默认远程、统一身份与独立克隆切换交接 (~1100 tok)
@@ -1049,10 +1050,12 @@
 
 
 ## scripts/
+- `export-help-apifox.mjs` — Validate and export the shared help Markdown; internal OpenAPI requires explicit opt-in (~2300 tok)
 
 - `check-product-sources.mjs` — This trusted operator script parses changed source in the current isolated (~954 tok)
 
 ## web/components/
+- `help-center.tsx` / `help-center.css` — Searchable help Dialog with categories, article reading, related docs and safe Apifox links (~3600 tok)
 
 - `council-observation.tsx` — SourceLink (~2119 tok)
 - `council.tsx` — panes (~12349 tok)
@@ -1065,6 +1068,7 @@
 
 
 ## web/lib/orafo/
+- `help-content.ts`, `help-navigation.ts`, `help-url.mjs` — Shared Markdown loading, search/context suggestions and public document URL validation (~800 tok)
 
 - `council-generated.test.ts` — The pre-existing generated file trails other API modules. Verify the exact (~813 tok)
 - `council-observation.ts` — Exports councilObservationWhen, councilExternalFailureLabel, councilReceiptRecorded, councilExternal (~1339 tok)
@@ -1142,6 +1146,7 @@
  (~1989 tok)
 
 ## e2e/
+- `help-center.spec.ts` / `help-center.config.ts` — Isolated full-app help UI acceptance using only mocked API reads (~2800 tok)
 
 - `emotion-design.spec.ts` — Task source or contract for integrated creation workflow (~6621 tok)
 
@@ -1310,6 +1315,7 @@
 - `backend/internal/harness/drama_agents_review_test.go` — 复验范围、真实读取引用与原问题处置合同。
 - `backend/internal/harness/drama_agents_candidates_http.go` — 私有候选/原finding/原操作与采用HTTP、持久采用历史读取。
 - `backend/internal/harness/drama_agents_settlement_pg_test.go` — Run成功到产物结算间的正常/撤权/归档真实PG门禁。
+- `backend/internal/harness/drama_creation_skill_isolation_pg_test.go` — 用户要求含三技能协议标记时，原drama绑定工具、真实读取/完成及原Step恢复互不干扰。
 - `backend/internal/data/drama_script_adoption.go` — 在完整原ScriptDocument上回套补丁，预约/原script.save/回执原子提交与只读恢复。
 - `backend/internal/data/drama_script_adoption_test.go` — canonical元数据保全、稳定ID与原意图校验。
 - `backend/migrations/117_drama_script_adoptions.sql` — 原候选人工采用来源及原命令回执关联。
@@ -1321,3 +1327,16 @@
 - `web/lib/orafo/drama-rework-panel.test.ts` — 完整候选/结论/持久采用呈现及跨候选晚回执归属验证。
 - `e2e/drama-rework.integration.config.ts` — 仅指向自有5276/8876的真实浏览器验收配置。
 - `e2e/drama-rework.integration.spec.ts` — 原任务返工→独立复验→原稿采用、PG故障回滚/同ID并发/丢响应/陈旧与刷新只读。
+## R-1023-10 local Runtime delta — 2026-10-23
+
+- `backend/internal/harness/creation_skill_runtime.go` — 严格三技能协议/专队列与不可变输入 (~1450 tok)
+- `backend/internal/harness/creation_skill_admission_test.go` — 真实PG/HTTP准入、原任务及参考预检 (~6500 tok)
+- `backend/internal/harness/creation_skill_tool_free_test.go` — 无工具、M3局部Thinking与原attempt恢复的真实PG/loopback验证 (~2500 tok)
+- `backend/cmd/creation-skill-worker/main.go` — 只消费专队列、fresh Runtime活动与限定文字Sink (~1900 tok)
+- `backend/cmd/creation-skill-worker/main_test.go` — 专worker身份与输出约束 (~900 tok)
+
+## docs/help/
+
+- catalog.json / apifox.json — Article metadata, related IDs, and explicit published document URLs (~600 tok)
+- articles/*.md — Eight creator help articles shared by the app and Apifox export (~4000 tok)
+- README.md — Apifox import, visibility, publication, actual link mapping and maintenance instructions (~1700 tok)

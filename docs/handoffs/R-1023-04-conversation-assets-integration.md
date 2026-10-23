@@ -28,6 +28,23 @@
 
 最终追加刷新历史验收时，实际PG/Go回执的`appliedAt`为带`+08:00`的合法RFC3339，客户端原Z-only解析拒绝，导致原采用候选不能打开。按真实响应修为允许明确时区offset并继续拒绝无时区/非法值；初轮1过1失败证据保留为`g3-browser/results-before-offset-fix.json`。最终合并和修后回执须以下方实际结果为准，不把该失败轮算通过。
 
+### G3a合并主线与分版本验收
+
+业务提交`07cc5918`后正常合入固定主线`ade2291abc62b2f276253e5a4d293cb360eabc32`，保留R17订阅、R08工具、R11帮助与R10专用文字Runtime；原目录及其他任务服务不接管。双方anatomy追加并存，buglog按原ID三方合并保657本地/680远端合683条，无同ID双方内容冲突，四进度投影从合后的权威源重建。合入审阅发现用户goal里的creation-skill前缀会覆盖真实drama绑定的工具，改为专用绑定先决定工具，普通三技能旧/畸形协议仍无工具；对应真实Runtime交叉测试和最终浏览器结果接续如下。
+
+| 验证阶段 | 实际回执 |
+| --- | --- |
+| 合并前原业务与对抗 | `g3-backend-final.jsonl`为49顶层/132子例共181 PASS，0 FAIL/0 SKIP；包含12个真实PG/Postgres顶层，不能将181都称PG。覆盖物化、实际读全问题复验、陈旧/权限/原回执、正常/撤权/归档结算。长驻browser fixture单独运行，明确从该批选择中排除 |
+| 持久采用合同补修 | `g3-history-marker-contracts.jsonl`为11顶层/87子例共98 PASS，0 FAIL/0 SKIP；OpenAPI nullable采用历史、真实路由及确定性生成均通过。此后offset/跨候选归属在最终前端和浏览器实核 |
+| 合并后前端与帮助 | `g3-frontend-merged-final.json`为11文件164 PASS，0 FAIL/0 pending，含返工、结构保存、工具/价格、帮助/Markdown和三技能；全Web类型通过。帮助导出4项及`help:apifox:check`通过，合并后8篇正文同源。`g3-help/results.json`为6条实际页面回归全过、19.1秒，使用fixture API，不当真实G3持久化验收 |
+| 合并后页面构建 | `g3-web-build-merged-final.log`生产构建通过，最终返工浏览器使用该产物；CLI仅来源指纹随后再生，页面未导入CLI目录。帮助复验的本机wrapper初把outDir写在preview选项，服务器未就绪；修为build.outDir后6条通过，原远端产品配置未改 |
+
+最后G3原链、三技能交叉PG、API/worker编译、合同、数据边界与Git回执在完成后追加，不以该表早期版本替代最终源码验收。
+
+最终ade主线组合复验：`g3-backend-merged-final.jsonl`为50顶层/138子例共188 PASS、0 FAIL/0 SKIP，包含新增协议前缀交叉的6个真实Runtime子例；`g3-worker-merge-tests.jsonl`为16 PASS、0 FAIL/0 SKIP。API、通用worker、三技能专用worker均已编译，未启动worker。最终实际G3页面/HTTP/PG两条浏览器为2 PASS、0 SKIP/0 flaky，17.3秒；报告`g3-browser/results.json` SHA256=`16d9bfafb62c406d01c1c302ada5ad36bc0b7af9ce7edaf80bb41b54659df88d`。该轮native fixture完成原Runtime共16次本地确定性供应商调用，业务持久化不mock，零收费模型；后来人工新稿→重开原候选→查看B并查询A原回执全部只GET且保留新稿。主代理已目视`adoption-history-after-manual-edit.png`，明确原采用时间/完整commandId和“当前原稿可能已经继续修改”。Dialog1440/390/320几何与内部横滚继续通过。
+
+合同同源699操作/640路径/1861schema、0补充/0未注册，双TS字节一致，CLI再生及检查通过，runtimeSourcesSha256=`1193dd0380d65ca8810a954f346723f3412cb9c64ba680d08c84fafc91bd6374`。113模块/100现行需求/751细项/305关系投影生成检查通过，原未核项不改写。最终报告和源码哈希摘要、服务清理及普通Git回读在最终同步阶段记录；同期新增df414bec后台通用worker/智囊团改动另做窄兼容核查，不把ade版本测试说成已验其新行为。
+
 2026-10-23，Asia/Singapore。本聊天负责G1/G2实施、集成与验收；[系统整合方案](../design/2026-10-23-system-integration-review.md)为来源。原审计滞后树/UU已经R-1023-03整理，不套用为本轮现场。
 
 ## 用户原话与范围

@@ -104,6 +104,7 @@ test('original task rework → full candidate → real independent review → ex
  await page.locator('.drama-task-artifact').filter({hasText:'局部返工'}).getByRole('button',{name:'查看差异候选'}).click();
  await expect(page.getByLabel('原候选差异')).toContainText('已人工采用');
  await expect(page.getByRole('button',{name:'采用到原稿并保存'})).toHaveCount(0);
+ await page.screenshot({path:test.info().outputPath('adoption-history-after-manual-edit.png'),fullPage:true});
  const recalled=await call(context.request,`/runtime/drama-agents/v1/plans/${f.plan.id}/candidates/${f.artifact.id}`);expect(recalled.adoption.commandId).toBe(adoptedBody.commandId);expect(recalled.adoption.artifactId).toBe(f.artifact.id);
  await page.locator('.drama-task-artifact').filter({hasText:'草拟全文'}).getByRole('button',{name:'查看差异候选'}).click();
  await page.getByRole('button',{name:'查询原操作',exact:true}).click();

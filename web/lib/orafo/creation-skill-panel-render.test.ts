@@ -1,9 +1,19 @@
-import { createElement } from "react";
+import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
-import { CreationSkillPreview } from "@/components/canvas/creation-skill-panel";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { CreationSkillPanel, CreationSkillPreview } from "@/components/canvas/creation-skill-panel";
 import { createProject } from "@/lib/studio";
 import type { CreationSkillProposal } from "@/lib/orafo/creation-skills";
+import * as runs from "./creation-skill-run";
+
+// Keep the real panel and its controls; replace only the browser portal for
+// static rendering, without mounting a browser or dispatching any request.
+vi.mock("@/components/ui/dialog", async () => {
+  const { createElement } = await import("react");
+  const wrapper = ({ children }: { children?: ReactNode }) => createElement("div", null, children);
+  return { Dialog: wrapper, DialogContent: wrapper, DialogDescription: wrapper, DialogHeader: wrapper, DialogTitle: wrapper };
+});
+afterEach(() => { vi.restoreAllMocks(); });
 
 const project = createProject({ title: "候车室", prompt: "甲把信交给乙。", kind: "agent", style: "手绘动画", ratio: "16:9" });
 project.characters = [{ id: "33446688-0000-4000-8000-000000000001", title: "守夜人", prompt: "深蓝旧外套", image: "" }];
@@ -57,5 +67,21 @@ describe("creation skill review", () => {
     expect(html).toContain("已采用方案");
     expect(html).toContain("已采用");
     expect(html).not.toContain("尚未采用");
+  });
+
+  it.each(["pending", "failed"] as const)("retains the original identity and renders only the permitted %s action without dispatching", state => {
+    const original = { runId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1", projectId: project.id, branchId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2", targetObjectId: project.script.id, skillId: "script-rewrite" as const, instruction: "只打磨这一句对白", sourceHash: "a".repeat(64), state, createdAt: "2026-10-23T00:00:00Z" };
+    vi.spyOn(runs, "readCreationSkillJob").mockReturnValue(original);
+    const submit = vi.spyOn(runs, "requestCreationSkill"), prepare = vi.fn(async () => project), apply = vi.fn(async () => undefined);
+    const current = { ...project, script: { ...project.script, prompt: "甲：信先别拆。" } };
+    const html = renderToStaticMarkup(createElement(CreationSkillPanel, { project: current, branchId: original.branchId, skillId: "script-rewrite", scope: "workspace:author", onClose: vi.fn(), onPrepare: prepare, onApply: apply }));
+    expect(html).toContain(original.runId);
+    expect(html).not.toContain("采用并保存");
+    if (state === "pending") {
+      expect(html).toContain("查询原任务"); expect(html).not.toContain("明确生成新候选"); expect(html).not.toContain("生成待审方案");
+    } else {
+      expect(html).toContain("原方案未完成"); expect(html).toContain("明确生成新候选"); expect(html).toContain("新任务并单独计费"); expect(html).not.toContain("查询原任务");
+    }
+    expect(submit).not.toHaveBeenCalled(); expect(prepare).not.toHaveBeenCalled(); expect(apply).not.toHaveBeenCalled();
   });
 });

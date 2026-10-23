@@ -171,6 +171,7 @@ describe("creation skill source and result contract", () => {
     const { project } = setup();
     project.script.prompt += "\nEND🎬这是必须保留的结尾。";
     const goal = buildCreationSkillGoal(project, "script-rewrite", "只打磨师傅这句");
+    expect(goal.split("\n")[0]).toBe("[[creation-skill:v1]]");
     expect(goal).toContain("END🎬这是必须保留的结尾。");
     expect(goal).toContain('"skillId":"script-rewrite"');
     const empty = { ...project, script: { ...project.script, prompt: "" } };

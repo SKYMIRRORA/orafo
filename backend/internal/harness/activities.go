@@ -456,7 +456,7 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 			// Project memory is not an additional, unfrozen source for this path.
 			var memories []MemoryEntry
 			var memoryPin *MemoryRetrievalPinV1
-			if run.TextRevisionSelection == nil && run.StoryOutlineSelection == nil && run.FilmSelection == nil && invocation == nil && run.ProductionDomain == nil && run.CharacterMethodMedia == nil && !strings.Contains(run.Goal, "[[xiaopai-assistant:v1]]") {
+			if run.TextRevisionSelection == nil && run.StoryOutlineSelection == nil && run.FilmSelection == nil && invocation == nil && run.ProductionDomain == nil && run.CharacterMethodMedia == nil && !strings.Contains(run.Goal, "[[xiaopai-assistant:v1]]") && !claimsCreationSkillProtocol(run.Goal) {
 				memories, memoryPin, e = a.Repo.RetrieveStepMemories(ctx, run, in.Step)
 				if e != nil {
 					if failed, ok := memoryStepFailure(in.Step, e); ok {
@@ -574,6 +574,12 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 		}
 	}
 	req := gateway.Request{OperationID: op, Modality: run.Modality, Messages: render.Messages, Count: 1, Size: run.Size, MaxOutputTokens: run.Budget.MaxOutputTokens, Text: run.Text, Speech: run.Speech, Video: run.Video}
+	if IsCreationSkillRun(run) && a.Gateway != nil && a.Gateway.Text.Model == "MiniMax-M3" {
+		// A bounded creation skill needs the proposal within its single output
+		// allowance. Freeze this supported control in the attempt request only;
+		// ordinary text, method configuration and older attempts keep their inputs.
+		req.Text = &gateway.TextInput{Thinking: "disabled"}
+	}
 	if run.Modality == "speech" || run.Modality == "video" {
 		req.Checkpoint = func(callCtx context.Context, job gateway.ProviderJob) error {
 			return a.Repo.CheckpointProvider(callCtx, op, job)
@@ -679,6 +685,12 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 			if e != nil {
 				return StepResult{Step: in.Step, Outcome: "requires_input", Reason: e.Error()}, nil
 			}
+		} else if claimsCreationSkillProtocol(run.Goal) {
+			// Also covers older persisted creation Runs carrying the ordinary
+			// read-tool defaults. A validated drama binding above owns its tools;
+			// text in its author-supplied goal cannot select another protocol.
+			// This does not rewrite or restart any original Run.
+			req.Tools = nil
 		}
 	}
 	if run.Modality == "image" && !run.Scope.AllowGeneration {
@@ -913,7 +925,10 @@ func (a *Activities) finalize(ctx context.Context, run Run, attempt Attempt) (St
 			return attemptStep(attempt), nil
 		}
 	}
-	if current.CouncilReportID == "" && current.CanvasAgent == nil && strings.Contains(current.Goal, "[[xiaopai-assistant:v1]]") && len(attempt.Result.ToolCalls) > 0 {
+	if claimsCreationSkillProtocol(current.Goal) && len(attempt.Result.ToolCalls) > 0 {
+		attempt.Status = "failed"
+		attempt.Error = &gateway.Error{Code: "CREATION_SKILL_TOOL_DENIED", Message: "创作技能只接受本次文字候选，不能用工具调用代替结果。", Certainty: "confirmed_failed"}
+	} else if current.CouncilReportID == "" && current.CanvasAgent == nil && strings.Contains(current.Goal, "[[xiaopai-assistant:v1]]") && len(attempt.Result.ToolCalls) > 0 {
 		attempt.Status = "failed"
 		attempt.Error = &gateway.Error{Code: "TOOL_DENIED", Message: "Frozen local assistant plans cannot call project tools", Certainty: "confirmed_failed"}
 	} else if len(attempt.Result.ToolCalls) > 8 {
