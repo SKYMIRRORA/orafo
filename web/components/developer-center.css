@@ -1,0 +1,8 @@
+.developer-center{min-width:0;display:flex;flex:1;flex-direction:column}
+.developer-access-status{padding:28px 24px;color:#9ca3af;font-size:14px}
+.developer-tools{display:flex;flex-wrap:wrap;gap:6px;margin:20px 24px 0;padding:5px;width:fit-content;max-width:calc(100% - 48px);border:1px solid #ffffff14;border-radius:12px;background:#ffffff03}
+.developer-tools button{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border:0;border-radius:8px;background:transparent;color:#9ca3af;font:inherit;font-size:13px;cursor:pointer}
+.developer-tools button:hover{background:#ffffff08;color:#f4f4f5}
+.developer-tools button[aria-current=page]{background:#ffffff0d;color:#f4f4f5}
+.developer-tools button:focus-visible{outline:2px solid #a7e8d7;outline-offset:2px}
+@media(max-width:600px){.developer-tools{margin:16px 14px 0;max-width:calc(100% - 28px)}.developer-tools button{padding:9px 10px}}

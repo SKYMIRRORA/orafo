@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createHttp, OrafoApiError } from "./http";
-import { cancelFilmExport, filmRenderSchema, getFilmExportStatus, prepareFilmExport, readFilmExportFile, readFixedFilmSubtitles, startFilmExport } from "./film-export";
+import { cancelFilmExport, downloadFilmExport, downloadFixedFilmSubtitles, filmRenderSchema, getFilmExportStatus, prepareFilmExport, readFilmExportFile, readFixedFilmSubtitles, startFilmExport } from "./film-export";
+import { readDownloadHandoffs } from "./transfers";
 
 const ids = Array.from({ length: 6 }, (_, i) => `00000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`);
 const [projectId, branchId, exportId, actorId, workspaceId, assetId] = ids;
@@ -102,6 +103,39 @@ describe("server compiled film delivery", () => {
     expect(calls.at(-1)?.path).toBe(`/api/v1/assets/${assetId}/file`);
     completed.report.output.sha256 = "c".repeat(64);
     await expect(readFilmExportFile(prepared, http)).rejects.toMatchObject({ code: "render_file_mismatch" });
+  });
+
+  it("journals only verified browser handoffs and preserves the journal after a rejected file", async () => {
+    const blob = new Blob(["synthetic transfer fixture, not an MP4"], { type: "video/mp4" });
+    const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", await blob.arrayBuffer())), v => v.toString(16).padStart(2, "0")).join("");
+    const completed = { ...receipt("succeeded"), assetId, url: `/api/v1/assets/${assetId}/file`, report: { width: 1920, height: 1080, durationSeconds: 30, renderPlan: { schemaVersion: 2, planDigest: digest }, output: { size: blob.size, sha256: hash, codec: "h264/aac", container: "mp4" } } };
+    const { http } = transport((_method, path) => path.includes("/assets/") ? new Response(blob) : path.includes("/subtitles?") ? new Response("") : json(path.includes("render-plan") ? planResponse() : completed));
+    const values = new Map<string, string>();
+    const storage = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value); } };
+    const click = vi.fn();
+    vi.stubGlobal("window", { localStorage: storage, dispatchEvent: vi.fn() });
+    vi.stubGlobal("document", { createElement: () => ({ href: "", download: "", click }) });
+    vi.useFakeTimers();
+    try {
+      const prepared = await prepareFilmExport(options, http);
+      await expect(downloadFilmExport(prepared, "样片.mp4", http)).resolves.toBe(true);
+      await expect(downloadFixedFilmSubtitles(prepared, "本版.srt", http)).resolves.toBe(true);
+      const scope = { workspaceId, userId: actorId };
+      expect(readDownloadHandoffs(scope, storage).map(item => ({ name: item.name, state: item.state, source: item.source }))).toEqual([
+        { name: "本版.srt", state: "handed_to_browser", source: "subtitle" },
+        { name: "样片.mp4", state: "handed_to_browser", source: "film" },
+      ]);
+      expect(readDownloadHandoffs({ ...scope, userId: ids[5] }, storage)).toEqual([]);
+      completed.report.output.sha256 = "c".repeat(64);
+      await expect(downloadFilmExport(prepared, "拒绝的文件.mp4", http)).rejects.toMatchObject({ code: "render_file_mismatch" });
+      expect(readDownloadHandoffs(scope, storage)).toHaveLength(2);
+      expect(click).toHaveBeenCalledTimes(2);
+      expect([...values.values()].join("")).not.toContain("blob:");
+    } finally {
+      vi.runOnlyPendingTimers();
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
   });
 
   it("downloads paired subtitles from the original export, never the current project", async () => {

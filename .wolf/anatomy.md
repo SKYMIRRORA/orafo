@@ -1246,3 +1246,21 @@
 - `backend/cmd/cli-routes/main.go` — 无handler执行的真实Chi路由目录 (~500 tok)
 - `scripts/lib/cli-catalog-text.mjs` — CLI文本换行摘要与目录生成比较 (~200 tok)
 - `packages/cli/test/catalog-generator.test.mjs` — Git换行等价与真实内容变化拒绝 (~400 tok)
+
+## R-1023-08 工具目录新增文件
+- `web/components/creative-tool-directory.tsx` — Dify参考目录、搜索、连接与只读详情，宿主提供定义和打开回调 (~4000 tok)
+- `web/components/creative-tool-directory.css` — 黑灰薄荷工具卡片、分类侧栏与手机/右抽屉局部样式 (~5000 tok)
+- `web/lib/orafo/tool-directory.ts` — 目录结构类型、Unicode多词检索与真实连接状态映射 (~500 tok)
+- `web/lib/orafo/tool-directory.test.ts` — 10项搜索和连接边界检查 (~800 tok)
+- `docs/handoffs/R-1023-08-tools-dify-redesign.md` — 任务、主仓宿主缺口、独立预览与目标休眠阻断交接
+- `docs/handoffs/R-1023-08-tools-directory-host.patch` — 目标旧宿主最小目录接线补丁，不纳原业务WIP
+
+## R-1023-09 开发者中心新增源码
+
+- `web/components/developer-center.tsx` — 三工具统一导航与fresh权限挂载门禁 (~850 tok)
+- `web/lib/orafo/developer-navigation.ts` — 开发者旧hash兼容与入口判断 (~350 tok)
+- `web/lib/orafo/developer-session.ts` — 无CSRF副作用的按身份/epoch权限复核 (~650 tok)
+- `web/components/transfer-center.tsx` — 复用现有上传/浏览器交付记录页面 (~3500 tok)
+- `web/lib/orafo/transfers.ts` — 项目分支上传列表与账户工作室隔离交付日志 (~1700 tok)
+- `backend/internal/httpapi/developer_access.go` — 服务端显式UUID白名单与council专用路径门禁 (~400 tok)
+- `docs/handoffs/R-1023-09-developer-center.md` — 任务范围、接线、验证与未部署边界

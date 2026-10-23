@@ -9844,6 +9844,117 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-23"
+    },
+    {
+      "id": "tools-handoff-source-hash-projection-r08-20261023",
+      "timestamp": "2026-10-23T07:10:00Z",
+      "error_message": "features:check after the source commit reports a stale preview after appending handoff evidence.",
+      "file": "docs/handoffs/R-1023-08-tools-dify-redesign.md; docs/design/feature-progress/*",
+      "root_cause": "The operation catalog hashes full source files, so adding final handoff evidence after generation invalidates the generated projection even when source anchors do not move.",
+      "fix": "Finalize handoff and source records before regenerating all four projections, check again, and commit the refreshed projections without further source edits.",
+      "tags": [
+        "source-hash",
+        "feature-progress",
+        "R-1023-08"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:10:00Z"
+    },
+    {
+      "id": "tools-host-patch-context-whitespace-r08-20261023",
+      "timestamp": "2026-10-23T07:03:00Z",
+      "error_message": "git diff --cached --check flags blank unified-diff context as trailing whitespace in saved host.patch",
+      "file": "docs/handoffs/R-1023-08-tools-directory-host.patch",
+      "root_cause": "A context line for an empty source line contains the required unified-diff space prefix.",
+      "fix": "Generated a zero-context patch, documented --unidiff-zero and mandatory before-SHA guard, applied to the protected snapshot and confirmed identical candidate SHA.",
+      "tags": [
+        "patch",
+        "validation",
+        "R-1023-08"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:03:00Z"
+    },
+    {
+      "id": "tools-directory-css-inheritance-r08-20261023",
+      "timestamp": "2026-10-23T06:51:32Z",
+      "error_message": "工具目录卡片虽然text-align:left，图标和正文仍在卡片内居中；右侧详情清除transform后仍受Tailwind 4独立translate偏移。",
+      "file": "web/components/creative-tool-directory.css",
+      "root_cause": "目录button继承全局align-items:center与justify-content:center，text-align不能改变flex项目对齐；通用Dialog的Tailwind 4 translate是独立CSS属性，transform:none不能清除它。",
+      "fix": "浏览器computed核对后，在目录卡片显式设置align-items:stretch和justify-content:flex-start；右侧详情同时设置translate:none!important与transform:none!important。视觉修正不改工具表单、业务调用或收费门禁。",
+      "tags": [
+        "R-1023-08",
+        "tools-directory",
+        "css-inheritance",
+        "flex-alignment",
+        "tailwind4",
+        "dialog"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T06:51:32Z"
+    },
+    {
+      "id": "tools-worktree-vite-fs-deny-r08-20261023",
+      "timestamp": "2026-10-23T06:51:32Z",
+      "error_message": "managed worktree的独立Vite预览对自身源码返回403，无法显示目录预览。",
+      "file": ".local/tools-directory-review/vite.config.mts; web/vite.config.ts",
+      "root_cause": "managed worktree绝对路径包含.codex，原Vite的fs.deny模式**/.codex/**匹配到整个工作树，连预览自身web源码也被拒绝。",
+      "fix": "仅在本地QA配置中启用回环预览，并明确allow该web目录与已存在的node_modules；继续deny .env/.git/.local/backend等路径。原生产web/vite.config.ts不改，不扩大共享服务或对外访问权限。",
+      "tags": [
+        "R-1023-08",
+        "managed-worktree",
+        "vite",
+        "preview",
+        "fs-deny",
+        "403"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T06:51:32Z"
+    },
+    {
+      "id": "developer-center-stale-grant-and-focus-navigation-20261023",
+      "timestamp": "2026-10-23",
+      "error_message": "开发者身份缺少受信来源；失效会话仍暴露旧grant，聚焦核验卸载整个导航会吞掉点击。",
+      "file": "web/components/developer-center.tsx; web/components/auth-gate.tsx; web/lib/orafo/developer-session.ts; backend/internal/httpapi/developer_access.go",
+      "root_cause": "原参数台developer只是浏览器深度，owner不能当developer；AuthGate过期层保原Session，初版fresh检查把导航和工具一并卸载。",
+      "fix": "服务端UUID白名单投影developer并保护council专用路径；旧hash/侧栏/挂载同拦，401立即抹grant，fresh核验按身份和epoch丢弃旧回执且不写旧CSRF；保留工具导航，仅在核验成功后挂载数据工具。新增纯测及隔离浏览器复验，真实主台未部署。",
+      "tags": [
+        "developer-access",
+        "navigation",
+        "auth",
+        "R-1023-09"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "developer-center-validation-environment-and-projection-20261023",
+      "timestamp": "2026-10-23",
+      "error_message": "新增会话测试初轮语法括号失败；浏览器与依赖未齐、Usage模拟回执错误、来源锚点和CLI来源hash跨目录失配。",
+      "file": "web/lib/orafo/developer-session.test.ts; docs/design/feature-details-foundation.json; packages/cli/src/catalog.mjs",
+      "root_cause": "测试环境和来源投影需匹配实际运行树；并行文档重排可使先前唯一锚点失效。最初测试多写右括号，隔离浏览器Usage缺caps，交付树缺ajv且CLI运行源hash沿用了原目录。",
+      "fix": "修测试语法并全同范围27项过；用已安装Edge及正确Usage结构，最终六组浏览器过；本机保留并行正文且仅重定位原语义锚点；独立树按锁文件安装依赖，并在实际交付树再生CLI和功能投影。Git恢复HEAD文本后LF/CRLF仅stat差异经blob等值检查再刷新索引，未覆盖原共享目录。",
+      "tags": [
+        "validation",
+        "projection",
+        "R-1023-09"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "r05-published-integration-and-projection",
+      "timestamp": "2026-10-23",
+      "error_message": "Parallel GitHub master advanced before merge; generated snapshot conflict blocked regeneration, then diagnostic git show hit Node default output buffer",
+      "file": "central records; packages/cli/src/catalog.mjs; docs/design/feature-progress/snapshot.json",
+      "root_cause": "Shared remote-tracking ref moved from inspected1fb to9a; append-only records and generated bundles conflicted. Generator reads previous JSON before writing; private execFileSync default1MiB was smaller than snapshot.",
+      "fix": "Inspected actual MERGE_HEAD9a, retained both task histories/IDs, regenerated catalog against published new contract, seeded valid previous snapshot with explicit32MiB diagnostic buffer then rebuilt projections. Repeated full Go/CLI on frozen combined source; no production test/probe budget changed. Final staged whitespace guard caught one appended EOF blank line; trimmed before commit.",
+      "tags": [
+        "R-1023-05",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
     }
   ]
 }

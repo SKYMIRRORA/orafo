@@ -38,3 +38,13 @@
 旧副本实验：只快进属性后true140/185、false45/185且可status clean；保全移开→缺失路径restore→明确路径renormalize后185/185且write-tree不变。restore/checkout-index --force单独不保证重写。archive是否应用属性以本机Git2.54实测为准；官方archive.c调用convert_to_working_tree，初步相反假设已纠正，未扩大成140资源换行提交。
 
 按明确路径暂存并运行features:build/check、data:home:check及diff-check后普通推GitHub，不强推、不改已发布历史。实际交付SHA以Git历史和最终ls-remote为准，不为嵌入自身SHA反复改写。
+
+## 合入已发布并行任务后的最终复验
+
+本轮修复在6f基线的提交e83c2bbc通过原验证后，普通合并已发布9a3e1bc3；包含R08工具目录和R09开发者中心，未采用原目录未提交文件。共享origin/master在检查和合并间又被其他任务推进，按MERGE_HEAD实际SHA核对了全部生产差异。旧2573/1443结果保留为合并前时点；本节为最终交付树回执。
+
+双方Markdown插入和台账历史逐hunk保留；buglog/foundation按ID保双方，源锚点全部唯一；生成快照先用合并前有效副本作输入，再由合并来源重建四投影，无手改生成结果。12产品文件除catalog均保持原冻结SHA；catalog代码骨架两边同，用本轮脚本再生后operations/components与已发布R09完全相同。185包资源和两角色JSON原blob未变。
+
+R09增加Session required developer和7条Council权限说明，实际685操作/627路径/1822schema及路由摘要保持；新OpenAPI LF摘要ca8b6bfb1c3d1e15801ac0c75b81e072558399243ef8f6a3f6895ea203d51391，runtime摘要仍1827193c…。枚举不执行新鉴权中间件或请求，没有PG/HTTP/模型调用。
+
+最终2301个backend文件在全量执行前冻结并于结束后逐SHA核对不变。合并后同一串行命令全Go exit0，2674 pass / 1443 原条件skip / 0 fail，用时309秒；原5项全部实际PASS。CLI再跑169 pass / 4原条件skip / 0 fail；真实catalog check及features/data-home检查在最终暂存前后完成。R09前端源码无手改，原任务前端类型/构建/浏览器回执沿R09交接，本轮不冒充重新验收。四封面原PG前置仍只skip，未部署服务。

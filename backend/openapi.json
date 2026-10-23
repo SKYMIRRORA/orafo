@@ -288579,6 +288579,10 @@
           "csrfToken": {
             "type": "string"
           },
+          "developer": {
+            "description": "Server-managed developer user allowlist; independent of workspace role and billing plan. Bearer access keys always return false.",
+            "type": "boolean"
+          },
           "role": {
             "type": "string"
           },
@@ -288627,6 +288631,7 @@
         },
         "required": [
           "role",
+          "developer",
           "user",
           "workspace",
           "csrfToken"
@@ -316440,6 +316445,7 @@
     },
     "/council": {
       "get": {
+        "description": "Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Workspace ownership or a developer billing plan alone does not grant access; bearer access keys are denied.",
         "responses": {
           "200": {
             "content": {
@@ -316472,6 +316478,7 @@
     },
     "/council/config": {
       "patch": {
+        "description": "Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Workspace ownership or a developer billing plan alone does not grant access; bearer access keys are denied.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -316514,6 +316521,7 @@
     },
     "/council/reports": {
       "post": {
+        "description": "Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Workspace ownership or a developer billing plan alone does not grant access; bearer access keys are denied.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -316556,6 +316564,7 @@
     },
     "/council/reports/{id}": {
       "get": {
+        "description": "Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Workspace ownership or a developer billing plan alone does not grant access; bearer access keys are denied.",
         "responses": {
           "200": {
             "content": {
@@ -316619,6 +316628,7 @@
         }
       ],
       "patch": {
+        "description": "Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Workspace ownership or a developer billing plan alone does not grant access; bearer access keys are denied.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -316672,6 +316682,7 @@
         }
       ],
       "post": {
+        "description": "Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Workspace ownership or a developer billing plan alone does not grant access; bearer access keys are denied.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -316714,6 +316725,7 @@
     },
     "/council/signals": {
       "post": {
+        "description": "Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Workspace ownership or a developer billing plan alone does not grant access; bearer access keys are denied.",
         "requestBody": {
           "content": {
             "application/json": {
