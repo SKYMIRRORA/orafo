@@ -167,7 +167,7 @@ GitHub在实施期间新增创作团队设计与工具目录提交，独立交�
 
 ## 2026-10-23 后台终核与今日日报完成
 
-2026-10-23，R-1023-09运行终核：今日日报已完成，14个固定讨论Run均成功，21个唯一attempt/operation/usage/hold，实际结算305积分、今日hold0，按原23×4000配置范围执行。启动后超过6分钟原恢复库80Run/94attempt/94budget/81outbox整行不变；切前84Run/98attempt身份状态与19表原行保持，仅旧10/21日报的revision/summary/updatedAt/lease刷新，原语义和turnID不变。原held340/167/94及不确定attempt保持，24个队列类型只见新通用worker21796；97迁移checksum全符，未重复派发原任务。详情见R09交接。
+2026-10-23，R-1023-09运行终核：今日日报已完成，14个固定讨论Run均成功，21个唯一attempt/operation/usage/hold，实际结算305积分、今日hold0，按原23×4000配置范围执行。启动后超过6分钟原恢复库80Run/94attempt/94budget/81outbox整行不变；切前84Run/98attempt身份状态与19表原行保持，仅旧10/21日报的revision/updatedAt/lease刷新，summary、原语义和turnID不变。原held340/167/94及不确定attempt保持，24个队列类型只见新通用worker21796；97迁移checksum全符，未重复派发原任务。详情见R09交接。
 
 独立只读审计时间为DB 10:28:33 UTC、Temporal/队列截至10:29:01 UTC，覆盖启动后超过6分钟和至少两个30秒调度周期。原10/21报告仅revision从10562到10680及明确允许的summary/updatedAt/lease刷新，语义document逐key hash及全部turnID不变；10/20已成功报告不动。8条原Temporal执行runID与状态保持且无pending活动。今日日报14个原定turn/run、21个step/op/attempt、21usage/21hold均唯一，无重派；与R10此前四次生成的结算85及原导演held94分别归因。日报生成成功不代表用户认可模型建议，原业务采用与第5次技能调用的批准不由日报额度替代。
 
@@ -175,4 +175,6 @@ GitHub在实施期间新增创作团队设计与工具目录提交，独立交�
 
 运行目录为原仓 `.local/developer-local-deploy-20261023/background-116-final`，其 `running.json` 是当前进程回执；父目录 `active-deployment.json` 已指向此处。重开入口为父目录 `launch-background-116.mjs`，只在两个端口空闲且先fresh核原任务后使用；初次113和R10旧专用启动器只保历史，不能照旧执行。冻结API/worker/source/97迁移/Web为2649项校验输入，沿当前数据库、资产目录、default命名空间及原开发者UUID白名单。既有text凭据只在进程中读取，不加图/音/视频凭据。当前Vite工具仍依赖本任务交付树安装环境，该工作树保留，不归档运行所需目录。
 
-最终源码已正常merge R10的ade2291a及R08/R11交付，保reference最后发送闸，再仅改通用worker三文件以保1/2并发和原Sink限制。12个三技能后端源与部署规范化文本一致；两个worker包和council pending/租约/unknown专项分别通过3.197s、4.098s、4.246s。Thinking/creation/reference纯检查19顶层/110子例通过，1个缺PG条件跳过单列；R10真实PG15组/71子例属于其证据，不能说本聊天又启动PG执行。Git结果以随后正常推送与远端回读为准；主共享目录和其他任务WIP未接管。
+最终源码已正常merge R10的ade2291a及R08/R11交付，保reference最后发送闸，再仅改通用worker三文件以保1/2并发和原Sink限制。12个三技能后端源与部署规范化文本一致；两个worker包和council pending/租约/unknown专项分别通过3.197s、4.098s、4.246s。Thinking/creation/reference纯检查19顶层/110子例通过，1个缺ORAFO_TEST_REFERENCE_JPEG原件烟测条件跳过单列；R10真实PG15组/71子例属于其证据，不能说本聊天又启动PG执行。Git结果以随后正常推送与远端回读为准；主共享目录和其他任务WIP未接管。
+
+独立终核详细回执 `read-only-runtime-final-receipt.json` 的SHA256为 `afca39153d1438c1d3fe01281e2850b1c5804cdd52d9d616669747063c2d5e81`。实际旧10/21日报summary也未变，仅document.revision/updatedAt和顶层revision/updatedAt/leaseToken/leaseUntil刷新；21笔预算输出上限均4000，21笔调用均成功结算，无未结今日hold。

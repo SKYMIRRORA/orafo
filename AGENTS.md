@@ -23,7 +23,7 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 ### 清单
 
-- 2026-10-23，R-1023-09运行终核：今日日报已完成，14个固定讨论Run均成功，21个唯一attempt/operation/usage/hold，实际结算305积分、今日hold0，按原23×4000配置范围执行。启动后超过6分钟原恢复库80Run/94attempt/94budget/81outbox整行不变；切前84Run/98attempt身份状态与19表原行保持，仅旧10/21日报的revision/summary/updatedAt/lease刷新，原语义和turnID不变。原held340/167/94及不确定attempt保持，24个队列类型只见新通用worker21796；97迁移checksum全符，未重复派发原任务。详情见R09交接。
+- 2026-10-23，R-1023-09运行终核：今日日报已完成，14个固定讨论Run均成功，21个唯一attempt/operation/usage/hold，实际结算305积分、今日hold0，按原23×4000配置范围执行。启动后超过6分钟原恢复库80Run/94attempt/94budget/81outbox整行不变；切前84Run/98attempt身份状态与19表原行保持，仅旧10/21日报的revision/updatedAt/lease刷新，summary、原语义和turnID不变。原held340/167/94及不确定attempt保持，24个队列类型只见新通用worker21796；97迁移checksum全符，未重复派发原任务。详情见R09交接。
 
 - 2026-10-23，R-1023-09后台已启用：本机API后台三循环与通用worker已运行，97迁移/head116保持；通用worker独占接管三技能队列，保持1/2并发、原协议/operation/文字Sink边界，并纳入R10仅新三技能MiniMax-M3请求Thinking控制。原任务/attempt/unknown状态与ID保留，按用户独立批准的原23×4000输出配置补今天日报；普通owner专用API仍403，原费用/采用/未知回执门禁保持。实际进程、冻结源码/程序与运行审计见docs/handoffs/R-1023-09-developer-center.md，不用旧113启动器。
 
