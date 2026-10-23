@@ -10422,6 +10422,68 @@
       "last_seen": "2026-10-23T08:49:49.855Z"
     },
     {
+      "id": "creation-skill-live-old-queue-and-mutable-input-20261023",
+      "error_message": "Local deployment had six old Creative workflows; the newly bounded skill Goal could still be changed by generic queued steer/material input.",
+      "file": "backend/internal/harness/creation_skill_runtime.go; backend/internal/harness/http.go; backend/internal/harness/repository.go; backend/cmd/creation-skill-worker/main.go",
+      "root_cause": "Starting the full worker would consume the shared old queue; the new protocol had not joined the immutable original-input gates.",
+      "fix": "Add a permanent strictly validated skill queue and dedicated worker with fresh stored-Run guards. Keep old routing and namespace. Reject new and previously queued steer/material, retain original pause/resume/cancel. Actual isolated PG routing and replay regressions passed.",
+      "tags": [
+        "creation-skills",
+        "deployment",
+        "unknown",
+        "immutable-input"
+      ],
+      "timestamp": "2026-10-23T09:32:32.633Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:32:32.633Z"
+    },
+    {
+      "id": "creation-skill-live-reference-preflight-20261023",
+      "error_message": "Unsupported non-text Brief references could leave a newly accepted skill Run waiting_input with no consumable result.",
+      "file": "backend/internal/harness/http.go; web/lib/orafo/creation-skill-run.ts",
+      "root_cause": "The ordinary reference-consumption check ran only in ExecuteStep after creating the Run, while the UI flow required a bounded text proposal.",
+      "fix": "Run the original scoped Brief check before creating a new skill Run, outbox, attempt or hold. Keep existing valid text and fixed-first-frame rules, preserve materials, map only controlled user-readable error codes. Real PG tests assert zero rejected-Run side effects and no provider calls.",
+      "tags": [
+        "creation-skills",
+        "references",
+        "preflight"
+      ],
+      "timestamp": "2026-10-23T09:32:32.633Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:32:32.633Z"
+    },
+    {
+      "id": "creation-skill-live-pg-fixture-scope-20261023",
+      "error_message": "New other-target reference preflight test failed in its reference.update setup before reaching the skill request.",
+      "file": "backend/internal/harness/creation_skill_admission_test.go",
+      "root_cause": "After switching the fixture target to a real script, its command Scope omitted the original target still named by the reference spec.",
+      "fix": "Include source, new script and original target in the fixture command Scope, keep CAS and every product guard. Preserve the failed receipt; actual PG retry passed 10 top-level and 64 subtests without skips.",
+      "tags": [
+        "test-fixture",
+        "creation-skills",
+        "scope"
+      ],
+      "timestamp": "2026-10-23T09:32:32.633Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:32:32.633Z"
+    },
+    {
+      "id": "creation-skill-live-validation-workflow-20261023",
+      "error_message": "Existing checkout release bytes were physically stale; first full frontend run timed out in an unchanged audio-use case during concurrent Go builds, then leaked its unfinished async work into the next case.",
+      "file": "CONTRIBUTING.md; web/lib/orafo/film-audio-use.test.ts; .local/creation-skill-live-web-all.log",
+      "root_cause": "Existing unchanged blobs retained pre-attribute CRLF bytes. Unbounded frontend workers competed with multiple Go builds. A separate initial ff attempted in the dirty shared directory was safely refused, and some guessed paths/globs were invalid on PowerShell.",
+      "fix": "Preserve and refresh only the exact nine fixed-package directories and two JSON files, verify identical index tree and strict byte tests. Once builds ended, rerun the whole frontend with four workers: 2608 pass, three original conditional skips, studio checks pass; no timeout or product assertion was relaxed. Use the isolated task checkout and rg-discovered exact paths; original shared HEAD/WIP preserved.",
+      "tags": [
+        "validation",
+        "checkout-bytes",
+        "resource-contention",
+        "tool-workflow"
+      ],
+      "timestamp": "2026-10-23T09:32:32.633Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:32:32.633Z"
+    },
+    {
       "id": "reference-fence-meter-wait-before-provider-20261023",
       "timestamp": "2026-10-23T08:35:58.517Z",
       "error_message": "ReferenceFence只在Run/PrepareAttempt事务复核，Meter预留等待期间来源变更后仍可发供应商。",
@@ -10547,6 +10609,155 @@
       "last_seen": "2026-10-23T10:20:16.759Z"
     },
     {
+      "id": "membership-insufficient-design-studies-20261023",
+      "timestamp": "2026-10-23T09:33:39.066Z",
+      "error_message": "用户反馈没看到多少设计稿，要求好好打磨页面。",
+      "file": "web/components/billing-center.css; web/dev/subscription-review/",
+      "root_cause": "上一轮只在原页面做小幅字级/间距修整，未把多份完整稿和可操作对照直接展示，且把CTA先于价格的代理选择误记为用户硬要求。",
+      "fix": "本轮制作A清楚比较、B安静精致、C额度优先完整页面稿与只读对照预览，实际整页截图后选B继续精修；纠正用户约束归因。最终验证见R17交接。",
+      "tags": [
+        "billing",
+        "design-review",
+        "R-1021-17"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:33:39.068Z"
+    },
+    {
+      "id": "membership-log-script-shape-20261023",
+      "timestamp": "2026-10-23T09:33:39.068Z",
+      "error_message": "本轮本机记账脚本unknown buglog shape，首次价格测试路径不存在。",
+      "file": ".wolf/buglog.json",
+      "root_cause": "误假设日志数组名entries，实际为bugs；断言在写日志前中止。另误记价格测试为web/tests路径，实际是web/lib/orafo/billing.test.ts。",
+      "fix": "读真实JSON键后用bugs追加；rg确认测试位置并用仓库Vitest执行2项通过。本机工具准备错误不当业务失败或测试结果。",
+      "tags": [
+        "local-tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:33:39.068Z"
+    },
+    {
+      "id": "membership-board-qa-frame-navigation-20261023",
+      "timestamp": "2026-10-23T09:40:15.710Z",
+      "error_message": "本轮board QA首次frame导航时documentElement为空触发TypeError。",
+      "file": ".local/subscription-studies/qa/",
+      "root_cause": "QA脚本在iframe旧document卸载与新document挂载之间直接读取documentElement。",
+      "fix": "只在QA脚本加可选链并等待原画布就绪后核对；三稿8场、精修10场和board切换最终通过，未因此修改产品页面。",
+      "tags": [
+        "billing",
+        "qa-tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:40:15.711Z"
+    },
+    {
+      "id": "membership-generated-merge-buffer-20261023",
+      "timestamp": "2026-10-23T09:44:52.738Z",
+      "error_message": "整合本机生成投影时git show超过Node默认maxBuffer，随后features:build读取尚有冲突标记的snapshot失败。",
+      "file": "docs/design/feature-progress/index.html; docs/design/feature-progress/snapshot.json",
+      "root_cause": "只读获取较大HTML使用execFileSync默认缓冲；分批脚本未在工具失败后中止后续生成。人工未把有标记内容当成最终结果。",
+      "fix": "明确32MiB缓冲读取集成HEAD四投影为生成底本，再由合并后的权威源码重建；全部冲突标记扫描清零，112/99/745/298投影生成成功，整合类型与生产构建通过。状态/台账/memory逐段并存，日志按ID校准保653原条后追加本条。",
+      "tags": [
+        "git",
+        "generated-projections",
+        "local-tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:44:52.740Z"
+    },
+    {
+      "id": "creation-skill-live-one-step-tools-without-proposal-20261023",
+      "error_message": "First actual one-step MiniMax-M3 creation skill returned memory_search/skill_load tools and no JSON proposal, then paused MAX_STEPS_REACHED.",
+      "file": "backend/internal/harness/activities.go; backend/internal/harness/http.go; web/lib/orafo/creation-skill-run.ts; web/components/canvas/creation-skill-panel.tsx",
+      "root_cause": "Ordinary text rendering exposed tool metadata and automatic memory retrieval even though this specific protocol requires a direct single-step proposal. The wrapper treated a confirmed exhausted no-output step as indefinitely pending.",
+      "fix": "New strict skill requests strip tools and auto retrieval; execution rejects rogue tools without calling them. Preserve the first Run/attempt and settled12. Only exact bound, one-step, confirmed succeeded reported usage and no text can become a local journal failure allowing a separately explicit new candidate. Actual role and separately approved dialogue produced valid proposals and were adopted/saved.",
+      "tags": [
+        "creation-skills",
+        "tool-free",
+        "known-exhaustion",
+        "billing"
+      ],
+      "timestamp": "2026-10-23T10:17:38.921Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T10:17:38.921Z"
+    },
+    {
+      "id": "creation-skill-live-response-privacy-fixture-20261023",
+      "error_message": "The new HTTP/PG tool-free fixture expected Text in the Temporal activity return but observed an empty field.",
+      "file": "backend/internal/harness/creation_skill_tool_free_test.go",
+      "root_cause": "The fixture ignored the existing privacy contract that strips generated text from the activity return while preserving full content in durable Run/attempt.",
+      "fix": "Assert redacted activity return plus durable confirmed JSON proposal, one text Take and no auto retrieval instead. Preserve original failed receipt; real PG rerun passed without changing product privacy.",
+      "tags": [
+        "test-fixture",
+        "privacy",
+        "creation-skills"
+      ],
+      "timestamp": "2026-10-23T10:17:38.921Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T10:17:38.921Z"
+    },
+    {
+      "id": "creation-skill-live-director-unknown-window-20261023",
+      "error_message": "Actual director attempt ended after 180.100 seconds without confirmed outcome; Run waiting_external and hold94 retained.",
+      "file": "backend/internal/harness/activities.go; backend/internal/gateway/gateway.go; backend/internal/workflows/creative.go",
+      "root_cause": "Persisted error does not include the underlying network cause. Elapsed time matches the 180-second client timeout, but this remains an inference. MiniMax-M3 provider-default reasoning was enabled for a single bounded proposal.",
+      "fix": "Only strict creation skills on exact MiniMax-M3 set thinking=disabled on new attempt requests. Preserve original Run.Text, ordinary model controls, price, 8192 allowance, 180-second client and 240-second activity windows, and every old unknown identity/hold. Merged real PG 15 top-level/71 child cases passed with no failures/skips; do not claim original unknown recovered or future calls guaranteed.",
+      "tags": [
+        "creation-skills",
+        "unknown",
+        "thinking",
+        "timeout-inference"
+      ],
+      "timestamp": "2026-10-23T10:17:38.921Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T10:17:38.921Z"
+    },
+    {
+      "id": "creation-skill-live-merge-bootstrap-workflow-20261023",
+      "error_message": "Feature projection generation first parsed a conflicted snapshot; bootstrapping its Git stage then exceeded execFileSync default maxBuffer. Final module-source update also invalidated the old D-BASE-026 projection anchor.",
+      "file": ".local/resolve-creation-skill-merge.mjs; docs/design/feature-progress/snapshot.json",
+      "root_cause": "The generator reads its previous projection and the conflicted file was invalid JSON; the large known-good stage exceeded the child-process one-MiB default.",
+      "fix": "Keep both authority logs (658 unique bug IDs, no differing same-ID records), resolve text deliberately, bootstrap only the generated snapshot from known-good stage with explicit 16MiB output buffer, then regenerate all four projections from merged authorities. No source or requirement records dropped. Rebind only five exact module/object source anchors and regenerate; features:build/check both pass. Use rg -g for Windows filename patterns; do not pass wildcard paths as literal rg operands. Follow-up a6fa merge guard correctly stopped on one remote append-only recurrence record; compare immutable fields and original fix prefix, retain the complete newer record and nine new IDs, then rebuild projections. Generate after the last authority/handoff edit so preview freshness remains valid.",
+      "tags": [
+        "merge",
+        "generated-projection",
+        "tool-workflow"
+      ],
+      "timestamp": "2026-10-23T10:17:38.921Z",
+      "occurrences": 3,
+      "last_seen": "2026-10-23T10:24:50.374Z"
+    },
+    {
+      "id": "creation-skill-live-billing-mime-fixture-20261023",
+      "error_message": "Final read-only billing audit initially rejected two correctly scoped text candidate assets because it expected stored text/markdown MIME.",
+      "file": ".local/creation-skill-audit-billing.mjs; backend/internal/assets/service.go",
+      "root_cause": "The audit ignored the existing asset service content sniffing contract, which persists text/plain; charset=utf-8 for these bytes.",
+      "fix": "Assert the exact existing sniffed MIME with zero image dimensions/duration, exact op-output0 and project binding, preserving prior false evidence and all old-row/unknown/fee checks. Final four-call audit passed: settled85 plus held94 equals179 credited slice occupancy, no fifth Run or new media.",
+      "tags": [
+        "audit-fixture",
+        "mime",
+        "billing"
+      ],
+      "timestamp": "2026-10-23T10:17:38.921Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T10:17:38.921Z"
+    },
+    {
+      "id": "creation-skill-live-stale-service-identity-20261023",
+      "error_message": "Another tools task replaced the live controller/API/worker during the R10 window and later replaced the frontend; old active-deployment pointer no longer identified live processes.",
+      "file": "docs/handoffs/R-1023-10-creation-skills.md; .local/merged-latest-live-20261023/running.json",
+      "root_cause": "Concurrent tasks coordinated via chat summaries while the actual service identity changed outside this task. A further read-only probe used only a known Run prefix expanded to a guessed UUID and correctly returned no rows.",
+      "fix": "Freshly verify listeners/process paths/manifests and record exact mixed source bases. Do not stop old PIDs blindly. Recover full new Run UUID from visible UI, preserve the empty probe evidence, and explicitly release further service start/stop to the authorized R09 operator while R10 continues business verification only.",
+      "tags": [
+        "deployment",
+        "coordination",
+        "tool-workflow"
+      ],
+      "timestamp": "2026-10-23T10:17:38.921Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T10:17:38.921Z"
+    },
+    {
       "id": "tools-handoff-literal-dollar-replacement-20261023",
       "timestamp": "2026-10-23T09:33:03.169Z",
       "error_message": "A handoff validation paragraph was duplicated and truncated around a regex end anchor",
@@ -10616,63 +10827,6 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-23T10:07:09.148Z"
-    },
-    {
-      "id": "membership-insufficient-design-studies-20261023",
-      "timestamp": "2026-10-23T09:33:39.066Z",
-      "error_message": "用户反馈没看到多少设计稿，要求好好打磨页面。",
-      "file": "web/components/billing-center.css; web/dev/subscription-review/",
-      "root_cause": "上一轮只在原页面做小幅字级/间距修整，未把多份完整稿和可操作对照直接展示，且把CTA先于价格的代理选择误记为用户硬要求。",
-      "fix": "本轮制作A清楚比较、B安静精致、C额度优先完整页面稿与只读对照预览，实际整页截图后选B继续精修；纠正用户约束归因。最终验证见R17交接。",
-      "tags": [
-        "billing",
-        "design-review",
-        "R-1021-17"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-23T09:33:39.068Z"
-    },
-    {
-      "id": "membership-log-script-shape-20261023",
-      "timestamp": "2026-10-23T09:33:39.068Z",
-      "error_message": "本轮本机记账脚本unknown buglog shape，首次价格测试路径不存在。",
-      "file": ".wolf/buglog.json",
-      "root_cause": "误假设日志数组名entries，实际为bugs；断言在写日志前中止。另误记价格测试为web/tests路径，实际是web/lib/orafo/billing.test.ts。",
-      "fix": "读真实JSON键后用bugs追加；rg确认测试位置并用仓库Vitest执行2项通过。本机工具准备错误不当业务失败或测试结果。",
-      "tags": [
-        "local-tooling"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-23T09:33:39.068Z"
-    },
-    {
-      "id": "membership-board-qa-frame-navigation-20261023",
-      "timestamp": "2026-10-23T09:40:15.710Z",
-      "error_message": "本轮board QA首次frame导航时documentElement为空触发TypeError。",
-      "file": ".local/subscription-studies/qa/",
-      "root_cause": "QA脚本在iframe旧document卸载与新document挂载之间直接读取documentElement。",
-      "fix": "只在QA脚本加可选链并等待原画布就绪后核对；三稿8场、精修10场和board切换最终通过，未因此修改产品页面。",
-      "tags": [
-        "billing",
-        "qa-tooling"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-23T09:40:15.711Z"
-    },
-    {
-      "id": "membership-generated-merge-buffer-20261023",
-      "timestamp": "2026-10-23T09:44:52.738Z",
-      "error_message": "整合本机生成投影时git show超过Node默认maxBuffer，随后features:build读取尚有冲突标记的snapshot失败。",
-      "file": "docs/design/feature-progress/index.html; docs/design/feature-progress/snapshot.json",
-      "root_cause": "只读获取较大HTML使用execFileSync默认缓冲；分批脚本未在工具失败后中止后续生成。人工未把有标记内容当成最终结果。",
-      "fix": "明确32MiB缓冲读取集成HEAD四投影为生成底本，再由合并后的权威源码重建；全部冲突标记扫描清零，112/99/745/298投影生成成功，整合类型与生产构建通过。状态/台账/memory逐段并存，日志按ID校准保653原条后追加本条。",
-      "tags": [
-        "git",
-        "generated-projections",
-        "local-tooling"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-23T09:44:52.740Z"
     },
     {
       "id": "tools-protection-observation-overwrite-20261023",

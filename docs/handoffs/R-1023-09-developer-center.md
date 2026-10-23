@@ -163,3 +163,16 @@ GitHub在实施期间新增创作团队设计与工具目录提交，独立交�
 切换前已重新取得完整备份4,540,922 bytes，SHA256前缀为 `78c2`；fresh基线为84个Run、98个Attempt、85条outbox，20张保护表在切换前比较全等。今天AI日报的补做启动已执行，初轮核对原任务身份未变，旧council metadata出现变动尚待审阅；该初轮观察不能代替最终不重复派发和费用归因审计。原R10的unknown/held任务继续保持原身份，不重复派发。
 
 启动后的真实HTTP回读为普通账号403、开发者200、health200，Web index与本次产物匹配。后台和通用worker的实际启动已发生，今天日报的完成情况、旧council metadata变更及最终两tick独立审计尚未返回，不声称两轮审计通过或原任务/费用最终核验完成。前文“未启动”“等待R10收窗”等记录保留各自历史时点，由本节接续当前已发生的启动事实。
+
+
+## 2026-10-23 后台终核与今日日报完成
+
+2026-10-23，R-1023-09运行终核：今日日报已完成，14个固定讨论Run均成功，21个唯一attempt/operation/usage/hold，实际结算305积分、今日hold0，按原23×4000配置范围执行。启动后超过6分钟原恢复库80Run/94attempt/94budget/81outbox整行不变；切前84Run/98attempt身份状态与19表原行保持，仅旧10/21日报的revision/summary/updatedAt/lease刷新，原语义和turnID不变。原held340/167/94及不确定attempt保持，24个队列类型只见新通用worker21796；97迁移checksum全符，未重复派发原任务。详情见R09交接。
+
+独立只读审计时间为DB 10:28:33 UTC、Temporal/队列截至10:29:01 UTC，覆盖启动后超过6分钟和至少两个30秒调度周期。原10/21报告仅revision从10562到10680及明确允许的summary/updatedAt/lease刷新，语义document逐key hash及全部turnID不变；10/20已成功报告不动。8条原Temporal执行runID与状态保持且无pending活动。今日日报14个原定turn/run、21个step/op/attempt、21usage/21hold均唯一，无重派；与R10此前四次生成的结算85及原导演held94分别归因。日报生成成功不代表用户认可模型建议，原业务采用与第5次技能调用的批准不由日报额度替代。
+
+当前程序完整SHA256：API `2020ac7a99d36300257d275c7866700b9e73b3640d3657f7ff889edce04a79f6`，worker `07cefd62056f87d8062b248c96e192fd38d85bde437859a0bd504a292abc6675`；完整manifest `846ba6a840821831d7b9749a9ffad631cf01859be658aaa66153f8422d4567a8`。完整备份4,540,922 bytes、SHA256 `78c2d7f1e8565c6df7d3d2f38d7d5a8af493025f19464d3da1ea39bd73d57894`。独立审计JSON SHA256 `f6d1740fd616317b5da780d13cdf2db085032e05c1a28e73e1ca984afc4dcfb8`，原文件只留本机final目录。
+
+运行目录为原仓 `.local/developer-local-deploy-20261023/background-116-final`，其 `running.json` 是当前进程回执；父目录 `active-deployment.json` 已指向此处。重开入口为父目录 `launch-background-116.mjs`，只在两个端口空闲且先fresh核原任务后使用；初次113和R10旧专用启动器只保历史，不能照旧执行。冻结API/worker/source/97迁移/Web为2649项校验输入，沿当前数据库、资产目录、default命名空间及原开发者UUID白名单。既有text凭据只在进程中读取，不加图/音/视频凭据。当前Vite工具仍依赖本任务交付树安装环境，该工作树保留，不归档运行所需目录。
+
+最终源码已正常merge R10的ade2291a及R08/R11交付，保reference最后发送闸，再仅改通用worker三文件以保1/2并发和原Sink限制。12个三技能后端源与部署规范化文本一致；两个worker包和council pending/租约/unknown专项分别通过3.197s、4.098s、4.246s。Thinking/creation/reference纯检查19顶层/110子例通过，1个缺PG条件跳过单列；R10真实PG15组/71子例属于其证据，不能说本聊天又启动PG执行。Git结果以随后正常推送与远端回读为准；主共享目录和其他任务WIP未接管。

@@ -1308,8 +1308,19 @@
 - `web/components/billing-membership.css` — 会员五卡独立视觉规范，价→选择→额度、响应式/状态与全宽表/双列FAQ。
 - `web/dev/subscription-review/` — A/B/C完整设计研究、冻结原版与正式精修的本机只读对照，源码含合成fixture，无真实API代理。
 
+## R-1023-10 local Runtime delta — 2026-10-23
+
+- `backend/internal/harness/creation_skill_runtime.go` — 严格三技能协议/专队列与不可变输入 (~1450 tok)
+- `backend/internal/harness/creation_skill_admission_test.go` — 真实PG/HTTP准入、原任务及参考预检 (~6500 tok)
+- `backend/internal/harness/creation_skill_tool_free_test.go` — 无工具、M3局部Thinking与原attempt恢复的真实PG/loopback验证 (~2500 tok)
+- `backend/cmd/creation-skill-worker/main.go` — 只消费专队列、fresh Runtime活动与限定文字Sink (~1900 tok)
+- `backend/cmd/creation-skill-worker/main_test.go` — 专worker身份与输出约束 (~900 tok)
+
 ## docs/help/
 
 - catalog.json / apifox.json — Article metadata, related IDs, and explicit published document URLs (~600 tok)
 - articles/*.md — Eight creator help articles shared by the app and Apifox export (~4000 tok)
 - README.md — Apifox import, visibility, publication, actual link mapping and maintenance instructions (~1700 tok)
+
+- `backend/cmd/worker/creation_skill_sink.go` — 通用worker保留三技能原协议/单一原operation与Markdown输出边界。
+- `backend/cmd/worker/creation_skill_sink_test.go` — 三技能Sink拒绝和普通Run原行为纯测试。

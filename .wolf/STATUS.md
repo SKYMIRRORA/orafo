@@ -1,7 +1,11 @@
-R-1023-09当前运行（2026-10-23 SGT）：10:22:38 UTC已启用后台与通用worker；controller14436/API77556/worker21796/Web3948，程序冻结在原仓.local/developer-local-deploy-20261023/background-116-final，manifest846ba6a840821831d7b9749a9ffad631cf01859be658aaa66153f8422d4567a8，97迁移116、原数据库/default namespace保持。today AI日报已按原23×4000配置启动，多个tick原84Run/98Attempt身份状态保持；最终独立审计和源码Git回执续补。普通403/dev200、旧专worker全停；旧113/a78准备不得启动。见R09交接。
+R-1023-09当前运行（2026-10-23 SGT）：10:22:38 UTC已启用后台与通用worker；controller14436/API77556/worker21796/Web3948，程序冻结在原仓.local/developer-local-deploy-20261023/background-116-final，manifest846ba6a840821831d7b9749a9ffad631cf01859be658aaa66153f8422d4567a8，97迁移116、原数据库/default namespace保持。today AI日报已按原23×4000配置完成，14Run/21次调用结算305积分；独立审计原84Run/98Attempt身份状态保持，19表原行全保，旧council仅允许元字段刷新，24队列类型仅worker21796。运行验收已过、源码Git回执随后补记。普通403/dev200、旧专worker全停；旧113/a78准备不得启动。见R09交接。
 
-历史准备时点：
+2026-10-23 R10局部修复已进入本机live：R09接管后10:22:38切至API77556/fullworker21796/Web3948，manifest846ba6a8；原专worker已停，仅text，背景按R09独立授权启用。对白/角色真实采用和续写回开通过，导演原unknown94仍保原ID，4调用结算85；第五次独立分镜仍待用户费用批准，未发。Git/验证/旧行差异与运行混合来源见固定R10交接。
+
+历史准备时点（以下保留交权和上线前原文，以前两段实际运行回执为准）：
 R-1023-09后台接续进行中（2026-10-23 SGT）：用户已授权启动后台和通用worker、保原状态原ID不重派；又批准按原23×4000输出配置补今天M3日报，已核2100/8400积分每百万输入/输出，非货币硬预算。只读发现R10已接管本机到116/API-final+专用creation-skill worker，旧R09进程消失，身份守卫拒绝旧113方案且未停任何服务。经用户批准已发送运行协调，R10保留启停权至三次生成实测收窗；本聊天当前等待，未启后台/通用worker。pending AI恢复Claim前依赖门禁最小5行补丁及纯检查通过，主交付树基线993bbd10；收窗后以新116源码/程序清单和fresh原任务/费用基线接续，不把准备当启动。见docs/handoffs/R-1023-09-developer-center.md。
+
+2026-10-23 R10本机真实验收进度：对白与角色M3已采用保存，续写刷新回开166字保持；导演原Run81677unknown/held94保持，4次授权已用/结算85。新严格M3局部Thinking disabled已隔离PG15组71子例及7Go包/三构建验证，尚非live；启停窗口交R09后本聊天只业务验收，第五次独立分镜费用仍待答。最新实际manifest/来源、原12488保护和账本见docs/handoffs/R-1023-10-creation-skills.md，不能报三项全闭环。
 
 R-1023-08最终本机交付：已兼容吸收远端c870447f帮助中心与1f20订阅，实际Web307产物hash/HTTP、类型/28定向/Vite13.34秒通过；原16扩展、API69144/专用worker39156/Web63984/controller84384保持。工具tab5已刷新并实核12工具/6连接，截图与页面保留，原editor不刷新。初次切换20表全等为有效时点证据，后续并发创作差量独立归因、当前creative_entities再变未归操作者；本轮不生成/重派/结算。最新源基线和备份/交接见R08固定文件，普通提交推送以Git历史回读为准。
 
