@@ -208,8 +208,8 @@ func (a *Activities) appendInvocationContext(ctx context.Context, run Run, rende
 				}
 				visualOnly = true
 				*render = PromptRender{Compiler: "orafo-method-image-v1", DefinitionID: admission.Request.Request.SkillRef + "/" + stage.ID, Version: 1,
-					Messages: []gateway.Message{{Role: "user", Content: task.Spec.Goal}},
-					Sources: []SourceMap{{MessageIndex: 0, Source: "method-stage:" + admission.Request.Request.SkillRef + "/" + stage.ID, Revision: int64(task.Generation)}},
+					Messages:  []gateway.Message{{Role: "user", Content: task.Spec.Goal}},
+					Sources:   []SourceMap{{MessageIndex: 0, Source: "method-stage:" + admission.Request.Request.SkillRef + "/" + stage.ID, Revision: int64(task.Generation)}},
 					MemoryIDs: []string{}, Excluded: []string{"runtime-instructions:envelope-only", "project-brief:envelope-only", "invocation-goal:accepted-text-stage-only"}}
 			}
 		}

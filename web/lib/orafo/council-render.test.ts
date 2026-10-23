@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { ActionStatusSelect, CouncilBudgetFields, CouncilExecutionSetting, ReportReading } from '../../components/council';
+import Council, { ActionStatusSelect, CouncilBudgetFields, CouncilExecutionSetting, ReportReading } from '../../components/council';
 import { councilActionStates, chooseCouncilProfile, type CouncilConfig, type CouncilReport } from './council';
 
 const report: CouncilReport = {
@@ -11,6 +11,25 @@ const report: CouncilReport = {
   actions: [{ id: 'proposal', title: '候选行动', rationale: '待核对的建议', priority: 'P1', status: 'proposed', verification: '记录实测结果', revision: 1 }],
 };
 const render = (value: CouncilReport) => renderToStaticMarkup(createElement(ReportReading, { report: value, roster: [], busy: false, repairPending: false, onEdit: vi.fn(), onRepair: vi.fn() }));
+
+describe('R20 reading and page shell preservation', () => {
+  it('keeps the report cover, folded original discussion and rendered Markdown after adding execution receipts', () => {
+    const html = render({ ...report, summary: '**新阅读排版保留**', discussion: [{ ...report.discussion![0], text: '**原讨论排版保留**' }], actions: [{ ...report.actions[0], rationale: '**行动依据排版保留**', execution: { id: 'verified-receipt', state: 'succeeded', changedFiles: ['web/example.tsx'], checks: [] } }] });
+    expect(html).toContain('class="council-report-cover"');
+    expect(html).toContain('class="council-discussion-turn"');
+    expect(html).toContain('<strong>新阅读排版保留</strong>');
+    expect(html).toContain('<strong>原讨论排版保留</strong>');
+    expect(html).toContain('<strong>行动依据排版保留</strong>');
+    expect(html).toContain('verified-receipt');
+  });
+  it('keeps the inline assistant and single page heading in the non-owner shell', () => {
+    const html = renderToStaticMarkup(createElement(Council, { owner: false, namespace: 'preserved-shell', assistantTrigger: createElement('button', { type: 'button' }, '原小拍入口') }));
+    expect(html).toContain('xiaopai-inline-launcher');
+    expect(html).toContain('原小拍入口');
+    expect(html.match(/<h1>/g)).toHaveLength(1);
+    expect(html).toContain('工作室所有者管理');
+  });
+});
 
 describe('council report reading', () => {
   it('places the frozen sampling boundary before the unchanged summary and keeps report generation separate from task completion', () => {

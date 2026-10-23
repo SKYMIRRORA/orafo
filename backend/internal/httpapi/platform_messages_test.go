@@ -3,6 +3,7 @@ package httpapi
 import (
 	"net/http"
 	"testing"
+	"time"
 
 	"orafo/internal/domain"
 )
@@ -20,6 +21,10 @@ func TestPlatformMessageOpenAPI(t *testing.T) {
 		if domain.DecodeRow(schemas[name])["additionalProperties"] != false {
 			t.Fatal("open input schema", name)
 		}
+	}
+	input := domain.DecodeRow(domain.DecodeRow(schemas["PlatformMessageInput"])["properties"])
+	if domain.DecodeRow(input["clientRequestId"])["format"] != "uuid" || domain.DecodeRow(paths["/messages/{id}"])["get"] == nil {
+		t.Fatal("missing idempotent creation or exact owner read contract")
 	}
 }
 
@@ -47,4 +52,24 @@ func TestPlatformMessageHTTP(t *testing.T) {
 		t.Fatal(unread)
 	}
 	asRow(t, request(api, "POST", "/api/v1/messages", domain.Row{"kind": "discount", "title": "折扣", "summary": "没写结束", "body": "不该发出", "publish": true}, cookie, ss.CSRFToken), 400)
+	key := domain.ID()
+	draftInput := domain.Row{"clientRequestId": key, "kind": "discount", "title": "仅结束时间草稿", "summary": "默认立即发出", "body": "原草稿", "action": "membership", "endsAt": time.Now().Add(time.Hour).UTC().Format(time.RFC3339Nano), "publish": false}
+	draft := asRow(t, request(api, "POST", "/api/v1/messages", draftInput, cookie, ss.CSRFToken), 201)
+	replay := asRow(t, request(api, "POST", "/api/v1/messages", draftInput, cookie, ss.CSRFToken), 201)
+	if draft["id"] != replay["id"] || draft["status"] != "draft" || domain.String(draft, "startsAt") != "" {
+		t.Fatal("idempotent end-only draft creation failed", draft, replay)
+	}
+	exact := asRow(t, request(api, "GET", "/api/v1/messages/"+domain.String(draft, "id"), nil, cookie, ""), 200)
+	if exact["id"] != draft["id"] {
+		t.Fatal(exact)
+	}
+	draftInput["body"] = "不同内容"
+	conflict := asRow(t, request(api, "POST", "/api/v1/messages", draftInput, cookie, ss.CSRFToken), 409)
+	if conflict["code"] != "idempotency_conflict" {
+		t.Fatal(conflict)
+	}
+	asRow(t, request(api, "GET", "/api/v1/messages/"+domain.String(draft, "id"), nil, nil, ""), 401)
+	asRow(t, request(api, "GET", "/api/v1/messages/not-a-uuid", nil, cookie, ""), 400)
+	draftInput["clientRequestId"] = "not-a-uuid"
+	asRow(t, request(api, "POST", "/api/v1/messages", draftInput, cookie, ss.CSRFToken), 400)
 }

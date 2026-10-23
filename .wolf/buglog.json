@@ -36,6 +36,56 @@
       "last_seen": "2026-10-21T21:07:21.953Z"
     },
     {
+      "id": "system-integration-review-artificial-dependencies-20261023",
+      "timestamp": "2026-10-23T04:25:50Z",
+      "error_message": "整合方案独立复核发现文字返工被错误串到道具迁移之后、旁白被强制归入转录路径，且记录切换与派生删除边界未写完整。",
+      "file": "docs/design/2026-10-23-system-integration-review.md",
+      "root_cause": "首轮跨模块综合按相似流程合并，未完整区分各工序真实前置、原方法权威与R14/R16交叉失效合同；报告经多轮成文和独立复核才补齐。不是现有业务故障或已发生数据泄漏。",
+      "fix": "G3拆独立文字返工/道具引用；旁白保冻结稿件直达声音/字幕；WorkUnit引用原任务或方法/profile；补服务端追加确认、阻旧短数组覆盖、草稿隔离、来源删除撤权epoch最终复核与独立输入/输出资产身份。109目录/24设计/16发现/10工作卡/9链接/2锚点及memory保留核对通过。",
+      "tags": [
+        "architecture",
+        "design-review",
+        "integration",
+        "scope",
+        "documentation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T04:25:50Z"
+    },
+    {
+      "id": "feature-preview-source-line-after-build-20261023",
+      "timestamp": "2026-10-23T04:12:48Z",
+      "error_message": "功能与进度：功能预览已过期，请运行 npm run features:build 后再检查。",
+      "file": "docs/design/feature-details-foundation.json",
+      "root_cause": "首次生成并检查通过后又把新细项source.line从62校准为真实61；即使生成时会解析锚点，源文件字节摘要也已变化，旧投影按规则失效。护栏工作正常，非业务故障。",
+      "fix": "在最终来源元数据修改后重新features:build，再独立features:check通过109模块/91需求/656细项/259关系；后续源文件最终定稿后再生成验证。",
+      "tags": [
+        "feature-progress",
+        "source-anchor",
+        "documentation",
+        "expected-guard"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T04:12:48Z"
+    },
+    {
+      "id": "brand-naming-feature-projection-missing-parallel-handoff-20261023",
+      "timestamp": "2026-10-23T04:11:53Z",
+      "error_message": "Brand naming features:build failed with ENOENT for docs/handoffs/R-1023-01-system-design.md; the subsequent features:check reported that the feature preview is stale.",
+      "file": "docs/handoffs/R-1023-01-system-design.md (unrelated referenced target); scripts/feature-progress.mjs",
+      "root_cause": "The shared documentation referenced another task's handoff before that target was present during this check. This is an intermediate documentation state, not a brand naming or business runtime bug.",
+      "fix": "Keep the completed R-1020-39 naming source records and report the real projection block. Do not invent or repair the unrelated task, wait indefinitely, or repeat checks unchanged. Its owner or integrator must complete the missing reference before refreshing the shared projection; no passing result is claimed.",
+      "tags": [
+        "feature-progress",
+        "parallel-documentation",
+        "missing-handoff",
+        "intermediate-state",
+        "not-business-bug"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-23T04:11:53Z"
+    },
+    {
       "id": "integration-document-qa-map-key-20261021",
       "timestamp": "2026-10-21T20:18:17.548480+00:00",
       "error_message": "临时文档QA把07映射的容器字段假定为tasks导致KeyError。",
@@ -8486,6 +8536,21 @@
       "last_seen": "2026-10-21T21:03:55.646029+00:00"
     },
     {
+      "id": "windows-openssh-admin-authorized-keys-20261021",
+      "timestamp": "2026-10-21T14:47:08.000000+00:00",
+      "error_message": "家里 DESKTOP-N1GVQUH 连 qianye@192.168.1.232 公钥失败，sshd 记 Connection reset by authenticating user [preauth]。",
+      "file": "C:\\ProgramData\\ssh\\sshd_config",
+      "root_cause": "本机账号在 Administrators，Match Group administrators 只读 administrators_authorized_keys；家里 ed25519 只写进了用户 .ssh/authorized_keys。局域网、sshd 监听和密码登录当晚已通。",
+      "fix": "把 qianye@DESKTOP-N1GVQUH 公钥追加进 administrators_authorized_keys 并重启 sshd。客户端建议 IdentitiesOnly 指定该私钥。",
+      "tags": [
+        "ssh",
+        "windows",
+        "auth"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-21T14:47:08.000000+00:00"
+    },
+    {
       "id": "r17-superseded-row-in-current-table-20261021",
       "timestamp": "2026-10-21T21:07:09.277458+00:00",
       "error_message": "features build/check拒绝现行需求表中的R-1018-08 被改口进度。 移至变更表后又发现会员模块仍关联旧R-1018-08。",
@@ -8589,6 +8654,70 @@
       ],
       "occurrences": 2,
       "last_seen": "2026-10-22T00:47:25.619245+00:00"
+    },
+    {
+      "id": "r06-archive-buildinfo-cwd-fallback-20261021",
+      "error_message": "f979归档程序未注入项目buildinfo，运行时从shared cwd回退误报308dirty。",
+      "file": "backend/internal/buildinfo; .local/product-team-release/f979a2e2-stamped/release.json",
+      "root_cause": "-buildvcs=false只禁Go自动VCS标记，不设置项目自有buildinfo.Commit/Dirty；运行fallback仍会读取cwd的Git。",
+      "fix": "同一f979源以官方ldflags显式Commit=f979全SHA/Dirty=false/Tagged=false重新构建独立stamped程序，exit0 chunk20aa66并记录双SHA；旧程序未上线，后续仍须实际部署后回读。",
+      "tags": [
+        "council",
+        "buildinfo",
+        "preflight",
+        "deployment"
+      ],
+      "timestamp": "2026-10-22T00:53:31.202Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-22T00:53:31.202Z"
+    },
+    {
+      "id": "r06-migration-directory-drift-preflight-20261021",
+      "error_message": "默认cwd迁移路径会混入shared未部署095/096；runtime tracked检出CRLF预演与数据库原LF摘要不匹配被严格拒绝。",
+      "file": "backend/cmd/api/main.go; backend/cmd/worker/main.go; runtime operator environment",
+      "root_cause": "冻结程序不等于冻结迁移；相对路径会受共享cwd影响，Git检出换行转换又会改变数据库既有SQL摘要。",
+      "fix": "正式绝对目录为C:/Users/qianye/.codex/worktrees/product-team-execution/orafo/.local/f979-migrations；89个f979 Git blob原LF已落盘，无CR，manifestSHA256 bd7210262f079fbb8b4c61d950d13d4c506bdfb03efbaa167f86dd59eb3a20b0。operator从here解析../f979-migrations，candidate/rollback同用；根回报DB89checksum相符、dryrun11c258 exit0仅缺sourcecommit。不降低校验、不改DB摘要，仍未部署。",
+      "tags": [
+        "council",
+        "migrations",
+        "preflight",
+        "deployment"
+      ],
+      "timestamp": "2026-10-22T00:53:31.202Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-22T00:53:31.202Z"
+    },
+    {
+      "id": "r06-main-enable-external-dev-port-race-20261021",
+      "timestamp": "2026-10-22T01:32:06.445Z",
+      "error_message": "首轮R06候选API48216因外部WorkBuddy60684同时起shared开发组抢8790而退出1，本组supervisor62828全停。",
+      "file": ".local/r06-main-operator-20261021/candidate-api.stdout.log; supervisor-events.jsonl; supervisor-state.json",
+      "root_cause": "并行共享启动破坏独占窗口；外部后续095_sandbox_python.sql/096_support_feedback.sql迁移使旧094候选守卫不再适用。",
+      "fix": "本组fail-closed不自动重启、未降库；根改为308+ce85+shared真实差异兼容冻结45路径，保R06/master与完整迁移。此时源码测试/最终SHA/再次部署未完成，不能以兼容apply冒充成功或新功能实施。",
+      "tags": [
+        "council",
+        "deployment",
+        "port-race",
+        "compatible-source"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T01:32:06.445Z"
+    },
+    {
+      "id": "r06-compatible-preparation-path-and-plan-20261022",
+      "timestamp": "2026-10-22T01:32:25.789Z",
+      "error_message": "兼容准备旧plan受CRLF rawSHA变化被拒绝0写；CLI初missing ajv-formats；根目录tsc无tsconfig失败。",
+      "file": ".local/r06-compatible-source; packages/cli/node_modules; web/tsconfig.json",
+      "root_cause": "跨工作树换行使物理字节摘要变化；本机CLI依赖解析和tsc工作目录不匹配。",
+      "fix": "换新plan核actual rawSHA与LF双摘要后apply45；本树独立junction复用已锁CLI依赖后29/29过，不改shared依赖；改web/tsconfig调用后exit0。667合同/CLI29/web类型回执b796af/7bae99/84c85f；固定新SHA、Go八组PG与stamp尚待根，未启用。",
+      "tags": [
+        "council",
+        "compatible-source",
+        "verification",
+        "local-dependencies"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T01:32:25.789Z"
     },
     {
       "id": "creation-read-reassembled-usages-20261021",
@@ -9021,6 +9150,509 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-22T01:35:21.249083+00:00"
+    },
+    {
+      "id": "r12-compat-merge-local-verification-preparation-20261021",
+      "timestamp": "2026-10-22T02:46:40.793Z",
+      "last_seen": "2026-10-22T02:46:40.793Z",
+      "occurrences": 1,
+      "error_message": "兼容合并准备中：Node默认buffer不足以读取大索引；进度生成器先读尚含冲突的旧snapshot；CLI本机缺ajv-formats；首轮Go参数被识别为未定义-test而未执行测试。",
+      "file": ".local/emotion-main-validation; .wolf/anatomy-index.json; docs/design/feature-progress/snapshot.json",
+      "root_cause": "均属本树冲突解析和验证工具准备；未发生业务写入或主服务部署。初次日志不能计入通过。",
+      "fix": "索引程序提高私有读取buffer且保双方key；只以合法旧snapshot引导重生，不手拼投影；CLI复用现有锁定依赖的局部resolve hook，不改锁文件或共享依赖；Go测试参数改由Node argv直接传递，固定唯一exe与实际package cwd。后续实际结果另留summary，不隐藏早期失败。",
+      "tags": [
+        "R-1021-12",
+        "compatible-source",
+        "verification",
+        "local-preparation"
+      ]
+    },
+    {
+      "id": "r12-compat-pg-concurrency-and-local-ffprobe-20261021",
+      "timestamp": "2026-10-22T02:54:57.946Z",
+      "last_seen": "2026-10-22T02:54:57.946Z",
+      "occurrences": 1,
+      "error_message": "联合源隔离PG交叉首轮：data/harness两个用例迁移时PostgreSQL out of shared memory(53200)；R14未审字幕ZIP回开用例默认PATH缺ffprobe而media_probe_failed。",
+      "file": ".local/emotion-main-validation/{data,httpapi,harness}-verified.log",
+      "root_cause": "多个包同时在独立测试库创建含92迁移的随机schema超出本机共享锁内存；本次shell无ffprobe，非WAV内容或产品校验错误。",
+      "fix": "首轮失败分别保留，未修改容器参数/主库/产品校验。停止并发后串行仅重验三个失败用例，并显式使用原R14已验证ffprobe8.1.2；三个均通过且零跳过。去重范围289顶层/545子例均已有通过证据，但首轮三个包exit1不写成整包首次全绿；真实runsc/主台验收另做。",
+      "tags": [
+        "R-1021-12",
+        "compatible-source",
+        "postgresql",
+        "ffprobe",
+        "verification"
+      ]
+    },
+    {
+      "id": "message-end-only-draft-archive-113-20261021",
+      "timestamp": "2026-10-22T05:24:12.171134+00:00",
+      "error_message": "草稿只有结束时间时归档违反098时间约束",
+      "file": "backend/migrations/113_platform_message_archive_time.sql",
+      "root_cause": "098例外仅draft，归档状态切换不再满足",
+      "fix": "保留098 checksum，113前向允许draft/archived无开始但保结束；真实PG两种类型、回读和重复归档审计验证通过",
+      "tags": [
+        "message",
+        "compatibility",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T05:24:12.171134+00:00"
+    },
+    {
+      "id": "message-archive-future-pin-room-20261021",
+      "timestamp": "2026-10-22T05:24:12.171134+00:00",
+      "error_message": "归档未来非置顶替代信会取消释放名额并使未来四置顶",
+      "file": "backend/internal/data/platform_messages.go",
+      "root_cause": "Archive更新后未重新计算未来可见边界",
+      "fix": "同事务UPDATE后审计前messagePinRoom，拒绝回滚所有消息与审计，先取消未来D置顶后可成功；坏历史排期修复不在此验收",
+      "tags": [
+        "message",
+        "compatibility",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T05:24:12.171134+00:00"
+    },
+    {
+      "id": "message-patch-raw-lf-preimage-20261021",
+      "timestamp": "2026-10-22T05:24:12.171134+00:00",
+      "error_message": "冻结raw CRLF前像与Git LF hash比较不等",
+      "file": "backend/internal/data/platform_messages.go",
+      "root_cause": "磁盘换行混合，raw清单不能直接和Git blob hash对比",
+      "fix": "先证229/9920 Git blob完全相同，再精确还原CRLF逐SHA命中before，after原字节命中才应用；不取消hash检查",
+      "tags": [
+        "message",
+        "compatibility",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T05:24:12.171134+00:00"
+    },
+    {
+      "id": "message-check-tool-path-20261021",
+      "timestamp": "2026-10-22T05:24:12.171134+00:00",
+      "error_message": "npm不在PATH，web/node_modules/tsc不存在，rg显式通配路径Windows无效",
+      "file": "web/tsconfig.json",
+      "root_cause": "依赖提升到根目录；PowerShell/rg对显式路径通配不做预期展开",
+      "fix": "用node ../node_modules/typescript/bin/tsc和vite入口，完整类型/2497构建通过；rg目录配-g glob，非产品源码缺陷",
+      "tags": [
+        "message",
+        "compatibility",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T05:24:12.171134+00:00"
+    },
+    {
+      "id": "r06-recovery-doc-regex-group-20261021",
+      "timestamp": "2026-10-22T05:51:44Z",
+      "error_message": "features:build rejected R-1021-06 missing from README after a PowerShell regex replacement; an advance row was also appended outside its table.",
+      "file": "README.md; docs/design/2026-10-需求台账.md",
+      "root_cause": "Concatenating replacement $1 and a date starting with 10 produced literal $110; a table row was appended to the file instead of the existing advances table.",
+      "fix": "Recovered only the affected README paragraph from HEAD, appended the note with literal replacement, and inserted the advance in its existing table. features:build then passed. Use literal replacement or MatchEvaluator for captured text followed by digits.",
+      "tags": [
+        "documentation",
+        "powershell",
+        "regex",
+        "r06"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T05:51:44Z"
+    },
+    {
+      "id": "main-restore-tcp-enum-20261021",
+      "timestamp": "2026-10-22T06:17:08.372680+00:00",
+      "error_message": "Actual original229 API ready but owned_listener_missing_api rejected numeric TCP State 2/5.",
+      "file": "Private maintenance readonly-adapter and PowerShell collector",
+      "root_cause": "PowerShell enum JSON serialization was numeric; string-only listener logic did not match live Windows values.",
+      "fix": "Preserved v2 failure and complete own cleanup; v3 uses native State.ToString plus strict state validation and fixed development binding. Real Windows observations,43 pure tests and9 orchestration cases passed before explicit v3 recovery.",
+      "tags": [
+        "R-1021-04",
+        "R-1021-12",
+        "maintenance",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T06:17:08.372680+00:00"
+    },
+    {
+      "id": "main-backup-cua-process-false-positive-20261021",
+      "timestamp": "2026-10-22T06:17:08.372680+00:00",
+      "error_message": "Fresh stopped backup rejected four official CUA Node processes after the owned229 service group had stopped.",
+      "file": "Private protection-stopped-v2 adapter-v3",
+      "root_cause": "Old broad workspace-path test classified non-service tooling as a main business process.",
+      "fix": "Did not kill tooling. New separate frozen helper allows only four exact full identities, still rejects listeners/database clients and any drift.23 pure tests/14 file review and actual294table402row backup passed.",
+      "tags": [
+        "R-1021-04",
+        "R-1021-12",
+        "maintenance",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T06:17:08.372680+00:00"
+    },
+    {
+      "id": "main-upgrade-pg18-clone-nn-names-20261021",
+      "timestamp": "2026-10-22T06:17:08.372680+00:00",
+      "error_message": "Restored clone schema differed only in four implicit NOT NULL constraint names with suffix1.",
+      "file": "Private expected-schema PG18 rehearsal",
+      "root_cause": "PG18 custom restore renamed existing implicit constraints during clone reconstruction.",
+      "fix": "Kept initial failure; renamed only four exact names in own isolated clone, verified complete original DDL and all old rows before same data.Store.Migrate.94 migration plus idempotent replay passed; no extra main DDL permitted.",
+      "tags": [
+        "R-1021-04",
+        "R-1021-12",
+        "maintenance",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T06:17:08.372680+00:00"
+    },
+    {
+      "id": "main-upgrade-root-verification-tools-20261021",
+      "timestamp": "2026-10-22T06:17:08.372680+00:00",
+      "error_message": "Root verification guessed nonexistent healthz/api-version routes; Python launcher resolved to Windows Store and long evidence paths initially appeared missing.",
+      "file": "Private root verification helpers",
+      "root_cause": "Did not first reuse frozen route names/bundled interpreter; Windows paths over260 require extended prefix in that Python helper. An orchestration assertion also expected an older error label although a stricter earlier guard rejected safely.",
+      "fix": "Read frozen /health/live,/health/ready,/health/version routes; independent GETs all200 with e247/113. Use configured bundled Python and extended absolute path prefix. Preserve initial errors; allow only the two exact valid guard labels in the private test,9/9 passed without weakening product checks.",
+      "tags": [
+        "R-1021-04",
+        "R-1021-12",
+        "maintenance",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T06:17:08.372680+00:00"
+    },
+    {
+      "id": "message-frontend-source-host-journal-20261021",
+      "timestamp": "2026-10-22T06:42:57.084122+00:00",
+      "error_message": "e247 committed backend but new message UI remained in frozen mixed Web; copying only four files omitted host namespace and disabled sessionStorage journal.",
+      "file": "web/app/page.tsx; web/components/platform-messages.tsx",
+      "root_cause": "Frontend delivery scope initially omitted the normal host call site although TypeScript accepted optional namespace.",
+      "fix": "Compared frozen and committed files, copied only four exact R04 inputs, then patched sole PlatformMessages workspace:user key/namespace with exact line equivalence guard. Reused frozen eight-line CSS only for message mobile shell. Final39 tests,full web typecheck and2498 build passed; live frozen source/service unchanged.",
+      "tags": [
+        "R-1021-04",
+        "R-1021-12",
+        "integration",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T06:42:57.084122+00:00"
+    },
+    {
+      "id": "main-upgrade-progress-anchor-refresh-20261021",
+      "timestamp": "2026-10-22T06:42:57.084122+00:00",
+      "error_message": "features:build rejected D-PROD-161 after its authoritative deployment paragraph changed.",
+      "file": "docs/design/feature-details-production.json",
+      "root_cause": "Source anchor still described pre-upgrade state while central prose was correctly updated. Several central docs required more than two writes as actual stages completed.",
+      "fix": "Re-read unique authoritative R04 paragraph and updated only161–164 anchor/line, preserving all five-grade values and generator strictness; build/check108/87/656/256 passed. Historical/current stages explicitly labeled; final regeneration follows new receipts.",
+      "tags": [
+        "R-1021-04",
+        "R-1021-12",
+        "integration",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T06:42:57.084122+00:00"
+    },
+    {
+      "id": "github-publish-record-marker-scope-20261023",
+      "timestamp": "2026-10-23T03:44:35.063Z",
+      "error_message": "Expected unique marker in docs/design/2026-10-需求台账.md",
+      "file": ".local/record-github-publish.mjs",
+      "root_cause": "临时记录脚本仅以通用表头定位，台账多个分组使用同一表头；唯一性守卫在任何正文写入前拒绝。",
+      "fix": "把所属分组标题与表头共同作为唯一定位标记后重跑，记录成功，features:build 与 features:check 通过。 本轮另一临时脚本再次误用通用表头，被唯一性守卫在写入前拒绝；已改为所属分组标题加表头，并在cerebrum固定禁止重复使用通用表头定位。",
+      "tags": [
+        "documentation",
+        "git",
+        "R-1023-01"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-23T04:25:21.437Z"
+    },
+    {
+      "id": "github-publish-missing-git-author-20261023",
+      "timestamp": "2026-10-23T03:46:25.385Z",
+      "error_message": "Author identity unknown; fatal: unable to auto-detect email address",
+      "file": "docs/handoffs/R-1023-01-github-publish.md",
+      "root_cause": "已有 HTTPS GitHub 认证允许推送既有提交，但当前机器没有 Git 提交作者姓名与邮箱，收尾文档提交被 Git 拒绝。",
+      "fix": "保留独立工作树与暂存文件，向用户请求仅本次提交使用的姓名和邮箱，不改 Git 配置、不借历史身份。交接为补记实际阻断发生第三次局部编辑；此前源码首次推送仍成功，文档未提交。 用户后续已明确统一身份 skymirrora <hrqqianye@163.com>，本轮仅设置进程级作者/提交者变量；检查点168996c2已成功提交，缺身份阻断已解除。",
+      "tags": [
+        "git",
+        "identity",
+        "handoff",
+        "repeated-edits",
+        "R-1023-01"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T03:46:25.385Z"
+    },
+    {
+      "id": "github-publish-gitee-quota-20261023",
+      "timestamp": "2026-10-23T03:58:28.951Z",
+      "error_message": "Repo size: 1037.230MB, exceeds quota 1024MB; pre-receive hook declined",
+      "file": "docs/handoffs/R-1023-01-github-publish.md",
+      "root_cause": "Gitee 远端已超过仓库容量限制，普通 fast-forward 推送在服务端被拒绝；本地提交身份和 GitHub 推送正常。",
+      "fix": "停止该远端重试，保留 Gitee f0ef10d1 与完整历史；交付3c58dedc已推GitHub并回读一致，失败回执另追加GitHub。不执行GC、强推或改写历史。",
+      "tags": [
+        "git",
+        "gitee",
+        "quota",
+        "R-1023-01"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T03:58:28.951Z"
+    },
+    {
+      "id": "github-default-restore-snapshot-missing-20261023",
+      "timestamp": "2026-10-23T04:04:48.512Z",
+      "error_message": "The archived worktree snapshot is missing.",
+      "file": "docs/handoffs/R-1023-02-github-default.md",
+      "root_cause": "已归档附件仍列在本聊天，但 restore_worktree 返回快照缺失；具体丢失原因未确证。",
+      "fix": "不依赖该归档快照，从已核对的 GitHub origin/master=e6907aa4 创建新的隔离工作树继续；原提交与原共享现场保留。",
+      "tags": [
+        "worktree",
+        "restore",
+        "R-1023-02"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T04:04:48.512Z"
+    },
+    {
+      "id": "github-default-module-r09-link-20261023",
+      "timestamp": "2026-10-23T04:05:18.282Z",
+      "error_message": "功能与进度：R-1021-09 未关联到模块进度",
+      "file": "docs/design/2026-10-20-module-progress.md",
+      "root_cause": "重写仓库同步行时保留了多电脑协作说明，但遗漏原R-1021-09显式关联，生成器按约定拒绝。",
+      "fix": "在同一模块恢复R-1021-09显式编号并同步D144/D145来源锚点，随后重新生成与检查；不降低验证规则。",
+      "tags": [
+        "documentation",
+        "features",
+        "R-1023-02"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T04:05:18.282Z"
+    },
+    {
+      "id": "auth-register-submit-silently-disabled-20261022",
+      "timestamp": "2026-10-22T09:55:00.000000+00:00",
+      "error_message": "注册页邀请码 444444 时，创建账号并加入按钮点了没有反应。",
+      "file": "web/components/auth-gate.tsx",
+      "root_cause": "注册提交在邀请码短于 32 位时把按钮 disabled，且不显示原因。444444 被静默拦住。完整邀请码仍须由工作室签发，短数字不能通过服务端。",
+      "fix": "按钮只在提交过程中禁用。短邀请码在字段下提示，点击提交会把同一原因写进错误提示。改动在 DESKTOP-N1GVQUH 的未提交 auth-gate.tsx。",
+      "tags": [
+        "auth",
+        "register",
+        "ui"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T09:55:00.000000+00:00"
+    },
+    {
+      "id": "auth-register-invite-required-20261022",
+      "timestamp": "2026-10-22T11:05:00.000000+00:00",
+      "error_message": "邀请码不是必填项",
+      "file": "web/components/auth-gate.tsx",
+      "root_cause": "注册把空邀请码和短于 32 位的邀请码都当成必须补全，空码无法创建账号。",
+      "fix": "邀请码留空时 POST /auth/register，创建自己的账号和工作室。填写完整有效邀请码才加入对应工作室。不完整的码仍要先清空，不能当成邀请。",
+      "tags": [
+        "auth",
+        "register",
+        "invitation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T11:05:00.000000+00:00"
+    },
+    {
+      "id": "local-consolidation-backup-buffer-20261023",
+      "timestamp": "2026-10-23T04:25:21.437Z",
+      "error_message": "spawnSync git ENOBUFS while capturing binary diff",
+      "file": ".local/backup-pending-20261023.mjs",
+      "root_cause": "Node同步子进程默认1MiB输出缓冲不足以容纳进度投影diff，首份备份未完成。",
+      "fix": "提高该私有备份工具maxBuffer至64MiB后重新创建并校验完整快照；首份不完整快照未作为清理依据，程序为纳入后续新交接发生第三次局部编辑。",
+      "tags": [
+        "integration",
+        "R-1023-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T04:25:21.437Z"
+    },
+    {
+      "id": "local-consolidation-merge-status-20261023",
+      "timestamp": "2026-10-23T04:25:21.437Z",
+      "error_message": "merge-file status greater than one treated as tool failure",
+      "file": ".local/integrate-pending-docs.mjs",
+      "root_cause": "git merge-file有效冲突计数可为2至127，临时整合器误当执行失败；CRLF也会扩大表面冲突。",
+      "fix": "统一LF，识别有效冲突计数；保存原始三方输入再幂等重算，插入型改动保留双方，文本与JSON最终冲突0。原源码未被失败stdout覆盖。 本聊天三方整合再次核验，接受merge-file 0–127有效冲突计数并统一LF；失败输出未覆盖源，重算后保双方。",
+      "tags": [
+        "integration",
+        "R-1023-03"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-23T06:41:57.096Z"
+    },
+    {
+      "id": "local-consolidation-auth-tool-path-20261023",
+      "timestamp": "2026-10-23T04:25:21.437Z",
+      "error_message": "gofmt source paths not found from backend directory",
+      "file": "backend/internal/data/auth.go",
+      "root_cause": "认证子任务首次以错误工作目录解析根相对路径。",
+      "fix": "在正确集成根重跑gofmt，相关Go纯测试通过；无业务数据或Git操作。",
+      "tags": [
+        "integration",
+        "R-1023-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T04:25:21.437Z"
+    },
+    {
+      "id": "local-consolidation-brand-revisions-20261023",
+      "timestamp": "2026-10-23T04:25:21.437Z",
+      "error_message": "品牌文档因固定快照接续发生多次局部写入",
+      "file": "docs/handoffs/R-1020-39-brand-icon.md",
+      "root_cause": "第一次搬运图标11后，另一品牌任务完成英文候选并补记录，需要稳定快照2接续。",
+      "fix": "保留两次快照，纳入最新SkyEtch/StarEtch及R03集中授权说明，PNG字节不变；历史错误路径保留，并补R04编号映射。",
+      "tags": [
+        "integration",
+        "R-1023-03",
+        "documentation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T04:25:21.437Z"
+    },
+    {
+      "id": "local-consolidation-pg-start-policy-20261023",
+      "timestamp": "2026-10-23T04:25:21.437Z",
+      "error_message": "blocked by policy before isolated PostgreSQL initialization/start",
+      "file": ".local/auth-pg-isolated-20261023",
+      "root_cause": "官方便携PG准备完成，但自动审批在创建初始化/启动命令进程前拒绝；工具未提供更具体原因。",
+      "fix": "命令未执行，没有自有DB或PG进程；停止该动作，不换工具/方式绕过。真实数据库专项明确未通过，继续只做可运行的纯测试/合同/构建并向用户单列说明。",
+      "tags": [
+        "integration",
+        "R-1023-03",
+        "approval",
+        "postgres"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T04:25:21.437Z"
+    },
+    {
+      "id": "local-consolidation-cli-deps-20261023",
+      "timestamp": "2026-10-23",
+      "error_message": "CLI 8文件未加载：Cannot find package ajv-formats",
+      "file": "packages/cli/node_modules",
+      "root_cause": "集成工作树尚未连接原本机已安装的CLI独立依赖。",
+      "fix": "只补本机junction并重跑；166通过、4条件跳过，不改变包锁或业务源码。",
+      "tags": [
+        "integration",
+        "R-1023-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "local-consolidation-catalog-20261023",
+      "timestamp": "2026-10-23",
+      "error_message": "TestDocumentCatalogCoversMigrations失败：15表未归属",
+      "file": "backend/internal/data/document_catalog.go",
+      "root_cause": "既有094/095/096/098迁移新增表未接目录分类；9e干净基线复现。",
+      "fix": "将drama_agent_*归runtime、creation_*冻结历史归history、平台消息请求/私有反馈归account；仅+6/-1行，目录及迁移专项通过。",
+      "tags": [
+        "integration",
+        "R-1023-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "local-consolidation-skill-byte-baseline-20261023",
+      "timestamp": "2026-10-23",
+      "error_message": "5项固定包及连带HTTP/harness测试失败",
+      "file": "backend/skills",
+      "root_cause": "9e固定包各版本manifest与资源锚定LF/CRLF混用；本机core.autocrlf=true，纯LF也不能全部通过。",
+      "fix": "未修改固定包或校验，保留两份干净基线与哈希诊断在.local/auth-agent，明确为既存未解决缺口，不称Go全测通过。",
+      "tags": [
+        "integration",
+        "R-1023-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "local-consolidation-go-finalization-20261023",
+      "timestamp": "2026-10-23",
+      "error_message": "go test -json ./... completed concrete test events but media package final result absent; own go tool remained CPU active >10m",
+      "file": ".local/go-test-all.jsonl",
+      "root_cause": "内部原因未确证；无测试子进程，不能把停留工具的状态称测试通过。",
+      "fix": "保留日志与基线失败证据，核对自身PID/父进程/命令后仅停止该Go工具；末项media独立重跑通过。",
+      "tags": [
+        "integration",
+        "R-1023-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "github-primary-merge-historical-requirement-r09-20261022",
+      "timestamp": "2026-10-23T04:18:37.056Z",
+      "error_message": "功能与进度：模块关联的需求不存在：仓库同步 → R-1023-01",
+      "file": "docs/design/2026-10-20-module-progress.md",
+      "root_cause": "并发主仓文档合并保留了首次试推历史编号，但远端已把该编号转为被改口历史，当前模块不能关联非现行需求。",
+      "fix": "模块只关联现行R09/R02/R40/R11，首次试推事实留历史交接；同步操作来源锚点并重建投影，features build/check通过108模块88需求656操作256关系。",
+      "tags": [
+        "git",
+        "documentation",
+        "features",
+        "R-1021-09"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T04:18:37.056Z"
+    },
+    {
+      "id": "local-consolidation-check-flow-20261023",
+      "timestamp": "2026-10-23",
+      "error_message": "staged diff check found redundant EOF blank but subsequent PowerShell lines still committed unpublished checkpoint",
+      "file": "docs/design/assets/2026-10-20-et-brand/prompts-v5-fold-gap-refinement.md",
+      "root_cause": "脚本退出码未在shell下一步显式阻断；预提交检查失败后不应继续。",
+      "fix": "已去冗余EOF空行而保完整提示词，后续每一步显式检查LASTEXITCODE；发布前最终diff-check/data-home必须通过，保留初次失败记录。",
+      "tags": [
+        "integration",
+        "git",
+        "R-1023-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "local-consolidation-receipt-association-20261023",
+      "timestamp": "2026-10-23",
+      "error_message": "features:build failed: R-1021-11 未关联到模块进度",
+      "file": "docs/design/2026-10-20-module-progress.md",
+      "root_cause": "收口改写仓库同步行保留数据边界正文但遗漏原需求编号，生成器按编号查关联。",
+      "fix": "恢复R-1020-40/R-1021-09/R-1021-11显式关联并同步foundation锚点；重新生成检查。",
+      "tags": [
+        "integration",
+        "documentation",
+        "R-1023-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "local-consolidation-original-route-probe-timeout-20261023",
+      "timestamp": "2026-10-23",
+      "error_message": "Original checkout cli:catalog:check: Cannot inspect registered Go routes: spawnSync go.exe ETIMEDOUT",
+      "file": "scripts/update-cli-catalog.mjs:51",
+      "root_cause": "原目录额外Go路由探针在脚本120秒上限结束；Go run内部等待原因未确证，不能推断合同不一致。",
+      "fix": "保留超时回执，探针与临时目录已自动清理；未重试、放宽超时或降低校验。集成树此前同项check685操作通过与原目录额外未完成分层记录，源码交付/主目录快进与无冲突结果已独立核对。",
+      "tags": [
+        "integration",
+        "Go",
+        "R-1023-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
     },
     {
       "id": "creative-team-member-message-identity-design-20261023",

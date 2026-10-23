@@ -2,11 +2,11 @@
   "version": 1,
   "meta": {
     "lastScanned": "2026-10-21T22:22:37.085Z",
-    "fileCount": 886,
+    "fileCount": 947,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "31f1871cb1715da82a0c2b6e6ff776effbf2d9d645e5d0418a69fb0bd5c6dd64",
-    "storeUpdatedAt": "2026-10-22T01:37:02.114992+00:00",
+    "renderedHash": "a3dd118b2af459a078b8288317a52b77f93ce40917e638eb7947618fc9b68cba",
+    "storeUpdatedAt": "2026-10-22T06:54:15.895280+00:00",
     "rootHash": "1438211a9d051e80"
   },
   "files": {
@@ -30748,11 +30748,11 @@
     },
     "AGENTS.md": {
       "description": "OpenWolf",
-      "tokens": 5395,
-      "hash": "9b1d2ff13ff6871c",
-      "size": 47594,
-      "mtimeMs": 1792632921231.4602,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 5913,
+      "hash": "f1672502432f65bb",
+      "size": 51765,
+      "mtimeMs": 1792652017076.2808,
+      "updatedAt": "2026-10-22T06:54:15.895280+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -30778,11 +30778,11 @@
     },
     "CLAUDE.md": {
       "description": "OpenWolf",
-      "tokens": 5443,
-      "hash": "d0da5dbfbbb536e2",
-      "size": 47800,
-      "mtimeMs": 1792632921232.4597,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 5961,
+      "hash": "6b99e6f3958ec20c",
+      "size": 51971,
+      "mtimeMs": 1792652017076.2808,
+      "updatedAt": "2026-10-22T06:54:15.895280+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -30808,11 +30808,11 @@
     },
     "README.md": {
       "description": "Project documentation",
-      "tokens": 5322,
-      "hash": "c107a8d7116e355c",
-      "size": 44639,
-      "mtimeMs": 1792632921233.0056,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 5631,
+      "hash": "3d142a6494a07ef1",
+      "size": 47190,
+      "mtimeMs": 1792652017017.494,
+      "updatedAt": "2026-10-22T06:54:15.895280+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -32159,11 +32159,11 @@
     },
     "backend/internal/httpapi/server.go": {
       "description": "Struct: Server",
-      "tokens": 8231,
-      "hash": "de18403d16ee5c6f",
-      "size": 33370,
-      "mtimeMs": 1792623405306.066,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 8246,
+      "hash": "27968e6fa497cf71",
+      "size": 33432,
+      "mtimeMs": 1792635708964.6829,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "symbols": [
         {
@@ -32362,21 +32362,21 @@
     },
     "docs/design/2026-10-19-features-and-progress.md": {
       "description": "ORAFO 功能与进度",
-      "tokens": 10018,
-      "hash": "24b477979d4db61b",
-      "size": 89912,
-      "mtimeMs": 1792632921241.521,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 10173,
+      "hash": "49fc56c69df81ff0",
+      "size": 91118,
+      "mtimeMs": 1792652017018.4937,
+      "updatedAt": "2026-10-22T06:54:15.895280+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
     "docs/design/2026-10-20-module-progress.md": {
       "description": "各模块进度",
-      "tokens": 4174,
-      "hash": "437485e7e1902da9",
-      "size": 37149,
-      "mtimeMs": 1792632921234.5168,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 4271,
+      "hash": "915b012cb8b5f052",
+      "size": 37868,
+      "mtimeMs": 1792651727774.9297,
+      "updatedAt": "2026-10-22T06:54:15.895280+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -32392,21 +32392,21 @@
     },
     "docs/design/2026-10-需求台账.md": {
       "description": "2026-10 需求台账",
-      "tokens": 10963,
-      "hash": "24e43da60d3958f6",
-      "size": 99793,
-      "mtimeMs": 1792632921233.0056,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 11483,
+      "hash": "d8b462a6697570a2",
+      "size": 103934,
+      "mtimeMs": 1792651727774.9297,
+      "updatedAt": "2026-10-22T06:54:15.895280+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
     "docs/design/feature-details-foundation.json": {
       "description": "Task source or contract for integrated creation workflow",
-      "tokens": 47556,
-      "hash": "2032bc51ac6b3f46",
-      "size": 308754,
-      "mtimeMs": 1792623289289.753,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 47680,
+      "hash": "7ec4b7b21da5a31f",
+      "size": 309615,
+      "mtimeMs": 1792649717176.8901,
+      "updatedAt": "2026-10-22T06:54:15.895280+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -32502,11 +32502,11 @@
     },
     "web/components/council.tsx": {
       "description": "panes",
-      "tokens": 12041,
-      "hash": "6ace21ea99b259bb",
-      "size": 55996,
-      "mtimeMs": 1792622765680.4192,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 12349,
+      "hash": "d68e2da6f75e4247",
+      "size": 57157,
+      "mtimeMs": 1792634934736.8318,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "symbols": [
         {
@@ -32694,11 +32694,11 @@
     },
     "web/lib/orafo/council-render.test.ts": {
       "description": "Declares CouncilConfig",
-      "tokens": 2486,
-      "hash": "66fa2e9223ae44e7",
-      "size": 10930,
-      "mtimeMs": 1792622765684.1663,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 2816,
+      "hash": "dc01a831809d2058",
+      "size": 12373,
+      "mtimeMs": 1792634934828.1467,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "symbols": [
         {
@@ -33749,21 +33749,21 @@
     },
     "docs/design/2026-10-21-product-team-execution.md": {
       "description": "产品团队真实开发执行",
-      "tokens": 809,
-      "hash": "fc133d97647e7341",
-      "size": 7689,
-      "mtimeMs": 1792623289290.798,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 994,
+      "hash": "918cb2a77cb8681e",
+      "size": 9205,
+      "mtimeMs": 1792634914085.4565,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
     "docs/handoffs/R-1021-06-product-team-execution.md": {
       "description": "R-1021-06 产品团队开发执行交接",
-      "tokens": 1236,
-      "hash": "60a32b332249ff34",
-      "size": 9969,
-      "mtimeMs": 1792623289290.798,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 1530,
+      "hash": "32a23085d8254396",
+      "size": 12477,
+      "mtimeMs": 1792646652167.0398,
+      "updatedAt": "2026-10-22T05:30:26.016094+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -33805,13 +33805,2493 @@
       ],
       "importance": 0.0044
     },
+    "web/components/council.css": {
+      "description": "Styles: 122 rules",
+      "tokens": 5331,
+      "hash": "f9ad912df845aeb8",
+      "size": 21323,
+      "mtimeMs": 1792634934736.2698,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "docs/handoffs/R-1021-06-main-activation.md": {
+      "description": "R-1021-06 当前新库主台启用交接",
+      "tokens": 2083,
+      "hash": "c4e29b5aa67984a5",
+      "size": 16121,
+      "mtimeMs": 1792646652166.5264,
+      "updatedAt": "2026-10-22T05:30:26.016094+00:00",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/cmd/api/runtime.go": {
+      "description": "configureRuntime",
+      "tokens": 1507,
+      "hash": "11ce109616318995",
+      "size": 6049,
+      "mtimeMs": 1792634912891.3179,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "configureRuntime",
+          "kind": "fn",
+          "startLine": 21,
+          "endLine": 149,
+          "tokens": 1573
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/cmd/sandboxd/main.go": {
+      "description": "sandboxd is a trusted Linux control service for one configured no-network",
+      "tokens": 1190,
+      "hash": "799387ea3d210535",
+      "size": 4758,
+      "mtimeMs": 1792634912893.4285,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 27,
+          "tokens": 34
+        },
+        {
+          "name": "run",
+          "kind": "fn",
+          "startLine": 28,
+          "endLine": 144,
+          "tokens": 1184
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/cmd/worker/main.go": {
+      "description": "env",
+      "tokens": 3023,
+      "hash": "108f11b4da92509b",
+      "size": 12091,
+      "mtimeMs": 1792634912894.4824,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "env",
+          "kind": "fn",
+          "startLine": 28,
+          "endLine": 33,
+          "tokens": 32
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 242,
+          "tokens": 3221
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/data/delivery_use.go": {
+      "description": "deliveryUseContext",
+      "tokens": 5397,
+      "hash": "a53a7c5ac9297d67",
+      "size": 22723,
+      "mtimeMs": 1792634913163.4346,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "deliveryUseContext",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 29,
+          "tokens": 170
+        },
+        {
+          "name": "deliveryUseHard",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 32,
+          "tokens": 32
+        },
+        {
+          "name": "deliveryUseBlocks",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 36,
+          "tokens": 53
+        },
+        {
+          "name": "evaluateDeliveryUse",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 122,
+          "tokens": 1173
+        },
+        {
+          "name": "earlierDeliveryUseTime",
+          "kind": "fn",
+          "startLine": 123,
+          "endLine": 139,
+          "tokens": 121
+        },
+        {
+          "name": "deliveryUseDecisions",
+          "kind": "fn",
+          "startLine": 140,
+          "endLine": 190,
+          "tokens": 606
+        },
+        {
+          "name": "applyDeliveryUseDecisions",
+          "kind": "fn",
+          "startLine": 191,
+          "endLine": 234,
+          "tokens": 380
+        },
+        {
+          "name": "containsDeliveryUse",
+          "kind": "fn",
+          "startLine": 235,
+          "endLine": 243,
+          "tokens": 41
+        },
+        {
+          "name": "decodeDeliveryUseGraph",
+          "kind": "fn",
+          "startLine": 244,
+          "endLine": 270,
+          "tokens": 284
+        },
+        {
+          "name": "fixedDeliveryUseGraph",
+          "kind": "fn",
+          "startLine": 271,
+          "endLine": 303,
+          "tokens": 346
+        },
+        {
+          "name": "deliveryUseUnavailable",
+          "kind": "fn",
+          "startLine": 304,
+          "endLine": 309,
+          "tokens": 99
+        },
+        {
+          "name": "validateDeliveryUseDecision",
+          "kind": "fn",
+          "startLine": 310,
+          "endLine": 388,
+          "tokens": 975
+        },
+        {
+          "name": "insertDeliveryUseDecision",
+          "kind": "fn",
+          "startLine": 389,
+          "endLine": 391,
+          "tokens": 84
+        },
+        {
+          "name": "recordDeliveryUseDecision",
+          "kind": "fn",
+          "startLine": 392,
+          "endLine": 418,
+          "tokens": 219
+        },
+        {
+          "name": "revokeDeliveryUseDecision",
+          "kind": "fn",
+          "startLine": 419,
+          "endLine": 454,
+          "tokens": 494
+        },
+        {
+          "name": "requireDeliveryUse",
+          "kind": "fn",
+          "startLine": 455,
+          "endLine": 460,
+          "tokens": 60
+        },
+        {
+          "name": "deliveryUsePreviewMatches",
+          "kind": "fn",
+          "startLine": 461,
+          "endLine": 476,
+          "tokens": 167
+        },
+        {
+          "name": "AdmitDeliveryDownload",
+          "kind": "fn",
+          "startLine": 477,
+          "endLine": 530,
+          "tokens": 549
+        },
+        {
+          "name": "recheckDeliveryRead",
+          "kind": "fn",
+          "startLine": 531,
+          "endLine": 542,
+          "tokens": 121
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/data/platform_messages.go": {
+      "description": "Struct: PlatformMessageInput",
+      "tokens": 8158,
+      "hash": "571d1f86ad49b733",
+      "size": 33731,
+      "mtimeMs": 1792642601196.5388,
+      "updatedAt": "2026-10-22T05:30:26.016094+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "PlatformMessageInput",
+          "kind": "class",
+          "startLine": 44,
+          "endLine": 58,
+          "tokens": 162
+        },
+        {
+          "name": "PlatformMessagePatch",
+          "kind": "class",
+          "startLine": 59,
+          "endLine": 73,
+          "tokens": 165
+        },
+        {
+          "name": "PlatformInboxItem",
+          "kind": "class",
+          "startLine": 74,
+          "endLine": 91,
+          "tokens": 204
+        },
+        {
+          "name": "PlatformInbox",
+          "kind": "class",
+          "startLine": 92,
+          "endLine": 97,
+          "tokens": 50
+        },
+        {
+          "name": "PlatformManagedMessage",
+          "kind": "class",
+          "startLine": 98,
+          "endLine": 120,
+          "tokens": 277
+        },
+        {
+          "name": "PlatformManagedMessages",
+          "kind": "class",
+          "startLine": 121,
+          "endLine": 126,
+          "tokens": 57
+        },
+        {
+          "name": "preparedMessage",
+          "kind": "class",
+          "startLine": 127,
+          "endLine": 141,
+          "tokens": 86
+        },
+        {
+          "name": "messageInvalid",
+          "kind": "fn",
+          "startLine": 142,
+          "endLine": 143,
+          "tokens": 26
+        },
+        {
+          "name": "messageMember",
+          "kind": "fn",
+          "startLine": 144,
+          "endLine": 155,
+          "tokens": 158
+        },
+        {
+          "name": "messageOwner",
+          "kind": "fn",
+          "startLine": 156,
+          "endLine": 170,
+          "tokens": 137
+        },
+        {
+          "name": "messageLock",
+          "kind": "fn",
+          "startLine": 171,
+          "endLine": 175,
+          "tokens": 60
+        },
+        {
+          "name": "messageTx",
+          "kind": "fn",
+          "startLine": 176,
+          "endLine": 187,
+          "tokens": 65
+        },
+        {
+          "name": "cleanMessageLine",
+          "kind": "fn",
+          "startLine": 188,
+          "endLine": 195,
+          "tokens": 85
+        },
+        {
+          "name": "cleanMessageBody",
+          "kind": "fn",
+          "startLine": 196,
+          "endLine": 203,
+          "tokens": 92
+        },
+        {
+          "name": "messageControls",
+          "kind": "fn",
+          "startLine": 204,
+          "endLine": 218,
+          "tokens": 69
+        },
+        {
+          "name": "parseMessageClock",
+          "kind": "fn",
+          "startLine": 219,
+          "endLine": 233,
+          "tokens": 102
+        },
+        {
+          "name": "preparePlatformMessage",
+          "kind": "fn",
+          "startLine": 234,
+          "endLine": 342,
+          "tokens": 1067
+        },
+        {
+          "name": "messageStamp",
+          "kind": "fn",
+          "startLine": 343,
+          "endLine": 349,
+          "tokens": 37
+        },
+        {
+          "name": "messagePinRoom",
+          "kind": "fn",
+          "startLine": 350,
+          "endLine": 365,
+          "tokens": 243
+        },
+        {
+          "name": "scanManaged",
+          "kind": "fn",
+          "startLine": 366,
+          "endLine": 381,
+          "tokens": 212
+        },
+        {
+          "name": "loadManaged",
+          "kind": "fn",
+          "startLine": 382,
+          "endLine": 389,
+          "tokens": 105
+        },
+        {
+          "name": "PlatformInbox",
+          "kind": "fn",
+          "startLine": 390,
+          "endLine": 423,
+          "tokens": 549
+        },
+        {
+          "name": "PlatformUnread",
+          "kind": "fn",
+          "startLine": 424,
+          "endLine": 434,
+          "tokens": 162
+        },
+        {
+          "name": "MarkPlatformMessagesRead",
+          "kind": "fn",
+          "startLine": 435,
+          "endLine": 464,
+          "tokens": 401
+        },
+        {
+          "name": "PlatformManaged",
+          "kind": "fn",
+          "startLine": 465,
+          "endLine": 494,
+          "tokens": 283
+        },
+        {
+          "name": "supersedeCurrent",
+          "kind": "fn",
+          "startLine": 495,
+          "endLine": 505,
+          "tokens": 212
+        },
+        {
+          "name": "CreatePlatformMessage",
+          "kind": "fn",
+          "startLine": 506,
+          "endLine": 546,
+          "tokens": 524
+        },
+        {
+          "name": "PatchPlatformMessage",
+          "kind": "fn",
+          "startLine": 547,
+          "endLine": 607,
+          "tokens": 848
+        },
+        {
+          "name": "messageTimeInput",
+          "kind": "fn",
+          "startLine": 608,
+          "endLine": 614,
+          "tokens": 38
+        },
+        {
+          "name": "PublishPlatformMessage",
+          "kind": "fn",
+          "startLine": 615,
+          "endLine": 705,
+          "tokens": 1088
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/data/platform_messages_test.go": {
+      "description": "TestPlatformMessageValidation, TestPlatformMessageDraftEndWithoutStart, TestPlatformMessageSupersede",
+      "tokens": 7717,
+      "hash": "241d0952dbb0ddb5",
+      "size": 32022,
+      "mtimeMs": 1792642660747.83,
+      "updatedAt": "2026-10-22T05:30:26.016094+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "TestPlatformMessageValidation",
+          "kind": "fn",
+          "startLine": 12,
+          "endLine": 56,
+          "tokens": 725
+        },
+        {
+          "name": "TestPlatformMessageDraftEndWithoutStart",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 93,
+          "tokens": 498
+        },
+        {
+          "name": "TestPlatformMessageSupersede",
+          "kind": "fn",
+          "startLine": 94,
+          "endLine": 124,
+          "tokens": 322
+        },
+        {
+          "name": "TestPlatformMessageLifecycle",
+          "kind": "fn",
+          "startLine": 125,
+          "endLine": 240,
+          "tokens": 1524
+        },
+        {
+          "name": "insertMessageMember",
+          "kind": "fn",
+          "startLine": 241,
+          "endLine": 252,
+          "tokens": 153
+        },
+        {
+          "name": "insertMessageWorkspace",
+          "kind": "fn",
+          "startLine": 253,
+          "endLine": 268,
+          "tokens": 194
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/harness/activities.go": {
+      "description": "Struct: Activities",
+      "tokens": 11194,
+      "hash": "1261e8e7be8a9d31",
+      "size": 45687,
+      "mtimeMs": 1792634913393.6392,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "Activities",
+          "kind": "class",
+          "startLine": 17,
+          "endLine": 40,
+          "tokens": 298
+        },
+        {
+          "name": "StateChange",
+          "kind": "class",
+          "startLine": 41,
+          "endLine": 45,
+          "tokens": 34
+        },
+        {
+          "name": "StepInput",
+          "kind": "class",
+          "startLine": 46,
+          "endLine": 50,
+          "tokens": 24
+        },
+        {
+          "name": "Inspect",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 57,
+          "tokens": 92
+        },
+        {
+          "name": "workflowProjection",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 60,
+          "tokens": 56
+        },
+        {
+          "name": "SetState",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 76,
+          "tokens": 220
+        },
+        {
+          "name": "spoolOutput",
+          "kind": "class",
+          "startLine": 77,
+          "endLine": 80,
+          "tokens": 30
+        },
+        {
+          "name": "spoolFile",
+          "kind": "class",
+          "startLine": 81,
+          "endLine": 87,
+          "tokens": 60
+        },
+        {
+          "name": "spoolPath",
+          "kind": "fn",
+          "startLine": 88,
+          "endLine": 88,
+          "tokens": 28
+        },
+        {
+          "name": "saveSpool",
+          "kind": "fn",
+          "startLine": 89,
+          "endLine": 119,
+          "tokens": 222
+        },
+        {
+          "name": "loadSpool",
+          "kind": "fn",
+          "startLine": 120,
+          "endLine": 134,
+          "tokens": 135
+        },
+        {
+          "name": "guard",
+          "kind": "fn",
+          "startLine": 135,
+          "endLine": 157,
+          "tokens": 215
+        },
+        {
+          "name": "ExecuteStep",
+          "kind": "fn",
+          "startLine": 158,
+          "endLine": 162,
+          "tokens": 120
+        },
+        {
+          "name": "executeStep",
+          "kind": "fn",
+          "startLine": 163,
+          "endLine": 812,
+          "tokens": 7695
+        },
+        {
+          "name": "finalize",
+          "kind": "fn",
+          "startLine": 813,
+          "endLine": 1020,
+          "tokens": 2598
+        },
+        {
+          "name": "attemptStep",
+          "kind": "fn",
+          "startLine": 1021,
+          "endLine": 1083,
+          "tokens": 598
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/harness/http.go": {
+      "description": "HTTP handlers: writeJSON, writeError, decodeJSON",
+      "tokens": 8725,
+      "hash": "1b7f9c547a3f7be2",
+      "size": 35503,
+      "mtimeMs": 1792634913458.2654,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "Service",
+          "kind": "class",
+          "startLine": 23,
+          "endLine": 38,
+          "tokens": 186
+        },
+        {
+          "name": "NewService",
+          "kind": "fn",
+          "startLine": 39,
+          "endLine": 41,
+          "tokens": 48
+        },
+        {
+          "name": "SetAuthorize",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 44,
+          "tokens": 33
+        },
+        {
+          "name": "SetProjectAccess",
+          "kind": "fn",
+          "startLine": 45,
+          "endLine": 45,
+          "tokens": 22
+        },
+        {
+          "name": "SetAssetLoader",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 46,
+          "tokens": 21
+        },
+        {
+          "name": "writeJSON",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 51,
+          "tokens": 54
+        },
+        {
+          "name": "writeError",
+          "kind": "fn",
+          "startLine": 52,
+          "endLine": 89,
+          "tokens": 418
+        },
+        {
+          "name": "decodeJSON",
+          "kind": "fn",
+          "startLine": 90,
+          "endLine": 102,
+          "tokens": 131
+        },
+        {
+          "name": "identity",
+          "kind": "fn",
+          "startLine": 103,
+          "endLine": 108,
+          "tokens": 58
+        },
+        {
+          "name": "access",
+          "kind": "fn",
+          "startLine": 109,
+          "endLine": 121,
+          "tokens": 117
+        },
+        {
+          "name": "accessibleRun",
+          "kind": "fn",
+          "startLine": 122,
+          "endLine": 178,
+          "tokens": 411
+        },
+        {
+          "name": "Handler",
+          "kind": "fn",
+          "startLine": 179,
+          "endLine": 524,
+          "tokens": 2778
+        },
+        {
+          "name": "CreateRunRequest",
+          "kind": "class",
+          "startLine": 525,
+          "endLine": 556,
+          "tokens": 642
+        },
+        {
+          "name": "createRun",
+          "kind": "fn",
+          "startLine": 557,
+          "endLine": 568,
+          "tokens": 72
+        },
+        {
+          "name": "createRunRequest",
+          "kind": "fn",
+          "startLine": 569,
+          "endLine": 868,
+          "tokens": 3398
+        },
+        {
+          "name": "closedResumeNeedsStart",
+          "kind": "fn",
+          "startLine": 869,
+          "endLine": 899,
+          "tokens": 326
+        },
+        {
+          "name": "DispatchOnce",
+          "kind": "fn",
+          "startLine": 900,
+          "endLine": 968,
+          "tokens": 797
+        },
+        {
+          "name": "DispatchLoop",
+          "kind": "fn",
+          "startLine": 969,
+          "endLine": 982,
+          "tokens": 79
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/harness/method_execution_diff.go": {
+      "description": "methodExecutionDifferences",
+      "tokens": 1215,
+      "hash": "0c809b88ee05bf26",
+      "size": 5163,
+      "mtimeMs": 1792634913483.7004,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "methodExecutionDifferences",
+          "kind": "fn",
+          "startLine": 12,
+          "endLine": 38,
+          "tokens": 267
+        },
+        {
+          "name": "methodDiffKeys",
+          "kind": "fn",
+          "startLine": 39,
+          "endLine": 54,
+          "tokens": 93
+        },
+        {
+          "name": "methodExecutionFieldName",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 68,
+          "tokens": 197
+        },
+        {
+          "name": "methodStageIndex",
+          "kind": "fn",
+          "startLine": 69,
+          "endLine": 89,
+          "tokens": 140
+        },
+        {
+          "name": "methodStageDifferences",
+          "kind": "fn",
+          "startLine": 90,
+          "endLine": 136,
+          "tokens": 567
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/harness/sandbox_activities.go": {
+      "description": "Struct: sandboxTechnicalReport",
+      "tokens": 3830,
+      "hash": "2a859fbb55230d82",
+      "size": 15955,
+      "mtimeMs": 1792634913553.7686,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "sandboxTechnicalReport",
+          "kind": "class",
+          "startLine": 17,
+          "endLine": 39,
+          "tokens": 207
+        },
+        {
+          "name": "verifySandboxResult",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 85,
+          "tokens": 616
+        },
+        {
+          "name": "sandboxObservation",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 89,
+          "tokens": 78
+        },
+        {
+          "name": "SandboxStop",
+          "kind": "fn",
+          "startLine": 90,
+          "endLine": 117,
+          "tokens": 268
+        },
+        {
+          "name": "sandboxTerminationProof",
+          "kind": "fn",
+          "startLine": 118,
+          "endLine": 124,
+          "tokens": 132
+        },
+        {
+          "name": "SandboxStopRecoveryLoop",
+          "kind": "fn",
+          "startLine": 125,
+          "endLine": 170,
+          "tokens": 412
+        },
+        {
+          "name": "SandboxStep",
+          "kind": "fn",
+          "startLine": 171,
+          "endLine": 331,
+          "tokens": 1589
+        },
+        {
+          "name": "publishSandboxResult",
+          "kind": "fn",
+          "startLine": 332,
+          "endLine": 405,
+          "tokens": 893
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/harness/sandbox_http.go": {
+      "description": "HTTP handlers: writeSandboxArtifactError",
+      "tokens": 1085,
+      "hash": "55f4bb44ebcda08c",
+      "size": 4470,
+      "mtimeMs": 1792634913553.7686,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "sandboxRoutes",
+          "kind": "fn",
+          "startLine": 12,
+          "endLine": 107,
+          "tokens": 1027
+        },
+        {
+          "name": "writeSandboxArtifactError",
+          "kind": "fn",
+          "startLine": 108,
+          "endLine": 119,
+          "tokens": 143
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/harness/sandbox_personal.go": {
+      "description": "Declares sandboxAssetPageSize",
+      "tokens": 3896,
+      "hash": "214e578e6563a95f",
+      "size": 16188,
+      "mtimeMs": 1792634913554.8164,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "sandboxSupportedMeasurements",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 18,
+          "tokens": 82
+        },
+        {
+          "name": "sandboxUnsupportedAnalyses",
+          "kind": "fn",
+          "startLine": 19,
+          "endLine": 22,
+          "tokens": 89
+        },
+        {
+          "name": "sandboxPersonalTool",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 26,
+          "tokens": 476
+        },
+        {
+          "name": "sandboxPersonalReportTool",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 33,
+          "tokens": 410
+        },
+        {
+          "name": "sandboxVisibleAssets",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 60,
+          "tokens": 343
+        },
+        {
+          "name": "sandboxAssetsInProject",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 94,
+          "tokens": 275
+        },
+        {
+          "name": "personalSandboxInspect",
+          "kind": "fn",
+          "startLine": 95,
+          "endLine": 125,
+          "tokens": 509
+        },
+        {
+          "name": "personalSandboxReportRead",
+          "kind": "fn",
+          "startLine": 126,
+          "endLine": 135,
+          "tokens": 125
+        },
+        {
+          "name": "personalSandboxReport",
+          "kind": "fn",
+          "startLine": 136,
+          "endLine": 194,
+          "tokens": 851
+        },
+        {
+          "name": "personalSandboxReportSources",
+          "kind": "fn",
+          "startLine": 195,
+          "endLine": 267,
+          "tokens": 620
+        },
+        {
+          "name": "lockPersonalSandboxReportsTx",
+          "kind": "fn",
+          "startLine": 268,
+          "endLine": 304,
+          "tokens": 528
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/harness/sandbox_repository.go": {
+      "description": "validSandboxRequest",
+      "tokens": 3472,
+      "hash": "406c2a2890916603",
+      "size": 14458,
+      "mtimeMs": 1792634913556.918,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "validSandboxRequest",
+          "kind": "fn",
+          "startLine": 19,
+          "endLine": 31,
+          "tokens": 151
+        },
+        {
+          "name": "sandboxSourcesTx",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 72,
+          "tokens": 526
+        },
+        {
+          "name": "CreateSandboxInspection",
+          "kind": "fn",
+          "startLine": 73,
+          "endLine": 175,
+          "tokens": 1560
+        },
+        {
+          "name": "sandboxFenceTx",
+          "kind": "fn",
+          "startLine": 176,
+          "endLine": 202,
+          "tokens": 332
+        },
+        {
+          "name": "SandboxInspection",
+          "kind": "fn",
+          "startLine": 203,
+          "endLine": 260,
+          "tokens": 590
+        },
+        {
+          "name": "sandboxArtifact",
+          "kind": "fn",
+          "startLine": 261,
+          "endLine": 291,
+          "tokens": 404
+        },
+        {
+          "name": "sandboxInspectIntent",
+          "kind": "fn",
+          "startLine": 292,
+          "endLine": 305,
+          "tokens": 250
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/harness/sandbox_types.go": {
+      "description": "Struct: SandboxInspectionRequest",
+      "tokens": 529,
+      "hash": "c09599f8470d30dd",
+      "size": 2115,
+      "mtimeMs": 1792634913557.532,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "SandboxInspectionRequest",
+          "kind": "class",
+          "startLine": 9,
+          "endLine": 16,
+          "tokens": 76
+        },
+        {
+          "name": "SandboxSource",
+          "kind": "class",
+          "startLine": 17,
+          "endLine": 25,
+          "tokens": 83
+        },
+        {
+          "name": "SandboxBinding",
+          "kind": "class",
+          "startLine": 26,
+          "endLine": 33,
+          "tokens": 107
+        },
+        {
+          "name": "SandboxResource",
+          "kind": "class",
+          "startLine": 34,
+          "endLine": 40,
+          "tokens": 57
+        },
+        {
+          "name": "SandboxInspection",
+          "kind": "class",
+          "startLine": 41,
+          "endLine": 50,
+          "tokens": 110
+        },
+        {
+          "name": "SandboxClientFromEnv",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 56,
+          "tokens": 70
+        },
+        {
+          "name": "sandboxError",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 61,
+          "tokens": 65
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/harness/skill_invocation_runtime.go": {
+      "description": "Struct: skillConsumedV1",
+      "tokens": 3482,
+      "hash": "9575084a739f5c83",
+      "size": 14408,
+      "mtimeMs": 1792634913584.2732,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "skillConsumedV1",
+          "kind": "class",
+          "startLine": 19,
+          "endLine": 28,
+          "tokens": 127
+        },
+        {
+          "name": "invocationForRun",
+          "kind": "fn",
+          "startLine": 29,
+          "endLine": 44,
+          "tokens": 180
+        },
+        {
+          "name": "prepareInvocationDependencies",
+          "kind": "fn",
+          "startLine": 45,
+          "endLine": 90,
+          "tokens": 692
+        },
+        {
+          "name": "checkInvocationStageTx",
+          "kind": "fn",
+          "startLine": 91,
+          "endLine": 169,
+          "tokens": 1127
+        },
+        {
+          "name": "appendInvocationContext",
+          "kind": "fn",
+          "startLine": 170,
+          "endLine": 243,
+          "tokens": 977
+        },
+        {
+          "name": "lockInvocationAttempt",
+          "kind": "fn",
+          "startLine": 244,
+          "endLine": 258,
+          "tokens": 150
+        },
+        {
+          "name": "checkInvocationOutput",
+          "kind": "fn",
+          "startLine": 259,
+          "endLine": 265,
+          "tokens": 92
+        },
+        {
+          "name": "checkInvocationAssetBytes",
+          "kind": "fn",
+          "startLine": 266,
+          "endLine": 301,
+          "tokens": 491
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/httpapi/openapi.go": {
+      "description": "StringSchema",
+      "tokens": 9024,
+      "hash": "9991fe4ae8de2630",
+      "size": 36096,
+      "mtimeMs": 1792635708963.6833,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/httpapi/runtime_sandbox_openapi.go": {
+      "description": "registerRuntimeSandboxOpenAPI",
+      "tokens": 2559,
+      "hash": "a24b5bf443950ce6",
+      "size": 10234,
+      "mtimeMs": 1792634913740.167,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "registerRuntimeSandboxOpenAPI",
+          "kind": "fn",
+          "startLine": 11,
+          "endLine": 103,
+          "tokens": 2862
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/sandbox/client.go": {
+      "description": "Struct: HTTPClient",
+      "tokens": 929,
+      "hash": "480326893def01c5",
+      "size": 3715,
+      "mtimeMs": 1792634913820.2515,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "HTTPClient",
+          "kind": "class",
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 40
+        },
+        {
+          "name": "NewHTTPClient",
+          "kind": "fn",
+          "startLine": 24,
+          "endLine": 26,
+          "tokens": 33
+        },
+        {
+          "name": "NewPythonHTTPClient",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 29,
+          "tokens": 36
+        },
+        {
+          "name": "newHTTPClient",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 59,
+          "tokens": 311
+        },
+        {
+          "name": "call",
+          "kind": "fn",
+          "startLine": 60,
+          "endLine": 102,
+          "tokens": 407
+        },
+        {
+          "name": "Start",
+          "kind": "fn",
+          "startLine": 103,
+          "endLine": 105,
+          "tokens": 38
+        },
+        {
+          "name": "Get",
+          "kind": "fn",
+          "startLine": 106,
+          "endLine": 111,
+          "tokens": 59
+        },
+        {
+          "name": "Cancel",
+          "kind": "fn",
+          "startLine": 112,
+          "endLine": 118,
+          "tokens": 63
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/sandbox/driver.go": {
+      "description": "Interface: Driver",
+      "tokens": 734,
+      "hash": "f736e2313b88fddd",
+      "size": 2934,
+      "mtimeMs": 1792634913820.7847,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "Driver",
+          "kind": "section",
+          "startLine": 16,
+          "endLine": 20,
+          "tokens": 40
+        },
+        {
+          "name": "DriverConfig",
+          "kind": "class",
+          "startLine": 21,
+          "endLine": 32,
+          "tokens": 136
+        },
+        {
+          "name": "MakePythonProfile",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 43,
+          "tokens": 121
+        },
+        {
+          "name": "TreeDigest",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 91,
+          "tokens": 289
+        },
+        {
+          "name": "MakeProfile",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 108,
+          "tokens": 182
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/sandbox/runsc_linux.go": {
+      "description": "Struct: RunscDriver",
+      "tokens": 3672,
+      "hash": "f8a969d58a6727a1",
+      "size": 14687,
+      "mtimeMs": 1792634913824.976,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "RunscDriver",
+          "kind": "class",
+          "startLine": 16,
+          "endLine": 17,
+          "tokens": 14
+        },
+        {
+          "name": "NewRunscDriver",
+          "kind": "fn",
+          "startLine": 18,
+          "endLine": 49,
+          "tokens": 300
+        },
+        {
+          "name": "ProfileDigest",
+          "kind": "fn",
+          "startLine": 50,
+          "endLine": 50,
+          "tokens": 23
+        },
+        {
+          "name": "ProfileName",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 56,
+          "tokens": 35
+        },
+        {
+          "name": "name",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 57,
+          "tokens": 25
+        },
+        {
+          "name": "command",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 63,
+          "tokens": 122
+        },
+        {
+          "name": "Stop",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 73,
+          "tokens": 108
+        },
+        {
+          "name": "stopInstance",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 100,
+          "tokens": 236
+        },
+        {
+          "name": "markComplete",
+          "kind": "fn",
+          "startLine": 101,
+          "endLine": 122,
+          "tokens": 251
+        },
+        {
+          "name": "Execute",
+          "kind": "fn",
+          "startLine": 123,
+          "endLine": 312,
+          "tokens": 1809
+        },
+        {
+          "name": "RunWatchdog",
+          "kind": "fn",
+          "startLine": 313,
+          "endLine": 339,
+          "tokens": 258
+        },
+        {
+          "name": "spec",
+          "kind": "fn",
+          "startLine": 340,
+          "endLine": 358,
+          "tokens": 875
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/sandbox/server.go": {
+      "description": "HTTP handlers: writeHTTPError",
+      "tokens": 1882,
+      "hash": "b94b18d96d000c78",
+      "size": 7528,
+      "mtimeMs": 1792634913826.0176,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "Service",
+          "kind": "class",
+          "startLine": 16,
+          "endLine": 24,
+          "tokens": 45
+        },
+        {
+          "name": "NewService",
+          "kind": "fn",
+          "startLine": 25,
+          "endLine": 30,
+          "tokens": 86
+        },
+        {
+          "name": "Start",
+          "kind": "fn",
+          "startLine": 31,
+          "endLine": 75,
+          "tokens": 423
+        },
+        {
+          "name": "execute",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 124,
+          "tokens": 376
+        },
+        {
+          "name": "Get",
+          "kind": "fn",
+          "startLine": 125,
+          "endLine": 129,
+          "tokens": 44
+        },
+        {
+          "name": "Cancel",
+          "kind": "fn",
+          "startLine": 130,
+          "endLine": 181,
+          "tokens": 344
+        },
+        {
+          "name": "Shutdown",
+          "kind": "fn",
+          "startLine": 182,
+          "endLine": 200,
+          "tokens": 87
+        },
+        {
+          "name": "ServeHTTP",
+          "kind": "fn",
+          "startLine": 201,
+          "endLine": 251,
+          "tokens": 509
+        },
+        {
+          "name": "writeHTTPError",
+          "kind": "fn",
+          "startLine": 252,
+          "endLine": 270,
+          "tokens": 123
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/sandbox/types.go": {
+      "description": "implements fixed-profile, network-free isolated execution.",
+      "tokens": 1065,
+      "hash": "0915c660ed23437b",
+      "size": 4260,
+      "mtimeMs": 1792634913826.5486,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "FrameSizeAllowed",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 29,
+          "tokens": 61
+        },
+        {
+          "name": "InputFile",
+          "kind": "class",
+          "startLine": 30,
+          "endLine": 35,
+          "tokens": 47
+        },
+        {
+          "name": "Manifest",
+          "kind": "class",
+          "startLine": 36,
+          "endLine": 39,
+          "tokens": 34
+        },
+        {
+          "name": "Request",
+          "kind": "class",
+          "startLine": 40,
+          "endLine": 46,
+          "tokens": 87
+        },
+        {
+          "name": "Operation",
+          "kind": "class",
+          "startLine": 47,
+          "endLine": 62,
+          "tokens": 239
+        },
+        {
+          "name": "Terminal",
+          "kind": "fn",
+          "startLine": 63,
+          "endLine": 66,
+          "tokens": 41
+        },
+        {
+          "name": "Client",
+          "kind": "section",
+          "startLine": 67,
+          "endLine": 71,
+          "tokens": 51
+        },
+        {
+          "name": "Error",
+          "kind": "class",
+          "startLine": 72,
+          "endLine": 76,
+          "tokens": 25
+        },
+        {
+          "name": "Error",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 77,
+          "tokens": 20
+        },
+        {
+          "name": "ErrorCode",
+          "kind": "fn",
+          "startLine": 78,
+          "endLine": 84,
+          "tokens": 36
+        },
+        {
+          "name": "failure",
+          "kind": "fn",
+          "startLine": 85,
+          "endLine": 85,
+          "tokens": 22
+        },
+        {
+          "name": "Sum",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 89,
+          "tokens": 46
+        },
+        {
+          "name": "ValidateID",
+          "kind": "fn",
+          "startLine": 90,
+          "endLine": 90,
+          "tokens": 19
+        },
+        {
+          "name": "Validate",
+          "kind": "fn",
+          "startLine": 91,
+          "endLine": 121,
+          "tokens": 277
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/workflows/sandbox.go": {
+      "description": "Sandbox",
+      "tokens": 830,
+      "hash": "32ce6cfc44b674ce",
+      "size": 3560,
+      "mtimeMs": 1792634913837.1416,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "Sandbox",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 95,
+          "tokens": 812
+        }
+      ],
+      "importance": 0.0044
+    },
+    "packages/cli/src/catalog.mjs": {
+      "description": "Task source or contract for integrated creation workflow",
+      "tokens": 61121,
+      "hash": "73427d85bfe07aed",
+      "size": 244484,
+      "mtimeMs": 1792642909649.5024,
+      "updatedAt": "2026-10-22T05:30:26.016094+00:00",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/lib/orafo/generated/api.d.ts": {
+      "description": "This file was auto-generated by openapi-typescript.",
+      "tokens": 1365792,
+      "hash": "b0d4d6f4fca70002",
+      "size": 4780574,
+      "mtimeMs": 1792632489564.9124,
+      "updatedAt": "2026-10-22T01:34:12.209Z",
+      "source": "manual-no-hooks"
+    },
+    "backend/internal/data/storage_space.go": {
+      "description": "Struct: StorageFilesInput",
+      "tokens": 1649,
+      "hash": "1f9ac5c766817e76",
+      "size": 6689,
+      "mtimeMs": 1792634913246.6545,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "StorageFilesInput",
+          "kind": "class",
+          "startLine": 18,
+          "endLine": 21,
+          "tokens": 30
+        },
+        {
+          "name": "StorageFile",
+          "kind": "class",
+          "startLine": 22,
+          "endLine": 31,
+          "tokens": 105
+        },
+        {
+          "name": "storageCursor",
+          "kind": "class",
+          "startLine": 32,
+          "endLine": 39,
+          "tokens": 60
+        },
+        {
+          "name": "storageInput",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 58,
+          "tokens": 206
+        },
+        {
+          "name": "storageScope",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 63,
+          "tokens": 59
+        },
+        {
+          "name": "storageDecodeCursor",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 78,
+          "tokens": 193
+        },
+        {
+          "name": "StorageFiles",
+          "kind": "fn",
+          "startLine": 79,
+          "endLine": 170,
+          "tokens": 1126
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/data/storage_space_test.go": {
+      "description": "TestStorageCursorScopeAndInput",
+      "tokens": 332,
+      "hash": "a150a9b3252e0ec9",
+      "size": 1329,
+      "mtimeMs": 1792634913247.1812,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/data/support_feedback.go": {
+      "description": "Struct: SupportFeedbackInput",
+      "tokens": 1700,
+      "hash": "c0a437527d3548d7",
+      "size": 7060,
+      "mtimeMs": 1792634913259.2837,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "SupportFeedbackInput",
+          "kind": "class",
+          "startLine": 14,
+          "endLine": 22,
+          "tokens": 77
+        },
+        {
+          "name": "SupportFeedback",
+          "kind": "class",
+          "startLine": 23,
+          "endLine": 30,
+          "tokens": 54
+        },
+        {
+          "name": "SupportFeedbackList",
+          "kind": "class",
+          "startLine": 31,
+          "endLine": 35,
+          "tokens": 37
+        },
+        {
+          "name": "normalizeSupportFeedback",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 61,
+          "tokens": 294
+        },
+        {
+          "name": "supportMember",
+          "kind": "fn",
+          "startLine": 62,
+          "endLine": 75,
+          "tokens": 216
+        },
+        {
+          "name": "scanSupportFeedback",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 83,
+          "tokens": 94
+        },
+        {
+          "name": "CreateSupportFeedback",
+          "kind": "fn",
+          "startLine": 84,
+          "endLine": 132,
+          "tokens": 594
+        },
+        {
+          "name": "ListSupportFeedback",
+          "kind": "fn",
+          "startLine": 133,
+          "endLine": 167,
+          "tokens": 267
+        },
+        {
+          "name": "RecoverSupportFeedback",
+          "kind": "fn",
+          "startLine": 168,
+          "endLine": 190,
+          "tokens": 219
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/data/support_feedback_test.go": {
+      "description": "TestSupportFeedbackValidation, TestSupportFeedbackPGIdempotencyIsolationAndRevocation",
+      "tokens": 1422,
+      "hash": "83adffbb294f4d67",
+      "size": 5755,
+      "mtimeMs": 1792634913259.2837,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "TestSupportFeedbackValidation",
+          "kind": "fn",
+          "startLine": 13,
+          "endLine": 27,
+          "tokens": 273
+        },
+        {
+          "name": "TestSupportFeedbackPGIdempotencyIsolationAndRevocation",
+          "kind": "fn",
+          "startLine": 28,
+          "endLine": 149,
+          "tokens": 1281
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/harness/sandbox_python_repository.go": {
+      "description": "Task source or contract for integrated creation workflow",
+      "tokens": 1328,
+      "hash": "74f0be30127832ac",
+      "size": 5493,
+      "mtimeMs": 1792634913555.3486,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "CreateSandboxPythonExecution",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 89,
+          "tokens": 1099
+        },
+        {
+          "name": "sandboxPythonProgram",
+          "kind": "fn",
+          "startLine": 90,
+          "endLine": 104,
+          "tokens": 331
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/harness/sandbox_python_test.go": {
+      "description": "Struct: sandboxPythonFixtureClient",
+      "tokens": 5881,
+      "hash": "8fbb40f502f5fd3d",
+      "size": 23526,
+      "mtimeMs": 1792634913555.8733,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "sandboxPythonFixtureClient",
+          "kind": "class",
+          "startLine": 23,
+          "endLine": 30,
+          "tokens": 97
+        },
+        {
+          "name": "sandboxPythonFixtureOutput",
+          "kind": "fn",
+          "startLine": 31,
+          "endLine": 55,
+          "tokens": 409
+        },
+        {
+          "name": "sandboxPythonClone",
+          "kind": "fn",
+          "startLine": 56,
+          "endLine": 60,
+          "tokens": 43
+        },
+        {
+          "name": "Start",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 81,
+          "tokens": 183
+        },
+        {
+          "name": "Get",
+          "kind": "fn",
+          "startLine": 82,
+          "endLine": 91,
+          "tokens": 90
+        },
+        {
+          "name": "Cancel",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 105,
+          "tokens": 126
+        },
+        {
+          "name": "sandboxPythonFixture",
+          "kind": "fn",
+          "startLine": 106,
+          "endLine": 115,
+          "tokens": 210
+        },
+        {
+          "name": "TestSandboxPythonRequestStrictBounds",
+          "kind": "fn",
+          "startLine": 116,
+          "endLine": 158,
+          "tokens": 560
+        },
+        {
+          "name": "TestSandboxPythonIndependentResultVerifier",
+          "kind": "fn",
+          "startLine": 159,
+          "endLine": 210,
+          "tokens": 983
+        },
+        {
+          "name": "TestSandboxPythonPGHTTPAdmissionResourcesSourceAndLegacyIsolation",
+          "kind": "fn",
+          "startLine": 211,
+          "endLine": 350,
+          "tokens": 1722
+        },
+        {
+          "name": "TestSandboxPythonPGDroppedReplyOriginalResumeCancel",
+          "kind": "fn",
+          "startLine": 351,
+          "endLine": 446,
+          "tokens": 1012
+        },
+        {
+          "name": "TestSandboxPythonPGScopeQuarantineAndLegacyToolIsolation",
+          "kind": "fn",
+          "startLine": 447,
+          "endLine": 497,
+          "tokens": 707
+        },
+        {
+          "name": "TestSandboxPythonUnavailableNeverFallsBackToMedia",
+          "kind": "fn",
+          "startLine": 498,
+          "endLine": 516,
+          "tokens": 351
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/harness/sandbox_python_types.go": {
+      "description": "Struct: SandboxPythonRequest",
+      "tokens": 1084,
+      "hash": "8a6b1623ea7be13a",
+      "size": 4396,
+      "mtimeMs": 1792634913555.8733,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "SandboxPythonRequest",
+          "kind": "class",
+          "startLine": 15,
+          "endLine": 26,
+          "tokens": 164
+        },
+        {
+          "name": "SandboxPythonBinding",
+          "kind": "class",
+          "startLine": 27,
+          "endLine": 33,
+          "tokens": 81
+        },
+        {
+          "name": "validSandboxPythonRequest",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 51,
+          "tokens": 246
+        },
+        {
+          "name": "validSandboxPythonBinding",
+          "kind": "fn",
+          "startLine": 52,
+          "endLine": 65,
+          "tokens": 162
+        },
+        {
+          "name": "sandboxResourceAllowed",
+          "kind": "fn",
+          "startLine": 66,
+          "endLine": 87,
+          "tokens": 139
+        },
+        {
+          "name": "sandboxResourceMediaType",
+          "kind": "fn",
+          "startLine": 88,
+          "endLine": 107,
+          "tokens": 121
+        },
+        {
+          "name": "PythonSandboxClientFromEnv",
+          "kind": "fn",
+          "startLine": 108,
+          "endLine": 114,
+          "tokens": 82
+        },
+        {
+          "name": "sandboxRuntime",
+          "kind": "fn",
+          "startLine": 115,
+          "endLine": 127,
+          "tokens": 120
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/harness/sandbox_python_verify.go": {
+      "description": "verifySandboxPythonResult",
+      "tokens": 1255,
+      "hash": "fa143cf67ef3492d",
+      "size": 5052,
+      "mtimeMs": 1792634913556.3958,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "verifySandboxPythonResult",
+          "kind": "fn",
+          "startLine": 16,
+          "endLine": 69,
+          "tokens": 979
+        },
+        {
+          "name": "validSandboxPythonJSON",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 121,
+          "tokens": 250
+        },
+        {
+          "name": "sandboxResourceFilename",
+          "kind": "fn",
+          "startLine": 122,
+          "endLine": 133,
+          "tokens": 61
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/httpapi/runtime_sandbox_python_openapi_test.go": {
+      "description": "TestSandboxPythonOpenAPIDedicatedExplicitCodeAndOutputs",
+      "tokens": 380,
+      "hash": "cfa4b57f88763608",
+      "size": 1520,
+      "mtimeMs": 1792634913740.688,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/httpapi/storage_space.go": {
+      "description": "storageFileInput",
+      "tokens": 909,
+      "hash": "f8084f9c439fd69d",
+      "size": 3698,
+      "mtimeMs": 1792634913748.6206,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "registerStorageSpace",
+          "kind": "fn",
+          "startLine": 13,
+          "endLine": 18,
+          "tokens": 45
+        },
+        {
+          "name": "storageFileInput",
+          "kind": "fn",
+          "startLine": 19,
+          "endLine": 37,
+          "tokens": 218
+        },
+        {
+          "name": "storageFiles",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 53,
+          "tokens": 98
+        },
+        {
+          "name": "registerStorageSpaceOpenAPI",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 63,
+          "tokens": 622
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/httpapi/storage_space_test.go": {
+      "description": "TestStorageFileQueryContract, TestStorageFilesHTTPAuthPagingAndSnapshotTotals",
+      "tokens": 1582,
+      "hash": "01e08027c04b4ef4",
+      "size": 6406,
+      "mtimeMs": 1792634913749.1406,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "TestStorageFileQueryContract",
+          "kind": "fn",
+          "startLine": 12,
+          "endLine": 23,
+          "tokens": 112
+        },
+        {
+          "name": "TestStorageFilesHTTPAuthPagingAndSnapshotTotals",
+          "kind": "fn",
+          "startLine": 24,
+          "endLine": 130,
+          "tokens": 1631
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/httpapi/support_feedback.go": {
+      "description": "HTTP handlers: supportFeedbackDecode",
+      "tokens": 818,
+      "hash": "095fb8d57c29fdc3",
+      "size": 3359,
+      "mtimeMs": 1792634913759.7097,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "supportFeedbackDecode",
+          "kind": "fn",
+          "startLine": 19,
+          "endLine": 46,
+          "tokens": 283
+        },
+        {
+          "name": "supportContactEmail",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 58,
+          "tokens": 79
+        },
+        {
+          "name": "registerSupportFeedback",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 108,
+          "tokens": 484
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/httpapi/support_feedback_openapi.go": {
+      "description": "registerSupportFeedbackOpenAPI",
+      "tokens": 791,
+      "hash": "393d54e5a339bcd1",
+      "size": 3161,
+      "mtimeMs": 1792634913760.2334,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "registerSupportFeedbackOpenAPI",
+          "kind": "fn",
+          "startLine": 5,
+          "endLine": 28,
+          "tokens": 882
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/httpapi/support_feedback_test.go": {
+      "description": "TestSupportFeedbackDecodeAndContact, TestSupportFeedbackHTTP",
+      "tokens": 658,
+      "hash": "f0c76c611a114079",
+      "size": 2693,
+      "mtimeMs": 1792634913760.7576,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "TestSupportFeedbackDecodeAndContact",
+          "kind": "fn",
+          "startLine": 13,
+          "endLine": 37,
+          "tokens": 344
+        },
+        {
+          "name": "TestSupportFeedbackHTTP",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 58,
+          "tokens": 353
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/sandbox/python.go": {
+      "description": "Struct: PythonProgram",
+      "tokens": 1710,
+      "hash": "7d081cd4460f3db7",
+      "size": 6840,
+      "mtimeMs": 1792634913823.4102,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "PythonProgram",
+          "kind": "class",
+          "startLine": 20,
+          "endLine": 23,
+          "tokens": 26
+        },
+        {
+          "name": "PythonOutputSpec",
+          "kind": "class",
+          "startLine": 24,
+          "endLine": 27,
+          "tokens": 29
+        },
+        {
+          "name": "PythonOutput",
+          "kind": "class",
+          "startLine": 28,
+          "endLine": 33,
+          "tokens": 47
+        },
+        {
+          "name": "PythonInputReport",
+          "kind": "class",
+          "startLine": 34,
+          "endLine": 39,
+          "tokens": 50
+        },
+        {
+          "name": "PythonOutputReport",
+          "kind": "class",
+          "startLine": 40,
+          "endLine": 45,
+          "tokens": 49
+        },
+        {
+          "name": "PythonReport",
+          "kind": "class",
+          "startLine": 46,
+          "endLine": 58,
+          "tokens": 183
+        },
+        {
+          "name": "RequestProfile",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 64,
+          "tokens": 29
+        },
+        {
+          "name": "PythonOutputFilename",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 75,
+          "tokens": 93
+        },
+        {
+          "name": "validateProfileRequest",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 97,
+          "tokens": 206
+        },
+        {
+          "name": "validatePythonData",
+          "kind": "fn",
+          "startLine": 98,
+          "endLine": 132,
+          "tokens": 342
+        },
+        {
+          "name": "ValidatePythonOutputs",
+          "kind": "fn",
+          "startLine": 133,
+          "endLine": 161,
+          "tokens": 448
+        },
+        {
+          "name": "ImportPythonFrozen",
+          "kind": "fn",
+          "startLine": 162,
+          "endLine": 198,
+          "tokens": 308
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/sandbox/python_guest_linux.go": {
+      "description": "go:build linux",
+      "tokens": 868,
+      "hash": "cad09a009748aec5",
+      "size": 3472,
+      "mtimeMs": 1792634913823.4102,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "pythonGuestPlan",
+          "kind": "class",
+          "startLine": 13,
+          "endLine": 20,
+          "tokens": 106
+        },
+        {
+          "name": "RunGuestPython",
+          "kind": "fn",
+          "startLine": 21,
+          "endLine": 96,
+          "tokens": 801
+        },
+        {
+          "name": "twoDigits",
+          "kind": "fn",
+          "startLine": 97,
+          "endLine": 98,
+          "tokens": 26
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/sandbox/python_guest_other.go": {
+      "description": "go:build !linux",
+      "tokens": 28,
+      "hash": "d68f7efc824a6ba7",
+      "size": 111,
+      "mtimeMs": 1792634913823.9368,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/sandbox/python_real_linux_test.go": {
+      "description": "go:build linux",
+      "tokens": 3010,
+      "hash": "5c70a72465b46f10",
+      "size": 12040,
+      "mtimeMs": 1792634913823.9368,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "realPythonDriver",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 55,
+          "tokens": 242
+        },
+        {
+          "name": "TestRealPythonRunscSuccessAndIsolation",
+          "kind": "fn",
+          "startLine": 56,
+          "endLine": 105,
+          "tokens": 811
+        },
+        {
+          "name": "TestRealPythonRunscFailureBoundaries",
+          "kind": "fn",
+          "startLine": 106,
+          "endLine": 124,
+          "tokens": 246
+        },
+        {
+          "name": "TestRealPythonRunscCancelTreeAndDedup",
+          "kind": "fn",
+          "startLine": 125,
+          "endLine": 189,
+          "tokens": 612
+        },
+        {
+          "name": "TestRealPythonRunscMemoryHasNoSwapEscape",
+          "kind": "fn",
+          "startLine": 190,
+          "endLine": 228,
+          "tokens": 387
+        },
+        {
+          "name": "TestRealPythonDaemonRestartNeverReexecutes",
+          "kind": "fn",
+          "startLine": 229,
+          "endLine": 331,
+          "tokens": 991
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/internal/sandbox/python_test.go": {
+      "description": "TestPythonRequestIdentityAndLegacyWire, TestPythonProfileDoesNotChangeLegacyDigest, TestPythonIndepe",
+      "tokens": 1426,
+      "hash": "5dfca3961955aa93",
+      "size": 5704,
+      "mtimeMs": 1792634913824.4568,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "symbols": [
+        {
+          "name": "pythonRequest",
+          "kind": "fn",
+          "startLine": 13,
+          "endLine": 19,
+          "tokens": 78
+        },
+        {
+          "name": "TestPythonRequestIdentityAndLegacyWire",
+          "kind": "fn",
+          "startLine": 20,
+          "endLine": 71,
+          "tokens": 392
+        },
+        {
+          "name": "TestPythonProfileDoesNotChangeLegacyDigest",
+          "kind": "fn",
+          "startLine": 72,
+          "endLine": 101,
+          "tokens": 346
+        },
+        {
+          "name": "validPythonReceipt",
+          "kind": "fn",
+          "startLine": 102,
+          "endLine": 110,
+          "tokens": 186
+        },
+        {
+          "name": "TestPythonIndependentVerifierRejectsForgedAndActiveOutput",
+          "kind": "fn",
+          "startLine": 111,
+          "endLine": 136,
+          "tokens": 268
+        },
+        {
+          "name": "TestPythonFrozenImportRejectsExtraFileAndLink",
+          "kind": "fn",
+          "startLine": 137,
+          "endLine": 167,
+          "tokens": 282
+        }
+      ],
+      "importance": 0.0044
+    },
+    "backend/migrations/095_sandbox_python.sql": {
+      "description": "Explicit, single-operation Python admission uses the existing Run, source",
+      "tokens": 298,
+      "hash": "e8253dd5c46d73f2",
+      "size": 1189,
+      "mtimeMs": 1792634913865.7756,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/migrations/096_support_feedback.sql": {
+      "description": "Private, member-authored support requests. Receipt means stored, not resolved.",
+      "tokens": 278,
+      "hash": "5e8fbf3b6d245e5d",
+      "size": 1111,
+      "mtimeMs": 1792634913866.3027,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
     "backend/internal/data/archive.go": {
       "description": "ValidateArchiveGraph",
-      "tokens": 7943,
-      "hash": "8d079bd87f0af71f",
-      "size": 32776,
-      "mtimeMs": 1792631958404.3198,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 8160,
+      "hash": "e4590e5b7815863f",
+      "size": 33642,
+      "mtimeMs": 1792635708953.23,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -33820,8 +36300,8 @@
       "tokens": 13811,
       "hash": "845f94463d00dcb4",
       "size": 56898,
-      "mtimeMs": 1792630122796.6968,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635708954.7778,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -33830,8 +36310,8 @@
       "tokens": 6963,
       "hash": "623a0c490bb0ed93",
       "size": 28907,
-      "mtimeMs": 1792623405298.959,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635708954.7778,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -33840,8 +36320,8 @@
       "tokens": 2592,
       "hash": "6553876fcca1ee4f",
       "size": 10676,
-      "mtimeMs": 1792623405299.4841,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635708955.2922,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -33850,8 +36330,8 @@
       "tokens": 4516,
       "hash": "e8ea4be22159c463",
       "size": 18899,
-      "mtimeMs": 1792623405300.008,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635708955.8054,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -33860,8 +36340,8 @@
       "tokens": 1486,
       "hash": "1fba8ea3b9b74c18",
       "size": 5943,
-      "mtimeMs": 1792623405300.532,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635708956.3223,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -33870,8 +36350,8 @@
       "tokens": 4117,
       "hash": "d66e083035a7b36b",
       "size": 16541,
-      "mtimeMs": 1792623405301.0583,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635708956.3223,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -33880,8 +36360,8 @@
       "tokens": 4249,
       "hash": "825bfdd2df615f3a",
       "size": 18390,
-      "mtimeMs": 1792630122799.7559,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635708956.8342,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -33890,8 +36370,8 @@
       "tokens": 3246,
       "hash": "168a904a4364a439",
       "size": 13208,
-      "mtimeMs": 1792630122800.8281,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635708956.8342,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -33900,8 +36380,8 @@
       "tokens": 1367,
       "hash": "54e5f35577ef552d",
       "size": 5477,
-      "mtimeMs": 1792623405302.0662,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635708957.3528,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -33910,8 +36390,8 @@
       "tokens": 3500,
       "hash": "b9a2cc262b03fd44",
       "size": 14723,
-      "mtimeMs": 1792630122801.9011,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635708957.8682,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -33920,8 +36400,8 @@
       "tokens": 732,
       "hash": "979eb638ae5b471e",
       "size": 3008,
-      "mtimeMs": 1792630122802.905,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635708957.8682,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -33930,8 +36410,8 @@
       "tokens": 4736,
       "hash": "f8c98223d1cab861",
       "size": 19378,
-      "mtimeMs": 1792623405303.0667,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635708959.406,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -33940,28 +36420,28 @@
       "tokens": 5016,
       "hash": "607523db5b6c0eff",
       "size": 20493,
-      "mtimeMs": 1792630567077.6677,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635708959.9204,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
     "backend/internal/httpapi/creation_process_openapi.go": {
       "description": "creationTypeSchema",
-      "tokens": 2097,
-      "hash": "044984f5131de9c9",
-      "size": 8387,
-      "mtimeMs": 1792624328815.878,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 2128,
+      "hash": "62767ef03e513b34",
+      "size": 8511,
+      "mtimeMs": 1792635708960.441,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
     "backend/internal/httpapi/creation_process_openapi_test.go": {
       "description": "TestCreationOpenAPIMutationSuccessStatusesMatchHandlers",
-      "tokens": 865,
-      "hash": "4029f0d3bd52ad1c",
-      "size": 3459,
-      "mtimeMs": 1792624328815.878,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 886,
+      "hash": "b33965ec37308bfe",
+      "size": 3544,
+      "mtimeMs": 1792635708960.441,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -33970,8 +36450,8 @@
       "tokens": 2973,
       "hash": "6d50fc89308b9e18",
       "size": 12179,
-      "mtimeMs": 1792623405305.0657,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635708960.9553,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34000,18 +36480,8 @@
       "tokens": 3814,
       "hash": "655c573f06e93b6a",
       "size": 15584,
-      "mtimeMs": 1792630122805.0803,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
-      "source": "task-delta",
-      "importance": 0.0044
-    },
-    "backend/internal/httpapi/openapi.go": {
-      "description": "StringSchema",
-      "tokens": 9001,
-      "hash": "0c83de7e6427cd9f",
-      "size": 36001,
-      "mtimeMs": 1792630122806.442,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635708961.6804,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34020,8 +36490,8 @@
       "tokens": 503,
       "hash": "a1fcf44d628ce457",
       "size": 2009,
-      "mtimeMs": 1792623405307.066,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635708965.683,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34030,8 +36500,8 @@
       "tokens": 2345,
       "hash": "bac38d8768440ab4",
       "size": 21034,
-      "mtimeMs": 1792623405308.0647,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709024.1853,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34040,18 +36510,18 @@
       "tokens": 4025,
       "hash": "06926c29594ae825",
       "size": 23758,
-      "mtimeMs": 1792623405309.0647,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709026.1858,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
     "docs/design/2026-10-21-creation-process/implementation.md": {
       "description": "R14 / R15 真实流程实施记录",
-      "tokens": 1703,
-      "hash": "b86ce159c422e5b1",
-      "size": 14893,
-      "mtimeMs": 1792624333502.2815,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 1726,
+      "hash": "460eef65e2ca0176",
+      "size": 14983,
+      "mtimeMs": 1792635709027.7097,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34067,11 +36537,11 @@
     },
     "docs/design/2026-10-21-emotion-creation-wave1.md": {
       "description": "情绪创作第一批实施",
-      "tokens": 1090,
-      "hash": "5d187cd73132dcd4",
-      "size": 9979,
-      "mtimeMs": 1792630527588.41,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 1108,
+      "hash": "7969364a1d24c805",
+      "size": 10049,
+      "mtimeMs": 1792635709028.2341,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34080,48 +36550,48 @@
       "tokens": 1989,
       "hash": "773d7d2e7d1f5895",
       "size": 19543,
-      "mtimeMs": 1792630122813.0742,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709029.2817,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
     "docs/design/feature-details-production.json": {
       "description": "Task source or contract for integrated creation workflow",
-      "tokens": 70693,
-      "hash": "46c6b6c0c6d1ebbf",
-      "size": 446267,
-      "mtimeMs": 1792632921241.521,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 71433,
+      "hash": "adb225e0f501ee6e",
+      "size": 452253,
+      "mtimeMs": 1792651727785.6218,
+      "updatedAt": "2026-10-22T06:54:15.895280+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
     "docs/handoffs/R-1021-12-emotion-wave1.md": {
       "description": "R-1021-12 情绪创作第一批实施交接",
-      "tokens": 2163,
-      "hash": "8e4e0d23bf54339f",
-      "size": 17974,
-      "mtimeMs": 1792630527587.4097,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 2269,
+      "hash": "8843c615fa9c08b1",
+      "size": 18871,
+      "mtimeMs": 1792646652167.551,
+      "updatedAt": "2026-10-22T05:30:26.016094+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
     "docs/handoffs/R-1021-13-general-creation.md": {
       "description": "R-1021-13 通用创作设计与集中整合交接",
-      "tokens": 3221,
-      "hash": "c6307c963df927a2",
-      "size": 26870,
-      "mtimeMs": 1792633009874.6426,
-      "updatedAt": "2026-10-22T01:37:02.114992+00:00",
+      "tokens": 3326,
+      "hash": "f89ce791023d1bf3",
+      "size": 27767,
+      "mtimeMs": 1792646652168.0715,
+      "updatedAt": "2026-10-22T05:30:26.016094+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
     "docs/handoffs/R-1021-14-creation-process-implementation.md": {
       "description": "R14 / R15 真实流程实施交接",
-      "tokens": 1726,
-      "hash": "68878d7e727efc56",
-      "size": 13642,
-      "mtimeMs": 1792630045615.767,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 1749,
+      "hash": "e416e5dfce8cc81f",
+      "size": 13735,
+      "mtimeMs": 1792635709065.6982,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34130,8 +36600,8 @@
       "tokens": 985,
       "hash": "ff8f44b564c1d950",
       "size": 8592,
-      "mtimeMs": 1792623405311.062,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709066.6335,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34140,18 +36610,8 @@
       "tokens": 6621,
       "hash": "9cf81e03028f64cf",
       "size": 28837,
-      "mtimeMs": 1792630122816.7158,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
-      "source": "task-delta",
-      "importance": 0.0044
-    },
-    "packages/cli/src/catalog.mjs": {
-      "description": "Task source or contract for integrated creation workflow",
-      "tokens": 60433,
-      "hash": "f84501743c6e315d",
-      "size": 241732,
-      "mtimeMs": 1792630287006.5627,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709067.6365,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34177,11 +36637,11 @@
     },
     "web/app/page.tsx": {
       "description": "Task source or contract for integrated creation workflow",
-      "tokens": 14950,
-      "hash": "9a4008c000f4adac",
-      "size": 63414,
-      "mtimeMs": 1792631230005.8738,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 14998,
+      "hash": "7a61f39f20100011",
+      "size": 63604,
+      "mtimeMs": 1792651166357.737,
+      "updatedAt": "2026-10-22T06:54:15.895280+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34190,8 +36650,8 @@
       "tokens": 971,
       "hash": "7493bf031b01955d",
       "size": 3881,
-      "mtimeMs": 1792623405313.2844,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709074.364,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34200,8 +36660,8 @@
       "tokens": 3015,
       "hash": "e40e421738033581",
       "size": 13285,
-      "mtimeMs": 1792623405313.2844,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709074.364,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34210,8 +36670,8 @@
       "tokens": 1676,
       "hash": "efc61a4ece90620f",
       "size": 6702,
-      "mtimeMs": 1792630122817.715,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709076.2124,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34220,8 +36680,8 @@
       "tokens": 5900,
       "hash": "281a927f5e8117c8",
       "size": 26102,
-      "mtimeMs": 1792630122818.7153,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709077.2515,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34230,8 +36690,8 @@
       "tokens": 6515,
       "hash": "e1de91b61f4d5b57",
       "size": 26059,
-      "mtimeMs": 1792630122820.7393,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709078.2983,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34240,8 +36700,8 @@
       "tokens": 6556,
       "hash": "e587b4f091ab976a",
       "size": 28861,
-      "mtimeMs": 1792630122822.2617,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709079.346,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34250,8 +36710,8 @@
       "tokens": 4898,
       "hash": "d6605d3ad81bd9af",
       "size": 19592,
-      "mtimeMs": 1792623405314.2852,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709079.899,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34260,8 +36720,8 @@
       "tokens": 7395,
       "hash": "29957ac45aa9c462",
       "size": 32736,
-      "mtimeMs": 1792623405315.2861,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709080.9714,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34270,8 +36730,8 @@
       "tokens": 12421,
       "hash": "587169196be1edc6",
       "size": 49707,
-      "mtimeMs": 1792623405316.285,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709082.0107,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34280,8 +36740,8 @@
       "tokens": 2186,
       "hash": "9db7446f0c4b4010",
       "size": 8744,
-      "mtimeMs": 1792623405317.521,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709084.7827,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34290,8 +36750,8 @@
       "tokens": 5445,
       "hash": "47e7049b89063602",
       "size": 22439,
-      "mtimeMs": 1792623405318.1125,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709085.3042,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34300,8 +36760,8 @@
       "tokens": 2121,
       "hash": "edb8f6344f80a9d5",
       "size": 9249,
-      "mtimeMs": 1792623405318.655,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709086.3389,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34310,8 +36770,8 @@
       "tokens": 53208,
       "hash": "69685f598aeb8693",
       "size": 220072,
-      "mtimeMs": 1792630567085.3335,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709088.1204,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34320,8 +36780,8 @@
       "tokens": 1787,
       "hash": "ef75b6b23b6d7f66",
       "size": 7380,
-      "mtimeMs": 1792623405321.3594,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709088.6406,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34330,8 +36790,8 @@
       "tokens": 2046,
       "hash": "32bf8a1bea803e1e",
       "size": 8434,
-      "mtimeMs": 1792623405322.0154,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709089.1628,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34340,8 +36800,8 @@
       "tokens": 754,
       "hash": "13a6e188d5c166fd",
       "size": 3136,
-      "mtimeMs": 1792623405322.5388,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709089.6824,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34350,8 +36810,8 @@
       "tokens": 3220,
       "hash": "0d72b3132dcc6151",
       "size": 13145,
-      "mtimeMs": 1792623405323.5881,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709090.2012,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34360,8 +36820,8 @@
       "tokens": 3351,
       "hash": "5bf1ec60bfc6214d",
       "size": 13664,
-      "mtimeMs": 1792623405324.1199,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709090.7212,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34370,8 +36830,8 @@
       "tokens": 1813,
       "hash": "5d2248940cc6d520",
       "size": 7357,
-      "mtimeMs": 1792623405324.642,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709091.2478,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34380,8 +36840,8 @@
       "tokens": 632,
       "hash": "a17db919590a73bd",
       "size": 2528,
-      "mtimeMs": 1792623405325.1687,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709091.7908,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34390,8 +36850,8 @@
       "tokens": 3916,
       "hash": "b8fa941cb15e0cf7",
       "size": 15932,
-      "mtimeMs": 1792630122825.717,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709092.8774,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34400,8 +36860,8 @@
       "tokens": 5624,
       "hash": "c01fd924d110ad8c",
       "size": 23963,
-      "mtimeMs": 1792630122826.7217,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709093.3972,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34410,8 +36870,8 @@
       "tokens": 1702,
       "hash": "d6256de4b75248ba",
       "size": 6952,
-      "mtimeMs": 1792630122826.7217,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709093.9158,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34420,8 +36880,8 @@
       "tokens": 934,
       "hash": "9fe7ffbdf52fab3c",
       "size": 3734,
-      "mtimeMs": 1792630122828.2263,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709094.4739,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34430,8 +36890,8 @@
       "tokens": 1962,
       "hash": "dbfd326a5afeb44e",
       "size": 8415,
-      "mtimeMs": 1792623405325.693,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709116.9756,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34440,8 +36900,8 @@
       "tokens": 15693,
       "hash": "d7febadab8130b49",
       "size": 64750,
-      "mtimeMs": 1792631241233.1245,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709122.5261,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34450,8 +36910,8 @@
       "tokens": 9374,
       "hash": "f9ca72c800a5cf32",
       "size": 38092,
-      "mtimeMs": 1792631230005.3582,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709123.7444,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34460,8 +36920,8 @@
       "tokens": 6066,
       "hash": "e071345712b06786",
       "size": 25065,
-      "mtimeMs": 1792623405327.8123,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709124.8245,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34470,8 +36930,8 @@
       "tokens": 3538,
       "hash": "148093b29e546dc5",
       "size": 14285,
-      "mtimeMs": 1792623405328.191,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709125.561,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34480,8 +36940,8 @@
       "tokens": 2593,
       "hash": "2740b5e05e094a72",
       "size": 10511,
-      "mtimeMs": 1792623405328.6978,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709126.6333,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34490,8 +36950,8 @@
       "tokens": 3135,
       "hash": "042611cdf7b32e86",
       "size": 14081,
-      "mtimeMs": 1792623405329.7686,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709127.1504,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34500,8 +36960,8 @@
       "tokens": 4504,
       "hash": "80f6f16098cd489b",
       "size": 18025,
-      "mtimeMs": 1792623405330.2937,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709127.6907,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34510,78 +36970,78 @@
       "tokens": 820,
       "hash": "5ab0045894c3cd58",
       "size": 3279,
-      "mtimeMs": 1792623405330.818,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709128.7312,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
     "backend/internal/assets/archive.go": {
       "description": "Task source or contract for integrated creation workflow",
-      "tokens": 1851,
-      "hash": "54d0ffca4e0e2e0d",
-      "size": 7741,
-      "mtimeMs": 1792632136785.748,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 1908,
+      "hash": "59c46f125b063532",
+      "size": 7972,
+      "mtimeMs": 1792635708950.9973,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
     "backend/internal/assets/archive_staging_test.go": {
       "description": "archiveStagingPNG",
-      "tokens": 3865,
-      "hash": "edf0d131311326ab",
-      "size": 15521,
-      "mtimeMs": 1792632233458.3833,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 3971,
+      "hash": "3d41a56a85564b1e",
+      "size": 15947,
+      "mtimeMs": 1792635708952.1167,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
     "backend/internal/data/archive_storage_quota_test.go": {
       "description": "archiveQuotaFixture",
-      "tokens": 4563,
-      "hash": "2ab9391e7282ac3a",
-      "size": 18385,
-      "mtimeMs": 1792631984687.7317,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 4664,
+      "hash": "d4a7ba81c8f16f43",
+      "size": 18792,
+      "mtimeMs": 1792635708953.747,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
     "backend/internal/httpapi/archive_media_publication_test.go": {
       "description": "archivePhysicalFiles",
-      "tokens": 1729,
-      "hash": "fd6cf4dc46544b8c",
-      "size": 6972,
-      "mtimeMs": 1792632724443.702,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 1773,
+      "hash": "52d1359dd1fe18bc",
+      "size": 7145,
+      "mtimeMs": 1792635708958.3823,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
     "backend/internal/httpapi/archive_storage_quota_test.go": {
       "description": "archiveHTTPQuotaFixture",
-      "tokens": 1885,
-      "hash": "db214de1d555281e",
-      "size": 7601,
-      "mtimeMs": 1792631541105.9202,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 1928,
+      "hash": "46aee8001e369082",
+      "size": 7774,
+      "mtimeMs": 1792635708958.8945,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
     "backend/internal/httpapi/archive_unreviewed_import_test.go": {
       "description": "TestCreationVersionUnreviewedArchiveRoundTripKeepsReviewGate",
-      "tokens": 3145,
-      "hash": "1ed4c59038432999",
-      "size": 12725,
-      "mtimeMs": 1792630864815.207,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 3208,
+      "hash": "bf541fcf061efe6e",
+      "size": 12977,
+      "mtimeMs": 1792635708958.8945,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
     "backend/internal/httpapi/import.go": {
       "description": "archiveEntryName",
-      "tokens": 2686,
-      "hash": "4d70d36486668834",
-      "size": 11328,
-      "mtimeMs": 1792632009726.2192,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 2775,
+      "hash": "835f1fb602c817f4",
+      "size": 11684,
+      "mtimeMs": 1792635708962.6836,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34590,28 +37050,28 @@
       "tokens": 1870,
       "hash": "892cf69615099e01",
       "size": 11334,
-      "mtimeMs": 1792630567078.688,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709025.185,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
     "docs/design/2026-10-21-creation-process/archive-reopen.md": {
       "description": "完整工程包的普通界面回开",
-      "tokens": 1325,
-      "hash": "5159ae3503e40023",
-      "size": 11487,
-      "mtimeMs": 1792632921230.4543,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 1338,
+      "hash": "ab85dd4bf78a1f19",
+      "size": 11539,
+      "mtimeMs": 1792635709026.1858,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
     "docs/handoffs/R-1021-14-archive-reopen.md": {
       "description": "R14/R15 完整工程包回开交接",
-      "tokens": 1720,
-      "hash": "e3f6c3bb4afe8f50",
-      "size": 13240,
-      "mtimeMs": 1792632921230.4543,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "tokens": 1735,
+      "hash": "a19e2cfca9c588ce",
+      "size": 13298,
+      "mtimeMs": 1792635709064.6987,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34620,8 +37080,8 @@
       "tokens": 3700,
       "hash": "55a94a5578c8b0c2",
       "size": 15578,
-      "mtimeMs": 1792630567081.6904,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709075.7102,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34630,8 +37090,8 @@
       "tokens": 1260,
       "hash": "16bd13d6bd4d3b8d",
       "size": 5040,
-      "mtimeMs": 1792630567082.6902,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709083.063,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34640,8 +37100,8 @@
       "tokens": 1976,
       "hash": "75e267a5f269b3fa",
       "size": 8751,
-      "mtimeMs": 1792630567083.2668,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709083.5842,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34650,8 +37110,8 @@
       "tokens": 2204,
       "hash": "a9341d8abea7d1e3",
       "size": 9069,
-      "mtimeMs": 1792630567085.8853,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709117.6138,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34660,8 +37120,8 @@
       "tokens": 753,
       "hash": "ba702ff0467255d9",
       "size": 3050,
-      "mtimeMs": 1792630567086.4177,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709118.3752,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34670,8 +37130,8 @@
       "tokens": 765,
       "hash": "dad09bde7d81c64e",
       "size": 3267,
-      "mtimeMs": 1792630567086.9233,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709118.9353,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34680,8 +37140,8 @@
       "tokens": 1309,
       "hash": "5daf4dbcd2fa0229",
       "size": 5384,
-      "mtimeMs": 1792630567087.444,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709119.4377,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34690,8 +37150,8 @@
       "tokens": 1093,
       "hash": "a9311e1249548ec2",
       "size": 4714,
-      "mtimeMs": 1792630567087.96,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709120.3877,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34700,8 +37160,8 @@
       "tokens": 403,
       "hash": "a25046a82554297c",
       "size": 1692,
-      "mtimeMs": 1792630567088.476,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709120.8896,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -34710,8 +37170,158 @@
       "tokens": 136,
       "hash": "59c850a9ea6b4756",
       "size": 543,
-      "mtimeMs": 1792630567088.476,
-      "updatedAt": "2026-10-22T01:35:30.347332+00:00",
+      "mtimeMs": 1792635709121.4365,
+      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/httpapi/platform_messages.go": {
+      "description": "messageDecode",
+      "tokens": 1203,
+      "hash": "1a1281cb1fd57f13",
+      "size": 4922,
+      "mtimeMs": 1792642323352.9727,
+      "updatedAt": "2026-10-22T05:30:26.016094+00:00",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/httpapi/platform_messages_openapi.go": {
+      "description": "registerPlatformMessagesOpenAPI",
+      "tokens": 1552,
+      "hash": "b28ef7853fb64a17",
+      "size": 6205,
+      "mtimeMs": 1792642323352.9727,
+      "updatedAt": "2026-10-22T05:30:26.016094+00:00",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/httpapi/platform_messages_test.go": {
+      "description": "TestPlatformMessageOpenAPI",
+      "tokens": 966,
+      "hash": "feee784c62d3b15d",
+      "size": 3980,
+      "mtimeMs": 1792642323353.5688,
+      "updatedAt": "2026-10-22T05:30:26.016094+00:00",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/migrations/098_platform_message_requests.sql": {
+      "description": "Task source or contract for integrated creation workflow",
+      "tokens": 315,
+      "hash": "d2f20c8243ee1f6e",
+      "size": 1258,
+      "mtimeMs": 1792642323354.178,
+      "updatedAt": "2026-10-22T05:30:26.016094+00:00",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/migrations/113_platform_message_archive_time.sql": {
+      "description": "Task source or contract for integrated creation workflow",
+      "tokens": 111,
+      "hash": "7109680280c2c551",
+      "size": 442,
+      "mtimeMs": 1792642601198.5042,
+      "updatedAt": "2026-10-22T05:30:26.016094+00:00",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "docs/handoffs/R-1021-04-12-compatible-release.md": {
+      "description": "R-1021-04 / R-1021-12 兼容批次交接",
+      "tokens": 2087,
+      "hash": "031726fbdab9682b",
+      "size": 16421,
+      "mtimeMs": 1792646924060.4087,
+      "updatedAt": "2026-10-22T05:30:26.016094+00:00",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "docs/handoffs/R-1021-06-main-activation-attempt.md": {
+      "description": "R-1021-06 当前新库主台启用实际回执",
+      "tokens": 2448,
+      "hash": "dac5cefbfb5c6064",
+      "size": 17104,
+      "mtimeMs": 1792650319104.0679,
+      "updatedAt": "2026-10-22T06:54:15.895280+00:00",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "docs/handoffs/R-1021-04-12-main-upgrade.md": {
+      "description": "R-1021-04 / R-1021-12 主工作台恢复与 e247 升级交接",
+      "tokens": 3056,
+      "hash": "2282192ac695601c",
+      "size": 21664,
+      "mtimeMs": 1792652055719.0054,
+      "updatedAt": "2026-10-22T06:54:15.895280+00:00",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "docs/handoffs/R-1021-12-emotion-main.md": {
+      "description": "R-1021-12 情绪四项主工作台更新与验收",
+      "tokens": 3959,
+      "hash": "ab18399c69c77c12",
+      "size": 29801,
+      "mtimeMs": 1792650351034.6047,
+      "updatedAt": "2026-10-22T06:54:15.895280+00:00",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "docs/handoffs/R-1021-04-message-main.md": {
+      "description": "R-1021-04 消息剩余问题：部署与验证收口",
+      "tokens": 1340,
+      "hash": "cd0197aa57925782",
+      "size": 9165,
+      "mtimeMs": 1792651832619.308,
+      "updatedAt": "2026-10-22T06:54:15.895280+00:00",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/app/workspace-reading.css": {
+      "description": "Task source or contract for integrated creation workflow",
+      "tokens": 102,
+      "hash": "60f9664b47a464b1",
+      "size": 408,
+      "mtimeMs": 1792651166357.737,
+      "updatedAt": "2026-10-22T06:54:15.895280+00:00",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/components/platform-messages.tsx": {
+      "description": "Task source or contract for integrated creation workflow",
+      "tokens": 10640,
+      "hash": "eb9c514e0fc72be6",
+      "size": 45653,
+      "mtimeMs": 1792650878068.0842,
+      "updatedAt": "2026-10-22T06:54:15.895280+00:00",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/components/platform-messages.css": {
+      "description": "Task source or contract for integrated creation workflow",
+      "tokens": 5446,
+      "hash": "965b9c19fcbb5c24",
+      "size": 21782,
+      "mtimeMs": 1792650878068.0842,
+      "updatedAt": "2026-10-22T06:54:15.895280+00:00",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/lib/orafo/messages.ts": {
+      "description": "Task source or contract for integrated creation workflow",
+      "tokens": 3727,
+      "hash": "445acb0fb6861782",
+      "size": 15531,
+      "mtimeMs": 1792650878068.6174,
+      "updatedAt": "2026-10-22T06:54:15.895280+00:00",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/lib/orafo/messages.test.ts": {
+      "description": "Task source or contract for integrated creation workflow",
+      "tokens": 1698,
+      "hash": "f1b7f6d94f96f4db",
+      "size": 6921,
+      "mtimeMs": 1792650878068.6174,
+      "updatedAt": "2026-10-22T06:54:15.895280+00:00",
       "source": "task-delta",
       "importance": 0.0044
     }

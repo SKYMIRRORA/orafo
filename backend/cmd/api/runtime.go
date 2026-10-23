@@ -33,6 +33,8 @@ func configureRuntime(ctx context.Context, api *httpapi.Server, store *data.Stor
 	}
 	svc := harness.NewService(store.Pool, temporalClient, gateway.FromEnv())
 	svc.SandboxClient = harness.SandboxClientFromEnv()
+	svc.PythonSandboxClient = harness.PythonSandboxClientFromEnv()
+	svc.PythonSandboxProfileDigest = os.Getenv("ORAFO_PYTHON_SANDBOX_PROFILE_DIGEST")
 	imageCap, err := harness.ParseDevImageCap(os.Getenv("ORAFO_DEV_CAP_IMAGES"))
 	if err != nil {
 		return err

@@ -116221,6 +116221,10 @@
             "maxLength": 4000,
             "type": "string"
           },
+          "clientRequestId": {
+            "format": "uuid",
+            "type": "string"
+          },
           "endsAt": {
             "format": "date-time",
             "type": "string"
@@ -172506,6 +172510,60 @@
                       "purpose": {
                         "type": "string"
                       },
+                      "python": {
+                        "anyOf": [
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "codeSHA256": {
+                                "type": "string"
+                              },
+                              "outputs": {
+                                "anyOf": [
+                                  {
+                                    "items": {
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "mediaType": {
+                                          "type": "string"
+                                        },
+                                        "slot": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "slot",
+                                        "mediaType"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    "type": "array"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "profile": {
+                                "type": "string"
+                              },
+                              "profileDigest": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "profile",
+                              "profileDigest",
+                              "codeSHA256",
+                              "outputs"
+                            ],
+                            "type": "object"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "schemaVersion": {
                         "format": "int64",
                         "type": "integer"
@@ -198336,6 +198394,56 @@
         ],
         "type": "object"
       },
+      "RuntimeCoreReadSandboxPythonInputReport": {
+        "additionalProperties": false,
+        "properties": {
+          "assetId": {
+            "type": "string"
+          },
+          "bytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "mediaType": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "assetId",
+          "sha256",
+          "mediaType",
+          "bytes"
+        ],
+        "type": "object"
+      },
+      "RuntimeCoreReadSandboxPythonOutputReport": {
+        "additionalProperties": false,
+        "properties": {
+          "bytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "mediaType": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "slot": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slot",
+          "mediaType",
+          "bytes",
+          "sha256"
+        ],
+        "type": "object"
+      },
       "RuntimeCoreReadSandboxSheetReport": {
         "additionalProperties": false,
         "properties": {
@@ -221733,6 +221841,53 @@
                   "purpose": {
                     "type": "string"
                   },
+                  "python": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "codeSHA256": {
+                            "type": "string"
+                          },
+                          "outputs": {
+                            "items": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "mediaType": {
+                                  "type": "string"
+                                },
+                                "slot": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "slot",
+                                "mediaType"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "profile": {
+                            "type": "string"
+                          },
+                          "profileDigest": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "profile",
+                          "profileDigest",
+                          "codeSHA256",
+                          "outputs"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "schemaVersion": {
                     "format": "int64",
                     "type": "integer"
@@ -244372,6 +244527,53 @@
                   "purpose": {
                     "type": "string"
                   },
+                  "python": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "codeSHA256": {
+                            "type": "string"
+                          },
+                          "outputs": {
+                            "items": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "mediaType": {
+                                  "type": "string"
+                                },
+                                "slot": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "slot",
+                                "mediaType"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "profile": {
+                            "type": "string"
+                          },
+                          "profileDigest": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "profile",
+                          "profileDigest",
+                          "codeSHA256",
+                          "outputs"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "schemaVersion": {
                     "format": "int64",
                     "type": "integer"
@@ -247956,6 +248158,193 @@
           "branchId",
           "assetIds",
           "purpose"
+        ],
+        "type": "object"
+      },
+      "RuntimeSandboxPythonOutputSpec": {
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "properties": {
+              "mediaType": {
+                "const": "application/json"
+              },
+              "slot": {
+                "const": "result-json"
+              }
+            }
+          },
+          {
+            "properties": {
+              "mediaType": {
+                "const": "text/plain"
+              },
+              "slot": {
+                "const": "result-text"
+              }
+            }
+          },
+          {
+            "properties": {
+              "mediaType": {
+                "const": "image/png"
+              },
+              "slot": {
+                "const": "result-image"
+              }
+            }
+          }
+        ],
+        "properties": {
+          "mediaType": {
+            "enum": [
+              "application/json",
+              "text/plain",
+              "image/png"
+            ],
+            "type": "string"
+          },
+          "slot": {
+            "enum": [
+              "result-json",
+              "result-text",
+              "result-image"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "slot",
+          "mediaType"
+        ],
+        "type": "object"
+      },
+      "RuntimeSandboxPythonReport": {
+        "additionalProperties": false,
+        "properties": {
+          "codeSHA256": {
+            "type": "string"
+          },
+          "exitCode": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "inputs": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeCoreReadSandboxPythonInputReport"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outputs": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeCoreReadSandboxPythonOutputReport"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "profile": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "stderr": {
+            "type": "string"
+          },
+          "stderrDroppedBytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "stdout": {
+            "type": "string"
+          },
+          "stdoutDroppedBytes": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "profile",
+          "codeSHA256",
+          "inputs",
+          "exitCode",
+          "stdout",
+          "stderr",
+          "stdoutDroppedBytes",
+          "stderrDroppedBytes",
+          "outputs"
+        ],
+        "type": "object"
+      },
+      "RuntimeSandboxPythonRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "assetIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "branchId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "code": {
+            "description": "Explicit user-submitted UTF-8 Python source, at most 32768 encoded bytes, not a shell command or model-generated permission. Source code is kept in the server admission record; only its SHA256 appears on the public Run.",
+            "maxLength": 32768,
+            "minLength": 1,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "outputs": {
+            "description": "Unique fixed slots in this exact order. JSON/plain text/PNG are validated independently and each must contain 1..1048576 bytes. No arbitrary paths, executable files or automatic adoption.",
+            "items": {
+              "$ref": "#/components/schemas/RuntimeSandboxPythonOutputSpec"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "sessionId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sessionId",
+          "projectId",
+          "branchId",
+          "assetIds",
+          "code",
+          "outputs"
         ],
         "type": "object"
       },
@@ -269646,6 +270035,16 @@
           "purpose": {
             "type": "string"
           },
+          "python": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_SandboxPythonBinding"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "schemaVersion": {
             "format": "int64",
             "type": "integer"
@@ -269670,6 +270069,40 @@
           "assetIds",
           "operationId",
           "sources"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_harness_SandboxPythonBinding": {
+        "additionalProperties": false,
+        "properties": {
+          "codeSHA256": {
+            "type": "string"
+          },
+          "outputs": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_sandbox_PythonOutputSpec"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "profile": {
+            "type": "string"
+          },
+          "profileDigest": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "profile",
+          "profileDigest",
+          "codeSHA256",
+          "outputs"
         ],
         "type": "object"
       },
@@ -270990,6 +271423,22 @@
           "assetId",
           "sha256",
           "sourceDigest"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_sandbox_PythonOutputSpec": {
+        "additionalProperties": false,
+        "properties": {
+          "mediaType": {
+            "type": "string"
+          },
+          "slot": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slot",
+          "mediaType"
         ],
         "type": "object"
       },
@@ -293774,6 +294223,153 @@
         ],
         "type": "object"
       },
+      "StorageFiles": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage": {
+            "additionalProperties": false,
+            "properties": {
+              "complete": {
+                "type": "boolean"
+              },
+              "pageSnapshotOnly": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "complete",
+              "pageSnapshotOnly"
+            ],
+            "type": "object"
+          },
+          "filtered": {
+            "additionalProperties": false,
+            "properties": {
+              "bytes": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "count": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "count",
+              "bytes"
+            ],
+            "type": "object"
+          },
+          "items": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "createdAt": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "mimeType": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "projectId": {
+                  "type": "string"
+                },
+                "projectName": {
+                  "type": "string"
+                },
+                "projectStatus": {
+                  "type": "string"
+                },
+                "size": {
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "mimeType",
+                "size",
+                "createdAt",
+                "projectId",
+                "projectName",
+                "projectStatus"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "type": "string"
+          },
+          "scope": {
+            "additionalProperties": false,
+            "properties": {
+              "includesArchived": {
+                "type": "boolean"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "workspaceId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "workspaceId",
+              "includesArchived",
+              "kind"
+            ],
+            "type": "object"
+          },
+          "summary": {
+            "additionalProperties": false,
+            "properties": {
+              "asOf": {
+                "type": "string"
+              },
+              "fileCount": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "limitBytes": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "reservedBytes": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "usedBytes": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "usedBytes",
+              "reservedBytes",
+              "limitBytes",
+              "fileCount",
+              "asOf"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor",
+          "scope",
+          "summary",
+          "filtered",
+          "coverage"
+        ],
+        "type": "object"
+      },
       "StoryMethodActionIdentityV1": {
         "additionalProperties": false,
         "properties": {
@@ -309131,6 +309727,170 @@
         ],
         "type": "object"
       },
+      "SupportContact": {
+        "additionalProperties": false,
+        "properties": {
+          "businessEmail": {
+            "maxLength": 254,
+            "minLength": 0,
+            "type": "string"
+          },
+          "email": {
+            "maxLength": 254,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "businessEmail"
+        ],
+        "type": "object"
+      },
+      "SupportFeedback": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "maxLength": 6000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "bug",
+              "idea",
+              "billing",
+              "other",
+              "business"
+            ],
+            "type": "string"
+          },
+          "contact": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "requestId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "received"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          },
+          "userId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "requestId",
+          "category",
+          "title",
+          "body",
+          "status",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "SupportFeedbackInput": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "maxLength": 6000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "bug",
+              "idea",
+              "billing",
+              "other",
+              "business"
+            ],
+            "type": "string"
+          },
+          "contact": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "requestId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestId",
+          "category",
+          "title",
+          "body"
+        ],
+        "type": "object"
+      },
+      "SupportFeedbackList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SupportFeedback"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "truncated"
+        ],
+        "type": "object"
+      },
+      "SupportFeedbackReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/SupportFeedback"
+          }
+        },
+        "required": [
+          "item"
+        ],
+        "type": "object"
+      },
       "Take": {
         "additionalProperties": false,
         "properties": {
@@ -311678,6 +312438,69 @@
           }
         },
         "summary": "Revoke current session"
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "format": "password",
+                    "minLength": 10,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "password"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "security": [],
+        "summary": "Create an account and a separate workspace; an invitation is not required"
       }
     },
     "/auth/session": {
@@ -318201,7 +319024,7 @@
             "description": "Structured error"
           }
         },
-        "summary": "Owner creates a draft or publishes a model update, retirement, discount, campaign or notice"
+        "summary": "Owner creates a message. Optional clientRequestId replays the same normalized request and returns the original message; changed content returns idempotency_conflict."
       }
     },
     "/messages/manage": {
@@ -318296,6 +319119,31 @@
       }
     },
     "/messages/{id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformManagedMessage"
+                }
+              }
+            },
+            "description": "Workspace platform message. Drafts, scheduled, expired and archived messages stay out of the member inbox."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "summary": "Owner reads one exact message identity, including older records beyond the management list. Other members and workspaces cannot read it."
+      },
       "parameters": [
         {
           "in": "path",
@@ -357078,7 +357926,7 @@
     },
     "/runtime/runs/{runID}/sandbox": {
       "get": {
-        "description": "Authenticated current-workspace operation. Project authoring authority, current branch, immutable asset digests and source generations are checked on admission, dispatch, publication and report reads. Cookie writes require X-CSRF-Token. Report resources do not create or adopt a Take and do not modify the timeline. Execution uses the fixed network-free media inspection profile; arbitrary code, image selection, host paths and credentials are not accepted. Run is the sole execution state machine; inspect or control the original Run after interrupted transport instead of creating a replacement.",
+        "description": "Read the original media inspection or explicit Python Run. Same current project and source fences apply. A revoked source exposes only safe status and empty sources/resources; it never restores report or program payloads. Purpose selects the frozen contract.",
         "parameters": [
           {
             "in": "path",
@@ -357172,7 +358020,7 @@
     },
     "/runtime/runs/{runID}/sandbox/resources/{slot}": {
       "get": {
-        "description": "Authenticated current-workspace operation. Project authoring authority, current branch, immutable asset digests and source generations are checked on admission, dispatch, publication and report reads. Cookie writes require X-CSRF-Token. Report resources do not create or adopt a Take and do not modify the timeline. Execution uses the fixed network-free media inspection profile; arbitrary code, image selection, host paths and credentials are not accepted. Run is the sole execution state machine; inspect or control the original Run after interrupted transport instead of creating a replacement.",
+        "description": "Original source-fenced immutable bytes. A slot must belong to this Run purpose and original declared outputs. SHA256, size and MIME are rechecked. A revoked source returns 403 SANDBOX_SOURCE_REVOKED while the safe status endpoint remains readable. report and result downloads carry Content-Disposition attachment; nosniff, sandbox CSP and private no-store prevent active content. Existing media Runs cannot access Python slots.",
         "parameters": [
           {
             "in": "path",
@@ -357190,7 +358038,10 @@
             "schema": {
               "enum": [
                 "report",
-                "contact-sheet"
+                "contact-sheet",
+                "result-json",
+                "result-text",
+                "result-image"
               ],
               "type": "string"
             }
@@ -357201,12 +358052,27 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RuntimeSandboxReport"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeSandboxReport"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RuntimeSandboxPythonReport"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreJSONValue"
+                    }
+                  ]
                 }
               },
               "image/png": {
                 "schema": {
                   "format": "binary",
+                  "type": "string"
+                }
+              },
+              "text/plain": {
+                "schema": {
                   "type": "string"
                 }
               }
@@ -358056,6 +358922,108 @@
           }
         },
         "summary": "Admit one durable fixed-profile media inspection using caller's original Run ID"
+      }
+    },
+    "/runtime/sandbox/python-executions": {
+      "post": {
+        "description": "Authenticated explicit code admission using a separately configured python-offline-v1 data plane. No network, provider credentials, shell or dynamic packages. Program, media source generations, outputs and profile digest are frozen before the existing Run/outbox is committed. Does not grant any natural-language model an automatic code tool. Unknown outcomes only query the original operation; no fallback to the media profile or host execution. Report and declared outputs are private no-store Run resources and create no Take or adoption. Cookie writes require X-CSRF-Token.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuntimeSandboxPythonRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeSandboxCreated"
+                }
+              }
+            },
+            "description": "Original Python Run admitted or exact request replayed; queued is acceptance only"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeSandboxError"
+                }
+              }
+            },
+            "description": "Invalid request, unsupported media, too many inputs or excessive aggregate input size"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeSandboxError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeSandboxError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Authority, membership, token scope or CSRF rejected"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeSandboxError"
+                }
+              }
+            },
+            "description": "Original Run or report resource is absent or inaccessible"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeSandboxError"
+                }
+              }
+            },
+            "description": "Original identity conflict, changed source, control pending, or superseded input scope; preserve original identity and inspect its result"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeSandboxError"
+                }
+              }
+            },
+            "description": "Independent Python client or profile digest unavailable; no execution or fallback"
+          }
+        },
+        "summary": "Admit one explicit frozen offline Python program under its original Run identity"
       }
     },
     "/runtime/skills": {
@@ -359330,6 +360298,241 @@
         },
         "summary": "Read workspace usage totals, and one project's totals when projectId is set"
       }
+    },
+    "/storage/files": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "query",
+            "schema": {
+              "maxLength": 256,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "media",
+            "schema": {
+              "enum": [
+                "all",
+                "image",
+                "video",
+                "audio",
+                "text",
+                "other"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "schema": {
+              "enum": [
+                "size",
+                "newest",
+                "name"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageFiles"
+                }
+              }
+            },
+            "description": "Workspace registered file page with same-snapshot totals"
+          }
+        },
+        "summary": "Read registered workspace original file bytes, including archived projects; read-only membership-authorized snapshot, no physical disk or unused inference"
+      }
+    },
+    "/support/contact": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportContact"
+                }
+              }
+            },
+            "description": "Stored receipt only; no promise of resolution or external delivery."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "summary": "Read configured optional support addresses; missing or invalid addresses return empty strings"
+      }
+    },
+    "/support/feedback": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportFeedbackList"
+                }
+              }
+            },
+            "description": "Stored receipt only; no promise of resolution or external delivery."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "summary": "List own latest 100 feedback requests in this workspace"
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportFeedbackInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportFeedbackReceipt"
+                }
+              }
+            },
+            "description": "Original receipt after an idempotent replay"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportFeedbackReceipt"
+                }
+              }
+            },
+            "description": "Stored receipt only; no promise of resolution or external delivery."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "summary": "Submit own feedback; same member/requestId and same normalized fields return original receipt. Different fields conflict. Read tokens are refused."
+      }
+    },
+    "/support/feedback/manage": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportFeedbackList"
+                }
+              }
+            },
+            "description": "Stored receipt only; no promise of resolution or external delivery."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "summary": "Owner reads latest 100 feedback requests within this workspace"
+      }
+    },
+    "/support/feedback/requests/{requestId}": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportFeedbackReceipt"
+                }
+              }
+            },
+            "description": "Stored receipt only; no promise of resolution or external delivery."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "summary": "Read only this member's original receipt by requestId; never resubmit automatically"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "requestId",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ]
     },
     "/uploads": {
       "get": {

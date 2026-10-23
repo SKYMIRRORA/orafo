@@ -864,6 +864,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create an account and a separate workspace; an invitation is not required */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        /** Format: password */
+                        password: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Session"];
+                    };
+                };
+                /** @description Success */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Session"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/session": {
         parameters: {
             query?: never;
@@ -5910,7 +5972,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Owner creates a draft or publishes a model update, retirement, discount, campaign or notice */
+        /** Owner creates a message. Optional clientRequestId replays the same normalized request and returns the original message; changed content returns idempotency_conflict. */
         post: {
             parameters: {
                 query?: never;
@@ -6098,7 +6160,38 @@ export interface paths {
             };
             cookie?: never;
         };
-        get?: never;
+        /** Owner reads one exact message identity, including older records beyond the management list. Other members and workspaces cannot read it. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Workspace platform message. Drafts, scheduled, expired and archived messages stay out of the member inbox. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlatformManagedMessage"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -46800,7 +46893,7 @@ export interface paths {
         };
         /**
          * Read original inspection and source-fenced verified report resources
-         * @description Authenticated current-workspace operation. Project authoring authority, current branch, immutable asset digests and source generations are checked on admission, dispatch, publication and report reads. Cookie writes require X-CSRF-Token. Report resources do not create or adopt a Take and do not modify the timeline. Execution uses the fixed network-free media inspection profile; arbitrary code, image selection, host paths and credentials are not accepted. Run is the sole execution state machine; inspect or control the original Run after interrupted transport instead of creating a replacement.
+         * @description Read the original media inspection or explicit Python Run. Same current project and source fences apply. A revoked source exposes only safe status and empty sources/resources; it never restores report or program payloads. Purpose selects the frozen contract.
          */
         get: {
             parameters: {
@@ -46886,7 +46979,7 @@ export interface paths {
         };
         /**
          * Read verified original report bytes with source and project authority checks
-         * @description Authenticated current-workspace operation. Project authoring authority, current branch, immutable asset digests and source generations are checked on admission, dispatch, publication and report reads. Cookie writes require X-CSRF-Token. Report resources do not create or adopt a Take and do not modify the timeline. Execution uses the fixed network-free media inspection profile; arbitrary code, image selection, host paths and credentials are not accepted. Run is the sole execution state machine; inspect or control the original Run after interrupted transport instead of creating a replacement.
+         * @description Original source-fenced immutable bytes. A slot must belong to this Run purpose and original declared outputs. SHA256, size and MIME are rechecked. A revoked source returns 403 SANDBOX_SOURCE_REVOKED while the safe status endpoint remains readable. report and result downloads carry Content-Disposition attachment; nosniff, sandbox CSP and private no-store prevent active content. Existing media Runs cannot access Python slots.
          */
         get: {
             parameters: {
@@ -46894,7 +46987,7 @@ export interface paths {
                 header?: never;
                 path: {
                     runID: string;
-                    slot: "report" | "contact-sheet";
+                    slot: "report" | "contact-sheet" | "result-json" | "result-text" | "result-image";
                 };
                 cookie?: never;
             };
@@ -46906,8 +46999,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["RuntimeSandboxReport"];
+                        "application/json": components["schemas"]["RuntimeSandboxReport"] | components["schemas"]["RuntimeSandboxPythonReport"] | components["schemas"]["RuntimeCoreJSONValue"];
                         "image/png": string;
+                        "text/plain": string;
                     };
                 };
                 /** @description Invalid request, unsupported media, too many inputs or excessive aggregate input size */
@@ -47710,6 +47804,103 @@ export interface paths {
                     };
                 };
                 /** @description SANDBOX_UNAVAILABLE; no host-process or runc fallback */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeSandboxError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/sandbox/python-executions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Admit one explicit frozen offline Python program under its original Run identity
+         * @description Authenticated explicit code admission using a separately configured python-offline-v1 data plane. No network, provider credentials, shell or dynamic packages. Program, media source generations, outputs and profile digest are frozen before the existing Run/outbox is committed. Does not grant any natural-language model an automatic code tool. Unknown outcomes only query the original operation; no fallback to the media profile or host execution. Report and declared outputs are private no-store Run resources and create no Take or adoption. Cookie writes require X-CSRF-Token.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RuntimeSandboxPythonRequest"];
+                };
+            };
+            responses: {
+                /** @description Original Python Run admitted or exact request replayed; queued is acceptance only */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeSandboxCreated"];
+                    };
+                };
+                /** @description Invalid request, unsupported media, too many inputs or excessive aggregate input size */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeSandboxError"];
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeSandboxError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Authority, membership, token scope or CSRF rejected */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeSandboxError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Original Run or report resource is absent or inaccessible */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeSandboxError"];
+                    };
+                };
+                /** @description Original identity conflict, changed source, control pending, or superseded input scope; preserve original identity and inspect its result */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeSandboxError"];
+                    };
+                };
+                /** @description Independent Python client or profile digest unavailable; no execution or fallback */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -48760,6 +48951,274 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storage/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read registered workspace original file bytes, including archived projects; read-only membership-authorized snapshot, no physical disk or unused inference */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                    cursor?: string;
+                    query?: string;
+                    media?: "all" | "image" | "video" | "audio" | "text" | "other";
+                    order?: "size" | "newest" | "name";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Workspace registered file page with same-snapshot totals */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StorageFiles"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/support/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read configured optional support addresses; missing or invalid addresses return empty strings */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Stored receipt only; no promise of resolution or external delivery. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportContact"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/support/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List own latest 100 feedback requests in this workspace */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Stored receipt only; no promise of resolution or external delivery. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportFeedbackList"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Submit own feedback; same member/requestId and same normalized fields return original receipt. Different fields conflict. Read tokens are refused. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SupportFeedbackInput"];
+                };
+            };
+            responses: {
+                /** @description Original receipt after an idempotent replay */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportFeedbackReceipt"];
+                    };
+                };
+                /** @description Stored receipt only; no promise of resolution or external delivery. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportFeedbackReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/support/feedback/manage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Owner reads latest 100 feedback requests within this workspace */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Stored receipt only; no promise of resolution or external delivery. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportFeedbackList"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/support/feedback/requests/{requestId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        /** Read only this member's original receipt by requestId; never resubmit automatically */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    requestId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Stored receipt only; no promise of resolution or external delivery. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportFeedbackReceipt"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
                 };
             };
         };
@@ -79038,6 +79497,8 @@ export interface components {
             /** @enum {string} */
             action?: "none" | "membership" | "home" | "projects" | "skills" | "knowledge" | "explore" | "director" | "console";
             body: string;
+            /** Format: uuid */
+            clientRequestId?: string;
             /** Format: date-time */
             endsAt?: string;
             /** @enum {string} */
@@ -92332,6 +92793,15 @@ export interface components {
                     assetIds: string[] | null;
                     operationId: string;
                     purpose: string;
+                    python?: {
+                        codeSHA256: string;
+                        outputs: {
+                            mediaType: string;
+                            slot: string;
+                        }[] | null;
+                        profile: string;
+                        profileDigest: string;
+                    } | null;
                     /** Format: int64 */
                     schemaVersion: number;
                     sources: {
@@ -98947,6 +99417,20 @@ export interface components {
             /** Format: int64 */
             width: number;
         };
+        RuntimeCoreReadSandboxPythonInputReport: {
+            assetId: string;
+            /** Format: int64 */
+            bytes: number;
+            mediaType: string;
+            sha256: string;
+        };
+        RuntimeCoreReadSandboxPythonOutputReport: {
+            /** Format: int64 */
+            bytes: number;
+            mediaType: string;
+            sha256: string;
+            slot: string;
+        };
         RuntimeCoreReadSandboxSheetReport: {
             /** Format: int64 */
             columns: number;
@@ -104873,6 +105357,15 @@ export interface components {
                 assetIds: string[];
                 operationId: string;
                 purpose: string;
+                python?: {
+                    codeSHA256: string;
+                    outputs: {
+                        mediaType: string;
+                        slot: string;
+                    }[];
+                    profile: string;
+                    profileDigest: string;
+                } | null;
                 /** Format: int64 */
                 schemaVersion: number;
                 sources: {
@@ -110761,6 +111254,15 @@ export interface components {
                 assetIds: string[];
                 operationId: string;
                 purpose: string;
+                python?: {
+                    codeSHA256: string;
+                    outputs: {
+                        mediaType: string;
+                        slot: string;
+                    }[];
+                    profile: string;
+                    profileDigest: string;
+                } | null;
                 /** Format: int64 */
                 schemaVersion: number;
                 sources: {
@@ -111696,6 +112198,58 @@ export interface components {
             projectId: string;
             /** @enum {string} */
             purpose: "technical-inspect";
+            /** Format: uuid */
+            sessionId: string;
+        };
+        RuntimeSandboxPythonOutputSpec: {
+            /** @enum {string} */
+            mediaType: "application/json" | "text/plain" | "image/png";
+            /** @enum {string} */
+            slot: "result-json" | "result-text" | "result-image";
+        } & ({
+            /** @constant */
+            mediaType?: "application/json";
+            /** @constant */
+            slot?: "result-json";
+        } | {
+            /** @constant */
+            mediaType?: "text/plain";
+            /** @constant */
+            slot?: "result-text";
+        } | {
+            /** @constant */
+            mediaType?: "image/png";
+            /** @constant */
+            slot?: "result-image";
+        });
+        RuntimeSandboxPythonReport: {
+            codeSHA256: string;
+            /** Format: int64 */
+            exitCode: number;
+            inputs: components["schemas"]["RuntimeCoreReadSandboxPythonInputReport"][] | null;
+            outputs: components["schemas"]["RuntimeCoreReadSandboxPythonOutputReport"][] | null;
+            profile: string;
+            /** Format: int64 */
+            schemaVersion: number;
+            stderr: string;
+            /** Format: int64 */
+            stderrDroppedBytes: number;
+            stdout: string;
+            /** Format: int64 */
+            stdoutDroppedBytes: number;
+        };
+        RuntimeSandboxPythonRequest: {
+            assetIds: string[];
+            /** Format: uuid */
+            branchId: string;
+            /** @description Explicit user-submitted UTF-8 Python source, at most 32768 encoded bytes, not a shell command or model-generated permission. Source code is kept in the server admission record; only its SHA256 appears on the public Run. */
+            code: string;
+            /** Format: uuid */
+            id: string;
+            /** @description Unique fixed slots in this exact order. JSON/plain text/PNG are validated independently and each must contain 1..1048576 bytes. No arbitrary paths, executable files or automatic adoption. */
+            outputs: components["schemas"]["RuntimeSandboxPythonOutputSpec"][];
+            /** Format: uuid */
+            projectId: string;
             /** Format: uuid */
             sessionId: string;
         };
@@ -116567,9 +117121,16 @@ export interface components {
             assetIds: string[] | null;
             operationId: string;
             purpose: string;
+            python?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SandboxPythonBinding"] | null;
             /** Format: int64 */
             schemaVersion: number;
             sources: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SandboxSource"][] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_SandboxPythonBinding: {
+            codeSHA256: string;
+            outputs: components["schemas"]["RuntimeWorkflowSource_orafo_internal_sandbox_PythonOutputSpec"][] | null;
+            profile: string;
+            profileDigest: string;
         };
         RuntimeWorkflowSource_orafo_internal_harness_SandboxSource: {
             assetId: string;
@@ -116864,6 +117425,10 @@ export interface components {
             sha256: string;
             sourceDigest: string;
             takeId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_sandbox_PythonOutputSpec: {
+            mediaType: string;
+            slot: string;
         };
         SaveCreationVersion: {
             branchId: string;
@@ -122269,6 +122834,39 @@ export interface components {
             /** Format: uuid */
             segmentId: string;
         };
+        StorageFiles: {
+            coverage: {
+                complete: boolean;
+                pageSnapshotOnly: boolean;
+            };
+            filtered: {
+                bytes: number;
+                count: number;
+            };
+            items: {
+                createdAt: string;
+                id: string;
+                mimeType: string;
+                name: string;
+                projectId: string;
+                projectName: string;
+                projectStatus: string;
+                size: number;
+            }[];
+            nextCursor: string;
+            scope: {
+                includesArchived: boolean;
+                kind: string;
+                workspaceId: string;
+            };
+            summary: {
+                asOf: string;
+                fileCount: number;
+                limitBytes: number;
+                reservedBytes: number;
+                usedBytes: number;
+            };
+        };
         StoryMethodActionIdentityV1: {
             branchId: string;
             /** Format: int64 */
@@ -125908,6 +126506,47 @@ export interface components {
         SupplementalOperationOK: {
             /** @constant */
             ok: true;
+        };
+        SupportContact: {
+            businessEmail: string;
+            email: string;
+        };
+        SupportFeedback: {
+            body: string;
+            /** @enum {string} */
+            category: "bug" | "idea" | "billing" | "other" | "business";
+            contact?: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            projectId?: string;
+            /** Format: uuid */
+            requestId: string;
+            /** @enum {string} */
+            status: "received";
+            title: string;
+            /** Format: uuid */
+            userId: string;
+        };
+        SupportFeedbackInput: {
+            body: string;
+            /** @enum {string} */
+            category: "bug" | "idea" | "billing" | "other" | "business";
+            contact?: string;
+            /** Format: uuid */
+            projectId?: string;
+            /** Format: uuid */
+            requestId: string;
+            title: string;
+        };
+        SupportFeedbackList: {
+            items: components["schemas"]["SupportFeedback"][];
+            truncated: boolean;
+        };
+        SupportFeedbackReceipt: {
+            item: components["schemas"]["SupportFeedback"];
         };
         Take: {
             /** Format: uuid */

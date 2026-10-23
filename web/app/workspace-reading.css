@@ -1,0 +1,8 @@
+@media(max-width:600px){
+ .is-workspace-reading .topbar-start>strong{display:none}
+ .is-workspace-reading .topbar-start{flex:0 0 auto;min-width:0}
+ .is-workspace-reading .topbar{gap:8px}
+ .is-workspace-reading .top-actions{margin-left:auto}
+ .is-workspace-reading .top-actions :is(.entry-topup,.entry-membership){display:none}
+ .is-workspace-reading .top-actions .message-entry{width:44px;min-height:44px}
+}
