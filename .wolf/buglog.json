@@ -2,6 +2,24 @@
   "version": 1,
   "bugs": [
     {
+      "id": "canvas-http-randomuuid-missing-20261023",
+      "timestamp": "2026-10-23T06:54:26.299Z",
+      "error_message": "10.88.0.6:5173登录后点击画布工作台提示创建失败，可以再试一次，未进入编辑器。",
+      "file": "web/app/main.tsx; web/lib/browser-crypto.ts; web/lib/studio.ts; web/lib/orafo/store.ts",
+      "root_cause": "内网IP HTTP不提供仅安全上下文可用的crypto.randomUUID，项目创建种子和后续命令/画布组件直接依赖它。入口catch过滤英文TypeError后只显示通用中文提示，根页面/API代理和367模块HTTP200不能排除运行时失败。",
+      "fix": "入口首个副作用import安装仅缺失时的UUID-v4兼容，16个getRandomValues字节设version/variant，保原生、正确绑定receiver，无安全随机源或源失败即拒绝。6专项/全类型/2501模块构建通过；真实内网HTTP检测before缺失、after可用并验证项目种子和128独立ID。源码a17487ac已推任务分支；10.88.0.6 SSH/SFTP认证后命令无响应，远端尚未应用，不当已恢复。临时检查器曾修正import路径和工作树根被.codex fs deny拦截，改用同hash普通源码根验证，未降产品fs保护。",
+      "tags": [
+        "canvas",
+        "http",
+        "uuid",
+        "browser-compatibility",
+        "R-1023-06",
+        "remote-application-pending"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T06:54:26.300Z"
+    },
+    {
       "id": "product-team-unsubmitted-pause-resume-r06-20261021",
       "timestamp": "2026-10-21T21:34:00Z",
       "error_message": "开发Run在创建后、派发前关闭执行开关会Paused，重开只回读会卡住；重复恢复与ApplyInputs竞态可误将原进行中任务收成blocked。当天暂缓原日报也不能封完成。",

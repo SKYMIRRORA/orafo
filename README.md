@@ -56,6 +56,8 @@
 
 ## 当前边界
 
+[R-1023-06](docs/design/2026-10-需求台账.md)：内网HTTP侧栏画布入口UUID兼容修复已推GitHub任务分支，6专项、全类型/2501模块构建和真实内网HTTP项目种子检查通过。仍用浏览器安全随机源并保留原生实现。10.88.0.6的SSH/SFTP认证后无响应，尚未应用远端，普通画布回开仍待验证；用户可在目标机按交接应用，不要求修改浏览器安全选项；见[交接](docs/handoffs/R-1023-06-canvas-open.md)。
+
 [R-1023-03](docs/design/2026-10-需求台账.md)：本地未提交源码和设计已整理、合并最新远端并推GitHub，交付0e4f118a已回读；原master同步到同版本，残留日志冲突解除，tracked/暂存清洁。会话/注册、功能分类、品牌候选与系统设计记录都已入库，秘密、数据、产物和独立仓库保留本机。类型/网页构建与测试、CLI及生成检查通过；5项Go固定包既存失败与真实DB专项未验仍保留，不当共享部署已更新。完整范围、备份与验证见[集中交接](docs/handoffs/R-1023-03-local-consolidation.md)。
 
 [R-1023-02](docs/design/2026-10-需求台账.md)：以后只使用 [GitHub](https://github.com/SKYMIRRORA/orafo) 同步源码。origin 的拉取/推送均已切换到 https://github.com/SKYMIRRORA/orafo.git，默认推送远程为 origin，主分支仍是 master；统一身份 `skymirrora <hrqqianye@163.com>` 已由该任务配置在其独立副本，其他副本须核对本机身份，未改全局配置。开发前同步、开发后自己提交推送。Gitee 停止日常同步，原仓和 gitee 引用按 R09 保留，原首次推送/容量拒绝回执保留；其他电脑和独立克隆按[协作规范](CONTRIBUTING.md)各自切换。该任务当时所见原目录未提交修改和冲突仍保留，当前副本须现场核对，见[交接](docs/handoffs/R-1023-02-github-default.md)。

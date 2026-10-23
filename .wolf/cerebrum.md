@@ -10,6 +10,8 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- [2026-10-23] R-1023-06用户报告10.88.0.6画布工作台打不开。须分开验证根页面/代理、普通入口和实际运行源，不能因模块200或本机修复通过就称远端恢复；用户可在目标机接续，精确前端补丁先备份，不启动模型或后端/数据库。
+
 - [2026-10-23] R-1023-03：用户明确授权把本地未提交改动检查整理、处理冲突后一起推GitHub。本轮可以在备份与逐项核对后解决原memory UU和同步主目录，不再沿用早先“保持原冲突不动”作为停止理由；不得丢失新写入内容，若检测到并行变化须保留/补核。原R02唯一GitHub和统一仓库级身份保持，不扩运行/模型/费用权限。系统关联机制本地撞号改为R04，不当用户改口。
 
 - [2026-10-23] R-1023-02：用户明确“以后就统一推到 GitHub，Gitee 不用了，把默认远程也改好”。origin fetch/push 唯一地址为 https://github.com/SKYMIRRORA/orafo.git，默认推送 origin，主分支 master，停止 Gitee 推送。已授权本仓库远程与统一身份 `skymirrora <hrqqianye@163.com>` 的仓库级配置；不改全局。R-1023-01 的保留 Gitee 决定被改口，首次上传/身份及数据边界保留。其他独立克隆需各自切换，历史记录不倒改。
@@ -365,6 +367,8 @@ budget_tokens: 2000
 - [2026-10-20] 续做原连续性作品沿R-1018-09、R-1018-10记同目标进度前进。旧tmpfs验收库丢失，残存18份匹配媒体/22成功spool但缺一份最终文字响应，不能伪称完整工程恢复。用户明确授权新持久化项目重跑并接受新增模型费用，旧三个未知请求仍待核账，不把新任务冒充旧单重试。新环境真实停启/备份还原通过也不等于完整备份产品，专项与普通按钮、收费确认、审阅/采用/固定首帧/入片/文件各关继续分开。
 
 ## Key Learnings
+
+- [2026-10-23] 内网IP的HTTP页面无crypto.randomUUID但有getRandomValues；createProject在POST前直接调用会被catch转成中文创建失败且无console错误。真实10.88.0.2:5197浏览器验证secureContext=false/before undefined，入口最先安装getRandomValues UUID-v4兼容后项目种子和128个ID通过；原生保留。不要只修首个调用，Store/命令幂等/画布挂载也依赖它；此兼容不补crypto.subtle或HTTPS。
 
 - [2026-10-22 UTC] R06兼容准备：旧plan因CRLF rawSHA漂移正确拒绝零写，新plan须actual rawSHA与LF双核；CLI缺ajv-formats以本树packages/cli/node_modules独立junction复用锁定依赖，未改shared；tsc从根无tsconfig改web/tsconfig通过。三项是本机准备路径纠正，不是新功能/部署。
 
