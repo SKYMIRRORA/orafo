@@ -1268,6 +1268,10 @@
 - `backend/internal/httpapi/developer_access.go` — 服务端显式UUID白名单与council专用路径门禁 (~400 tok)
 - `docs/handoffs/R-1023-09-developer-center.md` — 任务范围、接线、验证与未部署边界
 
+## backend/internal/harness/ 最后本地派发准入
+
+- `backend/internal/harness/reference_fence_dispatch_gate_test.go` — ExecuteStep经Meter等待的来源/权限晚变化、原件顺序与unknown不重派回归 (~4200 tok)
+
 ## R-1023-10 task delta — 2026-10-23
 
 - `web/lib/orafo/creation-skill-methods.ts` — 三项原创适配方法与稳定ID (~340 tok)
@@ -1287,3 +1291,9 @@
 - `web/components/local-tools.css` — 工具准备表单、参考图预览及窄屏宿主局部样式 (~2000 tok)
 - `web/lib/orafo/local-tool-catalog.ts` — 本机12工具/6连接定义、能力配置回执与建工程材料/比例校验 (~4000 tok)
 - `web/lib/orafo/local-tool-catalog.test.ts` — 13项准备配方、真实studio比例合同和模型/引擎边界检查 (~1700 tok)
+
+## R-1021-17 原订阅页雕琢（2026-10-23任务增量）
+
+- `web/components/billing-center.tsx` — 原会员五卡、真实数据和逐卡确认；补选中语义与窄屏余额显示。
+- `web/components/billing-center.css` — 原黑灰薄荷订阅页字号/间距/分区/状态细修与320px宿主适配。
+- `e2e/billing.spec.ts` — 原选购/权限/模拟订单全流程，补短桌面与选中语义核对。

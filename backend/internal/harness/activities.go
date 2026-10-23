@@ -802,6 +802,17 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 			return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
 		}
 	}
+	if run.ReferenceFence != nil {
+		// Provider admission may wait after PrepareAttempt committed. Recheck
+		// this original fence and current access at the last local send gate;
+		// do not hold database locks across Meter or the provider request.
+		if e = a.guard(ctx, run); e == nil {
+			e = a.Repo.checkReferenceFenceDispatch(ctx, run)
+		}
+		if e != nil {
+			return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
+		}
+	}
 	callCtx, finish := a.providerContext(ctx, run.ID, op)
 	defer finish()
 	callCtx, endRunWait := imageRunContext(callCtx, run)

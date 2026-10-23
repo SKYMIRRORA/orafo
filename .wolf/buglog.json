@@ -10302,6 +10302,53 @@
       "last_seen": "2026-10-23"
     },
     {
+      "id": "billing-original-polish-host-320-20261023",
+      "timestamp": "2026-10-23T08:49:49.855Z",
+      "error_message": "Frozen original a145 billing e2e failed at320x568 with document width328.453 while the dialog fit320.",
+      "file": "web/components/billing-center.css; web/components/billing-center.tsx; e2e/billing.spec.ts",
+      "root_cause": "The original homepage top-actions combined the import action, messages, four billing/account controls and gaps wider than the320px viewport. Same synthetic session reproduced it with the dialog open and closed before polishing.",
+      "fix": "Apply only the below360px billing-host gap2px and hidden header balance-value layout, retaining all four44px billing/account controls and full wallet balance. Final full UI passed32.5s, plus2400000 balance checks at320/390. Preserve baseline failure evidence and verify polished UI on the frozen a145 base.",
+      "tags": [
+        "billing",
+        "responsive",
+        "R-1021-17"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T08:49:49.855Z"
+    },
+    {
+      "id": "reference-fence-meter-wait-before-provider-20261023",
+      "timestamp": "2026-10-23T08:35:58.517Z",
+      "error_message": "ReferenceFence只在Run/PrepareAttempt事务复核，Meter预留等待期间来源变更后仍可发供应商。",
+      "file": "backend/internal/harness/activities.go",
+      "root_cause": "PrepareAttempt已提交并释放来源锁；计费闸门可等待，普通fenced image缺最后本地发送准入。",
+      "fix": "计费准入后只对新owned fenced image复核当前权限与持久原fence/scope/引用/计划/控制，事务不跨网络；拒绝沿原not_dispatched/Settle/Meter released收尾，既有unknown恢复分支保持。新7+邻32真实PG零失败零跳过，双非作者只读核。",
+      "tags": [
+        "reference",
+        "concurrency",
+        "billing",
+        "dispatch",
+        "unknown"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T08:35:58.518Z"
+    },
+    {
+      "id": "independent-review-typescript-resolution-and-eol-20261023",
+      "timestamp": "2026-10-23T08:35:58.518Z",
+      "error_message": "独立本地验证器首轮找不到typescript；冻结原始散列按统一CRLF推导时误报mixed-EOL Workbench不匹配。",
+      "file": ".local/verify-draft-adversarial.cjs",
+      "root_cause": "TypeScript依赖在web包；真实工作文件可混合换行，Git归一LF。一次rg命令还在backend cwd多写backend前缀，Go本体仍正常执行。",
+      "fix": "按明确源树web/package createRequire加载依赖；仅在raw SHA等于记录且规范化内容等于Git时认可EOL差异。纯内存5场和113/154源码证据复核通过；不把工具准备失败算业务失败或测试通过。",
+      "tags": [
+        "local-tooling",
+        "evidence",
+        "line-endings"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T08:35:58.518Z"
+    },
+    {
       "id": "tools-local-xiaopai-page-union-20261023",
       "error_message": "Type tools is not assignable to XiaopaiContext page",
       "file": "web/app/page.tsx",
@@ -10362,6 +10409,22 @@
       "timestamp": "2026-10-23T08:52:19.682Z",
       "occurrences": 1,
       "last_seen": "2026-10-23T08:52:19.682Z"
+    },
+    {
+      "id": "tools-local-remote-merge-20261023",
+      "timestamp": "2026-10-23T09:22:13.206Z",
+      "error_message": "Non-fast-forward push after 621d14ba; normal merge of origin/master produced ten context/projection conflicts",
+      "file": ".wolf/*.md;.wolf/buglog.json;docs/design/2026-10-需求台账.md;docs/design/feature-progress/*",
+      "root_cause": "远端在本机工具目录开发期间并行推进订阅页和素材派发补修，两边同时追加记录及生成投影。",
+      "fix": "用户明确授权保留双方合并后重推；任务工作树先备份621d14ba，正常合993bbd10；日志按ID三方合并并逐对象断言双方原649条完整保留，其他记录逐段保全，生成投影从合并正文再生；不改运行服务或强推。最终检查与推送见任务交接及Git历史。",
+      "tags": [
+        "R-1023-08",
+        "merge",
+        "git",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:22:13.206Z"
     }
   ]
 }
