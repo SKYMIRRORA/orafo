@@ -1,0 +1,75 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { canSeeDeveloperAction, developerHash, isDeveloper, resolveDeveloperRoute } from './developer-navigation';
+import { StudioShell, StudioSidebar } from '@/components/studio-sidebar';
+import DeveloperCenter, { DeveloperTools } from '@/components/developer-center';
+
+const { identity, tools } = vi.hoisted(() => ({
+  identity: { session: { developer: false as unknown, role: 'owner', workspace: { id: 'workspace' }, user: { id: 'user' } } },
+  tools: { transfers: vi.fn(() => 'transfer-content'), council: vi.fn(() => 'council-content'), console: vi.fn(() => 'console-content') },
+}));
+vi.mock('@/components/auth-gate', () => ({ useSession: () => identity }));
+vi.mock('@/components/transfer-center', () => ({ default: tools.transfers }));
+vi.mock('@/components/council', () => ({ default: tools.council }));
+vi.mock('@/components/platform-console', () => ({ default: tools.console }));
+
+afterEach(() => { identity.session.developer = false; vi.clearAllMocks(); });
+
+describe('developer center access and navigation', () => {
+  it('rejects missing, string and numeric grants, including an ordinary owner', () => {
+    for (const developer of [undefined, false, 'true', 1]) expect(isDeveloper({ developer })).toBe(false);
+    expect(isDeveloper({ developer: true })).toBe(true);
+    expect(canSeeDeveloperAction('console', false)).toBe(false);
+    expect(canSeeDeveloperAction('console', true)).toBe(true);
+    for (const action of ['home', 'projects', 'director', 'membership']) expect(canSeeDeveloperAction(action, false)).toBe(true);
+  });
+
+  it('guards every legacy bookmark and center tab with the same server grant', () => {
+    for (const tool of ['transfers', 'council', 'console'] as const) {
+      for (const path of [`#${tool}`, developerHash(tool)]) {
+        expect(resolveDeveloperRoute(path, false)).toEqual({ tool: null, hash: '#home' });
+        expect(resolveDeveloperRoute(path, true)).toEqual({ tool, hash: developerHash(tool) });
+      }
+    }
+    expect(resolveDeveloperRoute('#developer', false)?.hash).toBe('#home');
+    expect(resolveDeveloperRoute('#developer/unknown', false)?.hash).toBe('#home');
+    expect(resolveDeveloperRoute('#developer', true)?.hash).toBe('#developer/transfers');
+    for (const path of ['#home', '#director', '#projects', '#messages', '#editor/id']) expect(resolveDeveloperRoute(path, false)).toBeNull();
+  });
+
+  it('renders only one developer entry and keeps the director in creator navigation', () => {
+    const render = (developer: boolean) => renderToStaticMarkup(createElement(StudioShell, {
+      children: createElement(StudioSidebar, { developer, view: 'home', onNavigate: vi.fn(), onNew: vi.fn(), onHelp: vi.fn(), onAccount: vi.fn(), onAssets: vi.fn(), onCanvas: vi.fn() }),
+    }));
+    for (const developer of [false, true]) {
+      const html = render(developer);
+      expect(html.includes('aria-label="开发者中心"')).toBe(developer);
+      for (const label of ['传输台', '智囊团', '参数台']) expect(html).not.toContain(`aria-label="${label}"`);
+      expect(html).toContain('aria-label="3D导演台"');
+    }
+  });
+
+  it('never mounts a tool without a true grant and drops it immediately on revocation', () => {
+    const props = { tool: 'console' as const, onSelect: vi.fn(), onOpenProject: vi.fn(), onOpenAssets: vi.fn() };
+    const render = () => renderToStaticMarkup(createElement(DeveloperTools, props));
+    for (const developer of [false, undefined, 'true']) {
+      identity.session.developer = developer;
+      expect(render()).toBe('');
+      expect(tools.console).not.toHaveBeenCalled();
+    }
+    identity.session.developer = true;
+    const pending = renderToStaticMarkup(createElement(DeveloperCenter, props));
+    expect(pending).toContain('正在核对开发者权限');
+    expect(tools.console).not.toHaveBeenCalled();
+    const html = render();
+    expect(html).toContain('console-content');
+    for (const name of ['传输台', '智囊团', '参数台']) expect(pending).toContain(name);
+    expect(tools.console).toHaveBeenCalledTimes(1);
+    expect(tools.council).not.toHaveBeenCalled();
+    expect(tools.transfers).not.toHaveBeenCalled();
+    identity.session.developer = false;
+    expect(render()).toBe('');
+    expect(tools.console).toHaveBeenCalledTimes(1);
+  });
+});

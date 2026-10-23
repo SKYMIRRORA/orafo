@@ -16,6 +16,7 @@ import (
 type Session struct {
 	Principal Principal  `json:"-"`
 	Role      string     `json:"role"`
+	Developer bool       `json:"developer"`
 	User      domain.Row `json:"user"`
 	Workspace domain.Row `json:"workspace"`
 	CSRFToken string     `json:"csrfToken"`

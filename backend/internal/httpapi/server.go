@@ -56,6 +56,7 @@ type Server struct {
 	RenderV5Ready               func(context.Context) error
 	RenderV6Ready               func(context.Context) error
 	AllowedOrigins              map[string]bool
+	developerUserIDs            map[string]bool
 	Gateway                     *gateway.Gateway
 	Knowledge                   *knowledge.Service
 	CouncilGenerate             func(context.Context, data.Principal, string, string) (data.CouncilReport, error)
@@ -77,7 +78,7 @@ func Session(r *http.Request) (data.Session, bool) {
 	return s, ok
 }
 func New(store *data.Store, assetService *assets.Service) *Server {
-	s := &Server{Store: store, Assets: assetService, AllowedOrigins: map[string]bool{}}
+	s := &Server{Store: store, Assets: assetService, AllowedOrigins: map[string]bool{}, developerUserIDs: parseDeveloperUserIDs(os.Getenv("ORAFO_DEVELOPER_USER_IDS"))}
 	s.Knowledge = knowledge.New(store)
 	s.Uploads = &uploads.Service{Store: store, Assets: assetService}
 	s.Media = media.NewPlanService(store, assetService)
@@ -140,8 +141,12 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 		s.registerProgramPreviewV5(r)
 		s.registerProgramPreviewV6(r)
 		r.Group(func(r chi.Router) {
-			r.Use(s.authenticate)
-			r.Get("/auth/session", func(w http.ResponseWriter, r *http.Request) { ss, _ := Session(r); respond(w, 200, ss) })
+			r.Use(s.authenticate, s.developerOnlyRoutes)
+			r.Get("/auth/session", func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Cache-Control", "private, no-store")
+				ss, _ := Session(r)
+				respond(w, 200, ss)
+			})
 			s.registerPersonalAgent(r)
 			s.registerKnowledgeMemes(r)
 			s.registerPlatformMessages(r)
@@ -295,6 +300,7 @@ func (s *Server) authenticate(next http.Handler) http.Handler {
 			return
 		}
 		ss.Token = token
+		ss = s.projectSession(ss, bearer)
 		if !bearer {
 			// Renewing the stored row and the browser cookie keeps a login for 30 days
 			// across API restarts. A renewal failure must not turn a valid login into a logout.
@@ -477,7 +483,7 @@ func (s *Server) setup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	setCookie(w, r, ss.Token)
-	respond(w, 201, ss)
+	respond(w, 201, s.projectSession(ss, false))
 }
 func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 	var b struct {
@@ -494,7 +500,7 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	setCookie(w, r, ss.Token)
-	respond(w, 201, ss)
+	respond(w, 201, s.projectSession(ss, false))
 }
 func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	var b struct {
@@ -512,7 +518,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	setCookie(w, r, ss.Token)
-	respond(w, 200, ss)
+	respond(w, 200, s.projectSession(ss, false))
 }
 func setCookie(w http.ResponseWriter, r *http.Request, t string) {
 	http.SetCookie(w, &http.Cookie{Name: "orafo_session", Value: t, Path: "/", HttpOnly: true, Secure: r.TLS != nil, SameSite: http.SameSiteLaxMode, MaxAge: int(data.SessionLifetime / time.Second)})

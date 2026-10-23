@@ -90,7 +90,7 @@ func (s *Server) acceptInvitation(w http.ResponseWriter, r *http.Request) {
 	}
 	setCookie(w, r, ss.Token)
 	w.Header().Set("Cache-Control", "no-store")
-	respond(w, 201, ss)
+	respond(w, 201, s.projectSession(ss, false))
 }
 func (s *Server) workspaceAudit(w http.ResponseWriter, r *http.Request) {
 	p, _ := Principal(r)
@@ -118,5 +118,5 @@ func (s *Server) switchWorkspace(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	setCookie(w, r, ss.Token)
-	respond(w, 200, ss)
+	respond(w, 200, s.projectSession(ss, false))
 }
