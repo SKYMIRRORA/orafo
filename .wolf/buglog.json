@@ -10109,6 +10109,51 @@
       ],
       "occurrences": 3,
       "last_seen": "2026-10-23"
+    },
+    {
+      "id": "billing-host-overflow-320-20261023",
+      "error_message": "Billing UI e2e detected document scrollWidth328 at viewport320, while the subscription dialog had no horizontal overflow.",
+      "file": "web/components/billing-center.css; web/components/billing-center.tsx; e2e/billing.spec.ts",
+      "root_cause": "Existing homepage top-actions combined import, messages and four billing controls with 8px gaps, reaching328.453px. Same synthetic session and HEAD billing source reproduced the overflow with the dialog both open and closed.",
+      "fix": "At widths below360, reduce only the billing host top-actions gap to2px and hide the header balance value; retain its full wallet value and all four44px billing targets. Full billing UI passed with1280x720 and320x568, plus2400000 balance checks at320/390. CSS and UI assertions were refined more than twice.",
+      "tags": [
+        "billing",
+        "responsive",
+        "R-1021-17"
+      ],
+      "timestamp": "2026-10-23T08:20:17.719Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T08:20:17.719Z"
+    },
+    {
+      "id": "billing-exact-patch-crlf-20261023",
+      "error_message": "Temporary source replacement stopped with Expected one match: e2e/billing.spec.ts.",
+      "file": "e2e/billing.spec.ts",
+      "root_cause": "The guarded temporary replacement used an LF multiline literal against CRLF test source. Guard correctly rejected the unmatched replacement; earlier independent source replacements had succeeded.",
+      "fix": "Use an exact contextual apply_patch for the test addition, review all prior edits, and run final type/build/UI checks. No assertion was removed or relaxed.",
+      "tags": [
+        "tooling",
+        "crlf",
+        "R-1021-17"
+      ],
+      "timestamp": "2026-10-23T08:20:17.719Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T08:20:17.719Z"
+    },
+    {
+      "id": "billing-baseline-import-url-20261023",
+      "error_message": "Temporary baseline Vite config failed with ERR_UNSUPPORTED_ESM_URL_SCHEME.",
+      "file": ".local/subscription-refinement-qa/vite.baseline.config.ts",
+      "root_cause": "Diagnostic config imported a Windows absolute path directly as an ESM module specifier.",
+      "fix": "Use pathToFileURL for the temporary diagnostic import; rebuild identical HEAD billing source and verify the same host overflow. Temporary config and build remain local.",
+      "tags": [
+        "tooling",
+        "windows",
+        "R-1021-17"
+      ],
+      "timestamp": "2026-10-23T08:20:17.719Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T08:20:17.719Z"
     }
   ]
 }

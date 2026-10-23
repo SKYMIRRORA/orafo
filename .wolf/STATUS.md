@@ -1,3 +1,5 @@
+2026-10-23 R-1021-17订阅精修：沿原五卡复用五境SVG与局部淡色，价格移至选择前、选中态可读；320宿主顶栏既存挤出经HEAD同夹具复现后局部修。全web类型、2522模块构建、价格2项及完整UI1项（含1280×720/320×568/390/320触屏）通过，240万余额钱包与四入口44px另核；桌面/390截图已目视。视觉待用户评阅，无真实建单/支付/模型/共享部署。独立树codex/subscription-refinement从GitHub3f16接续，原共享脏改保留；根负责本轮串行集成与推GitHub，最终功能投影/数据边界/Git回执见docs/handoffs/R-1021-17-membership-cards.md。
+
 2026-10-23 R-1023-04最终集成：0701582c正常合origin/master 9c098f49，保R05/R08/R09。最终追加PG/API158零失败零跳过、前端31文件930、真实浏览器6条17.3秒全过，2522模块/类型/API与worker编译、CLI169+4原条件skip、694路由及112/98/742/298投影通过；修TouchSession显式时间类型及两处退出保存门禁。共享未部署、收费未调用、worker未启；本任务隔离服务按身份清理，数据/证据留.local。源码和回执见docs/handoffs/R-1023-04-conversation-assets-integration.md，后续G3a/G3b独立接续。
 
 2026-10-23 R-1023-04首批实施冻结：conversation-assets-integration已正常快进6f448d2f，G1私有完整历史/分页/旧文保全/精确修订本机草稿与G2真实项目素材/固定来源/原回执接入。67后端最终结果、885前端、6条真实浏览器/API全过，API/worker/Web与合同/CLI已核；付费模型/共享部署未做。原任务本机PG55631/API8876/preview5276尚待只读复核后清理，不能当共享服务；Git提交/推送、精确证据与下一批见docs/handoffs/R-1023-04-conversation-assets-integration.md。后续G3a/G3b独立，不代验。
