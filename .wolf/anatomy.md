@@ -897,6 +897,9 @@
 
 ## backend/cmd/api/
 
+- `background.go` — 操作人关闭API后台循环的启动守卫，保留HTTP功能绑定
+- `background_test.go` — 后台禁用/正常启动与生命周期context纯检查
+
 - `council_test.go` — TestCouncilDevelopmentBindingOperatorOnly, TestCouncilExecutionCatalogIsScopedAndFixed (~575 tok)
 - `council.go` — configureCouncil (~1264 tok)
 - `runtime.go` — configureRuntime (~1507 tok)

@@ -95,10 +95,11 @@ test("rejects remote, HTTPS, authenticated and path-bearing API targets without 
 });
 
 test("logs in with server-side credentials and forwards only the public session and session cookie", async t => {
-  const { middleware, calls, credentialPath } = await fixture(t, { fetchImpl: (url) => url.endsWith("/status") ? json({ needsSetup: false }) : json({ ...session, password: credentials.password, token: "must-not-reach-browser", user: { ...session.user, privateField: "must-not-reach-browser" } }, 200, [cookie]) });
+  const grantedSession = { ...session, developer: true };
+  const { middleware, calls, credentialPath } = await fixture(t, { fetchImpl: (url) => url.endsWith("/status") ? json({ needsSetup: false }) : json({ ...grantedSession, password: credentials.password, token: "must-not-reach-browser", user: { ...session.user, privateField: "must-not-reach-browser" } }, 200, [cookie]) });
   const result = await invoke(middleware);
   assert.equal(result.status, 200);
-  assert.deepEqual(result.body, session);
+  assert.deepEqual(result.body, grantedSession);
   assert.deepEqual(result.headers["set-cookie"], [cookie]);
   assert.equal(result.headers["cache-control"], "no-store");
   assert.equal(calls.length, 2);
@@ -109,6 +110,30 @@ test("logs in with server-side credentials and forwards only the public session 
   assert.equal(calls[1].redirect, "error");
   assert.equal(JSON.stringify(result.body).includes(credentials.password), false);
   assert.deepEqual(JSON.parse(await readFile(credentialPath, "utf8")), credentials);
+});
+
+test("developer permission is false without an explicit boolean grant from the API", async t => {
+  const ungrantedSession = {
+    ...session,
+    role: "developer",
+    user: { ...session.user, name: "ORAFO 本地工作室", role: "developer" },
+    workspace: { ...session.workspace, name: "ORAFO 本地工作室" },
+    plan: "developer",
+  };
+  for (const developer of [undefined, false, null, 0, 1, "", "true", "false", [], {}]) {
+    await t.test(`API developer=${JSON.stringify(developer)}`, async t => {
+      const { middleware } = await fixture(t, { fetchImpl: url => url.endsWith("/status") ? json({ needsSetup: false }) : json({ ...ungrantedSession, developer }, 200, [cookie]) });
+      const result = await invoke(middleware);
+      assert.equal(result.status, 200);
+      assert.deepEqual(result.body, {
+        role: ungrantedSession.role,
+        developer: false,
+        user: ungrantedSession.user,
+        workspace: ungrantedSession.workspace,
+        csrfToken: ungrantedSession.csrfToken,
+      });
+    });
+  }
 });
 
 test("never creates credentials or resets an existing owner when the credentials file is missing", async t => {
@@ -125,7 +150,7 @@ test("creates random local credentials and sets up only after needsSetup is expl
   const { middleware, calls, credentialPath } = await fixture(t, { credentials: false, fetchImpl: (url) => url.endsWith("/status") ? json({ needsSetup: true }) : json(session, 201, [cookie]) });
   const result = await invoke(middleware);
   assert.equal(result.status, 200);
-  assert.deepEqual(result.body, session);
+  assert.deepEqual(result.body, { ...session, developer: false });
   const stored = JSON.parse(await readFile(credentialPath, "utf8"));
   assert.equal(stored.name, "本机创作者");
   assert.match(stored.password, /^[A-Za-z0-9_-]{43}$/);
