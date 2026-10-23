@@ -184,3 +184,8 @@ C耗时与当前HTTP客户端180秒匹配，但持久错误没有保留底层网
 原12488行保护脚本完全未放宽，全库strict仍false，只是原先已核的同2auth_sessions、同before/after哈希续期，无新增旧行变化；其余12486行保持。精确reconciliation回执final-protection-reconciliation-20261023101729221.json SHA2567296409b2c7d5e82c66dab0a359e78ca732d365fba7c8d572ddb89f4b2c935e5；引用protected-check-after-four-live-20261023101458109.json SHA2564802f7ad39e1c24462ba3870702c6a1a6f33099044892259f8406b18ddd446b3。不能写成原全库零差异，也不把其他工具新增工程/快照归因本轮4次。审计最初错预期text/markdown，而原asset service统一sniff持久为text/plain; charset=utf-8，已按既有合同精确更正预期并保留两份false证据，未改产品/主库/其他断言。所有dump、JSON证据、日志与截图仅原目录.local，未入Git。
 
 合并保全部远程工具/订阅/会话/素材、ReferenceFence和已有日志；buglog两边658唯一ID无同ID差异，并另追加6条本轮问题，未用整边覆盖。需求正文/模块/细项同步只报当前两项真实通过，导演未完成；生成投影最初因源模块行改变拒D-BASE-026，精确回绑5个原文锚后features build/check通过112模块/99需求/745细项/298关系，无放宽定位。待Git提交/推送/新PR与最终运行接续。
+
+
+### 帮助中心新增主仓接续
+
+提交a74cc750后正常fetch发现新增帮助中心c870447f，沿用户已批保双方授权继续normal merge。七个权威记录冲突逐段并存，台账仅去掉远端旧R10行、保现行R10和新增R11各一行；buglog671条，HEAD664与远端661全部对象逐项相同保留，零重复。四投影重建为113模块/100需求/748细项/301关系并check通过。backend无新差异；页面自动合并后独立核tools/三技能/strict CAS与帮助Dialog路由，5文件80定向、4导出、全类型和Vite均通过，未重复不相关PG或收费。证据help-merge-validation-receipt.json在本机原.local。此为源码整合，不替代R09后续live切换或第5次生成批准。

@@ -1,7 +1,7 @@
 "use client";
 import "./workspace-reading.css";
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Aperture, Archive, ArchiveRestore, AudioLines, Bell, BookOpen, Clapperboard, Copy, Film, FolderOpen, Heart, Image as ImageIcon, LogOut, Mail, MoreHorizontal, Plus, Search, Settings2, Upload, X, Zap } from 'lucide-react';
+import { Aperture, Archive, ArchiveRestore, AudioLines, Bell, Clapperboard, Copy, Film, FolderOpen, Heart, Image as ImageIcon, LogOut, Mail, MoreHorizontal, Plus, Search, Settings2, Upload, X, Zap } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { StudioShell, StudioSidebar } from '@/components/studio-sidebar';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -16,6 +16,7 @@ import { ProjectAssetLibrary } from '@/components/project-asset-library';
 import { saveProjectsBeforeSignOut } from '@/lib/orafo/project-session-exit';
 import { openProjectAssetCanvas, projectLibraryHash, projectLibraryHashId, removeProjectAssetReference } from '@/lib/orafo/project-asset-library';
 import StudioHome from '@/components/studio-home';
+import HelpCenter from '@/components/help-center';
 import { referenceIdeas } from '@/lib/reference-design';
 import SkillLibrary from '@/components/skill-library';
 import LocalTools from '@/components/local-tools';
@@ -431,7 +432,8 @@ function HomeContent(){
  </div></>}</DialogContent></Dialog>
  <Dialog open={!!renameId} onOpenChange={v=>{if(!v)setRenameId(null)}}><DialogContent><DialogHeader><DialogTitle>给项目一个新名字</DialogTitle><DialogDescription>项目中的镜头和素材会完整保留。</DialogDescription></DialogHeader><form className="rename-form" onSubmit={e=>{e.preventDefault();const target=projects.find(p=>p.id===renameId);if(!renameValue.trim()||!target)return;updateProject({...target,title:renameValue.trim(),updatedAt:Date.now()});setRenameId(null);toast.success('项目已重命名')}}><label>项目名称<input autoFocus required maxLength={60} value={renameValue} onChange={e=>setRenameValue(e.target.value)}/></label><button className="primary-button" disabled={!renameValue.trim()}>保存名称</button></form></DialogContent></Dialog>
  <AlertDialog open={!!deleteId} onOpenChange={v=>{if(!v)setDeleteId(null)}}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>归档「{projects.find(p=>p.id===deleteId)?.title}」？</AlertDialogTitle><AlertDialogDescription>项目会移到“已归档”，里面的镜头、素材和生成结果都会保留，可随时恢复。</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>保留项目</AlertDialogCancel><AlertDialogAction className="delete-confirm" onClick={()=>{if(deleteId)void setProjectArchived(deleteId,true);setDeleteId(null)}}>归档项目</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
- <Dialog open={!!info} onOpenChange={v=>{if(!v){setInfo(null);setSettingsPane('studio')}}}><DialogContent className={info==='account'?`account-settings${settingsPane==='hooks'?' is-hooks':settingsPane==='personal'?' is-personal':''}`:'info-dialog'}>{info==='account'?<>
+ <HelpCenter open={info==='guide'} onOpenChange={open=>{if(!open)setInfo(null)}} context={view} fallbackFocusSelector='[aria-label="打开个人中心"]'/>
+ <Dialog open={!!info&&info!=='guide'} onOpenChange={v=>{if(!v){setInfo(null);setSettingsPane('studio')}}}><DialogContent className={info==='account'?`account-settings${settingsPane==='hooks'?' is-hooks':settingsPane==='personal'?' is-personal':''}`:'info-dialog'}>{info==='account'?<>
  <DialogHeader className="settings-head"><DialogTitle className="settings-title">{session.workspace.name}</DialogTitle><DialogDescription className="sr-only">工作室、模型、个人智能体和 Hooks。</DialogDescription></DialogHeader>
  <div className="settings-panes" role="tablist" aria-label="设置分区"><button type="button" role="tab" aria-selected={settingsPane==='studio'} className={settingsPane==='studio'?'is-on':''} onClick={()=>setSettingsPane('studio')}>工作室</button><button type="button" role="tab" aria-selected={settingsPane==='personal'} className={settingsPane==='personal'?'is-on':''} onClick={()=>setSettingsPane('personal')}>个人智能体</button><button type="button" role="tab" aria-selected={settingsPane==='hooks'} className={settingsPane==='hooks'?'is-on':''} onClick={()=>setSettingsPane('hooks')}>Hooks</button></div>
  {settingsPane==='hooks'?<HooksSettings/>:settingsPane==='personal'?<XiaopaiPersonalSettings onOpenTask={()=>setInfo(null)} />:<>
@@ -440,7 +442,7 @@ function HomeContent(){
  <dl className="settings-rows"><div><dt>项目</dt><dd>{projects.length}</dd></div><div><dt>素材</dt><dd><button type="button" onClick={()=>{setInfo(null);openAssets()}}>按项目查看</button></dd></div><div><dt>Hooks</dt><dd><button type="button" className="settings-hook-link" onClick={()=>setSettingsPane('hooks')}>{hookEnablementLabel()}</button></dd></div><div><dt>外观</dt><dd>炭黑 · 薄荷绿</dd></div></dl>
  <p className="settings-note">项目和文稿在这台机器的工作室里。画布里改过的会留下，没改过的跟着原文更新。</p></>}
  <div className="settings-foot"><button className="secondary-button" disabled={signingOut} onClick={()=>{void exitCurrentSession().catch(error=>toast.error(shownError(error,'保存尚未完成，请完成保存后再退出')))}}><LogOut size={15}/>{signingOut?'正在保存':'退出登录'}</button><button className="primary-button" onClick={()=>{setInfo(null);navigate('projects')}}>打开项目</button></div>
-</>:<><DialogHeader><div className="dialog-symbol">{info==='guide'?<BookOpen/>:info==='pro'?<Zap/>:<Bell/>}</div><DialogTitle>{info==='guide'?'从灵感，到你的第一个镜头':info==='pro'?'给创作，更多可能':'创作动态'}</DialogTitle><DialogDescription>{info==='guide'?'ORAFO 创作入门':info==='pro'?'Pro 方案预览':'所有创作进度，都在这里'}</DialogDescription></DialogHeader>{info==='guide'?<div className="guide-steps">{[['写一句','在首页写下画面或故事，也可以拉片。'],['点开一张图','画布上点谁，就改谁。'],['再说具体一点','用 Agent 改，或自己改 Prompt。']].map(([title,body],i)=><div key={title}><span>0{i+1}</span><div><h3>{title}</h3><p>{body}</p></div></div>)}<p className="form-note">快捷操作：Ctrl / ⌘ + Enter 开始创作；空格拖动画布。出图、配音和视频会交给已经接上的模型。</p></div>:info==='pro'?<div className="info-content"><h3>订阅在个人中心</h3><p>右上角头像里可以看会员、积分和订单。</p></div>:<div className="info-content notification-content"><ActivityNotices onOpen={id=>{setInfo(null);const found=projectRef.current.find(p=>p.id===id);if(found)openProject(found);else{history.pushState(null,'',`#editor/${id}`);window.dispatchEvent(new PopStateEvent('popstate'))}}} onCreate={()=>{setInfo(null);startNew('agent')}} /></div>}</>}</DialogContent></Dialog>
+</>:<><DialogHeader><div className="dialog-symbol">{info==='pro'?<Zap/>:<Bell/>}</div><DialogTitle>{info==='pro'?'给创作，更多可能':'创作动态'}</DialogTitle><DialogDescription>{info==='pro'?'Pro 方案预览':'所有创作进度，都在这里'}</DialogDescription></DialogHeader>{info==='pro'?<div className="info-content"><h3>订阅在个人中心</h3><p>右上角头像里可以看会员、积分和订单。</p></div>:<div className="info-content notification-content"><ActivityNotices onOpen={id=>{setInfo(null);const found=projectRef.current.find(p=>p.id===id);if(found)openProject(found);else{history.pushState(null,'',`#editor/${id}`);window.dispatchEvent(new PopStateEvent('popstate'))}}} onCreate={()=>{setInfo(null);startNew('agent')}} /></div>}</>}</DialogContent></Dialog>
  </StudioShell>;
 }
 

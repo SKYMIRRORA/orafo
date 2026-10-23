@@ -1260,6 +1260,12 @@ description: chronological action log per session, consolidated weekly
 
 | 17:42 | R-1021-17用户要求真正展示设计稿；完成A/B/C完整稿、只读对照，实图选B继续正式精修并校准CTA归因 | web/components/billing-membership.css; web/dev/subscription-review/; 原R17交接 | 类型/价格2项/构建通过；多态与整合回执接续 | ~900 |
 | 17:46 | R17正式精修10场与board多态通过，根实看并在IAB实际打开只读三稿对照 | .local/subscription-studies/shots; 原R17交接 | 无真实订单/支付/模型/部署；等正常整合后全UI | ~350 |
+| 17:50 | R-1023-11 searchable help, 8 shared Markdown articles and Apifox import bundle; final 6 UI/27 helper/4 export/build checks passed, no Apifox project/publication/shared deployment | help-center, docs/help, export tool, task handoff | 有边界，原WIP保留 | ~12000 |
+| 17:52 | R-1023-11 source46d21aae committed; normal master push rejected non-fast-forward, remote1f20bdfa verified; stopped sync per CONTRIBUTING, no merge/force/alternate branch push | task handoff, progress, STATUS | local source retained, not remotely delivered | ~1000 |
 | 17:56 | R17正常整合e1a94a6d保工具页与cecf三稿精修，整合类型/Vite/完整billing UI1项27.5秒与桌面手机冒烟通过 | 原R17交接; 5327只读对照 | 供视觉评阅，源码推送按Git回读，无共享部署/支付/模型 | ~800 |
 
 | 18:18 | R10本机对白/角色真实采用、续写刷新回开；导演unknown94原样，4调用结算85；新Thinking与merge PG15/71验证，服务窗口交R09 | docs/handoffs/R-1023-10-creation-skills.md | 有边界，独立分镜费用待答 | ~180 |
+
+| 18:09 | R-1023-11 user-authorized normal merge1f20bdfa; six record conflicts preserve both, four projections regenerated; source blobs remote13/local23 intact | help task handoff and merged source | type/build2549, web2622/3 original skip, export4, billing1/help6 UI passed; push pending actual receipt; no deployment | ~8000 |
+
+| 18:11 | R-1023-11 merged57d3f9dc normally pushed GitHub master and ls-remote verified identical; both parents retained | help handoff/progress/STATUS | validated source delivered; record-only receipt follows, no shared deployment or live Apifox | ~1000 |
