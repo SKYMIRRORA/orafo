@@ -1079,3 +1079,8 @@ budget_tokens: 2000
 - [2026-10-23合并实测] pgx时间参数参与SQL区间运算要明确::timestamptz，不能凭Go time.Time值或SET目标列假定PG推断正确；TouchSession续期应过真实PG重启/不足29天续满/过期不复活，纯路由/编译或跳过DB不能证明续期有效。
 
 - [2026-10-23] R-1023-08用户在621d14ba因远端前进拒推后，明确授权正常合远端、保双方、解冲突后再推。不要把上一轮按R40保留现场当本轮仍禁止整合；在本任务独立树保全基线与双方记录，源JSON/正文合并后重建四投影，业务源码自动合并仍复核接触点。本轮源码整合不等于更新5173冻结前端/API或部署远端。
+
+- [2026-10-23] 文字替换必须用replace(anchor, () => literalText)，不能把含美元元序列的命令直接作为替换串。JavaScript会展开美元加单引号等后缀标记，单引号PowerShell here-string不能阻止JS这一层解释。
+
+- [2026-10-23 R08本机发布] Git已推送不等于运行组仍为上次源码；fresh核PID/父进程/程序/冻结源manifest，源hash漂移或组更换先拒切换，再按实际上线版复合。保扩展时按manifest原字节取16路径，activities三路合并保新末门，不吞来源工作树新WIP。Windows停controller后child可能已自行退出，Stop-Process与Get-Process间竞态只在复核原身份且确实已退出时作为完成，不能泛忽略错误。
+- [2026-10-23 R08备份] Node同步docker exec经stdin喂custom dump给pg_restore --list可能因TOC先读完而EOF/管道错误；进程返回0不够证明档案完整。将同SHA已备份文件复制进精确容器临时路径，按文件读取TOC；TOC通过不等于完整恢复验证。

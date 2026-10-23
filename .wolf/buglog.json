@@ -10425,6 +10425,77 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-23T09:22:13.206Z"
+    },
+    {
+      "id": "tools-handoff-literal-dollar-replacement-20261023",
+      "timestamp": "2026-10-23T09:33:03.169Z",
+      "error_message": "A handoff validation paragraph was duplicated and truncated around a regex end anchor",
+      "file": "docs/handoffs/R-1023-08-tools-dify-redesign.md",
+      "root_cause": "上轮记录辅助脚本把包含美元加单引号的Go测试命令作为String.replace替换字符串，JavaScript将其当成后缀替换标记。",
+      "fix": "按已核对的段落边界修复文字，完整保留此前真实编译结果；后续文字替换使用回调返回字面值，避免替换串的美元元序列。",
+      "tags": [
+        "R-1023-08",
+        "documentation",
+        "literal-replacement"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:33:03.169Z"
+    },
+    {
+      "id": "tools-live-source-drift-20261023",
+      "timestamp": "2026-10-23T10:07:09.148Z",
+      "error_message": "Candidate source hashes drifted and the running group changed during preparation",
+      "file": ".local/merged-latest-live-20261023",
+      "root_cause": "并行任务正在修订与发布三技能；已提交Git源码缺少该运行版私有扩展。",
+      "fix": "守卫拒绝旧候选与旧PID，按新text-only-revision manifest逐hash保全16文件，activities三路合并并重跑匹配检查，之后精确切换。",
+      "tags": [
+        "R-1023-08",
+        "local-release"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T10:07:09.148Z"
+    },
+    {
+      "id": "tools-live-validation-support-archive-20261023",
+      "timestamp": "2026-10-23T10:07:09.148Z",
+      "error_message": "Composite TypeScript validation could not resolve e2e/scripts/CLI support imports",
+      "file": ".local/merged-latest-live-20261023/source",
+      "root_cause": "初始候选仅归档backend/web，tsconfig的传递验证依赖仍需要同提交验证支撑文件。",
+      "fix": "从e1a归档真实scripts/packages/e2e支撑，保持类型规则与exclude不变后通过；不存在的playwright.config.ts猜测路径移除，使用已确认目录。",
+      "tags": [
+        "R-1023-08",
+        "local-release"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T10:07:09.148Z"
+    },
+    {
+      "id": "tools-backup-toc-stdin-eof-20261023",
+      "timestamp": "2026-10-23T10:07:09.148Z",
+      "error_message": "docker exec stdin pg_restore --list reported EOF despite process exit zero",
+      "file": ".local/merged-latest-live-20261023",
+      "root_cause": "TOC读取提前完成造成Node同步stdin管道错误，不能只凭exit0认定验证。",
+      "fix": "备份SHA与字节保留，docker cp同一档案到精确容器临时路径，再按文件pg_restore --list验证1910项TOC；明确未完整还原。",
+      "tags": [
+        "R-1023-08",
+        "local-release"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T10:07:09.148Z"
+    },
+    {
+      "id": "tools-cutover-child-exit-race-20261023",
+      "timestamp": "2026-10-23T10:07:09.148Z",
+      "error_message": "Stop-Process could not find an old child after its controller stopped",
+      "file": ".local/merged-latest-live-20261023",
+      "root_cause": "controller停止后child自然退出，Get-Process到Stop-Process存在竞态；首个脚本停在新组启动前。",
+      "fix": "fresh核剩余PID/parent/exe，已退出者确认为不存在，仅清理仍属旧组者；等端口空闲启动新组并回读健康/路径/303hash，20表无差异。",
+      "tags": [
+        "R-1023-08",
+        "local-release"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T10:07:09.148Z"
     }
   ]
 }
