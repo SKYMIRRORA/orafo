@@ -1225,3 +1225,5 @@ description: chronological action log per session, consolidated weekly
 | 12:25 | R-1023-03 用户授权本地源码/文档集中整合与冲突处理；快照2保全，按9e基线保远程新功能，系统机制撞号R04 | docs/handoffs/R-1023-03-local-consolidation.md | 编译/纯测试部分已过，真实PG启动被自动审批拒绝，完整回执见后续 | ~2400 |
 
 | 12:39 | R-1023-03本地整合收口：源码0e4f118a已推GitHub且原master安全快进，memory UU/受控源码差异清零，38源/index保全、288实质日志无丢；5基线Go包失败/PG审批阻断保持 | auth/设计/交接/Git | 源码同步能走，未部署或扩业务权限 | ~600 |
+
+| 15:15 | R05 Go/路由收口：187资源原字节与锚点、原5/最终Go零失败、CLI169与真实路由通过；原PG/Linux条件skip和审批拒绝清理保边界，foreign WIP留原目录 | 属性/探针/测试/交接 | 验后提交GitHub | ~900 |

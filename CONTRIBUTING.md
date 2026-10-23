@@ -165,6 +165,19 @@ git push origin master
 
 不要用网盘实时同步一个正在工作的 Git 目录。运行数据迁移须包含数据库和相关媒体的对应关系、备份范围和恢复核对；复制源码或单个 MP4 不代表整工程恢复。
 
+## 固定方法包的旧副本升级（R-1023-05）
+
+本轮固定了发布包和角色方法依赖的检出换行，保留原哈希与canonical锚点。新克隆按仓库属性直接取得正确字节；已有副本只拉取新增.gitattributes时，Git可能保留旧物理换行，甚至仍显示clean。单独restore或checkout-index --force不保证重写这些未变blob。
+
+已有副本若遇到固定包字节不匹配，先完成下面的保全刷新，不能重算发布哈希或忽略校验。九个目录为 backend/skills 下的 story-short、story-short-v0.2.0、story-short-v0.2.1、story-short-v0.2.2、story-short-v0.2.3、story-short-v0.2.4、story-short-v0.2.5、series-adaptation、narration-caption；另含 backend/internal/harness/character_method_package_v1.json 和 character_method_package_v101.json。
+
+1. 暂停同一索引的并行Git写入。对上述明确路径和两份.gitattributes检查工作区差异、暂存差异与unmerged；有自有内容改动或暂存改动就先停下保全。用git ls-files --others -- <上述明确路径>检查包括被忽略文件在内的私有内容，不能只看普通status。
+2. 记录git write-tree，解析并核对源绝对路径均在当前工作区、备份目标只在新建.local/fixed-release-refresh-时间戳内。用原生Move-Item -LiteralPath将上述九目录和两文件原件保全到备份对应相对路径，保留备份，不操作其他源码、数据或独立仓库。
+3. 路径缺失后，对同一明确路径执行git restore --source=HEAD --worktree -- <路径>重新检出；再用git add --renormalize -- <同一明确路径>更新换行状态。确认git write-tree与步骤2完全一致、这些路径没有暂存或工作区语义差异；不一致就保留现场，不能提交归一化噪音。
+4. 执行go -C backend test -p 1 ./skills -run '^TestPublishedPackagesKeepReleaseBytes$' -count=1，再运行相应方法canonical检查。固定包嵌入/磁盘和篡改拒绝必须通过；操作不是发布新版本、替换数据库已安装定义或部署。
+
+私有旧副本实验验证了true/false两种检出设置的保全刷新，187资源的三种设置检出/归档矩阵在[交接](docs/handoffs/R-1023-05-go-validation.md)。跨机器迁移仍先备份实际本地修改；Git状态清洁不等于原始发布字节已正确。
+
 ## 数据放在家里电脑
 
 R-1021-11：运行数据、证据、媒体、测试产物和超过 20MiB 的新文件放在家里电脑的数据目录，提交前用 `npm run data:home:check` 拦住，不推进 GitHub、Gitee 或其他源码远程；切换托管平台不放宽数据规则。

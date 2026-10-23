@@ -9704,6 +9704,146 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-23T04:33:34.692Z"
+    },
+    {
+      "id": "r05-fixed-release-eol",
+      "timestamp": "2026-10-23",
+      "error_message": "Fixed manifest/resource hashes and old character method canonical drift after Git checkout",
+      "file": "backend/skills/.gitattributes; backend/internal/harness/.gitattributes",
+      "root_cause": "Git默认换行改变go:embed原字节；manifest与资源及不同版本并非同一种EOL。",
+      "fix": "精确九包及两角色JSON属性，187六路矩阵通过；原hash/loader/常量/blob/语义保持，最终Go指定及新增严格回归通过。",
+      "tags": [
+        "R-1023-05",
+        "go-validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "r05-route-probe-and-text",
+      "timestamp": "2026-10-23",
+      "error_message": "cli:catalog:check ETIMEDOUT / stale on Git CRLF checkout",
+      "file": "scripts/update-cli-catalog.mjs",
+      "root_cause": "确定性stale根因是原始文本换行摘要；随机main路径及Git metadata影响缓存，历史等待内部原因未唯一确证。",
+      "fix": "稳定真实Chi命令、仅子进程有界编译且120s保持；文本canonical LF，真实变动负例拒绝；原目录两次/隔离最终源check通过，应用冷cache两组输出一致。",
+      "tags": [
+        "R-1023-05",
+        "go-validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "r05-openapi-fixture-crlf",
+      "timestamp": "2026-10-23",
+      "error_message": "TestOpenAPIGenerationDeterministicAndCurrent OpenAPI drift",
+      "file": "backend/internal/httpapi/mcp_test.go",
+      "root_cause": "磁盘fixture CRLF与MarshalIndent LF的原字节比较误判。",
+      "fix": "仅fixture CRLF转LF；a/b确定性原bytes.Equal保持，四真实差异负例与实际生成检查通过，不改合同。",
+      "tags": [
+        "R-1023-05",
+        "go-validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "r05-renderer-before-db-prerequisite",
+      "timestamp": "2026-10-23",
+      "error_message": "Four Canvas integration tests fail missing renderer before original PostgreSQL skip",
+      "file": "backend/internal/harness/interview_method_cover_test.go; long_video_cover_test.go",
+      "root_cause": "私有renderer前置检查早于公共DB fixture，未配置DB时先Fatal。",
+      "fix": "只前移已有fixture，无新增Skip/假路径；原PG条件先执行，进入实际场景仍保renderer Fatal。4例未实际验收Linux/PG。",
+      "tags": [
+        "R-1023-05",
+        "go-validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "r05-media-probe-transient",
+      "timestamp": "2026-10-23",
+      "error_message": "Two media V5 tests reported actual-source probe failure / probe unavailable",
+      "file": "backend/internal/media/plan_v5_test.go",
+      "root_cause": "瞬时本机执行问题待归因；错误文字不能区分退出失败和deadline，不能断言内存或ffprobe缺失。",
+      "fix": "保原5s等生产探测预算、不跳检；串行两目标10.558s及最终p1全Go通过，保首轮日志。",
+      "tags": [
+        "R-1023-05",
+        "go-validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "r05-isolation-after-parallel-writer",
+      "timestamp": "2026-10-23",
+      "error_message": "Go vet projectSession undefined while another task writes auth/member/developer files",
+      "file": "backend/internal/httpapi/members.go",
+      "root_cause": "原目录编译读到了另一个活动开发半组源。",
+      "fix": "不修改foreign文件/关vet；仅本轮冻结源进入最新6f文档基线的独立树完成实际验证。",
+      "tags": [
+        "R-1023-05",
+        "go-validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "r05-byte-research-iterations",
+      "timestamp": "2026-10-23",
+      "error_message": "Archive EOL assumption / research_v201 baseline exception during byte-policy research",
+      "file": "backend/skills/.gitattributes; backend/internal/harness/.gitattributes",
+      "root_cause": "文档只列export属性不证明archive忽略EOL；v201原CRLF无显式发布SHA，不宜顺手统一未核定义。",
+      "fix": "Git源码+六路实测纠正假设，最终九包和两角色窄规则；广-text/194资源研究只留私有证据，七非char资源恢复隔离初态。",
+      "tags": [
+        "R-1023-05",
+        "go-validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "r05-tools-path-and-glob",
+      "timestamp": "2026-10-23",
+      "error_message": "Windows rg wildcard path error123; helper launched from backend looked under backend/.local; private archive helper ENOENT",
+      "file": "local diagnostic scripts",
+      "root_cause": "工作目录/路径通配误用，及被前置守卫中断的helper未生成。",
+      "fix": "使用目录+-g及明确root/CWD、ErrorActionPreference Stop和逐项退出码；工具小误不影响生产源码，保失败记录。",
+      "tags": [
+        "R-1023-05",
+        "go-validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "r05-diagnostic-cleanup-policy",
+      "timestamp": "2026-10-23",
+      "error_message": "Automatic approval blocked move of own route diagnostic and empty-directory cleanup",
+      "file": "backend/.cli-route-audit/main.go",
+      "root_cause": "工具仅返回blocked by policy，未提供详细原因。",
+      "fix": "未执行且不换方法绕过，诊断源原目录保留并排除提交，已向用户和交接独立说明。",
+      "tags": [
+        "R-1023-05",
+        "go-validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "r05-doc-replacement-suffix",
+      "timestamp": "2026-10-23",
+      "error_message": "Final documentation anchor check stopped at duplicated D-BASE-150 source",
+      "file": "CONTRIBUTING.md; .local/go-validation/finalize-records.mjs",
+      "root_cause": "JavaScript replacement string contained regex end marker followed by quote, interpreted as replacement suffix $' and duplicated the original document tail.",
+      "fix": "Rebuilt only owned CONTRIBUTING change from HEAD with callback replacement, verified unique anchors, made partial helper rerun idempotent; features build/check passed. No product source changed.",
+      "tags": [
+        "R-1023-05",
+        "documentation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
     }
   ]
 }

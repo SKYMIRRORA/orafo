@@ -1,3 +1,7 @@
+R-1023-05最终验证完成（2026-10-23）：原指定5、九包28、角色canonical、OpenAPI保护均实际通过；隔离最终Go 2573pass/1443原条件skip/0fail，CLI169/4skip，真实路由685/627/1822复查通过，187资源六路字节不变。4封面例仅按原PG前置Skip，未验真实PG/Linux；生产探测预算不动。分支codex/go-validation-20261023在最新6f文档基线上仅交付冻结修复；原master2041活动认证/品牌等WIP保留。原目录被拒绝清理的.cli-route-audit源保留不提交；数据/证据/私有cache不入Git。最终提交/推送见Git历史与R05交接，不称原活动目录清洁或部署已更新。
+
+R-1023-05进行中（2026-10-23）：用户明确授权修复5项Go固定包失败和原目录路由探针超时，必须验证通过后提交推GitHub。基线2041f1a5、原目录master已fetch快进且起始tracked清洁。固定包代理认领.gitattributes/backend/skills；路由代理认领scripts/update-cli-catalog.mjs及必要近邻；根负责集中需求/JSON投影/Git。不得降校验或改既有hash、不盲加超时、不扰其他任务Go进程/共享服务/数据库。任务交接 docs/handoffs/R-1023-05-go-validation.md；下方R03等失败记录保历史。
+
 2026-10-23本聊天实施接续：用户已授权先会话防丢/素材同源并跨聊天协调，G1/G2由conversation-assets-integration独占（114/115，API8876/PG55631/Vite5276），本聊天只读对抗审阅并整合创作方案。设计现行R06关系/R07总览，与master R03整理/R04机制分开，旧别名保历史；在14d88831正常合2041f1a5，集中记录保双方、投影重建，尚未报业务验收。共享Go任务WIP不动，实际Git及业务冻结回执见固定交接docs/handoffs/R-1023-01-creative-team-design.md。
 
 **2026-10-22 GitHub 主仓切换（R-1021-09）。** 用户已授权默认主仓迁移：origin=https://github.com/SKYMIRRORA/orafo.git，gitee保留原SSH地址及10条旧跟踪引用；repo-local remote.pushDefault=origin、push.default=simple，master上游origin/master。共享10工作树生效，旧任务上游保留gitee并在交接注明pull例外；没有自动双推或迁移全部任务分支。部署目录master384的HEAD/索引/脏改及API/Web身份前后保持，没有合并、重置、重启或数据库操作。canonical先快进吸收两笔已发布文档，随后正常合入同期9e1ea7f9主仓记录；保留R-1023-02及其独立副本身份/旧UU时点，不把它当本共享树现状，再完成本轮协作规范/工具入口/四交接及进度投影；新机、双机与运行数据迁移未验。实际提交/推送SHA以本轮最后GitHub回读为准，详见docs/handoffs/R-1021-09-development-collaboration.md。
