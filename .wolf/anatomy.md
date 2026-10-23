@@ -1130,3 +1130,13 @@
 
 - `archive.go` — Task source or contract for integrated creation workflow (~1851 tok)
 - `archive_staging_test.go` — archiveStagingPNG (~3865 tok)
+
+## docs/design/2026-10-23-创作团队系统/
+
+- `docs/design/2026-10-23-创作团队系统/README.md` — 团队方案入口与需求逐项映射 (~1752 tok)
+- `docs/design/2026-10-23-创作团队系统/01-创作团队与岗位提示词.md` — 26具名职责、逐岗提示词与团队配方 (~11124 tok)
+- `docs/design/2026-10-23-创作团队系统/02-制作流程与三十秒示例.md` — 声音先行、一致性、音乐与30秒案例 (~4461 tok)
+- `docs/design/2026-10-23-创作团队系统/03-语料知识库与创作机制.md` — 术语机制、原创种子与知识索引 (~4986 tok)
+- `docs/design/2026-10-23-创作团队系统/04-研究与证据.md` — 用户来源核查与智能体发展 (~2723 tok)
+- `docs/design/2026-10-23-创作团队系统/05-关系画布与开发者总览.md` — 关系图交互与开发者总览 (~1974 tok)
+- `docs/design/2026-10-23-创作团队系统/06-数据合同与实施验收.md` — 定义、任务、消息、记忆合同与验收 (~3760 tok)

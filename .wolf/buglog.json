@@ -9021,6 +9021,22 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-22T01:35:21.249083+00:00"
+    },
+    {
+      "id": "creative-team-member-message-identity-design-20261023",
+      "timestamp": "2026-10-23T11:35:10+08:00",
+      "error_message": "设计审查发现成员只绑定义无法区分同定义多成员，且岗位分册与数据合同消息枚举不一致；草稿链接检查还发现交接未建立。",
+      "file": "docs/design/2026-10-23-创作团队系统/06-数据合同与实施验收.md",
+      "root_cause": "岗位/成员/运行身份混用，两个分册独立起草枚举；交接引用早于文件建立；末轮来源正文更改后旧投影需要重建。",
+      "fix": "新增TeamMemberBinding与memberId/definitionRef双绑定，配方槽位单向引用避免摘要环，统一purpose并持久化消息正文；创建交接后七文档链接和52旧工具引用复验；末轮按build再check重建投影。",
+      "tags": [
+        "design-contract",
+        "agent-team",
+        "identity",
+        "documentation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T11:35:10+08:00"
     }
   ]
 }
