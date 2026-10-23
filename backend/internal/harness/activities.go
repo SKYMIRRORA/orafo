@@ -574,6 +574,12 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 		}
 	}
 	req := gateway.Request{OperationID: op, Modality: run.Modality, Messages: render.Messages, Count: 1, Size: run.Size, MaxOutputTokens: run.Budget.MaxOutputTokens, Text: run.Text, Speech: run.Speech, Video: run.Video}
+	if IsCreationSkillRun(run) && a.Gateway != nil && a.Gateway.Text.Model == "MiniMax-M3" {
+		// A bounded creation skill needs the proposal within its single output
+		// allowance. Freeze this supported control in the attempt request only;
+		// ordinary text, method configuration and older attempts keep their inputs.
+		req.Text = &gateway.TextInput{Thinking: "disabled"}
+	}
 	if run.Modality == "speech" || run.Modality == "video" {
 		req.Checkpoint = func(callCtx context.Context, job gateway.ProviderJob) error {
 			return a.Repo.CheckpointProvider(callCtx, op, job)
@@ -804,6 +810,17 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 	}
 	if run.CouncilReportID != "" {
 		if e = a.guard(ctx, run); e != nil {
+			return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
+		}
+	}
+	if run.ReferenceFence != nil {
+		// Provider admission may wait after PrepareAttempt committed. Recheck
+		// this original fence and current access at the last local send gate;
+		// do not hold database locks across Meter or the provider request.
+		if e = a.guard(ctx, run); e == nil {
+			e = a.Repo.checkReferenceFenceDispatch(ctx, run)
+		}
+		if e != nil {
 			return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
 		}
 	}

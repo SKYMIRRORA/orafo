@@ -12035,15 +12035,15 @@
       ],
       "acceptance": [
         "稳定binding身份避免双窗口重复；已有重复和legacy行明确一并解除后回读",
-        "受理前/首派前来源变化拒绝继续派发，保原Run/账本和unknown身份",
+        "受理、首次attempt和计费预留后的最后本地派发准入复核当前来源/权限；在最后检查之前已提交的变化不发送，原Run/attempt保留not_dispatched回执，已派发unknown不重派",
         "丢响应只GET完整原命令，后来修改不改变原回执；不自动采用候选"
       ],
-      "boundary": "项目全局图片参考与已选图片来源；专用领域referenceInputs/asset_use_records仍沿原合同，未更新共享服务、不执行收费模型。",
-      "basis": "R-1023-04真实源码/PG/浏览器与冻结证据见实施交接。",
+      "boundary": "项目全局图片参考与已选图片来源；专用领域referenceInputs/asset_use_records仍沿原合同，未更新共享服务、不执行收费模型。 最后本地派发检查与外部网络不构成原子事务，不能撤回已发字节；未携带fence的旧asset-id调用继续旧合同。",
+      "basis": "R-1023-04真实源码/PG/浏览器与冻结证据见实施交接。 3f16后补Meter等待竞态，ExecuteStep新7+邻近32项及两构建通过，原操作不升档。",
       "source": {
         "path": "docs/design/2026-10-23-system-integration-review.md",
         "line": 12,
-        "anchor": "- G2让侧栏`#assets/<project>`与画布复用同一项目快照、真实分片上传、原Asset/Take和usage-impact。项目参考沿原fixed/confirmed绑定，上传Take仍未采用；解除同时核对旧全局参考入口，失败不假报已解除。派发携带实际顺序的原件SHA、实体/Take版本及绑定或旧board来源，在受理和首派事务内复核；专用领域资料权利合同仍沿原路径。"
+        "anchor": "- G2让侧栏`#assets/<project>`与画布复用同一项目快照、真实分片上传、原Asset/Take和usage-impact。项目参考沿原fixed/confirmed绑定，上传Take仍未采用；解除同时核对旧全局参考入口，失败不假报已解除。派发携带实际顺序的原件SHA、实体/Take版本及绑定或旧board来源，在受理和首派事务内复核，计费预留后另作最后本地派发准入检查；专用领域资料权利合同仍沿原路径。"
       },
       "relations": [
         {

@@ -39,7 +39,7 @@ func TestPostgresCreationSkillToolFreeSingleStepActualWireAndLegacyScope(t *test
 		json.NewEncoder(w).Encode(map[string]any{"id": "offline-creation-skill-text", "choices": []any{map[string]any{"message": map[string]any{"content": proposal}, "finish_reason": "stop"}}})
 	}))
 	defer server.Close()
-	g := &gateway.Gateway{Text: gateway.Channel{Endpoint: server.URL, Model: "MiniMax-M3", APIKey: "offline-fixture-only", AllowHTTP: true}, Client: server.Client()}
+	g := &gateway.Gateway{Text: gateway.Channel{Endpoint: server.URL, Model: "MiniMax-M3", APIKey: "offline-fixture-only", AllowHTTP: true}, Client: server.Client(), TextThinking: "adaptive"}
 	a.Gateway = g
 	svc := NewService(store.Pool, nil, g)
 	svc.Repo = a.Repo
@@ -86,13 +86,19 @@ func TestPostgresCreationSkillToolFreeSingleStepActualWireAndLegacyScope(t *test
 				t.Fatal("single step did not complete the JSON candidate", result.Outcome, err)
 			}
 			body := bodies[len(bodies)-1]
+			thinking, ok := body["thinking"].(map[string]any)
+			if !ok || g.TextThinking != "adaptive" {
+				t.Fatal("per-attempt control changed or lost the inherited text setting")
+			}
 			if mode == "ordinary text" {
 				wire := string(marshal(body["tools"]))
-				if !strings.Contains(wire, "memory_search") || !strings.Contains(wire, "skill_load") {
-					t.Fatal("ordinary text wire lost its original read schemas")
+				if !strings.Contains(wire, "memory_search") || !strings.Contains(wire, "skill_load") || thinking["type"] != "adaptive" {
+					t.Fatal("ordinary text wire lost its original tools or thinking default")
 				}
 			} else if _, exists := body["tools"]; exists {
 				t.Fatal("creation wire still advertised tools", body["tools"])
+			} else if thinking["type"] != "disabled" {
+				t.Fatal("creation request did not explicitly disable supported M3 thinking")
 			}
 			if _, exists := body["tool_choice"]; exists {
 				t.Fatal("a new gateway tool-choice default was introduced")
@@ -104,6 +110,12 @@ func TestPostgresCreationSkillToolFreeSingleStepActualWireAndLegacyScope(t *test
 			if mode != "ordinary text" && len(attempt.Request.Tools) != 0 {
 				t.Fatal("frozen attempt restored tool schemas")
 			}
+			if mode != "ordinary text" && (attempt.Request.Text == nil || attempt.Request.Text.Thinking != "disabled") {
+				t.Fatal("the provider control was not frozen in the original attempt")
+			}
+			if mode == "ordinary text" && attempt.Request.Text != nil {
+				t.Fatal("ordinary text unexpectedly gained a per-attempt override")
+			}
 			if _, err = a.ExecuteStep(ctx, StepInput{RunID: id, Step: 1}); err != nil || len(bodies) != before+1 {
 				t.Fatal("settled single step was sent again", err)
 			}
@@ -113,6 +125,9 @@ func TestPostgresCreationSkillToolFreeSingleStepActualWireAndLegacyScope(t *test
 			after, err := a.Repo.Get(ctx, id)
 			if err != nil || after.State != Succeeded || after.Goal != request.Goal || after.Budget != request.Budget || after.Result.Text != proposal {
 				t.Fatal("completion changed the original request or lost JSON", err)
+			}
+			if after.Text != nil {
+				t.Fatal("execution rewrote stored Run controls")
 			}
 			var candidates int
 			if err = store.Pool.QueryRow(ctx, `SELECT count(*) FROM takes WHERE entity_id=$1 AND NOT selected`, target).Scan(&candidates); err != nil || candidates != 1 {

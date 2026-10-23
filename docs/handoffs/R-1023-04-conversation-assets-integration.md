@@ -90,3 +90,51 @@ G2归原素材与Production模块。侧栏选项目→真实分片上传/校验�
 最终按路径暂存、data-home和差异检查后普通提交推送。最终合并提交及远端回读由Git记录与本轮交付回执定位；原目录不自动reset或清理，接手从GitHub正常拉取后按本交接部署规范继续。
 
 本地完整业务集成提交为`20a37322`（父070/9c）。推送前master另增`cda707738455d4814a611b3e2cb671ae0e113071`，仅R09部署授权/管理通道阻断记录及生成投影；继续普通合并并完整保双方日志/台账，再生检查。与20a相比业务源码无变化，最终程序和测试证据继续对应同一源码，不因纯文档变更重复派发或扩大验收。实际清理回执确认API27140、preview32640、PostgreSQL56392退出，8876/5276/55631无监听；数据未删，共享服务未动。
+
+## 交付后补充审阅：计费等待后的派发准入
+
+`3f16f9d147b8c092dbe65b85d40ae4d8a76d3906`已普通推送GitHub master及任务分支并回读同SHA，工作树当时干净。随后协作聊天“整理智能体创作团队方案”补充审阅发现普通fenced image在`PrepareAttempt`提交→`gateProvider`的Admit/Reserve等待→`Gateway.Generate`之间缺少一次来源/权限复核；既有测试只改变Prepare前的状态，不能据此宣称计费等待窗口已覆盖。
+
+补修由`codex/creative-team-design`从3f16独占实施和独立PG验证，本聊天只读复核，不并行改Runtime路径或使用其服务。已实现按持久化原fence在计费等待后、实际Generate前查当前权限及版本；发送前拒绝沿原Run/operation/attempt记`not_dispatched`并正常释放hold/slot，不能留下dispatching。已派发unknown/ProviderJob/spool恢复不经过该新发送门，不重派、不误释放真实费用，已调用结果仍保留并沿原结算。
+
+最后准入检查之前已提交的撤权/来源变更应阻止派发；不将一次复核承诺为任意时刻撤权都可撤回网络发送，也不跨计费或网络等待持数据库锁。前述3f16分版本证据继续有效但不代验此窗口；补修的独立回执如下，最终编译/合入回执接续记录。
+
+- 新增真实ExecuteStep专项3顶层+4子例，共7 PASS/0 FAIL/0 SKIP，21.124秒。fake Meter的Reserve回调先确认原attempt已dispatching、原runtime_budget已reserved，再真实解绑/撤权/改Take修订/取消选中，provider trap均0；保留原Run1/attempt1，记not_dispatched，runtime_budget按原失败合同settled，Meter released/actual0并End原operation。另正例核两张原件的顺序和SHA，unknown例核解绑后原attempt字节不变、provider仍1且held。
+- 原ReferenceFence/Reference、ProviderGate、Unknown、报价及Canvas撤权邻近回归13顶层+19子例，共32 PASS/0 FAIL/0 SKIP。本聊天独立重算逐例及SHA，未代执行或改变其PG；专属PG为55633/orafo_fence_tests，本任务此前关闭的55631数据未动。
+- 新原件已等字节复制到本任务忽略证据目录：`backend-reference-dispatch-gate.jsonl`的SHA256为`ca65c43f792d90217dcf8324a60911c65ebb3ca2fb61b3c1a78db1d02706922c`；邻近`backend-reference-dispatch-adjacent.jsonl`为`e42cf3a82264fc76303f989e476d6896203ab482c33637439079a16e218813ca`。`reference-dispatch-supplement.json`与旧验收摘要分开，不把新结果冒充3f16旧测试。
+- 冻结的`activities.go`、`reference_fence.go`、新`reference_fence_dispatch_gate_test.go`原件SHA256依次为`a8e5d0395310031271923aba23eaab79278c326e5652b577e252bf1f7cca2abe`、`ac2b11ae11a07d7996097d019bb115563d4f58f4b7781c39f712b348a1f47551`、`15967eeed905a83e16e0acf28b0aea84e469151e5ad96253330ba02ad030621a`。零收费模型调用，未共享部署；最终编译/提交/服务清理仍以实际回执为准。
+
+## 后续主线a145与派发补丁的同版验证
+
+补修内容提交为`0da37f09`。同期master合入R09本机接续与R10三项创作技能，`a1450abf44e43221eab59c4b6864267360caa505`新增工作台/同步源码及cmd/api后台控制，不能把它当纯文档。本任务树先正常快进a145、保留本交接修改，并完成以下追加验证；3f16的158/930/6仍保留原冻结时点。
+
+| 层次 | 本轮追加结果 |
+| --- | --- |
+| 最新主线完整Web | 类型通过；176文件2606 PASS、0 FAIL、3原条件SKIP，共2609。原31文件全覆盖且933 PASS（sync新增3条）；R10 creation-skill四文件60、sync33、skill-content6、developer-session16均过。`frontend-latest-main.json` SHA256=`1c4141f7135f77014906c0f404f3c4e97d16d21675fb41f25f5f034e7615acce` |
+| 条件与邻近 | 两条因历史continuity-chain证据原件不在该树跳过，另一条未启`NOVEL_LOCAL_CONTRACT=1`，不计通过。独立`node --test scripts/lib/dev-session.test.mjs`24通过、studio Node检查通过；本轮未改R10或其他产品源码 |
+| 页面编译 | Vite2527模块通过，`web-latest-build.log`与`web-latest-dist/`单独保留；旧2515/2522构建不覆盖 |
+| 组合源码真实浏览器 | a145 Web及cmd/api + 0da两Go派发源，真实Cookie/PG/API重跑同六流程，6 PASS、0 FAIL/0 SKIP/0 flaky，18.6秒。`browser-latest-test-results.json`及`browser-latest-results/`与前两次报告分开 |
+
+组合编译使用Go只读`-overlay`，两份已核SHA源码只复制到忽略证据目录，不修改作者Runtime路径或本任务产品源码。`dispatch-overlay-provenance.json`固定base=a145/patch=0da；构建API/worker成功，实际API SHA256=`4c592284b187d6b3be85e9110c54bef73e1a71d81a85a38eab37dfc7fc2287aa`，worker为`6272e4561bbff966eb4d8fe87e38263fa78c80af496a0db6d24c3631d0a631f1`且未启动。只读核作者当前backend相对a145的差异恰为两Go与新测试，最终合并到手后再比对源码同版；该产物不冒充带最终Git提交号的重新编译。
+
+本轮复用了本任务此前保留的PG55631/API8876/preview5276，API明确`ORAFO_BACKGROUND_JOBS_DISABLED=true`且未配置外部供应商，worker未启。真实浏览器结束后按绝对路径/命令行/PID核身份，API29552、preview26780、PG63464均退出，三端口无监听；`service-latest-cleanup.json`留回执，数据未删、共享服务未动。补修方自己PG55633的清理另见`reference-dispatch-service-cleanup.json`，不混作本任务服务。
+
+补修方已完成`fcb4f73265ff332635cefc2043461486ddd84107`（父0da/a145）的源合并，core三文件SHA不变；在该源上新增cmd/api `BackgroundJobStartup`专项7 PASS/0 FAIL/0 SKIP，API/worker复编通过。之后远端`399f1eb516833eea4cdfc863870da7080a957788`只增加订阅页局部CSS/控件及自身e2e，backend与G1/G2调用入口未变。本轮审读确认其保原退出回调，不重复全套；2606/六流程仍标a145+overlay的原版本，订阅呈现由R-1021-17交接记自身验收，不能把本轮报告说成已重验订阅新视觉。
+
+## 下一批G3a的只读接续核查
+
+在等待上述补测期间，仅核代码、未实施G3a或运行其测试。`drama_agents_store.go`已存原任务绑定及冻结资源，`drama_agents_admission.go`已冻结正文摘要与任务代次；`drama_agents_rework.go`已接finding、复验记录和返工准备的权限/CAS/原命令重放。D-BASE-151的CONTRIBUTING来源183行在当前树唯一且匹配，不重复修复旧断点。
+
+现行真缺是`drama_agents_admission.go`拒绝未物化patch候选，`drama_agents_tools.go`仍拒非空`resolvedFindingIds`。下一最小切片G3a-1应先把原`production_artifacts` patch沿原task/generation/inputDigest及固定baseRefId的`dramaBlockRead`确定性回套为可审校完整候选；原patch保留mode及派生关系，不写ScriptDocument、不自动采用、不新增模型Run/费用。独立复验关闭及普通UI另行接续。
+
+必须用纯回套例及真实隔离PG证明replace/insert/retire顺序、未改块逐字保留、缺基稿/摘要或修订不符/重复目标及ID冲突拒绝、并发与原命令重放同结果、审校实际读取新完整正文，并保旧问题及编剧不能自行关闭。复用`TestDramaProductionPGAgentToolsHandoffAndReworkEndToEnd`、`TestDramaProductionPGPrepareStaleSourceAndConcurrentAdmission`、`TestDramaHTTPPGAdmissionPrivacyAndControls`及原store回执/并发测试；本轮未运行，不借旧报告代验。该链只处理固定文本块/原产物/finding，不消费道具实体、图片或Shot媒体准备，因此与G3b保持独立。
+
+## 最终源码与接续回执
+
+派发补修已随`bd08f7a33c29a5542d438f0e949577197a188e68`正常合入并推送GitHub master及作者任务分支，本任务树正常快进接入，未改core三文件。逐文件核对最终backend相对a145恰为两Go与新测试，原SHA及归一化内容与所测overlay一致；G1/G2的Web/e2e源码仍同a145，另列399的三份Billing呈现/自身e2e差异，不据此重标全套报告版本。
+
+`.local/integration-verification/verification-latest-summary.json`已绑定该业务合并SHA、源码对照、2606/3条件跳过、六条真实流程、7+32补修日志、两套编译产物身份和双方服务清理；`sourceComparisonPending=false`。前述补修待验阶段已由实际执行、编译、源比对及正常发布闭合。最终单文件交接提交与作者随后纯Git回执按正常fetch/合并/推送接续，实际最终SHA另存忽略的交付回执并以Git远端回读为准，不倒改旧冻结证据。
+
+本树最终`features:check`发现预览源SHA与当前检出字节不同，重建后的四份生成投影仅更新换行相关原件SHA/生成时点，模块、需求、745细项和298关系正文未变；按同次工作规则一并提交并复查112/99/745/298通过。未据此改业务文件或重写作者的原件回执，跨树raw SHA与归一化源码同版核对分开保存。
+
+本批完成的是源码与独立真实环境接通和验证；本聊天未部署共享主台、未调用收费模型或自动采用。会话全文搜索、固定轮分支/归档/删除/导出、阅读位置、跨设备草稿/附件和G3之后仍按原工作卡接续，未借本轮通过开放。接手先读本交接及R01补修回执，再按原数据/在途任务/账本保护规范部署，不直接用本机测试二进制替换共享服务。

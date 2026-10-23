@@ -160,3 +160,27 @@ PR #1已在GitHub合入master（a1450abf44e43221eab59c4b6864267360caa505）。�
 本修版完整前端2623通过/原3skip、类型构建和7Go包通过；真实隔离PG13顶层/67子例0fail0skip，证明新/旧存默认tools的技能wire无工具、单步Succeeded且完整JSON存原Attempt/Run、恰一未采用文字Take、零动态memory检索，普通text两工具与擅回工具拒绝保持。追加fixture首次失败只因误把隐私剥正文的Temporal返回当持久结果，已改核原持久Attempt/Run，不改产品、保失败证据；全部用私有测试DB，无真实provider。
 
 实际角色Run 28608774-1e70-4369-84c6-64eb358d2f74已经从本机真实UI生成、逐卡审阅、采用并成功保存/回读，新增林夏、周叔、车站候车室三卡，原空白占位保留。当前导演Run 81677c43-80c9-4890-bdf5-b476d2cb24e5正在使用这三张已保存卡生成4镜方案，仍在途；此前其他聊天根据摘要推断“3次已结束”不准确。当前窗口仍由本聊天独占，交还条件为导演及追加对白的审阅/采用/保存、继续编辑刷新回开、费用和旧数据归因核对完成；若当前有新source对旧manifest差异，是在途修复/待整合源码，不代表正在服务的冻结二进制已变。后续最终source/冻结程序与收窗清单将在本交接明确给出，不能现在并行起full worker。
+
+
+### 四次真实调用与运行操作权交接（2026-10-23 10:15 UTC）
+
+本轮已经发出且结束的4次调用如下，不再存在正在等待provider响应的调用。A aab9c780-a6f3-490e-a187-7acb6da8b674为首次对白，单个工具回合成功但无候选，Run paused/MAX_STEPS_REACHED，2586输入/809输出，结算12积分；原记录保留。B 28608774-1e70-4369-84c6-64eb358d2f74为角色设定，succeeded，林夏/周叔/车站候车室三卡已逐卡审阅、明确采用并保存回读。C 81677c43-80c9-4890-bdf5-b476d2cb24e5为4镜导演方案，180.100秒后waiting_external，attempt unknown_outcome、budget pending_reconciliation，hold held94；无确认结果、无采用，不释放、取消或重派原ID。D 3f07612a-2ca8-4824-8601-00914cc2c9b4为用户另批的对白，succeeded，指定唯一原句的改句已审阅、采用并保存。原工程d624932b-7f85-535f-857f-59eee881e0c6随后手动追加一行并切阅读保存，浏览器刷新回开实见166字、改句与续写均保留。截图和运行证据只留本机.local，不入Git。
+
+C耗时与当前HTTP客户端180秒匹配，但持久错误没有保留底层网络原因，故只能推断，不能说根因已经证明或原unknown已修复。新增局部控制只对严格三技能+精确MiniMax-M3的新请求设thinking=disabled，冻结到新attempt；普通文字、旧attempt恢复、报价、8192输出上限及HTTP180/活动240秒保持。隔离Thinking PG 13顶层/67子例零失败零跳过、Gateway回归通过；合并后ReferenceFence+Creation专项正在单独补验。
+
+前节声称“当前窗口仍由本聊天独占”仅为当时约定，之后已被实际状态取代：另一工具页任务在10:01:53.608Z切换至原目录.local/merged-latest-live-20261023，并于10:09:43补Web到1f20。当前实读controller84384/API69144/专worker39156/Web63984，冻结manifest SHA256 3f4364530ea027e1b0c87ed6f8030050df95a6326906ad927504929fb356a4c9；API health为516f5ff49b54.dirty，来源记录base e1a94a6d+兼容overlay，前端base1f20，不能混称同一完整提交。background三循环仍关闭、仅专队列、仅text凭据。旧a78/PID65416等已失效，不可照旧盲停。
+
+从本节起，R10交还API/worker启停窗口给已有明确用户授权的R09操作人；本聊天不再启停或并起专worker。R09应先fresh核对实际PID/路径/hash，保留现行工具/订阅/会话/素材与原unknown/held，并将本节局部Thinking控制纳入其兼容冻结fullworker。待启用的源为任务树backend/internal/harness/activities.go SHA256 c5ed220fbb0b7207b8f27704625618836558eb74bd7a2b4617aaf2206b551708；新配置不能解锁C或自动重试。任务树.local/creation-skill-merged-thinking-validation已构建API 46bf6f99521578a4141574bb47940648098ad624242abf363fc8d1c8c0979e89、special 7a2f5214b98b93d4e0281125c1cd279ffe5966aa3e0843f78bc181a3c81569c4、fullworker ebf80448e2c2653909e0a57e54f067d92fcfe0a6aaaeea71367fb2bae9576770，仅产物准备未启动，不把此hash当live。R09自身新增调度/23次日报按其聊天授权独立归因，本聊天不替其执行或占用。
+
+本聊天已向用户请求第5次独立工程2镜/15秒导演验收，仍待答；等待不构成费用批准。若用户同意，仅在R09完成新worker切换且实读配置后从真实UI发独立新Run，不改C或浏览器journal，也不再启停服务。若未批准，不发第5次；目前导演真实采用/保存仍未完成，整体仅有边界。最终账本审计及源码Git回执续写下节。
+
+
+### 合并后验证与四调用账本核对
+
+最终完整Web为2636通过/3原条件skip（175文件通过、2条件文件skip），maxWorkers=4；类型、Vite、studio检查通过，产物仅本机merge-final-web-dist。合并后真实隔离PG为15顶层/71子例、零失败零跳过，范围含ReferenceFence最后派发复核、原unknown不重派、三技能准入/不可变输入/禁工具和新M3 Thinking。普通7Go包命令308顶层/636子例通过、711条件skip（该命令刻意无DB/live/provider配置，实际PG专项另列），API/专worker/fullworker均编译成功，源码指纹前后一致。不是全Go无跳过或全部业务质量通过。
+
+四调用最终账本审计通过：A reserved89→settled12、B89→48、D93→25，共85；C94仍held/unknown/pending_reconciliation，无reported usage/候选，不作零费用。5条新增slice合179=已结算85+冻结94，与原20笔grant逐笔可用占用增量相等，grant整行不改。原80Run、94attempt、94budget、72hold、75slice、84usage、20grant、34asset、34take逐PK/hash保持；本轮新usage仅3、文本候选2，严格绑定原op-output0和测试工程、尺寸/时长0，无新媒体/生产，runtime/production待派发0。费用证据final-billing-attribution-20261023101621615.json SHA256 cc3846eda494b62b9c9d3457305c436f12e03b9539141ff332bbc2e26e0b8bcb。
+
+原12488行保护脚本完全未放宽，全库strict仍false，只是原先已核的同2auth_sessions、同before/after哈希续期，无新增旧行变化；其余12486行保持。精确reconciliation回执final-protection-reconciliation-20261023101729221.json SHA2567296409b2c7d5e82c66dab0a359e78ca732d365fba7c8d572ddb89f4b2c935e5；引用protected-check-after-four-live-20261023101458109.json SHA2564802f7ad39e1c24462ba3870702c6a1a6f33099044892259f8406b18ddd446b3。不能写成原全库零差异，也不把其他工具新增工程/快照归因本轮4次。审计最初错预期text/markdown，而原asset service统一sniff持久为text/plain; charset=utf-8，已按既有合同精确更正预期并保留两份false证据，未改产品/主库/其他断言。所有dump、JSON证据、日志与截图仅原目录.local，未入Git。
+
+合并保全部远程工具/订阅/会话/素材、ReferenceFence和已有日志；buglog两边658唯一ID无同ID差异，并另追加6条本轮问题，未用整边覆盖。需求正文/模块/细项同步只报当前两项真实通过，导演未完成；生成投影最初因源模块行改变拒D-BASE-026，精确回绑5个原文锚后features build/check通过112模块/99需求/745细项/298关系，无放宽定位。待Git提交/推送/新PR与最终运行接续。
