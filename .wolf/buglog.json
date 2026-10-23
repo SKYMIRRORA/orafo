@@ -9638,6 +9638,21 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-23"
+    },
+    {
+      "id": "local-consolidation-original-route-probe-timeout-20261023",
+      "timestamp": "2026-10-23",
+      "error_message": "Original checkout cli:catalog:check: Cannot inspect registered Go routes: spawnSync go.exe ETIMEDOUT",
+      "file": "scripts/update-cli-catalog.mjs:51",
+      "root_cause": "原目录额外Go路由探针在脚本120秒上限结束；Go run内部等待原因未确证，不能推断合同不一致。",
+      "fix": "保留超时回执，探针与临时目录已自动清理；未重试、放宽超时或降低校验。集成树此前同项check685操作通过与原目录额外未完成分层记录，源码交付/主目录快进与无冲突结果已独立核对。",
+      "tags": [
+        "integration",
+        "Go",
+        "R-1023-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
     }
   ]
 }

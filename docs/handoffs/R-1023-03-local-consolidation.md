@@ -44,3 +44,7 @@ Go build ./... 与首次web类型检查已通过；新增auth-form/重新登录7
 - 原主目录最后守卫38源文件SHA、原index、HEAD与独立仓库HEAD全部通过。先只对已完整入交付和备份的31条tracked恢复旧HEAD解除UU，再以原生Move-Item把7份新增源原件保留进备份子目录，随后git merge --ff-only交付提交。原master最终同0e4f118a，无UU、无tracked或暂存改动，五个独立仓库HEAD未改；数据/证据/测试产物保留原地。未使用reset --hard、git clean、强推或改写发布历史。
 - 最终暂存diff-check与data:home:check通过，feature生成/检查109模块/93需求/660细项/261关系，14细项未核。合同685操作/627路径/1822schema，CLI166过/4skip，web2285过/3skip；Go/DB限制按上文。
 - 这份后续回执只补事实与现行入口；其自身提交SHA从Git历史及最终远端回读核对，不反复改写历史。原目录剩余untracked为规则排除的五个独立仓库、evidence、e2e测试产物及Python缓存，不是漏交源码。
+
+### 原目录额外复查的实际边界
+
+36c34de3收口回执已推GitHub并回读，主master与其一致，tracked/暂存清洁、无UU，远程与统一身份均回读正确。随后在原目录额外执行cli:catalog:check，Go注册路由探针spawnSync go.exe在120秒上限ETIMEDOUT，不能记为这次原目录复查通过。脚本已自动清理临时目录和探针；未扩大超时、反复重跑或改合同。集成树早先685操作的catalog check及CLI166测试通过仍是该来源的实际结果；原目录额外未完成与Go广测/固定包/PG限制分别保留。这是验证环境未确证项，不以源码已推送掩盖，也不据此改已通过的源码/生成物。
