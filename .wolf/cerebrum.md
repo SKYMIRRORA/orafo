@@ -341,6 +341,9 @@ budget_tokens: 2000
 
 ## Key Learnings
 
+- [2026-10-23] Git worktree隔离工作文件和索引，不隔离共享仓库remote配置。创作体系任务开始origin仍Gitee，实际push时已为同名GitHub仓库（本代理未改，操作者/时点未确证）；4ddb24a0成功推任务分支并回读同SHA。长任务推送前后核真实push URL与远端SHA，交接写实际位置；不能因后续GitHub成功倒改Gitee容量拒绝历史。
+
+
 - [2026-10-21] 专用子router必须同时注册OpenAPI，不能用r.Get正则猜根路径；以Chi walk和生成目录双向校验。body可空默认值/query类型/动作条件要分开，公开响应沿writer，不能反射完整Run。Windows Go清理占用时用源hash唯一binary+argv实跑，断言PASS不等于原命令exit0；本地工具证书失败保持TLS，命令级系统CA，不改全局。
 
 - [2026-10-21] R16集中复核：预读deletionEpoch不具备删除线性化；共享闸门行锁/条件写、索引墓碑和派生来源映射须闭合。客户端digest不能信，跨线程分页需冻结身份/排序而非只有水位；灾备最新墓碑必须来自未回滚的当前权威，缺失时不开读。均为设计规则，未运行。
