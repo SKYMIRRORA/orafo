@@ -35,11 +35,11 @@ func (r *interviewActualCanvas) Render(ctx context.Context, in artboard.Request)
 }
 func interviewCoverFixture(t *testing.T) (interviewFixture, *InterviewLocal, *interviewActualCanvas, InterviewCoverPlanV1) {
 	t.Helper()
+	v, _, _ := interviewAudioFixture(t)
 	directory := os.Getenv("ORAFO_ARTBOARD_RENDERER_DIR")
 	if directory == "" {
 		t.Fatal("actual fixed Canvas test requires ORAFO_ARTBOARD_RENDERER_DIR")
 	}
-	v, _, _ := interviewAudioFixture(t)
 	renderer := &interviewActualCanvas{renderer: artboard.Renderer{NodePath: "/usr/local/bin/node", Directory: directory}}
 	local := &InterviewLocal{Repo: v.f.a.Repo, Store: v.f.s, Assets: v.files, Renderer: renderer}
 	v.f.a.InterviewLocal = local

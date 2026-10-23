@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowUpRight, Check, CheckCheck, ChevronRight, Clock3, FileT
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "./ui/alert-dialog";
 import { MarkdownContent } from "./markdown-content";
 import { fallbackCatalog } from "@/lib/orafo/model-catalog";
+import { canSeeDeveloperAction } from '@/lib/orafo/developer-navigation';
 import {
   MESSAGE_ACTIONS,
   MESSAGE_KINDS,
@@ -93,10 +94,11 @@ const MODEL_GROUPS = [
   ["audio", "声音"],
 ] as const;
 
-function MessageComposer({ compose, busy, pendingReview, onChange, onClose, onSave }: {
+function MessageComposer({ compose, busy, pendingReview, developer = false, onChange, onClose, onSave }: {
   compose: { id?: string; status?: ManagedMessage["status"]; timeLocked?: boolean; draft: MessageDraft };
   busy: boolean;
   pendingReview?: boolean;
+  developer?: boolean;
   onChange: (draft: MessageDraft) => void;
   onClose: () => void;
   onSave: (publish: boolean) => void;
@@ -181,7 +183,7 @@ function MessageComposer({ compose, busy, pendingReview, onChange, onClose, onSa
           )}
           <details className="platform-message-more">
             <summary>发布设置 <span>跳转位置 · 定时发布 · 置顶</span><ChevronRight size={16} /></summary>
-            <label>打开<select aria-label="打开位置" value={draft.action} disabled={locked} onChange={event => setDraft({ action: event.target.value as MessageAction })}>{MESSAGE_ACTIONS.map(action => <option key={action} value={action}>{messageActionLabel[action]}</option>)}</select></label>
+            <label>打开<select aria-label="打开位置" value={draft.action} disabled={locked} onChange={event => setDraft({ action: event.target.value as MessageAction })}>{MESSAGE_ACTIONS.filter(action => canSeeDeveloperAction(action, developer)).map(action => <option key={action} value={action}>{messageActionLabel[action]}</option>)}</select></label>
             <label className="platform-message-pin"><input type="checkbox" checked={later} disabled={locked || compose.timeLocked} onChange={event => { setLater(event.target.checked); if (!event.target.checked) setDraft({ startsAt: "" }); }} />{compose.timeLocked ? "发布已开始，时间固定" : "稍后发出"}</label>
             {later && <label>开始<input aria-label="开始时间" type="datetime-local" value={draft.startsAt} disabled={locked || compose.timeLocked} onChange={event => setDraft({ startsAt: event.target.value })} /></label>}
             <label className="platform-message-pin"><input type="checkbox" checked={draft.pinned} disabled={locked} onChange={event => setDraft({ pinned: event.target.checked })} />置顶，同时最多三条</label>
@@ -234,7 +236,7 @@ export function useMessageUnread() {
   return count;
 }
 
-export default function PlatformMessages({ owner, onOpen, assistantTrigger, namespace }: { owner: boolean; onOpen: (action: MessageAction) => void; assistantTrigger?: ReactNode; namespace?: string }) {
+export default function PlatformMessages({ owner, developer = false, onOpen, assistantTrigger, namespace }: { owner: boolean; developer?: boolean; onOpen: (action: MessageAction) => void; assistantTrigger?: ReactNode; namespace?: string }) {
   const [pane, setPane] = useState<"inbox" | "sent">("inbox");
   const [filter, setFilter] = useState<MessageFilter>("all");
   const [items, setItems] = useState<InboxMessage[]>([]);
@@ -547,7 +549,7 @@ export default function PlatformMessages({ owner, onOpen, assistantTrigger, name
             <div className="platform-message-list-footer"><span className="platform-message-live-dot" />仅工作室内消息<span>每分钟更新</span></div>
           </aside>
           <div className="platform-message-reading" ref={detailRef} tabIndex={-1} aria-label={compose ? "编辑消息" : "消息详情"}>
-            {compose ? <MessageComposer key={compose.id || "new"} compose={compose} busy={busy || Boolean(unresolved)} pendingReview={!busy && Boolean(unresolved)} onClose={() => navigate(() => setCompose(null))} onChange={draft => setCompose({ ...compose, draft })} onSave={publish => publish ? requestPublish(compose) : void save(false)} /> : selected ? <article>
+            {compose ? <MessageComposer key={compose.id || "new"} developer={developer} compose={compose} busy={busy || Boolean(unresolved)} pendingReview={!busy && Boolean(unresolved)} onClose={() => navigate(() => setCompose(null))} onChange={draft => setCompose({ ...compose, draft })} onSave={publish => publish ? requestPublish(compose) : void save(false)} /> : selected ? <article>
               <div className="platform-message-reading-toolbar"><button type="button" className="platform-message-back" onClick={() => setSelectedId(null)}><ArrowLeft size={16} />返回消息</button><span>{pane === "inbox" ? "工作室消息" : "发布记录"}</span>{pane === "inbox" && <span className="platform-message-read-status">{selected.read ? <><CheckCheck size={14} />已读</> : <><span className="platform-message-live-dot" />未读</>}</span>}</div>
               <div className="platform-message-article-content">
                 <p className="platform-message-kicker"><i data-kind={selected.kind}>{messageKindLabel[selected.kind]}</i>{selected.pinned && <span>置顶</span>}<time dateTime={shownWhen(selected)}>{formatMessageWhen(shownWhen(selected))}</time></p>
@@ -563,7 +565,7 @@ export default function PlatformMessages({ owner, onOpen, assistantTrigger, name
                 {managedSelected?.supersededBy && <p className="platform-message-model">这条消息已被后续更新接替，不再出现在收件箱。</p>}
                 <div className="platform-message-reader-actions">
                   {pane === "inbox" && !selected.read && <button type="button" className="platform-message-open" disabled={busy} onClick={() => void markRead([selected.id])}><Check size={16} />知道了</button>}
-                  {selected.action !== "none" && <button type="button" className="platform-message-destination" onClick={() => onOpen(selected.action)}>{messageActionLabel[selected.action]}<ArrowUpRight size={16} /></button>}
+                  {selected.action !== "none" && canSeeDeveloperAction(selected.action, developer) && <button type="button" className="platform-message-destination" onClick={() => onOpen(selected.action)}>{messageActionLabel[selected.action]}<ArrowUpRight size={16} /></button>}
                 </div>
                 <footer className="platform-message-article-footer"><span className="platform-message-sender"><span>O</span>ORAFO 工作室</span><span>{pane === "inbox" ? selected.read ? "你已读过这条消息" : "点击「知道了」后标记为已读" : "仅所有者可以管理消息"}</span></footer>
                 {owner && managedSelected && <div className="platform-message-management">

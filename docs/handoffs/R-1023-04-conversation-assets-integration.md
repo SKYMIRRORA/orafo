@@ -53,7 +53,7 @@ G2归原素材与Production模块。侧栏选项目→真实分片上传/校验�
 | --- | --- |
 | 后端原链与对抗 | 47顶层+20子例，共67个最后结果PASS，0未解决FAIL、0 SKIP。原始 `backend-conversation-assets-complete.jsonl`、`backend-final-projection-native-unknown.jsonl`、`backend-reference-receipts-final.jsonl`保留中间fixture失败和修后回执；总汇按同名最后结果去重，不删除旧失败。另原Personal/Canvas/KeepTextDraft邻近124项已过 |
 | 前端最终统一复验 | 26文件885 PASS，0 FAIL/0 pending，`frontend-final.json`；涵盖全历史、草稿、账号缓存、准备锁、固定来源计划、报价、原命令、原图片journal及相邻模块 |
-| 真实浏览器/API | 编译后的实际页面、真实Cookie/CSRF与专属PostgreSQL，6 PASS、0 SKIP/0 flaky，14.0秒，`browser-test-results.json`及`browser-results/`。没有mock持久化、模型供应商或工具结果 |
+| 真实浏览器/API | 编译后的实际页面、真实Cookie/CSRF与专属PostgreSQL，6 PASS、0 SKIP/0 flaky，14.0秒，原报告已另存`browser-initial-test-results.json`，截图在`browser-results/`。没有mock持久化、模型供应商或工具结果 |
 | 编译与合同 | 全Web类型通过，Vite2515模块构建通过；API与worker均编译，未启动worker。OpenAPI/TS/CLI重建并检查694操作/635路径/1842schema；CLI166 PASS、4既有平台条件SKIP，0 FAIL |
 | 项目账 | features build/check为111模块、95需求、737细项、298关系；旧43未关联/27待五档/14细项待核不改造成完成率。data-home与暂存检查在实际提交前再核 |
 
@@ -70,3 +70,21 @@ G2归原素材与Production模块。侧栏选项目→真实分片上传/校验�
 - 草稿本机保留并明确未跨设备同步；附件原件、阅读位置锚点、跨设备草稿、全量正文检索、固定完成轮分支及会话归档/删除/导出仍待相应实现。旧缺失内容不补造，原费用批准不复制。
 - G3a文字返工回套与G3b道具引用各接原权威、各自验收，不互当前置；其后领域方法等按原工作卡接续。本批未将这些后续模块记为完成。
 - OpenWolf默认max_files=500重扫会裁索引，临时全扫会纳入.local；本任务已精确恢复自行生成的anatomy/config输出，保留基线索引，不提交运行数据索引。新路径以本交接与rg定位，未手改整张anatomy。
+
+## 合并最新主分支后的最终复验
+
+首批业务冻结`0701582cd97e7e6c3988e0501ea514bf1e4925de`已正常推送GitHub任务分支。其后正常合入`origin/master`的`9c098f4933faba53cfd4f3639c810f07addbdea3`，保留R-1023-05固定包/真实Chi路由复查、R-1023-08工具目录、R-1023-09开发者中心；不覆盖并行创作团队设计或原目录活动改动。公共台账/日志按双方内容合并，投影重新生成，未重写历史。
+
+合并页同时保留开发者hash/传输台门禁、G1私有历史与草稿、G2项目素材及账号scope；新增核对个人中心和设置两处退出都先保存真实待同步工程，保存失败不退出，跨入口同步锁不重复保存。后端真实PG复验发现旧`TouchSession`将时间参数推断为interval，已在SET与比较两处显式`::timestamptz`，未过期/不足29天规则不改，实际跨pool重启、剩余两天续满和过期不复活通过。该修正未部署共享服务，失败原日志`backend-merged-pre-touch-session.jsonl`保留。
+
+| 最终集成层次 | 实际回执 |
+| --- | --- |
+| 追加真实PG/API专项 | 33顶层+125子例，共158 PASS、0 FAIL、0 SKIP，`backend-merged-final.jsonl`；覆盖认证/开发者权限、30天会话、私有历史、参考准入/首次派发/unknown。前述67项和邻近124项为先前冻结结果，分版本保留，不相加冒充一轮全量 |
+| 前端统一复验 | 31文件930 PASS、0 FAIL、0 pending，`frontend-page-merge.json`；含开发者导航、账号scope、原双入口退出和本批历史/来源合同。全Web类型通过 |
+| 最终程序真实浏览器 | 最终API二进制与2522模块Web编译产物重跑前述六流程，6 PASS、0 SKIP/0 flaky，17.3秒；`browser-test-results.json`及`browser-merged-results/`。API SHA256=`73d0dfddc229c8a244a8e4bdc0c4d85f2709fd2b307e5c80dc2c02a61cccd7f5`，worker仅编译未启动 |
+| 合同/CLI | 用合并后的真实Chi路由遍历器生成并检查694操作/635路径/1842schema，两份TS类型完全同源；CLI169 PASS、4既有条件SKIP、0 FAIL，`cli-merged-final.log`。OpenAPI SHA256=`2b032e8d27b16287895c4270ed86fabd3065bd89cd9464c11d0e91746b8cc694` |
+| 集中账/独立审阅 | features build/check为112模块/98需求/742细项/298关系，旧41未关联/27模块与14细项待核保留。只读审阅发现README、对象表和D-PROD-147仍写旧设计/20段上限，已按服务端权威校准并再生，不升后续搜索/分支/跨设备档位 |
+
+`.local/integration-verification/verification-merged-summary.json`固定上述报告SHA、154项合并源码SHA及API/worker/页面身份；初版`verification-summary.json`继续指向070冻结证据。Windows终止后曾遇exe暂时占用，未继续启动旧程序，确认旧进程/端口已退出后重新复制并核对SHA才做最终浏览器验证。本机服务按原PID、绝对路径与命令行核身份后清理，数据和证据保留，`service-cleanup.json`记录结果；没有启动worker、调用收费模型或启停共享服务。
+
+最终按路径暂存、data-home和差异检查后普通提交推送。最终合并提交及远端回读由Git记录与本轮交付回执定位；原目录不自动reset或清理，接手从GitHub正常拉取后按本交接部署规范继续。

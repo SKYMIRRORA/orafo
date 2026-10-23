@@ -9,8 +9,9 @@ import { shownError } from "@/lib/orafo/shown-error";
 import type { Session } from "@/lib/orafo/types";
 import "./auth-gate.css";
 import { captureSessionFocus, restoreSessionFocus } from "@/lib/orafo/auth-focus";
+import { createDeveloperSessionRefresh, expiredDeveloperSession, readDeveloperSession } from "@/lib/orafo/developer-session";
 
-type SessionContextValue = { session: Session; signOut: () => Promise<void> };
+type SessionContextValue = { session: Session; signOut: () => Promise<void>; refreshDeveloperAccess: () => Promise<boolean> };
 type Phase =
   | { kind: "loading" }
   | { kind: "setup" }
@@ -270,7 +271,32 @@ export function SessionReauthentication({ onDone }: { onDone: (session: Session)
 }
 
 export function AuthGate({ children }: { children: ReactNode }) {
-  const [phase, setPhase] = useState<Phase>({ kind: "loading" });
+  const [phase, setPhaseState] = useState<Phase>({ kind: "loading" });
+  const phaseRef = useRef({ phase, epoch: 0 });
+  // Update the epoch immediately, before React renders another account or phase.
+  // Late permission responses must not touch that newer account's state.
+  const setPhase = useCallback((update: Phase | ((current: Phase) => Phase)) => {
+    const current = phaseRef.current;
+    const next = typeof update === 'function' ? update(current.phase) : update;
+    if (next === current.phase) return;
+    phaseRef.current = { phase: next, epoch: current.epoch + 1 };
+    setPhaseState(next);
+  }, []);
+  const developerRefresh = useRef<ReturnType<typeof createDeveloperSessionRefresh> | null>(null);
+  if (!developerRefresh.current) developerRefresh.current = createDeveloperSessionRefresh({
+    current: () => {
+      const { phase: current, epoch } = phaseRef.current;
+      return current.kind === 'ready' || current.kind === 'expired' ? { session: current.session, epoch, ready: current.kind === 'ready' } : null;
+    },
+    load: readDeveloperSession,
+    apply: grant => setPhase(current => {
+      if (current.kind !== 'ready') return current;
+      if (grant.expired) return { kind: 'expired', session: current.session };
+      if (current.session.developer === grant.developer) return current;
+      return { kind: 'ready', session: { ...current.session, developer: grant.developer } };
+    }),
+  });
+  const refreshDeveloperAccess = useCallback(() => developerRefresh.current!(), []);
 
   const resolve = useCallback(async () => {
     setPhase({ kind: "loading" });
@@ -301,6 +327,13 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   useEffect(() => onUnauthorized(() => setPhase((current) => (current.kind === "ready" ? { kind: "expired", session: current.session } : current))), []);
   useEffect(() => onDevSession(session => setPhase({ kind: 'ready', session })), []);
+  useEffect(() => {
+    const refresh = () => { if (phaseRef.current.phase.kind === 'ready') void refreshDeveloperAccess().catch(() => undefined); };
+    const visible = () => { if (document.visibilityState === 'visible') refresh(); };
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', visible);
+    return () => { window.removeEventListener('focus', refresh); document.removeEventListener('visibilitychange', visible); };
+  }, [refreshDeveloperAccess]);
 
   const signOut = useCallback(async () => {
     await logout().catch(() => undefined);
@@ -309,7 +342,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   if (phase.kind === "ready" || phase.kind === "expired") {
     return (
-      <SessionContext.Provider value={{ session: phase.session, signOut }}>
+      <SessionContext.Provider value={{ session: phase.kind === 'expired' ? expiredDeveloperSession(phase.session) : phase.session, signOut, refreshDeveloperAccess }}>
         {children}
         {phase.kind === 'expired' && devSessionAccess.enabled && <div role="status" className="auth-dev-recovery" style={{ position: 'fixed', bottom: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 100, background: '#20352b', color: '#dcf5e8', border: '1px solid #a9f3d533', borderRadius: 8, padding: '12px 16px', fontSize: 12 }}><span>开发账户暂时未连接，当前修改会保留。</span><button type="button" style={{ marginLeft: 12, color: '#a9f3d5' }} onClick={() => { void devSessionAccess.restore(); }}>恢复连接</button></div>}
         {phase.kind === "expired" && !devSessionAccess.enabled && (

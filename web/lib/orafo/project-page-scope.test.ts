@@ -7,7 +7,7 @@ vi.mock("@/components/auth-gate", () => ({ useSession: vi.fn() }));
 let session: Session;
 beforeEach(() => {
   session = { workspace: { id: "workspace-a" }, user: { id: "user-a" }, csrfToken: "token-a" } as Session;
-  vi.mocked(useSession).mockImplementation(() => ({ session, signOut: vi.fn() }));
+  vi.mocked(useSession).mockImplementation(() => ({ session, signOut: vi.fn(), refreshDeveloperAccess: vi.fn(async () => false) }));
 });
 describe("project page account boundary", () => {
   it("remounts project and assistant state when either the account or workspace changes", () => {
@@ -22,5 +22,10 @@ describe("project page account boundary", () => {
     const original = Home().key;
     session = { ...session, csrfToken: "renewed-token" };
     expect(Home().key).toBe(original);
+  });
+  it('keeps private page and draft scope when only the developer grant changes or expires', () => {
+    session = { ...session, developer: true }; const original = Home().key;
+    session = { ...session, developer: false }; expect(Home().key).toBe(original);
+    session = { ...session, developer: undefined }; expect(Home().key).toBe(original);
   });
 });

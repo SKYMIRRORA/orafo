@@ -2,6 +2,7 @@ import type { ReferenceBindingRow } from "./workspace-anchors";
 
 export type Session = {
   role: string;
+  developer?: boolean;
   user: { id: string; name: string; role: string };
   workspace: { id: string; name: string; role: string };
   csrfToken: string;

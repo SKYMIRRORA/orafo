@@ -4335,7 +4335,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Owner reads saved council profile, roster, signals, private reports, actual execution receipts and live database health */
+        /**
+         * Owner reads saved council profile, roster, signals, private reports, actual execution receipts and live database health
+         * @description Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Workspace ownership or a developer billing plan alone does not grant access; bearer access keys are denied.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -4386,7 +4389,10 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Owner explicitly saves scheduling, roster, metered budget and isolated development opt-in with revision CAS; old reports keep original permissions */
+        /**
+         * Owner explicitly saves scheduling, roster, metered budget and isolated development opt-in with revision CAS; old reports keep original permissions
+         * @description Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Workspace ownership or a developer billing plan alone does not grant access; bearer access keys are denied.
+         */
         patch: {
             parameters: {
                 query?: never;
@@ -4431,7 +4437,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create or recover this day's original rules or AI report; unique per workspace/day/engine */
+        /**
+         * Create or recover this day's original rules or AI report; unique per workspace/day/engine
+         * @description Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Workspace ownership or a developer billing plan alone does not grant access; bearer access keys are denied.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -4480,7 +4489,10 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** Owner reads original report and preserved disagreement */
+        /**
+         * Owner reads original report and preserved disagreement
+         * @description Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Workspace ownership or a developer billing plan alone does not grant access; bearer access keys are denied.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -4536,7 +4548,10 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Owner records acceptance, implementation and verified outcome; never applies code or changes projects */
+        /**
+         * Owner records acceptance, implementation and verified outcome; never applies code or changes projects
+         * @description Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Workspace ownership or a developer billing plan alone does not grant access; bearer access keys are denied.
+         */
         patch: {
             parameters: {
                 query?: never;
@@ -4586,7 +4601,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Owner explicitly authorizes at most two separately metered synthesis repairs after all required original roster Runs succeeded and strict synthesis failed. Original Config and member text are immutable; unknown outcomes only read the same repair Run. */
+        /**
+         * Owner explicitly authorizes at most two separately metered synthesis repairs after all required original roster Runs succeeded and strict synthesis failed. Original Config and member text are immutable; unknown outcomes only read the same repair Run.
+         * @description Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Workspace ownership or a developer billing plan alone does not grant access; bearer access keys are denied.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -4637,7 +4655,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Owner records a dated source as fact, observation or inference; URL is not fetched */
+        /**
+         * Owner records a dated source as fact, observation or inference; URL is not fetched
+         * @description Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Workspace ownership or a developer billing plan alone does not grant access; bearer access keys are denied.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -122602,6 +122623,8 @@ export interface components {
         };
         Session: {
             csrfToken: string;
+            /** @description Server-managed developer user allowlist; independent of workspace role and billing plan. Bearer access keys always return false. */
+            developer: boolean;
             role: string;
             user: {
                 /** Format: uuid */

@@ -84,12 +84,40 @@ func TestOpenAPIGenerationDeterministicAndCurrent(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	if !bytes.Equal(bytes.TrimSpace(onDisk), bytes.TrimSpace(a)) {
+	if !openAPIContractTextEqual(onDisk, a) {
 		t.Fatal("OpenAPI drift: go run ./cmd/contracts")
 	}
 	for _, name := range []string{"entity.create", "entity.update", "board.move", "take.select", "take.clear", "clip.upsert", "review.openRound", "review.decide", "project.archive", "command.undo"} {
 		if _, ok := CommandPayloadSchemas()[name]; !ok {
 			t.Fatalf("command missing schema: %s", name)
 		}
+	}
+}
+
+// Only the checked-out text fixture may contain Git's CRLF conversion. Keep
+// generated output, field ordering and every other content difference strict.
+func openAPIContractTextEqual(onDisk, generated []byte) bool {
+	fixture := bytes.ReplaceAll(onDisk, []byte("\r\n"), []byte("\n"))
+	return bytes.Equal(bytes.TrimSpace(fixture), bytes.TrimSpace(generated))
+}
+
+func TestOpenAPIContractTextComparisonPreservesDriftChecks(t *testing.T) {
+	generated := []byte("{\n  \"a\": 1,\n  \"b\": 2\n}")
+	for _, fixture := range [][]byte{append(bytes.Clone(generated), '\n'), bytes.ReplaceAll(generated, []byte("\n"), []byte("\r\n"))} {
+		if !openAPIContractTextEqual(fixture, generated) {
+			t.Fatal("Git checkout line endings caused contract drift")
+		}
+	}
+	for name, fixture := range map[string][]byte{
+		"value":      []byte("{\n  \"a\": 3,\n  \"b\": 2\n}"),
+		"order":      []byte("{\n  \"b\": 2,\n  \"a\": 1\n}"),
+		"formatting": []byte("{\n \"a\": 1,\n  \"b\": 2\n}"),
+		"lone CR":    bytes.ReplaceAll(generated, []byte("\n"), []byte("\r")),
+	} {
+		t.Run(name, func(t *testing.T) {
+			if openAPIContractTextEqual(fixture, generated) {
+				t.Fatal("non-checkout change bypassed contract drift detection")
+			}
+		})
 	}
 }

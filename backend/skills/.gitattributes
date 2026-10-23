@@ -1,0 +1,22 @@
+# Published method manifests pin raw bytes, including release-specific line endings.
+# Keep the approved release bytes on every platform; do not rehash a package to fit local settings.
+/story-short/** text eol=lf
+/series-adaptation/** text eol=lf
+/narration-caption/** text eol=crlf
+
+/story-short-v0.2.0/** text eol=crlf
+/story-short-v0.2.0/manifest.json text eol=lf
+
+/story-short-v0.2.1/** text eol=crlf
+/story-short-v0.2.1/manifest.json text eol=lf
+/story-short-v0.2.1/SKILL.md text eol=lf
+/story-short-v0.2.1/skill.yaml text eol=lf
+
+/story-short-v0.2.2/** text eol=crlf
+/story-short-v0.2.3/** text eol=crlf
+/story-short-v0.2.4/** text eol=crlf
+
+/story-short-v0.2.5/** text eol=crlf
+/story-short-v0.2.5/manifest.json text eol=lf
+/story-short-v0.2.5/SKILL.md text eol=lf
+/story-short-v0.2.5/skill.yaml text eol=lf
