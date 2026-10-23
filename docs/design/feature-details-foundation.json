@@ -588,7 +588,7 @@
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
         "line": 24,
-        "anchor": "| 仓库同步 | 能走 | R-1023-03 已备份并集中整理本地源码/文档与日志冲突；R-1021-09 / R-1023-02：GitHub origin/master 为日常主仓，来源副本10工作树共享远程已切换，默认push为origin/simple、master上游origin/master；来源副本gitee保留旧仓及10条引用，旧任务上游保留供明确恢复，无参数pull仍读Gitee，日常显式fetch origin并逐分支审迁移。安全开发副本才快进origin/master，开发后核查、按路径提交并推GitHub（R-1020-40）。多电脑多工具按[协作规范](../../CONTRIBUTING.md)、[R09交接](../handoffs/R-1021-09-development-collaboration.md)及[并发记录](../handoffs/R-1023-02-github-default.md)执行。统一身份按用户确认使用，本轮R03共享主仓已按用户授权持久设置仓库级姓名/邮箱，其他独立副本须现场核对。R-1021-11 提交前运行data:home:check | Gitee停止日常推送，不自动双推或回退，不删除旧仓/引用/历史。各独立克隆需本地迁移；切换不解决代码分叉或未提交修改，不合并重置部署目录、不启停服务或迁移数据。R09新机权限/依赖、其他工具读取与物理双机未验，仍只定规则；聊天/技能/凭据/数据库/媒体不随Git自动同步。家里数据目录与跨机实放未验，已进历史的大文件不靠重写删除，原unknown/费用/采用门禁保持 |"
+        "anchor": "| 仓库同步 | 能走 | R-1023-03已保全原文件/index后整合本地有效源码与文档、解除memory残留UU，GitHub交付0e4f118a与原master快进回读一致，tracked/暂存清洁；日志288条保全。R-1023-02日常唯一origin为https://github.com/SKYMIRRORA/orafo.git，fetch/push均GitHub、默认origin/simple、master上游origin/master；仓库级统一身份skymirrora / hrqqianye@163.com已确认。R-1020-40开发前同步、开发后按路径检查提交推送保持；R-1021-11数据留家、R-1021-09多工具按[规范](../../CONTRIBUTING.md)与[集中交接](../handoffs/R-1023-03-local-consolidation.md)接续 | Gitee停止日常取推，无双推/回退；来源副本旧gitee引用保留不当本机事实，其他独立克隆各自核对。5个独立嵌套仓库、数据/媒体/测试产物不进Git，本机保全和证据仍留.local。源码同步不当部署、数据迁移或认证DB验收；5项Go固定包既存失败/真实PG审批阻断如实保留，原费用/采用/unknown门禁不变 |"
       },
       "relations": [
         {
@@ -623,7 +623,7 @@
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
         "line": 24,
-        "anchor": "| 仓库同步 | 能走 | R-1023-03 已备份并集中整理本地源码/文档与日志冲突；R-1021-09 / R-1023-02：GitHub origin/master 为日常主仓，来源副本10工作树共享远程已切换，默认push为origin/simple、master上游origin/master；来源副本gitee保留旧仓及10条引用，旧任务上游保留供明确恢复，无参数pull仍读Gitee，日常显式fetch origin并逐分支审迁移。安全开发副本才快进origin/master，开发后核查、按路径提交并推GitHub（R-1020-40）。多电脑多工具按[协作规范](../../CONTRIBUTING.md)、[R09交接](../handoffs/R-1021-09-development-collaboration.md)及[并发记录](../handoffs/R-1023-02-github-default.md)执行。统一身份按用户确认使用，本轮R03共享主仓已按用户授权持久设置仓库级姓名/邮箱，其他独立副本须现场核对。R-1021-11 提交前运行data:home:check | Gitee停止日常推送，不自动双推或回退，不删除旧仓/引用/历史。各独立克隆需本地迁移；切换不解决代码分叉或未提交修改，不合并重置部署目录、不启停服务或迁移数据。R09新机权限/依赖、其他工具读取与物理双机未验，仍只定规则；聊天/技能/凭据/数据库/媒体不随Git自动同步。家里数据目录与跨机实放未验，已进历史的大文件不靠重写删除，原unknown/费用/采用门禁保持 |"
+        "anchor": "| 仓库同步 | 能走 | R-1023-03已保全原文件/index后整合本地有效源码与文档、解除memory残留UU，GitHub交付0e4f118a与原master快进回读一致，tracked/暂存清洁；日志288条保全。R-1023-02日常唯一origin为https://github.com/SKYMIRRORA/orafo.git，fetch/push均GitHub、默认origin/simple、master上游origin/master；仓库级统一身份skymirrora / hrqqianye@163.com已确认。R-1020-40开发前同步、开发后按路径检查提交推送保持；R-1021-11数据留家、R-1021-09多工具按[规范](../../CONTRIBUTING.md)与[集中交接](../handoffs/R-1023-03-local-consolidation.md)接续 | Gitee停止日常取推，无双推/回退；来源副本旧gitee引用保留不当本机事实，其他独立克隆各自核对。5个独立嵌套仓库、数据/媒体/测试产物不进Git，本机保全和证据仍留.local。源码同步不当部署、数据迁移或认证DB验收；5项Go固定包既存失败/真实PG审批阻断如实保留，原费用/采用/unknown门禁不变 |"
       }
     },
     {

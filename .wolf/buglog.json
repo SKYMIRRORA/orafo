@@ -9623,6 +9623,21 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-23"
+    },
+    {
+      "id": "local-consolidation-receipt-association-20261023",
+      "timestamp": "2026-10-23",
+      "error_message": "features:build failed: R-1021-11 未关联到模块进度",
+      "file": "docs/design/2026-10-20-module-progress.md",
+      "root_cause": "收口改写仓库同步行保留数据边界正文但遗漏原需求编号，生成器按编号查关联。",
+      "fix": "恢复R-1020-40/R-1021-09/R-1021-11显式关联并同步foundation锚点；重新生成检查。",
+      "tags": [
+        "integration",
+        "documentation",
+        "R-1023-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
     }
   ]
 }
