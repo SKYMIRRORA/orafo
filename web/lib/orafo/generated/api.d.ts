@@ -42313,6 +42313,609 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/runtime/node-conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Page this author's node conversations in the exact project and branch
+         * @description Current original author, workspace and project/branch read authority are rechecked, including after hydration. Node deletion keeps authorized history readable but does not grant a new target or execution. Cookie writes require CSRF; authoring still uses original role/project/branch/target gates. A visible old quote, proposal or receipt is never a fresh approval. A private 15-minute frozen list prevents new replies or renames from moving identities between pages. No-cursor reads may reuse the unchanged owner/scope version. Repeated or unknown parameters fail. A title filter in the client is not full-text search.
+         */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                    branchId: string;
+                    targetObjectId?: string;
+                    limit?: number;
+                    cursor?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original private transcript projection; no execution is started by history reads. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeNodeConversationPage"];
+                    };
+                };
+                /** @description Strict JSON, scope, query, cursor or input validation failed; preserve already loaded history. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current verified identity required. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current authority revoked; discard private projections and pending reads. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Original visible scope or private record not found. Absence does not prove a Run was never accepted. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Head, source revision or idempotency conflict; preserve the original request identity. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Explicitly create a private node topic without starting a Run
+         * @description Current original author, workspace and project/branch read authority are rechecked, including after hydration. Node deletion keeps authorized history readable but does not grant a new target or execution. Cookie writes require CSRF; authoring still uses original role/project/branch/target gates. A visible old quote, proposal or receipt is never a fresh approval. Same explicit identity and scope returns the original metadata with 201; it does not start an execution.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RuntimeNodeConversationCreate"];
+                };
+            };
+            responses: {
+                /** @description Original private transcript projection; no execution is started by history reads. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeNodeConversationResult"];
+                    };
+                };
+                /** @description Strict JSON, scope, query, cursor or input validation failed; preserve already loaded history. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current verified identity required. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current authority revoked; discard private projections and pending reads. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Original visible scope or private record not found. Absence does not prove a Run was never accepted. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Head, source revision or idempotency conflict; preserve the original request identity. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/node-conversations/import-legacy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Explicitly preserve one real server-side legacy topic and its known coverage gap
+         * @description Current original author, workspace and project/branch read authority are rechecked, including after hydration. Node deletion keeps authorized history readable but does not grant a new target or execution. Cookie writes require CSRF; authoring still uses original role/project/branch/target gates. A visible old quote, proposal or receipt is never a fresh approval. Reads the exact authorized story entity and revision server-side. Clients cannot upload old messages, claim an author or infer a Run from matching text. Repeated source/topic imports return the same private thread. Already discarded legacy text cannot be reconstructed.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RuntimeNodeConversationImport"];
+                };
+            };
+            responses: {
+                /** @description Original private transcript projection; no execution is started by history reads. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeNodeConversationResult"];
+                    };
+                };
+                /** @description Strict JSON, scope, query, cursor or input validation failed; preserve already loaded history. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current verified identity required. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current authority revoked; discard private projections and pending reads. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Original visible scope or private record not found. Absence does not prove a Run was never accepted. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Head, source revision or idempotency conflict; preserve the original request identity. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/node-conversations/{threadID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Page full accepted node turns and current original Run receipts
+         * @description Current original author, workspace and project/branch read authority are rechecked, including after hydration. Node deletion keeps authorized history readable but does not grant a new target or execution. Cookie writes require CSRF; authoring still uses original role/project/branch/target gates. A visible old quote, proposal or receipt is never a fresh approval. A fixed per-thread head and indexed historyOrder bound the page; olderCursor reads preceding turns. Returned history is not automatically sent to a model. Client notices and legacy partial records retain their distinct provenance.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                    cursor?: string;
+                };
+                header?: never;
+                path: {
+                    threadID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original private transcript projection; no execution is started by history reads. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeNodeConversationDetail"];
+                    };
+                };
+                /** @description Strict JSON, scope, query, cursor or input validation failed; preserve already loaded history. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current verified identity required. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current authority revoked; discard private projections and pending reads. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Original visible scope or private record not found. Absence does not prove a Run was never accepted. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Head, source revision or idempotency conflict; preserve the original request identity. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/node-conversations/{threadID}/notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save a full local rule notice with its instruction and explicit client provenance
+         * @description Current original author, workspace and project/branch read authority are rechecked, including after hydration. Node deletion keeps authorized history readable but does not grant a new target or execution. Cookie writes require CSRF; authoring still uses original role/project/branch/target gates. A visible old quote, proposal or receipt is never a fresh approval. kind=client_notice has no model Run. The same id and digest replays its saved record before a stale baseHead can reject it; changed content with the same id conflicts.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    threadID: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RuntimeNodeConversationSaveNotice"];
+                };
+            };
+            responses: {
+                /** @description Original private transcript projection; no execution is started by history reads. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeNodeConversationResult"];
+                    };
+                };
+                /** @description Strict JSON, scope, query, cursor or input validation failed; preserve already loaded history. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current verified identity required. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current authority revoked; discard private projections and pending reads. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Original visible scope or private record not found. Absence does not prove a Run was never accepted. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Head, source revision or idempotency conflict; preserve the original request identity. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/node-conversations/{threadID}/turns/by-run/{runID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the original node turn associated with a retained Run identity
+         * @description Current original author, workspace and project/branch read authority are rechecked, including after hydration. Node deletion keeps authorized history readable but does not grant a new target or execution. Cookie writes require CSRF; authoring still uses original role/project/branch/target gates. A visible old quote, proposal or receipt is never a fresh approval.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    threadID: string;
+                    runID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original private transcript projection; no execution is started by history reads. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeNodeConversationTurnResult"];
+                    };
+                };
+                /** @description Strict JSON, scope, query, cursor or input validation failed; preserve already loaded history. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current verified identity required. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current authority revoked; discard private projections and pending reads. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Original visible scope or private record not found. Absence does not prove a Run was never accepted. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Head, source revision or idempotency conflict; preserve the original request identity. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/node-conversations/{threadID}/turns/{turnID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read one original saved node turn by its stable identity, including a local notice
+         * @description Current original author, workspace and project/branch read authority are rechecked, including after hydration. Node deletion keeps authorized history readable but does not grant a new target or execution. Cookie writes require CSRF; authoring still uses original role/project/branch/target gates. A visible old quote, proposal or receipt is never a fresh approval.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    threadID: string;
+                    turnID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original private transcript projection; no execution is started by history reads. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeNodeConversationTurnResult"];
+                    };
+                };
+                /** @description Strict JSON, scope, query, cursor or input validation failed; preserve already loaded history. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current verified identity required. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current authority revoked; discard private projections and pending reads. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Original visible scope or private record not found. Absence does not prove a Run was never accepted. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Head, source revision or idempotency conflict; preserve the original request identity. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/runtime/personal/conversations": {
         parameters: {
             query?: never;
@@ -42321,12 +42924,16 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List own latest 100 private conversations ordered by updatedAt then id
-         * @description Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts.
+         * Page all own private conversations in frozen history order
+         * @description Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts. A private 15-minute snapshot freezes list identities or an immutable per-conversation turn high-water mark. Each page rechecks current membership and hydrates original current Runs/proposals. Returned pages are not a new model context or execution. List order is updatedAt descending then id ascending; turns use historyOrder within their conversation, with olderCursor for the preceding page. createdAt remains display metadata and may differ from acceptance order. No cursor means a fresh read; expired snapshots fail explicitly without deleting history. Repeated or unknown query parameters are rejected. unavailableCount contains no restricted source identity.
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    limit?: number;
+                    /** @description Opaque server bookmark for this actor/workspace/list or conversation; omit to start a fresh frozen identity snapshot. */
+                    cursor?: string;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -42342,7 +42949,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimePersonalConversationList"];
                     };
                 };
-                /** @description PERSONAL_INPUT_INVALID/PERSONAL_SCOPE_INVALID or runtime validation failure */
+                /** @description PERSONAL_HISTORY_PAGE_INVALID, PERSONAL_HISTORY_CURSOR_INVALID or PERSONAL_HISTORY_CURSOR_EXPIRED; preserve loaded history and restart reading without a cursor. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -42492,12 +43099,16 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Read a private conversation and latest 100 turns in chronological order with actual Runs and image proposal delivery projections
-         * @description Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts.
+         * Page original private turns with current Run and image proposal projections
+         * @description Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts. A private 15-minute snapshot freezes list identities or an immutable per-conversation turn high-water mark. Each page rechecks current membership and hydrates original current Runs/proposals. Returned pages are not a new model context or execution. List order is updatedAt descending then id ascending; turns use historyOrder within their conversation, with olderCursor for the preceding page. createdAt remains display metadata and may differ from acceptance order. No cursor means a fresh read; expired snapshots fail explicitly without deleting history. Repeated or unknown query parameters are rejected. unavailableCount contains no restricted source identity.
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    limit?: number;
+                    /** @description Opaque server bookmark for this actor/workspace/list or conversation; omit to start a fresh frozen identity snapshot. */
+                    cursor?: string;
+                };
                 header?: never;
                 path: {
                     conversationID: string;
@@ -42515,7 +43126,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimePersonalConversationDetail"];
                     };
                 };
-                /** @description PERSONAL_INPUT_INVALID/PERSONAL_SCOPE_INVALID or runtime validation failure */
+                /** @description PERSONAL_HISTORY_PAGE_INVALID, PERSONAL_HISTORY_CURSOR_INVALID or PERSONAL_HISTORY_CURSOR_EXPIRED; preserve loaded history and restart reading without a cursor. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -42857,6 +43468,180 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/personal/conversations/{conversationID}/turns/by-run/{runID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read one original private turn outside the loaded history page
+         * @description Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts. Resolves only a turn belonging to this exact private conversation. The by-run form accepts its original parent Run or a child Run reserved by that turn's original proposal. This is a read-only recovery lookup: missing or inaccessible data does not prove that a submission was never accepted and must not cause automatic replacement or confirmation. Query parameters are rejected.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    conversationID: string;
+                    runID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Owner-private current projection */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimePersonalTurnResult"];
+                    };
+                };
+                /** @description PERSONAL_INPUT_INVALID/PERSONAL_SCOPE_INVALID or runtime validation failure */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimePersonalError"];
+                    };
+                };
+                /** @description Authentication required; outer API errors may include requestId */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimePersonalError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description AUTH_REVOKED or cookie CSRF rejected; outer API errors may include requestId */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimePersonalError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description NOT_FOUND, or resource belongs to another actor/workspace */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimePersonalError"];
+                    };
+                };
+                /** @description IDEMPOTENCY_CONFLICT, PERSONAL_CONVERSATION_BUSY, PERSONAL_PROPOSAL_CONFLICT, PERSONAL_TARGET_CONFLICT or CAPABILITY_UNAVAILABLE; re-read original identity, do not resubmit a replacement */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimePersonalError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/personal/conversations/{conversationID}/turns/{turnID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read one original private turn outside the loaded history page
+         * @description Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts. Resolves only a turn belonging to this exact private conversation. The by-run form accepts its original parent Run or a child Run reserved by that turn's original proposal. This is a read-only recovery lookup: missing or inaccessible data does not prove that a submission was never accepted and must not cause automatic replacement or confirmation. Query parameters are rejected.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    conversationID: string;
+                    turnID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Owner-private current projection */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimePersonalTurnResult"];
+                    };
+                };
+                /** @description PERSONAL_INPUT_INVALID/PERSONAL_SCOPE_INVALID or runtime validation failure */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimePersonalError"];
+                    };
+                };
+                /** @description Authentication required; outer API errors may include requestId */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimePersonalError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description AUTH_REVOKED or cookie CSRF rejected; outer API errors may include requestId */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimePersonalError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description NOT_FOUND, or resource belongs to another actor/workspace */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimePersonalError"];
+                    };
+                };
+                /** @description IDEMPOTENCY_CONFLICT, PERSONAL_CONVERSATION_BUSY, PERSONAL_PROPOSAL_CONFLICT, PERSONAL_TARGET_CONFLICT or CAPABILITY_UNAVAILABLE; re-read original identity, do not resubmit a replacement */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimePersonalError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -91362,6 +92147,18 @@ export interface components {
                         textDigest: string;
                     };
                 } | null;
+                nodeConversation?: {
+                    automatic?: boolean;
+                    baseHead: string;
+                    creativeMode: string;
+                    historyOrder?: string;
+                    instruction: string;
+                    instructionSource: string;
+                    section?: string;
+                    task?: string;
+                    threadId: string;
+                    turnId: string;
+                } | null;
                 personalAgent?: {
                     branchId?: string;
                     conversationId: string;
@@ -91867,6 +92664,26 @@ export interface components {
                 reason?: string;
                 referenceAssetIds?: string[] | null;
                 referenceConfigurationId?: string;
+                referenceFence?: {
+                    references: {
+                        assetId: string;
+                        entityId: string;
+                        sourceVersion: {
+                            bindingId?: string;
+                            /** Format: int64 */
+                            bindingRevision?: number;
+                            /** Format: int64 */
+                            entityRevision: number;
+                            legacyBoardItemId?: string;
+                            /** Format: int64 */
+                            legacyBoardItemRevision?: number;
+                            sha256: string;
+                            /** Format: int64 */
+                            takeRevision: number;
+                        };
+                        takeId: string;
+                    }[] | null;
+                } | null;
                 referenceInputs?: {
                     assetId: string;
                     bindingId: string;
@@ -98435,6 +99252,8 @@ export interface components {
         };
         /** @description Strict complete JSON; no unknown or duplicate fields. Server owns the six-step budget and V2 read/pixel-input/review-proposal tools. Old V1 originals retain their toolset. Save project edits before admission. No automatic media production or candidate adoption. */
         RuntimeCoreCanvasAgentRunRequest: {
+            /** @description Latest original node conversation head, used only for a new explicit thread-bound Run. A legitimate same-ID replay returns the accepted original before checking an old head. */
+            baseHead?: string;
             branchId?: string | "";
             /** Format: uuid */
             id: string;
@@ -98447,7 +99266,9 @@ export interface components {
             targetObjectId: string;
             /** @enum {string} */
             task?: "original" | "adaptation";
-        } & unknown;
+            /** Format: uuid */
+            threadId?: string;
+        } & (unknown & unknown & unknown);
         /** @description Explicit author confirmation of one persisted image proposal. Exact stable child identity and quote hash only; no client prompt, model, budget, reference or source override. Server rechecks original author, immutable proposal, target/brief revisions, configuration and current price. Repeats return the same child. */
         RuntimeCoreCanvasGenerationConfirmationV1: {
             /** Format: uuid */
@@ -99075,6 +99896,10 @@ export interface components {
             maxSteps: number;
             /** Format: int64 */
             maxVideos: number;
+        };
+        RuntimeCoreReadHarnessCanvasConversationTurnV1: {
+            role: string;
+            text: string;
         };
         RuntimeCoreReadHarnessContextFenceV1: {
             appliedInputDigest: string;
@@ -99924,6 +100749,7 @@ export interface components {
              * @enum {string}
              */
             mode?: "" | "discuss" | "delegate";
+            nodeConversation?: components["schemas"]["RuntimeNodeConversationSelection"] | null;
             projectId: string;
             prompt?: {
                 bindings: {
@@ -100008,6 +100834,7 @@ export interface components {
                 revision?: number;
             } | null;
             referenceAssetIds?: string[];
+            referenceFence?: components["schemas"]["RuntimeReferenceFence"] | null;
             referenceInputs?: {
                 bindingId: string;
                 /** Format: int64 */
@@ -100098,6 +100925,142 @@ export interface components {
             models: components["schemas"]["RuntimeManagedModel"][];
             vendors: components["schemas"]["RuntimeCatalogVendor"][];
         };
+        RuntimeNodeConversation: {
+            /** Format: uuid */
+            branchId: string;
+            /** @enum {string} */
+            coverage: "complete" | "legacy_partial";
+            /** Format: date-time */
+            createdAt: string;
+            /** @description Canonical decimal string; compare without JavaScript Number conversion. */
+            readonly headOrder: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            projectId: string;
+            readOnly: boolean;
+            sourceAvailable: boolean;
+            targetKind: string;
+            /** Format: uuid */
+            targetObjectId: string;
+            targetTitle: string;
+            title: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: uuid */
+            workspaceId: string;
+        };
+        RuntimeNodeConversationCreate: {
+            /** Format: uuid */
+            branchId: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            projectId: string;
+            /** Format: uuid */
+            targetObjectId: string;
+        };
+        RuntimeNodeConversationDetail: {
+            conversation: components["schemas"]["RuntimeNodeConversation"];
+            /** Format: uuid */
+            olderCursor?: string;
+            /** Format: date-time */
+            snapshotExpiresAt: string;
+            turns: components["schemas"]["RuntimeNodeConversationTurn"][];
+        };
+        RuntimeNodeConversationImport: {
+            /** Format: uuid */
+            branchId: string;
+            /** Format: int64 */
+            expectedSourceRevision: number;
+            legacyTopicId: string;
+            /** Format: uuid */
+            projectId: string;
+            /** Format: uuid */
+            sourceEntityId: string;
+            /** Format: uuid */
+            targetObjectId: string;
+        };
+        RuntimeNodeConversationLegacy: {
+            author: string;
+            legacyTopicId: string;
+            messages: components["schemas"]["RuntimeCoreReadHarnessCanvasConversationTurnV1"][] | null;
+            sourceEntityId: string;
+            /** Format: int64 */
+            sourceRevision: number;
+        };
+        RuntimeNodeConversationNotice: {
+            issues: string[];
+            /** @enum {string} */
+            kind: "score" | "general_prerequisite" | "episode_prerequisite";
+            text: string;
+        };
+        RuntimeNodeConversationPage: {
+            conversations: components["schemas"]["RuntimeNodeConversation"][];
+            /** Format: uuid */
+            nextCursor?: string;
+            /** Format: date-time */
+            snapshotExpiresAt: string;
+        };
+        RuntimeNodeConversationResult: {
+            alreadyImported?: boolean;
+            conversation: components["schemas"]["RuntimeNodeConversation"];
+            turn?: components["schemas"]["RuntimeNodeConversationTurn"];
+        };
+        RuntimeNodeConversationSaveNotice: {
+            /** @description Canonical decimal string; compare without JavaScript Number conversion. */
+            baseHead: string;
+            /** @enum {string} */
+            creativeMode: "general" | "screenwriter" | "director";
+            /** Format: uuid */
+            id: string;
+            instruction: string;
+            notice: components["schemas"]["RuntimeNodeConversationNotice"];
+            section?: string;
+            /** @enum {string} */
+            task?: "original" | "adaptation";
+        };
+        /** @description Private transcript binding only; grants no tools or execution. Generic script requests retain their fixed script compiler contract. The existing poster planner may bind section=poster, creativeMode=general with no task; the server compares the original compiled instruction, selected card/project and the bounded current-thread context before accepting the original Run. Other generic Runs cannot self-label as node conversations. */
+        RuntimeNodeConversationSelection: {
+            /** @description Canonical decimal string; compare without JavaScript Number conversion. */
+            baseHead: string;
+            /** @enum {string} */
+            creativeMode: "general" | "screenwriter" | "director";
+            instruction: string;
+            section?: string;
+            /** @enum {string} */
+            task?: "original" | "adaptation";
+            /** Format: uuid */
+            threadId: string;
+        };
+        RuntimeNodeConversationTurn: {
+            /** Format: uuid */
+            conversationId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** @enum {string} */
+            creativeMode?: "general" | "screenwriter" | "director";
+            /** @description Canonical decimal string; compare without JavaScript Number conversion. */
+            readonly historyOrder: string;
+            /** Format: uuid */
+            id: string;
+            instruction: string;
+            /** @enum {string} */
+            instructionSource: "submitted" | "run_prompt" | "legacy";
+            /** @enum {string} */
+            kind: "run" | "client_notice" | "legacy";
+            legacy?: components["schemas"]["RuntimeNodeConversationLegacy"] | null;
+            notice?: components["schemas"]["RuntimeNodeConversationNotice"] | null;
+            run?: components["schemas"]["RuntimeRunRead"] | null;
+            /** Format: uuid */
+            runId?: string;
+            section?: string;
+            /** @enum {string} */
+            task?: "original" | "adaptation";
+        };
+        RuntimeNodeConversationTurnResult: {
+            turn: components["schemas"]["RuntimeNodeConversationTurn"];
+        };
         RuntimePersonalConversation: {
             /** Format: date-time */
             createdAt: string;
@@ -100111,10 +101074,20 @@ export interface components {
         };
         RuntimePersonalConversationDetail: {
             conversation: components["schemas"]["RuntimePersonalConversation"];
+            /** Format: uuid */
+            olderCursor?: string;
+            /** Format: date-time */
+            snapshotExpiresAt: string;
             turns: components["schemas"]["RuntimePersonalTurn"][];
+            unavailableCount?: number;
         };
         RuntimePersonalConversationList: {
             conversations: components["schemas"]["RuntimePersonalConversation"][];
+            /** Format: uuid */
+            nextCursor?: string;
+            /** Format: date-time */
+            snapshotExpiresAt: string;
+            unavailableCount?: number;
         };
         RuntimePersonalConversationResult: {
             conversation: components["schemas"]["RuntimePersonalConversation"];
@@ -100193,6 +101166,8 @@ export interface components {
         RuntimePersonalTurn: {
             /** Format: date-time */
             createdAt: string;
+            /** @description Immutable server-assigned order within this private conversation, encoded as a decimal string to preserve values beyond JavaScript safe integers. Never a global activity counter or client input. */
+            readonly historyOrder?: string;
             /** Format: uuid */
             id: string;
             proposals: components["schemas"]["RuntimePersonalProposal"][];
@@ -100201,6 +101176,34 @@ export interface components {
         };
         RuntimePersonalTurnResult: {
             turn: components["schemas"]["RuntimePersonalTurn"];
+        };
+        RuntimeProjectReferenceFence: {
+            /** Format: uuid */
+            assetId: string;
+            /** Format: uuid */
+            entityId: string;
+            sourceVersion: components["schemas"]["RuntimeReferenceSourceVersion"];
+            /** Format: uuid */
+            takeId: string;
+        };
+        /** @description Optional strict image-reference admission fence, in exactly the sent referenceAssetIds order. Current entity/Take revisions, original asset SHA and a supplied fixed confirmed project binding are verified under the same transaction locks as Run/outbox insertion, then again before the first attempt/budget record. Without bindingId the Take must be currently selected; legacyBoardItemId also pins the original legacy reference placement and is mutually exclusive with bindingId. Changes/revocation before Run acceptance reject without a Run or hold; changes before first dispatch reject without a new attempt/hold. Accepted Runs retain the original fence; later changes never rewrite a dispatched original or authorize unknown retries. Legacy requests omitting this field retain their existing asset-id contract. This scope covers project-wide fixed bindings, legacy project reference placements and selected recipe Takes; specialized asset-use/rights records retain their separate existing admission gates. This neither adopts a Take nor grants generation or billing authority. */
+        RuntimeReferenceFence: {
+            references: components["schemas"]["RuntimeProjectReferenceFence"][];
+        };
+        RuntimeReferenceSourceVersion: {
+            /** Format: uuid */
+            bindingId?: string;
+            /** Format: int64 */
+            bindingRevision?: number;
+            /** Format: int64 */
+            entityRevision: number;
+            /** Format: uuid */
+            legacyBoardItemId?: string;
+            /** Format: int64 */
+            legacyBoardItemRevision?: number;
+            sha256: string;
+            /** Format: int64 */
+            takeRevision: number;
         };
         RuntimeRun: {
             brief?: {
@@ -103925,6 +104928,18 @@ export interface components {
                     textDigest: string;
                 };
             } | null;
+            nodeConversation?: {
+                automatic?: boolean;
+                baseHead: string;
+                creativeMode: string;
+                historyOrder?: string;
+                instruction: string;
+                instructionSource: string;
+                section?: string;
+                task?: string;
+                threadId: string;
+                turnId: string;
+            } | null;
             personalAgent?: {
                 branchId?: string;
                 conversationId: string;
@@ -104431,6 +105446,7 @@ export interface components {
             reason?: string;
             referenceAssetIds?: string[];
             referenceConfigurationId?: string;
+            referenceFence?: components["schemas"]["RuntimeReferenceFence"] | null;
             referenceInputs?: {
                 assetId: string;
                 bindingId: string;
@@ -109825,6 +110841,18 @@ export interface components {
                     textDigest: string;
                 };
             } | null;
+            nodeConversation?: {
+                automatic?: boolean;
+                baseHead: string;
+                creativeMode: string;
+                historyOrder?: string;
+                instruction: string;
+                instructionSource: string;
+                section?: string;
+                task?: string;
+                threadId: string;
+                turnId: string;
+            } | null;
             personalAgent?: {
                 branchId?: string;
                 conversationId: string;
@@ -110330,6 +111358,7 @@ export interface components {
             protectedImageAdmissionVersion?: number;
             reason?: string;
             referenceAssetIds?: string[];
+            referenceFence?: components["schemas"]["RuntimeReferenceFence"] | null;
             referenceInputs?: {
                 assetId: string;
                 bindingId: string;
@@ -112593,6 +113622,7 @@ export interface components {
                     modality: string;
                     mode: string;
                     narrationMethodSound?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_NarrationSoundSelectionV1"] | null;
+                    nodeConversation?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_NodeConversationBinding"] | null;
                     personalAgent?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_PersonalAgentBindingV1"] | null;
                     personalImageProposalId?: string;
                     /** Format: int64 */
@@ -112607,6 +113637,7 @@ export interface components {
                     protectedImageAdmissionVersion?: number;
                     reason?: string;
                     referenceAssetIds?: string[] | null;
+                    referenceFence?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ReferenceFence"] | null;
                     referenceInputs?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_FrozenReferenceInput"][] | null;
                     referenceModel?: string;
                     researchMethodModel?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ResearchMethodModelSelectionV1"] | null;
@@ -116108,6 +117139,7 @@ export interface components {
                 modality: string;
                 mode: string;
                 narrationMethodSound?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_NarrationSoundSelectionV1"] | null;
+                nodeConversation?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_NodeConversationBinding"] | null;
                 personalAgent?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_PersonalAgentBindingV1"] | null;
                 personalImageProposalId?: string;
                 /** Format: int64 */
@@ -116122,6 +117154,7 @@ export interface components {
                 protectedImageAdmissionVersion?: number;
                 reason?: string;
                 referenceAssetIds?: string[] | null;
+                referenceFence?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ReferenceFence"] | null;
                 referenceInputs?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_FrozenReferenceInput"][] | null;
                 referenceModel?: string;
                 researchMethodModel?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ResearchMethodModelSelectionV1"] | null;
@@ -116212,6 +117245,7 @@ export interface components {
                     modality: string;
                     mode: string;
                     narrationMethodSound?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_NarrationSoundSelectionV1"] | null;
+                    nodeConversation?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_NodeConversationBinding"] | null;
                     personalAgent?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_PersonalAgentBindingV1"] | null;
                     personalImageProposalId?: string;
                     /** Format: int64 */
@@ -116226,6 +117260,7 @@ export interface components {
                     protectedImageAdmissionVersion?: number;
                     reason?: string;
                     referenceAssetIds?: string[] | null;
+                    referenceFence?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ReferenceFence"] | null;
                     referenceInputs?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_FrozenReferenceInput"][] | null;
                     referenceModel?: string;
                     researchMethodModel?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ResearchMethodModelSelectionV1"] | null;
@@ -116622,6 +117657,18 @@ export interface components {
             subtitles?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_NarrationSubtitlePlanV1"] | null;
             textDigest: string;
         };
+        RuntimeWorkflowSource_orafo_internal_harness_NodeConversationBinding: {
+            automatic?: boolean;
+            baseHead: string;
+            creativeMode: string;
+            historyOrder?: string;
+            instruction: string;
+            instructionSource: string;
+            section?: string;
+            task?: string;
+            threadId: string;
+            turnId: string;
+        };
         RuntimeWorkflowSource_orafo_internal_harness_PersonalAgentBindingV1: {
             branchId?: string;
             conversationId: string;
@@ -116833,6 +117880,12 @@ export interface components {
             sourceAssetId?: string;
             targetObjectId: string;
         };
+        RuntimeWorkflowSource_orafo_internal_harness_ProjectReferenceFence: {
+            assetId: string;
+            entityId: string;
+            sourceVersion: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ReferenceSourceVersion"];
+            takeId: string;
+        };
         RuntimeWorkflowSource_orafo_internal_harness_PromptCheck: {
             detail: string;
             name: string;
@@ -117041,6 +118094,22 @@ export interface components {
             lines: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_QuoteLine"][] | null;
             version: string;
         };
+        RuntimeWorkflowSource_orafo_internal_harness_ReferenceFence: {
+            references: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ProjectReferenceFence"][] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_ReferenceSourceVersion: {
+            bindingId?: string;
+            /** Format: int64 */
+            bindingRevision?: number;
+            /** Format: int64 */
+            entityRevision: number;
+            legacyBoardItemId?: string;
+            /** Format: int64 */
+            legacyBoardItemRevision?: number;
+            sha256: string;
+            /** Format: int64 */
+            takeRevision: number;
+        };
         RuntimeWorkflowSource_orafo_internal_harness_ResearchMethodModelSelectionV1: {
             compiler?: string;
             configurationId: string;
@@ -117094,6 +118163,7 @@ export interface components {
             modality: string;
             mode: string;
             narrationMethodSound?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_NarrationSoundSelectionV1"] | null;
+            nodeConversation?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_NodeConversationBinding"] | null;
             personalAgent?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_PersonalAgentBindingV1"] | null;
             personalImageProposalId?: string;
             /** Format: int64 */
@@ -117108,6 +118178,7 @@ export interface components {
             protectedImageAdmissionVersion?: number;
             reason?: string;
             referenceAssetIds?: string[] | null;
+            referenceFence?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ReferenceFence"] | null;
             referenceInputs?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_FrozenReferenceInput"][] | null;
             referenceModel?: string;
             researchMethodModel?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ResearchMethodModelSelectionV1"] | null;

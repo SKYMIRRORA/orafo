@@ -147,7 +147,7 @@ func (s *Service) accessibleRun(r *http.Request) (Run, error) {
 	if workspace != run.Scope.WorkspaceID {
 		return Run{}, pgx.ErrNoRows
 	}
-	if run.CanvasAgent != nil || run.CanvasGeneration != nil {
+	if run.CanvasAgent != nil || run.CanvasGeneration != nil || run.NodeConversation != nil {
 		_, actor, err := s.identity(r)
 		if err != nil {
 			return Run{}, err
@@ -178,9 +178,18 @@ func (s *Service) accessibleRun(r *http.Request) (Run, error) {
 }
 func (s *Service) Handler() http.Handler {
 	router := chi.NewRouter()
+	// Runtime responses contain private instructions, decisions and live state,
+	// including generic script Runs and their event/input subroutes.
+	router.Use(func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Cache-Control", "private, no-store")
+			next.ServeHTTP(w, r)
+		})
+	})
 	s.textRevisionRoutes(router)
 	s.personalRoutes(router)
 	s.canvasAgentRoutes(router)
+	s.nodeConversationRoutes(router)
 	s.sandboxRoutes(router)
 	s.storyOutlineRoutes(router)
 	s.filmRoutes(router)
@@ -267,7 +276,7 @@ func (s *Service) Handler() http.Handler {
 			if run.CouncilReportID != "" {
 				return false
 			}
-			if run.CanvasAgent != nil || run.CanvasGeneration != nil {
+			if run.CanvasAgent != nil || run.CanvasGeneration != nil || run.NodeConversation != nil {
 				_, actor, err := s.identity(r)
 				if err != nil || run.Scope.ActorID != actor {
 					return false
@@ -523,6 +532,7 @@ func (s *Service) Handler() http.Handler {
 }
 
 type CreateRunRequest struct {
+	NodeConversation       *NodeConversationSelection `json:"nodeConversation,omitempty"`
 	CanvasAgent            *CanvasAgentBindingV1      `json:"-"`
 	CanvasGeneration       *CanvasGenerationBindingV1 `json:"-"`
 	ContextPolicy          *ContextPolicyV1           `json:"contextPolicy,omitempty"`
@@ -532,6 +542,7 @@ type CreateRunRequest struct {
 	SpeechSegment          *SpeechSegmentSelection    `json:"speechSegment,omitempty"`
 	ReferenceInputs        []ReferenceInputSelection  `json:"referenceInputs,omitempty"`
 	ReferenceAssetIDs      []string                   `json:"referenceAssetIds,omitempty"`
+	ReferenceFence         *ReferenceFence            `json:"referenceFence,omitempty"`
 	ImageCapabilityID      ImageCapabilityID          `json:"imageCapabilityId,omitempty"`
 	ImageProvider          string                     `json:"imageProvider,omitempty"`
 	ExpectedBriefDigest    string                     `json:"expectedBriefDigest,omitempty"`
@@ -615,6 +626,10 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 	}
 	if in.Modality == "image" && (in.Mode != "delegate" || in.Budget.MaxImages < 1) {
 		writeError(w, &RuntimeError{"GENERATION_NOT_AUTHORIZED", "Image creation requires delegate mode and maxImages >= 1"})
+		return
+	}
+	if e = validateReferenceFence(in); e != nil {
+		writeError(w, e)
 		return
 	}
 	imagePlan, imageConfiguration, imageModel, e := s.admitImageCapability(r.Context(), workspace, actor, in)
@@ -734,6 +749,7 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 		}
 	}
 	run.ReferenceAssetIDs = in.ReferenceAssetIDs
+	run.ReferenceFence = in.ReferenceFence
 	run.ImageCapabilityID, run.ImageReferencePlan = string(in.ImageCapabilityID), imagePlan
 	run.ImageCapabilityConfigurationID, run.ImageCapabilityModel = imageConfiguration, imageModel
 	run.ImageProvider, run.ImageProviderModel, run.ImageProviderConfigurationID = in.ImageProvider, providerModel, providerConfiguration
@@ -775,7 +791,19 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 			return
 		}
 	}
+	if (in.NodeConversation != nil || strings.HasPrefix(in.Goal, "[[script-assistant:v1]]\n") || nodePosterGoal(in.Goal)) && (in.MethodSelection != nil || in.PromptSelection != nil || in.PromptPreviewID != "") {
+		writeError(w, nodeError("NODE_CONVERSATION_SCOPE_CONFLICT", "节点对话沿原文字入口保存，不能混入另一份方法或发布提示词选择"))
+		return
+	}
+	if e = prepareNodeConversation(&run, in.NodeConversation); e != nil {
+		writeError(w, e)
+		return
+	}
 	if old, e := s.Repo.Get(r.Context(), run.ID); e == nil {
+		if !sameNodeConversationRequest(old, run) {
+			writeError(w, nodeError("IDEMPOTENCY_CONFLICT", "原请求已属于不同对话或原文"))
+			return
+		}
 		if old.CouncilReportID != "" {
 			writeError(w, &RuntimeError{"IDEMPOTENCY_CONFLICT", "原运行属于智囊团专用入口"})
 			return
@@ -813,7 +841,7 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 		if old.ImageEdit != nil {
 			oldEdit = &old.ImageEdit.ImageEditRequest
 		}
-		if old.ImageCapabilityID == string(in.ImageCapabilityID) && old.ImageProvider == in.ImageProvider && string(marshal(old.ContextPolicy)) == string(marshal(in.ContextPolicy)) && sameMethodRunRequest(old, in) && sameSpeechSegmentRequest(old, in) && (in.PromptSelection != nil || sameReferenceRequest(old, in)) && old.Scope.WorkspaceID == workspace && old.Scope.ActorID == actor && old.Scope.ProjectID == in.ProjectID && old.Scope.BranchID == in.BranchID && old.Goal == in.Goal && old.Modality == in.Modality && old.Mode == in.Mode && old.SkillRef == in.SkillRef && old.Size == in.Size && string(marshal(old.ReferenceAssetIDs)) == string(marshal(in.ReferenceAssetIDs)) && string(marshal(old.Scope.ObjectIDs)) == string(marshal(objects)) && samePromptRunRequest(old, in) && string(marshal(old.Budget)) == string(marshal(in.Budget)) && string(marshal(oldEdit)) == string(marshal(in.ImageEdit)) && string(marshal(old.Speech)) == string(marshal(in.Speech)) && string(marshal(old.Video)) == string(marshal(in.Video)) && string(marshal(old.Text)) == string(marshal(in.Text)) {
+		if old.ImageCapabilityID == string(in.ImageCapabilityID) && old.ImageProvider == in.ImageProvider && string(marshal(old.ContextPolicy)) == string(marshal(in.ContextPolicy)) && sameMethodRunRequest(old, in) && sameSpeechSegmentRequest(old, in) && (in.PromptSelection != nil || sameReferenceRequest(old, in)) && old.Scope.WorkspaceID == workspace && old.Scope.ActorID == actor && old.Scope.ProjectID == in.ProjectID && old.Scope.BranchID == in.BranchID && old.Goal == in.Goal && old.Modality == in.Modality && old.Mode == in.Mode && old.SkillRef == in.SkillRef && old.Size == in.Size && string(marshal(old.ReferenceAssetIDs)) == string(marshal(in.ReferenceAssetIDs)) && string(marshal(old.ReferenceFence)) == string(marshal(in.ReferenceFence)) && string(marshal(old.Scope.ObjectIDs)) == string(marshal(objects)) && samePromptRunRequest(old, in) && string(marshal(old.Budget)) == string(marshal(in.Budget)) && string(marshal(oldEdit)) == string(marshal(in.ImageEdit)) && string(marshal(old.Speech)) == string(marshal(in.Speech)) && string(marshal(old.Video)) == string(marshal(in.Video)) && string(marshal(old.Text)) == string(marshal(in.Text)) {
 			writeJSON(w, 202, old)
 			return
 		}
@@ -825,7 +853,7 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 		writeError(w, e)
 		return
 	}
-	if run.CanvasAgent != nil {
+	if run.CanvasAgent != nil && run.NodeConversation == nil {
 		run.CanvasConversation, e = s.Repo.freezeCanvasConversation(r.Context(), run)
 		if e != nil {
 			writeError(w, e)
@@ -848,6 +876,19 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 		return
 	}
 	if e = s.Repo.Create(r.Context(), run); e != nil {
+		// A concurrent identical request can commit while this admission waits
+		// on its thread. Recover that exact original receipt without retrying or
+		// accepting another Run. The stored private scope/digest must still match.
+		if run.NodeConversation != nil {
+			if original, lookupErr := s.Repo.Get(r.Context(), run.ID); lookupErr == nil && original.NodeConversation != nil && sameNodeConversationRequest(original, run) {
+				if authErr := nodeReadAuthority(r.Context(), s.Repo.Pool, original.Scope); authErr != nil {
+					writeError(w, authErr)
+					return
+				}
+				writeJSON(w, 202, original)
+				return
+			}
+		}
 		if run.CanvasGeneration != nil {
 			s.canvasGenerationCreateError(w, r, run, e)
 			return

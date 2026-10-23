@@ -1055,4 +1055,9 @@ budget_tokens: 2000
 
 - [2026-10-22] Gitee配额超限以服务端拒绝为准，本地GC/删除当前图片不会直接缩减远端可达历史。用户另给GitHub空私有仓库时，按明确URL普通推送已验证完整提交，保origin和现有引用；不要为了“所有修改”暗纳其他WIP、运行数据或改历史。先完整bundle并verify，分清GitHub已交付和Gitee仍超限、代码历史与本机运行数据。
 
+- [2026-10-23 R-1023-04实施] 功能接入必须追到同一权威对象和真实派发。历史完整记录不等于当前40条上下文投影；本机草稿要在指针/POST前落盘原身份，ACK只消费提交revision。参考预检GET不能代替Run准入/首派事务的版本栅栏；报价、确认、发送须使用相同逐卡实际来源计划，不能后算或悄悄裁三张。
+- [2026-10-23隔离验收] visual项目默认seed为design，不能把首对象猜成script；原生script应由真实命令创建后测试。worktree祖先.codex不应被Vite仓库秘密路径规则误伤；Windows Stop-Process后等退出并校验拷贝SHA，不把Move失败后旧exe重启当新版本验收。PG max_connections=30的隔离集群大批schema迁移/删除须串行，53200与业务断言失败分别记录。
+
 - [2026-10-23] 读取大型Git投影blob用execFileSync时须提高maxBuffer或直接写文件描述符；默认1MiB会ENOBUFS。合并后先用三方源JSON与台账整合，再以最新生成快照作为基线再生四投影；不要在冲突标记未清的snapshot上跑生成器。R08工具需求碰到已发布R06/R07时只校正本任务为R08，不改他任务或用户决定。
+
+- [2026-10-23合并实测] pgx时间参数参与SQL区间运算要明确::timestamptz，不能凭Go time.Time值或SET目标列假定PG推断正确；TouchSession续期应过真实PG重启/不足29天续满/过期不复活，纯路由/编译或跳过DB不能证明续期有效。

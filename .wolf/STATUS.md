@@ -1,4 +1,8 @@
-R-1023-09本机部署与权限验收完成（2026-10-23 Asia/Singapore）：用户改为本机并选择「ORAFO 本地工作室」，localhost:5173/#developer/transfers已上线；服务端精确白名单、真实Chrome开发者三工具/旧链与真实普通owner七路径回首页、council403通过（开发者200/匿名401）。本机原库先pg_dump并独立还原验证，原87迁移checksum匹配后7份升至113；原任务/费用/素材摘要保持，新增3条allowance另归因。API8790与生产前端5173仅loopback，后台三循环关闭、不起worker、不加载模型凭据，不触模型或重派原任务。10.88.0.6未动、目标被改口，不再按旧SSH阻断等待；实际程序cda707738455.dirty，本轮启动修复待最终Git交付，部署日志与备份留原目录.local/developer-local-deploy-20261023，源码从独立交付树服务，勿归档。交接docs/handoffs/R-1023-09-developer-center.md。
+R-1023-09本机部署与权限验收完成（2026-10-23 Asia/Singapore）：用户改为本机并选择「ORAFO 本地工作室」，localhost:5173/#developer/transfers已上线；服务端精确白名单、真实Chrome开发者三工具/旧链与真实普通owner七路径回首页、council403通过（开发者200/匿名401）。本机原库先pg_dump并独立还原验证，原87迁移checksum匹配后7份升至113；原任务/费用/素材摘要保持，新增3条allowance另归因。API8790与生产前端5173仅loopback，后台三循环关闭、不起worker、不加载模型凭据，不触模型或重派原任务。10.88.0.6未动、目标被改口，不再按旧SSH阻断等待；实际API最新回读5855d013f559.dirty，程序hash与94份迁移已冻结；源码5855d013正常整合3f16f9d1，不把新114–116当已部署，部署日志与备份留原目录.local/developer-local-deploy-20261023，源码从独立交付树服务，勿归档。交接docs/handoffs/R-1023-09-developer-center.md。
+
+2026-10-23 R-1023-04最终集成：0701582c正常合origin/master 9c098f49，保R05/R08/R09。最终追加PG/API158零失败零跳过、前端31文件930、真实浏览器6条17.3秒全过，2522模块/类型/API与worker编译、CLI169+4原条件skip、694路由及112/98/742/298投影通过；修TouchSession显式时间类型及两处退出保存门禁。共享未部署、收费未调用、worker未启；本任务隔离服务按身份清理，数据/证据留.local。源码和回执见docs/handoffs/R-1023-04-conversation-assets-integration.md，后续G3a/G3b独立接续。
+
+2026-10-23 R-1023-04首批实施冻结：conversation-assets-integration已正常快进6f448d2f，G1私有完整历史/分页/旧文保全/精确修订本机草稿与G2真实项目素材/固定来源/原回执接入。67后端最终结果、885前端、6条真实浏览器/API全过，API/worker/Web与合同/CLI已核；付费模型/共享部署未做。原任务本机PG55631/API8876/preview5276尚待只读复核后清理，不能当共享服务；Git提交/推送、精确证据与下一批见docs/handoffs/R-1023-04-conversation-assets-integration.md。后续G3a/G3b独立，不代验。
 
 历史时点（下方旧远端部署目标已被本机目标取代）：
 

@@ -44,6 +44,21 @@ const bare = (): Snapshot => ({ ...snapshotFixture(), entities: [], boardItems: 
 describe("ProjectSync", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
+  it("counts an in-flight local edit as pending until its command finishes", async () => {
+    const { sync, transport } = harness(); let release!: (value: CommandResult) => void;
+    transport.mockImplementationOnce(() => new Promise(resolve => { release = resolve; }));
+    sync.update(rename(sync.project, "正在写入")); const writing = sync.flush();
+    expect(transport).toHaveBeenCalledTimes(1); expect(sync.hasPendingEdits).toBe(true);
+    release({ commandId: "ack", projectRevision: 3, revisions: { [ids.char2]: 3 } }); await writing;
+    expect(sync.hasPendingEdits).toBe(false); sync.dispose();
+  });
+  it("does not classify a plain snapshot read as a local pending edit", async () => {
+    const { sync, fetchSnapshot, transport } = harness(); let release!: (value: Snapshot) => void;
+    fetchSnapshot.mockImplementationOnce(() => new Promise(resolve => { release = resolve; }));
+    const reading = sync.refresh(); expect(fetchSnapshot).toHaveBeenCalledTimes(1);
+    expect(sync.hasPendingEdits).toBe(false); expect(transport).not.toHaveBeenCalled();
+    release(snapshotFixture()); await reading; expect(sync.hasPendingEdits).toBe(false); sync.dispose();
+  });
 
   it("coalesces rapid edits into one command with the latest value", async () => {
     const { sync, sent } = harness();

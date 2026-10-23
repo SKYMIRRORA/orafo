@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OrafoApiError, type Http } from './http';
+import { LocalConversationDraftStore } from './local-conversation-draft';
 import { personalImageQuote, PersonalAgentRuntimeClient, type PersonalConversation, type PersonalConversationDetail, type PersonalImageProposal, type PersonalRun, type PersonalTurn } from './personal-agent-runtime';
 
 const C = '11111111-1111-4111-8111-111111111111';
@@ -47,9 +48,450 @@ function server(initial?: PersonalConversationDetail) {
 }
 function client(backend: ReturnType<typeof server>, options: ConstructorParameters<typeof PersonalAgentRuntimeClient>[2] = {}) {
   const values = [C, T, R, Q, CHILD]; let index = 0;
-  return new PersonalAgentRuntimeClient('workspace:user', backend.http, { storage: null, id: () => values[index++] ?? crypto.randomUUID(), ...options });
+  return new PersonalAgentRuntimeClient('workspace:user', backend.http, { storage: storage(), id: () => values[index++] ?? crypto.randomUUID(), ...options });
 }
 afterEach(() => vi.useRealTimers());
+
+const historyId = (index: number) => `99999999-9999-4999-8999-${index.toString(16).padStart(12, '0')}`;
+const historyTurn = (index: number, state = 'succeeded'): PersonalTurn => ({ ...turn(state), id: historyId(index * 2 + 1000), text: `第${index}条原始请求`, createdAt: new Date(Date.UTC(2026, 9, 21, 0, 0, index)).toISOString(), run: { ...run(state), id: historyId(index * 2 + 1001) } });
+
+describe('personal history pagination', () => {
+  it.each(['disabled', 'quota'] as const)('blocks all admission before POST if the original pointer storage is %s, including after reconstruction', async kind => {
+    const backend = server(), blocked = kind === 'disabled' ? null : { ...storage(), setItem: () => { throw new Error('quota'); } };
+    const first = client(backend, { storage: blocked }); await first.initialize(); await expect(first.send({ text: '保留的首发' })).rejects.toThrow('没有提交请求'); first.dispose();
+    const restored = client(backend, { storage: blocked }); await restored.initialize(); await expect(restored.send({ text: '保留的首发' })).rejects.toThrow('没有提交请求');
+    expect(backend.request.mock.calls.every(([method]) => method === 'GET')).toBe(true); expect(backend.conversations.size).toBe(0); restored.dispose();
+  });
+  it('holds one controller preparation lock across compact/full views and freezes the original thread and scope', async () => {
+    const backend = server({ conversation: head(C), turns: [] }); backend.conversations.set(Q, { conversation: head(Q), turns: [] });
+    const agent = client(backend); await agent.initialize(); const prepared = deferred<void>(), scope = { projectId: P, branchId: B, targetObjectId: O };
+    const sending = agent.send({ text: 'A话题原输入', scope }, () => prepared.promise);
+    expect(agent.getSnapshot().working).toBe(true);
+    await expect(agent.openConversation(Q)).rejects.toThrow('准备或提交');
+    await expect(agent.newConversation()).rejects.toThrow('上一项操作');
+    await expect(agent.send({ text: '另一个视图不应穿透' })).rejects.toThrow('上一项操作');
+    scope.targetObjectId = Q; prepared.resolve(); await sending;
+    const writes = backend.request.mock.calls.filter(([method, path]) => method === 'POST' && path.endsWith('/messages'));
+    expect(writes).toHaveLength(1); expect(writes[0][1]).toBe(`${ROOT}/${C}/messages`); expect(writes[0][2]).toMatchObject({ targetObjectId: O, text: 'A话题原输入' });
+    expect(backend.conversations.get(Q)?.turns).toHaveLength(0); agent.dispose();
+  });
+  it('does not dispatch after its preparing account is disposed', async () => {
+    const backend = server({ conversation: head(), turns: [] }), agent = client(backend), prepared = deferred<void>(); await agent.initialize();
+    const sending = agent.send({ text: '等待保存的原输入' }, () => prepared.promise).catch(error => error); agent.dispose(); prepared.resolve();
+    expect((await sending).message).toContain('账户已切换'); expect(backend.request.mock.calls.every(([method]) => method === 'GET')).toBe(true);
+  });
+  it('restores a first personal draft after thread creation while the message POST is blocked and reload never replays it', async () => {
+    const pointers = storage(), base = storage(), drafts = { ...base, get length() { return base.data.size; }, key: (i: number) => [...base.data.keys()][i] ?? null };
+    const scope = { namespace: 'workspace:user', threadId: 'new', surface: 'personal' as const }, text = '创建话题后尚未受理的完整原文🙂';
+    const draft = new LocalConversationDraftStore(scope, drafts, 'first-page'); draft.setText(text);
+    const backend = server(), fallback = backend.request.getMockImplementation()!, blocked = deferred<unknown>();
+    backend.request.mockImplementation((m, p, body) => {
+      if (m === 'POST' && p === ROOT) expect(new LocalConversationDraftStore({ ...scope, threadId: (body as { id: string }).id }, drafts, 'inspect').getSnapshot().text).toBe(text);
+      return m === 'POST' && p.endsWith('/messages') ? blocked.promise : fallback(m, p, body);
+    });
+    const first = client(backend, { storage: pointers, beforeCreate: id => draft.copyToThread(id) }); await first.initialize();
+    const sending = first.send({ text }).catch(() => undefined);
+    await vi.waitFor(() => expect(backend.request.mock.calls.some(([m, p]) => m === 'POST' && p.endsWith('/messages'))).toBe(true));
+    first.dispose(); const beforeReload = backend.request.mock.calls.length;
+    const reloaded = client(backend, { storage: pointers }); await reloaded.initialize();
+    expect(reloaded.getSnapshot().currentConversationId).toBe(C); expect(reloaded.getSnapshot().detail?.turns).toEqual([]);
+    expect(new LocalConversationDraftStore({ ...scope, threadId: C }, drafts, 'reload').getSnapshot().text).toBe(text);
+    expect(backend.request.mock.calls.slice(beforeReload).every(([method]) => method === 'GET')).toBe(true);
+    expect(backend.conversations.get(C)?.turns).toHaveLength(0); reloaded.dispose(); blocked.reject(new Error('page closed')); await sending;
+  });
+  it('keeps the personal pointer unchanged if its first-draft copy cannot be saved', async () => {
+    const backend = server(), pointers = storage(), agent = client(backend, { storage: pointers, beforeCreate: () => { throw new Error('draft unavailable'); } });
+    await agent.initialize(); await expect(agent.send({ text: '原文' })).rejects.toThrow('draft unavailable');
+    expect(agent.getSnapshot().currentConversationId).toBeNull(); expect(backend.request.mock.calls.every(([m]) => m === 'GET')).toBe(true); agent.dispose();
+  });
+  it('reads more than 100 conversations with opaque cursors, stable order and no repeated heads or writes', async () => {
+    const heads = [head(), ...Array.from({ length: 125 }, (_, index) => ({ ...head(historyId(index + 1)), title: `旧对话${index}` }))];
+    const backend = server({ conversation: head(), turns: [] }), fallback = backend.request.getMockImplementation()!;
+    backend.request.mockImplementation(async (method, path, body) => {
+      if (method === 'GET' && path === ROOT) return { conversations: heads.slice(0, 30), nextCursor: 'list/older?' };
+      if (path === `${ROOT}?cursor=list%2Folder%3F`) return { conversations: [heads[0], ...heads.slice(30, 100)], nextCursor: 'last' };
+      if (path === `${ROOT}?cursor=last`) return { conversations: heads.slice(100), nextCursor: null };
+      return fallback(method, path, body);
+    });
+    const agent = client(backend); await agent.initialize();
+    await agent.loadMoreConversations(); await agent.loadMoreConversations(); await agent.loadMoreConversations();
+    expect(agent.getSnapshot().conversations.map(row => row.id)).toEqual(heads.map(row => row.id));
+    expect(agent.getSnapshot().nextConversationsCursor).toBeNull();
+    expect(backend.request.mock.calls.every(([method]) => method === 'GET')).toBe(true); agent.dispose();
+  });
+
+  it('retains all loaded old turns while refreshing the latest page and does not put message content in browser storage', async () => {
+    const all = Array.from({ length: 131 }, (_, index) => historyTurn(index));
+    const pointers = storage(), backend = server({ conversation: head(), turns: [] }), fallback = backend.request.getMockImplementation()!;
+    let latest = all.slice(-50);
+    backend.request.mockImplementation(async (method, path, body) => {
+      if (path === `${ROOT}/${C}`) return { conversation: head(), turns: latest, olderCursor: 'older-1' };
+      if (path === `${ROOT}/${C}?cursor=older-1`) return { conversation: head(), turns: all.slice(31, 82), olderCursor: 'older-2' };
+      if (path === `${ROOT}/${C}?cursor=older-2`) return { conversation: head(), turns: all.slice(0, 32), olderCursor: null };
+      return fallback(method, path, body);
+    });
+    const agent = client(backend, { storage: pointers }); await agent.initialize();
+    await agent.loadOlderTurns(); await agent.loadOlderTurns();
+    expect(agent.getSnapshot().detail?.turns.map(row => row.id)).toEqual(all.map(row => row.id));
+    latest = [...all.slice(-49), historyTurn(131)]; await agent.refresh();
+    expect(agent.getSnapshot().detail?.turns.map(row => row.id)).toEqual([...all, historyTurn(131)].map(row => row.id));
+    expect(agent.getSnapshot().olderTurnsCursor).toBeNull();
+    expect([...pointers.data.values()].join('')).not.toContain('原始请求');
+    expect(backend.request.mock.calls.every(([method]) => method === 'GET')).toBe(true); agent.dispose();
+  });
+
+  it('opens a saved old conversation even when it is outside the first list page', async () => {
+    const pointers = storage(), backend = server({ conversation: head(C), turns: [turn('succeeded')] }), fallback = backend.request.getMockImplementation()!;
+    pointers.setItem('orafo:personal-runtime:v1:workspace:user', JSON.stringify({ conversationId: C }));
+    backend.request.mockImplementation((method, path, body) => method === 'GET' && path === ROOT ? Promise.resolve({ conversations: [head(Q)], nextCursor: 'older' }) : fallback(method, path, body));
+    const agent = client(backend, { storage: pointers }); await agent.initialize();
+    expect(agent.getSnapshot().currentConversationId).toBe(C);
+    expect(agent.getSnapshot().detail?.turns[0].id).toBe(T);
+    expect(backend.request.mock.calls.some(([, path]) => path === `${ROOT}/${Q}`)).toBe(false); agent.dispose();
+  });
+
+  it('keeps prior pages after a failure, retries only the same cursor, and does not duplicate a concurrent page click', async () => {
+    const backend = server({ conversation: head(), turns: [historyTurn(2)] }), fallback = backend.request.getMockImplementation()!, page = deferred<unknown>();
+    let attempts = 0;
+    backend.request.mockImplementation((method, path, body) => {
+      if (path === `${ROOT}/${C}`) return Promise.resolve({ conversation: head(), turns: [historyTurn(2)], olderCursor: 'retry' });
+      if (path === `${ROOT}/${C}?cursor=retry`) { attempts++; return attempts === 1 ? Promise.reject(new Error('offline')) : page.promise; }
+      return fallback(method, path, body);
+    });
+    const agent = client(backend); await agent.initialize(); await agent.loadOlderTurns();
+    expect(agent.getSnapshot().detail?.turns.map(row => row.id)).toEqual([historyTurn(2).id]);
+    expect(agent.getSnapshot().olderTurnsError).toContain('已保留');
+    const pending = agent.loadOlderTurns(); await agent.loadOlderTurns();
+    expect(attempts).toBe(2); page.resolve({ conversation: head(), turns: [historyTurn(1)], olderCursor: null }); await pending;
+    expect(agent.getSnapshot().detail?.turns.map(row => row.id)).toEqual([historyTurn(1).id, historyTurn(2).id]);
+    expect(agent.getSnapshot().loadingOlderTurns).toBe(false); agent.dispose();
+  });
+
+  it('preserves content on expired history, requires an explicit fresh read and never joins a new snapshot automatically', async () => {
+    const backend = server({ conversation: head(), turns: [] }), fallback = backend.request.getMockImplementation()!;
+    let latestCursor = 'expired';
+    backend.request.mockImplementation(async (method, path, body) => {
+      if (path === `${ROOT}/${C}`) return { conversation: head(), turns: [historyTurn(4)], olderCursor: latestCursor };
+      if (path.endsWith('?cursor=expired')) throw new OrafoApiError(410, { code: 'PERSONAL_HISTORY_CURSOR_EXPIRED', message: 'PRIVATE https://invalid' });
+      if (path.endsWith('?cursor=fresh')) return { conversation: head(), turns: [historyTurn(3)], olderCursor: null };
+      return fallback(method, path, body);
+    });
+    const agent = client(backend); await agent.initialize(); await agent.loadOlderTurns();
+    const count = backend.request.mock.calls.length; await agent.loadOlderTurns();
+    expect(backend.request.mock.calls).toHaveLength(count);
+    expect(agent.getSnapshot().turnsCursorExpired).toBe(true);
+    expect(agent.getSnapshot().olderTurnsError).not.toContain('PRIVATE');
+    expect(agent.getSnapshot().detail?.turns[0].id).toBe(historyTurn(4).id);
+    latestCursor = 'fresh'; await agent.refresh();
+    expect(agent.getSnapshot().turnsCursorExpired).toBe(false);
+    expect(agent.getSnapshot().olderTurnsCursor).toBe('fresh'); await agent.loadOlderTurns();
+    expect(agent.getSnapshot().detail?.turns.map(row => row.id)).toEqual([historyTurn(3).id, historyTurn(4).id]); agent.dispose();
+  });
+
+  it('cannot append a late old page to another conversation or a disposed account', async () => {
+    const backend = server({ conversation: head(), turns: [] }), fallback = backend.request.getMockImplementation()!, page = deferred<unknown>();
+    backend.conversations.set(Q, { conversation: head(Q), turns: [] });
+    backend.request.mockImplementation((method, path, body) => {
+      if (path === `${ROOT}/${C}`) return Promise.resolve({ conversation: head(), turns: [historyTurn(4)], olderCursor: 'late' });
+      if (path.endsWith('?cursor=late')) return page.promise;
+      return fallback(method, path, body);
+    });
+    const agent = client(backend); await agent.initialize(); const pending = agent.loadOlderTurns(); await agent.openConversation(Q);
+    page.resolve({ conversation: head(), turns: [historyTurn(1)], olderCursor: null }); await pending;
+    expect(agent.getSnapshot().detail?.conversation.id).toBe(Q); expect(agent.getSnapshot().detail?.turns).toEqual([]);
+    await agent.openConversation(C); const otherPage = deferred<unknown>();
+    backend.request.mockImplementation((method, path, body) => path.endsWith('?cursor=late') ? otherPage.promise : fallback(method, path, body));
+    const accountRead = agent.loadOlderTurns(); agent.dispose(); otherPage.resolve({ conversation: head(), turns: [historyTurn(0)] }); await accountRead;
+    expect(agent.getSnapshot().detail?.turns.map(row => row.id)).toEqual([historyTurn(4).id]);
+  });
+
+  it('does not let a stale older-page duplicate roll back a newer refresh of that turn', async () => {
+    const backend = server({ conversation: head(), turns: [] }), fallback = backend.request.getMockImplementation()!, page = deferred<unknown>();
+    let projected = historyTurn(2, 'running');
+    backend.request.mockImplementation((method, path, body) => {
+      if (path === `${ROOT}/${C}`) return Promise.resolve({ conversation: head(), turns: [projected], olderCursor: 'older' });
+      if (path.endsWith('?cursor=older')) return page.promise;
+      return fallback(method, path, body);
+    });
+    const agent = client(backend); await agent.initialize(); const pending = agent.loadOlderTurns();
+    projected = historyTurn(2, 'succeeded'); await agent.refresh();
+    page.resolve({ conversation: head(), turns: [historyTurn(1), historyTurn(2, 'running')], olderCursor: null }); await pending;
+    expect(agent.getSnapshot().detail?.turns.find(row => row.id === projected.id)?.run.state).toBe('succeeded');
+    expect(agent.getSnapshot().detail?.turns).toHaveLength(2); agent.dispose();
+  });
+
+  it('ignores a delayed list page after explicitly refreshing the list and rejects a non-advancing cursor', async () => {
+    const backend = server({ conversation: head(), turns: [] }), fallback = backend.request.getMockImplementation()!, page = deferred<unknown>();
+    let listCursor: string | null = 'old-list';
+    backend.request.mockImplementation((method, path, body) => {
+      if (path === ROOT) return Promise.resolve({ conversations: [head()], nextCursor: listCursor });
+      if (path.endsWith('?cursor=old-list')) return page.promise;
+      if (path.endsWith('?cursor=stuck')) return Promise.resolve({ conversations: [head(Q)], nextCursor: 'stuck' });
+      return fallback(method, path, body);
+    });
+    const agent = client(backend); await agent.initialize(); const pending = agent.loadMoreConversations(); listCursor = 'stuck'; await agent.refreshConversations();
+    page.resolve({ conversations: [head(Q)], nextCursor: null }); await pending;
+    expect(agent.getSnapshot().conversations.map(row => row.id)).toEqual([C]); await agent.loadMoreConversations();
+    expect(agent.getSnapshot().conversations.map(row => row.id)).toEqual([C]);
+    expect(agent.getSnapshot().conversationsError).toContain('没有前进'); agent.dispose();
+  });
+
+  it.each(['revision', 'updatedAt'] as const)('keeps a newer run and candidate read from an older page when a stale tail arrives later: %s', async (versionKind) => {
+    const initial = historyTurn(2), backend = server({ conversation: head(), turns: [] }), fallback = backend.request.getMockImplementation()!, tail = deferred<unknown>();
+    const earlier = '2026-10-21T00:00:00.000Z', later = '2026-10-21T00:01:00.000Z';
+    const stale = { ...initial, run: { ...initial.run, state: 'running', updatedAt: earlier, ...(versionKind === 'revision' ? { revision: 2 } : {}) }, proposals: [{ ...proposal(), state: 'confirmed' as const, childRun: { ...run('running'), id: CHILD, updatedAt: earlier, ...(versionKind === 'revision' ? { revision: 4 } : {}) }, deliveryState: 'producing' as const }] };
+    const fresh = { ...stale, run: { ...stale.run, state: 'succeeded', updatedAt: later, ...(versionKind === 'revision' ? { revision: 3 } : {}) }, proposals: [{ ...stale.proposals[0], childRun: { ...stale.proposals[0].childRun, state: 'succeeded', updatedAt: later, ...(versionKind === 'revision' ? { revision: 5 } : {}) }, deliveryState: 'candidate_ready' as const, artifactRefs: ['asset:retained-original'] }] };
+    let tailRead = false;
+    backend.request.mockImplementation((method, path, body) => {
+      if (path === `${ROOT}/${C}`) return tailRead ? tail.promise : Promise.resolve({ conversation: head(), turns: [stale], olderCursor: 'fresh-page' });
+      if (path.endsWith('?cursor=fresh-page')) return Promise.resolve({ conversation: head(), turns: [historyTurn(1), fresh], olderCursor: null });
+      return fallback(method, path, body);
+    });
+    const agent = client(backend); await agent.initialize(); tailRead = true; const pending = agent.refresh(); await agent.loadOlderTurns();
+    tail.resolve({ conversation: head(), turns: [stale], olderCursor: 'unused-new-snapshot' }); await pending;
+    const retained = agent.getSnapshot().detail?.turns.find(row => row.id === initial.id)!;
+    expect(retained.run.state).toBe('succeeded'); expect(retained.proposals[0].deliveryState).toBe('candidate_ready');
+    expect(retained.proposals[0].childRun?.state).toBe('succeeded'); expect(retained.proposals[0].artifactRefs).toEqual(['asset:retained-original']); agent.dispose();
+  });
+
+  it('reconciles an unknown original submission outside the latest page by its exact turn ID without sending it again', async () => {
+    const pointers = storage(), backend = server({ conversation: head(), turns: [historyTurn(100)] }), fallback = backend.request.getMockImplementation()!;
+    pointers.setItem('orafo:personal-runtime:v1:workspace:user', JSON.stringify({ conversationId: C, pendingSubmissions: [{ kind: 'message', conversationId: C, turnId: T, runId: R }] }));
+    backend.request.mockImplementation((method, path, body) => path === `${ROOT}/${C}/turns/${T}` ? Promise.resolve({ turn: turn('succeeded') }) : fallback(method, path, body));
+    const agent = client(backend, { storage: pointers }); await agent.initialize();
+    expect(agent.getSnapshot().unknownSubmission).toBeNull();
+    expect(agent.getSnapshot().detail?.turns.some(row => row.id === T && row.run.id === R)).toBe(true);
+    expect(backend.request.mock.calls.some(([, path]) => path === `${ROOT}/${C}/turns/${T}`)).toBe(true);
+    expect(backend.request.mock.calls.every(([method]) => method === 'GET')).toBe(true); agent.dispose();
+  });
+
+  it('keeps unknown admission on missing or mismatched single-turn receipts instead of interpreting a page gap as failure', async () => {
+    const pointers = storage(), backend = server({ conversation: head(), turns: [historyTurn(100)] }), fallback = backend.request.getMockImplementation()!;
+    pointers.setItem('orafo:personal-runtime:v1:workspace:user', JSON.stringify({ conversationId: C, pendingSubmissions: [{ kind: 'message', conversationId: C, turnId: T, runId: R }] }));
+    let receipt: unknown = null;
+    backend.request.mockImplementation((method, path, body) => path === `${ROOT}/${C}/turns/${T}` ? receipt ? Promise.resolve({ turn: receipt }) : Promise.reject(new OrafoApiError(404, { code: 'not_found', message: 'missing' })) : fallback(method, path, body));
+    const agent = client(backend, { storage: pointers }); await agent.initialize();
+    expect(agent.getSnapshot().unknownSubmission?.runId).toBe(R); receipt = { ...turn('failed'), run: { ...run('failed'), id: CHILD } };
+    await agent.refresh(); expect(agent.getSnapshot().unknownSubmission?.runId).toBe(R);
+    expect(agent.getSnapshot().detail?.turns.some(row => row.id === T)).toBe(false);
+    await expect(agent.send({ text: '不可重派' })).rejects.toThrow('已保留原编号');
+    expect(backend.request.mock.calls.every(([method]) => method === 'GET')).toBe(true); agent.dispose();
+  });
+
+  it('finds the parent turn of an old image control through the exact child Run and reads only the original control receipt', async () => {
+    const pointers = storage(), backend = server({ conversation: head(), turns: [historyTurn(100)] }), fallback = backend.request.getMockImplementation()!;
+    pointers.setItem('orafo:personal-runtime:v1:workspace:user', JSON.stringify({ conversationId: C, pendingControls: [{ conversationId: C, runId: CHILD, messageId: Q, kind: 'pause', baselineRevision: 4 }] }));
+    const original = { ...turn('succeeded'), proposals: [{ ...proposal(), state: 'confirmed' as const, childRun: { ...run('paused'), id: CHILD, revision: 5 }, deliveryState: 'producing' as const }] };
+    backend.request.mockImplementation((method, path, body) => {
+      if (path === `${ROOT}/${C}/turns/by-run/${CHILD}`) return Promise.resolve({ turn: original });
+      if (path === `/runtime/runs/${CHILD}/inputs`) return Promise.resolve({ inputs: [{ runId: CHILD, messageId: Q, kind: 'pause', receipt: 'applied' }] });
+      return fallback(method, path, body);
+    });
+    const agent = client(backend, { storage: pointers }); await agent.initialize();
+    expect(agent.getSnapshot().pendingRunIds).toEqual([]);
+    expect(agent.getSnapshot().detail?.turns.find(row => row.id === T)?.proposals[0].childRun?.id).toBe(CHILD);
+    expect(backend.request.mock.calls.some(([, path]) => path === `/runtime/runs/${CHILD}/inputs`)).toBe(true);
+    expect(backend.request.mock.calls.every(([method]) => method === 'GET')).toBe(true); agent.dispose();
+  });
+
+  it.each(['refresh', 'open'] as const)('can explicitly reconcile an original control outside the tail after automatic reads are exhausted: %s', async (action) => {
+    vi.useFakeTimers();
+    const pointers = storage(), backend = server({ conversation: head(), turns: [historyTurn(100)] }), fallback = backend.request.getMockImplementation()!;
+    pointers.setItem('orafo:personal-runtime:v1:workspace:user', JSON.stringify({ conversationId: C, pendingControls: [{ conversationId: C, runId: R, messageId: Q, kind: 'pause', baselineRevision: 5 }] }));
+    let available = false;
+    const originalPath = `${ROOT}/${C}/turns/by-run/${R}`;
+    backend.request.mockImplementation((method, path, body) => {
+      if (path === originalPath) return available ? Promise.resolve({ turn: { ...turn('paused'), run: { ...run('paused'), revision: 6 } } }) : Promise.reject(new OrafoApiError(404, { code: 'not_found', message: 'missing' }));
+      if (path === `/runtime/runs/${R}/inputs`) return Promise.resolve({ inputs: [{ runId: R, messageId: Q, kind: 'pause', receipt: 'applied' }] });
+      return fallback(method, path, body);
+    });
+    const agent = client(backend, { storage: pointers, pollMs: 50 }); await agent.initialize();
+    await vi.advanceTimersByTimeAsync(2000);
+    const reads = backend.request.mock.calls.length, exactReads = backend.request.mock.calls.filter(([, path]) => path === originalPath).length;
+    expect(exactReads).toBe(20); expect(agent.getSnapshot().pendingRunIds).toEqual([R]);
+    await vi.advanceTimersByTimeAsync(2000); expect(backend.request.mock.calls).toHaveLength(reads);
+    available = true;
+    if (action === 'refresh') await agent.refresh(); else await agent.openConversation(C);
+    expect(backend.request.mock.calls.filter(([, path]) => path === originalPath)).toHaveLength(exactReads + 1);
+    expect(agent.getSnapshot().pendingRunIds).toEqual([]); expect(agent.getSnapshot().error).toBeNull();
+    expect(agent.getSnapshot().detail?.turns.find(row => row.id === T)?.run.state).toBe('paused');
+    expect(backend.request.mock.calls.every(([method]) => method === 'GET')).toBe(true); agent.dispose();
+  });
+
+  it('uses only actual page IDs to detect a tail gap even when both tails hydrate the same older control turn', async () => {
+    const pointers = storage(), backend = server({ conversation: head(), turns: [] }), fallback = backend.request.getMockImplementation()!;
+    const all = Array.from({ length: 150 }, (_, index) => historyTurn(index));
+    pointers.setItem('orafo:personal-runtime:v1:workspace:user', JSON.stringify({ conversationId: C, pendingControls: [{ conversationId: C, runId: R, messageId: Q, kind: 'resume', baselineRevision: 5 }] }));
+    let latest = all.slice(0, 50), cursor = 'before-first';
+    backend.request.mockImplementation((method, path, body) => {
+      if (path === `${ROOT}/${C}`) return Promise.resolve({ conversation: head(), turns: latest, olderCursor: cursor });
+      if (path === `${ROOT}/${C}/turns/by-run/${R}`) return Promise.resolve({ turn: { ...turn('paused'), run: { ...run('paused'), revision: 5 } } });
+      if (path === `/runtime/runs/${R}/inputs`) return Promise.resolve({ inputs: [{ runId: R, messageId: Q, kind: 'resume', receipt: 'received' }] });
+      if (path.endsWith('?cursor=missing-middle')) return Promise.resolve({ conversation: head(), turns: all.slice(50, 100), olderCursor: 'before-first' });
+      return fallback(method, path, body);
+    });
+    const agent = client(backend, { storage: pointers }); agent.setPolling(false); await agent.initialize();
+    expect(agent.getSnapshot().detail?.turns).toHaveLength(51);
+    latest = all.slice(100); cursor = 'missing-middle'; await agent.refresh();
+    expect(agent.getSnapshot().olderTurnsCursor).toBe('missing-middle');
+    expect(agent.getSnapshot().detail?.turns).toHaveLength(101);
+    await agent.loadOlderTurns();
+    expect(agent.getSnapshot().detail?.turns.filter(row => row.id !== T).map(row => row.id)).toEqual(all.map(row => row.id));
+    expect(agent.getSnapshot().pendingRunIds).toEqual([R]);
+    expect(backend.request.mock.calls.every(([method]) => method === 'GET')).toBe(true); agent.dispose();
+  });
+
+  it('does not count an accepted message receipt as loaded page coverage when the next tail skips intervening turns', async () => {
+    const backend = server({ conversation: head(), turns: [] }), fallback = backend.request.getMockImplementation()!;
+    const all = Array.from({ length: 150 }, (_, index) => historyTurn(index));
+    let latest = all.slice(0, 50), cursor = 'before-first';
+    backend.request.mockImplementation((method, path, body) => {
+      if (path === `${ROOT}/${C}`) return Promise.resolve({ conversation: head(), turns: latest, olderCursor: cursor });
+      if (path.endsWith('?cursor=missing-middle')) return Promise.resolve({ conversation: head(), turns: all.slice(50, 100), olderCursor: 'before-first' });
+      return fallback(method, path, body);
+    });
+    const messageIds = [all[149].id, all[149].run.id];
+    const agent = client(backend, { id: () => messageIds.shift()! }); agent.setPolling(false); await agent.initialize();
+    await agent.send({ text: '新的一轮' }); expect(agent.getSnapshot().olderTurnsCursor).toBe('before-first');
+    latest = all.slice(100); cursor = 'missing-middle'; await agent.refresh();
+    expect(agent.getSnapshot().olderTurnsCursor).toBe('missing-middle'); await agent.loadOlderTurns();
+    expect(agent.getSnapshot().detail?.turns.map(row => row.id)).toEqual(all.map(row => row.id)); agent.dispose();
+  });
+
+  it('orders RFC3339Nano page turns by the instant with microseconds, nanoseconds and stable ID ties', async () => {
+    const backend = server({ conversation: head(), turns: [] }), fallback = backend.request.getMockImplementation()!;
+    const zero = { ...historyTurn(4), createdAt: '2026-10-21T00:00:00Z' };
+    const micro = { ...historyTurn(3), createdAt: '2026-10-21T00:00:00.000001Z' };
+    const nano = { ...historyTurn(2), createdAt: '2026-10-21T00:00:00.000001001Z' };
+    const tiedByOffset = { ...historyTurn(1), createdAt: '2026-10-20T17:00:00.000001001-07:00' };
+    backend.request.mockImplementation((method, path, body) => {
+      if (path === `${ROOT}/${C}`) return Promise.resolve({ conversation: head(), turns: [nano], olderCursor: 'precise' });
+      if (path.endsWith('?cursor=precise')) return Promise.resolve({ conversation: head(), turns: [zero, micro, tiedByOffset], olderCursor: null });
+      return fallback(method, path, body);
+    });
+    const agent = client(backend); await agent.initialize(); await agent.loadOlderTurns();
+    expect(agent.getSnapshot().detail?.turns.map(row => row.id)).toEqual([zero.id, micro.id, tiedByOffset.id, nano.id]); agent.dispose();
+  });
+
+  it('places a newly accepted turn after prior turns by immutable history order even if its transaction timestamp is older', async () => {
+    const original = { ...historyTurn(0), historyOrder: '10' };
+    const backend = server({ conversation: head(), turns: [original] }), fallback = backend.request.getMockImplementation()!;
+    backend.request.mockImplementation(async (method, path, body) => {
+      const result = await fallback(method, path, body);
+      return method === 'POST' && path.endsWith('/messages') ? { ...result as object, turn: { ...(result as { turn: PersonalTurn }).turn, historyOrder: '11' } } : result;
+    });
+    const agent = client(backend); agent.setPolling(false); await agent.initialize(); await agent.send({ text: '后受理但事务更早开始' });
+    const turns = agent.getSnapshot().detail!.turns;
+    expect(turns.map(row => row.text)).toEqual([original.text, '后受理但事务更早开始']);
+    expect(turns[1].createdAt < turns[0].createdAt).toBe(true); agent.dispose();
+  });
+
+  it('compares history order as decimal strings beyond the JavaScript safe integer range and across digit lengths', async () => {
+    const backend = server({ conversation: head(), turns: [] }), fallback = backend.request.getMockImplementation()!;
+    const rows = [
+      { ...historyTurn(4), historyOrder: '9007199254740992' },
+      { ...historyTurn(3), historyOrder: '9007199254740993' },
+      { ...historyTurn(2), historyOrder: '9999999999999999' },
+      { ...historyTurn(1), historyOrder: '10000000000000000' },
+    ];
+    backend.request.mockImplementation((method, path, body) => {
+      if (path === `${ROOT}/${C}`) return Promise.resolve({ conversation: head(), turns: rows.slice(-1), olderCursor: 'ordered' });
+      if (path.endsWith('?cursor=ordered')) return Promise.resolve({ conversation: head(), turns: rows.slice(0, -1), olderCursor: null });
+      return fallback(method, path, body);
+    });
+    const agent = client(backend); await agent.initialize(); await agent.loadOlderTurns();
+    expect(agent.getSnapshot().detail?.turns.map(row => row.id)).toEqual(rows.map(row => row.id)); agent.dispose();
+  });
+
+  it.each(['0', '01', '-1', '+1', '1e3', '', 1, null])('rejects an invalid optional history order while retaining the loaded page: %j', async (historyOrder) => {
+    const backend = server({ conversation: head(), turns: [historyTurn(2)] }), fallback = backend.request.getMockImplementation()!;
+    let invalid = false;
+    backend.request.mockImplementation((method, path, body) => path === `${ROOT}/${C}` && invalid ? Promise.resolve({ conversation: head(), turns: [{ ...historyTurn(1), historyOrder }] }) : fallback(method, path, body));
+    const agent = client(backend); await agent.initialize(); invalid = true; await agent.refresh();
+    expect(agent.getSnapshot().detail?.turns.map(row => row.id)).toEqual([historyTurn(2).id]);
+    expect(agent.getSnapshot().error).toContain('顺序'); agent.dispose();
+  });
+
+  it('rejects a different immutable order for the same turn and preserves the prior identity and cursor', async () => {
+    const original = { ...historyTurn(2), historyOrder: '20' };
+    const backend = server({ conversation: head(), turns: [] }), fallback = backend.request.getMockImplementation()!;
+    backend.request.mockImplementation((method, path, body) => {
+      if (path === `${ROOT}/${C}`) return Promise.resolve({ conversation: head(), turns: [original], olderCursor: 'same-turn' });
+      if (path.endsWith('?cursor=same-turn')) return Promise.resolve({ conversation: head(), turns: [{ ...original, historyOrder: '21', run: { ...original.run, state: 'failed' } }], olderCursor: null });
+      return fallback(method, path, body);
+    });
+    const agent = client(backend); await agent.initialize(); await agent.loadOlderTurns();
+    expect(agent.getSnapshot().detail?.turns[0]).toMatchObject(original);
+    expect(agent.getSnapshot().olderTurnsError).toContain('顺序'); expect(agent.getSnapshot().olderTurnsCursor).toBe('same-turn'); agent.dispose();
+  });
+
+  it('retains a known history order when a legacy response omits it and still merges its fresh Run receipt', async () => {
+    const original = { ...historyTurn(2, 'running'), historyOrder: '20' };
+    const backend = server({ conversation: head(), turns: [original] });
+    const agent = client(backend); agent.setPolling(false); await agent.initialize();
+    backend.conversations.get(C)!.turns = [historyTurn(2, 'succeeded')]; await agent.refresh();
+    expect(agent.getSnapshot().detail?.turns[0]).toMatchObject({ historyOrder: '20', run: { state: 'succeeded' } }); agent.dispose();
+  });
+
+  it.each(['2026-10-21T00:00:00.000001Z', '2026-10-21T00:00:00.000000001Z'])('does not roll back a newer sub-millisecond Run or child receipt when a stale tail arrives: %s', async (updatedAt) => {
+    const initial = historyTurn(2), backend = server({ conversation: head(), turns: [] }), fallback = backend.request.getMockImplementation()!, tail = deferred<unknown>();
+    const stale = { ...initial, run: { ...initial.run, state: 'running', updatedAt: '2026-10-21T00:00:00Z' }, proposals: [{ ...proposal(), state: 'confirmed' as const, childRun: { ...run('running'), id: CHILD, updatedAt: '2026-10-21T00:00:00Z' }, deliveryState: 'producing' as const }] };
+    const fresh = { ...stale, run: { ...stale.run, state: 'succeeded', updatedAt }, proposals: [{ ...stale.proposals[0], childRun: { ...stale.proposals[0].childRun, state: 'succeeded', updatedAt }, deliveryState: 'candidate_ready' as const, artifactRefs: ['asset:precise-receipt'] }] };
+    let refreshing = false;
+    backend.request.mockImplementation((method, path, body) => {
+      if (path === `${ROOT}/${C}`) return refreshing ? tail.promise : Promise.resolve({ conversation: head(), turns: [stale], olderCursor: 'precise-state' });
+      if (path.endsWith('?cursor=precise-state')) return Promise.resolve({ conversation: head(), turns: [fresh], olderCursor: null });
+      return fallback(method, path, body);
+    });
+    const agent = client(backend); agent.setPolling(false); await agent.initialize(); refreshing = true;
+    const pending = agent.refresh(); await agent.loadOlderTurns(); tail.resolve({ conversation: head(), turns: [stale], olderCursor: 'unused' }); await pending;
+    const retained = agent.getSnapshot().detail?.turns.find(row => row.id === initial.id)!;
+    expect(retained.run.state).toBe('succeeded'); expect(retained.proposals[0].childRun?.state).toBe('succeeded');
+    expect(retained.proposals[0].deliveryState).toBe('candidate_ready'); expect(retained.proposals[0].artifactRefs).toEqual(['asset:precise-receipt']); agent.dispose();
+  });
+
+  it.each([{ status: 401, code: 'unauthorized' }, { status: 403, code: 'forbidden' }, { status: 409, code: 'AUTH_REVOKED' }])('clears private history on access loss and cannot resurrect it with a late old page: $code', async ({ status, code }) => {
+    vi.useFakeTimers();
+    const pointers = storage(), backend = server({ conversation: head(), turns: [] }), fallback = backend.request.getMockImplementation()!, page = deferred<unknown>();
+    pointers.setItem('orafo:personal-runtime:v1:workspace:user', JSON.stringify({ conversationId: C, pendingSubmissions: [{ kind: 'message', conversationId: C, turnId: T, runId: R }], pendingControls: [{ conversationId: C, runId: R, messageId: Q, kind: 'resume', baselineRevision: 1 }] }));
+    let denied = false;
+    backend.request.mockImplementation((method, path, body) => {
+      if (path === `${ROOT}/${C}`) return denied ? Promise.reject(new OrafoApiError(status, { code, message: 'PRIVATE_SERVER_DETAIL' })) : Promise.resolve({ conversation: { ...head(), title: 'PRIVATE_TITLE' }, turns: [{ ...historyTurn(100, 'running'), text: 'PRIVATE_BODY' }], olderCursor: 'private-old-page' });
+      if (path.endsWith('?cursor=private-old-page')) return page.promise;
+      if (path.includes('/turns/')) return Promise.reject(new OrafoApiError(404, { code: 'not_found', message: 'missing' }));
+      return fallback(method, path, body);
+    });
+    const agent = client(backend, { storage: pointers, pollMs: 50 }); await agent.initialize();
+    const pending = agent.loadOlderTurns(); denied = true; await agent.refresh();
+    expect(agent.getSnapshot().accessRevoked).toBe(true); expect(agent.getSnapshot().detail).toBeNull();
+    expect(agent.getSnapshot().conversations).toEqual([]); expect(agent.getSnapshot().events).toEqual({});
+    expect(agent.getSnapshot().unknownSubmission?.runId).toBe(R); expect(agent.getSnapshot().pendingRunIds).toEqual([R]);
+    page.resolve({ conversation: head(), turns: [{ ...historyTurn(1), text: 'PRIVATE_LATE_BODY' }], olderCursor: null }); await pending;
+    expect(JSON.stringify(agent.getSnapshot())).not.toContain('PRIVATE_');
+    const count = backend.request.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(1000); await agent.refresh(); await agent.refreshConversations(); await agent.openConversation(C); await agent.loadOlderTurns();
+    expect(backend.request.mock.calls).toHaveLength(count);
+    await expect(agent.newConversation()).rejects.toThrow('权限已失效');
+    expect([...pointers.data.values()].join('')).toContain(R); expect([...pointers.data.values()].join('')).not.toContain('PRIVATE_');
+    denied = false; await agent.initialize(); expect(agent.getSnapshot().accessRevoked).toBe(false);
+    expect(agent.getSnapshot().detail?.conversation.id).toBe(C);
+    expect(backend.request.mock.calls.every(([method]) => method === 'GET')).toBe(true); agent.dispose();
+  });
+
+  it('does not let an older list page refill private titles after a current read revokes access', async () => {
+    const backend = server({ conversation: head(), turns: [] }), fallback = backend.request.getMockImplementation()!, page = deferred<unknown>();
+    let denied = false;
+    backend.request.mockImplementation((method, path, body) => {
+      if (path === ROOT) return Promise.resolve({ conversations: [head()], nextCursor: 'late-private-list' });
+      if (path.endsWith('?cursor=late-private-list')) return page.promise;
+      if (path === `${ROOT}/${C}` && denied) return Promise.reject(new OrafoApiError(403, { code: 'forbidden', message: 'revoked' }));
+      return fallback(method, path, body);
+    });
+    const agent = client(backend); await agent.initialize(); const pending = agent.loadMoreConversations(); denied = true; await agent.refresh();
+    page.resolve({ conversations: [{ ...head(Q), title: 'PRIVATE_LATE_TITLE' }], nextCursor: null }); await pending;
+    expect(agent.getSnapshot().conversations).toEqual([]); expect(agent.getSnapshot().detail).toBeNull(); expect(agent.getSnapshot().accessRevoked).toBe(true); agent.dispose();
+  });
+});
 
 describe('server personal agent runtime', () => {
   it('creates a workspace conversation and sends explicit memory opt-out without a fabricated project', async () => {
@@ -57,8 +499,8 @@ describe('server personal agent runtime', () => {
     await agent.initialize();
     await agent.send({ text: '自由讨论', useMemories: false });
     expect(backend.request.mock.calls.filter(([method]) => method === 'POST')).toEqual([
-      ['POST', ROOT, { id: C }],
-      ['POST', `${ROOT}/${C}/messages`, { id: T, runId: R, text: '自由讨论', useMemories: false }],
+      ['POST', ROOT, { id: C }, {}, { keepalive: true }],
+      ['POST', `${ROOT}/${C}/messages`, { id: T, runId: R, text: '自由讨论', useMemories: false }, {}, { keepalive: true }],
     ]);
     expect(agent.getSnapshot().detail?.turns[0].run.state).toBe('queued');
     expect(backend.request.mock.calls.some(([method]) => method === 'PUT')).toBe(false);

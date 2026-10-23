@@ -20,16 +20,18 @@ export type NewProjectInput = Parameters<typeof createProject>[0];
 
 const GO_KIND: Record<Mode, string> = { agent: "narrative", video: "narrative", image: "visual", audio: "audio" };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const chatKey = (projectId: string, cardId: string) => `orafo:chat:${projectId}:${cardId}`;
+const chatKey = (namespace: string, projectId: string, cardId: string) => `orafo:chat:v2:${encodeURIComponent(namespace)}:${projectId}:${cardId}`;
 
 function cardsOf(project: Project) {
   return [project.script, ...project.characters, ...project.scenes, ...project.shots];
 }
 
-export function withChats(project: Project): Project {
+export function withChats(project: Project, namespace?: string): Project {
   const read = (id: string): ChatTurn[] => {
     try {
-      const raw = localStorage.getItem(chatKey(project.id, id));
+      // Old keys have no author/workspace identity and remain on disk only.
+      // Never infer their owner from whoever happens to be signed in now.
+      const raw = namespace ? localStorage.getItem(chatKey(namespace, project.id, id)) : null;
       return raw ? normalizeMessages(JSON.parse(raw)).slice(-40) : [];
     } catch {
       return [];
@@ -44,11 +46,11 @@ export function withChats(project: Project): Project {
   };
 }
 
-function saveChats(project: Project) {
+function saveChats(project: Project, namespace: string) {
   try {
     for (const card of cardsOf(project)) {
-      if (card.messages?.length) localStorage.setItem(chatKey(project.id, card.id), JSON.stringify(card.messages.slice(-40)));
-      else localStorage.removeItem(chatKey(project.id, card.id));
+      if (card.messages?.length) localStorage.setItem(chatKey(namespace, project.id, card.id), JSON.stringify(card.messages.slice(-40)));
+      else localStorage.removeItem(chatKey(namespace, project.id, card.id));
     }
   } catch {
     // Chat history is a personal convenience; a full quota must not block saving the work itself.
@@ -223,6 +225,7 @@ function timelineInput(snapshot: Snapshot) {
 export function createStore(deps: { session: Session; onRemote: (project: Project) => void; onError: (message: string) => void; onSnapshot?: (projectId: string, snapshot: Snapshot) => void }) {
   let disposed = false;
   const scopeKey = `${deps.session.workspace.id}:${deps.session.user.id}`;
+  const scopedChats = (project: Project) => withChats(project, scopeKey);
   const syncs = new Map<string, ProjectSync>();
   const snapshots = new Map<string, Snapshot>();
   const productions = new Map<string, ProjectProduction>();
@@ -255,7 +258,7 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
         }
       },
       fetchSnapshot: () => getSnapshot(id),
-      onRemote: (project) => deps.onRemote(withChats(project)),
+      onRemote: (project) => deps.onRemote(scopedChats(project)),
       onSnapshot: (next) => {
         if (syncs.get(id) === sync) remember(id, next);
       },
@@ -263,7 +266,7 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
     });
     syncs.set(id, sync);
     remember(id, snapshot);
-    return withChats(mapped.project);
+    return scopedChats(mapped.project);
   };
   const syncOf = (id: string) => {
     const sync = syncs.get(id);
@@ -294,7 +297,7 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
     // Keep the current view in that window, after access and branch checks.
     const visible = currentView();
     if (visible && visible.id !== id) throw new Error("导入工程的读取范围已变化，请重新核对当前工程");
-    return withChats(visible ?? current.project);
+    return scopedChats(visible ?? current.project);
   }
 
   async function refresh(projectId: string) {
@@ -341,14 +344,14 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
           const i = next++;
           const id = rows[i].id;
           const cached = keepLoadedIds === "all" || keepLoadedIds.includes(id) ? syncs.get(id)?.project : undefined;
-          if (cached) out[i] = withChats(cached);
+          if (cached) out[i] = scopedChats(cached);
           else if (keepLoadedIds === "all") {
             try {
               const snapshot = await getSnapshot(id);
               // A project can be loaded and edited while this list read is in
               // flight. Keep its current sync and production, including drafts.
               const latest = syncs.get(id)?.project;
-              out[i] = latest ? withChats(latest) : track(snapshot);
+              out[i] = latest ? scopedChats(latest) : track(snapshot);
             } catch { out[i] = null; }
           } else out[i] = await load(id).catch(() => null);
         }
@@ -411,7 +414,7 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
     create,
     importProject,
     update(project: Project) {
-      saveChats(project);
+      saveChats(project, scopeKey);
       syncs.get(project.id)?.update(normalizeProject(project));
     },
     async setArchived(id: string, archived: boolean) {
@@ -649,6 +652,9 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
       if (item?.type !== "reference" || !item.boardItemId) throw new Error("找不到这张参考图");
       await sendCommand(deps.session, sync.index, { type: "board.item.delete", payload: { id: item.boardItemId }, entityIds: [entityId], expected: { [item.boardItemId]: item.boardItemRevision ?? 0 }, refetchAfter: true });
       await sync.refresh();
+    },
+    pendingProjectIds(): string[] {
+      return [...syncs].filter(([, sync]) => sync.hasPendingEdits).map(([id]) => id);
     },
     async flushAll() {
       await Promise.all([...syncs.values()].map((sync) => sync.flush()));

@@ -266,7 +266,7 @@ func (s *Store) TouchSession(ctx context.Context, token string) error {
 		return nil
 	}
 	deadline := time.Now().Add(SessionLifetime)
-	_, e := s.Pool.Exec(ctx, `UPDATE auth_sessions SET expires_at=$2 WHERE token_hash=$1 AND expires_at>now() AND expires_at < $2 - interval '1 day'`, Hash(token), deadline)
+	_, e := s.Pool.Exec(ctx, `UPDATE auth_sessions SET expires_at=$2::timestamptz WHERE token_hash=$1 AND expires_at>now() AND expires_at < $2::timestamptz - interval '1 day'`, Hash(token), deadline)
 	return e
 }
 func (s *Store) IssueToken(ctx context.Context, p Principal, name, scope string) (domain.Row, error) {

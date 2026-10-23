@@ -100,6 +100,7 @@ type Run struct {
 	CouncilObservations            []data.CouncilObservationReceipt      `json:"councilObservations,omitempty"`
 	CanvasAgent                    *CanvasAgentBindingV1                 `json:"canvasAgent,omitempty"`
 	CanvasConversation             *CanvasConversationV1                 `json:"canvasConversation,omitempty"`
+	NodeConversation               *NodeConversationBinding              `json:"nodeConversation,omitempty"`
 	CanvasToolProgress             *CanvasAgentProgressV1                `json:"canvasToolProgress,omitempty"`
 	CanvasActions                  []CanvasActionProposalV1              `json:"canvasActions,omitempty"`
 	CanvasMediaObservations        []CanvasMediaObservationV1            `json:"canvasMediaObservations,omitempty"`
@@ -162,6 +163,7 @@ type Run struct {
 	TargetSnapshot                 *TargetSnapshot                       `json:"targetSnapshot,omitempty"`
 	ReferenceInputs                []FrozenReferenceInput                `json:"referenceInputs,omitempty"`
 	ReferenceAssetIDs              []string                              `json:"referenceAssetIds,omitempty"`
+	ReferenceFence                 *ReferenceFence                       `json:"referenceFence,omitempty"`
 	ImageCapabilityID              string                                `json:"imageCapabilityId,omitempty"`
 	ImageProvider                  string                                `json:"imageProvider,omitempty"`
 	ImageProviderModel             string                                `json:"imageProviderModel,omitempty"`

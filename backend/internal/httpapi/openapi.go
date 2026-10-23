@@ -387,6 +387,8 @@ func OpenAPI() domain.Row {
 	registerInterviewMethodOpenAPI(paths, schemas)
 	registerLongVideoMethodOpenAPI(paths, schemas)
 	registerRuntimeCoreOpenAPI(paths, schemas)
+	registerRuntimeNodeConversationOpenAPI(paths, schemas)
+	registerRuntimeReferenceFenceOpenAPI(paths, schemas)
 	registerRuntimeWorkflowOpenAPI(paths, schemas)
 	registerDramaProductionOpenAPI(paths, schemas)
 	registerSupplementalAPIOpenAPI(paths, schemas)

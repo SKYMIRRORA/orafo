@@ -51,7 +51,7 @@ func textRevisionRejected(ctx context.Context, q querier, id string) (TextRevisi
 	if e = json.Unmarshal(raw, &out.Request); e != nil {
 		return out, e
 	}
-	if out.Request.Type == domain.ComicCommand || out.Request.Type == "take.select" || out.Request.Type == "take.clear" || out.Request.Type == "command.undo" || productCreateReceiptEntity(out.Request) != "" {
+	if isReferenceReceiptCommand(out.Request.Type) || out.Request.Type == domain.ComicCommand || out.Request.Type == "take.select" || out.Request.Type == "take.clear" || out.Request.Type == "command.undo" || productCreateReceiptEntity(out.Request) != "" {
 		c := out.Request
 		if c.CommandID != id || c.WorkspaceID != workspace || c.ProjectID != project || c.BranchID != branch || c.Actor.ID != actor || !validCompleteRejectedColumns(c, out.CanonicalRequest) {
 			return out, completeCommandUnavailable()
@@ -74,7 +74,7 @@ func priorTextRevisionRejection(ctx context.Context, q querier, c domain.Command
 	if r.RequestHash != fingerprint || r.Request.Actor.ID != c.Actor.ID || r.Request.WorkspaceID != c.WorkspaceID || r.Request.ProjectID != c.ProjectID || r.Request.BranchID != c.BranchID {
 		return domain.E("idempotency_conflict", "同一 commandId 不能用于不同内容")
 	}
-	if r.Request.Type == domain.ComicCommand || r.Request.Type == "take.select" || r.Request.Type == "take.clear" || r.Request.Type == "command.undo" || productCreateReceiptEntity(r.Request) != "" {
+	if isReferenceReceiptCommand(r.Request.Type) || r.Request.Type == domain.ComicCommand || r.Request.Type == "take.select" || r.Request.Type == "take.clear" || r.Request.Type == "command.undo" || productCreateReceiptEntity(r.Request) != "" {
 		return completeCommandRejectionError(r)
 	}
 	if r.Request.Type == domain.ProjectRecipeCommand {
@@ -122,7 +122,7 @@ func recordTextRevisionRejection(ctx context.Context, tx pgx.Tx, c domain.Comman
 	if _, e = tx.Exec(ctx, `INSERT INTO text_revision_admissions(id,workspace_id,project_id,branch_id,actor_id,request_hash,request,code,message) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`, c.CommandID, c.WorkspaceID, c.ProjectID, c.BranchID, c.Actor.ID, fingerprint, raw, de.Code, de.Message); e != nil {
 		return e
 	}
-	if c.Type == domain.ComicCommand || c.Type == "take.select" || c.Type == "take.clear" || c.Type == "command.undo" || productCreateReceiptEntity(c) != "" {
+	if isReferenceReceiptCommand(c.Type) || c.Type == domain.ComicCommand || c.Type == "take.select" || c.Type == "take.clear" || c.Type == "command.undo" || productCreateReceiptEntity(c) != "" {
 		if _, e = tx.Exec(ctx, `UPDATE text_revision_admissions SET request_json=$2 WHERE id=$1`, c.CommandID, string(raw)); e != nil {
 			return e
 		}
@@ -134,7 +134,7 @@ func recordTextRevisionRejection(ctx context.Context, tx pgx.Tx, c domain.Comman
 	if e = tx.Commit(ctx); e != nil {
 		return e
 	}
-	if c.Type == domain.ComicCommand || c.Type == "take.select" || c.Type == "take.clear" || c.Type == "command.undo" || productCreateReceiptEntity(c) != "" {
+	if isReferenceReceiptCommand(c.Type) || c.Type == domain.ComicCommand || c.Type == "take.select" || c.Type == "take.clear" || c.Type == "command.undo" || productCreateReceiptEntity(c) != "" {
 		return completeCommandRejectionError(r)
 	}
 	if c.Type == domain.ProjectRecipeCommand {

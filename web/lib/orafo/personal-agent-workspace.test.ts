@@ -1,0 +1,48 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { PersonalAgentRuntimeClient, type PersonalRuntimeSnapshot } from '@/lib/orafo/personal-agent-runtime';
+import type { PersonalAgentRuntimeController } from '@/lib/orafo/use-personal-agent-runtime';
+import { PersonalAgentWorkspace } from '@/components/assistant/personal-agent-workspace';
+
+function page(patch: Partial<PersonalRuntimeSnapshot>) {
+  const client = new PersonalAgentRuntimeClient('history-render', { request: async () => ({}) as never }, { storage: null });
+  const controller: PersonalAgentRuntimeController = {
+    ...client.getSnapshot(), loading: false, ...patch,
+    initialize: client.initialize, openConversation: client.openConversation, newConversation: client.newConversation, send: client.send,
+    refresh: client.refresh, controlRun: client.controlRun, reviewProposal: client.reviewProposal,
+    loadEvents: client.loadEvents, setPolling: client.setPolling,
+    refreshConversations: client.refreshConversations, loadMoreConversations: client.loadMoreConversations, loadOlderTurns: client.loadOlderTurns,
+  };
+  return renderToStaticMarkup(createElement(PersonalAgentWorkspace, { controller, projects: [] }));
+}
+
+describe('personal history controls', () => {
+  it('offers explicit GET pagination and accurately describes the loaded-title filter', () => {
+    const html = page({ nextConversationsCursor: 'list-page', olderTurnsCursor: 'turn-page' });
+    expect(html).toContain('加载更多对话'); expect(html).toContain('查看更早记录');
+    expect(html).toContain('aria-label="筛选已载入的对话标题"');
+    expect(html).toContain('仅筛选已载入的对话标题');
+    expect(html).not.toContain('全文搜索');
+  });
+
+  it('disables each pagination action while its own page is in flight', () => {
+    const html = page({ nextConversationsCursor: 'list-page', olderTurnsCursor: 'turn-page', loadingMoreConversations: true, loadingOlderTurns: true });
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*><span>正在读取更多对话…/);
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>正在读取更早记录…/);
+  });
+
+  it('does not offer a stale cursor again after expiry and presents explicit fresh-read actions', () => {
+    const html = page({ nextConversationsCursor: 'expired-list', olderTurnsCursor: 'expired-turns', conversationsCursorExpired: true, turnsCursorExpired: true, conversationsError: '列表范围已过期', olderTurnsError: '历史范围已过期' });
+    expect(html).not.toContain('加载更多对话'); expect(html).not.toContain('查看更早记录');
+    expect(html).toContain('重新读取对话列表'); expect(html).toContain('重新读取历史范围');
+    expect(html).toContain('列表范围已过期'); expect(html).toContain('历史范围已过期');
+  });
+
+  it('offers explicit reinitialization after access loss while keeping draft input available', () => {
+    const html = page({ accessRevoked: true, error: '当前登录或访问权限已失效。' });
+    expect(html).toContain('登录后重新读取');
+    expect(html).toMatch(/<button[^>]*aria-label="发送给个人智能体"[^>]*disabled=""/);
+    expect(html).toContain('aria-label="给个人智能体的请求"');
+  });
+});

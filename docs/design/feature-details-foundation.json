@@ -6009,7 +6009,7 @@
       "id": "D-CCH-001",
       "parentName": "会话存档与接续 R-1021-16",
       "title": "自动保存交互",
-      "progress": "只定规则",
+      "progress": "有边界",
       "intent": "保留可核对的完整交互，避免原消息上限造成丢失",
       "inputs": [
         "身份、会话、原文/附件与唯一请求号"
@@ -6023,8 +6023,8 @@
       "acceptance": [
         "超40/100条及4001字可逐字回读，丢响应同号恢复且不多派发"
       ],
-      "boundary": "新增只定规则、待评阅；本轮未接线/迁移/业务验收，原Run/费用/采用与数据留家门禁保持。",
-      "basis": "R-1021-16官方研究及源码核查后的设计合同；完成标准为后续验收，不是已测结果。",
+      "boundary": "个人/节点/剧本/图文小拍保存原已受理交互，原工具回执仍随原Run；已经丢失旧文不补造、旧版导入标legacy_partial，不把本机短显示投影当存档。",
+      "basis": "R-1023-04实际实现：私有服务端历史、稳定分页/原Run、旧投影保全与本机草稿接原流程；真实验证证据及冻结边界见docs/handoffs/R-1023-04-conversation-assets-integration.md，共享服务未升级。",
       "source": {
         "path": "docs/design/2026-10-21-conversation-cache/README.md",
         "line": 72,
@@ -6047,7 +6047,7 @@
       "id": "D-CCH-002",
       "parentName": "会话存档与接续 R-1021-16",
       "title": "查找历史对话",
-      "progress": "只定规则",
+      "progress": "有边界",
       "intent": "找回曾经讨论的具体内容",
       "inputs": [
         "关键词、工程/入口/日期/归档筛选"
@@ -6061,8 +6061,8 @@
       "acceptance": [
         "检索不限已加载标题，跨页不漏重、不泄露他人片段"
       ],
-      "boundary": "新增只定规则、待评阅；本轮未接线/迁移/业务验收，原Run/费用/采用与数据留家门禁保持。",
-      "basis": "R-1021-16官方研究及源码核查后的设计合同；完成标准为后续验收，不是已测结果。",
+      "boundary": "可分页查列表并筛选已加载标题；跨全量正文搜索、seq定位和统一跨surface导航尚未接，不冒充全局检索。",
+      "basis": "R-1023-04实际实现：私有服务端历史、稳定分页/原Run、旧投影保全与本机草稿接原流程；真实验证证据及冻结边界见docs/handoffs/R-1023-04-conversation-assets-integration.md，共享服务未升级。",
       "source": {
         "path": "docs/design/2026-10-21-conversation-cache/README.md",
         "line": 73,
@@ -6080,7 +6080,7 @@
       "id": "D-CCH-003",
       "parentName": "会话存档与接续 R-1021-16",
       "title": "打开旧对话",
-      "progress": "只定规则",
+      "progress": "有边界",
       "intent": "回到旧讨论而不触发新的制作",
       "inputs": [
         "threadId或itemId、当前身份"
@@ -6094,8 +6094,8 @@
       "acceptance": [
         "打开/切页零新模型或业务执行，不变lastTurnAt"
       ],
-      "boundary": "新增只定规则、待评阅；本轮未接线/迁移/业务验收，原Run/费用/采用与数据留家门禁保持。",
-      "basis": "R-1021-16官方研究及源码核查后的设计合同；完成标准为后续验收，不是已测结果。",
+      "boundary": "只读打开/删除节点旧话题用原来源标题，不混当前节点图片/提案；读取不会新建Run、采用、修改正文，撤权和失效页不回显正文。",
+      "basis": "R-1023-04实际实现：私有服务端历史、稳定分页/原Run、旧投影保全与本机草稿接原流程；真实验证证据及冻结边界见docs/handoffs/R-1023-04-conversation-assets-integration.md，共享服务未升级。",
       "source": {
         "path": "docs/design/2026-10-21-conversation-cache/README.md",
         "line": 74,
@@ -6133,7 +6133,7 @@
       "id": "D-CCH-004",
       "parentName": "会话存档与接续 R-1021-16",
       "title": "继续此对话",
-      "progress": "只定规则",
+      "progress": "有边界",
       "intent": "保留原讨论身份并追加明确的新一轮",
       "inputs": [
         "原threadId、baseHeadSeq、requestId、新输入和上下文引用"
@@ -6147,8 +6147,8 @@
       "acceptance": [
         "旧请求先幂等回原轮，新请求再CAS；unknown原ID不重派；存档量与送模量分开"
       ],
-      "boundary": "新增只定规则、待评阅；本轮未接线/迁移/业务验收，原Run/费用/采用与数据留家门禁保持。",
-      "basis": "R-1021-16官方研究及源码核查后的设计合同；完成标准为后续验收，不是已测结果。",
+      "boundary": "显式发送才沿原thread/baseHead受理，unknown只查原身份；本批不验证商业内容质量或扩大费用批准。",
+      "basis": "R-1023-04实际实现：私有服务端历史、稳定分页/原Run、旧投影保全与本机草稿接原流程；真实验证证据及冻结边界见docs/handoffs/R-1023-04-conversation-assets-integration.md，共享服务未升级。",
       "source": {
         "path": "docs/design/2026-10-21-conversation-cache/README.md",
         "line": 75,
@@ -6187,7 +6187,7 @@
       "id": "D-CCH-006",
       "parentName": "会话存档与接续 R-1021-16",
       "title": "恢复草稿与阅读位置",
-      "progress": "只定规则",
+      "progress": "有边界",
       "intent": "关闭/切页后能接着编辑并知道读到哪里",
       "inputs": [
         "本人、threadId、设备、draftRevision和消息锚点"
@@ -6201,8 +6201,8 @@
       "acceptance": [
         "并发CAS冲突保两份，离线未同步明示，不串账号或话题"
       ],
-      "boundary": "新增只定规则、待评阅；本轮未接线/迁移/业务验收，原Run/费用/采用与数据留家门禁保持。",
-      "basis": "R-1021-16官方研究及源码核查后的设计合同；完成标准为后续验收，不是已测结果。",
+      "boundary": "未发文字及来源核对留本机，按账号/工作室/目标/话题隔离并保留并发修订；其他设备、阅读锚点和附件原件跨设备恢复未接。",
+      "basis": "R-1023-04实际实现：私有服务端历史、稳定分页/原Run、旧投影保全与本机草稿接原流程；真实验证证据及冻结边界见docs/handoffs/R-1023-04-conversation-assets-integration.md，共享服务未升级。",
       "source": {
         "path": "docs/design/2026-10-21-conversation-cache/README.md",
         "line": 77,
