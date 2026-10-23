@@ -39,6 +39,7 @@
       "timestamp": "2026-10-23T06:54:26.299Z",
       "error_message": "10.88.0.6:5173登录后点击画布工作台提示创建失败，可以再试一次，未进入编辑器。",
       "file": "web/app/main.tsx; web/lib/browser-crypto.ts; web/lib/studio.ts; web/lib/orafo/store.ts",
+      "verification_notes": "2026-10-23后续用户明确授权本机代理，启动前发现R09已运行真实localhost:5173工作台并直接复用。Chrome在ORAFO本地工作室从侧栏新建、切故事板/工作流、添加文本保存并刷新原ID回开通过。本机API/库独立，未启代理、未迁入远端qianye项目。localhost原生安全上下文可用不证明a17487ac永久补丁已在该冻结前端或10.88.0.6部署；远端HTTP/SSH仍超时。",
       "root_cause": "内网IP HTTP不提供仅安全上下文可用的crypto.randomUUID，项目创建种子和后续命令/画布组件直接依赖它。入口catch过滤英文TypeError后只显示通用中文提示，根页面/API代理和367模块HTTP200不能排除运行时失败。",
       "fix": "入口首个副作用import安装仅缺失时的UUID-v4兼容，16个getRandomValues字节设version/variant，保原生、正确绑定receiver，无安全随机源或源失败即拒绝。6专项/全类型/2501模块构建通过；真实内网HTTP检测before缺失、after可用并验证项目种子和128独立ID。源码a17487ac已推任务分支；10.88.0.6 SSH/SFTP认证后命令无响应，远端尚未应用，不当已恢复。临时检查器曾修正import路径和工作树根被.codex fs deny拦截，改用同hash普通源码根验证，未降产品fs保护。",
       "tags": [

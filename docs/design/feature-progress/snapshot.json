@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-10-23T07:54:17.652Z",
+  "generatedAt": "2026-10-23T08:13:13.794Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "7b7423d4a877fb7ab1cdb8d11571abae0416f10ce3b2b18119c6cab3452458b1"
+      "sha256": "bcfc2739cd078da852c7ab61014bb49e0d912f129abf4cccedd1df6926cbab32"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "86cd4cd1549c75a55e59942278733b1843829acc6a706d55e47e1ac6be1de115"
+      "sha256": "021329d42ba88b078832453232d8d9ef4679bac869b230fb2c96bfb8fa033fc3"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "0eb65f4efe51c2174e87eff2d72dabfda545165fde71527020ebbb5f4871d2b4"
+      "sha256": "7d1eebf8f86fbd12b7858b9e12a914992e2d39df91fb5292291362944ddbfa9a"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "d549d6e5742749d47d8eaf46c71312094b78175b65a4bb2ab027083f3e69e2f3"
+      "sha256": "1286c5822cd084eea075a89cd8b238070ea89981fed414b8bf3bf59db4b6559b"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "8d93aa97c38754f714fc20cf8adce6a98a7143b0b6b1ddaae6154871b9581ab9"
+      "sha256": "1364d69ab033c9357bf7d91a23bf3a1497e2ef99e6df2dcbd95c7f8f009fda61"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -65,7 +65,7 @@
     {
       "path": "docs/design/feature-details-production.json",
       "label": "图文、短剧、画布与素材操作细项",
-      "sha256": "b08e58cdd879880e11baaedfebf5fb6ddf60635f7389727a5f56711fbfced26d"
+      "sha256": "6a19f517aba55fe24fe60e22d1f24f9050eb1646b030fbc4241ec99507c4a229"
     },
     {
       "path": "docs/design/feature-details-future.json",
@@ -840,7 +840,7 @@
       "name": "故事板与工作流",
       "progress": "有边界",
       "now": "新空白默认全宽故事板。空白工作流五个入口放下对应节点，不打开右侧对话。切换看法不改坐标、不触发生成。点空白或 Esc 取消选择，不跳到第一张卡。各块走到哪看 画布各部分进度",
-      "boundary": "R-1023-06内网HTTP UUID兼容已在6专项/类型/2501模块构建和本机真实HTTP种子验证通过，源码a17487ac已推任务分支；用户已授权本聊天直接应用；两SSH客户端认证/channel成功后exec与SFTP请求无ACK，待目标机本地恢复sshd，再继续10.88.0.6应用和普通入口回开。10 月 18 日的视觉还等评阅",
+      "boundary": "R-1023-06本机localhost:5173复用R09工作台，ORAFO本地工作室新建、故事板/工作流、文字保存及刷新原ID回开通过；接本机库，非远端代理，qianye项目未迁入。10.88.0.6 HTTP/SSH仍超时，a17487ac永久UUID兼容未部署；原6专项/类型/2501构建及真实内网HTTP种子证据保持。10 月 18 日的视觉还等评阅",
       "requirementIds": [
         "R-1023-06"
       ],
@@ -1900,10 +1900,10 @@
       "id": "R-1023-06",
       "date": "10-23",
       "group": "范围、文档和交付",
-      "requirement": "排查并修复 http://10.88.0.6:5173/ 的画布工作台打不开",
+      "requirement": "排查并修复 http://10.88.0.6:5173/ 的画布工作台打不开；用户接受本机入口先恢复使用并明确授权启动",
       "progress": "有边界",
       "review": null,
-      "boundary": "现有登录态已复现创建失败，根页面、代理和367模块正常；入口安全随机UUID兼容a17487ac已推GitHub任务分支，6专项、全类型/2501模块构建和本机真实内网HTTP项目种子/128个UUID检查通过。用户已明确要求本聊天直接SSH应用和验收；默认/IPQoS=none OpenSSH及严格校验Paramiko均在认证和channel成功后exec/SFTP请求无ACK。补丁未写远端、普通入口仍未恢复，待目标机本地恢复sshd后本聊天继续，不再重复询问应用许可。不重派原ID、不改生成/采用权限，不启停API/worker/数据库。见交接",
+      "boundary": "本机复用R09已有localhost:5173工作台，ORAFO本地工作室的侧栏新建、故事板/工作流、文字保存及刷新原ID回开已实测。本机API/库独立，远端qianye项目没有迁入；原HTTP/SSH仍超时，永久UUID补丁a17487ac未部署。源码6专项/全类型/2501构建及真实内网HTTP种子检查保持原证据。未启动代理、未改远端或启模型；恢复后沿原授权精准应用。分支R06别名撞号须集中协调。见交接",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 17
@@ -4467,6 +4467,16 @@
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 321
+      }
+    },
+    {
+      "date": "10-23",
+      "ids": "R-1023-06（本任务分支别名）",
+      "change": "用户明确授权本机代理后，发现R09已有真实localhost工作台并复用；ORAFO本地工作室普通侧栏新建、故事板/工作流、文字保存及刷新原ID回开通过",
+      "boundary": "整体有边界；入口接本机库，远端qianye未迁入，10.88.0.6 HTTP/SSH仍超时，永久补丁未部署。未启代理/模型。与master节点关系编号撞号待集中协调，不当改口",
+      "source": {
+        "path": "docs/design/2026-10-需求台账.md",
+        "line": 323
       }
     }
   ],
@@ -21436,15 +21446,15 @@
       "acceptance": [
         "新增对应节点且不打开右侧对话"
       ],
-      "boundary": "入口视觉仍待评阅，放节点不等于生成媒体。 R-1023-06内网HTTP创建入口失败的UUID修复已完成本机验证，但目标10.88.0.6应用和回开待验；已有空白工作流内放节点能力不据此重验或升档。",
+      "boundary": "入口视觉仍待评阅，放节点不等于生成媒体。 R-1023-06本机ORAFO本地工作室普通新建、文本保存及刷新原ID回开通过；接本机库，远端qianye未迁入，10.88.0.6永久补丁应用和回开仍待验。不据此将所有空白入口重验或升档。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
         "line": 86,
-        "anchor": "| 故事板与工作流 | 有边界 | 新空白默认全宽故事板。空白工作流五个入口放下对应节点，不打开右侧对话。切换看法不改坐标、不触发生成。点空白或 Esc 取消选择，不跳到第一张卡。各块走到哪看 [画布各部分进度](2026-10-20-canvas-progress.md) | R-1023-06内网HTTP UUID兼容已在6专项/类型/2501模块构建和本机真实HTTP种子验证通过，源码a17487ac已推任务分支；用户已授权本聊天直接应用；两SSH客户端认证/channel成功后exec与SFTP请求无ACK，待目标机本地恢复sshd，再继续10.88.0.6应用和普通入口回开。10 月 18 日的视觉还等评阅 |"
+        "anchor": "| 故事板与工作流 | 有边界 | 新空白默认全宽故事板。空白工作流五个入口放下对应节点，不打开右侧对话。切换看法不改坐标、不触发生成。点空白或 Esc 取消选择，不跳到第一张卡。各块走到哪看 [画布各部分进度](2026-10-20-canvas-progress.md) | R-1023-06本机localhost:5173复用R09工作台，ORAFO本地工作室新建、故事板/工作流、文字保存及刷新原ID回开通过；接本机库，非远端代理，qianye项目未迁入。10.88.0.6 HTTP/SSH仍超时，a17487ac永久UUID兼容未部署；原6专项/类型/2501构建及真实内网HTTP种子证据保持。10 月 18 日的视觉还等评阅 |"
       },
       "basis": "现状文档",
       "parentKey": "16d43216db225c2d",
-      "sourceExcerpt": "| 故事板与工作流 | 有边界 | 新空白默认全宽故事板。空白工作流五个入口放下对应节点，不打开右侧对话。切换看法不改坐标、不触发生成。点空白或 Esc 取消选择，不跳到第一张卡。各块走到哪看 [画布各部分进度](2026-10-20-canvas-progress.md) | R-1023-06内网HTTP UUID兼容已在6专项/类型/2501模块构建和本机真实HTTP种子验证通过，源码a17487ac已推任务分支；用户已授权本聊天直接应用；两SSH客户端认证/channel成功后exec与SFTP请求无ACK，待目标机本地恢复sshd，再继续10.88.0.6应用和普通入口回开。10 月 18 日的视觉还等评阅 |",
+      "sourceExcerpt": "| 故事板与工作流 | 有边界 | 新空白默认全宽故事板。空白工作流五个入口放下对应节点，不打开右侧对话。切换看法不改坐标、不触发生成。点空白或 Esc 取消选择，不跳到第一张卡。各块走到哪看 [画布各部分进度](2026-10-20-canvas-progress.md) | R-1023-06本机localhost:5173复用R09工作台，ORAFO本地工作室新建、故事板/工作流、文字保存及刷新原ID回开通过；接本机库，非远端代理，qianye项目未迁入。10.88.0.6 HTTP/SSH仍超时，a17487ac永久UUID兼容未部署；原6专项/类型/2501构建及真实内网HTTP种子证据保持。10 月 18 日的视觉还等评阅 |",
       "catalogPath": "docs/design/feature-details-production.json"
     },
     {

@@ -23,6 +23,8 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ### 清单
 
+- 2026-10-23，R-1023-06本机验收：用户明确授权本机临时代理；发现R09已有localhost:5173真实工作台后直接复用，未启动代理或操作远端。ORAFO本地工作室已实测侧栏新建、文字保存及刷新原ID回开；本机库与远端qianye分开，原HTTP/SSH仍超时、永久补丁未部署，不复制会话、不启模型。R06任务分支别名与master节点关系撞号，集中集成前协调，不改旧提交或他人编号。
+
 - 2026-10-23，R-1023-06接续：用户接受localhost临时入口、当前电脑正常登录；原host-only Cookie不复制。代理8项mock通过仅为候选，复制/启动命令被自动审批blocked by policy拒绝且未执行，当前5173无监听，原站HTTP也超时，不绕过拒绝或宣称画布恢复。
 
 - 2026-10-23，R-1023-06：修复内网HTTP画布入口创建失败；UUID兼容仅补缺失原生方法，复用安全随机源，不用Math.random、不放宽浏览器安全设置。用户已授权本聊天通过SSH精准应用并回开；两客户端认证后exec/SFTP请求无ACK，待目标机恢复SSH，远端与页面须分别验证。不动原Run/费用/采用及API/worker/数据库。

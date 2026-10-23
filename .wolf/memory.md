@@ -1220,3 +1220,5 @@ description: chronological action log per session, consolidated weekly
 | 15:26 Asia/Singapore | R-1023-06直接SSH应用接续：两客户端认证/channel成功但exec与SFTP请求无ACK；严格校验、20秒看门狗 | SSH诊断、原任务交接 | 零远端写入，待目标机恢复sshd后继续已授权应用/普通画布验收 | ~400 |
 
 | 15:54 Asia/Singapore | R-1023-06用户接受localhost临时入口；替代远程通道未通、旧LAN地址仅代理假accept；helper8mock过 | 原交接、任务.local代理 | 复制/启动被自动审批blocked by policy拒绝且未执行，5173无监听，远端HTTP也超时；画布未恢复 | ~450 |
+
+| 16:05 Asia/Singapore | R-1023-06用户明确授权本机代理；发现R09已运行localhost真实工作台并复用 | 原交接、台账/规则、浏览器本机证据 | ORAFO本地工作室新建/文字保存/刷新原ID回开通过；未启代理，远端HTTP/SSH仍超时、qianye未迁入；分支编号撞号待集中协调 | ~500 |
