@@ -31,6 +31,7 @@ export type WorkspaceAssistantProps = {
  initial?: boolean;
  focusToken?: number;
  onSkills?: () => void;
+ onCreationSkill?: (id: import('@/lib/orafo/creation-skills').CreationSkillId) => void;
  onStartScript?: (task: ScriptTask) => void;
  projectTitle?: string;
  projectId: string;
@@ -383,7 +384,7 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
       </DropdownMenuContent>
      </DropdownMenu>
      <CreationModeMenu menuClassName="canvas-menu" mode={props.mode} task={props.task} disabled={props.busy} onChange={props.onMode} />
-     <ComposerPicks models={models} disabled={props.busy} instruction={props.instruction} onInstruction={props.onInstruction} skillOpen={skillOpen} onSkillOpen={setSkillOpen} onLibrary={props.onSkills} onUsed={() => box.current?.focus()} />
+     <ComposerPicks models={models} disabled={props.busy} instruction={props.instruction} onInstruction={props.onInstruction} skillOpen={skillOpen} onSkillOpen={setSkillOpen} onLibrary={props.onSkills} onCreationSkill={props.onCreationSkill} onUsed={() => box.current?.focus()} />
      <ComposerMic available={!!props.canDictate} disabled={props.busy} onText={spoken} />
      <button type="button" className="workspace-compose-icon" aria-label="引用节点" title="引用节点" onClick={openMentions}><Box size={15} /></button>
      <button type="button" className="workspace-compose-icon" aria-label="查看制作进度" title="制作进度" onClick={props.onProgress}><Clock3 size={15} /></button>

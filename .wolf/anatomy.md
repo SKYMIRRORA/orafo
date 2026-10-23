@@ -1264,3 +1264,18 @@
 - `web/lib/orafo/transfers.ts` — 项目分支上传列表与账户工作室隔离交付日志 (~1700 tok)
 - `backend/internal/httpapi/developer_access.go` — 服务端显式UUID白名单与council专用路径门禁 (~400 tok)
 - `docs/handoffs/R-1023-09-developer-center.md` — 任务范围、接线、验证与未部署边界
+
+## R-1023-10 task delta — 2026-10-23
+
+- `web/lib/orafo/creation-skill-methods.ts` — 三项原创适配方法与稳定ID (~340 tok)
+- `web/lib/orafo/creation-skills.ts` — 分型提案、完整上下文、指纹与采用合同 (~3522 tok)
+- `web/lib/orafo/creation-skill-run.ts` — 文字Run范围核验与原ID持久恢复 (~3542 tok)
+- `web/lib/orafo/creation-skills.test.ts` — 核心采用与真实映射回读验证 (~4027 tok)
+- `web/lib/orafo/creation-skill-run.test.ts` — 任务准入、未知恢复与范围反例 (~4015 tok)
+- `web/lib/orafo/creation-skill-store.test.ts` — 实际store/diff命令与CAS竞争反例 (~4390 tok)
+- `web/lib/orafo/creation-skill-panel-render.test.ts` — 安全预览与分型呈现 (~777 tok)
+- `web/components/canvas/creation-skill-panel.tsx` — 当前工程技能待审与明确采用面板 (~3361 tok)
+- `web/components/canvas/creation-skill-panel.css` — 技能面板与窄屏布局 (~1491 tok)
+- `web/dev/creation-skill-review.html` — 隔离UI核验入口 (~68 tok)
+- `web/dev/creation-skill-review.tsx` — 真实组件与浏览器本地模拟核验 (~3282 tok)
+- `web/lib/orafo/THIRD_PARTY_CREATION_SKILLS.md` — 固定上游commit与MIT许可保留 (~612 tok)

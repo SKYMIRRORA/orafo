@@ -2,6 +2,110 @@
   "version": 1,
   "bugs": [
     {
+      "id": "creation-skill-cas-rebase-r10",
+      "timestamp": "2026-10-23T07:55:15.778Z",
+      "error_message": "A strict adoption first-CAS 409 could resolve with the candidate and overwrite remote dialogue when the candidate was accidentally prequeued.",
+      "file": "web/lib/orafo/sync.ts;web/lib/orafo/store.ts;web/lib/orafo/creation-skill-store.test.ts",
+      "root_cause": "Ordinary pending drain rebases field conflicts; allowing pending==wanted admitted a model candidate to that path.",
+      "fix": "Detach exact candidate before ordinary flush, use serial fresh source check and one-CAS command path; test reject, later flush and retry all preserve the competing remote source.",
+      "tags": [
+        "R-1023-10"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:55:15.778Z"
+    },
+    {
+      "id": "creation-skill-module-roundtrip-r10",
+      "timestamp": "2026-10-23T07:55:15.778Z",
+      "error_message": "Circular initialization and source fingerprint mismatch after actual save/readback.",
+      "file": "web/lib/orafo/creation-skills.ts;web/lib/orafo/creation-skill-methods.ts;web/lib/orafo/replica-skills.ts",
+      "root_cause": "Core imported studio while studio imported replica content; persisted mapping adds normal default values.",
+      "fix": "Split pure method data; fingerprint normalizes absent media/ref/workbook defaults and excludes presentation. Actual command/load tests compare saved fingerprints.",
+      "tags": [
+        "R-1023-10"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:55:15.778Z"
+    },
+    {
+      "id": "creation-skill-terminal-ui-r10",
+      "timestamp": "2026-10-23T07:55:15.778Z",
+      "error_message": "Known succeeded/applied task had no safe way to explicitly request another proposal; preparation errors were hidden.",
+      "file": "web/components/canvas/creation-skill-panel.tsx;web/lib/orafo/creation-skill-run.ts",
+      "root_cause": "Terminal journal and UI generation state were not aligned; fixed preparation errors used a generic fallback.",
+      "fix": "Explicitly retain/dismiss only confirmed success/applied before new generation, never pending; show typed safe preparation messages and retain same retry IDs.",
+      "tags": [
+        "R-1023-10"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:55:15.778Z"
+    },
+    {
+      "id": "creation-skill-fixture-checks-r10",
+      "timestamp": "2026-10-23T07:55:15.778Z",
+      "error_message": "Initial test fixtures and intermediate type checks failed while new entry props were being wired.",
+      "file": "web/lib/orafo/creation-skills.test.ts;web/lib/orafo/creation-skill-run.test.ts;web/app/page.tsx",
+      "root_cause": "A fingerprint mutation fixture changed no actual reference; snapshotToProject returns project/index wrapper; props were checked mid-integration.",
+      "fix": "Mutate real facts, unwrap project correctly, finish typed callback wiring; full2381 and TypeScript/build pass.",
+      "tags": [
+        "R-1023-10"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:55:15.778Z"
+    },
+    {
+      "id": "creation-skill-preview-managed-path-r10",
+      "timestamp": "2026-10-23T07:55:15.778Z",
+      "error_message": "Local review returned403 in managed worktree.",
+      "file": "web/dev/creation-skill-review.tsx;.local/creation-skill-review.vite.mjs",
+      "root_cause": "Existing local preview deny glob **/.codex/** matched ancestor of the managed checkout.",
+      "fix": "Use task-local localhost config with exact workspace allow and root-relative sensitive path denies; do not weaken app/production auth.",
+      "tags": [
+        "R-1023-10"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:55:15.778Z"
+    },
+    {
+      "id": "creation-skill-record-sync-r10",
+      "timestamp": "2026-10-23T07:55:15.778Z",
+      "error_message": "Task-local recording helpers refused CRLF/changed exact anchors and ENOBUFS on generated HTML.",
+      "file": ".local/sync-creation-skill-base.mjs;docs/design/2026-10-需求台账.md",
+      "root_cause": "Large projection exceeded child-process default buffer; parallel remote ledger changed insertion anchor. A one-off diff check with core.autocrlf=false treated normal Windows CRLF as whitespace changes.",
+      "fix": "Back up and SHA-verify all task files before any restore; fast-forward only, replay R10 keyed records and explicit ledger row, preserve all remote records, regenerate projections. Keep repository conversion settings for diff/check; the normal check passed and no normalization noise is staged.",
+      "tags": [
+        "R-1023-10"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:55:15.778Z"
+    },
+    {
+      "id": "creation-skill-virtual-target-r10",
+      "timestamp": "2026-10-23T07:55:15.778Z",
+      "error_message": "Brief-only project exposed nonempty virtual script and would reach backend TARGET_UNAVAILABLE.",
+      "file": "web/app/page.tsx;web/lib/orafo/mapping.ts",
+      "root_cause": "Preview used script.prompt presence without proving an actual saved entity.",
+      "fix": "Prepare checks fresh snapshot has same text/script entity; prompt author to save real正文 before any Run; do not auto-promote Brief into script.",
+      "tags": [
+        "R-1023-10"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:55:15.778Z"
+    },
+    {
+      "id": "creation-skill-index-scan-r10",
+      "timestamp": "2026-10-23T07:55:15.778Z",
+      "error_message": "openwolf scan shrank historical anatomy947→511 and removed unrelated entries.",
+      "file": ".wolf/anatomy.md",
+      "root_cause": "Scanner local file coverage differs from preserved historical index.",
+      "fix": "Keep full generated scan only in ignored local evidence; restore latest remote index and append task-only new source delta instead of accepting unrelated deletions.",
+      "tags": [
+        "R-1023-10"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:55:15.778Z"
+    },
+    {
       "id": "product-team-unsubmitted-pause-resume-r06-20261021",
       "timestamp": "2026-10-21T21:34:00Z",
       "error_message": "开发Run在创建后、派发前关闭执行开关会Paused，重开只回读会卡住；重复恢复与ApplyInputs竞态可误将原进行中任务收成blocked。当天暂缓原日报也不能封完成。",
