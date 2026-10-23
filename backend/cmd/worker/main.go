@@ -134,7 +134,7 @@ func main() {
 		}
 		return content, nil
 	}
-	act.Sink = func(c context.Context, run harness.Run, op string, file gateway.Artifact) (string, error) {
+	act.Sink = guardCreationSkillSink(func(c context.Context, run harness.Run, op string, file gateway.Artifact) (string, error) {
 		p, err := principal(c, run.Scope.WorkspaceID, run.Scope.ActorID, run.Scope.ProjectID)
 		if err != nil {
 			return "", err
@@ -152,7 +152,7 @@ func main() {
 			return "take:" + take.ID, nil
 		}
 		return "asset:" + asset.ID, nil
-	}
+	})
 	w := worker.New(tc, workflows.TaskQueue, worker.Options{MaxConcurrentActivityExecutionSize: 4, MaxConcurrentWorkflowTaskExecutionSize: 8, WorkerStopTimeout: 20 * time.Second})
 	act.Repo.LoadBrief = func(c context.Context, scope harness.Scope) (domain.BriefInputSnapshot, error) {
 		return store.ResolveBriefInputs(c, data.Principal{WorkspaceID: scope.WorkspaceID, UserID: scope.ActorID}, scope.ProjectID, scope.BranchID, scope.ObjectIDs)
@@ -165,7 +165,7 @@ func main() {
 	// The API permanently routes bounded creation skills to their own queue.
 	// A normal full deployment consumes it too, with the same per-activity
 	// original-Run checks as the standalone creation-skill-worker command.
-	creationSkillWorker := worker.New(tc, harness.CreationSkillTaskQueue, worker.Options{MaxConcurrentActivityExecutionSize: 4, MaxConcurrentWorkflowTaskExecutionSize: 8, WorkerStopTimeout: 20 * time.Second})
+	creationSkillWorker := worker.New(tc, harness.CreationSkillTaskQueue, worker.Options{MaxConcurrentActivityExecutionSize: 1, MaxConcurrentWorkflowTaskExecutionSize: 2, WorkerStopTimeout: 20 * time.Second})
 	checkCreationSkill := func(ctx context.Context, id string) error {
 		run, err := act.Repo.Get(ctx, id)
 		if err != nil {

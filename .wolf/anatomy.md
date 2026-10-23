@@ -910,6 +910,8 @@
 
 ## backend/internal/council/
 
+- `pending_dependencies_test.go` — 原AI日报在依赖不可用时不claim/不派发，恢复仍沿原身份；规则日报独立通过
+
 - `execution_test.go` — Struct: interruptedExecutionStore (~6304 tok)
 - `execution.go` — Interface: executionStore (~5649 tok)
 - `repair.go` — Interface: repairAuthorizer (~3399 tok)
@@ -1340,3 +1342,6 @@
 - catalog.json / apifox.json — Article metadata, related IDs, and explicit published document URLs (~600 tok)
 - articles/*.md — Eight creator help articles shared by the app and Apifox export (~4000 tok)
 - README.md — Apifox import, visibility, publication, actual link mapping and maintenance instructions (~1700 tok)
+
+- `backend/cmd/worker/creation_skill_sink.go` — 通用worker保留三技能原协议/单一原operation与Markdown输出边界。
+- `backend/cmd/worker/creation_skill_sink_test.go` — 三技能Sink拒绝和普通Run原行为纯测试。

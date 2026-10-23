@@ -2,6 +2,21 @@
   "version": 1,
   "bugs": [
     {
+      "id": "g3-local-summary-no-test-package-20261023",
+      "timestamp": "2026-10-23T10:41:31.667Z",
+      "error_message": "Local verification summary rejected an otherwise passing multi-package Go report ending in a package-level no-test-files skip.",
+      "file": ".local/integration-verification/g3-final-summary.cjs",
+      "root_cause": "The summarizer required the final JSONL row to be pass, ignoring that the original ade cmd/worker package had no tests; its 16 test results belonged to cmd/creation-skill-worker and all passed.",
+      "fix": "Validate package terminal pass/skip separately from test results, still reject every failing or skipped test and every failing package. The latest df cmd/worker now has real sink tests and all 12 passed independently. No product or test result was changed.",
+      "tags": [
+        "R-1023-04",
+        "local-tooling",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T10:41:31.668Z"
+    },
+    {
       "id": "drama-creation-skill-protocol-isolation-20261023",
       "timestamp": "2026-10-23T10:34:32.757Z",
       "error_message": "Merging generic creation-skill tool suppression could remove validated drama tools when an author goal started with the creation marker.",
@@ -10415,6 +10430,21 @@
       "last_seen": "2026-10-23T08:35:58.518Z"
     },
     {
+      "id": "council-pending-ai-recovery-dependencies-20261023",
+      "timestamp": "2026-10-23",
+      "error_message": "pending AI日报恢复未经过Generate的模型可用检查，可能在依赖不可用时改原报告租约/队列或创建新turn。",
+      "file": "backend/internal/council/service.go;backend/internal/council/pending_dependencies_test.go",
+      "root_cause": "scan直接Claim原pending项后启动work；Generate才有的Runner/Available门禁未复用。",
+      "fix": "pending AI在Claim前检查Runner、Available回调和可用性；不可用则保原报告，rules照常。新3顶层及原2定向检查在当前与5855冻结源码均通过，尚待沿并发后的116运行发布。",
+      "tags": [
+        "council",
+        "recovery",
+        "R-1023-09"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
       "id": "tools-local-xiaopai-page-union-20261023",
       "error_message": "Type tools is not assignable to XiaopaiContext page",
       "file": "web/app/page.tsx",
@@ -10935,6 +10965,21 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-23T10:20:16.759Z"
+    },
+    {
+      "id": "r09-full-worker-creation-sink-function-type",
+      "timestamp": "2026-10-23T10:02:23Z",
+      "error_message": "Named function type was not assignable to harness.ArtifactSink during private full-worker boundary preparation",
+      "file": "backend/cmd/worker/creation_skill_sink.go",
+      "root_cause": "A new named function type duplicated the existing harness sink function type",
+      "fix": "Reuse harness.ArtifactSink for guard parameter and result; ordinary and bounded skill cases pass both worker packages",
+      "tags": [
+        "R-1023-09",
+        "worker",
+        "creation-skill"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T10:02:23Z"
     }
   ]
 }

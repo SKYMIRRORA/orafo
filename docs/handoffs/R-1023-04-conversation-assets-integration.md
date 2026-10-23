@@ -45,6 +45,14 @@
 
 合同同源699操作/640路径/1861schema、0补充/0未注册，双TS字节一致，CLI再生及检查通过，runtimeSourcesSha256=`1193dd0380d65ca8810a954f346723f3412cb9c64ba680d08c84fafc91bd6374`。113模块/100现行需求/751细项/305关系投影生成检查通过，原未核项不改写。最终报告和源码哈希摘要、服务清理及普通Git回读在最终同步阶段记录；同期新增df414bec后台通用worker/智囊团改动另做窄兼容核查，不把ade版本测试说成已验其新行为。
 
+### G3a最终同步收口
+
+ade组合及协议隔离修补提交为`faf5888d`。随后正常合入固定`df414becf6c5d4c7194fc9d313a2748e257dd6bf`，只保留其新增worker Sink/日报依赖门与完整交付记录，不改其在其他任务里的真实费用或服务状态。独立审阅确认drama在专用finalize/ProductionFinish收口、不经过新通用Sink；原稿采用仍走原script.save。追加`g3-latest-worker-sink-tests.jsonl`为3顶层/9子例共12 PASS，`g3-latest-council-pending-tests.jsonl`为3顶层/3子例共6 PASS，均0 FAIL/0 SKIP；最新API/通用worker重新编译，未启动。该批无Web/G3业务路径变化，前述164/两browser保其实际冻结时点，不虚称重跑全部主线行为。
+
+`g3-verification-final-summary.json`保留12份最终报告/程序/清理原件SHA与104个本轮合并源码哈希。最终188后端报告SHA256=`9d7d02b0d5b60bfa9f93e8886b0cd7e0a5d070a54e248e829892c7c0ec47952e`；最新API=`c0c3214201bb59e86f81f35ab8f6bf4c9ec63ef9c61a63f814b7366a7defc985`、通用worker=`90497992ebab4f410f67b2907413073d2b5e07b6d28210c572ed223432c42985`、专用worker=`430ad1115132520be2912f783e569363adc0f4aab9dbc5c40e3941a95cbc6296`。本机汇总器曾误把多包Go报告末尾的无测试文件package skip当失败，已分开package与test动作校验，16条真实测试均PASS且不把无测试包计为通过项；原始报告未改。
+
+专属native HTTP fixture正常结束，最终16次本地供应商请求；preview通过原会话停止，PG先核`SHOW data_directory`精确为本任务pgdata再fast stop。`g3-service-cleanup-final.json`记录55631/8876/5276/5278均无监听、原数据保留；本聊天没有改共享API/worker/前端，也没有商业模型调用。原目录和独立仓库未清理/重置。最终暂存按路径、data-home/差异/生成检查，普通提交推送master与任务分支；最终SHA以Git提交历史及本轮远端回读为准，禁止强推或把同期其他任务活动归为本批。
+
 2026-10-23，Asia/Singapore。本聊天负责G1/G2实施、集成与验收；[系统整合方案](../design/2026-10-23-system-integration-review.md)为来源。原审计滞后树/UU已经R-1023-03整理，不套用为本轮现场。
 
 ## 用户原话与范围

@@ -23,6 +23,12 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ### 清单
 
+- 2026-10-23，R-1023-09运行终核：今日日报已完成，14个固定讨论Run均成功，21个唯一attempt/operation/usage/hold，实际结算305积分、今日hold0，按原23×4000配置范围执行。启动后超过6分钟原恢复库80Run/94attempt/94budget/81outbox整行不变；切前84Run/98attempt身份状态与19表原行保持，仅旧10/21日报的revision/updatedAt/lease刷新，summary、原语义和turnID不变。原held340/167/94及不确定attempt保持，24个队列类型只见新通用worker21796；97迁移checksum全符，未重复派发原任务。详情见R09交接。
+
+- 2026-10-23，R-1023-09后台已启用：本机API后台三循环与通用worker已运行，97迁移/head116保持；通用worker独占接管三技能队列，保持1/2并发、原协议/operation/文字Sink边界，并纳入R10仅新三技能MiniMax-M3请求Thinking控制。原任务/attempt/unknown状态与ID保留，按用户独立批准的原23×4000输出配置补今天日报；普通owner专用API仍403，原费用/采用/未知回执门禁保持。实际进程、冻结源码/程序与运行审计见docs/handoffs/R-1023-09-developer-center.md，不用旧113启动器。
+
+- 2026-10-23，R-1023-09后台接续：用户已授权启用后台自动任务与通用worker，必须保原Run/attempt/unknown状态与ID，不重派；又批准按原23次/每次4000输出token补今天MiniMax-M3日报，输入2100/输出8400积分每百万token按实际结算。R10正持有当前116/API与专用worker启停权，用户允许跨聊天协调；收窗前不并发替换、不沿旧113程序恢复。源码补齐pending AI恢复在Claim前的依赖检查，防不可用时改原报告/创建新turn；启动与收费实绩另留证。
+
 - 2026-10-23，R-1023-10本机接续：4次M3授权已用，真实对白/角色已审阅采用保存、续写刷新回开保持；原导演unknown/held94不得重派/释放。严格三技能新M3请求局部Thinking disabled，普通/旧attempt/报价保持；合并PG15组71子例通过。第5次独立分镜另待明确费用批准；不能宣称三项真实闭环全过，服务启停已交R09，见固定交接。
 
 - 2026-10-23，R-1023-10本机部署接续：用户明确要求把三技能部署到当前本机页面，并实际验证生成、审阅、采用、保存和继续创作；另明确批准MiniMax-M3三个技能各一次，按现行文字价目结算、每次8192输出token，不自动重试或扩成图片/音视频。目标localhost:5173，使用独立测试工程；先全库备份/独立还原、保护旧Run/unknown/held，专用队列不消费旧任务，不把源码合入或模拟结果当本机已验。原参考控制/正文采用/CAS与连续性边界保持，实际收口见固定R10交接。
