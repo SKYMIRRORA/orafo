@@ -9037,6 +9037,24 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-23T11:35:10+08:00"
+    },
+    {
+      "id": "creative-system-multi-axis-protection-approval-context-20261023",
+      "timestamp": "2026-10-23T12:04:24+08:00",
+      "error_message": "体系设计评审发现伏笔单状态混层、局改缺selector及失败补偿、多岗限额并发、旧批准消费边界和节目问题定位版本不足。",
+      "file": "docs/design/2026-10-23-创作团队系统/10-体系架构与功能闭环.md",
+      "root_cause": "把同时成立的证据与处置压成状态；仅对象级保护和泛称CAS不足以核局改；每岗预检额度存在竞态；创作决定与执行批准混读；节目时码没有固定时间线上下文。",
+      "fix": "伏笔分setup/payoff/disposition；ChangeSet字段/区域/时段选择器、完整版本向量和保护优先，失败不采用及新CAS补偿；实验引用共享批准组/限额代次，原计费分阶段核；批准仅同原身份与未消费范围幂等；finding固定timeline/usage/sourceMap或比较版本。均是设计修订，未改业务。",
+      "tags": [
+        "design-contract",
+        "narrative",
+        "concurrency",
+        "approval",
+        "timeline",
+        "change-scope"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T12:04:24+08:00"
     }
   ]
 }
