@@ -10093,6 +10093,22 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-23T07:45:27.434Z"
+    },
+    {
+      "id": "developer-center-target-ssh-post-auth-timeout-20261023",
+      "timestamp": "2026-10-23",
+      "error_message": "10.88.0.6 SSH公钥认证成功，但exec、PTY与SFTP请求后均无回执并超时，阻断开发者中心实际部署。",
+      "file": "目标10.88.0.6 OpenSSH管理通道；docs/handoffs/R-1023-09-developer-center.md",
+      "root_cause": "尚未确证。目标HTTP服务仍正常；不能由命令通道超时推断密码错误、业务服务停机或直接归咎休眠。",
+      "fix": "当前未修复。只读有界探针已留本机，未写远端、未改凭据/TrustedHosts、未授予或部署。用户回复暂时无法操作目标电脑；兼容前端包、后端差异和只读盘点脚本已准备，等待管理通道恢复后重新盘点并窄补。",
+      "tags": [
+        "deployment",
+        "ssh",
+        "infrastructure",
+        "R-1023-09"
+      ],
+      "occurrences": 3,
+      "last_seen": "2026-10-23"
     }
   ]
 }
