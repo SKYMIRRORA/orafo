@@ -163,7 +163,7 @@ func automaticPlane(name string) (string, bool) {
 		return planeRuntime, true
 	case strings.HasPrefix(name, "community_"), name == "source_publication_generations":
 		return planeCommunity, true
-	case strings.HasPrefix(name, "personal_"):
+	case strings.HasPrefix(name, "personal_"), strings.HasPrefix(name, "node_conversation"):
 		return planePersonal, true
 	case strings.HasPrefix(name, "knowledge_"):
 		return planeKnowledge, true

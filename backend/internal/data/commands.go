@@ -326,7 +326,7 @@ func (s *Store) execute(ctx context.Context, p Principal, c domain.Command, prof
 			return result, e
 		}
 		defer func() {
-			if _, inspection := ctx.Value(leaseInspectionKey{}).(*leaseInspection); !inspection && completeRejectReady && permanentCompleteCommandError(returned) {
+			if _, inspection := ctx.Value(leaseInspectionKey{}).(*leaseInspection); !inspection && completeRejectReady && permanentCompleteCommandRejection(c, returned) {
 				returned = recordTextRevisionRejection(ctx, tx, semantic, fingerprint, returned)
 				result = domain.Result{}
 			}
@@ -950,6 +950,17 @@ func (x *commandTx) apply() error {
 		}
 		if e = x.guardScriptEntity(b, r); e != nil {
 			return e
+		}
+		if raw, present := r["content"]; present {
+			content, ok := raw.(string)
+			if !ok {
+				return domain.E("invalid_argument", "正文必须是字符串，不能用其它JSON值替换旧会话原文")
+			}
+			content, e = protectLegacyConversationProjection(domain.String(b, "content"), content, domain.String(b, "id"))
+			if e != nil {
+				return e
+			}
+			r["content"] = content
 		}
 		delete(r, "id")
 		return x.update("entity", b, r)

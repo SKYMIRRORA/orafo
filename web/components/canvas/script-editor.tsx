@@ -1,18 +1,19 @@
 "use client";
 
-import { createElement, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { ArrowLeft, ArrowUp, Bold, BookOpen, ChevronDown, Clapperboard, Image, Italic, List, LoaderCircle, Minus, PanelRightClose, Pencil, Plus, Redo2, Sparkles, Square, Undo2, Video } from 'lucide-react';
+import { createElement, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { ArrowLeft, ArrowUp, Bold, BookOpen, ChevronDown, Clapperboard, Image, Italic, List, LoaderCircle, MessageCirclePlus, Minus, PanelRightClose, Pencil, Plus, Redo2, Sparkles, Square, Undo2, Video } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { ComposerMic } from '@/components/canvas/composer-mic';
 import { CreationModeMenu } from '@/components/canvas/creation-mode-menu';
 import { ScriptClassificationPanel } from '@/components/canvas/script-classification-panel';
+import { ConversationHistory, ConversationMessageOrigin, ConversationRecordControls, type NodeConversationHistoryControls, type NodeConversationMessage } from '@/components/canvas/conversation-history';
 import { planScriptSkills } from '@/lib/orafo/script-skill-recommend';
 import { creationSkillIds, creationSkillName, isCreationSkillId, type CreationSkillId } from '@/lib/orafo/creation-skills';
 import { insertDictationText } from '@/lib/orafo/dictation';
 import type { CreativeMode, ScriptTask } from '@/lib/orafo/script-assistant';
 import { creationLabel } from '@/lib/orafo/creation-brief';
-import { skills, type ChatTurn, type Project } from '@/lib/studio';
+import { skills, type ConversationEntry, type Project } from '@/lib/studio';
 import './script-editor.css';
 
 const DOCUMENT_LIMIT = 24000;
@@ -42,7 +43,14 @@ type ScriptEditorProps = {
  onSection: (section: string) => void;
  instruction: string;
  onInstruction: (text: string) => void;
- messages: ChatTurn[];
+ messages: NodeConversationMessage[];
+ history?: NodeConversationHistoryControls;
+ conversations?: ConversationEntry[];
+ activeConversationId?: string;
+ blockedConversationCards?: string[];
+ onConversation?: (id: string) => boolean | Promise<boolean>;
+ onReadRun?: (runId: string) => void | Promise<void>;
+ onReset?: () => void;
  busy: boolean;
  error?: string;
  issues: string[];
@@ -162,9 +170,14 @@ export function ScriptEditor(props: ScriptEditorProps) {
  const editor = useRef<HTMLTextAreaElement>(null);
  const scroll = useRef<HTMLDivElement>(null);
  const chatEnd = useRef<HTMLDivElement>(null);
+ const chatLog = useRef<HTMLDivElement>(null);
+ const followLatest = useRef(true);
+ const olderAnchor = useRef<{ threadId?: string; firstId?: string; height: number; top: number } | null>(null);
  const instructionBox = useRef<HTMLTextAreaElement>(null);
  const assistantPanel = useRef<HTMLDivElement>(null);
  const currentMode = MODES.find(item => item.key === mode) ?? MODES[0];
+ const historyBlocked = !!(props.history?.loading || props.history?.importing || props.history?.readOnlyReason);
+ const ready = !busy && !historyBlocked && !!instruction.trim();
  const currentSection = SECTIONS.find(item => item.key === section) ?? SECTIONS[0];
  const sectionHeading = (key: string) => headings.filter(heading => heading.section === key).sort((left, right) => left.level - right.level || left.line - right.line)[0];
  const activeHeading = sectionHeading(currentSection.key);
@@ -177,7 +190,24 @@ export function ScriptEditor(props: ScriptEditorProps) {
  useEffect(() => { setEditing(false); setChatCollapsed(false); setZoom(100); }, [project.id]);
  // Switching tabs preserves the writer's scroll position, including while its
  // running request finishes behind the assistant panel.
- useEffect(() => { if (open && !assistantActive) chatEnd.current?.scrollIntoView({ block: 'end' }); }, [open, messages.length, busy]);
+ useEffect(() => { followLatest.current = true; }, [props.activeConversationId]);
+ useEffect(() => { if (open && !assistantActive && followLatest.current) chatEnd.current?.scrollIntoView({ block: 'end' }); }, [open, messages, busy, assistantActive]);
+ const loadOlder = async () => {
+  if (!props.history?.onLoadOlder || props.history.loadingOlder) return;
+  const element = chatLog.current;
+  const anchor = element ? { threadId: props.activeConversationId, firstId: messages[0]?.id, height: element.scrollHeight, top: element.scrollTop } : null;
+  olderAnchor.current = anchor; followLatest.current = false;
+  try { await props.history.onLoadOlder(); }
+  finally { requestAnimationFrame(() => { if (olderAnchor.current === anchor) olderAnchor.current = null; }); }
+ };
+ useLayoutEffect(() => {
+  const anchor = olderAnchor.current, element = chatLog.current;
+  if (!anchor || !element) return;
+  if (anchor.threadId !== props.activeConversationId) { olderAnchor.current = null; return; }
+  if (anchor.firstId && messages.findIndex(message => message.id === anchor.firstId) < 1) return;
+  element.scrollTop = anchor.top + element.scrollHeight - anchor.height;
+  olderAnchor.current = null;
+ }, [messages, props.activeConversationId]);
  useEffect(() => { if (assistantActive) setChatCollapsed(false); }, [assistantActive]);
 
  function jumpTo(line: number) {
@@ -256,7 +286,7 @@ export function ScriptEditor(props: ScriptEditorProps) {
   const next = insertDictationText(previous, field?.selectionStart ?? previous.length, field?.selectionEnd ?? previous.length, 4000, text);
   if (next.status === 'full') { toast.error('这里已经写满了，语音没有写进去'); return; }
   props.onInstruction(next.value);
-  if (!previous.trim() && next.value.trim()) props.onSend(next.value);
+  if (!previous.trim() && next.value.trim() && !busy && !historyBlocked) props.onSend(next.value);
  }
 
  return <Dialog open={open} onOpenChange={value => { if (!value) props.onClose(); }}>
@@ -304,13 +334,14 @@ export function ScriptEditor(props: ScriptEditorProps) {
        <button type="button" id={`${sidebarId}-writer-tab`} role="tab" aria-selected={!assistantActive} aria-controls={`${sidebarId}-writer`} tabIndex={assistantActive ? -1 : 0} data-assistant-tab="false" onClick={() => props.onAssistantChange?.(false)}><BookOpen size={13} />创作对话</button>
        <button type="button" id={`${sidebarId}-assistant-tab`} role="tab" aria-selected={assistantActive} aria-controls={`${sidebarId}-assistant`} tabIndex={assistantActive ? 0 : -1} data-assistant-tab="true" onClick={() => props.onAssistantChange?.(true)}><Sparkles size={13} />小拍</button>
       </div> : <span><BookOpen size={14} />画布内容继续创作</span>}
-      <div className="script-chat-header-actions">{props.assistantLauncher}<button type="button" title={assistantActive ? '收起小拍' : '收起创作对话'} aria-label={assistantActive ? '收起小拍' : '收起创作对话'} onClick={() => { if (assistantActive) props.onAssistantChange?.(false); else setChatCollapsed(true); }}><PanelRightClose size={16} /></button></div>
+      <div className="script-chat-header-actions">{!assistantActive && props.onReset && <button type="button" aria-label="新建剧本对话" title="新建剧本对话" disabled={busy || props.history?.loading || props.history?.importing} onClick={props.onReset}><MessageCirclePlus size={16} /></button>}{!assistantActive && props.onConversation && <ConversationHistory entries={props.conversations ?? []} activeId={props.activeConversationId ?? ''} scriptId={project.script.id} blockedCardIds={props.blockedConversationCards ?? []} onSelect={props.onConversation} history={props.history} />}{props.assistantLauncher}<button type="button" title={assistantActive ? '收起小拍' : '收起创作对话'} aria-label={assistantActive ? '收起小拍' : '收起创作对话'} onClick={() => { if (assistantActive) props.onAssistantChange?.(false); else setChatCollapsed(true); }}><PanelRightClose size={16} /></button></div>
      </header>
      <div className="script-chat-writing" hidden={assistantActive} id={hasAssistant ? `${sidebarId}-writer` : undefined} role={hasAssistant ? 'tabpanel' : undefined} aria-labelledby={hasAssistant ? `${sidebarId}-writer-tab` : undefined}>
-     <ScriptClassificationPanel document={document} draft={instruction} busy={busy} onGenerate={instructionText => { props.onMode('screenwriter', 'original'); props.onSection('outline'); props.onInstruction(instructionText); props.onSend(instructionText, 'screenwriter'); }} onArrange={(next, ready) => { props.onDocument(next); if (ready) props.onMode('general'); }} />
-     <div className="script-chat-conversation">
+     <ScriptClassificationPanel document={document} draft={instruction} busy={busy || historyBlocked} onGenerate={instructionText => { if (historyBlocked) return; props.onMode('screenwriter', 'original'); props.onSection('outline'); props.onInstruction(instructionText); props.onSend(instructionText, 'screenwriter'); }} onArrange={(next, ready) => { props.onDocument(next); if (ready) props.onMode('general'); }} />
+     <div className="script-chat-conversation" ref={chatLog} onScroll={() => { const element = chatLog.current; if (element) followLatest.current = element.scrollHeight - element.scrollTop - element.clientHeight < 72; }}>
+      <ConversationRecordControls history={props.history} onLoadOlder={loadOlder} />
       <div className="script-chat-context"><span>{creationLabel(mode, props.task)}</span><span>当前 · {currentSection.label}</span></div>
-      {messages.length ? <div className="script-chat-turns">{messages.map((message, index) => <div className={`script-chat-turn is-${message.role}`} key={index}>{message.role === 'agent' && <span className="script-chat-speaker">创作搭档</span>}<div className="script-chat-prose">{renderBlocks(parseDocument(message.text))}</div></div>)}</div> : <div className="script-chat-welcome"><currentMode.Icon size={27} strokeWidth={1.3} /><h2>{props.task === 'adaptation' ? '把已有故事改成可拍的剧本' : mode === 'screenwriter' ? '先把故事的目标立住' : mode === 'director' ? '让文字成为可拍的画面' : '说一句，就能开始'}</h2><p>{props.task === 'adaptation' ? '讲出原来的故事。人物、因果和结局会留下来，再整理成大纲和分集。' : mode === 'screenwriter' ? '把需求说清楚。故事大纲、人物设定、背景设计、场景设计、道具设计和分集剧本，会按你的要求逐步写上。' : mode === 'director' ? '围绕现有剧本讨论调度、场景与镜头衔接，先形成可阅读的导演方案。' : '说短剧、广告、图片、视频或电影。需要改当前文稿时，也可以直接说。'}</p><button type="button" onClick={() => { props.onInstruction(props.task === 'adaptation' ? '请把当前文稿改写成可拍摄剧本，保留人物、因果和结局。这一步只写故事大纲、人物设定和背景设计。' : mode === 'screenwriter' ? '请写一部原创剧本。这一步只写故事大纲、人物设定和背景设计。' : mode === 'director' ? '阅读现有剧本，梳理场景与人物调度，提出镜头衔接方案。' : '先阅读当前画布内容，帮我梳理接下来可以推进的创作方向。'); instructionBox.current?.focus(); }}>{props.task === 'adaptation' ? '按原文改编' : mode === 'screenwriter' ? '从一句话写剧本' : mode === 'director' ? '讨论导演方案' : '梳理创作方向'}<ArrowUp size={14} /></button></div>}
+      {messages.length ? <div className="script-chat-turns">{messages.map((message, index) => <div className={`script-chat-turn is-${message.role}`} key={message.id ?? index}>{message.role === 'agent' && <span className="script-chat-speaker">创作搭档</span>}<ConversationMessageOrigin message={message} onReadRun={props.onReadRun} /><div className="script-chat-prose">{renderBlocks(parseDocument(message.text))}</div></div>)}</div> : !props.history?.loading && <div className="script-chat-welcome"><currentMode.Icon size={27} strokeWidth={1.3} /><h2>{props.task === 'adaptation' ? '把已有故事改成可拍的剧本' : mode === 'screenwriter' ? '先把故事的目标立住' : mode === 'director' ? '让文字成为可拍的画面' : '说一句，就能开始'}</h2><p>{props.task === 'adaptation' ? '讲出原来的故事。人物、因果和结局会留下来，再整理成大纲和分集。' : mode === 'screenwriter' ? '把需求说清楚。故事大纲、人物设定、背景设计、场景设计、道具设计和分集剧本，会按你的要求逐步写上。' : mode === 'director' ? '围绕现有剧本讨论调度、场景与镜头衔接，先形成可阅读的导演方案。' : '说短剧、广告、图片、视频或电影。需要改当前文稿时，也可以直接说。'}</p><button type="button" onClick={() => { props.onInstruction(props.task === 'adaptation' ? '请把当前文稿改写成可拍摄剧本，保留人物、因果和结局。这一步只写故事大纲、人物设定和背景设计。' : mode === 'screenwriter' ? '请写一部原创剧本。这一步只写故事大纲、人物设定和背景设计。' : mode === 'director' ? '阅读现有剧本，梳理场景与人物调度，提出镜头衔接方案。' : '先阅读当前画布内容，帮我梳理接下来可以推进的创作方向。'); instructionBox.current?.focus(); }}>{props.task === 'adaptation' ? '按原文改编' : mode === 'screenwriter' ? '从一句话写剧本' : mode === 'director' ? '讨论导演方案' : '梳理创作方向'}<ArrowUp size={14} /></button></div>}
       {mode === 'screenwriter' && <details className="script-writing-process"><summary>{props.task === 'adaptation' ? '故事改编的工作方式' : '原创剧本的工作方式'}<ChevronDown size={13} /></summary><ol><li>{props.task === 'adaptation' ? '先读用户给出的故事，记下已经写明的人物和结局。' : '从需求出发，逐步写下故事大纲、人物设定、背景设计、场景设计、道具设计和分集剧本。'}</li><li>已经写上的栏目留在文稿里。点编辑文稿可以查看全文并修改。</li><li>{props.task === 'adaptation' ? '改编时不把故事换成另一个题材。' : '新设定不和已经写下的内容冲突。'}</li><li>发现冲突会列出待确认项；生成失败或检查未通过时保留原稿。</li></ol><p>这些步骤帮助发现问题，仍需要你审阅创作结果。</p></details>}
       {issues.length > 0 && <div className="script-chat-issues" role="status"><strong>需要确认的内容</strong><ul>{issues.map((issue, index) => <li key={index}>{issue}</li>)}</ul></div>}
       {props.error && <p className="script-chat-error" role="alert">{props.error}</p>}
@@ -322,8 +353,8 @@ export function ScriptEditor(props: ScriptEditorProps) {
      {skillPlan.picks.length > 0 && <section className="script-skill-plan" aria-label="按剧本类型推荐的技能"><h3>认出{skillPlan.type}</h3><p>{skillPlan.note}</p><ol>{skillPlan.picks.map(pick => <li key={pick.id}><strong>{pick.name}</strong><small>{pick.scene}</small><small>{pick.gap}</small><button type="button" disabled={busy} onClick={() => { if(isCreationSkillId(pick.id)&&props.onCreationSkill)props.onCreationSkill(pick.id);else{props.onInstruction(pick.instruction); instructionBox.current?.focus();} }}>写入这一步</button></li>)}</ol></section>}
      <div className="script-chat-compose">
       <div className="script-chat-target"><BookOpen size={12} /><span>{project.script.title || '当前剧本'}</span><span>· {currentSection.label}</span></div>
-      <textarea ref={instructionBox} data-voice-ignore aria-label="剧本创作指令" value={instruction} maxLength={4000} placeholder={props.task === 'adaptation' ? '讲一下要改编的故事…' : mode === 'screenwriter' ? '用一句话讲你的原创故事…' : mode === 'director' ? '描述你想呈现的场面与镜头…' : '说一句话：短剧、广告、图片、视频或电影'} onChange={event => props.onInstruction(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) { event.preventDefault(); if (!busy && instruction.trim()) props.onSend(); } }} />
-      <div className="script-chat-controls"><CreationModeMenu menuClassName="canvas-menu" mode={mode} task={props.task} disabled={busy} onChange={props.onMode} /><div className="script-chat-send-actions"><ComposerMic available={!!props.canDictate} disabled={busy} onText={spoken} />{mode === 'general' && props.onMedia && <><button type="button" className="script-chat-media" title="到画布出图" aria-label="到画布出图" disabled={busy} onClick={() => props.onMedia?.('image')}><Image size={16} /></button><button type="button" className="script-chat-media" title="到画布制作视频" aria-label="到画布制作视频" disabled={busy} onClick={() => props.onMedia?.('video')}><Video size={16} /></button></>}{busy ? <button type="button" className="script-chat-send" aria-label="停止创作" title="停止创作" onClick={props.onCancel}><Square size={13} fill="currentColor" /></button> : <button type="button" className="script-chat-send" aria-label="发送创作指令" title="发送，Shift + Enter 换行" disabled={!instruction.trim()} onClick={() => props.onSend()}><ArrowUp size={20} /></button>}</div></div>
+      <textarea ref={instructionBox} data-voice-ignore aria-label="剧本创作指令" value={instruction} maxLength={4000} placeholder={props.task === 'adaptation' ? '讲一下要改编的故事…' : mode === 'screenwriter' ? '用一句话讲你的原创故事…' : mode === 'director' ? '描述你想呈现的场面与镜头…' : '说一句话：短剧、广告、图片、视频或电影'} onChange={event => props.onInstruction(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) { event.preventDefault(); if (ready) props.onSend(); } }} />
+      <div className="script-chat-controls"><CreationModeMenu menuClassName="canvas-menu" mode={mode} task={props.task} disabled={busy} onChange={props.onMode} /><div className="script-chat-send-actions"><ComposerMic available={!!props.canDictate} disabled={busy} onText={spoken} />{mode === 'general' && props.onMedia && <><button type="button" className="script-chat-media" title="到画布出图" aria-label="到画布出图" disabled={busy} onClick={() => props.onMedia?.('image')}><Image size={16} /></button><button type="button" className="script-chat-media" title="到画布制作视频" aria-label="到画布制作视频" disabled={busy} onClick={() => props.onMedia?.('video')}><Video size={16} /></button></>}{busy ? <button type="button" className="script-chat-send" aria-label="停止创作" title="停止创作" onClick={props.onCancel}><Square size={13} fill="currentColor" /></button> : <button type="button" className="script-chat-send" aria-label="发送创作指令" title="发送，Shift + Enter 换行" disabled={!ready} onClick={() => { if (ready) props.onSend(); }}><ArrowUp size={20} /></button>}</div></div>
      </div>
      <p className="script-chat-footnote">Enter 发送 · Shift + Enter 换行</p>
      </div>

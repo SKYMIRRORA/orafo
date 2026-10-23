@@ -2,11 +2,12 @@ import type { NodeKind, Project } from "@/lib/studio";
 import { api, OrafoApiError } from "./http";
 import { compileFilmImagePrompt, requireFilmCompiledPrompt } from "./film-prompt";
 import { compileRecipeGoal } from "./node-look";
+import type { ReferenceFence } from "./reference-fence";
 import type { ExecutionSummary, TargetSnapshot } from "./generation-source";
 
 export type ImageEditRequest = { sourceAssetId: string; sourceTakeId: string; maskAssetId: string };
 export type ImageCapabilityId = "image.generate" | "image.multireference";
-export type RunRow = { id: string; state: string; step?: number; planRevision: number; modality: string; goal: string; size?: string; reason?: string; scope: { projectId: string; branchId?: string; objectIds?: string[] }; targetSnapshot?: TargetSnapshot; result?: { artifactRefs?: string[]; text?: string; execution?: ExecutionSummary; providerRequestId?: string } | null; referenceAssetIds?: string[]; imageCapabilityId?: ImageCapabilityId; imageProvider?: ImageProviderId; imageEdit?: ImageEditRequest; createdAt: string; updatedAt: string };
+export type RunRow = { id: string; state: string; step?: number; planRevision: number; modality: string; goal: string; size?: string; reason?: string; scope: { projectId: string; branchId?: string; objectIds?: string[] }; targetSnapshot?: TargetSnapshot; result?: { artifactRefs?: string[]; text?: string; execution?: ExecutionSummary; providerRequestId?: string } | null; referenceAssetIds?: string[]; referenceFence?: ReferenceFence; imageCapabilityId?: ImageCapabilityId; imageProvider?: ImageProviderId; imageEdit?: ImageEditRequest; createdAt: string; updatedAt: string };
 export type CapabilityParameter = { type?: string; default?: string | number; minimum?: number; maximum?: number; maxLength?: number; options?: string[] };
 export type Capability = { id: string; modality?: string; model?: string; available: boolean; parameters?: Record<string, CapabilityParameter> };
 export type UsageTotals = { images: number; videoSeconds: number; speechSeconds: number; textTokens: number };
@@ -17,12 +18,12 @@ export const TERMINAL_STATES = ["succeeded", "failed", "cancelled", "interrupted
 
 export const IMAGE_PROVIDER_IDS = ["image-01-live", "qwen-image-3.0-pro", "qwen-image-3.0", "qwen-image-2.1"] as const;
 export type ImageProviderId = (typeof IMAGE_PROVIDER_IDS)[number];
-export type ImageGenerationBody = { id: string; projectId: string; branchId: string; targetObjectId: string; goal: string; modality: "image"; mode: "delegate"; size: string; budget: { maxSteps: 1; maxImages: 1 }; referenceAssetIds?: string[]; imageCapabilityId?: ImageCapabilityId; imageProvider?: ImageProviderId };
-export function buildImageGenerationRequest(input: { id: string; projectId: string; branchId: string; targetObjectId: string; goal: string; size: string; referenceAssetIds: string[]; imageCapabilityId?: ImageCapabilityId; imageProvider?: ImageProviderId }): ImageGenerationBody {
-  return { id: input.id, projectId: input.projectId, branchId: input.branchId, targetObjectId: input.targetObjectId, goal: input.goal, modality: "image", mode: "delegate", size: input.size, budget: { maxSteps: 1, maxImages: 1 }, ...(input.referenceAssetIds.length ? { referenceAssetIds: [...input.referenceAssetIds] } : {}), ...(input.imageCapabilityId ? { imageCapabilityId: input.imageCapabilityId } : {}), ...(input.imageProvider ? { imageProvider: input.imageProvider } : {}) };
+export type ImageGenerationBody = { id: string; projectId: string; branchId: string; targetObjectId: string; goal: string; modality: "image"; mode: "delegate"; size: string; budget: { maxSteps: 1; maxImages: 1 }; referenceAssetIds?: string[]; referenceFence?: ReferenceFence; imageCapabilityId?: ImageCapabilityId; imageProvider?: ImageProviderId };
+export function buildImageGenerationRequest(input: { id: string; projectId: string; branchId: string; targetObjectId: string; goal: string; size: string; referenceAssetIds: string[]; referenceFence?: ReferenceFence; imageCapabilityId?: ImageCapabilityId; imageProvider?: ImageProviderId }): ImageGenerationBody {
+  return { id: input.id, projectId: input.projectId, branchId: input.branchId, targetObjectId: input.targetObjectId, goal: input.goal, modality: "image", mode: "delegate", size: input.size, budget: { maxSteps: 1, maxImages: 1 }, ...(input.referenceAssetIds.length ? { referenceAssetIds: [...input.referenceAssetIds] } : {}), ...(input.referenceFence ? { referenceFence: structuredClone(input.referenceFence) } : {}), ...(input.imageCapabilityId ? { imageCapabilityId: input.imageCapabilityId } : {}), ...(input.imageProvider ? { imageProvider: input.imageProvider } : {}) };
 }
 
-export async function createImageRun(input: { id: string; projectId: string; branchId: string; targetObjectId: string; goal: string; size: string; referenceAssetIds: string[]; imageCapabilityId?: ImageCapabilityId; imageProvider?: ImageProviderId; imageEdit?: ImageEditRequest }): Promise<RunRow> {
+export async function createImageRun(input: { id: string; projectId: string; branchId: string; targetObjectId: string; goal: string; size: string; referenceAssetIds: string[]; referenceFence?: ReferenceFence; imageCapabilityId?: ImageCapabilityId; imageProvider?: ImageProviderId; imageEdit?: ImageEditRequest }): Promise<RunRow> {
   const { id, projectId, branchId, targetObjectId, goal, size, referenceAssetIds, imageEdit, imageCapabilityId, imageProvider } = input;
   if (imageProvider && (imageCapabilityId || imageEdit || !IMAGE_PROVIDER_IDS.includes(imageProvider))) throw new Error("这个图像模型和当前通道不能一起用，没有提交请求。");
   if (imageCapabilityId !== undefined && (!["image.generate", "image.multireference"].includes(imageCapabilityId) || imageEdit || imageCapabilityId === "image.generate" && referenceAssetIds.length > 0 || referenceAssetIds.length > 3)) throw new Error("图片制作通道与实际参考不匹配，没有提交请求。");
@@ -30,7 +31,7 @@ export async function createImageRun(input: { id: string; projectId: string; bra
   const body = edit
     ? { admissionVersion: 1, id, sessionId: crypto.randomUUID().toLowerCase(), projectId, branchId, targetObjectId, goal, modality: "image", mode: "delegate", budget: { maxSteps: 1, maxImages: 1, maxAudio: 0, maxVideos: 0, maxOutputTokens: 500, maxDurationSeconds: 900 }, size, imageEdit: edit }
     : buildImageGenerationRequest(input);
-  const matches = (original: RunRow) => original?.id === id && original.modality === "image" && original.scope?.projectId === projectId && original.scope.branchId === branchId && original.scope.objectIds?.length === 1 && original.scope.objectIds[0] === targetObjectId && original.goal === goal && original.size === size && original.imageCapabilityId === imageCapabilityId && original.imageProvider === imageProvider && JSON.stringify(original.referenceAssetIds ?? []) === JSON.stringify(referenceAssetIds);
+  const matches = (original: RunRow) => original?.id === id && original.modality === "image" && original.scope?.projectId === projectId && original.scope.branchId === branchId && original.scope.objectIds?.length === 1 && original.scope.objectIds[0] === targetObjectId && original.goal === goal && original.size === size && original.imageCapabilityId === imageCapabilityId && original.imageProvider === imageProvider && JSON.stringify(original.referenceAssetIds ?? []) === JSON.stringify(referenceAssetIds) && JSON.stringify(original.referenceFence ?? null) === JSON.stringify(input.referenceFence ?? null);
   const read = async () => {
     const payload = await api.request<RunRow | { run?: RunRow }>("POST", "/runtime/runs", body);
     if (!edit) {

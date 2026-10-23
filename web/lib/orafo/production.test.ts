@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ids, posterIds, snapshotFixture, withPoster } from "./fixtures";
+import { ids, posterIds, snapshotFixture as baseSnapshotFixture, withPoster } from "./fixtures";
 import { OrafoApiError } from "./http";
 import { snapshotCandidates } from "./mapping";
 import { ProjectProduction, type ProductionDeps } from "./production";
@@ -28,11 +28,13 @@ const picture = {
   scene2Asset: "77777777-7777-4777-8777-777777777784",
   scene2Rel: "55555555-5555-4555-8555-555555555554",
 };
-const sentImage = (cardId: string, referenceAssetIds: string[]) => ({ id: expect.stringMatching(UUID), projectId: ids.project, branchId: ids.branch, targetObjectId: cardId, goal: request.goal, size: request.size, referenceAssetIds });
+const sha = (assetId: string) => assetId.replace(/-/g, '').padEnd(64, '0');
+function snapshotFixture() { const snapshot = baseSnapshotFixture(); snapshot.assets.forEach(asset => { asset.sha256 = sha(asset.id); }); return snapshot; }
+const sentImage = (cardId: string, referenceAssetIds: string[], fenced = true) => ({ id: expect.stringMatching(UUID), projectId: ids.project, branchId: ids.branch, targetObjectId: cardId, goal: request.goal, size: request.size, referenceAssetIds, ...(fenced ? { referenceFence: { references: referenceAssetIds.map(assetId => ({ assetId, entityId: expect.stringMatching(UUID), takeId: expect.stringMatching(UUID), sourceVersion: { entityRevision: expect.any(Number), takeRevision: expect.any(Number), sha256: sha(assetId) } })) } } : {}) });
 
 function adopt(snapshot: Snapshot, entityId: string, takeId: string, assetId: string, selected = true) {
   snapshot.takes.push({ id: takeId, entityId, assetId, selected, revision: 1, createdAt: "2026-10-13T08:11:00Z" });
-  if (assetId && !snapshot.assets.some((asset) => asset.id === assetId)) snapshot.assets.push({ id: assetId, mimeType: "image/png" });
+  if (assetId && !snapshot.assets.some((asset) => asset.id === assetId)) snapshot.assets.push({ id: assetId, mimeType: "image/png", sha256: sha(assetId) });
 }
 
 function linkedShot(options: { characterSelected?: boolean; sceneSelected?: boolean } = {}): Snapshot {
@@ -56,7 +58,7 @@ function harness(options: { runs?: RunRow[]; storage?: ReturnType<typeof memory>
       await options.create?.(input);
       clock += 1000;
       const at = new Date(clock).toISOString();
-      const created: RunRow = { id: input.id, state: "queued", planRevision: 1, modality: "image", goal: input.goal, size: input.size, referenceAssetIds: input.referenceAssetIds, scope: scope(input.targetObjectId), result: null, createdAt: at, updatedAt: at };
+      const created: RunRow = { id: input.id, state: "queued", planRevision: 1, modality: "image", goal: input.goal, size: input.size, referenceAssetIds: input.referenceAssetIds, ...(input.referenceFence ? { referenceFence: structuredClone(input.referenceFence) } : {}), scope: scope(input.targetObjectId), result: null, createdAt: at, updatedAt: at };
       server = [created, ...server];
       return created;
     }),
@@ -77,6 +79,16 @@ function harness(options: { runs?: RunRow[]; storage?: ReturnType<typeof memory>
 describe("ProjectProduction", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
+  it('projects only stable source identities, versions and reference order for local conversation drafts', () => {
+    const h = harness(), snapshot = linkedShot(); h.production.setSnapshot(snapshot);
+    const manifest = h.production.conversationReferenceManifest(ids.shot1);
+    expect(manifest.references.map(row => row.assetId)).toEqual([ids.assetRef]);
+    expect(manifest.attachments.map(row => row.assetId)).toEqual([ids.asset, picture.charAsset, picture.sceneAsset]);
+    expect(manifest.attachments[1]).toEqual({ entityId: ids.char1, takeId: picture.charTake, assetId: picture.charAsset, sourceVersion: { entityRevision: 2, takeRevision: 1, sha256: sha(picture.charAsset) } });
+    expect(JSON.stringify(manifest)).not.toContain('/file'); manifest.references[0].sourceVersion!.sha256 = 'f'.repeat(64);
+    expect(h.production.conversationReferenceManifest(ids.shot1).references[0].sourceVersion!.sha256).toBe(sha(ids.assetRef));
+    expect(h.api.createImageRun).not.toHaveBeenCalled(); h.production.dispose();
+  });
 
   it("makes sure the card exists, then submits one run per image and shows them queued at once", async () => {
     const h = harness();
@@ -306,7 +318,7 @@ describe("ProjectProduction", () => {
     h.production.subscribe(listener);
     h.production.setSnapshot(snapshotFixture());
     expect(listener).toHaveBeenCalledTimes(1);
-    expect(h.production.references()).toEqual([{ entityId: ids.reference, takeId: ids.takeRef, assetId: ids.assetRef, url: `/api/v1/assets/${ids.assetRef}/file` }]);
+    expect(h.production.references()).toEqual([{ entityId: ids.reference, takeId: ids.takeRef, assetId: ids.assetRef, url: `/api/v1/assets/${ids.assetRef}/file`, sourceVersion: { entityRevision: 1, takeRevision: 2, sha256: sha(ids.assetRef), legacyBoardItemId: snapshotFixture().boardItems.find(row => row.entityId === ids.reference)!.id, legacyBoardItemRevision: 1 } }]);
     expect(h.production.card(ids.shot1).candidates).toEqual(snapshotCandidates(snapshotFixture())[ids.shot1]);
     const later = snapshotFixture();
     later.takes = later.takes.filter((take) => take.id !== ids.takeNew);
@@ -495,6 +507,7 @@ describe("ProjectProduction", () => {
   it("keeps the first copy when the same adopted picture is linked twice", async () => {
     const h = harness();
     const snapshot = linkedShot();
+    snapshot.entities.push({ ...snapshot.entities.find(entity => entity.id === ids.scene)!, id: picture.scene2 });
     adopt(snapshot, ids.char2, picture.char2Take, picture.charAsset);
     adopt(snapshot, picture.scene2, picture.scene2Take, picture.scene2Asset);
     snapshot.relations.push(
@@ -534,7 +547,7 @@ describe("ProjectProduction", () => {
     const imageEdit = { sourceAssetId: ids.asset, sourceTakeId: ids.take, maskAssetId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" };
     await h.production.repaint({ cardId: ids.shot1, goal: request.goal, size: request.size, capabilities: [{ id: "image.edit", available: true }], imageEdit });
     const sent = h.created()[0];
-    expect(sent).toEqual({ ...sentImage(ids.shot1, []), imageEdit });
+    expect(sent).toEqual({ ...sentImage(ids.shot1, [], false), imageEdit });
     expect(sent).not.toHaveProperty("video");
   });
 });

@@ -135,6 +135,38 @@ describe("creation skill source and result contract", () => {
     expect(applyCreationSkillProposal(display, proposal, fingerprint).script.prompt).toContain("总算记起来了。");
   });
 
+  it("normalizes only a bound creative card's own revision while freezing its reference authority and media", () => {
+    const { project } = setup();
+    project.references = [{ entityId: ids.char1, takeId: ids.take, assetId: ids.assetRef, url: "/fixed-reference.png",
+      sourceVersion: { entityRevision: 2, takeRevision: 3, sha256: "a".repeat(64), bindingId: "fixed-binding", bindingRevision: 4 } }];
+    const fingerprint = creationSkillFingerprint(project);
+    const ownRevision = structuredClone(project); ownRevision.references![0].sourceVersion!.entityRevision++;
+    expect(creationSkillFingerprint(ownRevision)).toBe(fingerprint);
+    const mutations: ((next: Project) => void)[] = [
+      next => { next.characters[0].prompt += "其他作者改变了角色。"; },
+      next => { next.references![0].sourceVersion!.takeRevision++; },
+      next => { next.references![0].sourceVersion!.sha256 = "b".repeat(64); },
+      next => { next.references![0].sourceVersion!.bindingRevision!++; },
+      next => { next.references![0].sourceVersion!.bindingId = "rebound-source"; },
+      next => { next.references![0].sourceVersion!.legacyBoardItemId = "legacy-placement"; },
+      next => { next.references![0].takeId = ids.takeNew; },
+      next => { next.references![0].assetId = ids.asset; },
+      next => { next.references = []; },
+    ];
+    for (const mutate of mutations) {
+      const changed = structuredClone(project); mutate(changed);
+      expect(creationSkillFingerprint(changed)).not.toBe(fingerprint);
+    }
+    // Sources outside the editable creative cards retain their entity revision.
+    const external = structuredClone(project); external.references![0].entityId = ids.reference;
+    const externalVersion = creationSkillFingerprint(external); external.references![0].sourceVersion!.entityRevision++;
+    expect(creationSkillFingerprint(external)).not.toBe(externalVersion);
+    // A source without an explicit binding is not treated as this projection.
+    const unbound = structuredClone(project); delete unbound.references![0].sourceVersion!.bindingId;
+    const unboundVersion = creationSkillFingerprint(unbound); unbound.references![0].sourceVersion!.entityRevision++;
+    expect(creationSkillFingerprint(unbound)).not.toBe(unboundVersion);
+  });
+
   it("builds a full bounded prompt without requiring outline headings or truncating Chinese/Unicode materials", () => {
     const { project } = setup();
     project.script.prompt += "\nEND🎬这是必须保留的结尾。";

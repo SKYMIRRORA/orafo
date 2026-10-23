@@ -36,12 +36,22 @@ function creativeShot(shot: Shot) {
     kind: shot.kind ?? "shot", layout: shot.layout ?? null, layouts: shot.layouts ?? null };
 }
 function creativeContext(project: Project) {
+  const cardIds = new Set([project.script, ...project.characters, ...project.scenes, ...project.shots].map(card => card.id));
+  const references = (project.references ?? []).map(reference => {
+    // A fixed project-image binding can point at a card in this same project.
+    // Its live entity revision also advances when this proposal edits that
+    // card. The other creative fields freeze that source; the fixed binding,
+    // Take and asset versions must still match independently on readback.
+    if (!reference.sourceVersion?.bindingId || !cardIds.has(reference.entityId)) return reference;
+    const { entityRevision: _ownRevision, ...sourceVersion } = reference.sourceVersion;
+    return { ...reference, sourceVersion };
+  });
   return {
     id: project.id, title: project.title, kind: project.kind, style: project.style, ratio: project.ratio,
     prompt: project.prompt, cover: project.cover, script: creativeCard(project.script),
     characters: project.characters.map(creativeCard).sort((a, b) => a.id.localeCompare(b.id)), scenes: project.scenes.map(creativeCard).sort((a, b) => a.id.localeCompare(b.id)), shots: project.shots.map(creativeShot),
     workbook: { design: project.workbook?.design ?? "", film: project.workbook?.film ?? "", comic: project.workbook?.comic ?? "", method: project.workbook?.method ?? "", typeface: project.workbook?.typeface ?? "" },
-    references: [...project.references ?? []].sort((a, b) => a.entityId.localeCompare(b.entityId)), sequence: project.script.scriptStudio?.sequence ?? [],
+    references: references.sort((a, b) => a.entityId.localeCompare(b.entityId)), sequence: project.script.scriptStudio?.sequence ?? [],
   };
 }
 /** All supplied creative facts are frozen. Chats, positions and display settings are not material. */

@@ -69,6 +69,22 @@ function writableRemote() {
 }
 
 describe("createStore", () => {
+  it("lists only projects with queued, refused or in-flight edits for a lossless logout", async () => {
+    const { store, project } = await loaded();
+    expect(store.pendingProjectIds()).toEqual([]); expect(calls).toEqual([]);
+    let release!: (value: Awaited<ReturnType<typeof sendCommand>>) => void;
+    vi.mocked(sendCommand).mockImplementationOnce(() => new Promise(resolve => { release = resolve; }));
+    try {
+      store.update({ ...project, characters: project.characters.map(card => card.id === ids.char2 ? { ...card, title: "退出前尚未保存" } : card) });
+      expect(store.pendingProjectIds()).toEqual([ids.project]); const writing = store.flushAll();
+      expect(store.pendingProjectIds()).toEqual([ids.project]);
+      release({ commandId: "logout-save", projectRevision: 3, revisions: { [ids.char2]: 3 } }); await writing;
+      expect(store.pendingProjectIds()).toEqual([]);
+      vi.mocked(sendCommand).mockRejectedValueOnce(new OrafoApiError(403, { code: "refused", message: "拒绝" }));
+      store.update({ ...project, characters: project.characters.map(card => card.id === ids.char2 ? { ...card, title: "失败仍在队列" } : card) }); await store.flushAll();
+      expect(store.pendingProjectIds()).toEqual([ids.project]);
+    } finally { store.dispose(); }
+  });
   it("keeps a newly loaded draft when all-loaded list rows arrive after the edit", async () => {
     vi.useFakeTimers();
     const { createStore } = await import("./store"), { ProjectSync } = await import("./sync");
@@ -502,18 +518,34 @@ describe("createStore", () => {
   it("restores and bounds legacy local script messages only when persisted conversation state is absent", async () => {
     const project = snapshotToProject(snapshotFixture()).project;
     const legacy = Array.from({ length: 45 }, (_, index) => ({ role: "user", text: `旧对话 ${index}` }));
-    const key = `orafo:chat:${project.id}:${project.script.id}`;
+    const namespace = 'workspace:author', key = `orafo:chat:v2:${encodeURIComponent(namespace)}:${project.id}:${project.script.id}`;
     const getItem = vi.fn((requested: string) => requested === key ? JSON.stringify(legacy) : null);
     vi.stubGlobal("localStorage", { getItem });
     try {
       const { withChats } = await import("./store");
-      expect(withChats(project).script.messages).toEqual(legacy.slice(-40));
+      expect(withChats(project, namespace).script.messages).toEqual(legacy.slice(-40));
       expect(getItem).toHaveBeenCalledWith(key);
       getItem.mockReturnValue("{broken");
-      expect(withChats(project).script.messages).toEqual([]);
+      expect(withChats(project, namespace).script.messages).toEqual([]);
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it('isolates the same project legacy cache by account and workspace, leaving ownerless keys untouched', async () => {
+    const project = snapshotToProject(snapshotFixture()).project, data = new Map<string, string>();
+    const oldKey = `orafo:chat:${project.id}:${project.script.id}`;
+    data.set(oldKey, JSON.stringify([{ role: 'user', text: '无归属旧缓存' }]));
+    data.set(`orafo:chat:v2:${encodeURIComponent('w:author-a')}:${project.id}:${project.script.id}`, JSON.stringify([{ role: 'user', text: '甲的本机记录' }]));
+    const getItem = vi.fn((key: string) => data.get(key) ?? null); vi.stubGlobal('localStorage', { getItem });
+    try {
+      const { withChats } = await import('./store');
+      expect(withChats(project, 'w:author-a').script.messages).toEqual([{ role: 'user', text: '甲的本机记录' }]);
+      expect(withChats(project, 'w:author-b').script.messages).toEqual([]);
+      expect(withChats(project, 'other-workspace:author-a').script.messages).toEqual([]);
+      expect(withChats(project).script.messages).toEqual([]);
+      expect(getItem.mock.calls.some(([key]) => key === oldKey)).toBe(false); expect(data.has(oldKey)).toBe(true);
+    } finally { vi.unstubAllGlobals(); }
   });
 
   it("imports conversation archives and heads with fresh card and topic ids through actual planned commands", async () => {

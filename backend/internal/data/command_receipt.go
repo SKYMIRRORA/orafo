@@ -11,7 +11,7 @@ import (
 )
 
 func completeCommandCovered(ctx context.Context, q querier, c domain.Command) (bool, error) {
-	if c.Type == domain.GraphicClipApplyCommandV1 || c.Type == domain.LongVideoCommand || c.Type == domain.ComicCommand || c.Type == domain.InterviewProgramCommandV1 || c.Type == "take.select" || c.Type == "take.clear" {
+	if isReferenceReceiptCommand(c.Type) || c.Type == domain.GraphicClipApplyCommandV1 || c.Type == domain.LongVideoCommand || c.Type == domain.ComicCommand || c.Type == domain.InterviewProgramCommandV1 || c.Type == "take.select" || c.Type == "take.clear" {
 		return true, nil
 	}
 	if c.Type != "command.undo" {
@@ -32,6 +32,10 @@ func completeCommandCovered(ctx context.Context, q querier, c domain.Command) (b
 	}
 	return kind == "take.select" || kind == "take.clear" || kind == domain.GraphicClipApplyCommandV1, e
 }
+
+func isReferenceReceiptCommand(kind string) bool {
+	return kind == "reference.bind" || kind == "reference.update" || kind == "reference.delete" || kind == "board.item.delete"
+}
 func permanentCompleteCommandError(e error) bool {
 	var de *domain.Error
 	if !errors.As(e, &de) {
@@ -41,6 +45,20 @@ func permanentCompleteCommandError(e error) bool {
 	case "graphic_invalid", "graphic_duration_too_short", "graphic_text_slots_changed", "graphic_anchor_review_required", "graphic_source_changed", "graphic_edit_required":
 		return true
 	case "revision_conflict", "undo_conflict", "not_undoable", "not_found", "invalid_argument", "no_change", "scope_mismatch", "constraint_violation":
+		return true
+	}
+	return false
+}
+func permanentCompleteCommandRejection(c domain.Command, e error) bool {
+	if permanentCompleteCommandError(e) {
+		return true
+	}
+	var de *domain.Error
+	if c.Type == "board.item.delete" || !isReferenceReceiptCommand(c.Type) || !errors.As(e, &de) {
+		return false
+	}
+	switch de.Code {
+	case "source_changed", "source_unavailable", "port_type_mismatch", "control_unsupported", "range_invalid", "anchor_changed", "confirmation_required":
 		return true
 	}
 	return false
@@ -57,7 +75,7 @@ func completeCommandRejected(r TextRevisionRejectedReceipt) (domain.CommandRecei
 func completeCommandRejectedFor(r TextRevisionRejectedReceipt, productEntity string) (domain.CommandReceiptV1, error) {
 	c := r.Request
 	out := newCommandReceipt(c.ProjectID, c.BranchID, c.CommandID, c.WorkspaceID)
-	if r.CanonicalRequest == "" || Hash(r.CanonicalRequest) != r.RequestHash || c.Validate() != nil || len(c.EditLeases) != 0 || c.Actor.Kind != "user" || !permanentCompleteCommandError(domain.E(r.Code, r.Message)) {
+	if r.CanonicalRequest == "" || Hash(r.CanonicalRequest) != r.RequestHash || c.Validate() != nil || len(c.EditLeases) != 0 || c.Actor.Kind != "user" || !permanentCompleteCommandRejection(c, domain.E(r.Code, r.Message)) {
 		return out, completeCommandUnavailable()
 	}
 	var exact domain.Command

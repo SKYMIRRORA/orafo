@@ -22,7 +22,7 @@ describe("creation skill review", () => {
     expect(html).toContain("&lt;img");
     expect(html).not.toContain("<img");
     expect(html).not.toContain("<script>");
-    expect(html).toContain("尚未写入工程");
+    expect(html).toContain("尚未采用");
   });
 
   it("distinguishes added assets from edits and retains review issues", () => {
@@ -55,7 +55,7 @@ describe("creation skill review", () => {
     const proposal: CreationSkillProposal = { schemaVersion: 1, skillId: "script-rewrite", reply: "已准备两句对白。", issues: [], replacements: [{ before: "甲：等我。", after: "甲：信先别拆。" }] };
     const html = render(proposal, true);
     expect(html).toContain("已采用方案");
-    expect(html).toContain("已写入工程");
-    expect(html).not.toContain("尚未写入工程");
+    expect(html).toContain("已采用");
+    expect(html).not.toContain("尚未采用");
   });
 });

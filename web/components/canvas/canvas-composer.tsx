@@ -94,7 +94,7 @@ export function GenerateCountDialog({ open, cards, count, quote, pending, blocke
 
 function ReferencePopover({ references, onAdd, onRemove }: { references: { entityId: string; url: string }[]; onAdd?: (file: File) => void; onRemove?: (entityId: string) => void }) {
  const input = useRef<HTMLInputElement>(null);
- const shown = references.slice(-3);
+ const shown = references;
  const full = references.length >= 3;
  return (
   <Popover>

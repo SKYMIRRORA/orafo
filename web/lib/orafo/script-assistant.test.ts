@@ -63,6 +63,31 @@ describe("parseScriptReply", () => {
   });
 });
 
+describe('node thread script binding', () => {
+  it('stops before POST when the original Run journal cannot be persisted', async () => {
+    const onRunPrepared = vi.fn(async () => { throw new Error('quota'); });
+    await expect(requestScriptReply(input({ onRunPrepared }))).rejects.toMatchObject({ name: 'ScriptAssistantError' });
+    expect(onRunPrepared).toHaveBeenCalledOnce(); expect(postCalls()).toEqual([]);
+  });
+  it('sends independent user instruction, creative metadata and decimal baseHead with the existing compiled goal', async () => {
+    const threadId = '77777777-7777-4777-8777-777777777777', branchId = '88888888-8888-4888-8888-888888888888';
+    request.mockImplementation((async (method, path, body) => {
+      if (path === '/runtime/capabilities') return { capabilities: [{ id: 'text.generate', available: true }] };
+      if (method === 'POST') acceptedId = (body as { id: string }).id;
+      return { ...row(), scope: { projectId: project.id, branchId, objectIds: [project.script.id] }, nodeConversation: { threadId, turnId: acceptedId } };
+    }) as typeof api.request);
+    await requestScriptReply(input({ branchId, nodeConversation: { threadId, baseHead: '9007199254740993' }, instruction: '  先聊人物动机  ', mode: 'director', section: 'characters' }));
+    expect(postCalls()[0][2]).toMatchObject({ branchId, nodeConversation: { threadId, baseHead: '9007199254740993', instruction: '  先聊人物动机  ', creativeMode: 'director', section: 'characters' } });
+    expect((postCalls()[0][2] as { goal: string }).goal).toContain('[[script-assistant:v1]]');
+  });
+
+  it('recovers an admitted original Run with GET even when its instruction would now match local scoring', async () => {
+    acceptedId = resumedId;
+    await expect(requestScriptReply(input({ resumeId: resumedId, instruction: '给剧本评分', project: { ...project, script: { ...project.script, prompt: '长'.repeat(30000) } } }))).resolves.toEqual(answer);
+    expect(request.mock.calls).toHaveLength(1); expect(request.mock.calls[0].slice(0, 2)).toEqual(['GET', `/runtime/runs/${resumedId}`]);
+  });
+});
+
 describe("requestScriptReply", () => {
   it("writes a script from a one-sentence premise that itself contains a question", async () => {
     const premise = "他不知道为什么会回到故乡？";
@@ -124,7 +149,7 @@ describe("requestScriptReply", () => {
   });
 
   it.each([0, 500, 502, 503])("keeps a prepared id after an uncertain HTTP %s create outcome without resubmitting", async status => {
-    const onRunPrepared = vi.fn(async () => { throw new Error("async record callback failed"); });
+    const onRunPrepared = vi.fn(async () => undefined);
     const onRunRejected = vi.fn();
     request.mockResolvedValueOnce({ capabilities: [{ id: "text.generate", available: true }] }).mockRejectedValueOnce(new OrafoApiError(status, { code: status ? "UPSTREAM_ERROR" : "network", message: "private detail" }));
     await expect(requestScriptReply(input({ onRunPrepared, onRunRejected }))).rejects.toMatchObject({ name: "ScriptAssistantError" });

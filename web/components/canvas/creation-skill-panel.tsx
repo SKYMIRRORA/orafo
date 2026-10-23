@@ -46,7 +46,7 @@ function initialJob(scope: string, projectId: string, skillId: CreationSkillId) 
 export function CreationSkillPreview({ proposal, project, adopted = false }: { proposal: CreationSkillProposal; project: Project; adopted?: boolean }) {
   const name = (id: string, kind: "character" | "scene") => (kind === "character" ? project.characters : project.scenes).find(card => card.id === id)?.title ?? id;
   return <section className="creation-skill-preview" aria-label="待审方案">
-    <div className="creation-skill-preview-heading"><h3>{adopted ? "已采用方案" : "待审方案"}</h3><span>{adopted ? "已写入工程" : "尚未写入工程"}</span></div>
+    <div className="creation-skill-preview-heading"><h3>{adopted ? "已采用方案" : "待审方案"}</h3><span>{adopted ? "已采用" : "尚未采用"}</span></div>
     <p className="creation-skill-reply">{proposal.reply}</p>
     {proposal.issues.length > 0 && <div className="creation-skill-issues" role="status"><strong>需要先处理</strong><ul>{proposal.issues.map((issue, index) => <li key={index}>{issue}</li>)}</ul></div>}
     {proposal.skillId === "script-rewrite" && <ol className="creation-skill-changes">{proposal.replacements.map((change, index) => <li key={index}>
@@ -187,7 +187,7 @@ function CreationSkillPanelBody(props: Omit<CreationSkillPanelProps, "skillId"> 
   return <DialogContent className="canvas-surface canvas-modal creation-skill-panel" onOpenAutoFocus={event => { event.preventDefault(); textarea.current?.focus(); }}>
     <DialogHeader><DialogTitle>{creationSkillName(props.skillId)}</DialogTitle><DialogDescription>当前工程 · {props.project.title}</DialogDescription></DialogHeader>
     <div className="creation-skill-panel-body">
-      <p className="creation-skill-intro">根据当前剧本和已有设定生成文字方案，审阅后再写入工程。</p>
+      <p className="creation-skill-intro">根据当前剧本和已有设定生成文字候选，审阅后再采用到正文或卡片。运行记录和文字候选会随原任务保存。</p>
       <label className="creation-skill-input-label" htmlFor="creation-skill-instruction"><span>这次的要求</span><span>{instruction.length} / 4000</span></label>
       <textarea ref={textarea} id="creation-skill-instruction" value={instruction} maxLength={4000} rows={4} disabled={busy !== null || original} onChange={event => {
         setInstruction(event.target.value);

@@ -92,6 +92,9 @@ func (r *Repository) createRunTx(ctx context.Context, tx pgx.Tx, run Run) error 
 	if e = checkProjectProduction(ctx, tx, run.Scope); e != nil {
 		return e
 	}
+	if e = lockReferenceFence(ctx, tx, run); e != nil {
+		return e
+	}
 	if e = r.lockMethodCreate(ctx, tx, run); e != nil {
 		return e
 	}
@@ -112,7 +115,14 @@ func (r *Repository) createRunTx(ctx context.Context, tx pgx.Tx, run Run) error 
 	if e = r.lockPersonalImageChild(ctx, tx, run); e != nil {
 		return e
 	}
+	run, e = admitNodeConversationTx(ctx, tx, run)
+	if e != nil {
+		return e
+	}
 	if e = r.insertRun(ctx, tx, run); e != nil {
+		return e
+	}
+	if e = persistNodeConversationTurnTx(ctx, tx, run); e != nil {
 		return e
 	}
 	return nil
@@ -163,6 +173,7 @@ func scanRun(row rowScanner) (Run, error) {
 	r.CouncilTools = saved.CouncilTools
 	r.CanvasAgent = saved.CanvasAgent
 	r.CanvasConversation = saved.CanvasConversation
+	r.NodeConversation = saved.NodeConversation
 	r.CanvasGeneration = saved.CanvasGeneration
 	r.SandboxInspection = saved.SandboxInspection
 	r.PersonalAgent = saved.PersonalAgent
@@ -209,6 +220,7 @@ func scanRun(row rowScanner) (Run, error) {
 	r.TargetSnapshot = saved.TargetSnapshot
 	r.ReferenceInputs, r.ReferenceModel, r.ReferenceConfigurationID, r.ExpectedBriefDigest = saved.ReferenceInputs, saved.ReferenceModel, saved.ReferenceConfigurationID, saved.ExpectedBriefDigest
 	r.ReferenceAssetIDs = saved.ReferenceAssetIDs
+	r.ReferenceFence = saved.ReferenceFence
 	r.ImageCapabilityID, r.ImageReferencePlan = saved.ImageCapabilityID, saved.ImageReferencePlan
 	r.ImageCapabilityConfigurationID, r.ImageCapabilityModel = saved.ImageCapabilityConfigurationID, saved.ImageCapabilityModel
 	r.ImageProvider, r.ImageProviderModel, r.ImageProviderConfigurationID = saved.ImageProvider, saved.ImageProviderModel, saved.ImageProviderConfigurationID
@@ -349,6 +361,9 @@ func (r *Repository) AcceptInput(ctx context.Context, in Input) (Input, error) {
 	if (run.CanvasAgent != nil || run.CanvasGeneration != nil) && (in.Kind == "steer" || in.Kind == "material") {
 		return in, &RuntimeError{"CANVAS_AGENT_INPUT_IMMUTABLE", "请在画布对话中发送新要求，原任务只核对、暂停、继续或取消"}
 	}
+	if run.NodeConversation != nil && (in.Kind == "steer" || in.Kind == "material") {
+		return in, nodeError("NODE_CONVERSATION_INPUT_IMMUTABLE", "请在原对话显式发送新一轮，已受理的要求与任务输入保持不变")
+	}
 	if run.SandboxInspection != nil && (in.Kind == "steer" || in.Kind == "material") {
 		return in, sandboxError("SANDBOX_INPUT_IMMUTABLE", "检查来源已经固定；新的材料请明确新建检查")
 	}
@@ -469,6 +484,10 @@ func applyRuntimeInputsTx(ctx context.Context, tx pgx.Tx, id string) (Run, error
 		} else if in.ExpectedPlanRevision != run.PlanRevision {
 			receipt = "superseded"
 			reason = "The input targets an older plan revision"
+		} else if run.NodeConversation != nil && (in.Kind == "steer" || in.Kind == "material") {
+			receipt, reason = "rejected", "NODE_CONVERSATION_INPUT_IMMUTABLE: 已受理的对话原文和任务输入不能由排队输入改写"
+		} else if (run.CanvasAgent != nil || run.CanvasGeneration != nil) && (in.Kind == "steer" || in.Kind == "material") {
+			receipt, reason = "rejected", "CANVAS_AGENT_INPUT_IMMUTABLE: 原画布任务输入已经固定"
 		} else if run.SandboxInspection != nil && (in.Kind == "steer" || in.Kind == "material") {
 			receipt, reason = "rejected", "SANDBOX_INPUT_IMMUTABLE: 检查来源已固定，请明确新建检查"
 		} else if run.ProtectedImageAdmissionVersion != 0 && (in.Kind == "steer" || in.Kind == "material") {
@@ -562,6 +581,20 @@ func (r *Repository) PrepareAttempt(ctx context.Context, run Run, a Attempt) (bo
 		return false, e
 	}
 	defer tx.Rollback(ctx)
+	// Freeze the user's original reference versions again at the first dispatch
+	// admission, before any attempt/budget record. Existing attempt identities
+	// remain receipt/reconciliation paths and must never become a new dispatch.
+	if run.ReferenceFence != nil {
+		var existing bool
+		if e = tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM runtime_attempts WHERE operation_id=$1)`, a.OperationID).Scan(&existing); e != nil {
+			return false, e
+		}
+		if !existing {
+			if e = lockReferenceFence(ctx, tx, run); e != nil {
+				return false, e
+			}
+		}
+	}
 	if e = lockProductionDomainAttempt(r.seriesSourceContext(r.researchSourceContext(r.narrationSourceContext(r.characterMethodSourceContext(ctx)))), tx, run); e != nil {
 		return false, e
 	}
@@ -590,6 +623,9 @@ func (r *Repository) PrepareAttempt(ctx context.Context, run Run, a Attempt) (bo
 	current, e := scanRun(tx.QueryRow(ctx, `SELECT `+runColumns+` FROM runtime_runs WHERE id=$1 FOR UPDATE`, run.ID))
 	if e != nil {
 		return false, e
+	}
+	if !reflect.DeepEqual(current.ReferenceFence, run.ReferenceFence) || current.ReferenceFence != nil && (!reflect.DeepEqual(current.Scope, run.Scope) || !reflect.DeepEqual(current.ReferenceAssetIDs, run.ReferenceAssetIDs)) {
+		return false, referenceFenceError()
 	}
 	if current.CouncilReportID != "" {
 		if validateCouncilRun(current) != nil || current.CouncilReportID != run.CouncilReportID || !reflect.DeepEqual(current.CouncilTools, run.CouncilTools) || !sameCouncilTools(a.Request.Tools, councilToolSchemas(current, a.Step)) {

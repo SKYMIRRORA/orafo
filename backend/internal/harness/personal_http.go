@@ -47,12 +47,17 @@ func (s *Service) personalRoutes(router chi.Router) {
 			writeError(w, e)
 			return
 		}
-		items, e := s.Repo.PersonalConversations(r.Context(), scope)
+		cursor, limit, e := personalHistoryQuery(r, 30)
 		if e != nil {
 			writeError(w, e)
 			return
 		}
-		writeJSON(w, 200, map[string]any{"conversations": items})
+		page, e := s.Repo.PersonalConversationsPage(r.Context(), scope, cursor, limit)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		writeJSON(w, 200, page)
 	})
 	router.Post("/personal/conversations", func(w http.ResponseWriter, r *http.Request) {
 		scope, e := s.personalIdentity(r)
@@ -89,17 +94,23 @@ func (s *Service) personalRoutes(router chi.Router) {
 			return
 		}
 		id := chi.URLParam(r, "conversationID")
-		conversation, e := s.Repo.PersonalConversation(r.Context(), scope, id)
+		cursor, limit, e := personalHistoryQuery(r, 50)
 		if e != nil {
 			writeError(w, e)
 			return
 		}
-		turns, e := s.Repo.PersonalTurns(r.Context(), scope, id)
+		page, e := s.Repo.PersonalTurnsPage(r.Context(), scope, id, cursor, limit)
 		if e != nil {
 			writeError(w, e)
 			return
 		}
-		writeJSON(w, 200, map[string]any{"conversation": conversation, "turns": turns})
+		writeJSON(w, 200, page)
+	})
+	router.Get("/personal/conversations/{conversationID}/turns/{turnID}", func(w http.ResponseWriter, r *http.Request) {
+		s.personalHistoryTurnRead(w, r, false)
+	})
+	router.Get("/personal/conversations/{conversationID}/turns/by-run/{runID}", func(w http.ResponseWriter, r *http.Request) {
+		s.personalHistoryTurnRead(w, r, true)
 	})
 	router.Post("/personal/conversations/{conversationID}/messages", func(w http.ResponseWriter, r *http.Request) {
 		scope, e := s.personalIdentity(r)
@@ -112,13 +123,12 @@ func (s *Service) personalRoutes(router chi.Router) {
 			writeError(w, e)
 			return
 		}
-		run, _, e := s.Repo.CreatePersonalTurn(r.Context(), scope, chi.URLParam(r, "conversationID"), in)
+		_, _, e = s.Repo.CreatePersonalTurn(r.Context(), scope, chi.URLParam(r, "conversationID"), in)
 		if e != nil {
 			writeError(w, e)
 			return
 		}
-		turn := PersonalTurn{ID: in.ID, Text: run.Goal, Run: run, CreatedAt: run.CreatedAt, Proposals: []PersonalProposal{}}
-		turn.Proposals, e = s.Repo.personalProposals(r.Context(), run.ID)
+		turn, e := s.Repo.PersonalHistoryTurn(r.Context(), scope, chi.URLParam(r, "conversationID"), in.ID)
 		if e != nil {
 			writeError(w, e)
 			return
@@ -127,6 +137,29 @@ func (s *Service) personalRoutes(router chi.Router) {
 	})
 	router.Post("/personal/conversations/{conversationID}/proposals/{proposalID}/confirm", func(w http.ResponseWriter, r *http.Request) { s.personalProposalInput(w, r, "confirm") })
 	router.Post("/personal/conversations/{conversationID}/proposals/{proposalID}/reject", func(w http.ResponseWriter, r *http.Request) { s.personalProposalInput(w, r, "reject") })
+}
+
+func (s *Service) personalHistoryTurnRead(w http.ResponseWriter, r *http.Request, byRun bool) {
+	scope, err := s.personalIdentity(r)
+	if err != nil {
+		writeError(w, err)
+		return
+	}
+	if r.URL.RawQuery != "" {
+		writeError(w, personalError("PERSONAL_HISTORY_PAGE_INVALID", "原记录读取不接受额外查询参数"))
+		return
+	}
+	var turn PersonalTurn
+	if byRun {
+		turn, err = s.Repo.PersonalHistoryTurnByRun(r.Context(), scope, chi.URLParam(r, "conversationID"), chi.URLParam(r, "runID"))
+	} else {
+		turn, err = s.Repo.PersonalHistoryTurn(r.Context(), scope, chi.URLParam(r, "conversationID"), chi.URLParam(r, "turnID"))
+	}
+	if err != nil {
+		writeError(w, err)
+		return
+	}
+	writeJSON(w, 200, map[string]any{"turn": turn})
 }
 
 func (s *Service) personalProposalInput(w http.ResponseWriter, r *http.Request, kind string) {

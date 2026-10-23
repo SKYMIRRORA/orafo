@@ -2,6 +2,48 @@
   "version": 1,
   "bugs": [
     {
+      "id": "creation-skill-g1-g2-semantic-merge-r10",
+      "error_message": "Automatic Git merge missed scoped chat, pending-save and bound reference source revision interactions.",
+      "file": "web/lib/orafo/store.ts;web/lib/orafo/sync.ts;web/lib/orafo/creation-skills.ts;web/app/page.tsx",
+      "root_cause": "New G1/G2 changed chat namespace and sourceVersion projections; strict adoption bypassed ordinary pending queue.",
+      "fix": "Use scopedChats, count strict adoption in pending state, bind panel namespace, normalize only own bound creative-card entity revision; preserve all actual asset/Take/binding/source fences and add15 store/7file176 cross regressions.",
+      "timestamp": "2026-10-23T08:18:54.129Z",
+      "tags": [
+        "R-1023-10",
+        "merge"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T08:18:54.129Z"
+    },
+    {
+      "id": "creation-skill-merge-projection-config-r10",
+      "error_message": "features:build read conflict-marked generated JSON; a final targeted Vitest invocation named nonexistent web/vitest.config.ts.",
+      "file": "docs/design/feature-progress/snapshot.json;web/lib/orafo/creation-skill-panel-render.test.ts",
+      "root_cause": "Generated merge projections must be valid before regeneration; workspace uses automatic Vite test config, not a separate Vitest config.",
+      "fix": "Restore only generated projections from newest upstream then regenerate from both authoritative sources; run targeted test from web with installed Vitest and automatic config,4 pass. No authored source or test failure was hidden.",
+      "timestamp": "2026-10-23T08:18:54.129Z",
+      "tags": [
+        "R-1023-10",
+        "merge"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T08:18:54.129Z"
+    },
+    {
+      "id": "creation-skill-candidate-wording-r10",
+      "error_message": "Preview said not written to project even though ordinary Runtime stores a candidate Asset/Take.",
+      "file": "web/components/canvas/creation-skill-panel.tsx;docs/handoffs/R-1023-10-creation-skills.md",
+      "root_cause": "Front-end zero adopt commands were incorrectly generalized to ordinary Runtime candidate storage.",
+      "fix": "Show not adopted/adopted, explain saved run and text candidates; document exact service boundary and preserve explicit authoritative adoption.",
+      "timestamp": "2026-10-23T08:18:54.129Z",
+      "tags": [
+        "R-1023-10",
+        "merge"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T08:18:54.129Z"
+    },
+    {
       "id": "creation-skill-cas-rebase-r10",
       "timestamp": "2026-10-23T07:55:15.778Z",
       "error_message": "A strict adoption first-CAS 409 could resolve with the candidate and overwrite remote dialogue when the candidate was accidentally prequeued.",
@@ -9810,6 +9852,128 @@
       "last_seen": "2026-10-23T04:33:34.692Z"
     },
     {
+      "id": "conversation-legacy-projection-native-import-20261023",
+      "timestamp": "2026-10-23T07:26:43.558Z",
+      "error_message": "旧客户端短数组可能覆盖尚未迁移的长历史；native script无旧标签不能导入。",
+      "file": "backend/internal/data/conversation_projection_guard.go; backend/internal/harness/node_conversation_legacy.go",
+      "root_cause": "兼容显示投影被当作权威全文，导入来源仅识别旧标签。",
+      "fix": "在原entity CAS中保全旧topic/原文，允许普通正文更新；非string拒绝，合法native script与旧tag来源均核scope/revision后导入。",
+      "tags": [
+        "history",
+        "data-loss",
+        "legacy"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:26:43.558Z"
+    },
+    {
+      "id": "conversation-draft-admission-identity-20261023",
+      "timestamp": "2026-10-23T07:26:43.558Z",
+      "error_message": "首发new到UUID、同文新修订ACK、journal配额及双面板prepare窗口可能丢稿或串线程。",
+      "file": "web/lib/orafo/local-conversation-draft.ts; personal-agent-runtime.ts; node-conversation-history.ts",
+      "root_cause": "草稿键切换晚于线程指针，清理只看trim文本，最低原ID落盘错被吞，准备锁留在组件。",
+      "fix": "指针发布前同步保留副本；冻结scope/writer/revision/manifest token，精确受理消费；原ID持久化失败阻POST；controller共享准备锁并核冻结线程。",
+      "tags": [
+        "draft",
+        "recovery",
+        "idempotency"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:26:43.558Z"
+    },
+    {
+      "id": "conversation-history-private-view-20261023",
+      "timestamp": "2026-10-23T07:26:43.558Z",
+      "error_message": "删除B的历史混用当前A图像/提案，旧本机缓存无账号scope，并发撤权404保留旧正文。",
+      "file": "web/components/workbench.tsx; web/lib/orafo/store.ts; backend/internal/harness/node_conversation_http.go",
+      "root_cause": "历史渲染复用当前selection，旧缓存只按project/card，服务load-before-authority返回形态与client清理不一致。",
+      "fix": "独立只读原来源视图，缓存v2带workspace/user且不自动读无归属key；权限前后核对，失效thread清正文保本机草稿。",
+      "tags": [
+        "privacy",
+        "history",
+        "scope"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:26:43.558Z"
+    },
+    {
+      "id": "asset-source-fence-reference-lifecycle-20261023",
+      "timestamp": "2026-10-23T07:26:43.558Z",
+      "error_message": "双页同源重复绑定、legacy遮住显式绑定、解除后旧参考仍生效，迟到素材导航串项目。",
+      "file": "web/lib/orafo/project-asset-library.ts; mapping.ts; web/app/page.tsx",
+      "root_cause": "随机binding身份、只按Asset去重与只删首条，异步导航只核store不核路由epoch。",
+      "fix": "稳定source槽、显式绑定优先，原命令CAS解除全部明确全局入口并fresh确认；scope/路由/项目代次守到最终导航。",
+      "tags": [
+        "assets",
+        "concurrency",
+        "reference"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:26:43.558Z"
+    },
+    {
+      "id": "asset-reference-original-receipt-20261023",
+      "timestamp": "2026-10-23T07:26:43.558Z",
+      "error_message": "参考及旧board解除丢响应后用当前投影猜原成功；新增完整原请求受旧CHECK阻断。",
+      "file": "backend/migrations/116_reference_command_receipts.sql; web/lib/orafo/workspace-anchors.ts",
+      "root_cause": "原完整回执名单/明确拒绝码未包括这些原生操作；客户端子集匹配也可能误判。",
+      "fix": "前向116扩精确原请求及受限拒绝码，支持三reference与board.item.delete；GET核原identity/full request/result，后来修改不改原回执，旧无text不回填。",
+      "tags": [
+        "receipts",
+        "migration",
+        "unknown"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:26:43.558Z"
+    },
+    {
+      "id": "asset-reference-admission-and-dispatch-20261023",
+      "timestamp": "2026-10-23T07:26:43.558Z",
+      "error_message": "fresh GET之后来源仍可变化；同RunID异Prompt并发回放可能误认相同请求。",
+      "file": "backend/internal/harness/reference_fence.go; node_conversation_repository.go; web/lib/orafo/production.ts",
+      "root_cause": "客户端预检不构成原Run事务栅栏；node digest只覆盖少数参数。",
+      "fix": "实际发送冻结Asset SHA/entity/Take/binding或legacy board版本，受理及首派事务核对，已发送unknown保原attempt；node完整执行digest使异Prompt同ID409。",
+      "tags": [
+        "runtime",
+        "concurrency",
+        "references"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:26:43.558Z"
+    },
+    {
+      "id": "integration-verification-harness-corrections-20261023",
+      "timestamp": "2026-10-23T07:26:43.558Z",
+      "error_message": "验收曾遇Vite worktree403、离线npx未缓存、CLI嵌套依赖缺失、PG53200、无效PNG/错误design来源/launcher状态和Windows exe替换失败。",
+      "file": "web/vite.config.ts; e2e/conversation-assets.integration.spec.ts; .local/integration-verification",
+      "root_cause": "仓库位于.codex祖先触发过宽deny；隔离依赖/低锁预算及测试fixture/状态假设不正确；Stop-Process返回早于exe释放且Move-Item未终止错误。",
+      "fix": "deny收窄到仓库.codex并实核index200/probe403；使用既有嵌套依赖junction和正确web cwd；PG测试串行，真实PNG编码/显式script fixture/等待launcher状态；替换自有API前等待退出、Copy严格失败并核二进制SHA后才启动。初始失败保留，不充当业务通过。",
+      "tags": [
+        "verification",
+        "fixtures",
+        "windows",
+        "workflow"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:26:43.558Z"
+    },
+    {
+      "id": "openwolf-scan-worktree-runtime-exclusion-20261023",
+      "timestamp": "2026-10-23T07:31:43.797Z",
+      "error_message": "OpenWolf默认500上限重扫会裁掉旧索引；临时提高上限后把本机.local验证数据路径扫入生成索引。",
+      "file": ".wolf/config.json; .wolf/anatomy.md; .wolf/anatomy-index.json",
+      "root_cause": "现有扫描排除项不含.local，扫描不等于Git受控源文件目录。",
+      "fix": "未提交这三份扫描输出；精确恢复本任务扫描前HEAD版本，保持基线索引/配置，不将运行数据路径带入Git。新源码由实施交接/显式路径和rg定位。未删除本机验证数据。",
+      "tags": [
+        "openwolf",
+        "index",
+        "local-data",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:31:43.797Z"
+    },
+    {
       "id": "r05-fixed-release-eol",
       "timestamp": "2026-10-23",
       "error_message": "Fixed manifest/resource hashes and old character method canonical drift after Git checkout",
@@ -10059,6 +10223,22 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-23"
+    },
+    {
+      "id": "touch-session-timestamp-interval-pg-20261023",
+      "timestamp": "2026-10-23T07:45:27.434Z",
+      "error_message": "TestSessionLastsThirtyDaysAcrossRestart: operator does not exist: timestamp with time zone < interval (42883)",
+      "file": "backend/internal/data/auth.go",
+      "root_cause": "TouchSession比较expires_at < $2 - interval时PG把未明确类型的$2推断成interval，原authenticate忽略续期错误；无PG的旧条件跳过无法覆盖。",
+      "fix": "SET与比较里的$2都显式::timestamptz；保持未过期/不足29天门禁；真实PG重启/续满/过期不复活通过，不在共享实例部署。",
+      "tags": [
+        "auth",
+        "session",
+        "postgres",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:45:27.434Z"
     },
     {
       "id": "developer-center-target-ssh-post-auth-timeout-20261023",

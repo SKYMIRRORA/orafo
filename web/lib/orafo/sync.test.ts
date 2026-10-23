@@ -45,6 +45,21 @@ const bare = (): Snapshot => ({ ...snapshotFixture(), entities: [], boardItems: 
 describe("ProjectSync", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
+  it("counts an in-flight local edit as pending until its command finishes", async () => {
+    const { sync, transport } = harness(); let release!: (value: CommandResult) => void;
+    transport.mockImplementationOnce(() => new Promise(resolve => { release = resolve; }));
+    sync.update(rename(sync.project, "正在写入")); const writing = sync.flush();
+    expect(transport).toHaveBeenCalledTimes(1); expect(sync.hasPendingEdits).toBe(true);
+    release({ commandId: "ack", projectRevision: 3, revisions: { [ids.char2]: 3 } }); await writing;
+    expect(sync.hasPendingEdits).toBe(false); sync.dispose();
+  });
+  it("does not classify a plain snapshot read as a local pending edit", async () => {
+    const { sync, fetchSnapshot, transport } = harness(); let release!: (value: Snapshot) => void;
+    fetchSnapshot.mockImplementationOnce(() => new Promise(resolve => { release = resolve; }));
+    const reading = sync.refresh(); expect(fetchSnapshot).toHaveBeenCalledTimes(1);
+    expect(sync.hasPendingEdits).toBe(false); expect(transport).not.toHaveBeenCalled();
+    release(snapshotFixture()); await reading; expect(sync.hasPendingEdits).toBe(false); sync.dispose();
+  });
 
   it("coalesces rapid edits into one command with the latest value", async () => {
     const { sync, sent } = harness();
@@ -127,6 +142,45 @@ describe("ProjectSync", () => {
       expect(creationSkillFingerprint(saved)).toBe(creationSkillFingerprint(next));
       expect(sent).toHaveLength(1);
     } finally { sync.dispose(); }
+  });
+
+  it("stops the remaining strict batch when newer typing arrives in flight and saves that draft without undoing the completed card", async () => {
+    const database = snapshotFixture(), remote: Project[] = [], sent: PlannedCommand[] = [];
+    let release!: () => void, entered!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const firstCommand = new Promise<void>(resolve => { entered = resolve; });
+    const sync = new ProjectSync({ initial: snapshotToProject(structuredClone(database)),
+      fetchSnapshot: async () => structuredClone(database), onRemote: project => remote.push(project), onError: message => { throw new Error(message); },
+      transport: async command => {
+        sent.push(command);
+        if (sent.length === 1) { entered(); await gate; }
+        expect(command.type).toBe("entity.update");
+        const entity = database.entities.find(row => row.id === command.payload.id)!;
+        expect(command.expected[entity.id]).toBe(entity.revision);
+        if (Object.hasOwn(command.payload, "content")) entity.content = structuredClone(command.payload.content);
+        if (command.payload.properties) entity.properties = structuredClone(command.payload.properties as Record<string, unknown>);
+        return { commandId: crypto.randomUUID(), projectRevision: ++database.project.revision, revisions: { [entity.id]: ++entity.revision } };
+      },
+    });
+    const original = sync.project, source = creationSkillFingerprint(original);
+    const next = { ...original, characters: original.characters.map(card => ({ ...card, prompt: `模型设定：${card.title}` })) };
+    try {
+      const adoption = sync.adoptCreationSkill(next, source, creationSkillFingerprint);
+      const rejected = expect(adoption).rejects.toThrow("新稿");
+      await firstCommand;
+      const newDraft = { ...original, script: { ...original.script, prompt: "作者在保存途中继续写下的新正文。" } };
+      sync.update(newDraft);
+      release(); await rejected;
+      expect(sent.map(command => command.payload.id)).toEqual([ids.char1]);
+      expect(sync.project.script.prompt).toBe(newDraft.script.prompt);
+      expect(sync.hasPendingEdits).toBe(true); expect(remote).toEqual([]);
+      await sync.flush(); await sync.refresh();
+      expect(sent.map(command => command.payload.id)).toEqual([ids.char1, ids.story]);
+      expect(sync.project.script.prompt).toBe(newDraft.script.prompt);
+      expect(sync.project.characters.find(card => card.id === ids.char1)?.prompt).toBe(`模型设定：${original.characters[0].title}`);
+      expect(sync.project.characters.find(card => card.id === ids.char2)?.prompt).toBe(original.characters[1].prompt);
+      expect(sync.hasPendingEdits).toBe(false);
+    } finally { release(); sync.dispose(); }
   });
 
   it("reloads and reports when the server has a newer version", async () => {

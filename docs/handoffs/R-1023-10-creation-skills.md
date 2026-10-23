@@ -87,7 +87,7 @@ Drama Skills有[作者公开产出节选](https://github.com/zenstory-ai/drama-s
 
 系统关联沿本文六项检查，实际下游从方案变成现有正文、角色场景和镜头对象；后续媒体继续走原Production。新增D-SKL-009至011同步模块及对象账。验证与最终Git回执在收口追加，真实模型质量、真实PG和主站部署未验。
 
-### 实施收口与验证范围
+### 首次实施收口与验证范围（合G1/G2前时点）
 
 本分支已先保全本任务文件与SHA256，再安全快进GitHub最新cda70773；只重放R10记录，保留R05固定包/路由与R09部署交接的新进度，原共享目录未动。保全在忽略的.local/before-base-sync-20261023-1558-b。最终交付SHA及远端回读在Git历史核对。
 
@@ -104,3 +104,23 @@ Drama Skills有[作者公开产出节选](https://github.com/zenstory-ai/drama-s
 - 独立只读核对实际/runtime/runs服务端POST/GET，sessionId、scope、Goal、mode与预算均与包装器核验一致。未增加后端路由/表/迁移。
 
 当前有边界：未调用真实商业模型、未跑真实PG或做收费内容质量对照，未部署/重启10.88.0.6主站；此任务没有改变模型或部署授权。浏览器需支持Web Crypto/Web Locks（HTTPS或localhost安全上下文），缺能力会拒绝新请求；真实主站origin尚未验。多块canonical对白和正式filmContinuity目标修改仍走原编辑器。原费用、采用、首帧、unknown和交付门禁保持。
+
+### PR合并接续（现行收口）
+
+源提交bd02bf69已实际推GitHub任务分支，已创建并附本聊天的[PR #1](https://github.com/SKYMIRRORA/orafo/pull/1)。主仓随后推进3f16f9d1，GitHub报告dirty/不可合并。按CONTRIBUTING先保留现场说明；用户明确回复“处理冲突、验证后合入”，本次已有授权接续，不再因此另问。
+
+在独立树正常merge origin/master=3f16f9d1，保留G1/G2会话草稿、历史、项目素材与退出前保存，以及R05/R08/R09全部新源码和进度。page冲突以新素材/草稿宿主为基，再补三技能入口；STATUS保双方正文，四投影由权威源重建，原共享master/WIP不改。buglog合并后覆盖双方636个原ID，无遗漏。
+
+补齐三处机械合并不会报冲突的交叉问题。
+
+- 采用回读用当前workspace:user的scopedChats；target绑定namespace，切账号或工作室关闭旧面板。
+- strict采用在途计入pendingProjectIds，与新退出前保存门禁并存；普通只读refresh仍不当未保存。新稿在首卡命令在途出现，剩余模型命令停发，后续保存新稿且不回滚已完成首卡。
+- 当前创作卡被绑定为项目图片参考时，仅归一该绑定自身entityRevision投影，避免本次设定修改升版后误报失败。Take修订/hash、绑定/授权代次、来源身份和外部参考修订、参考删除仍冻结并零命令拒绝。
+
+合并后的最终完整前端174文件通过、2文件跳过；**2606测通过、3原条件跳过**，studio脚本、全类型与Vite构建通过。新增真实store命令模拟由8增至15例；与核心/sync、退出/本机草稿和reference-fence共7文件176例通过。最后候选文案调整后预览4例和完整类型/构建再过。未为合并另外启动PG、worker或收费模型，上游R04的真实PG证据保留其原时点，不冒充本任务三技能真实PG已验。
+
+最终浏览器再核合并后的导演分镜生成/采用，原任务caa58320-b741-4604-b234-0f62b9e0a007及“已采用”提示可见，真实组件使用固定假后端；桌面截图.local/creation-skill-browser/director-final-adopted.jpg。手机几何沿同Panel前述390/320稳定证据，未改布局CSS。隔离服务已由本任务停止。
+
+独立后端只读核对发现普通text Run沿原链会把结果存为Markdown候选Asset/Take并可能升工程修订；**采用前零命令只指前端提案阶段，不声称整个真实Run零工程写入**，正文仍须明确采用。普通Runtime仍有memory.search/skill.load只读工具，单步若无有效JSON会拒绝结果且不重派，真实模型质量未验证。UI已改“尚未采用/已采用”并说明原任务保存运行记录及文字候选，避免把候选存档与正文采用混称。
+
+本轮仍有边界，未部署共享主站或改账号/模型配置；多块canonical对白、正式连续性及多命令非原子边界保持。实际最终合并提交/推送及PR主仓回读由Git历史核对，不能把本段源码与隔离验证当上线。
