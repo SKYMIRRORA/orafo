@@ -1257,3 +1257,7 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-23 SGT | R-1023-08按新授权整合远端 | 621d14ba + 993bbd10；集中记录/交接 | 正常merge保双方，五记录冲突逐段并存；源码验证/提交/普通推送待根回执，不部署/改服务或模型 | ~3500 |
 
 | 2026-10-23 SGT | R-1023-08双方源码与记录合并收口 | 本地621d14ba/远端993bbd10；原649日志全保 | 类型/25前端/Vite/harness编译通过；仅编译不当PG验收，无部署/服务变更；提交推送见本轮Git历史 | ~7000 |
+
+| 17:42 | R-1021-17用户要求真正展示设计稿；完成A/B/C完整稿、只读对照，实图选B继续正式精修并校准CTA归因 | web/components/billing-membership.css; web/dev/subscription-review/; 原R17交接 | 类型/价格2项/构建通过；多态与整合回执接续 | ~900 |
+| 17:46 | R17正式精修10场与board多态通过，根实看并在IAB实际打开只读三稿对照 | .local/subscription-studies/shots; 原R17交接 | 无真实订单/支付/模型/部署；等正常整合后全UI | ~350 |
+| 17:56 | R17正常整合e1a94a6d保工具页与cecf三稿精修，整合类型/Vite/完整billing UI1项27.5秒与桌面手机冒烟通过 | 原R17交接; 5327只读对照 | 供视觉评阅，源码推送按Git回读，无共享部署/支付/模型 | ~800 |
