@@ -1027,6 +1027,7 @@
 - `工程脑图.md` — ORAFO 工程脑图 (~14659 tok)
 
 ## docs/handoffs/
+- `R-1023-11-help-apifox.md` — Help center integration, evidence, and unpublished Apifox handoff (~2000 tok)
 - `docs/handoffs/R-1023-03-local-consolidation.md` — 本地未提交整理、日志冲突保全、编号校正、测试与GitHub交付 (~2300 tok)
 - `docs/handoffs/R-1023-04-system-design.md` — 系统关联六项检查与本地编号碰撞校正 (~1500 tok)
 - `docs/handoffs/R-1023-02-github-default.md` — GitHub 唯一默认远程、统一身份与独立克隆切换交接 (~1100 tok)
@@ -1051,10 +1052,12 @@
 
 
 ## scripts/
+- `export-help-apifox.mjs` — Validate and export the shared help Markdown; internal OpenAPI requires explicit opt-in (~2300 tok)
 
 - `check-product-sources.mjs` — This trusted operator script parses changed source in the current isolated (~954 tok)
 
 ## web/components/
+- `help-center.tsx` / `help-center.css` — Searchable help Dialog with categories, article reading, related docs and safe Apifox links (~3600 tok)
 
 - `council-observation.tsx` — SourceLink (~2119 tok)
 - `council.tsx` — panes (~12349 tok)
@@ -1067,6 +1070,7 @@
 
 
 ## web/lib/orafo/
+- `help-content.ts`, `help-navigation.ts`, `help-url.mjs` — Shared Markdown loading, search/context suggestions and public document URL validation (~800 tok)
 
 - `council-generated.test.ts` — The pre-existing generated file trails other API modules. Verify the exact (~813 tok)
 - `council-observation.ts` — Exports councilObservationWhen, councilExternalFailureLabel, councilReceiptRecorded, councilExternal (~1339 tok)
@@ -1144,6 +1148,7 @@
  (~1989 tok)
 
 ## e2e/
+- `help-center.spec.ts` / `help-center.config.ts` — Isolated full-app help UI acceptance using only mocked API reads (~2800 tok)
 
 - `emotion-design.spec.ts` — Task source or contract for integrated creation workflow (~6621 tok)
 
@@ -1302,3 +1307,9 @@
 
 - `web/components/billing-membership.css` — 会员五卡独立视觉规范，价→选择→额度、响应式/状态与全宽表/双列FAQ。
 - `web/dev/subscription-review/` — A/B/C完整设计研究、冻结原版与正式精修的本机只读对照，源码含合成fixture，无真实API代理。
+
+## docs/help/
+
+- catalog.json / apifox.json — Article metadata, related IDs, and explicit published document URLs (~600 tok)
+- articles/*.md — Eight creator help articles shared by the app and Apifox export (~4000 tok)
+- README.md — Apifox import, visibility, publication, actual link mapping and maintenance instructions (~1700 tok)

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "getting-started",
+    "title": "开始你的第一次创作",
+    "category": "开始创作",
+    "summary": "从一句想法建立工程，认识草稿、生成和采用的区别。",
+    "keywords": ["入门", "新建", "首页", "第一次", "灵感", "快捷键"],
+    "file": "articles/getting-started.md",
+    "related": ["canvas", "scripts-and-skills", "projects-and-reopen"]
+  },
+  {
+    "id": "canvas",
+    "title": "在画布里制作图片、声音和视频",
+    "category": "画布与素材",
+    "summary": "选择要修改的节点，确认模型与参考，生成后审阅候选。",
+    "keywords": ["画布", "工作流", "故事板", "图片", "声音", "视频", "候选", "采用"],
+    "file": "articles/canvas.md",
+    "related": ["assets-and-references", "scripts-and-skills", "recovery"]
+  },
+  {
+    "id": "scripts-and-skills",
+    "title": "写剧本与使用创作技能",
+    "category": "剧本与技能",
+    "summary": "使用对白打磨、角色与视觉设定、导演分镜，审阅后写入当前工程。",
+    "keywords": ["剧本", "技能", "对白", "角色", "视觉设定", "导演", "分镜", "创作意图"],
+    "file": "articles/scripts-and-skills.md",
+    "related": ["canvas", "assets-and-references", "history-and-sharing"]
+  },
+  {
+    "id": "assets-and-references",
+    "title": "上传素材与设置参考",
+    "category": "画布与素材",
+    "summary": "区分原件、生成候选和参考，核对实际送入制作的素材。",
+    "keywords": ["素材", "上传", "参考图", "引用", "原件", "素材库", "文件"],
+    "file": "articles/assets-and-references.md",
+    "related": ["canvas", "projects-and-reopen", "recovery"]
+  },
+  {
+    "id": "projects-and-reopen",
+    "title": "保存、归档与完整工程回开",
+    "category": "工程与记录",
+    "summary": "确认保存结果，下载完整工程，并把 ZIP 导入成可继续编辑的工程。",
+    "keywords": ["保存", "备份", "下载", "完整工程", "ZIP", "导入", "回开", "归档", "恢复"],
+    "file": "articles/projects-and-reopen.md",
+    "related": ["history-and-sharing", "assets-and-references", "recovery"]
+  },
+  {
+    "id": "history-and-sharing",
+    "title": "查看创作记录与分享作品",
+    "category": "工程与记录",
+    "summary": "回看原任务和固定版本，分享前核对公开内容与有效期。",
+    "keywords": ["历史", "记录", "对话", "版本", "分享", "撤回", "继续", "只读"],
+    "file": "articles/history-and-sharing.md",
+    "related": ["projects-and-reopen", "recovery", "account-and-billing"]
+  },
+  {
+    "id": "account-and-billing",
+    "title": "账号、工作室与积分",
+    "category": "账号与恢复",
+    "summary": "了解注册邀请码、成员权限、积分冻结和订单确认。",
+    "keywords": ["账号", "账户", "登录", "注册", "邀请码", "工作室", "成员", "会员", "套餐", "积分", "支付", "余额"],
+    "file": "articles/account-and-billing.md",
+    "related": ["getting-started", "recovery", "history-and-sharing"]
+  },
+  {
+    "id": "recovery",
+    "title": "失败、断线和结果待核对怎么办",
+    "category": "账号与恢复",
+    "summary": "保留原任务与草稿，先核对结果，再决定是否重新操作。",
+    "keywords": ["失败", "报错", "断线", "超时", "未知", "unknown", "待核对", "重试", "冲突", "无法连接"],
+    "file": "articles/recovery.md",
+    "related": ["projects-and-reopen", "canvas", "account-and-billing"]
+  }
+]
