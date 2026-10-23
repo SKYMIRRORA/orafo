@@ -149,3 +149,5 @@
 本轮补充实际验证：240万余额在320/390两宽均无横溢出，四个会员入口至少44×44且中心可命中，钱包完整显示2,400,000；余额仅在不足360px的顶栏收起数字。年付1440/390/320截图已补看，最终生产源码全类型通过。独立5297只读夹具已结束，server写请求0；个人历史/profile未模拟的读取404不当真实服务异常。截图/诊断/构建均留本机.local，不入库。
 
 本轮源码交付52ade31b已提交并普通推送GitHub的codex/subscription-refinement。根从最新origin/master（6ab1ebcd）建立codex/subscription-integration，正常合入本任务；并发R09本机部署记录全部保留，冲突仅为同处追加的上下文/清单/进度文字、bug JSON尾部与生成投影。按原文保双方、bug按ID合并、投影重建；订阅源码与整个web树相对52ade31b逐项无差异，保本轮UI证据范围。整合后features:build/check再次通过112/98/742/298。原共享master脏改和已运行本机部署均未操作，本次订阅改动未部署；集成提交及origin/master实际SHA以Git历史和最终远端回读为准。
+
+2026-10-23 Git最终回执：任务源码52ade31b已推origin/codex/subscription-refinement；基于6ab1ebcd的正常整合提交dce775cb已本地完成。推origin/master时因并发前进被fetch-first拒绝，远端只读回读为a1450abf44e43221eab59c4b6864267360caa505。按CONTRIBUTING/R-1020-40远程拒绝时保留现场，不再尝试主分支推送或强推；完整整合与本回执另推origin/codex/subscription-integration。原共享目录/运行服务未改，订阅精修未部署。后续先取最新主分支，再由指定集成人核对接续；当前可在本任务独立工作树审阅，桌面与手机预览留.local/subscription-refinement/preview-{desktop,mobile}.png。
