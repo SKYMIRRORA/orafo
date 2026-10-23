@@ -2,29 +2,29 @@
   "version": 1,
   "bugs": [
     {
-      "id": "tools-host-patch-context-whitespace-r06-20261023",
+      "id": "tools-host-patch-context-whitespace-r08-20261023",
       "timestamp": "2026-10-23T07:03:00Z",
       "error_message": "git diff --cached --check flags blank unified-diff context as trailing whitespace in saved host.patch",
-      "file": "docs/handoffs/R-1023-06-tools-directory-host.patch",
+      "file": "docs/handoffs/R-1023-08-tools-directory-host.patch",
       "root_cause": "A context line for an empty source line contains the required unified-diff space prefix.",
       "fix": "Generated a zero-context patch, documented --unidiff-zero and mandatory before-SHA guard, applied to the protected snapshot and confirmed identical candidate SHA.",
       "tags": [
         "patch",
         "validation",
-        "R-1023-06"
+        "R-1023-08"
       ],
       "occurrences": 1,
       "last_seen": "2026-10-23T07:03:00Z"
     },
     {
-      "id": "tools-directory-css-inheritance-r06-20261023",
+      "id": "tools-directory-css-inheritance-r08-20261023",
       "timestamp": "2026-10-23T06:51:32Z",
       "error_message": "工具目录卡片虽然text-align:left，图标和正文仍在卡片内居中；右侧详情清除transform后仍受Tailwind 4独立translate偏移。",
       "file": "web/components/creative-tool-directory.css",
       "root_cause": "目录button继承全局align-items:center与justify-content:center，text-align不能改变flex项目对齐；通用Dialog的Tailwind 4 translate是独立CSS属性，transform:none不能清除它。",
       "fix": "浏览器computed核对后，在目录卡片显式设置align-items:stretch和justify-content:flex-start；右侧详情同时设置translate:none!important与transform:none!important。视觉修正不改工具表单、业务调用或收费门禁。",
       "tags": [
-        "R-1023-06",
+        "R-1023-08",
         "tools-directory",
         "css-inheritance",
         "flex-alignment",
@@ -35,14 +35,14 @@
       "last_seen": "2026-10-23T06:51:32Z"
     },
     {
-      "id": "tools-worktree-vite-fs-deny-r06-20261023",
+      "id": "tools-worktree-vite-fs-deny-r08-20261023",
       "timestamp": "2026-10-23T06:51:32Z",
       "error_message": "managed worktree的独立Vite预览对自身源码返回403，无法显示目录预览。",
       "file": ".local/tools-directory-review/vite.config.mts; web/vite.config.ts",
       "root_cause": "managed worktree绝对路径包含.codex，原Vite的fs.deny模式**/.codex/**匹配到整个工作树，连预览自身web源码也被拒绝。",
       "fix": "仅在本地QA配置中启用回环预览，并明确allow该web目录与已存在的node_modules；继续deny .env/.git/.local/backend等路径。原生产web/vite.config.ts不改，不扩大共享服务或对外访问权限。",
       "tags": [
-        "R-1023-06",
+        "R-1023-08",
         "managed-worktree",
         "vite",
         "preview",
@@ -9535,13 +9535,13 @@
       "error_message": "merge-file status greater than one treated as tool failure",
       "file": ".local/integrate-pending-docs.mjs",
       "root_cause": "git merge-file有效冲突计数可为2至127，临时整合器误当执行失败；CRLF也会扩大表面冲突。",
-      "fix": "统一LF，识别有效冲突计数；保存原始三方输入再幂等重算，插入型改动保留双方，文本与JSON最终冲突0。原源码未被失败stdout覆盖。",
+      "fix": "统一LF，识别有效冲突计数；保存原始三方输入再幂等重算，插入型改动保留双方，文本与JSON最终冲突0。原源码未被失败stdout覆盖。 本聊天三方整合再次核验，接受merge-file 0–127有效冲突计数并统一LF；失败输出未覆盖源，重算后保双方。",
       "tags": [
         "integration",
         "R-1023-03"
       ],
-      "occurrences": 1,
-      "last_seen": "2026-10-23T04:25:21.437Z"
+      "occurrences": 2,
+      "last_seen": "2026-10-23T06:41:57.096Z"
     },
     {
       "id": "local-consolidation-auth-tool-path-20261023",
@@ -9704,6 +9704,57 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-23"
+    },
+    {
+      "id": "creative-team-member-message-identity-design-20261023",
+      "timestamp": "2026-10-23T11:35:10+08:00",
+      "error_message": "设计审查发现成员只绑定义无法区分同定义多成员，且岗位分册与数据合同消息枚举不一致；草稿链接检查还发现交接未建立。",
+      "file": "docs/design/2026-10-23-创作团队系统/06-数据合同与实施验收.md",
+      "root_cause": "岗位/成员/运行身份混用，两个分册独立起草枚举；交接引用早于文件建立；末轮来源正文更改后旧投影需要重建。",
+      "fix": "新增TeamMemberBinding与memberId/definitionRef双绑定，配方槽位单向引用避免摘要环，统一purpose并持久化消息正文；创建交接后七文档链接和52旧工具引用复验；末轮按build再check重建投影。",
+      "tags": [
+        "design-contract",
+        "agent-team",
+        "identity",
+        "documentation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T11:35:10+08:00"
+    },
+    {
+      "id": "creative-system-multi-axis-protection-approval-context-20261023",
+      "timestamp": "2026-10-23T12:04:24+08:00",
+      "error_message": "体系设计评审发现伏笔单状态混层、局改缺selector及失败补偿、多岗限额并发、旧批准消费边界和节目问题定位版本不足。",
+      "file": "docs/design/2026-10-23-创作团队系统/10-体系架构与功能闭环.md",
+      "root_cause": "把同时成立的证据与处置压成状态；仅对象级保护和泛称CAS不足以核局改；每岗预检额度存在竞态；创作决定与执行批准混读；节目时码没有固定时间线上下文。",
+      "fix": "伏笔分setup/payoff/disposition；ChangeSet字段/区域/时段选择器、完整版本向量和保护优先，失败不采用及新CAS补偿；实验引用共享批准组/限额代次，原计费分阶段核；批准仅同原身份与未消费范围幂等；finding固定timeline/usage/sourceMap或比较版本。均是设计修订，未改业务。",
+      "tags": [
+        "design-contract",
+        "narrative",
+        "concurrency",
+        "approval",
+        "timeline",
+        "change-scope"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T12:04:24+08:00"
+    },
+    {
+      "id": "creative-role-profile-io-handoff-preconditions-20261023",
+      "timestamp": "2026-10-23T04:33:34.692Z",
+      "error_message": "设计复核发现本包编号与他任务碰撞、知识编审task/output不一致、目标三交接目的混现行两目的、预演/字形审阅前置产物不足。",
+      "file": "docs/design/2026-10-23-创作团队系统/13-团队编排与协作协议.md",
+      "root_cause": "任务分支落后集中登记且同日并行起号；独立分册术语未统一；从规范目标推成当前能力；先写接收动作却缺真实输入产物。",
+      "fix": "只校正本包当前R03/R04和D-CST，历史映射保原交接；knowledge_editor统一12任务/输出，Agent无采用工具；handoff明确现行两目的；先草声与初步分镜装预演、先双尺寸候选渲染后审字形、原有权操作发布引用。纯设计修订未改业务。",
+      "tags": [
+        "design-contract",
+        "agent-team",
+        "identity",
+        "handoff",
+        "preconditions"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T04:33:34.692Z"
     }
   ]
 }

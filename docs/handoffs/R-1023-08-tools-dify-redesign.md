@@ -1,4 +1,4 @@
-# R-1023-06 工具与插件目录改版
+# R-1023-08 工具与插件目录改版
 
 2026-10-23，Asia/Singapore。状态库里有，视觉待用户评阅。本文记录本轮需求摘要、实现位置与验证范围，不冒充聊天全文。
 
@@ -59,7 +59,7 @@
 | Vite构建 | 主仓App及独立目录预览分别构建 | 主仓2500模块构建、独立预览构建通过 | 主仓原#tools宿主仍未整合 |
 | 进度投影与数据留家 | 任务工作树 | features:build/check已通过，最终数据检查见提交前回执 | 本记录没有运行生成命令 |
 
-源码位于 `web/components/creative-tool-directory.tsx`、同名CSS、`web/lib/orafo/tool-directory.ts` 和测试。最小接线补丁为 `docs/handoffs/R-1023-06-tools-directory-host.patch`，基于目标宿主快照SHA256 `3689adb02f323c2616d47039898497ac33090b65279d88ed01493bc77bd8ef67`。本机原件/候选/manifest与守卫脚本在 `.local/tools-redesign-20261023/`；目标incoming只作准备，不据此认定已应用，原件备份须恢复连接后核实。补丁保留原表单与两个并行入口，能力刷新先清旧回执，隐藏目录关闭门户弹层且返回保筛选。目标机原有业务WIP、运行数据、证据与测试产物保持本机。
+源码位于 `web/components/creative-tool-directory.tsx`、同名CSS、`web/lib/orafo/tool-directory.ts` 和测试。最小接线补丁为 `docs/handoffs/R-1023-08-tools-directory-host.patch`，基于目标宿主快照SHA256 `3689adb02f323c2616d47039898497ac33090b65279d88ed01493bc77bd8ef67`。本机原件/候选/manifest与守卫脚本在 `.local/tools-redesign-20261023/`；目标incoming只作准备，不据此认定已应用，原件备份须恢复连接后核实。补丁保留原表单与两个并行入口，能力刷新先清旧回执，隐藏目录关闭门户弹层且返回保筛选。目标机原有业务WIP、运行数据、证据与测试产物保持本机。
 
 ## 提交与接续
 
@@ -71,3 +71,7 @@
 
 接续补丁为零上下文diff，须先核对宿主上述SHA并保全原件，再在目标源码树用 `git apply --check --unidiff-zero` 核对、`git apply --unidiff-zero` 应用；不要在缺宿主的主仓直接应用。本轮对保全快照离线应用通过，候选SHA256为cb0713a75fda6401044e3eb1448a87a8be5a447c6c81741cc290a34fb99a938d。普通diff的空白上下文会触发入库空白检查，已改零上下文并保持同一候选结果。
 离线预览为原目录 `.local/tools-redesign-20261023/tools-and-plugins-preview.html`，完整自包含，无外部资源与业务API。浏览器连接随后因目标重启断开；内置浏览器安全策略拒绝file协议，仅允许HTTP/HTTPS，本轮未绕过，文件供人工打开。本轮自有回环预览服务已停止。
+
+并行编号校正：本轮初稿暂用R-1023-06；合入GitHub较新6f448d2f时确认该号已由节点关系查看使用，R07为开发者总览。故仅将工具目录当前编号校正为R-1023-08，D-TDIR标识与目标保持，不是用户改口，不改他任务编号或已提交历史。初稿提交1d78db63保留原时点。
+
+集中整合：源码准备提交1d78db63后，普通合并较新GitHub主仓6f448d2f，保留创作团队新方案与本轮全部目录改动。Markdown插入段逐份保留；foundation按ID保留远端全部条目并追加D-TDIR三项，生成投影重新生成，最终112模块/96现行需求/739操作细项及297关系校验通过。原目录另一Go任务的未提交文件未纳本任务。独立宿主补丁应用后SHA已离线核对，目标运行接线仍待恢复。
