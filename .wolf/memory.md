@@ -1258,6 +1258,7 @@ description: chronological action log per session, consolidated weekly
 
 | 2026-10-23 SGT | R-1023-08双方源码与记录合并收口 | 本地621d14ba/远端993bbd10；原649日志全保 | 类型/25前端/Vite/harness编译通过；仅编译不当PG验收，无部署/服务变更；提交推送见本轮Git历史 | ~7000 |
 
+| 18:08 SGT | R-1023-08将合并源码兼容本机16扩展后实际发布、打开工具页 | 固定交接；.local/merged-latest-live-20261023 | 87前端/类型/构建/两Go纯测、20表保护/97迁移/303产物回读通过；原unknown/held与专用worker保持，无本轮模型调用，视觉待评阅 | ~28000 |
 | 17:42 | R-1021-17用户要求真正展示设计稿；完成A/B/C完整稿、只读对照，实图选B继续正式精修并校准CTA归因 | web/components/billing-membership.css; web/dev/subscription-review/; 原R17交接 | 类型/价格2项/构建通过；多态与整合回执接续 | ~900 |
 | 17:46 | R17正式精修10场与board多态通过，根实看并在IAB实际打开只读三稿对照 | .local/subscription-studies/shots; 原R17交接 | 无真实订单/支付/模型/部署；等正常整合后全UI | ~350 |
 | 17:50 | R-1023-11 searchable help, 8 shared Markdown articles and Apifox import bundle; final 6 UI/27 helper/4 export/build checks passed, no Apifox project/publication/shared deployment | help-center, docs/help, export tool, task handoff | 有边界，原WIP保留 | ~12000 |
@@ -1266,6 +1267,12 @@ description: chronological action log per session, consolidated weekly
 
 | 18:18 | R10本机对白/角色真实采用、续写刷新回开；导演unknown94原样，4调用结算85；新Thinking与merge PG15/71验证，服务窗口交R09 | docs/handoffs/R-1023-10-creation-skills.md | 有边界，独立分镜费用待答 | ~180 |
 
+| 18:12 SGT | R08本机收尾合1f20订阅更新并仅换Web | 三订阅文件/固定交接/305产物 | TS/25定向/Vite16.33秒与HTTP/hash通过，原API/worker组保持，tab5已刷新保留；外部创作产生后续差量单列，不报数据库持续静止 | ~4200 |
+
 | 18:09 | R-1023-11 user-authorized normal merge1f20bdfa; six record conflicts preserve both, four projections regenerated; source blobs remote13/local23 intact | help task handoff and merged source | type/build2549, web2622/3 original skip, export4, billing1/help6 UI passed; push pending actual receipt; no deployment | ~8000 |
 
 | 18:11 | R-1023-11 merged57d3f9dc normally pushed GitHub master and ls-remote verified identical; both parents retained | help handoff/progress/STATUS | validated source delivered; record-only receipt follows, no shared deployment or live Apifox | ~1000 |
+
+| 18:20 SGT | R08正常合c870帮助并最终仅更新Web、开工具与插件实页 | 固定交接/307产物 | 28定向/类型/Vite13.34秒和HTTP/hash通过，原16扩展与进程保持；并发差量只读归因，当前源/推送见Git，不当新模型验收 | ~5200 |
+
+| 18:24 | R10修复随R09 fullworker上线，manifest846ba6a8；原C unknown94保持，4调用结算85，独立分镜待费用答复 | docs/handoffs/R-1023-10-creation-skills.md | 本机两项真实通过，第三项未完成 | ~110 |

@@ -10583,15 +10583,15 @@
       "error_message": "Non-fast-forward push after 621d14ba; normal merge of origin/master produced ten context/projection conflicts",
       "file": ".wolf/*.md;.wolf/buglog.json;docs/design/2026-10-需求台账.md;docs/design/feature-progress/*",
       "root_cause": "远端在本机工具目录开发期间并行推进订阅页和素材派发补修，两边同时追加记录及生成投影。",
-      "fix": "用户明确授权保留双方合并后重推；任务工作树先备份621d14ba，正常合993bbd10；日志按ID三方合并并逐对象断言双方原649条完整保留，其他记录逐段保全，生成投影从合并正文再生；不改运行服务或强推。最终检查与推送见任务交接及Git历史。",
+      "fix": "用户明确授权保留双方合并后重推；任务工作树先备份621d14ba，正常合993bbd10；日志按ID三方合并并逐对象断言双方原649条完整保留，其他记录逐段保全，生成投影从合并正文再生；不改运行服务或强推。最终检查与推送见任务交接及Git历史。 后续本机发布记录e619再合1f20时同类冲突沿三方保全，双方659条原对象完整，四投影再生。 42751c26普通推送遇c870帮助并行交付拒绝，继续正常合远端；仅记录冲突逐段保，源JSON与投影再生，Web兼容补更且原16扩展不变。",
       "tags": [
         "R-1023-08",
         "merge",
         "git",
         "preservation"
       ],
-      "occurrences": 1,
-      "last_seen": "2026-10-23T09:22:13.206Z"
+      "occurrences": 3,
+      "last_seen": "2026-10-23T10:20:16.759Z"
     },
     {
       "id": "membership-insufficient-design-studies-20261023",
@@ -10702,15 +10702,15 @@
       "error_message": "Feature projection generation first parsed a conflicted snapshot; bootstrapping its Git stage then exceeded execFileSync default maxBuffer. Final module-source update also invalidated the old D-BASE-026 projection anchor.",
       "file": ".local/resolve-creation-skill-merge.mjs; docs/design/feature-progress/snapshot.json",
       "root_cause": "The generator reads its previous projection and the conflicted file was invalid JSON; the large known-good stage exceeded the child-process one-MiB default.",
-      "fix": "Keep both authority logs (658 unique bug IDs, no differing same-ID records), resolve text deliberately, bootstrap only the generated snapshot from known-good stage with explicit 16MiB output buffer, then regenerate all four projections from merged authorities. No source or requirement records dropped. Rebind only five exact module/object source anchors and regenerate; features:build/check both pass. Use rg -g for Windows filename patterns; do not pass wildcard paths as literal rg operands.",
+      "fix": "Keep both authority logs (658 unique bug IDs, no differing same-ID records), resolve text deliberately, bootstrap only the generated snapshot from known-good stage with explicit 16MiB output buffer, then regenerate all four projections from merged authorities. No source or requirement records dropped. Rebind only five exact module/object source anchors and regenerate; features:build/check both pass. Use rg -g for Windows filename patterns; do not pass wildcard paths as literal rg operands. Follow-up a6fa merge guard correctly stopped on one remote append-only recurrence record; compare immutable fields and original fix prefix, retain the complete newer record and nine new IDs, then rebuild projections. Generate after the last authority/handoff edit so preview freshness remains valid.",
       "tags": [
         "merge",
         "generated-projection",
         "tool-workflow"
       ],
       "timestamp": "2026-10-23T10:17:38.921Z",
-      "occurrences": 2,
-      "last_seen": "2026-10-23T10:18:59.116Z"
+      "occurrences": 3,
+      "last_seen": "2026-10-23T10:24:50.374Z"
     },
     {
       "id": "creation-skill-live-billing-mime-fixture-20261023",
@@ -10741,6 +10741,134 @@
       "timestamp": "2026-10-23T10:17:38.921Z",
       "occurrences": 1,
       "last_seen": "2026-10-23T10:17:38.921Z"
+    },
+    {
+      "id": "tools-handoff-literal-dollar-replacement-20261023",
+      "timestamp": "2026-10-23T09:33:03.169Z",
+      "error_message": "A handoff validation paragraph was duplicated and truncated around a regex end anchor",
+      "file": "docs/handoffs/R-1023-08-tools-dify-redesign.md",
+      "root_cause": "上轮记录辅助脚本把包含美元加单引号的Go测试命令作为String.replace替换字符串，JavaScript将其当成后缀替换标记。",
+      "fix": "按已核对的段落边界修复文字，完整保留此前真实编译结果；后续文字替换使用回调返回字面值，避免替换串的美元元序列。",
+      "tags": [
+        "R-1023-08",
+        "documentation",
+        "literal-replacement"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:33:03.169Z"
+    },
+    {
+      "id": "tools-live-source-drift-20261023",
+      "timestamp": "2026-10-23T10:07:09.148Z",
+      "error_message": "Candidate source hashes drifted and the running group changed during preparation",
+      "file": ".local/merged-latest-live-20261023",
+      "root_cause": "并行任务正在修订与发布三技能；已提交Git源码缺少该运行版私有扩展。",
+      "fix": "守卫拒绝旧候选与旧PID，按新text-only-revision manifest逐hash保全16文件，activities三路合并并重跑匹配检查，之后精确切换。",
+      "tags": [
+        "R-1023-08",
+        "local-release"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T10:07:09.148Z"
+    },
+    {
+      "id": "tools-live-validation-support-archive-20261023",
+      "timestamp": "2026-10-23T10:07:09.148Z",
+      "error_message": "Composite TypeScript validation could not resolve e2e/scripts/CLI support imports",
+      "file": ".local/merged-latest-live-20261023/source",
+      "root_cause": "初始候选仅归档backend/web，tsconfig的传递验证依赖仍需要同提交验证支撑文件。",
+      "fix": "从e1a归档真实scripts/packages/e2e支撑，保持类型规则与exclude不变后通过；不存在的playwright.config.ts猜测路径移除，使用已确认目录。",
+      "tags": [
+        "R-1023-08",
+        "local-release"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T10:07:09.148Z"
+    },
+    {
+      "id": "tools-backup-toc-stdin-eof-20261023",
+      "timestamp": "2026-10-23T10:07:09.148Z",
+      "error_message": "docker exec stdin pg_restore --list reported EOF despite process exit zero",
+      "file": ".local/merged-latest-live-20261023",
+      "root_cause": "TOC读取提前完成造成Node同步stdin管道错误，不能只凭exit0认定验证。",
+      "fix": "备份SHA与字节保留，docker cp同一档案到精确容器临时路径，再按文件pg_restore --list验证1910项TOC；明确未完整还原。",
+      "tags": [
+        "R-1023-08",
+        "local-release"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T10:07:09.148Z"
+    },
+    {
+      "id": "tools-cutover-child-exit-race-20261023",
+      "timestamp": "2026-10-23T10:07:09.148Z",
+      "error_message": "Stop-Process could not find an old child after its controller stopped",
+      "file": ".local/merged-latest-live-20261023",
+      "root_cause": "controller停止后child自然退出，Get-Process到Stop-Process存在竞态；首个脚本停在新组启动前。",
+      "fix": "fresh核剩余PID/parent/exe，已退出者确认为不存在，仅清理仍属旧组者；等端口空闲启动新组并回读健康/路径/303hash，20表无差异。",
+      "tags": [
+        "R-1023-08",
+        "local-release"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T10:07:09.148Z"
+    },
+    {
+      "id": "tools-protection-observation-overwrite-20261023",
+      "timestamp": "2026-10-23T10:11:25.178Z",
+      "error_message": "A second protection comparison overwrote the first after snapshot while concurrent creation resumed",
+      "file": ".local/merged-latest-live-20261023/protect.mjs",
+      "root_cause": "脚本after使用固定文件名；首次切换后equal:true已观察通过，后续Web补更复查时并行创作发生新写入。",
+      "fix": "保留首次实际工具回执和final-readback-audit，后续false原结果如实保留并另存只读归因；当前来源时窗分开记录，不伪称持续相等或以恢复账本消除外部新行。以后阶段化文件名。",
+      "tags": [
+        "R-1023-08",
+        "evidence",
+        "concurrency"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T10:11:25.178Z"
+    },
+    {
+      "id": "tools-help-private-merge-eol-20261023",
+      "timestamp": "2026-10-23T10:20:16.759Z",
+      "error_message": "Raw private page merge reported whole-file conflict",
+      "file": ".local/merged-latest-live-20261023",
+      "root_cause": "私有page CRLF与Git blob LF不同，raw merge-file产生整文件冲突。",
+      "fix": "守卫零写保全原件；三方规范LF后ours等base，合c870零冲突，16运行扩展SHA仍全等，TS/28定向/Vite通过。",
+      "tags": [
+        "R-1023-08",
+        "local-release"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T10:20:16.759Z"
+    },
+    {
+      "id": "tools-release-helper-inline-quoting-20261023",
+      "timestamp": "2026-10-23T10:20:16.759Z",
+      "error_message": "node --input-type=module -e helper failed with SyntaxError",
+      "file": ".local/merged-latest-live-20261023",
+      "root_cause": "生成部署脚本的长内联JavaScript含嵌套引号，被PowerShell解析截断；语法失败前零写。",
+      "fix": "用apply_patch保存独立prepare-deploy-c870.mjs再运行，守卫路径与源码清单后实际发布307产物/hash/HTTP通过。",
+      "tags": [
+        "R-1023-08",
+        "local-release"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T10:20:16.759Z"
+    },
+    {
+      "id": "tools-release-record-anchor-eol-20261023",
+      "timestamp": "2026-10-23T10:20:16.759Z",
+      "error_message": "Final records helper stopped after five files and generated full-file CRLF whitespace diffs",
+      "file": ".local/merged-latest-live-20261023",
+      "root_cause": "逐文件边验证边写；第六文档的R08标题与1f20分属不同行，前五文件split后CR保留于行内附记前，Git拒绝正常换行归一。",
+      "fix": "先规范行尾并预校验全部六项计划，已写附记幂等保留；第六按现行Web回执段定位，重暂存后核cached diff只含实质增量，无内容丢失或运行影响。后续执行先检查node退出码再进行生成/提交。",
+      "tags": [
+        "R-1023-08",
+        "local-release"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T10:20:16.759Z"
     }
   ]
 }
