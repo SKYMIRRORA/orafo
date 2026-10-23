@@ -1022,6 +1022,7 @@
 - `工程脑图.md` — ORAFO 工程脑图 (~14659 tok)
 
 ## docs/handoffs/
+- `docs/handoffs/R-1023-01-github-publish.md` — GitHub 首次推送、统一 Git 身份、同期版本接续和本地未提交范围 (~1700 tok)
 
 - `R-1021-06-product-team-execution.md` — R-1021-06 产品团队开发执行交接 (~1530 tok)
 - `R-1021-12-emotion-wave1.md` — R-1021-12 情绪创作第一批实施交接 (~2269 tok)

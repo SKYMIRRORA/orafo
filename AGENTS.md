@@ -23,6 +23,8 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 ### 清单
 
+- 2026-10-23，R-1023-01：用户指定 GitHub SKYMIRRORA/orafo，首次同步最新已提交代码及完整历史并回读 master SHA；保留 Gitee origin 和 R-1020-40 默认流程，不推原目录未提交改动，不处理或覆盖遗留冲突，不夹带本机秘密/运行数据/独立仓库，不把源码推送当网站部署。交接 docs/handoffs/R-1023-01-github-publish.md。 用户后续明确 Git 提交身份统一为 `skymirrora <hrqqianye@163.com>`，使用进程级作者/提交者环境变量，不改全局配置；追加记录须沿 GitHub 最新提交，保留其他任务成果。
+
 - 2026-10-21 PDT，R-1021-04部署验收：e247/113主API与冻结前端已上线，44/211及同冻结源码独立origin真实页面的原key/ID未知恢复、跨人已读、确认归档和390/320长文有界通过；18测试消息全归档。原14grant及原Run/attempt/hold/slice/usage/余额保持，测试工作室daily25/trial3000新增按既有规则单独归因，原整体false不改；无新收费/重派。最小六前端路径含真实Page身份journal与仅messages手机壳，39专项/类型/2498构建通过，不整包收WIP；原5173既有登录/真实手机/手机编辑器及视觉未验，85批量失败只无DB组件，不统一升普通细项。R04 helper已收，原主组保持；本聊天不接管原共享Git，最后只读见外部已推进384且MERGE_HEAD消失（不归因、不纳本批）。交接 docs/handoffs/R-1021-04-message-main.md。
 
 - 2026-10-21 PDT，R-1021-04/R-1021-12主台升级：R12唯一操作人完成原229恢复、精确停组与fresh全备份后，按已独立审阅plan仅一次上线e247 API/worker和662文件冻结Web。298表完整DDL精确命中预演、旧行/32held45settled/原529unknown与Temporal38保持，逐角色保护及根公共HTTP通过；四项实体文字正常入口/CAS草稿/失效重定位及390/320、134新增行归因已通过，消息有界API/页面专项及额度增量归因已在随后串行完成，视觉待评阅。旧devpin未改、91→94升级plan不可当94重启方案，不并发启停、不追加费用/重派/采用，本聊天保留原共享现场，末次外部已推进384/无MERGE_HEAD，未接管或纳入。交接 docs/handoffs/R-1021-04-12-main-upgrade.md。

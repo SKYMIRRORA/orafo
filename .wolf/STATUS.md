@@ -17,6 +17,8 @@ budget_tokens: 1000
 ---
 # STATUS — orafo
 
+R-1023-01（2026-10-23，有边界）：用户指定的 GitHub SKYMIRRORA/orafo 已首次收到基线 f0ef10d1b41a3d9cdfa454ef432552464f3fb06e 的完整已提交历史，master SHA 已用 ls-remote 核对。用户已明确 Git 提交身份统一为 `skymirrora <hrqqianye@163.com>`，原作者身份阻断已解除；168996c2 仅为本地保留检查点。发现同期 GitHub 已推进 e5cd3f1fd5c430eedf882cd72190dc4b0ba51fe8 后，本轮从其建立 codex/github-publish-final-20261023，只追加集中记录并保留六个已有提交；最终两个远端结果按实际回读，Gitee 既有容量问题不当已解决。原目录 master=85e4d38f，落后当时 origin/master 17 提交，.wolf/memory.md 残留 UU 且无 MERGE_HEAD；登录/邀请码等未提交改动仍保留原地，不能把原目录整体覆盖进新版本。本轮独立树现用 codex/github-publish-final-20261023；Gitee origin 保留，无自动双推或网站部署。完整交接 docs/handoffs/R-1023-01-github-publish.md。
+
 R06兼容固定源准备（2026-10-22 UTC）：2026-10-22 UTC首轮受控启用因外部WorkBuddy并行起共享服务抢8790而失败，本轮监督器fail-closed全停；外部已执行095sandbox/096support，旧094 guard失效。现从308基线、ce85准备版和shared真实差异冻结兼容源码，根已apply45路径，保R06最终29保护路径及price等master；667合同/CLI29和web类型已过，最终SHA、Go/PG及stamp程序/再次部署待根，仍准备中、未启用。 43真实shared差异+server两注册/openapi三方两处共45写、0删；shared仍原样。root已生成四合同并通过667路由/CLI29/web类型，固定SHA后Go八组PG与stamp仍待执行，verify_delivery仅本轮文档；旧task21补记继续未提交。新库启用授权保持，旧恢复/商业质量未验，AI日程未由本轮开启。见docs/handoffs/R-1021-06-main-activation.md后段，以下旧“未部署/094/旧PID”仅历史时点。
 
 R-1021-06当前新库启用准备：用户已明确授权使用当前新库启用产品团队主台，旧任务恢复单列未验。实施先采用最低值日开发档（v3、execution=true、27次、每次1500输出token），模型讨论与每日调度均关闭；部署和主台保存回读准备中，尚未部署；operator绑定文件已写，服务能力回读待重启后核对。新收费须先核实际模型、价目与本轮范围并获批准，不能因27次或输出token上限推断货币硬预算。 本runtime独立树基于f979a2e2；本轮六账与交接由verify_delivery维护，代码/主台由根串行操作，master仍归集中集成人。live只读version仍3084228cec43.dirty，不拿旧release当已部署。旧工作室/昨天任务恢复另列未验，详见docs/handoffs/R-1021-06-main-activation.md。

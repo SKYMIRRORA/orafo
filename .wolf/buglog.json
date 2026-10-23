@@ -9290,6 +9290,38 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-22T06:42:57.084122+00:00"
+    },
+    {
+      "id": "github-publish-record-marker-scope-20261023",
+      "timestamp": "2026-10-23T03:44:35.063Z",
+      "error_message": "Expected unique marker in docs/design/2026-10-需求台账.md",
+      "file": ".local/record-github-publish.mjs",
+      "root_cause": "临时记录脚本仅以通用表头定位，台账多个分组使用同一表头；唯一性守卫在任何正文写入前拒绝。",
+      "fix": "把所属分组标题与表头共同作为唯一定位标记后重跑，记录成功，features:build 与 features:check 通过。",
+      "tags": [
+        "documentation",
+        "git",
+        "R-1023-01"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T03:44:35.063Z"
+    },
+    {
+      "id": "github-publish-missing-git-author-20261023",
+      "timestamp": "2026-10-23T03:46:25.385Z",
+      "error_message": "Author identity unknown; fatal: unable to auto-detect email address",
+      "file": "docs/handoffs/R-1023-01-github-publish.md",
+      "root_cause": "已有 HTTPS GitHub 认证允许推送既有提交，但当前机器没有 Git 提交作者姓名与邮箱，收尾文档提交被 Git 拒绝。",
+      "fix": "保留独立工作树与暂存文件，向用户请求仅本次提交使用的姓名和邮箱，不改 Git 配置、不借历史身份。交接为补记实际阻断发生第三次局部编辑；此前源码首次推送仍成功，文档未提交。 用户后续已明确统一身份 skymirrora <hrqqianye@163.com>，本轮仅设置进程级作者/提交者变量；检查点168996c2已成功提交，缺身份阻断已解除。",
+      "tags": [
+        "git",
+        "identity",
+        "handoff",
+        "repeated-edits",
+        "R-1023-01"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T03:46:25.385Z"
     }
   ]
 }
