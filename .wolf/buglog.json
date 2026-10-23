@@ -10214,6 +10214,21 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-23T08:31:27.068Z"
+    },
+    {
+      "id": "billing-ornate-game-reference-rejected-20261023",
+      "timestamp": "2026-10-23T08:35:56.246Z",
+      "error_message": "User rejected the shown LoL badge reference as too ornate: 太花哨了.",
+      "file": "docs/handoffs/R-1021-17-membership-cards.md",
+      "root_cause": "The game reference used elaborate metallic/crystal/winged identity emblems, while the user had requested refinement and did not accept this decorative intensity.",
+      "fix": "Record the rejected reference and reduce the proposed decoration. Treat restrained charcoal, low-saturation marks, typography and entitlement hierarchy as an unconfirmed next direction. Preserve possible game interaction inspiration and all billing rules; no UI source changed in this feedback response.",
+      "tags": [
+        "design",
+        "user-feedback",
+        "R-1021-17"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T08:35:56.246Z"
     }
   ]
 }
