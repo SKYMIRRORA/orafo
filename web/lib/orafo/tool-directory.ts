@@ -8,6 +8,9 @@ export type DirectoryTool = {
   steps: readonly string[];
   boundaries: readonly string[];
   entryHint?: string;
+  disabledReason?: string;
+  connectionName?: string;
+  connectionKind?: string;
 };
 
 export type DirectoryEngine = {
@@ -15,6 +18,8 @@ export type DirectoryEngine = {
   available: boolean;
   reason: string;
   engine: string;
+  readyLabel?: string;
+  description?: string;
 };
 
 export type DirectoryConnectionState = {
@@ -38,5 +43,5 @@ export function connectionState(engine?: DirectoryEngine, error?: string): Direc
   if (error?.trim()) return { kind: "unknown", label: "待核对", description: error };
   if (!engine) return { kind: "unknown", label: "待核对", description: "尚未取得当前服务的连接状态。" };
   if (!engine.available) return { kind: "unavailable", label: "未就绪", description: engine.reason || "当前服务尚未提供可用引擎。" };
-  return { kind: "ready", label: "已就绪", description: engine.engine ? `当前服务已确认 ${engine.engine} 可用。` : "当前服务已确认引擎可用。" };
+  return { kind: "ready", label: engine.readyLabel || "已就绪", description: engine.description || (engine.engine ? `当前服务已确认 ${engine.engine} 可用。` : "当前服务已确认引擎可用。") };
 }

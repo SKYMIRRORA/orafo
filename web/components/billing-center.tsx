@@ -6,6 +6,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { buyBilling, cancelBilling, checkoutFor, formatCredits as count, formatMoney as money, formatStorage, getBilling, topupPrice, type BillingAccount, type BillingPlan, type MembershipCapacity } from '@/lib/orafo/billing';
 import { FilmMark, LedgerMark, PictureMark, PouchMark, PriceMark, RealmsMark, PlanMark, TierMark, TopupMark } from './billing-marks';
 import './billing-center.css';
+import './billing-membership.css';
 import PersonalCenter, { type PersonalCenterActions } from './personal-center';
 
 type Tab = 'membership'|'topup'|'manage';
@@ -39,8 +40,8 @@ function MembershipPlan({plan,cycle,subscribed,capacity,selected,busy,owner,onCh
  return <article className={`membership-plan tier-${plan.id}${active?' is-current':''}`} aria-labelledby={`plan-${plan.id}`} data-tier={plan.id} data-cycle={cycle} data-recommended={recommended} data-selected={selected}>
   <div className="plan-heading"><PlanMark id={plan.id} size={24}/><h3 id={`plan-${plan.id}`}>{plan.name}</h3>{active?<span className="plan-badge plan-status">当前方案</span>:recommended&&<span className="plan-badge"><Sparkles size={11}/>推荐</span>}</div>
   <div className="plan-intro"><p className="plan-purpose">{copy.title}</p><p className="plan-description">{copy.description}</p></div>
-  <button className="billing-buy plan-cta" disabled={unavailable} aria-pressed={selected} onClick={()=>onChoose(plan)}>{subscribed?(active?'当前方案':'暂不可换档'):!owner?'由所有者购买':<>{selected?<Check size={15}/>:recommended&&<Sparkles size={15}/>}选择{plan.name}</>}</button>
   <div className="plan-pricing"><div className="billing-price"><span>¥</span>{money(amount)}<small>{cycle==='month'?'/31 天':'/年付'}</small></div><small className="tier-equiv">{cycle==='year'?`折合 ¥${money(plan.yearFen/12)} / 31 天`:'单次购买，到期手动续费'}</small></div>
+  <button className="billing-buy plan-cta" disabled={unavailable} aria-pressed={selected} onClick={()=>onChoose(plan)}>{subscribed?(active?'当前方案':'暂不可换档'):!owner?'由所有者购买':<>{selected?<Check size={15}/>:recommended&&<Sparkles size={15}/>}选择{plan.name}</>}</button>
   <div className="plan-allowance">
    <div className="plan-credit" role="group" aria-label={`每期 ${count(plan.credits)} 积分，每 31 天发放`}><Layers3 size={17}/><div><strong>{plan.credits/10000}<small> 万积分</small></strong><span>每 31 天发放</span></div></div>
    <div className="plan-includes"><div className="plan-image" role="group" aria-label={`image-01 图片约 ${count(plan.credits/25)} 张`}><PictureMark/><span>约 {count(plan.credits/25)} 张图片</span></div><div className="plan-video" role="group" aria-label={`480P 五秒视频约 ${count(Math.floor(plan.credits/2310))} 段`}><FilmMark/><span>或 {count(Math.floor(plan.credits/2310))} 段视频</span></div></div>

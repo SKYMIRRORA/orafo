@@ -10362,6 +10362,141 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-23"
+    },
+    {
+      "id": "tools-local-xiaopai-page-union-20261023",
+      "error_message": "Type tools is not assignable to XiaopaiContext page",
+      "file": "web/app/page.tsx",
+      "root_cause": "新增tools视图进入既有小拍page参数，但小拍协议没有该页专用上下文。",
+      "fix": "沿现有非创作专页策略将tools映到home，不扩小拍可执行协议；最终全量web TypeScript通过。",
+      "tags": [
+        "R-1023-08",
+        "typecheck",
+        "local-tools"
+      ],
+      "timestamp": "2026-10-23T08:52:19.682Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T08:52:19.682Z"
+    },
+    {
+      "id": "tools-local-stale-create-navigation-20261023",
+      "error_message": "Late manual create receipt can navigate away and clear a newer home draft",
+      "file": "web/app/page.tsx;web/components/local-tools.tsx",
+      "root_cause": "原commitNew成功后总会openCreated并清首页输入；组件alive仅保护局部错误。",
+      "fix": "本地入口传alive，宿主核store/epoch/scope/hash再导航，preserveHomeDraft不清无关草稿；迟到成功保工程列表但不抢导航。独立源码复审通过，正常创建/重开实测。",
+      "tags": [
+        "R-1023-08",
+        "async",
+        "draft",
+        "review-iterations"
+      ],
+      "timestamp": "2026-10-23T08:52:19.682Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T08:52:19.682Z"
+    },
+    {
+      "id": "tools-local-ratio-pending-fence-20261023",
+      "error_message": "Unsupported story aspect ratio could fail validation after writing the pending fence",
+      "file": "web/components/local-tools.tsx;web/lib/orafo/local-tool-catalog.ts",
+      "root_cause": "初稿表单向所有kind提供4:3和3:4，但故事/视频/音频构造器仅支持四项story ratio。",
+      "fix": "localToolRatios按既有studio合同区分image七项与其他kind四项；草稿、下拉和localToolInput共用，空白prompt/不兼容比例在marker前拒绝。helper13项含实际createProject合同通过。",
+      "tags": [
+        "R-1023-08",
+        "validation",
+        "pending",
+        "review-iterations"
+      ],
+      "timestamp": "2026-10-23T08:52:19.682Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T08:52:19.682Z"
+    },
+    {
+      "id": "tools-local-mobile-header-one-pixel-20261023",
+      "error_message": "320px tools form host header overflowed document by about one pixel",
+      "file": "web/components/local-tools.css",
+      "root_cause": "共享页头的top-actions八像素间隔加积分/账号内容在320视窗超过315px client宽。",
+      "fix": "只在local-tools挂载且max-width360时把页头动作间距收为4px；最终真实页面320 clientWidth/scrollWidth均315，390目录及320抽屉有界。",
+      "tags": [
+        "R-1023-08",
+        "responsive",
+        "css"
+      ],
+      "timestamp": "2026-10-23T08:52:19.682Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T08:52:19.682Z"
+    },
+    {
+      "id": "tools-local-remote-merge-20261023",
+      "timestamp": "2026-10-23T09:22:13.206Z",
+      "error_message": "Non-fast-forward push after 621d14ba; normal merge of origin/master produced ten context/projection conflicts",
+      "file": ".wolf/*.md;.wolf/buglog.json;docs/design/2026-10-需求台账.md;docs/design/feature-progress/*",
+      "root_cause": "远端在本机工具目录开发期间并行推进订阅页和素材派发补修，两边同时追加记录及生成投影。",
+      "fix": "用户明确授权保留双方合并后重推；任务工作树先备份621d14ba，正常合993bbd10；日志按ID三方合并并逐对象断言双方原649条完整保留，其他记录逐段保全，生成投影从合并正文再生；不改运行服务或强推。最终检查与推送见任务交接及Git历史。",
+      "tags": [
+        "R-1023-08",
+        "merge",
+        "git",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:22:13.206Z"
+    },
+    {
+      "id": "membership-insufficient-design-studies-20261023",
+      "timestamp": "2026-10-23T09:33:39.066Z",
+      "error_message": "用户反馈没看到多少设计稿，要求好好打磨页面。",
+      "file": "web/components/billing-center.css; web/dev/subscription-review/",
+      "root_cause": "上一轮只在原页面做小幅字级/间距修整，未把多份完整稿和可操作对照直接展示，且把CTA先于价格的代理选择误记为用户硬要求。",
+      "fix": "本轮制作A清楚比较、B安静精致、C额度优先完整页面稿与只读对照预览，实际整页截图后选B继续精修；纠正用户约束归因。最终验证见R17交接。",
+      "tags": [
+        "billing",
+        "design-review",
+        "R-1021-17"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:33:39.068Z"
+    },
+    {
+      "id": "membership-log-script-shape-20261023",
+      "timestamp": "2026-10-23T09:33:39.068Z",
+      "error_message": "本轮本机记账脚本unknown buglog shape，首次价格测试路径不存在。",
+      "file": ".wolf/buglog.json",
+      "root_cause": "误假设日志数组名entries，实际为bugs；断言在写日志前中止。另误记价格测试为web/tests路径，实际是web/lib/orafo/billing.test.ts。",
+      "fix": "读真实JSON键后用bugs追加；rg确认测试位置并用仓库Vitest执行2项通过。本机工具准备错误不当业务失败或测试结果。",
+      "tags": [
+        "local-tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:33:39.068Z"
+    },
+    {
+      "id": "membership-board-qa-frame-navigation-20261023",
+      "timestamp": "2026-10-23T09:40:15.710Z",
+      "error_message": "本轮board QA首次frame导航时documentElement为空触发TypeError。",
+      "file": ".local/subscription-studies/qa/",
+      "root_cause": "QA脚本在iframe旧document卸载与新document挂载之间直接读取documentElement。",
+      "fix": "只在QA脚本加可选链并等待原画布就绪后核对；三稿8场、精修10场和board切换最终通过，未因此修改产品页面。",
+      "tags": [
+        "billing",
+        "qa-tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:40:15.711Z"
+    },
+    {
+      "id": "membership-generated-merge-buffer-20261023",
+      "timestamp": "2026-10-23T09:44:52.738Z",
+      "error_message": "整合本机生成投影时git show超过Node默认maxBuffer，随后features:build读取尚有冲突标记的snapshot失败。",
+      "file": "docs/design/feature-progress/index.html; docs/design/feature-progress/snapshot.json",
+      "root_cause": "只读获取较大HTML使用execFileSync默认缓冲；分批脚本未在工具失败后中止后续生成。人工未把有标记内容当成最终结果。",
+      "fix": "明确32MiB缓冲读取集成HEAD四投影为生成底本，再由合并后的权威源码重建；全部冲突标记扫描清零，112/99/745/298投影生成成功，整合类型与生产构建通过。状态/台账/memory逐段并存，日志按ID校准保653原条后追加本条。",
+      "tags": [
+        "git",
+        "generated-projections",
+        "local-tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:44:52.740Z"
     }
   ]
 }
