@@ -1,3 +1,5 @@
+**2026-10-22 GitHub 主仓切换（R-1021-09）。** 用户已授权默认主仓迁移：origin=https://github.com/SKYMIRRORA/orafo.git，gitee保留原SSH地址及10条旧跟踪引用；repo-local remote.pushDefault=origin、push.default=simple，master上游origin/master。共享10工作树生效，旧任务上游保留gitee并在交接注明pull例外；没有自动双推或迁移全部任务分支。部署目录master384的HEAD/索引/脏改及API/Web身份前后保持，没有合并、重置、重启或数据库操作。canonical仅快进吸收GitHub新增的两笔已发布交付文档，再完成本轮协作规范/工具入口/四交接及进度投影；新机、双机与运行数据迁移未验。实际提交/推送SHA以本轮最后GitHub回读为准，详见docs/handoffs/R-1021-09-development-collaboration.md。
+
 
 **2026-10-22 GitHub 完整交付接续。** 已按用户追加地址向私有 https://github.com/SKYMIRRORA/orafo 普通推送源提交c2033ebb（完整61次历史）并回读master/HEAD一致；本次只追加交付文档，不改已验证业务源码。原origin/Gitee9分支、本地代码/工作树与部署保持，所有引用bundle备份verify通过；未GC/强推/清空或改权限，Gitee容量尚未解决不当同步成功。运行数据、私有验收及凭据留本机；Git不替代数据库/媒体迁移。实际当轮主384dirty/113及API14444、Web40304前后不变，不沿旧e247部署身份。见docs/handoffs/R-1021-04-message-main.md末尾和本聊天work/github-push回执。
 ---

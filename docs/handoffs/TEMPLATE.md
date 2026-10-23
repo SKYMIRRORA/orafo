@@ -10,9 +10,11 @@
 | 任务目标与完成标准 | 待填 |
 | 未授权 / 未验收范围 | 待填 |
 | 负责人、机器、开发工具 | 待填，不填账号凭据 |
-| 更新时间 | 待填，使用 Asia/Singapore |
+| 更新时间 | 待填，使用用户当前时区并注明；当前为 America/Los_Angeles |
 | 轮流 / 已明确分工的并行模式 | 待填 |
 | 当前分支、基线提交 | 待填 |
+| 当前主仓与保留的备用远程 | 默认 origin=https://github.com/SKYMIRRORA/orafo.git；gitee=git@gitee.com:SKYMIRRORA/orafo.git，接手时实际核对 |
+| 分支上游与默认推送目标 | 待填 git branch -vv / 分支 remote、merge、pushRemote 与 remote.pushDefault；旧任务上游不等于获准推 master |
 | 允许修改的文件 / 模块 | 待填 |
 | 并行任务、共用文件负责人、集成人 | 待填，无则写无 |
 
@@ -48,6 +50,7 @@ Git 只同步已提交文件，原生聊天列表和模型状态不因此同步�
 | 已提交 / 尚未提交的文件 | 待填，区分本任务与他人改动 |
 | 交付提交 / 当前可核对的提交 | 待填，可在提交后的后续记录补记 |
 | 推送分支与结果 | 待填，未推送写未推送 |
+| GitHub 远端回读 / Gitee 是否操作 | 待填实际 origin 分支与 SHA；Gitee 默认只保留，不自动双推 |
 | 接收端实际取到的提交与时间 | 待接收端核对 |
 | README、台账、模块、CLAUDE、AGENTS、操作细项与全局交接 | 待填实际同步位置 |
 

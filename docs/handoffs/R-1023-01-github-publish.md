@@ -1,5 +1,7 @@
 # R-1023-01 GitHub 首次推送
 
+本记录保留首次试推时点的事实。现行主仓按 R-1021-09 和 [CONTRIBUTING 的已有副本切换步骤](../../CONTRIBUTING.md#已有副本切换主仓)：`origin` 指向 GitHub，原 Gitee 以 `gitee` 保留。下方“保留 Gitee origin”的表述仅用于追溯首次试推，不能作为当前远程配置指令。
+
 ## 任务与分工
 
 | 字段 | 实际情况 |

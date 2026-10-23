@@ -1,6 +1,8 @@
 # 多电脑、多账号、多工具开发协作
 
-适用需求 R-1021-09，更新于 2026-10-21。适用于家里和当前电脑、不同账号，以及 Codex、其他 AI 开发工具、IDE 和命令行。代码与已提交的项目记录通过 Git 交接；使用哪种工具不改变项目约定。
+适用需求 R-1021-09，更新于 2026-10-22（America/Los_Angeles）。适用于家里和当前电脑、不同账号，以及 Codex、其他 AI 开发工具、IDE 和命令行。代码与已提交的项目记录通过 Git 交接；使用哪种工具不改变项目约定。
+
+用户已明确指定 GitHub 为主仓：`origin` 为 `https://github.com/SKYMIRRORA/orafo.git`，主分支 `master`；原 Gitee 以 `gitee` 远程保留，地址 `git@gitee.com:SKYMIRRORA/orafo.git`。日常从 GitHub 取代码、向 GitHub 推送，不自动双推、清理 Gitee 或改写旧历史。旧交接中的 Gitee 默认地址只代表当时配置。
 
 本规范已入仓。新电脑的权限和运行环境、其他工具的规则加载、双机并行仍待实操核对。默认继续执行 R-1020-40 的轮流开发流程；下文并行模式是待明确分工后使用的方案，本轮没有创建协作分支、改主分支规则或部署服务。
 
@@ -24,25 +26,53 @@
 | 项目 | 用途 | 新电脑怎么处理 |
 | --- | --- | --- |
 | 开发工具账号 | 使用该工具的模型、会话和配置 | 各自登录；不同账号的聊天和配置不默认共享 |
-| Gitee / Git 权限 | 克隆、拉取和推送源码 | 使用本机自己的 SSH 密钥，或经授权的 HTTPS 凭据；访问者须有仓库权限 |
+| GitHub / Git 权限 | 克隆、拉取和推送主仓源码；Gitee 保留旧仓访问 | 使用本机自己的 SSH 密钥或 HTTPS 凭据；GitHub 私有仓库访问者须有权限，Gitee 登录不能代替 GitHub 授权 |
 | ORAFO 运行身份与模型凭据 | 访问工作室、数据库和供应商 | 另行配置并核对范围；源码权限不等于运行权限或费用批准 |
 
-不复制整份用户目录、工具登录文件或 SSH 私钥来实现协作。公开密钥可以登记到获准的 Gitee 账号，私钥留在各自机器。当前机器的 `C:\Users\qianye` 和 SSH 路径不当作新电脑必须相同的路径。
+不复制整份用户目录、工具登录文件或 SSH 私钥来实现协作。需要 SSH 时，公开密钥登记到获准的 GitHub 或 Gitee 账号，私钥留在各自机器。当前机器的 `C:\Users\qianye` 和 SSH 路径不当作新电脑必须相同的路径。
 
 ## 新电脑接手步骤
 
 先准备 Git、Node.js 22.13 以上、Go（以 `backend/go.mod` 为准，当前为 1.26.4）、Docker Desktop 和 FFmpeg。下列命令在新电脑自己的目录执行。
 
 ```powershell
-git clone git@gitee.com:SKYMIRRORA/orafo.git
+git clone https://github.com/SKYMIRRORA/orafo.git
 cd orafo
+git remote add gitee git@gitee.com:SKYMIRRORA/orafo.git
+git config --local remote.pushDefault origin
+git config --local push.default simple
 git remote -v
 git status --short --branch
 git log -1 --oneline
 npm run install:ci
 ```
 
-克隆失败时先核对仓库权限和本机 SSH / HTTPS 配置，不把开发工具账号误当成 Gitee 账号。检查 Git 提交身份；工具不擅自更改 `git config`。
+克隆失败时先核对 GitHub 私有仓库权限和本机 SSH / HTTPS 配置，不把开发工具账号或 Gitee 登录误当成 GitHub 授权。检查 Git 提交身份；本次已获用户批准的主仓切换可以修改本仓库的远程、默认推送和主分支上游，不据此修改提交身份、凭据或全局配置。
+
+## 已有副本切换主仓
+
+先检查 `git remote -v`、`git branch -vv`、当前工作区及分支的 `remote` / `merge` / `pushRemote`。多个 Git 工作树通常共用远程配置；切换一次会影响同一仓库的其他工作树，独立克隆和嵌套仓库则不随之切换。
+
+仅当 `origin` 确为上述旧 Gitee 地址、且尚无 `gitee` 远程时执行：
+
+```powershell
+git remote rename origin gitee
+git remote add origin https://github.com/SKYMIRRORA/orafo.git
+git config --local remote.pushDefault origin
+git config --local push.default simple
+git fetch origin
+git remote set-head origin master
+# 已有本地 master 且核对主分支后，仅修改其上游，不合并代码
+git branch --set-upstream-to=origin/master master
+git remote -v
+git branch -vv
+```
+
+`remote rename` 保留旧远程跟踪引用并更新关联配置。若已是 GitHub `origin` / Gitee `gitee`，只核对，不重复改名。若 `origin` 仍为 Gitee 但 `gitee` 已存在，或地址与预期不同，先保留并核对两套引用和逐分支上游，不直接覆盖或只用 `set-url` 将旧引用误标成 GitHub。
+
+原任务分支的上游可以暂留 `gitee/<task>`，以保留恢复身份；它们的无参数 `git pull` 仍读 Gitee。后续逐分支核对 GitHub 同名分支后再迁移上游，不能一律指向 `origin/master`。`remote.pushDefault=origin` 配合 `push.default=simple` 将默认推送放在 GitHub：旧任务分支会推向同名任务分支，目标不存在时可以创建，不会自动推向 `master`。
+
+改远程或执行 `fetch` 不等于已合并。保留当前 HEAD、索引和未提交改动，不自动 stash、reset、checkout 或强推；运行中的部署目录不因为主仓切换而同步、重启或迁移数据。普通新机器与物理双机协作仍需各自验收。
 
 打开项目后按第一节载入规则。要核对项目能否启动，先用隔离测试档。
 
@@ -56,7 +86,7 @@ npm run dev:test
 
 ## 轮流开发，沿用当前默认流程
 
-默认远程 `origin` 为 `git@gitee.com:SKYMIRRORA/orafo.git`，主分支为 `master`。切换机器或工具前，先让当前任务落成可交接的提交。
+默认远程 `origin` 为 GitHub，主分支为 `master`；Gitee 仅作保留的备用远程。切换机器或工具前，先让当前任务落成可交接的提交。
 
 开始时先检查，确认当前处于用于本轮任务的 `master`。
 
@@ -67,7 +97,7 @@ git fetch origin
 git merge --ff-only origin/master
 ```
 
-上面的命令要逐条看结果。已有本地改动时先辨认归属；无法快进、文件冲突或远程拒绝时停在当轮说明，不强行覆盖。不要为同步清空工作区、丢弃改动或自动重置到远程。
+上面的命令只在可安全同步的开发副本逐条执行，确认本地 `master` 能快进到 GitHub 的 `origin/master`。已有本地改动时先辨认归属；无法快进、文件冲突或远程拒绝时保留现场说明，不强行覆盖。不要为同步清空工作区、丢弃改动或自动重置到远程；不要在运行中的部署目录直接套用拉取步骤。
 
 完成任务后，运行与修改有关的验证，更新需求和交接，只暂存本轮明确的文件，再提交推送。
 
@@ -125,7 +155,7 @@ git push origin master
 
 ## 数据放在家里电脑
 
-R-1021-11：运行数据、证据、媒体、测试产物和超过 20MiB 的新文件放在家里电脑的数据目录，提交前用 `npm run data:home:check` 拦住，不推进 Gitee。
+R-1021-11：运行数据、证据、媒体、测试产物和超过 20MiB 的新文件放在家里电脑的数据目录，提交前用 `npm run data:home:check` 拦住，不推进 GitHub、Gitee 或其他源码远程；切换托管平台不放宽数据规则。
 
 家里电脑把仓库外的绝对路径写进 `ORAFO_HOME_DATA` 或 `.local/home-data-root`，再运行 `npm run data:home:place`。说明见 [家里数据](docs/design/2026-10-21-home-data.md)。已推送历史里的大文件不靠改写历史删除。当前电脑还没配置这个目录，也还没把文件放到家里那台电脑。
 
