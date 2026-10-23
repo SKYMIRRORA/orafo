@@ -2,6 +2,111 @@
   "version": 1,
   "bugs": [
     {
+      "id": "help-merge-generated-projection-stream-r11",
+      "timestamp": "2026-10-23T10:09:30.866Z",
+      "error_message": "Generated projection restoration exceeded Node execFileSync default buffer (ENOBUFS); feature generator rejected unresolved JSON.",
+      "file": ".local/resolve-help-merge.mjs;docs/design/feature-progress",
+      "root_cause": "The >1MiB generated HTML was read via default buffered stdout and stopped the sequential helper before valid JSON seeds were restored.",
+      "fix": "Stream git show directly to an opened file descriptor, guard dependent command exit codes, preserve merged authoritative sources and regenerate all four projections; final source/blob/JSON/conflict and features checks pass.",
+      "tags": [
+        "R-1023-11",
+        "merge",
+        "ENOBUFS"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T10:09:30.866Z"
+    },
+    {
+      "id": "help-center-profile-focus-r11",
+      "timestamp": "2026-10-23T09:50:19.670Z",
+      "error_message": "Closing help opened from the profile menu lost keyboard focus.",
+      "file": "web/components/help-center.tsx;web/app/page.tsx",
+      "root_cause": "The menu action element was unmounted before help closed, so the stored focus target was disconnected.",
+      "fix": "Use an explicit stable profile trigger fallback when the original element is gone; both help entry focus paths passed real App browser acceptance.",
+      "tags": [
+        "R-1023-11",
+        "help",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:50:19.670Z"
+    },
+    {
+      "id": "help-center-reopen-scroll-r11",
+      "timestamp": "2026-10-23T09:50:19.670Z",
+      "error_message": "Help list scrollTop was restored after articles but reset to zero after closing and reopening.",
+      "file": "web/components/help-center.tsx",
+      "root_cause": "The parent open effect could run before Dialog portal refs were mounted.",
+      "fix": "Restore list position in onOpenAutoFocus after portal mount, and continuously remember scroll events; dedicated browser regression passed.",
+      "tags": [
+        "R-1023-11",
+        "help",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:50:19.670Z"
+    },
+    {
+      "id": "help-apifox-fixture-setup-r11",
+      "timestamp": "2026-10-23T09:50:19.670Z",
+      "error_message": "Help browser and unit acceptance initially failed before effective product checks.",
+      "file": "e2e/help-center.config.ts;e2e/help-center.spec.ts",
+      "root_cause": "Hoisted dependencies were addressed under web/node_modules, dev-server cold loading timed out, category selectors omitted accessible-name whitespace and two read-only API fixtures were missing.",
+      "fix": "Use root hoisted runner and frozen isolated Vite preview, exact accessible labels and explicit read-only fixtures; wait finite animations before screenshots and geometry. Preserve failed evidence, zero network mutation.",
+      "tags": [
+        "R-1023-11",
+        "help",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:50:19.670Z"
+    },
+    {
+      "id": "help-records-line-endings-r11",
+      "timestamp": "2026-10-23T09:50:19.670Z",
+      "error_message": "Scoped requirement insertion anchor did not match the Windows checkout.",
+      "file": ".local/update-help-records.mjs",
+      "root_cause": "Exact LF anchors were applied to CRLF input; the uniqueness assertion rejected the write.",
+      "fix": "Normalize read text before unique section-and-table insertion; no partial source write occurred.",
+      "tags": [
+        "R-1023-11",
+        "help",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:50:19.670Z"
+    },
+    {
+      "id": "help-export-test-maintenance-r11",
+      "timestamp": "2026-10-23T09:50:19.670Z",
+      "error_message": "The help export test file required more than two edits during setup.",
+      "file": "scripts/export-help-apifox.test.mjs",
+      "root_cause": "Temporary-folder cleanup needed an absolute scope guard and a default-unpublished configuration assertion would fail after future real links were configured.",
+      "fix": "Verify cleanup targets stay in the named temp prefix and assert valid config types rather than empty values; four tests passed.",
+      "tags": [
+        "R-1023-11",
+        "help",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:50:19.670Z"
+    },
+    {
+      "id": "openwolf-help-scan-scope-r11",
+      "timestamp": "2026-10-23T09:50:19.670Z",
+      "error_message": "A force anatomy scan indexed local test evidence and replaced unrelated baseline index content.",
+      "file": ".wolf/anatomy.md;.wolf/anatomy-index.json",
+      "root_cause": "The installed scanner scope differed from the existing combined index.",
+      "fix": "Restore only this task's scan outputs and preserve baseline descriptions; add narrowly scoped task navigation entries without editing unrelated file descriptions.",
+      "tags": [
+        "R-1023-11",
+        "help",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:50:19.670Z"
+    },
+    {
       "id": "creation-skill-g1-g2-semantic-merge-r10",
       "error_message": "Automatic Git merge missed scoped chat, pending-save and bound reference source revision interactions.",
       "file": "web/lib/orafo/store.ts;web/lib/orafo/sync.ts;web/lib/orafo/creation-skills.ts;web/app/page.tsx",
@@ -10416,15 +10521,15 @@
       "error_message": "Non-fast-forward push after 621d14ba; normal merge of origin/master produced ten context/projection conflicts",
       "file": ".wolf/*.md;.wolf/buglog.json;docs/design/2026-10-需求台账.md;docs/design/feature-progress/*",
       "root_cause": "远端在本机工具目录开发期间并行推进订阅页和素材派发补修，两边同时追加记录及生成投影。",
-      "fix": "用户明确授权保留双方合并后重推；任务工作树先备份621d14ba，正常合993bbd10；日志按ID三方合并并逐对象断言双方原649条完整保留，其他记录逐段保全，生成投影从合并正文再生；不改运行服务或强推。最终检查与推送见任务交接及Git历史。 后续本机发布记录e619再合1f20时同类冲突沿三方保全，双方659条原对象完整，四投影再生。",
+      "fix": "用户明确授权保留双方合并后重推；任务工作树先备份621d14ba，正常合993bbd10；日志按ID三方合并并逐对象断言双方原649条完整保留，其他记录逐段保全，生成投影从合并正文再生；不改运行服务或强推。最终检查与推送见任务交接及Git历史。 后续本机发布记录e619再合1f20时同类冲突沿三方保全，双方659条原对象完整，四投影再生。 42751c26普通推送遇c870帮助并行交付拒绝，继续正常合远端；仅记录冲突逐段保，源JSON与投影再生，Web兼容补更且原16扩展不变。",
       "tags": [
         "R-1023-08",
         "merge",
         "git",
         "preservation"
       ],
-      "occurrences": 2,
-      "last_seen": "2026-10-23T10:11:25.177Z"
+      "occurrences": 3,
+      "last_seen": "2026-10-23T10:20:16.759Z"
     },
     {
       "id": "tools-handoff-literal-dollar-replacement-20261023",
@@ -10568,6 +10673,48 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-23T10:11:25.178Z"
+    },
+    {
+      "id": "tools-help-private-merge-eol-20261023",
+      "timestamp": "2026-10-23T10:20:16.759Z",
+      "error_message": "Raw private page merge reported whole-file conflict",
+      "file": ".local/merged-latest-live-20261023",
+      "root_cause": "私有page CRLF与Git blob LF不同，raw merge-file产生整文件冲突。",
+      "fix": "守卫零写保全原件；三方规范LF后ours等base，合c870零冲突，16运行扩展SHA仍全等，TS/28定向/Vite通过。",
+      "tags": [
+        "R-1023-08",
+        "local-release"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T10:20:16.759Z"
+    },
+    {
+      "id": "tools-release-helper-inline-quoting-20261023",
+      "timestamp": "2026-10-23T10:20:16.759Z",
+      "error_message": "node --input-type=module -e helper failed with SyntaxError",
+      "file": ".local/merged-latest-live-20261023",
+      "root_cause": "生成部署脚本的长内联JavaScript含嵌套引号，被PowerShell解析截断；语法失败前零写。",
+      "fix": "用apply_patch保存独立prepare-deploy-c870.mjs再运行，守卫路径与源码清单后实际发布307产物/hash/HTTP通过。",
+      "tags": [
+        "R-1023-08",
+        "local-release"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T10:20:16.759Z"
+    },
+    {
+      "id": "tools-release-record-anchor-eol-20261023",
+      "timestamp": "2026-10-23T10:20:16.759Z",
+      "error_message": "Final records helper stopped after five files and generated full-file CRLF whitespace diffs",
+      "file": ".local/merged-latest-live-20261023",
+      "root_cause": "逐文件边验证边写；第六文档的R08标题与1f20分属不同行，前五文件split后CR保留于行内附记前，Git拒绝正常换行归一。",
+      "fix": "先规范行尾并预校验全部六项计划，已写附记幂等保留；第六按现行Web回执段定位，重暂存后核cached diff只含实质增量，无内容丢失或运行影响。后续执行先检查node退出码再进行生成/提交。",
+      "tags": [
+        "R-1023-08",
+        "local-release"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T10:20:16.759Z"
     }
   ]
 }
