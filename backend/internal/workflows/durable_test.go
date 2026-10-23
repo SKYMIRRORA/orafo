@@ -3,6 +3,7 @@ package workflows
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"go.temporal.io/sdk/activity"
@@ -17,6 +18,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -116,7 +118,56 @@ func TestLiveTemporalWorkerRestartPreservesPauseAndCompletesOnce(t *testing.T) {
 				t.Fatal(e)
 			}
 			var once sync.Once
-			stop := func() { once.Do(func() { _ = cmd.Process.Kill(); _ = cmd.Wait(); _ = logs.Close() }) }
+			stop := func() {
+				t.Helper()
+				once.Do(func() {
+					killErr := cmd.Process.Kill()
+					waitErr := cmd.Wait()
+					closeErr := logs.Close()
+					if killErr != nil {
+						t.Errorf("kill owned worker %d: %v (wait: %v)", cmd.Process.Pid, killErr, waitErr)
+						return
+					}
+					var exitErr *exec.ExitError
+					if !errors.As(waitErr, &exitErr) {
+						t.Errorf("killed worker %d did not report an unsuccessful exit: %v", cmd.Process.Pid, waitErr)
+						return
+					}
+					state := cmd.ProcessState
+					if state == nil || exitErr.ProcessState != state || state.Pid() != cmd.Process.Pid || state.Success() {
+						t.Errorf("killed worker %d has inconsistent wait state: %v", cmd.Process.Pid, state)
+						return
+					}
+					termination := "SIGKILL"
+					if runtime.GOOS == "windows" {
+						// Go's Windows Kill uses TerminateProcess with exit code 1.
+						termination = "TerminateProcess"
+						if !state.Exited() || state.ExitCode() != 1 {
+							t.Errorf("worker %d lacks forced Windows termination: %s", state.Pid(), state)
+							return
+						}
+					} else if state.Exited() || state.ExitCode() != -1 || state.String() != "signal: "+os.Kill.String() {
+						// Match the actual forced signal, not merely any failed child.
+						t.Errorf("worker %d lacks SIGKILL termination: %s", state.Pid(), state)
+						return
+					}
+					if closeErr != nil {
+						t.Errorf("close killed worker %d log: %v", state.Pid(), closeErr)
+						return
+					}
+					proof, err := json.Marshal(map[string]any{
+						"original_run_id": run.ID, "schema": schema, "task_queue": queue,
+						"parent_pid": os.Getpid(), "child_pid": state.Pid(), "goos": runtime.GOOS,
+						"kill_succeeded": true, "wait_reaped": true, "termination": termination,
+						"process_state": state.String(), "exit_code": state.ExitCode(),
+					})
+					if err != nil {
+						t.Errorf("encode worker termination proof: %v", err)
+						return
+					}
+					t.Logf("DURABLE_WORKER_OS_KILL_PROOF %s", proof)
+				})
+			}
 			t.Cleanup(stop)
 			for {
 				if _, err := os.Stat(ready); err == nil {

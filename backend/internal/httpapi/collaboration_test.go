@@ -62,6 +62,9 @@ func TestHTTPCollaborationActualRoutesProofsAndRevokedSSE(t *testing.T) {
 		t.Fatal(e)
 	}
 	p := ss.Principal
+	if err := store.GrantTier(ctx, p.WorkspaceID, "yufeng"); err != nil {
+		t.Fatal(err)
+	}
 	cookie := &http.Cookie{Name: "orafo_session", Value: ss.Token}
 	proj, e := store.CreateProject(ctx, p, "协作实库验收", "blank", "")
 	if e != nil {

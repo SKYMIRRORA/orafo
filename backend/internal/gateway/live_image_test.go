@@ -9,6 +9,7 @@ import (
 	"image"
 	_ "image/jpeg"
 	_ "image/png"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
@@ -27,12 +28,15 @@ func TestLiveImage(t *testing.T) {
 		t.Fatal("ORAFO_LIVE_IMAGE_DIR is required")
 	}
 	g := FromEnv()
-	if localProvider(g.Image.Endpoint) || localProvider(g.ImageEditEndpoint) {
-		t.Fatal("live image check is still pointed at a local provider")
-	}
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	if err := validatePaidImageConfiguration(g); err != nil {
 		t.Fatal(err)
 	}
+	guard, err := newPaidImageGuard(dir, g.Client.Transport)
+	if err != nil {
+		t.Fatal(err)
+	}
+	g.Client.Transport = guard
+	g.Client.CheckRedirect = func(*http.Request, []*http.Request) error { return fmt.Errorf("paid image redirects prohibited") }
 
 	var records []liveImageRecord
 	minimax, err := liveGenerate(g, Request{
@@ -78,12 +82,7 @@ func liveSeedream(t *testing.T, g *Gateway) (liveCall, error) {
 	t.Helper()
 	plan, err := g.ImageReferenceConfiguration()
 	if err != nil {
-		if liveRetryable(err) {
-			plan, err = g.ImageReferenceConfiguration()
-		}
-		if err != nil {
-			return liveCall{}, err
-		}
+		return liveCall{}, err
 	}
 	raw := seedreamTestPNG(t, 512, 512, false)
 	reference := ImageReferenceBytesV1{Index: 1, Role: "object", SHA256: editBytesHash(raw), MIME: "image/png", Width: 512, Height: 512, Orientation: 1, Data: raw}
@@ -132,28 +131,13 @@ type liveSummary struct {
 func liveGenerate(g *Gateway, request Request) (liveCall, error) {
 	started := time.Now()
 	result, err := liveCallOnce(g, request)
-	attempts := 1
-	if liveRetryable(err) {
-		result, err = liveCallOnce(g, request)
-		attempts = 2
-	}
-	return liveCall{result: result, elapsed: time.Since(started), attempts: attempts}, err
+	return liveCall{result: result, elapsed: time.Since(started), attempts: 1}, err
 }
 
 func liveCallOnce(g *Gateway, request Request) (Result, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Minute)
 	defer cancel()
 	return g.Generate(ctx, request)
-}
-
-func liveRetryable(err error) bool {
-	var provider *Error
-	return err != nil && errors.As(err, &provider) && provider.Certainty == "not_dispatched"
-}
-
-func localProvider(endpoint string) bool {
-	text := strings.ToLower(endpoint)
-	return strings.Contains(text, "127.0.0.1") || strings.Contains(text, "localhost") || strings.Contains(text, "[::1]")
 }
 
 func liveRecord(t *testing.T, dir, provider, model, name, requested string, references int, call liveCall, err error) liveImageRecord {

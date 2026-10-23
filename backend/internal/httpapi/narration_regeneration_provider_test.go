@@ -4,13 +4,11 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"reflect"
 	"strings"
-	"sync/atomic"
 	"testing"
 	"unicode"
 
@@ -20,29 +18,6 @@ import (
 	"orafo/internal/media"
 )
 
-type narrationRegenRealTransport struct {
-	base     http.RoundTripper
-	tts, asr atomic.Int32
-}
-
-func (t *narrationRegenRealTransport) RoundTrip(r *http.Request) (*http.Response, error) {
-	if r.Method == "POST" {
-		switch {
-		case r.URL.Hostname() == "dashscope.aliyuncs.com" && strings.HasSuffix(r.URL.Path, "/multimodal-generation/generation"):
-			if t.tts.Add(1) > 1 {
-				return nil, fmt.Errorf("real TTS repeat prohibited")
-			}
-		case r.URL.Hostname() == "api.minimaxi.com" && r.URL.Path == "/v1/speech_to_text":
-			if t.asr.Add(1) > 1 {
-				return nil, fmt.Errorf("real ASR repeat prohibited")
-			}
-		default:
-			return nil, fmt.Errorf("unexpected real provider POST destination")
-		}
-	}
-	return t.base.RoundTrip(r)
-}
-
 // This optional test sends exactly one real TTS request and one real ASR
 // request. Its generation-1 baseline is explicitly synthetic. The real
 // generation-2 candidate is NEVER adopted and has NO listening confirmation.
@@ -51,14 +26,18 @@ func TestNarrationRegenerationRealProviderCandidateUnadoptedAndASR(t *testing.T)
 	if os.Getenv("ORAFO_REAL_NARRATION_REGEN") != "1" {
 		t.Skip("explicit isolated real supplier run required")
 	}
-	if os.Getenv("ORAFO_NARRATION_REGEN_WIRE") == "" {
+	wire := os.Getenv("ORAFO_NARRATION_REGEN_WIRE")
+	if wire == "" {
 		t.Fatal("persistent original receipt evidence required")
 	}
 	realGateway := gateway.FromEnv()
 	if realGateway.Speech.Model != "qwen3-tts-flash" || realGateway.SpeechVoice != "Cherry" || realGateway.SpeechProtocol != "dashscope" || realGateway.ASR.Model != "asr-1.0" || realGateway.Speech.APIKey == "" || realGateway.ASR.APIKey == "" {
 		t.Fatal("expected authorized real audio channels unavailable")
 	}
-	transport := &narrationRegenRealTransport{base: http.DefaultTransport}
+	transport, err := newPaidNarrationGuard(filepath.Join(wire, t.Name()), realGateway.Client.Transport)
+	if err != nil {
+		t.Fatal(err)
+	}
 	realGateway.Client.Transport = transport
 	x := newNarrationRegenFixture(t)
 	var initial [3]harness.NarrationSoundResultV1
@@ -99,7 +78,13 @@ func TestNarrationRegenerationRealProviderCandidateUnadoptedAndASR(t *testing.T)
 		f.Close()
 		t.Fatal(e)
 	}
-	f.Close()
+	if e = f.Sync(); e != nil {
+		f.Close()
+		t.Fatal(e)
+	}
+	if e = f.Close(); e != nil {
+		t.Fatal(e)
+	}
 	p, candidate := x.sound("sentence", 1, 2, nil)
 	if candidate.Candidate == nil || candidate.Candidate.Samples == initial[1].Candidate.Samples || candidate.Candidate.PCMSHA256 == initial[1].Candidate.PCMSHA256 || p.Selection.Request.Generation != 2 || transport.tts.Load() != 1 {
 		t.Fatal("real generation2 candidate did not complete with a new actual duration")
@@ -136,6 +121,9 @@ func TestNarrationRegenerationRealProviderCandidateUnadoptedAndASR(t *testing.T)
 	if e != nil {
 		t.Fatal(e)
 	}
+	if e = validatePaidNarrationDuration(padding); e != nil {
+		t.Fatal(e)
+	}
 	paddedFile := filepath.Join(t.TempDir(), "source.wav")
 	if e = os.WriteFile(paddedFile, padded, 0600); e != nil {
 		t.Fatal(e)
@@ -147,6 +135,9 @@ func TestNarrationRegenerationRealProviderCandidateUnadoptedAndASR(t *testing.T)
 	}
 	normalized, e := os.ReadFile(normalizedFile)
 	if e != nil {
+		t.Fatal(e)
+	}
+	if e = transport.bindASR(padding.DurationMS, normalized); e != nil {
 		t.Fatal(e)
 	}
 	asrInput := gateway.TranscriptionInput{OperationID: domain.ID(), FileName: "asr-source.wav", MIME: "audio/wav", Data: normalized, DurationMillis: padding.DurationMS, Language: "zh", Granularity: "sentence"}

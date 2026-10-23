@@ -10980,6 +10980,266 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-23T10:02:23Z"
+    },
+    {
+      "id": "r05-pg-session-parameter-type",
+      "error_message": "TestSessionLastsThirtyDaysAcrossRestart SQLSTATE42883 timestamptz < interval",
+      "file": "backend/internal/data/auth.go",
+      "root_cause": "Uncast $2 in subtraction with interval was inferred as interval before UPDATE assignment could supply timestamp context. Missing PG environment had hidden the actual renewal error.",
+      "fix": "Cast comparison parameter to timestamptz; actual fresh PostgreSQL17 original restart/renewal/expiry test passed. Preserve 29-day threshold, 30-day renewal and no revival.",
+      "timestamp": "2026-10-23",
+      "tags": [
+        "R-1023-05",
+        "environment-supplements"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "r05-first-trial-transaction-clock",
+      "error_message": "TestReserveSpendsSoonestAndSettlesOnce first26-credit reservation rejected insufficient credits",
+      "file": "backend/internal/data/billing_meter.go; billing_meter_test.go",
+      "root_cause": "ensureAllowances used later application time for trial.starts_at but the same transaction filters active grants with its earlier PostgreSQL now(), so new3000 trial credits were not yet visible.",
+      "fix": "Use transaction_timestamp from the same Tx, retain grant amounts/Shanghai day boundary/7-day trial/settlement guards. Existing reservation and new delayed-transaction availability/lifetime regressions passed against fresh PG17.",
+      "timestamp": "2026-10-23",
+      "tags": [
+        "R-1023-05",
+        "environment-supplements"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "r05-docker-runtime-start-observation",
+      "error_message": "Docker Desktop startup aborted initializing dockerInference; Linux engine pipe absent",
+      "file": "local Docker Desktop runtime",
+      "root_cause": "Backend logs showed inaccessible AF_UNIX/reparse-point endpoint. CLI start returned Starting before daemon existed. External UI reset request appeared in logs; origin not attributed to this task.",
+      "fix": "Kept all Docker runtime files/settings/VHD untouched by this task. User later reported Engine running; CLI29.6.1 verified actual engine and required pinned images. Existing restart-policy containers auto-resumed; only new owned renderer PG/Temporal/S3/runner used.",
+      "timestamp": "2026-10-23",
+      "tags": [
+        "R-1023-05",
+        "environment-supplements"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "r05-renderer-root-inputs",
+      "timestamp": "2026-10-23",
+      "error_message": "Linux snapshot buildinfo tests could not read repository VERSION or shared release cases",
+      "file": "scripts/renderer-test-env.mjs",
+      "root_cause": "The frozen source contained backend only although Go tests read exact repository-root fixtures and product-source checker runtime dependencies.",
+      "fix": "Preserve failed frozen run; formal helper is being corrected to freeze/hash an explicit repository-root dependency closure without borrowing live directories.",
+      "tags": [
+        "R-1023-05",
+        "environment-supplements"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "r05-renderer-git-missing",
+      "timestamp": "2026-10-23",
+      "error_message": "Council development/execution tests: exec git executable file not found in PATH",
+      "file": "isolated renderer runner environment",
+      "root_cause": "The pinned renderer image has no Git binary; four top-level Council tests create temporary Git repositories.",
+      "fix": "Keep original failures; add and verify Git only in the owned test runtime, then rerun unchanged tests.",
+      "tags": [
+        "R-1023-05",
+        "environment-supplements"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "r05-paid-guard-import",
+      "timestamp": "2026-10-23",
+      "error_message": "gateway paid guard build failed: undefined strings",
+      "file": "backend/internal/gateway/paid_live_guard_test.go",
+      "root_cause": "New zero-network guard used strings without its import; an earlier package pass did not make the whole command successful.",
+      "fix": "Added missing import, reran both exact guard packages fresh: 24 parent/child pass events, zero fail/skip, process exit0.",
+      "tags": [
+        "R-1023-05",
+        "environment-supplements"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "r05-cli-private-cache-and-tier",
+      "timestamp": "2026-10-23",
+      "error_message": "CLI supplement first native-cache preparation stalled; next attempt token HTTP400",
+      "file": "private CLI supplemental environment",
+      "root_cause": "Private preparation borrowed Windows-backed Go cache and then omitted the original qualifying membership needed for token issuance.",
+      "fix": "Used verified Linux-native caches and a new isolated fixture with Store.GrantTier; retained original240s deadline and all assertions. Four original skipped CLI tests passed; mock-only, no real provider calls.",
+      "tags": [
+        "R-1023-05",
+        "environment-supplements"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "r05-s3-restart-dynamic-port",
+      "timestamp": "2026-10-23",
+      "error_message": "S3 restart exact-endpoint guard failed after dynamic published host port changed",
+      "file": "private S3 restart environment",
+      "root_cause": "Docker reassigned an ephemeral host port on restart; an earlier fresh service also omitted its master subdirectory.",
+      "fix": "Retained failed attempts; new owned service used an explicit exclusive loopback port and persistent labelled named volume.15 pass events,0fail/skip; original signed URL/bytes/SHA held across restart. Exact owned resources cleaned.",
+      "tags": [
+        "R-1023-05",
+        "environment-supplements"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "r05-runsc-private-environment",
+      "timestamp": "2026-10-23",
+      "error_message": "runsc supplement setup and first two attempts failed on private namespace/controller/path prerequisites",
+      "file": "private Ubuntu runsc supplemental environment",
+      "root_cause": "Preparation remounted an existing private cgroup target, over-pinned Go patch, and inspected stdlib build files; first execution lacked cpuset, second hid code behind a0700parent from the downgraded prewarmer.",
+      "fix": "Corrected only new private namespaces/rootfs/profiles: all controllers and a readonly code alias in private/run. Original runtime/profile/rootfs unchanged. Final whole package22top/27includingchildren pass,0fail/skip.",
+      "tags": [
+        "R-1023-05",
+        "environment-supplements"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "r05-private-helper-relative-import",
+      "timestamp": "2026-10-23",
+      "error_message": "configure-renderer-extras ERR_MODULE_NOT_FOUND before any environment mutation",
+      "file": "private environment preparation helper",
+      "root_cause": "Relative import traversed one directory too many. Some exploratory reads also guessed nonexistent test filenames or used Windows wildcard paths.",
+      "fix": "Corrected relative path, used rg --files and directory plus -g; failed preparation had no side effects.",
+      "tags": [
+        "R-1023-05",
+        "environment-supplements"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "r05-owned-wip-crlf-index-refresh",
+      "timestamp": "2026-10-23",
+      "error_message": "Owned-file restore showed M with no semantic diff; fast-forward refused local changes",
+      "file": "private upstream-integration helpers; repository conversion metadata",
+      "root_cause": "After guarded restore under core.autocrlf=true, ten text files retained stale index/worktree conversion status despite canonical hash-object blobs matching HEAD. The attempted ff aborted before HEAD changed.",
+      "fix": "Preserved all20 raw file backups plus binary patch. Verified every restored canonical blob equals HEAD, refreshed only18 owned paths with add --renormalize and asserted write-tree unchanged, then normal ff and3way restoration. Eight conflicts resolved keeping all upstream records, R05 updates and ID union; independent audit found no loss.",
+      "tags": [
+        "R-1023-05",
+        "git",
+        "windows",
+        "environment-supplements"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "r05-durable-os-kill-evidence",
+      "timestamp": "2026-10-23",
+      "error_message": "Optional durable OS-worker restart branch discarded Kill and Wait errors; parent PASS did not prove actual forced termination",
+      "file": "backend/internal/workflows/durable_test.go",
+      "root_cause": "Original full enabled PG/Temporal but not ORAFO_TEST_PROCESS_RESTART. Its optional child stop closure ignored both syscall-level operation and reaping result, so flag/log alone could overstate real process coverage.",
+      "fix": "Keep default in-process result separate. New isolated followup will enable true and require successful Kill, exact child/PID exec.ExitError, platform-specific forced termination, reaped state and structured same-Run evidence for both generations; retain sync.Once,45s and all original pause/late/resume/once-POST assertions. Source and independent static review complete; actual new-runtime verification still pending.",
+      "tags": [
+        "R-1023-05",
+        "test-evidence",
+        "workflows",
+        "process-restart"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "r05-http-membership-fixture",
+      "timestamp": "2026-10-23",
+      "error_message": "HTTP positive viewer/editor invitation returned 400 membership_capacity instead of 201",
+      "file": "backend/internal/httpapi/asset_search_test.go; audio_delivery_test.go; text_revision_test.go; collaboration_test.go",
+      "root_cause": "Legacy positive fixtures create the owner-only default tier and then require a real invited viewer/editor; shared asset helper grants no qualifying tier.",
+      "fix": "In progress: grant the minimum real tier in isolated test setup (yishi for shared viewer fixture; yufeng only in exact editor cases), preserve production capacity gates and negative assertions, then fresh rerun all affected tests.",
+      "tags": [
+        "R-1023-05",
+        "test-fixture",
+        "membership"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "r05-renderer-release-bytes",
+      "timestamp": "2026-10-23",
+      "error_message": "ProductVisualMethod actual builtin profile <nil> assertion: digest 1ece6e... differs from pinned 1dff2502...",
+      "file": "backend/renderer/cli.mjs; render.mjs; request.mjs; browser-context.mjs; artboard.bundle.js",
+      "root_cause": "Five Windows checkout source files are CRLF while their trusted published renderer profile pins exact Git LF bytes. Replacing only these five file records and module hash reproduces the full mismatched digest exactly; ResolveSkill actually succeeds.",
+      "fix": "In progress: exact five text eol=lf attributes, SHA backup and raw HEAD blob refresh only in integration tree; retain builtin digest/profile trust checks and active frozen failed run, verify checkout/archive matrices and fresh formal renderer environment.",
+      "tags": [
+        "R-1023-05",
+        "release-bytes",
+        "renderer",
+        "environment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "r05-renderer-refresh-index-stat",
+      "timestamp": "2026-10-23",
+      "error_message": "Private renderer-byte refresh guard observed changed raw shared-index bytes",
+      "file": "private renderer-release-byte refresh guard",
+      "root_cause": "Index debug/stat bytes changed during the read-only window; origin was not attributed. This does not itself prove a staged-content edit.",
+      "fix": "Preserved index-before and failure; compared all33397 mode/OID/stage/path entries and flags byte-for-byte using private backup index. They were identical, while only debug stat fields changed. Retained current index without restoring or writing it; 5 source blobs and30 matrix cases passed.",
+      "tags": [
+        "R-1023-05",
+        "git-index",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "r05-warm-cache-idle-zombies",
+      "timestamp": "2026-10-23",
+      "error_message": "Owned cache export stopped at runtime identity because quiet() treated exited zombie PIDs as active writers",
+      "file": "private warm-cache-transfer.mjs",
+      "root_cause": "After formal full completion, runner PID1 remained live while208 fully exited Z entries (PPid1, exeENOENT) remained. The private idle check rejected all non-PID1 proc entries, although none could write cache.",
+      "fix": "Preserved idle-check failures and refused to treat EACCES fd reads as empty. After exact container identity, no-active-run and protected-file/cache proofs, normally restarted only the old owned runner once and the new owned runner once; 208 and1 exited entries respectively became0, with all cache/source bytes unchanged. Old restart raw stdout was not saved and remains unavailable; new stdout retained the deprecated --time warning plus full ID. Unique export and import both validated full archive members/content, Go1.26.5/GOROOT/CGO0/raw modules and cache hashes; target import is imported-and-validated. Original target cache backup and operation intents retained; no test result reused.",
+      "tags": [
+        "R-1023-05",
+        "private-cache",
+        "process-state"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "r05-df-cli-runtime-catalog-stale",
+      "timestamp": "2026-10-23",
+      "error_message": "CLI bundled runtime source fingerprint differs after df414bec integration: bundled32ae8c850a7ed6f48d406845e4c5a0371bc6780709a2231dfaac61275f0eb5f7, actual3a5a84b7beab0cbd0fd0dfc621fd103f00d0b3a885ae6f23ef7ca2eca1972da0",
+      "file": "packages/cli/src/catalog.mjs",
+      "root_cause": "The newly integrated harness sources changed while the generated bundled CLI runtime source fingerprint still represented the previous source set; ordinary CLI suite preserved168PASS/1FAIL/4defaultSKIP.",
+      "fix": "Regenerated the catalog from the integrated source using the actual assembled Go routes and unchanged120-second limit. Final catalog check passed694operations/635paths/1842schemas with zero supplements or unregistered routes; runtime source SHA is now the actual3a5a84b7beab0cbd0fd0dfc621fd103f00d0b3a885ae6f23ef7ca2eca1972da0. Final complete CLI TAP suite passed169,failed0,defaultSkipped4 in14.676seconds; the four environment-specific tests have independent exact PASS evidence. Original failed check/suite retained; no assertion or fingerprint manually forged.",
+      "tags": [
+        "R-1023-05",
+        "cli",
+        "generated-catalog",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "r05-final-document-evidence-schema-mismatch",
+      "timestamp": "2026-10-23",
+      "error_message": "Private evidence helpers rejected Latest integration frozen plan mismatch and Unexpected foundation source path before any tracked document write",
+      "file": "private prepare-r05-final-verdict.mjs and finalize-r05-docs.mjs",
+      "root_cause": "The frozen executed zero-paid52-test plan uses paidBoundary.selectedPaidTopLevelCount=0 rather than top-level paidSelected. A later private preview also restricted source anchors to docs Markdown although eight existing foundation items legitimately reference CONTRIBUTING.md and three exact repository code paths. Both guards failed before writing tracked documents; test/runtime evidence was complete.",
+      "fix": "Accepted explicit zero from either schema location and only the four existing non-docs source paths for read-only exact-anchor refresh, retaining unique anchors, foreign business object equality and source/test-event guards. The original frozen plan/intent/SHA and runtime evidence remained unchanged. Verdict preparation, preview and explicit apply then passed:35SHA-pinned evidence files,9central documents,118source-line metadata refreshes and only2required source-anchor metadata updates; no Go rerun or evidence rewrite.",
+      "tags": ["R-1023-05", "private-helper", "evidence-schema"],
+      "occurrences": 2,
+      "last_seen": "2026-10-23"
     }
   ]
 }

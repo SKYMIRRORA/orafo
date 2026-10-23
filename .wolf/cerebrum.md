@@ -14,6 +14,10 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- [2026-10-23] R05继续：用户要求因环境跳过的测试逐项核对、补齐缺环境后补跑，有问题修好再验证提交推GitHub。新增授权包含必要的专用隔离测试环境；不能沿旧“本轮不启动DB”限定而停在盘点，也不能改skip、伪造fixture或借共享生产库。用户随后明确批准本轮四次供应商调用合计≤¥0.40：两张指定图、Cherry12字配音一次、同候选≤60秒ASR一次；每POST先持久保存意向，失败/未知不补发，不自动采用，不与旧R35授权混用。
+
+- [2026-10-23] R-1021-17最新明确「在原来基础上雕琢」。以实际origin/master a145五卡为基线，保原布局、小徽记、原文案、黑灰薄荷、居中周期、御风推荐及CTA在价格前。只细调字号灰阶、内边距/行距/对齐、圆角边框、积分分区与选中/焦点；不搬回已否定细线场景，不加游戏宝石/翅膀/发光徽章，也不把局部认可当整案定稿。真实价目/容量/权限与明确确认才建单保持。
+
 - [2026-10-23] R09后台启用须按实际进程/程序hash与冻结compiled source接续，owner工作树/旧running JSON会被并行更新；R10已明确交还启停，旧113/a78准备未启用，当前116兼容含reference最后闸和局部Thinking。新今日日报独立归因，原unknown（含R10 held94）保原ID；用户已有启动与today费用授权，不再重复问。
 
 - [2026-10-23] R-1023-09启用后台：用户要后台自动任务/worker启动且保原状态原ID、不能重复派发；明确批准向R10聊天协调并按原23×4000输出上限补今天M3日报，2100输入/8400输出积分每百万token按实际结算、非货币硬预算。现本机由R10升级116并载入其三次生成所需文字凭据，不能沿旧113恢复；收窗后匹配当前冻结源码、重拍原任务和费用基线，原R10与今日日报独立归因。
@@ -406,6 +410,21 @@ budget_tokens: 2000
 - [2026-10-20] 续做原连续性作品沿R-1018-09、R-1018-10记同目标进度前进。旧tmpfs验收库丢失，残存18份匹配媒体/22成功spool但缺一份最终文字响应，不能伪称完整工程恢复。用户明确授权新持久化项目重跑并接受新增模型费用，旧三个未知请求仍待核账，不把新任务冒充旧单重试。新环境真实停启/备份还原通过也不等于完整备份产品，专项与普通按钮、收费确认、审阅/采用/固定首帧/入片/文件各关继续分开。
 
 ## Key Learnings
+
+- [2026-10-23] R05渲染字节：actual builtin profile <nil>可实际是ResolveSkill成功但digest不等，不能据报错文字称nil。五份受信renderer源码CRLF可精确重现整个错误摘要；用Git原LF字节与精确eol属性保原发布pin，旧副本先SHA备份再真实刷新，不重算builtin摘要或在active环境补文件。
+
+- [2026-10-23] R05暖缓存：原full结束、无activeRun后才封存自有cache。新旧完整Go工具链及mod/sum同还不够覆盖cgo系统库；若CGO=1且无法证明C编译器/头文件/CRT/链接ABI闭包完全相同，只复用经SHA/go.sum核验的模块下载缓存，保新build cache，不为复用改CGO。
+
+- [2026-10-23] R05暖缓存实核：CGO0也要核完整GOROOT、原始mod/sum和Go环境。退出的Z进程不等于缓存写者，但/proc fd的EACCES不能当空目录；保失败后只对精确自有runner做一次受控重启，前后核全缓存和受保护文件，再唯一导出/导入。Docker restart的deprecated --time提示可能在stdout；旧stdout没保存就明确缺失，不用新运行输出补造旧证据。
+- [2026-10-23] R05跨版本补测：source4c的53旧失败闭环须固定自身43顶层和10子项的真实PASS，后续c5同名PASS另列。Windows原1443库存、Linux新增runsc 8+5 verbose证据及默认CLI skip分别核实；不造JSON时间，不拿父项或新源覆盖旧源身份。合远端后还需重建CLI runtime fingerprint并用原120秒路由检查，真实Go test也可验证API/worker整包编译但不冒充生成可执行文件。
+
+- [2026-10-23] R05进程恢复证据：durable测试原Kill/Wait错误被忽略，单有PROCESS_RESTART=true不足证明真实强杀。仅终止自己cmd创建的子进程，核Wait的同PID/失败/实际SIGKILL（Windows TerminateProcess exit1）并留同原Run两代回执；sync.Once保持手动stop和cleanup幂等，原45秒/暂停/late/明确resume/单POST不改。
+
+- [2026-10-23] R05条件覆盖：第一处Skip不等于全部后置前提；1443个原Package:Test逐键留history，child独立，local skip不抹掉独立专项pass。额外静态审计140个环境名，真实OS worker kill和uploadFixture的S3分支可在父test PASS时仍未执行；child sentinel/仅导出证据名不要全局开启。
+
+- [2026-10-23] R05隔离快照：Go测试会读backend之外的VERSION、共享release cases、drama七合同和productdev语法检查脚本；冻结源必须带精确根依赖及五个Node包运行闭包，统一SHA/native根布局，不借活目录。新Git工具指纹缺失的旧manifest可读但拒绝新Go，应保原失败并新建环境，不在active运行中补装或补写身份。
+
+- [2026-10-23] R05真实PG补测：新grant若用Go time.Now却在同一事务用PG now()筛选，starts_at可能晚于冻结事务时间，首笔26积分只见每日25而看不到3000试用。统一同一事务时钟，仍保上海日界/七天/金额/幂等；参数与interval相减须显式timestamptz，不能依赖UPDATE另一处赋值推型。
 
 - [2026-10-23] 三技能M3严格协议只新attempt冻结thinking=disabled；普通文字、旧attempt恢复、Run.Text/价目/8192输出保持。实测导演180.100秒unknown与HTTP180吻合但无底层网络错误，因果只能推断；另有活动240，单改HTTP900无效，原unknown不因修复变可重派。源码/冻结manifest/live分开读，其他工具可替换当前服务，旧PID不可盲停。
 

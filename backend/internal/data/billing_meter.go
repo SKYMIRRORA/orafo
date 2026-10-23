@@ -239,7 +239,12 @@ func shrinkHold(ctx context.Context, tx pgx.Tx, hold string, refund int64) error
 }
 
 func ensureAllowances(ctx context.Context, tx pgx.Tx, workspace string) error {
-	now := time.Now()
+	// The grants are queried against PostgreSQL's transaction time below. A
+	// later application clock would make a new trial unavailable in this tx.
+	var now time.Time
+	if err := tx.QueryRow(ctx, `SELECT transaction_timestamp()`).Scan(&now); err != nil {
+		return err
+	}
 	loc, err := time.LoadLocation("Asia/Shanghai")
 	if err != nil {
 		loc = time.FixedZone("CST", 8*3600)

@@ -470,6 +470,9 @@ func TestTextRevisionHTTPUnicodeScalarAndDuplicateBoundary(t *testing.T) {
 }
 func TestTextRevisionHTTPReceiptScopeAndMeaningfulReplayChanges(t *testing.T) {
 	f := newTextHTTPFixture(t)
+	if err := f.store.GrantTier(context.Background(), f.actor.WorkspaceID, "yufeng"); err != nil {
+		t.Fatal(err)
+	}
 	c := textApply(f, textPreview(t, f))
 	textHTTPExecute(t, f.assetSearchHTTPFixture, c)
 	route := "/api/v1/projects/" + f.project.ID + "/text-revisions/commands/" + c.CommandID + "?branchId=" + f.project.BranchID

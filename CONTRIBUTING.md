@@ -178,6 +178,12 @@ git push origin master
 
 私有旧副本实验验证了true/false两种检出设置的保全刷新，187资源的三种设置检出/归档矩阵在[交接](docs/handoffs/R-1023-05-go-validation.md)。跨机器迁移仍先备份实际本地修改；Git状态清洁不等于原始发布字节已正确。
 
+### 固定渲染源码的旧副本刷新（R-1023-05）
+
+`backend/renderer/.gitattributes` 对 `cli.mjs`、`render.mjs`、`request.mjs`、`browser-context.mjs`、`artboard.bundle.js` 精确指定 `text eol=lf`。内置产品视觉方法的受信渲染配置按这五份源码的原始 LF 字节校验；Windows 旧副本的 CRLF 即使语义相同，也会得到不同配置摘要。新检出和归档须保持原发布字节，不能重算内置摘要或放宽校验。
+
+旧副本先检查这五个明确路径的工作区、暂存和 unmerged 状态，存在自有内容改动就先保全，不覆盖。确认目标位于本开发副本、备份为新建 `.local/renderer-byte-refresh-时间戳` 后，记录 `git write-tree` 和各文件原始 SHA，将五个原件用原生 `Move-Item -LiteralPath` 保全到对应备份路径，再对缺失的五个明确路径执行 `git restore --source=HEAD --worktree -- <路径>`。保留备份，核对物理字节等于 HEAD blob、索引树未变，再用专用新环境复验产品视觉测试。正在运行的冻结快照、容器和其他开发副本不随此次刷新修改。
+
 ## 数据放在家里电脑
 
 R-1021-11：运行数据、证据、媒体、测试产物和超过 20MiB 的新文件放在家里电脑的数据目录，提交前用 `npm run data:home:check` 拦住，不推进 GitHub、Gitee 或其他源码远程；切换托管平台不放宽数据规则。

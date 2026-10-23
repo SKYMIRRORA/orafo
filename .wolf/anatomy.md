@@ -1345,3 +1345,12 @@
 
 - `backend/cmd/worker/creation_skill_sink.go` — 通用worker保留三技能原协议/单一原operation与Markdown输出边界。
 - `backend/cmd/worker/creation_skill_sink_test.go` — 三技能Sink拒绝和普通Run原行为纯测试。
+
+## R-1023-05 隔离环境补测入口
+
+- `backend/internal/gateway/paid_live_guard_test.go` — 两次指定图片测试的预算、单次派发意向与拒绝重发守卫（约1800 tokens）。
+- `backend/internal/httpapi/paid_narration_guard_test.go` — 指定12字配音及同候选ASR的单次派发、原件和时长守卫（约2400 tokens）。
+- `backend/renderer/.gitattributes` — 五份受信渲染源码精确保持原始LF发布字节（约70 tokens）。
+- `scripts/renderer-test-env.mjs` — 专用PG/Temporal/S3与原生Linux测试环境、根依赖快照和Git运行指纹（约14500 tokens）。
+- `scripts/renderer-test-env.test.mjs` — 冻结根依赖、Node闭包、并发锁及显式storage profile的纯测试（约5500 tokens）。
+- `docs/testing/renderer-test-env.md` — 新环境、完整源快照、条件补测和只清理自有资源的操作说明（约3500 tokens）。

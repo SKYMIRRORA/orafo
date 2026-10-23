@@ -1,10 +1,87 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { graphicProfileEnvironment, prepareEnvironment, storageEnvironment, storageProfileFromOptions } from './renderer-test-env.mjs';
+import { fileURLToPath } from 'node:url';
+import { createBackendTestSnapshot, graphicProfileEnvironment, prepareEnvironment, storageEnvironment, storageProfileFromOptions } from './renderer-test-env.mjs';
+
+const sourceRepository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const rootFixtures = ['VERSION', 'scripts/lib/release-display-cases.json', 'scripts/check-product-sources.mjs', ...['common.schema.json', 'fixtures.json', 'operations.json', 'rework.json', 'roles.json', 'roles.schema.json', 'tasks.json'].map(name => `docs/design/2026-10-21-drama-agent-spec/contracts/${name}`)];
+const digest = body => createHash('sha256').update(body).digest('hex');
+
+async function sourceFixture(t) {
+  const root = await mkdtemp(path.join(tmpdir(), 'orafo-renderer-source-'));
+  t.after(async () => {
+    assert.equal(path.dirname(path.resolve(root)), path.resolve(tmpdir()));
+    assert.ok(path.basename(root).startsWith('orafo-renderer-source-'));
+    await rm(root, { recursive: true, force: true });
+  });
+  const source = path.join(root, 'repository');
+  const put = async (file, body) => { const full = path.join(source, file); await mkdir(path.dirname(full), { recursive: true }); await writeFile(full, body); };
+  for (const file of rootFixtures) await put(file, await readFile(path.join(sourceRepository, file)));
+  await put('backend/go.mod', 'module snapshot-fixture\n\ngo 1.26.4\n');
+  await put('backend/main.go', 'package main\n');
+  for (const file of ['backend/.env', 'backend/.local/private.json', 'backend/node_modules/unrelated/index.js', '.git/config', '.env', '.local/private.json', 'docs/other.txt', 'scripts/other.mjs', 'docs/design/2026-10-21-drama-agent-spec/contracts/extra.json']) await put(file, 'must not copy');
+  const capture = name => createBackendTestSnapshot(source, path.join(root, name), { dependencyRepository: sourceRepository });
+  return { root, source, put, capture };
+}
+
+test('snapshot freezes the backend plus exact root contracts and checker runtime without unrelated trees', async t => {
+  const { capture } = await sourceFixture(t);
+  const index = await capture('snapshot');
+  assert.equal(index.layout, 'repository-root-v1');
+  assert.equal(index.moduleRoot, path.join(index.sourceRoot, 'backend'));
+  const paths = index.files.map(file => file.path);
+  for (const file of ['backend/go.mod', 'backend/main.go', ...rootFixtures]) assert.ok(paths.includes(file), file);
+  assert.deepEqual(paths.filter(file => !file.startsWith('backend/') && !file.startsWith('node_modules/')).sort(), [...rootFixtures].sort());
+  assert.deepEqual(paths.filter(file => file.startsWith('backend/')), ['backend/go.mod', 'backend/main.go']);
+  assert.deepEqual(index.checkerPackages.map(item => item.name).sort(), ['nanoid', 'picocolors', 'postcss', 'source-map-js', 'typescript']);
+  assert.equal(paths.some(file => file.split('/').some(part => part.startsWith('.') || part === 'extra.json' || part === 'unrelated')), false);
+  for (const file of index.files) assert.equal(digest(await readFile(path.join(index.sourceRoot, file.path))), file.sha256, file.path);
+  assert.equal(digest(JSON.stringify(index.files)), index.digest);
+});
+
+test('root dependency bytes participate in the same reproducible frozen identity as backend bytes', async t => {
+  const { capture, put } = await sourceFixture(t);
+  const first = await capture('first'), same = await capture('same');
+  assert.equal(first.digest, same.digest);
+  await put('VERSION', 'changed-root-fixture\n');
+  const changed = await capture('changed');
+  assert.notEqual(first.digest, changed.digest);
+  assert.equal(first.files.find(file => file.path === 'backend/main.go').sha256, changed.files.find(file => file.path === 'backend/main.go').sha256);
+});
+
+test('missing required root fixtures fail rather than publishing a backend-only snapshot', async t => {
+  const { source, capture } = await sourceFixture(t);
+  await rm(path.join(source, 'VERSION'));
+  await assert.rejects(capture('missing'), error => error.code === 'ENOENT' && path.basename(error.path) === 'VERSION');
+});
+
+test('the frozen source checker independently parses valid and invalid TypeScript and CSS fixtures', async t => {
+  const { root, capture } = await sourceFixture(t);
+  const index = await capture('snapshot'), checkout = path.join(root, 'checked');
+  await mkdir(path.join(checkout, 'web'), { recursive: true });
+  const git = (...args) => {
+    const result = spawnSync('git', ['-C', checkout, ...args], { encoding: 'utf8', windowsHide: true });
+    assert.equal(result.status, 0, result.stderr);
+  };
+  await writeFile(path.join(checkout, 'web', 'app.ts'), 'export const value = 1;\n');
+  await writeFile(path.join(checkout, 'web', 'app.css'), 'a {color: red}\n');
+  git('init', '-q'); git('add', 'web');
+  git('-c', 'user.name=Snapshot Fixture', '-c', 'user.email=snapshot@example.invalid', '-c', 'core.hooksPath=', 'commit', '-qm', 'fixture');
+  const check = () => spawnSync(process.execPath, [path.join(index.sourceRoot, 'scripts/check-product-sources.mjs')], { cwd: checkout, env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot }, encoding: 'utf8', windowsHide: true });
+  await writeFile(path.join(checkout, 'web', 'app.ts'), 'export const value = 2;\n');
+  await writeFile(path.join(checkout, 'web', 'app.css'), 'a {color: blue}\n');
+  const valid = check(); assert.equal(valid.status, 0, valid.stderr);
+  assert.match(valid.stdout, /PASS source-syntax web\/app\.ts/); assert.match(valid.stdout, /PASS source-syntax web\/app\.css/);
+  await writeFile(path.join(checkout, 'web', 'app.ts'), 'export const = ;\n');
+  await writeFile(path.join(checkout, 'web', 'app.css'), 'a {\n');
+  const invalid = check(); assert.equal(invalid.status, 1, invalid.stdout);
+  assert.match(invalid.stderr, /FAIL source-syntax web\/app\.ts/); assert.match(invalid.stderr, /FAIL source-syntax web\/app\.css/);
+});
 
 const helperURL = new URL('./renderer-test-env.mjs', import.meta.url).href;
 const contenderSource = `

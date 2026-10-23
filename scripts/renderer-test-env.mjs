@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { cp, mkdir, open, readFile, readdir, rename, stat, unlink, writeFile } from 'node:fs/promises';
+import { cp, lstat, mkdir, open, readFile, readdir, realpath, rename, stat, unlink, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
@@ -23,6 +24,84 @@ const command = ({ up: 'prepare', test: 'run', down: 'stop' })[requestedCommand]
 const option = name => { const at = args.indexOf(name); return at < 0 ? undefined : args[at + 1]; };
 const sha = data => createHash('sha256').update(data).digest('hex');
 const slash = value => value.replaceAll('\\', '/');
+
+const rootTestFiles = [
+  'VERSION',
+  'scripts/lib/release-display-cases.json',
+  'scripts/check-product-sources.mjs',
+  ...['common.schema.json', 'fixtures.json', 'operations.json', 'rework.json', 'roles.json', 'roles.schema.json', 'tasks.json'].map(name => `docs/design/2026-10-21-drama-agent-spec/contracts/${name}`),
+];
+const checkerPackageFiles = {
+  typescript: ['package.json', 'lib/typescript.js', 'LICENSE.txt', 'ThirdPartyNoticeText.txt'],
+  postcss: ['package.json', 'LICENSE'],
+  nanoid: ['package.json', 'LICENSE', 'index.cjs', 'index.js', 'non-secure/index.cjs', 'non-secure/index.js', 'url-alphabet/index.cjs', 'url-alphabet/index.js'],
+  picocolors: ['package.json', 'LICENSE', 'picocolors.js'],
+  'source-map-js': ['package.json', 'LICENSE', 'source-map.js'],
+};
+
+// Only trusted operator dependencies are copied. This is not a repository or
+// node_modules traversal: runtime files and the five package identities are
+// reviewed explicitly, with every copied byte included in the source digest.
+async function copyCheckerDependencies(dependencyRepository, target) {
+  const operatorRequire = createRequire(path.join(dependencyRepository, 'scripts', 'check-product-sources.mjs'));
+  const postcssManifest = operatorRequire.resolve('postcss/package.json');
+  const postcssRequire = createRequire(postcssManifest);
+  const packages = [];
+  for (const [name, selected] of Object.entries(checkerPackageFiles)) {
+    const resolver = ['typescript', 'postcss'].includes(name) ? operatorRequire : postcssRequire;
+    const packageFile = resolver.resolve(`${name}/package.json`);
+    const directory = await realpath(path.dirname(packageFile));
+    const metadata = JSON.parse(await readFile(packageFile, 'utf8'));
+    const allowedDependencies = name === 'postcss' ? ['nanoid', 'picocolors', 'source-map-js'] : [];
+    if (metadata.name !== name || !metadata.version || Object.keys(metadata.dependencies ?? {}).some(dependency => !allowedDependencies.includes(dependency))) throw new Error(`Unreviewed source-checker package dependencies: ${name}.`);
+    const files = [...selected];
+    if (['postcss', 'source-map-js'].includes(name)) {
+      for (const entry of await readdir(path.join(directory, 'lib'), { withFileTypes: true })) {
+        if (entry.isFile() && /\.(?:js|mjs)$/.test(entry.name)) files.push(`lib/${entry.name}`);
+      }
+    }
+    files.sort();
+    for (const relative of files) await copySnapshotFile(directory, relative, target, `node_modules/${name}/${relative}`);
+    packages.push({ name, version: metadata.version, files: files.map(file => `node_modules/${name}/${file}`) });
+  }
+  return packages;
+}
+
+async function copySnapshotFile(sourceRoot, relative, targetRoot, targetRelative = relative) {
+  let source = sourceRoot;
+  for (const part of relative.split('/')) {
+    source = path.join(source, part);
+    if ((await lstat(source)).isSymbolicLink()) throw new Error(`Test snapshot dependency must not contain symlinks: ${relative}.`);
+  }
+  if (!(await lstat(source)).isFile()) throw new Error(`Test snapshot dependency must be a regular file: ${relative}.`);
+  const body = await readFile(source);
+  const target = path.join(targetRoot, ...targetRelative.split('/'));
+  await mkdir(path.dirname(target), { recursive: true });
+  await writeFile(target, body, { flag: 'wx' });
+  if (!body.equals(await readFile(source))) throw new Error(`Test snapshot dependency changed while copying: ${relative}.`);
+}
+
+export async function createBackendTestSnapshot(sourceRepository, targetRoot, { dependencyRepository = sourceRepository } = {}) {
+  await mkdir(path.dirname(targetRoot), { recursive: true });
+  await mkdir(targetRoot);
+  const moduleRoot = path.join(targetRoot, 'backend');
+  const excluded = new Set(['.bin', '.data', '.git', '.local', '.cache', 'cache', 'node_modules', 'coverage', 'dist', 'renderer-profile.json', 'runtime-dependency-manifest.json']);
+  await cp(path.join(sourceRepository, 'backend'), moduleRoot, { recursive: true, filter: file => !path.basename(file).startsWith('.env') && !excluded.has(path.basename(file)) && !/\.(?:exe|test|pem|key|log|tmp)$/i.test(file) });
+  for (const file of rootTestFiles) await copySnapshotFile(sourceRepository, file, targetRoot);
+  const checkerPackages = await copyCheckerDependencies(dependencyRepository, targetRoot);
+  const files = [];
+  async function walk(dir) {
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      if (entry.isSymbolicLink()) throw new Error('Test snapshots must not contain symlinks.');
+      const file = path.join(dir, entry.name);
+      if (entry.isDirectory()) await walk(file);
+      else if (entry.isFile()) files.push({ path: slash(path.relative(targetRoot, file)), sha256: sha(await readFile(file)) });
+      else throw new Error('Test snapshots must contain only regular files and directories.');
+    }
+  }
+  await walk(targetRoot); files.sort((a, b) => a.path.localeCompare(b.path));
+  return { layout: 'repository-root-v1', sourceRoot: targetRoot, moduleRoot, digest: sha(JSON.stringify(files)), files, rootTestFiles, checkerPackages };
+}
 
 export function storageEnvironment(input, profile = 'local') {
   if (!['local', 's3'].includes(profile)) throw new Error('Storage profile must be local or s3.');
@@ -74,6 +153,50 @@ export function graphicProfileEnvironment(input, profiles) {
 
 function goLauncherSource() {
   return `import fs from 'node:fs';import{spawn}from'node:child_process';const storageEnvironment=${storageEnvironment.toString()};const profile=process.argv[2];const env=Object.freeze(storageEnvironment(JSON.parse(fs.readFileSync('/environment/private.json','utf8')),profile));const cwd=fs.readFileSync('/environment/cwd.txt','utf8');const child=spawn('/usr/local/go/bin/go',['test',...process.argv.slice(3)],{cwd,env,stdio:'inherit'});child.on('error',()=>{process.stderr.write('Unable to execute dedicated Go runtime\\n');process.exitCode=1});child.on('close',code=>{process.exitCode=code??1});\n`;
+}
+
+async function probeGitRuntime() {
+  const fs = await import('node:fs'), path = await import('node:path');
+  const { createHash } = await import('node:crypto'), { spawnSync } = await import('node:child_process');
+  const checked = (binary, args) => {
+    const result = spawnSync(binary, args, { encoding: 'utf8', timeout: 20_000 });
+    if (result.status !== 0) throw new Error('Dedicated Git runtime verification failed.');
+    return result.stdout.trim();
+  };
+  const binary = checked('/bin/sh', ['-c', 'command -v git']);
+  const version = checked(binary, ['--version']), execPath = checked(binary, ['--exec-path']);
+  const paths = new Set([binary]), measured = new Map(), elf = new Map();
+  function walk(directory) {
+    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+      const file = path.join(directory, entry.name);
+      if (entry.isDirectory()) walk(file);
+      else if (fs.statSync(file).isFile()) paths.add(file);
+    }
+  }
+  function measure(file) {
+    const metadata = fs.statSync(file), key = `${metadata.dev}:${metadata.ino}`;
+    if (!measured.has(key)) {
+      const body = fs.readFileSync(file);
+      measured.set(key, { sha256: createHash('sha256').update(body).digest('hex'), mode: metadata.mode & 0o777 });
+      if (body.subarray(0, 4).equals(Buffer.from([127, 69, 76, 70]))) elf.set(key, file);
+    }
+    return measured.get(key);
+  }
+  walk(execPath);
+  if (fs.existsSync('/usr/share/git-core/templates')) walk('/usr/share/git-core/templates');
+  for (const file of paths) measure(file);
+  for (const file of elf.values()) {
+    const output = checked('/usr/bin/ldd', [file]);
+    if (output.includes('not found')) throw new Error('Dedicated Git runtime has unresolved libraries.');
+    for (const match of output.matchAll(/(\/[^\s()]+)/g)) if (fs.existsSync(match[1]) && fs.statSync(match[1]).isFile()) paths.add(match[1]);
+  }
+  const files = [...paths].sort().map(file => ({ path: file, realPath: fs.realpathSync(file), ...measure(file) }));
+  const packageQuery = spawnSync('dpkg-query', ['-W', '-f', '${Version}', 'git'], { encoding: 'utf8', timeout: 20_000 });
+  console.log(JSON.stringify({ version, binary, execPath, packageVersion: packageQuery.status === 0 ? packageQuery.stdout.trim() : null, files, digest: createHash('sha256').update(JSON.stringify(files)).digest('hex') }));
+}
+
+function gitRuntimeProbeSource() {
+  return `(${probeGitRuntime.toString()})().catch(error=>{console.error(error.message);process.exitCode=1;});`;
 }
 
 async function processResult(binary, argv, options = {}) {
@@ -162,9 +285,10 @@ async function ownedContainer(manifest, name) {
 
 async function copyNativeSource(manifest) {
   const cwd = `/tmp/orafo-source/${manifest.snapshot.name}/backend`;
-  await checked('docker', ['exec', manifest.runner.name, 'mkdir', '-p', cwd]);
-  await checked('docker', ['cp', `${manifest.snapshot.directory}${path.sep}.`, `${manifest.runner.name}:${cwd}`]);
-  const verify = `const fs=require('node:fs'),crypto=require('node:crypto'),path=require('node:path');const root=${JSON.stringify(cwd)},index=JSON.parse(fs.readFileSync(${JSON.stringify(`/evidence/${manifest.snapshot.name}.json`)},'utf8'));const digest=b=>crypto.createHash('sha256').update(b).digest('hex');const actual=index.files.map(f=>({path:f.path,sha256:digest(fs.readFileSync(path.join(root,f.path)))}));let count=0;function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){if(e.isDirectory())walk(path.join(d,e.name));else count++;}}walk(root);const paths=[root,'/tmp/orafo-go-mod','/tmp/orafo-go-cache'];const result={snapshotDigest:index.digest,files:count,digest:digest(JSON.stringify(actual)),filesystems:paths.map(p=>({path:p,type:fs.statfsSync(p).type.toString(16),uid:fs.statSync(p).uid,mode:(fs.statSync(p).mode&0o777).toString(8)}))};result.matches=result.digest===index.digest&&count===index.files.length;console.log(JSON.stringify(result));if(!result.matches)process.exitCode=1;`;
+  const root = manifest.snapshot.rootDirectory ? `/tmp/orafo-source/${manifest.snapshot.name}` : cwd;
+  await checked('docker', ['exec', manifest.runner.name, 'mkdir', '-p', root]);
+  await checked('docker', ['cp', `${manifest.snapshot.rootDirectory ?? manifest.snapshot.directory}${path.sep}.`, `${manifest.runner.name}:${root}`]);
+  const verify = `const fs=require('node:fs'),crypto=require('node:crypto'),path=require('node:path');const root=${JSON.stringify(root)},index=JSON.parse(fs.readFileSync(${JSON.stringify(`/evidence/${manifest.snapshot.name}.json`)},'utf8'));const digest=b=>crypto.createHash('sha256').update(b).digest('hex');const actual=index.files.map(f=>({path:f.path,sha256:digest(fs.readFileSync(path.join(root,f.path)))}));let count=0;function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){if(e.isSymbolicLink())throw Error('Native source contains symlinks');if(e.isDirectory())walk(path.join(d,e.name));else if(e.isFile())count++;else throw Error('Native source contains nonregular files');}}walk(root);const paths=[root,'/tmp/orafo-go-mod','/tmp/orafo-go-cache'];const result={layout:index.layout??'backend-only',snapshotDigest:index.digest,files:count,digest:digest(JSON.stringify(actual)),filesystems:paths.map(p=>({path:p,type:fs.statfsSync(p).type.toString(16),uid:fs.statSync(p).uid,mode:(fs.statSync(p).mode&0o777).toString(8)}))};result.matches=result.digest===index.digest&&count===index.files.length;console.log(JSON.stringify(result));if(!result.matches)process.exitCode=1;`;
   const verified = JSON.parse(await checked('docker', ['exec', manifest.runner.name, '/usr/local/bin/node', '-e', verify]));
   await jsonFile(path.join(manifest.evidence, `${manifest.snapshot.name}.native-verification.json`), verified);
   await jsonFile(path.join(manifest.evidence, 'source-native-verification.json'), verified);
@@ -371,23 +495,11 @@ async function enableTemporal(manifest, file) {
 async function snapshot(manifest) {
   if (manifest.activeRun) throw new Error('A test run is active; do not replace its source snapshot.');
   const name = `snapshot-${Date.now()}-${randomUUID().slice(0, 8)}`;
-  const target = path.join(manifest.directory, 'source', name, 'backend');
-  await mkdir(target, { recursive: true });
-  const excluded = new Set(['.bin', '.data', '.git', '.local', '.cache', 'cache', 'node_modules', 'coverage', 'dist', 'renderer-profile.json', 'runtime-dependency-manifest.json']);
-  await cp(path.join(repository, 'backend'), target, { recursive: true, filter: file => !path.basename(file).startsWith('.env') && !excluded.has(path.basename(file)) && !/\.(?:exe|test|pem|key|log|tmp)$/i.test(file) });
-  const files = [];
-  async function walk(dir) {
-    for (const entry of await readdir(dir, { withFileTypes: true })) {
-      if (entry.isSymbolicLink()) throw new Error('Test snapshots must not contain symlinks.');
-      const file = path.join(dir, entry.name);
-      if (entry.isDirectory()) await walk(file);
-      else files.push({ path: slash(path.relative(target, file)), sha256: sha(await readFile(file)) });
-    }
-  }
-  await walk(target); files.sort((a, b) => a.path.localeCompare(b.path));
-  const digest = sha(JSON.stringify(files));
-  await jsonFile(path.join(manifest.evidence, `${name}.json`), { sourceRoot: target, digest, files });
-  manifest.snapshot = { name, digest, files: files.length, directory: target, containerCwd: `/workspace/${name}/backend` };
+  const rootDirectory = path.join(manifest.directory, 'source', name);
+  const index = await createBackendTestSnapshot(repository, rootDirectory);
+  const { moduleRoot: target, digest, files } = index;
+  await jsonFile(path.join(manifest.evidence, `${name}.json`), index);
+  manifest.snapshot = { name, digest, files: files.length, directory: target, rootDirectory, layout: index.layout, containerCwd: `/workspace/${name}/backend` };
   if (manifest.native?.active) {
     const moduleIdentity = { goModSHA256: sha(await readFile(path.join(target, 'go.mod'))), goSumSHA256: sha(await readFile(path.join(target, 'go.sum'))) };
     if (manifest.native.moduleIdentitySHA256 !== sha(JSON.stringify(moduleIdentity))) await nativeRuntime(manifest, path.join(manifest.directory, 'manifest.json'));
@@ -422,6 +534,7 @@ for(const suffix of ['', '/graphic','/graphic-v2','/comic']){const p=spawnSync(p
     const dockerfile = `FROM ${compilerImage} AS compiler
 FROM ${rendererImage}
 USER root
+RUN if ! command -v git >/dev/null 2>&1; then apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git; fi
 COPY --from=compiler /usr/local/go /usr/local/go
 COPY renderer-current/ /renderer-current/
 COPY setup.mjs /renderer-test-setup.mjs
@@ -467,6 +580,10 @@ USER orafo
     const profile = JSON.parse(await checked('docker', ['exec', manifest.runner.name, '/usr/local/bin/node', '/opt/orafo-renderer-test/cli.mjs', '--profile']));
     manifest.renderer = { directory: '/opt/orafo-renderer-test', profile, productionProfileWritten: false };
     manifest.tools = { go: await checked('docker', ['exec', manifest.runner.name, '/usr/local/go/bin/go', 'version']), ffmpeg: (await checked('docker', ['exec', manifest.runner.name, '/usr/bin/ffmpeg', '-version'])).split('\n')[0] };
+    const gitRuntime = JSON.parse(await checked('docker', ['exec', manifest.runner.name, '/usr/local/bin/node', '-e', gitRuntimeProbeSource()]));
+    if (!/^git version /.test(gitRuntime.version) || !/^[a-f0-9]{64}$/.test(gitRuntime.digest) || !gitRuntime.files.length) throw new Error('Dedicated Git runtime identity is incomplete.');
+    await jsonFile(path.join(evidence, 'git-runtime.json'), gitRuntime);
+    manifest.tools.git = { version: gitRuntime.version, packageVersion: gitRuntime.packageVersion, digest: gitRuntime.digest };
     await jsonFile(path.join(evidence, 'renderer-profile.json'), profile);
     await checked('docker', ['exec', manifest.postgres.name, 'psql', '-U', manifest.postgres.username, '-d', manifest.postgres.database, '-tAc', 'SELECT 1']);
     manifest.phase = 'assembling'; await jsonFile(file, manifest);
@@ -500,6 +617,9 @@ async function run(manifest, file) {
     }
     if (counts.length === 0 || counts.some(value => value !== '1')) throw new Error('The four-Canvas gate requires fresh Go execution with -count=1.');
   }
+  if (!manifest.tools?.git?.digest) throw new Error('A measured Git runtime is required; prepare a new dedicated environment before starting Go.');
+  const gitRuntime = JSON.parse(await checked('docker', ['exec', manifest.runner.name, '/usr/local/bin/node', '-e', gitRuntimeProbeSource()]));
+  if (gitRuntime.digest !== manifest.tools.git.digest || gitRuntime.version !== manifest.tools.git.version) throw new Error('Dedicated Git runtime changed after preparation; preserve the old run and prepare a new environment.');
   const log = path.join(manifest.evidence, `${label}.go-test.jsonl`), errors = path.join(manifest.evidence, `${label}.stderr.log`);
   // Await exclusive file creation before recording activeRun or dispatching.
   // An EEXIST event on an unobserved WriteStream must not orphan a Go process.

@@ -12,6 +12,10 @@
 
 主机 `go env GOMODCACHE` 也必须已缓存冻结 `go.mod` 中固定版本的 `.info/.mod/.zip`。本轮准备阶段实际使用了 `https://proxy.golang.org` 补齐旧传递依赖的模块元数据；脚本配置为先查本地 file proxy、再查该 HTTPS fallback，不能称为完全离线构建。测试执行阶段使用 `GOPROXY=off`、`-mod=readonly`。每次环境把基础镜像的不可变 image ID、Go/FFmpeg 版本、renderer/font 摘要保存到自己的 manifest 和证据目录，不能只依赖可变 tag 比对环境。
 
+Council、productdev 测试还会在自己的临时目录调用真实 Git。新的 `up` 仅在本轮派生镜像内检查 Git；缺失时通过该镜像的 apt 仓库安装 Git，不修改基础镜像或宿主。因此首次构建还可能需要 Debian/Ubuntu 软件仓库网络，安装日志保存在 `image-build.log`，包及其依赖成为新派生镜像身份的一部分。安装发生在 renderer profile 生成前。准备阶段生成 `git-runtime.json`，记录实际版本、包版本、可执行程序、git-core、模板及 ELF 动态依赖的逐文件 SHA256、权限和合并摘要；每次 Go 启动前重新核对。缺失或摘要变化直接拒绝派发 Go，不能靠跳过临时 Git 测试通过。旧环境缺 Git 时应保留 ENOENT 失败，结束当前运行后建立新环境并 fresh 重跑；不能在 active full 过程中补装并把前后结果当同一 runtime。
+
+主机还需已安装语法检查器使用的 `typescript`、`postcss` 及其固定依赖 `nanoid`、`picocolors`、`source-map-js`。快照只读取这五个已安装包的明确运行文件，不运行 npm 安装、包脚本或复制整个 `node_modules`；未知的新增包依赖会使准备失败。实际包版本与全部复制文件摘要进入源码快照证据。
+
 ## 使用
 
 在仓库根运行。`up` 输出私有 manifest 路径，后续命令始终使用它；以下 PowerShell 示例中的 `$testManifest` 替换为该路径。
@@ -34,7 +38,11 @@ node scripts/renderer-test-env.mjs graphic-profiles --manifest $testManifest
 node scripts/renderer-test-env.mjs test --manifest $testManifest --label media-with-graphic-pins --storage-profile local -- -p 1 ./internal/media -count=1 -parallel=1 -timeout 2h -json
 ```
 
-完整 backend 模块先复制到忽略目录，再迁入运行器的 Linux 原生文件系统。`.bin/.data/.env*`、缓存、私钥和构建产物不进入快照；`skills`、SQL、embed 及测试资源保留。Go module/cache 也迁入 Linux 原生目录，以避免 Windows bind mount 的 9P 元数据开销。依赖缓存身份由冻结快照 `go.mod` 与 `go.sum` 的 SHA256 决定。其他改动冻结后，执行下面命令生成新的完整快照，再开始最终回归：
+完整 backend 模块先复制到忽略目录，再迁入运行器的 Linux 原生文件系统。`.bin/.data/.env*`、缓存、私钥和构建产物不进入快照；`skills`、SQL、embed 及测试资源保留。快照保留仓库根布局，并额外精确复制十个真实根依赖：`VERSION`、`scripts/lib/release-display-cases.json`、`scripts/check-product-sources.mjs`，以及 `docs/design/2026-10-21-drama-agent-spec/contracts/` 下的 `common.schema.json`、`fixtures.json`、`operations.json`、`rework.json`、`roles.json`、`roles.schema.json`、`tasks.json`。该目录其它脚本、文档和任意新文件不会自动纳入；缺任何必需文件直接失败，不生成替代 fixture。语法检查脚本的五个 Node 包运行文件在这份私有仓库根的 `node_modules` 中，避免读取活目录的依赖。
+
+新快照清单标记 `repository-root-v1`，所有文件按仓库相对路径（含 `backend/`）记录 SHA256 并共同生成一个摘要。`snapshot.directory` 仍指向 backend，`rootDirectory` 指向冻结仓库根；Go cwd 保持 backend。Linux native copy 复制同一冻结仓库根，按同一清单核对全部文件 SHA256、合并摘要与文件总数，根依赖和 Node 包同样参与校验。旧 backend-only manifest 仍能按原布局读取，但不能据此宣称已包含新根依赖；不能补写 active snapshot、原清单或旧失败结果。
+
+Go module/cache 也迁入 Linux 原生目录，以避免 Windows bind mount 的 9P 元数据开销。依赖缓存身份由冻结快照 `go.mod` 与 `go.sum` 的 SHA256 决定，源冻结身份则覆盖上述全部输入。其他改动冻结后，执行下面命令生成新的完整快照，再开始最终回归：
 
 ```powershell
 node scripts/renderer-test-env.mjs snapshot --manifest $testManifest
@@ -56,7 +64,7 @@ node scripts/renderer-test-env.mjs test --manifest $testManifest --label canvas-
 node scripts/renderer-test-env.mjs test --manifest $testManifest --label full-go-local --storage-profile local --require-canvas-four -- -p 1 ./... -count=1 -parallel=1 -timeout 2h -json
 ```
 
-本地全量中的 S3 专用 skip 必须单独列出，再使用显式 S3 模式运行对象存储契约、HTTP 缓存恢复、大文件上传，以及共用 S3 upload fixture 的导入/集合/MCP 测试。这组规则在本轮冻结源码中覆盖 14 个顶层测试，刻意不匹配硬编码容器重启测试。品牌库用例包含“损坏本地权威原件后必须拒绝发布”的断言，独立使用 `local` 模式：
+本地全量中的 S3 专用 skip 必须单独列出，再使用显式 S3 模式运行对象存储契约、HTTP 缓存恢复、大文件上传，以及共用 S3 upload fixture 的导入/集合/MCP 测试。覆盖数量以实际冻结源码和 JSON 回执为准；这组规则不授权独立的持久卷重启专项。品牌库用例包含“损坏本地权威原件后必须拒绝发布”的断言，独立使用 `local` 模式：
 
 ```powershell
 $s3Pattern = '^(TestSeaweed(ImmutableRangeSignedExpiryAndCORS|MultipartCompleteRetryAbortAndPresignedPut|AssetCacheRecoveryAndAuthorization)|TestResumable.*|TestAssetCollectionsManagementHTTPReadOnlyRecovery|TestMCPReadUploadInspectionDoesNotReconcileAndRetainsHTTPRecovery|TestImportBatch.*)$'
@@ -90,7 +98,7 @@ node scripts/renderer-test-env.mjs verify-lock --manifest $testManifest
 
 ## 覆盖边界与清理
 
-本环境具备真实 PG、Temporal、S3、Canvas/graphic v1/v2/comic、FFmpeg、`ORAFO_AUDIO_DELIVERY_REAL=1` 和 `ORAFO_MEDIA_DURATION_REAL=1`；S3 只注入显式 `s3` 测试运行。本地全量与 S3 专项分别汇报。仍应逐条报告实际 JSON 中的 skip：付费 live image provider 门禁、需要保存的历史 UI fixture，以及特殊重启门禁不能凭环境已建立而算通过。特别不启用 `ORAFO_TEST_S3_RESTART`，该旧测试硬编码重启另一容器 `orafo-rebuild-seaweedfs`。普通 Temporal worker replacement 与媒体工作进程 kill/restart 应按各测试实际执行的分支和原始日志判断，不能由一个可选环境变量推断所有进程恢复测试均已运行或均未运行。
+本环境具备真实 PG、Temporal、S3、Canvas/graphic v1/v2/comic、FFmpeg、`ORAFO_AUDIO_DELIVERY_REAL=1` 和 `ORAFO_MEDIA_DURATION_REAL=1`；S3 只注入显式 `s3` 测试运行。本地全量与 S3 专项分别汇报。仍应逐条报告实际 JSON 中的 skip：付费 live image provider 门禁、需要保存的历史 UI fixture，以及特殊重启门禁不能凭环境已建立而算通过。普通 renderer run 不启用 `ORAFO_TEST_S3_RESTART`；独立持久卷重启专项须另行绑定完整容器 ID、owner/id 标签、持久卷及固定回环端口，并在重启前后核对身份和原件。普通 Temporal worker replacement 与媒体工作进程 kill/restart 应按各测试实际执行的分支和原始日志判断，不能由一个可选环境变量推断所有进程恢复测试均已运行或均未运行。
 
 检查完成且确认无需再查看图片后清理：
 
