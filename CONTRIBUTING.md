@@ -1,8 +1,10 @@
 # 多电脑、多账号、多工具开发协作
 
-适用需求 R-1021-09，更新于 2026-10-22（America/Los_Angeles）。适用于家里和当前电脑、不同账号，以及 Codex、其他 AI 开发工具、IDE 和命令行。代码与已提交的项目记录通过 Git 交接；使用哪种工具不改变项目约定。
+适用需求 R-1021-09、R-1020-40、R-1023-02，更新于 2026-10-22（America/Los_Angeles）。适用于家里和当前电脑、不同账号，以及 Codex、其他 AI 开发工具、IDE 和命令行。代码与已提交的项目记录通过 Git 交接；使用哪种工具不改变项目约定。
 
-用户已明确指定 GitHub 为主仓：`origin` 为 `https://github.com/SKYMIRRORA/orafo.git`，主分支 `master`；原 Gitee 以 `gitee` 远程保留，地址 `git@gitee.com:SKYMIRRORA/orafo.git`。日常从 GitHub 取代码、向 GitHub 推送，不自动双推、清理 Gitee 或改写旧历史。旧交接中的 Gitee 默认地址只代表当时配置。
+用户已明确指定 GitHub 为主仓：`origin` 为 `https://github.com/SKYMIRRORA/orafo.git`，主分支 `master`，日常只从 GitHub 拉取、向 GitHub 推送。按 R-1021-09 的保留要求，原 Gitee 仓库和 `gitee` 远程保留，地址 `git@gitee.com:SKYMIRRORA/orafo.git`，仅供历史识别及明确恢复旧任务；停止 Gitee 推送，不自动回退、双推、同步、清理或改写旧历史。旧交接中的 Gitee 默认地址只代表当时配置。
+
+[R-1023-02](docs/handoffs/R-1023-02-github-default.md)承接“日常只用 GitHub”及统一提交身份，取代 R-1023-01 中保留 Gitee 为 `origin` 的子决定；原首次上传事实、保留现有历史和数据边界不变。这里保留 `gitee` 名称不代表重新启用它作为日常推送目标。
 
 本规范已入仓。新电脑的权限和运行环境、其他工具的规则加载、双机并行仍待实操核对。默认继续执行 R-1020-40 的轮流开发流程；下文并行模式是待明确分工后使用的方案，本轮没有创建协作分支、改主分支规则或部署服务。
 
@@ -47,7 +49,9 @@ git log -1 --oneline
 npm run install:ci
 ```
 
-克隆失败时先核对 GitHub 私有仓库权限和本机 SSH / HTTPS 配置，不把开发工具账号或 Gitee 登录误当成 GitHub 授权。检查 Git 提交身份；本次已获用户批准的主仓切换可以修改本仓库的远程、默认推送和主分支上游，不据此修改提交身份、凭据或全局配置。
+克隆失败时先核对 GitHub 私有仓库权限和本机 SSH / HTTPS 配置，不把开发工具账号或 Gitee 登录误当成 GitHub 授权。本次已获用户批准的主仓切换可以修改本仓库的远程、默认推送和主分支上游，不据此修改凭据或全局配置。
+
+R-1023-01 / R-1023-02 记录用户确认提交身份为 `skymirrora <hrqqianye@163.com>`。先核实际 Git 作者配置；当前共享仓库的 `user.name` / `user.email` 仍未持久设置，不把另一独立副本的“已配本仓身份”回执套用到这里。提交可按已确认身份使用命令级 `git -c user.name=skymirrora -c user.email=hrqqianye@163.com commit ...`；本轮不向本共享仓写入持久身份配置，不更改全局配置。其他电脑的配置和权限仍须各自核对，Git 文档不会替它们设置 `.git/config`。
 
 ## 已有副本切换主仓
 
@@ -70,7 +74,7 @@ git branch -vv
 
 `remote rename` 保留旧远程跟踪引用并更新关联配置。若已是 GitHub `origin` / Gitee `gitee`，只核对，不重复改名。若 `origin` 仍为 Gitee 但 `gitee` 已存在，或地址与预期不同，先保留并核对两套引用和逐分支上游，不直接覆盖或只用 `set-url` 将旧引用误标成 GitHub。
 
-原任务分支的上游可以暂留 `gitee/<task>`，以保留恢复身份；它们的无参数 `git pull` 仍读 Gitee。后续逐分支核对 GitHub 同名分支后再迁移上游，不能一律指向 `origin/master`。`remote.pushDefault=origin` 配合 `push.default=simple` 将默认推送放在 GitHub：旧任务分支会推向同名任务分支，目标不存在时可以创建，不会自动推向 `master`。
+原任务分支的上游可以暂留 `gitee/<task>`，以保留恢复身份；它们的无参数 `git pull` 仍会读取 Gitee，因此日常不要套用该命令，只有明确恢复旧任务才按原身份查询旧源。后续逐分支核对 GitHub 同名分支后再迁移上游，不能一律指向 `origin/master`。`remote.pushDefault=origin` 配合 `push.default=simple` 将默认推送放在 GitHub：旧任务分支会推向同名任务分支，目标不存在时可以创建，不会自动推向 `master`；还需核对是否存在分支 `pushRemote` 或工作树级覆盖。
 
 改远程或执行 `fetch` 不等于已合并。保留当前 HEAD、索引和未提交改动，不自动 stash、reset、checkout 或强推；运行中的部署目录不因为主仓切换而同步、重启或迁移数据。普通新机器与物理双机协作仍需各自验收。
 
@@ -86,7 +90,7 @@ npm run dev:test
 
 ## 轮流开发，沿用当前默认流程
 
-默认远程 `origin` 为 GitHub，主分支为 `master`；Gitee 仅作保留的备用远程。切换机器或工具前，先让当前任务落成可交接的提交。
+默认远程 `origin` 为 GitHub，主分支为 `master`；日常拉取和推送只用 GitHub，不向 Gitee 推送。Gitee 只保留历史与旧任务身份，不作为自动回退的备用推送目标。切换机器或工具前，先让当前任务落成可交接的提交。
 
 开始时先检查，确认当前处于用于本轮任务的 `master`。
 

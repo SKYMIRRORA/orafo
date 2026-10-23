@@ -54,7 +54,9 @@
 
 ## 当前边界
 
-[R-1023-01](docs/design/2026-10-需求台账.md)：已把最新已提交代码 f0ef10d1 及其完整历史首次推到 [GitHub](https://github.com/SKYMIRRORA/orafo/tree/master)，远端 master SHA 已回读核对；本轮需求与交接另随提交同步。首次试推时保留原 Gitee origin 和日常协作流程；现行主仓已按 R-1021-09 切换为 GitHub origin，Gitee 以 gitee 保留。原目录有遗留冲突，尚未提交的登录、邀请码等修改仍留在本机；这次源码同步不包含运行数据，也没有部署网站。后续用户明确 Git 提交身份统一为 `skymirrora <hrqqianye@163.com>`，本轮以进程级环境变量使用，不改全局配置。同期 GitHub 已由另一任务推进 e5cd3f1f，本轮沿最新提交追加记录，两个远端最终状态分别回读。后续接手见[推送交接](docs/handoffs/R-1023-01-github-publish.md)。
+[R-1023-02](docs/design/2026-10-需求台账.md)：以后只使用 [GitHub](https://github.com/SKYMIRRORA/orafo) 同步源码。origin 的拉取/推送均已切换到 https://github.com/SKYMIRRORA/orafo.git，默认推送远程为 origin，主分支仍是 master；统一身份 `skymirrora <hrqqianye@163.com>` 已由该任务配置在其独立副本，其他副本须核对本机身份，未改全局配置。开发前同步、开发后自己提交推送。Gitee 停止日常同步，原仓和 gitee 引用按 R09 保留，原首次推送/容量拒绝回执保留；其他电脑和独立克隆按[协作规范](CONTRIBUTING.md)各自切换。该任务当时所见原目录未提交修改和冲突仍保留，当前副本须现场核对，见[交接](docs/handoffs/R-1023-02-github-default.md)。
+
+历史首次试推：[R-1023-01](docs/design/2026-10-需求台账.md)：已把最新已提交代码 f0ef10d1 及其完整历史首次推到 [GitHub](https://github.com/SKYMIRRORA/orafo/tree/master)，远端 master SHA 已回读核对；本轮需求与交接另随提交同步。首次试推时保留原 Gitee origin 和日常协作流程；现行主仓已按 R-1021-09 切换为 GitHub origin，Gitee 以 gitee 保留。原目录有遗留冲突，尚未提交的登录、邀请码等修改仍留在本机；这次源码同步不包含运行数据，也没有部署网站。后续用户明确 Git 提交身份统一为 `skymirrora <hrqqianye@163.com>`，本轮以进程级环境变量使用，不改全局配置。同期 GitHub 已由另一任务推进 e5cd3f1f，本轮沿最新提交追加记录，两个远端最终状态分别回读。后续接手见[推送交接](docs/handoffs/R-1023-01-github-publish.md)。
 
 R-1021-07接口发现修复：已为现有drama-agents/v1八条专用HTTP补齐请求/公开回执、参数与鉴权说明，并再生Go规范、两份TS类型及CLI离线目录；实际路由/文档660对660，12组Go检查含79子例和29项CLI检查通过。仍库里有，普通UI/共享部署未开；准备不批准、交接签收不采用、unknown沿原ID及原费用/首帧/交付门禁保持。 说明见[第一批实施](docs/design/2026-10-21-drama-production-wave1.md)。
 

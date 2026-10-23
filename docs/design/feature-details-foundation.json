@@ -179,7 +179,7 @@
       "boundary": "不包含新建第二个工作室或公网账户服务。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 469,
+        "line": 471,
         "anchor": "| C-01 账号 | 首次设置、登录、退出后会话失效。开发档另有自动登录，生产和测试构建没有 |"
       },
       "relations": [
@@ -211,7 +211,7 @@
       "boundary": "本轮未重新逐项运行账号验收，依据现行账号记录。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 469,
+        "line": 471,
         "anchor": "| C-01 账号 | 首次设置、登录、退出后会话失效。开发档另有自动登录，生产和测试构建没有 |"
       },
       "relations": [
@@ -243,7 +243,7 @@
       "boundary": "不等于撤销全部设备或全部访问密钥。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 469,
+        "line": 471,
         "anchor": "| C-01 账号 | 首次设置、登录、退出后会话失效。开发档另有自动登录，生产和测试构建没有 |"
       }
     },
@@ -556,7 +556,7 @@
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
         "line": 24,
-        "anchor": "| 仓库同步 | 能走 | R-1021-09现行主仓为GitHub origin/master，gitee保留旧仓；本机10个工作树共享远程已切换，默认push为origin/simple，原任务上游保gitee、须逐分支审迁移。在可安全同步的开发副本才快进 `origin/master`。开发结束后提交本次源码和文档并推送（R-1020-40）。R-1023-01 已将 f0ef10d1 的完整已提交历史推到 [GitHub](https://github.com/SKYMIRRORA/orafo) 的 master 并核对 SHA，Git 提交身份按用户确认统一为 `skymirrora <hrqqianye@163.com>`，本轮沿同期 GitHub 最新 e5cd3f1f 追加记录；操作及未提交范围见[交接](../handoffs/R-1023-01-github-publish.md)。R-1021-09 已补[多电脑多工具协作规范](../../CONTRIBUTING.md)、逐任务交接模板、可复制接手指令、任务对话摘要及现有工具规则入口。R-1021-11 提交前用 data:home:check 把运行数据、证据、媒体和测试产物留在家里电脑 | 密钥、本机运行数据和独立嵌套仓库不提交。R-1023-01首次同步不包含原目录未提交的登录/邀请码等改动，当时未修改Gitee origin；现行R09已获用户授权将origin切至GitHub、旧仓改名gitee，不自动双推，也不部署运行服务。冲突或远程拒绝时停在当轮说明。R-1021-09 仍只定规则：新机权限/环境、其他工具读取与双机实操未验，并行分工/任务分支/集成是条件方案，未替换当前主分支规则；原生聊天、个人技能、数据库和媒体不随 Git 同步，已提交对话摘要可拉取读取，不是后台全文同步。R-1021-11 家里数据目录未在这台电脑配置，跨机放置和家里电脑实放未验，已进历史的大文件不靠改写历史删除 |"
+        "anchor": "| 仓库同步 | 能走 | R-1021-09 / R-1023-02：GitHub origin/master 为日常主仓，本机10工作树共享远程已切换，默认push为origin/simple、master上游origin/master；gitee保留旧仓及10条引用，旧任务上游保留供明确恢复，无参数pull仍读Gitee，日常显式fetch origin并逐分支审迁移。安全开发副本才快进origin/master，开发后核查、按路径提交并推GitHub（R-1020-40）。多电脑多工具按[协作规范](../../CONTRIBUTING.md)、[R09交接](../handoffs/R-1021-09-development-collaboration.md)及[并发记录](../handoffs/R-1023-02-github-default.md)执行。统一身份按用户确认使用，R02已配身份只属其独立副本，当前共享仓仍用命令级身份。R-1021-11 提交前运行data:home:check | Gitee停止日常推送，不自动双推或回退，不删除旧仓/引用/历史。各独立克隆需本地迁移；切换不解决代码分叉或未提交修改，不合并重置部署目录、不启停服务或迁移数据。R09新机权限/依赖、其他工具读取与物理双机未验，仍只定规则；聊天/技能/凭据/数据库/媒体不随Git自动同步。家里数据目录与跨机实放未验，已进历史的大文件不靠重写删除，原unknown/费用/采用门禁保持 |"
       },
       "relations": [
         {
@@ -571,29 +571,27 @@
       "parentName": "仓库同步",
       "title": "开发后提交并推送",
       "progress": "能走",
-      "intent": "一轮开发结束后把这次的源码和文档推到 Gitee，不等用户提醒",
+      "intent": "一轮开发结束后把本次源码和文档推到 GitHub origin，不等用户提醒",
       "inputs": [
-        "这一轮改过的源码和文档",
-        "用户本轮明确指定的额外 Git 目标仓库；R-1023-01 为 GitHub SKYMIRRORA/orafo"
+        "这一轮经检查的源码和文档",
+        "唯一 GitHub origin 与已确认的统一 Git 姓名/邮箱"
       ],
       "outputs": [
-        "origin/master 上的新提交，以及当轮告知的提交号",
-        "本轮明确指定的 GitHub master 与回读 SHA；原目录未提交修改单独保留"
+        "GitHub origin/master 的新提交与回读 SHA，以及当轮告知的提交号"
       ],
       "preconditions": [
-        "这一轮该做的核对已经做完",
-        "远程主分支已经在本轮开始时同步过",
-        "提交作者和提交者使用用户确认的统一身份 skymirrora <hrqqianye@163.com>，本轮以进程级环境变量使用，不擅改全局 Git 配置"
+        "本轮相关检查已完成，工作基线已核对 GitHub origin/master",
+        "提交作者和提交者使用用户确认的 skymirrora <hrqqianye@163.com>，仅配置本仓库、不改全局"
       ],
       "acceptance": [
-        "提交说明写明为什么改，并且 git push origin master 成功或当轮说明拒绝原因",
-        "额外仓库只按明确指定的分支正常推送，并用 git ls-remote 对照实际交付 SHA；区分已提交代码、未提交修改和运行部署"
+        "正常推送 GitHub origin 对应分支，并回读实际交付 SHA；失败当轮说明，不强推",
+        "R-1023-02 后不再向 Gitee 推送、重试或回退；区分源码交付、未提交修改与运行部署"
       ],
-      "boundary": "密钥、本机运行数据和各自独立的嵌套仓库不提交。不强制推送，不改已经推送的提交。R-1021-09 已获用户明确授权修改本仓远程、默认推送和 master 上游，不修改身份、凭据或全局配置。R-1023-01 首次试推时保留原 Gitee origin；现行主仓为 GitHub origin，旧仓以 gitee 保留，不自动双推。原目录残留冲突与登录/邀请码未提交修改不混入该快照。",
+      "boundary": "密钥、本机运行数据和独立嵌套仓库不提交，保留各副本未提交修改与冲突。GitHub 为唯一日常同步目标；R09 要求旧 gitee 远程、引用和上游身份继续保留，不双推、不改写已推送历史。用户授权本次远程迁移；R02 身份配置记录仅适用于其独立副本，其他副本须另核，不扩大到全局或凭据。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
         "line": 24,
-        "anchor": "| 仓库同步 | 能走 | R-1021-09现行主仓为GitHub origin/master，gitee保留旧仓；本机10个工作树共享远程已切换，默认push为origin/simple，原任务上游保gitee、须逐分支审迁移。在可安全同步的开发副本才快进 `origin/master`。开发结束后提交本次源码和文档并推送（R-1020-40）。R-1023-01 已将 f0ef10d1 的完整已提交历史推到 [GitHub](https://github.com/SKYMIRRORA/orafo) 的 master 并核对 SHA，Git 提交身份按用户确认统一为 `skymirrora <hrqqianye@163.com>`，本轮沿同期 GitHub 最新 e5cd3f1f 追加记录；操作及未提交范围见[交接](../handoffs/R-1023-01-github-publish.md)。R-1021-09 已补[多电脑多工具协作规范](../../CONTRIBUTING.md)、逐任务交接模板、可复制接手指令、任务对话摘要及现有工具规则入口。R-1021-11 提交前用 data:home:check 把运行数据、证据、媒体和测试产物留在家里电脑 | 密钥、本机运行数据和独立嵌套仓库不提交。R-1023-01首次同步不包含原目录未提交的登录/邀请码等改动，当时未修改Gitee origin；现行R09已获用户授权将origin切至GitHub、旧仓改名gitee，不自动双推，也不部署运行服务。冲突或远程拒绝时停在当轮说明。R-1021-09 仍只定规则：新机权限/环境、其他工具读取与双机实操未验，并行分工/任务分支/集成是条件方案，未替换当前主分支规则；原生聊天、个人技能、数据库和媒体不随 Git 同步，已提交对话摘要可拉取读取，不是后台全文同步。R-1021-11 家里数据目录未在这台电脑配置，跨机放置和家里电脑实放未验，已进历史的大文件不靠改写历史删除 |"
+        "anchor": "| 仓库同步 | 能走 | R-1021-09 / R-1023-02：GitHub origin/master 为日常主仓，本机10工作树共享远程已切换，默认push为origin/simple、master上游origin/master；gitee保留旧仓及10条引用，旧任务上游保留供明确恢复，无参数pull仍读Gitee，日常显式fetch origin并逐分支审迁移。安全开发副本才快进origin/master，开发后核查、按路径提交并推GitHub（R-1020-40）。多电脑多工具按[协作规范](../../CONTRIBUTING.md)、[R09交接](../handoffs/R-1021-09-development-collaboration.md)及[并发记录](../handoffs/R-1023-02-github-default.md)执行。统一身份按用户确认使用，R02已配身份只属其独立副本，当前共享仓仍用命令级身份。R-1021-11 提交前运行data:home:check | Gitee停止日常推送，不自动双推或回退，不删除旧仓/引用/历史。各独立克隆需本地迁移；切换不解决代码分叉或未提交修改，不合并重置部署目录、不启停服务或迁移数据。R09新机权限/依赖、其他工具读取与物理双机未验，仍只定规则；聊天/技能/凭据/数据库/媒体不随Git自动同步。家里数据目录与跨机实放未验，已进历史的大文件不靠重写删除，原unknown/费用/采用门禁保持 |"
       }
     },
     {
@@ -653,7 +651,7 @@
       "boundary": "共同入口和规范已经写入仓库，其他工具实际载入仍未核对；不声称所有工具都自动读取 AGENTS.md、都带相同 hooks 或共享个人技能。",
       "source": {
         "path": "CONTRIBUTING.md",
-        "line": 16,
+        "line": 18,
         "anchor": "已有工具入口为 `AGENTS.md`、`CLAUDE.md`、`.cursor/rules/git-sync.mdc` 和 `.claude/rules/openwolf.md`。各入口链接本规范，不另抄一套 Git 流程。工具没有自动加载这些文件时，手动打开、附入上下文或在首条任务里要求读取；文件存在不等于工具已读过。"
       },
       "relations": [
@@ -699,7 +697,7 @@
       "boundary": "模板已经入仓，跨工具交接与接收端实操未验。任务文件不是自动互斥锁，不代替原台账、模块五档或对象闸门；集中摘要由各任务协调更新。",
       "source": {
         "path": "CONTRIBUTING.md",
-        "line": 139,
+        "line": 143,
         "anchor": "`.wolf/STATUS.md` 保留全局最新交接摘要并指向任务文件；需求台账、模块五档和对象闸门仍是原来的权威记录，任务文件不另造进度真相。多人同时做时，优先各写任务文件，由集成人协调全局摘要和集中进度文档。"
       },
       "relations": [
@@ -740,7 +738,7 @@
       "boundary": "并行分工和任务分支仍是条件方案，未创建协作分支或完成双机并行实测，未替换 R-1020-40 的默认主分支流程；不强推、不重写别人历史，不扩共享服务或业务权限。",
       "source": {
         "path": "CONTRIBUTING.md",
-        "line": 117,
+        "line": 121,
         "anchor": "同时开发前，明确每个任务的需求编号、负责人、文件范围、基线、独立分支、验证方法和集成人。没有这些分工时继续轮流做。多个工具在同一台电脑运行时，也遵守同样的文件归属约定。"
       },
       "relations": []
@@ -768,7 +766,7 @@
       "boundary": "当前仅保存本次可见协作讨论和文档约定，新电脑及跨工具接收未实测。没有原生会话迁移、自动全文导出或后台实时同步；分享快照不更新后续消息，未创建分享链接。摘要不替代现行台账或授权。",
       "source": {
         "path": "CONTRIBUTING.md",
-        "line": 177,
+        "line": 181,
         "anchor": "Git 只带走已经写入并提交的文件，不自动同步开发工具的聊天列表、会话存储、模型内部状态或登录。跨账号、跨工具按任务保存关键对话信息，让另一端在自己的会话中接续。"
       },
       "relations": [
@@ -802,7 +800,7 @@
       "boundary": "检查已在当前电脑用夹具验证。家里数据目录尚未配置，文件尚未放到家里那台电脑，跨磁盘复制未执行。已进入 Git 历史的大文件仍在远程，本机制不改写历史。",
       "source": {
         "path": "CONTRIBUTING.md",
-        "line": 158,
+        "line": 162,
         "anchor": "R-1021-11：运行数据、证据、媒体、测试产物和超过 20MiB 的新文件放在家里电脑的数据目录，提交前用 `npm run data:home:check` 拦住，不推进 GitHub、Gitee 或其他源码远程；切换托管平台不放宽数据规则。"
       },
       "relations": [
@@ -3253,7 +3251,7 @@
       "boundary": "队列耗时、worker心跳、备份时间点和单次费用未采集。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 402,
+        "line": 404,
         "anchor": "`#console` 只读运行、用量、能力和健康检查。运维页同时读 `GET /health/version`，写出发行号、提交、进程启动时工作区是否有未提交差异、迁移头和价目。这条探针在 `/health` 下，不进 `/api/v1`，也不进 CLI 目录。正在跑的旧进程要重启后才有这份记录。管理员看状态和下一步。开发人员另看模型、通道和供应商任务号。正文、台词和密钥不进这一页。结果未知只能查原任务。队列耗时、工人心跳、备份时间点、单次费用写明未采集。"
       }
     },
@@ -3278,7 +3276,7 @@
       "boundary": "旧进程要重启才有新探针和启动身份。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 402,
+        "line": 404,
         "anchor": "`#console` 只读运行、用量、能力和健康检查。运维页同时读 `GET /health/version`，写出发行号、提交、进程启动时工作区是否有未提交差异、迁移头和价目。这条探针在 `/health` 下，不进 `/api/v1`，也不进 CLI 目录。正在跑的旧进程要重启后才有这份记录。管理员看状态和下一步。开发人员另看模型、通道和供应商任务号。正文、台词和密钥不进这一页。结果未知只能查原任务。队列耗时、工人心跳、备份时间点、单次费用写明未采集。"
       }
     },
@@ -3303,7 +3301,7 @@
       "boundary": "查看深度不是开发者权限，不授权读取隐藏工程文档。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 402,
+        "line": 404,
         "anchor": "`#console` 只读运行、用量、能力和健康检查。运维页同时读 `GET /health/version`，写出发行号、提交、进程启动时工作区是否有未提交差异、迁移头和价目。这条探针在 `/health` 下，不进 `/api/v1`，也不进 CLI 目录。正在跑的旧进程要重启后才有这份记录。管理员看状态和下一步。开发人员另看模型、通道和供应商任务号。正文、台词和密钥不进这一页。结果未知只能查原任务。队列耗时、工人心跳、备份时间点、单次费用写明未采集。"
       }
     },
@@ -3328,7 +3326,7 @@
       "boundary": "不能从这一页发起备份恢复或推断单次真实费用。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 402,
+        "line": 404,
         "anchor": "`#console` 只读运行、用量、能力和健康检查。运维页同时读 `GET /health/version`，写出发行号、提交、进程启动时工作区是否有未提交差异、迁移头和价目。这条探针在 `/health` 下，不进 `/api/v1`，也不进 CLI 目录。正在跑的旧进程要重启后才有这份记录。管理员看状态和下一步。开发人员另看模型、通道和供应商任务号。正文、台词和密钥不进这一页。结果未知只能查原任务。队列耗时、工人心跳、备份时间点、单次费用写明未采集。"
       }
     },
@@ -3353,7 +3351,7 @@
       "boundary": "普通成片未交付不写成可直接购买的成片能力。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 404,
+        "line": 406,
         "anchor": "获客页是 `/lp/story30`。只渲染允许宣传的句子。作品槽仍是结构示意。没有开通按钮。价目在单独的视图里。"
       }
     },
@@ -3403,7 +3401,7 @@
       "boundary": "当前作品槽仍是结构示意；替换流程未逐项核对，小红书扩批未做。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 494,
+        "line": 496,
         "anchor": "6. 获客作品槽改用本账号已采用的画面。没有画面就保持结构示意，并写明还没有可放入的画面。"
       }
     },
@@ -3503,7 +3501,7 @@
       "boundary": "当前没有可验证的WebMCP浏览器，未逐项核对。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 406,
+        "line": 408,
         "anchor": "`POST /mcp` 也挂在项目接口上。支持 WebMCP 的浏览器还有 `list_local_projects` 和 `create_local_project`。当前没有可验证的 WebMCP 浏览器，不把这条写成已经验过。"
       }
     },

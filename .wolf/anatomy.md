@@ -1022,6 +1022,7 @@
 - `工程脑图.md` — ORAFO 工程脑图 (~14659 tok)
 
 ## docs/handoffs/
+- `docs/handoffs/R-1023-02-github-default.md` — GitHub 唯一默认远程、统一身份与独立克隆切换交接 (~1100 tok)
 - `docs/handoffs/R-1023-01-github-publish.md` — GitHub 首次推送、统一 Git 身份、同期版本接续和本地未提交范围 (~1700 tok)
 
 - `R-1021-06-product-team-execution.md` — R-1021-06 产品团队开发执行交接 (~1530 tok)

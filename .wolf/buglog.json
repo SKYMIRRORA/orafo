@@ -9338,6 +9338,52 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-23T03:58:28.951Z"
+    },
+    {
+      "id": "github-default-restore-snapshot-missing-20261023",
+      "timestamp": "2026-10-23T04:04:48.512Z",
+      "error_message": "The archived worktree snapshot is missing.",
+      "file": "docs/handoffs/R-1023-02-github-default.md",
+      "root_cause": "已归档附件仍列在本聊天，但 restore_worktree 返回快照缺失；具体丢失原因未确证。",
+      "fix": "不依赖该归档快照，从已核对的 GitHub origin/master=e6907aa4 创建新的隔离工作树继续；原提交与原共享现场保留。",
+      "tags": [
+        "worktree",
+        "restore",
+        "R-1023-02"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T04:04:48.512Z"
+    },
+    {
+      "id": "github-default-module-r09-link-20261023",
+      "timestamp": "2026-10-23T04:05:18.282Z",
+      "error_message": "功能与进度：R-1021-09 未关联到模块进度",
+      "file": "docs/design/2026-10-20-module-progress.md",
+      "root_cause": "重写仓库同步行时保留了多电脑协作说明，但遗漏原R-1021-09显式关联，生成器按约定拒绝。",
+      "fix": "在同一模块恢复R-1021-09显式编号并同步D144/D145来源锚点，随后重新生成与检查；不降低验证规则。",
+      "tags": [
+        "documentation",
+        "features",
+        "R-1023-02"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T04:05:18.282Z"
+    },
+    {
+      "id": "github-primary-merge-historical-requirement-r09-20261022",
+      "timestamp": "2026-10-23T04:18:37.056Z",
+      "error_message": "功能与进度：模块关联的需求不存在：仓库同步 → R-1023-01",
+      "file": "docs/design/2026-10-20-module-progress.md",
+      "root_cause": "并发主仓文档合并保留了首次试推历史编号，但远端已把该编号转为被改口历史，当前模块不能关联非现行需求。",
+      "fix": "模块只关联现行R09/R02/R40/R11，首次试推事实留历史交接；同步操作来源锚点并重建投影，features build/check通过108模块88需求656操作256关系。",
+      "tags": [
+        "git",
+        "documentation",
+        "features",
+        "R-1021-09"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T04:18:37.056Z"
     }
   ]
 }
