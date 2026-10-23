@@ -1242,3 +1242,5 @@ description: chronological action log per session, consolidated weekly
 | 16:18 SGT | R-1023-10按用户授权合G1/G2并解决语义冲突，保双方636原日志 | PR#1；page/store/sync/creation-skill；固定交接 | 2606前端、15store交叉与类型/构建通过，未部署/跑真模型或三技能PG | ~14000 |
 
 | 2026-10-23 SGT | R-1023-09按用户改口部署本机与真实双账号验收 | API后台开关/本机登录developer投影/需求与交接 | localhost5173真实开发者三工具可见、普通owner七路径拒绝/API403；备份升113，后台关闭不启worker，远端未动 | ~1800 |
+
+| 2026-10-23 SGT | R-1021-17原版雕琢 | billing-center.tsx/css、billing.spec.ts与原交接 | 保五卡/小徽记/文案/CTA顺序，细修字体留白/分区/状态，修320宿主。类型/构建/价格2/完整UI1通过，无真实写入或部署，视觉待评阅 | ~2200 |
