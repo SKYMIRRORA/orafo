@@ -1,0 +1,28 @@
+diff --git a/web/components/creative-tools.tsx b/web/components/creative-tools.tsx
+index adc0f561..c27f70f8 100644
+--- a/web/components/creative-tools.tsx
++++ b/web/components/creative-tools.tsx
+@@ -16,0 +17 @@ import { getUgcLipsyncCapabilities, type UgcLipsyncCapabilities } from '@/lib/or
++import { CreativeToolDirectory } from './creative-tool-directory';
+@@ -19 +19,0 @@ import './creative-tools.css';
+-const groups = [{ id: 'animation', name: '动画与人物', Icon: Image }, { id: 'marketing', name: '内容与营销', Icon: Clapperboard }, { id: 'video', name: '视频增强', Icon: ScanLine }] as const;
+@@ -44 +44 @@ export default function CreativeTools({ projects, capabilities, onOpenProject, o
+-    setCapabilityError('');
++    setVideoCapabilities(undefined); setCapabilityError('');
+@@ -61,9 +61,7 @@ export default function CreativeTools({ projects, capabilities, onOpenProject, o
+-  return <div className="creative-tools-page">
+-    {!tool && !support ? <>
+-      <div className="ct-intro"><h1>把想法，做成作品。</h1><p>从人物和故事开始，或继续处理已有的视频。</p></div>
+-      <div className="ct-directory">{groups.map(({ id, name, Icon }) => <section key={id} aria-labelledby={`ct-group-${id}`}><h2 id={`ct-group-${id}`}><Icon size={18} />{name}</h2><div>{CREATIVE_TOOLS.filter(item => item.group === id).map(item => {
+-        const video = videoCapabilities?.items.find(capability => capability.id === item.id);
+-        return <button type="button" key={item.id} className="ct-tool" onClick={() => choose(item.id)}><span><strong>{item.name}</strong><small>{item.englishName}</small><p>{item.summary}</p>{id === 'video' && <em>{video ? video.available ? '本地引擎已就绪' : video.reason : capabilityError ? '服务待连接' : '正在检查引擎'}</em>}</span><ArrowUpRight size={17} /></button>;
+-      })}</div></section>)}</div>
+-      <section className="ct-support-tools" aria-label="人物与口型"><button type="button" onClick={() => choose('characters')}><Users size={19} /><span><strong>长期人物</strong><small>保存基准版本，在不同作品中复用。</small></span><ArrowUpRight size={17} /></button><button type="button" onClick={() => choose('ugc-lipsync')}><Mic size={19} /><span><strong>UGC 口型同步</strong><small>用已有视频与声音制作对嘴候选。</small></span><ArrowUpRight size={17} /></button></section>
+-    </> : <>
++  const directoryTools = [...CREATIVE_TOOLS,
++    { id: 'characters' as const, name: '长期人物', englishName: 'Character Library', group: 'animation', summary: '把核对过的人物基准保存下来，为每个工程固定使用的版本。', result: '可复用的人物基准版本与工程绑定', steps: ['选择基准原图与人物识别点', '人工核对并保存人物版本', '为工程人物固定版本', '生成后逐张检查，确认后再采用'], boundaries: ['人物版本需人工核对，生成结果仍需逐张检查后确认采用。'], entryHint: '打开人物管理，选择或建立基准版本。' },
++    { id: 'ugc-lipsync' as const, name: 'UGC 口型同步', englishName: 'UGC Lip Sync', group: 'marketing', summary: '选择同一工程的真实视频和声音，检查材料后处理人物口型。', result: '供核对口型的候选视频', steps: ['选择同工程原视频与音频', '检查双来源与处理范围', '明确开始并保留原任务', '预览新候选，核对口型后再采用'], boundaries: ['使用同一工程的真实视频和声音。', '处理结果保留为候选，核对口型后再采用。'], entryHint: '打开口型工具，选择已有视频与声音。' },
++  ];
++  return <div className={tool || support ? 'creative-tools-page' : 'creative-tools-page ctd-host'}>
++    <div hidden={!!tool || !!support}><CreativeToolDirectory active={!tool && !support} tools={directoryTools} engines={videoCapabilities?.items} engineError={capabilityError} onRefresh={() => setRefresh(value => value + 1)} onOpen={item => choose(item.id)} /></div>
++    {(tool || support) && <>

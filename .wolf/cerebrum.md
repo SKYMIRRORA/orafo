@@ -10,6 +10,8 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- [2026-10-23] R-1023-06用户明确要求工具和插件页面参考Dify认真设计，目标http://10.88.0.6:5173/#tools。本轮目录采用用途分类、搜索、紧凑图标卡片、右侧详情与指南；插件区只能消费真实引擎能力回执，不把目录、未就绪或未知状态当成已安装/可执行。目标机384f300d的现有tools宿主含WIP，主仓2041f1a5没有对应路由/后端，独立目录交付与目标接线分开记录，不为视觉改版整包合入旧执行链；原表单、报价、原ID恢复、采用及共享进程边界保持。视觉待用户评阅。
+
 - [2026-10-23] R-1023-03：用户明确授权把本地未提交改动检查整理、处理冲突后一起推GitHub。本轮可以在备份与逐项核对后解决原memory UU和同步主目录，不再沿用早先“保持原冲突不动”作为停止理由；不得丢失新写入内容，若检测到并行变化须保留/补核。原R02唯一GitHub和统一仓库级身份保持，不扩运行/模型/费用权限。系统关联机制本地撞号改为R04，不当用户改口。
 
 - [2026-10-23] R-1023-02：用户明确“以后就统一推到 GitHub，Gitee 不用了，把默认远程也改好”。origin fetch/push 唯一地址为 https://github.com/SKYMIRRORA/orafo.git，默认推送 origin，主分支 master，停止 Gitee 推送。已授权本仓库远程与统一身份 `skymirrora <hrqqianye@163.com>` 的仓库级配置；不改全局。R-1023-01 的保留 Gitee 决定被改口，首次上传/身份及数据边界保留。其他独立克隆需各自切换，历史记录不倒改。
@@ -365,6 +367,10 @@ budget_tokens: 2000
 - [2026-10-20] 续做原连续性作品沿R-1018-09、R-1018-10记同目标进度前进。旧tmpfs验收库丢失，残存18份匹配媒体/22成功spool但缺一份最终文字响应，不能伪称完整工程恢复。用户明确授权新持久化项目重跑并接受新增模型费用，旧三个未知请求仍待核账，不把新任务冒充旧单重试。新环境真实停启/备份还原通过也不等于完整备份产品，专项与普通按钮、收费确认、审阅/采用/固定首帧/入片/文件各关继续分开。
 
 ## Key Learnings
+
+- [2026-10-23] R-1023-06目录卡片复用button时，text-align:left仍会继承全局flex居中；用浏览器computed确认后显式align-items:stretch/justify-content:flex-start。Tailwind 4 Dialog还须同时清除独立translate和transform，目录右侧详情使用局部translate:none!important与transform:none!important。
+
+- [2026-10-23] managed worktree路径包含.codex时，Vite的**/.codex/** deny会把自身源码一并拒成403。独立QA只用回环和本地预览配置，精确allow该web与已有node_modules，继续保.env/.git/.local/backend deny；不为验UI修改生产Vite配置或放宽共享服务。
 
 - [2026-10-22 UTC] R06兼容准备：旧plan因CRLF rawSHA漂移正确拒绝零写，新plan须actual rawSHA与LF双核；CLI缺ajv-formats以本树packages/cli/node_modules独立junction复用锁定依赖，未改shared；tsc从根无tsconfig改web/tsconfig通过。三项是本机准备路径纠正，不是新功能/部署。
 

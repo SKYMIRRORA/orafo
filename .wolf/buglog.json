@@ -2,6 +2,57 @@
   "version": 1,
   "bugs": [
     {
+      "id": "tools-host-patch-context-whitespace-r06-20261023",
+      "timestamp": "2026-10-23T07:03:00Z",
+      "error_message": "git diff --cached --check flags blank unified-diff context as trailing whitespace in saved host.patch",
+      "file": "docs/handoffs/R-1023-06-tools-directory-host.patch",
+      "root_cause": "A context line for an empty source line contains the required unified-diff space prefix.",
+      "fix": "Generated a zero-context patch, documented --unidiff-zero and mandatory before-SHA guard, applied to the protected snapshot and confirmed identical candidate SHA.",
+      "tags": [
+        "patch",
+        "validation",
+        "R-1023-06"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:03:00Z"
+    },
+    {
+      "id": "tools-directory-css-inheritance-r06-20261023",
+      "timestamp": "2026-10-23T06:51:32Z",
+      "error_message": "工具目录卡片虽然text-align:left，图标和正文仍在卡片内居中；右侧详情清除transform后仍受Tailwind 4独立translate偏移。",
+      "file": "web/components/creative-tool-directory.css",
+      "root_cause": "目录button继承全局align-items:center与justify-content:center，text-align不能改变flex项目对齐；通用Dialog的Tailwind 4 translate是独立CSS属性，transform:none不能清除它。",
+      "fix": "浏览器computed核对后，在目录卡片显式设置align-items:stretch和justify-content:flex-start；右侧详情同时设置translate:none!important与transform:none!important。视觉修正不改工具表单、业务调用或收费门禁。",
+      "tags": [
+        "R-1023-06",
+        "tools-directory",
+        "css-inheritance",
+        "flex-alignment",
+        "tailwind4",
+        "dialog"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T06:51:32Z"
+    },
+    {
+      "id": "tools-worktree-vite-fs-deny-r06-20261023",
+      "timestamp": "2026-10-23T06:51:32Z",
+      "error_message": "managed worktree的独立Vite预览对自身源码返回403，无法显示目录预览。",
+      "file": ".local/tools-directory-review/vite.config.mts; web/vite.config.ts",
+      "root_cause": "managed worktree绝对路径包含.codex，原Vite的fs.deny模式**/.codex/**匹配到整个工作树，连预览自身web源码也被拒绝。",
+      "fix": "仅在本地QA配置中启用回环预览，并明确allow该web目录与已存在的node_modules；继续deny .env/.git/.local/backend等路径。原生产web/vite.config.ts不改，不扩大共享服务或对外访问权限。",
+      "tags": [
+        "R-1023-06",
+        "managed-worktree",
+        "vite",
+        "preview",
+        "fs-deny",
+        "403"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T06:51:32Z"
+    },
+    {
       "id": "product-team-unsubmitted-pause-resume-r06-20261021",
       "timestamp": "2026-10-21T21:34:00Z",
       "error_message": "开发Run在创建后、派发前关闭执行开关会Paused，重开只回读会卡住；重复恢复与ApplyInputs竞态可误将原进行中任务收成blocked。当天暂缓原日报也不能封完成。",
