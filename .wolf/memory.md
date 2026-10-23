@@ -1216,3 +1216,5 @@ description: chronological action log per session, consolidated weekly
 | 12:39 | R-1023-03本地整合收口：源码0e4f118a已推GitHub且原master安全快进，memory UU/受控源码差异清零，38源/index保全、288实质日志无丢；5基线Go包失败/PG审批阻断保持 | auth/设计/交接/Git | 源码同步能走，未部署或扩业务权限 | ~600 |
 
 | 14:56 Asia/Singapore | R-1023-06复现画布创建失败并完成HTTP UUID兼容，源码a17487ac已推任务分支；6专项/类型/2501构建/真实内网HTTP种子验证通过 | browser-crypto/main.tsx、任务交接 | 远端SSH/SFTP认证后不响应，目标机应用/回开待用户接续；原服务与费用未动 | ~500 |
+
+| 15:26 Asia/Singapore | R-1023-06直接SSH应用接续：两客户端认证/channel成功但exec与SFTP请求无ACK；严格校验、20秒看门狗 | SSH诊断、原任务交接 | 零远端写入，待目标机恢复sshd后继续已授权应用/普通画布验收 | ~400 |

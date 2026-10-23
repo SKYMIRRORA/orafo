@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-10-23T06:54:42.854Z",
+  "generatedAt": "2026-10-23T07:27:08.394Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "d69c7fc5aec555d3f85a34ee953b90b600dea2ddb231530201b2feb38bfb1c82"
+      "sha256": "3b28bef57814b55fb49f16af1a5c3e8e0cdc4a36abedad4809a8247c5b0d3325"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "86f0b23517ba2c0aa854e1f7bfeebff1123c92777fad16dbf92b25ea48729db8"
+      "sha256": "f2196011d1d9b035a9977d988b16dac6c3b9340858a6d21ba81c610bcdd1a96d"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "7101e05d71c3ebb225ca0b131ad58f27b55d63717e3ef83833bbe1bad2c0e3e2"
+      "sha256": "a365a8029278d3d07d788ffea06cedb222338e9cefd099f1b5a89f997e4bb600"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "75fe11cc707d7ba5622a204f52b257eafb00aeea364169977a50dc459ff66081"
+      "sha256": "85a5f834e652035f8c0774e9d681f7b2e4dac9bd65a53746e246cf9742cfae1a"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "6498ad938b776957524d482100537b7ceee84bcd4024d932868eb2e88516907d"
+      "sha256": "4cd361b0072851303dda80a0d89486feb5a96cc0109a0d43f215b2239680f233"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -65,7 +65,7 @@
     {
       "path": "docs/design/feature-details-production.json",
       "label": "图文、短剧、画布与素材操作细项",
-      "sha256": "e3355e78f266750240515ef45945c41b9c810016d0c16251c7b93ad80c2fc5b1"
+      "sha256": "b08e58cdd879880e11baaedfebf5fb6ddf60635f7389727a5f56711fbfced26d"
     },
     {
       "path": "docs/design/feature-details-future.json",
@@ -840,7 +840,7 @@
       "name": "故事板与工作流",
       "progress": "有边界",
       "now": "新空白默认全宽故事板。空白工作流五个入口放下对应节点，不打开右侧对话。切换看法不改坐标、不触发生成。点空白或 Esc 取消选择，不跳到第一张卡。各块走到哪看 画布各部分进度",
-      "boundary": "R-1023-06内网HTTP UUID兼容已在6专项/类型/2501模块构建和本机真实HTTP种子验证通过，源码a17487ac已推任务分支；远端SSH/SFTP认证后无响应，10.88.0.6应用和普通入口回开仍待接续。10 月 18 日的视觉还等评阅",
+      "boundary": "R-1023-06内网HTTP UUID兼容已在6专项/类型/2501模块构建和本机真实HTTP种子验证通过，源码a17487ac已推任务分支；用户已授权本聊天直接应用；两SSH客户端认证/channel成功后exec与SFTP请求无ACK，待目标机本地恢复sshd，再继续10.88.0.6应用和普通入口回开。10 月 18 日的视觉还等评阅",
       "requirementIds": [
         "R-1023-06"
       ],
@@ -1903,7 +1903,7 @@
       "requirement": "排查并修复 http://10.88.0.6:5173/ 的画布工作台打不开",
       "progress": "有边界",
       "review": null,
-      "boundary": "现有登录态已复现创建失败，根页面、代理和367模块正常；入口安全随机UUID兼容a17487ac已推GitHub任务分支，6专项、全类型/2501模块构建和本机真实内网HTTP项目种子/128个UUID检查通过。10.88.0.6的SSH/SFTP认证后无响应，补丁未写入远端、普通入口回开仍待接续，用户已确认能在目标机执行并收到精准应用指令。不重派原ID、不改生成/采用权限，不启停API/worker/数据库。见交接",
+      "boundary": "现有登录态已复现创建失败，根页面、代理和367模块正常；入口安全随机UUID兼容a17487ac已推GitHub任务分支，6专项、全类型/2501模块构建和本机真实内网HTTP项目种子/128个UUID检查通过。用户已明确要求本聊天直接SSH应用和验收；默认/IPQoS=none OpenSSH及严格校验Paramiko均在认证和channel成功后exec/SFTP请求无ACK。补丁未写远端、普通入口仍未恢复，待目标机本地恢复sshd后本聊天继续，不再重复询问应用许可。不重派原ID、不改生成/采用权限，不启停API/worker/数据库。见交接",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 15
@@ -21440,11 +21440,11 @@
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
         "line": 84,
-        "anchor": "| 故事板与工作流 | 有边界 | 新空白默认全宽故事板。空白工作流五个入口放下对应节点，不打开右侧对话。切换看法不改坐标、不触发生成。点空白或 Esc 取消选择，不跳到第一张卡。各块走到哪看 [画布各部分进度](2026-10-20-canvas-progress.md) | R-1023-06内网HTTP UUID兼容已在6专项/类型/2501模块构建和本机真实HTTP种子验证通过，源码a17487ac已推任务分支；远端SSH/SFTP认证后无响应，10.88.0.6应用和普通入口回开仍待接续。10 月 18 日的视觉还等评阅 |"
+        "anchor": "| 故事板与工作流 | 有边界 | 新空白默认全宽故事板。空白工作流五个入口放下对应节点，不打开右侧对话。切换看法不改坐标、不触发生成。点空白或 Esc 取消选择，不跳到第一张卡。各块走到哪看 [画布各部分进度](2026-10-20-canvas-progress.md) | R-1023-06内网HTTP UUID兼容已在6专项/类型/2501模块构建和本机真实HTTP种子验证通过，源码a17487ac已推任务分支；用户已授权本聊天直接应用；两SSH客户端认证/channel成功后exec与SFTP请求无ACK，待目标机本地恢复sshd，再继续10.88.0.6应用和普通入口回开。10 月 18 日的视觉还等评阅 |"
       },
       "basis": "现状文档",
       "parentKey": "16d43216db225c2d",
-      "sourceExcerpt": "| 故事板与工作流 | 有边界 | 新空白默认全宽故事板。空白工作流五个入口放下对应节点，不打开右侧对话。切换看法不改坐标、不触发生成。点空白或 Esc 取消选择，不跳到第一张卡。各块走到哪看 [画布各部分进度](2026-10-20-canvas-progress.md) | R-1023-06内网HTTP UUID兼容已在6专项/类型/2501模块构建和本机真实HTTP种子验证通过，源码a17487ac已推任务分支；远端SSH/SFTP认证后无响应，10.88.0.6应用和普通入口回开仍待接续。10 月 18 日的视觉还等评阅 |",
+      "sourceExcerpt": "| 故事板与工作流 | 有边界 | 新空白默认全宽故事板。空白工作流五个入口放下对应节点，不打开右侧对话。切换看法不改坐标、不触发生成。点空白或 Esc 取消选择，不跳到第一张卡。各块走到哪看 [画布各部分进度](2026-10-20-canvas-progress.md) | R-1023-06内网HTTP UUID兼容已在6专项/类型/2501模块构建和本机真实HTTP种子验证通过，源码a17487ac已推任务分支；用户已授权本聊天直接应用；两SSH客户端认证/channel成功后exec与SFTP请求无ACK，待目标机本地恢复sshd，再继续10.88.0.6应用和普通入口回开。10 月 18 日的视觉还等评阅 |",
       "catalogPath": "docs/design/feature-details-production.json"
     },
     {

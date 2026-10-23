@@ -1,3 +1,5 @@
+2026-10-23 R-1023-06 SSH接续：用户明确要求本聊天重试SSH并直接在10.88.0.6应用a17487ac、确认普通画布入口。默认及IPQoS=none的OpenSSH仍超时；独立Paramiko严格known_hosts/既有RSA约0.52秒认证、0.66秒session channel ACK，但exec hostname与新连接SFTP subsystem请求均20秒无ACK。未触及远端文件或服务，HTTP源码仍无兼容导入，页面未恢复。已请求用户在目标机管理员PowerShell恢复sshd并回报（会断SSH/SFTP），收到后本聊天继续精准备份/应用和浏览器验证，无需再确认源码应用授权。详见原任务交接；不接管原master并行改动。
+
 R-1023-06：内网HTTP画布入口UUID兼容修复a17487ac已推GitHub分支codex/canvas-http-uuid。6专项、完整类型/2501模块构建及真实10.88.0.2内网HTTP项目种子/128个UUID检查通过；10.88.0.6原页失败已复现，但SSH/SFTP认证后无响应，远端修复未写入、页面尚未恢复，用户已确认可在目标机接续并收到精准应用指令。原API/worker/数据库及模型/费用/采用/unknown未动。交接 docs/handoffs/R-1023-06-canvas-open.md。
 
 **2026-10-22 GitHub 主仓切换（R-1021-09）。** 用户已授权默认主仓迁移：origin=https://github.com/SKYMIRRORA/orafo.git，gitee保留原SSH地址及10条旧跟踪引用；repo-local remote.pushDefault=origin、push.default=simple，master上游origin/master。共享10工作树生效，旧任务上游保留gitee并在交接注明pull例外；没有自动双推或迁移全部任务分支。部署目录master384的HEAD/索引/脏改及API/Web身份前后保持，没有合并、重置、重启或数据库操作。canonical先快进吸收两笔已发布文档，随后正常合入同期9e1ea7f9主仓记录；保留R-1023-02及其独立副本身份/旧UU时点，不把它当本共享树现状，再完成本轮协作规范/工具入口/四交接及进度投影；新机、双机与运行数据迁移未验。实际提交/推送SHA以本轮最后GitHub回读为准，详见docs/handoffs/R-1021-09-development-collaboration.md。

@@ -2,6 +2,23 @@
   "version": 1,
   "bugs": [
     {
+      "id": "ssh-auth-session-requests-no-ack-20261023",
+      "timestamp": "2026-10-23T07:26:55.546Z",
+      "error_message": "SSH publickey authentication and session channel open succeed, but exec hostname and SFTP subsystem requests receive no ACK.",
+      "file": "10.88.0.6 OpenSSH service; .local/canvas-open-20261023/ssh-stages.py",
+      "root_cause": "Windows OpenSSH default and IPQoS=none time out after authentication. Independent Paramiko with strict known_hosts/RejectPolicy and existing RSA authenticates at ~0.52s and receives channel-open ACK at ~0.66s under aes128-ctr/hmac-sha2-256, then exec request and separate SFTP subsystem request hang. Evidence locates failure at server session-request handling; exact Windows service/process cause remains unverified.",
+      "fix": "Bound all probes with timeout/watchdog and close only task-owned connections; no hostkey/auth weakening, no global Python/SSH settings changes. Asked user to recover sshd locally via administrator Restart-Service sshd and report result, noting existing SSH/SFTP disconnect. Remote source patch and browser verification remain pending; zero remote file writes/service actions by this task.",
+      "tags": [
+        "ssh",
+        "session",
+        "sftp",
+        "remote-application-blocked",
+        "R-1023-06"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:26:55.546Z"
+    },
+    {
       "id": "canvas-http-randomuuid-missing-20261023",
       "timestamp": "2026-10-23T06:54:26.299Z",
       "error_message": "10.88.0.6:5173登录后点击画布工作台提示创建失败，可以再试一次，未进入编辑器。",
