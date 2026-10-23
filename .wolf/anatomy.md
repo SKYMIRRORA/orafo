@@ -1297,3 +1297,6 @@
 - `web/components/billing-center.tsx` — 原会员五卡、真实数据和逐卡确认；补选中语义与窄屏余额显示。
 - `web/components/billing-center.css` — 原黑灰薄荷订阅页字号/间距/分区/状态细修与320px宿主适配。
 - `e2e/billing.spec.ts` — 原选购/权限/模拟订单全流程，补短桌面与选中语义核对。
+
+- `web/components/billing-membership.css` — 会员五卡独立视觉规范，价→选择→额度、响应式/状态与全宽表/双列FAQ。
+- `web/dev/subscription-review/` — A/B/C完整设计研究、冻结原版与正式精修的本机只读对照，源码含合成fixture，无真实API代理。

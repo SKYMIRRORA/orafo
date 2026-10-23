@@ -1259,3 +1259,8 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-23 SGT | R-1023-08双方源码与记录合并收口 | 本地621d14ba/远端993bbd10；原649日志全保 | 类型/25前端/Vite/harness编译通过；仅编译不当PG验收，无部署/服务变更；提交推送见本轮Git历史 | ~7000 |
 
 | 18:08 SGT | R-1023-08将合并源码兼容本机16扩展后实际发布、打开工具页 | 固定交接；.local/merged-latest-live-20261023 | 87前端/类型/构建/两Go纯测、20表保护/97迁移/303产物回读通过；原unknown/held与专用worker保持，无本轮模型调用，视觉待评阅 | ~28000 |
+| 17:42 | R-1021-17用户要求真正展示设计稿；完成A/B/C完整稿、只读对照，实图选B继续正式精修并校准CTA归因 | web/components/billing-membership.css; web/dev/subscription-review/; 原R17交接 | 类型/价格2项/构建通过；多态与整合回执接续 | ~900 |
+| 17:46 | R17正式精修10场与board多态通过，根实看并在IAB实际打开只读三稿对照 | .local/subscription-studies/shots; 原R17交接 | 无真实订单/支付/模型/部署；等正常整合后全UI | ~350 |
+| 17:56 | R17正常整合e1a94a6d保工具页与cecf三稿精修，整合类型/Vite/完整billing UI1项27.5秒与桌面手机冒烟通过 | 原R17交接; 5327只读对照 | 供视觉评阅，源码推送按Git回读，无共享部署/支付/模型 | ~800 |
+
+| 18:12 SGT | R08本机收尾合1f20订阅更新并仅换Web | 三订阅文件/固定交接/305产物 | TS/25定向/Vite16.33秒与HTTP/hash通过，原API/worker组保持，tab5已刷新保留；外部创作产生后续差量单列，不报数据库持续静止 | ~4200 |

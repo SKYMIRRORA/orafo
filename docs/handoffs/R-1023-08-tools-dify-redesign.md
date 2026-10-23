@@ -150,3 +150,11 @@ Git实际回执：整合提交b477d52db42e7988d4d2eba43edd1adc6093cc63已普通�
 | 实际开页 | 在单独可见内置浏览器tab5打开127.0.0.1:5173/#tools并保留；12工具/分类搜索及6连接已显示，文字服务已配置，另3模型与2本地引擎未就绪。返回创作工具页停留供用户看，原编辑器tab3未刷新；本轮不新建项目或发生成 |
 
 截图tools-latest-live.png与plugins-latest-live.png及全部备份/清单/日志保留发布目录，数据不入Git。8配方准备/4项禁用、配置不证明连通或安装、原unknown/费用/采用门禁保持；视觉仍待用户评阅。回滚只可使用发布目录rollback-launch.mjs指向刚替换的text-only-revision，不回退到旧113版本。
+
+### 本轮收尾吸收新增远端前端
+
+发布后fresh fetch发现origin/master新增1f20bdfafefdbd6880f3023065d5b2a810bd0d52订阅精修与三稿参考，后端无新差异。根先将本轮发布记录提交e619d58e，再正常合该远端，业务源码自动合并，集中记录逐段保双方，生成投影从最新合法快照重建。buglog共同650、本地655、远端654，最终659条原对象逐项相等保留，零重复ID；AGENTS/CLAUDE及六账双方相对base贡献已核，不以整边覆盖解记录冲突。
+
+将其中billing-center.tsx/css与billing-membership.css三生产文件按Git原字节补进复合Web，前端基线前进至1f20bdfa；原e1a后端加16扩展继续运行。TypeScript与工具/价格3文件25项测试、Vite16.33秒通过，先核旧303产物全同，再保旧assets、复制新hash资源并最后原子替换index；新305件产物逐hash和HTTP index全等，前端index SHA256 8f7db3a4e12a47997f4f5d56c863e6b3feef253e5e9a830ca509561dc88959d4，manifest SHA256 3f4364530ea027e1b0c87ed6f8030050df95a6326906ad927504929fb356a4c9。API69144/worker39156/Web63984及controller84384未再启停。frozen-files.json区分backendSourceBase与frontendSourceBase，原manifest/index备份位于before-web-1f20，实际回执frontend-1f20-receipt.json。
+
+已刷新本任务工具tab5，12工具目录继续正常显示并重新保存tools-latest-live.png，原编辑器未刷新；此页已保留供用户查看。前述切换后首次20表全等为当时实际结果，不能外推后续数据库一直静止。仅Web补更后再次复查时，其他正在创作的活动已产生新Run、素材和相关费用差量，第二次comparison为false，原始结果保留；本轮无创建/生成调用，不取消、不重派、不结算外部原任务。详细差量归因另见本机只读报告，不能把新增写入说成本轮模型验收。最新工具页仍保8准备/4禁用与配置不当连通边界，视觉待评阅。
