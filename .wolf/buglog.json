@@ -2,6 +2,21 @@
   "version": 1,
   "bugs": [
     {
+      "id": "tools-handoff-source-hash-projection-r08-20261023",
+      "timestamp": "2026-10-23T07:10:00Z",
+      "error_message": "features:check after the source commit reports a stale preview after appending handoff evidence.",
+      "file": "docs/handoffs/R-1023-08-tools-dify-redesign.md; docs/design/feature-progress/*",
+      "root_cause": "The operation catalog hashes full source files, so adding final handoff evidence after generation invalidates the generated projection even when source anchors do not move.",
+      "fix": "Finalize handoff and source records before regenerating all four projections, check again, and commit the refreshed projections without further source edits.",
+      "tags": [
+        "source-hash",
+        "feature-progress",
+        "R-1023-08"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:10:00Z"
+    },
+    {
       "id": "tools-host-patch-context-whitespace-r08-20261023",
       "timestamp": "2026-10-23T07:03:00Z",
       "error_message": "git diff --cached --check flags blank unified-diff context as trailing whitespace in saved host.patch",

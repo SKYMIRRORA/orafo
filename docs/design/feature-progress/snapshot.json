@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-23T07:04:40.815Z",
+  "generatedAt": "2026-10-23T07:06:31.829Z",
   "version": "0.4.0",
   "sources": [
     {
@@ -190,7 +190,7 @@
     {
       "path": "docs/handoffs/R-1023-08-tools-dify-redesign.md",
       "label": "操作细项引用依据",
-      "sha256": "beed8e7a9f8bea2aacc630e9d8f99ddeb5c5bed1f8404c66073fda5d361b6237"
+      "sha256": "6160b3c1cc8a5931bec9904c6fcf4208e51a8a3d341459d3b80eb8c2ccec1b24"
     },
     {
       "path": "docs/design/2026-10-21-通用创作平台/spec/04-操作与页面状态.md",
