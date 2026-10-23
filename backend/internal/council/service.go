@@ -109,6 +109,11 @@ func (s *Service) scan(ctx context.Context) {
 		return
 	}
 	for _, item := range pending {
+		// Match new-report admission before touching an original report's lease.
+		// Missing model/runtime dependencies must not queue another saved turn.
+		if item.Engine == "ai" && (s.Runner == nil || s.Available == nil || !s.Available()) {
+			continue
+		}
 		report, claimed, err := s.Store.ClaimCouncilReport(ctx, item.Principal, item.ID, item.Day, item.Engine, time.Now())
 		if err == nil && claimed {
 			if item.Engine == "ai" {

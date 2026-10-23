@@ -10347,6 +10347,21 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-23T08:35:58.518Z"
+    },
+    {
+      "id": "council-pending-ai-recovery-dependencies-20261023",
+      "timestamp": "2026-10-23",
+      "error_message": "pending AI日报恢复未经过Generate的模型可用检查，可能在依赖不可用时改原报告租约/队列或创建新turn。",
+      "file": "backend/internal/council/service.go;backend/internal/council/pending_dependencies_test.go",
+      "root_cause": "scan直接Claim原pending项后启动work；Generate才有的Runner/Available门禁未复用。",
+      "fix": "pending AI在Claim前检查Runner、Available回调和可用性；不可用则保原报告，rules照常。新3顶层及原2定向检查在当前与5855冻结源码均通过，尚待沿并发后的116运行发布。",
+      "tags": [
+        "council",
+        "recovery",
+        "R-1023-09"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
     }
   ]
 }

@@ -910,6 +910,8 @@
 
 ## backend/internal/council/
 
+- `pending_dependencies_test.go` — 原AI日报在依赖不可用时不claim/不派发，恢复仍沿原身份；规则日报独立通过
+
 - `execution_test.go` — Struct: interruptedExecutionStore (~6304 tok)
 - `execution.go` — Interface: executionStore (~5649 tok)
 - `repair.go` — Interface: repairAuthorizer (~3399 tok)
