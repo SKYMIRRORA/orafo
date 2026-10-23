@@ -580,6 +580,8 @@ R-1021-14/R-1021-15新增仅只定规则。
 
 ## 会话存档与接续 R-1021-16
 
+2026-10-22新增[全工程缓存架构](2026-10-22-cache-architecture/README.md)，只定规则、待评阅。用户通过历史或最近工作回原scope；bootstrap先核服务authority/dataEpoch与身份，ReadCache只读、DraftCoordinator保原基线与冲突、RecoveryJournal保原操作身份，ProjectSync等业务pending仍归原模块。读取/清理不生成、已读、发布、批准、采用或释放上传预留；权限按audience失效、原Run/Goal no-store不直接持久化。c527候选与本轮核查的9e主线分开，未改业务/迁移/共享服务，结构验证不升级原执行闸门。
+
 2026-10-21第一批已接个人助手完整历史分页，首批库里有，源码/边界见[实施记录](2026-10-21-conversation-cache/implementation-wave1.md)，在独立分支、未部署共享服务；本节下列完整模块合同仍保留原设计范围。新GET分页/精确原请求读取不创建Run或批准，原模型上下文仍12成功轮/字节限制。节点截断与独立日志仍待补，不能把个人读全当全部入口已存全。
 
 [完整设计](2026-10-21-conversation-cache/README.md)新增只定规则、待评阅。已有节点话题会截断旧内容，个人Runtime已落库但列表与读取限最近100；本轮只核查和设计，未修业务或迁移。

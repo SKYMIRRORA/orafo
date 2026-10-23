@@ -4,6 +4,8 @@ budget_tokens: 1000
 ---
 # STATUS — orafo
 
+**R-1021-16全工程缓存架构深化（2026-10-22 America/Los_Angeles，只定规则、待评阅）。** 用户要求缓存架构重设计及配合其他模块。本树c527候选与GitHub主线9e双基线核查，主线尚无个人/Node历史候选；不自动并分叉或动共享dirty。新包docs/design/2026-10-22-cache-architecture含20adapter/6政策/9批无环依赖/30未运行场景/8新操作，读副本/未发稿/原journal/业务pending分离、authority/dataEpoch与audience通知、原领域写门禁/清理/来源合同齐；独立终审修正feed私有洞/raw DTO/draft来源/旧HTTP残余后通过，结构验证不是业务通过。未改业务/迁移/模型/部署；GitHub唯一远程/统一身份按9e规范，Git与集中检查回执见docs/handoffs/R-1021-16-cache-architecture.md。
+
 **R-1021-16节点完整存档第二批（2026-10-21，独立分支，库里有）。** 本树从a0d626b9接私有线程/用户原文与Run原子日志、原话题续聊、完整分页/原Run精确恢复、旧来源显式导入，移除来源历史只读；新聊天不写作品快照。096+6路径7操作已接，Node8组20.981s/相关宽回归119.219s/OpenAPI9组/前端10文件289项/专项类型/Vite2484通过，独立终审无新增阻塞，Git回执见docs/handoffs/R-1021-16-node-history.md。桌面实际组件30→55话题/40→100消息锚点0.5px已核，仅合成数据；CUA手机检查超时、主台HTTP整链/真实模型/共享部署未验，全web仍council229旧类型错，CLI旧8路由缺合同。旧截断不可恢复，费用/unknown/采用保持；原shared308/MERGE与其他工作树不动。
 
 **R-1021-16第一批实现与验证完成（2026-10-21，独立分支，库里有）。** 本树`codex/conversation-history-wave1`基线85e4d38f接个人助手完整分页与窗口外原turn/Run只读恢复，原工作区加加载更多/更早记录，刷新合并旧页、撤权拒迟到。095为每会话只读顺序/高水位与列表版本快照，不复制全量turn；原Run/费用/批准/12成功轮上下文不变。独立PG个人16组零跳过/OpenAPI2项、前端118项/专项类型/2481模块构建通过，10万旧轮真实升级与索引反证通过；全web仍council229旧错、CLI旧8路由缺合同、CUA关闭，未共享部署或真实模型/实页验收。交付/检查回执见`docs/handoffs/R-1021-16-history-wave1.md`和Git；下一批节点独立日志等仍待做。原shared308/MERGE及其他工作树未动，原冻结三文与历史失败保留。

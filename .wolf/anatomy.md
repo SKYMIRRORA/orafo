@@ -915,3 +915,15 @@
 - `web/lib/orafo/node-conversation-ui.test.ts` — 真实历史与助手组件SSR专项
 - `docs/design/2026-10-21-conversation-cache/implementation-node-history.md` — R16节点批实施与五项用户操作
 - `docs/handoffs/R-1021-16-node-history.md` — 节点批范围/验证/边界/交付回执
+
+## R16全工程缓存架构（2026-10-22）
+
+- `docs/design/2026-10-22-cache-architecture/01-contracts.md` — 缓存架构设计/源码证据/合同结构；非运行能力
+- `docs/design/2026-10-22-cache-architecture/02-integration-flows.md` — 缓存架构设计/源码证据/合同结构；非运行能力
+- `docs/design/2026-10-22-cache-architecture/03-lifecycle.md` — 缓存架构设计/源码证据/合同结构；非运行能力
+- `docs/design/2026-10-22-cache-architecture/04-delivery.md` — 缓存架构设计/源码证据/合同结构；非运行能力
+- `docs/design/2026-10-22-cache-architecture/contracts.json` — 缓存架构设计/源码证据/合同结构；非运行能力
+- `docs/design/2026-10-22-cache-architecture/README.md` — 缓存架构设计/源码证据/合同结构；非运行能力
+- `docs/design/2026-10-22-cache-architecture/source-audit-backend.md` — 缓存架构设计/源码证据/合同结构；非运行能力
+- `docs/design/2026-10-22-cache-architecture/source-audit-frontend.md` — 缓存架构设计/源码证据/合同结构；非运行能力
+- `docs/design/2026-10-22-cache-architecture/validate.mjs` — 缓存架构设计/源码证据/合同结构；非运行能力

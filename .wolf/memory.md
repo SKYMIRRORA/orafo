@@ -1159,3 +1159,5 @@ description: chronological action log per session, consolidated weekly
 | 22:14 UTC | R16第一批个人完整历史分页/原请求GET恢复；十万旧轮真实升级与16组后端、OpenAPI2项、前端118项/专项类型/构建通过 | personal_history/095/个人工作区/R16交接 | 库里有；共享部署/实页与节点日志未做，原费用/采用/unknown保持 | ~history |
 
 | 03:28 UTC | R16节点独立完整日志/原话题续聊与旧来源显式导入；受理原子存档/失败恢复/私有边界及终审修复 | node_conversation/096/Workbench/两助手/OpenAPI/节点交接 | 库里有；Node8组/宽回归119s/OpenAPI9组/前端289项/专项类型/Vite2484通过，主台HTTP/手机/真实模型/共享部署未验 | ~node-history |
+
+| 04:29 UTC | R16全工程缓存重设计与双基线源码集成核查 | cache-architecture/六账/操作目录/交接 | 新增只定规则，20adapter/6政策/9批/30未运行场景结构核；无业务、迁移、模型或部署 | ~cache-architecture |

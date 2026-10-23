@@ -2,6 +2,51 @@
   "version": 1,
   "bugs": [
     {
+      "id": "r16-cache-design-audience-feed-20261022",
+      "error_message": "独立设计复核发现workspace全局feed seq与actor过滤造成无法补齐的洞，或泄露私人事件数量。",
+      "file": "docs/design/2026-10-22-cache-architecture/01-contracts.md",
+      "root_cause": "源事务提交有序与收件人可见连续被混为同一序列；无正文的resource ID/tag仍可能私有。",
+      "fix": "改为授权audience独立流/heads和opaque cursor向量；受限project按actor投递，权限generation reset，旧epoch拒投；CA17补另一作者私有事件夹在中间的反例。仅设计修订，未运行。",
+      "tags": [
+        "design-review",
+        "privacy",
+        "invalidation"
+      ],
+      "timestamp": "2026-10-23T04:29:23.493Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T04:29:23.493Z"
+    },
+    {
+      "id": "r16-cache-design-payload-provenance-20261022",
+      "error_message": "设计需明确raw Run no-store与阅读DTO边界、受限草稿导出来源、旧fresh素材不能即时撤回。",
+      "file": "docs/design/2026-10-22-cache-architecture/01-contracts.md; docs/design/2026-10-22-cache-architecture/03-lifecycle.md; docs/design/2026-10-22-cache-architecture/04-delivery.md",
+      "root_cause": "概括性的持久阅读和自有草稿描述可能被实现者误用于原Goal/输入或混合受限内容；旧HTTP fresh副本不一定发请求。",
+      "fix": "现有personal/Node raw Run响应继续deny；新持久阅读需服务端白名单DTO；draft增加sourceRefs/classification未知混合高限制；CA21拆新受控loader鉴权与旧副本残余。protected非加密和journal损坏槽位隔离亦明示，复审通过；01/04多次编辑最终结构复核。",
+      "tags": [
+        "design-review",
+        "persistence",
+        "provenance"
+      ],
+      "timestamp": "2026-10-23T04:29:23.493Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T04:29:23.493Z"
+    },
+    {
+      "id": "r16-cache-design-current-baseline-20261022",
+      "error_message": "旧会话记忆仍指Gitee/逐批身份，origin旧任务分支不存在；主线9e与c527非快进且缺候选个人/Node历史。",
+      "file": "Git metadata; docs/design/2026-10-22-cache-architecture/source-audit-backend.md",
+      "root_cause": "跨会话主线与远程配置已被其他授权任务更新；旧记录不代表当前配置或集成。",
+      "fix": "实际fetch核GitHub origin和9e；保留c527任务分支不强并主线。读最新CONTRIBUTING的GitHub唯一/统一身份授权，仅提交进程传身份，不改配置、不推Gitee；双基线与迁移完整basename/checksum规则记录，未借最大迁移号推断部署。",
+      "tags": [
+        "handoff",
+        "git",
+        "baseline"
+      ],
+      "timestamp": "2026-10-23T04:29:23.493Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T04:29:23.493Z"
+    },
+    {
       "id": "r16-node-git-identity-20261021",
       "timestamp": "2026-10-22T03:30:00Z",
       "error_message": "节点批收口git var GIT_AUTHOR_IDENT仍为Author identity unknown。",
