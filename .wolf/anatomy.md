@@ -1022,6 +1022,8 @@
 - `工程脑图.md` — ORAFO 工程脑图 (~14659 tok)
 
 ## docs/handoffs/
+- `docs/handoffs/R-1023-03-local-consolidation.md` — 本地未提交整理、日志冲突保全、编号校正、测试与GitHub交付 (~2300 tok)
+- `docs/handoffs/R-1023-04-system-design.md` — 系统关联六项检查与本地编号碰撞校正 (~1500 tok)
 - `docs/handoffs/R-1023-02-github-default.md` — GitHub 唯一默认远程、统一身份与独立克隆切换交接 (~1100 tok)
 - `docs/handoffs/R-1023-01-github-publish.md` — GitHub 首次推送、统一 Git 身份、同期版本接续和本地未提交范围 (~1700 tok)
 

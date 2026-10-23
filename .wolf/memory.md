@@ -1189,3 +1189,26 @@ description: chronological action log per session, consolidated weekly
 | 11:58 | R-1023-01 统一身份交付3c58dedc已推GitHub且回读一致；Gitee1037.230MB超1024MB拒绝，仍f0ef10d1，停止该远端重试 | docs/handoffs/R-1023-01-github-publish.md | 回执仅追加GitHub；原共享现场未操作 | ~400 |
 
 | 12:04 | R-1023-02 以后只用GitHub，已改origin fetch/push/default及本仓库统一身份，现行协作入口/变更/模块和细项同步 | docs/handoffs/R-1023-02-github-default.md | 原共享冲突与未提交修改保留；验证与交付见Git历史 | ~1800 |
+
+## Session: 2026-10-21 22:38
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 22:47 | Diagnosed home SSH to this PC | C:\ProgramData\ssh\sshd_config, administrators_authorized_keys | LAN 192.168.1.124 reached sshd; admin Match ignored ~/.ssh/authorized_keys; appended home ed25519 and restarted sshd | ~8k |
+
+## Session: 2026-10-22 17:45
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 17:55 | 注册按钮短邀请码被静默禁用，改为可点击并提示原因 | DESKTOP-N1GVQUH web/components/auth-gate.tsx | 444444 不能注册；点击会说明邀请码不完整 | ~8k |
+| 18:16 | R-1022-01 登录会话改为 30 天并在使用时续期 | backend auth.go、server.go、members.go、台账 | 有边界；旧 API 进程未替换 | ~6k |
+| 18:35 | 10.88.0.6 开发 API 换成 30 天会话程序并重启 | backend/.bin/dev/api.exe | 健康检查 alive；库里仍有 8 条未过期会话 | ~3k |
+
+## Session: 2026-10-22 18:14
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 18:20 | R-1022-02 按创作者、所有者、开发者梳理功能可见范围 | docs/design/2026-10-22-功能可见范围.md | 只定规则；侧栏未改，参数台仍全员可见 | ~12k |
+| 19:05 | R-1022-03 注册邀请码改为选填 | auth.go、server.go、auth-gate.tsx | 留空建自己的工作室；10.88.0.6 API 已换，短密码 400 | ~8k |
+
+| 12:25 | R-1023-03 用户授权本地源码/文档集中整合与冲突处理；快照2保全，按9e基线保远程新功能，系统机制撞号R04 | docs/handoffs/R-1023-03-local-consolidation.md | 编译/纯测试部分已过，真实PG启动被自动审批拒绝，完整回执见后续 | ~2400 |

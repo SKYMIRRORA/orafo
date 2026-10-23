@@ -1,9 +1,13 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { authStatus, currentSession, login, logout, setupOwner } from "@/lib/orafo/auth";
+import { acceptInvitation, authStatus, currentSession, inspectInvitation, login, logout, registerAccount, setupOwner, type Invitation } from "@/lib/orafo/auth";
 import { onUnauthorized } from "@/lib/orafo/http";
 import { devSessionAccess, onDevSession } from '@/lib/orafo/dev-auth';
+import { accountFormError, readInviteToken } from "@/lib/orafo/account-access";
+import { invitationInputProblem, invitationTokenFromInput as tokenFrom } from "@/lib/orafo/auth-form";
+import { shownError } from "@/lib/orafo/shown-error";
 import type { Session } from "@/lib/orafo/types";
+import "./auth-gate.css";
 import { captureSessionFocus, restoreSessionFocus } from "@/lib/orafo/auth-focus";
 
 type SessionContextValue = { session: Session; signOut: () => Promise<void> };
@@ -23,9 +27,9 @@ export function useSession() {
   return value;
 }
 
-function BrandMark() {
+function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="auth-brand">
+    <div className={`auth-brand${compact ? " auth-brand-compact" : ""}`}>
       <span className="brand-mark">
         <svg width="27" height="27" viewBox="0 0 28 28" fill="none" aria-hidden="true">
           <path d="M12 3 2 14l10 11 10-11L12 3Z" stroke="currentColor" strokeWidth="1.7" />
@@ -37,53 +41,206 @@ function BrandMark() {
   );
 }
 
-function AuthForm({ mode, onDone }: { mode: "setup" | "login"; onDone: (session: Session) => void }) {
+const icons = {
+  user: <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="6.7" r="3.1" stroke="currentColor" strokeWidth="1.5" /><path d="M4.3 16.2c.9-2.7 3-4.1 5.7-4.1s4.8 1.4 5.7 4.1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>,
+  lock: <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="4.2" y="8.6" width="11.6" height="8" rx="2.2" stroke="currentColor" strokeWidth="1.5" /><path d="M6.9 8.6V6.8a3.1 3.1 0 0 1 6.2 0v1.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>,
+  ticket: <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.4 7.6V6a1.4 1.4 0 0 1 1.4-1.4h10.4A1.4 1.4 0 0 1 16.6 6v1.6a2.4 2.4 0 0 0 0 4.8V14a1.4 1.4 0 0 1-1.4 1.4H4.8A1.4 1.4 0 0 1 3.4 14v-1.6a2.4 2.4 0 0 0 0-4.8Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /><path d="M10 6.9v6.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="1.6 2.2" /></svg>,
+  eye: <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2.6 10S5.2 5.4 10 5.4 17.4 10 17.4 10 14.8 14.6 10 14.6 2.6 10 2.6 10Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /><circle cx="10" cy="10" r="2.2" stroke="currentColor" strokeWidth="1.4" /></svg>,
+  eyeOff: <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.2 3.2l13.6 13.6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /><path d="M7.4 6.1A8.7 8.7 0 0 1 10 5.4c4.8 0 7.4 4.6 7.4 4.6a13 13 0 0 1-2.4 2.9M12.7 13.9a7.7 7.7 0 0 1-2.7.5C5.2 14.4 2.6 10 2.6 10a13.4 13.4 0 0 1 2.9-3.3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+};
+
+function BrandPanel() {
+  return (
+    <aside className="auth-visual" aria-hidden="true">
+      <div className="auth-visual-main">
+        <BrandMark />
+        <h2 className="auth-visual-title">把灵感<br />做成作品</h2>
+        <p className="auth-visual-copy">从一个想法开始，逐步写出剧本、整理分镜，把画面与声音放进同一部作品。</p>
+        <ul className="auth-visual-list">
+          <li><span />剧本、分镜与剪辑接着做</li>
+          <li><span />角色与素材统一整理</li>
+          <li><span />生成前确认模型与费用</li>
+        </ul>
+      </div>
+      <p className="auth-visual-foot">ORAFO · 本地创作工作台</p>
+    </aside>
+  );
+}
+
+const roleLabels: Record<string, string> = { owner: "所有者", admin: "管理员", editor: "编辑", member: "成员", viewer: "只读" };
+const invitationProblems: Record<string, string> = {
+  used: "这个邀请码已经被使用过了。",
+  revoked: "邀请码已被撤销，请联系工作室重新邀请。",
+  expired: "邀请码已过期，请联系工作室重新邀请。",
+};
+
+function AuthForm({ mode, onDone, variant = "page" }: { mode: "setup" | "login"; onDone: (session: Session) => void; variant?: "page" | "dialog" }) {
+  const page = variant === "page";
+  const ids = useId();
+  const [tab, setTab] = useState<"login" | "register">("login");
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [token, setToken] = useState("");
+  const [preview, setPreview] = useState<{ token: string; invitation: Invitation } | null>(null);
+  const [inspectingToken, setInspectingToken] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
   const setup = mode === "setup";
-  const invalid = !name.trim() || password.length < (setup ? 10 : 1) || (setup && password !== confirm);
+  const register = !setup && tab === "register";
+  const code = tokenFrom(token);
+  const invitation = preview?.token === code ? preview.invitation : null;
+  const inspecting = !!code && inspectingToken === code;
+  const needsConfirm = setup || register;
+  const inviteBlocked = register && !!code && invitation !== null && invitation.status !== "active";
+  const codeProblem = register ? invitationInputProblem(code) : "";
+  function formProblem() {
+    if (needsConfirm) {
+      const problem = accountFormError(name, password, confirm);
+      if (problem) return problem;
+    } else {
+      if (!name.trim()) return "请填写账户名";
+      if (!password) return "请填写密码";
+    }
+    if (codeProblem) return codeProblem;
+    if (inviteBlocked) return invitationProblems[invitation?.status ?? ""] ?? "邀请码不可用，请检查后重试。";
+    return "";
+  }
+
+  useEffect(() => {
+    setPreview(null);
+    if (!register || !code || invitationInputProblem(code)) {
+      setInspectingToken("");
+      return;
+    }
+    let cancelled = false;
+    setInspectingToken(code);
+    const timer = window.setTimeout(() => {
+      void inspectInvitation(code).then((next) => {
+        if (!cancelled) setPreview({ token: code, invitation: next });
+      }).catch(() => {
+        if (!cancelled) setPreview(null);
+      }).finally(() => {
+        if (!cancelled) setInspectingToken("");
+      });
+    }, 150);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [register, code]);
+
+  useEffect(() => {
+    if (!page || mode !== "login") return;
+    const query = new URLSearchParams(window.location.search);
+    const linked = query.get("invite") ?? query.get("token") ?? readInviteToken(window.location.hash);
+    if (!linked) return;
+    setTab("register");
+    setToken(linked);
+  }, [page, mode]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (invalid || busy) return;
+    if (busy) return;
+    const problem = formProblem();
+    if (problem) {
+      setError(problem);
+      return;
+    }
     setBusy(true);
     setError("");
     try {
-      onDone(setup ? await setupOwner(name.trim(), password) : await login(name.trim(), password));
+      if (register && code) onDone(await acceptInvitation({ token: code, name: name.trim(), password }));
+      else if (register) onDone(await registerAccount(name.trim(), password));
+      else onDone(setup ? await setupOwner(name.trim(), password) : await login(name.trim(), password));
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "登录失败，请重试");
+      setError(shownError(failure, setup ? "创建失败，请重试" : register ? "注册失败，请重试" : "登录或密码不正确，请重试"));
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <form className="auth-card" onSubmit={submit}>
-      <BrandMark />
-      <h1>{setup ? "创建本机账号" : "登录"}</h1>
-      <p>{setup ? "第一次使用，先设置这台电脑上的工作室账号。" : "登录后继续你的项目，还没保存的修改会接着保存。"}</p>
-      <label className="auth-field">
-        <span>名称</span>
-        <input autoFocus autoComplete="username" value={name} onChange={(event) => setName(event.target.value)} maxLength={80} />
-      </label>
-      <label className="auth-field">
-        <span>密码</span>
-        <input type="password" autoComplete={setup ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} />
-      </label>
-      {setup && (
-        <label className="auth-field">
-          <span>再输一次密码</span>
-          <input type="password" autoComplete="new-password" value={confirm} onChange={(event) => setConfirm(event.target.value)} />
-        </label>
+    <form className={`auth-card${page ? " auth-card-page" : ""}`} data-auth-form={page ? "page" : "dialog"} onSubmit={submit} noValidate>
+      {!page && <BrandMark compact />}
+      {page && <div className="auth-mobile-brand"><BrandMark compact /></div>}
+      {page && mode === "login" && (
+        <div className="auth-tabs" role="tablist" aria-label="账户入口">
+          <button type="button" role="tab" aria-selected={!register} className="auth-tab" onClick={() => { setTab("login"); setError(""); }}>登录</button>
+          <button type="button" role="tab" aria-selected={register} className="auth-tab" onClick={() => { setTab("register"); setError(""); }}>注册</button>
+        </div>
       )}
-      {setup && <p className="auth-hint">密码至少 10 位{confirm && password !== confirm ? "，两次输入不一致" : ""}</p>}
+      <header className="auth-head">
+        <h1>{setup ? "创建工作室账号" : register ? "注册新账号" : "欢迎回来"}</h1>
+        <p>{setup
+          ? "第一个账号会成为工作室所有者。请设置账号和密码。"
+          : register
+            ? "邀请码可以不填。留空会创建你自己的工作室；填写完整邀请码后加入对应工作室。"
+            : "登录后继续你的项目，未保存的修改会接着保留。"}</p>
+      </header>
+
+      {register && (
+        <div className="auth-field">
+          <label htmlFor={`${ids}-token`}>邀请码（选填）</label>
+          <div className="auth-control">
+            {icons.ticket}
+            <input id={`${ids}-token`} value={token} onChange={(event) => setToken(event.target.value)}
+              placeholder="可不填。有邀请码或链接再粘贴" autoComplete="off" spellCheck={false} autoFocus />
+          </div>
+          {inspecting && <span className="auth-hint">正在校验邀请码…</span>}
+          {!inspecting && invitation?.status === "active" && (
+            <span className="auth-invite"><span className="auth-invite-dot" />加入 <b>{invitation.workspaceName}</b> · {roleLabels[invitation.role ?? ""] ?? invitation.role ?? "成员"}</span>
+          )}
+          {!inspecting && codeProblem && (
+            <span className="auth-hint auth-hint-warn">{codeProblem}</span>
+          )}
+          {!inspecting && inviteBlocked && (
+            <span className="auth-hint auth-hint-warn">{invitationProblems[invitation?.status ?? ""] ?? "邀请码不可用，请检查后重试。"}</span>
+          )}
+        </div>
+      )}
+
+      <div className="auth-field">
+        <label htmlFor={`${ids}-name`}>账户名</label>
+        <div className="auth-control">
+          {icons.user}
+          <input id={`${ids}-name`} autoFocus={!register} autoComplete="username" value={name} onChange={(event) => setName(event.target.value)} maxLength={80} placeholder="例如：李工" />
+        </div>
+      </div>
+
+      <div className="auth-field">
+        <label htmlFor={`${ids}-password`}>密码</label>
+        <div className="auth-control has-toggle">
+          {icons.lock}
+          <input id={`${ids}-password`} type={showPassword ? "text" : "password"} autoComplete={needsConfirm ? "new-password" : "current-password"}
+            value={password} onChange={(event) => setPassword(event.target.value)} placeholder={needsConfirm ? "输入新密码" : "输入密码"} />
+          <button type="button" className="auth-eye" aria-label={showPassword ? "隐藏密码" : "显示密码"} onClick={() => setShowPassword((value) => !value)}>
+            {showPassword ? icons.eyeOff : icons.eye}
+          </button>
+        </div>
+      </div>
+
+      {needsConfirm && (
+        <div className="auth-field">
+          <label htmlFor={`${ids}-confirm`}>再输一次密码</label>
+          <div className="auth-control">
+            {icons.lock}
+            <input id={`${ids}-confirm`} type={showPassword ? "text" : "password"} autoComplete="new-password" value={confirm} onChange={(event) => setConfirm(event.target.value)} />
+          </div>
+          {confirm.length > 0 && confirm !== password && <span className="auth-hint auth-hint-warn">两次输入的密码不一致</span>}
+        </div>
+      )}
+
       {error && <p className="auth-error" role="alert">{error}</p>}
-      <button type="submit" className="primary-button auth-submit" disabled={invalid || busy}>
-        {busy ? "请稍候…" : setup ? "创建并进入" : "登录"}
+      <button type="submit" className="auth-submit" disabled={busy}>
+        {busy ? "请稍候…" : setup ? "创建并进入" : register ? (code ? "创建账号并加入" : "创建账号") : "登录"}
       </button>
+      {page && !setup && (
+        <p className="auth-switch">
+          {register ? "已经有账号了？" : "收到邀请码？"}
+          <button type="button" onClick={() => { setTab(register ? "login" : "register"); setError(""); }}>{register ? "返回登录" : "注册新账号"}</button>
+        </p>
+      )}
+      {setup && <p className="auth-note">账号和作品保存在当前工作室。</p>}
     </form>
   );
 }
@@ -106,7 +263,7 @@ export function SessionReauthentication({ onDone }: { onDone: (session: Session)
       >
         <DialogTitle className="sr-only">重新登录</DialogTitle>
         <DialogDescription className="sr-only">会话已失效。登录后继续，当前工程和未保存的修改会保留。</DialogDescription>
-        <AuthForm mode="login" onDone={onDone} />
+        <AuthForm mode="login" variant="dialog" onDone={onDone} />
       </DialogContent>
     </Dialog>
   );
@@ -125,8 +282,11 @@ export function AuthGate({ children }: { children: ReactNode }) {
       }
       if (devSessionAccess.enabled) {
         const restored = await devSessionAccess.restore();
-        setPhase(restored ? { kind: 'ready', session: restored } : { kind: 'offline', message: '开发账户暂时无法连接，请重试。' });
-        return;
+        if (restored) {
+          setPhase({ kind: 'ready', session: restored });
+          return;
+        }
+        // 自动登录只对本机回环可用；从其他机器访问时落到手动登录/初始化。
       }
       const status = await authStatus();
       setPhase({ kind: status.needsSetup ? "setup" : "login" });
@@ -159,19 +319,29 @@ export function AuthGate({ children }: { children: ReactNode }) {
     );
   }
   return (
-    <main className="auth-screen">
-      {phase.kind === "loading" && <p className="auth-status">正在连接本机服务…</p>}
-      {phase.kind === "offline" && (
-        <div className="auth-card">
-          <BrandMark />
-          <h1>连不上本机服务</h1>
-          <p>{phase.message}</p>
-          <button type="button" className="primary-button auth-submit" onClick={() => void resolve()}>
-            重试
-          </button>
-        </div>
-      )}
-      {(phase.kind === "setup" || phase.kind === "login") && <AuthForm mode={phase.kind} onDone={(session) => setPhase({ kind: "ready", session })} />}
+    <main className="auth-screen auth-entry">
+      <div className="auth-shell">
+        <BrandPanel />
+        <section className="auth-panel">
+          {phase.kind === "loading" && (
+            <div className="auth-loading" role="status">
+              <span className="auth-spinner" aria-hidden="true" />
+              <p className="auth-status">正在连接本机服务…</p>
+            </div>
+          )}
+          {phase.kind === "offline" && (
+            <div className="auth-card">
+              <BrandMark compact />
+              <header className="auth-head">
+                <h1>连不上本机服务</h1>
+                <p>{phase.message}</p>
+              </header>
+              <button type="button" className="auth-submit" onClick={() => void resolve()}>重试</button>
+            </div>
+          )}
+          {(phase.kind === "setup" || phase.kind === "login") && <AuthForm mode={phase.kind} onDone={(session) => setPhase({ kind: "ready", session })} />}
+        </section>
+      </div>
     </main>
   );
 }

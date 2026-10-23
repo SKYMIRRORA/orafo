@@ -232,6 +232,10 @@ func OpenAPI() domain.Row {
 		}
 		paths["/auth/"+n] = domain.Row{"post": op}
 	}
+	registerAccount := operation("Create an account and a separate workspace; an invitation is not required", obj(domain.Row{"name": str, "password": domain.Row{"type": "string", "format": "password", "minLength": 10}}, "name", "password"), ref("Session"))
+	registerAccount["security"] = []domain.Row{}
+	registerAccount["responses"].(domain.Row)["201"] = response(ref("Session"))
+	paths["/auth/register"] = domain.Row{"post": registerAccount}
 	paths["/auth/session"] = domain.Row{"get": operation("Read authenticated session", nil, ref("Session"))}
 	registerPersonalAgentOpenAPI(paths, schemas)
 	registerKnowledgeMemesOpenAPI(paths, schemas)

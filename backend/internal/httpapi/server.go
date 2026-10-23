@@ -118,6 +118,7 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 			respond(w, 200, domain.Row{"needsSetup": n})
 		})
 		r.Post("/auth/setup", s.setup)
+		r.Post("/auth/register", s.register)
 		r.Post("/auth/login", s.login)
 		r.Get("/invitations/inspect", s.inspectInvitation)
 		r.Post("/invitations/accept", s.acceptInvitation)
@@ -294,6 +295,12 @@ func (s *Server) authenticate(next http.Handler) http.Handler {
 			return
 		}
 		ss.Token = token
+		if !bearer {
+			// Renewing the stored row and the browser cookie keeps a login for 30 days
+			// across API restarts. A renewal failure must not turn a valid login into a logout.
+			_ = s.Store.TouchSession(r.Context(), token)
+			setCookie(w, r, token)
+		}
 		if !bearer && r.Method != "GET" && r.Method != "HEAD" && r.Method != "OPTIONS" {
 			if subtle.ConstantTimeCompare([]byte(ss.CSRFToken), []byte(r.Header.Get("X-CSRF-Token"))) != 1 {
 				fail(w, r, domain.E("csrf_failed", "请求缺少有效 CSRF token，请重新加载工作室"))
@@ -472,6 +479,23 @@ func (s *Server) setup(w http.ResponseWriter, r *http.Request) {
 	setCookie(w, r, ss.Token)
 	respond(w, 201, ss)
 }
+func (s *Server) register(w http.ResponseWriter, r *http.Request) {
+	var b struct {
+		Name     string `json:"name"`
+		Password string `json:"password"`
+	}
+	if e := decode(w, r, &b); e != nil {
+		fail(w, r, e)
+		return
+	}
+	ss, e := s.Store.Register(r.Context(), b.Name, b.Password)
+	if e != nil {
+		fail(w, r, e)
+		return
+	}
+	setCookie(w, r, ss.Token)
+	respond(w, 201, ss)
+}
 func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	var b struct {
 		Name        string `json:"name"`
@@ -491,7 +515,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	respond(w, 200, ss)
 }
 func setCookie(w http.ResponseWriter, r *http.Request, t string) {
-	http.SetCookie(w, &http.Cookie{Name: "orafo_session", Value: t, Path: "/", HttpOnly: true, Secure: r.TLS != nil, SameSite: http.SameSiteLaxMode, MaxAge: 7 * 86400})
+	http.SetCookie(w, &http.Cookie{Name: "orafo_session", Value: t, Path: "/", HttpOnly: true, Secure: r.TLS != nil, SameSite: http.SameSiteLaxMode, MaxAge: int(data.SessionLifetime / time.Second)})
 }
 func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
 	if c, e := r.Cookie("orafo_session"); e == nil {

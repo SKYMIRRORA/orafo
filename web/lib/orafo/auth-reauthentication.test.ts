@@ -31,6 +31,9 @@ describe("expired-session modal boundary (browser focus stacking is checked sepa
     expect(html).toContain("未保存的修改会保留");
     expect(html.toLowerCase()).toContain('autocomplete="username"');
     expect(html.toLowerCase()).toContain('autocomplete="current-password"');
+    expect(html).not.toContain('role="tablist"');
+    expect(html).not.toContain("注册新账号");
+    expect(html).not.toContain("邀请码");
     for (const name of ["onEscapeKeyDown", "onInteractOutside"]) {
       const event = { preventDefault: vi.fn() };
       (boundary.content[name] as (value: { preventDefault: () => void }) => void)(event);

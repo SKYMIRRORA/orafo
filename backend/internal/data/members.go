@@ -376,7 +376,7 @@ func (s *Store) AcceptInvitation(ctx context.Context, token, name, password stri
 		return out, e
 	}
 	sessionToken, csrf := randomToken(), randomToken()
-	if _, e = tx.Exec(ctx, `INSERT INTO auth_sessions(id,user_id,workspace_id,token_hash,csrf_token,expires_at) VALUES($1,$2,$3,$4,$5,$6)`, domain.ID(), uid, workspace, Hash(sessionToken), csrf, time.Now().Add(7*24*time.Hour)); e != nil {
+	if _, e = tx.Exec(ctx, `INSERT INTO auth_sessions(id,user_id,workspace_id,token_hash,csrf_token,expires_at) VALUES($1,$2,$3,$4,$5,$6)`, domain.ID(), uid, workspace, Hash(sessionToken), csrf, time.Now().Add(SessionLifetime)); e != nil {
 		return out, e
 	}
 	if e = tx.Commit(ctx); e != nil {
