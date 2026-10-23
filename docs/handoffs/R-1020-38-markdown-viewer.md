@@ -16,7 +16,7 @@
 | 当前分支、基线提交 | `codex/markdown-host-acceptance-20261023`；开始基线为GitHub `origin/master` 的 `1fb3fc83f761ac67a8768916b3cb3b509298c611`。 |
 | 本机工作树 | `C:/Users/qianye/.codex/worktrees/markdown-host-20261023/orafo`，路径只描述本机现场，不要求另一台采用同一路径。 |
 | 当前主仓与历史远程 | `origin=https://github.com/SKYMIRRORA/orafo.git`；不操作Gitee，不自动双推，也不为本轮新建历史远程。 |
-| 分支上游与默认推送目标 | 初读本任务分支无上游；仓库`remote.pushDefault=origin`、`push.default=simple`。根最终核对任务分支与集成方式后推送，不由子代理推master。 |
+| 分支上游与默认推送目标 | 本任务分支现跟踪`origin/codex/markdown-host-acceptance-20261023`；仓库`remote.pushDefault=origin`、`push.default=simple`。仅推任务分支，未合并或推master。 |
 | 文档允许范围 | 本交接、原查看器规范、README/CLAUDE/AGENTS、台账/模块/对象文档、原5项D-MDV操作及规划依据；最终再生成原功能投影。 |
 | 并行与保留边界 | 原共享目录R05/R06/R39等WIP不纳入、不改写；本树首读CLI bin安装差异已由根处理，最终产品源码仅两CSS。本轮临时fixture入口/证据/构建不纳Git，其他任务已入基线的内容保留。 |
 
@@ -54,16 +54,16 @@
 2. 用户在10.88.0.6登录后，再核对应源码版本的主壳、真实消息身份与实际页面；当前登录页不能作为已经完成。不按旧端口/PID推定服务或数据身份。
 3. 保留本轮fixture通过范围，消息草稿/管理阅读/成员收件箱与真实数据库链仍分别报；不因读取或打开小拍派模型、发布、生成或采用。
 4. 精确剪贴板回读与用户视觉认可仍待；需要复验fixture时先核本机编译服务与revision 3摘要，另一台不能仅靠Git推定产物已在。
-5. 最终features回执后由根显式审路径、提交、推送并回读GitHub，未实际执行的交付步骤不写成功。
+5. 源码与验收已推任务分支并回读，接收端先fetch该分支再核HEAD；集成master与主站部署未执行，不据本轮push推断已上线。
 
 ## 提交与交付
 
 | 字段 | 当前记录 |
 | --- | --- |
-| 已提交 / 尚未提交 | 两CSS与本轮文档待根统一提交；不包含原共享目录WIP、四个临时fixture入口、运行证据或构建产物。 |
-| 可核对基线 / 交付提交 | 基线 `1fb3fc83f761ac67a8768916b3cb3b509298c611`；交付提交尚未产生，由根执行后补记。 |
-| 推送分支与结果 | 尚未推送，由根核对任务分支与集成方式后处理。 |
-| GitHub回读 / Gitee | 尚无本轮交付回读；Gitee未操作。 |
+| 已提交 / 尚未提交 | 两CSS与本轮文档已提交并推送为`3264d3364d62012bc9f6e21378e546b9a18a1a94`；不包含原共享目录WIP、四个临时fixture入口、运行证据或构建产物。 |
+| 可核对基线 / 交付提交 | 基线`1fb3fc83f761ac67a8768916b3cb3b509298c611`；源码与验收交付`3264d3364d62012bc9f6e21378e546b9a18a1a94`；本表回执为随后文档提交，沿同一分支获取。 |
+| 推送分支与结果 | `git push -u origin codex/markdown-host-acceptance-20261023`实际成功，已建立上游；未合并master或部署主站。 |
+| GitHub回读 / Gitee | `git ls-remote origin refs/heads/codex/markdown-host-acceptance-20261023`回读与本地HEAD同为`3264d3364d62012bc9f6e21378e546b9a18a1a94`；Gitee未操作。 |
 | 接收端实际取到的提交 | 待接收端核对，不据本机文档推断已同步。 |
 | 六账、操作细项与全局交接 | 六账、原规范和D-MDV-001至005已按fixture通过/主站待验收口；根已处理OpenWolf摘要与两项bug，本轮生成的全量索引已由根恢复基线，不夹无关重建。最终features:build与features:check均已实际通过，结果见验证表。 |
 
@@ -73,3 +73,4 @@
 | --- | --- | --- | --- |
 | 2026-10-23 Asia/Singapore | 文档子代理 / Codex | 1fb3fc83 | 只读现行规则与源码落点后，在获准独立树登记本轮目标、六项关联和待验边界；实际GUI与Git归根，等待最终证据。 |
 | 2026-10-23 Asia/Singapore | 根与文档子代理 / Codex | 1fb3fc83 | 根完成revision 3生产组件fixture的UI与52专项/类型/构建，修消息锚点及720头部；文档收口仍有边界，10.88.0.6登录后主壳/真实消息、剪贴板及用户视觉待验。Git交付由根接续。 |
+| 2026-10-23 Asia/Singapore | 根 / Codex | 3264d336 | 19路径显式暂存，diff检查和data:home:check通过；提交、推送独立任务分支并回读SHA一致。主站登录后验收仍待，原共享Git/服务/数据不动。 |

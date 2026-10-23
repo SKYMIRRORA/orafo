@@ -532,3 +532,5 @@ R-1023-03原目录额外复查：36c34de3交付回执后，cli:catalog:check的G
 ## R-1020-38 2026-10-23 宿主续验（独立任务树）
 
 本轮在 codex/markdown-host-acceptance-20261023（基线1fb3fc83）修消息锚点被52px工具栏遮挡和Skill701–767px页头对齐。真实SkillDetail/PlatformMessages/XiaopaiProvider加本地只读HTTP样本已验1280/720/390/320，字体/末尾/焦点/hash/独立横滚及单入口开合正常；52相关测试、类型与2500模块正式构建通过。视觉仍待用户评阅，主站10.88.0.6仍停登录页，不能把fixture当主站或原持久草稿。完整结论与Git回执见docs/handoffs/R-1020-38-markdown-viewer.md；证据留本树.local/md-host-acceptance-20261023，不入库。原共享目录及服务/数据库不动。
+
+R-1020-38交付回执：源码/验收3264d336已推origin/codex/markdown-host-acceptance-20261023并ls-remote回读一致，原master未合并、主站未部署。交接回执另沿同分支补记；本机18张截图与临时输入留.local，主站登录后核对仍待。
