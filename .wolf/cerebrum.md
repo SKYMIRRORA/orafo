@@ -992,3 +992,5 @@ budget_tokens: 2000
 - [2026-10-21 PDT] 消息前端交付必须包括真实宿主workspace:user key/namespace；仅拷组件/库/样式和类型通过，不能证明sessionStorage原请求journal已接。冻结混合Web与Git提交逐路径核，最窄合消息调用；R20的8行手机壳CSS仅messages启用，不整包吞其它页面WIP。5173实际Vite冻结源码与5231同源码dist/独立origin是真实但不同传输证据，iframe390/320不当设备实测。
 
 - [2026-10-21 PDT] GET billing会先提交workspace级daily25/trial3000 allowance再继续读，后续HTTP失败不等于未赠额；grant无created_at，daily starts_at是上海日界。原总表hash失败必须留存，再以同算法逐旧key和新workspace/唯一键/时间/会话证据归因，不能删账还原计数。只有逐行比较布尔/新增键的收据，应明确不能脱离数据库再次重算全部旧行，不把集成人读代码/结果写成亲自查库。
+
+- [2026-10-22] Gitee配额超限以服务端拒绝为准，本地GC/删除当前图片不会直接缩减远端可达历史。用户另给GitHub空私有仓库时，按明确URL普通推送已验证完整提交，保origin和现有引用；不要为了“所有修改”暗纳其他WIP、运行数据或改历史。先完整bundle并verify，分清GitHub已交付和Gitee仍超限、代码历史与本机运行数据。
