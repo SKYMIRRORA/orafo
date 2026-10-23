@@ -9962,7 +9962,7 @@
       "error_message": "10.88.0.6 SSH公钥认证成功，但exec、PTY与SFTP请求后均无回执并超时，阻断开发者中心实际部署。",
       "file": "目标10.88.0.6 OpenSSH管理通道；docs/handoffs/R-1023-09-developer-center.md",
       "root_cause": "尚未确证。目标HTTP服务仍正常；不能由命令通道超时推断密码错误、业务服务停机或直接归咎休眠。",
-      "fix": "当前未修复。只读有界探针已留本机，未写远端、未改凭据/TrustedHosts、未授予或部署。用户回复暂时无法操作目标电脑；兼容前端包、后端差异和只读盘点脚本已准备，等待管理通道恢复后重新盘点并窄补。",
+      "fix": "当前未修复。只读有界探针已留本机，未写远端、未改凭据/TrustedHosts、未授予或部署。用户回复暂时无法操作目标电脑；兼容前端包、后端差异和只读盘点脚本已准备，等待管理通道恢复后重新盘点并窄补。 用户随后改为本机部署，该目标阻断保留为未修历史，不再据此等待或恢复远端部署。",
       "tags": [
         "deployment",
         "ssh",
@@ -9970,6 +9970,51 @@
         "R-1023-09"
       ],
       "occurrences": 3,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "developer-session-local-login-projection-20261023",
+      "timestamp": "2026-10-23",
+      "error_message": "本机自动登录中间件手选会话字段时丢失服务端developer，首次登录入口可能收起。",
+      "file": "scripts/lib/dev-session.mjs;scripts/lib/dev-session.test.mjs",
+      "root_cause": "publicSession早于新增developer字段，未同步公开会话投影。不能按本机账号名、角色或开发套餐补授权。",
+      "fix": "只投影value.developer === true，缺失/伪值false；真实login响应保真和缺字段/诱导字段回归24项通过。",
+      "tags": [
+        "auth",
+        "developer-center",
+        "R-1023-09"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "local-deploy-windows-esm-path-20261023",
+      "timestamp": "2026-10-23",
+      "error_message": "本机启动器使用Windows裸盘符ESM import触发ERR_UNSUPPORTED_ESM_URL_SCHEME，API尚未启动。",
+      "file": ".local/developer-local-deploy-20261023/launch.mjs",
+      "root_cause": "Node ESM需要file URL，不能把C:/当支持的协议。",
+      "fix": "本地启动器使用file:///C:/模块URL；随后API健康通过、迁移113可读。启动器与凭据不入Git。",
+      "tags": [
+        "deployment",
+        "windows",
+        "R-1023-09"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23"
+    },
+    {
+      "id": "local-deploy-vite-worktree-deny-20261023",
+      "timestamp": "2026-10-23",
+      "error_message": "Vite开发服务器从.codex工作树取index.html返回403 Restricted。",
+      "file": ".local/developer-local-deploy-20261023/launch.mjs;web/vite.config.ts",
+      "root_cause": "现行fs.deny保护**/.codex/**，覆盖工作树绝对源路径；不是账号权限错误。",
+      "fix": "保留deny规则，改用已完成类型与构建检查的前端产物和Vite生产preview；localhost5173 HTTP200及真实双账号页面通过。",
+      "tags": [
+        "deployment",
+        "vite",
+        "R-1023-09"
+      ],
+      "occurrences": 1,
       "last_seen": "2026-10-23"
     }
   ]

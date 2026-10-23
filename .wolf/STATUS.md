@@ -1,3 +1,7 @@
+R-1023-09本机部署与权限验收完成（2026-10-23 Asia/Singapore）：用户改为本机并选择「ORAFO 本地工作室」，localhost:5173/#developer/transfers已上线；服务端精确白名单、真实Chrome开发者三工具/旧链与真实普通owner七路径回首页、council403通过（开发者200/匿名401）。本机原库先pg_dump并独立还原验证，原87迁移checksum匹配后7份升至113；原任务/费用/素材摘要保持，新增3条allowance另归因。API8790与生产前端5173仅loopback，后台三循环关闭、不起worker、不加载模型凭据，不触模型或重派原任务。10.88.0.6未动、目标被改口，不再按旧SSH阻断等待；实际程序cda707738455.dirty，本轮启动修复待最终Git交付，部署日志与备份留原目录.local/developer-local-deploy-20261023，源码从独立交付树服务，勿归档。交接docs/handoffs/R-1023-09-developer-center.md。
+
+历史时点（下方旧远端部署目标已被本机目标取代）：
+
 R-1023-09部署接续进行中（2026-10-23 Asia/Singapore）：用户已明确授权部署10.88.0.6、将当前账号精确设为开发者并真实验证普通用户不见三个工具。Chrome会话已核当前qianye/原工作室owner，UUID仅留本机部署回执，不按owner或套餐批量授予。目标HTTP正常，API384f300dd7c3.dirty/迁移113；SSH公钥认证成功后exec、PTY和SFTP均超时，SMB拒绝、WinRM未开。当前未写远端、未授予、未部署，用户回复暂时无法操作目标电脑，兼容前端9路径包、后端六路径差异及只读盘点脚本已留本机，待管理通道恢复；恢复后先fresh核目标源码/进程/原任务及备份，再单人部署与真实双账号验收。下方源码交付/隔离检查属于上轮证据，不当目标已生效。交接docs/handoffs/R-1023-09-developer-center.md。
 
 R-1023-05最终整合验证通过（2026-10-23）：本轮e83c2bbc正常合入已发布9a3e1bc3，完整保R08工具目录/R09开发者中心。2301个backend文件冻结后Go全量2674pass/1443原条件skip/0fail、原5项全PASS，CLI169/4skip且真实路由685/627/1822通过；固定187资源字节/hash及原120s保持。新Session developer/7条Council说明保留，CLI同R09契约。前端沿R09分版本验证，不冒充本轮全UI验；PG/Linux等环境专项仍未验、无部署。原目录其余WIP和被拒绝清理探针保留。本轮按Git历史普通推GitHub，最终SHA以远端回读为准。
