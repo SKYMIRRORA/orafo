@@ -1251,3 +1251,6 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-23 SGT | R-1021-17原版雕琢 | billing-center.tsx/css、billing.spec.ts与原交接 | 保五卡/小徽记/文案/CTA顺序，细修字体留白/分区/状态，修320宿主。类型/构建/价格2/完整UI1通过，无真实写入或部署，视觉待评阅 | ~2200 |
 
 | 2026-10-23 | 首批G1/G2与Meter等待末门实际双推GitHub master/任务分支bd08f7a33c29a5542d438f0e949577197a188e68并回读同SHA，正常合a145/399保R09/R10/R17，树clean；已授权owner接R04回执，未部署本批 | R-1023-01固定交接、STATUS | 已交付/有边界 | ~500 |
+
+| 17:42 | R-1021-17用户要求真正展示设计稿；完成A/B/C完整稿、只读对照，实图选B继续正式精修并校准CTA归因 | web/components/billing-membership.css; web/dev/subscription-review/; 原R17交接 | 类型/价格2项/构建通过；多态与整合回执接续 | ~900 |
+| 17:46 | R17正式精修10场与board多态通过，根实看并在IAB实际打开只读三稿对照 | .local/subscription-studies/shots; 原R17交接 | 无真实订单/支付/模型/部署；等正常整合后全UI | ~350 |

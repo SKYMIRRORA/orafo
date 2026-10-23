@@ -10347,6 +10347,48 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-23T08:35:58.518Z"
+    },
+    {
+      "id": "membership-insufficient-design-studies-20261023",
+      "timestamp": "2026-10-23T09:33:39.066Z",
+      "error_message": "用户反馈没看到多少设计稿，要求好好打磨页面。",
+      "file": "web/components/billing-center.css; web/dev/subscription-review/",
+      "root_cause": "上一轮只在原页面做小幅字级/间距修整，未把多份完整稿和可操作对照直接展示，且把CTA先于价格的代理选择误记为用户硬要求。",
+      "fix": "本轮制作A清楚比较、B安静精致、C额度优先完整页面稿与只读对照预览，实际整页截图后选B继续精修；纠正用户约束归因。最终验证见R17交接。",
+      "tags": [
+        "billing",
+        "design-review",
+        "R-1021-17"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:33:39.068Z"
+    },
+    {
+      "id": "membership-log-script-shape-20261023",
+      "timestamp": "2026-10-23T09:33:39.068Z",
+      "error_message": "本轮本机记账脚本unknown buglog shape，首次价格测试路径不存在。",
+      "file": ".wolf/buglog.json",
+      "root_cause": "误假设日志数组名entries，实际为bugs；断言在写日志前中止。另误记价格测试为web/tests路径，实际是web/lib/orafo/billing.test.ts。",
+      "fix": "读真实JSON键后用bugs追加；rg确认测试位置并用仓库Vitest执行2项通过。本机工具准备错误不当业务失败或测试结果。",
+      "tags": [
+        "local-tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:33:39.068Z"
+    },
+    {
+      "id": "membership-board-qa-frame-navigation-20261023",
+      "timestamp": "2026-10-23T09:40:15.710Z",
+      "error_message": "本轮board QA首次frame导航时documentElement为空触发TypeError。",
+      "file": ".local/subscription-studies/qa/",
+      "root_cause": "QA脚本在iframe旧document卸载与新document挂载之间直接读取documentElement。",
+      "fix": "只在QA脚本加可选链并等待原画布就绪后核对；三稿8场、精修10场和board切换最终通过，未因此修改产品页面。",
+      "tags": [
+        "billing",
+        "qa-tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T09:40:15.711Z"
     }
   ]
 }

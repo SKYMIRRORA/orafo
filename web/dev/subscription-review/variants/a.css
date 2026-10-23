@@ -1,0 +1,520 @@
+/* Study A — clear comparison. Load after billing-center.css for review only. */
+
+.billing-dialog .membership-heading {
+  gap: 20px;
+  padding: 34px 0 30px;
+}
+
+.billing-dialog .membership-heading h2 {
+  font-size: 30px;
+  font-weight: 450;
+  line-height: 1.4;
+  letter-spacing: -.025em;
+}
+
+.billing-dialog .membership-heading p {
+  margin-top: 9px;
+  color: #9fa8a1;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.billing-dialog .billing-cycle {
+  gap: 0;
+  padding: 3px;
+  border-color: #ffffff12;
+  background: #1d211f;
+}
+
+.billing-dialog .billing-cycle button {
+  min-height: 40px;
+  padding: 0 21px;
+  color: #a6afa8;
+  font-size: 12px;
+}
+
+.billing-dialog .billing-cycle button[aria-pressed=true] {
+  color: #202721;
+  background: #e9eee9;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.billing-dialog .membership-plans {
+  gap: 12px;
+  align-items: stretch;
+}
+
+.billing-dialog .membership-plan {
+  padding: 24px 20px 22px;
+  border: 1px solid #ffffff17;
+  border-radius: 14px;
+  background: #1b1e1c;
+  box-shadow: none;
+  transition: border-color .16s ease, background-color .16s ease;
+}
+
+.billing-dialog .membership-plan[data-recommended=true] {
+  border-color: #91af9b;
+  background: #202a24;
+}
+
+.billing-dialog .membership-plan[data-selected=true] {
+  border-color: #c0dfcc;
+  box-shadow: 0 0 0 1px #c0dfcc;
+}
+
+.billing-dialog .membership-plan:focus-within {
+  border-color: #bdd5c6;
+}
+
+.billing-dialog .plan-heading {
+  order: 0;
+  gap: 9px;
+  min-height: 28px;
+}
+
+.billing-dialog .plan-heading > .plan-mark {
+  width: 21px;
+  height: 21px;
+  color: #b5c7bc;
+}
+
+.billing-dialog .plan-heading h3 {
+  color: #f0f3ef;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 25px;
+  letter-spacing: .015em;
+}
+
+.billing-dialog .plan-badge {
+  gap: 4px;
+  padding: 3px 6px;
+  border-color: #bedbc62a;
+  border-radius: 5px;
+  background: transparent;
+  color: #c6e2ce;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.billing-dialog .plan-status {
+  border-color: #ffffff20;
+  color: #c0ccc4;
+}
+
+.billing-dialog .plan-intro {
+  order: 1;
+  min-height: 104px;
+  margin: 20px 0 22px;
+}
+
+.billing-dialog .plan-purpose {
+  color: #e9eee9;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: -.015em;
+}
+
+.billing-dialog .plan-description {
+  margin-top: 10px;
+  color: #a4afa7;
+  font-size: 12px;
+  line-height: 1.85;
+}
+
+.billing-dialog .membership-plan .plan-cta {
+  order: 3;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #ffffff2b;
+  border-radius: 8px;
+  color: #e3ebe5;
+  background: #252b27;
+  font-size: 12px;
+  font-weight: 450;
+  line-height: 22px;
+}
+
+.billing-dialog .membership-plan .plan-cta:hover:not(:disabled) {
+  border-color: #b6cbbd;
+  color: #f3f6f2;
+  background: #2c342f;
+}
+
+.billing-dialog .membership-plan[data-recommended=true] .plan-cta {
+  border-color: #bce4ce;
+  color: #173225;
+  background: #bce4ce;
+}
+
+.billing-dialog .membership-plan[data-recommended=true] .plan-cta:hover:not(:disabled),
+.billing-dialog .membership-plan .plan-cta[aria-pressed=true] {
+  border-color: #d0ebda;
+  color: #173225;
+  background: #d0ebda;
+}
+
+.billing-dialog .membership-plan .plan-cta:disabled {
+  border-color: #ffffff19;
+  color: #9da9a1;
+  background: #ffffff03;
+}
+
+.billing-dialog .plan-pricing {
+  order: 2;
+  min-height: 78px;
+  margin: 0 0 20px;
+}
+
+.billing-dialog .plan-pricing .billing-price {
+  gap: 1px;
+  color: #f1f4ee;
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -.04em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.billing-dialog .plan-pricing .billing-price > span {
+  margin-right: 3px;
+  font-size: 14px;
+}
+
+.billing-dialog .plan-pricing .billing-price small {
+  margin-left: 5px;
+  color: #a4afa7;
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+.billing-dialog .tier-equiv {
+  min-height: 20px;
+  margin-top: 8px;
+  color: #96a299;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.billing-dialog .plan-allowance {
+  order: 4;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #ffffff15;
+}
+
+.billing-dialog .plan-credit {
+  gap: 9px;
+  color: #edf3ed;
+}
+
+.billing-dialog .plan-credit > svg {
+  width: 16px;
+  height: 16px;
+  margin-top: 8px;
+  color: #abc1b2;
+}
+
+.billing-dialog .plan-credit strong {
+  font-size: 23px;
+  font-weight: 450;
+  line-height: 1.45;
+  letter-spacing: -.025em;
+}
+
+.billing-dialog .plan-credit small {
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.billing-dialog .plan-credit span {
+  margin-top: 3px;
+  color: #9fada3;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.billing-dialog .plan-includes {
+  gap: 7px;
+  margin-top: 18px;
+  color: #b6c2b9;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.billing-dialog .plan-includes > div,
+.billing-dialog .plan-benefits li {
+  gap: 9px;
+}
+
+.billing-dialog .plan-includes svg,
+.billing-dialog .plan-benefits svg {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: #96aa9e;
+}
+
+.billing-dialog .plan-benefits {
+  grid-auto-rows: minmax(28px, auto);
+  gap: 0;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top-color: #ffffff0c;
+  color: #becac1;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.billing-dialog .membership-plan[data-recommended=true] .plan-mark,
+.billing-dialog .membership-plan[data-recommended=true] .plan-credit > svg,
+.billing-dialog .membership-plan[data-recommended=true] .plan-includes svg,
+.billing-dialog .membership-plan[data-recommended=true] .plan-benefits svg {
+  color: #bce4ce;
+}
+
+.billing-dialog .plan-footer {
+  order: 5;
+  gap: 5px;
+  padding-top: 22px;
+  color: #99aa9f;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.billing-dialog .billing-policy {
+  margin-top: 26px;
+  padding-top: 20px;
+  color: #a1ada4;
+}
+
+.billing-dialog .membership-estimate {
+  margin-top: 10px;
+  color: #929e96;
+}
+
+.billing-dialog .billing-comparison {
+  max-width: none;
+}
+
+.billing-dialog .billing-comparison > summary {
+  min-height: 52px;
+  padding: 16px 0;
+  color: #c3d0c7;
+  font-size: 12px;
+}
+
+.billing-dialog .billing-table-scroll {
+  border-color: #ffffff15;
+  border-radius: 10px;
+}
+
+.billing-dialog .billing-faq {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 38px;
+  max-width: none;
+  margin-top: 34px;
+}
+
+.billing-dialog .billing-faq .billing-section-heading {
+  grid-column: 1 / -1;
+  margin-bottom: 8px;
+}
+
+.billing-dialog .billing-faq summary {
+  min-height: 56px;
+  color: #bcc7bf;
+  font-size: 13px;
+}
+
+.billing-dialog .billing-faq details p {
+  color: #a1aea5;
+}
+
+@media (min-width: 1180px) and (max-width: 1379px) {
+  .billing-dialog .membership-plan {
+    padding: 22px 16px 20px;
+  }
+
+  .billing-dialog .plan-heading {
+    gap: 7px;
+  }
+
+  .billing-dialog .plan-heading h3 {
+    font-size: 16px;
+  }
+
+  .billing-dialog .plan-badge {
+    padding: 3px 5px;
+    font-size: 9px;
+  }
+
+  .billing-dialog .plan-purpose {
+    font-size: 19px;
+  }
+
+  .billing-dialog .plan-pricing .billing-price {
+    font-size: 30px;
+  }
+
+  .billing-dialog .plan-benefits {
+    grid-auto-rows: minmax(40px, auto);
+  }
+}
+
+@media (min-width: 700px) and (max-width: 1179px) {
+  .billing-dialog .membership-plans {
+    gap: 16px;
+  }
+
+  .billing-dialog .membership-plan {
+    padding: 28px;
+  }
+
+  .billing-dialog .plan-intro {
+    min-height: 100px;
+  }
+
+  .billing-dialog .plan-purpose {
+    font-size: 23px;
+  }
+
+  .billing-dialog .plan-description,
+  .billing-dialog .plan-includes,
+  .billing-dialog .plan-benefits {
+    font-size: 13px;
+  }
+
+  .billing-dialog .plan-pricing .billing-price {
+    font-size: 38px;
+  }
+
+  .billing-dialog .plan-benefits {
+    grid-auto-rows: minmax(32px, auto);
+  }
+}
+
+@media (max-width: 699px) {
+  .billing-dialog .membership-heading {
+    gap: 20px;
+    padding: 28px 0 26px;
+  }
+
+  .billing-dialog .membership-heading h2 {
+    font-size: 26px;
+  }
+
+  .billing-dialog .membership-heading p {
+    font-size: 12px;
+    line-height: 1.9;
+  }
+
+  .billing-dialog .billing-cycle button {
+    min-height: 44px;
+    padding: 0 22px;
+  }
+
+  .billing-dialog .membership-plans {
+    gap: 14px;
+  }
+
+  .billing-dialog .membership-plan {
+    padding: 24px;
+    border-radius: 14px;
+  }
+
+  .billing-dialog .plan-heading > .plan-mark {
+    width: 23px;
+    height: 23px;
+  }
+
+  .billing-dialog .plan-heading h3 {
+    font-size: 18px;
+  }
+
+  .billing-dialog .plan-badge {
+    padding: 4px 7px;
+    font-size: 10px;
+  }
+
+  .billing-dialog .plan-intro {
+    min-height: 0;
+    margin: 20px 0 24px;
+  }
+
+  .billing-dialog .plan-purpose {
+    font-size: 23px;
+  }
+
+  .billing-dialog .plan-description {
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.85;
+  }
+
+  .billing-dialog .membership-plan .plan-cta {
+    min-height: 46px;
+    font-size: 13px;
+  }
+
+  .billing-dialog .plan-pricing {
+    min-height: 80px;
+    margin: 0 0 24px;
+  }
+
+  .billing-dialog .plan-pricing .billing-price {
+    font-size: 38px;
+  }
+
+  .billing-dialog .plan-pricing .billing-price > span {
+    font-size: 15px;
+  }
+
+  .billing-dialog .plan-pricing .billing-price small,
+  .billing-dialog .tier-equiv {
+    font-size: 12px;
+  }
+
+  .billing-dialog .plan-credit strong {
+    font-size: 25px;
+  }
+
+  .billing-dialog .plan-credit small {
+    font-size: 13px;
+  }
+
+  .billing-dialog .plan-credit span {
+    font-size: 12px;
+  }
+
+  .billing-dialog .plan-includes,
+  .billing-dialog .plan-benefits {
+    font-size: 13px;
+  }
+
+  .billing-dialog .plan-benefits {
+    grid-auto-rows: minmax(33px, auto);
+  }
+
+  .billing-dialog .plan-footer {
+    font-size: 11px;
+  }
+
+  .billing-dialog .billing-faq {
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0;
+    margin-top: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .billing-dialog .membership-plan {
+    transition: none;
+  }
+}
