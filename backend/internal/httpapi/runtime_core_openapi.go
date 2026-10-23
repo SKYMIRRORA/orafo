@@ -173,8 +173,14 @@ func registerRuntimeCoreOpenAPI(paths, schemas domain.Row) {
 	canvasFields["instruction"] = domain.Row{"type": "string", "minLength": 1, "maxLength": 4000}
 	canvasFields["mode"] = enum("general", "screenwriter", "director")
 	canvasFields["task"] = enum("original", "adaptation")
+	canvasFields["threadId"] = UUIDSchema()
+	canvasFields["baseHead"] = domain.Row{"type": "string", "pattern": "^(0|[1-9][0-9]*)$", "description": "Latest original node conversation head, used only for a new explicit thread-bound Run. A legitimate same-ID replay returns the accepted original before checking an old head."}
 	canvasRequest["required"] = []string{"id", "projectId", "targetObjectId", "instruction", "mode"}
-	canvasRequest["allOf"] = []domain.Row{{"if": domain.Row{"required": []string{"task"}}, "then": domain.Row{"properties": domain.Row{"mode": domain.Row{"const": "screenwriter"}}}}}
+	canvasRequest["allOf"] = []domain.Row{
+		{"if": domain.Row{"required": []string{"task"}}, "then": domain.Row{"properties": domain.Row{"mode": domain.Row{"const": "screenwriter"}}}},
+		{"if": domain.Row{"required": []string{"threadId"}}, "then": domain.Row{"required": []string{"baseHead"}}},
+		{"if": domain.Row{"required": []string{"baseHead"}}, "then": domain.Row{"required": []string{"threadId"}}},
+	}
 	canvasRequest["description"] = "Strict complete JSON; no unknown or duplicate fields. Server owns the six-step budget and V2 read/pixel-input/review-proposal tools. Old V1 originals retain their toolset. Save project edits before admission. No automatic media production or candidate adoption."
 	schemas["RuntimeCoreCanvasAgentRunRequest"] = canvasRequest
 	canvasCreate := operation("Create an original bounded canvas conversation; read saved current-branch facts through typed tools, return only reviewed-target text suggestions", "202", ref("RuntimeRun"), "RuntimeCoreCanvasAgentRunRequest", domain.Row{"id": requestID, "projectId": projectID, "targetObjectId": targetID, "instruction": "Read the current node and its relations, then discuss continuity.", "mode": "general"})

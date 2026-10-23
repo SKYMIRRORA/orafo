@@ -1036,3 +1036,6 @@ budget_tokens: 2000
 - [2026-10-21 PDT] GET billing会先提交workspace级daily25/trial3000 allowance再继续读，后续HTTP失败不等于未赠额；grant无created_at，daily starts_at是上海日界。原总表hash失败必须留存，再以同算法逐旧key和新workspace/唯一键/时间/会话证据归因，不能删账还原计数。只有逐行比较布尔/新增键的收据，应明确不能脱离数据库再次重算全部旧行，不把集成人读代码/结果写成亲自查库。
 
 - [2026-10-22] Gitee配额超限以服务端拒绝为准，本地GC/删除当前图片不会直接缩减远端可达历史。用户另给GitHub空私有仓库时，按明确URL普通推送已验证完整提交，保origin和现有引用；不要为了“所有修改”暗纳其他WIP、运行数据或改历史。先完整bundle并verify，分清GitHub已交付和Gitee仍超限、代码历史与本机运行数据。
+
+- [2026-10-23 R-1023-04实施] 功能接入必须追到同一权威对象和真实派发。历史完整记录不等于当前40条上下文投影；本机草稿要在指针/POST前落盘原身份，ACK只消费提交revision。参考预检GET不能代替Run准入/首派事务的版本栅栏；报价、确认、发送须使用相同逐卡实际来源计划，不能后算或悄悄裁三张。
+- [2026-10-23隔离验收] visual项目默认seed为design，不能把首对象猜成script；原生script应由真实命令创建后测试。worktree祖先.codex不应被Vite仓库秘密路径规则误伤；Windows Stop-Process后等退出并校验拷贝SHA，不把Move失败后旧exe重启当新版本验收。PG max_connections=30的隔离集群大批schema迁移/删除须串行，53200与业务断言失败分别记录。

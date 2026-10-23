@@ -1,3 +1,5 @@
+import type { ReferenceBindingRow } from "./workspace-anchors";
+
 export type Session = {
   role: string;
   user: { id: string; name: string; role: string };
@@ -34,7 +36,7 @@ export type EntityRow = { id: string; type: string; title: string; content?: unk
 export type BoardItemRow = { id: string; entityId: string; x: number; y: number; width?: number; height?: number; revision: number };
 export type RelationRow = { id: string; sourceId: string; targetId: string; type: string; revision: number };
 export type TakeRow = { id: string; entityId: string; assetId: string; selected: boolean; revision: number; status?: string; label?: string; provenance?: Record<string, unknown> | null; createdAt: string };
-export type AssetRow = { id: string; mimeType?: string; name?: string; width?: number; height?: number; durationMs?: number };
+export type AssetRow = { id: string; mimeType?: string; name?: string; sha256?: string; width?: number; height?: number; durationMs?: number };
 export type CaptionRow = { id: string; revision: number; startTick: number; endTick: number; text: string; timebase?: number };
 export type ClipRow = {
   id: string;
@@ -63,6 +65,7 @@ export type Snapshot = {
   entities: EntityRow[];
   boardItems: BoardItemRow[];
   relations: RelationRow[];
+  referenceBindings?: ReferenceBindingRow[];
   takes: TakeRow[];
   assets: AssetRow[];
   tracks?: TrackRow[];

@@ -38,10 +38,13 @@ type CanvasConversationV1 struct {
 // Persist only this target's bounded prior conversation, never another node's
 // chats or the script editor UI. The transcript is data, not tool authority.
 func (r *Repository) freezeCanvasConversation(ctx context.Context, run Run) (*CanvasConversationV1, error) {
+	return freezeCanvasConversationQuery(ctx, r.Pool, run)
+}
+func freezeCanvasConversationQuery(ctx context.Context, q branchQuery, run Run) (*CanvasConversationV1, error) {
 	value := &CanvasConversationV1{Messages: []CanvasConversationTurnV1{}, Available: true}
 	var content string
 	var oversized bool
-	e := r.Pool.QueryRow(ctx, `SELECT CASE WHEN octet_length(content)<=4000000 THEN content ELSE '' END, octet_length(content)>4000000 FROM creative_entities WHERE workspace_id::text=$1 AND project_id::text=$2 AND branch_id::text=$3 AND properties->'tags' ? 'orafo:story' ORDER BY created_at,id LIMIT 1`, run.Scope.WorkspaceID, run.Scope.ProjectID, run.Scope.BranchID).Scan(&content, &oversized)
+	e := q.QueryRow(ctx, `SELECT CASE WHEN octet_length(content)<=4000000 THEN content ELSE '' END, octet_length(content)>4000000 FROM creative_entities WHERE workspace_id::text=$1 AND project_id::text=$2 AND branch_id::text=$3 AND properties->'tags' ? 'orafo:story' ORDER BY created_at,id LIMIT 1`, run.Scope.WorkspaceID, run.Scope.ProjectID, run.Scope.BranchID).Scan(&content, &oversized)
 	if e == pgx.ErrNoRows {
 		return value, nil
 	}
@@ -83,6 +86,8 @@ func (r *Repository) freezeCanvasConversation(ctx context.Context, run Run) (*Ca
 }
 
 type CreateCanvasAgentRunRequest struct {
+	ThreadID       string `json:"threadId,omitempty"`
+	BaseHead       string `json:"baseHead,omitempty"`
 	ID             string `json:"id"`
 	ProjectID      string `json:"projectId"`
 	BranchID       string `json:"branchId,omitempty"`
@@ -162,7 +167,13 @@ func (s *Service) createCanvasAgentRun(w http.ResponseWriter, r *http.Request) {
 	}
 	// The original request ID doubles as the session identity. An uncertain
 	// request is recovered by GET, never by allocating a replacement operation.
-	s.createRunRequest(w, r, CreateRunRequest{ID: in.ID, SessionID: in.ID, ProjectID: in.ProjectID, BranchID: in.BranchID, TargetObjectID: in.TargetObjectID, Goal: strings.TrimSpace(in.Instruction), Modality: "text", Mode: "discuss", Budget: canvasAgentBudget(), CanvasAgent: &CanvasAgentBindingV1{SchemaVersion: 2, Mode: in.Mode, Task: in.Task}})
+	var selection *NodeConversationSelection
+	if in.ThreadID != "" || in.BaseHead != "" {
+		selection = &NodeConversationSelection{ThreadID: in.ThreadID, BaseHead: in.BaseHead, Instruction: in.Instruction, CreativeMode: in.Mode, Task: in.Task}
+	} else {
+		selection = &NodeConversationSelection{ThreadID: in.ID, BaseHead: "0", Instruction: in.Instruction, CreativeMode: in.Mode, Task: in.Task, automatic: true}
+	}
+	s.createRunRequest(w, r, CreateRunRequest{ID: in.ID, SessionID: in.ID, ProjectID: in.ProjectID, BranchID: in.BranchID, TargetObjectID: in.TargetObjectID, Goal: strings.TrimSpace(in.Instruction), Modality: "text", Mode: "discuss", Budget: canvasAgentBudget(), CanvasAgent: &CanvasAgentBindingV1{SchemaVersion: 2, Mode: in.Mode, Task: in.Task}, NodeConversation: selection})
 }
 
 func (r *Repository) compileCanvasAgent(ctx context.Context, run Run) (PromptRender, error) {

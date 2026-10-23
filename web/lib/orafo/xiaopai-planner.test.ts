@@ -57,6 +57,46 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe("xiaopai ordinary Go text planner", () => {
+  it('binds the poster request to its original durable thread and keeps model context at eight messages', async () => {
+    const threadId = '33333333-3333-4333-8333-333333333333', branchId = '55555555-5555-4555-8555-555555555555';
+    request.mockImplementation((async (method: string, path: string, body?: unknown) => {
+      if (path === '/runtime/capabilities') return { capabilities: [{ id: 'text.generate', available: true }] };
+      if (method === 'POST') { acceptedId = (body as { id: string }).id; return { ...row({ result: { text: JSON.stringify(posterReply) } }), scope: { projectId: project.id, branchId, objectIds: [project.shots[0].id] }, nodeConversation: { threadId, turnId: acceptedId } }; }
+      throw new Error('unexpected request');
+    }) as typeof api.request);
+    const onRunCreated = vi.fn(async (_id: string) => undefined), onRunAccepted = vi.fn(), messages = Array.from({ length: 11 }, (_, i) => ({ role: 'user' as const, text: `历史${i}` }));
+    await expect(requestXiaopaiReply(input({ context: posterContext, instruction: '润色当前文字', messages, branchId, nodeConversation: { threadId, baseHead: '19' }, onRunCreated, onRunAccepted }))).resolves.toEqual(posterReply);
+    const call = posts()[0], body = call[2] as { id: string; goal: string };
+    expect(body).toMatchObject({ branchId, nodeConversation: { threadId, baseHead: '19', instruction: '润色当前文字', creativeMode: 'general', section: 'poster' } });
+    expect(JSON.parse(body.goal.split('\n').at(-1)!).recentMessages).toEqual(messages.slice(-8));
+    expect(onRunCreated).toHaveBeenCalledWith(body.id); expect(call[4]).toEqual({ keepalive: true });
+    expect(onRunAccepted).toHaveBeenCalledWith(body.id); expect(onRunCreated.mock.invocationCallOrder[0]).toBeLessThan(onRunAccepted.mock.invocationCallOrder[0]);
+  });
+
+  it('rejects a poster response bound to another thread without creating a replacement request', async () => {
+    const threadId = '33333333-3333-4333-8333-333333333333', branchId = '55555555-5555-4555-8555-555555555555';
+    request.mockResolvedValueOnce({ capabilities: [{ id: 'text.generate', available: true }] }).mockResolvedValueOnce({ ...row(), nodeConversation: { threadId: 'another-thread', turnId: acceptedId } });
+    const onRunAccepted = vi.fn();
+    await expect(requestXiaopaiReply(input({ context: posterContext, branchId, nodeConversation: { threadId, baseHead: '0' }, onRunAccepted }))).rejects.toThrow('原图文任务与对话范围无法核对');
+    expect(onRunAccepted).not.toHaveBeenCalled();
+    expect(posts()).toHaveLength(1);
+  });
+  it('acknowledges saved poster input even when its already admitted model Run fails', async () => {
+    const onRunAccepted = vi.fn();
+    request.mockImplementation((async (method: string, path: string, body?: unknown) => {
+      if (path === '/runtime/capabilities') return { capabilities: [{ id: 'text.generate', available: true }] };
+      if (method === 'POST') acceptedId = (body as { id: string }).id;
+      return row({ state: 'failed', reason: 'PROVIDER_RESPONSE_INVALID' });
+    }) as typeof api.request);
+    await expect(requestXiaopaiReply(input({ context: posterContext, onRunAccepted }))).rejects.toThrow();
+    expect(onRunAccepted).toHaveBeenCalledWith(acceptedId); expect(posts()).toHaveLength(1);
+  });
+
+  it('clears a prepared poster pointer only after a definite admission refusal', async () => {
+    const onRunRejected = vi.fn(); request.mockResolvedValueOnce({ capabilities: [{ id: 'text.generate', available: true }] }).mockRejectedValueOnce(new OrafoApiError(409, { code: 'NODE_CONVERSATION_HEAD_CONFLICT', message: 'conflict' }));
+    await expect(requestXiaopaiReply(input({ context: posterContext, onRunRejected }))).rejects.toThrow(); expect(onRunRejected).toHaveBeenCalledTimes(1); expect(posts()).toHaveLength(1);
+  });
+
   it("persists the original run id before admission and refuses dispatch when the journal fails", async () => {
     const onRunCreated = vi.fn(async (_id: string) => { throw new Error("journal unavailable"); });
     await expect(requestXiaopaiReply(input({ onRunCreated }))).rejects.toThrow();

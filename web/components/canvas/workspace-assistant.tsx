@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, BookOpen, Box, Check, ChevronDown, CircleAlert, Clapperboard, Clock3, FileText, ImageIcon, ListTodo, LoaderCircle, LocateFixed, MessageCirclePlus, Minus, PanelsTopLeft, Plus, Sparkles, Square, Workflow } from 'lucide-react';
 import { toast } from 'sonner';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -10,13 +10,13 @@ import { getComposerModels, getServerComposerModels, subscribeComposerModels, wr
 import { useModelCatalog, type MediaComposeRequest, type MediaKind } from '@/lib/orafo/model-catalog';
 import { ComposerPicks } from '@/components/canvas/composer-picks';
 import { CreationModeMenu } from '@/components/canvas/creation-mode-menu';
-import { ConversationHistory } from '@/components/canvas/conversation-history';
+import { ConversationHistory, ConversationMessageOrigin, ConversationRecordControls, type NodeConversationHistoryControls, type NodeConversationMessage } from '@/components/canvas/conversation-history';
 import { DirectorSettings } from '@/components/canvas/director-settings';
 import { insertDictationText } from '@/lib/orafo/dictation';
 import type { CreativeMode, ScriptTask } from '@/lib/orafo/script-assistant';
 import type { CanvasToolProgress } from '@/lib/orafo/canvas-assistant';
 import type { ProductionSummary } from '@/lib/orafo/production';
-import { nodeLabels, type ChatTurn, type ConversationEntry, type NodeKind } from '@/lib/studio';
+import { nodeLabels, type ConversationEntry, type NodeKind } from '@/lib/studio';
 import './workspace-assistant.css';
 
 const MODES = [
@@ -54,12 +54,14 @@ export type WorkspaceAssistantProps = {
  onMode: (mode: CreativeMode, task?: ScriptTask) => void;
  instruction: string;
  onInstruction: (text: string) => void;
- messages: ChatTurn[];
+ messages: NodeConversationMessage[];
+ history?: NodeConversationHistoryControls;
  conversations: ConversationEntry[];
  activeConversationId: string;
  scriptId: string;
  blockedConversationCards: string[];
- onConversation: (id: string) => boolean;
+ onConversation: (id: string) => boolean | Promise<boolean>;
+ onReadRun?: (runId: string) => void | Promise<void>;
  busy: boolean;
  toolProgress?: CanvasToolProgress;
  toolActivity?: ReactNode;
@@ -106,7 +108,7 @@ function citedMentions<T extends { id: string; title: string }>(text: string, it
  return found;
 }
 
-function Message({ turn, mentions, onLocate }: { turn: ChatTurn; mentions: { id: string; title: string }[]; onLocate?: (id: string) => void }) {
+function Message({ turn, mentions, onLocate, onReadRun }: { turn: NodeConversationMessage; mentions: { id: string; title: string }[]; onLocate?: (id: string) => void; onReadRun?: (runId: string) => void | Promise<void> }) {
  const user = turn.role === 'user';
  const parts = citedMentions(turn.text, mentions);
  let rest = turn.text;
@@ -120,7 +122,8 @@ function Message({ turn, mentions, onLocate }: { turn: ChatTurn; mentions: { id:
   rest = rest.slice(at + token.length);
  });
  if (rest) pieces.push({ key: 'tail', text: rest });
- return <article className={`workspace-message ${user ? 'is-user' : 'is-agent'}`}>
+ return <article className={`workspace-message ${user ? 'is-user' : 'is-agent'}`} data-message-id={turn.id}>
+  <ConversationMessageOrigin message={turn} onReadRun={onReadRun} />
   <div className="workspace-message-copy">{pieces.map(piece => piece.id ? <button type="button" key={piece.key} className="workspace-mention-link" onClick={() => onLocate?.(piece.id!)}>{piece.text}</button> : <span key={piece.key}>{piece.text}</span>)}</div>
  </article>;
 }
@@ -132,6 +135,7 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
  useEffect(() => { if (props.focusToken) box.current?.focus(); }, [props.focusToken]);
  const composing = useRef(false);
  const stick = useRef(true);
+ const olderAnchor = useRef<{ threadId: string; firstId?: string; height: number; top: number } | null>(null);
  useEffect(() => { stick.current = true; setMentionOpen(false); }, [props.activeConversationId]);
  const [showJump, setShowJump] = useState(false);
  const [mentionOpen, setMentionOpen] = useState(false);
@@ -160,7 +164,8 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
  const currentMode = MODES.find(item => item.key === props.mode) ?? MODES[0];
  const modeDescription = props.mode === 'screenwriter' && props.task === 'adaptation' ? '把已有故事改编成可拍的剧本，人物和结局先保住' : props.mode === 'screenwriter' && props.task === 'original' ? '从一句话写成原创剧本，先写背景、人物和大纲' : currentMode.description;
  const totalTasks = props.summary.running + props.summary.failed + props.summary.waiting;
- const ready = !!props.instruction.trim() && !props.busy;
+ const historyBlocked = !!(props.history?.loading || props.history?.importing || props.history?.readOnlyReason);
+ const ready = !!props.instruction.trim() && !props.busy && !historyBlocked;
  const cited = citedMentions(props.instruction, props.mentions ?? []);
  const references = props.references ?? [];
  useEffect(() => { setPictureBroken(false); setPictureOpen(false); }, [props.image, props.title]);
@@ -170,7 +175,7 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
   window.addEventListener('keydown', onKey);
   return () => window.removeEventListener('keydown', onKey);
  }, [pictureOpen]);
- const blocked = !!props.generateBlocked || props.busy;
+ const blocked = !!props.generateBlocked || props.busy || historyBlocked;
  const heading = props.projectTitle?.trim() || '剧本、人物与镜头创作';
  const prompts = props.kind === 'script'
   ? props.task === 'adaptation' ? ['把现有故事改编成可拍的大纲', '检查改编有没有改掉人物和结局'] : ['梳理故事大纲', '检查人物与情节的连续性']
@@ -197,6 +202,23 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
   stick.current = near;
   setShowJump(!near && element.scrollHeight > element.clientHeight + 80);
  };
+
+ const loadOlder = async () => {
+  if (!props.history?.onLoadOlder || props.history.loadingOlder) return;
+  const element = log.current;
+  const anchor = element ? { threadId: props.activeConversationId, firstId: props.messages[0]?.id, height: element.scrollHeight, top: element.scrollTop } : null;
+  olderAnchor.current = anchor; stick.current = false;
+  try { await props.history.onLoadOlder(); }
+  finally { requestAnimationFrame(() => { if (olderAnchor.current === anchor) olderAnchor.current = null; }); }
+ };
+ useLayoutEffect(() => {
+  const anchor = olderAnchor.current, element = log.current;
+  if (!anchor || !element) return;
+  if (anchor.threadId !== props.activeConversationId) { olderAnchor.current = null; return; }
+  if (anchor.firstId && props.messages.findIndex(message => message.id === anchor.firstId) < 1) return;
+  element.scrollTop = anchor.top + element.scrollHeight - anchor.height;
+  olderAnchor.current = null;
+ }, [props.messages, props.activeConversationId]);
 
  useEffect(() => {
   const element = log.current;
@@ -256,7 +278,7 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
   const next = insertDictationText(previous, field?.selectionStart ?? previous.length, field?.selectionEnd ?? previous.length, 2000, text);
   if (next.status === 'full') { toast.error('这里已经写满了，语音没有写进去'); return; }
   props.onInstruction(next.value);
-  if (!previous.trim()) props.onSend();
+  if (!previous.trim() && !props.busy && !historyBlocked) props.onSend();
  };
  const jump = () => {
   const element = log.current;
@@ -271,8 +293,8 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
   <header className="workspace-assistant-head">
    <div><strong>{studioTitle || (props.initial ? '新对话' : heading)}</strong>{props.studio && <button type="button" className="workspace-studio-back" onClick={props.onExitStudio}>回到对话</button>}</div>
    <div className="workspace-assistant-tools">
-    <button type="button" aria-label="新建对话" title="新建对话" disabled={props.busy || (!props.messages.length && !props.proposal)} onClick={props.onReset}><MessageCirclePlus size={16} /></button>
-    <ConversationHistory entries={props.conversations} activeId={props.activeConversationId} scriptId={props.scriptId} blockedCardIds={props.blockedConversationCards} onSelect={props.onConversation} />
+    <button type="button" aria-label="新建对话" title="新建对话" disabled={props.busy || props.history?.loading || props.history?.importing || (!props.messages.length && !props.proposal && !props.history?.readOnlyReason)} onClick={props.onReset}><MessageCirclePlus size={16} /></button>
+    <ConversationHistory entries={props.conversations} activeId={props.activeConversationId} scriptId={props.scriptId} blockedCardIds={props.blockedConversationCards} onSelect={props.onConversation} history={props.history} />
     <DirectorSettings projectId={props.projectId} branchId={props.branchId} projectTitle={props.projectTitle || '当前项目'} />
     <button type="button" aria-label="查看制作进度" title="制作进度" onClick={props.onProgress}><ListTodo size={15} />{totalTasks > 0 && <b>{totalTasks}</b>}</button>
     {!props.initial && <button type="button" aria-label="编辑当前描述" title="编辑描述" onClick={props.onEdit}><FileText size={15} /></button>}
@@ -283,6 +305,7 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
   </header>
 
   <div ref={log} className="workspace-chat" role="log" aria-label="创作对话" aria-live="polite" aria-relevant="additions text" onScroll={syncScroll}>
+   <ConversationRecordControls history={props.history} onLoadOlder={loadOlder} />
    {!props.floating && props.image && !pictureBroken && props.kind !== 'script' && <button type="button" className="workspace-picture" aria-label={`查看${props.title || '当前节点'}的画面`} onClick={() => setPictureOpen(true)}><img src={props.image} alt="" onError={() => setPictureBroken(true)} /></button>}
    {pictureOpen && props.image && <div className="workspace-picture-dialog" role="dialog" aria-label={`${props.title || '当前节点'}的画面`} onClick={event => { if (event.currentTarget === event.target) setPictureOpen(false); }}><div><img src={props.image} alt="" /><div><button type="button" onClick={() => { setPictureOpen(false); props.onFocus(); }}>定位到画布</button><button type="button" onClick={() => setPictureOpen(false)}>关闭</button></div></div></div>}
    {!props.initial && !!props.documents?.length && <div className="workspace-doc-row">{props.documents.map(document => <button type="button" key={document.id} className="workspace-doc-card" onClick={document.onOpen}><span className="workspace-file-icon"><FileText size={14} /></span><span>{document.title}</span></button>)}</div>}
@@ -296,12 +319,12 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
      <button type="button" onClick={() => props.onStartScript?.('adaptation')}><Sparkles size={16} /><span>从故事开始改编</span></button>
     </div>
    </div>}
-   {!props.initial && props.messages.length === 0 && <div className="workspace-assistant-welcome">
+   {!props.initial && props.messages.length === 0 && !props.history?.loading && <div className="workspace-assistant-welcome">
     {!props.documents?.length && <p>{modeDescription}。说一句，或从下面接着做。</p>}
     {!props.documents?.length && props.prompt.trim() && <blockquote>{props.prompt}</blockquote>}
     <div className="workspace-starter-prompts">{prompts.map(prompt => <button type="button" key={prompt} onClick={() => suggest(prompt)}>{prompt}<ArrowUp size={12} /></button>)}</div>
    </div>}
-   {props.messages.map((turn, index) => <Message key={`${index}-${turn.role}`} turn={turn} mentions={props.mentions ?? []} onLocate={props.onMention} />)}
+   {props.messages.map((turn, index) => <Message key={turn.id ?? `${index}-${turn.role}`} turn={turn} mentions={props.mentions ?? []} onLocate={props.onMention} onReadRun={props.onReadRun} />)}
    {props.busy && <div className="workspace-assistant-thinking" role="status"><LoaderCircle size={14} className="animate-spin" /><span>正在看当前节点</span></div>}
    {!!props.toolProgress?.calls.length && <details className="workspace-production canvas-agent-tools">
     <summary><span className="workspace-production-title"><ListTodo size={14} />本轮工具记录</span><span className="workspace-production-counts">{props.toolProgress.calls.length} 次<ChevronDown size={12} /></span></summary>
@@ -317,7 +340,7 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
      <p className="workspace-proposal-text">{props.proposal.prompt}</p>
     </div>
     {props.issues.length > 0 && <div className="workspace-proposal-issues" role="status"><strong><CircleAlert size={13} />需要先处理</strong><ul>{props.issues.map((issue, index) => <li key={`${index}-${issue}`}>{issue}</li>)}</ul></div>}
-    <footer><button type="button" className="workspace-discard" onClick={props.onDiscard} disabled={props.busy}>保留原稿</button><button type="button" className="workspace-apply" onClick={props.onApply} disabled={props.busy || props.issues.length > 0}><Check size={13} />采用修改</button></footer>
+    <footer><button type="button" className="workspace-discard" onClick={props.onDiscard} disabled={props.busy || historyBlocked}>保留原稿</button><button type="button" className="workspace-apply" onClick={props.onApply} disabled={props.busy || historyBlocked || props.issues.length > 0}><Check size={13} />采用修改</button></footer>
    </section>}
    {!props.proposal && props.issues.length > 0 && <div className="workspace-proposal-issues" role="status"><strong><CircleAlert size={13} />需要补充的内容</strong><ul>{props.issues.map((issue, index) => <li key={`${index}-${issue}`}>{issue}</li>)}</ul></div>}
    {showJump && <button type="button" className="workspace-jump" aria-label="回到最新消息" onClick={jump}><ArrowDown size={16} /></button>}

@@ -431,7 +431,7 @@ func (r *Repository) canvasRunVisible(ctx context.Context, scope Scope, run Run)
 	if run.Scope.WorkspaceID != scope.WorkspaceID || run.Scope.ProjectID != scope.ProjectID || run.Scope.BranchID != scope.BranchID || run.PersonalAgent != nil || run.Experiment != nil {
 		return false
 	}
-	if (run.CanvasAgent != nil || run.CanvasGeneration != nil) && run.Scope.ActorID != scope.ActorID {
+	if (run.CanvasAgent != nil || run.CanvasGeneration != nil || run.NodeConversation != nil) && run.Scope.ActorID != scope.ActorID {
 		return false
 	}
 	if run.PersonalImageProposalID != "" && run.Scope.ActorID != scope.ActorID {

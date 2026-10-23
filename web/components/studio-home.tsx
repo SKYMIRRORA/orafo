@@ -83,7 +83,7 @@ export default function StudioHome(props: StudioHomeProps) {
    <h1 className="home-greeting">写一句话，做成图片、短片或短剧</h1>
    <div className="studio-composer"><div className="prompt-surface">
     {(props.reference || skill) && <div className="prompt-attachments">
-     {props.reference && <div className="prompt-reference"><img src={props.reference.image} alt="参考图片" /><button aria-label="移除参考图片" onClick={props.onRemoveReference}><X size={12} /></button></div>}
+     {props.reference && <div className="prompt-reference"><img src={props.reference.image} alt="参考图片" /><span>临时参考 · 尚未保存</span><button aria-label="移除参考图片" onClick={props.onRemoveReference}><X size={12} /></button></div>}
      {skill && <div className="prompt-skill-chip"><button type="button" onClick={() => props.onSkill(skill)}><span className="skill-capsule-art"><img src={skill.image} alt="" /></span><span>{skill.name}</span></button><button type="button" aria-label="取消技能" onClick={() => setSkill(null)}><X size={11} /></button></div>}
     </div>}
     <textarea className="home-idea" data-voice-ignore ref={el => { input.current = el; if (el) fit(el); }} value={props.prompt} onChange={event => { props.setPrompt(event.target.value); fit(event.target); }} onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.nativeEvent.isComposing) { event.preventDefault(); start(); } }} maxLength={4000} aria-label="你的创作想法" placeholder={skill ? skill.example : placeholder} />

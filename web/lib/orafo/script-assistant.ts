@@ -5,11 +5,12 @@ import { getCapabilities, getRun, TERMINAL_STATES, type RunRow } from "./runtime
 import { noteHook } from "./agent-hooks";
 import { asksForScriptScore, scoreScript } from "./script-score";
 import { generalNeedsScript, materialLines, readInspirations, scriptCanon } from "./script-use";
+import type { NodeConversationBinding, NodeNotice } from './node-conversation-history';
 
 export type CreativeMode = "general" | "screenwriter" | "director";
 export type ScriptTask = "original" | "adaptation";
-export type ScriptReply = { reply: string; document: string | null; issues: string[] };
-export type ScriptReplyInput = { project: Project; instruction: string; mode: CreativeMode; section: string; task?: ScriptTask; signal: AbortSignal; resumeId?: string; onRunPrepared?: (runId: string) => void; onRunStarted?: (runId: string) => void; onRunRejected?: (runId: string) => void };
+export type ScriptReply = { reply: string; document: string | null; issues: string[]; notice?: NodeNotice };
+export type ScriptReplyInput = { project: Project; branchId?: string; nodeConversation?: NodeConversationBinding; stillCurrent?: () => boolean; instruction: string; mode: CreativeMode; section: string; task?: ScriptTask; signal: AbortSignal; resumeId?: string; onRunPrepared?: (runId: string) => void; onRunStarted?: (runId: string) => void; onRunRejected?: (runId: string) => void };
 
 const INVALID_REPLY = "助手返回的内容无法核对，剧本没有改动，可以重试。";
 const TEXT_UNAVAILABLE = "文字模型还没有配置，在 backend/.env.local 填好 ORAFO_TEXT_* 后重新运行 npm run dev。";
@@ -232,6 +233,7 @@ function failure(error: unknown): ScriptAssistantError {
   if (error instanceof ScriptAssistantError) return error;
   const code = error instanceof OrafoApiError ? error.code : "";
   if (code === "UNAUTHORIZED" || error instanceof OrafoApiError && error.status === 401) return new ScriptAssistantError("登录已过期，请重新登录后继续创作。");
+  if (code === 'NODE_CONVERSATION_HEAD_CONFLICT') return new ScriptAssistantError('这个对话已在别处更新，请重新读取后核对原输入，再明确发送。');
   if (code === "PROVIDER_NOT_CONFIGURED" || code === "CAPABILITY_UNAVAILABLE") return new ScriptAssistantError(TEXT_UNAVAILABLE);
   if (code === "PROVIDER_OUTCOME_UNKNOWN" || code === "PROVIDER_RECONCILE_REQUIRED") return new ScriptAssistantError(UNKNOWN_RESULT);
   if (code === "network") return new ScriptAssistantError("暂时连不上本机服务，确认 npm run dev 在运行后重试。");
@@ -246,55 +248,65 @@ function notifyRun(callback: ((runId: string) => void) | undefined, runId: strin
 
 export async function requestScriptReply(input: ScriptReplyInput): Promise<ScriptReply> {
   const { project, instruction, section, signal } = input;
+  const checkCurrent = () => { if (input.stillCurrent && !input.stillCurrent()) throw abortError(); };
+  checkCurrent();
   if (signal.aborted) throw abortError();
   if (!input.resumeId) noteHook("UserPromptSubmit", instruction, "工作流");
-  if (input.mode === "screenwriter" && asksForScriptScore(instruction)) {
+  if (!input.resumeId && input.mode === "screenwriter" && asksForScriptScore(instruction)) {
     const score = scoreScript(project.script.prompt);
-    return { reply: score.reply, document: null, issues: score.issues };
+    return { reply: score.reply, document: null, issues: score.issues, notice: { kind: 'score', text: score.reply, issues: score.issues } };
   }
-  const goal = buildGoal(input);
-  if (input.mode === "general") {
+  const goal = input.resumeId ? '' : buildGoal(input);
+  if (!input.resumeId && input.mode === "general") {
     const blocked = generalNeedsScript(instruction, project.script.prompt);
-    if (blocked.length) return { reply: "画面要等剧本里的故事大纲和人物小传写完。现在还不能按一句话做成片方案。", document: null, issues: blocked };
+    if (blocked.length) { const reply = "画面要等剧本里的故事大纲和人物小传写完。现在还不能按一句话做成片方案。"; return { reply, document: null, issues: blocked, notice: { kind: 'general_prerequisite', text: reply, issues: blocked } }; }
   }
-  if (isEpisodeDraft(instruction, section, input.mode)) {
+  if (!input.resumeId && isEpisodeDraft(instruction, section, input.mode)) {
     const issues = prerequisiteIssues(project.script.prompt);
-    if (issues.length) return { reply: "写分集正文前，需要先把背景、人物和故事大纲确定下来。可以先补齐这些内容，再继续写这一集。", document: null, issues };
+    if (issues.length) { const reply = "写分集正文前，需要先把背景、人物和故事大纲确定下来。可以先补齐这些内容，再继续写这一集。"; return { reply, document: null, issues, notice: { kind: 'episode_prerequisite', text: reply, issues } }; }
   }
   const resuming = input.resumeId !== undefined;
   const id = input.resumeId ?? crypto.randomUUID();
   if (resuming && !UUID.test(id)) throw new ScriptAssistantError(RESUME_MISMATCH);
   const validateResume = (run: RunRow) => {
     if (!run || run.id !== id || run.modality !== "text" || run.scope?.projectId !== project.id || run.scope.objectIds?.length !== 1 || run.scope.objectIds[0] !== project.script.id) throw new ScriptAssistantError(RESUME_MISMATCH);
+    if (input.branchId && run.scope.branchId !== input.branchId) throw new ScriptAssistantError(RESUME_MISMATCH);
+    const binding = (run as RunRow & { nodeConversation?: { threadId?: string; turnId?: string } }).nodeConversation;
+    if (input.nodeConversation && (binding?.threadId !== input.nodeConversation.threadId || binding.turnId !== id)) throw new ScriptAssistantError(RESUME_MISMATCH);
   };
   let current: RunRow | undefined;
   let dispatched = false;
   try {
     if (resuming) {
       current = await abortable(getRun(id), signal);
+      checkCurrent();
       validateResume(current);
       dispatched = true;
     } else {
       const capabilities = await abortable(getCapabilities(), signal);
+      checkCurrent();
       if (!capabilities.some((capability) => capability.id === "text.generate" && capability.available)) throw new ScriptAssistantError(TEXT_UNAVAILABLE);
       if (signal.aborted) throw abortError();
       dispatched = true;
       // A target keeps the worker's Markdown candidate attached to this script.
       // Creation is deliberately awaited before cancelling: cancelling an ID that
       // has not yet been accepted could leave the later paid run alive.
-      notifyRun(input.onRunPrepared, id);
+      await input.onRunPrepared?.(id);
       try {
         current = await api.request<RunRow>("POST", "/runtime/runs", {
-          id, projectId: project.id, targetObjectId: project.script.id, goal,
+          id, projectId: project.id, ...(input.branchId ? { branchId: input.branchId } : {}), targetObjectId: project.script.id, goal,
+          ...(input.nodeConversation ? { nodeConversation: { ...input.nodeConversation, instruction, creativeMode: input.mode, section, ...(input.task ? { task: input.task } : {}) } } : {}),
           modality: "text", mode: "delegate",
           budget: { maxSteps: 1, maxImages: 0, maxAudio: 0, maxVideos: 0, maxOutputTokens: 12_000, maxDurationSeconds: 300 },
-        });
+        }, {}, { keepalive: true });
       } catch (error) {
         // A lost response or a 5xx may hide an accepted, billable task. Its
         // prepared id stays available for GET recovery; never submit it again.
         if (error instanceof OrafoApiError && [400, 401, 403, 404, 409, 422].includes(error.status)) notifyRun(input.onRunRejected, id);
         throw error;
       }
+      checkCurrent();
+      if (input.nodeConversation) validateResume(current);
       notifyRun(input.onRunStarted, current.id);
     }
     const started = Date.now();
@@ -305,7 +317,8 @@ export async function requestScriptReply(input: ScriptReplyInput): Promise<Scrip
       if (Date.now() - started >= WAIT_MS) throw new ScriptAssistantError("这次创作等待较久，可以稍后在文字创作记录中查询原任务。");
       await sleep(signal);
       current = await abortable(getRun(id), signal);
-      if (resuming) validateResume(current);
+      checkCurrent();
+      if (resuming || input.nodeConversation) validateResume(current);
     }
     if (signal.aborted) throw abortError();
     if (current.state === "cancelled") throw abortError();
@@ -318,6 +331,7 @@ export async function requestScriptReply(input: ScriptReplyInput): Promise<Scrip
       ? protectUnselectedSections(project.script.prompt, reply, section)
       : { ...reply, document: null };
   } catch (error) {
+    if (input.stillCurrent && !input.stillCurrent()) throw abortError();
     if (signal.aborted) {
       if (dispatched && (!current || !TERMINAL_STATES.includes(current.state))) {
         try {

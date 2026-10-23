@@ -1,6 +1,7 @@
 package domain
 
-// CommandReceiptV1 covers take.select and command.undo of that adoption only.
+// CommandReceiptV1 retains the exact request and result for supported native
+// commands, including fixed reference bindings and adoption operations.
 // An absent record is a read-snapshot fact; it never executes or retries a command.
 type CommandReceiptV1 struct {
 	Kind             string                `json:"kind"`

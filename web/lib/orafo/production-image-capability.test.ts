@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ProjectProduction, type ProductionDeps } from "./production";
-import { OrafoApiError } from "./http";
-import { ids, snapshotFixture } from "./fixtures";
+import { api, OrafoApiError } from "./http";
+import { ids, snapshotFixture as baseSnapshotFixture } from "./fixtures";
 import { imageRequestJournalKey, readImageRequestJournal } from "./image-request-journal";
-import type { RunRow } from "./runtime";
+import { createImageRun, type RunRow } from "./runtime";
 
 const owner = { userId: "10000000-0000-4000-8000-000000000001", workspaceId: "20000000-0000-4000-8000-000000000001" };
 const scope = { ...owner, projectId: ids.project, branchId: ids.branch };
@@ -11,7 +11,9 @@ const request = { cardId: ids.char1, goal: "同一角色，单横向方窗", siz
 const active: ProjectProduction[] = [];
 const at = "2026-10-18T10:00:00Z";
 type Input = Parameters<ProductionDeps["api"]["createImageRun"]>[0];
-function server(input: Input): RunRow { return { id: input.id, state: "queued", planRevision: 1, modality: "image", scope: { projectId: input.projectId, branchId: input.branchId, objectIds: [input.targetObjectId] }, goal: input.goal, size: input.size, referenceAssetIds: input.referenceAssetIds, imageCapabilityId: input.imageCapabilityId, createdAt: at, updatedAt: at, result: null }; }
+const sha = (assetId: string) => assetId.replace(/-/g, '').padEnd(64, '0');
+function snapshotFixture() { const snapshot = baseSnapshotFixture(); snapshot.assets.forEach(asset => { asset.sha256 = sha(asset.id); }); return snapshot; }
+function server(input: Input): RunRow { return { id: input.id, state: "queued", planRevision: 1, modality: "image", scope: { projectId: input.projectId, branchId: input.branchId, objectIds: [input.targetObjectId] }, goal: input.goal, size: input.size, referenceAssetIds: input.referenceAssetIds, ...(input.referenceFence ? { referenceFence: structuredClone(input.referenceFence) } : {}), imageCapabilityId: input.imageCapabilityId, createdAt: at, updatedAt: at, result: null }; }
 function fixture(storageOverride?: Pick<Storage, "getItem" | "setItem">) {
   const values = new Map<string, string>();
   const storage = storageOverride ?? { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value); } };
@@ -22,9 +24,48 @@ function fixture(storageOverride?: Pick<Storage, "getItem" | "setItem">) {
   return { production, deps, api, storage, values, ensure, refresh };
 }
 beforeEach(() => vi.useFakeTimers());
-afterEach(() => { for (const production of active.splice(0)) production.dispose(); vi.useRealTimers(); });
+afterEach(() => { for (const production of active.splice(0)) production.dispose(); vi.restoreAllMocks(); vi.useRealTimers(); });
 
 describe("explicit image channel durable identity", () => {
+  it("keeps the confirmed source through generate, ensure, runtime POST and the matching original receipt", async () => {
+    const f = fixture(), original = snapshotFixture(); f.production.setSnapshot(original);
+    const confirmed = { references: [{ entityId: ids.reference, takeId: ids.takeRef, assetId: ids.assetRef, sourceVersion: { entityRevision: 1, takeRevision: 2, sha256: sha(ids.assetRef), legacyBoardItemId: original.boardItems.find(row => row.entityId === ids.reference)!.id, legacyBoardItemRevision: 1 } }] };
+    f.ensure.mockImplementation(async () => {
+      const changed = structuredClone(original);
+      changed.entities.find(row => row.id === ids.reference)!.revision += 1;
+      changed.takes.find(row => row.id === ids.takeRef)!.revision += 1;
+      changed.assets.find(row => row.id === ids.assetRef)!.sha256 = 'b'.repeat(64);
+      f.production.setSnapshot(changed);
+    });
+    f.api.createImageRun.mockImplementation(createImageRun);
+    const transport = vi.spyOn(api, 'request').mockImplementation((async (method: string, path: string, body: unknown) => {
+      expect(method).toBe('POST'); expect(path).toBe('/runtime/runs');
+      const input = body as Input; expect(input.referenceFence).toEqual(confirmed);
+      return server(input);
+    }) as typeof api.request);
+    await f.production.generate({ ...request, referenceAssetIds: [ids.assetRef] });
+    expect(f.ensure).toHaveBeenCalledOnce(); expect(transport).toHaveBeenCalledOnce();
+    expect(f.ensure.mock.invocationCallOrder[0]).toBeLessThan(transport.mock.invocationCallOrder[0]);
+    expect(readImageRequestJournal(scope, f.storage)[0]).toMatchObject({ imageSubmissionState: 'accepted', referenceFence: confirmed, imageRequest: { referenceFence: confirmed } });
+    expect(f.production.pendingImageRuns()[0]?.referenceFence).toEqual(confirmed);
+  });
+  it('rejects a missing original hash before ensure or any image POST', async () => {
+    const f = fixture(), snapshot = snapshotFixture(); delete snapshot.assets.find(row => row.id === ids.assetRef)!.sha256; f.production.setSnapshot(snapshot);
+    await expect(f.production.generate({ ...request, referenceAssetIds: [ids.assetRef] })).rejects.toThrow('原件版本');
+    expect(f.ensure).not.toHaveBeenCalled(); expect(f.api.createImageRun).not.toHaveBeenCalled();
+  });
+  it('keeps a mismatched source-fence receipt unknown on its original ID and never resubmits it', async () => {
+    const f = fixture(), snapshot = snapshotFixture(); f.production.setSnapshot(snapshot);
+    f.api.createImageRun.mockImplementation(async input => {
+      const receipt = server(input); receipt.referenceFence!.references[0].sourceVersion.sha256 = 'c'.repeat(64); return receipt;
+    });
+    await f.production.generate({ ...request, referenceAssetIds: [ids.assetRef] });
+    const input = f.api.createImageRun.mock.calls[0][0], journal = readImageRequestJournal(scope, f.storage)[0];
+    expect(journal).toMatchObject({ id: input.id, imageSubmissionState: 'unknown', referenceFence: input.referenceFence });
+    f.api.getRun.mockResolvedValue({ ...server(input), referenceFence: { references: [] } }); await f.production.retry(input.id);
+    expect(f.api.createImageRun).toHaveBeenCalledOnce(); expect(f.api.cancelRun).not.toHaveBeenCalled();
+    expect(readImageRequestJournal(scope, f.storage)[0].imageSubmissionState).toBe('unknown');
+  });
   it("persists owner/project/branch and submitting intent before the exact one create call", async () => {
     const f = fixture();
     f.api.createImageRun.mockImplementation(async input => {
@@ -82,7 +123,7 @@ describe("explicit image channel durable identity", () => {
     const u = (n: number) => `d0000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     const refs = [u(1), u(2), u(3)];
     for (const [index, entityId] of [ids.char1, ids.char2, ids.scene].entries()) {
-      snapshot.assets.push({ id: refs[index], mimeType: "image/png" }); snapshot.takes.push({ id: u(index + 11), entityId, assetId: refs[index], selected: true, revision: 1, createdAt: at });
+      snapshot.assets.push({ id: refs[index], mimeType: "image/png", sha256: sha(refs[index]) }); snapshot.takes.push({ id: u(index + 11), entityId, assetId: refs[index], selected: true, revision: 1, createdAt: at });
     }
     snapshot.relations.push({ id: u(21), sourceId: ids.char2, targetId: ids.shot1, type: "character_in_shot", revision: 1 }, { id: u(22), sourceId: ids.scene, targetId: ids.shot1, type: "location_in_shot", revision: 1 });
     f.production.setSnapshot(snapshot);

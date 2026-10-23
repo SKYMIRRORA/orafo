@@ -7,6 +7,10 @@ import { buildImageGenerationRequest, describeFailure, imageEditBlocked, TERMINA
 import { readImageRequestJournal, withImageRequestLock, writeImageRequestJournal, type ImageJournalOwner, type ImageJournalScope, type ImageRequestRecord } from "./image-request-journal";
 import type { Snapshot } from "./types";
 import { failureSource, type FailureSource } from "./generation-source";
+import { buildReferenceFence, type ReferenceFence } from "./reference-fence";
+import { conversationReferenceManifest, type ConversationDraftManifest } from './conversation-draft-source';
+import { recipeReferenceIds } from './node-look';
+import type { ImageReferencePlan } from './image-reference-plan';
 
 export type SpeechOffer = { takeId: string; selected: boolean; adopt: boolean; url?: string; durationMs?: number };
 export type SpeechCaptionView = { text: string; startTick: number; endTick: number };
@@ -16,7 +20,7 @@ export type CardView = { status: CardStatus; active: number; failures: Productio
 export type ProductionSummary = { running: number; failed: number; waiting: number; items: { cardId: string; kind: "running" | "failed" | "waiting"; runIds: string[]; count: number; message?: string; failures?: ProductionFailure[]; continuesOriginal?: boolean }[] };
 export type ProductionDeps = { projectId: string; branchId: string; api: Pick<typeof import("./runtime"), "createImageRun" | "listRuns" | "cancelRun" | "resumeRun"> & Partial<Pick<typeof import("./runtime"), "getRun">>; refresh: () => Promise<void>; ensure: (cardId: string) => Promise<void>; journalOwner?: ImageJournalOwner; storage?: Pick<Storage, "getItem" | "setItem">; pollMs?: number; slowPollMs?: number };
 
-export type ImageRequest = { goal: string; size: string; referenceAssetIds: string[]; imageCapabilityId?: ImageCapabilityId; imageProvider?: ImageProviderId; imageEdit?: ImageEditRequest };
+export type ImageRequest = { goal: string; size: string; referenceAssetIds: string[]; referenceSnapshot?: readonly ProjectReference[]; referenceFence?: ReferenceFence; imageCapabilityId?: ImageCapabilityId; imageProvider?: ImageProviderId; imageEdit?: ImageEditRequest };
 
 const IMAGE_PROVIDER_REFS: Record<ImageProviderId, { min: number; max: number }> = {
   "image-01-live": { min: 1, max: 1 },
@@ -65,6 +69,7 @@ export class ProjectProduction {
   private speech: Record<string, SpeechOffer[]> = {};
   private captions: Record<string, SpeechCaptionView> = {};
   private refs: ProjectReference[] = [];
+  private sourceSnapshot: Snapshot | null = null;
   private takes = new Set<string>();
   // Progress is summed up only for cards on the canvas, so leftovers of a deleted card or a reference image never count.
   private cards: string[] = [];
@@ -94,6 +99,7 @@ export class ProjectProduction {
 
   setSnapshot(snapshot: Snapshot) {
     if (this.disposed) return;
+    this.sourceSnapshot = structuredClone(snapshot);
     const { project } = snapshotToProject(snapshot);
     this.cards = [project.script, ...project.characters, ...project.scenes, ...project.shots].map((card) => card.id);
     this.shotLinks = new Map(project.shots.map((shot) => [shot.id, { poster: shot.kind === "poster", characters: [...(shot.characters ?? [])], scenes: [...(shot.scenes ?? [])] }]));
@@ -131,6 +137,19 @@ export class ProjectProduction {
   references(): ProjectReference[] {
     return this.refs;
   }
+  planImageReferences(cardId: string, prompt: string, useReferences = true): ImageReferencePlan {
+    if (!this.sourceSnapshot || this.disposed) throw new Error("项目参考尚未完整载入，请刷新后重新确认。");
+    const adopted = (id: string) => this.candidates[id]?.find(row => row.selected && (!row.mimeType || row.mimeType.startsWith("image/")))?.assetId ?? "";
+    const shot = this.shotLinks.get(cardId);
+    const requested = useReferences ? recipeReferenceIds({ prompt, ownAssetId: adopted(cardId), linkedAssetIds: [...(shot?.characters ?? []), ...(shot?.scenes ?? [])].map(adopted), base: this.refs.map(row => row.assetId) }) : [];
+    const assetIds = this.shotReferenceIds(cardId, requested);
+    if (!useReferences && assetIds.length) throw new Error("这个分镜需要已采用的角色或场景参考，请调整引用或到专用制作中确认；本次没有发送。");
+    const fence = buildReferenceFence(this.sourceSnapshot, assetIds, this.refs);
+    return { assetIds: [...assetIds], sourceSnapshot: fence.references.map(row => ({ ...row, url: assetUrl(row.assetId) })) };
+  }
+  conversationReferenceManifest(cardId: string): ConversationDraftManifest {
+    return this.sourceSnapshot ? conversationReferenceManifest(this.sourceSnapshot, cardId) : { kind: 'node', targetId: cardId, targetAvailable: false, references: [], attachments: [] };
+  }
 
   speechOffers(cardId: string): SpeechOffer[] {
     return this.speech[cardId] ?? [];
@@ -158,8 +177,10 @@ export class ProjectProduction {
       if (referenceAssetIds.length < limit.min) throw new Error("这个模型需要一张参考图，没有提交请求。");
       if (referenceAssetIds.length > limit.max) throw new Error(`这个模型一次最多 ${limit.max} 张参考图，没有提交请求。`);
     }
-    if (input.imageCapabilityId && JSON.stringify(referenceAssetIds) !== JSON.stringify(input.referenceAssetIds)) throw new Error("实际已采用参考与本批确认的顺序或版本不同，没有提交请求。");
-    return this.launch(input.cardId, { ...input, referenceAssetIds }, input.count);
+    if ((input.imageCapabilityId || input.referenceSnapshot !== undefined) && (JSON.stringify(referenceAssetIds) !== JSON.stringify(input.referenceAssetIds) || input.referenceSnapshot !== undefined && JSON.stringify(input.referenceSnapshot.map(row => row.assetId)) !== JSON.stringify(input.referenceAssetIds))) throw new Error("实际已采用参考与本批确认的顺序或版本不同，没有提交请求。");
+    if (input.imageCapabilityId && (input.imageCapabilityId === "image.generate" && referenceAssetIds.length > 0 || referenceAssetIds.length > 3)) throw new Error("图片制作通道与实际参考不匹配，没有提交请求。");
+    const referenceFence = this.sourceSnapshot ? buildReferenceFence(this.sourceSnapshot, referenceAssetIds, input.referenceSnapshot ?? this.refs) : input.referenceFence;
+    return this.launch(input.cardId, { ...input, referenceAssetIds, ...(referenceFence ? { referenceFence } : {}) }, input.count);
   }
 
   // A shot replaces uploaded references with the adopted pictures of its linked cards. Other cards, posters, and a generate before any snapshot keep the caller's ids.
@@ -199,7 +220,7 @@ export class ProjectProduction {
     if (run.state === UNKNOWN) await this.deps.api.cancelRun(run);
     if (this.disposed) return;
     const edit = imageEditOf(run);
-    const launched = this.launch(cardId, { goal: run.goal, size: run.size ?? "", referenceAssetIds: edit ? [] : (run.referenceAssetIds ?? []), ...(run.imageCapabilityId ? { imageCapabilityId: run.imageCapabilityId } : {}), ...(run.imageProvider ? { imageProvider: run.imageProvider } : {}), ...(edit ? { imageEdit: edit } : {}) }, 1);
+    const launched = this.launch(cardId, { goal: run.goal, size: run.size ?? "", referenceAssetIds: edit ? [] : (run.referenceAssetIds ?? []), ...(run.imageCapabilityId ? { imageCapabilityId: run.imageCapabilityId } : {}), ...(run.imageProvider ? { imageProvider: run.imageProvider } : {}), ...(edit ? { imageEdit: edit } : run.referenceFence ? { referenceFence: run.referenceFence } : {}) }, 1);
     this.dismiss(runId);
     await launched;
   }
@@ -299,8 +320,9 @@ export class ProjectProduction {
     const at = new Date().toISOString();
     const edit = imageEditOf(request);
     const referenceAssetIds = edit ? [] : [...request.referenceAssetIds];
-    const rows: ImageRequestRecord[] = Array.from({ length: count }, () => ({ id: crypto.randomUUID(), state: "queued", planRevision: 0, modality: "image", goal: request.goal, size: request.size, referenceAssetIds, ...(request.imageCapabilityId ? { imageCapabilityId: request.imageCapabilityId } : {}), ...(request.imageProvider ? { imageProvider: request.imageProvider } : {}), ...(edit ? { imageEdit: edit } : {}), scope: { projectId, branchId, objectIds: [cardId] }, result: null, createdAt: at, updatedAt: at }));
-    if (request.imageCapabilityId) for (const row of rows) { row.imageSubmissionState = "prepared"; row.imageJournalScope = this.journalScope(); row.imageRequest = buildImageGenerationRequest({ id: row.id, projectId, branchId, targetObjectId: cardId, goal: request.goal, size: request.size, imageCapabilityId: request.imageCapabilityId, referenceAssetIds }); }
+    const fence = request.referenceFence ? structuredClone(request.referenceFence) : undefined;
+    const rows: ImageRequestRecord[] = Array.from({ length: count }, () => ({ id: crypto.randomUUID(), state: "queued", planRevision: 0, modality: "image", goal: request.goal, size: request.size, referenceAssetIds, ...(fence ? { referenceFence: fence } : {}), ...(request.imageCapabilityId ? { imageCapabilityId: request.imageCapabilityId } : {}), ...(request.imageProvider ? { imageProvider: request.imageProvider } : {}), ...(edit ? { imageEdit: edit } : {}), scope: { projectId, branchId, objectIds: [cardId] }, result: null, createdAt: at, updatedAt: at }));
+    if (request.imageCapabilityId) for (const row of rows) { row.imageSubmissionState = "prepared"; row.imageJournalScope = this.journalScope(); row.imageRequest = buildImageGenerationRequest({ id: row.id, projectId, branchId, targetObjectId: cardId, goal: request.goal, size: request.size, imageCapabilityId: request.imageCapabilityId, referenceAssetIds, ...(fence ? { referenceFence: fence } : {}) }); }
     if (retained) writeImageRequestJournal(this.journalScope(), this.requestStorage(), [...retained, ...rows]);
     const ensured = Promise.resolve().then(() => this.deps.ensure(cardId));
     const submitted = rows.map(row => {
@@ -309,7 +331,7 @@ export class ProjectProduction {
         .then(async () => {
           if (request.imageCapabilityId) await this.updateRequestJournal({ ...row, imageSubmissionState: "submitting" });
           crossedSubmitBarrier = true;
-          return this.deps.api.createImageRun({ id: row.id, projectId, branchId, targetObjectId: cardId, goal: request.goal, size: request.size, referenceAssetIds, ...(request.imageCapabilityId ? { imageCapabilityId: request.imageCapabilityId } : {}), ...(request.imageProvider ? { imageProvider: request.imageProvider } : {}), ...(edit ? { imageEdit: edit } : {}) });
+          return this.deps.api.createImageRun({ id: row.id, projectId, branchId, targetObjectId: cardId, goal: request.goal, size: request.size, referenceAssetIds, ...(fence ? { referenceFence: fence } : {}), ...(request.imageCapabilityId ? { imageCapabilityId: request.imageCapabilityId } : {}), ...(request.imageProvider ? { imageProvider: request.imageProvider } : {}), ...(edit ? { imageEdit: edit } : {}) });
         })
         .then(
           (server) => this.settle(row, server),
@@ -455,7 +477,7 @@ export class ProjectProduction {
     });
   }
   private sameImageRequest(left: RunRow, right: RunRow) {
-    return left.id === right.id && right.modality === "image" && left.goal === right.goal && left.size === right.size && left.imageCapabilityId === right.imageCapabilityId && left.scope.projectId === right.scope?.projectId && left.scope.branchId === right.scope?.branchId && JSON.stringify(left.scope.objectIds ?? []) === JSON.stringify(right.scope?.objectIds ?? []) && JSON.stringify(left.referenceAssetIds ?? []) === JSON.stringify(right.referenceAssetIds ?? []);
+    return left.id === right.id && right.modality === "image" && left.goal === right.goal && left.size === right.size && left.imageCapabilityId === right.imageCapabilityId && left.scope.projectId === right.scope?.projectId && left.scope.branchId === right.scope?.branchId && JSON.stringify(left.scope.objectIds ?? []) === JSON.stringify(right.scope?.objectIds ?? []) && JSON.stringify(left.referenceAssetIds ?? []) === JSON.stringify(right.referenceAssetIds ?? []) && JSON.stringify(left.referenceFence ?? null) === JSON.stringify(right.referenceFence ?? null);
   }
 
   private store(kind: "dismissed" | "seen", value: unknown) {

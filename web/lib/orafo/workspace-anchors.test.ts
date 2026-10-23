@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ids, snapshotFixture } from "./fixtures";
 import { api, OrafoApiError } from "./http";
 import { getSnapshot } from "./projects";
-import { ANCHOR_TAG, ANCHOR_TAGS, adoptWorkspaceAnchorTake, collectWorkspaceAnchors, createWorkspaceAnchor, inspectAnchorOperation, listAnchorOperations, prepareAnchorOperation, readAnchorSnapshot, settleAnchorOperation, updateWorkspaceAnchor, uploadWorkspaceAnchor, type AnchorContext, type AnchorSnapshot } from "./workspace-anchors";
+import { ANCHOR_TAG, ANCHOR_TAGS, adoptWorkspaceAnchorTake, collectWorkspaceAnchors, createWorkspaceAnchor, inspectAnchorOperation, listAnchorOperations, prepareAnchorOperation, readAnchorSnapshot, settleAnchorOperation, submitAnchorCommand, updateWorkspaceAnchor, uploadWorkspaceAnchor, type AnchorContext, type AnchorSnapshot } from "./workspace-anchors";
 vi.mock("./projects", () => ({ getSnapshot: vi.fn() }));
 vi.mock("./http", async original => ({ ...await original<typeof import("./http")>(), api: { request: vi.fn(), requestBlob: vi.fn() } }));
 const ctx: AnchorContext = { session: { role: "owner", csrfToken: "test", user: { id: ids.char1, name: "测试", role: "owner" }, workspace: { id: ids.char2, name: "测试", role: "owner" } }, projectId: ids.project, branchId: ids.branch };
@@ -18,6 +18,88 @@ beforeEach(() => {
   snapshot.takes.push({ id: ids.run, entityId: ids.note, assetId: ids.asset, selected: false, revision: 2, createdAt: "2026-10-16T00:00:00Z" });
   vi.mocked(getSnapshot).mockImplementation(async () => snapshot);
   request.mockImplementation((async (method: string, _path: string, body?: unknown) => method === "POST" ? { commandId: (body as { commandId: string }).commandId, projectRevision: 2, revisions: {} } : {}) as typeof api.request);
+});
+
+describe("immutable original command receipt recovery", () => {
+  async function lostCommand(type = "reference.bind") {
+    request.mockRejectedValueOnce(new OrafoApiError(0, { code: "network", message: "lost POST response" }));
+    await expect(submitAnchorCommand(ctx, { type, targetId: ids.note, entityIds: [ids.note], expected: { [ids.note]: 3 }, payload: type === "take.select" ? { id: ids.run } : { id: ids.reference, ...(["reference.delete", "board.item.delete"].includes(type) ? {} : { spec: { sourceEntityId: ids.note, takeId: ids.run, name: "原件", status: "confirmed", versionPolicy: "fixed" } }) } })).rejects.toThrow("提交结果待核对");
+    return listAnchorOperations(ctx)[0];
+  }
+  const receiptFor = (operation: Awaited<ReturnType<typeof lostCommand>>) => ({ kind: "command-receipt", schemaVersion: 1, state: "accepted", identity: { workspaceId: ctx.session.workspace.id, projectId: ids.project, branchId: ids.branch, commandId: operation.id }, request: structuredClone(operation.request), result: { commandId: operation.id, branchId: ids.branch }, code: "COMMAND_ACCEPTED" });
+
+  it.each(["reference.bind", "reference.update", "reference.delete", "board.item.delete", "take.select"])("recovers %s through one GET of the exact original receipt after later edits", async type => {
+    const operation = await lostCommand(type);
+    snapshot.referenceBindings = [];
+    snapshot.entities.find(row => row.id === ids.note)!.revision = 99;
+    snapshot.takes.find(row => row.id === ids.run)!.selected = false;
+    const receipt = receiptFor(operation);
+    receipt.request = Object.fromEntries(Object.entries(receipt.request).reverse());
+    request.mockResolvedValueOnce(receipt);
+    await expect(inspectAnchorOperation(ctx, operation)).resolves.toContain("后来的修改保留");
+    expect(listAnchorOperations(ctx).find(row => row.id === operation.id)?.state).toBe("confirmed");
+    expect(request.mock.calls.filter(([method]) => method === "GET")).toEqual([["GET", `/projects/${ids.project}/commands/${operation.id}/receipt?branchId=${ids.branch}`]]);
+    expect(getSnapshot).not.toHaveBeenCalled();
+    expect(writes()).toHaveLength(1);
+  });
+
+  it("records an exact permanent rejection without posting or projecting the current binding", async () => {
+    const operation = await lostCommand();
+    request.mockResolvedValueOnce({ ...receiptFor(operation), state: "rejected", result: null, code: "revision_conflict" });
+    await expect(inspectAnchorOperation(ctx, operation)).resolves.toContain("明确拒绝");
+    expect(listAnchorOperations(ctx)[0].state).toBe("rejected");
+    expect(getSnapshot).not.toHaveBeenCalled();
+    expect(writes()).toHaveLength(1);
+  });
+
+  it("does not settle a contradictory rejected receipt that still contains an accepted result", async () => {
+    const operation = await lostCommand();
+    request.mockResolvedValueOnce({ ...receiptFor(operation), state: "rejected", code: "revision_conflict" });
+    await expect(inspectAnchorOperation(ctx, operation)).resolves.toContain("保留原身份");
+    expect(listAnchorOperations(ctx)[0].state).toBe("unknown");
+    expect(writes()).toHaveLength(1);
+  });
+
+  it.each(["workspace", "project", "branch", "command", "actor", "payload", "revision", "extra parameter", "result command", "result branch", "old committed state", "unsupported schema"])("does not settle an original operation from a mismatched %s receipt", async mismatch => {
+    const operation = await lostCommand();
+    const receipt = receiptFor(operation);
+    if (mismatch === "workspace") receipt.identity.workspaceId = ids.project;
+    if (mismatch === "project") receipt.identity.projectId = ids.char1;
+    if (mismatch === "branch") receipt.identity.branchId = ids.char1;
+    if (mismatch === "command") receipt.identity.commandId = ids.runNew;
+    if (mismatch === "actor") receipt.request.actor = { kind: "user", id: ids.char2 };
+    if (mismatch === "payload") receipt.request.payload = { id: ids.reference, spec: { name: "后来的绑定" } };
+    if (mismatch === "revision") receipt.request.expectedRevisions = { [ids.note]: 4 };
+    if (mismatch === "extra parameter") receipt.request.causationId = ids.runNew;
+    if (mismatch === "result command") receipt.result.commandId = ids.runNew;
+    if (mismatch === "result branch") receipt.result.branchId = ids.char1;
+    if (mismatch === "old committed state") receipt.state = "committed";
+    if (mismatch === "unsupported schema") receipt.schemaVersion = 2;
+    request.mockResolvedValueOnce(receipt);
+    await expect(inspectAnchorOperation(ctx, operation)).resolves.toContain("保留原身份");
+    expect(listAnchorOperations(ctx)[0].state).toBe("unknown");
+    expect(getSnapshot).not.toHaveBeenCalled();
+    expect(writes()).toHaveLength(1);
+  });
+
+  it("refuses an incomplete local identity before looking up any receipt", async () => {
+    const operation = await lostCommand();
+    operation.request = {};
+    await expect(inspectAnchorOperation(ctx, operation)).rejects.toThrow("身份或范围无法核对");
+    expect(request.mock.calls.some(([method]) => method === "GET")).toBe(false);
+    expect(listAnchorOperations(ctx)[0].state).toBe("unknown");
+    expect(writes()).toHaveLength(1);
+  });
+
+  it.each(["not_found", "legacy_unverifiable", "revoked"])("keeps %s results unresolved and never retries the original POST", async state => {
+    const operation = await lostCommand();
+    if (state === "revoked") request.mockRejectedValueOnce(new OrafoApiError(403, { code: "forbidden", message: "permission revoked" }));
+    else request.mockResolvedValueOnce({ ...receiptFor(operation), state, request: null, result: null });
+    await expect(inspectAnchorOperation(ctx, operation)).resolves.toContain("保留");
+    expect(listAnchorOperations(ctx)[0].state).toBe("unknown");
+    expect(getSnapshot).not.toHaveBeenCalled();
+    expect(writes()).toHaveLength(1);
+  });
 });
 describe("native workspace anchors", () => {
   it.each(["prop", "pose", "voice"] as const)("creates a real %s entity and nearby board placement without generating media", async kind => {

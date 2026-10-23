@@ -166229,6 +166229,57 @@
                   }
                 ]
               },
+              "nodeConversation": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "automatic": {
+                        "type": "boolean"
+                      },
+                      "baseHead": {
+                        "type": "string"
+                      },
+                      "creativeMode": {
+                        "type": "string"
+                      },
+                      "historyOrder": {
+                        "type": "string"
+                      },
+                      "instruction": {
+                        "type": "string"
+                      },
+                      "instructionSource": {
+                        "type": "string"
+                      },
+                      "section": {
+                        "type": "string"
+                      },
+                      "task": {
+                        "type": "string"
+                      },
+                      "threadId": {
+                        "type": "string"
+                      },
+                      "turnId": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "threadId",
+                      "turnId",
+                      "baseHead",
+                      "instruction",
+                      "instructionSource",
+                      "creativeMode"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "personalAgent": {
                 "anyOf": [
                   {
@@ -168373,6 +168424,89 @@
               },
               "referenceConfigurationId": {
                 "type": "string"
+              },
+              "referenceFence": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "references": {
+                        "anyOf": [
+                          {
+                            "items": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "assetId": {
+                                  "type": "string"
+                                },
+                                "entityId": {
+                                  "type": "string"
+                                },
+                                "sourceVersion": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "bindingId": {
+                                      "type": "string"
+                                    },
+                                    "bindingRevision": {
+                                      "format": "int64",
+                                      "type": "integer"
+                                    },
+                                    "entityRevision": {
+                                      "format": "int64",
+                                      "type": "integer"
+                                    },
+                                    "legacyBoardItemId": {
+                                      "type": "string"
+                                    },
+                                    "legacyBoardItemRevision": {
+                                      "format": "int64",
+                                      "type": "integer"
+                                    },
+                                    "sha256": {
+                                      "type": "string"
+                                    },
+                                    "takeRevision": {
+                                      "format": "int64",
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "entityRevision",
+                                    "takeRevision",
+                                    "sha256"
+                                  ],
+                                  "type": "object"
+                                },
+                                "takeId": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "entityId",
+                                "takeId",
+                                "assetId",
+                                "sourceVersion"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "references"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "referenceInputs": {
                 "anyOf": [
@@ -193510,10 +193644,39 @@
                 }
               }
             }
+          },
+          {
+            "if": {
+              "required": [
+                "threadId"
+              ]
+            },
+            "then": {
+              "required": [
+                "baseHead"
+              ]
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "baseHead"
+              ]
+            },
+            "then": {
+              "required": [
+                "threadId"
+              ]
+            }
           }
         ],
         "description": "Strict complete JSON; no unknown or duplicate fields. Server owns the six-step budget and V2 read/pixel-input/review-proposal tools. Old V1 originals retain their toolset. Save project edits before admission. No automatic media production or candidate adoption.",
         "properties": {
+          "baseHead": {
+            "description": "Latest original node conversation head, used only for a new explicit thread-bound Run. A legitimate same-ID replay returns the accepted original before checking an old head.",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          },
           "branchId": {
             "anyOf": [
               {
@@ -193556,6 +193719,10 @@
               "original",
               "adaptation"
             ],
+            "type": "string"
+          },
+          "threadId": {
+            "format": "uuid",
             "type": "string"
           }
         },
@@ -196634,6 +196801,22 @@
           "maxVideos",
           "maxOutputTokens",
           "maxDurationSeconds"
+        ],
+        "type": "object"
+      },
+      "RuntimeCoreReadHarnessCanvasConversationTurnV1": {
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "text"
         ],
         "type": "object"
       },
@@ -200644,6 +200827,16 @@
             ],
             "type": "string"
           },
+          "nodeConversation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeNodeConversationSelection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "projectId": {
             "type": "string"
           },
@@ -200981,6 +201174,16 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "referenceFence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeReferenceFence"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "referenceInputs": {
             "items": {
@@ -201345,6 +201548,581 @@
         ],
         "type": "object"
       },
+      "RuntimeNodeConversation": {
+        "additionalProperties": false,
+        "properties": {
+          "branchId": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "coverage": {
+            "enum": [
+              "complete",
+              "legacy_partial"
+            ],
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "headOrder": {
+            "description": "Canonical decimal string; compare without JavaScript Number conversion.",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "readOnly": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "projectId": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "sourceAvailable": {
+            "type": "boolean"
+          },
+          "targetKind": {
+            "type": "string"
+          },
+          "targetObjectId": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "targetTitle": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "workspaceId": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "workspaceId",
+          "projectId",
+          "branchId",
+          "targetObjectId",
+          "targetTitle",
+          "targetKind",
+          "title",
+          "headOrder",
+          "sourceAvailable",
+          "readOnly",
+          "coverage",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "RuntimeNodeConversationCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "branchId": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "projectId": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "targetObjectId": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "branchId",
+          "targetObjectId"
+        ],
+        "type": "object"
+      },
+      "RuntimeNodeConversationDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "conversation": {
+            "$ref": "#/components/schemas/RuntimeNodeConversation"
+          },
+          "olderCursor": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "snapshotExpiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "turns": {
+            "items": {
+              "$ref": "#/components/schemas/RuntimeNodeConversationTurn"
+            },
+            "maxItems": 100,
+            "type": "array"
+          }
+        },
+        "required": [
+          "conversation",
+          "turns",
+          "snapshotExpiresAt"
+        ],
+        "type": "object"
+      },
+      "RuntimeNodeConversationImport": {
+        "additionalProperties": false,
+        "properties": {
+          "branchId": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "expectedSourceRevision": {
+            "format": "int64",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "legacyTopicId": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "projectId": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "sourceEntityId": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "targetObjectId": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId",
+          "branchId",
+          "targetObjectId",
+          "sourceEntityId",
+          "expectedSourceRevision",
+          "legacyTopicId"
+        ],
+        "type": "object"
+      },
+      "RuntimeNodeConversationLegacy": {
+        "additionalProperties": false,
+        "properties": {
+          "author": {
+            "type": "string"
+          },
+          "legacyTopicId": {
+            "type": "string"
+          },
+          "messages": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeCoreReadHarnessCanvasConversationTurnV1"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceEntityId": {
+            "type": "string"
+          },
+          "sourceRevision": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "messages",
+          "author",
+          "sourceEntityId",
+          "sourceRevision",
+          "legacyTopicId"
+        ],
+        "type": "object"
+      },
+      "RuntimeNodeConversationNotice": {
+        "additionalProperties": false,
+        "properties": {
+          "issues": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "score",
+              "general_prerequisite",
+              "episode_prerequisite"
+            ],
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "text",
+          "issues"
+        ],
+        "type": "object"
+      },
+      "RuntimeNodeConversationPage": {
+        "additionalProperties": false,
+        "properties": {
+          "conversations": {
+            "items": {
+              "$ref": "#/components/schemas/RuntimeNodeConversation"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "nextCursor": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "snapshotExpiresAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "conversations",
+          "snapshotExpiresAt"
+        ],
+        "type": "object"
+      },
+      "RuntimeNodeConversationResult": {
+        "additionalProperties": false,
+        "properties": {
+          "alreadyImported": {
+            "type": "boolean"
+          },
+          "conversation": {
+            "$ref": "#/components/schemas/RuntimeNodeConversation"
+          },
+          "turn": {
+            "$ref": "#/components/schemas/RuntimeNodeConversationTurn"
+          }
+        },
+        "required": [
+          "conversation"
+        ],
+        "type": "object"
+      },
+      "RuntimeNodeConversationSaveNotice": {
+        "additionalProperties": false,
+        "properties": {
+          "baseHead": {
+            "description": "Canonical decimal string; compare without JavaScript Number conversion.",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "creativeMode": {
+            "enum": [
+              "general",
+              "screenwriter",
+              "director"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "instruction": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "notice": {
+            "$ref": "#/components/schemas/RuntimeNodeConversationNotice"
+          },
+          "section": {
+            "type": "string"
+          },
+          "task": {
+            "enum": [
+              "original",
+              "adaptation"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "baseHead",
+          "instruction",
+          "creativeMode",
+          "notice"
+        ],
+        "type": "object"
+      },
+      "RuntimeNodeConversationSelection": {
+        "additionalProperties": false,
+        "description": "Private transcript binding only; grants no tools or execution. Generic script requests retain their fixed script compiler contract. The existing poster planner may bind section=poster, creativeMode=general with no task; the server compares the original compiled instruction, selected card/project and the bounded current-thread context before accepting the original Run. Other generic Runs cannot self-label as node conversations.",
+        "properties": {
+          "baseHead": {
+            "description": "Canonical decimal string; compare without JavaScript Number conversion.",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "creativeMode": {
+            "enum": [
+              "general",
+              "screenwriter",
+              "director"
+            ],
+            "type": "string"
+          },
+          "instruction": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "section": {
+            "maxLength": 120,
+            "type": "string"
+          },
+          "task": {
+            "enum": [
+              "original",
+              "adaptation"
+            ],
+            "type": "string"
+          },
+          "threadId": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "threadId",
+          "baseHead",
+          "instruction",
+          "creativeMode"
+        ],
+        "type": "object"
+      },
+      "RuntimeNodeConversationTurn": {
+        "additionalProperties": false,
+        "properties": {
+          "conversationId": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "creativeMode": {
+            "enum": [
+              "general",
+              "screenwriter",
+              "director"
+            ],
+            "type": "string"
+          },
+          "historyOrder": {
+            "description": "Canonical decimal string; compare without JavaScript Number conversion.",
+            "pattern": "^[1-9][0-9]*$",
+            "readOnly": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "instruction": {
+            "type": "string"
+          },
+          "instructionSource": {
+            "enum": [
+              "submitted",
+              "run_prompt",
+              "legacy"
+            ],
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "run",
+              "client_notice",
+              "legacy"
+            ],
+            "type": "string"
+          },
+          "legacy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeNodeConversationLegacy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeNodeConversationNotice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "run": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeRunRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "runId": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "section": {
+            "type": "string"
+          },
+          "task": {
+            "enum": [
+              "original",
+              "adaptation"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "conversationId",
+          "historyOrder",
+          "kind",
+          "instruction",
+          "instructionSource",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "RuntimeNodeConversationTurnResult": {
+        "additionalProperties": false,
+        "properties": {
+          "turn": {
+            "$ref": "#/components/schemas/RuntimeNodeConversationTurn"
+          }
+        },
+        "required": [
+          "turn"
+        ],
+        "type": "object"
+      },
       "RuntimePersonalConversation": {
         "additionalProperties": false,
         "properties": {
@@ -201389,17 +202167,34 @@
           "conversation": {
             "$ref": "#/components/schemas/RuntimePersonalConversation"
           },
+          "olderCursor": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "snapshotExpiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
           "turns": {
             "items": {
               "$ref": "#/components/schemas/RuntimePersonalTurn"
             },
             "maxItems": 100,
             "type": "array"
+          },
+          "unavailableCount": {
+            "minimum": 0,
+            "type": "integer"
           }
         },
         "required": [
           "conversation",
-          "turns"
+          "turns",
+          "snapshotExpiresAt"
         ],
         "type": "object"
       },
@@ -201412,10 +202207,27 @@
             },
             "maxItems": 100,
             "type": "array"
+          },
+          "nextCursor": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "snapshotExpiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "unavailableCount": {
+            "minimum": 0,
+            "type": "integer"
           }
         },
         "required": [
-          "conversations"
+          "conversations",
+          "snapshotExpiresAt"
         ],
         "type": "object"
       },
@@ -201826,6 +202638,12 @@
             "format": "date-time",
             "type": "string"
           },
+          "historyOrder": {
+            "description": "Immutable server-assigned order within this private conversation, encoded as a decimal string to preserve values beyond JavaScript safe integers. Never a global activity counter or client input.",
+            "pattern": "^[1-9][0-9]*$",
+            "readOnly": true,
+            "type": "string"
+          },
           "id": {
             "format": "uuid",
             "not": {
@@ -201865,6 +202683,117 @@
         },
         "required": [
           "turn"
+        ],
+        "type": "object"
+      },
+      "RuntimeProjectReferenceFence": {
+        "additionalProperties": false,
+        "properties": {
+          "assetId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "entityId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "sourceVersion": {
+            "$ref": "#/components/schemas/RuntimeReferenceSourceVersion"
+          },
+          "takeId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entityId",
+          "takeId",
+          "assetId",
+          "sourceVersion"
+        ],
+        "type": "object"
+      },
+      "RuntimeReferenceFence": {
+        "additionalProperties": false,
+        "description": "Optional strict image-reference admission fence, in exactly the sent referenceAssetIds order. Current entity/Take revisions, original asset SHA and a supplied fixed confirmed project binding are verified under the same transaction locks as Run/outbox insertion, then again before the first attempt/budget record. Without bindingId the Take must be currently selected; legacyBoardItemId also pins the original legacy reference placement and is mutually exclusive with bindingId. Changes/revocation before Run acceptance reject without a Run or hold; changes before first dispatch reject without a new attempt/hold. Accepted Runs retain the original fence; later changes never rewrite a dispatched original or authorize unknown retries. Legacy requests omitting this field retain their existing asset-id contract. This scope covers project-wide fixed bindings, legacy project reference placements and selected recipe Takes; specialized asset-use/rights records retain their separate existing admission gates. This neither adopts a Take nor grants generation or billing authority.",
+        "properties": {
+          "references": {
+            "items": {
+              "$ref": "#/components/schemas/RuntimeProjectReferenceFence"
+            },
+            "maxItems": 3,
+            "type": "array"
+          }
+        },
+        "required": [
+          "references"
+        ],
+        "type": "object"
+      },
+      "RuntimeReferenceSourceVersion": {
+        "additionalProperties": false,
+        "dependentRequired": {
+          "bindingId": [
+            "bindingRevision"
+          ],
+          "bindingRevision": [
+            "bindingId"
+          ],
+          "legacyBoardItemId": [
+            "legacyBoardItemRevision"
+          ],
+          "legacyBoardItemRevision": [
+            "legacyBoardItemId"
+          ]
+        },
+        "not": {
+          "required": [
+            "bindingId",
+            "legacyBoardItemId"
+          ]
+        },
+        "properties": {
+          "bindingId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "bindingRevision": {
+            "format": "int64",
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "entityRevision": {
+            "format": "int64",
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "legacyBoardItemId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "legacyBoardItemRevision": {
+            "format": "int64",
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "takeRevision": {
+            "format": "int64",
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "entityRevision",
+          "takeRevision",
+          "sha256"
         ],
         "type": "object"
       },
@@ -216203,6 +217132,57 @@
               }
             ]
           },
+          "nodeConversation": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "automatic": {
+                    "type": "boolean"
+                  },
+                  "baseHead": {
+                    "type": "string"
+                  },
+                  "creativeMode": {
+                    "type": "string"
+                  },
+                  "historyOrder": {
+                    "type": "string"
+                  },
+                  "instruction": {
+                    "type": "string"
+                  },
+                  "instructionSource": {
+                    "type": "string"
+                  },
+                  "section": {
+                    "type": "string"
+                  },
+                  "task": {
+                    "type": "string"
+                  },
+                  "threadId": {
+                    "type": "string"
+                  },
+                  "turnId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "threadId",
+                  "turnId",
+                  "baseHead",
+                  "instruction",
+                  "instructionSource",
+                  "creativeMode"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "personalAgent": {
             "anyOf": [
               {
@@ -218167,6 +219147,16 @@
           },
           "referenceConfigurationId": {
             "type": "string"
+          },
+          "referenceFence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeReferenceFence"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "referenceInputs": {
             "items": {
@@ -238899,6 +239889,57 @@
               }
             ]
           },
+          "nodeConversation": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "automatic": {
+                    "type": "boolean"
+                  },
+                  "baseHead": {
+                    "type": "string"
+                  },
+                  "creativeMode": {
+                    "type": "string"
+                  },
+                  "historyOrder": {
+                    "type": "string"
+                  },
+                  "instruction": {
+                    "type": "string"
+                  },
+                  "instructionSource": {
+                    "type": "string"
+                  },
+                  "section": {
+                    "type": "string"
+                  },
+                  "task": {
+                    "type": "string"
+                  },
+                  "threadId": {
+                    "type": "string"
+                  },
+                  "turnId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "threadId",
+                  "turnId",
+                  "baseHead",
+                  "instruction",
+                  "instructionSource",
+                  "creativeMode"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "personalAgent": {
             "anyOf": [
               {
@@ -240860,6 +241901,16 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "referenceFence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeReferenceFence"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "referenceInputs": {
             "items": {
@@ -249665,6 +250716,16 @@
                             }
                           ]
                         },
+                        "nodeConversation": {
+                          "anyOf": [
+                            {
+                              "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_NodeConversationBinding"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "personalAgent": {
                           "anyOf": [
                             {
@@ -249726,6 +250787,16 @@
                                 "type": "string"
                               },
                               "type": "array"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "referenceFence": {
+                          "anyOf": [
+                            {
+                              "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_ReferenceFence"
                             },
                             {
                               "type": "null"
@@ -264897,6 +265968,16 @@
                       }
                     ]
                   },
+                  "nodeConversation": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_NodeConversationBinding"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "personalAgent": {
                     "anyOf": [
                       {
@@ -264958,6 +266039,16 @@
                           "type": "string"
                         },
                         "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "referenceFence": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_ReferenceFence"
                       },
                       {
                         "type": "null"
@@ -265545,6 +266636,16 @@
                             }
                           ]
                         },
+                        "nodeConversation": {
+                          "anyOf": [
+                            {
+                              "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_NodeConversationBinding"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "personalAgent": {
                           "anyOf": [
                             {
@@ -265606,6 +266707,16 @@
                                 "type": "string"
                               },
                               "type": "array"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "referenceFence": {
+                          "anyOf": [
+                            {
+                              "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_ReferenceFence"
                             },
                             {
                               "type": "null"
@@ -267469,6 +268580,50 @@
         ],
         "type": "object"
       },
+      "RuntimeWorkflowSource_orafo_internal_harness_NodeConversationBinding": {
+        "additionalProperties": false,
+        "properties": {
+          "automatic": {
+            "type": "boolean"
+          },
+          "baseHead": {
+            "type": "string"
+          },
+          "creativeMode": {
+            "type": "string"
+          },
+          "historyOrder": {
+            "type": "string"
+          },
+          "instruction": {
+            "type": "string"
+          },
+          "instructionSource": {
+            "type": "string"
+          },
+          "section": {
+            "type": "string"
+          },
+          "task": {
+            "type": "string"
+          },
+          "threadId": {
+            "type": "string"
+          },
+          "turnId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "threadId",
+          "turnId",
+          "baseHead",
+          "instruction",
+          "instructionSource",
+          "creativeMode"
+        ],
+        "type": "object"
+      },
       "RuntimeWorkflowSource_orafo_internal_harness_PersonalAgentBindingV1": {
         "additionalProperties": false,
         "properties": {
@@ -268382,6 +269537,30 @@
           "dependsOn",
           "requiresReview",
           "budget"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_harness_ProjectReferenceFence": {
+        "additionalProperties": false,
+        "properties": {
+          "assetId": {
+            "type": "string"
+          },
+          "entityId": {
+            "type": "string"
+          },
+          "sourceVersion": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_ReferenceSourceVersion"
+          },
+          "takeId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "entityId",
+          "takeId",
+          "assetId",
+          "sourceVersion"
         ],
         "type": "object"
       },
@@ -269402,6 +270581,64 @@
         ],
         "type": "object"
       },
+      "RuntimeWorkflowSource_orafo_internal_harness_ReferenceFence": {
+        "additionalProperties": false,
+        "properties": {
+          "references": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_ProjectReferenceFence"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "references"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_harness_ReferenceSourceVersion": {
+        "additionalProperties": false,
+        "properties": {
+          "bindingId": {
+            "type": "string"
+          },
+          "bindingRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "entityRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "legacyBoardItemId": {
+            "type": "string"
+          },
+          "legacyBoardItemRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "takeRevision": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "entityRevision",
+          "takeRevision",
+          "sha256"
+        ],
+        "type": "object"
+      },
       "RuntimeWorkflowSource_orafo_internal_harness_ResearchMethodModelSelectionV1": {
         "additionalProperties": false,
         "properties": {
@@ -269730,6 +270967,16 @@
               }
             ]
           },
+          "nodeConversation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_NodeConversationBinding"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "personalAgent": {
             "anyOf": [
               {
@@ -269791,6 +271038,16 @@
                   "type": "string"
                 },
                 "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "referenceFence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_ReferenceFence"
               },
               {
                 "type": "null"
@@ -352729,9 +353986,1018 @@
         "summary": "Read 50 scoped source identities or explicit versions for skillId; nextCursor must be followed, no latest or enable inference"
       }
     },
+    "/runtime/node-conversations": {
+      "get": {
+        "description": "Current original author, workspace and project/branch read authority are rechecked, including after hydration. Node deletion keeps authorized history readable but does not grant a new target or execution. Cookie writes require CSRF; authoring still uses original role/project/branch/target gates. A visible old quote, proposal or receipt is never a fresh approval. A private 15-minute frozen list prevents new replies or renames from moving identities between pages. No-cursor reads may reuse the unchanged owner/scope version. Repeated or unknown parameters fail. A title filter in the client is not full-text search.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "targetObjectId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeNodeConversationPage"
+                }
+              }
+            },
+            "description": "Original private transcript projection; no execution is started by history reads."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Strict JSON, scope, query, cursor or input validation failed; preserve already loaded history."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Current verified identity required."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Current authority revoked; discard private projections and pending reads."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Original visible scope or private record not found. Absence does not prove a Run was never accepted."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Head, source revision or idempotency conflict; preserve the original request identity."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Page this author's node conversations in the exact project and branch"
+      },
+      "post": {
+        "description": "Current original author, workspace and project/branch read authority are rechecked, including after hydration. Node deletion keeps authorized history readable but does not grant a new target or execution. Cookie writes require CSRF; authoring still uses original role/project/branch/target gates. A visible old quote, proposal or receipt is never a fresh approval. Same explicit identity and scope returns the original metadata with 201; it does not start an execution.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuntimeNodeConversationCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeNodeConversationResult"
+                }
+              }
+            },
+            "description": "Original private transcript projection; no execution is started by history reads."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Strict JSON, scope, query, cursor or input validation failed; preserve already loaded history."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Current verified identity required."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Current authority revoked; discard private projections and pending reads."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Original visible scope or private record not found. Absence does not prove a Run was never accepted."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Head, source revision or idempotency conflict; preserve the original request identity."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Explicitly create a private node topic without starting a Run"
+      }
+    },
+    "/runtime/node-conversations/import-legacy": {
+      "post": {
+        "description": "Current original author, workspace and project/branch read authority are rechecked, including after hydration. Node deletion keeps authorized history readable but does not grant a new target or execution. Cookie writes require CSRF; authoring still uses original role/project/branch/target gates. A visible old quote, proposal or receipt is never a fresh approval. Reads the exact authorized story entity and revision server-side. Clients cannot upload old messages, claim an author or infer a Run from matching text. Repeated source/topic imports return the same private thread. Already discarded legacy text cannot be reconstructed.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuntimeNodeConversationImport"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeNodeConversationResult"
+                }
+              }
+            },
+            "description": "Original private transcript projection; no execution is started by history reads."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Strict JSON, scope, query, cursor or input validation failed; preserve already loaded history."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Current verified identity required."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Current authority revoked; discard private projections and pending reads."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Original visible scope or private record not found. Absence does not prove a Run was never accepted."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Head, source revision or idempotency conflict; preserve the original request identity."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Explicitly preserve one real server-side legacy topic and its known coverage gap"
+      }
+    },
+    "/runtime/node-conversations/{threadID}": {
+      "get": {
+        "description": "Current original author, workspace and project/branch read authority are rechecked, including after hydration. Node deletion keeps authorized history readable but does not grant a new target or execution. Cookie writes require CSRF; authoring still uses original role/project/branch/target gates. A visible old quote, proposal or receipt is never a fresh approval. A fixed per-thread head and indexed historyOrder bound the page; olderCursor reads preceding turns. Returned history is not automatically sent to a model. Client notices and legacy partial records retain their distinct provenance.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "threadID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeNodeConversationDetail"
+                }
+              }
+            },
+            "description": "Original private transcript projection; no execution is started by history reads."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Strict JSON, scope, query, cursor or input validation failed; preserve already loaded history."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Current verified identity required."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Current authority revoked; discard private projections and pending reads."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Original visible scope or private record not found. Absence does not prove a Run was never accepted."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Head, source revision or idempotency conflict; preserve the original request identity."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Page full accepted node turns and current original Run receipts"
+      },
+      "parameters": []
+    },
+    "/runtime/node-conversations/{threadID}/notices": {
+      "parameters": [],
+      "post": {
+        "description": "Current original author, workspace and project/branch read authority are rechecked, including after hydration. Node deletion keeps authorized history readable but does not grant a new target or execution. Cookie writes require CSRF; authoring still uses original role/project/branch/target gates. A visible old quote, proposal or receipt is never a fresh approval. kind=client_notice has no model Run. The same id and digest replays its saved record before a stale baseHead can reject it; changed content with the same id conflicts.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "threadID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuntimeNodeConversationSaveNotice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeNodeConversationResult"
+                }
+              }
+            },
+            "description": "Original private transcript projection; no execution is started by history reads."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Strict JSON, scope, query, cursor or input validation failed; preserve already loaded history."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Current verified identity required."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Current authority revoked; discard private projections and pending reads."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Original visible scope or private record not found. Absence does not prove a Run was never accepted."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Head, source revision or idempotency conflict; preserve the original request identity."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Save a full local rule notice with its instruction and explicit client provenance"
+      }
+    },
+    "/runtime/node-conversations/{threadID}/turns/by-run/{runID}": {
+      "get": {
+        "description": "Current original author, workspace and project/branch read authority are rechecked, including after hydration. Node deletion keeps authorized history readable but does not grant a new target or execution. Cookie writes require CSRF; authoring still uses original role/project/branch/target gates. A visible old quote, proposal or receipt is never a fresh approval.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "threadID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "runID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeNodeConversationTurnResult"
+                }
+              }
+            },
+            "description": "Original private transcript projection; no execution is started by history reads."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Strict JSON, scope, query, cursor or input validation failed; preserve already loaded history."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Current verified identity required."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Current authority revoked; discard private projections and pending reads."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Original visible scope or private record not found. Absence does not prove a Run was never accepted."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Head, source revision or idempotency conflict; preserve the original request identity."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Read the original node turn associated with a retained Run identity"
+      },
+      "parameters": []
+    },
+    "/runtime/node-conversations/{threadID}/turns/{turnID}": {
+      "get": {
+        "description": "Current original author, workspace and project/branch read authority are rechecked, including after hydration. Node deletion keeps authorized history readable but does not grant a new target or execution. Cookie writes require CSRF; authoring still uses original role/project/branch/target gates. A visible old quote, proposal or receipt is never a fresh approval.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "threadID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "turnID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeNodeConversationTurnResult"
+                }
+              }
+            },
+            "description": "Original private transcript projection; no execution is started by history reads."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Strict JSON, scope, query, cursor or input validation failed; preserve already loaded history."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Current verified identity required."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Current authority revoked; discard private projections and pending reads."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Original visible scope or private record not found. Absence does not prove a Run was never accepted."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Head, source revision or idempotency conflict; preserve the original request identity."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Read one original saved node turn by its stable identity, including a local notice"
+      },
+      "parameters": []
+    },
     "/runtime/personal/conversations": {
       "get": {
-        "description": "Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts.",
+        "description": "Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts. A private 15-minute snapshot freezes list identities or an immutable per-conversation turn high-water mark. Each page rechecks current membership and hydrates original current Runs/proposals. Returned pages are not a new model context or execution. List order is updatedAt descending then id ascending; turns use historyOrder within their conversation, with olderCursor for the preceding page. createdAt remains display metadata and may differ from acceptance order. No cursor means a fresh read; expired snapshots fail explicitly without deleting history. Repeated or unknown query parameters are rejected. unavailableCount contains no restricted source identity.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 30,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Opaque server bookmark for this actor/workspace/list or conversation; omit to start a fresh frozen identity snapshot.",
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -352751,7 +355017,7 @@
                 }
               }
             },
-            "description": "PERSONAL_INPUT_INVALID/PERSONAL_SCOPE_INVALID or runtime validation failure"
+            "description": "PERSONAL_HISTORY_PAGE_INVALID, PERSONAL_HISTORY_CURSOR_INVALID or PERSONAL_HISTORY_CURSOR_EXPIRED; preserve loaded history and restart reading without a cursor."
           },
           "401": {
             "content": {
@@ -352808,7 +355074,7 @@
             "description": "IDEMPOTENCY_CONFLICT, PERSONAL_CONVERSATION_BUSY, PERSONAL_PROPOSAL_CONFLICT, PERSONAL_TARGET_CONFLICT or CAPABILITY_UNAVAILABLE; re-read original identity, do not resubmit a replacement"
           }
         },
-        "summary": "List own latest 100 private conversations ordered by updatedAt then id"
+        "summary": "Page all own private conversations in frozen history order"
       },
       "post": {
         "description": "Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts.",
@@ -352917,12 +355183,35 @@
     },
     "/runtime/personal/conversations/{conversationID}": {
       "get": {
-        "description": "Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts.",
+        "description": "Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts. A private 15-minute snapshot freezes list identities or an immutable per-conversation turn high-water mark. Each page rechecks current membership and hydrates original current Runs/proposals. Returned pages are not a new model context or execution. List order is updatedAt descending then id ascending; turns use historyOrder within their conversation, with olderCursor for the preceding page. createdAt remains display metadata and may differ from acceptance order. No cursor means a fresh read; expired snapshots fail explicitly without deleting history. Repeated or unknown query parameters are rejected. unavailableCount contains no restricted source identity.",
         "parameters": [
           {
             "in": "path",
             "name": "conversationID",
             "required": true,
+            "schema": {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Opaque server bookmark for this actor/workspace/list or conversation; omit to start a fresh frozen identity snapshot.",
+            "in": "query",
+            "name": "cursor",
             "schema": {
               "format": "uuid",
               "not": {
@@ -352952,7 +355241,7 @@
                 }
               }
             },
-            "description": "PERSONAL_INPUT_INVALID/PERSONAL_SCOPE_INVALID or runtime validation failure"
+            "description": "PERSONAL_HISTORY_PAGE_INVALID, PERSONAL_HISTORY_CURSOR_INVALID or PERSONAL_HISTORY_CURSOR_EXPIRED; preserve loaded history and restart reading without a cursor."
           },
           "401": {
             "content": {
@@ -353009,7 +355298,7 @@
             "description": "IDEMPOTENCY_CONFLICT, PERSONAL_CONVERSATION_BUSY, PERSONAL_PROPOSAL_CONFLICT, PERSONAL_TARGET_CONFLICT or CAPABILITY_UNAVAILABLE; re-read original identity, do not resubmit a replacement"
           }
         },
-        "summary": "Read a private conversation and latest 100 turns in chronological order with actual Runs and image proposal delivery projections"
+        "summary": "Page original private turns with current Run and image proposal projections"
       },
       "parameters": []
     },
@@ -353377,6 +355666,228 @@
         },
         "summary": "Record explicit reject of one original image proposal using revision CAS and stable messageId"
       }
+    },
+    "/runtime/personal/conversations/{conversationID}/turns/by-run/{runID}": {
+      "get": {
+        "description": "Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts. Resolves only a turn belonging to this exact private conversation. The by-run form accepts its original parent Run or a child Run reserved by that turn's original proposal. This is a read-only recovery lookup: missing or inaccessible data does not prove that a submission was never accepted and must not cause automatic replacement or confirmation. Query parameters are rejected.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversationID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "runID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimePersonalTurnResult"
+                }
+              }
+            },
+            "description": "Owner-private current projection"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimePersonalError"
+                }
+              }
+            },
+            "description": "PERSONAL_INPUT_INVALID/PERSONAL_SCOPE_INVALID or runtime validation failure"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimePersonalError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Authentication required; outer API errors may include requestId"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimePersonalError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "AUTH_REVOKED or cookie CSRF rejected; outer API errors may include requestId"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimePersonalError"
+                }
+              }
+            },
+            "description": "NOT_FOUND, or resource belongs to another actor/workspace"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimePersonalError"
+                }
+              }
+            },
+            "description": "IDEMPOTENCY_CONFLICT, PERSONAL_CONVERSATION_BUSY, PERSONAL_PROPOSAL_CONFLICT, PERSONAL_TARGET_CONFLICT or CAPABILITY_UNAVAILABLE; re-read original identity, do not resubmit a replacement"
+          }
+        },
+        "summary": "Read one original private turn outside the loaded history page"
+      },
+      "parameters": []
+    },
+    "/runtime/personal/conversations/{conversationID}/turns/{turnID}": {
+      "get": {
+        "description": "Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts. Resolves only a turn belonging to this exact private conversation. The by-run form accepts its original parent Run or a child Run reserved by that turn's original proposal. This is a read-only recovery lookup: missing or inaccessible data does not prove that a submission was never accepted and must not cause automatic replacement or confirmation. Query parameters are rejected.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversationID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "turnID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimePersonalTurnResult"
+                }
+              }
+            },
+            "description": "Owner-private current projection"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimePersonalError"
+                }
+              }
+            },
+            "description": "PERSONAL_INPUT_INVALID/PERSONAL_SCOPE_INVALID or runtime validation failure"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimePersonalError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Authentication required; outer API errors may include requestId"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimePersonalError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "AUTH_REVOKED or cookie CSRF rejected; outer API errors may include requestId"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimePersonalError"
+                }
+              }
+            },
+            "description": "NOT_FOUND, or resource belongs to another actor/workspace"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimePersonalError"
+                }
+              }
+            },
+            "description": "IDEMPOTENCY_CONFLICT, PERSONAL_CONVERSATION_BUSY, PERSONAL_PROPOSAL_CONFLICT, PERSONAL_TARGET_CONFLICT or CAPABILITY_UNAVAILABLE; re-read original identity, do not resubmit a replacement"
+          }
+        },
+        "summary": "Read one original private turn outside the loaded history page"
+      },
+      "parameters": []
     },
     "/runtime/plans": {
       "get": {

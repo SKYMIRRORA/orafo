@@ -74,6 +74,7 @@ export class ProjectSync {
   // queued edits are then merged onto state.project field by field, so they cannot undo what that snapshot brought in.
   private basis: Project;
   private pending: Project | null = null;
+  private drainingEdit = false;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private running: Promise<void> | null = null;
   private blocked: "auth" | "refused" | null = null;
@@ -98,7 +99,7 @@ export class ProjectSync {
   // Exact queue state, including edits retained after a blocked save. This is
   // separate from whether the last server snapshot needs normalization.
   get hasPendingEdits(): boolean {
-    return this.pending !== null;
+    return this.pending !== null || this.drainingEdit;
   }
 
   update(next: Project) {
@@ -240,6 +241,7 @@ export class ProjectSync {
     while (this.pending && !this.blocked && !this.disposed) {
       const edit = this.pending;
       this.pending = null;
+      this.drainingEdit = true;
       try {
         if (this.needsReload || this.indexIsStale()) await this.reload(false);
         let target = this.onto(edit);
@@ -269,6 +271,8 @@ export class ProjectSync {
         this.needsReload = true;
         await this.recover(error, edit);
         return;
+      } finally {
+        this.drainingEdit = false;
       }
     }
   }

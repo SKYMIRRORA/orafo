@@ -261,6 +261,24 @@ export async function inspectAnchorOperation(ctx: AnchorContext, operation: Anch
       const result = await api.request<CommandResult>("GET", `/runtime/speech-documents/commands/${operation.id}?${new URLSearchParams({ projectId: ctx.projectId, branchId: ctx.branchId })}`);
       if (result.commandId === operation.id) { settleAnchorOperation(ctx, operation, "confirmed"); return "已查到原命令回执。"; }
     }
+    if (["reference.bind", "reference.update", "reference.delete", "board.item.delete", "take.select"].includes(operation.type)) {
+      const original = operation.request;
+      const actor = original.actor as { kind?: unknown; id?: unknown } | undefined;
+      const scope = original.scope as { entityIds?: unknown } | undefined;
+      if (operation.kind !== "command" || original.type !== operation.type || original.commandId !== operation.id || original.projectId !== ctx.projectId || original.branchId !== ctx.branchId || original.workspaceId !== ctx.session.workspace.id || actor?.kind !== "user" || actor.id !== ctx.session.user.id || !Array.isArray(scope?.entityIds) || !scope.entityIds.includes(operation.targetId)) throw new AnchorError("原命令记录的身份或范围无法核对，没有重新提交。");
+      const receipt = await api.request<{ kind?: string; schemaVersion?: number; state?: string; identity?: { workspaceId?: string; projectId?: string; branchId?: string; commandId?: string }; request?: Record<string, unknown>; result?: { commandId?: string; branchId?: string }; code?: string }>("GET", `/projects/${ctx.projectId}/commands/${operation.id}/receipt?branchId=${ctx.branchId}`);
+      const identity = receipt.identity;
+      const same = receipt.kind === "command-receipt" && receipt.schemaVersion === 1 && identity?.workspaceId === ctx.session.workspace.id && identity.projectId === ctx.projectId && identity.branchId === ctx.branchId && identity.commandId === operation.id && !!receipt.request && JSON.stringify(canonical(receipt.request)) === JSON.stringify(canonical(original));
+      if (same && receipt.state === "accepted" && receipt.result?.commandId === operation.id && receipt.result.branchId === ctx.branchId) {
+        settleAnchorOperation(ctx, operation, "confirmed");
+        return "已查到原命令的完整提交回执；后来的修改保留，没有重新提交。";
+      }
+      if (same && receipt.state === "rejected" && !receipt.result && typeof receipt.code === "string" && !!receipt.code) {
+        settleAnchorOperation(ctx, operation, "rejected");
+        return "原命令已明确拒绝，没有重新提交；请刷新后核对当前资料。";
+      }
+      return "原完整回执暂不能核对。已保留原身份，没有重新提交。";
+    }
     const snapshot = await readAnchorSnapshot(ctx);
     const payload = operation.request.payload as Record<string, unknown> | undefined;
     let matches = false;
@@ -269,12 +287,6 @@ export async function inspectAnchorOperation(ctx: AnchorContext, operation: Anch
       const entity = snapshot.entities.find(entity => entity.id === operation.targetId);
       const expected = operation.request.expectedRevisions as Record<string, number>;
       matches = !!entity && entity.title === payload.title && entity.content === payload.content && (operation.type === "entity.create" ? entity.revision === 1 && entity.type === payload.type && JSON.stringify(canonical(entity.properties)) === JSON.stringify(canonical(payload.properties)) : entity.revision === expected[operation.targetId] + 1);
-    } else if (payload && operation.type.startsWith("reference.")) {
-      const binding = snapshot.referenceBindings?.find(binding => binding.id === payload.id);
-      matches = !!binding && (operation.type === "reference.delete" ? binding.spec.status === "removed" : JSON.stringify(canonical(binding.spec)) === JSON.stringify(canonical(payload.spec)));
-    } else if (operation.type === "take.select") {
-      const receipt = await api.request<{ state?: string; identity?: { commandId?: string } }>("GET", `/projects/${ctx.projectId}/commands/${operation.id}/receipt?branchId=${ctx.branchId}`);
-      matches = receipt.state === "committed" && receipt.identity?.commandId === operation.id;
     }
     if (matches) { settleAnchorOperation(ctx, operation, "confirmed"); return "已核对当前保存结果；没有重新提交。"; }
   } catch (error) { if (error instanceof AnchorError) throw error; }

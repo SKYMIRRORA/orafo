@@ -357,7 +357,7 @@ func (a *Activities) executePersonalTool(ctx context.Context, run Run, call gate
 			if e = domain.StrictFilmJSON([]byte(call.Function.Arguments), &in, []string{}); e != nil {
 				return result, personalError("TOOL_SCHEMA_INVALID", "此工具不接受参数")
 			}
-			rows, e := a.Repo.Pool.Query(ctx, `SELECT id,state,data->>'modality' FROM runtime_runs WHERE workspace_id=$1 AND project_id=$2 AND data #>> '{scope,branchId}'=$3 AND NOT(data ? 'personalAgent') AND NOT(data ? 'councilReportId') AND (NOT(data ? 'canvasAgent') AND NOT(data ? 'canvasGeneration') OR actor_id::text=$4) AND `+personalChildFilterSQL()+` ORDER BY created_at DESC LIMIT 20`, run.Scope.WorkspaceID, b.ProjectID, b.BranchID, run.Scope.ActorID)
+			rows, e := a.Repo.Pool.Query(ctx, `SELECT id,state,data->>'modality' FROM runtime_runs WHERE workspace_id=$1 AND project_id=$2 AND data #>> '{scope,branchId}'=$3 AND NOT(data ? 'personalAgent') AND NOT(data ? 'councilReportId') AND (NOT(data ? 'canvasAgent') AND NOT(data ? 'canvasGeneration') AND NOT(data ? 'nodeConversation') OR actor_id::text=$4) AND `+personalChildFilterSQL()+` ORDER BY created_at DESC LIMIT 20`, run.Scope.WorkspaceID, b.ProjectID, b.BranchID, run.Scope.ActorID)
 			if e != nil {
 				return result, e
 			}
