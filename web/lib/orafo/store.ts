@@ -14,6 +14,7 @@ import { cancelRun, createImageRun, getRun, listRuns, resumeRun } from "./runtim
 import { applyResult, ProjectSync } from "./sync";
 import { OrafoApiError } from "./http";
 import { withoutImportedLaunchIntent } from "./project-import-safety";
+import { creationSkillFingerprint } from "./creation-skills";
 import type { CaptionRow, ClipRow, Session, Snapshot } from "./types";
 
 export type NewProjectInput = Parameters<typeof createProject>[0];
@@ -330,6 +331,14 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
     }
   }
 
+  async function adoptCreationSkill(next: Project, sourceFingerprint: string): Promise<Project> {
+    if (disposed || !sourceFingerprint) throw new Error("工程已关闭或原创作版本缺失，方案没有写入。");
+    const sync = syncOf(next.id);
+    const saved = await sync.adoptCreationSkill(next, sourceFingerprint, creationSkillFingerprint);
+    if (disposed || syncs.get(next.id) !== sync) throw new Error("工程已切换，请重新核对原保存结果。");
+    return scopedChats(saved);
+  }
+
   async function ensureCard(projectId: string, cardId: string) {
     await syncOf(projectId).ensureEntity(cardId);
   }
@@ -441,6 +450,7 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
       return snapshots.get(projectId);
     },
     save,
+    adoptCreationSkill,
     refresh,
     ensureCard,
     async reviewFilmImage(projectId: string, takeId: string, decision: FilmImageReview["decision"], issues: string[]): Promise<void> {

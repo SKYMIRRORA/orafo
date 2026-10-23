@@ -9,6 +9,7 @@ import { applySkillInstruction, composerGeneration, filterComposerSkills, getCom
 import { fallbackCatalog, pickModel, type CatalogModel, type MediaKind } from "@/lib/orafo/model-catalog";
 import { skillFilters, skills, type Skill } from "@/lib/studio";
 import "./composer-picks.css";
+import { isCreationSkillId, type CreationSkillId } from '@/lib/orafo/creation-skills';
 
 const categories = skillFilters.filter(item => item.id !== "all" && item.id !== "starred");
 
@@ -16,7 +17,7 @@ function stopCanvas(event: { stopPropagation: () => void }) {
   event.stopPropagation();
 }
 
-export function ComposerPicks({ models, disabled, instruction, onInstruction, skillOpen, onSkillOpen, onLibrary, onUsed }: {
+export function ComposerPicks({ models, disabled, instruction, onInstruction, skillOpen, onSkillOpen, onLibrary, onCreationSkill, onUsed }: {
   models: CatalogModel[];
   disabled?: boolean;
   instruction: string;
@@ -24,6 +25,7 @@ export function ComposerPicks({ models, disabled, instruction, onInstruction, sk
   skillOpen: boolean;
   onSkillOpen: (open: boolean) => void;
   onLibrary?: () => void;
+  onCreationSkill?: (id: CreationSkillId) => void;
   onUsed?: () => void;
 }) {
   const saved = useSyncExternalStore(subscribeComposerModels, getComposerModels, getServerComposerModels);
@@ -62,6 +64,7 @@ export function ComposerPicks({ models, disabled, instruction, onInstruction, sk
   }, [skillOpen]);
 
   const useSkill = (skill: Skill) => {
+    if (isCreationSkillId(skill.id) && onCreationSkill) { onSkillOpen(false); onCreationSkill(skill.id); return; }
     try { onInstruction(applySkillInstruction(skill, instruction)); }
     catch { toast.error('技能和当前要求超出输入上限，请精简要求或从技能详情创建项目'); return; }
     onSkillOpen(false);
