@@ -2,6 +2,22 @@
   "version": 1,
   "bugs": [
     {
+      "id": "canvas-loopback-proxy-launch-approval-blocked-20261023",
+      "timestamp": "2026-10-23T07:54:16.885Z",
+      "error_message": "Automatic approval rejected copying and launching the task loopback proxy with blocked by policy; command did not execute.",
+      "file": "task .local/canvas-open-20261023/loopback-proxy.mjs; planned scripts/canvas-loopback-proxy.mjs",
+      "root_cause": "No more specific policy reason was returned. Read-only follow-up confirms planned scripts files absent and no local5173 listener. Target HTTP also times out; approved temporary-origin choice does not constitute real login or workbench verification.",
+      "fix": "Preserved task-private helper with8passing mock tests. Did not retry blocked copy/launch through other commands or tools. Report automatic rejection and exact unexecuted state; permanent a17487ac source patch remains on GitHub, zero remote file writes. New session/login/workbench and upstream Origin acceptance remain unverified.",
+      "tags": [
+        "R-1023-06",
+        "loopback-proxy",
+        "approval-blocked",
+        "not-started"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:54:16.885Z"
+    },
+    {
       "id": "ssh-auth-session-requests-no-ack-20261023",
       "timestamp": "2026-10-23T07:26:55.546Z",
       "error_message": "SSH publickey authentication and session channel open succeed, but exec hostname and SFTP subsystem requests receive no ACK.",

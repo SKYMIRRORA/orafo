@@ -1,3 +1,5 @@
+R-1023-06最新（2026-10-23 Asia/Singapore）：用户接受localhost临时入口、当前电脑正常登录。已有任务私有proxy和8项mock通过，但根复制/启动命令被自动审批blocked by policy拒绝且未执行，scripts候选不存在、本机5173无监听。原站HTTP也超时，临时或原址画布均未恢复/验收。SMB既有凭据拒绝、WinRM/RPC无可用通道；同SSH主机密钥的旧LAN地址仅代理假accept、实际不可用。未改权限/网络/安全设置，零远端写入，不绕过自动拒绝。原a17487ac永久源码补丁与交接保留，无后台轮询。
+
 R-1023-06补充（2026-10-23 Asia/Singapore）：用户暂时无法操作10.88.0.6，Restart-Service sshd未执行。SSH请求无ACK的阻断保持，源码a17487ac与验证保留，远端未应用/未验收；等待目标机可操作或SSH恢复后按原授权继续。无后台监控/自动重试安排。
 
 2026-10-23 R-1023-06 SSH接续：用户明确要求本聊天重试SSH并直接在10.88.0.6应用a17487ac、确认普通画布入口。默认及IPQoS=none的OpenSSH仍超时；独立Paramiko严格known_hosts/既有RSA约0.52秒认证、0.66秒session channel ACK，但exec hostname与新连接SFTP subsystem请求均20秒无ACK。未触及远端文件或服务，HTTP源码仍无兼容导入，页面未恢复。已请求用户在目标机管理员PowerShell恢复sshd并回报（会断SSH/SFTP），收到后本聊天继续精准备份/应用和浏览器验证，无需再确认源码应用授权。详见原任务交接；不接管原master并行改动。

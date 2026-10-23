@@ -23,6 +23,8 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ### 清单
 
+- 2026-10-23，R-1023-06接续：用户接受localhost临时入口、当前电脑正常登录；原host-only Cookie不复制。代理8项mock通过仅为候选，复制/启动命令被自动审批blocked by policy拒绝且未执行，当前5173无监听，原站HTTP也超时，不绕过拒绝或宣称画布恢复。
+
 - 2026-10-23，R-1023-06：修复内网HTTP画布入口创建失败；UUID兼容仅补缺失原生方法，复用安全随机源，不用Math.random、不放宽浏览器安全设置。用户已授权本聊天通过SSH精准应用并回开；两客户端认证后exec/SFTP请求无ACK，待目标机恢复SSH，远端与页面须分别验证。不动原Run/费用/采用及API/worker/数据库。
 
 - 2026-10-23，R-1023-03收口：源码整理交付0e4f118a已推GitHub/回读，原master安全快进，UU和tracked/暂存差异清零，288条日志保全。5个独立仓库及数据/证据/产物不动。只将源码同步流程升能走；5项既存Go固定包失败、真实PG初始化/启动审批阻断及未部署边界保留，不能宣称全部业务测试通过。

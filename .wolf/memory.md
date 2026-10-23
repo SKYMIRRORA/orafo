@@ -1218,3 +1218,5 @@ description: chronological action log per session, consolidated weekly
 | 14:56 Asia/Singapore | R-1023-06复现画布创建失败并完成HTTP UUID兼容，源码a17487ac已推任务分支；6专项/类型/2501构建/真实内网HTTP种子验证通过 | browser-crypto/main.tsx、任务交接 | 远端SSH/SFTP认证后不响应，目标机应用/回开待用户接续；原服务与费用未动 | ~500 |
 
 | 15:26 Asia/Singapore | R-1023-06直接SSH应用接续：两客户端认证/channel成功但exec与SFTP请求无ACK；严格校验、20秒看门狗 | SSH诊断、原任务交接 | 零远端写入，待目标机恢复sshd后继续已授权应用/普通画布验收 | ~400 |
+
+| 15:54 Asia/Singapore | R-1023-06用户接受localhost临时入口；替代远程通道未通、旧LAN地址仅代理假accept；helper8mock过 | 原交接、任务.local代理 | 复制/启动被自动审批blocked by policy拒绝且未执行，5173无监听，远端HTTP也超时；画布未恢复 | ~450 |
