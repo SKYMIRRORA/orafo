@@ -102,6 +102,17 @@ func (r *Repository) createRunTx(ctx context.Context, tx pgx.Tx, run Run) error 
 		return e
 	}
 	if len(run.ReferenceInputs) > 0 {
+		if run.Modality == "video" {
+			if e = projectAuthoringAuthority(ctx, tx, run.Scope); e != nil {
+				return e
+			}
+			if e = validateBranch(ctx, tx, run.Scope, true); e != nil {
+				return e
+			}
+			if e = freezeFilmContinuityTx(ctx, tx, &run); e != nil {
+				return e
+			}
+		}
 		if e = r.lockReferenceAdmission(ctx, tx, run); e != nil {
 			return e
 		}
@@ -589,13 +600,24 @@ func (r *Repository) PrepareAttempt(ctx context.Context, run Run, a Attempt) (bo
 	// Freeze the user's original reference versions again at the first dispatch
 	// admission, before any attempt/budget record. Existing attempt identities
 	// remain receipt/reconciliation paths and must never become a new dispatch.
-	if run.ReferenceFence != nil {
+	if run.ReferenceFence != nil || run.FilmContinuity != nil {
 		var existing bool
 		if e = tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM runtime_attempts WHERE operation_id=$1)`, a.OperationID).Scan(&existing); e != nil {
 			return false, e
 		}
 		if !existing {
 			if e = lockReferenceFence(ctx, tx, run); e != nil {
+				return false, e
+			}
+			if run.ReferenceFence == nil {
+				if e = projectAuthoringAuthority(ctx, tx, run.Scope); e != nil {
+					return false, e
+				}
+				if e = validateBranch(ctx, tx, run.Scope, true); e != nil {
+					return false, e
+				}
+			}
+			if e = checkFilmPropDispatchTx(ctx, tx, run); e != nil {
 				return false, e
 			}
 		}

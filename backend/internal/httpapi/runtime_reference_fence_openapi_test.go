@@ -1,11 +1,23 @@
 package httpapi
 
 import (
+	"encoding/json"
 	"orafo/internal/domain"
 	"reflect"
 	"strings"
 	"testing"
 )
+
+func TestPropSnapshotEmptyBindingSetIsExplicit(t *testing.T) {
+	raw, err := json.Marshal(domain.Snapshot{ReferenceBindings: []domain.Row{}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fields map[string]json.RawMessage
+	if json.Unmarshal(raw, &fields) != nil || string(fields["referenceBindings"]) != "[]" {
+		t.Fatal("new empty snapshot would be mistaken for a legacy missing collection", string(raw))
+	}
+}
 
 func TestRuntimeReferenceFenceOriginalVersionsOpenAPI(t *testing.T) {
 	_, schemas := runtimeCoreTestDocument()
@@ -28,5 +40,13 @@ func TestRuntimeReferenceFenceOriginalVersionsOpenAPI(t *testing.T) {
 	}
 	if version["not"] == nil || !strings.Contains(fence["description"].(string), "first attempt/budget") {
 		t.Fatal("atomic first-dispatch fence not described", fence)
+	}
+	target := schemas["RuntimeShotReferenceTargetFence"].(domain.Row)
+	if !reflect.DeepEqual(target["required"], []string{"entityId", "entityRevision", "propBindings"}) || target["properties"].(domain.Row)["propBindings"].(domain.Row)["maxItems"] != 3 {
+		t.Fatal("complete bounded target binding set absent", target)
+	}
+	reuse := CommandPayloadSchemas()["take.reuse"]
+	if reuse["additionalProperties"] != false || !reflect.DeepEqual(reuse["required"], []string{"id", "entityId", "sourceEntityId", "sourceTakeId", "assetId", "sha256"}) {
+		t.Fatal("same-original candidate command not discoverable", reuse)
 	}
 }

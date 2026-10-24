@@ -100,6 +100,12 @@ func (s *Store) execute(ctx context.Context, p Principal, c domain.Command, prof
 		}
 	}
 	semantic := c
+	if c.Type == "take.reuse" {
+		semantic.Payload, e = canonicalTakeReusePayload(c.Payload)
+		if e != nil {
+			return result, e
+		}
+	}
 	if c.Type == domain.EmotionDesignSave {
 		in, err := domain.DecodeEmotionDesignSave(c.Payload)
 		if err != nil {
@@ -312,6 +318,11 @@ func (s *Store) execute(ctx context.Context, p Principal, c domain.Command, prof
 	if e != nil {
 		return result, e
 	}
+	propReceipt, e := propReceiptEligible(ctx, tx, c)
+	if e != nil {
+		return result, e
+	}
+	completeReceipt = completeReceipt || propReceipt
 	// Only the explicit product entity-create path adds complete recovery.
 	completeReceipt = completeReceipt || productCreateReceiptEntity(c) != ""
 	completeRejectReady := completeReceipt
@@ -333,6 +344,11 @@ func (s *Store) execute(ctx context.Context, p Principal, c domain.Command, prof
 		}()
 	}
 	x := &commandTx{ctx: ctx, tx: tx, p: p, c: c, project: project, changes: []domain.Change{}, revisions: map[string]int64{}}
+	if propReceipt {
+		if e = x.propReceiptSources(); e != nil {
+			return result, e
+		}
+	}
 	if profile != nil {
 		profile.prepare(x)
 	}
@@ -447,7 +463,7 @@ func (s *Store) execute(ctx context.Context, p Principal, c domain.Command, prof
 		return result, e
 	}
 	if completeReceipt {
-		if _, e = tx.Exec(ctx, `UPDATE commands SET command_request_json=$2 WHERE id=$1`, c.CommandID, string(canonical)); e != nil {
+		if _, e = tx.Exec(ctx, `UPDATE commands SET command_request_json=$2,prop_receipt=$3 WHERE id=$1`, c.CommandID, string(canonical), propReceipt); e != nil {
 			return result, e
 		}
 	}
@@ -1114,6 +1130,8 @@ func (x *commandTx) apply() error {
 		return x.referenceDecision(false)
 	case "reference.delete":
 		return x.referenceDecision(true)
+	case "take.reuse":
+		return x.reuseTake()
 	case "take.select":
 		r, e := payload(x.c, "id")
 		if e != nil {

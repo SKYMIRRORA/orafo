@@ -100,6 +100,7 @@ export function canvasAssistantFingerprint(project: Project, cardId: string): st
       ...source(shot), kind: shot.kind, video: shot.video, duration: shot.duration, movement: shot.movement,
       characters: shot.characters ?? [], scenes: shot.scenes ?? [], notes: shot.notes,
       dialogueSpeakerId: shot.dialogueSpeakerId, layout: shot.layout, layouts: shot.layouts,
+      ...(shot.propReferenceBasis === undefined ? {} : { propReferenceBasis: shot.propReferenceBasis }),
     })),
     workbook: project.workbook, references: project.references,
     boards: studio?.boards, boardNodes: studio?.boardNodes, sequence: studio?.sequence,

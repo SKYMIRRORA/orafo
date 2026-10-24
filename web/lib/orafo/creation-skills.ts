@@ -33,7 +33,7 @@ function creativeShot(shot: Shot) {
   return { ...creativeCard(shot), video: shot.video ?? "", duration: shot.duration || 4, movement: shot.movement || "固定镜头",
     characters: [...shot.characters ?? []].sort(), scenes: [...shot.scenes ?? []].sort(), notes: shot.notes ?? "",
     dialogueSpeakerId: shot.dialogueSpeakerId === undefined ? "__unknown__" : shot.dialogueSpeakerId,
-    kind: shot.kind ?? "shot", layout: shot.layout ?? null, layouts: shot.layouts ?? null };
+    ...(shot.propReferenceBasis ? { propReferenceBasis: shot.propReferenceBasis } : {}), kind: shot.kind ?? "shot", layout: shot.layout ?? null, layouts: shot.layouts ?? null };
 }
 function creativeContext(project: Project) {
   const cardIds = new Set([project.script, ...project.characters, ...project.scenes, ...project.shots].map(card => card.id));

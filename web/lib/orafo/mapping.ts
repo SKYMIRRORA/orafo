@@ -1,3 +1,4 @@
+import { shotPropReferenceFingerprint } from './shot-prop-references';
 import { layoutScript, layoutShot, type Mode, type PosterElement, type PosterLayout, type Project, type ProjectReference, type Shot, type StoryCard } from "@/lib/studio";
 import { POSTER_RATIOS, type PosterLayoutMap } from "./poster";
 import { plainText, readScriptContent } from "./script-content";
@@ -317,7 +318,7 @@ export function snapshotToProject(snapshot: Snapshot): { project: Project; index
       const notes = e.properties?.notes;
       const dialogueSpeakerId = e.properties?.dialogueSpeakerId;
       const video = adopted(e.id);
-      return { ...card(e), ...(video?.mimeType?.startsWith("video/") ? { video: video.url, takeId: video.takeId } : {}), duration: Number.isFinite(duration) && duration > 0 ? duration : DEFAULT_DURATION, movement: typeof movement === "string" && movement ? movement : DEFAULT_MOVEMENT, ...(typeof notes === "string" && notes ? { notes } : {}), ...(dialogueSpeakerId === null || typeof dialogueSpeakerId === "string" ? { dialogueSpeakerId } : {}), characters: linked(e.id, "character_in_shot"), scenes: linked(e.id, "location_in_shot") };
+      return { ...card(e), ...(video?.mimeType?.startsWith("video/") ? { video: video.url, takeId: video.takeId } : {}), duration: Number.isFinite(duration) && duration > 0 ? duration : DEFAULT_DURATION, movement: typeof movement === "string" && movement ? movement : DEFAULT_MOVEMENT, ...(typeof notes === "string" && notes ? { notes } : {}), ...(dialogueSpeakerId === null || typeof dialogueSpeakerId === "string" ? { dialogueSpeakerId } : {}), characters: linked(e.id, "character_in_shot"), scenes: linked(e.id, "location_in_shot"), ...(shotPropReferenceFingerprint(snapshot, e.id) ? { propReferenceBasis: shotPropReferenceFingerprint(snapshot, e.id) } : {}) };
     });
   const posters: Shot[] = placed
     .filter((e) => e.type === "design")

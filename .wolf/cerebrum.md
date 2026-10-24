@@ -1144,6 +1144,10 @@ budget_tokens: 2000
 
 - [2026-10-23 R08收尾] 私有CRLF文件与Git blob LF直接merge-file会虚报整页冲突；先保raw原件/hash，再规范三方换行为LF，确认语义差异后合并。无冲突后仍逐项核16运行扩展hash，不以行尾归一掩盖业务差异。含引号的较长JS生成脚本应保存为.mjs执行，避免PowerShell与node -e双层解析把字面值截断。
 
+- [2026-10-24 R-1023-04 G3b] native prop从064已支持，先查真实迁移，不能照过时规格再造类型。镜头道具唯一边是target reference_bindings；propReferenceBasis只派生，不落第二关系。新Snapshot空绑定必须显式[]，新target连空集也冻结，raw未采用prop Asset不能绕edge。same-Asset复用只建候选，人工另采用。
+- [2026-10-24 G3b来源/恢复] 当前project/branch每script取最后显式canon关联，三真note的ID/rev在保存与制作分别核；外scope旧历史不授fresh，新scope明确重联可恢复。JSONB对象键序不等于引文语义，按start/end/quote及pin map内容比；改note也要使使用镜头草稿/提案失效。已派发unknown保原Run/attempt，角色/场景/道具合计3图；真正wire和reviewed首帧消费须接Brief，Meter等待后再核。
+- [2026-10-24 G3b验收] 普通shot底栏为video，画面沿原右键“生成”，原图片卡是design；不能改目标类型迁就测试。刷新选镜头会POST只读billing/quote，须区分与命令/Run/供应商写入。Native fixture Sink必须像真实worker读取当前membership Role并接Store Meter，缺Role会真拒发布；恢复状态不能都封Failed。文件故障IPC先写临时文件再原子rename，保存失败报告和旧wire，不覆盖证据。
+- [2026-10-24 G3b提交屏障] capability或explicit target（含空集）的图像请求需完整原ID journal，含provider。首次submitting必须核原prepared行/原intent/owner scope并写后回读，原行丢失不能容错放行；后续纯GET历史更新可保持缺行容错。旧nil-target provider合同与新保护边界分清。
 
 
 - [2026-10-24 R08实页] 不能只看源码translate:none!important；本机Vite压缩后该独立属性被并入transform:none，Tailwind translate类仍读-50%。实际CSSOM确认后在右抽屉设--tw-translate-x/y:0!important并固定left:auto/top/right，白背景要压过全局Dialog background重要规则；指南也需白底important。
@@ -1161,3 +1165,4 @@ budget_tokens: 2000
 - [2026-10-24] R11 Web-only发布核验：主站ready实际是/health/ready，先从server/launcher认端点，不猜/health。文件/进程审计后HTTP回读避免复用久闲fetch连接，各GET独立连接且错误带URL；失败只在index/manifest仍同时属本轮时联动回自己入口。保旧资源，重做preflight可接受精确本轮候选hash残留，未知资源仍拒。WIP盘点只扫源根，不递归evidence/媒体/独立仓库；原46+24源、索引、2441非Web与4进程可独立核保留，不宣称活跃DB恒定。
 
 - [2026-10-24] R11内容：用户要求认真逐项对照本机实际功能，补可执行步骤/FAQ/真实入口，不能只给泛泛安全提醒。以运行manifest最新provenance的冻结Web为准（当前plugins-dify-r3），源码/页面核对与真实收费执行证据分开；知识库灵感建短剧会生成文字方案，工具配方只准备工程，不能混写。
+- [2026-10-24] G3b审阅：prop在064已原生存在，不沿旧I06描述重造类型或第二shot关系；readonly propReferenceBasis需要进入canvasAssistantFingerprint和xiaopaiFingerprint，不能只接creationSkillFingerprint/草稿。原始TS函数单改basis可稳定复现，修后同脚本核变化；只读WIP发现须与冻结最终缺陷分开。

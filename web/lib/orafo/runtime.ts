@@ -19,6 +19,11 @@ export const TERMINAL_STATES = ["succeeded", "failed", "cancelled", "interrupted
 export const IMAGE_PROVIDER_IDS = ["image-01-live", "qwen-image-3.0-pro", "qwen-image-3.0", "qwen-image-2.1"] as const;
 export type ImageProviderId = (typeof IMAGE_PROVIDER_IDS)[number];
 export type ImageGenerationBody = { id: string; projectId: string; branchId: string; targetObjectId: string; goal: string; modality: "image"; mode: "delegate"; size: string; budget: { maxSteps: 1; maxImages: 1 }; referenceAssetIds?: string[]; referenceFence?: ReferenceFence; imageCapabilityId?: ImageCapabilityId; imageProvider?: ImageProviderId };
+// A shot target freezes its complete prop-binding set, including an empty set.
+// Both explicit channels and these requests must recover only their original ID.
+export function requiresImageRequestRecovery(input: { imageCapabilityId?: ImageCapabilityId; referenceFence?: ReferenceFence }): boolean {
+  return !!(input.imageCapabilityId || input.referenceFence?.target);
+}
 export function buildImageGenerationRequest(input: { id: string; projectId: string; branchId: string; targetObjectId: string; goal: string; size: string; referenceAssetIds: string[]; referenceFence?: ReferenceFence; imageCapabilityId?: ImageCapabilityId; imageProvider?: ImageProviderId }): ImageGenerationBody {
   return { id: input.id, projectId: input.projectId, branchId: input.branchId, targetObjectId: input.targetObjectId, goal: input.goal, modality: "image", mode: "delegate", size: input.size, budget: { maxSteps: 1, maxImages: 1 }, ...(input.referenceAssetIds.length ? { referenceAssetIds: [...input.referenceAssetIds] } : {}), ...(input.referenceFence ? { referenceFence: structuredClone(input.referenceFence) } : {}), ...(input.imageCapabilityId ? { imageCapabilityId: input.imageCapabilityId } : {}), ...(input.imageProvider ? { imageProvider: input.imageProvider } : {}) };
 }
@@ -27,6 +32,8 @@ export async function createImageRun(input: { id: string; projectId: string; bra
   const { id, projectId, branchId, targetObjectId, goal, size, referenceAssetIds, imageEdit, imageCapabilityId, imageProvider } = input;
   if (imageProvider && (imageCapabilityId || imageEdit || !IMAGE_PROVIDER_IDS.includes(imageProvider))) throw new Error("这个图像模型和当前通道不能一起用，没有提交请求。");
   if (imageCapabilityId !== undefined && (!["image.generate", "image.multireference"].includes(imageCapabilityId) || imageEdit || imageCapabilityId === "image.generate" && referenceAssetIds.length > 0 || referenceAssetIds.length > 3)) throw new Error("图片制作通道与实际参考不匹配，没有提交请求。");
+  if (input.referenceFence?.target && (imageEdit || referenceAssetIds.length > 3)) throw new Error("镜头参考与当前制作通道不匹配，没有提交请求。");
+  const recoverOriginal = requiresImageRequestRecovery(input);
   const edit = imageEdit ? { sourceAssetId: imageEdit.sourceAssetId, sourceTakeId: imageEdit.sourceTakeId, maskAssetId: imageEdit.maskAssetId } : undefined;
   const body = edit
     ? { admissionVersion: 1, id, sessionId: crypto.randomUUID().toLowerCase(), projectId, branchId, targetObjectId, goal, modality: "image", mode: "delegate", budget: { maxSteps: 1, maxImages: 1, maxAudio: 0, maxVideos: 0, maxOutputTokens: 500, maxDurationSeconds: 900 }, size, imageEdit: edit }
@@ -35,20 +42,19 @@ export async function createImageRun(input: { id: string; projectId: string; bra
   const read = async () => {
     const payload = await api.request<RunRow | { run?: RunRow }>("POST", "/runtime/runs", body);
     if (!edit) {
-      if (imageCapabilityId && !matches(payload as RunRow)) throw new OrafoApiError(0, { code: "PROVIDER_OUTCOME_UNKNOWN", message: "原图片接单回执无法核对，请只读取原任务。" });
+      if (recoverOriginal && !matches(payload as RunRow)) throw new OrafoApiError(0, { code: "PROVIDER_OUTCOME_UNKNOWN", message: "原图片接单回执无法核对，请只读取原任务。" });
       return payload as RunRow;
     }
     const accepted = payload && typeof payload === "object" && "run" in payload ? payload.run : undefined;
     if (!accepted) throw new Error("编辑运行没有被接受");
     return accepted;
   };
-  // The run id makes the request idempotent, so a request lost on the way can be sent again without a second paid image.
   try {
     return await read();
   } catch (error) {
-    if (imageCapabilityId) {
-      if (!(error instanceof OrafoApiError) || error.status !== 0 && error.status < 500) throw error;
-      // An uncertain explicit-route write is never repeated, even with the same
+    if (recoverOriginal) {
+      if (error instanceof OrafoApiError && error.status !== 0 && error.status < 500) throw error;
+      // An uncertain frozen write is never repeated, even with the same
       // id. The durable caller journal retains it if the original is not visible.
       try {
         const original = await getRun(id);

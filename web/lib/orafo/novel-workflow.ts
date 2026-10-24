@@ -7,7 +7,7 @@ import { writeNovelEpisodeDocument, readNovelEpisodeDocument, resolveNovelEpisod
 import { DEFAULT_NOVEL_SETTINGS, buildNovelCanon, validateNovelCanon, novelSettings, novelAnalysisGoal, parseNovelAnalysis, novelSummaryGoal, parseNovelSummary, novelOutlineGoal, parseNovelOutline, novelEpisodeGoal, parseNovelEpisode, type NovelAnalysis, type NovelCanon, type NovelSettings, type NovelOutline, type NovelEpisode, type NovelSummary } from "./novel-adaptation";
 
 export type NovelJobView = { key: string; runId: string; state: string; stage: string };
-export type NovelWorkspaceState = { source: NovelSource | null; settings: NovelSettings; analyses: NovelAnalysis[]; canon: NovelCanon | null; canonReviewed: boolean; outline: NovelOutline | null; episodes: NovelEpisode[]; jobs: NovelJobView[] };
+export type NovelWorkspaceState = { source: NovelSource | null; settings: NovelSettings; analyses: NovelAnalysis[]; canon: NovelCanon | null; canonReviewed: boolean; canonBasisRevisions?: Record<string, number>; outline: NovelOutline | null; episodes: NovelEpisode[]; jobs: NovelJobView[] };
 type Progress = (text: string) => void;
 const encoder = new TextEncoder();
 const chunkBudget = { maxScalars: 1800, maxUtf8Bytes: 7500 };
@@ -98,7 +98,8 @@ export async function loadNovelWorkspace(scope: NovelScope): Promise<NovelWorksp
   if (outline && source && canon) { try { outline = await parseNovelOutline(JSON.stringify(outline), source, canon, settings); } catch { outline = null; } }
   const outlineHash = outline ? await hash(outline) : undefined;
   const jobs = (await loadNovelJobs(scope)).map(job => ({ key: job.key, runId: job.runId, state: job.state, stage: job.key.split(":")[0] }));
-  return { source, settings, analyses, canon, canonReviewed, outline, episodes: await matchingEpisodes(records, outline, outlineHash), jobs };
+  const canonBasisRevisions = Object.fromEntries(records.filter(record => ["source", "canon", "canon-review"].includes(record.kind) && record.key === "active").map(record => [record.id, record.revision]));
+  return { source, settings, analyses, canon, canonReviewed, canonBasisRevisions, outline, episodes: await matchingEpisodes(records, outline, outlineHash), jobs };
 }
 export async function importNovelSource(scope: NovelScope, source: NovelSource): Promise<void> {
   // Re-validate local text/hash before making it an authoritative source.

@@ -57,6 +57,10 @@ func filmImagePromptV2(material domain.Row, policy string, referenceOrder ...[]s
 		for _, subject := range subjects {
 			titles[domain.String(subject, "entityId")] = domain.String(subject, "title")
 		}
+		for _, prop := range filmRows(material["propReferences"]) {
+			titles[domain.String(prop, "entityId")] = domain.String(prop, "title")
+			line("本镜道具【%s】：%s；外观严格按对应参考图，保持既有角色身份、场景布局与灯具状态。", domain.String(prop, "title"), domain.String(prop, "content"))
+		}
 		if len(referenceOrder) > 0 {
 			for index, id := range referenceOrder[0] {
 				line("参考图%d对应【%s】。", index+1, titles[id])

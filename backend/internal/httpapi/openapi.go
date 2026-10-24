@@ -25,7 +25,7 @@ func CommandPayloadSchemas() map[string]domain.Row {
 	num := numberSchema()
 	integer := intSchema()
 	object := domain.Row{"type": "object"}
-	entityProperties := domain.Row{"type": "object", "properties": domain.Row{"dialogueSpeakerId": nullable(id), "filmContinuity": filmContinuityPropertySchema(), "filmImageReviews": filmImageReviewsPropertySchema()}, "description": "Versioned entity properties. dialogueSpeakerId is allowed only on shot: a character UUID in the same project and branch, or null for explicit narration. Dialogue text remains in notes. filmContinuity and filmImageReviews are strict versioned properties on character/location/shot; remove a property to clear it, null is invalid."}
+	entityProperties := domain.Row{"type": "object", "properties": domain.Row{"dialogueSpeakerId": nullable(id), "filmContinuity": filmContinuityPropertySchema(), "filmImageReviews": filmImageReviewsPropertySchema(), "novelCanonSources": novelPropSourcesSchema()}, "description": "Versioned entity properties. dialogueSpeakerId is allowed only on shot: a character UUID in the same project and branch, or null for explicit narration. Dialogue text remains in notes. filmContinuity and filmImageReviews are strict versioned properties on character/location/shot; remove a property to clear it, null is invalid. novelCanonSources is prop-only original source provenance; new or changed entries require three actual source/canon/review note revisions in scope and expectedRevisions. Per project/branch/script scope the last entry is current; earlier entries retain history without adoption authority."}
 	rat := obj(domain.Row{"numerator": integer, "denominator": integer}, "numerator", "denominator")
 	position := obj(domain.Row{"id": id, "x": num, "y": num, "width": num, "height": num}, "id", "x", "y")
 	m := map[string]domain.Row{
@@ -38,6 +38,7 @@ func CommandPayloadSchemas() map[string]domain.Row {
 		"relation.create":   obj(domain.Row{"id": id, "sourceId": id, "targetId": id, "type": str, "role": str, "order": integer, "versionPolicy": str, "sourceRevision": integer}, "sourceId", "targetId", "type"),
 		"brief.revise":      obj(domain.Row{"id": id, "goal": str, "audience": str, "channel": str, "aspectRatio": str, "durationSeconds": integer, "style": str, "deliverables": arr(str)}, "id"),
 		"take.select":       obj(domain.Row{"id": id}, "id"),
+		"take.reuse":        obj(domain.Row{"id": id, "entityId": id, "sourceEntityId": id, "sourceTakeId": id, "assetId": id, "sha256": domain.Row{"type": "string", "pattern": "^[a-f0-9]{64}$"}, "label": domain.Row{"type": "string", "maxLength": 300}}, "id", "entityId", "sourceEntityId", "sourceTakeId", "assetId", "sha256"),
 		"take.clear":        obj(domain.Row{"entityId": id}, "entityId"),
 		"clip.upsert":       obj(domain.Row{"id": id, "timelineId": id, "entityId": id, "takeId": nullable(id), "kind": domain.Row{"type": "string", "enum": []string{"media", "placeholder"}}, "trackId": id, "startTick": integer, "sourceInTick": integer, "durationTick": integer, "sourceTimebase": domain.Row{"type": "integer", "const": 1000}, "timebase": domain.Row{"type": "integer", "const": 1000}, "playbackRate": rat, "volume": num}, "entityId", "kind", "trackId", "startTick", "durationTick"),
 		"caption.upsert":    obj(domain.Row{"id": id, "startTick": integer, "endTick": integer, "timebase": integer, "text": str, "style": domain.Row{"anyOf": []domain.Row{ref("CaptionStyle"), {"type": "null"}}}}, "startTick", "endTick", "text"),
@@ -194,6 +195,7 @@ func OpenAPI() domain.Row {
 	for _, k := range []string{"relations", "referenceBindings", "transcripts", "scripts", "tracks", "clips", "captions", "comments", "checkpoints", "history", "constraints", "reviews"} {
 		snapProps[k] = arr(anyObj)
 	}
+	snapProps["referenceBindings"].(domain.Row)["description"] = "New project/branch reads always return the complete collection, including an explicit empty array, so a shot can freeze its empty prop-binding set. Optional only for compatibility with legacy imported snapshots."
 	for k := range snapProps {
 		// Snapshot omits these collections when empty. Keep the wire contract
 		// compatible with both empty projects and projects containing content.

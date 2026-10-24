@@ -2,6 +2,135 @@
   "version": 1,
   "bugs": [
     {
+      "id": "g3b-progress-helper-anchors-and-edge-schema-20261024",
+      "timestamp": "2026-10-24T03:02:20.187Z",
+      "error_message": "Local progress helper stopped on a missing final Chinese period, then feature build rejected complement/note edges.",
+      "file": ".local/integration-verification/g3b/bookkeeping.cjs;docs/design/feature-details-production.json",
+      "root_cause": "The local helper used an over-specific prose substring and assumed a graph contract instead of the existing required/sequence plus reason schema.",
+      "fix": "Preserve partial valid edits, make literal replacements idempotent, use actual source anchors and the existing sequence/reason contract. Keep novel and reuse optional origins rather than hard dependencies of manual prop binding.",
+      "tags": [
+        "R-1023-04",
+        "G3b",
+        "local-tooling",
+        "progress-projection",
+        "multi-edit"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:02:20.188Z"
+    },
+    {
+      "id": "g3b-test-entry-and-local-tooling-20261024",
+      "timestamp": "2026-10-24T03:00:56.426Z",
+      "error_message": "Integration tests assumed the ordinary shot video toolbar was an image toolbar, treated read-only billing quote POSTs as writes, and used fragile textarea labels.",
+      "file": "e2e/prop-reference.integration.spec.ts;.local/integration-verification/g3b",
+      "root_cause": "The actual image action is the existing shot context menu Generate; normal image cards persist as design. Reload/selection re-quotes without executing. Temporary shell glob/cwd/quoting and live partial JSONL assumptions also failed.",
+      "fix": "Use the real image card settings and ordinary shot context action, preserve video mode, separately assert read-only quote POSTs and zero execution writes, and locate the actual labelled textbox. Keep all initial reports, use atomic IPC, absolute output paths and completed JSONL before summaries. Own PG startup was corrected to explicit 127.0.0.1:55631 after verifying its PID/data directory; shared services stayed untouched. Final source staging initially treated the legitimate backend/internal/data source segment as runtime data; restrict the helper to root runtime directories, then data:home independently passes. For generated merge conflicts, materialize the parsed snapshot before rebuilding from merged authorities; never parse conflict markers or drop either source.",
+      "tags": [
+        "R-1023-04",
+        "G3b",
+        "system-integration",
+        "multi-edit"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:09:59.564Z"
+    },
+    {
+      "id": "g3b-native-fixture-worker-fidelity-20261024",
+      "timestamp": "2026-10-24T03:00:56.426Z",
+      "error_message": "A real provider output reached the local supplier but candidate registration failed FINALIZATION_FAILED; the first fault request was observed invalid while its final on-disk body was valid.",
+      "file": "backend/internal/httpapi/prop_reference_browser_pg_test.go;e2e/prop-reference.integration.spec.ts",
+      "root_cause": "The fixture omitted the real worker membership Role when invoking Asset registration. Direct file publication could expose a partial storage-fault request. The driver also collapsed recoverable outcomes to terminal failed.",
+      "fix": "Read active membership Role and project access exactly as the worker, use the actual Store Meter and candidate sink, preserve original operation/provenance, and distinguish waiting_input/waiting_external/interrupted. Publish complete fault files with atomic rename; keep strict scoped fault checks and preserve all failed reports/wires. Supplier evidence numbering survives restarts.",
+      "tags": [
+        "R-1023-04",
+        "G3b",
+        "system-integration",
+        "multi-edit"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:00:56.426Z"
+    },
+    {
+      "id": "g3b-provider-target-journal-and-submit-barrier-20261024",
+      "timestamp": "2026-10-24T03:00:56.426Z",
+      "error_message": "Named-provider shot requests could retry POST or cancel/relaunch unknown IDs, and a journal row removed during ensure could let submission proceed without durable recovery.",
+      "file": "web/lib/orafo/runtime.ts;web/lib/orafo/production.ts;web/lib/orafo/image-request-journal.ts",
+      "root_cause": "Original strict recovery only covered imageCapabilityId. The tolerant history updater was also used as the first submitting barrier.",
+      "fix": "Protect capability or explicit target requests, including empty sets; persist and match provider plus original request/scope. Unknown/reload/retry only read the original ID. First submission requires the original prepared row and write-then-read submitting proof; missing/altered rows send zero POST and retain not_sent input. Legacy nil-target provider behavior stays unchanged.",
+      "tags": [
+        "R-1023-04",
+        "G3b",
+        "system-integration",
+        "multi-edit"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:00:56.426Z"
+    },
+    {
+      "id": "g3b-prop-receipt-history-and-deleted-selection-20261024",
+      "timestamp": "2026-10-24T03:00:56.426Z",
+      "error_message": "A deleted selected prop could silently borrow another editor, and ordinary prop unknown operations could be inferred from the current entity instead of the original receipt.",
+      "file": "web/components/canvas/workspace-anchors.tsx;web/lib/orafo/workspace-anchors.ts;backend/internal/data/take_reuse.go",
+      "root_cause": "Fallback to anchors[0] lost selected identity. Recovery only recognized canon-bearing entity requests; eligibility based solely on current entities lost reject receipts after deletion.",
+      "fix": "Keep the selected prop and unsaved editor read-only when missing. Freeze native prop intent and query full original scoped request/result; establish server eligibility from actual current prop or consistent immutable historical command/event evidence, never arbitrary payload tags. Preserve deletion protection and unknown IDs.",
+      "tags": [
+        "R-1023-04",
+        "G3b",
+        "system-integration",
+        "multi-edit"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:00:56.426Z"
+    },
+    {
+      "id": "g3b-wire-consumption-and-firstframe-preflight-20261024",
+      "timestamp": "2026-10-24T03:00:56.426Z",
+      "error_message": "Real multi-image prop execution failed CONTROL_UNSUPPORTED after admission; typed video preflight ran before its frozen first-frame evidence was available.",
+      "file": "backend/internal/harness/reference_runtime.go;backend/internal/harness/shot_prop_references.go;backend/internal/harness/film_continuity.go",
+      "root_cause": "Brief consumption only recognized old ReferenceInputs. The real image wire and reviewed frame already carried evidence that the check could not see.",
+      "fix": "Recognize only exact confirmed fixed target props and strict project-wide object fences actually present in the sent ordered image list. Typed video previews frozen reviewed frame evidence before checking Brief and freezes again transactionally; final Meter gate checks original frame binding/current source. Actual mixed global/prop bytes and stale-frame negatives passed; no old role expansion.",
+      "tags": [
+        "R-1023-04",
+        "G3b",
+        "system-integration",
+        "multi-edit"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:00:56.426Z"
+    },
+    {
+      "id": "g3b-shot-target-empty-and-unbound-inputs-20261024",
+      "timestamp": "2026-10-24T03:00:56.426Z",
+      "error_message": "Explicit target empty references were rejected, omitted empty snapshot collections looked legacy, and raw unselected prop Assets could evade the unique binding contract.",
+      "file": "backend/internal/domain/types.go;backend/internal/harness/http.go;backend/internal/harness/shot_prop_references.go",
+      "root_cause": "Old single-reference validation and omitempty did not represent a complete empty target set. Asset-only prop detection initially considered only selected Takes.",
+      "fix": "Always emit the complete new Snapshot binding collection. Allow empty images only with strict target proof, normalize that protected empty replay, and require actual prop edges for both selected and unselected/candidate prop-owned Assets; retain legacy non-prop contracts.",
+      "tags": [
+        "R-1023-04",
+        "G3b",
+        "system-integration",
+        "multi-edit"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:00:56.426Z"
+    },
+    {
+      "id": "g3b-jsonb-evidence-and-canon-freshness-20261024",
+      "timestamp": "2026-10-24T03:00:56.426Z",
+      "error_message": "JSONB reordered evidence keys and a same-content canon note revision could leave a current prop incorrectly stale or incorrectly current.",
+      "file": "web/lib/orafo/novel-prop-materials.ts;web/lib/orafo/shot-prop-references.ts",
+      "root_cause": "Stringifying object keys is not semantic equality; validating a pin map shape does not compare it with current note revisions. Historical source arrays also need an explicit current association.",
+      "fix": "Compare ordered evidence start/end/quote and exact note UUID/revision maps semantically. Freeze current project/branch each-script last association; retain older history, require explicit reassociation in a new scope, and update only the using shot draft/proposal basis.",
+      "tags": [
+        "R-1023-04",
+        "G3b",
+        "system-integration",
+        "multi-edit"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:00:56.426Z"
+    },
+    {
       "id": "help-main-http-readback-reset-ready-path-20261024",
       "timestamp": "2026-10-24T02:51:57.258Z",
       "error_message": "First Web-only publication readback failed with Node fetch ECONNRESET; later dry read found the temporary health oracle used nonexistent /health (404).",
@@ -11462,6 +11591,23 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T02:51:58.858Z"
+    },
+    {
+      "id": "g3b-review-feature-preview-checkout-hashes-20261024",
+      "timestamp": "2026-10-24T02:45:40.476Z",
+      "error_message": "features:check rejected the first clean-upstream checkout preview as stale before independent G3b review delivery.",
+      "file": "docs/design/feature-progress/snapshot.json",
+      "root_cause": "This task tree uses different physical checkout bytes from the previously generated source hashes. Regeneration changed only generatedAt and24 sources.*.sha256 leaves; no authority text or progress counts changed.",
+      "fix": "Regenerated four projections from this exact checkout and reran features:check successfully:113modules/100requirements/751details/305relations. Kept the initial failed check separate from business tests. Windows rg filename globs use --glob; missing guessed file paths were corrected via rg --files, without inferring missing business capability.",
+      "tags": [
+        "G3b",
+        "independent-review",
+        "generated-projection",
+        "line-endings",
+        "local-tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:45:40.477Z"
     }
   ]
 }

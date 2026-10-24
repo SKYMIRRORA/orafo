@@ -3,6 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, BookOpen, Check, ChevronRight, FileText, Layers3, LoaderCircle, RefreshCw, Settings2, ShieldCheck, Square, Upload } from "lucide-react";
 import type { Project } from "@/lib/studio";
+import { useSession } from "@/components/auth-gate";
+import { establishNovelPropMaterial, readNovelPropMaterials, type NovelPropMaterial } from "@/lib/orafo/novel-prop-materials";
+import { type AnchorContext, type WorkspaceAnchor } from "@/lib/orafo/workspace-anchors";
 import type { NovelScope } from "@/lib/orafo/novel-store";
 import { DEFAULT_NOVEL_SETTINGS, mergeNovelCanonEntities, type NovelCanon, type NovelEntity, type NovelSettings } from "@/lib/orafo/novel-adaptation";
 import { analyzeNovelBook, cancelNovelJob, handoffNovelEpisode, importNovelSource, loadNovelWorkspace, novelBookChunks, outlineNovelBook, resumeNovelJob, reviewNovelCanon, saveNovelCanon, saveNovelEpisode, saveNovelSettings, updateNovelSource, writeNovelEpisodes, type NovelWorkspaceState } from "@/lib/orafo/novel-workflow";
@@ -10,7 +13,7 @@ import { decodeNovelUtf8, novelSourceQuote, parseNovelSource, reviseNovelChapter
 import "./novel-workspace.css";
 
 type Stage = "source" | "canon" | "settings" | "episodes" | "handoff";
-export type NovelWorkspaceProps = { project: Project; branchId: string; onBeforeMutation?: () => Promise<unknown>; onRefresh?: () => Promise<void>; onClose: () => void };
+export type NovelWorkspaceProps = { project: Project; branchId: string; onBeforeMutation?: () => Promise<unknown>; onRefresh?: () => Promise<void>; onOpenPropReference?: (id: string) => void; onClose: () => void };
 const STAGES = [
   { id: "source" as const, label: "原著与章节", Icon: BookOpen },
   { id: "canon" as const, label: "全书资料", Icon: Layers3 },
@@ -208,6 +211,7 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
         {!canonDraft ? <Empty title="全书资料尚未形成" text={state.source ? "开始分析后，每块结果分别保存。完成全部块后在这里核对全书资料。" : "先在原著与章节中保存小说全文。"} /> : <>
           <label className="novel-field">全书梗概<textarea rows={5} value={canonDraft.summary} onChange={event => { setCanonDraft({ ...canonDraft, summary: event.target.value }); setCanonDirty(true); setReviewed(false); }} /></label>
           <div className="novel-data-list">{canonDraft.entities.map(entity => <article key={entity.id}><header><h3>{entity.name}</h3><small>{KIND[entity.kind]} · 原著资料</small></header><div className="novel-settings-grid"><label className="novel-field">名称<input value={entity.name} maxLength={200} onChange={event => updateEntity(entity.id, { name: event.target.value })} /></label><label className="novel-field">别名，以顿号分开<input value={entity.aliases.join("、")} onChange={event => updateEntity(entity.id, { aliases: event.target.value.split(/[、,，]/).map(item => item.trim()).filter(Boolean) })} /></label></div><label className="novel-field">资料说明<textarea rows={3} value={entity.description} onChange={event => updateEntity(entity.id, { description: event.target.value })} /></label>{(() => { const group = duplicateGroups.find(items => items[0].id === entity.id); if (!group) return null; const question = canonDraft.questions.find(item => item.includes(`「${entity.name}」`) && item.includes("重复")) ?? ""; return <div className="novel-actions"><button type="button" disabled={!!busy || !question || (questionNotes[question]?.trim().length ?? 0) < 2} onClick={() => mergeGroup(group, question)}>合并同名资料（{group.length} 条）</button><span>先在下方同名问题中写明身份依据；合并保留全部引文，仍需保存。</span></div>; })()}<details className="novel-evidence"><summary>{entity.evidence.length} 条原文依据</summary>{entity.evidence.map((item, index) => <blockquote key={`${item.start}-${index}`}>{item.quote}<br /><small>原文字符 {item.start}–{item.end}</small></blockquote>)}</details></article>)}</div>
+          <NovelPropMaterials scope={scope} state={state} disabled={!!busy || canonDirty || !!preview} onBeforeMutation={props.onBeforeMutation} onRefresh={props.onRefresh} onOpen={props.onOpenPropReference} />
           {canonDraft.events.length > 0 && <details className="novel-evidence" style={{ marginTop: 24 }}><summary>{canonDraft.events.length} 条事件记录</summary><pre className="novel-original">{canonDraft.events.map(event => `${event.title}\n${event.description}`).join("\n\n")}</pre></details>}
           {canonDraft.questions.length > 0 && <div className="novel-outline"><h3>先处理这些待确认问题</h3>{canonDraft.questions.map(question => <article key={question} style={{ marginTop: 20 }}><p>{question}</p><label className="novel-field">处理说明<textarea rows={2} value={questionNotes[question] ?? ""} onChange={event => setQuestionNotes(previous => ({ ...previous, [question]: event.target.value }))} placeholder="说明依据或明确的创作决定" /></label><div className="novel-actions">{(() => { const group = duplicateGroups.find(items => question.includes(`「${items[0].name}」`) && question.includes("重复")); return group ? <><button type="button" className="novel-primary" disabled={!!busy || (questionNotes[question]?.trim().length ?? 0) < 2} onClick={() => mergeGroup(group, question)}>合并同名资料并记录说明</button><button type="button" disabled={!!busy || (questionNotes[question]?.trim().length ?? 0) < 2} onClick={() => resolveQuestion(question)}>保留不同条目并解决</button></> : <button type="button" disabled={!!busy || (questionNotes[question]?.trim().length ?? 0) < 2} onClick={() => resolveQuestion(question)}>记录说明并解决</button>; })()}</div></article>)}</div>}
           {!!canonDraft.resolutions?.length && <details className="novel-evidence"><summary>已记录 {canonDraft.resolutions.length} 项问题处理</summary>{canonDraft.resolutions.map((item, index) => <blockquote key={index}>{item.question}<br />{item.resolution}</blockquote>)}</details>}
@@ -244,6 +248,34 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
 }
 
 function SectionHeading({ title, description }: { title: string; description: string }) { return <header className="novel-section-heading"><div><h2>{title}</h2><p>{description}</p></div></header>; }
+
+function NovelPropMaterials({ scope, state, disabled, onBeforeMutation, onRefresh, onOpen }: { scope: NovelScope; state: NovelWorkspaceState; disabled: boolean; onBeforeMutation?: () => Promise<unknown>; onRefresh?: () => Promise<void>; onOpen?: (id: string) => void }) {
+  const { session } = useSession();
+  const beforeMutation = useRef(onBeforeMutation); beforeMutation.current = onBeforeMutation;
+  const ctx = useMemo<AnchorContext>(() => ({ session, projectId: scope.projectId, branchId: scope.branchId, onBeforeMutation: async () => { await beforeMutation.current?.(); } }), [session, scope.projectId, scope.branchId, scope.scriptId]);
+  const [materials, setMaterials] = useState<NovelPropMaterial[]>([]);
+  const [anchors, setAnchors] = useState<WorkspaceAnchor[]>([]);
+  const [targets, setTargets] = useState<Record<string, string>>({});
+  const [pending, setPending] = useState("");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const lock = useRef(false);
+  const current = useRef(ctx); current.current = ctx;
+  const reload = async () => { const value = await readNovelPropMaterials(ctx, scope, state); if (current.current !== ctx) return; setMaterials(value.materials); setAnchors(value.anchors); };
+  useEffect(() => { let alive = true; setError(""); void readNovelPropMaterials(ctx, scope, state).then(value => { if (alive) { setMaterials(value.materials); setAnchors(value.anchors); } }).catch(cause => { if (alive) setError(message(cause)); }); return () => { alive = false; }; }, [ctx, scope, state]);
+  const ready = !disabled && state.canonReviewed && !state.canon?.questions.length;
+  async function establish(row: NovelPropMaterial) {
+    if (lock.current || !ready || !state.canon?.basisHash) return;
+    lock.current = true; setPending(row.entity.id); setError(""); setNotice("");
+    try {
+      await establishNovelPropMaterial(ctx, scope, { canonEntityId: row.entity.id, canonHash: state.canon.basisHash, ...(targets[row.entity.id] ? { targetEntityId: targets[row.entity.id] } : {}) });
+      await onRefresh?.(); await reload(); if (current.current === ctx) setNotice("正史来源已关联原生道具。下一步打开道具参考，核对真实素材并明确采用，再为本工程镜头保存固定引用。");
+    } catch (cause) { if (current.current === ctx) { setError(message(cause)); await reload().catch(() => {}); } }
+    finally { lock.current = false; if (current.current === ctx) setPending(""); }
+  }
+  if (!state.canon?.entities.some(entity => entity.kind === "prop")) return null;
+  return <section className="novel-outline" aria-label="正史道具与制作参考"><h3>正史道具与制作参考</h3><p className="novel-muted">按原著条目身份建立或明确关联本道具，保留来源版本和原文依据。同名不会自动合并。只在本工程连接素材与镜头；分集子工程不会自动复制素材或采用。</p>{!ready && <p className="novel-muted">先保存资料修改并完成本版核对，再建立或关联道具。</p>}{error && <p className="novel-alert is-error" role="alert">{error}</p>}{notice && <p className="novel-alert" role="status">{notice}</p>}{materials.map(row => <article key={row.entity.id} style={{ marginTop: 20 }}><h4>{row.entity.name}</h4><p className="novel-muted">{row.status === "current" ? `已关联道具 ${row.anchor!.title}` : row.status === "stale" ? "关联的正史版本已变化，请重新核对来源；原说明和采用保留。" : row.status === "ambiguous" ? "此正史身份有多个关联，需核对后继续。" : "尚未关联制作道具"}</p><div className="novel-actions">{!row.anchor && <label className="novel-field">关联已有道具<select aria-label={`关联已有道具 ${row.entity.name}`} value={targets[row.entity.id] || ""} disabled={!ready || !!pending} onChange={event => setTargets(previous => ({ ...previous, [row.entity.id]: event.target.value }))}><option value="">建立独立的新道具</option>{anchors.map(anchor => <option key={anchor.id} value={anchor.id}>{anchor.title} · {anchor.id.slice(0, 8)}</option>)}</select></label>}{row.status !== "current" && <button type="button" disabled={!ready || !!pending || row.status === "ambiguous"} onClick={() => void establish(row)}>{pending === row.entity.id ? "正在保存来源关联" : row.status === "stale" ? "核对并更新道具来源" : targets[row.entity.id] ? "确认关联此道具" : "建立正史道具"}</button>}{row.anchor && onOpen && <button type="button" disabled={!!pending || disabled} onClick={() => onOpen(row.anchor!.id)}>打开道具参考 {row.entity.name}</button>}</div><details className="novel-evidence"><summary>来源身份与原文依据</summary><p className="novel-muted" style={{ overflowWrap: "anywhere" }}>条目 {row.entity.id}<br />原著 {state.source?.normalizedHash}<br />章界 {state.source?.chapterRevision} · 资料 {state.canon?.basisHash}</p>{row.entity.evidence.map((item, index) => <blockquote key={index}>{item.quote}<br /><small>原文字符 {item.start}–{item.end}</small></blockquote>)}</details></article>)}</section>;
+}
 function SettingField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) { return <label className="novel-field">{label}<input value={value} maxLength={300} onChange={event => onChange(event.target.value)} /></label>; }
 function Empty({ title, text }: { title: string; text: string }) { return <div className="novel-empty"><FileText size={28} /><h3>{title}</h3><p>{text}</p></div>; }
 function message(error: unknown): string { const text = error instanceof Error ? error.message : ""; return text && text.length < 400 && !/https?:|token|api.?key|Bearer|sk-/i.test(text) && /[\u4e00-\u9fff]/.test(text) ? text : "这一步尚未确认完成。原记录保留，请重新读取或查询原任务。"; }

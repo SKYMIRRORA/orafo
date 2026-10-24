@@ -1354,3 +1354,18 @@
 - `scripts/renderer-test-env.mjs` — 专用PG/Temporal/S3与原生Linux测试环境、根依赖快照和Git运行指纹（约14500 tokens）。
 - `scripts/renderer-test-env.test.mjs` — 冻结根依赖、Node闭包、并发锁及显式storage profile的纯测试（约5500 tokens）。
 - `docs/testing/renderer-test-env.md` — 新环境、完整源快照、条件补测和只清理自有资源的操作说明（约3500 tokens）。
+
+## R-1023-04 G3b定向接线索引（2026-10-24）
+
+ - `backend/internal/data/take_reuse.go` — 道具同源、原绑定/来源鲜度、原ID恢复或真实隔离验收；详见固定R04交接。
+ - `backend/internal/data/prop_canon_sources.go` — 道具同源、原绑定/来源鲜度、原ID恢复或真实隔离验收；详见固定R04交接。
+ - `backend/internal/domain/novel_prop_sources.go` — 道具同源、原绑定/来源鲜度、原ID恢复或真实隔离验收；详见固定R04交接。
+ - `backend/internal/harness/shot_prop_references.go` — 道具同源、原绑定/来源鲜度、原ID恢复或真实隔离验收；详见固定R04交接。
+ - `backend/internal/httpapi/prop_sources_openapi.go` — 道具同源、原绑定/来源鲜度、原ID恢复或真实隔离验收；详见固定R04交接。
+ - `backend/internal/httpapi/prop_reference_browser_pg_test.go` — 道具同源、原绑定/来源鲜度、原ID恢复或真实隔离验收；详见固定R04交接。
+ - `backend/migrations/118_take_reuse_receipts.sql` — 道具同源、原绑定/来源鲜度、原ID恢复或真实隔离验收；详见固定R04交接。
+ - `web/lib/orafo/shot-prop-references.ts` — 道具同源、原绑定/来源鲜度、原ID恢复或真实隔离验收；详见固定R04交接。
+ - `web/lib/orafo/novel-prop-materials.ts` — 道具同源、原绑定/来源鲜度、原ID恢复或真实隔离验收；详见固定R04交接。
+ - `web/lib/orafo/production-image-provider-recovery.test.ts` — 道具同源、原绑定/来源鲜度、原ID恢复或真实隔离验收；详见固定R04交接。
+ - `e2e/prop-reference.integration.config.ts` — 道具同源、原绑定/来源鲜度、原ID恢复或真实隔离验收；详见固定R04交接。
+ - `e2e/prop-reference.integration.spec.ts` — 道具同源、原绑定/来源鲜度、原ID恢复或真实隔离验收；详见固定R04交接。

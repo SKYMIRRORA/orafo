@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "@/components/auth-gate";
 import type { Project } from "@/lib/studio";
-import { adoptWorkspaceAnchorTake, anchorAcceptsAsset, collectWorkspaceAnchors, createWorkspaceAnchor, inspectAnchorOperation, listAnchorOperations, readAnchorSnapshot, reuseWorkspaceAnchorMedia, safeAnchorError, updateWorkspaceAnchor, uploadWorkspaceAnchor, type AnchorContext, type AnchorKind, type AnchorSnapshot, type AnchorOperation, type WorkspaceAnchor } from "@/lib/orafo/workspace-anchors";
-import { readAnchorReferences, referenceStatusLabel, removeAnchorReference, saveAnchorReference, type ReferenceState } from "@/lib/orafo/reference-bindings";
+import { adoptWorkspaceAnchorTake, anchorAcceptsAsset, collectWorkspaceAnchors, createWorkspaceAnchor, inspectAnchorOperation, listAnchorOperations, readAnchorSnapshot, resolveWorkspaceAnchorSelection, reuseWorkspaceAnchorMedia, safeAnchorError, updateWorkspaceAnchor, uploadWorkspaceAnchor, type AnchorContext, type AnchorKind, type AnchorSnapshot, type AnchorOperation, type WorkspaceAnchor } from "@/lib/orafo/workspace-anchors";
+import { readAnchorReferences, referenceStatusLabel, removeAnchorReference, removeShotPropReference, saveAnchorReference, shotPropReferenceRows, type ReferenceState } from "@/lib/orafo/reference-bindings";
 import { adoptVoiceSample, cancelVoiceAudition, createVoiceVersion, initializeVoiceProfile, readVoiceProfile, saveVoiceSample, startVoiceAudition, type VoiceState } from "@/lib/orafo/voice-profiles";
 import "./workspace-anchors.css";
 
-export type WorkspaceAnchorsProps = { project: Project; selectedId: string; branchId: string; onBeforeMutation?: () => Promise<unknown>; onRefresh?: () => Promise<void>; onFocus: (id: string) => void };
+export type WorkspaceAnchorsProps = { project: Project; selectedId: string; initialTargetId?: string; branchId: string; onBeforeMutation?: () => Promise<unknown>; onRefresh?: () => Promise<void>; onFocus: (id: string) => void };
 type Perform = (message: string, action: () => Promise<unknown>) => Promise<void>;
 const LABELS = { prop: "道具", pose: "站位图", voice: "声线参考" };
 
@@ -17,7 +17,9 @@ export function WorkspaceAnchors(props: WorkspaceAnchorsProps) {
   const ctx = useMemo<AnchorContext>(() => ({ session, projectId: props.project.id, branchId: props.branchId, onBeforeMutation: props.onBeforeMutation }), [session, props.project.id, props.branchId, props.onBeforeMutation]);
   const [snapshot, setSnapshot] = useState<AnchorSnapshot | null>(null);
   const [references, setReferences] = useState<ReferenceState>({ bindings: [], resolved: [], unavailable: false });
-  const [chosenId, setChosenId] = useState(props.selectedId);
+  const [chosenId, setChosenId] = useState("");
+  const requestedSelection = useRef<string | null>(null);
+  const previousAnchor = useRef<WorkspaceAnchor | null>(null);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const [notice, setNotice] = useState("");
@@ -34,8 +36,18 @@ export function WorkspaceAnchors(props: WorkspaceAnchorsProps) {
   }, [ctx]);
   useEffect(() => { let alive = true; readAnchorSnapshot(ctx).then(async current => { const refs = await readAnchorReferences(ctx, current); if (alive) { setSnapshot(current); setReferences(refs); } }).catch(() => { if (alive) setError("创作参考暂时取不到，请刷新后重试。"); }); return () => { alive = false; }; }, [ctx]);
   const anchors = snapshot ? collectWorkspaceAnchors(snapshot) : [];
-  useEffect(() => { if (snapshot && collectWorkspaceAnchors(snapshot).some(anchor => anchor.id === props.selectedId)) setChosenId(props.selectedId); }, [props.selectedId, snapshot]);
-  const anchor = anchors.find(item => item.id === chosenId) ?? anchors[0];
+  useEffect(() => {
+    if (!snapshot || requestedSelection.current === props.selectedId) return;
+    requestedSelection.current = props.selectedId;
+    if (anchors.some(anchor => anchor.id === props.selectedId) || !snapshot.entities.some(entity => entity.id === props.selectedId)) setChosenId(props.selectedId);
+    else if (!chosenId) setChosenId(anchors[0]?.id ?? "");
+  }, [props.selectedId, snapshot, anchors, chosenId]);
+  const selection = resolveWorkspaceAnchorSelection(anchors, chosenId, previousAnchor.current);
+  const anchor = selection.anchor;
+  if (anchor) previousAnchor.current = anchor;
+  const targetId = props.initialTargetId || props.selectedId;
+  const targetShot = snapshot?.entities.find(entity => entity.id === targetId && entity.type === "shot");
+  const shotBindings = snapshot && targetShot ? shotPropReferenceRows(snapshot, references.bindings, targetShot.id) : [];
   useEffect(() => { setOperations(listAnchorOperations(ctx).slice().reverse()); }, [ctx]);
   const perform: Perform = async (message, action) => {
     if (busyRef.current) return;
@@ -48,11 +60,13 @@ export function WorkspaceAnchors(props: WorkspaceAnchorsProps) {
   return <section className="workspace-anchors" aria-label="创作参考">
     <header className="anchors-head"><div><h2>创作参考</h2><p>保存真实道具、站位参考图和声音资料，并明确引用的版本。</p></div><button type="button" disabled={busy} onClick={() => void perform("资料已刷新", reload)}>刷新资料</button></header>
     {error && <p className="anchors-error" role="alert">{error}</p>}{notice && <p className="anchors-notice" role="status">{notice}</p>}
+    {targetShot && <section className="anchor-bindings" aria-label="本镜道具参考"><h3>{targetShot.title} · 道具参考</h3><p className="anchors-hint">选择道具、采用真实图片，再确认固定引用。只有本镜已确认的固定道具图片会用于准备；这不代表道具画面已通过视觉审校。改版或未确认的引用需先核对。</p>{shotBindings.length ? shotBindings.map(({ binding, sourceTitle, sourceExists, takeId, assetId, sha256 }) => { return <article key={binding.id}><strong>{sourceTitle}</strong><span>{referenceStatusLabel(binding, references)}</span><p style={{ overflowWrap: "anywhere" }}>{binding.spec.role === "object" && binding.spec.versionPolicy === "fixed" && binding.spec.status === "confirmed" ? "已确认固定道具参考" : "尚不满足本镜制作引用条件"} · 原素材版本 {takeId || "未固定"}</p>{assetId && <p style={{ overflowWrap: "anywhere" }}>固定原件 {assetId}<br />SHA-256 {sha256 || "校验值缺失"}</p>}{!sourceExists && binding.spec.status !== "removed" && <p className="anchors-error">原道具来源已移除，无法用于本镜准备；请核对并解除失效引用。</p>}<button type="button" disabled={busy || !sourceExists} onClick={() => setChosenId(binding.spec.sourceEntityId)}>核对道具 {sourceTitle}</button>{binding.spec.status !== "removed" && <button type="button" disabled={busy} onClick={() => void perform("已解除本镜道具引用，原素材保留", () => removeShotPropReference(ctx, targetShot.id, binding.id, binding.revision))}>解除本镜引用 {sourceTitle}</button>}</article>; }) : <p className="anchors-hint">本镜尚未保存道具引用。下方选择已有道具，或建立一个道具对象。</p>}</section>}
     <details className="anchors-create"><summary>新建创作参考</summary><form onSubmit={event => { event.preventDefault(); void perform("参考对象已建立", async () => { const id = await createWorkspaceAnchor(ctx, { kind, title, content }); setChosenId(id); setTitle(""); setContent(""); }); }}><fieldset disabled={busy}><label>类型<select value={kind} onChange={event => setKind(event.target.value as AnchorKind)}>{Object.entries(LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><label>名称<input aria-label="新参考名称" value={title} maxLength={80} onChange={event => setTitle(event.target.value)} /></label><label>说明<textarea aria-label="新参考说明" value={content} maxLength={24000} onChange={event => setContent(event.target.value)} /></label><p className="anchors-hint">站位图保存图片与说明；声线参考保存音频与系统声线配置，不会克隆上传的声音。</p><button type="submit" disabled={!title.trim()}>建立参考对象</button></fieldset></form></details>
-    {anchors.length > 0 ? <><nav className="anchors-list" aria-label="参考对象">{anchors.map(item => <button type="button" key={item.id} aria-pressed={item.id === anchor?.id} disabled={busy} onClick={() => setChosenId(item.id)}><small>{LABELS[item.kind]}</small><strong>{item.title}</strong><span>{item.takes.some(take => take.selected) ? "有已采用素材" : "尚未采用素材"}</span></button>)}</nav>{anchor && snapshot && <>
-      <AnchorEditor key={anchor.id} anchor={anchor} ctx={ctx} snapshot={snapshot} busy={busy} perform={perform} onFocus={props.onFocus} />
-      {anchor.kind === "voice" && <VoiceEditor key={`voice:${anchor.id}`} anchor={anchor} ctx={ctx} busy={busy} perform={perform} epoch={epoch} />}
-      <ReferenceEditor key={`ref:${anchor.id}`} anchor={anchor} snapshot={snapshot} ctx={ctx} state={references} initialTarget={props.selectedId} busy={busy} perform={perform} onFocus={props.onFocus} />
+    {selection.missing && <p className="anchors-error" role="alert">已选参考来源不可用，保留原对象身份与未保存草稿。不会自动改用其他道具；请主动选择其他对象后再编辑。</p>}
+    {anchors.length > 0 || anchor ? <><nav className="anchors-list" aria-label="参考对象">{anchors.map(item => <button type="button" key={item.id} aria-pressed={item.id === anchor?.id} disabled={busy} onClick={() => setChosenId(item.id)}><small>{LABELS[item.kind]}</small><strong>{item.title}</strong><span>{item.takes.some(take => take.selected) ? "有已采用素材" : "尚未采用素材"}</span></button>)}</nav>{anchor && snapshot && <>
+      <AnchorEditor key={anchor.id} anchor={anchor} ctx={ctx} snapshot={snapshot} busy={busy || selection.missing} perform={perform} onFocus={props.onFocus} />
+      {anchor.kind === "voice" && <VoiceEditor key={`voice:${anchor.id}`} anchor={anchor} ctx={ctx} busy={busy || selection.missing} perform={perform} epoch={epoch} />}
+      <ReferenceEditor key={`ref:${anchor.id}:${targetId}`} anchor={anchor} snapshot={snapshot} ctx={ctx} state={references} initialTarget={targetId} busy={busy || selection.missing} perform={perform} onFocus={props.onFocus} />
     </>}</> : <p className="anchors-empty">还没有道具、站位图或声线参考。新建对象后，可以上传或选择当前项目的真实素材。</p>}
     {operations.length > 0 && <details className="anchor-operations"><summary>参考操作记录 · {operations.length}</summary><p className="anchors-hint">未知结果只查询原操作，不会自动重发。记录保存在当前浏览器与账户下。</p>{operations.map(operation => <article key={operation.id}><span>{({ submitting: "提交中", accepted: "已收到回执", unknown: "结果待核对", rejected: "未完成", running: "试听处理中", confirmed: "已核对" })[operation.state]}</span><small>{operation.type === "voice.audition" ? "声音试听" : operation.kind === "upload" ? "上传素材" : operation.type.startsWith("reference.") ? "版本引用" : operation.type.startsWith("speech.") ? "声线配置" : "参考资料"} · {operation.id.slice(0, 8)}</small><button type="button" disabled={busy} onClick={() => void perform("原操作已查询", async () => ({ notice: await inspectAnchorOperation(ctx, operation) }))}>查询原操作</button>{operation.kind === "voice-run" && ["submitting", "unknown", "running"].includes(operation.state) && <button type="button" disabled={busy} onClick={() => void perform("已请求取消，请查询原试听状态", () => cancelVoiceAudition(ctx, operation))}>取消试听</button>}</article>)}</details>}
   </section>;
@@ -63,12 +77,12 @@ function AnchorEditor({ anchor, ctx, snapshot, busy, perform, onFocus }: { ancho
   const [content, setContent] = useState(anchor.content);
   const [revision, setRevision] = useState(anchor.revision);
   const [dirty, setDirty] = useState(false);
-  const [assetId, setAssetId] = useState("");
+  const [sourceTakeId, setSourceTakeId] = useState("");
   useEffect(() => { if (!dirty) { setTitle(anchor.title); setContent(anchor.content); setRevision(anchor.revision); } }, [anchor.title, anchor.content, anchor.revision, dirty]);
-  const choices = snapshot.assets.filter(asset => anchorAcceptsAsset(anchor.kind, asset));
+  const choices = snapshot.takes.filter(take => take.status !== "rejected" && take.entityId !== anchor.id).flatMap(take => { const asset = snapshot.assets.find(asset => asset.id === take.assetId); const source = snapshot.entities.find(entity => entity.id === take.entityId); return source && asset && anchorAcceptsAsset("prop", asset) && /^[a-f0-9]{64}$/i.test(asset.sha256 ?? "") ? [{ take, asset, source }] : []; });
   return <section className="anchor-editor" aria-label={`${LABELS[anchor.kind]}资料`}><header><h3>{anchor.title}</h3><button type="button" onClick={() => onFocus(anchor.id)}>定位画布</button></header><form onSubmit={event => { event.preventDefault(); void perform("参考说明已保存", async () => { await updateWorkspaceAnchor(ctx, anchor.id, { title, content, revision }); setDirty(false); }); }}><fieldset disabled={busy}><label>名称<input value={title} maxLength={80} onChange={event => { setTitle(event.target.value); setDirty(true); }} /></label><label>{anchor.kind === "pose" ? "站位图说明" : "参考说明"}<textarea value={content} maxLength={24000} onChange={event => { setContent(event.target.value); setDirty(true); }} /></label>{revision !== anchor.revision && dirty && <p className="anchors-error">保存版本已变化，你的草稿仍在。请复制草稿并核对当前资料后继续。</p>}<button type="submit" disabled={!dirty || !title.trim()}>保存说明</button></fieldset></form>
-    <div className="anchor-media-actions"><label className="anchor-upload">上传{anchor.kind === "voice" ? "音频" : "图片"}<input aria-label="上传参考素材" type="file" disabled={busy} accept={anchor.kind === "voice" ? "audio/*" : "image/png,image/jpeg"} onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void perform("素材已上传为候选，请核对后采用", () => uploadWorkspaceAnchor(ctx, anchor.id, file, file.name)); }} /></label><label>从当前项目选择<select aria-label="选择已有参考素材" value={assetId} disabled={busy} onChange={event => setAssetId(event.target.value)}><option value="">选择类型匹配的原件</option>{choices.map(asset => <option key={asset.id} value={asset.id}>{asset.name || asset.id.slice(0, 8)}</option>)}</select></label><button type="button" disabled={busy || !assetId} onClick={() => void perform("项目素材已复制为本参考的候选，请核对后采用", () => reuseWorkspaceAnchorMedia(ctx, anchor.id, assetId))}>复制为本参考候选</button></div>
-    <div className="anchor-media-grid">{anchor.takes.map(take => <article key={take.id}>{anchor.kind === "voice" ? <audio controls preload="none" src={take.url} /> : <img src={take.url} alt={`${anchor.title}候选`} loading="lazy" />}<p>{take.asset.name || anchor.title}</p><small>{take.asset.width && take.asset.height ? `${take.asset.width} × ${take.asset.height}` : take.asset.durationMs ? `${(take.asset.durationMs / 1000).toFixed(1)}秒` : "媒体信息尚未记录"}</small><button type="button" disabled={busy || take.selected} onClick={() => void perform("已采用为当前参考素材", () => adoptWorkspaceAnchorTake(ctx, anchor.id, take.id))}>{take.selected ? "已采用参考素材" : "采用为参考素材"}</button></article>)}</div>{!anchor.takes.length && <p className="anchors-hint">对象已保存，尚无匹配的媒体候选。创建对象与获得可用素材是两个步骤。</p>}
+    <div className="anchor-media-actions"><label className="anchor-upload">上传{anchor.kind === "voice" ? "音频" : "图片"}<input aria-label="上传参考素材" type="file" disabled={busy} accept={anchor.kind === "voice" ? "audio/*" : "image/png,image/jpeg"} onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void perform("素材已上传为候选，请核对后采用", () => uploadWorkspaceAnchor(ctx, anchor.id, file, file.name)); }} /></label>{anchor.kind === "prop" && <><label>从当前项目选择原素材<select aria-label="选择已有参考素材" value={sourceTakeId} disabled={busy} onChange={event => setSourceTakeId(event.target.value)}><option value="">选择有原候选的图片</option>{choices.map(({ take, asset, source }) => <option key={take.id} value={take.id}>{source.title} · {asset.name || asset.id.slice(0, 8)} · {take.selected ? "已采用来源" : "来源候选"} · {take.id.slice(0, 8)}</option>)}</select></label><button type="button" disabled={busy || !sourceTakeId} onClick={() => void perform("已关联同一原件为本道具候选，请核对后采用", () => reuseWorkspaceAnchorMedia(ctx, anchor.id, sourceTakeId))}>关联为道具候选</button></>}</div>
+    <div className="anchor-media-grid">{anchor.takes.map(take => <article key={take.id}>{anchor.kind === "voice" ? <audio controls preload="none" src={take.url} /> : <img src={take.url} alt={`${anchor.title}候选`} loading="lazy" />}<p>{take.asset.name || anchor.title}</p><small>{take.asset.width && take.asset.height ? `${take.asset.width} × ${take.asset.height}` : take.asset.durationMs ? `${(take.asset.durationMs / 1000).toFixed(1)}秒` : "媒体信息尚未记录"}</small><small style={{ overflowWrap: "anywhere" }}>原件 {take.asset.id} · 候选 {take.id}{take.asset.sha256 && <> · SHA-256 {take.asset.sha256}</>}</small><button type="button" disabled={busy || take.selected} onClick={() => void perform("已采用为当前参考素材", () => adoptWorkspaceAnchorTake(ctx, anchor.id, take.id))}>{take.selected ? "已采用参考素材" : "采用为参考素材"}</button></article>)}</div>{!anchor.takes.length && <p className="anchors-hint">对象已保存，尚无匹配的媒体候选。创建对象与获得可用素材是两个步骤。</p>}
   </section>;
 }
 

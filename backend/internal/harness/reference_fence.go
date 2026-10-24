@@ -13,7 +13,8 @@ import (
 // ReferenceFence carries the versions the user actually confirmed. It is
 // optional for legacy asset-id callers and is immutable on an accepted Run.
 type ReferenceFence struct {
-	References []ProjectReferenceFence `json:"references"`
+	References []ProjectReferenceFence   `json:"references"`
+	Target     *ShotReferenceTargetFence `json:"target,omitempty"`
 }
 type ProjectReferenceFence struct {
 	EntityID      string                 `json:"entityId"`
@@ -31,6 +32,15 @@ type ReferenceSourceVersion struct {
 	LegacyBoardItemRevision int64  `json:"legacyBoardItemRevision,omitempty"`
 }
 
+func sameReferenceAssetRequest(old Run, in CreateRunRequest) bool {
+	// Only the explicit target protocol gives a zero-image set a meaning.
+	// Its empty slice is omitted in the historical Run JSON representation.
+	if old.ReferenceFence != nil && old.ReferenceFence.Target != nil && in.ReferenceFence != nil && in.ReferenceFence.Target != nil && len(old.ReferenceAssetIDs) == 0 && len(in.ReferenceAssetIDs) == 0 {
+		return true
+	}
+	return string(marshal(old.ReferenceAssetIDs)) == string(marshal(in.ReferenceAssetIDs))
+}
+
 func referenceFenceError() error {
 	return &RuntimeError{"REFERENCE_FENCE_CONFLICT", "参考原件、固定绑定版本或当前权限已变化，请刷新并重新确认；本次未继续派发制作"}
 }
@@ -39,6 +49,9 @@ func validateReferenceFence(in CreateRunRequest) error {
 		return nil
 	}
 	fence := in.ReferenceFence
+	if err := validateShotReferenceTarget(fence.Target); err != nil {
+		return err
+	}
 	if in.Modality != "image" || in.ImageEdit != nil || len(in.ReferenceInputs) > 0 || fence.References == nil || len(fence.References) > 3 || len(fence.References) != len(in.ReferenceAssetIDs) {
 		return referenceFenceError()
 	}
@@ -75,14 +88,31 @@ func lockReferenceFence(ctx context.Context, tx pgx.Tx, run Run) error {
 	if err := validateBranch(ctx, tx, run.Scope, true); err != nil {
 		return err
 	}
+	props, err := shotPropReferencesTx(ctx, tx, run)
+	if err != nil {
+		return err
+	}
+	propBindings := map[string]bool{}
+	for _, p := range props {
+		propBindings[p.BindingID] = true
+	}
 	for _, ref := range run.ReferenceFence.References {
 		v := ref.SourceVersion
 		var entityRevision, takeRevision int64
 		var selected bool
-		var status, sha, mime string
-		err := tx.QueryRow(ctx, `SELECT e.revision,t.revision,t.selected,t.status,a.sha256,a.mime_type FROM creative_entities e JOIN takes t ON t.entity_id=e.id AND t.project_id=e.project_id AND t.workspace_id=e.workspace_id AND t.branch_id=e.branch_id JOIN assets a ON a.id=t.asset_id AND a.project_id=e.project_id AND a.workspace_id=e.workspace_id WHERE e.id=$1 AND e.workspace_id=$2 AND e.project_id=$3 AND e.branch_id=$4 AND t.id=$5 AND a.id=$6 FOR SHARE OF e,t,a`, ref.EntityID, run.Scope.WorkspaceID, run.Scope.ProjectID, run.Scope.BranchID, ref.TakeID, ref.AssetID).Scan(&entityRevision, &takeRevision, &selected, &status, &sha, &mime)
+		var status, sha, mime, kind string
+		err := tx.QueryRow(ctx, `SELECT e.revision,t.revision,t.selected,t.status,a.sha256,a.mime_type,e.type FROM creative_entities e JOIN takes t ON t.entity_id=e.id AND t.project_id=e.project_id AND t.workspace_id=e.workspace_id AND t.branch_id=e.branch_id JOIN assets a ON a.id=t.asset_id AND a.project_id=e.project_id AND a.workspace_id=e.workspace_id WHERE e.id=$1 AND e.workspace_id=$2 AND e.project_id=$3 AND e.branch_id=$4 AND t.id=$5 AND a.id=$6 FOR SHARE OF e,t,a`, ref.EntityID, run.Scope.WorkspaceID, run.Scope.ProjectID, run.Scope.BranchID, ref.TakeID, ref.AssetID).Scan(&entityRevision, &takeRevision, &selected, &status, &sha, &mime, &kind)
 		if err != nil || entityRevision != v.EntityRevision || takeRevision != v.TakeRevision || status == "rejected" || !strings.EqualFold(sha, v.SHA256) || mime != "image/png" && mime != "image/jpeg" {
 			return referenceFenceError()
+		}
+		if kind == "prop" && len(run.Scope.ObjectIDs) == 1 {
+			var targetKind string
+			if err := tx.QueryRow(ctx, `SELECT type FROM creative_entities WHERE id=$1 AND workspace_id=$2 AND project_id=$3 AND branch_id=$4`, run.Scope.ObjectIDs[0], run.Scope.WorkspaceID, run.Scope.ProjectID, run.Scope.BranchID).Scan(&targetKind); err != nil {
+				return referenceFenceError()
+			}
+			if targetKind == "shot" && (run.ReferenceFence.Target == nil || !propBindings[v.BindingID]) {
+				return referenceFenceError()
+			}
 		}
 		if v.BindingID == "" {
 			if !selected {
@@ -95,6 +125,11 @@ func lockReferenceFence(ctx context.Context, tx pgx.Tx, run Run) error {
 					return referenceFenceError()
 				}
 			}
+			continue
+		}
+		// Target-specific prop edges were checked as the complete target set,
+		// including current adoption and the immutable fixed source snapshot.
+		if propBindings[v.BindingID] {
 			continue
 		}
 		var revision int64
@@ -133,11 +168,22 @@ func (r *Repository) checkReferenceFenceDispatch(ctx context.Context, run Run) e
 	if err = lockReferenceFence(ctx, tx, run); err != nil {
 		return err
 	}
+	if run.ReferenceFence == nil {
+		if err = projectAuthoringAuthority(ctx, tx, run.Scope); err != nil {
+			return err
+		}
+		if err = validateBranch(ctx, tx, run.Scope, true); err != nil {
+			return err
+		}
+	}
+	if err = checkFilmPropDispatchTx(ctx, tx, run); err != nil {
+		return err
+	}
 	current, err := scanRun(tx.QueryRow(ctx, `SELECT `+runColumns+` FROM runtime_runs WHERE id=$1 FOR SHARE`, run.ID))
 	if err != nil {
 		return err
 	}
-	if !reflect.DeepEqual(current.ReferenceFence, run.ReferenceFence) || !reflect.DeepEqual(current.ReferenceAssetIDs, run.ReferenceAssetIDs) || !reflect.DeepEqual(current.Scope, run.Scope) || current.Modality != run.Modality {
+	if !reflect.DeepEqual(current.ReferenceFence, run.ReferenceFence) || !reflect.DeepEqual(current.ReferenceAssetIDs, run.ReferenceAssetIDs) || !reflect.DeepEqual(current.FilmContinuity, run.FilmContinuity) || !reflect.DeepEqual(current.Scope, run.Scope) || current.Modality != run.Modality {
 		return referenceFenceError()
 	}
 	if current.Control != "" || current.State != Running {

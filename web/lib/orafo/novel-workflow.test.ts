@@ -95,6 +95,7 @@ describe("novel workflow uses confirmed persistence and current source versions"
     expect((await loadNovelWorkspace(scope)).source?.rawText).toBe(source.rawText);
     await outlined(source);
     const planned = await loadNovelWorkspace(scope);
+    expect(planned.canonBasisRevisions).toEqual(Object.fromEntries(["source", "canon", "canon-review"].map(kind => { const record = get(kind)!; return [record.id, record.revision]; })));
     expect(planned.outline?.episodes).toHaveLength(2);
     expect(planned.episodes).toHaveLength(0);
     const progress: string[] = [];

@@ -3,7 +3,7 @@ import { speechCaptionId, speechWillSelect } from "./caption";
 import { OrafoApiError } from "./http";
 import { assetUrl, snapshotCandidates, snapshotReferences, snapshotToProject, type Candidate } from "./mapping";
 import { replaceCandidates, type ReplaceCandidate } from "./replace-take";
-import { buildImageGenerationRequest, describeFailure, imageEditBlocked, TERMINAL_STATES, type Capability, type ImageCapabilityId, type ImageEditRequest, type ImageProviderId, type RunRow } from "./runtime";
+import { buildImageGenerationRequest, describeFailure, imageEditBlocked, requiresImageRequestRecovery, TERMINAL_STATES, type Capability, type ImageCapabilityId, type ImageEditRequest, type ImageProviderId, type RunRow } from "./runtime";
 import { readImageRequestJournal, withImageRequestLock, writeImageRequestJournal, type ImageJournalOwner, type ImageJournalScope, type ImageRequestRecord } from "./image-request-journal";
 import type { Snapshot } from "./types";
 import { failureSource, type FailureSource } from "./generation-source";
@@ -11,6 +11,7 @@ import { buildReferenceFence, type ReferenceFence } from "./reference-fence";
 import { conversationReferenceManifest, type ConversationDraftManifest } from './conversation-draft-source';
 import { recipeReferenceIds } from './node-look';
 import type { ImageReferencePlan } from './image-reference-plan';
+import { shotPropReferences } from './shot-prop-references';
 
 export type SpeechOffer = { takeId: string; selected: boolean; adopt: boolean; url?: string; durationMs?: number };
 export type SpeechCaptionView = { text: string; startTick: number; endTick: number };
@@ -51,7 +52,7 @@ const failureOf = (run: RunRow): ProductionFailure => {
   const source = failureSource(run);
   const message = run.state === "interrupted"
     ? "执行已中断。继续原运行；已经发出的请求只核对，不会再发一次。"
-    : run.imageCapabilityId && run.state === UNKNOWN ? "原图片任务结果待核对。仅会读取原任务，没有自动重派或更换模型。" : describeFailure(run.state === UNKNOWN ? "PROVIDER_OUTCOME_UNKNOWN" : run.reason);
+    : requiresImageRequestRecovery(run) && run.state === UNKNOWN ? "原图片任务结果待核对。仅会读取原任务，没有自动重派或更换模型。" : describeFailure(run.state === UNKNOWN ? "PROVIDER_OUTCOME_UNKNOWN" : run.reason);
   return { runId: run.id, message, ...(source ? { source } : {}) };
 };
 const reasonOf = (error: unknown) => (error instanceof OrafoApiError ? `${error.status === 0 ? "network" : error.code}: ` : undefined);
@@ -143,8 +144,9 @@ export class ProjectProduction {
     const shot = this.shotLinks.get(cardId);
     const requested = useReferences ? recipeReferenceIds({ prompt, ownAssetId: adopted(cardId), linkedAssetIds: [...(shot?.characters ?? []), ...(shot?.scenes ?? [])].map(adopted), base: this.refs.map(row => row.assetId) }) : [];
     const assetIds = this.shotReferenceIds(cardId, requested);
-    if (!useReferences && assetIds.length) throw new Error("这个分镜需要已采用的角色或场景参考，请调整引用或到专用制作中确认；本次没有发送。");
-    const fence = buildReferenceFence(this.sourceSnapshot, assetIds, this.refs);
+    if (!useReferences && assetIds.length) throw new Error("这个分镜需要已采用的角色、场景或道具参考，请调整引用或到专用制作中确认；本次没有发送。");
+    const propSources = shotPropReferences(this.sourceSnapshot, cardId).references;
+    const fence = buildReferenceFence(this.sourceSnapshot, assetIds, [...propSources, ...this.refs], cardId);
     return { assetIds: [...assetIds], sourceSnapshot: fence.references.map(row => ({ ...row, url: assetUrl(row.assetId) })) };
   }
   conversationReferenceManifest(cardId: string): ConversationDraftManifest {
@@ -165,7 +167,7 @@ export class ProjectProduction {
   }
 
   pendingImageRuns(): RunRow[] {
-    return [...this.runs.values()].filter(run => !!run.imageCapabilityId && this.unlisted.has(run.id)).map(run => structuredClone(run));
+    return [...this.runs.values()].filter(run => requiresImageRequestRecovery(run) && this.unlisted.has(run.id)).map(run => structuredClone(run));
   }
 
   async generate(input: ImageRequest & { cardId: string; count: number }) {
@@ -179,7 +181,7 @@ export class ProjectProduction {
     }
     if ((input.imageCapabilityId || input.referenceSnapshot !== undefined) && (JSON.stringify(referenceAssetIds) !== JSON.stringify(input.referenceAssetIds) || input.referenceSnapshot !== undefined && JSON.stringify(input.referenceSnapshot.map(row => row.assetId)) !== JSON.stringify(input.referenceAssetIds))) throw new Error("实际已采用参考与本批确认的顺序或版本不同，没有提交请求。");
     if (input.imageCapabilityId && (input.imageCapabilityId === "image.generate" && referenceAssetIds.length > 0 || referenceAssetIds.length > 3)) throw new Error("图片制作通道与实际参考不匹配，没有提交请求。");
-    const referenceFence = this.sourceSnapshot ? buildReferenceFence(this.sourceSnapshot, referenceAssetIds, input.referenceSnapshot ?? this.refs) : input.referenceFence;
+    const referenceFence = this.sourceSnapshot ? buildReferenceFence(this.sourceSnapshot, referenceAssetIds, input.referenceSnapshot ?? [...shotPropReferences(this.sourceSnapshot, input.cardId).references, ...this.refs], input.cardId) : input.referenceFence;
     return this.launch(input.cardId, { ...input, referenceAssetIds, ...(referenceFence ? { referenceFence } : {}) }, input.count);
   }
 
@@ -192,6 +194,10 @@ export class ProjectProduction {
       const assetId = this.candidates[linked]?.find((candidate) => candidate.selected && (!candidate.mimeType || candidate.mimeType.startsWith("image/")))?.assetId ?? "";
       if (!assetId || referenceAssetIds.includes(assetId)) continue;
       referenceAssetIds.push(assetId);
+    }
+    if (this.sourceSnapshot) for (const prop of shotPropReferences(this.sourceSnapshot, cardId).references) {
+      if (referenceAssetIds.includes(prop.assetId)) throw new Error('人物、场景和道具不能用同一张图冒充不同参考；请核对本镜引用。');
+      referenceAssetIds.push(prop.assetId);
     }
     if (referenceAssetIds.length > 3) throw new Error("本镜采用参考超过3张，请调整真实引用后生成，未发送请求");
     return referenceAssetIds;
@@ -215,8 +221,8 @@ export class ProjectProduction {
       await this.poll();
       return;
     }
-    // An unknown outcome may still finish and bill an image, so that run is cancelled before a new one starts.
-    if (run.state === UNKNOWN && run.imageCapabilityId) { await this.poll(); return; }
+    // Frozen image requests retain their original identity across every retry.
+    if (run.state === UNKNOWN && requiresImageRequestRecovery(run)) { await this.poll(); return; }
     if (run.state === UNKNOWN) await this.deps.api.cancelRun(run);
     if (this.disposed) return;
     const edit = imageEditOf(run);
@@ -300,8 +306,11 @@ export class ProjectProduction {
   }
 
   private async launch(cardId: string, request: ImageRequest, count: number): Promise<(RunRow | null)[]> {
-    if (request.imageCapabilityId) {
-      if (!["image.generate", "image.multireference"].includes(request.imageCapabilityId) || request.imageEdit || request.imageCapabilityId === "image.generate" && request.referenceAssetIds.length || request.referenceAssetIds.length > 3) throw new Error("图片制作通道与实际参考不匹配，没有提交请求。");
+    // A reload may not have its snapshot yet. Changing route or losing the
+    // target projection cannot bypass an already retained frozen request.
+    if ([...this.runs.values()].some(run => requiresImageRequestRecovery(run) && run.scope.objectIds?.includes(cardId) && !TERMINAL_STATES.includes(run.state))) throw new Error("本节点有原图片任务待核对，没有新建生成请求。");
+    if (requiresImageRequestRecovery(request)) {
+      if (request.imageCapabilityId && !["image.generate", "image.multireference"].includes(request.imageCapabilityId) || request.imageEdit || request.imageCapabilityId === "image.generate" && request.referenceAssetIds.length || request.referenceAssetIds.length > 3) throw new Error("图片制作通道与实际参考不匹配，没有提交请求。");
       if (!this.deps.journalOwner) throw new Error("图片原请求缺少持久身份，没有提交请求。");
       // The lock covers durable admission only, not the supplier request. Other
       // objects in the bounded batch may proceed independently.
@@ -322,14 +331,14 @@ export class ProjectProduction {
     const referenceAssetIds = edit ? [] : [...request.referenceAssetIds];
     const fence = request.referenceFence ? structuredClone(request.referenceFence) : undefined;
     const rows: ImageRequestRecord[] = Array.from({ length: count }, () => ({ id: crypto.randomUUID(), state: "queued", planRevision: 0, modality: "image", goal: request.goal, size: request.size, referenceAssetIds, ...(fence ? { referenceFence: fence } : {}), ...(request.imageCapabilityId ? { imageCapabilityId: request.imageCapabilityId } : {}), ...(request.imageProvider ? { imageProvider: request.imageProvider } : {}), ...(edit ? { imageEdit: edit } : {}), scope: { projectId, branchId, objectIds: [cardId] }, result: null, createdAt: at, updatedAt: at }));
-    if (request.imageCapabilityId) for (const row of rows) { row.imageSubmissionState = "prepared"; row.imageJournalScope = this.journalScope(); row.imageRequest = buildImageGenerationRequest({ id: row.id, projectId, branchId, targetObjectId: cardId, goal: request.goal, size: request.size, imageCapabilityId: request.imageCapabilityId, referenceAssetIds, ...(fence ? { referenceFence: fence } : {}) }); }
+    if (requiresImageRequestRecovery(request)) for (const row of rows) { row.imageSubmissionState = "prepared"; row.imageJournalScope = this.journalScope(); row.imageRequest = buildImageGenerationRequest({ id: row.id, projectId, branchId, targetObjectId: cardId, goal: request.goal, size: request.size, ...(request.imageCapabilityId ? { imageCapabilityId: request.imageCapabilityId } : {}), ...(request.imageProvider ? { imageProvider: request.imageProvider } : {}), referenceAssetIds, ...(fence ? { referenceFence: fence } : {}) }); }
     if (retained) writeImageRequestJournal(this.journalScope(), this.requestStorage(), [...retained, ...rows]);
     const ensured = Promise.resolve().then(() => this.deps.ensure(cardId));
     const submitted = rows.map(row => {
       let crossedSubmitBarrier = false;
       const created = ensured
         .then(async () => {
-          if (request.imageCapabilityId) await this.updateRequestJournal({ ...row, imageSubmissionState: "submitting" });
+          if (requiresImageRequestRecovery(request)) await this.updateRequestJournal({ ...row, imageSubmissionState: "submitting" }, true);
           crossedSubmitBarrier = true;
           return this.deps.api.createImageRun({ id: row.id, projectId, branchId, targetObjectId: cardId, goal: request.goal, size: request.size, referenceAssetIds, ...(fence ? { referenceFence: fence } : {}), ...(request.imageCapabilityId ? { imageCapabilityId: request.imageCapabilityId } : {}), ...(request.imageProvider ? { imageProvider: request.imageProvider } : {}), ...(edit ? { imageEdit: edit } : {}) });
         })
@@ -349,16 +358,24 @@ export class ProjectProduction {
 
   // The backend never stored a refused submission, so it stays on its card as a local failure until it is retried or dismissed.
   private async settle(row: RunRow, server: RunRow | null, error?: unknown, crossedSubmitBarrier = true): Promise<RunRow | null> {
-    if (row.imageCapabilityId && server && !this.sameImageRequest(row, server)) return this.settle(row, null, new Error("Original image receipt does not match the frozen request"), true);
+    if (requiresImageRequestRecovery(row) && server && !this.sameImageRequest(row, server)) return this.settle(row, null, new Error("Original image receipt does not match the frozen request"), true);
     this.creating.delete(row.id);
     if (this.disposed) return server;
     if (this.unlisted.has(row.id)) {
       const imageEdit = (server ? imageEditOf(server) : undefined) ?? imageEditOf(row);
-      const uncertain = !!row.imageCapabilityId && crossedSubmitBarrier && (!(error instanceof OrafoApiError) || error.status === 0 || error.status >= 500);
-      const next: ImageRequestRecord = server ? { ...server, ...(row.imageCapabilityId ? { imageCapabilityId: row.imageCapabilityId, referenceAssetIds: server.referenceAssetIds ?? row.referenceAssetIds, imageSubmissionState: "accepted" as const } : {}) } : { ...row, state: uncertain ? UNKNOWN : "failed", reason: uncertain ? "PROVIDER_OUTCOME_UNKNOWN: original image request requires inspection" : !crossedSubmitBarrier && row.imageCapabilityId ? "IMAGE_PREPARATION_FAILED: image request was not submitted" : reasonOf(error), ...(row.imageCapabilityId ? { imageSubmissionState: uncertain ? "unknown" as const : crossedSubmitBarrier ? "refused" as const : "not_sent" as const } : {}) };
+      const frozen = requiresImageRequestRecovery(row);
+      const uncertain = frozen && crossedSubmitBarrier && (!(error instanceof OrafoApiError) || error.status === 0 || error.status >= 500);
+      const next: ImageRequestRecord = server ? { ...server, ...(frozen ? { referenceAssetIds: server.referenceAssetIds ?? row.referenceAssetIds, imageSubmissionState: "accepted" as const } : {}) } : { ...row, state: uncertain ? UNKNOWN : "failed", reason: uncertain ? "PROVIDER_OUTCOME_UNKNOWN: original image request requires inspection" : !crossedSubmitBarrier && frozen ? "IMAGE_PREPARATION_FAILED: image request was not submitted" : reasonOf(error), ...(frozen ? { imageSubmissionState: uncertain ? "unknown" as const : crossedSubmitBarrier ? "refused" as const : "not_sent" as const } : {}) };
       if (imageEdit) next.imageEdit = imageEdit;
       this.runs.set(row.id, next);
-      if (row.imageCapabilityId) await this.updateRequestJournal(next);
+      if (frozen) {
+        try { await this.updateRequestJournal(next); }
+        catch (journalError) {
+          // A failed durable barrier sent nothing. Keep the exact local input
+          // as not_sent without replacing a missing or corrupted journal.
+          if (crossedSubmitBarrier) throw journalError;
+        }
+      }
     }
     this.emit();
     this.schedule();
@@ -405,8 +422,8 @@ export class ProjectProduction {
   private async ingest(rows: RunRow[]) {
     for (const row of rows) {
       const local = this.runs.get(row.id);
-      if (local?.imageCapabilityId && !this.sameImageRequest(local, row)) throw new Error("原图片请求内容不匹配，没有采用或重新生成。");
-      if (row.imageCapabilityId) await this.updateRequestJournal(row);
+      if (local && requiresImageRequestRecovery(local) && !this.sameImageRequest(local, row)) throw new Error("原图片请求内容不匹配，没有采用或重新生成。");
+      if (requiresImageRequestRecovery(row)) await this.updateRequestJournal(row);
     }
     const next = new Map(rows.map((run) => {
       const imageEdit = imageEditOf(run) ?? imageEditOf(this.runs.get(run.id) ?? {});
@@ -467,17 +484,31 @@ export class ProjectProduction {
     return localStorage;
   }
   private readRequestJournal() { return readImageRequestJournal(this.journalScope(), this.requestStorage()); }
-  private async updateRequestJournal(row: ImageRequestRecord) {
-    if (!this.deps.journalOwner) return;
+  private async updateRequestJournal(row: ImageRequestRecord, requireOriginal = false) {
+    if (!this.deps.journalOwner) {
+      if (requireOriginal) throw new Error("图片原请求缺少持久身份，没有提交请求。");
+      return;
+    }
     await withImageRequestLock(this.journalScope(), async () => {
       const rows = this.readRequestJournal();
       // Preserve immutable complete request and owner scope while updating status.
-      if (!rows.some(item => item.id === row.id)) return;
+      const original = rows.find(item => item.id === row.id);
+      if (!original) {
+        if (requireOriginal) throw new Error("图片原请求记录已丢失，没有提交请求。");
+        return;
+      }
+      if (!this.sameImageRequest(original, row)) throw new Error("原图片请求内容不匹配，没有采用或重新生成。");
+      const sameFrozenIntent = (saved: ImageRequestRecord) => this.sameImageRequest(saved, row) && JSON.stringify(saved.imageRequest) === JSON.stringify(row.imageRequest) && JSON.stringify(saved.imageJournalScope) === JSON.stringify(row.imageJournalScope);
+      if (requireOriginal && (original.imageSubmissionState !== "prepared" || !sameFrozenIntent(original))) throw new Error("图片原请求持久身份或正文已变化，没有提交请求。");
       writeImageRequestJournal(this.journalScope(), this.requestStorage(), rows.map(item => item.id === row.id ? { ...item, ...row, referenceAssetIds: row.referenceAssetIds ?? [], imageSubmissionState: row.imageSubmissionState ?? "accepted" } : item));
+      if (requireOriginal) {
+        const confirmed = this.readRequestJournal().find(item => item.id === row.id);
+        if (!confirmed || confirmed.imageSubmissionState !== "submitting" || !sameFrozenIntent(confirmed)) throw new Error("图片原请求未能持久保存，没有提交请求。");
+      }
     });
   }
   private sameImageRequest(left: RunRow, right: RunRow) {
-    return left.id === right.id && right.modality === "image" && left.goal === right.goal && left.size === right.size && left.imageCapabilityId === right.imageCapabilityId && left.scope.projectId === right.scope?.projectId && left.scope.branchId === right.scope?.branchId && JSON.stringify(left.scope.objectIds ?? []) === JSON.stringify(right.scope?.objectIds ?? []) && JSON.stringify(left.referenceAssetIds ?? []) === JSON.stringify(right.referenceAssetIds ?? []) && JSON.stringify(left.referenceFence ?? null) === JSON.stringify(right.referenceFence ?? null);
+    return left.id === right.id && right.modality === "image" && left.goal === right.goal && left.size === right.size && left.imageCapabilityId === right.imageCapabilityId && left.imageProvider === right.imageProvider && left.scope.projectId === right.scope?.projectId && left.scope.branchId === right.scope?.branchId && JSON.stringify(left.scope.objectIds ?? []) === JSON.stringify(right.scope?.objectIds ?? []) && JSON.stringify(left.referenceAssetIds ?? []) === JSON.stringify(right.referenceAssetIds ?? []) && JSON.stringify(left.referenceFence ?? null) === JSON.stringify(right.referenceFence ?? null);
   }
 
   private store(kind: "dismissed" | "seen", value: unknown) {

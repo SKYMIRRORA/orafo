@@ -11,7 +11,7 @@ import (
 )
 
 func completeCommandCovered(ctx context.Context, q querier, c domain.Command) (bool, error) {
-	if isReferenceReceiptCommand(c.Type) || c.Type == domain.GraphicClipApplyCommandV1 || c.Type == domain.LongVideoCommand || c.Type == domain.ComicCommand || c.Type == domain.InterviewProgramCommandV1 || c.Type == "take.select" || c.Type == "take.clear" {
+	if isReferenceReceiptCommand(c.Type) || c.Type == domain.GraphicClipApplyCommandV1 || c.Type == domain.LongVideoCommand || c.Type == domain.ComicCommand || c.Type == domain.InterviewProgramCommandV1 || c.Type == "take.select" || c.Type == "take.clear" || c.Type == "take.reuse" {
 		return true, nil
 	}
 	if c.Type != "command.undo" {
@@ -79,7 +79,7 @@ func completeCommandRejectedFor(r TextRevisionRejectedReceipt, productEntity str
 		return out, completeCommandUnavailable()
 	}
 	var exact domain.Command
-	if json.Unmarshal([]byte(r.CanonicalRequest), &exact) != nil || !sameTextRevisionJSON(marshalJSON(exact), marshalJSON(c)) || !completeReceiptKind(c, productEntity) {
+	if json.Unmarshal([]byte(r.CanonicalRequest), &exact) != nil || !sameTextRevisionJSON(marshalJSON(exact), marshalJSON(c)) || !(completeReceiptKind(c, productEntity) || productEntity == "" && r.PropReceipt && propReceiptEntity(c) != "") {
 		return out, completeCommandUnavailable()
 	}
 	out.State = "rejected"
@@ -124,14 +124,16 @@ func (s *Store) commandReceipt(ctx context.Context, p Principal, project, branch
 	var canonical *string
 	var result, changes, payload []byte
 	var kind, actor, workspace, storedProject, storedBranch, correlation string
+	var propReceipt bool
 	var at time.Time
-	e = tx.QueryRow(ctx, `SELECT command_request_json,request_hash,type,workspace_id::text,project_id::text,branch_id::text,actor_id::text,correlation_id,payload,result,changes,undone_by::text,created_at FROM commands WHERE id=$1`, id).Scan(&canonical, &out.RequestHash, &kind, &workspace, &storedProject, &storedBranch, &actor, &correlation, &payload, &result, &changes, &out.UndoneBy, &at)
+	e = tx.QueryRow(ctx, `SELECT command_request_json,request_hash,type,workspace_id::text,project_id::text,branch_id::text,actor_id::text,correlation_id,payload,result,changes,undone_by::text,created_at,prop_receipt FROM commands WHERE id=$1`, id).Scan(&canonical, &out.RequestHash, &kind, &workspace, &storedProject, &storedBranch, &actor, &correlation, &payload, &result, &changes, &out.UndoneBy, &at, &propReceipt)
 	if e == nil {
 		if workspace != p.WorkspaceID || storedProject != project || storedBranch != branch || productEntity != "" && actor != p.UserID {
 			return out, domain.E("idempotency_conflict", "原身份属于另一份范围")
 		}
 		c := domain.Command{Type: kind, WorkspaceID: workspace, ProjectID: project, BranchID: branch, Payload: payload}
 		covered, err := completeCommandCovered(ctx, tx, c)
+		covered = covered || propReceipt && propReceiptEntity(c) != ""
 		if productEntity != "" {
 			covered = productCreateReceiptEntity(c) == productEntity
 		}
@@ -158,6 +160,9 @@ func (s *Store) commandReceipt(ctx context.Context, p Principal, project, branch
 				return out, completeCommandUnavailable()
 			}
 			if productEntity != "" && !validProductCreateResult(c, value, productEntity) {
+				return out, completeCommandUnavailable()
+			}
+			if propReceipt && !validPropReceiptResult(c, value) {
 				return out, completeCommandUnavailable()
 			}
 			seen := map[string]bool{}
@@ -243,6 +248,7 @@ func (s *Store) commandReceipt(ctx context.Context, p Principal, project, branch
 				return out, domain.E("idempotency_conflict", "原身份属于另一份请求")
 			}
 			covered, er := completeCommandCovered(ctx, tx, c)
+			covered = covered || rejected.PropReceipt && propReceiptEntity(c) != ""
 			if productEntity != "" {
 				covered = productCreateReceiptEntity(c) == productEntity
 			}
