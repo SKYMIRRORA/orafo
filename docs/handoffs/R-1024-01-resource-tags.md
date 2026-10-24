@@ -92,3 +92,5 @@ web/dev/resource-tags-review.html/.tsx只用于离线组件预览，导入真实
 合并后完整TypeScript通过、Vite构建成功，7文件62专项全部通过；115模块/102需求/767细项/312关系投影build/check通过。首次canonical检查因共享旧node_modules缺远端新qrcode依赖失败，已仅在本任务ignored web/node_modules接入远端现成的锁定版本qrcode1.5.4与types1.5.6，不改共享依赖/源码锁；原失败保留。目录组件完整保远端R5，仅5个用途访问统一directoryTags。
 
 16:19 SGT收尾只读核到另一聊天16:16:37新增frontendSubscriptionFrameUpdate。该更新沿本轮manifest 0225e990叠加两billing装饰源；当前887输入中885逐hash保持，全部15标签源完整保持，仅2登记源变化。新入口index-DLUYT7Sv.js/index-6tHzK9HB.css及HTTP逐hash一致，当前index38980a6f、manifestfa7b85da。本轮未再次发布或回退；静态数据以该最新来源接续，不将16:06入口当当前入口。证据.local/resource-tags-live/after-parallel-frames.json。
+
+Git实际回执：任务提交84997c69e4b0d44c66f3cb580b77fae344e2ff05已推任务分支；正常集成提交a1c9bbcccb581326aabc530ebbf1360b40689a9e已推GitHub master，ls-remote回读同SHA。本段是随后文档回执，不改业务或实际部署。原脏共享目录未切分支/合并，当前自有树干净；后续从GitHub最新master接手，不回退并行新增订阅框。
