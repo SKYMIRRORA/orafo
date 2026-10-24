@@ -12776,6 +12776,21 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T07:06:39.208Z"
+    },
+    {
+      "id": "r1023-07-wave2-receipt-eof-20261024",
+      "timestamp": "2026-10-24T07:22:11.440Z",
+      "error_message": "git diff --cached --check: new blank line at EOF in delivery receipt",
+      "file": "docs/handoffs/R-1023-07-creative-team-center.md",
+      "root_cause": "PowerShell Add-Content added its own newline after the receipt string already ended with an empty line.",
+      "fix": "Normalize the receipt to exactly one final newline before staging; preserve the already pushed business commit and rerun checks.",
+      "tags": [
+        "R-1023-07",
+        "git-delivery",
+        "whitespace"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:22:11.440Z"
     }
   ]
 }
