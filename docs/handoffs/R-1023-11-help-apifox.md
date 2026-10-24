@@ -346,3 +346,7 @@ R5已fresh preflight、静态发布并独立终核：Web 243项、241件旧资�
 Git源码阶段：本地b30c0ea16be4cc9dfa3efdfa79ed660a2ecef54f正常合远程f7929f95f61bb6d3d1c67f602edde13178e4b30c，九处冲突保双方；final-source-merge-audit.json通过，11份remote-only/44份ours-only路径完整，842条既存日志ID union保全。初始严格审计误把两条未变base旧值与远端合法occurrence追加视作覆盖，随后按逐ID三方比较纠正：未变base让位另一方更新，真正divergent更新仍拒绝；两个完整版本保于私有receipt和Git父提交，不把旧base重新覆盖较新记录。此次为审计规则修正，不是放宽日志合并。
 
 合后实际源码检查.local/help-context-20261024/integration-checks/run-2026-10-24T09-07-36-619Z/results.json：196文件2965通过/3原条件skip、全类型66.165秒、Vite 2613模块构建，allPassed/sourceUnchanged均true；输入前后hash保持。此为合后canonical源码验证，产物deploymentAllowed:false，不替换R5已验兼容来源。最终合并提交、正常push及远端SHA回读另由root按实际追加；本段不预报Git已提交或推送。当前页RAM保稿、视觉待评阅及Apifox未创建发布边界保持。
+
+### 本轮统一帮助GitHub实际回读
+
+2026-10-24T09:19:11.621Z，正常双亲合并交付4648f4e89b2fc5914aaa98a83f07da7b2a4bb4f0已普通push到GitHub master，随后独立ls-remote回读同SHA。实际保双方源码、系统智能体目录、工具用途标签、订阅边框和全部日志；未强推或改写历史。合后196文件2965通过/3原条件skip、全类型/2613模块构建，以及R4完整25和R5仅文案2定向/实际主站往返证据分别保留。最终Web index604ea2b02479a6744d20cd8310dd37af22968ba1a0c22d4cb3099aba4bad07a4、manifestac3470878daca81353691fb02dd9aadfdb989c5f35de19fdf451ae9e155e5038；原2041脏master/46tracked/24untracked源、数据边界和四服务不接管。本回执随后按常规独立提交，回执自身SHA以Git历史/最后远端回读认定，不循环写自身SHA。
