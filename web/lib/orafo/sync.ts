@@ -74,6 +74,7 @@ export class ProjectSync {
   // queued edits are then merged onto state.project field by field, so they cannot undo what that snapshot brought in.
   private basis: Project;
   private pending: Project | null = null;
+  private drainingEdit = false;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private running: Promise<void> | null = null;
   private blocked: "auth" | "refused" | null = null;
@@ -81,6 +82,7 @@ export class ProjectSync {
   private retryDelay = 0;
   // Set after any structural change or failure; only a successful reload clears it, so the next plan never uses a stale index.
   private needsReload = false;
+  private strictAdoption = false;
 
   constructor(private readonly deps: SyncDeps) {
     this.state = deps.initial;
@@ -95,10 +97,10 @@ export class ProjectSync {
     return this.state.index;
   }
 
-  // Exact queue state, including edits retained after a blocked save. This is
-  // separate from whether the last server snapshot needs normalization.
+  // Local writes include a strict adoption in flight as well as queued edits.
+  // A plain snapshot read or legacy normalization is not a pending edit.
   get hasPendingEdits(): boolean {
-    return this.pending !== null;
+    return this.pending !== null || this.drainingEdit || this.strictAdoption;
   }
 
   update(next: Project) {
@@ -122,6 +124,82 @@ export class ProjectSync {
     const edited = !!this.pending;
     if (edited) await this.flush();
     await this.turn(() => this.reload(!edited));
+  }
+
+  /** Explicit model-proposal adoption never enters the ordinary rebase/retry queue. */
+  async adoptCreationSkill(next: Project, sourceFingerprint: string, fingerprint: (project: Project) => string): Promise<Project> {
+    if (this.strictAdoption) throw new Error("创作方案正在保存，请等待原保存结果。");
+    this.strictAdoption = true;
+    if (this.timer) { clearTimeout(this.timer); this.timer = null; }
+    let saved: Project | undefined;
+    try {
+      await this.turn(async () => {
+        const branchId = this.state.index.branchId;
+        const wanted = fingerprint(next);
+        const assertActive = () => {
+          if (this.disposed || next.id !== this.state.project.id || branchId !== this.state.index.branchId) throw new Error("工程或分支已切换，原方案没有继续保存。");
+        };
+        const assertLocal = () => {
+          assertActive();
+          const local = fingerprint(this.project);
+          if (local !== sourceFingerprint && local !== wanted) throw new Error("当前稿件已改变，旧创作方案没有覆盖新稿。");
+        };
+        assertLocal();
+        // Existing user edits still use their normal queue. The model candidate
+        // itself is never enqueued, including after a failed or unknown POST.
+        let presentation = this.pending ?? next;
+        const detachedCandidate = wanted !== sourceFingerprint && this.pending !== null && fingerprint(this.pending) === wanted;
+        if (detachedCandidate) this.pending = null;
+        if (this.pending) {
+          if (this.blocked) throw new Error("当前工程还有未保存的修改，请先核对原保存结果。");
+          await this.drain();
+          if (this.pending || this.blocked) throw new Error("当前工程尚未完成保存，创作方案已保留。");
+        }
+        assertActive();
+        await this.reload(false);
+        assertActive();
+        if (this.pending) presentation = this.pending;
+        const remote = fingerprint(this.state.project);
+        if (remote !== sourceFingerprint && remote !== wanted) throw new Error("服务端稿件或引用已改变，旧创作方案没有覆盖新稿。");
+        if (this.pending && ![sourceFingerprint, wanted].includes(fingerprint(this.pending))) throw new Error("保存核对时稿件已改变，创作方案已保留。");
+        const requested = preserveCreationPresentation(next, presentation);
+        if (remote !== wanted) {
+          const warnings = planWarnings(this.state.project, requested, this.state.index);
+          if (warnings.length) throw new Error(warnings[0]);
+          const commands = planCommands(this.state.project, requested, this.state.index);
+          if (commands.some(command => !["entity.create", "entity.update", "relation.create", "board.move", "script.save"].includes(command.type))) throw new Error("这份创作方案包含范围外操作，没有写入。");
+          for (const command of commands) {
+            assertActive();
+            if (this.pending && ![sourceFingerprint, wanted].includes(fingerprint(this.pending))) throw new Error("保存期间出现新稿，剩余创作修改没有继续写入。");
+            // One CAS attempt only. In particular, a 409 must never reach
+            // drain()'s field-wise rebase and overwrite another author's text.
+            await this.send(command);
+          }
+          await this.reload(false);
+          assertActive();
+          if (fingerprint(this.state.project) !== wanted) throw new Error("尚未回读到完整创作方案，请核对原保存结果。");
+        }
+        if (this.pending && ![sourceFingerprint, wanted].includes(fingerprint(this.pending))) throw new Error("保存期间稿件已改变，原结果已保留供核对。");
+        const latestPresentation = this.pending ?? presentation;
+        saved = preserveCreationPresentation(this.state.project, latestPresentation);
+        if (this.pending) this.pending = saved;
+        if (detachedCandidate) this.blocked = null;
+        this.basis = this.state.project;
+        this.deps.onRemote(saved);
+      });
+      if (!saved) throw new Error("创作方案尚未确认保存。");
+      return saved;
+    } catch (error) {
+      // No candidate is retained in pending and no timer is scheduled for it.
+      // A later explicit attempt may confirm sameNext, but a partial batch or
+      // another author's content never becomes permission to rebase this draft.
+      this.needsReload = true;
+      if (!this.disposed) await this.turn(async () => { if (!this.disposed) await this.reload(true); }).catch(() => undefined);
+      throw error;
+    } finally {
+      this.strictAdoption = false;
+      if (this.pending && !this.blocked && !this.disposed) this.schedule(this.deps.debounceMs ?? 500);
+    }
   }
 
   async ensureEntity(cardId: string) {
@@ -155,7 +233,7 @@ export class ProjectSync {
 
   async revalidate() {
     if (this.disposed) return;
-    await this.turn(() => this.reload(false));
+    await this.turn(() => this.reload(!this.pending));
     if (!this.disposed && this.blocked === 'auth') this.blocked = null;
   }
 
@@ -174,7 +252,7 @@ export class ProjectSync {
       clearTimeout(this.timer);
       this.timer = null;
     }
-    if (!this.pending || this.blocked || this.disposed) return;
+    if (!this.pending || this.blocked || this.disposed || this.strictAdoption) return;
     const edit = this.pending;
     this.pending = null;
     const target = this.onto(edit);
@@ -258,6 +336,7 @@ export class ProjectSync {
     while (this.pending && !this.blocked && !this.disposed) {
       const edit = this.pending;
       this.pending = null;
+      this.drainingEdit = true;
       try {
         if (this.needsReload || this.indexIsStale()) await this.reload(false);
         let target = this.onto(edit);
@@ -287,6 +366,8 @@ export class ProjectSync {
         this.needsReload = true;
         await this.recover(error, edit);
         return;
+      } finally {
+        this.drainingEdit = false;
       }
     }
   }
@@ -334,4 +415,18 @@ export class ProjectSync {
     this.basis = this.state.project;
     this.deps.onRemote(this.state.project);
   }
+}
+
+/** A slow save must not roll back newer chat, canvas positions or editor settings. */
+function preserveCreationPresentation(target: Project, current: Project): Project {
+  const card = <T extends Project["script"]>(value: T, existing?: Project["script"]): T => existing ? {
+    ...value, position: existing.position, messages: existing.messages,
+    ...(value.id === target.script.id ? { scriptStudio: existing.scriptStudio } : {}),
+  } : value;
+  return { ...target, favorite: current.favorite,
+    script: card(target.script, current.script.id === target.script.id ? current.script : undefined),
+    characters: target.characters.map(value => card(value, current.characters.find(existing => existing.id === value.id))),
+    scenes: target.scenes.map(value => card(value, current.scenes.find(existing => existing.id === value.id))),
+    shots: target.shots.map(value => card(value, current.shots.find(existing => existing.id === value.id))),
+  };
 }

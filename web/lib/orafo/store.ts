@@ -14,6 +14,7 @@ import { cancelRun, createImageRun, getRun, listRuns, resumeRun } from "./runtim
 import { applyResult, ProjectSync } from "./sync";
 import { OrafoApiError } from "./http";
 import { withoutImportedLaunchIntent } from "./project-import-safety";
+import { creationSkillFingerprint } from "./creation-skills";
 import type { CaptionRow, ClipRow, Session, Snapshot } from "./types";
 import { getSessionScope, onSessionScope, sessionIdentity, sessionScopeMatches } from './session-scope';
 
@@ -21,7 +22,7 @@ export type NewProjectInput = Parameters<typeof createProject>[0];
 
 const GO_KIND: Record<Mode, string> = { agent: "narrative", video: "narrative", image: "visual", audio: "audio" };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const chatKey = (projectId: string, cardId: string, namespace?: string) => namespace ? `orafo:chat:v2:${namespace}:${projectId}:${cardId}` : `orafo:chat:${projectId}:${cardId}`;
+const chatKey = (namespace: string, projectId: string, cardId: string) => `orafo:chat:v2:${encodeURIComponent(namespace)}:${projectId}:${cardId}`;
 
 function cardsOf(project: Project) {
   return [project.script, ...project.characters, ...project.scenes, ...project.shots];
@@ -29,10 +30,10 @@ function cardsOf(project: Project) {
 
 export function withChats(project: Project, namespace?: string): Project {
   const read = (id: string): ChatTurn[] => {
-    // Unowned legacy browser text cannot be attributed to the current actor.
-    if (!namespace && getSessionScope().phase !== 'unknown') return [];
     try {
-      const raw = localStorage.getItem(chatKey(project.id, id, namespace));
+      // Old keys have no author/workspace identity and remain on disk only.
+      // Never infer their owner from whoever happens to be signed in now.
+      const raw = namespace ? localStorage.getItem(chatKey(namespace, project.id, id)) : null;
       return raw ? normalizeMessages(JSON.parse(raw)).slice(-40) : [];
     } catch {
       return [];
@@ -50,8 +51,8 @@ export function withChats(project: Project, namespace?: string): Project {
 function saveChats(project: Project, namespace: string) {
   try {
     for (const card of cardsOf(project)) {
-      if (card.messages?.length) localStorage.setItem(chatKey(project.id, card.id, namespace), JSON.stringify(card.messages.slice(-40)));
-      else localStorage.removeItem(chatKey(project.id, card.id, namespace));
+      if (card.messages?.length) localStorage.setItem(chatKey(namespace, project.id, card.id), JSON.stringify(card.messages.slice(-40)));
+      else localStorage.removeItem(chatKey(namespace, project.id, card.id));
     }
   } catch {
     // Chat history is a personal convenience; a full quota must not block saving the work itself.
@@ -226,11 +227,16 @@ function timelineInput(snapshot: Snapshot) {
 export function createStore(deps: { session: Session; namespace?: string; onRemote: (project: Project) => void; onError: (message: string) => void; onSnapshot?: (projectId: string, snapshot: Snapshot) => void }) {
   let disposed = false;
   const scopeKey = `${deps.session.workspace.id}:${deps.session.user.id}`;
-  const chatNamespace = deps.namespace ?? scopeKey;
-  const actorChats = (project: Project) => withChats(project, chatNamespace);
-  const assertCurrent = () => { if (disposed || !sessionScopeMatches(deps.session)) throw new OrafoApiError(401, { code: 'auth_scope_changed', message: '账号或工作室已变化，请在原账号核对未保存内容。' }); };
+  const scopedChats = (project: Project) => withChats(project, deps.namespace ?? scopeKey);
+  const assertCurrent = () => { if (disposed || !sessionScopeMatches(deps.session)) throw new OrafoApiError(401, { code: 'auth_scope_changed', message: '页面已切换，账号或工作室已变化，请在原账号核对未保存内容。' }); };
   const guarded = <T extends unknown[], R>(operation: (...args: T) => Promise<R>) => async (...args: T): Promise<R> => { assertCurrent(); const generation = getSessionScope().generation; const result = await operation(...args); assertCurrent(); if (generation !== getSessionScope().generation) throw new OrafoApiError(401, { code: 'auth_scope_changed', message: '登录已变化，请重新读取原工程。' }); return result; };
-  const getSnapshot = guarded(remoteSnapshot), listProjectRows = guarded(remoteListProjects), createProjectRow = guarded(remoteCreateProjectRow), duplicateProjectRemote = guarded(remoteDuplicateProject), sendCommand = guarded(remoteCommand), sendLeasedCommand = guarded(remoteLeasedCommand), uploadAsset = guarded(remoteUpload);
+  const getSnapshot = guarded((...args: Parameters<typeof remoteSnapshot>) => remoteSnapshot(...args));
+  const listProjectRows = guarded((...args: Parameters<typeof remoteListProjects>) => remoteListProjects(...args));
+  const createProjectRow = guarded((...args: Parameters<typeof remoteCreateProjectRow>) => remoteCreateProjectRow(...args));
+  const duplicateProjectRemote = guarded((...args: Parameters<typeof remoteDuplicateProject>) => remoteDuplicateProject(...args));
+  const sendCommand = guarded((...args: Parameters<typeof remoteCommand>) => remoteCommand(...args));
+  const sendLeasedCommand = guarded((...args: Parameters<typeof remoteLeasedCommand>) => remoteLeasedCommand(...args));
+  const uploadAsset = guarded((...args: Parameters<typeof remoteUpload>) => remoteUpload(...args));
   const syncs = new Map<string, ProjectSync>();
   const snapshots = new Map<string, Snapshot>();
   const productions = new Map<string, ProjectProduction>();
@@ -248,14 +254,12 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
     productions.get(id)?.dispose();
     productions.delete(id);
   };
-  const stopScope = onSessionScope((next) => {
+  const stopScope = onSessionScope(next => {
     if (next.identity !== sessionIdentity(deps.session)) {
       disposed = true;
       for (const id of [...syncs.keys()]) release(id);
       snapshots.clear(); stopScope();
-    } else {
-      for (const sync of syncs.values()) sync.suspend();
-    }
+    } else for (const sync of syncs.values()) sync.suspend();
   });
   const track = (snapshot: Snapshot) => {
     assertCurrent();
@@ -274,7 +278,7 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
         }
       },
       fetchSnapshot: () => getSnapshot(id),
-      onRemote: (project) => { if (!disposed && sessionScopeMatches(deps.session)) deps.onRemote(actorChats(project)); },
+      onRemote: (project) => { if (!disposed && sessionScopeMatches(deps.session)) deps.onRemote(scopedChats(project)); },
       onSnapshot: (next) => {
         if (syncs.get(id) === sync) remember(id, next);
       },
@@ -282,7 +286,7 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
     });
     syncs.set(id, sync);
     remember(id, snapshot);
-    return actorChats(mapped.project);
+    return scopedChats(mapped.project);
   };
   const syncOf = (id: string) => {
     assertCurrent();
@@ -314,7 +318,7 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
     // Keep the current view in that window, after access and branch checks.
     const visible = currentView();
     if (visible && visible.id !== id) throw new Error("导入工程的读取范围已变化，请重新核对当前工程");
-    return actorChats(visible ?? current.project);
+    return scopedChats(visible ?? current.project);
   }
 
   async function refresh(projectId: string) {
@@ -324,7 +328,6 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
   async function save(projectId: string, options?: { retryRefusedEdits?: boolean }): Promise<Project> {
     const sync = syncOf(projectId), failuresBefore = saveFailures.get(sync) ?? 0;
     try {
-      sync.resume();
       if (options?.retryRefusedEdits) {
         await sync.retryRefusedEdits();
         // drain() reports failures without throwing. Do not let refresh() flush
@@ -348,6 +351,14 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
     }
   }
 
+  async function adoptCreationSkill(next: Project, sourceFingerprint: string): Promise<Project> {
+    if (disposed || !sourceFingerprint) throw new Error("工程已关闭或原创作版本缺失，方案没有写入。");
+    const sync = syncOf(next.id);
+    const saved = await sync.adoptCreationSkill(next, sourceFingerprint, creationSkillFingerprint);
+    if (disposed || syncs.get(next.id) !== sync) throw new Error("工程已切换，请重新核对原保存结果。");
+    return scopedChats(saved);
+  }
+
   async function ensureCard(projectId: string, cardId: string) {
     await syncOf(projectId).ensureEntity(cardId);
   }
@@ -362,14 +373,14 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
           const i = next++;
           const id = rows[i].id;
           const cached = keepLoadedIds === "all" || keepLoadedIds.includes(id) ? syncs.get(id)?.project : undefined;
-          if (cached) out[i] = actorChats(cached);
+          if (cached) out[i] = scopedChats(cached);
           else if (keepLoadedIds === "all") {
             try {
               const snapshot = await getSnapshot(id);
               // A project can be loaded and edited while this list read is in
               // flight. Keep its current sync and production, including drafts.
               const latest = syncs.get(id)?.project;
-              out[i] = latest ? actorChats(latest) : track(snapshot);
+              out[i] = latest ? scopedChats(latest) : track(snapshot);
             } catch { out[i] = null; }
           } else out[i] = await load(id).catch(() => null);
         }
@@ -387,7 +398,6 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
         applyResult(template.index, command, await sendCommand(deps.session, template.index, command));
       }
     } catch (error) {
-      if (error instanceof OrafoApiError && error.code === 'auth_scope_changed') throw error;
       const index = template.index;
       await sendCommand(deps.session, index, { type: "project.archive", payload: { archived: true }, entityIds: [], expected: { [index.projectId]: index.projectRevision }, refetchAfter: false }).catch(() => undefined);
       throw error;
@@ -434,7 +444,7 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
     importProject,
     update(project: Project) {
       assertCurrent();
-      saveChats(project, chatNamespace);
+      saveChats(project, scopeKey);
       syncs.get(project.id)?.update(normalizeProject(project));
     },
     async setArchived(id: string, archived: boolean) {
@@ -461,6 +471,7 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
       return snapshots.get(projectId);
     },
     save,
+    adoptCreationSkill,
     refresh,
     ensureCard,
     async reviewFilmImage(projectId: string, takeId: string, decision: FilmImageReview["decision"], issues: string[]): Promise<void> {
@@ -673,6 +684,9 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
       await sendCommand(deps.session, sync.index, { type: "board.item.delete", payload: { id: item.boardItemId }, entityIds: [entityId], expected: { [item.boardItemId]: item.boardItemRevision ?? 0 }, refetchAfter: true });
       await sync.refresh();
     },
+    pendingProjectIds(): string[] {
+      return [...syncs].filter(([, sync]) => sync.hasPendingEdits).map(([id]) => id);
+    },
     async flushAll() {
       assertCurrent();
       await Promise.all([...syncs.values()].map((sync) => sync.flush()));
@@ -683,15 +697,12 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
     },
     resumeAll() {
       if (disposed || !sessionScopeMatches(deps.session)) return;
-      // Reauthentication only reads the original scopes. Pending edits need an
-      // explicit save before a write is allowed with the renewed credentials.
       for (const sync of syncs.values()) void sync.revalidate().catch(() => undefined);
     },
     dispose() {
       disposed = true;
       stopScope();
       for (const id of [...syncs.keys()]) release(id);
-      snapshots.clear();
     },
   };
 }

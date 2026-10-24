@@ -2,6 +2,7 @@ package data
 
 import (
 	"context"
+	"encoding/json"
 	"reflect"
 	"strings"
 	"sync"
@@ -277,5 +278,37 @@ func TestCacheDraftPGAuthorScopeRemovedTargetAndRevocation(t *testing.T) {
 	var runs, outbox int
 	if err = s.Pool.QueryRow(ctx, `SELECT (SELECT count(*) FROM runtime_runs),(SELECT count(*) FROM runtime_outbox)`).Scan(&runs, &outbox); err != nil || runs != 0 || outbox != 0 {
 		t.Fatal("drafts dispatched", runs, outbox, err)
+	}
+}
+
+func TestCacheDraftPGExcludedFromProjectArchiveAndBranchCopy(t *testing.T) {
+	s, p, project := fixture(t)
+	ctx := context.Background()
+	target, thread := createEntity(t, s, p, project), domain.ID()
+	const privateTitle = "private canonical conversation marker"
+	const privateText = "private unsent draft marker\n  never project content  "
+	if _, err := s.Pool.Exec(ctx, `INSERT INTO node_conversations(id,workspace_id,actor_id,project_id,branch_id,target_object_id,target_title,target_kind) VALUES($1,$2,$3,$4,$5,$6,$7,'note')`, thread, p.WorkspaceID, p.UserID, project.ID, project.BranchID, target, privateTitle); err != nil {
+		t.Fatal(err)
+	}
+	boot, err := s.CacheBootstrap(ctx, p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	in := draftInput(boot, DraftScope{Kind: "node", ProjectID: project.ID, BranchID: project.BranchID, TargetObjectID: target, ThreadID: thread}, privateText)
+	if _, err := s.SaveUserDraft(ctx, p, in); err != nil {
+		t.Fatal(err)
+	}
+	snapshot, audit, err := s.ArchiveSnapshot(ctx, p, project.ID, project.BranchID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := json.Marshal(domain.Row{"snapshot": snapshot, "audit": audit})
+	if err != nil || strings.Contains(string(raw), privateTitle) || strings.Contains(string(raw), "private unsent draft marker") || strings.Contains(string(raw), thread) {
+		t.Fatal("private canonical conversation or unsent draft entered project archive", err)
+	}
+	fork, _ := forkFixture(t, s, p, project)
+	var copiedThreads, copiedDrafts int
+	if err := s.Pool.QueryRow(ctx, `SELECT (SELECT count(*) FROM node_conversations WHERE project_id=$1 AND branch_id=$2),(SELECT count(*) FROM user_drafts WHERE scope->>'projectId'=$1::text AND scope->>'branchId'=$2::text)`, project.ID, fork.Project.BranchID).Scan(&copiedThreads, &copiedDrafts); err != nil || copiedThreads != 0 || copiedDrafts != 0 {
+		t.Fatal("private conversation/draft copied into another branch", copiedThreads, copiedDrafts, err)
 	}
 }

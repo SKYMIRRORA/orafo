@@ -8,7 +8,7 @@
 
 本规范已入仓。新电脑的权限和运行环境、其他工具的规则加载、双机并行仍待实操核对。默认继续执行 R-1020-40 的轮流开发流程；下文并行模式是待明确分工后使用的方案，本轮没有创建协作分支、改主分支规则或部署服务。
 
-本机R-1023-03现场校准：当前origin fetch/push均为GitHub，默认origin/simple，统一仓库级身份已确认。来源副本保留的gitee远程、10条引用和10个工作树属于其当时现场；本机不为停用的Gitee新建远程或重新启用日常同步，现有备份/旧仓历史保留。用户本轮已明确授权备份后整合原未提交源码与残留冲突；部署、模型、费用和采用权限不因此增加。
+R-1023-03来源副本现场校准（历史）：该副本当时origin fetch/push均为GitHub，默认origin/simple，统一仓库级身份已确认。保留的gitee远程、引用和工作树数量属于各自副本当时现场，不能套用到当前机器；新克隆不为停用的Gitee新建远程，已有备份/旧仓历史保留。该任务获批备份后整合原未提交源码与残留冲突；部署、模型、费用和采用权限不因此增加。
 
 ## 每个工具开始前都读什么
 
@@ -22,6 +22,8 @@
 可把下面这段话交给任意有仓库读取能力的开发工具。
 
 需要家里电脑直接拉取、接着开发并提交所有应入库修改时，复制[完整接手指令](docs/handoffs/home-development-prompt.md)。该版本同时说明已有改动、验证、提交范围及推送；不把文档写完当成新机已执行。
+
+2026-10-24，R-1021-09：该固定路径现为七节完整执行指令。家里电脑先读取 GitHub 上接手指令文件的最新版本，再按当次 fetch 的 origin/master 接续；不把旧交付 SHA 当作永久最新。已有修改、分叉或部署占用时保留原目录，按指令另建隔离副本取得最新源码、逐项整合相关 WIP；文档已入仓不代表另一台电脑已执行或数据已迁移。
 
 > 这是 ORAFO 项目。先读 CONTRIBUTING.md、AGENTS.md、.wolf/OPENWOLF.md 和 .wolf/STATUS.md，再查本次需求及任务交接。检查 Git 分支、基线和已有改动，简述当前任务范围、未完成项及验证办法后再动手。不要把旧聊天当现行要求，不覆盖其他任务的修改，不启动真实收费调用或改共享服务。本次任务由我接着指定。
 
@@ -48,7 +50,6 @@ R-1023-04。新增或调整功能时，先从用户完整流程判断它的用�
 ```powershell
 git clone https://github.com/SKYMIRRORA/orafo.git
 cd orafo
-git remote add gitee git@gitee.com:SKYMIRRORA/orafo.git
 git config --local remote.pushDefault origin
 git config --local push.default simple
 git remote -v
@@ -59,7 +60,7 @@ npm run install:ci
 
 克隆失败时先核对 GitHub 私有仓库权限和本机 SSH / HTTPS 配置，不把开发工具账号或 Gitee 登录误当成 GitHub 授权。本次已获用户批准的主仓切换可以修改本仓库的远程、默认推送和主分支上游，不据此修改凭据或全局配置。
 
-R-1023-01 / R-1023-02 已记录用户确认身份 `skymirrora <hrqqianye@163.com>`。R-1023-03于2026-10-23在本共享仓确认并设置仓库级user.name/email；全局配置未改。2026-10-22来源副本未持久配置、使用命令级身份的旧回执保留在交接中，不套用为当前机器状态。其他电脑/独立克隆先核实际配置，按用户统一身份执行；文档不会替它们设置.git/config。
+R-1023-01 / R-1023-02 已记录用户确认身份 `skymirrora <hrqqianye@163.com>`；R-1023-03记录其来源副本于2026-10-23设置仓库级user.name/email、全局未改。各旧回执仅代表对应副本与时点，不能宣称当前或家里机器已配置。先核实际身份；需要时可按既有授权设置本副本的统一仓库级姓名邮箱，或提交时使用命令级参数，不改全局配置和凭据。文档本身不会替其他电脑设置.git/config。
 
 ## 已有副本切换主仓
 
@@ -164,6 +165,25 @@ git push origin master
 | `ComfyUI`、`new-api`、`claude-code`、`deepseek-harness` | 独立嵌套仓库，各自管理远程和提交，不并入 ORAFO |
 
 不要用网盘实时同步一个正在工作的 Git 目录。运行数据迁移须包含数据库和相关媒体的对应关系、备份范围和恢复核对；复制源码或单个 MP4 不代表整工程恢复。
+
+## 固定方法包的旧副本升级（R-1023-05）
+
+本轮固定了发布包和角色方法依赖的检出换行，保留原哈希与canonical锚点。新克隆按仓库属性直接取得正确字节；已有副本只拉取新增.gitattributes时，Git可能保留旧物理换行，甚至仍显示clean。单独restore或checkout-index --force不保证重写这些未变blob。
+
+已有副本若遇到固定包字节不匹配，先完成下面的保全刷新，不能重算发布哈希或忽略校验。九个目录为 backend/skills 下的 story-short、story-short-v0.2.0、story-short-v0.2.1、story-short-v0.2.2、story-short-v0.2.3、story-short-v0.2.4、story-short-v0.2.5、series-adaptation、narration-caption；另含 backend/internal/harness/character_method_package_v1.json 和 character_method_package_v101.json。
+
+1. 暂停同一索引的并行Git写入。对上述明确路径和两份.gitattributes检查工作区差异、暂存差异与unmerged；有自有内容改动或暂存改动就先停下保全。用git ls-files --others -- <上述明确路径>检查包括被忽略文件在内的私有内容，不能只看普通status。
+2. 记录git write-tree，解析并核对源绝对路径均在当前工作区、备份目标只在新建.local/fixed-release-refresh-时间戳内。用原生Move-Item -LiteralPath将上述九目录和两文件原件保全到备份对应相对路径，保留备份，不操作其他源码、数据或独立仓库。
+3. 路径缺失后，对同一明确路径执行git restore --source=HEAD --worktree -- <路径>重新检出；再用git add --renormalize -- <同一明确路径>更新换行状态。确认git write-tree与步骤2完全一致、这些路径没有暂存或工作区语义差异；不一致就保留现场，不能提交归一化噪音。
+4. 执行go -C backend test -p 1 ./skills -run '^TestPublishedPackagesKeepReleaseBytes$' -count=1，再运行相应方法canonical检查。固定包嵌入/磁盘和篡改拒绝必须通过；操作不是发布新版本、替换数据库已安装定义或部署。
+
+私有旧副本实验验证了true/false两种检出设置的保全刷新，187资源的三种设置检出/归档矩阵在[交接](docs/handoffs/R-1023-05-go-validation.md)。跨机器迁移仍先备份实际本地修改；Git状态清洁不等于原始发布字节已正确。
+
+### 固定渲染源码的旧副本刷新（R-1023-05）
+
+`backend/renderer/.gitattributes` 对 `cli.mjs`、`render.mjs`、`request.mjs`、`browser-context.mjs`、`artboard.bundle.js` 精确指定 `text eol=lf`。内置产品视觉方法的受信渲染配置按这五份源码的原始 LF 字节校验；Windows 旧副本的 CRLF 即使语义相同，也会得到不同配置摘要。新检出和归档须保持原发布字节，不能重算内置摘要或放宽校验。
+
+旧副本先检查这五个明确路径的工作区、暂存和 unmerged 状态，存在自有内容改动就先保全，不覆盖。确认目标位于本开发副本、备份为新建 `.local/renderer-byte-refresh-时间戳` 后，记录 `git write-tree` 和各文件原始 SHA，将五个原件用原生 `Move-Item -LiteralPath` 保全到对应备份路径，再对缺失的五个明确路径执行 `git restore --source=HEAD --worktree -- <路径>`。保留备份，核对物理字节等于 HEAD blob、索引树未变，再用专用新环境复验产品视觉测试。正在运行的冻结快照、容器和其他开发副本不随此次刷新修改。
 
 ## 数据放在家里电脑
 

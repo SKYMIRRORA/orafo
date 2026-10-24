@@ -11,7 +11,7 @@ export type AnchorSnapshot = Snapshot & { assets: AnchorAsset[]; referenceBindin
 export type ReferenceSpec = { sourceEntityId: string; targetEntityId?: string; name: string; role: string; versionPolicy: "fixed" | "current"; takeId?: string; sourceRevision: number; polarity: "include" | "exclude"; origin: "manual" | "suggestion"; status: "proposed" | "confirmed" | "rejected" | "removed"; explanation: string; priority: number; range: { kind: "whole" } };
 export type ReferenceBindingRow = { id: string; revision: number; sourceEntityId?: string; targetEntityId?: string; spec: ReferenceSpec; sourceSnapshot?: unknown };
 export type WorkspaceAnchor = { id: string; kind: AnchorKind; title: string; content: string; revision: number; entity: EntityRow; position?: { x: number; y: number }; boardItemId?: string; boardItemRevision?: number; takes: (TakeRow & { asset: AnchorAsset; url: string })[] };
-export type AnchorOperation = { id: string; projectId: string; branchId: string; targetId: string; type: string; kind: "command" | "upload" | "voice-run" | "media-run"; state: "submitting" | "accepted" | "unknown" | "rejected" | "running" | "confirmed"; createdAt: number; request: Record<string, unknown>; message?: string; retrieval?: { messageId: string; expectedPlanRevision: number; state: "submitting" | "accepted" | "unknown" | "applied" | "rejected" } };
+export type AnchorOperation = { id: string; projectId: string; branchId: string; targetId: string; type: string; nativeTargetType?: "prop"; kind: "command" | "upload" | "voice-run" | "media-run"; state: "submitting" | "accepted" | "unknown" | "rejected" | "running" | "confirmed"; createdAt: number; request: Record<string, unknown>; message?: string; retrieval?: { messageId: string; expectedPlanRevision: number; state: "submitting" | "accepted" | "unknown" | "applied" | "rejected" } };
 export class AnchorError extends Error { constructor(message: string) { super(message); this.name = "AnchorError"; } }
 export const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const definiteRejection = (error: unknown) => error instanceof OrafoApiError && [400, 401, 403, 404, 409, 422].includes(error.status);
@@ -54,6 +54,8 @@ export function prepareAnchorOperation(ctx: AnchorContext, operation: Omit<Ancho
   const payload = value.request.payload as Record<string, unknown> | undefined;
   if (value.type === "entity.create" && payload && listAnchorOperations(ctx).some(entry => entry.type === "entity.create" && ["submitting", "unknown"].includes(entry.state) && (entry.request.payload as Record<string, unknown> | undefined)?.title === payload.title && (entry.request.payload as Record<string, unknown>)?.type === payload.type)) throw new AnchorError("同名参考的创建结果仍待核对，请先查询原操作，不要再次建立。");
   saveOperation(ctx, value, true);
+  const stored = listAnchorOperations(ctx).find(operation => operation.id === value.id);
+  if (!stored || JSON.stringify(canonical(stored)) !== JSON.stringify(canonical(value))) throw new AnchorError("本机操作身份未完整保存，本次没有提交。请检查浏览器存储后再试。");
   return value;
 }
 export function settleAnchorOperation(ctx: AnchorContext, operation: AnchorOperation, state: AnchorOperation["state"], message?: string) {
@@ -90,10 +92,18 @@ export function collectWorkspaceAnchors(snapshot: AnchorSnapshot): WorkspaceAnch
 export function anchorAcceptsAsset(kind: AnchorKind, asset: Pick<AnchorAsset, "mimeType">): boolean {
   return kind === "voice" ? !!asset.mimeType?.startsWith("audio/") : asset.mimeType === "image/png" || asset.mimeType === "image/jpeg";
 }
+export function anchorReferenceScopeAllowed(projectId: string, sourceProjectId: unknown, targetType: string | undefined, role: string, policy: string): boolean {
+  return typeof sourceProjectId !== "string" || sourceProjectId === projectId || targetType === "shot" && role === "object" && policy === "fixed";
+}
 export function requireAnchor(snapshot: AnchorSnapshot, id: string): WorkspaceAnchor {
   const anchor = collectWorkspaceAnchors(snapshot).find(anchor => anchor.id === id);
   if (!anchor) throw new AnchorError("这个创作参考已移除或不在当前方案。");
   return anchor;
+}
+/** A disappeared selection never borrows another object's editor or draft. */
+export function resolveWorkspaceAnchorSelection(anchors: WorkspaceAnchor[], chosenId: string, previous: WorkspaceAnchor | null) {
+  const current = anchors.find(anchor => anchor.id === chosenId);
+  return { anchor: current ?? (previous?.id === chosenId ? previous : null), missing: !!chosenId && !current };
 }
 function textInput(title: string, content: string) {
   if (!title.trim() || Array.from(title.trim()).length > 80 || content.length > 24_000) throw new AnchorError("名称需为1至80字，说明最多24,000字。");
@@ -104,10 +114,10 @@ function canonical(value: unknown): unknown {
   return value;
 }
 
-export async function submitAnchorCommand(ctx: AnchorContext, input: { type: string; payload: Record<string, unknown>; targetId: string; entityIds: string[]; expected: Record<string, number> }): Promise<CommandResult> {
+export async function submitAnchorCommand(ctx: AnchorContext, input: { type: string; payload: Record<string, unknown>; targetId: string; nativeTargetType?: "prop"; entityIds: string[]; expected: Record<string, number> }): Promise<CommandResult> {
   const id = crypto.randomUUID();
   const request = { schemaVersion: 1, commandId: id, correlationId: id, type: input.type, workspaceId: ctx.session.workspace.id, projectId: ctx.projectId, branchId: ctx.branchId, actor: { kind: "user", id: ctx.session.user.id }, scope: { entityIds: [...new Set(input.entityIds)] }, expectedRevisions: input.expected, payload: input.payload };
-  const operation = prepareAnchorOperation(ctx, { id, targetId: input.targetId, kind: "command", type: input.type, request });
+  const operation = prepareAnchorOperation(ctx, { id, targetId: input.targetId, ...(input.nativeTargetType ? { nativeTargetType: input.nativeTargetType } : {}), kind: "command", type: input.type, request });
   try {
     const result = await api.request<CommandResult>("POST", `/projects/${ctx.projectId}/commands`, request, {}, { keepalive: true });
     if (result.commandId !== id) throw new AnchorError(unknownMessage);
@@ -120,13 +130,14 @@ export async function submitAnchorCommand(ctx: AnchorContext, input: { type: str
     throw rejected ? safeAnchorError(error) : new AnchorError(unknownMessage);
   }
 }
-export async function createWorkspaceAnchor(ctx: AnchorContext, input: { kind: AnchorKind; title: string; content: string }): Promise<string> {
+export async function createWorkspaceAnchor(ctx: AnchorContext, input: { kind: AnchorKind; title: string; content: string; id?: string; properties?: Record<string, unknown>; expected?: Record<string, number> }): Promise<string> {
   textInput(input.title, input.content);
   if (!Object.hasOwn(ANCHOR_TAGS, input.kind)) throw new AnchorError("请选择道具、站位图或声线参考。");
   const nativeType = { prop: "prop", pose: "reference", voice: "audio" }[input.kind];
   if (listAnchorOperations(ctx).some(operation => operation.type === "entity.create" && ["submitting", "unknown"].includes(operation.state) && (operation.request.payload as Record<string, unknown> | undefined)?.title === input.title.trim() && (operation.request.payload as Record<string, unknown>).type === nativeType)) throw new AnchorError("同名参考的创建结果仍待核对，请先查询原操作，不要再次建立。");
   const snapshot = await readAnchorSnapshot(ctx, true);
-  const id = crypto.randomUUID();
+  const id = input.id ?? crypto.randomUUID();
+  if (!UUID.test(id) || snapshot.entities.some(entity => entity.id === id)) throw new AnchorError("参考对象身份已存在或无法核对，请重新读取原对象。");
   const ownIds = new Set(collectWorkspaceAnchors(snapshot).map(anchor => anchor.id));
   // Legacy uploads use far-off board rows. They do not determine the visible
   // reference area, and no existing object is moved to make room for a new one.
@@ -140,14 +151,14 @@ export async function createWorkspaceAnchor(ctx: AnchorContext, input: { kind: A
     if (!placed.some(item => candidate.x < item.x + (item.width ?? 240) + 25 && candidate.x + 265 > item.x && candidate.y < item.y + (item.height ?? 240) + 25 && candidate.y + 265 > item.y)) { position = candidate; break; }
   }
   if (!position) throw new AnchorError("暂时没有找到空的参考区域，请整理画布位置后再建立对象。");
-  await submitAnchorCommand(ctx, { type: "entity.create", targetId: id, entityIds: [id], expected: {}, payload: { id, type: nativeType, title: input.title.trim(), content: input.content, properties: { tags: [ANCHOR_TAG, ANCHOR_TAGS[input.kind]] }, ...position } });
+  await submitAnchorCommand(ctx, { type: "entity.create", targetId: id, ...(input.kind === "prop" ? { nativeTargetType: "prop" } : {}), entityIds: [id, ...Object.keys(input.expected ?? {})], expected: input.expected ?? {}, payload: { id, type: nativeType, title: input.title.trim(), content: input.content, properties: { ...input.properties, tags: [ANCHOR_TAG, ANCHOR_TAGS[input.kind]] }, ...position } });
   return id;
 }
 export async function updateWorkspaceAnchor(ctx: AnchorContext, id: string, input: { title: string; content: string; revision: number }) {
   textInput(input.title, input.content);
   const anchor = requireAnchor(await readAnchorSnapshot(ctx, true), id);
   if (anchor.revision !== input.revision) throw new AnchorError("资料已更新，已保留你的草稿。请先核对当前版本。");
-  await submitAnchorCommand(ctx, { type: "entity.update", targetId: id, entityIds: [id], expected: { [id]: anchor.revision }, payload: { id, title: input.title.trim(), content: input.content } });
+  await submitAnchorCommand(ctx, { type: "entity.update", targetId: id, ...(anchor.kind === "prop" ? { nativeTargetType: "prop" } : {}), entityIds: [id], expected: { [id]: anchor.revision }, payload: { id, title: input.title.trim(), content: input.content } });
 }
 export async function uploadWorkspaceAnchor(ctx: AnchorContext, id: string, file: Blob, name: string) {
   const anchor = requireAnchor(await readAnchorSnapshot(ctx, true), id);
@@ -162,13 +173,16 @@ export async function uploadWorkspaceAnchor(ctx: AnchorContext, id: string, file
     return result.take.id;
   } catch (error) { const rejected = definiteRejection(error); settleAnchorOperation(ctx, operation, rejected ? "rejected" : "unknown"); throw rejected ? safeAnchorError(error) : new AnchorError(unknownMessage); }
 }
-export async function reuseWorkspaceAnchorMedia(ctx: AnchorContext, id: string, assetId: string) {
-  const snapshot = await readAnchorSnapshot(ctx);
+export async function reuseWorkspaceAnchorMedia(ctx: AnchorContext, id: string, sourceTakeId: string) {
+  const snapshot = await readAnchorSnapshot(ctx, true);
   const anchor = requireAnchor(snapshot, id);
-  const asset = snapshot.assets.find(asset => asset.id === assetId);
-  if (!asset || !anchorAcceptsAsset(anchor.kind, asset)) throw new AnchorError("请从当前项目选择类型匹配的真实素材。");
-  const blob = await api.requestBlob("GET", `/assets/${assetId}/file`);
-  return uploadWorkspaceAnchor(ctx, id, new Blob([blob], { type: asset.mimeType }), asset.name || "参考素材");
+  const take = snapshot.takes.find(take => take.id === sourceTakeId && take.status !== "rejected");
+  const source = take && snapshot.entities.find(entity => entity.id === take.entityId);
+  const asset = take && snapshot.assets.find(asset => asset.id === take.assetId);
+  if (anchor.kind !== "prop" || !take || !source || !asset || !anchorAcceptsAsset("prop", asset) || !/^[a-f0-9]{64}$/i.test(asset.sha256 ?? "")) throw new AnchorError("请选择当前项目中有原候选与原件校验值的PNG或JPEG图片；同源复用仅用于道具。");
+  const takeId = crypto.randomUUID();
+  await submitAnchorCommand(ctx, { type: "take.reuse", targetId: id, entityIds: [source.id, id], expected: { [source.id]: source.revision, [take.id]: take.revision, [id]: anchor.revision }, payload: { id: takeId, entityId: id, sourceEntityId: source.id, sourceTakeId: take.id, assetId: asset.id, sha256: asset.sha256, label: (asset.name || anchor.title).slice(0, 300) } });
+  return takeId;
 }
 export async function adoptWorkspaceAnchorTake(ctx: AnchorContext, id: string, takeId: string) {
   const anchor = requireAnchor(await readAnchorSnapshot(ctx, true), id);
@@ -261,6 +275,26 @@ export async function inspectAnchorOperation(ctx: AnchorContext, operation: Anch
       const result = await api.request<CommandResult>("GET", `/runtime/speech-documents/commands/${operation.id}?${new URLSearchParams({ projectId: ctx.projectId, branchId: ctx.branchId })}`);
       if (result.commandId === operation.id) { settleAnchorOperation(ctx, operation, "confirmed"); return "已查到原命令回执。"; }
     }
+    const originalPayload = operation.request.payload as Record<string, unknown> | undefined;
+    const propSourceCommand = ["entity.create", "entity.update"].includes(operation.type) && (operation.nativeTargetType === "prop" || originalPayload?.type === "prop" || !!originalPayload?.properties && Object.hasOwn(originalPayload.properties as object, "novelCanonSources"));
+    if (["reference.bind", "reference.update", "reference.delete", "board.item.delete", "take.select", "take.reuse", "novel.episode.link", "novel.episode.prop.reuse"].includes(operation.type) || propSourceCommand) {
+      const original = operation.request;
+      const actor = original.actor as { kind?: unknown; id?: unknown } | undefined;
+      const scope = original.scope as { entityIds?: unknown } | undefined;
+      if (operation.kind !== "command" || original.type !== operation.type || original.commandId !== operation.id || original.projectId !== ctx.projectId || original.branchId !== ctx.branchId || original.workspaceId !== ctx.session.workspace.id || actor?.kind !== "user" || actor.id !== ctx.session.user.id || !Array.isArray(scope?.entityIds) || !scope.entityIds.includes(operation.targetId)) throw new AnchorError("原命令记录的身份或范围无法核对，没有重新提交。");
+      const receipt = await api.request<{ kind?: string; schemaVersion?: number; state?: string; identity?: { workspaceId?: string; projectId?: string; branchId?: string; commandId?: string }; request?: Record<string, unknown>; result?: { commandId?: string; branchId?: string }; code?: string }>("GET", `/projects/${ctx.projectId}/commands/${operation.id}/receipt?branchId=${ctx.branchId}`);
+      const identity = receipt.identity;
+      const same = receipt.kind === "command-receipt" && receipt.schemaVersion === 1 && identity?.workspaceId === ctx.session.workspace.id && identity.projectId === ctx.projectId && identity.branchId === ctx.branchId && identity.commandId === operation.id && !!receipt.request && JSON.stringify(canonical(receipt.request)) === JSON.stringify(canonical(original));
+      if (same && receipt.state === "accepted" && receipt.result?.commandId === operation.id && receipt.result.branchId === ctx.branchId) {
+        settleAnchorOperation(ctx, operation, "confirmed");
+        return "已查到原命令的完整提交回执；后来的修改保留，没有重新提交。";
+      }
+      if (same && receipt.state === "rejected" && !receipt.result && typeof receipt.code === "string" && !!receipt.code) {
+        settleAnchorOperation(ctx, operation, "rejected");
+        return "原命令已明确拒绝，没有重新提交；请刷新后核对当前资料。";
+      }
+      return "原完整回执暂不能核对。已保留原身份，没有重新提交。";
+    }
     const snapshot = await readAnchorSnapshot(ctx);
     const payload = operation.request.payload as Record<string, unknown> | undefined;
     let matches = false;
@@ -269,12 +303,6 @@ export async function inspectAnchorOperation(ctx: AnchorContext, operation: Anch
       const entity = snapshot.entities.find(entity => entity.id === operation.targetId);
       const expected = operation.request.expectedRevisions as Record<string, number>;
       matches = !!entity && entity.title === payload.title && entity.content === payload.content && (operation.type === "entity.create" ? entity.revision === 1 && entity.type === payload.type && JSON.stringify(canonical(entity.properties)) === JSON.stringify(canonical(payload.properties)) : entity.revision === expected[operation.targetId] + 1);
-    } else if (payload && operation.type.startsWith("reference.")) {
-      const binding = snapshot.referenceBindings?.find(binding => binding.id === payload.id);
-      matches = !!binding && (operation.type === "reference.delete" ? binding.spec.status === "removed" : JSON.stringify(canonical(binding.spec)) === JSON.stringify(canonical(payload.spec)));
-    } else if (operation.type === "take.select") {
-      const receipt = await api.request<{ state?: string; identity?: { commandId?: string } }>("GET", `/projects/${ctx.projectId}/commands/${operation.id}/receipt?branchId=${ctx.branchId}`);
-      matches = receipt.state === "committed" && receipt.identity?.commandId === operation.id;
     }
     if (matches) { settleAnchorOperation(ctx, operation, "confirmed"); return "已核对当前保存结果；没有重新提交。"; }
   } catch (error) { if (error instanceof AnchorError) throw error; }

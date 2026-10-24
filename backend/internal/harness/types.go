@@ -163,6 +163,7 @@ type Run struct {
 	TargetSnapshot                 *TargetSnapshot                       `json:"targetSnapshot,omitempty"`
 	ReferenceInputs                []FrozenReferenceInput                `json:"referenceInputs,omitempty"`
 	ReferenceAssetIDs              []string                              `json:"referenceAssetIds,omitempty"`
+	ReferenceFence                 *ReferenceFence                       `json:"referenceFence,omitempty"`
 	ImageCapabilityID              string                                `json:"imageCapabilityId,omitempty"`
 	ImageProvider                  string                                `json:"imageProvider,omitempty"`
 	ImageProviderModel             string                                `json:"imageProviderModel,omitempty"`

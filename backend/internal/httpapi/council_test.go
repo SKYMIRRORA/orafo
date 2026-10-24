@@ -39,6 +39,8 @@ func TestCouncilHTTPAuthCSRFAndConfiguration(t *testing.T) {
 	}
 	cookie := &http.Cookie{Name: "orafo_session", Value: ss.Token}
 	asRow(t, request(api, "GET", "/api/v1/council", nil, nil, ""), 401)
+	asRow(t, request(api, "GET", "/api/v1/council", nil, cookie, ""), 403)
+	api.developerUserIDs = map[string]bool{ss.Principal.UserID: true}
 	overview := asRow(t, request(api, "GET", "/api/v1/council", nil, cookie, ""), 200)
 	if domain.DecodeRow(overview["config"])["enabled"] != false {
 		t.Fatal(overview)

@@ -261,6 +261,10 @@ func TestAudioDeliveryHTTPMembershipActorTokenAndLegacyIsolation(t *testing.T) {
 	f, _, body := audioDeliveryHTTPFixture(t)
 	base := "/api/v1/projects/" + f.project.ID + "/audio-renders"
 	audioReceipt(t, request(f.api, "POST", base, body, f.cookie, f.csrf), 202)
+	// This authorization case needs the lowest tier with an editor seat.
+	if err := f.store.GrantTier(context.Background(), f.actor.WorkspaceID, "yufeng"); err != nil {
+		t.Fatal(err)
+	}
 	invite := asRow(t, request(f.api, "POST", "/api/v1/invitations", domain.Row{"role": "editor", "expiresInHours": 1}, f.cookie, f.csrf), 201)
 	joined := request(f.api, "POST", "/api/v1/invitations/accept", domain.Row{"token": invite["token"], "name": "other-audio-editor", "password": "test-other-editor-password"}, nil, "")
 	ss := asRow(t, joined, 201)

@@ -1,0 +1,9 @@
+.node-conversation-draft-status { color: var(--canvas-muted, #a0a0a0); font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+.node-conversation-draft-status p { margin: 5px 0; }
+.node-conversation-draft-status [role=alert] { color: #d9c4a4; }
+.node-conversation-draft-status details { margin-top: 6px; }
+.node-conversation-draft-status summary { cursor: pointer; }
+.node-conversation-draft-status details > div { max-height: 220px; overflow: auto; margin: 8px 0; padding: 8px 0; border-top: 1px solid #393939; }
+.node-conversation-draft-status details p { white-space: pre-wrap; color: var(--canvas-text, #dedede); font-size: 16px; }
+.node-conversation-draft-status button { min-height: 40px; padding: 4px 8px; border: 1px solid #454545; border-radius: 6px; color: inherit; background: transparent; font: inherit; cursor: pointer; }
+.node-conversation-draft-status button:focus-visible, .node-conversation-draft-status summary:focus-visible { outline: 2px solid #d9d9d9; outline-offset: 3px; }

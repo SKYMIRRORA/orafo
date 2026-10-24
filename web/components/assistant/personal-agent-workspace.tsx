@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ConversationDraftStatus, type ConversationDraftStatusProps } from '@/components/canvas/conversation-draft-status';
 import { ArrowUp, Brain, Check, ChevronLeft, Expand, ExternalLink, FileCheck2, History, LoaderCircle, MessageSquare, Pause, Play, Plus, RefreshCw, Square, Workflow, X } from 'lucide-react';
 import { personalImageQuote, personalRunActive, personalRunLabels, personalTurnActive, type PersonalImageProposal, type PersonalRun, type PersonalRuntimeScope, type PersonalTurn } from '@/lib/orafo/personal-agent-runtime';
 import { inspectionEventLabel } from '@/lib/orafo/sandbox-inspection';
@@ -7,8 +8,8 @@ import { compileWorkSheet } from '@/lib/orafo/work-details';
 import type { PersonalAgentRuntimeController } from '@/lib/orafo/use-personal-agent-runtime';
 import { XiaopaiAvatar } from './xiaopai-avatar';
 import { SandboxInspection } from './sandbox-inspection';
-import { InputDraftStatus, type InputDraftControls } from '@/components/input-draft-status';
 import './personal-agent-workspace.css';
+import { ResourceTags } from '../resource-tags';
 
 export type PersonalAgentWorkspaceProps = {
   controller: PersonalAgentRuntimeController; projects: { id: string; title: string }[];
@@ -18,9 +19,8 @@ export type PersonalAgentWorkspaceProps = {
   context?: PersonalRuntimeScope; compact?: boolean;
   beforeSend?: (scope?: PersonalRuntimeScope) => Promise<void>;
   onMemoryIntent?: (text: string, scope?: PersonalRuntimeScope) => boolean;
-  draft?: string; onDraftChange?: (value: string) => void;
-  inputDraft?: InputDraftControls;
-  onDraftAccepted?: (text: string) => void;
+  draft?: string; onDraftChange?: (value: string) => void; draftStatus?: ConversationDraftStatusProps;
+  onDraftSubmit?: (text: string) => () => void;
   onExpand?: () => void;
   onOpenProject?: (projectId: string) => void; onClose?: () => void; onSettings?: () => void;
 };
@@ -137,7 +137,7 @@ function Turn({ turn, controller, projects, taskView, onOpenProject }: {
   </article>;
 }
 
-export function PersonalAgentWorkspace({ controller, projects, namespace = null, inspectionRequest = 0, name = '小拍', context, compact = false, beforeSend, onMemoryIntent, draft, onDraftChange, inputDraft, onDraftAccepted, onExpand, onOpenProject, onClose, onSettings }: PersonalAgentWorkspaceProps) {
+export function PersonalAgentWorkspace({ controller, projects, namespace = null, inspectionRequest = 0, name = '小拍', context, compact = false, beforeSend, onMemoryIntent, draft, onDraftChange, draftStatus, onDraftSubmit, onExpand, onOpenProject, onClose, onSettings }: PersonalAgentWorkspaceProps) {
   const [tab, setTab] = useState<'chat' | 'tasks'>('chat');
   const [inspectionOpen, setInspectionOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(() => !compact && typeof window !== 'undefined' && window.innerWidth > 760);
@@ -180,7 +180,7 @@ export function PersonalAgentWorkspace({ controller, projects, namespace = null,
   const turns = controller.detail?.turns ?? [];
   const active = turns.some(personalTurnActive);
   const unknown = controller.unknownSubmission?.conversationId === controller.currentConversationId;
-  const disabled = preparing || controller.working || controller.loading || controller.accessRevoked || active || unknown || controller.pendingRunIds.length > 0 || !!inputDraft && !inputDraft.canSubmit;
+  const disabled = preparing || controller.working || controller.loading || controller.accessRevoked || active || unknown || controller.pendingRunIds.length > 0 || !!draftStatus?.server && !draftStatus.server.canSubmit;
   const reread = () => { void (controller.accessRevoked ? controller.initialize() : controller.refresh()); };
   const currentTitle = controller.detail?.conversation.title || '新的对话';
   const histories = controller.conversations.filter(row => !search.trim() || row.title.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
@@ -219,8 +219,7 @@ export function PersonalAgentWorkspace({ controller, projects, namespace = null,
     if (onMemoryIntent?.(text, scope)) return;
     followLatest.current = true;
     preparingRef.current = true; setPreparing(true);
-    const originalInput = input;
-    try { await beforeSend?.(scope); await controller.send({ text, scope, useMemories }); if (onDraftAccepted) onDraftAccepted(originalInput); else setInput(value => value === originalInput ? '' : value); }
+    try { const acknowledge = onDraftSubmit?.(text); await controller.send({ text, scope, useMemories }, () => beforeSend?.(scope) ?? Promise.resolve()); if (acknowledge) acknowledge(); else setInput(value => value.trim() === text ? '' : value); }
     catch { setLocalNotice('请求内容已保留。请查看上方状态，再决定下一步。'); }
     finally { preparingRef.current = false; setPreparing(false); }
   };
@@ -230,6 +229,7 @@ export function PersonalAgentWorkspace({ controller, projects, namespace = null,
     catch { /* The shared controller presents the verified failure. */ }
   };
   return <section className={`personal-agent-workspace${compact ? ' is-compact' : ''}${historyOpen ? ' is-history-open' : ''}`} aria-label="小拍个人智能体工作区" onKeyDown={event => event.stopPropagation()}>
+    {!compact && <div style={{ padding: '12px 16px 0' }}><ResourceTags tags={['自由讨论', '个人记忆', '图像提案']} /></div>}
     <header className="paw-header"><div className="paw-identity"><XiaopaiAvatar size={32} state={active ? 'working' : unknown ? 'attention' : 'idle'} /><div><strong>{name}</strong><small>一起把想法做成作品</small></div></div><div className="paw-header-actions"><button type="button" aria-label={historyOpen ? '关闭对话历史' : '打开对话历史'} aria-expanded={historyOpen} onClick={() => setHistoryOpen(value => !value)}><History size={17} /></button><button type="button" aria-label="新建个人对话" title="新建对话" disabled={controller.working || controller.loading || preparing} onClick={() => void newConversation()}><Plus size={18} /></button>{onSettings && !(compact && onExpand) && <button type="button" aria-label="个人资料与记忆" onClick={onSettings}><Brain size={17} /></button>}{compact && onExpand && <button type="button" aria-label="打开个人智能体工作区" title="打开完整工作区" onClick={onExpand}><Expand size={17} /></button>}{onClose && <button type="button" aria-label="收起个人智能体" onClick={onClose}><X size={17} /></button>}</div></header>
     <div className="paw-body">
       <aside className="paw-history" aria-label="个人对话历史">
@@ -254,11 +254,11 @@ export function PersonalAgentWorkspace({ controller, projects, namespace = null,
           {controller.loading && !turns.length ? <div className="paw-loading" role="status"><LoaderCircle className="paw-spin" size={18} />正在读取对话</div> : turns.length ? (tab === 'tasks' ? [...turns].reverse() : turns).map(row => <Turn key={row.id} turn={row} controller={controller} projects={projects} taskView={tab === 'tasks'} onOpenProject={onOpenProject} />) : <div className="paw-welcome"><XiaopaiAvatar size={56} state="idle" /><h3>从一个想法开始。</h3><p>聊聊创作方向，或选一个项目一起推进。对话与执行进度会保存在这里。</p><div><button type="button" disabled={disabled} onClick={() => { setInput('帮我梳理一个创作想法，先和我讨论。'); field.current?.focus(); }}>一起理清想法</button><button type="button" disabled={disabled} onClick={() => { setInput('先看看当前项目，告诉我下一步可以做什么。'); field.current?.focus(); }}>看看下一步</button></div></div>}
         </div>
         <form className="paw-compose" onSubmit={event => { event.preventDefault(); void send(); }}>
-          {inputDraft && <InputDraftStatus draft={inputDraft} />}
           <div className="paw-scope-row"><label><span>本次范围</span><select aria-label="个人智能体本次范围" value={scopeId} disabled={controller.working || preparing} onChange={event => { const projectId = event.target.value; setChosenScope(projectId ? currentContext.current?.projectId === projectId ? { ...currentContext.current } : { projectId } : undefined); }}><option value="">工作室 · 自由讨论</option>{projects.map(project => <option key={project.id} value={project.id}>{project.title}{chosenScope?.projectId === project.id && chosenScope.targetObjectId ? ' · 已选对象' : ''}</option>)}</select></label><label className="paw-memory-toggle"><input type="checkbox" checked={useMemories} disabled={controller.working || preparing} onChange={event => setUseMemories(event.target.checked)} /><span>使用个人记忆</span></label></div>
           <p className="paw-memory-note">{turnMemoryNote(useMemories)}</p>
           {context && (context.projectId !== chosenScope?.projectId || context.branchId !== chosenScope?.branchId || context.targetObjectId !== chosenScope?.targetObjectId) && <button className="paw-use-context" type="button" disabled={controller.working || preparing} onClick={() => setChosenScope({ ...context })}>使用当前项目与选中对象</button>}
-          <div className="paw-input-shell"><textarea ref={field} aria-label="给个人智能体的请求" placeholder={active ? '这轮正在处理，可以查看任务进度' : unknown ? '先核对上一条请求的接收结果' : '想一起完成什么？'} rows={2} maxLength={4000} value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) { event.preventDefault(); void send(); } }} /><div className="paw-compose-bottom"><small>{preparing ? '正在保存并核对项目内容' : !useMemories ? '本次不读取个人资料和记忆' : scopeId ? '使用已保存的项目内容' : '个人对话 · 自动保留'}</small><button type="submit" className="paw-send" aria-label="发送给个人智能体" disabled={disabled || !input.trim()}>{controller.working || preparing ? <LoaderCircle className="paw-spin" size={16} /> : <ArrowUp size={17} />}</button></div></div>
+          <div className="paw-input-shell"><textarea ref={field} aria-label="给个人智能体的请求" disabled={controller.loading} placeholder={active ? '这轮正在处理，可以查看任务进度' : unknown ? '先核对上一条请求的接收结果' : '想一起完成什么？'} rows={2} maxLength={4000} value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) { event.preventDefault(); void send(); } }} /><div className="paw-compose-bottom"><small>{preparing ? '正在保存并核对项目内容' : !useMemories ? '本次不读取个人资料和记忆' : scopeId ? '使用已保存的项目内容' : '个人对话 · 自动保留'}</small><button type="submit" className="paw-send" aria-label="发送给个人智能体" disabled={disabled || !input.trim()}>{controller.working || preparing ? <LoaderCircle className="paw-spin" size={16} /> : <ArrowUp size={17} />}</button></div></div>
+          {draftStatus && <ConversationDraftStatus {...draftStatus} />}
           {localNotice && <p className="paw-compose-notice" role="status">{localNotice}</p>}
         </form>
       </main>

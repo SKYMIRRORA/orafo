@@ -40,6 +40,10 @@ func newAssetSearchHTTPFixture(t *testing.T) assetSearchHTTPFixture {
 		t.Fatal(err)
 	}
 	p := data.Principal{UserID: domain.String(domain.DecodeRow(session["user"]), "id"), WorkspaceID: domain.String(domain.DecodeRow(session["workspace"]), "id"), Role: "owner"}
+	// Sharing cases need one viewer seat; editor cases upgrade explicitly.
+	if err := store.GrantTier(context.Background(), p.WorkspaceID, "yishi"); err != nil {
+		t.Fatal(err)
+	}
 	return assetSearchHTTPFixture{api, store, cookie, csrf, p, project}
 }
 

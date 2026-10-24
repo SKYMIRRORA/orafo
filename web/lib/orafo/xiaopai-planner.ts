@@ -1,8 +1,9 @@
 import { api, OrafoApiError } from "./http";
 import { getCapabilities, getRun, TERMINAL_STATES, type RunRow } from "./runtime";
 import { parseXiaopaiReply, xiaopaiFingerprint, XiaopaiProtocolError, type XiaopaiContext, type XiaopaiReply } from "./xiaopai-protocol";
+import type { NodeConversationBinding } from './node-conversation-history';
 
-export type XiaopaiPlannerInput = { context: XiaopaiContext; instruction: string; messages: { role: "user" | "agent"; text: string }[]; signal: AbortSignal; onRunCreated?: (id: string) => Promise<void> };
+export type XiaopaiPlannerInput = { context: XiaopaiContext; instruction: string; messages: { role: "user" | "agent"; text: string }[]; signal: AbortSignal; branchId?: string; nodeConversation?: NodeConversationBinding; onRunCreated?: (id: string) => Promise<void>; onRunAccepted?: (id: string) => void; onRunRejected?: (id: string) => void };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TEXT_UNAVAILABLE = "文字模型还没有配置，在 backend/.env.local 填好 ORAFO_TEXT_* 后重新运行 npm run dev。";
 const UNKNOWN_RESULT = "模型没有明确回应，结果未知。为避免重复计费没有自动重试，可以稍后查看制作进度。";
@@ -131,7 +132,7 @@ function buildGoal(input: XiaopaiPlannerInput): string {
   const { context, instruction, messages } = input;
   targetId(context);
   if (!instruction.trim() || instruction.length > 4000) throw new XiaopaiPlannerError("请写下这次要做什么，要求控制在 4000 字以内。");
-  const recent = messages.slice(-12);
+  const recent = messages.slice(input.nodeConversation ? -8 : -12);
   if (recent.some((message) => !["user", "agent"].includes(message.role) || typeof message.text !== "string" || message.text.length > 4000)) throw new XiaopaiPlannerError(TOO_LONG);
   const project = context.project!;
   const permissions = posterPermissions(instruction);
@@ -215,6 +216,11 @@ export async function requestXiaopaiReply(input: XiaopaiPlannerInput): Promise<X
   const id = crypto.randomUUID();
   let current: RunRow | undefined;
   let dispatched = false;
+  const validateHistoryRun = (run: RunRow) => {
+    if (!input.nodeConversation) return;
+    const binding = (run as RunRow & { nodeConversation?: { threadId: string; turnId: string } }).nodeConversation;
+    if (run.id !== id || run.scope.projectId !== context.project!.id || run.scope.branchId !== input.branchId || run.scope.objectIds?.length !== 1 || run.scope.objectIds[0] !== targetObjectId || binding?.threadId !== input.nodeConversation.threadId || binding.turnId !== id) throw new XiaopaiPlannerError('原图文任务与对话范围无法核对，已保留原编号。', id);
+  };
   try {
     const capabilities = await abortable(getCapabilities(), signal);
     if (!capabilities.some((capability) => capability.id === "text.generate" && capability.available)) throw new XiaopaiPlannerError(TEXT_UNAVAILABLE);
@@ -226,18 +232,23 @@ export async function requestXiaopaiReply(input: XiaopaiPlannerInput): Promise<X
     try {
       // Do not abort admission: a late accepted run still has to be cancelled.
       current = await api.request<RunRow>("POST", "/runtime/runs", {
-        id, projectId: context.project!.id, targetObjectId, goal, modality: "text", mode: "delegate",
+        id, projectId: context.project!.id, ...(input.branchId ? { branchId: input.branchId } : {}), targetObjectId, goal, modality: "text", mode: "delegate",
+        ...(input.nodeConversation ? { nodeConversation: { ...input.nodeConversation, instruction: input.instruction.trim(), creativeMode: 'general', section: 'poster' } } : {}),
         budget: { maxSteps: 1, maxImages: 0, maxAudio: 0, maxVideos: 0, maxOutputTokens: 4000, maxDurationSeconds: 300 },
-      });
+      }, {}, { keepalive: true });
     } catch (error) {
+      if (error instanceof OrafoApiError && [400, 401, 403, 404, 409, 422].includes(error.status)) input.onRunRejected?.(id);
       if (!(error instanceof OrafoApiError) || ![0, 502, 503, 504].includes(error.status)) throw error;
       // A lost POST can already have incurred a text item. Read the same id;
       // never create a second run or retry with a fresh id.
       try { current = await getRun(id); }
       catch { throw new XiaopaiPlannerError(UNKNOWN_RESULT, id); }
     }
+    validateHistoryRun(current);
+    input.onRunAccepted?.(current.id);
     const started = Date.now();
     while (!TERMINAL_STATES.includes(current.state)) {
+      validateHistoryRun(current);
       if (signal.aborted) throw abortError();
       if (current.state === "waiting_external") throw new XiaopaiPlannerError(UNKNOWN_RESULT, id);
       if (["waiting_input", "waiting_approval", "paused"].includes(current.state)) throw new XiaopaiPlannerError("这次理解暂时停下了，请查看制作进度后再继续。", id);
@@ -245,6 +256,7 @@ export async function requestXiaopaiReply(input: XiaopaiPlannerInput): Promise<X
       await sleep(signal);
       current = await abortable(getRun(id), signal);
     }
+    validateHistoryRun(current);
     if (signal.aborted || current.state === "cancelled") throw abortError();
     if (current.state !== "succeeded") {
       const code = /^([A-Z_0-9]+)(?::|$)/.exec(current.reason ?? "")?.[1] ?? "";

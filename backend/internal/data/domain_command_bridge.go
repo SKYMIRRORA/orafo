@@ -19,6 +19,12 @@ type domainCommandBridge interface {
 }
 
 func rejectReservedDomainCommand(ctx context.Context, tx pgx.Tx, id string) error {
+	if err := rejectReservedDramaDirectorCommand(ctx, tx, id); err != nil {
+		return err
+	}
+	if err := rejectReservedDramaScriptCommand(ctx, tx, id); err != nil {
+		return err
+	}
 	if err := rejectReservedInterviewCommand(ctx, tx, id); err != nil {
 		return err
 	}

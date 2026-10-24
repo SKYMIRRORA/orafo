@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { createHash } from 'node:crypto';
+import { readFile, readdir } from 'node:fs/promises';
+import { catalogTextSha256 } from '../../../scripts/lib/cli-catalog-text.mjs';
 import { buildCatalog, catalogInfo, collectOperationSchemas, components, findOperation, listOperations, operations, resolveReference, schemaRegistry } from '../src/catalog.mjs';
 import { prepareOperationRequest } from '../src/contracts.mjs';
 
@@ -11,7 +11,7 @@ test('the published bundle covers every OpenAPI operation and keeps matching sch
   const text = await readFile(new URL('../../../backend/openapi.json', import.meta.url), 'utf8');
   const spec = JSON.parse(text);
   const expected = buildCatalog(spec);
-  assert.equal(catalogInfo.sourceSha256, createHash('sha256').update(text).digest('hex'));
+  assert.equal(catalogInfo.sourceSha256, catalogTextSha256(text));
   assert.equal(catalogInfo.openapiOperationCount, expected.operations.length);
   for (const operation of expected.operations) {
     const actual = findOperation(`${operation.method} ${operation.path}`);
@@ -25,6 +25,13 @@ test('the published bundle covers every OpenAPI operation and keeps matching sch
   assert.equal(catalogInfo.schemaCount, Object.keys(schemaRegistry).length);
   assert.equal(new Set(operations.map((operation) => operation.operationId)).size, operations.length);
   assert.equal(new Set(operations.map((operation) => `${operation.method} ${operation.path}`)).size, operations.length);
+});
+
+test('the bundled runtime source fingerprint survives Git checkout line endings', async () => {
+  const directory = new URL('../../../backend/internal/harness/', import.meta.url);
+  const files = (await readdir(directory)).filter(name => name.endsWith('.go') && !name.endsWith('_test.go')).sort();
+  const sources = await Promise.all(files.map(async name => `${name}\n${await readFile(new URL(name, directory), 'utf8')}`));
+  assert.equal(catalogInfo.runtimeSourcesSha256, catalogTextSha256(sources.join('\n')));
 });
 
 test('generic runtime schema follows Go defaults without relaxing protected image admission', async () => {

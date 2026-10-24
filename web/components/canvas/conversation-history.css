@@ -54,6 +54,12 @@
 .node-conversation-message-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 8px; color: var(--canvas-muted, #a0a0a0); font-size: 12px; font-weight: 400; line-height: 18px; }
 .node-conversation-message-meta > button { min-height: 28px; margin: -5px 0; padding: 5px 0; border: 0; color: var(--canvas-text, #dedede); background: transparent; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .node-conversation-message-meta > button:focus-visible { outline: 2px solid #d9d9d9; outline-offset: 3px; }
+.node-conversation-readonly { width: min(100%, 760px); min-width: 0; max-height: 100%; margin-inline: auto; padding: 20px; overflow-y: auto; color: var(--canvas-text, #e5e5e5); background: var(--canvas-surface, #222); }
+.node-conversation-readonly > header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.node-conversation-readonly h2 { margin: 4px 0 0; font-size: 17px; line-height: 26px; overflow-wrap: anywhere; }
+.node-conversation-readonly small, .node-conversation-readonly summary { color: var(--canvas-muted, #a0a0a0); font-size: 12px; line-height: 20px; }
+.node-conversation-readonly article { margin-block: 18px; }
+.node-conversation-readonly article > p, .node-conversation-readonly pre { margin: 5px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 14px; line-height: 1.8; }
 @media (max-width: 480px) {
  .workspace-history h2 { margin-bottom: 14px; }
  .workspace-history-search input { font-size: 16px; }

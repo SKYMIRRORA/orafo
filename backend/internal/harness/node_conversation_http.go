@@ -75,8 +75,14 @@ func (s *Service) nodeAccess(r *http.Request, id string) (Scope, NodeConversatio
 	if err != nil {
 		return owner, NodeConversation{}, err
 	}
+	if err = nodeOwnerReadAuthority(r.Context(), s.Repo.Pool, owner); err != nil {
+		return owner, NodeConversation{}, err
+	}
 	c, err := loadNodeConversation(r.Context(), s.Repo.Pool, owner, id, false)
 	if err != nil {
+		if authErr := nodeOwnerReadAuthority(r.Context(), s.Repo.Pool, owner); authErr != nil {
+			return owner, c, authErr
+		}
 		return owner, c, err
 	}
 	scope := nodeScope(owner, c)

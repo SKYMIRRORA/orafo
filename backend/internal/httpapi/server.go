@@ -56,6 +56,7 @@ type Server struct {
 	RenderV5Ready               func(context.Context) error
 	RenderV6Ready               func(context.Context) error
 	AllowedOrigins              map[string]bool
+	developerUserIDs            map[string]bool
 	Gateway                     *gateway.Gateway
 	Knowledge                   *knowledge.Service
 	CouncilGenerate             func(context.Context, data.Principal, string, string) (data.CouncilReport, error)
@@ -77,7 +78,7 @@ func Session(r *http.Request) (data.Session, bool) {
 	return s, ok
 }
 func New(store *data.Store, assetService *assets.Service) *Server {
-	s := &Server{Store: store, Assets: assetService, AllowedOrigins: map[string]bool{}}
+	s := &Server{Store: store, Assets: assetService, AllowedOrigins: map[string]bool{}, developerUserIDs: parseDeveloperUserIDs(os.Getenv("ORAFO_DEVELOPER_USER_IDS"))}
 	s.Knowledge = knowledge.New(store)
 	s.Uploads = &uploads.Service{Store: store, Assets: assetService}
 	s.Media = media.NewPlanService(store, assetService)
@@ -140,8 +141,12 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 		s.registerProgramPreviewV5(r)
 		s.registerProgramPreviewV6(r)
 		r.Group(func(r chi.Router) {
-			r.Use(s.authenticate)
-			r.Get("/auth/session", func(w http.ResponseWriter, r *http.Request) { ss, _ := Session(r); respond(w, 200, ss) })
+			r.Use(s.authenticate, s.developerOnlyRoutes)
+			r.Get("/auth/session", func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Cache-Control", "private, no-store")
+				ss, _ := Session(r)
+				respond(w, 200, ss)
+			})
 			s.registerPersonalAgent(r)
 			s.registerKnowledgeMemes(r)
 			s.registerPlatformMessages(r)
@@ -205,6 +210,11 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 			s.registerStoryMethodExecution(r)
 			s.registerNarrationMethod(r)
 			s.registerCommandReceipts(r)
+			s.registerNovelEpisodeProps(r)
+			r.Route("/developer/creative-team", func(r chi.Router) {
+				s.registerCreativeTeamAdministration(r)
+				s.registerCreativeTeamInsights(r)
+			})
 			r.Post("/projects/{projectID}/commands", s.command)
 			r.Get("/projects/{projectID}/clips/{usageID}/picture-motion/commands/{commandID}", s.clipPictureMotionCommandReceipt)
 			r.Get("/projects/{projectID}/clips/{usageID}/audio-detach", s.clipAudioDetachCheck)
@@ -266,7 +276,7 @@ func (s *Server) cors(next http.Handler) http.Handler {
 			w.Header().Set("Access-Control-Allow-Origin", o)
 			w.Header().Set("Vary", "Origin")
 			w.Header().Set("Access-Control-Allow-Credentials", "true")
-			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, X-CSRF-Token, Authorization, Last-Event-ID, Idempotency-Key, MCP-Protocol-Version")
+			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, X-CSRF-Token, X-ORAFO-Workspace-ID, X-ORAFO-Actor-ID, Authorization, Last-Event-ID, Idempotency-Key, MCP-Protocol-Version")
 			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
 			w.Header().Set("Access-Control-Expose-Headers", "X-Request-ID")
 		}
@@ -292,10 +302,17 @@ func (s *Server) authenticate(next http.Handler) http.Handler {
 		}
 		ss, e := s.Store.Authenticate(r.Context(), token, bearer)
 		if e != nil {
+			w.Header().Set("Cache-Control", "private, no-store")
 			fail(w, r, e)
 			return
 		}
+		if !expectedPrincipalMatches(r, ss.Principal) {
+			w.Header().Set("Cache-Control", "private, no-store")
+			fail(w, r, domain.E("auth_scope_changed", "浏览器登录身份已变化，请重新核对当前账号和工作室；原请求没有继续执行"))
+			return
+		}
 		ss.Token = token
+		ss = s.projectSession(ss, bearer)
 		if !bearer {
 			// Renewing the stored row and the browser cookie keeps a login for 30 days
 			// across API restarts. A renewal failure must not turn a valid login into a logout.
@@ -440,8 +457,9 @@ func fail(w http.ResponseWriter, r *http.Request, e error) {
 		status = http.StatusUnprocessableEntity
 	case "context_limit":
 		status = http.StatusRequestEntityTooLarge
-	case "unauthenticated":
+	case "unauthenticated", "auth_scope_changed":
 		status = 401
+		w.Header().Set("Cache-Control", "private, no-store")
 	case "forbidden", "csrf_failed", "actor_mismatch", "scope_mismatch":
 		status = 403
 	case "not_found", "asset_missing":
@@ -480,7 +498,7 @@ func (s *Server) setup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	setCookie(w, r, ss.Token)
-	respond(w, 201, ss)
+	respond(w, 201, s.projectSession(ss, false))
 }
 func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 	var b struct {
@@ -497,7 +515,7 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	setCookie(w, r, ss.Token)
-	respond(w, 201, ss)
+	respond(w, 201, s.projectSession(ss, false))
 }
 func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	var b struct {
@@ -515,7 +533,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	setCookie(w, r, ss.Token)
-	respond(w, 200, ss)
+	respond(w, 200, s.projectSession(ss, false))
 }
 func setCookie(w http.ResponseWriter, r *http.Request, t string) {
 	http.SetCookie(w, &http.Cookie{Name: "orafo_session", Value: t, Path: "/", HttpOnly: true, Secure: r.TLS != nil, SameSite: http.SameSiteLaxMode, MaxAge: int(data.SessionLifetime / time.Second)})

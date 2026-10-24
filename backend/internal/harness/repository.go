@@ -92,6 +92,9 @@ func (r *Repository) createRunTx(ctx context.Context, tx pgx.Tx, run Run) error 
 	if e = checkProjectProduction(ctx, tx, run.Scope); e != nil {
 		return e
 	}
+	if e = lockReferenceFence(ctx, tx, run); e != nil {
+		return e
+	}
 	if e = r.lockMethodCreate(ctx, tx, run); e != nil {
 		return e
 	}
@@ -99,6 +102,17 @@ func (r *Repository) createRunTx(ctx context.Context, tx pgx.Tx, run Run) error 
 		return e
 	}
 	if len(run.ReferenceInputs) > 0 {
+		if run.Modality == "video" {
+			if e = projectAuthoringAuthority(ctx, tx, run.Scope); e != nil {
+				return e
+			}
+			if e = validateBranch(ctx, tx, run.Scope, true); e != nil {
+				return e
+			}
+			if e = freezeFilmContinuityTx(ctx, tx, &run); e != nil {
+				return e
+			}
+		}
 		if e = r.lockReferenceAdmission(ctx, tx, run); e != nil {
 			return e
 		}
@@ -217,6 +231,7 @@ func scanRun(row rowScanner) (Run, error) {
 	r.TargetSnapshot = saved.TargetSnapshot
 	r.ReferenceInputs, r.ReferenceModel, r.ReferenceConfigurationID, r.ExpectedBriefDigest = saved.ReferenceInputs, saved.ReferenceModel, saved.ReferenceConfigurationID, saved.ExpectedBriefDigest
 	r.ReferenceAssetIDs = saved.ReferenceAssetIDs
+	r.ReferenceFence = saved.ReferenceFence
 	r.ImageCapabilityID, r.ImageReferencePlan = saved.ImageCapabilityID, saved.ImageReferencePlan
 	r.ImageCapabilityConfigurationID, r.ImageCapabilityModel = saved.ImageCapabilityConfigurationID, saved.ImageCapabilityModel
 	r.ImageProvider, r.ImageProviderModel, r.ImageProviderConfigurationID = saved.ImageProvider, saved.ImageProviderModel, saved.ImageProviderConfigurationID
@@ -319,6 +334,9 @@ func (r *Repository) AcceptInput(ctx context.Context, in Input) (Input, error) {
 	run, e := scanRun(tx.QueryRow(ctx, `SELECT `+runColumns+` FROM runtime_runs WHERE id=$1 FOR UPDATE`, in.RunID))
 	if e != nil {
 		return in, e
+	}
+	if claimsCreationSkillProtocol(run.Goal) && (in.Kind == "steer" || in.Kind == "material") {
+		return in, &RuntimeError{"CREATION_SKILL_INPUT_IMMUTABLE", "原创作技能的目标和材料已经固定；请保留原任务记录，另行明确生成新候选。"}
 	}
 	if run.ProductionDomain != nil {
 		return in, invocationError("PRODUCTION_DOMAIN_INPUT_REQUIRED", "请从原方法阶段核对和操作，不能单独改写其 Run")
@@ -480,6 +498,8 @@ func applyRuntimeInputsTx(ctx context.Context, tx pgx.Tx, id string) (Run, error
 		} else if in.ExpectedPlanRevision != run.PlanRevision {
 			receipt = "superseded"
 			reason = "The input targets an older plan revision"
+		} else if claimsCreationSkillProtocol(run.Goal) && (in.Kind == "steer" || in.Kind == "material") {
+			receipt, reason = "rejected", "CREATION_SKILL_INPUT_IMMUTABLE: 原创作技能的目标和材料不能由排队输入改写"
 		} else if run.NodeConversation != nil && (in.Kind == "steer" || in.Kind == "material") {
 			receipt, reason = "rejected", "NODE_CONVERSATION_INPUT_IMMUTABLE: 已受理的对话原文和任务输入不能由排队输入改写"
 		} else if (run.CanvasAgent != nil || run.CanvasGeneration != nil) && (in.Kind == "steer" || in.Kind == "material") {
@@ -577,6 +597,31 @@ func (r *Repository) PrepareAttempt(ctx context.Context, run Run, a Attempt) (bo
 		return false, e
 	}
 	defer tx.Rollback(ctx)
+	// Freeze the user's original reference versions again at the first dispatch
+	// admission, before any attempt/budget record. Existing attempt identities
+	// remain receipt/reconciliation paths and must never become a new dispatch.
+	if run.ReferenceFence != nil || run.FilmContinuity != nil {
+		var existing bool
+		if e = tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM runtime_attempts WHERE operation_id=$1)`, a.OperationID).Scan(&existing); e != nil {
+			return false, e
+		}
+		if !existing {
+			if e = lockReferenceFence(ctx, tx, run); e != nil {
+				return false, e
+			}
+			if run.ReferenceFence == nil {
+				if e = projectAuthoringAuthority(ctx, tx, run.Scope); e != nil {
+					return false, e
+				}
+				if e = validateBranch(ctx, tx, run.Scope, true); e != nil {
+					return false, e
+				}
+			}
+			if e = checkFilmPropDispatchTx(ctx, tx, run); e != nil {
+				return false, e
+			}
+		}
+	}
 	if e = lockProductionDomainAttempt(r.seriesSourceContext(r.researchSourceContext(r.narrationSourceContext(r.characterMethodSourceContext(ctx)))), tx, run); e != nil {
 		return false, e
 	}
@@ -605,6 +650,9 @@ func (r *Repository) PrepareAttempt(ctx context.Context, run Run, a Attempt) (bo
 	current, e := scanRun(tx.QueryRow(ctx, `SELECT `+runColumns+` FROM runtime_runs WHERE id=$1 FOR UPDATE`, run.ID))
 	if e != nil {
 		return false, e
+	}
+	if !reflect.DeepEqual(current.ReferenceFence, run.ReferenceFence) || current.ReferenceFence != nil && (!reflect.DeepEqual(current.Scope, run.Scope) || !reflect.DeepEqual(current.ReferenceAssetIDs, run.ReferenceAssetIDs)) {
+		return false, referenceFenceError()
 	}
 	if current.CouncilReportID != "" {
 		if validateCouncilRun(current) != nil || current.CouncilReportID != run.CouncilReportID || !reflect.DeepEqual(current.CouncilTools, run.CouncilTools) || !sameCouncilTools(a.Request.Tools, councilToolSchemas(current, a.Step)) {
@@ -976,6 +1024,13 @@ func (r *Repository) Settle(ctx context.Context, a Attempt) error {
 	e = tx.QueryRow(ctx, `SELECT state FROM runtime_runs WHERE id=$1 FOR UPDATE`, a.RunID).Scan(&state)
 	if e != nil {
 		return e
+	}
+	var payloadDeleted bool
+	if e = tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM runtime_payload_purge WHERE operation_id=$1)`, a.OperationID).Scan(&payloadDeleted); e != nil {
+		return e
+	}
+	if payloadDeleted {
+		a.Result, a.Error = forgottenProviderMetadata(a.Result, a.Error)
 	}
 	var old string
 	e = tx.QueryRow(ctx, `SELECT status FROM runtime_attempts WHERE operation_id=$1 FOR UPDATE`, a.OperationID).Scan(&old)

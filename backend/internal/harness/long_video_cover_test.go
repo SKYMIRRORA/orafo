@@ -28,11 +28,11 @@ func (r *longVideoActualCanvas) Render(ctx context.Context, in artboard.Request)
 	return r.renderer.Render(ctx, in)
 }
 func TestLongVideoCoverActualCanvasOriginalProductionIndependentRatiosAndImmutableFrames(t *testing.T) {
+	v := newLongVideoFixture(t)
 	directory := os.Getenv("ORAFO_ARTBOARD_RENDERER_DIR")
 	if directory == "" {
 		t.Fatal("actual Canvas test requires fixed renderer directory")
 	}
-	v := newLongVideoFixture(t)
 	adopt := longVideoAdoptFixture(t, v)
 	f, ctx := v.f, v.ctx
 	renderer := &longVideoActualCanvas{renderer: artboard.Renderer{NodePath: "/usr/local/bin/node", Directory: directory}}

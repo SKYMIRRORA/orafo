@@ -16,6 +16,7 @@ export interface MarkdownContentProps {
   className?: string;
   linkMode?: 'safe' | 'inert';
   headings?: MarkdownHeading[];
+  actionLinks?: Readonly<Record<string, { id: string; onClick: () => void }>>;
 }
 
 function nodeText(node: { value?: string; children?: unknown[] }): string {
@@ -68,7 +69,7 @@ function namespaceFootnotes(prefix: string) {
 }
 
 /** Shared read-only Markdown. Raw HTML is escaped and images never fetch. */
-export function MarkdownContent({ text, idPrefix, className, linkMode = 'safe', headings: suppliedHeadings }: MarkdownContentProps) {
+export function MarkdownContent({ text, idPrefix, className, linkMode = 'safe', headings: suppliedHeadings, actionLinks }: MarkdownContentProps) {
   const instanceId = useId();
   const prefix = normalizeMarkdownIdPrefix(idPrefix || `markdown-${instanceId}`);
   const root = useRef<HTMLDivElement>(null);
@@ -89,6 +90,8 @@ export function MarkdownContent({ text, idPrefix, className, linkMode = 'safe', 
     input: ({ node: _node, ...props }) => <input {...props} disabled />,
     img: ({ alt }) => <span className="markdown-image-placeholder" role="img" aria-label={alt || '图片，未自动加载'}><span aria-hidden="true">图片</span>{alt && <span>{alt}</span>}</span>,
     a: ({ node, children, href, ...props }) => {
+      const action = href && actionLinks && Object.prototype.hasOwnProperty.call(actionLinks, href) ? actionLinks[href] : null;
+      if (linkMode !== 'inert' && action) return <button type="button" role="link" className="markdown-anchor markdown-action" data-help-action={action.id} onClick={action.onClick}>{children}</button>;
       const safe = safeMarkdownUrl(href);
       if (linkMode === 'inert' || !safe) return <span className="markdown-inert-link" title={props.title} id={props.id}>{children}</span>;
       if (!safe.startsWith('#')) return <a {...props} href={safe} target="_blank" rel="noopener noreferrer">{children}</a>;
@@ -105,6 +108,6 @@ export function MarkdownContent({ text, idPrefix, className, linkMode = 'safe', 
       return <button type="button" role="link" className={['markdown-anchor', props.className].filter(Boolean).join(' ')} id={props.id} title={props.title} aria-label={props['aria-label']} aria-describedby={props['aria-describedby']} data-footnote-ref={node?.properties.dataFootnoteRef !== undefined ? '' : undefined} data-footnote-backref={node?.properties.dataFootnoteBackref !== undefined ? '' : undefined} data-markdown-target={targetId} onClick={follow}>{children}</button>;
     },
     };
-  }, [headings, prefix, linkMode]);
+  }, [headings, prefix, linkMode, actionLinks]);
   return <div ref={root} className={['markdown-content', className].filter(Boolean).join(' ')}><ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[footnotes]} remarkRehypeOptions={{ clobberPrefix: `${prefix}-footnote-`, footnoteLabel: '脚注', footnoteBackLabel: '返回正文引用' }} components={components} urlTransform={value => safeMarkdownUrl(value) || ''}>{text}</ReactMarkdown></div>;
 }

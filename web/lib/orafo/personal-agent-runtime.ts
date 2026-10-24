@@ -41,10 +41,10 @@ export type PersonalRuntimeSnapshot = {
 };
 type MemoryStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 type RuntimeOptions = {
-  requireDurableStorage?: boolean;
   storage?: MemoryStorage | null; id?: () => string; pollMs?: number;
   schedule?: (callback: () => void, delay: number) => ReturnType<typeof setTimeout>;
   unschedule?: (timer: ReturnType<typeof setTimeout>) => void;
+  beforeCreate?: (conversationId: string) => void;
 };
 const ROOT = '/runtime/personal/conversations';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -237,9 +237,8 @@ export class PersonalAgentRuntimeClient {
     this.listeners.forEach(listener => listener());
   }
   private savePointer(required = false) {
-    const value = JSON.stringify({ conversationId: this.snapshot.currentConversationId, pendingSubmissions: [...this.pendingSubmissions.values()], pendingControls: [...this.pendingControls.values()].map(({ reads: _reads, ...pointer }) => pointer) });
-    try { if (this.options.requireDurableStorage) writeProtected(this.storage, this.key, value); else this.storage?.setItem(this.key, value); }
-    catch (error) { this.publish({error:'本机无法保留原请求编号，请检查浏览器存储。本次没有发送新请求。'}); if (required) throw error; }
+    try { writeProtected(this.storage, this.key, JSON.stringify({ conversationId: this.snapshot.currentConversationId, pendingSubmissions: [...this.pendingSubmissions.values()], pendingControls: [...this.pendingControls.values()].map(({ reads: _reads, ...pointer }) => pointer) })); }
+    catch { if (required) throw new PersonalRuntimeError('原请求编号尚未保存到本机，没有提交请求；请保留草稿并恢复浏览器存储。'); }
   }
   private current(epoch: number) { if (this.disposed || epoch !== this.epoch) throw new PersonalRuntimeError(changedAccount); }
   private revokeAccess(error: unknown) {
@@ -252,7 +251,7 @@ export class PersonalAgentRuntimeClient {
   }
   private nextId() { return this.options.id?.() ?? crypto.randomUUID(); }
   activate = () => { this.disposed = false; if (!this.stopSession) this.stopSession = onSessionScope(() => { this.epoch++; this.view++; this.listVersion++; this.olderVersion++; this.stopTimer(); this.accessDenied = true; this.publish({conversations:[],detail:null,events:{},accessRevoked:true,error:revokedAccess,working:false,loading:false,refreshing:false}); }); };
-  dispose = () => { this.disposed = true; this.epoch++; this.view++; this.listVersion++; this.olderVersion++; this.coveredTurnIds.clear(); this.stopTimer(); this.stopSession?.(); this.stopSession=null; this.listeners.clear(); };
+  dispose = () => { this.disposed = true; this.epoch++; this.view++; this.listVersion++; this.olderVersion++; this.coveredTurnIds.clear(); this.stopTimer(); this.stopSession?.();this.stopSession=null;this.listeners.clear(); };
   setPolling = (enabled: boolean) => { this.pollEnabled = enabled; if (!enabled) this.stopTimer(); else this.schedule(); };
   private stopTimer() { if (this.timer !== null) { (this.options.unschedule ?? clearTimeout)(this.timer); this.timer = null; } }
   private schedule() {
@@ -359,6 +358,7 @@ export class PersonalAgentRuntimeClient {
   };
   openConversation = async (conversationId: string) => {
     if (this.accessDenied || this.disposed) return;
+    if (this.mutation) throw new PersonalRuntimeError('请求正在准备或提交，请等待原操作完成后切换对话。');
     id(conversationId);
     const epoch = this.epoch, view = ++this.view, readVersion = ++this.readVersion, loadingVersion = ++this.loadingVersion;
     this.olderVersion++; this.readOlderCursors.clear(); this.coveredTurnIds.clear();
@@ -487,10 +487,11 @@ export class PersonalAgentRuntimeClient {
   }
   private async createConversation(epoch: number): Promise<string> {
     const conversationId = this.nextId();
+    this.options.beforeCreate?.(conversationId);
     this.publish({ currentConversationId: conversationId, detail: null, events: {}, pendingRunIds: [], unknownSubmission: null, olderTurnsCursor: null, loadingOlderTurns: false, olderTurnsError: null, turnsCursorExpired: false }); this.view++; this.readVersion++; this.olderVersion++; this.readOlderCursors.clear(); this.coveredTurnIds.clear();
     this.setPending({ kind: 'conversation', conversationId });
     try {
-      const body = object(await this.http.request('POST', ROOT, { id: conversationId })); this.current(epoch);
+      const body = object(await this.http.request('POST', ROOT, { id: conversationId }, {}, { keepalive: true })); this.current(epoch);
       const head = conversation(body.conversation);
       if (head.id !== conversationId) throw new PersonalRuntimeError('新对话编号无法核对，请查询原对话。');
       this.acceptDetail({ conversation: head, turns: [] }); this.setPending(null);
@@ -508,20 +509,24 @@ export class PersonalAgentRuntimeClient {
     catch (error) { if (!this.disposed && epoch === this.epoch) this.publish({ error: errorText(error, '新对话没有建立，请重新读取。') }); throw error; }
     finally { this.endMutation(epoch); }
   };
-  send = async (message: PersonalRuntimeMessage) => {
+  send = async (message: PersonalRuntimeMessage, prepare?: () => Promise<void>) => {
     const text = message.text.trim();
     if (!text || Array.from(text).length > 4000) throw new PersonalRuntimeError('请填写不超过 4000 字的请求。');
     if (message.scope) { id(message.scope.projectId); if (message.scope.branchId) id(message.scope.branchId); if (message.scope.targetObjectId) id(message.scope.targetObjectId); }
     if (this.snapshot.unknownSubmission?.conversationId === this.snapshot.currentConversationId) throw new PersonalRuntimeError(unknownMessage);
     if (this.snapshot.detail?.turns.some(personalTurnActive)) throw new PersonalRuntimeError('当前对话还在处理，请先查看进度或新建对话。');
     const epoch = this.beginMutation();
+    const frozenConversation = this.snapshot.currentConversationId, frozenView = this.view, frozenRevision = this.snapshot.detail?.conversation.revision;
+    const frozenScope = message.scope ? { ...message.scope } : undefined, useMemories = message.useMemories !== false;
     try {
-      const conversationId = this.snapshot.currentConversationId ?? await this.createConversation(epoch);
+      if (prepare) await prepare(); this.current(epoch);
+      if (this.snapshot.currentConversationId !== frozenConversation || this.view !== frozenView || this.snapshot.detail?.conversation.revision !== frozenRevision) throw new PersonalRuntimeError('准备期间对话身份或版本已变化，原输入已保留，请重新核对后发送。');
+      const conversationId = frozenConversation ?? await this.createConversation(epoch);
       this.current(epoch);
       const turnId = this.nextId(), runId = this.nextId();
       this.setPending({ kind: 'message', conversationId, turnId, runId });
       try {
-        const body = object(await this.http.request('POST', `${ROOT}/${conversationId}/messages`, { id: turnId, runId, text, ...(message.scope ?? {}), useMemories: message.useMemories !== false }));
+        const body = object(await this.http.request('POST', `${ROOT}/${conversationId}/messages`, { id: turnId, runId, text, ...(frozenScope ?? {}), useMemories }, {}, { keepalive: true }));
         this.current(epoch); const accepted = turn(body.turn);
         if (accepted.id !== turnId || accepted.run.id !== runId) throw new PersonalRuntimeError('原请求编号无法核对，请查询原对话。');
         this.readVersion++; this.setPending(null);

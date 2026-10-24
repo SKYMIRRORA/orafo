@@ -112,8 +112,8 @@ func checkImageCapabilityAttempt(ctx context.Context, tx pgx.Tx, run Run, attemp
 			return imageCapabilityError("实际多参考派发没有使用原冻结配置与完整参考集合")
 		}
 		for index, id := range run.ReferenceAssetIDs {
-			var sha, mime string
-			if err := tx.QueryRow(ctx, `SELECT sha256,mime_type FROM assets WHERE id=$1 AND workspace_id=$2 AND project_id=$3 FOR SHARE`, id, run.Scope.WorkspaceID, run.Scope.ProjectID).Scan(&sha, &mime); err != nil || r.ImageReferences.Images[index].Index != index+1 || r.ImageReferences.Images[index].SHA256 != sha || r.ImageReferences.Images[index].MIME != mime {
+			sha, mime, err := referenceAssetIdentityTx(ctx, tx, run, id)
+			if err != nil || r.ImageReferences.Images[index].Index != index+1 || r.ImageReferences.Images[index].SHA256 != sha || r.ImageReferences.Images[index].MIME != mime {
 				return imageCapabilityError("实际参考字节不属于原项目的冻结参考集合")
 			}
 		}

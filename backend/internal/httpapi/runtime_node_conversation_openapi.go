@@ -72,6 +72,7 @@ func registerRuntimeNodeConversationOpenAPI(paths, schemas domain.Row) {
 			continue
 		}
 		if strings.HasSuffix(name, "NodeConversationSelection") {
+			value["description"] = "Private transcript binding only; grants no tools or execution. Generic script requests retain their fixed script compiler contract. The existing poster planner may bind section=poster, creativeMode=general with no task; the server compares the original compiled instruction, selected card/project and the bounded current-thread context before accepting the original Run. Other generic Runs cannot self-label as node conversations."
 			fields["threadId"], fields["baseHead"] = id(), decimal(false)
 			fields["instruction"] = domain.Row{"type": "string", "minLength": 1, "maxLength": 4000}
 			fields["creativeMode"], fields["task"] = enum("general", "screenwriter", "director"), enum("original", "adaptation")

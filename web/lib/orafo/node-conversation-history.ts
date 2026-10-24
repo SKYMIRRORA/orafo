@@ -94,26 +94,20 @@ export class NodeConversationHistoryClient {
   private readonly coverage = new Set<string>(); private readonly cursors = new Set<string>(); private readonly listCursors = new Set<string>();
   private readonly key: string; private timer: ReturnType<typeof setTimeout> | null = null;
   private stopSession: (() => void) | null = null;
-  constructor(readonly projectId: string, readonly branchId: string, namespace: string, private readonly http: Pick<Http, 'request'> = api, private readonly storage: StorageLike | null = (() => {try{return typeof localStorage==='undefined'?null:localStorage;}catch{return null;}})(), private readonly pollMs = 1800, private readonly requireDurableStorage = false) {
+  constructor(readonly projectId: string, readonly branchId: string, namespace: string, private readonly http: Pick<Http, 'request'> = api, private readonly storage: StorageLike | null = (() => { try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; } })(), private readonly pollMs = 1800, private readonly beforeCreate?: (threadId: string, targetObjectId: string) => void) {
     this.key = `orafo:node-conversations:v1:${namespace}:${projectId}:${branchId}`;
     try { const raw = JSON.parse(storage?.getItem(this.key) || 'null'); for (const [target, thread] of Object.entries(raw?.selected ?? {})) if (UUID.test(target) && typeof thread === 'string' && UUID.test(thread)) this.pointers.set(target, thread); for (const row of Array.isArray(raw?.pending) ? raw.pending : []) if (UUID.test(row?.threadId) && UUID.test(row?.runId)) this.pending.set(row.runId, { threadId: row.threadId, runId: row.runId, reads: 0 }); } catch { /* Optional pointer storage. */ }
     try { const raw = JSON.parse(storage?.getItem(this.key) || 'null'); for (const row of Array.isArray(raw?.pendingNotices) ? raw.pendingNotices : []) if (UUID.test(row?.threadId) && UUID.test(row?.id)) this.pendingNotices.set(row.id, { threadId: row.threadId, id: row.id, reads: 0 }); } catch { /* Optional pointer storage. */ }
     this.snapshot.pending = [...this.pending.values()];
   }
   getSnapshot = () => this.snapshot;
-  selectedThread = (targetObjectId: string) => this.pointers.get(targetObjectId);
   isActiveThread = (threadId: string, targetObjectId: string) => !this.disposed && !this.snapshot.accessRevoked && this.snapshot.detail?.conversation.id === threadId && this.snapshot.detail.conversation.targetObjectId === targetObjectId;
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   private publish(patch: Partial<NodeConversationSnapshot>) { if (this.disposed) return; this.snapshot = { ...this.snapshot, ...patch }; this.listeners.forEach(fn => fn()); }
-  private save(required = false) {
-    this.publish({ pending: [...this.pending.values()].map(({ threadId, runId }) => ({ threadId, runId })) });
-    const value = JSON.stringify({ selected: Object.fromEntries(this.pointers), pending: [...this.pending.values()].map(({ threadId, runId }) => ({ threadId, runId })), pendingNotices: [...this.pendingNotices.values()].map(({ threadId, id }) => ({ threadId, id })) });
-    try { if(this.requireDurableStorage) writeProtected(this.storage,this.key,value); else this.storage?.setItem(this.key,value); }
-    catch(error) { this.publish({error:'本机无法保留原请求编号，请检查浏览器存储。本次没有发送新请求。'}); if(required) throw error; }
-  }
+  private save(required = false) { this.publish({ pending: [...this.pending.values()].map(({ threadId, runId }) => ({ threadId, runId })) }); try { writeProtected(this.storage, this.key, JSON.stringify({ selected: Object.fromEntries(this.pointers), pending: [...this.pending.values()].map(({ threadId, runId }) => ({ threadId, runId })), pendingNotices: [...this.pendingNotices.values()].map(({ threadId, id }) => ({ threadId, id })) })); } catch { if (required) { const error = '原请求编号尚未保存到本机，没有提交请求；请保留草稿并恢复浏览器存储。'; this.publish({ error }); throw new Error(error); } } }
   private valid(epoch: number, view?: number, read?: number) { return !this.disposed && epoch === this.epoch && (view === undefined || view === this.view) && (read === undefined || read === this.read); }
   private stop() { if (this.timer) clearTimeout(this.timer); this.timer = null; }
-  private fail(error: unknown) { if (!denied(error)) return false; this.epoch++; this.view++; this.read++; this.list++; this.older++; this.stop(); this.coverage.clear(); this.cursors.clear(); this.listCursors.clear(); this.publish({ conversations: [], detail: null, nextCursor: null, olderCursor: null, loading: false, loadingList: false, loadingMore: false, loadingOlder: false, working: false, accessRevoked: true, listError: null, olderError: null, error: '访问权限已失效，请恢复登录后重新读取。原任务编号已保留。' }); return true; }
+  private fail(error: unknown, threadUnavailable = false) { if (!denied(error) && !(threadUnavailable && error instanceof OrafoApiError && error.status === 404)) return false; this.epoch++; this.view++; this.read++; this.list++; this.older++; this.stop(); this.coverage.clear(); this.cursors.clear(); this.listCursors.clear(); this.publish({ conversations: [], detail: null, nextCursor: null, olderCursor: null, loading: false, loadingList: false, loadingMore: false, loadingOlder: false, working: false, accessRevoked: true, listError: null, olderError: null, error: '原对话不可访问，请恢复权限后重新读取。本机草稿和原任务编号已保留。' }); return true; }
   activate = () => { this.disposed = false; if (!this.stopSession) this.stopSession = onSessionScope(() => { this.epoch++;this.view++;this.read++;this.list++;this.older++;this.stop();this.publish({conversations:[],detail:null,accessRevoked:true,error:'登录已变化，请重新读取原对话。',working:false,loading:false,loadingList:false}); }); };
   dispose = () => { this.disposed = true; this.epoch++; this.view++; this.read++; this.list++; this.older++; this.stop(); this.stopSession?.();this.stopSession=null;this.listeners.clear(); };
   private parseDetail(body: unknown, id: string) { const value = obj(body), conversation = parseHead(value.conversation, this.projectId, this.branchId); if (conversation.id !== id || !Array.isArray(value.turns)) throw new Error('返回的对话范围不一致。'); const turns = value.turns.map(v => parseTurn(v, id)); turns.forEach(v => checkRunScope(v, conversation)); return { conversation, turns, olderCursor: cursor(value.olderCursor), ...(typeof value.snapshotExpiresAt === 'string' ? { snapshotExpiresAt: value.snapshotExpiresAt } : {}) }; }
@@ -154,7 +148,7 @@ export class NodeConversationHistoryClient {
     const epoch = this.epoch, view = ++this.view, read = ++this.read; this.older++; this.stop(); this.coverage.clear();
     this.publish({ loading: true, detail: null, olderCursor: null, loadingOlder: false, olderError: null, error: null });
     try { let next: NodeConversationDetail = this.parseDetail(await this.http.request('GET', `${ROOT}/${threadId}`), threadId); if (!this.valid(epoch, view, read)) return false; if (expectedTarget && next.conversation.targetObjectId !== expectedTarget) throw new Error('对话与当前节点不一致。'); const pageIds = next.turns.map(v => v.id); next = await this.readOriginals(next, epoch, view, read, true); if (!this.valid(epoch, view, read)) return false; this.publish({ targetObjectId: next.conversation.targetObjectId }); this.accept(next, 'replace', pageIds); return true; }
-    catch (e) { if (this.valid(epoch, view, read) && !this.fail(e)) this.publish({ error: message(e, '对话暂未读出，原任务编号已保留。') }); return false; }
+    catch (e) { if (this.valid(epoch, view, read) && !this.fail(e, true)) this.publish({ error: message(e, '对话暂未读出，原任务编号已保留。') }); return false; }
     finally { if (this.valid(epoch, view, read)) { this.publish({ loading: false }); this.schedule(); } }
   };
   private async readOriginals(next: NodeConversationDetail, epoch: number, view: number, read: number, explicit: boolean) {
@@ -176,22 +170,22 @@ export class NodeConversationHistoryClient {
     const id = this.snapshot.detail?.conversation.id; if (!id || this.disposed || this.snapshot.accessRevoked) return;
     const epoch = this.epoch, view = this.view, read = ++this.read;
     try { let next: NodeConversationDetail = this.parseDetail(await this.http.request('GET', `${ROOT}/${id}`), id); if (!this.valid(epoch, view, read)) return; const pageIds = next.turns.map(v => v.id); next = await this.readOriginals(next, epoch, view, read, explicit); if (!this.valid(epoch, view, read)) return; this.accept(next, 'tail', pageIds, explicit && !!this.snapshot.olderError); this.publish({ error: null }); }
-    catch (e) { if (this.valid(epoch, view, read) && !this.fail(e)) this.publish({ error: message(e, '暂时连不上服务，已保留当前记录与原任务编号。') }); throw e; }
+    catch (e) { if (this.valid(epoch, view, read) && !this.fail(e, true)) this.publish({ error: message(e, '暂时连不上服务，已保留当前记录与原任务编号。') }); throw e; }
     finally { if (this.valid(epoch, view, read)) this.schedule(); }
   };
   loadOlder = async () => {
     const id = this.snapshot.detail?.conversation.id, next = this.snapshot.olderCursor; if (!id || !next || this.snapshot.loadingOlder || this.snapshot.olderExpired || this.snapshot.accessRevoked || this.disposed) return;
     const epoch = this.epoch, view = this.view, version = ++this.older; this.publish({ loadingOlder: true, olderError: null });
     try { const page = this.parseDetail(await this.http.request('GET', `${ROOT}/${id}?cursor=${encodeURIComponent(next)}`), id); if (!this.valid(epoch, view) || version !== this.older) return; if (page.olderCursor && (page.olderCursor === next || this.cursors.has(page.olderCursor))) throw new Error('历史分页没有前进，请重新读取。'); this.accept(page, 'older'); this.cursors.add(next); }
-    catch (e) { if (this.valid(epoch, view) && version === this.older && !this.fail(e)) this.publish({ olderError: message(e, '更早记录暂未读出，已保留当前对话。'), olderExpired: expired(e) }); }
+    catch (e) { if (this.valid(epoch, view) && version === this.older && !this.fail(e, true)) this.publish({ olderError: message(e, '更早记录暂未读出，已保留当前对话。'), olderExpired: expired(e) }); }
     finally { if (this.valid(epoch, view) && version === this.older) this.publish({ loadingOlder: false }); }
   };
   private schedule() { this.stop(); const detail = this.snapshot.detail; if (!detail || this.snapshot.accessRevoked || this.disposed) return; const active = detail.turns.some(v => v.run && !COMPLETED.includes(v.run.state) && !['paused', 'waiting_input', 'waiting_approval', 'waiting_external', 'interrupted'].includes(v.run.state)); const watching = [...this.pending.values()].some(v => v.threadId === detail.conversation.id && v.reads < 20) || [...this.pendingNotices.values()].some(v => v.threadId === detail.conversation.id && v.reads < 20); if (active || watching) this.timer = setTimeout(() => { this.timer = null; void this.refresh(false).catch(() => undefined); }, this.pollMs); }
   private writable() { if (this.disposed || this.snapshot.accessRevoked) throw new Error('访问权限已失效，请重新读取。'); if (this.snapshot.detail?.conversation.readOnly || this.snapshot.detail?.conversation.sourceAvailable === false) throw new Error('原节点已不可用，只能阅读原对话。'); }
   create = async (targetObjectId = this.snapshot.targetObjectId) => {
     this.writable(); uid(targetObjectId); if (this.snapshot.working) throw new Error('请等待当前操作完成。'); const epoch = this.epoch, view = ++this.view; this.publish({ working: true, error: null });
-    const id = crypto.randomUUID(); this.pointers.set(targetObjectId, id); this.save(true);
-    try { const body = obj(await this.http.request('POST', ROOT, { id, projectId: this.projectId, branchId: this.branchId, targetObjectId })); if (!this.valid(epoch, view)) throw new Error('当前对话已切换。'); const conversation = parseHead(body.conversation, this.projectId, this.branchId); if (conversation.id !== id || conversation.targetObjectId !== targetObjectId) throw new Error('返回的对话与节点不一致。'); this.publish({ targetObjectId }); this.accept({ conversation, turns: [] }, 'replace'); return conversation; }
+    const id = crypto.randomUUID();
+    try { this.beforeCreate?.(id, targetObjectId); this.pointers.set(targetObjectId, id); this.save(true); const body = obj(await this.http.request('POST', ROOT, { id, projectId: this.projectId, branchId: this.branchId, targetObjectId }, {}, { keepalive: true })); if (!this.valid(epoch, view)) throw new Error('当前对话已切换。'); const conversation = parseHead(body.conversation, this.projectId, this.branchId); if (conversation.id !== id || conversation.targetObjectId !== targetObjectId) throw new Error('返回的对话与节点不一致。'); this.publish({ targetObjectId }); this.accept({ conversation, turns: [] }, 'replace'); return conversation; }
     catch (e) { if (this.valid(epoch, view) && !this.fail(e)) this.publish({ error: message(e, '新对话尚未核实，请重新读取列表。') }); throw e; }
     finally { if (this.valid(epoch, view)) this.publish({ working: false }); }
   };
@@ -202,12 +196,12 @@ export class NodeConversationHistoryClient {
     if ([...this.pending.values()].some(v => v.threadId === head.id) || [...this.pendingNotices.values()].some(v => v.threadId === head.id) || this.snapshot.detail!.turns.some(v => v.run && !COMPLETED.includes(v.run.state))) throw new Error('原任务或提示尚待核对，请先读取原记录。');
     return { threadId: head.id, baseHead: head.headOrder };
   };
-  noteRun = (threadId: string, runId: string) => { if (this.disposed || this.snapshot.accessRevoked) return; uid(threadId); uid(runId); this.pending.set(runId, { threadId, runId, reads: 0 }); this.save(true); this.schedule(); };
+  noteRun = (threadId: string, runId: string) => { if (this.disposed || this.snapshot.accessRevoked) throw new Error('对话访问已失效，没有提交请求。'); uid(threadId); uid(runId); this.pending.set(runId, { threadId, runId, reads: 0 }); this.save(true); this.schedule(); };
   rejectRun = (runId: string) => { if (this.disposed || this.snapshot.accessRevoked) return; this.pending.delete(runId); this.save(); };
   saveNotice = async (binding: NodeConversationBinding, input: { id: string; instruction: string; creativeMode: CreativeMode; section: string; task?: ScriptTask; notice: NodeNotice }) => {
     this.writable(); const epoch = this.epoch, view = this.view;
     this.pendingNotices.set(input.id, { threadId: binding.threadId, id: input.id, reads: 0 }); this.save(true);
-    try { const body = obj(await this.http.request('POST', `${ROOT}/${binding.threadId}/notices`, { ...input, baseHead: binding.baseHead })); if (!this.valid(epoch, view)) return; const conversation = parseHead(body.conversation, this.projectId, this.branchId), turn = parseTurn(body.turn, binding.threadId); if (conversation.id !== binding.threadId || turn.id !== input.id) throw new Error('客户端提示的保存回执无法核对。'); await this.refresh(); }
+    try { const body = obj(await this.http.request('POST', `${ROOT}/${binding.threadId}/notices`, { ...input, baseHead: binding.baseHead }, {}, { keepalive: true })); if (!this.valid(epoch, view)) return; const conversation = parseHead(body.conversation, this.projectId, this.branchId), turn = parseTurn(body.turn, binding.threadId); if (conversation.id !== binding.threadId || turn.id !== input.id) throw new Error('客户端提示的保存回执无法核对。'); await this.refresh(); }
     catch (e) { if (this.valid(epoch, view)) { if (e instanceof OrafoApiError && [400, 401, 403, 404, 409, 422].includes(e.status)) { this.pendingNotices.delete(input.id); this.save(); } if (!this.fail(e)) this.publish({ error: message(e, '客户端提示尚未确认保存，原输入已保留。') }); } throw e; }
   };
   importLegacy = async (targetObjectId: string, source: { sourceEntityId: string; expectedSourceRevision: number; legacyTopicId: string }) => {

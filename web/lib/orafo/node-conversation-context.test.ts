@@ -80,10 +80,10 @@ describe('workbench original-Run context integration', () => {
     expect(request.mock.calls.every(([m]) => m === 'GET')).toBe(true); expect(onRunPrepared).not.toHaveBeenCalled(); expect(onRunStarted).not.toHaveBeenCalled();
   });
 
-  it('ignores original pointer callbacks after a client has been disposed by a new account or branch', () => {
+  it('refuses original submission callbacks after disposal and ignores later cleanup callbacks', () => {
     const data = new Map<string, string>(), storage = { getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => { data.set(key, value); } };
     const project = snapshotToProject(snapshotFixture()).project, client = new NodeConversationHistoryClient(project.id, BRANCH, 'old-account', { request: vi.fn() } as Pick<Http, 'request'>, storage);
-    client.dispose(); client.noteRun(THREAD, ids.shot1); client.rejectRun(ids.shot1);
+    client.dispose(); expect(() => client.noteRun(THREAD, ids.shot1)).toThrow('没有提交请求'); client.rejectRun(ids.shot1);
     expect(client.getSnapshot().pending).toEqual([]); expect(data.size).toBe(0);
   });
 });

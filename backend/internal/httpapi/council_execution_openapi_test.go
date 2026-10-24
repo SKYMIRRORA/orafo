@@ -105,6 +105,7 @@ func TestCouncilHTTPProductTeamExecutionConfigRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	api.developerUserIDs = map[string]bool{session.Principal.UserID: true}
 	api.CouncilSchedulerSupported = true
 	api.CouncilObservationAvailable = func() bool { return true }
 	api.CouncilExecutionAvailable = func(p data.Principal) bool { return p.WorkspaceID == session.Principal.WorkspaceID }

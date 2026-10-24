@@ -3,6 +3,17 @@ import { AnchorError, readAnchorSnapshot, requireAnchor, submitAnchorCommand, ty
 
 export type ResolvedAnchorReference = { bindingId: string; revision: number; status: string; message?: string; source?: { title?: string; entityRevision?: number; takeId?: string; asset?: { id?: string; mimeType?: string } } };
 export type ReferenceState = { bindings: ReferenceBindingRow[]; resolved: ResolvedAnchorReference[]; unavailable: boolean };
+export function shotPropReferenceRows(snapshot: AnchorSnapshot, bindings: ReferenceBindingRow[], targetId: string) {
+  return bindings.flatMap(binding => {
+    if (binding.spec.targetEntityId !== targetId) return [];
+    const entity = snapshot.entities.find(entity => entity.id === binding.spec.sourceEntityId);
+    const fixed = binding.sourceSnapshot && typeof binding.sourceSnapshot === "object" && !Array.isArray(binding.sourceSnapshot) ? binding.sourceSnapshot as Record<string, unknown> : null;
+    if (entity?.type !== "prop" && fixed?.type !== "prop") return [];
+    const asset = fixed?.asset && typeof fixed.asset === "object" && !Array.isArray(fixed.asset) ? fixed.asset as Record<string, unknown> : null;
+    const sameSource = fixed?.entityId === binding.spec.sourceEntityId && fixed?.takeId === binding.spec.takeId;
+    return [{ binding, sourceTitle: entity?.title || (typeof fixed?.title === "string" ? fixed.title : "道具来源已移除"), sourceExists: entity?.type === "prop", takeId: binding.spec.takeId, assetId: sameSource && typeof asset?.id === "string" ? asset.id : undefined, sha256: sameSource && typeof asset?.sha256 === "string" ? asset.sha256 : undefined }];
+  });
+}
 export async function readAnchorReferences(ctx: AnchorContext, snapshot?: AnchorSnapshot): Promise<ReferenceState> {
   const saved = snapshot ?? await readAnchorSnapshot(ctx);
   try {
@@ -45,4 +56,14 @@ export async function removeAnchorReference(ctx: AnchorContext, sourceId: string
   if (!binding || binding.revision !== revision) throw new AnchorError("引用已变化，请刷新后核对。");
   if (binding.spec.status === "removed") return;
   await submitAnchorCommand(ctx, { type: "reference.delete", targetId: sourceId, entityIds: [sourceId, ...(binding.spec.targetEntityId ? [binding.spec.targetEntityId] : [])], expected: { [bindingId]: binding.revision }, payload: { id: bindingId } });
+}
+
+/** Target-side removal remains available after the source prop has been deleted. */
+export async function removeShotPropReference(ctx: AnchorContext, targetId: string, bindingId: string, revision: number) {
+  const snapshot = await readAnchorSnapshot(ctx, true);
+  const target = snapshot.entities.find(entity => entity.id === targetId && entity.type === "shot");
+  const row = shotPropReferenceRows(snapshot, snapshot.referenceBindings ?? [], targetId).find(row => row.binding.id === bindingId);
+  if (!target || !row || row.binding.revision !== revision) throw new AnchorError("本镜或道具引用已变化，请重新读取后核对。");
+  if (row.binding.spec.status === "removed") return;
+  await submitAnchorCommand(ctx, { type: "reference.delete", targetId, entityIds: [targetId], expected: { [bindingId]: revision, [targetId]: target.revision }, payload: { id: bindingId } });
 }

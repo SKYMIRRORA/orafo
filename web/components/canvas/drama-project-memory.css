@@ -1,0 +1,17 @@
+.drama-project-memory { border-top:1px solid var(--line,#303434); margin:22px 0; padding:15px 0; min-width:0; overflow-wrap:anywhere; }
+.drama-project-memory summary,.drama-memory-trace summary { padding:10px 0; cursor:pointer; font-size:13px; }
+.drama-memory-form { border:1px solid var(--line,#303434); padding:15px; margin:18px 0; min-width:0; }
+.drama-memory-form label { display:flex; flex-direction:column; gap:8px; margin:12px 0; font-size:13px; }
+.drama-memory-form input,.drama-memory-form select,.drama-memory-form textarea { width:100%; min-width:0; box-sizing:border-box; color:inherit; background:var(--surface,#181c1c); border:1px solid var(--line,#343a3a); border-radius:6px; padding:9px 11px; font:inherit; }
+.drama-memory-form textarea { font-size:16px; line-height:1.85; }
+.drama-memory-list,.drama-memory-batch ol,.drama-memory-usage ol { padding-left:22px; }
+.drama-memory-list>li { padding:16px 0; border-bottom:1px solid var(--line,#303434); }
+.drama-memory-list header { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; font-size:13px; }
+.drama-memory-list p,.drama-memory-batch li p { white-space:pre-wrap; line-height:1.85; font-size:16px; }
+.drama-memory-list small,.drama-memory-list header span,.drama-memory-batch small,.drama-memory-usage small { font-size:12px; color:var(--muted-foreground,#9babab); }
+.drama-memory-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0; }
+.drama-memory-retrieve { margin:22px 0; }
+.drama-memory-confirm { display:flex; align-items:flex-start; gap:10px; line-height:1.85; font-size:13px; margin:18px 0; }
+.drama-memory-error { color:#f0b2a9; line-height:1.8; }
+.drama-memory-usage { margin:12px 0; }
+.drama-memory-usage li { margin:10px 0; line-height:1.8; }

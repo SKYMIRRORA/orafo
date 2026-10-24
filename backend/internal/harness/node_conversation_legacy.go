@@ -99,7 +99,7 @@ func (r *Repository) ImportNodeConversation(ctx context.Context, scope Scope, in
 		var content string
 		var revision int64
 		var oversized bool
-		err = tx.QueryRow(ctx, `SELECT revision,CASE WHEN octet_length(content)<=4000000 THEN content ELSE '' END,octet_length(content)>4000000 FROM creative_entities WHERE id::text=$1 AND workspace_id::text=$2 AND project_id::text=$3 AND branch_id::text=$4 AND properties->'tags' ? 'orafo:story' FOR SHARE`, in.SourceEntityID, scope.WorkspaceID, in.ProjectID, in.BranchID).Scan(&revision, &content, &oversized)
+		err = tx.QueryRow(ctx, `SELECT revision,CASE WHEN octet_length(content)<=4000000 THEN content ELSE '' END,octet_length(content)>4000000 FROM creative_entities WHERE id::text=$1 AND workspace_id::text=$2 AND project_id::text=$3 AND branch_id::text=$4 AND (type='script' OR properties->'tags' ? 'orafo:story') FOR SHARE`, in.SourceEntityID, scope.WorkspaceID, in.ProjectID, in.BranchID).Scan(&revision, &content, &oversized)
 		if err != nil {
 			return out, err
 		}

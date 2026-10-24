@@ -291,14 +291,14 @@ export async function requestScriptReply(input: ScriptReplyInput): Promise<Scrip
       // A target keeps the worker's Markdown candidate attached to this script.
       // Creation is deliberately awaited before cancelling: cancelling an ID that
       // has not yet been accepted could leave the later paid run alive.
-      notifyRun(input.onRunPrepared, id);
+      await input.onRunPrepared?.(id);
       try {
         current = await api.request<RunRow>("POST", "/runtime/runs", {
           id, projectId: project.id, ...(input.branchId ? { branchId: input.branchId } : {}), targetObjectId: project.script.id, goal,
           ...(input.nodeConversation ? { nodeConversation: { ...input.nodeConversation, instruction, creativeMode: input.mode, section, ...(input.task ? { task: input.task } : {}) } } : {}),
           modality: "text", mode: "delegate",
           budget: { maxSteps: 1, maxImages: 0, maxAudio: 0, maxVideos: 0, maxOutputTokens: 12_000, maxDurationSeconds: 300 },
-        });
+        }, {}, { keepalive: true });
       } catch (error) {
         // A lost response or a 5xx may hide an accepted, billable task. Its
         // prepared id stays available for GET recovery; never submit it again.

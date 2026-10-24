@@ -82,7 +82,7 @@ function publicSession(value) {
     return { id: entry.id, name: entry.name, role: entry.role };
   };
   if (!value || typeof value.role !== "string" || !value.role || typeof value.csrfToken !== "string" || !/^[A-Za-z0-9_-]{16,512}$/.test(value.csrfToken)) throw fail(502);
-  return { role: value.role, user: principal(value.user), workspace: principal(value.workspace), csrfToken: value.csrfToken };
+  return { role: value.role, developer: value.developer === true, user: principal(value.user), workspace: principal(value.workspace), csrfToken: value.csrfToken };
 }
 
 function sessionCookies(headers) {

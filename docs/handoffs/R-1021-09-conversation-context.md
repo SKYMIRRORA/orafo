@@ -48,3 +48,8 @@
 ## 对照的官方资料
 
 [OpenAI 项目与聊天说明](https://learn.chatgpt.com/docs/projects?surface=app)建议持久项目指引放在已提交文档中。[Codex 分享快照说明](https://learn.chatgpt.com/docs/use-chatgpt#share-a-read-only-snapshot-of-a-codex-thread)说明快照不会随新消息更新，也不能据此 fork 原会话，只能作为新对话的参考附件；文档明确列出的桌面平台为 macOS，当前 Windows 或其他工具的具体分享入口未实测。[远程连接](https://learn.chatgpt.com/docs/remote-connections)的受支持设备配对有同账号/工作区条件，不当作跨账号原生聊天同步方案。
+
+
+## 2026-10-24 固定仓库入口接续
+
+用户原话：“把这段完整接手指令更新到仓库文档里并推送到 GitHub，家里电脑以后直接读最新版本，保留现有修改和数据，别影响当前部署。”本轮把此前完整七节话术存回[home-development-prompt.md](home-development-prompt.md)，同步共同规范和任务交接；以后从GitHub读取该固定文件最新版，再以当次fetch结果核对代码基线。保留本机修改、数据和部署，不因同步清理原目录；脏树或分叉时可隔离续接并逐项整合相关修改。已提交文档可供另一端拉取，不代表家里机器已经执行、数据自动迁移或功能部署。

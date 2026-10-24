@@ -1,0 +1,4 @@
+# Published character-package definitions contribute raw hashes to immutable Skill contracts.
+# Preserve the approved LF release bytes independently of local checkout settings.
+/character_method_package_v1.json text eol=lf
+/character_method_package_v101.json text eol=lf

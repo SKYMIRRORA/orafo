@@ -52,7 +52,7 @@ func personalHistoryBefore95Fixture(t *testing.T) (*data.Store, Scope, string) {
 		t.Fatal(err)
 	}
 	for _, entry := range entries {
-		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".sql") || entry.Name() >= "095_personal_history.sql" {
+		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".sql") || entry.Name() >= "114_personal_history.sql" {
 			continue
 		}
 		body, err := os.ReadFile(filepath.Join(migrations, entry.Name()))

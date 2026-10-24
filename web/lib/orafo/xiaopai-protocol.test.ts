@@ -152,6 +152,15 @@ describe("xiaopai strict protocol", () => {
 });
 
 describe("xiaopai frozen context fingerprint", () => {
+  it("invalidates the selected shot prop basis without invalidating another shot", () => {
+    const initial = structuredClone(context);
+    initial.project!.shots[0].propReferenceBasis = "binding-P@1";
+    const changed = structuredClone(initial);
+    changed.project!.shots[0].propReferenceBasis = "binding-P@2";
+    expect(xiaopaiFingerprint(changed)).not.toBe(xiaopaiFingerprint(initial));
+    const secondId = project.shots[1].id;
+    expect(xiaopaiFingerprint({ ...changed, selectedId: secondId })).toBe(xiaopaiFingerprint({ ...initial, selectedId: secondId }));
+  });
   it("ignores chat, UI/page expansion, geometry and unrelated cards", () => {
     const moved = structuredClone(context);
     moved.page = "projects";

@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { LoaderCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { FunctionHelp } from '@/components/function-help';
 import type { ProductionFailure, ProductionSummary } from '@/lib/orafo/production';
 import './canvas-progress.css';
 
@@ -90,7 +91,7 @@ export function ProgressDrawer({ open, onOpenChange, summary, cardTitle, cardIma
   <Sheet open={open} onOpenChange={onOpenChange}>
    <SheetContent side="right" className="progress-drawer canvas-surface canvas-progress-panel" aria-describedby={undefined}>
     <SheetHeader className="progress-drawer-head">
-     <SheetTitle>制作进度</SheetTitle>
+     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingRight: 32 }}><SheetTitle>制作进度</SheetTitle><FunctionHelp topic="progress" compact /></div>
     </SheetHeader>
     <div className="progress-body">
      {pendingAction && !pendingButtonVisible && <p className="progress-action-feedback" role="status"><LoaderCircle className="animate-spin motion-reduce:animate-none" size={15} aria-hidden /><span>{cardTitle(pendingAction.cardId)} · {pendingAction.kind === 'cancel' ? '正在取消…' : pendingAction.kind === 'continue' ? '正在继续…' : '正在重试…'}</span></p>}

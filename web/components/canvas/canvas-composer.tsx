@@ -10,6 +10,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { AiJob } from '@/lib/ai-contract';
 import { agentNames, nodeLabels, skills, type ChatTurn, type NodeKind, type StoryCard } from '@/lib/studio';
+import { isCreationSkillId } from '@/lib/orafo/creation-skills';
 import './canvas-composer.css';
 
 type CanvasComposerProps = {
@@ -53,6 +54,7 @@ type CanvasComposerProps = {
  onToggleLink?: (kind: 'characters' | 'scenes', id: string) => void;
  onTitle?: (value: string) => void;
  onSkill: (prompt: string) => void;
+ onCreationSkill?: (id: import('@/lib/orafo/creation-skills').CreationSkillId) => void;
  onLibrary?: () => void;
  onSettings?: () => void;
  onCollapse: () => void;
@@ -92,7 +94,7 @@ export function GenerateCountDialog({ open, cards, count, quote, pending, blocke
 
 function ReferencePopover({ references, onAdd, onRemove }: { references: { entityId: string; url: string }[]; onAdd?: (file: File) => void; onRemove?: (entityId: string) => void }) {
  const input = useRef<HTMLInputElement>(null);
- const shown = references.slice(-3);
+ const shown = references;
  const full = references.length >= 3;
  return (
   <Popover>
@@ -160,8 +162,9 @@ export function CanvasComposer(props: CanvasComposerProps) {
   commit(next.value);
   requestAnimationFrame(() => field?.setSelectionRange(next.caret, next.caret));
  };
- const pickSkill = (text: string) => {
+ const pickSkill = (text: string, id?: string) => {
   if (props.job?.status === 'running') return;
+  if (id && isCreationSkillId(id) && props.onCreationSkill) { props.onCreationSkill(id); return; }
   if (agent) {
    write('');
    props.onSkill(text);
@@ -221,7 +224,7 @@ export function CanvasComposer(props: CanvasComposerProps) {
       }
       if (slash != null && event.key === 'Enter' && !event.shiftKey && slashList[0] && !event.nativeEvent.isComposing) {
        event.preventDefault();
-       pickSkill(slashList[0].prompt);
+       pickSkill(slashList[0].prompt, slashList[0].id);
        return;
       }
       if (event.key === 'Enter' && (event.ctrlKey || event.metaKey || agent && !event.shiftKey) && !event.nativeEvent.isComposing) {
@@ -234,7 +237,7 @@ export function CanvasComposer(props: CanvasComposerProps) {
     />
     {slash != null && (
      <div className="composer-slash">
-      {slashList.slice(0, 6).map(item => <button key={item.id} type="button" onClick={() => pickSkill(item.prompt)}><strong>{item.name}</strong><span>{item.summary}</span></button>)}
+      {slashList.slice(0, 6).map(item => <button key={item.id} type="button" onClick={() => pickSkill(item.prompt, item.id)}><strong>{item.name}</strong><span>{item.summary}</span></button>)}
       {props.onLibrary && <button type="button" className="is-more" onClick={props.onLibrary}>浏览技能库</button>}
       {!slashList.length && <p>没有匹配的技能</p>}
      </div>

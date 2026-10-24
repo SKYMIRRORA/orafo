@@ -1,0 +1,236 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeftRight, BookOpen, Check, ChevronRight, Clock3, FileCheck2, Layers3, LoaderCircle, RefreshCw, Search, ShieldCheck, SlidersHorizontal } from 'lucide-react';
+import { useSession } from './auth-gate';
+import { CreativeTeamClient, parseTeamCatalog, parseTeamComparison, parseTeamDocument, parseTeamEvaluations, parseTeamPreview, parseTeamTrace, parseTeamTraces, teamDefinitionSchema, teamError, teamJSON, teamQuery, teamRecipeSchema, type TeamAction, type TeamCatalog, type TeamComparison, type TeamDefinition, type TeamDocumentKind, type TeamDocumentView, type TeamDraft, type TeamEvaluations, type TeamIdentity, type TeamOperation, type TeamPreview, type TeamRecipe, type TeamRevision, type TeamTraceDetail, type TeamTraceList } from '@/lib/orafo/creative-team-center';
+import { filterTeamPersonas, filterTeamRecipes, teamPersonaTags, teamRecipeTags } from '@/lib/orafo/creative-team-tags';
+import { resourceTagOptions } from '@/lib/orafo/resource-tags';
+import { ResourceTagFilter, ResourceTags } from './resource-tags';
+import './creative-team-center.css';
+
+type Props = { onOpenProject: (id: string) => void };
+type Selection = { kind: TeamDocumentKind; key: string };
+const json = (value: unknown) => JSON.stringify(value, null, 2);
+const short = (value?: string) => value ? `${value.slice(0, 10)}…` : '未记录';
+const time = (value: string) => new Date(value).toLocaleString('zh-CN');
+const states: Record<string, string> = { draft: '草案', validated: '已校验', staged: '已试装配', active: '生效中', retired: '已退役', disabled: '已停用', pending: '提交中', unknown: '结果待核对', confirmed: '原回执已核对', rejected: '已拒绝' };
+const actions: { id: TeamAction; label: string }[] = [{ id: 'validate', label: '校验合同' }, { id: 'stage', label: '零模型试装配' }, { id: 'activate', label: '启用此修订' }, { id: 'disable', label: '停止新派发' }, { id: 'retire', label: '退役此修订' }];
+
+export default function CreativeTeamCenter(props: Props) {
+  const { session, refreshDeveloperAccess } = useSession();
+  const current = useRef<TeamIdentity | null>(null);
+  current.current = session.developer === true ? { userId: session.user.id, workspaceId: session.workspace.id } : null;
+  if (!current.current) return null;
+  return <TeamWorkspace key={`${session.workspace.id}:${session.user.id}`} {...props} identity={current.current} current={() => current.current} recheck={refreshDeveloperAccess} />;
+}
+
+function TeamWorkspace({ identity, current, recheck, onOpenProject }: Props & { identity: TeamIdentity; current: () => TeamIdentity | null; recheck: () => Promise<boolean> }) {
+  const alive = useRef(true), selectionEpoch = useRef(0), busyRef = useRef(false);
+  const [denied, setDenied] = useState(false);
+  const deniedRef = useRef(false);
+  const [catalog, setCatalog] = useState<TeamCatalog | null>(null);
+  const [selection, setSelection] = useState<Selection | null>(null);
+  const [storedView, setView] = useState<TeamDocumentView | null>(null);
+  const view = storedView && selection && storedView.kind === selection.kind && storedView.key === selection.key ? storedView : null;
+  const [text, setText] = useState('');
+  const [draft, setDraft] = useState<TeamDraft | null>(null);
+  const [persisted, setPersisted] = useState(true);
+  const [version, setVersion] = useState<number | null>(null);
+  const [preview, setPreview] = useState<TeamPreview | null>(null);
+  const [receipt, setReceipt] = useState<Record<string, unknown> | null>(null);
+  const [operations, setOperations] = useState<TeamOperation[]>([]);
+  const [busy, setBusy] = useState('');
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [query, setQuery] = useState('');
+  const [tag, setTag] = useState('');
+  const [kind, setKind] = useState<TeamDocumentKind>('definition');
+  const [tab, setTab] = useState<'definitions' | 'traces' | 'comparison'>('definitions');
+  const [confirmVersion, setConfirmVersion] = useState(false);
+  const client = useMemo(() => new CreativeTeamClient(identity, { current: () => alive.current && !deniedRef.current ? current() : null, onDenied: () => { deniedRef.current = true; setDenied(true); } }), [identity.userId, identity.workspaceId]); // identity is fixed by the keyed workspace.
+  useEffect(() => { alive.current = true; return () => { alive.current = false; selectionEpoch.current++; }; }, []);
+  const liveSelection = useRef(selection); liveSelection.current = selection;
+
+  const showOperations = () => { try { setOperations(client.operations().slice().reverse()); } catch (caught) { setError(teamError(caught)); } };
+  async function permitted() { client.assertCurrent(); if (!await recheck()) { deniedRef.current = true; setDenied(true); throw new Error('开发者权限已失效，原草稿保留。'); } client.assertCurrent(); }
+  async function perform(label: string, work: () => Promise<void>, mutation = false) {
+    if (busyRef.current) return;
+    busyRef.current = true; setBusy(label); setError(''); setNotice('');
+    try { if (mutation) await permitted(); await work(); }
+    catch (caught) { if (alive.current) setError(teamError(caught)); }
+    finally { busyRef.current = false; if (alive.current && !deniedRef.current) { setBusy(''); showOperations(); } }
+  }
+  useEffect(() => {
+    let active = true;
+    void client.read<unknown>('/catalog').then(raw => {
+      if (!active) return; const next = parseTeamCatalog(raw); setCatalog(next);
+      setSelection({ kind: 'definition', key: next.personas.find(row => row.available)?.personaId ?? next.personas[0]?.personaId ?? '' }); showOperations();
+    }).catch(caught => { if (active) setError(teamError(caught)); });
+    return () => { active = false; };
+  }, [client]);
+  async function readDocument(selected: Selection, cursor?: string) {
+    return parseTeamDocument(await client.read<unknown>(`/documents?${teamQuery({ ...selected, limit: 20, cursor })}`), identity, selected.kind, selected.key);
+  }
+  useEffect(() => {
+    if (!selection?.key || !catalog) return;
+    const epoch = ++selectionEpoch.current; setView(null); setPreview(null); setReceipt(null); setVersion(null); setConfirmVersion(false); setError('');
+    const saved = (() => { try { return client.draft(selection.kind, selection.key); } catch (caught) { setError(teamError(caught)); return null; } })();
+    setDraft(saved); setPersisted(true);
+    const initial = selection.kind === 'definition' ? catalog.personas.find(row => row.personaId === selection.key)?.definition : catalog.recipeTemplates.find(row => row.workType === selection.key);
+    setText(saved?.text ?? json(initial));
+    void readDocument(selection).then(next => {
+      if (!alive.current || epoch !== selectionEpoch.current) return;
+      setView(next); setVersion(next.versions[0]?.revision ?? null);
+      if (!saved) setText(json(next.versions.find(row => row.revision === next.headRevision)?.document ?? initial));
+    }).catch(caught => { if (alive.current && epoch === selectionEpoch.current) setError(teamError(caught)); });
+  }, [selection?.kind, selection?.key, catalog, client]);
+  const parsed = useMemo(() => { try { return JSON.parse(text) as unknown; } catch { return null; } }, [text]);
+  const definition = teamDefinitionSchema.safeParse(parsed), recipe = teamRecipeSchema.safeParse(parsed);
+  const selectedRevision = view?.versions.find(row => row.revision === version);
+  const persona = catalog?.personas.find(row => row.personaId === selection?.key);
+  const pending = operations.some(row => row.kind === selection?.kind && row.key === selection?.key && ['pending', 'unknown'].includes(row.state));
+  const selectionCurrent = (expected: Selection) => liveSelection.current?.kind === expected.kind && liveSelection.current.key === expected.key;
+  function change(value: unknown) {
+    const next = typeof value === 'string' ? value : json(value); setText(next); setPreview(null); setReceipt(null); setConfirmVersion(false);
+    if (!selection) return;
+    try { const saved = client.saveDraft(selection.kind, selection.key, draft?.baseRevision ?? view?.headRevision ?? 0, next); setDraft(saved); setPersisted(true); }
+    catch (caught) { setPersisted(false); setError(teamError(caught)); }
+  }
+  async function reload(selected: Selection) { const next = await readDocument(selected); if (selectionCurrent(selected)) { setView(next); if (!version) setVersion(next.versions[0]?.revision ?? null); } return next; }
+  const save = () => { if (!selection || !view || parsed === null) return; const selected = { ...selection }, before = text;
+    void perform('正在保存不可变修订', async () => {
+      const original = client.saveDraft(selected.kind, selected.key, draft?.baseRevision ?? view.headRevision, before); setDraft(original); setPersisted(true);
+      const result = await client.mutate<Record<string, unknown>>(selected.kind, selected.key, '/documents', { ...selected, expectedRevision: original.baseRevision, document: JSON.parse(original.text) });
+      if (!selectionCurrent(selected)) return;
+      setReceipt(result.value); const next = await reload(selected);
+      if (client.clearDraft(original)) { setDraft(null); setText(json(next.versions.find(row => row.revision === next.headRevision)?.document ?? JSON.parse(before))); }
+      setVersion(next.headRevision); setNotice('新修订已保存。校验、试装配与启用分别记录。');
+    }, true);
+  };
+  const action = (id: TeamAction) => { if (!selection || !view || !selectedRevision) return; const selected = { ...selection }, row = selectedRevision;
+    void perform(actions.find(value => value.id === id)?.label ?? id, async () => {
+      const result = await client.mutate<Record<string, unknown>>(selected.kind, selected.key, `/documents/${selected.kind}/${encodeURIComponent(selected.key)}/actions`, { action: id, revision: row.revision, digest: row.digest, expectedActivationRevision: view.activationRevision });
+      if (!selectionCurrent(selected)) return; setReceipt(result.value); setConfirmVersion(false); await reload(selected);
+    }, true);
+  };
+  const previewDraft = () => { if (!selection || parsed === null) return; const selected = { ...selection }, before = text;
+    void perform('正在预览零模型装配', async () => { const result = parseTeamPreview(await client.preview({ ...selected, document: JSON.parse(before) })); if (selectionCurrent(selected) && text === before) setPreview(result); });
+  };
+  const matchingPersonas = filterTeamPersonas(catalog?.personas ?? [], query, tag);
+  const matchingRecipes = filterTeamRecipes(catalog?.recipeTemplates ?? [], query, tag);
+  const tagOptions = resourceTagOptions(kind === 'definition' ? (catalog?.personas ?? []).map(row => ({ tags: teamPersonaTags(row.personaId) })) : (catalog?.recipeTemplates ?? []).map(row => ({ tags: teamRecipeTags(row.workType) })));
+  const visibleCount = kind === 'definition' ? matchingPersonas.length : matchingRecipes.length;
+  const switchKind = (next: TeamDocumentKind) => { setKind(next); setTag(''); };
+  function choose(next: Selection) { setSelection(next); if (kind !== next.kind) switchKind(next.kind); }
+  if (denied) return <section className="creative-team-center ct-denied" role="alert"><ShieldCheck size={22} /><h1>开发者权限已失效</h1><p>原维护草稿与操作身份保留在原账号下。重新取得权限后可回到原修订继续核对。</p></section>;
+  return <section className="creative-team-center" aria-label="创作团队中心">
+    <header className="ct-head"><div><h1>创作团队</h1><p>为每个职责配置专业方法，沿原任务核对它怎样参与作品。</p></div><span className="ct-access"><ShieldCheck size={15} />开发者维护</span></header>
+    <nav className="ct-tabs" aria-label="创作团队分区">{([{ id: 'definitions', name: '岗位与配方', Icon: SlidersHorizontal }, { id: 'traces', name: '运行与评价', Icon: Layers3 }, { id: 'comparison', name: '版本比较', Icon: ArrowLeftRight }] as const).map(item => <button key={item.id} type="button" aria-current={tab === item.id ? 'page' : undefined} onClick={() => setTab(item.id)}><item.Icon size={16} />{item.name}</button>)}</nav>
+    {busy && <p className="ct-feedback" role="status"><LoaderCircle size={15} />{busy}</p>}{error && <p className="ct-feedback ct-error" role="alert">{error}</p>}{notice && <p className="ct-feedback" role="status"><Check size={15} />{notice}</p>}
+    {!catalog ? <p className="ct-empty" role="status">{error ? '目录未读出。可重新打开此工具核对服务与权限。' : '正在读取真实岗位与执行目录…'}</p> : <>
+      {tab === 'definitions' && <div className="ct-layout">
+        <aside className="ct-directory"><div className="ct-directory-head"><div className="ct-kind" aria-label="配置类别"><button type="button" aria-pressed={kind === 'definition'} onClick={() => switchKind('definition')}>岗位 {catalog.personas.length}</button><button type="button" aria-pressed={kind === 'recipe'} onClick={() => switchKind('recipe')}>配方 {catalog.recipeTemplates.length}</button></div><label className="ct-search"><Search size={15} /><input aria-label="搜索岗位与配方" value={query} placeholder="姓名、职责、用途或标签" onChange={event => setQuery(event.target.value)} /></label><div className="ct-directory-tag-filter"><ResourceTagFilter options={tagOptions} selected={tag} onSelect={setTag} label={kind === 'definition' ? '按岗位用途筛选' : '按配方用途筛选'} /></div><p className="ct-directory-count" role="status" aria-live="polite">{visibleCount} {kind === 'definition' ? '个岗位' : '份配方'}</p></div>
+          <table className="ct-directory-table"><caption className="ct-sr-only">职责目录，执行状态来自真实注册目录</caption><thead><tr><th scope="col">{kind === 'definition' ? '成员与职责' : '作品配方'}</th><th scope="col">执行</th></tr></thead><tbody>{kind === 'definition' ? matchingPersonas.map(row => <tr key={row.personaId} data-selected={selection?.kind === 'definition' && selection.key === row.personaId}><td><button type="button" onClick={() => choose({ kind: 'definition', key: row.personaId })} aria-current={selection?.key === row.personaId ? 'true' : undefined}><strong>{row.name}<span>{row.title}</span></strong><span className="ct-row-tags"><ResourceTags tags={teamPersonaTags(row.personaId)} /></span><small>{row.personaId}</small></button></td><td><span className={`ct-dot ${row.available ? 'is-ready' : ''}`}>{row.available ? '已接入' : '待接入'}</span></td></tr>) : matchingRecipes.map(row => <tr key={row.workType} data-selected={selection?.kind === 'recipe' && selection.key === row.workType}><td><button type="button" onClick={() => choose({ kind: 'recipe', key: row.workType })}><strong>{row.displayName}</strong><span className="ct-row-tags"><ResourceTags tags={teamRecipeTags(row.workType)} /></span><small>{row.workType}</small></button></td><td>{row.slots.length} 槽</td></tr>)}</tbody></table>
+          {!visibleCount && <div className="ct-directory-empty"><p>没有找到匹配的{kind === 'definition' ? '岗位' : '配方'}，试试其他用途或关键词。</p><button type="button" onClick={() => { setQuery(''); setTag(''); }}>重置筛选</button></div>}
+          <p className="ct-directory-note">标签帮助查找职责；执行状态以当前注册目录为准。名字与专业档不授予工具权限。</p>
+        </aside>
+        <main className="ct-editor" aria-label="专业配置编辑区">
+          {selection && <><header className="ct-editor-head"><div><p>{selection.kind === 'definition' ? '岗位定义' : '团队配方'}</p><h2>{selection.kind === 'definition' ? `${persona?.name ?? ''} ${persona?.title ?? selection.key}` : catalog.recipeTemplates.find(row => row.workType === selection.key)?.displayName ?? selection.key}</h2></div><span className="ct-mono">{selection.key}</span></header>
+            <dl className="ct-capabilities"><div><dt>可配置</dt><dd>专业草案</dd></div><div><dt>实际可执行</dt><dd>{selection.kind === 'definition' ? persona?.available ? '已接原任务合同' : '适配器尚未接入' : '以试装配回执为准'}</dd></div><div><dt>实测质量</dt><dd>到运行页核对证据</dd></div><div><dt>当前生效</dt><dd>{view ? view.enabled && view.activeRef ? `配置 v${view.activeRef.revision}` : view.activeRef ? '已停止新派发' : selection.kind === 'definition' && persona?.available ? '内置原定义' : '尚无生效配置' : '正在读取'}</dd></div></dl>
+            {!persona?.available && selection.kind === 'definition' && <p className="ct-note">{persona?.availabilityReason || '此专业可以编辑草案，当前不能通过配置获得执行能力。'}</p>}
+            {draft && <p className="ct-note">本机草稿基于配置 v{draft.baseRevision}。{view && draft.baseRevision !== view.headRevision ? '服务端已有新修订；保留原CAS草稿，保存会核对冲突。' : '切换页面后可从原账号继续。'}</p>}
+            {!persisted && <p className="ct-error" role="alert">当前修改只在本页，未能可靠保存。请复制草稿，恢复存储后再保存修订。</p>}
+            <fieldset disabled={!!busy || !view}><legend className="ct-sr-only">{selection.kind === 'definition' ? '岗位专业内容' : '团队配方内容'}</legend>{selection.kind === 'definition' && definition.success ? <DefinitionEditor value={definition.data} catalog={catalog} onChange={change} /> : selection.kind === 'recipe' && recipe.success ? <RecipeEditor key={selection.key} value={recipe.data} catalog={catalog} client={client} onChange={change} /> : <label className="ct-field">配置正文需要核对<textarea aria-label="配置JSON草稿" className="ct-code" value={text} onChange={event => change(event.target.value)} /><span>保留原草稿，修正完整JSON后再保存。</span></label>}</fieldset>
+            <div className="ct-save-actions"><button type="button" className="ct-primary" disabled={!!busy || !view || !persisted || pending || parsed === null} onClick={save}>保存新修订</button><button type="button" disabled={!!busy || parsed === null} onClick={previewDraft}>预览草稿装配</button><button type="button" disabled={!!busy || !view} onClick={() => void perform('正在读取原版本', async () => { await reload(selection); setNotice('已读取服务端版本，本机草稿与CAS基线保留。'); })}><RefreshCw size={14} />读取版本</button></div>
+            {preview && <section className="ct-preview" aria-label="零模型上下文预览"><h3><BookOpen size={17} />草稿装配预览</h3><ValidationReport report={preview.report} /><p>{preview.evidence}</p><details open><summary>公共执行政策</summary><pre>{preview.publicPolicy}</pre></details>{preview.professionalPrompt && <details open><summary>岗位专业段</summary><pre>{preview.professionalPrompt}</pre></details>}<p>任务 {preview.taskTypes.join('、') || '尚不可用'}；工具 {preview.operationIds.join('、') || '无'}。本次未调用模型。</p></section>}
+            {selection.kind === 'definition' && catalog.specialtyProfiles.filter(row => row.personaId === selection.key).map(profile => <details className="ct-specialty" key={profile.id}><summary>{profile.title} · 专业档 {profile.id}</summary><p>独立专业档，当前注册与评测状态以服务端为准。</p><pre>{profile.professionalPrompt}</pre><ul>{profile.qualityChecklist.map((value, index) => <li key={index}>{value}</li>)}</ul></details>)}
+          </>}
+        </main>
+        <aside className="ct-versions" aria-label="版本与原操作"><h2>版本活动</h2>{view && <><dl className="ct-version-meta"><div><dt>配置修订</dt><dd>v{view.headRevision}</dd></div><div><dt>启用指针修订</dt><dd>{view.activationRevision}</dd></div><div><dt>旧岗位合同修订</dt><dd>{persona?.definition.roleId ? catalog.runtime.roles.find(row => row.roleId === persona.definition.roleId)?.roleRevision ?? '未注册' : selection?.kind === 'recipe' ? '由各槽位固定' : '未注册'}</dd></div><div><dt>Gateway配置ID</dt><dd>在原运行中查看</dd></div></dl><ol className="ct-version-list">{view.versions.map(row => <li key={row.revision}><button type="button" aria-pressed={version === row.revision} onClick={() => { setVersion(row.revision); setConfirmVersion(false); setReceipt(null); }}><strong>v{row.revision}<span>{states[row.state] ?? row.state}</span></strong><small>{time(row.createdAt)}</small><small>{short(row.digest)}</small></button></li>)}</ol>{view.nextCursor && <button type="button" disabled={!!busy} onClick={() => selection && void perform('正在读取更多版本', async () => { const next = await readDocument(selection, view.nextCursor); if (selectionCurrent(selection)) setView(old => old ? { ...next, versions: [...old.versions, ...next.versions.filter(row => !old.versions.some(prior => prior.revision === row.revision))] } : next); })}>继续读取版本</button>}<p className="ct-muted">{view.coverage}</p></>}
+          {selectedRevision && <><p className="ct-note">以下动作针对已保存 v{selectedRevision.revision}，不包含本机未保存修改。</p><button type="button" disabled={!!busy} onClick={() => { change(selectedRevision.document); setDraft(client.saveDraft(selection!.kind, selection!.key, view!.headRevision, json(selectedRevision.document))); setPersisted(true); }}>以此版本起草</button><label className="ct-check"><input type="checkbox" checked={confirmVersion} onChange={event => setConfirmVersion(event.target.checked)} />已核对此修订与生效范围</label><div className="ct-version-actions">{actions.map(item => <button type="button" key={item.id} disabled={!!busy || pending || (['activate', 'disable', 'retire'].includes(item.id) && !confirmVersion)} onClick={() => action(item.id)}>{item.id === 'activate' && view?.activeRef && selectedRevision.revision < view.activeRef.revision ? '回滚到此修订' : item.label}</button>)}</div></>}
+          {receipt && <section className="ct-receipt" aria-label="原维护回执"><h3><FileCheck2 size={16} />原维护回执</h3><p>动作 {String(receipt.action ?? receipt.kind)} · {states[String(receipt.state)] ?? String(receipt.status ?? receipt.state)}</p><small>{String(receipt.commandId)}</small>{!!receipt.report && <ValidationReport report={receipt.report as TeamPreview['report']} />}</section>}
+          <details className="ct-command-list" open={pending}><summary><Clock3 size={15} />原操作记录 ({operations.length})</summary>{operations.length ? operations.map(row => <article key={row.commandId}><strong>{row.key}</strong><span>{String(row.request.action ?? (row.kind === 'evaluation' ? '人工评价' : '保存修订'))} · {states[row.state]}</span><small>{row.commandId}</small><button type="button" disabled={!!busy} onClick={() => void perform('正在查询原操作', async () => { const value = await client.recover(row); setReceipt(value as Record<string, unknown>); if (selection && row.kind === selection.kind && row.key === selection.key) await reload(selection); setNotice('只读核对原操作，没有重新提交。'); })}>查询原操作</button></article>) : <p className="ct-muted">尚无本机维护操作。</p>}</details>
+        </aside>
+      </div>}
+      {tab === 'traces' && <TracePanel client={client} onOpenProject={onOpenProject} perform={perform} busy={!!busy} onOperations={showOperations} />}
+      {tab === 'comparison' && <ComparisonPanel client={client} selection={selection} view={view} perform={perform} busy={!!busy} />}
+    </>}
+  </section>;
+}
+
+function ValidationReport({ report }: { report: TeamPreview['report'] }) {
+  return <div className="ct-validation"><p>{report.valid ? '合同校验通过' : '合同需修正'} · {report.executable ? '满足当前装配条件' : '当前不可执行'}</p>{report.issues.length > 0 && <ul>{report.issues.map((issue, index) => <li key={index}><strong>{issue.path || issue.code}</strong> {issue.message}</li>)}</ul>}</div>;
+}
+function DefinitionEditor({ value, catalog, onChange }: { value: TeamDefinition; catalog: TeamCatalog; onChange: (value: TeamDefinition) => void }) {
+  const set = (patch: Partial<TeamDefinition>) => onChange({ ...value, ...patch });
+  const tools = catalog.runtime.operations.filter(row => value.roleId && row.allowedRoles.includes(value.roleId));
+  return <div className="ct-fields"><div className="ct-two-fields"><label className="ct-field">成员显示名<input value={value.displayName} maxLength={100} onChange={event => set({ displayName: event.target.value })} /></label><label className="ct-field">实际岗位合同<input value={value.roleId ?? '尚未注册'} readOnly /></label></div><label className="ct-field">职责与必需产物<textarea rows={3} value={value.purpose} onChange={event => set({ purpose: event.target.value })} /></label><label className="ct-field">专业系统提示词<textarea className="ct-prompt" aria-label="专业系统提示词" value={value.professionalPrompt} maxLength={60000} onChange={event => set({ professionalPrompt: event.target.value })} /><span>这里只编辑岗位专业段；公共执行政策和输出合同由服务端固定。</span></label><label className="ct-field">专业检查清单<textarea rows={4} value={value.qualityChecklist.join('\n')} onChange={event => set({ qualityChecklist: event.target.value.split('\n') })} /><span>每行一项，可包含正例、反例与返工标准。</span></label>
+    <section className="ct-field-section"><h3>任务与受限工具</h3><p className="ct-muted">{catalog.runtime.tasks.filter(row => row.roleId === value.roleId).map(row => row.taskType).join('、') || '该专业尚无注册任务。'}</p>{tools.length ? <div className="ct-tools">{tools.map(tool => <label className="ct-check" key={tool.operationId}><input type="checkbox" checked={value.operationIds.includes(tool.operationId)} onChange={event => set({ operationIds: event.target.checked ? [...value.operationIds, tool.operationId] : value.operationIds.filter(id => id !== tool.operationId) })} /><span><strong>{tool.operationId}</strong><small>{tool.sideEffect} · {tool.available ? '已接入' : tool.availabilityReason || '尚不可用'}</small></span></label>)}</div> : <p className="ct-muted">没有可授权的已注册工具，不能手工添加权限。</p>}</section>
+    <section className="ct-field-section"><h3>限额与模型</h3><div className="ct-limits">{Object.entries(value.limits).map(([key, limit]) => <label className="ct-field" key={key}>{key}<input type="number" min={0} step={1} value={limit} onChange={event => set({ limits: { ...value.limits, [key]: Number(event.target.value) } })} /></label>)}</div><p className="ct-muted">只能收紧服务端硬界限。模型使用工作室默认 text.generate，实际 Gateway 配置随原任务冻结；此处没有供应商密钥或任意通道。</p></section>
+    <section className="ct-field-section"><h3>上下文、知识与制作记忆</h3><label className="ct-check"><input type="checkbox" checked={value.contextPolicy.includeRequiredInputs} onChange={event => set({ contextPolicy: { ...value.contextPolicy, includeRequiredInputs: event.target.checked } })} />包含任务必需固定输入</label><label className="ct-check"><input type="checkbox" checked={value.contextPolicy.includeAcceptedHandoffs} onChange={event => set({ contextPolicy: { ...value.contextPolicy, includeAcceptedHandoffs: event.target.checked } })} />包含已签收交接</label>
+      <label className="ct-field">项目制作记忆<select aria-label="项目制作记忆策略" value={value.memoryPolicy.mode} onChange={event => set({ memoryPolicy: event.target.value === 'confirmed_project' ? { mode: 'confirmed_project', maxEntries: 8, maxCharacters: 4000 } : { mode: 'disabled' } })}><option value="disabled">不使用制作记忆</option><option value="confirmed_project">允许作者确认本项目整组偏好与经验</option></select></label>
+      {value.memoryPolicy.mode === 'confirmed_project' && <div className="ct-two-fields"><label className="ct-field">检索条数上限<input aria-label="制作记忆条数上限" type="number" min={1} max={20} step={1} value={value.memoryPolicy.maxEntries ?? ''} placeholder="服务端默认" onChange={event => set({ memoryPolicy: { ...value.memoryPolicy, maxEntries: event.target.value === '' ? undefined : Number(event.target.value) } })} /></label><label className="ct-field">检索字数上限<input aria-label="制作记忆字数上限" type="number" min={1} max={8000} step={1} value={value.memoryPolicy.maxCharacters ?? ''} placeholder="服务端默认" onChange={event => set({ memoryPolicy: { ...value.memoryPolicy, maxCharacters: event.target.value === '' ? undefined : Number(event.target.value) } })} /></label></div>}
+      <p className="ct-muted">只授权本项目已确认偏好与经验的整组检索入口及限额；作者仍须核对本次检索范围并确认使用。这里不保存条目正文、不授予跨项目或他人私有记忆权限。知识检索 {value.knowledgePolicy.mode}，本批仍未接入。</p>
+    </section>
+  </div>;
+}
+function RecipeEditor({ value, catalog, client, onChange }: { value: TeamRecipe; catalog: TeamCatalog; client: CreativeTeamClient; onChange: (value: TeamRecipe) => void }) {
+  const [available, setAvailable] = useState<Record<string, TeamRevision[]>>({});
+  const [error, setError] = useState('');
+  const set = (patch: Partial<TeamRecipe>) => onChange({ ...value, ...patch });
+  const update = (index: number, patch: Partial<TeamRecipe['slots'][number]>) => set({ slots: value.slots.map((slot, i) => i === index ? { ...slot, ...patch } : slot) });
+  async function load(personaId: string) { try { const result = parseTeamDocument(await client.read(`/documents?${teamQuery({ kind: 'definition', key: personaId, limit: 50 })}`), client.identity, 'definition', personaId); setAvailable(old => ({ ...old, [personaId]: result.versions })); setError(''); } catch (caught) { setError(teamError(caught)); } }
+  return <div className="ct-fields"><label className="ct-field">配方名称<input value={value.displayName} onChange={event => set({ displayName: event.target.value })} /></label><label className="ct-field">作品类型与编排目的<textarea value={value.description} rows={3} onChange={event => set({ description: event.target.value })} /></label><p className="ct-note">模板引用仅作说明。启用前须选择本工作室已保存、已试装配的固定定义；发布新岗位定义不会自动改旧配方。</p>{error && <p className="ct-error" role="alert">{error}</p>}{value.slots.map((slot, index) => <section className="ct-slot" key={`${index}:${slot.slotId}`}><header><h3>{slot.slotId}</h3><button type="button" onClick={() => set({ slots: value.slots.filter((_, i) => i !== index) })}>移除此槽</button></header><label className="ct-field">职责<select value={slot.personaId} onChange={event => { const id = event.target.value; update(index, { personaId: id, definitionRef: { kind: 'definition', id, revision: 1, digest: '0'.repeat(64) }, taskTypes: catalog.runtime.tasks.filter(task => task.roleId === catalog.personas.find(row => row.personaId === id)?.definition.roleId && task.available).map(task => task.taskType) }); }}>{catalog.personas.map(persona => <option key={persona.personaId} value={persona.personaId}>{persona.name} · {persona.title}</option>)}</select></label><label className="ct-field">本团队成员名<input value={slot.memberName} onChange={event => update(index, { memberName: event.target.value })} /></label><div className="ct-ref-picker"><button type="button" onClick={() => void load(slot.personaId)}>读取该岗已保存版本</button><label className="ct-field">固定定义修订<select aria-label={`槽位 ${slot.slotId} 固定定义修订`} value={available[slot.personaId]?.some(row => row.revision === slot.definitionRef.revision && row.digest === slot.definitionRef.digest) ? String(slot.definitionRef.revision) : ''} onChange={event => { const row = available[slot.personaId]?.find(row => row.revision === Number(event.target.value)); if (row) update(index, { definitionRef: { kind: 'definition', id: slot.personaId, revision: row.revision, digest: row.digest } }); }}><option value="">当前引用 v{slot.definitionRef.revision}，请核对固定来源</option>{available[slot.personaId]?.map(row => <option key={row.revision} value={row.revision}>v{row.revision} · {states[row.state] ?? row.state} · {short(row.digest)}</option>)}</select></label></div><small className="ct-mono">{slot.definitionRef.digest}</small><label className="ct-field">任务类型（每行一项）<textarea rows={2} value={slot.taskTypes.join('\n')} onChange={event => update(index, { taskTypes: event.target.value.split('\n').filter(Boolean) })} /></label><label className="ct-field">交接策略<input value={slot.handoffStrategy} onChange={event => update(index, { handoffStrategy: event.target.value })} /></label></section>)}<button type="button" onClick={() => { const persona = catalog.personas[0]; if (persona) set({ slots: [...value.slots, { slotId: `slot-${crypto.randomUUID().slice(0, 8)}`, personaId: persona.personaId, memberName: persona.name, definitionRef: { kind: 'definition', id: persona.personaId, revision: 1, digest: '0'.repeat(64) }, taskTypes: [], handoffStrategy: 'explicit_offer_accept' }] }); }}>增加按需职责槽</button></div>;
+}
+
+type Perform = (label: string, work: () => Promise<void>, mutation?: boolean) => Promise<void>;
+function ScopeFields({ projectId, branchId, onProject, onBranch }: { projectId: string; branchId: string; onProject: (id: string) => void; onBranch: (id: string) => void }) { return <div className="ct-scope-fields"><label className="ct-field">原工程 ID<input value={projectId} onChange={event => onProject(event.target.value.trim())} placeholder="只读取当前作者有权访问的原工程" /></label><label className="ct-field">原分支 ID<input value={branchId} onChange={event => onBranch(event.target.value.trim())} placeholder="固定原分支" /></label></div>; }
+function Coverage({ value }: { value: TeamTraceList['coverage'] }) { return <p className="ct-muted">本页 {value.returned} 条，{value.hasMore ? '仍有后续记录' : value.completeForQuery ? '当前查询范围已读完' : '当前覆盖有限'}。范围限原作者、工程和分支。</p>; }
+function TracePanel({ client, onOpenProject, perform, busy, onOperations }: { client: CreativeTeamClient; onOpenProject: Props['onOpenProject']; perform: Perform; busy: boolean; onOperations: () => void }) {
+  const [projectId, setProjectId] = useState(''), [branchId, setBranchId] = useState('');
+  const scope = useRef(''); scope.current = `${projectId}:${branchId}`;
+  const [list, setList] = useState<TeamTraceList | null>(null), [detail, setDetail] = useState<TeamTraceDetail | null>(null), [evaluations, setEvaluations] = useState<TeamEvaluations | null>(null);
+  const [score, setScore] = useState(''), [verdict, setVerdict] = useState('needs_revision'), [comment, setComment] = useState(''), [artifactId, setArtifactId] = useState('');
+  const [evaluationError, setEvaluationError] = useState(''), [evaluationPersisted, setEvaluationPersisted] = useState(true);
+  const selected = useRef('');
+  const evaluationKey = detail ? `${projectId}:${branchId}:${detail.trace.taskId}:${detail.trace.generation}` : '';
+  useEffect(() => {
+    if (!detail) return;
+    try {
+      const saved = client.draft('evaluation', evaluationKey);
+      if (!saved) { setScore(''); setVerdict('needs_revision'); setComment(''); setArtifactId(''); return; }
+      const value = JSON.parse(saved.text) as Record<string, unknown>;
+      if (value.inputDigest !== detail.trace.inputDigest || teamJSON(value.definitionRef) !== teamJSON(detail.trace.definitionRef)) throw new Error('本机评价草稿对应的原输入或定义已变化，原稿保留，请先核对原任务。');
+      setScore(typeof value.score === 'string' ? value.score : ''); setVerdict(typeof value.verdict === 'string' ? value.verdict : 'needs_revision'); setComment(typeof value.comment === 'string' ? value.comment : ''); setArtifactId(typeof value.artifactId === 'string' ? value.artifactId : ''); setEvaluationError(''); setEvaluationPersisted(true);
+    } catch (caught) { setEvaluationError(teamError(caught)); setEvaluationPersisted(false); }
+  }, [evaluationKey, detail?.trace.inputDigest, detail?.trace.definitionRef?.digest]);
+  function editEvaluation(patch: Partial<{ score: string; verdict: string; comment: string; artifactId: string }>) {
+    const value = { score, verdict, comment, artifactId, ...patch };
+    setScore(value.score); setVerdict(value.verdict); setComment(value.comment); setArtifactId(value.artifactId);
+    if (!detail) return;
+    try { client.saveDraft('evaluation', evaluationKey, 0, json({ ...value, inputDigest: detail.trace.inputDigest, definitionRef: detail.trace.definitionRef })); setEvaluationError(''); setEvaluationPersisted(true); }
+    catch (caught) { setEvaluationError(teamError(caught)); setEvaluationPersisted(false); }
+  }
+  useEffect(() => { setList(null); setDetail(null); setEvaluations(null); selected.current = ''; }, [projectId, branchId]);
+  const load = (cursor?: string) => void perform('正在读取原生产任务', async () => { const original = scope.current; const next = parseTeamTraces(await client.read(`/traces?${teamQuery({ projectId, branchId, limit: 20, cursor })}`)); if (scope.current === original) setList(previous => cursor && previous ? { ...next, traces: [...previous.traces, ...next.traces] } : next); });
+  const open = (taskId: string, generation: number, cursor?: string) => void perform('正在读取原代次追踪', async () => { const original = scope.current, target = `${taskId}:${generation}`; selected.current = target; const next = parseTeamTrace(await client.read(`/traces/${encodeURIComponent(taskId)}/generations/${generation}?${teamQuery({ projectId, branchId, limit: 30, cursor })}`)); if (scope.current !== original || selected.current !== target) return; if (next.trace.taskId !== taskId || next.trace.generation !== generation) throw new Error('原任务追踪身份无法核对。'); setDetail(previous => cursor && previous ? { ...next, entries: [...previous.entries, ...next.entries] } : next); if (!cursor) { setScore(''); setComment(''); setArtifactId(''); } const people = parseTeamEvaluations(await client.read(`/evaluations?${teamQuery({ projectId, branchId, limit: 50 })}`)); if (scope.current === original && selected.current === target) setEvaluations(people); });
+  const evaluate = () => { if (!detail?.trace.definitionRef || !comment.trim() || score === '') return; const target = detail.trace, original = scope.current; void perform('正在保存原任务人工评价', async () => { const savedDraft = client.saveDraft('evaluation', evaluationKey, 0, json({ score, verdict, comment, artifactId, inputDigest: target.inputDigest, definitionRef: target.definitionRef })); await client.mutate('evaluation', `${target.taskId}:${target.generation}`, '/evaluations', { projectId, branchId, taskId: target.taskId, generation: target.generation, definitionRef: target.definitionRef, ...(artifactId ? { artifactId } : {}), score: Number(score), verdict, comment: comment.trim() }); if (scope.current === original && selected.current === `${target.taskId}:${target.generation}`) { setEvaluations(parseTeamEvaluations(await client.read(`/evaluations?${teamQuery({ projectId, branchId, limit: 50 })}`))); if (client.clearDraft(savedDraft)) { setComment(''); setScore(''); } } onOperations(); }, true); };
+  return <section className="ct-insights" aria-label="原任务运行追踪"><header><h2>沿原任务看实际参与</h2><p>只读当前作者有权访问的元数据。开发者身份不提供他人私有正文、聊天或模型输入。</p></header><ScopeFields projectId={projectId} branchId={branchId} onProject={setProjectId} onBranch={setBranchId} /><div className="ct-save-actions"><button type="button" disabled={busy || !projectId || !branchId} onClick={() => load()}>读取原任务</button><button type="button" disabled={!projectId} onClick={() => onOpenProject(projectId)}>打开原工程</button></div>{list && <><Coverage value={list.coverage} /><div className="ct-trace-table-wrap"><table className="ct-trace-table"><thead><tr><th>岗位与原代次</th><th>定义 / 岗位合同</th><th>状态</th><th>实际记录</th></tr></thead><tbody>{list.traces.map(row => <tr key={`${row.taskId}:${row.generation}`}><td><button type="button" disabled={busy} onClick={() => open(row.taskId, row.generation)}>{row.memberName || row.roleId}<ChevronRight size={14} /><small>{row.taskType} · 第 {row.generation} 代</small></button></td><td>{row.definitionRef ? `配置 v${row.definitionRef.revision}` : row.definitionSource}<small>roleRevision {row.roleRevision}</small></td><td>{row.state}</td><td>{row.counts.tools} 工具 / {row.counts.reads} 读取 / {row.counts.artifacts} 产物</td></tr>)}</tbody></table></div>{!list.traces.length && <p className="ct-empty">此作者与分支没有可读的团队任务。没有创建演示运行。</p>}{list.coverage.hasMore && <button type="button" disabled={busy} onClick={() => load(list.coverage.nextCursor)}>继续读取任务</button>}</>}
+    {detail && <section className="ct-trace-detail"><h3>{detail.trace.memberName || detail.trace.roleId} · 第 {detail.trace.generation} 代</h3><dl className="ct-trace-identities">{[['原计划', detail.trace.planId], ['原任务', detail.trace.taskId], ['原Run', detail.trace.runId], ['Gateway配置ID', detail.trace.gatewayConfigurationId], ['旧岗位合同修订', String(detail.trace.roleRevision)], ['成员', detail.trace.memberId], ['配置定义', detail.trace.definitionRef ? `${detail.trace.definitionRef.id} v${detail.trace.definitionRef.revision}` : detail.trace.definitionSource], ['团队配方', detail.trace.recipeRef ? `${detail.trace.recipeRef.id} v${detail.trace.recipeRef.revision}` : '未绑定配方'], ['同版来源摘要', detail.trace.sourceDigest], ['完整输入摘要', detail.trace.inputDigest]].map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value || '未记录'}</dd></div>)}</dl><p className="ct-note">供应商报告输入 {detail.trace.usage.inputTokens} / 输出 {detail.trace.usage.outputTokens} tokens，未知用量 {detail.trace.usage.unknownAttempts} 次。费用状态 {detail.trace.usage.costStatus}；原账本冻结 {detail.trace.usage.heldCredits ?? '未报告'} / 已结算 {detail.trace.usage.settledCredits ?? '未报告'} 积分。tokens不当金额或质量。</p><ol className="ct-trace-entries">{detail.entries.map(entry => <li key={`${entry.kind}:${entry.id}`}><time>{time(entry.at)}</time><strong>{entry.kind}</strong><span>{entry.state || entry.operationId || entry.eventType || '原记录'}</span><small>{entry.id}</small>{entry.complete !== undefined && <small>{entry.complete ? '读取覆盖完整' : '读取覆盖有限'}</small>}{entry.contractPassed !== undefined && <small>{entry.contractPassed ? '结构合同通过' : '结构合同未通过'}</small>}<CreativeTeamMemoryTrace entry={entry} /></li>)}</ol><Coverage value={detail.coverage} />{detail.coverage.hasMore && <button type="button" disabled={busy} onClick={() => open(detail.trace.taskId, detail.trace.generation, detail.coverage.nextCursor)}>继续读取本代次记录</button>}
+      <form className="ct-evaluation" aria-label="原任务人工评价" onSubmit={event => { event.preventDefault(); evaluate(); }}><h3>人工评价此原代次</h3><p className="ct-muted">评价不采用产物、不关闭独立finding、不发布配置。{!detail.trace.definitionRef && '内置旧任务没有固定可评价定义，保留其原运行。'}</p>{evaluationError && <p className="ct-error" role="alert">{evaluationError}</p>}<fieldset disabled={busy || !detail.trace.definitionRef}><div className="ct-two-fields"><label className="ct-field">评分<select aria-label="人工评价评分" value={score} onChange={event => editEvaluation({ score: event.target.value })}><option value="">明确选择0–5分</option>{[0, 1, 2, 3, 4, 5].map(value => <option key={value} value={value}>{value}</option>)}</select></label><label className="ct-field">结论<select value={verdict} onChange={event => editEvaluation({ verdict: event.target.value })}><option value="pass">通过</option><option value="needs_revision">需修改</option><option value="reject">退回</option></select></label></div><label className="ct-field">绑定实际产物（可选）<select value={artifactId} onChange={event => editEvaluation({ artifactId: event.target.value })}><option value="">评价整个原代次</option>{detail.entries.filter(entry => entry.kind === 'artifact').map(entry => <option key={entry.id} value={entry.artifactId || entry.id}>{entry.artifactId || entry.id}</option>)}</select></label><label className="ct-field">评价依据<textarea aria-label="人工评价依据" maxLength={4000} rows={4} value={comment} onChange={event => editEvaluation({ comment: event.target.value })} /></label><button className="ct-primary" type="submit" disabled={!evaluationPersisted || score === '' || !comment.trim()}>保存人工评价</button></fieldset></form>
+      {evaluations && <section><h3>已记录的人评</h3>{evaluations.evaluations.filter(row => row.taskId === detail.trace.taskId && row.generation === detail.trace.generation).map(row => <article className="ct-human-review" key={row.commandId}><strong>{row.score} / 5 · {row.verdict}</strong><p>{row.comment}</p><small>{time(row.createdAt)} · {row.commandId}</small></article>)}<Coverage value={evaluations.coverage} /></section>}
+    </section>}
+  </section>;
+}
+function ComparisonPanel({ client, selection, view, perform, busy }: { client: CreativeTeamClient; selection: Selection | null; view: TeamDocumentView | null; perform: Perform; busy: boolean }) {
+  const [projectId, setProjectId] = useState(''), [branchId, setBranchId] = useState(''), [left, setLeft] = useState(''), [right, setRight] = useState('');
+  const [value, setValue] = useState<TeamComparison | null>(null);
+  const basis = `${selection?.kind}:${selection?.key}:${projectId}:${branchId}:${left}:${right}`, live = useRef(basis); live.current = basis;
+  useEffect(() => { setValue(null); }, [basis]);
+  const compare = (cursor?: string) => void perform('正在比较固定版本与真实观察', async () => { if (!selection) return; const original = basis; const next = parseTeamComparison(await client.read(`/comparison?${teamQuery({ projectId, branchId, kind: selection.kind, key: selection.key, leftRevision: left, rightRevision: right, limit: 50, cursor })}`)); if (live.current === original) setValue(next); });
+  return <section className="ct-insights" aria-label="配置版本比较"><header><h2>比较配置，保留真实证据</h2><p>当前对象 {selection?.key || '请先选择岗位或配方'}。同一来源摘要可以并列观察；缺少固定对照不能断言配置造成质量提升。</p></header><ScopeFields projectId={projectId} branchId={branchId} onProject={setProjectId} onBranch={setBranchId} /><div className="ct-two-fields">{[{ label: '左侧修订', value: left, set: setLeft }, { label: '右侧修订', value: right, set: setRight }].map(item => <label className="ct-field" key={item.label}>{item.label}<select value={item.value} onChange={event => item.set(event.target.value)}><option value="">选择已保存修订</option>{view?.versions.map(row => <option key={row.revision} value={row.revision}>v{row.revision} · {states[row.state] ?? row.state}</option>)}</select></label>)}</div><button type="button" disabled={busy || !projectId || !branchId || !left || !right || left === right} onClick={() => compare()}>比较两份固定修订</button>{value && <><p className="ct-note">{value.notice}</p><Coverage value={value.coverage} />{value.coverage.hasMore && <button type="button" disabled={busy} onClick={() => compare(value.coverage.nextCursor)}>继续读取比较观察</button>}<table className="ct-comparison"><thead><tr><th>真实观察</th><th>配置 v{value.left.ref.revision}</th><th>配置 v{value.right.ref.revision}</th></tr></thead><tbody>{[{ label: '观察到的原代次', key: 'observedGenerations' }, { label: '执行成功', key: 'succeeded' }, { label: '执行失败', key: 'failed' }, { label: '未知尝试', key: 'unknownAttempts' }, { label: '人工评价份数', key: 'evaluations' }].map(row => <tr key={row.key}><th>{row.label}</th><td>{value.left[row.key as 'succeeded']}</td><td>{value.right[row.key as 'succeeded']}</td></tr>)}</tbody></table><p className="ct-muted">{value.sameObservedInputs ? '已观察输入摘要集合相同。' : '已观察输入不同或覆盖不足。'}{value.causalComparisonAllowed ? '按服务端评估范围解释比较。' : '不能作因果质量结论。'}</p><h3>配置差异</h3>{value.differences.length ? value.differences.map(row => <details className="ct-difference" key={row.field} open><summary>{row.field}</summary><div><section><h4>左侧原值</h4><pre>{json(row.left)}</pre></section><section><h4>右侧原值</h4><pre>{json(row.right)}</pre></section></div></details>) : <p>这两份修订没有报告配置字段差异。</p>}</>}</section>;
+}
+
+export function CreativeTeamMemoryTrace({ entry }: { entry: TeamTraceDetail['entries'][number] }) {
+  if (!entry.kind.startsWith('memory_') && !entry.memoryIds && !entry.retrievalIds && !entry.memoryInvalidated && !entry.memoryPayloadDeleted) return null;
+  return <div aria-label="制作记忆引用元数据" style={{ gridColumn: '1 / -1', minWidth: 0, overflowWrap: 'anywhere' }}><p className="ct-note">{entry.kind === 'memory_selection' ? '仅选入准备，不表示实际读取。' : `原 attempt 状态 ${entry.state || '未报告'}；用量确定性 ${entry.usageCertainty || '未报告'}。不能据此推定内容质量。`}</p>{entry.memoryPayloadDeleted ? <p className="ct-note">正文已遗忘，仅留历史身份。</p> : entry.memoryInvalidated && <p className="ct-note">原记忆已失效，不能继续派发或采用。</p>}<p className="ct-note">条目引用 {entry.memoryIds?.length ?? 0} · 检索引用 {entry.retrievalIds?.length ?? 0}</p><details><summary>原引用 ID</summary><p className="ct-note">{entry.memoryIds?.join('、') || '无条目引用'}</p><p className="ct-note">{entry.retrievalIds?.join('、') || '无检索引用'}</p></details></div>;
+}

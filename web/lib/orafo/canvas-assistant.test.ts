@@ -69,6 +69,11 @@ describe("canvasToolProgressFromRun", () => {
 });
 
 describe('node thread canvas binding', () => {
+  it('stops before POST when the original Run journal cannot be persisted', async () => {
+    const onRunPrepared = vi.fn(async () => { throw new Error('quota'); });
+    await expect(requestCanvasReply(input({ onRunPrepared }))).rejects.toMatchObject({ name: 'CanvasAssistantError' });
+    expect(onRunPrepared).toHaveBeenCalledOnce(); expect(postCalls()).toEqual([]);
+  });
   it('adds an immutable thread and decimal baseHead to the original creation endpoint', async () => {
     const threadId = '77777777-7777-4777-8777-777777777777', branchId = '88888888-8888-4888-8888-888888888888';
     request.mockImplementation((async (method, path, body) => {
@@ -145,7 +150,7 @@ describe("requestCanvasReply", () => {
   });
 
   it.each([0, 500, 502, 503])("keeps a prepared id after an uncertain HTTP %s create outcome without resubmitting", async status => {
-    const onRunPrepared = vi.fn(async () => { throw new Error("async record callback failed"); });
+    const onRunPrepared = vi.fn(async () => undefined);
     const onRunRejected = vi.fn();
     request.mockResolvedValueOnce({ capabilities: [{ id: "text.generate", available: true }] }).mockRejectedValueOnce(new OrafoApiError(status, { code: status ? "UPSTREAM_ERROR" : "network", message: "private detail" }));
     await expect(requestCanvasReply(input({ onRunPrepared, onRunRejected }))).rejects.toMatchObject({ name: "CanvasAssistantError" });
@@ -558,6 +563,18 @@ describe("requestCanvasReply", () => {
 });
 
 describe("canvasAssistantFingerprint", () => {
+  it("invalidates a changed prop basis in the saved branch read by the canvas agent", () => {
+    const initial = structuredClone(project);
+    initial.shots[0].propReferenceBasis = "binding-P@1";
+    const changed = structuredClone(initial);
+    changed.shots[0].propReferenceBasis = "binding-P@2";
+    expect(canvasAssistantFingerprint(changed, project.shots[0].id)).not.toBe(canvasAssistantFingerprint(initial, project.shots[0].id));
+    // This agent can read the entire saved branch, including distant shots.
+    const secondId = "44444444-4444-4444-8444-444444444446";
+    initial.shots.push({ ...initial.shots[0], id: secondId, propReferenceBasis: undefined });
+    changed.shots.push({ ...initial.shots[1] });
+    expect(canvasAssistantFingerprint(changed, secondId)).not.toBe(canvasAssistantFingerprint(initial, secondId));
+  });
   it("invalidates a shot proposal when neighboring text, order or linked canon changes", () => {
     const previous = { ...project.shots[0], id: "44444444-4444-4444-8444-444444444446", title: "开门", characters: [project.characters[1].id] };
     const next = { ...project.shots[0], id: "44444444-4444-4444-8444-444444444447", title: "辨认" };

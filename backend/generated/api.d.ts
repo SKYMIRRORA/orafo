@@ -4672,7 +4672,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Owner reads saved council profile, roster, signals, private reports, actual execution receipts and live database health */
+        /**
+         * Owner reads saved council profile, roster, signals, private reports, actual execution receipts and live database health
+         * @description Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Workspace ownership or a developer billing plan alone does not grant access; bearer access keys are denied.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -4723,7 +4726,10 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Owner explicitly saves scheduling, roster, metered budget and isolated development opt-in with revision CAS; old reports keep original permissions */
+        /**
+         * Owner explicitly saves scheduling, roster, metered budget and isolated development opt-in with revision CAS; old reports keep original permissions
+         * @description Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Workspace ownership or a developer billing plan alone does not grant access; bearer access keys are denied.
+         */
         patch: {
             parameters: {
                 query?: never;
@@ -4768,7 +4774,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create or recover this day's original rules or AI report; unique per workspace/day/engine */
+        /**
+         * Create or recover this day's original rules or AI report; unique per workspace/day/engine
+         * @description Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Workspace ownership or a developer billing plan alone does not grant access; bearer access keys are denied.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -4817,7 +4826,10 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** Owner reads original report and preserved disagreement */
+        /**
+         * Owner reads original report and preserved disagreement
+         * @description Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Workspace ownership or a developer billing plan alone does not grant access; bearer access keys are denied.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -4873,7 +4885,10 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Owner records acceptance, implementation and verified outcome; never applies code or changes projects */
+        /**
+         * Owner records acceptance, implementation and verified outcome; never applies code or changes projects
+         * @description Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Workspace ownership or a developer billing plan alone does not grant access; bearer access keys are denied.
+         */
         patch: {
             parameters: {
                 query?: never;
@@ -4923,7 +4938,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Owner explicitly authorizes at most two separately metered synthesis repairs after all required original roster Runs succeeded and strict synthesis failed. Original Config and member text are immutable; unknown outcomes only read the same repair Run. */
+        /**
+         * Owner explicitly authorizes at most two separately metered synthesis repairs after all required original roster Runs succeeded and strict synthesis failed. Original Config and member text are immutable; unknown outcomes only read the same repair Run.
+         * @description Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Workspace ownership or a developer billing plan alone does not grant access; bearer access keys are denied.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -4974,7 +4992,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Owner records a dated source as fact, observation or inference; URL is not fetched */
+        /**
+         * Owner records a dated source as fact, observation or inference; URL is not fetched
+         * @description Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Workspace ownership or a developer billing plan alone does not grant access; bearer access keys are denied.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -5237,6 +5258,1050 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/developer/creative-team/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read reviewed personas, specialties, recipe templates and actual tool availability
+         * @description Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original scoped result. No model call or automatic adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreativeTeamCatalog"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/developer/creative-team/commands/{commandID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recover the original developer maintenance receipt
+         * @description Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    commandID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original scoped result. No model call or automatic adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreativeTeamAnyCommandReceipt"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/developer/creative-team/comparison": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Compare fixed configuration fields and observed original-author outcomes without causal claims
+         * @description Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.
+         */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                    branchId: string;
+                    limit?: number;
+                    cursor?: string;
+                    kind: "definition" | "recipe";
+                    key: string;
+                    leftRevision: number;
+                    rightRevision: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original scoped result. No model call or automatic adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreativeTeamComparison"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/developer/creative-team/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read immutable versions and separate active pointer
+         * @description Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.
+         */
+        get: {
+            parameters: {
+                query: {
+                    kind: "definition" | "recipe";
+                    key: string;
+                    cursor?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original scoped result. No model call or automatic adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreativeTeamDocuments"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Save a new immutable configuration revision using head CAS
+         * @description Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreativeTeamSaveInput"];
+                };
+            };
+            responses: {
+                /** @description Original scoped result. No model call or automatic adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreativeTeamCommandReceipt"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/developer/creative-team/documents/{kind}/{key}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Validate, stage, explicitly activate, disable or retire a fixed version
+         * @description Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    kind: "definition" | "recipe";
+                    key: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreativeTeamActionInput"];
+                };
+            };
+            responses: {
+                /** @description Original scoped result. No model call or automatic adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreativeTeamCommandReceipt"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/developer/creative-team/evaluations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read original-author human evaluations
+         * @description Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.
+         */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                    branchId: string;
+                    limit?: number;
+                    cursor?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original scoped result. No model call or automatic adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreativeTeamEvaluations"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Record a human evaluation for the exact task generation and actual definition
+         * @description Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreativeTeamEvaluationRequest"];
+                };
+            };
+            responses: {
+                /** @description Original scoped result. No model call or automatic adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreativeTeamEvaluationReceipt"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/developer/creative-team/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview deterministic contract assembly without a model or Run
+         * @description Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreativeTeamPreviewInput"];
+                };
+            };
+            responses: {
+                /** @description Original scoped result. No model call or automatic adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreativeTeamPreview"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/developer/creative-team/traces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read bounded original-author generation traces
+         * @description Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.
+         */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                    branchId: string;
+                    limit?: number;
+                    cursor?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original scoped result. No model call or automatic adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreativeTeamTraceList"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/developer/creative-team/traces/{taskId}/generations/{generation}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read original generation metadata and bounded event coverage
+         * @description Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.
+         */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                    branchId: string;
+                    limit?: number;
+                    cursor?: string;
+                };
+                header?: never;
+                path: {
+                    taskId: string;
+                    generation: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original scoped result. No model call or automatic adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreativeTeamTraceDetail"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
                 };
             };
         };
@@ -12964,7 +14029,7 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** Read full original take.select or its undo receipt; no execution, no legacy backfill */
+        /** Read a supported complete original command receipt, including take.reuse, novel.episode.link, novel.episode.prop.reuse and server-verified native prop create/update; scoped actor and canonical request must match. Historical result survives later editing or deletion. No execution, current-entity guessing, legacy backfill or automatic resubmission */
         get: {
             parameters: {
                 query: {
@@ -19676,6 +20741,88 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/novel-episode-props": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectID: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * Read verified original novel prop sources for this episode production project
+         * @description Read-only, no-store, current branch and workspace membership. Only original handoff, committed project creation and script initialization corroborated server links are exposed; an unlinked project returns empty links/props, never a workspace-wide parent search. Current child script may have been edited or structured. Props retain original parent identity and Asset IDs; fresh/reason report current source eligibility, not execution authority. Explicit novel.episode.prop.reuse creates an unselected child candidate, followed by separate human selection and the existing local shot reference binding. No copied canon, approval, Run, file upload or provider call.
+         */
+        get: {
+            parameters: {
+                query: {
+                    branchId: string;
+                };
+                header?: never;
+                path: {
+                    projectID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current verified episode origins and original prop candidates */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NovelEpisodePropsV1"];
+                    };
+                };
+                /** @description Invalid, duplicate or unknown query parameter */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current workspace membership or access denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Project or branch unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Source projection unavailable; no partial authority is granted */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -39597,6 +40744,634 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/runtime/drama-agents/v1/commands/{commandID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recover an original drama command receipt
+         * @description Looks up the original actor/workspace/project/resolved-branch command and returns its method, receipt and planId. Use after a lost admission, handoff or rework response; never issue a replacement command to resolve an unknown response. The catalog requires identity only; all other operations recheck project authoring/production authority and original actor scope, including reads. Cookie writes require CSRF; scoped bearer access follows platform middleware. Unknown execution outcomes are queried under the original identity, never replaced.
+         */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                    branchId?: string | "";
+                };
+                header?: never;
+                path: {
+                    commandID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original author-scoped handler response, not a new execution permission. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionCommandReceipt"];
+                    };
+                };
+                /** @description Malformed/duplicate/unknown/trailing JSON, invalid contract or unsupported control. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Verified session or API token required before parsing the request. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Current project authoring authority, bearer write scope or CSRF denied. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Missing or inaccessible original author, plan or scoped identity. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Original ID, revision, source or idempotency conflict; read original state. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Request body exceeds 256KiB or a bounded source is too large. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Dedicated capability/operation unavailable; no substitute provider is selected. */
+                424: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/drama-agents/v1/memories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read a scoped keyset page of project production notes
+         * @description Author-private project memory under current project/branch/target authority. Project notes are shared project data, not personal-agent memory. Preview uses the original complete immutable retrieval group, never per-item filtering; mandatory or source-pinned entries block this soft-memory adapter. A selection is not actual model usage. Only direct confirmed preference/lesson bodies enter purgeable renders; inherited references mark producer provenance. Usage exposes original attempt metadata only.
+         */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                    branchId: string;
+                    targetObjectId: string;
+                    after?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original scoped result; no Run, model dispatch, fee approval or adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaMemoryPage"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                424: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/drama-agents/v1/memory-commands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Explicitly create, confirm, disable, contest or forget a project note
+         * @description Author-private project memory under current project/branch/target authority. Project notes are shared project data, not personal-agent memory. Preview uses the original complete immutable retrieval group, never per-item filtering; mandatory or source-pinned entries block this soft-memory adapter. A selection is not actual model usage. Only direct confirmed preference/lesson bodies enter purgeable renders; inherited references mark producer provenance. Usage exposes original attempt metadata only.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    /**
+                     * @example {
+                     *       "action": "create",
+                     *       "branchId": "22222222-2222-4222-8222-222222222222",
+                     *       "commandId": "11111111-1111-4111-8111-111111111111",
+                     *       "entry": {
+                     *         "kind": "preference",
+                     *         "predicate": "tone",
+                     *         "source": "author note",
+                     *         "status": "candidate",
+                     *         "value": "quiet dialogue"
+                     *       },
+                     *       "expectedRevision": 0,
+                     *       "memoryId": "22222222-2222-4222-8222-222222222222",
+                     *       "projectId": "11111111-1111-4111-8111-111111111111",
+                     *       "targetObjectId": "33333333-3333-4333-8333-333333333333"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["DramaMemoryCommandRequest"];
+                };
+            };
+            responses: {
+                /** @description Original scoped result; no Run, model dispatch, fee approval or adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaMemoryCommandReceipt"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                424: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/drama-agents/v1/memory-commands/{commandID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recover only the original memory command metadata
+         * @description Author-private project memory under current project/branch/target authority. Project notes are shared project data, not personal-agent memory. Preview uses the original complete immutable retrieval group, never per-item filtering; mandatory or source-pinned entries block this soft-memory adapter. A selection is not actual model usage. Only direct confirmed preference/lesson bodies enter purgeable renders; inherited references mark producer provenance. Usage exposes original attempt metadata only.
+         */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                    branchId: string;
+                    targetObjectId: string;
+                };
+                header?: never;
+                path: {
+                    commandID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original scoped result; no Run, model dispatch, fee approval or adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaMemoryCommandReceipt"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                424: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/drama-agents/v1/memory-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Persist and preview the complete original retrieval group
+         * @description Author-private project memory under current project/branch/target authority. Project notes are shared project data, not personal-agent memory. Preview uses the original complete immutable retrieval group, never per-item filtering; mandatory or source-pinned entries block this soft-memory adapter. A selection is not actual model usage. Only direct confirmed preference/lesson bodies enter purgeable renders; inherited references mark producer provenance. Usage exposes original attempt metadata only.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    /**
+                     * @example {
+                     *       "branchId": "22222222-2222-4222-8222-222222222222",
+                     *       "goal": "tone",
+                     *       "id": "11111111-1111-4111-8111-111111111111",
+                     *       "projectId": "11111111-1111-4111-8111-111111111111",
+                     *       "targetObjectId": "33333333-3333-4333-8333-333333333333",
+                     *       "taskType": "episode.draft"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["DramaMemoryPreviewRequest"];
+                };
+            };
+            responses: {
+                /** @description Original scoped result; no Run, model dispatch, fee approval or adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaMemoryPreview"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                424: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/drama-agents/v1/memory-previews/{retrievalID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recover the original retrieval with exact scope and query digest
+         * @description Author-private project memory under current project/branch/target authority. Project notes are shared project data, not personal-agent memory. Preview uses the original complete immutable retrieval group, never per-item filtering; mandatory or source-pinned entries block this soft-memory adapter. A selection is not actual model usage. Only direct confirmed preference/lesson bodies enter purgeable renders; inherited references mark producer provenance. Usage exposes original attempt metadata only.
+         */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                    branchId: string;
+                    targetObjectId: string;
+                    taskType: string;
+                    queryDigest: string;
+                };
+                header?: never;
+                path: {
+                    retrievalID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original scoped result; no Run, model dispatch, fee approval or adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaMemoryPreview"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                424: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/runtime/drama-agents/v1/plans": {
         parameters: {
             query?: never;
@@ -39876,6 +41651,439 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["DramaProductionPlan"];
+                    };
+                };
+                /** @description Malformed/duplicate/unknown/trailing JSON, invalid contract or unsupported control. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Verified session or API token required before parsing the request. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Current project authoring authority, bearer write scope or CSRF denied. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Missing or inaccessible original author, plan or scoped identity. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Original ID, revision, source or idempotency conflict; read original state. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Request body exceeds 256KiB or a bounded source is too large. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Dedicated capability/operation unavailable; no substitute provider is selected. */
+                424: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/drama-agents/v1/plans/{planID}/candidates/{artifactID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the original candidate as a derived complete review view
+         * @description Returns candidate provenance, original mode/payload/patches, baseSource/baseDocumentDigest, changes, baseView/view/contentDigest, matching reviews and original findingIds. view.documentDigest retains original artifact identity. This projection omits native document metadata and is never a canonical save payload. Reading remains available after findings close and does not adopt or dispatch. The catalog requires identity only; all other operations recheck project authoring/production authority and original actor scope, including reads. Cookie writes require CSRF; scoped bearer access follows platform middleware. Unknown execution outcomes are queried under the original identity, never replaced.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    planID: string;
+                    artifactID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original author-scoped handler response, not a new execution permission. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionCandidateResponse"];
+                    };
+                };
+                /** @description Malformed/duplicate/unknown/trailing JSON, invalid contract or unsupported control. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Verified session or API token required before parsing the request. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Current project authoring authority, bearer write scope or CSRF denied. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Missing or inaccessible original author, plan or scoped identity. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Original ID, revision, source or idempotency conflict; read original state. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Request body exceeds 256KiB or a bounded source is too large. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Dedicated capability/operation unavailable; no substitute provider is selected. */
+                424: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/drama-agents/v1/plans/{planID}/candidates/{artifactID}/adopt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Explicitly adopt one independently reviewed original patch
+         * @description Requires the chosen original independent recheck and all original finding closures, current authoring permission, source document digest, entity/document CAS and native edit leases. The original command compiles a script.save in the same domain transaction; unchanged native metadata and source history are retained. A changed source rejects; unknown responses recover only the same command. Only structured ScriptDocument patch adoption is supported. The catalog requires identity only; all other operations recheck project authoring/production authority and original actor scope, including reads. Cookie writes require CSRF; scoped bearer access follows platform middleware. Unknown execution outcomes are queried under the original identity, never replaced.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    planID: string;
+                    artifactID: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    /**
+                     * @example {
+                     *       "commandId": "11111111-1111-4111-8111-111111111111",
+                     *       "expectedDocumentDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                     *       "expectedDocumentRevision": 1,
+                     *       "expectedEntityRevision": 1,
+                     *       "reviewArtifactId": "22222222-2222-4222-8222-222222222222"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["DramaProductionAdoptRequest"];
+                };
+            };
+            responses: {
+                /** @description Original author-scoped handler response, not a new execution permission. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionAdoptionResult"];
+                    };
+                };
+                /** @description Malformed/duplicate/unknown/trailing JSON, invalid contract or unsupported control. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Verified session or API token required before parsing the request. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Current project authoring authority, bearer write scope or CSRF denied. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Missing or inaccessible original author, plan or scoped identity. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Original ID, revision, source or idempotency conflict; read original state. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Request body exceeds 256KiB or a bounded source is too large. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Dedicated capability/operation unavailable; no substitute provider is selected. */
+                424: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/drama-agents/v1/plans/{planID}/candidates/{artifactID}/adoptions/{commandID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recover the original human adoption receipt
+         * @description Returns the original native domain command result for this exact plan/candidate/command and author. Read after an unknown POST response; recovery does not rerun model work or reapply text. Native source freshness is not used to erase an already completed receipt. The catalog requires identity only; all other operations recheck project authoring/production authority and original actor scope, including reads. Cookie writes require CSRF; scoped bearer access follows platform middleware. Unknown execution outcomes are queried under the original identity, never replaced.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    planID: string;
+                    artifactID: string;
+                    commandID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original author-scoped handler response, not a new execution permission. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionAdoptionResult"];
+                    };
+                };
+                /** @description Malformed/duplicate/unknown/trailing JSON, invalid contract or unsupported control. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Verified session or API token required before parsing the request. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Current project authoring authority, bearer write scope or CSRF denied. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Missing or inaccessible original author, plan or scoped identity. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Original ID, revision, source or idempotency conflict; read original state. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Request body exceeds 256KiB or a bounded source is too large. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Dedicated capability/operation unavailable; no substitute provider is selected. */
+                424: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/drama-agents/v1/plans/{planID}/findings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read original findings and their current writer target
+         * @description Returns original finding identity, report, resolved state and targetTaskId/targetGeneration/targetInputDigest for this author-private plan. Reading does not resolve a finding or start rework. The catalog requires identity only; all other operations recheck project authoring/production authority and original actor scope, including reads. Cookie writes require CSRF; scoped bearer access follows platform middleware. Unknown execution outcomes are queried under the original identity, never replaced.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    planID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original author-scoped handler response, not a new execution permission. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionFindingsResponse"];
                     };
                 };
                 /** @description Malformed/duplicate/unknown/trailing JSON, invalid contract or unsupported control. */
@@ -40311,6 +42519,535 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/drama-agents/v1/plans/{planID}/shot-candidates/{artifactID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the original director shot candidate
+         * @description Returns the exact submitted shot plan, current source CAS, actual requirement choices, planning blockers and any original adoption receipt. Same-task scene and coverage proposal IDs and actual script/capability reads are rechecked. This text plan grants no media execution or observation. The catalog requires identity only; all other operations recheck project authoring/production authority and original actor scope, including reads. Cookie writes require CSRF; scoped bearer access follows platform middleware. Unknown execution outcomes are queried under the original identity, never replaced.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    planID: string;
+                    artifactID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original author-scoped handler response, not a new execution permission. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionDirectorCandidateResponse"];
+                    };
+                };
+                /** @description Malformed/duplicate/unknown/trailing JSON, invalid contract or unsupported control. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Verified session or API token required before parsing the request. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Current project authoring authority, bearer write scope or CSRF denied. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Missing or inaccessible original author, plan or scoped identity. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Original ID, revision, source or idempotency conflict; read original state. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Request body exceeds 256KiB or a bounded source is too large. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Dedicated capability/operation unavailable; no substitute provider is selected. */
+                424: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/drama-agents/v1/plans/{planID}/shot-candidates/{artifactID}/adopt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Explicitly create initial ordinary shots from the director candidate
+         * @description Requires confirmed:true, mode:initial_only, a current source ScriptRequirement, exact source document/entity CAS and native edit leases. Atomically creates one to six ordinary shots through original script.shots propose/apply guards. Existing shot links are not overwritten. Unknown responses recover only the original command identity; no model call or media approval. The catalog requires identity only; all other operations recheck project authoring/production authority and original actor scope, including reads. Cookie writes require CSRF; scoped bearer access follows platform middleware. Unknown execution outcomes are queried under the original identity, never replaced.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    planID: string;
+                    artifactID: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    /**
+                     * @example {
+                     *       "commandId": "11111111-1111-4111-8111-111111111111",
+                     *       "confirmed": true,
+                     *       "expectedDocumentDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                     *       "expectedDocumentRevision": 1,
+                     *       "expectedEntityRevision": 1,
+                     *       "mode": "initial_only",
+                     *       "requirementId": "22222222-2222-4222-8222-222222222222"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["DramaProductionDirectorAdoptRequest"];
+                };
+            };
+            responses: {
+                /** @description Original author-scoped handler response, not a new execution permission. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionAdoptionResult"];
+                    };
+                };
+                /** @description Malformed/duplicate/unknown/trailing JSON, invalid contract or unsupported control. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Verified session or API token required before parsing the request. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Current project authoring authority, bearer write scope or CSRF denied. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Missing or inaccessible original author, plan or scoped identity. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Original ID, revision, source or idempotency conflict; read original state. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Request body exceeds 256KiB or a bounded source is too large. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Dedicated capability/operation unavailable; no substitute provider is selected. */
+                424: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/drama-agents/v1/plans/{planID}/shot-candidates/{artifactID}/adoptions/{commandID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recover the original director adoption receipt
+         * @description Returns the original domain result for the same actor, plan, artifact and command even if the source later changes. It never creates another shot, Run or request. The catalog requires identity only; all other operations recheck project authoring/production authority and original actor scope, including reads. Cookie writes require CSRF; scoped bearer access follows platform middleware. Unknown execution outcomes are queried under the original identity, never replaced.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    planID: string;
+                    artifactID: string;
+                    commandID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original author-scoped handler response, not a new execution permission. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionAdoptionResult"];
+                    };
+                };
+                /** @description Malformed/duplicate/unknown/trailing JSON, invalid contract or unsupported control. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Verified session or API token required before parsing the request. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Current project authoring authority, bearer write scope or CSRF denied. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Missing or inaccessible original author, plan or scoped identity. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Original ID, revision, source or idempotency conflict; read original state. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Request body exceeds 256KiB or a bounded source is too large. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Dedicated capability/operation unavailable; no substitute provider is selected. */
+                424: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/drama-agents/v1/plans/{planID}/tasks/{taskID}/generations/{generation}/memory-usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read original attempt memory usage and invalidation metadata
+         * @description Author-private project memory under current project/branch/target authority. Project notes are shared project data, not personal-agent memory. Preview uses the original complete immutable retrieval group, never per-item filtering; mandatory or source-pinned entries block this soft-memory adapter. A selection is not actual model usage. Only direct confirmed preference/lesson bodies enter purgeable renders; inherited references mark producer provenance. Usage exposes original attempt metadata only.
+         */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                    branchId: string;
+                };
+                header?: never;
+                path: {
+                    planID: string;
+                    taskID: string;
+                    generation: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original scoped result; no Run, model dispatch, fee approval or adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaMemoryUsage"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation. */
+                424: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/drama-agents/v1/prepare-policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read current creator preparation policy
+         * @description Current production authority and exact target project/branch are checked. Hard ceilings are intersected with the selected fixed definition. The digest binds the current actor/scope/target/task/role/references/limits; it grants no budget or dispatch. A new preparation may send expectedPolicyDigest to reject a configuration change between this read and its original POST. Older prepared receipts preserve their original policy and do not resolve the latest active version. Developer professional prompts and full recipe snapshots are excluded.
+         */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                    branchId: string;
+                    targetObjectId: string;
+                    taskType: "episode.draft" | "episode.revise" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current scoped preparation caps and immutable references. No model call, Run, command, quote or approval. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaPreparePolicy"];
+                    };
+                };
+                /** @description Invalid scope/task, current access denied, unsupported or stopped configuration. Preserve any draft and original operation identity. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid scope/task, current access denied, unsupported or stopped configuration. Preserve any draft and original operation identity. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid scope/task, current access denied, unsupported or stopped configuration. Preserve any draft and original operation identity. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid scope/task, current access denied, unsupported or stopped configuration. Preserve any draft and original operation identity. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid scope/task, current access denied, unsupported or stopped configuration. Preserve any draft and original operation identity. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid scope/task, current access denied, unsupported or stopped configuration. Preserve any draft and original operation identity. */
+                424: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -63050,7 +65787,7 @@ export interface components {
                 content?: string;
                 /** Format: uuid */
                 id?: string;
-                /** @description Versioned entity properties. dialogueSpeakerId is allowed only on shot: a character UUID in the same project and branch, or null for explicit narration. Dialogue text remains in notes. filmContinuity and filmImageReviews are strict versioned properties on character/location/shot; remove a property to clear it, null is invalid. */
+                /** @description Versioned entity properties. dialogueSpeakerId is allowed only on shot: a character UUID in the same project and branch, or null for explicit narration. Dialogue text remains in notes. filmContinuity and filmImageReviews are strict versioned properties on character/location/shot; remove a property to clear it, null is invalid. novelCanonSources is prop-only original source provenance; new or changed entries require three actual source/canon/review note revisions in scope and expectedRevisions. Per project/branch/script scope the last entry is current; earlier entries retain history without adoption authority. */
                 properties?: {
                     dialogueSpeakerId?: string | null;
                     /** @description Persisted production continuity v1: character only on character, scene only on location, shot only on shot. Actor/scene UUIDs must resolve in this project and branch. Fixture slugs are scene-local, not entity IDs. Server enforces unique sets, fixture legal states, immutable fixtures not held, causal state changes, hold invariance and time-jump reason. This is structural validation, never visual approval. */
@@ -63157,6 +65894,28 @@ export interface components {
                         /** Format: uuid */
                         takeId: string;
                     }[];
+                    novelCanonSources?: {
+                        basisRevisions?: {
+                            [key: string]: number;
+                        };
+                        canonEntityId: string;
+                        canonHash: string;
+                        chapterRevision: number;
+                        evidence: {
+                            end: number;
+                            quote: string;
+                            start: number;
+                        }[];
+                        scope: {
+                            /** Format: uuid */
+                            branchId: string;
+                            /** Format: uuid */
+                            projectId: string;
+                            /** Format: uuid */
+                            scriptId: string;
+                        };
+                        sourceHash: string;
+                    }[];
                 };
                 title: string;
                 /** @enum {string} */
@@ -63254,7 +66013,7 @@ export interface components {
                 content?: string;
                 /** Format: uuid */
                 id: string;
-                /** @description Versioned entity properties. dialogueSpeakerId is allowed only on shot: a character UUID in the same project and branch, or null for explicit narration. Dialogue text remains in notes. filmContinuity and filmImageReviews are strict versioned properties on character/location/shot; remove a property to clear it, null is invalid. */
+                /** @description Versioned entity properties. dialogueSpeakerId is allowed only on shot: a character UUID in the same project and branch, or null for explicit narration. Dialogue text remains in notes. filmContinuity and filmImageReviews are strict versioned properties on character/location/shot; remove a property to clear it, null is invalid. novelCanonSources is prop-only original source provenance; new or changed entries require three actual source/canon/review note revisions in scope and expectedRevisions. Per project/branch/script scope the last entry is current; earlier entries retain history without adoption authority. */
                 properties?: {
                     dialogueSpeakerId?: string | null;
                     /** @description Persisted production continuity v1: character only on character, scene only on location, shot only on shot. Actor/scene UUIDs must resolve in this project and branch. Fixture slugs are scene-local, not entity IDs. Server enforces unique sets, fixture legal states, immutable fixtures not held, causal state changes, hold invariance and time-jump reason. This is structural validation, never visual approval. */
@@ -63360,6 +66119,28 @@ export interface components {
                         sourceDigest: string;
                         /** Format: uuid */
                         takeId: string;
+                    }[];
+                    novelCanonSources?: {
+                        basisRevisions?: {
+                            [key: string]: number;
+                        };
+                        canonEntityId: string;
+                        canonHash: string;
+                        chapterRevision: number;
+                        evidence: {
+                            end: number;
+                            quote: string;
+                            start: number;
+                        }[];
+                        scope: {
+                            /** Format: uuid */
+                            branchId: string;
+                            /** Format: uuid */
+                            projectId: string;
+                            /** Format: uuid */
+                            scriptId: string;
+                        };
+                        sourceHash: string;
                     }[];
                 };
                 title?: string;
@@ -63673,6 +66454,118 @@ export interface components {
             };
             /** @constant */
             type: "graphic.clip.apply";
+            /** Format: uuid */
+            workspaceId: string;
+        } | {
+            actor: {
+                /** Format: uuid */
+                id: string;
+                /** @constant */
+                kind: "user";
+            };
+            /** Format: uuid */
+            branchId: string;
+            causationId?: string;
+            /** Format: uuid */
+            commandId: string;
+            correlationId: string;
+            editLeases?: {
+                /** Format: uuid */
+                clientId: string;
+                generation: number;
+                /** Format: uuid */
+                resourceId: string;
+                /** @enum {string} */
+                resourceKind: "timeline" | "mask" | "document";
+                /** @description Credential for this authenticated window only; omitted from shared snapshots and audit. */
+                token: string;
+            }[];
+            expectedRevisions: {
+                [key: string]: number;
+            };
+            payload: {
+                /** Format: uuid */
+                handoffNoteId: string;
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                parentBranchId: string;
+                /** Format: uuid */
+                parentProjectId: string;
+                /** Format: uuid */
+                parentScriptId: string;
+            };
+            /** Format: uuid */
+            projectId: string;
+            /** @constant */
+            schemaVersion: 1;
+            scope: {
+                assetIds?: string[];
+                boardItemIds?: string[];
+                entityIds: string[];
+                usageIds?: string[];
+            };
+            /** @constant */
+            type: "novel.episode.link";
+            /** Format: uuid */
+            workspaceId: string;
+        } | {
+            actor: {
+                /** Format: uuid */
+                id: string;
+                /** @constant */
+                kind: "user";
+            };
+            /** Format: uuid */
+            branchId: string;
+            causationId?: string;
+            /** Format: uuid */
+            commandId: string;
+            correlationId: string;
+            editLeases?: {
+                /** Format: uuid */
+                clientId: string;
+                generation: number;
+                /** Format: uuid */
+                resourceId: string;
+                /** @enum {string} */
+                resourceKind: "timeline" | "mask" | "document";
+                /** @description Credential for this authenticated window only; omitted from shared snapshots and audit. */
+                token: string;
+            }[];
+            expectedRevisions: {
+                [key: string]: number;
+            };
+            payload: {
+                /** Format: uuid */
+                assetId: string;
+                /** Format: uuid */
+                entityId: string;
+                /** Format: uuid */
+                id: string;
+                label?: string;
+                /** Format: uuid */
+                linkId: string;
+                sha256: string;
+                /** Format: uuid */
+                sourceEntityId: string;
+                /** Format: uuid */
+                sourceTakeId: string;
+                x?: number;
+                y?: number;
+            };
+            /** Format: uuid */
+            projectId: string;
+            /** @constant */
+            schemaVersion: 1;
+            scope: {
+                assetIds?: string[];
+                boardItemIds?: string[];
+                entityIds: string[];
+                usageIds?: string[];
+            };
+            /** @constant */
+            type: "novel.episode.prop.reuse";
             /** Format: uuid */
             workspaceId: string;
         } | {
@@ -65707,6 +68600,61 @@ export interface components {
             };
             /** @constant */
             type: "take.clear";
+            /** Format: uuid */
+            workspaceId: string;
+        } | {
+            actor: {
+                /** Format: uuid */
+                id: string;
+                /** @constant */
+                kind: "user";
+            };
+            /** Format: uuid */
+            branchId: string;
+            causationId?: string;
+            /** Format: uuid */
+            commandId: string;
+            correlationId: string;
+            editLeases?: {
+                /** Format: uuid */
+                clientId: string;
+                generation: number;
+                /** Format: uuid */
+                resourceId: string;
+                /** @enum {string} */
+                resourceKind: "timeline" | "mask" | "document";
+                /** @description Credential for this authenticated window only; omitted from shared snapshots and audit. */
+                token: string;
+            }[];
+            expectedRevisions: {
+                [key: string]: number;
+            };
+            payload: {
+                /** Format: uuid */
+                assetId: string;
+                /** Format: uuid */
+                entityId: string;
+                /** Format: uuid */
+                id: string;
+                label?: string;
+                sha256: string;
+                /** Format: uuid */
+                sourceEntityId: string;
+                /** Format: uuid */
+                sourceTakeId: string;
+            };
+            /** Format: uuid */
+            projectId: string;
+            /** @constant */
+            schemaVersion: 1;
+            scope: {
+                assetIds?: string[];
+                boardItemIds?: string[];
+                entityIds: string[];
+                usageIds?: string[];
+            };
+            /** @constant */
+            type: "take.reuse";
             /** Format: uuid */
             workspaceId: string;
         } | {
@@ -67941,6 +70889,168 @@ export interface components {
             nextAfterEvent: number | null;
             supportedTypes: string[];
         };
+        CreativeTeamActionInput: {
+            action: string;
+            commandId: string;
+            digest: string;
+            /** Format: int64 */
+            expectedActivationRevision: number;
+            /** Format: int64 */
+            revision: number;
+        };
+        CreativeTeamAnyCommandReceipt: components["schemas"]["CreativeTeamCommandReceipt"] | components["schemas"]["CreativeTeamEvaluationReceipt"];
+        CreativeTeamCatalog: {
+            personas: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Persona"][] | null;
+            policy: string;
+            recipeTemplates: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Recipe"][] | null;
+            runtime: components["schemas"]["RuntimeWorkflowSource_orafo_internal_drama_CatalogSnapshot"];
+            specialtyProfiles: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_SpecialtyProfile"][] | null;
+        };
+        CreativeTeamCommandReceipt: {
+            action: string;
+            /** Format: int64 */
+            activationRevision: number;
+            commandId: string;
+            enabled: boolean;
+            /** Format: int64 */
+            headRevision: number;
+            key: string;
+            kind: string;
+            ref: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"];
+            report?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ValidationReport"] | null;
+            state: string;
+        };
+        CreativeTeamComparison: {
+            causalComparisonAllowed: boolean;
+            coverage: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_InsightCoverage"];
+            differences: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ConfigurationDifference"][] | null;
+            left: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ComparisonSide"];
+            notice: string;
+            /** Format: date-time */
+            observedAt: string;
+            right: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ComparisonSide"];
+            sameObservedInputs: boolean;
+        };
+        CreativeTeamDocuments: {
+            /** Format: int64 */
+            activationRevision: number;
+            activeRef: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"] | null;
+            coverage: string;
+            enabled: boolean;
+            /** Format: int64 */
+            headRevision: number;
+            key: string;
+            kind: string;
+            nextCursor?: string;
+            versions: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_DocumentRevision"][] | null;
+            workspaceId: string;
+        };
+        CreativeTeamEvaluationReceipt: {
+            commandId: string;
+            evaluation: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Evaluation"];
+            kind: string;
+            status: string;
+        };
+        CreativeTeamEvaluationRequest: {
+            artifactId?: string;
+            branchId: string;
+            commandId: string;
+            comment: string;
+            definitionRef: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_InsightRef"];
+            /** Format: int64 */
+            generation: number;
+            projectId: string;
+            score: number | null;
+            taskId: string;
+            verdict: string;
+        };
+        CreativeTeamEvaluations: {
+            coverage: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_InsightCoverage"];
+            evaluations: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Evaluation"][] | null;
+            /** Format: date-time */
+            observedAt: string;
+        };
+        CreativeTeamPreview: {
+            contextPolicy?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"] | null;
+            digest: string;
+            evidence: string;
+            key: string;
+            kind: string;
+            modelCalled: boolean;
+            operationIds: string[] | null;
+            professionalPrompt?: string;
+            publicPolicy: string;
+            report: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ValidationReport"];
+            slots?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Slot"][] | null;
+            taskTypes: string[] | null;
+        };
+        CreativeTeamPreviewInput: {
+            document: {
+                contextPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"];
+                displayName: string;
+                knowledgePolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
+                limits: {
+                    [key: string]: number;
+                } | null;
+                memoryPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
+                modelPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ModelPolicy"];
+                operationIds: string[] | null;
+                personaId: string;
+                professionalPrompt: string;
+                purpose: string;
+                qualityChecklist: string[] | null;
+                roleId: string | null;
+            } | {
+                description: string;
+                displayName: string;
+                slots: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Slot"][] | null;
+                workType: string;
+            };
+            key: string;
+            kind: string;
+            taskType?: string;
+        };
+        CreativeTeamSaveInput: {
+            commandId: string;
+            document: {
+                contextPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"];
+                displayName: string;
+                knowledgePolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
+                limits: {
+                    [key: string]: number;
+                } | null;
+                memoryPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
+                modelPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ModelPolicy"];
+                operationIds: string[] | null;
+                personaId: string;
+                professionalPrompt: string;
+                purpose: string;
+                qualityChecklist: string[] | null;
+                roleId: string | null;
+            } | {
+                description: string;
+                displayName: string;
+                slots: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Slot"][] | null;
+                workType: string;
+            };
+            /** Format: int64 */
+            expectedRevision: number;
+            key: string;
+            kind: string;
+        };
+        CreativeTeamTraceDetail: {
+            coverage: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_InsightCoverage"];
+            entries: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_TraceEntry"][] | null;
+            /** Format: date-time */
+            observedAt: string;
+            trace: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_TraceSummary"];
+        };
+        CreativeTeamTraceList: {
+            coverage: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_InsightCoverage"];
+            /** Format: date-time */
+            observedAt: string;
+            traces: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_TraceSummary"][] | null;
+        };
         DeletePersonalMemory: {
             expectedRevision: number;
             /** Format: uuid */
@@ -68384,6 +71494,163 @@ export interface components {
             };
             stateVersionIds: string[];
         };
+        DramaMemoryCommandReceipt: {
+            action: string;
+            branchId: string;
+            commandId: string;
+            /** Format: date-time */
+            createdAt: string;
+            memoryId: string;
+            projectId: string;
+            /** Format: int64 */
+            revision: number;
+            status: string;
+            targetObjectId: string;
+        };
+        /** @description Create requires expectedRevision=0 and one entry. Other actions require the original memoryId/current positive CAS revision and forbid entry. Receipt stores metadata and request hash only; the original runtime memory is the sole body store. Every project memory mutation conservatively invalidates existing selected drama preparations and bindings. Forget purges direct and inherited derivative bodies, retaining accounting, original identities and explicitly adopted canonical documents. */
+        DramaMemoryCommandRequest: {
+            /** @enum {string} */
+            action: "create" | "confirm" | "disable" | "contested" | "forget";
+            /** Format: uuid */
+            branchId: string;
+            /** Format: uuid */
+            commandId: string;
+            entry?: {
+                /** @enum {string} */
+                kind: "preference" | "lesson";
+                /** @description The handler also enforces the bound in UTF-8 bytes. */
+                predicate: string;
+                /** @description The handler also enforces the bound in UTF-8 bytes. */
+                source: string;
+                /** @enum {string} */
+                status: "candidate" | "confirmed";
+                validUntil?: string | null;
+                /** @description The handler also enforces the bound in UTF-8 bytes. */
+                value: string;
+            };
+            expectedRevision: number;
+            /** Format: uuid */
+            memoryId: string;
+            /** Format: uuid */
+            projectId: string;
+            /** Format: uuid */
+            targetObjectId: string;
+        };
+        DramaMemoryForgottenCandidateResponse: {
+            adoption: components["schemas"]["DramaProductionCandidateAdoption"] | null;
+            candidate: {
+                /** Format: uuid */
+                artifactId: string;
+                generation: number;
+                memoryInvalidated: boolean;
+                /** @constant */
+                memoryPayloadDeleted: true;
+                /** Format: uuid */
+                runId: string;
+                /** Format: uuid */
+                sourceEntityId: string;
+                /** Format: uuid */
+                taskId: string;
+            };
+            findingIds: unknown[];
+            /** @constant */
+            memoryPayloadDeleted: true;
+            reviews: unknown[];
+        };
+        DramaMemoryPage: {
+            hasMore: boolean;
+            items: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_MemoryEntry"][] | null;
+            nextCursor: string;
+        };
+        DramaMemoryPreview: {
+            blockingCodes: string[] | null;
+            branchId: string;
+            projectId: string;
+            queryDigest: string;
+            retrieval: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_MemoryRetrievalV1"];
+            selection?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaMemorySelection"] | null;
+            targetObjectId: string;
+            taskType: string;
+            usable: boolean;
+        };
+        DramaMemoryPreviewRequest: {
+            /** Format: uuid */
+            branchId: string;
+            /** @description The handler also enforces the bound in UTF-8 bytes. */
+            goal: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            projectId: string;
+            /** Format: uuid */
+            targetObjectId: string;
+            /** @enum {string} */
+            taskType: "episode.draft" | "episode.revise" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
+        };
+        DramaMemoryUsage: {
+            /** Format: int64 */
+            generation: number;
+            memoryInvalidated: boolean;
+            memoryPayloadDeleted: boolean;
+            memorySelections: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaMemorySelection"][] | null;
+            planId: string;
+            runId: string;
+            taskId: string;
+            usages: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaMemoryAttemptUsage"][] | null;
+        };
+        DramaPreparePolicy: {
+            /** @constant */
+            available: true;
+            /** Format: uuid */
+            branchId: string;
+            definitionRef?: {
+                digest: string;
+                id: string;
+                /** @enum {string} */
+                kind: "definition";
+                revision: number;
+            };
+            /** @enum {string} */
+            definitionSource: "legacy_builtin" | "creative_team";
+            limits: {
+                deadlineMs: number;
+                inputTokenLimit: number;
+                maxAudioSeconds: number;
+                maxContextBytes: number;
+                maxContextItems: number;
+                maxModelSteps: number;
+                maxObservationFrames: number;
+                maxSchemaRepairRounds: number;
+                maxSemanticReworkRounds: number;
+                maxToolCalls: number;
+                outputTokenLimit: number;
+            };
+            memberName?: string;
+            memoryPolicy?: {
+                maxCharacters?: number;
+                maxEntries?: number;
+                /** @enum {string} */
+                mode: "disabled" | "confirmed_project";
+            };
+            policyDigest: string;
+            /** Format: uuid */
+            projectId: string;
+            recipeRef?: {
+                digest: string;
+                id: string;
+                /** @enum {string} */
+                kind: "recipe";
+                revision: number;
+            };
+            /** @enum {string} */
+            roleId: "director" | "episode_writer" | "script_reviewer";
+            /** @constant */
+            roleRevision: 1;
+            /** Format: uuid */
+            targetObjectId: string;
+            /** @enum {string} */
+            taskType: "episode.draft" | "episode.revise" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
+        };
         DramaProductionAdmissionReceipt: {
             commandId: string;
             /** Format: int64 */
@@ -68405,6 +71672,75 @@ export interface components {
             /** Format: uuid */
             projectId: string;
         };
+        /** @description Explicit human adoption of one independently rechecked patch candidate. The server compiles the original patch against the exact complete structured ScriptDocument digest and native revisions, preserving untouched metadata, scenes and empty blocks. The materialized review projection is not a script.save payload. Same original command identity recovers its receipt; editLeases only provide current native editing proof and do not grant authority. No model call, automatic adoption or replacement Run. */
+        DramaProductionAdoptRequest: {
+            /** Format: uuid */
+            commandId: string;
+            editLeases?: {
+                clientId: string;
+                /** Format: int64 */
+                generation: number;
+                /** Format: uuid */
+                resourceId: string;
+                resourceKind: string;
+                token: string;
+            }[] | null;
+            expectedDocumentDigest: string;
+            /** Format: int64 */
+            expectedDocumentRevision: number;
+            /** Format: int64 */
+            expectedEntityRevision: number;
+            /** Format: uuid */
+            reviewArtifactId: string;
+        };
+        DramaProductionAdoptionResult: {
+            /** Format: int64 */
+            branchHeadRevision?: number;
+            branchId?: string;
+            changes: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_Change"][] | null;
+            commandId: string;
+            /** Format: int64 */
+            eventId: number;
+            memoryPayloadDeleted?: boolean;
+            /** Format: int64 */
+            projectRevision: number;
+            replayed?: boolean;
+            revisions: {
+                [key: string]: number;
+            } | null;
+        };
+        DramaProductionAvailableCandidateResponse: {
+            adoption?: components["schemas"]["DramaProductionCandidateAdoption"] | null;
+            candidate: components["schemas"]["DramaProductionMaterializedCandidate"];
+            findingIds: string[];
+            reviews: components["schemas"]["DramaProductionCandidateReview"][];
+        };
+        DramaProductionCandidateAdoption: {
+            /** Format: date-time */
+            appliedAt: string;
+            artifactId: string;
+            commandId: string;
+            result: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_Result"];
+            reviewArtifactId: string;
+        };
+        DramaProductionCandidateResponse: components["schemas"]["DramaProductionAvailableCandidateResponse"] | components["schemas"]["DramaMemoryForgottenCandidateResponse"];
+        DramaProductionCandidateReview: {
+            /** Format: uuid */
+            artifactId: string;
+            /** Format: uuid */
+            candidateArtifactId: string;
+            eligible: boolean;
+            /** Format: int64 */
+            generation: number;
+            reason: string;
+            report: {
+                [key: string]: unknown;
+            };
+            /** Format: uuid */
+            runId: string;
+            /** Format: uuid */
+            taskId: string;
+        };
         DramaProductionCatalog: {
             digest: string;
             operations: components["schemas"]["RuntimeWorkflowSource_orafo_internal_drama_OperationDefinition"][] | null;
@@ -68413,6 +71749,13 @@ export interface components {
             revision: number;
             roles: components["schemas"]["RuntimeWorkflowSource_orafo_internal_drama_RoleDefinition"][] | null;
             tasks: components["schemas"]["RuntimeWorkflowSource_orafo_internal_drama_TaskDefinition"][] | null;
+        };
+        DramaProductionCommandReceipt: {
+            /** @enum {string} */
+            method: "admit" | "handoff" | "rework.prepare";
+            /** Format: uuid */
+            planId: string;
+            receipt: components["schemas"]["DramaProductionAdmissionReceipt"] | components["schemas"]["DramaProductionHandoffReceipt"] | components["schemas"]["DramaProductionReworkReceipt"];
         };
         DramaProductionControlRequest: {
             /** Format: int64 */
@@ -68427,6 +71770,56 @@ export interface components {
             taskIds: string[];
             text?: string | null;
         };
+        DramaProductionDirectorAdoptRequest: {
+            /** Format: uuid */
+            commandId: string;
+            /** @constant */
+            confirmed: true;
+            editLeases?: {
+                clientId: string;
+                /** Format: int64 */
+                generation: number;
+                /** Format: uuid */
+                resourceId: string;
+                resourceKind: string;
+                token: string;
+            }[] | null;
+            expectedDocumentDigest: string;
+            /** Format: int64 */
+            expectedDocumentRevision: number;
+            /** Format: int64 */
+            expectedEntityRevision: number;
+            /** @enum {string} */
+            mode: "initial_only";
+            /** Format: uuid */
+            requirementId: string;
+        };
+        DramaProductionDirectorCandidate: {
+            adoptable: boolean;
+            adoption: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_DramaDirectorAdoption"] | null;
+            artifactId: string;
+            blockers: string[] | null;
+            expectedDocumentDigest: string;
+            /** Format: int64 */
+            expectedDocumentRevision: number;
+            /** Format: int64 */
+            expectedEntityRevision: number;
+            /** Format: int64 */
+            generation: number;
+            memoryInvalidated?: boolean;
+            memoryPayloadDeleted?: boolean;
+            payload: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_DramaDirectorShotPlan"];
+            planId: string;
+            requirementChoices: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_ScriptRequirement"][] | null;
+            runId: string;
+            shots: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_DramaDirectorCompiledShot"][] | null;
+            sourceDocumentId: string;
+            sourceEntityId: string;
+            taskId: string;
+        };
+        DramaProductionDirectorCandidateResponse: {
+            candidate: components["schemas"]["DramaProductionDirectorCandidate"];
+        };
         /** @description Harness errors use {error:{code,message}}; outer authentication, bearer scope and CSRF middleware can return the platform Error directly. */
         DramaProductionError: {
             error: {
@@ -68434,6 +71827,27 @@ export interface components {
                 message: string;
             };
         } | components["schemas"]["Error"];
+        DramaProductionFinding: {
+            /** Format: uuid */
+            artifactId: string;
+            finding: {
+                [key: string]: unknown;
+            };
+            /** Format: int64 */
+            generation: number;
+            /** Format: uuid */
+            id: string;
+            resolved: boolean;
+            /** Format: int64 */
+            targetGeneration: number;
+            targetInputDigest: string | "";
+            targetTaskId: string | "";
+            /** Format: uuid */
+            taskId: string;
+        };
+        DramaProductionFindingsResponse: {
+            findings: components["schemas"]["DramaProductionFinding"][];
+        };
         DramaProductionHandoffReceipt: {
             action: string;
             artifactDigest: string;
@@ -68470,6 +71884,27 @@ export interface components {
             /** Format: uuid */
             recipientTaskId: string;
         } & unknown;
+        DramaProductionMaterializedCandidate: {
+            artifactDigest: string;
+            artifactId: string;
+            baseDocumentDigest: string;
+            baseRefId: string;
+            baseSource: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaCandidateBaseSource"];
+            baseView: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_dramaBlockRead"];
+            changes: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaScriptChange"][] | null;
+            contentDigest: string;
+            /** Format: int64 */
+            generation: number;
+            inputDigest: string;
+            memoryInvalidated?: boolean;
+            mode: string;
+            patches: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaScriptPatch"][] | null;
+            /** @description Arbitrary JSON value persisted by the runtime, not an executable schema. */
+            payload: unknown;
+            runId: string;
+            taskId: string;
+            view: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_dramaBlockRead"];
+        };
         DramaProductionPlan: {
             artifacts: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ProductionArtifact"][] | null;
             control?: string;
@@ -68488,7 +71923,7 @@ export interface components {
             state: string;
             tasks: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ProductionTask"][] | null;
         };
-        /** @description Only the four implemented text task types. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references are checked against the same original author, plan, task generation, fixed source and real receipt. Omitted/empty/null branchId resolves the default branch. Null optional scalar references/revisions decode to zero values; unused optional revisions are not interpreted as a source version. */
+        /** @description Only the six implemented text task types. Director shot.plan/shot.revise require an actual structured script with registered scenes and produce planning candidates only. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references are checked against the same original author, plan, task generation, fixed source and real receipt. Nonempty recheckFindingIds is limited to script.recheck of a current same-plan candidate and must exactly equal its producer generation's entire nonempty frozen finding set; partial closures and aggregation of separate review reports are not supported. Each unresolved finding must trace to an independent original review of that writer task. Candidate patches are materialized from their original immutable binding, never silently converted to create or applied to the active document. Omitted/empty/null branchId resolves the default branch. Null optional scalar references/revisions decode to zero values; unused optional revisions are not interpreted as a source version. */
         DramaProductionPrepareRequest: {
             branchId?: (string | "") | null;
             budget: {
@@ -68505,6 +71940,7 @@ export interface components {
             /** Format: int64 */
             expectedObjectRevision: number;
             expectedPlanRevision?: number | null;
+            expectedPolicyDigest?: (string | "") | null;
             expectedTaskRevision?: number | null;
             /** @description The handler also enforces the bound in UTF-8 bytes. */
             goal: string;
@@ -68522,25 +71958,36 @@ export interface components {
                 maxToolCalls: number;
                 outputTokenLimit: number;
             };
+            memoryRetrieval?: {
+                digest: string;
+                /** Format: uuid */
+                id: string;
+            } | null;
             planId?: (string | "") | null;
             /** Format: uuid */
             projectId: string;
+            recheckFindingIds?: string[] | null;
             replaceTaskId?: (string | "") | null;
             reworkReceiptId?: (string | "") | null;
             /** Format: uuid */
             targetObjectId: string;
             /** @enum {string} */
-            taskType: "episode.draft" | "episode.revise" | "script.audit" | "script.recheck";
-        } & (unknown & unknown & unknown);
+            taskType: "episode.draft" | "episode.revise" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
+        } & (unknown & unknown & unknown & unknown);
         DramaProductionPrepared: {
             approvalRequired: string;
             commandId: string;
             configurationId: string;
+            definitionSourceDigest?: string;
             frozen: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ProductionFrozen"];
             inputDigest: string;
             inputVector: {
                 [key: string]: unknown;
             } | null;
+            memoryInvalidated?: boolean;
+            memoryPayloadDeleted?: boolean;
+            memorySelections?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaMemorySelection"][] | null;
+            preparationPolicy?: components["schemas"]["DramaPreparePolicy"];
             request: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaPrepareRequest"];
             resources: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaFrozenResource"][] | null;
             roleId: string;
@@ -77445,7 +80892,7 @@ export interface components {
                 content?: string;
                 /** Format: uuid */
                 id?: string;
-                /** @description Versioned entity properties. dialogueSpeakerId is allowed only on shot: a character UUID in the same project and branch, or null for explicit narration. Dialogue text remains in notes. filmContinuity and filmImageReviews are strict versioned properties on character/location/shot; remove a property to clear it, null is invalid. */
+                /** @description Versioned entity properties. dialogueSpeakerId is allowed only on shot: a character UUID in the same project and branch, or null for explicit narration. Dialogue text remains in notes. filmContinuity and filmImageReviews are strict versioned properties on character/location/shot; remove a property to clear it, null is invalid. novelCanonSources is prop-only original source provenance; new or changed entries require three actual source/canon/review note revisions in scope and expectedRevisions. Per project/branch/script scope the last entry is current; earlier entries retain history without adoption authority. */
                 properties?: {
                     dialogueSpeakerId?: string | null;
                     /** @description Persisted production continuity v1: character only on character, scene only on location, shot only on shot. Actor/scene UUIDs must resolve in this project and branch. Fixture slugs are scene-local, not entity IDs. Server enforces unique sets, fixture legal states, immutable fixtures not held, causal state changes, hold invariance and time-jump reason. This is structural validation, never visual approval. */
@@ -77551,6 +80998,28 @@ export interface components {
                         sourceDigest: string;
                         /** Format: uuid */
                         takeId: string;
+                    }[];
+                    novelCanonSources?: {
+                        basisRevisions?: {
+                            [key: string]: number;
+                        };
+                        canonEntityId: string;
+                        canonHash: string;
+                        chapterRevision: number;
+                        evidence: {
+                            end: number;
+                            quote: string;
+                            start: number;
+                        }[];
+                        scope: {
+                            /** Format: uuid */
+                            branchId: string;
+                            /** Format: uuid */
+                            projectId: string;
+                            /** Format: uuid */
+                            scriptId: string;
+                        };
+                        sourceHash: string;
                     }[];
                 };
                 title: string;
@@ -80070,6 +83539,28 @@ export interface components {
             id: string;
             /** Format: int64 */
             revision: number;
+        };
+        NovelEpisodePropsV1: {
+            links: {
+                [key: string]: unknown;
+            }[];
+            props: {
+                assets: {
+                    [key: string]: unknown;
+                }[];
+                childEntityIds: string[];
+                entity: {
+                    [key: string]: unknown;
+                };
+                fresh: boolean;
+                linkId: string;
+                /** Format: int64 */
+                linkRevision: number;
+                reason?: string;
+                takes: {
+                    [key: string]: unknown;
+                }[];
+            }[];
         };
         OpenAPIDocument: {
             components: {
@@ -87111,6 +90602,27 @@ export interface components {
             /** Format: int64 */
             width: number;
         };
+        PropAssetOriginV1: {
+            assetId: string;
+            basisRevisions: {
+                [key: string]: unknown;
+            };
+            commandId: string;
+            linkId: string;
+            /** Format: int64 */
+            linkRevision: number;
+            sha256: string;
+            sourceBranchId: string;
+            sourceEntityId: string;
+            /** Format: int64 */
+            sourceEntityRevision: number;
+            sourceProjectId: string;
+            sourceScriptId: string;
+            sourceTakeId: string;
+            /** Format: int64 */
+            sourceTakeRevision: number;
+            sourceTakeStatus: string;
+        };
         ProtectedImageRun: {
             budget: {
                 /** Format: int64 */
@@ -89851,6 +93363,43 @@ export interface components {
                     /** Format: int64 */
                     projectionVersion?: number;
                     prompt: string;
+                    propReferences?: {
+                        assetId: string;
+                        assetOrigin?: {
+                            assetId: string;
+                            basisRevisions: {
+                                [key: string]: number;
+                            } | null;
+                            commandId: string;
+                            linkId: string;
+                            /** Format: int64 */
+                            linkRevision: number;
+                            sha256: string;
+                            sourceBranchId: string;
+                            sourceEntityId: string;
+                            /** Format: int64 */
+                            sourceEntityRevision: number;
+                            sourceProjectId: string;
+                            sourceScriptId: string;
+                            sourceTakeId: string;
+                            /** Format: int64 */
+                            sourceTakeRevision: number;
+                            sourceTakeStatus: string;
+                        } | null;
+                        bindingId: string;
+                        /** Format: int64 */
+                        bindingRevision: number;
+                        content: string;
+                        entityId: string;
+                        /** Format: int64 */
+                        entityRevision: number;
+                        sha256: string;
+                        sourceDigest?: string;
+                        takeId: string;
+                        /** Format: int64 */
+                        takeRevision: number;
+                        title: string;
+                    }[] | null;
                     referenceOrder?: string[] | null;
                     reviewedImages?: {
                         assetId: string;
@@ -92096,6 +95645,9 @@ export interface components {
                                 history: ({
                                     [key: string]: unknown;
                                 } | null)[] | null;
+                                novelEpisodeLinks?: ({
+                                    [key: string]: unknown;
+                                } | null)[] | null;
                                 paperEdits?: ({
                                     [key: string]: unknown;
                                 } | null)[] | null;
@@ -92121,7 +95673,10 @@ export interface components {
                                 pronunciationDictionaries?: ({
                                     [key: string]: unknown;
                                 } | null)[] | null;
-                                referenceBindings?: ({
+                                propAssetReferences?: ({
+                                    [key: string]: unknown;
+                                } | null)[] | null;
+                                referenceBindings: ({
                                     [key: string]: unknown;
                                 } | null)[] | null;
                                 relations: ({
@@ -93051,6 +96606,36 @@ export interface components {
                 reason?: string;
                 referenceAssetIds?: string[] | null;
                 referenceConfigurationId?: string;
+                referenceFence?: {
+                    references: {
+                        assetId: string;
+                        entityId: string;
+                        sourceVersion: {
+                            bindingId?: string;
+                            /** Format: int64 */
+                            bindingRevision?: number;
+                            /** Format: int64 */
+                            entityRevision: number;
+                            legacyBoardItemId?: string;
+                            /** Format: int64 */
+                            legacyBoardItemRevision?: number;
+                            sha256: string;
+                            /** Format: int64 */
+                            takeRevision: number;
+                        };
+                        takeId: string;
+                    }[] | null;
+                    target?: {
+                        entityId: string;
+                        /** Format: int64 */
+                        entityRevision: number;
+                        propBindings: {
+                            bindingId: string;
+                            /** Format: int64 */
+                            bindingRevision: number;
+                        }[] | null;
+                    } | null;
+                } | null;
                 referenceInputs?: {
                     assetId: string;
                     bindingId: string;
@@ -101201,6 +104786,7 @@ export interface components {
                 revision?: number;
             } | null;
             referenceAssetIds?: string[];
+            referenceFence?: components["schemas"]["RuntimeReferenceFence"] | null;
             referenceInputs?: {
                 bindingId: string;
                 /** Format: int64 */
@@ -101386,6 +104972,7 @@ export interface components {
             /** @enum {string} */
             task?: "original" | "adaptation";
         };
+        /** @description Private transcript binding only; grants no tools or execution. Generic script requests retain their fixed script compiler contract. The existing poster planner may bind section=poster, creativeMode=general with no task; the server compares the original compiled instruction, selected card/project and the bounded current-thread context before accepting the original Run. Other generic Runs cannot self-label as node conversations. */
         RuntimeNodeConversationSelection: {
             /** @description Canonical decimal string; compare without JavaScript Number conversion. */
             baseHead: string;
@@ -101541,6 +105128,35 @@ export interface components {
         };
         RuntimePersonalTurnResult: {
             turn: components["schemas"]["RuntimePersonalTurn"];
+        };
+        RuntimeProjectReferenceFence: {
+            /** Format: uuid */
+            assetId: string;
+            /** Format: uuid */
+            entityId: string;
+            sourceVersion: components["schemas"]["RuntimeReferenceSourceVersion"];
+            /** Format: uuid */
+            takeId: string;
+        };
+        /** @description Optional strict image-reference admission fence, in exactly the sent referenceAssetIds order. Current entity/Take revisions, original asset SHA and a supplied fixed confirmed project binding are verified under the same transaction locks as Run/outbox insertion, then again before the first attempt/budget record. Without bindingId the Take must be currently selected; legacyBoardItemId also pins the original legacy reference placement and is mutually exclusive with bindingId. Changes/revocation before Run acceptance reject without a Run or hold; changes before first dispatch reject without a new attempt/hold. Accepted Runs retain the original fence; later changes never rewrite a dispatched original or authorize unknown retries. Legacy requests omitting this field retain their existing asset-id contract. This scope covers project-wide fixed bindings, legacy project reference placements and selected recipe Takes; specialized asset-use/rights records retain their separate existing admission gates. This neither adopts a Take nor grants generation or billing authority. A shot target freezes its actual entity revision and the complete active object-role prop binding set, including an explicit empty array. Shot prop references require their exact target-specific confirmed fixed whole include binding, current selected accepted Take and original source snapshot. All character, location and prop images share the existing three-image limit. Current novel source/canon/review note pins are checked for consumed props. Target/source changes are also checked at the last local gate before a newly owned provider dispatch; already dispatched unknown operations retain their original recovery identity. */
+        RuntimeReferenceFence: {
+            references: components["schemas"]["RuntimeProjectReferenceFence"][];
+            target?: components["schemas"]["RuntimeShotReferenceTargetFence"];
+        };
+        RuntimeReferenceSourceVersion: {
+            /** Format: uuid */
+            bindingId?: string;
+            /** Format: int64 */
+            bindingRevision?: number;
+            /** Format: int64 */
+            entityRevision: number;
+            /** Format: uuid */
+            legacyBoardItemId?: string;
+            /** Format: int64 */
+            legacyBoardItemRevision?: number;
+            sha256: string;
+            /** Format: int64 */
+            takeRevision: number;
         };
         RuntimeRun: {
             brief?: {
@@ -102579,6 +106195,43 @@ export interface components {
                 /** Format: int64 */
                 projectionVersion?: number;
                 prompt: string;
+                propReferences?: {
+                    assetId: string;
+                    assetOrigin?: {
+                        assetId: string;
+                        basisRevisions: {
+                            [key: string]: number;
+                        };
+                        commandId: string;
+                        linkId: string;
+                        /** Format: int64 */
+                        linkRevision: number;
+                        sha256: string;
+                        sourceBranchId: string;
+                        sourceEntityId: string;
+                        /** Format: int64 */
+                        sourceEntityRevision: number;
+                        sourceProjectId: string;
+                        sourceScriptId: string;
+                        sourceTakeId: string;
+                        /** Format: int64 */
+                        sourceTakeRevision: number;
+                        sourceTakeStatus: string;
+                    } | null;
+                    bindingId: string;
+                    /** Format: int64 */
+                    bindingRevision: number;
+                    content: string;
+                    entityId: string;
+                    /** Format: int64 */
+                    entityRevision: number;
+                    sha256: string;
+                    sourceDigest?: string;
+                    takeId: string;
+                    /** Format: int64 */
+                    takeRevision: number;
+                    title: string;
+                }[];
                 referenceOrder?: string[];
                 reviewedImages?: {
                     assetId: string;
@@ -104827,6 +108480,9 @@ export interface components {
                             history: {
                                 [key: string]: unknown;
                             }[];
+                            novelEpisodeLinks?: {
+                                [key: string]: unknown;
+                            }[];
                             paperEdits?: {
                                 [key: string]: unknown;
                             }[];
@@ -104852,7 +108508,10 @@ export interface components {
                             pronunciationDictionaries?: {
                                 [key: string]: unknown;
                             }[];
-                            referenceBindings?: {
+                            propAssetReferences?: {
+                                [key: string]: unknown;
+                            }[];
+                            referenceBindings: {
                                 [key: string]: unknown;
                             }[];
                             relations: {
@@ -105783,6 +109442,7 @@ export interface components {
             reason?: string;
             referenceAssetIds?: string[];
             referenceConfigurationId?: string;
+            referenceFence?: components["schemas"]["RuntimeReferenceFence"] | null;
             referenceInputs?: {
                 assetId: string;
                 bindingId: string;
@@ -108915,6 +112575,43 @@ export interface components {
                 /** Format: int64 */
                 projectionVersion?: number;
                 prompt: string;
+                propReferences?: {
+                    assetId: string;
+                    assetOrigin?: {
+                        assetId: string;
+                        basisRevisions: {
+                            [key: string]: number;
+                        };
+                        commandId: string;
+                        linkId: string;
+                        /** Format: int64 */
+                        linkRevision: number;
+                        sha256: string;
+                        sourceBranchId: string;
+                        sourceEntityId: string;
+                        /** Format: int64 */
+                        sourceEntityRevision: number;
+                        sourceProjectId: string;
+                        sourceScriptId: string;
+                        sourceTakeId: string;
+                        /** Format: int64 */
+                        sourceTakeRevision: number;
+                        sourceTakeStatus: string;
+                    } | null;
+                    bindingId: string;
+                    /** Format: int64 */
+                    bindingRevision: number;
+                    content: string;
+                    entityId: string;
+                    /** Format: int64 */
+                    entityRevision: number;
+                    sha256: string;
+                    sourceDigest?: string;
+                    takeId: string;
+                    /** Format: int64 */
+                    takeRevision: number;
+                    title: string;
+                }[];
                 referenceOrder?: string[];
                 reviewedImages?: {
                     assetId: string;
@@ -110739,6 +114436,9 @@ export interface components {
                             history: {
                                 [key: string]: unknown;
                             }[];
+                            novelEpisodeLinks?: {
+                                [key: string]: unknown;
+                            }[];
                             paperEdits?: {
                                 [key: string]: unknown;
                             }[];
@@ -110764,7 +114464,10 @@ export interface components {
                             pronunciationDictionaries?: {
                                 [key: string]: unknown;
                             }[];
-                            referenceBindings?: {
+                            propAssetReferences?: {
+                                [key: string]: unknown;
+                            }[];
+                            referenceBindings: {
                                 [key: string]: unknown;
                             }[];
                             relations: {
@@ -111694,6 +115397,7 @@ export interface components {
             protectedImageAdmissionVersion?: number;
             reason?: string;
             referenceAssetIds?: string[];
+            referenceFence?: components["schemas"]["RuntimeReferenceFence"] | null;
             referenceInputs?: {
                 assetId: string;
                 bindingId: string;
@@ -113669,6 +117373,19 @@ export interface components {
             /** Format: int64 */
             useRevision: number;
         };
+        RuntimeShotPropBindingFence: {
+            /** Format: uuid */
+            bindingId: string;
+            /** Format: int64 */
+            bindingRevision: number;
+        };
+        RuntimeShotReferenceTargetFence: {
+            /** Format: uuid */
+            entityId: string;
+            /** Format: int64 */
+            entityRevision: number;
+            propBindings: components["schemas"]["RuntimeShotPropBindingFence"][];
+        };
         RuntimeUsage: {
             caps: {
                 images: number | null;
@@ -113972,6 +117689,7 @@ export interface components {
                     protectedImageAdmissionVersion?: number;
                     reason?: string;
                     referenceAssetIds?: string[] | null;
+                    referenceFence?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ReferenceFence"] | null;
                     referenceInputs?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_FrozenReferenceInput"][] | null;
                     referenceModel?: string;
                     researchMethodModel?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ResearchMethodModelSelectionV1"] | null;
@@ -114439,6 +118157,425 @@ export interface components {
             type: string;
             unit?: string;
         };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_ActionInput: {
+            action: string;
+            commandId: string;
+            digest: string;
+            /** Format: int64 */
+            expectedActivationRevision: number;
+            /** Format: int64 */
+            revision: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_CatalogSnapshot: {
+            personas: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Persona"][] | null;
+            policy: string;
+            recipeTemplates: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Recipe"][] | null;
+            runtime: components["schemas"]["RuntimeWorkflowSource_orafo_internal_drama_CatalogSnapshot"];
+            specialtyProfiles: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_SpecialtyProfile"][] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_CommandReceipt: {
+            action: string;
+            /** Format: int64 */
+            activationRevision: number;
+            commandId: string;
+            enabled: boolean;
+            /** Format: int64 */
+            headRevision: number;
+            key: string;
+            kind: string;
+            ref: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"];
+            report?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ValidationReport"] | null;
+            state: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_ComparisonSide: {
+            /** Format: int64 */
+            evaluations: number;
+            /** Format: int64 */
+            failed: number;
+            /** Format: int64 */
+            observedGenerations: number;
+            ref: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_InsightRef"];
+            /** Format: int64 */
+            scoreTotal: number;
+            sourceDigests: string[] | null;
+            /** Format: int64 */
+            succeeded: number;
+            /** Format: int64 */
+            unknownAttempts: number;
+            usage: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_TraceUsage"];
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_ConfigurationComparison: {
+            causalComparisonAllowed: boolean;
+            coverage: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_InsightCoverage"];
+            differences: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ConfigurationDifference"][] | null;
+            left: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ComparisonSide"];
+            notice: string;
+            /** Format: date-time */
+            observedAt: string;
+            right: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ComparisonSide"];
+            sameObservedInputs: boolean;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_ConfigurationDifference: {
+            field: string;
+            /** @description Arbitrary JSON value persisted by the runtime, not an executable schema. */
+            left: unknown;
+            /** @description Arbitrary JSON value persisted by the runtime, not an executable schema. */
+            right: unknown;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy: {
+            includeAcceptedHandoffs: boolean;
+            includeRequiredInputs: boolean;
+            mode: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_Definition: {
+            contextPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"];
+            displayName: string;
+            knowledgePolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
+            limits: {
+                [key: string]: number;
+            } | null;
+            memoryPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
+            modelPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ModelPolicy"];
+            operationIds: string[] | null;
+            personaId: string;
+            professionalPrompt: string;
+            purpose: string;
+            qualityChecklist: string[] | null;
+            roleId: string | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_DocumentRevision: {
+            /** Format: date-time */
+            createdAt: string;
+            createdBy: string;
+            digest: string;
+            /** @description Arbitrary JSON value persisted by the runtime, not an executable schema. */
+            document: unknown;
+            key: string;
+            kind: string;
+            /** Format: int64 */
+            revision: number;
+            state: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_DocumentView: {
+            /** Format: int64 */
+            activationRevision: number;
+            activeRef: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"] | null;
+            coverage: string;
+            enabled: boolean;
+            /** Format: int64 */
+            headRevision: number;
+            key: string;
+            kind: string;
+            nextCursor?: string;
+            versions: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_DocumentRevision"][] | null;
+            workspaceId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_Evaluation: {
+            artifactId?: string;
+            branchId: string;
+            commandId: string;
+            comment: string;
+            /** Format: date-time */
+            createdAt: string;
+            definitionRef: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_InsightRef"];
+            /** Format: int64 */
+            generation: number;
+            inputDigest: string;
+            planId: string;
+            projectId: string;
+            runId: string;
+            score: number | null;
+            sourceDigest: string;
+            taskId: string;
+            verdict: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_EvaluationList: {
+            coverage: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_InsightCoverage"];
+            evaluations: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Evaluation"][] | null;
+            /** Format: date-time */
+            observedAt: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_EvaluationReceipt: {
+            commandId: string;
+            evaluation: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Evaluation"];
+            kind: string;
+            status: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_EvaluationRequest: {
+            artifactId?: string;
+            branchId: string;
+            commandId: string;
+            comment: string;
+            definitionRef: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_InsightRef"];
+            /** Format: int64 */
+            generation: number;
+            projectId: string;
+            score: number | null;
+            taskId: string;
+            verdict: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_InsightCoverage: {
+            completeForQuery: boolean;
+            hasMore: boolean;
+            /** Format: int64 */
+            limit: number;
+            nextCursor?: string;
+            /** Format: int64 */
+            returned: number;
+            scope: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_InsightRef: {
+            digest: string;
+            id: string;
+            kind: string;
+            /** Format: int64 */
+            revision: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_Issue: {
+            code: string;
+            message: string;
+            path: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_ModelPolicy: {
+            method: string;
+            mode: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_Persona: {
+            availabilityReason?: string;
+            available: boolean;
+            definition: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Definition"];
+            name: string;
+            personaId: string;
+            title: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_Preview: {
+            contextPolicy?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"] | null;
+            digest: string;
+            evidence: string;
+            key: string;
+            kind: string;
+            modelCalled: boolean;
+            operationIds: string[] | null;
+            professionalPrompt?: string;
+            publicPolicy: string;
+            report: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ValidationReport"];
+            slots?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Slot"][] | null;
+            taskTypes: string[] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_PreviewInput: {
+            document: {
+                contextPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"];
+                displayName: string;
+                knowledgePolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
+                limits: {
+                    [key: string]: number;
+                } | null;
+                memoryPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
+                modelPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ModelPolicy"];
+                operationIds: string[] | null;
+                personaId: string;
+                professionalPrompt: string;
+                purpose: string;
+                qualityChecklist: string[] | null;
+                roleId: string | null;
+            } | {
+                description: string;
+                displayName: string;
+                slots: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Slot"][] | null;
+                workType: string;
+            };
+            key: string;
+            kind: string;
+            taskType?: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_Recipe: {
+            description: string;
+            displayName: string;
+            slots: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Slot"][] | null;
+            workType: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_Ref: {
+            digest: string;
+            id: string;
+            kind: string;
+            /** Format: int64 */
+            revision: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy: {
+            /** Format: int64 */
+            maxCharacters?: number;
+            /** Format: int64 */
+            maxEntries?: number;
+            mode: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_SaveInput: {
+            commandId: string;
+            document: {
+                contextPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"];
+                displayName: string;
+                knowledgePolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
+                limits: {
+                    [key: string]: number;
+                } | null;
+                memoryPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
+                modelPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ModelPolicy"];
+                operationIds: string[] | null;
+                personaId: string;
+                professionalPrompt: string;
+                purpose: string;
+                qualityChecklist: string[] | null;
+                roleId: string | null;
+            } | {
+                description: string;
+                displayName: string;
+                slots: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Slot"][] | null;
+                workType: string;
+            };
+            /** Format: int64 */
+            expectedRevision: number;
+            key: string;
+            kind: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_Slot: {
+            definitionRef: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"];
+            handoffStrategy: string;
+            memberName: string;
+            personaId: string;
+            slotId: string;
+            taskTypes: string[] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_SpecialtyProfile: {
+            id: string;
+            personaId: string;
+            professionalPrompt: string;
+            qualityChecklist: string[] | null;
+            title: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_TraceCounts: {
+            /** Format: int64 */
+            adoptions: number;
+            /** Format: int64 */
+            artifacts: number;
+            /** Format: int64 */
+            attempts: number;
+            /** Format: int64 */
+            findings: number;
+            /** Format: int64 */
+            handoffs: number;
+            /** Format: int64 */
+            reads: number;
+            /** Format: int64 */
+            reworks: number;
+            /** Format: int64 */
+            tools: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_TraceDetail: {
+            coverage: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_InsightCoverage"];
+            entries: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_TraceEntry"][] | null;
+            /** Format: date-time */
+            observedAt: string;
+            trace: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_TraceSummary"];
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_TraceEntry: {
+            artifactId?: string;
+            /** Format: date-time */
+            at: string;
+            complete?: boolean | null;
+            contractPassed?: boolean | null;
+            /** Format: int64 */
+            coveredCount?: number;
+            eventType?: string;
+            findingId?: string;
+            id: string;
+            inputDigest?: string;
+            inputTokens?: number | null;
+            kind: string;
+            memoryIds?: string[] | null;
+            memoryInvalidated?: boolean;
+            memoryPayloadDeleted?: boolean;
+            offerId?: string;
+            /** Format: int64 */
+            omittedCount?: number;
+            operationId?: string;
+            operationType?: string;
+            outputTokens?: number | null;
+            producerTaskId?: string;
+            purpose?: string;
+            readReceiptId?: string;
+            recipientTaskId?: string;
+            retrievalIds?: string[] | null;
+            /** Format: int64 */
+            sequence?: number;
+            state?: string;
+            /** Format: int64 */
+            step?: number;
+            usageCertainty?: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_TraceList: {
+            coverage: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_InsightCoverage"];
+            /** Format: date-time */
+            observedAt: string;
+            traces: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_TraceSummary"][] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_TraceSummary: {
+            control?: string;
+            counts: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_TraceCounts"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int64 */
+            currentGeneration: number;
+            definitionRef?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_InsightRef"] | null;
+            definitionSource: string;
+            gatewayConfigurationId: string;
+            /** Format: int64 */
+            generation: number;
+            inputDigest: string;
+            memberId?: string;
+            memberName?: string;
+            planId: string;
+            /** Format: int64 */
+            planRevision: number;
+            recipeRef?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_InsightRef"] | null;
+            roleId: string;
+            /** Format: int64 */
+            roleRevision: number;
+            runId: string;
+            sourceDigest: string;
+            state: string;
+            taskId: string;
+            /** Format: int64 */
+            taskRevision: number;
+            taskType: string;
+            /** Format: date-time */
+            updatedAt: string;
+            usage: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_TraceUsage"];
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_TraceUsage: {
+            costStatus: string;
+            /** Format: int64 */
+            heldCredits: number;
+            /** Format: int64 */
+            heldOperations: number;
+            /** Format: int64 */
+            inputTokens: number;
+            /** Format: int64 */
+            outputTokens: number;
+            /** Format: int64 */
+            releasedOperations: number;
+            /** Format: int64 */
+            reportedAttempts: number;
+            /** Format: int64 */
+            settledCredits: number;
+            /** Format: int64 */
+            settledOperations: number;
+            /** Format: int64 */
+            unknownAttempts: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_ValidationReport: {
+            executable: boolean;
+            issues: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Issue"][] | null;
+            valid: boolean;
+        };
         RuntimeWorkflowSource_orafo_internal_data_CharacterMethodMediaSourceV1: {
             digest: string;
             direction?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_CharacterMethodDirectionV1"] | null;
@@ -114481,6 +118618,103 @@ export interface components {
             toolName: string;
             /** Format: int64 */
             toolVersion: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_data_DramaDirectorAdoption: {
+            commandId: string;
+            result: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_Result"];
+        };
+        RuntimeWorkflowSource_orafo_internal_data_DramaDirectorCandidate: {
+            adoptable: boolean;
+            adoption: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_DramaDirectorAdoption"] | null;
+            artifactId: string;
+            blockers: string[] | null;
+            expectedDocumentDigest: string;
+            /** Format: int64 */
+            expectedDocumentRevision: number;
+            /** Format: int64 */
+            expectedEntityRevision: number;
+            /** Format: int64 */
+            generation: number;
+            memoryInvalidated?: boolean;
+            memoryPayloadDeleted?: boolean;
+            payload: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_DramaDirectorShotPlan"];
+            planId: string;
+            requirementChoices: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_ScriptRequirement"][] | null;
+            runId: string;
+            shots: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_DramaDirectorCompiledShot"][] | null;
+            sourceDocumentId: string;
+            sourceEntityId: string;
+            taskId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_data_DramaDirectorCompiledShot: {
+            description: string;
+            durationSeconds: number;
+            proposalId: string;
+            shotId: string;
+            title: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_data_DramaDirectorShot: {
+            actorRequirements: string[] | null;
+            audioInputRefIds: string[] | null;
+            audioRoute: string;
+            beatIds: string[] | null;
+            cameraPath: string;
+            cameraRegion: string;
+            capabilityRefId: string;
+            dependencyBasis: string;
+            eventIds: string[] | null;
+            executionBlockers: string[] | null;
+            forbiddenResults: string[] | null;
+            framing: string;
+            hardConstraints: string[] | null;
+            mustBeVisible: string[] | null;
+            plannedEndStateIds: string[] | null;
+            plannedStartStateIds: string[] | null;
+            shotId: string;
+            softTargets: string[] | null;
+            timing: {
+                /** Format: int64 */
+                durationFrames: number;
+                /** Format: int64 */
+                headHandleFrames: number;
+                /** Format: int64 */
+                rateDenominator: number;
+                /** Format: int64 */
+                rateNumerator: number;
+                /** Format: int64 */
+                startFrame: number;
+                /** Format: int64 */
+                tailHandleFrames: number;
+            };
+        };
+        RuntimeWorkflowSource_orafo_internal_data_DramaDirectorShotPlan: {
+            coverageRefId: string;
+            impactTargets: string[] | null;
+            kind: string;
+            openDecisions: string[] | null;
+            sceneDesignRefId: string;
+            shots: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_DramaDirectorShot"][] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_data_PropAssetOrigin: {
+            assetId: string;
+            basisRevisions: {
+                [key: string]: number;
+            } | null;
+            commandId: string;
+            linkId: string;
+            /** Format: int64 */
+            linkRevision: number;
+            sha256: string;
+            sourceBranchId: string;
+            sourceEntityId: string;
+            /** Format: int64 */
+            sourceEntityRevision: number;
+            sourceProjectId: string;
+            sourceScriptId: string;
+            sourceTakeId: string;
+            /** Format: int64 */
+            sourceTakeRevision: number;
+            sourceTakeStatus: string;
         };
         RuntimeWorkflowSource_orafo_internal_domain_AssetUseExpiry: {
             at: string;
@@ -114784,6 +119018,17 @@ export interface components {
             xBP: number;
             /** Format: int64 */
             yBP: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_domain_Change: {
+            after: {
+                [key: string]: unknown;
+            } | null;
+            before: {
+                [key: string]: unknown;
+            } | null;
+            fields: string[] | null;
+            resourceId: string;
+            resourceType: string;
         };
         RuntimeWorkflowSource_orafo_internal_domain_CharacterMethodActionV1: {
             branchId: string;
@@ -116341,6 +120586,22 @@ export interface components {
             translationReviews: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_ResearchMethodTranslationReviewV1"][] | null;
             translations: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_ResearchMethodTranslationV1"][] | null;
         };
+        RuntimeWorkflowSource_orafo_internal_domain_Result: {
+            /** Format: int64 */
+            branchHeadRevision?: number;
+            branchId?: string;
+            changes: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_Change"][] | null;
+            commandId: string;
+            /** Format: int64 */
+            eventId: number;
+            memoryPayloadDeleted?: boolean;
+            /** Format: int64 */
+            projectRevision: number;
+            replayed?: boolean;
+            revisions: {
+                [key: string]: number;
+            } | null;
+        };
         RuntimeWorkflowSource_orafo_internal_domain_ScriptAnchor: {
             /** Format: int64 */
             blockContentRevision: number;
@@ -116531,6 +120792,9 @@ export interface components {
             history: ({
                 [key: string]: unknown;
             } | null)[] | null;
+            novelEpisodeLinks?: ({
+                [key: string]: unknown;
+            } | null)[] | null;
             paperEdits?: ({
                 [key: string]: unknown;
             } | null)[] | null;
@@ -116538,7 +120802,10 @@ export interface components {
             pronunciationDictionaries?: ({
                 [key: string]: unknown;
             } | null)[] | null;
-            referenceBindings?: ({
+            propAssetReferences?: ({
+                [key: string]: unknown;
+            } | null)[] | null;
+            referenceBindings: ({
                 [key: string]: unknown;
             } | null)[] | null;
             relations: ({
@@ -117282,6 +121549,21 @@ export interface components {
             runId: string;
             taskId: string;
         };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaCandidateAdoption: {
+            /** Format: date-time */
+            appliedAt: string;
+            artifactId: string;
+            commandId: string;
+            result: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_Result"];
+            reviewArtifactId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaCandidateBaseSource: {
+            digest: string;
+            id: string;
+            kind: string;
+            /** Format: int64 */
+            revision: number;
+        };
         RuntimeWorkflowSource_orafo_internal_harness_DramaFrozenResource: {
             /** @description Arbitrary JSON value persisted by the runtime, not an executable schema. */
             data: unknown;
@@ -117304,6 +121586,114 @@ export interface components {
             recipientTaskId: string;
             validationPassed: boolean;
         };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaMaterializedCandidate: {
+            artifactDigest: string;
+            artifactId: string;
+            baseDocumentDigest: string;
+            baseRefId: string;
+            baseSource: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaCandidateBaseSource"];
+            baseView: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_dramaBlockRead"];
+            changes: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaScriptChange"][] | null;
+            contentDigest: string;
+            /** Format: int64 */
+            generation: number;
+            inputDigest: string;
+            memoryInvalidated?: boolean;
+            mode: string;
+            patches: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaScriptPatch"][] | null;
+            /** @description Arbitrary JSON value persisted by the runtime, not an executable schema. */
+            payload: unknown;
+            runId: string;
+            taskId: string;
+            view: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_dramaBlockRead"];
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaMemoryAttemptUsage: {
+            attemptStatus: string;
+            memoryIds: string[] | null;
+            operationId: string;
+            pins: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaMemoryUsagePin"][] | null;
+            /** Format: int64 */
+            step: number;
+            usageCertainty: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaMemoryCommandReceipt: {
+            action: string;
+            branchId: string;
+            commandId: string;
+            /** Format: date-time */
+            createdAt: string;
+            memoryId: string;
+            projectId: string;
+            /** Format: int64 */
+            revision: number;
+            status: string;
+            targetObjectId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaMemoryEntryRef: {
+            memoryId: string;
+            /** Format: int64 */
+            revision: number;
+            valueSHA256: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaMemoryPage: {
+            hasMore: boolean;
+            items: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_MemoryEntry"][] | null;
+            nextCursor: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaMemoryPreview: {
+            blockingCodes: string[] | null;
+            branchId: string;
+            projectId: string;
+            queryDigest: string;
+            retrieval: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_MemoryRetrievalV1"];
+            selection?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaMemorySelection"] | null;
+            targetObjectId: string;
+            taskType: string;
+            usable: boolean;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaMemorySelection: {
+            entries: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaMemoryEntryRef"][] | null;
+            inherited: boolean;
+            pin: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_MemoryRetrievalPinV1"];
+            /** Format: int64 */
+            schemaVersion: number;
+            scopeDigest: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaMemoryUsage: {
+            /** Format: int64 */
+            generation: number;
+            memoryInvalidated: boolean;
+            memoryPayloadDeleted: boolean;
+            memorySelections: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaMemorySelection"][] | null;
+            planId: string;
+            runId: string;
+            taskId: string;
+            usages: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaMemoryAttemptUsage"][] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaMemoryUsagePin: {
+            digest: string;
+            id: string;
+            inherited: boolean;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaPreparePolicy: {
+            available: boolean;
+            branchId: string;
+            definitionRef?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"] | null;
+            definitionSource: string;
+            limits: {
+                [key: string]: number;
+            } | null;
+            memberName?: string;
+            memoryPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
+            policyDigest: string;
+            projectId: string;
+            recipeRef?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"] | null;
+            roleId: string;
+            /** Format: int64 */
+            roleRevision: number;
+            targetObjectId: string;
+            taskType: string;
+        };
         RuntimeWorkflowSource_orafo_internal_harness_DramaPrepareRequest: {
             budget: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_Budget"];
             candidateArtifactId?: string;
@@ -117312,27 +121702,35 @@ export interface components {
             expectedObjectRevision: number;
             /** Format: int64 */
             expectedPlanRevision?: number;
+            expectedPolicyDigest?: string;
             /** Format: int64 */
             expectedTaskRevision?: number;
             goal: string;
             limits: {
                 [key: string]: number;
             } | null;
+            memoryRetrieval?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_MemoryRetrievalPinV1"] | null;
             planId?: string;
+            recheckFindingIds?: string[] | null;
             replaceTaskId?: string;
             reworkReceiptId?: string;
             targetObjectId: string;
             taskType: string;
         };
-        RuntimeWorkflowSource_orafo_internal_harness_DramaPrepared: {
+        RuntimeWorkflowSource_orafo_internal_harness_DramaPreparedPublic: {
             approvalRequired: string;
             commandId: string;
             configurationId: string;
+            definitionSourceDigest?: string;
             frozen: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ProductionFrozen"];
             inputDigest: string;
             inputVector: {
                 [key: string]: unknown;
             } | null;
+            memoryInvalidated?: boolean;
+            memoryPayloadDeleted?: boolean;
+            memorySelections?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaMemorySelection"][] | null;
+            preparationPolicy?: components["schemas"]["DramaPreparePolicy"];
             request: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaPrepareRequest"];
             resources: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaFrozenResource"][] | null;
             roleId: string;
@@ -117349,6 +121747,18 @@ export interface components {
             retainTaskIds: string[] | null;
             targetTaskId: string;
             targetTaskType: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaScriptChange: {
+            blockId: string;
+            op: string;
+            resultBlockIds: string[] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaScriptPatch: {
+            blockId: string;
+            /** Format: int64 */
+            expectedContentRevision: number;
+            newBlocks: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_dramaScriptBlock"][] | null;
+            op: string;
         };
         RuntimeWorkflowSource_orafo_internal_harness_ExperimentCase: {
             bindings: {
@@ -117488,6 +121898,7 @@ export interface components {
                 protectedImageAdmissionVersion?: number;
                 reason?: string;
                 referenceAssetIds?: string[] | null;
+                referenceFence?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ReferenceFence"] | null;
                 referenceInputs?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_FrozenReferenceInput"][] | null;
                 referenceModel?: string;
                 researchMethodModel?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ResearchMethodModelSelectionV1"] | null;
@@ -117593,6 +122004,7 @@ export interface components {
                     protectedImageAdmissionVersion?: number;
                     reason?: string;
                     referenceAssetIds?: string[] | null;
+                    referenceFence?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ReferenceFence"] | null;
                     referenceInputs?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_FrozenReferenceInput"][] | null;
                     referenceModel?: string;
                     researchMethodModel?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ResearchMethodModelSelectionV1"] | null;
@@ -117644,6 +122056,7 @@ export interface components {
             /** Format: int64 */
             projectionVersion?: number;
             prompt: string;
+            propReferences?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_shotPropReference"][] | null;
             referenceOrder?: string[] | null;
             reviewedImages?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_filmReviewedImageV1"][] | null;
             revisions: {
@@ -117808,6 +122221,19 @@ export interface components {
             storyScope: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_MemoryStoryScopeV1"] | null;
             validUntil: string | null;
         };
+        RuntimeWorkflowSource_orafo_internal_harness_MemoryDecisionV1: {
+            code: string;
+            decision: string;
+            memoryId: string;
+            overriddenBy?: string[] | null;
+            /** Format: int64 */
+            revision: number;
+            role: string;
+            /** Format: int64 */
+            score: number;
+            sourcePins?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_MemorySourcePinV1"][] | null;
+            valueSHA256?: string;
+        };
         RuntimeWorkflowSource_orafo_internal_harness_MemoryEntry: {
             actorId: string;
             confirmedBy?: string | null;
@@ -117831,6 +122257,55 @@ export interface components {
             digest: string;
             id: string;
         };
+        RuntimeWorkflowSource_orafo_internal_harness_MemoryRetrievalRequestV1: {
+            branchId: string;
+            entityIds: string[] | null;
+            id: string;
+            kinds: string[] | null;
+            /** Format: int64 */
+            maxCharacters: number;
+            /** Format: int64 */
+            maxEntries: number;
+            predicates: string[] | null;
+            projectId: string;
+            query: string;
+            runId: string;
+            /** Format: int64 */
+            schemaVersion: number;
+            /** Format: int64 */
+            step: number;
+            storyPoint: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_MemoryStoryPointV1"] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_MemoryRetrievalScopeV1: {
+            actorId: string;
+            branchId: string;
+            entityIds: string[] | null;
+            projectId: string;
+            storyPoint: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_MemoryStoryPointV1"] | null;
+            workspaceId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_MemoryRetrievalV1: {
+            algorithm: string;
+            blockingCodes: string[] | null;
+            /** Format: date-time */
+            createdAt: string;
+            decisions: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_MemoryDecisionV1"][] | null;
+            digest: string;
+            filteredCounts: {
+                [key: string]: number;
+            } | null;
+            id: string;
+            kind: string;
+            payloadDeleted: boolean;
+            request: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_MemoryRetrievalRequestV1"] | null;
+            requestHash: string;
+            /** Format: int64 */
+            schemaVersion: number;
+            scope: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_MemoryRetrievalScopeV1"];
+            scopeDigest: string;
+            selected: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_MemoryEntry"][] | null;
+            state: string;
+        };
         RuntimeWorkflowSource_orafo_internal_harness_MemorySourcePinV1: {
             id: string;
             kind: string;
@@ -117838,6 +122313,12 @@ export interface components {
             /** Format: int64 */
             revision: number;
             sha256: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_MemoryStoryPointV1: {
+            sceneId: string;
+            scriptDocumentId: string;
+            /** Format: int64 */
+            scriptRevision: number;
         };
         RuntimeWorkflowSource_orafo_internal_harness_MemoryStoryScopeV1: {
             sceneIds: string[] | null;
@@ -118216,6 +122697,12 @@ export interface components {
             sourceAssetId?: string;
             targetObjectId: string;
         };
+        RuntimeWorkflowSource_orafo_internal_harness_ProjectReferenceFence: {
+            assetId: string;
+            entityId: string;
+            sourceVersion: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ReferenceSourceVersion"];
+            takeId: string;
+        };
         RuntimeWorkflowSource_orafo_internal_harness_PromptCheck: {
             detail: string;
             name: string;
@@ -118424,6 +122911,23 @@ export interface components {
             lines: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_QuoteLine"][] | null;
             version: string;
         };
+        RuntimeWorkflowSource_orafo_internal_harness_ReferenceFence: {
+            references: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ProjectReferenceFence"][] | null;
+            target?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ShotReferenceTargetFence"] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_ReferenceSourceVersion: {
+            bindingId?: string;
+            /** Format: int64 */
+            bindingRevision?: number;
+            /** Format: int64 */
+            entityRevision: number;
+            legacyBoardItemId?: string;
+            /** Format: int64 */
+            legacyBoardItemRevision?: number;
+            sha256: string;
+            /** Format: int64 */
+            takeRevision: number;
+        };
         RuntimeWorkflowSource_orafo_internal_harness_ResearchMethodModelSelectionV1: {
             compiler?: string;
             configurationId: string;
@@ -118492,6 +122996,7 @@ export interface components {
             protectedImageAdmissionVersion?: number;
             reason?: string;
             referenceAssetIds?: string[] | null;
+            referenceFence?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ReferenceFence"] | null;
             referenceInputs?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_FrozenReferenceInput"][] | null;
             referenceModel?: string;
             researchMethodModel?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ResearchMethodModelSelectionV1"] | null;
@@ -118634,6 +123139,17 @@ export interface components {
             schemaVersion: number;
             sessionId: string;
             variantKey: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_ShotPropBindingFence: {
+            bindingId: string;
+            /** Format: int64 */
+            bindingRevision: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_ShotReferenceTargetFence: {
+            entityId: string;
+            /** Format: int64 */
+            entityRevision: number;
+            propBindings: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ShotPropBindingFence"][] | null;
         };
         RuntimeWorkflowSource_orafo_internal_harness_Skill: {
             capabilities: string[] | null;
@@ -118824,12 +123340,52 @@ export interface components {
             type: string;
             unit?: string;
         };
+        RuntimeWorkflowSource_orafo_internal_harness_dramaBlockRead: {
+            blocks: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_dramaScriptBlock"][] | null;
+            coverage: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_dramaReadCoverage"];
+            documentDigest: string;
+            nextCursor: string | null;
+            sceneIds: string[] | null;
+            scriptRefId: string;
+            /** Format: int64 */
+            scriptRevision: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_dramaReadCoverage: {
+            complete: boolean;
+            coveredIds: string[] | null;
+            omittedIds: string[] | null;
+            readReceiptId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_dramaScriptBlock: {
+            blockId: string;
+            kind: string;
+            sceneId: string;
+            speakerId: string | null;
+            text: string;
+        };
         RuntimeWorkflowSource_orafo_internal_harness_filmReviewedImageV1: {
             assetId: string;
             entityId: string;
             sha256: string;
             sourceDigest: string;
             takeId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_shotPropReference: {
+            assetId: string;
+            assetOrigin?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_PropAssetOrigin"] | null;
+            bindingId: string;
+            /** Format: int64 */
+            bindingRevision: number;
+            content: string;
+            entityId: string;
+            /** Format: int64 */
+            entityRevision: number;
+            sha256: string;
+            sourceDigest?: string;
+            takeId: string;
+            /** Format: int64 */
+            takeRevision: number;
+            title: string;
         };
         RuntimeWorkflowSource_orafo_internal_sandbox_PythonOutputSpec: {
             mediaType: string;
@@ -121008,6 +125564,9 @@ export interface components {
                 history: ({
                     [key: string]: unknown;
                 } | null)[] | null;
+                novelEpisodeLinks?: ({
+                    [key: string]: unknown;
+                } | null)[] | null;
                 paperEdits?: ({
                     [key: string]: unknown;
                 } | null)[] | null;
@@ -121033,7 +125592,10 @@ export interface components {
                 pronunciationDictionaries?: ({
                     [key: string]: unknown;
                 } | null)[] | null;
-                referenceBindings?: ({
+                propAssetReferences?: ({
+                    [key: string]: unknown;
+                } | null)[] | null;
+                referenceBindings: ({
                     [key: string]: unknown;
                 } | null)[] | null;
                 relations: ({
@@ -122936,6 +127498,8 @@ export interface components {
         };
         Session: {
             csrfToken: string;
+            /** @description Server-managed developer user allowlist; independent of workspace role and billing plan. Bearer access keys always return false. */
+            developer: boolean;
             role: string;
             user: {
                 /** Format: uuid */
@@ -124187,6 +128751,7 @@ export interface components {
                 [key: string]: unknown;
             }[];
             assetUseRecords?: components["schemas"]["AssetUseRecord"][];
+            /** @description Original project assets plus exact parent originals referenced by server verified episode prop grants. Each row retains its owning projectId; no duplicate Asset or file is created. Parent use records remain parent-owned and are not editable via child scope. */
             assets: components["schemas"]["Asset"][];
             boardItems: components["schemas"]["BoardItem"][];
             brief: {
@@ -124209,7 +128774,16 @@ export interface components {
             history: {
                 [key: string]: unknown;
             }[];
+            /** @description Read-only server verified parent handoff facts for this exact child branch. Imported or client supplied copies grant no access. */
+            novelEpisodeLinks?: {
+                [key: string]: unknown;
+            }[];
             project: components["schemas"]["Project"];
+            /** @description Read-only per-child-prop/Take original Asset grants, with frozen origin and current fresh/reason/currentDigest. Stale history stays visible. Runtime revalidates actual server facts; this DTO and Take provenance are not authorization. */
+            propAssetReferences?: {
+                [key: string]: unknown;
+            }[];
+            /** @description New project/branch reads always return the complete collection, including an explicit empty array, so a shot can freeze its empty prop-binding set. Optional only for compatibility with legacy imported snapshots. */
             referenceBindings?: {
                 [key: string]: unknown;
             }[];

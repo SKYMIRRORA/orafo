@@ -2,6 +2,10 @@
 description: learned preferences, project conventions, and Do-Not-Repeat rules
 budget_tokens: 2000
 ---
+
+- [2026-10-23 R-1023-04 G3a] 文字返工必须沿原Production/task新generation及冻结artifact/baseRef回套，dramaBlockRead有损且漏空块/元数据，不能作为全文script.save。采用须核PG原document字节的textRevisionHash，再在完整canonical上按ID补丁，新增ID稳定映射；Run输出读result列、final proposal是整个RoleResult。复验本批必须全部原finding同次关闭，防部分关闭后再也无法采用；自己的原复验处置不拦任务accept，accept仍不当正文采用。reservation/正文/命令收据同事务，查询只读，故障回滚/同ID并发/丢响应GET/陈旧稿保留需真实验证。
+- [2026-10-23 G3a实页教训] 原Production list只含spec摘要，续原计划须再GET详情，不能用缺tasks字段过滤成空。新Dialog去translate须同时明确inset及内部滚动；muted是背景色，要用muted-foreground。采用历史从原成功回执读取，当前正文可能后改；本机确认绑定plan/artifact，恢复A不能把当前B标已采用。持tx/rows时再借Pool会饿死单连接。Run成功到artifact提交之间仍须持project/member权限锁；撤权只保留旧产物，不落finding/closure。117采用来源归runtime文档平面；共享部署/商业质量另验。
+- [2026-10-23 G3a合主线] 专用drama工具由服务端实际binding决定，用户goal里即使有creation-skill标记，也不能覆盖已验证的专用schema；普通三技能旧/畸形协议仍保持无工具保护。PG读取time.Time可能返回+08:00，前端date-time合同须接受合法RFC3339明确offset，不能只用UTC夹具验刷新。
 # Cerebrum
 
 > OpenWolf's learning memory. Updated automatically as the AI learns from interactions.
@@ -9,6 +13,71 @@ budget_tokens: 2000
 > Last updated: 2026-10-16
 
 ## User Preferences
+
+- [2026-10-24 R-1021-09] 用户要把已给出的完整接手指令存入仓库并推GitHub，家里开发工具以后读固定home-development-prompt.md最新版本。不要再只给聊天话术或锁定旧SHA；保本地修改/数据/部署，脏树分叉用隔离副本继续取最新并逐项整合，文档入仓不等于另一台已执行。
+
+- 2026-10-24，R-1024-01：用户明确“智能体是开发者控制的”，并要求对应标签页面及实际打开。系统岗位的发现与管理入口放开发者中心且fresh核权；模式/个人面板的局部标签不能代替专属页面。内置定义与真实运行状态分开，backend116未有管理接口，不借页面假报已启用或保存。
+
+- 2026-10-24，R-1024-01：用户在标签源码交付后明确“更新到主页面，我看下实际效果”，已授权本机5173前端更新；沿fresh实际部署叠加并保其他聊天刚发布的样式，不能用旧整包回退。显示已生效须区分HTTP资源与真实浏览器目视，工具路径故障不冒作实页已验。
+
+- [2026-10-24] R-1021-17用户说“你看看王者荣耀的边框”，是在现有五档套餐设计上增加具体游戏边框参考。研究后沿前文边框/权益实施和主页面更新授权实际适配，不把“看看”当用户认可某档框/已选游戏化页面。此前“不加宝石/翅膀/发光徽章”为代理当时的收敛选择，不是用户永久禁令；新参考可据实分析角部、层数、徽记和材质，再按原Codex清楚排版适配。官方2021历史图不当现行贵族规则；本轮实际改动和发布结果必须以最终候选/HTTP及浏览器回执为准。
+
+- [2026-10-24 R08/R1024-02] 用户仍认为详情不像Dify，明确继续优化排版和视觉层次；前版不当认可。本轮实看Tavily官方页后采用顶部身份/动作、统一文档滚动、较深14px正文、输入输出表与轻配置栏，减少小灰盒/装饰时间线和固定头尾。用户另要求收集官方GitHub好用工具并重写：应核源码I/O与许可，独立接真实执行和复制下载，不能只做卡片；首批6项由代理筛选，外部服务缺配置明确。
+
+- 2026-10-24，R-1024-01：用户要求给skill、智能体、工具、插件都打标签，方便查找和使用。统一中文用途词，接现有入口及搜索筛选；标签不代表授权、已安装或已接入，不扩原生成/费用/采用权限。
+
+- [2026-10-24] R-1021-17用户明确「参考codex的」，并继续授权「直接按 Codex 的风格改订阅页面，保留原来的五档套餐，改好给我看」。Codex现为指定主参考，Raycast等仅历史代理候选；本轮真实实施不再停研究。依据实看公开Codex套餐页，代理选择仅会员tab浅色、黑胶囊CTA/轻边框/灰白周期/勾选权益，非用户指定全站浅色。原五档、徽记、文案、真价格/积分/有效容量和逐卡原确认保持，新视觉仍须用户评阅。
+
+- [2026-10-24 R08详情反馈] 用户明确插件详情仍太单调，要求参考Dify插件详情认真重做。市场详情应参考大身份头、正文与独立信息栏的宽版层次，不能只给控制台式窄抽屉加装饰；仍仅能力连接，不虚构发布者/版本/评分/安装。当前卡片或旧详情未据此当用户认可。
+
+- [2026-10-24 R08插件反馈] 用户要求插件页也认真参考Dify市场，明确现有图标和卡片单调。四个service-*未配专属标识导致同Box，副标题/底部重复模型服务；本轮每能力独立SVG轮廓和颜色、中英身份、用途标签和真实分类计数，不用假厂商/评分/安装量填充市场。只是同目标继续，非用户已认可工具页或全站主题。
+
+- [2026-10-24 R08用户反馈] 用户明确否定工具插件旧稿「页面太难看 一点都没dify的样子」。不能用“参考了目录结构”代替视觉贴近；须目视官方实页，具体核40px横排图标标题、紧凑文字、轻卡片、横向分类/搜索及浮动详情。浅色局部方案是代理实施选择，不能当全站品牌改口或用户已认可。
+
+- [2026-10-24] R-1023-11用户明确否定现帮助视觉，要求认真对比Apifox设计。前版功能验收不等于外观认可；本轮先实看官方帮助首页/文章/搜索，再重做全页浅色文档布局、持续目录和阅读层次，同一目标不造新编号，不动生成/费用/采用或真实发布边界。
+
+- [2026-10-24] R10创作技能：用户明确批准1次独立导演复测，沿前M3价目、一步8192，保旧unknown不自动重试。现5次授权已用完，新增两镜6+9秒真实采用保存/刷新回开通过，原held94保持；不能继续按旧“第5次待答”重复问，也不能推断第6次批准。
+
+- [2026-10-23] R05继续：用户要求因环境跳过的测试逐项核对、补齐缺环境后补跑，有问题修好再验证提交推GitHub。新增授权包含必要的专用隔离测试环境；不能沿旧“本轮不启动DB”限定而停在盘点，也不能改skip、伪造fixture或借共享生产库。用户随后明确批准本轮四次供应商调用合计≤¥0.40：两张指定图、Cherry12字配音一次、同候选≤60秒ASR一次；每POST先持久保存意向，失败/未知不补发，不自动采用，不与旧R35授权混用。
+
+- [2026-10-23] R-1021-17最新明确「在原来基础上雕琢」。以实际origin/master a145五卡为基线，当轮代理沿用原布局、小徽记、文案、黑灰薄荷、居中周期与御风推荐；CTA在价格前是代理当时选择，非用户硬要求。当前已由10-24用户指定Codex参考接续；不搬回已否定细线场景，不加游戏宝石/翅膀/发光徽章，也不把局部认可当整案定稿。真实价目/容量/权限与明确确认才建单保持。
+
+- [2026-10-23] R09后台启用须按实际进程/程序hash与冻结compiled source接续，owner工作树/旧running JSON会被并行更新；R10已明确交还启停，旧113/a78准备未启用，当前116兼容含reference最后闸和局部Thinking。新今日日报独立归因，原unknown（含R10 held94）保原ID；用户已有启动与today费用授权，不再重复问。
+
+- [2026-10-23] R-1023-09启用后台：用户要后台自动任务/worker启动且保原状态原ID、不能重复派发；明确批准向R10聊天协调并按原23×4000输出上限补今天M3日报，2100输入/8400输出积分每百万token按实际结算、非货币硬预算。现本机由R10升级116并载入其三次生成所需文字凭据，不能沿旧113恢复；收窗后匹配当前冻结源码、重拍原任务和费用基线，原R10与今日日报独立归因。
+
+- [2026-10-23] R10真实验证获原3次+追加对白1次共4次批准，均已用；第五次独立分镜仍待答，不能借R09另批23次额度。原导演unknown/held94保持。
+
+- [2026-10-23] R-1023-10继续：用户要求三技能部署到当前本机页面并跑真实生成、审阅、采用、保存、继续创作；已批准MiniMax-M3各一次共三次（8192输出token，原价目），不得以原模拟或源码合入代验，不自动重试或扩大媒体费用。
+
+- [2026-10-23] R-1023-11同目标接续：用户已明确授权远程更新正常合并、保双方、解冲突并验证后推GitHub，撤销本任务此前等待整合的停止条件；不因此授权强推、共享部署或清理此前被自动审批拒绝的缓存。
+
+- [2026-10-23] R-1023-11 用户要求「帮助功能使用apifox 好好设置交互和对应文档」，确认尚无项目。先完成站内检索/阅读与同源Markdown导入包，缺真实地址不伪造已发布；普通帮助与开发者API可见性分开，不能把代理准备当真实发布。
+
+- [2026-10-23] R-1021-17用户反馈「没看到有多少设计稿 好好打磨页面」。同目标继续，需要真正展示可比较的完整页面稿和实图，不能用记录/测试/零碎CSS细调代替设计；本轮三稿比较后由代理选择方向继续精修，仍非用户视觉认可。五卡内价格/CTA主次可优化，原真实数据与逐卡确认购买保持。
+
+- [2026-10-23] R-1021-17最新明确「在原来基础上雕琢」。以实际origin/master a145五卡为基线，保原五卡、小徽记、原文案、黑灰薄荷、居中周期和御风推荐。CTA在价格前只是当轮代理的保守实现，并非用户硬性要求；不搬回已否定细线场景，不加游戏宝石/翅膀/发光徽章，也不把局部认可当整案定稿。真实价目/容量/权限与明确确认才建单保持。
+
+- [2026-10-23] R-1023-09改为本机：用户明确「部署在本机」，又选择既有「ORAFO 本地工作室」账号设开发者；远端qianye不是本机同一身份，不能迁用UUID或owner/套餐。localhost:5173真实普通owner七路拒绝与开发者三工具已核。本机部署原库87+7至113前备份、原任务/费用保持；启动档禁后台三循环、不起worker且不装模型凭据，远端未动，部署授权无需重问。
+
+- [2026-10-23] R-1023-09部署接续：用户明确要求部署到10.88.0.6，把当前使用账号设开发者，并验证普通用户看不到三个入口。部署和精确账号授予已经授权，不再重问；当前Chrome确认qianye，用户UUID仅留本机部署回执，不按owner/套餐推断或批量授权。保留目标WIP并按fresh摘要窄补构建，用户暂时无法操作目标电脑，兼容包仅留本机待管理恢复；管理通道故障不当部署已成，真实普通账号验收必须另留证。
+
+- [2026-10-23] R-1023-05用户明确要求把遗留5项Go失败和路由复查超时修好，验证通过后再提交推GitHub。不得用改hash、降严格校验、skip、盲加超时或把另一路径旧结果替代本轮原目录通过。
+
+- [2026-10-23] 2026-10-23，R-1023-10进度前进：用户明确选对白打磨、角色与视觉设定、导演分镜并要求真实接入/替换/验证。保留script-rewrite/cast-sheet/shot-prompt原ID与收藏链接；三项使用改为选已有工程、专用纯文字Run、待审、明确采用并保存回读。原句精确局改、角色场景对象、镜头时长/运镜/真实引用分型校验，陈旧及原任务unknown不重派。多块结构化对白暂在调用前拒绝、已有正式连续性卡修改拒绝；沿原编辑器处理。不把模拟服务验证当真实模型质量、主站部署或普通SkillInvocation已开放。交接docs/handoffs/R-1023-10-creation-skills.md。
+
+- [2026-10-23] R-1023-09：用户明确传输台、智囊团、参数台都进开发者中心，仅开发者可见；补充传输台是10.88.0.6:5173/#transfers，不是3D导演台。developer必须由服务端显式用户授权，owner/赠送套餐/本地深度不能替代；旧链接同拦，失效/核验失败收起工具但保创作草稿，原费用/owner/执行/unknown权限保持。源码与远端运行分开记录。
+
+- [2026-10-23] R-1023-08用户在Dify工具与插件改版后补充「本地搞」，沿同目标前进。本机5173现已接目录/侧栏与原createStore手动准备保存/打开画布，12工具8准备配方，4项缺能力详情禁用；图片动漫化必须真实处理上传。插件6项均未就绪，配置不当连通或安装；两真实工程/图片重载与390/320实页、最终类型/23helper/冻结兼容构建已核。原5173是冻结preview，源码无HMR，局部更新前端资源不重启API；ratio必须沿studio合同，manual入口必须带第五guard及preserveHomeDraft，late receipt核store/epoch/scope/hash/alive。前端0.4.0-local-tools/a1450abf-tools-local只是标识，不当整个a145已部署；不自动模型或扩大费用/采用，2测试工程保留，远端未改保历史，视觉待用户评阅。
+
+- [2026-10-23] 用户明确要求按创作团队方案真实实施，先会话防丢/素材同源，且授权本聊天与系统整合聊天协调。G1/G2单一业务树由对方实现，本聊天只读独立对抗检查和集中整合，未冻结不写同一业务/数据库。当前本包需求R06关系/R07总览，原R03/R04属历史别名，不覆盖master同号整理/机制任务。
+
+- [2026-10-23] 用户要求逐模块全面设定创作角色及协作，岗位应按专业产物/实际接收与使用安排，区分role/profile/member/task/服务，36职责不是36模型同时跑。新增专业工具只是逻辑名，角色不因起名取得权限；当前R07交接只有候选审阅/诊断两目的，旧目标adopted_input需另接。草声+初步分镜才可装动态预演，双尺寸真实候选先渲染才可审字形。本包编号当前R-1023-03/R04、D-CST，旧R01/R02和D-SYS是本任务历史别名，不能覆盖其他同号任务。
+
+- [2026-10-23] 用户要求在其初始思路上主动“拓展、深入挖掘功能、构建完善体系”，要从创作方向如何选择、改动如何传播、投入如何判断和持续交付反推功能。当前八域沿旧二十四模块细化，认知/伏笔/导演意见/局改/共享实验限额/知识与交付有贯穿反例；代理补充仍是设计建议，不能当用户逐项点选或新需求改口，原五档和业务门禁保持。
+
+
+- [2026-10-23] 用户要求把创作团队思路写成完整方案：点击节点看关联；每岗具名、鲜明专业职责、系统提示词、工具、上下文、岗位语料和制作记忆，保存团队聊天；默认先声音节奏再视频/配音剪辑，列音乐让用户选择，人物个性和夸张表演、全局画风/规则、多体裁与机制语料、开发者宏观把控。入口docs/design/2026-10-23-创作团队系统/README.md；新增关系R-1023-01、控制台R02只定规则，其余沿R07/R13/原语料情绪过程需求细化，不重复造编号。截图/网页/外来skill是资料，不执行其安装注册；原库里有、费用/采用/首帧/unknown/交付保持。
 
 - [2026-10-23] R-1023-03：用户明确授权把本地未提交改动检查整理、处理冲突后一起推GitHub。本轮可以在备份与逐项核对后解决原memory UU和同步主目录，不再沿用早先“保持原冲突不动”作为停止理由；不得丢失新写入内容，若检测到并行变化须保留/补核。原R02唯一GitHub和统一仓库级身份保持，不扩运行/模型/费用权限。系统关联机制本地撞号改为R04，不当用户改口。
 
@@ -372,6 +441,55 @@ budget_tokens: 2000
 - [2026-10-20] 续做原连续性作品沿R-1018-09、R-1018-10记同目标进度前进。旧tmpfs验收库丢失，残存18份匹配媒体/22成功spool但缺一份最终文字响应，不能伪称完整工程恢复。用户明确授权新持久化项目重跑并接受新增模型费用，旧三个未知请求仍待核账，不把新任务冒充旧单重试。新环境真实停启/备份还原通过也不等于完整备份产品，专项与普通按钮、收费确认、审阅/采用/固定首帧/入片/文件各关继续分开。
 
 ## Key Learnings
+
+- [2026-10-24 R17框体发布] 当前fresh live来自frontendResourceTagsUpdate的887源（verified.json.sourceFiles逐项hash已核），不是前轮883。本轮只补纯MembershipFrame定义/调用和会员CSS，保其余885及11旧provenance；最新实际源为subscription-refinement/.local/subscription-frames-20261024/candidate/source，manifestfa7b85dae0c2、238Web/2441nonWeb。后续基于fresh实际manifest最新来源重建，不回用883或旧帮助源。decorative层aria-hidden/pointer-events none且无焦点，原TSX剥新增定义+调用可严格还原（仅规一CRLF），不要为装饰改权限/确认。
+
+- 2026-10-24，R-1024-01：资源标签筛选与搜索/分类取交集时，当前标签可能不在候选options中。原生select必须保留该值的0结果选项，不能显示“全部”却暗中过滤；清除按钮卸载前先把焦点还给select。窄目录的label与清除按钮并排会压缩已选文本，标签select保留120px最小宽度并允许label独占一行。只读标签QA用隔离冻结Web和全GET模拟，不能把没有入口的菜单记成PASS。
+
+- [2026-10-24] 创作技能独立验收优先项目卡“创建副本”，会flush已有待存稿、ZIP回开为新ID，不继承Run/批准；点击回执未知先查列表不重复复制。图形UI有6编号空镜，权威实体另含4既存模板shot，审计按精确ID而非总数6；运镜落properties.movement，引用边为character/location→shot，不能按反向边或UI.duration误判。复制候选归生成前基线，全库其他工程新行不能笼统豁免或猜操作者。
+
+- [2026-10-23] R05渲染字节：actual builtin profile <nil>可实际是ResolveSkill成功但digest不等，不能据报错文字称nil。五份受信renderer源码CRLF可精确重现整个错误摘要；用Git原LF字节与精确eol属性保原发布pin，旧副本先SHA备份再真实刷新，不重算builtin摘要或在active环境补文件。
+
+- [2026-10-23] R05暖缓存：原full结束、无activeRun后才封存自有cache。新旧完整Go工具链及mod/sum同还不够覆盖cgo系统库；若CGO=1且无法证明C编译器/头文件/CRT/链接ABI闭包完全相同，只复用经SHA/go.sum核验的模块下载缓存，保新build cache，不为复用改CGO。
+
+- [2026-10-23] R05暖缓存实核：CGO0也要核完整GOROOT、原始mod/sum和Go环境。退出的Z进程不等于缓存写者，但/proc fd的EACCES不能当空目录；保失败后只对精确自有runner做一次受控重启，前后核全缓存和受保护文件，再唯一导出/导入。Docker restart的deprecated --time提示可能在stdout；旧stdout没保存就明确缺失，不用新运行输出补造旧证据。
+- [2026-10-23] R05跨版本补测：source4c的53旧失败闭环须固定自身43顶层和10子项的真实PASS，后续c5同名PASS另列。Windows原1443库存、Linux新增runsc 8+5 verbose证据及默认CLI skip分别核实；不造JSON时间，不拿父项或新源覆盖旧源身份。合远端后还需重建CLI runtime fingerprint并用原120秒路由检查，真实Go test也可验证API/worker整包编译但不冒充生成可执行文件。
+
+- [2026-10-23] R05进程恢复证据：durable测试原Kill/Wait错误被忽略，单有PROCESS_RESTART=true不足证明真实强杀。仅终止自己cmd创建的子进程，核Wait的同PID/失败/实际SIGKILL（Windows TerminateProcess exit1）并留同原Run两代回执；sync.Once保持手动stop和cleanup幂等，原45秒/暂停/late/明确resume/单POST不改。
+
+- [2026-10-23] R05条件覆盖：第一处Skip不等于全部后置前提；1443个原Package:Test逐键留history，child独立，local skip不抹掉独立专项pass。额外静态审计140个环境名，真实OS worker kill和uploadFixture的S3分支可在父test PASS时仍未执行；child sentinel/仅导出证据名不要全局开启。
+
+- [2026-10-23] R05隔离快照：Go测试会读backend之外的VERSION、共享release cases、drama七合同和productdev语法检查脚本；冻结源必须带精确根依赖及五个Node包运行闭包，统一SHA/native根布局，不借活目录。新Git工具指纹缺失的旧manifest可读但拒绝新Go，应保原失败并新建环境，不在active运行中补装或补写身份。
+
+- [2026-10-23] R05真实PG补测：新grant若用Go time.Now却在同一事务用PG now()筛选，starts_at可能晚于冻结事务时间，首笔26积分只见每日25而看不到3000试用。统一同一事务时钟，仍保上海日界/七天/金额/幂等；参数与interval相减须显式timestamptz，不能依赖UPDATE另一处赋值推型。
+
+- [2026-10-23] 三技能M3严格协议只新attempt冻结thinking=disabled；普通文字、旧attempt恢复、Run.Text/价目/8192输出保持。实测导演180.100秒unknown与HTTP180吻合但无底层网络错误，因果只能推断；另有活动240，单改HTTP900无效，原unknown不因修复变可重派。源码/冻结manifest/live分开读，其他工具可替换当前服务，旧PID不可盲停。
+
+- [2026-10-23] 本机default Temporal仍有六个旧Creative流程；backlog=0不能当无旧任务。R10新增严格专用队列和仅三原活动的专worker，当前只消费新队列，旧namespace/queue/unknown/held保留。API原dispatcher仍存在，不声称关闭；切换前核旧pending=0并逐原行hash对照。备份须用PG18容器工具，pg_dump17不适配PG18.6；原共享WIP不做快进，独立树同步与冻结。
+
+- [2026-10-23] R-1023-11合并：超过1MiB的生成投影用Git stdout直接流文件，不用execFileSync默认缓冲；先保证JSON种子可解析再再生，依赖命令失败须立即停止，不把冲突标记暂存当解决。双方业务文件逐blob核对，当前规则采用较新纠正、历史日志全保。
+
+- [2026-10-23] R-1023-11：从会卸载的菜单打开Dialog时，关闭焦点必须有稳定触发器兜底；portal可能晚于父open effect挂载，重开滚动位置在onOpenAutoFocus恢复并持续记scroll。帮助与导出共用单一Markdown及同一URL校验，不把缺实际Apifox项目当已发布。
+
+- [2026-10-23] R-1023-08本机5173实际是冻结preview，修改源码不会HMR；本轮以现行developer-center部署源码加8个前端文件构建，先写hashedassets、保旧assets、最后index，不重启API或部署整个a145。前端0.4.0-local-tools/a1450abf-tools-local只是前端标识。LocalTools的manual创建须带第五guard与preserveHomeDraft，晚回执核store/epoch/scope/hash/alive；ratio逐kind沿studio合同，写待核对marker前拒绝不合合同的输入。
+
+- [2026-10-23] Source fence不能只放PrepareAttempt前，后续Meter预留可能等待；新owned首派在计费后最后本地门再核当前权限和持久原fence，事务不跨网络。拒绝须原not_dispatched收尾，runtime_budget settled与Meter released是两个既有层次；unknown恢复先返回，不重核后伪造未派发。补7+邻32真实PG与两构建通过，仍不承诺DB/网络原子。
+
+- [2026-10-23] 用户要求在原基础雕琢时，先冻结实际主分支原始页面做同视口对比，不从自己已被否定的视觉版本继续叠效果。说明具体保留项与局部改动；功能检查和代理看图不代替用户视觉评阅。
+
+- [2026-10-23] R10合G1/G2：无文本冲突也须核scopedChats、strictAdoption在途保存状态和bound reference自身entityRevision。只归一当前完整冻结创作卡的自身绑定源修订，Take/hash/绑定代次/来源身份仍严核。普通text Run会存JSON文字候选Asset/Take，待审不采用不代表后端零写入；UI区分候选保存与正文采用。
+
+
+- [2026-10-23] R10：模型候选不能进入普通ProjectSync自动rebase队列，首次fresh后仍可能CAS409；严格采用只试原CAS，冲突后flushAll不得重发。多命令非事务，partial不得报全回滚。mapping可把Brief映成虚拟script，派Run前必须确认真实text/script实体。安全任务journal依赖Web Crypto/Web Locks；私网HTTP不能据localhost通过称可用。Dialog duration-200会让resize宽度短暂插值，稳定后再核手机几何。
+
+
+- [2026-10-23] R-1023-09：开发者权限fresh读取不能先remember/写全局CSRF，否则旧身份回执即使被epoch丢弃也能污染新会话。核验时保留工具导航DOM，避免聚焦引发卸载吞点击；数据内容通过fresh后才挂载。CLI runtimeSourcesSha256须在实际交付树再生，不能直接搬另一路径的旧目录结果。
+
+- [2026-10-23] R-1023-08目录卡片复用button时，text-align:left仍会继承全局flex居中；用浏览器computed确认后显式align-items:stretch/justify-content:flex-start。Tailwind 4 Dialog还须同时清除独立translate和transform，目录右侧详情使用局部translate:none!important与transform:none!important。
+
+- [2026-10-23] managed worktree路径包含.codex时，Vite的**/.codex/** deny会把自身源码一并拒成403。独立QA只用回环和本地预览配置，精确allow该web与已有node_modules，继续保.env/.git/.local/backend deny；不为验UI修改生产Vite配置或放宽共享服务。
+
+- [2026-10-23] Git worktree隔离工作文件和索引，不隔离共享仓库remote配置。创作体系任务开始origin仍Gitee，实际push时已为同名GitHub仓库（本代理未改，操作者/时点未确证）；4ddb24a0成功推任务分支并回读同SHA。长任务推送前后核真实push URL与远端SHA，交接写实际位置；不能因后续GitHub成功倒改Gitee容量拒绝历史。
 
 - [2026-10-22 UTC] R06兼容准备：旧plan因CRLF rawSHA漂移正确拒绝零写，新plan须actual rawSHA与LF双核；CLI缺ajv-formats以本树packages/cli/node_modules独立junction复用锁定依赖，未改shared；tsc从根无tsconfig改web/tsconfig通过。三项是本机准备路径纠正，不是新功能/部署。
 
@@ -767,6 +885,8 @@ budget_tokens: 2000
 
 ## Do-Not-Repeat
 
+- [2026-10-23] R05：固定包/方法依赖hash看真实发布字节，用精确Git属性保原锚点；CLI/OpenAPI文本元数据仅消除Git CRLF，不混用信任规则。旧clone新增属性可仍保旧字节且status clean，须先拒自有内容并保全刷新，确认index tree不变。archive行为用实际checkout/archive矩阵验证，不凭export文档漏项猜测。
+
 - [2026-10-23] 修改台账必须用小节加表头作唯一锚点并断言出现一次；同名表头在多个小节重复，不能全局首个replace。集中整合先固定快照与三方输入，文本换行统一、JSON按ID合并，生成投影重建；已确认更晚写入必须追加快照并只合增量。
 
 - [2026-10-19] 工作流点阵不要改回同心波纹或整圈同向的引力坑。冲击要让被打中的点单独飞开再回格子。第一版弹簧太硬，中位位移只有几个像素，画面上看不出冲击。指针继续在 window 上跟踪，离开舞台就停止加力。静止点保持细点，不要改成线框。
@@ -1039,4 +1159,108 @@ budget_tokens: 2000
 
 - [2026-10-22] Gitee配额超限以服务端拒绝为准，本地GC/删除当前图片不会直接缩减远端可达历史。用户另给GitHub空私有仓库时，按明确URL普通推送已验证完整提交，保origin和现有引用；不要为了“所有修改”暗纳其他WIP、运行数据或改历史。先完整bundle并verify，分清GitHub已交付和Gitee仍超限、代码历史与本机运行数据。
 
+- [2026-10-23 R-1023-04实施] 功能接入必须追到同一权威对象和真实派发。历史完整记录不等于当前40条上下文投影；本机草稿要在指针/POST前落盘原身份，ACK只消费提交revision。参考预检GET不能代替Run准入/首派事务的版本栅栏；报价、确认、发送须使用相同逐卡实际来源计划，不能后算或悄悄裁三张。
+- [2026-10-23隔离验收] visual项目默认seed为design，不能把首对象猜成script；原生script应由真实命令创建后测试。worktree祖先.codex不应被Vite仓库秘密路径规则误伤；Windows Stop-Process后等退出并校验拷贝SHA，不把Move失败后旧exe重启当新版本验收。PG max_connections=30的隔离集群大批schema迁移/删除须串行，53200与业务断言失败分别记录。
+
+- [2026-10-23] 读取大型Git投影blob用execFileSync时须提高maxBuffer或直接写文件描述符；默认1MiB会ENOBUFS。合并后先用三方源JSON与台账整合，再以最新生成快照作为基线再生四投影；不要在冲突标记未清的snapshot上跑生成器。R08工具需求碰到已发布R06/R07时只校正本任务为R08，不改他任务或用户决定。
+
+- [2026-10-23合并实测] pgx时间参数参与SQL区间运算要明确::timestamptz，不能凭Go time.Time值或SET目标列假定PG推断正确；TouchSession续期应过真实PG重启/不足29天续满/过期不复活，纯路由/编译或跳过DB不能证明续期有效。
+
+- [2026-10-23] R-1023-08用户在621d14ba因远端前进拒推后，明确授权正常合远端、保双方、解冲突后再推。不要把上一轮按R40保留现场当本轮仍禁止整合；在本任务独立树保全基线与双方记录，源JSON/正文合并后重建四投影，业务源码自动合并仍复核接触点。本轮源码整合不等于更新5173冻结前端/API或部署远端。
+
+- [2026-10-23] 文字替换必须用replace(anchor, () => literalText)，不能把含美元元序列的命令直接作为替换串。JavaScript会展开美元加单引号等后缀标记，单引号PowerShell here-string不能阻止JS这一层解释。
+
+- [2026-10-23 R08本机发布] Git已推送不等于运行组仍为上次源码；fresh核PID/父进程/程序/冻结源manifest，源hash漂移或组更换先拒切换，再按实际上线版复合。保扩展时按manifest原字节取16路径，activities三路合并保新末门，不吞来源工作树新WIP。Windows停controller后child可能已自行退出，Stop-Process与Get-Process间竞态只在复核原身份且确实已退出时作为完成，不能泛忽略错误。
+- [2026-10-23 R08备份] Node同步docker exec经stdin喂custom dump给pg_restore --list可能因TOC先读完而EOF/管道错误；进程返回0不够证明档案完整。将同SHA已备份文件复制进精确容器临时路径，按文件读取TOC；TOC通过不等于完整恢复验证。
+
+- [2026-10-23 R08后续观察] 保护表在切换前后某一时窗全等，不保证并行创作之后永远相等。重跑比较须另存阶段结果，避免覆盖首轮证据；仅前端补更时新的Run/资产/费用可能来自别的活动，保原行身份并只读归因，不为了表hash回绿回滚或结算外部任务。后端e1a复合与后来前端1f20分别标sourceBase，不能用一次前端metadata冒充全后端提交。
+
+- [2026-10-23 R08收尾] 私有CRLF文件与Git blob LF直接merge-file会虚报整页冲突；先保raw原件/hash，再规范三方换行为LF，确认语义差异后合并。无冲突后仍逐项核16运行扩展hash，不以行尾归一掩盖业务差异。含引号的较长JS生成脚本应保存为.mjs执行，避免PowerShell与node -e双层解析把字面值截断。
+
+- [2026-10-24 R-1023-04 G3b] native prop从064已支持，先查真实迁移，不能照过时规格再造类型。镜头道具唯一边是target reference_bindings；propReferenceBasis只派生，不落第二关系。新Snapshot空绑定必须显式[]，新target连空集也冻结，raw未采用prop Asset不能绕edge。same-Asset复用只建候选，人工另采用。
+- [2026-10-24 G3b来源/恢复] 当前project/branch每script取最后显式canon关联，三真note的ID/rev在保存与制作分别核；外scope旧历史不授fresh，新scope明确重联可恢复。JSONB对象键序不等于引文语义，按start/end/quote及pin map内容比；改note也要使使用镜头草稿/提案失效。已派发unknown保原Run/attempt，角色/场景/道具合计3图；真正wire和reviewed首帧消费须接Brief，Meter等待后再核。
+- [2026-10-24 G3b验收] 普通shot底栏为video，画面沿原右键“生成”，原图片卡是design；不能改目标类型迁就测试。刷新选镜头会POST只读billing/quote，须区分与命令/Run/供应商写入。Native fixture Sink必须像真实worker读取当前membership Role并接Store Meter，缺Role会真拒发布；恢复状态不能都封Failed。文件故障IPC先写临时文件再原子rename，保存失败报告和旧wire，不覆盖证据。
+- [2026-10-24 G3b提交屏障] capability或explicit target（含空集）的图像请求需完整原ID journal，含provider。首次submitting必须核原prepared行/原intent/owner scope并写后回读，原行丢失不能容错放行；后续纯GET历史更新可保持缺行容错。旧nil-target provider合同与新保护边界分清。
+
+- [2026-10-24 R08实页] 不能只看源码translate:none!important；本机Vite压缩后该独立属性被并入transform:none，Tailwind translate类仍读-50%。实际CSSOM确认后在右抽屉设--tw-translate-x/y:0!important并固定left:auto/top/right，白背景要压过全局Dialog background重要规则；指南也需白底important。
+- [2026-10-24 R08视口] IAB viewport capability作用于实际当前可见页，绑定另一个tab不等于选中。设置后要读目标innerWidth；本次最初1154/1280不是390，只有visible tab9再set的390/320才算。最后reset并实际核默认1280×720，不能用调用参数当实测。
+
+- [2026-10-24] R11帮助全屏仍会被生产CSS压缩和全局Dialog important装饰影响：仅CSS translate:none可能在压缩中合并失效，根与独立搜索/手机drawer需inline translate/transform，并局部覆盖背景/边框/圆角/阴影；用生产dist测x/y和浅色样式，不能只看dev。复制Promise在切文/关层/卸载同步失效；手机隐藏按钮文本必须保稳定accessible name；搜索Enter先跳过isComposing/229。
+
+- [2026-10-24] features生成器会先解析已有snapshot；Git合并后不能让带冲突标记的生成JSON留给生成器。只用有效父版生成输出作种子，然后从保双方的权威源重生全部投影；大blob用fd流式落盘，最终check并核两方源对象/新增正文。
+
+- [2026-10-24 R08插件实现] 可见标题若经engineName派生，搜索要同时纳实际标题/用途标签，而不只原name；连接状态footer须避开通用hover末子颜色，已配置/未就绪不能悬停全变蓝。六模型/引擎标识是本机能力图形，不是厂商或安装认证。
+
+- [2026-10-24 R08/帮助并行发布] 同一冻结preview的独立前端任务可能在manifest尚未登记时保留新hash资源；守卫拒绝不应删外部assets或把旧manifest当永远基线。等对方真实发布回执，再从其已部署冻结source叠自己的明确路径；用新manifest和HTTP身份守卫，保双方元数据，连接回读用Connection:close避免复用失效socket。首个HTTP瞬时不等未捕获hash，不编缓存或操作者归因。
+- [2026-10-24] R11用户已明确要求新版帮助上线本机主站、保数据和修改并打开；本轮Web静态更新无需再问部署批准。当前基线须fresh核R08 tools-dify-r2（不能用旧846ba6a或纯Git整包），保运行兼容源与全部旧assets；不单停Web，R09控制器子进程退出会停全组。
+
+- [2026-10-24] R11 Web-only发布核验：主站ready实际是/health/ready，先从server/launcher认端点，不猜/health。文件/进程审计后HTTP回读避免复用久闲fetch连接，各GET独立连接且错误带URL；失败只在index/manifest仍同时属本轮时联动回自己入口。保旧资源，重做preflight可接受精确本轮候选hash残留，未知资源仍拒。WIP盘点只扫源根，不递归evidence/媒体/独立仓库；原46+24源、索引、2441非Web与4进程可独立核保留，不宣称活跃DB恒定。
+
+- [2026-10-24] R11内容：用户要求认真逐项对照本机实际功能，补可执行步骤/FAQ/真实入口，不能只给泛泛安全提醒。以运行manifest最新provenance的冻结Web为准（当前plugins-dify-r3），源码/页面核对与真实收费执行证据分开；知识库灵感建短剧会生成文字方案，工具配方只准备工程，不能混写。
+- [2026-10-24] G3b审阅：prop在064已原生存在，不沿旧I06描述重造类型或第二shot关系；readonly propReferenceBasis需要进入canvasAssistantFingerprint和xiaopaiFingerprint，不能只接creationSkillFingerprint/草稿。原始TS函数单改basis可稳定复现，修后同脚本核变化；只读WIP发现须与冻结最终缺陷分开。
+
+- [2026-10-24 R-1023-04 G4] 跨制作子工程继续沿真实原著交接/原project.create和script.initialize提交证据，不凭description或名字授权。子稿合法结构化/续改不能被旧raw hash拦回或覆盖。子工程native prop和same-Asset未采用Take、服务器窄来源事实与原reference_bindings分工，源canon/Run/采用不复制；必须贯通Snapshot/许可原归属/Brief/loader/Runtime末门/usage impact和实页。
+
+- [2026-10-24 G4验收] 跨父子project写锁按UUID顺序、派发外来源锁NOWAIT；不能只设每父500条而漏累计响应5000行/8MiB预算。异工程引用必须UI与data同时收窄为已实现的明确shot固定object。真实测试的handoff原请求、storage sink/loader目录、当前Role及产物provenance必须对齐生产；原件字节成功并不代表候选回读/首帧链已过。统计以Package/Test唯一名去重，G3b data16+9为25执行/24唯一，不称25独立项。
+
+- [2026-10-24] 帮助内容以实际冻结provenance核功能：当前plugin-detail-r4 release是8c1b8a15-plugin-detail-r4.dirty，不沿旧tools-r2定义重建。空白画布建工程、普通新建可能文字生成、工具manual准备、知识灵感automatic生成须分别写；新稿H1改名同步交叉称呼。素材/灵感共享explore view，要以filter=mine区分帮助推荐。新增文章测真实长文/FAQ/目录和检索，维护审计与普通导出分开；不为文档审查执行业务写。
+
+- [2026-10-24] 依赖检查失败必须阻止后续Git mutation：PowerShell分号链不会自动因外部命令非零退出而停；逐个工具结果核exit或显式exit。feature-progress生成器要读旧snapshot，冲突时先恢复有效的派生文件，再从已合权威资料重生，不能直接让它解析冲突标记。并发Web推进先fresh守卫零写停，再沿最新冻结输入重建，不覆外部r4。响应式grid→flex时重核align-items跨布局语义，长文宽度实测，不用隐藏横滚遮错。
+
+- [2026-10-24 R08详情] 用户说市场详情时先分辨公开market宽详情与控制台400px管理抽屉。仅换图标不改变长说明/状态/动作层次会继续单调。固定顶栏+身份头+footer的弹窗须核短高度；max-height540让身份与正文同滚、关闭/footer仍有界，不只测窄宽。原promptHint/material/result来自同定义，状态未知时具体型号须标上次读取，不包装为当前已验证。
+
+- [2026-10-24] R11用户要求文档对应入口可点击、直开功能且返回保原创作与草稿；不是只记返回URL。共享Markdown只能在帮助显式白名单下响应动作，普通reader仍安全/只读；所有入口只打开，不替用户生成保存采用或支付。保活需核Activity effect重放及Portal/键盘，字幕选择、小说RAM、未保存偏好和工具参考都不能被初始化覆盖。
+
+- [2026-10-24 R11] Activity保DOM但隐藏会清effects，回显重跑初始化；脚本/小说/字幕/偏好/工具日记必须按用户/工作室/工程/分支只初始化一次，不拿默认值覆盖RAM。原GET loading禁用可导致焦点恢复失败，须守帧/轮次等待原节点可聚焦，不能取消revision门禁。history pop时location已是目的hash，outgoing必须用上一帧commit hash；普通明确操作清纯导航标记与旧面板request。异步timeline/创建回执同时核frame/epoch/hash身份，父控帮助关闭要失效旧回执。
+
+- 2026-10-24 R17实图：Codex参考用于会员tab局部白底/黑pill/轻边框与统一勾选，未改ORAFO五档数据或全站主题。实际1440五卡对齐、320年付、1180五位金额、短屏确认及手机表/FAQ可读；topup/manage仍暗色。截图与流程通过只证明当前实现，用户仍待评阅；用户要求“改好给我看”应直接打开/__app?design=final并给实图，别只展示研究板或继续询问。
+
+- [2026-10-24] 独立验收不能只看Playwright spec.ok：静态list可ok却skipped/results=[]；须逐条actual results passed且0skip/0retry。billing/quote是逻辑读取POST，与新command/Run/供应商调用分开锁。复用data两报告16+9含同一TestPropCommandReceipt...，去重24，不把25事件称独立项。模型只本地替代时仍须真实worker式fresh membership/Sink/Meter与candidate默认状态，fixture PASS不等于页面已通过。
+
+- [2026-10-24 G4收口] Snapshot加foreign原件必须连查导出→严格图验证→普通复制/回开及branch.create，不能只测loader。便携仅深拷贝改包scope，保父出处/许可历史，外scope强canon转历史但保local scope/采用，119不继承；历史UUID必须跳过通用IDMap。原生JSON导出不等于有JSON导入接口。legacy metadata/sourceSnapshot可为null，写历史前初始化；登记Asset缺失/改SHA必须拒残包。真实browser测试外部种数据后同hash不触发刷新，需明确GET；同content/title更新no_change是正确守卫，不为夹具降校验。
+
+- [2026-10-24 G4独立收口] 不能把native Snapshot JSON导出当已有JSON导入；ZIP/普通复制才是本轮真实回开合同。跨scope原Asset便携必须同时处理Asset/许可scope、外canon历史namespace、候选/绑定和119不继承，不能只过Validate或只改owner。读活JSONL需标partial/active package，终态报告才计通过；浏览器累计wire与最终轮调用数分开。独立核81源码不冒充全仓逐项运行，实际供方仅loopback时也不得称收费视觉/视频供应商已验。
+
+- [2026-10-24 R07] 用户要求按现行文档把创作团队实际做完，开发者能配置/跟踪/优化；配置必须进入新任务冻结输入/真实专业提示词，旧roleRevision=1及Gateway配置ID不当岗位配置修订。目录与可执行/已验分列，专业判断不自动采用或收费。
+
+2026-10-24 R-1023-07实证：岗位配置revision、旧roleRevision=1和Gateway route ConfigurationID必须分开；不可变定义进入真实任务编译，sourceDigest排除团队版本和命令身份，inputDigest仍含配置。配置启停要在Meter等待后的最后本地发送门复核，原unknown分支须在新派发门前回读。零模型stage/人评观察不当语义提升或灰度。Snapshot legacy optional的反射夹具不得漏现行显式[]字段；开发者页面fresh session同ID换epoch也须重核。
+
+- [2026-10-24 R17主站授权] 用户明确“把这个版本更新到主页面，我直接看实际效果”，本机5173部署与实际开页无需再确认。主站是带R09/R10运行扩展及R08/R11页面的冻结preview，必须从live manifest最新frontendHelpContentUpdate的872份source取基线，不能整包部署当前Git或改原2041脏目录；本轮仅2视觉文件叠加、保870，baseCSS raw hash差异仅53个CRLF，保持原字节。新assets+index/manifest联动守卫更新无须重启任何服务。真实账号已有羽化，禁换档灰按钮是原业务规则，不应为模仿黑色CTA而解锁。
+
+- [2026-10-24 R17发布后来源] 主站最新冻结source已由frontendSubscriptionVisualUpdate指向subscription-refinement任务.local/subscription-main-20261024/candidate/source（872输入）；frontendHelpContentUpdate等5旧provenance故意保留，后续任务不能只按固定旧key取help-content source，否则会回退订阅。以fresh manifest、最新实际index和完整source-after/verified-candidate共同校验最新复合源，保此前6类元数据。
+
+- [2026-10-24 R1024-02实页] IAB下载生成二维码时data URL anchor未触发下载；自己的PNG先atob转Blob URL后真实下载/解码通过。浏览器session clipboard API为空不能判复制失败，原生CtrlV回粘到自有输入核同。Tailwind reset移除ol/ul默认marker须显式声明；跨React/viewport动画后的瞬时读数不当最终几何，稳定后再核。
+
+- [2026-10-24 R07导演] 普通准备须先读当前实际限额并固定policy摘要；private冻结定义和public准备回执分开。导演必须准备前核真实结构化script及场次，不能沿writer raw占位等计费后才拒。scene→coverage→shot refs全部来自同task/gen/input原提案；cap工具只声明本适配器文字规划，最终精确已提交shot plan。首次采用复用原script.shots双原语同事务，回执查原doc修订而非虚构entity写入，已采用史从原artifact/reservation读，不依赖后改source。StrictMode可撤销初读不得先占perform锁后令重放跳过；实页reload测计划列表与原ID恢复。
+
+- [2026-10-24 R07制作记忆] 新检索不是角色私有记忆，Context.Role是软记忆语义。Prepared/Binding只存原pin/条目修订和值摘要；继承候选只保来源、不重注Value。直接实际输入和继承溯源不能混称模型重新读取。
+- [2026-10-24 R07遗忘] purge与Settle都按Run→attempt排序锁。已发响应在正文遗忘后仍结算原真实用量，锁内只落安全元信息；旧dispatching必须保守归原unknown，不能因payloadgone旁路原身份。已采用canonical及原收据存储保留，相关历史投影去正文Changes。
+- [2026-10-24 R07真实回执] JSON对象键序不构成pin身份；只按严格schema后的id/digest逐字段比较。检索相关性测试要用实际分词边界，不把NOT_RELEVANT伪改成selected；固定Dialog截图按viewport核几何，完整报告不能被--list覆盖。
+
+- [2026-10-24 R07锁等待] 原scopeDigest只反映检索目标；项目其他目标新增也会保守失效。Validate等到memory-scope锁后须在同Tx再读原prepare/binding flags，不能只信等锁前的内存对象。并发反例按pg_stat_activity与精确blocking_pid定位，不靠随机sleep。
+- [2026-10-24 R07固定字节] Git clean或零diff不保证固定包物理换行正确。逐文件raw/HEAD/index/信任锚核同，只恢复精确已证明的45文件；保原常量/manifest，刷新stat不纳入无内容变更。Go真实参数为-p 1 -parallel 1，压缩摘要的缩写不能直接复制执行。
+
+- [2026-10-24 R11] 用户要求各功能帮助入口统一且直接定位当前说明。新功能页显式帮助应新请求到文章/章节，不能恢复另功能上一篇；「返回帮助」才保原篇/位置。不要把技能方法指南误改成站内教程，也不要丢快捷键速查；modal必须内部可达且不关草稿。
+
+- [2026-10-24 R17配色反馈] 用户在实际主站明确“边框需要颜色还有其他东西点缀 权益也是”。白底/Codex排版和五档继续，纯灰边/全勾选权益未获最终认可；本轮用五档完整主题彩边、短色线、轻底徽记与额度带、语义权益icons和关键数值强调；不凭配色解锁禁购或夸大真实权益，前轮主站更新授权持续。
+- [2026-10-24 R17 fresh运行纠偏] 主站已由并行任务推进至Dify R5/download-fix，新的实际source为原根.local/dify-tools-r5-20261024/candidate/source，883输入；旧sourceChecks内2处hash可落后于已发布显式DifyToolsDownloadFix，须由fresh manifest对应sourcePaths逐hash校准并核实际入口，不能盲按旧verified=true，也不能固定取前轮Subscription872源。窄补保navigationRequest及其它881输入。
+
+- [2026-10-24 R17配色已发布] 最新实际Web源现为subscription-refinement/.local/subscription-color-20261024/candidate/source（883），对应frontendSubscriptionColorUpdate；保原9份provenance、R5工具下载与帮助跳转，不能回用旧Subscription872或R5旧源回退彩色订阅。CUA出现kernel assets路径缺失时reset仍失败，不能把open_in_codex queued当已开页或把候选图当主站实拍；HTTP/产物身份可证实已发布，明确用户需刷新现有页。
+
+- [2026-10-24 R02并行整合] 研发期间新需求编号仍可能被并行提交占用；fresh fetch核实资源标签已占R-1024-01后，仅未提交本机工具校正R-1024-02并注明别名，不当用户改口或回写已发布私有回执。合源码保远程标签语义并给6新增工具补标签；不把源码merge当远程导演/新迁移已部署。
+
+- [2026-10-24] R11章节直达：Dialog portal可能晚于父open effect挂载。定位请求须等真实reader/title，并在同次打开供effect与onOpenAutoFocus幂等定位；不能先清目标再由autofocus恢复文章顶部。明确换文/点目录或关闭才清直达状态，阅读位置另保；两种导航不能共用一个被提前消费的标记。Activity隐藏与真实owner销毁分开，Worker/报价/导入锁等按原身份保留，权限复核不跳过。最终R4 25UI与主站工具往返已核，原失败证据保留；光标验证在每次实际帮助入口前只读快照，同时保最初DOM/value与各次光标断言，不拿普通编辑器操作前的陈旧selection当后续帮助基线。
+
+- [2026-10-24] R11收口：Markdown单句校正的定向页面验收与此前完整UI分阶段记录，不把沿用历史证据写成本轮重跑。日志按ID三方比较：本方恰等base时接受远端occurrence追加，双方真正divergent才拒；完整旧/新版本可保receipt及Git父提交，不能为“保两边”把未变旧base写回覆盖合法更新。
+
+- [2026-10-24 R07帮助状态] Activity可重放effect cleanup，preserved-operation只管原异步生命周期；不能在child cleanup向parent清selection却保child checkbox。真实scope/task/goal/source基线负责撤销，当前父子同完整scope key且child始终挂载；帮助回归必须核实际prepare携原pin，不能只看复选框。
+
+- [2026-10-24 R07字体依赖] 共享node_modules junction会令woff2落到另一个checkout的物理路径。保Vite默认searchForWorkspaceRoot，仅额外allow resolve出来的单字体包，不放开整个同级主目录；真实字体200与.local/backend/另一checkout403均实核。零consoleerror不能为通过功能断言而排除资源403。
+
 - [2026-10-21] R16实现批提交前本机Git作者缺失；用户在代码/验证/暂存完成后明确选本次沿用skymirrora / hrqqianye@163.com，仅本次commit进程设置作者和提交者，未改git config。此为本次授权，不扩为以后各次身份授权。
+
+- [2026-10-24] R16核心实施：用户已授权个人/Node主线整合、账号隔离、草稿与原Run恢复，范围不增加共享部署/收费/采用。复用主线多窗口本机修订/来源manifest/退出前保存，服务器CAS是第二层，不另造作品权威。
+- [2026-10-24] Cookie不按端口隔离，测试栈用独立r16-cache.localhost，避免与127主台会话碰撞。跨标签切Cookie必须用原捕获actor/workspace请求头服务端拒绝错配，广播只作快速封投影，不能当授权；ZIP/lease等每次await后复核原generation。
+- [2026-10-24] React StrictMode同代次currentSession共享在途Promise，记忆登录只发布一次；另账号/新authIntent不得共享。真实unauthenticated401与代次自废是不同诊断，别把推测写成实测根因。
+- [2026-10-24] 迁移别名只认已发布完整filename+固定SQL SHA，095personal/096node/114cache→114personal/115node/123cache；全部预检后追加canonical账本保旧证据，任一坏/空checksum拒绝全部新DDL，不按编号猜表状态。
+- [2026-10-24] 草稿不能让迟到GET/null回退已确认修订，未知PUT只GET原request；target鉴权前不预显本地字；混合manifest以完整有序SHA绑定，恢复无法核对就显式确认；raw Run仍no-store，只保原任务票据。

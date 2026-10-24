@@ -4,11 +4,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Clock3, LoaderCircle, Search } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { ChatTurn, ConversationEntry } from '@/lib/studio';
+import { ConversationDraftStatus, type ConversationDraftStatusProps } from './conversation-draft-status';
 import './conversation-history.css';
 
 export type NodeConversationMessage = ChatTurn & { id?: string; source?: 'model' | 'client_notice' | 'legacy'; status?: string; runId?: string };
 type HistoryCallback = () => void | Promise<void>;
 export type NodeConversationHistoryControls = {
+ draft?: ConversationDraftStatusProps;
  loading?: boolean; error?: string | null; loadingOlder?: boolean; olderError?: string | null; hasOlder?: boolean;
  onLoadOlder?: HistoryCallback; onRefresh?: HistoryCallback; legacyAvailable?: boolean; onImportLegacy?: HistoryCallback; importing?: boolean;
  coverage?: 'complete' | 'legacy_partial'; threadsLoading?: boolean; threadsError?: string | null; hasMoreThreads?: boolean;
@@ -19,6 +21,7 @@ export function ConversationRecordControls({ history, onLoadOlder }: { history?:
  if (!history) return null;
  const refresh = () => { void Promise.resolve(history.onRefresh?.()).catch(() => undefined); };
  return <div className="node-conversation-record-controls">
+  {history.draft && <ConversationDraftStatus {...history.draft} />}
   {history.loading && <p role="status"><LoaderCircle size={13} className="animate-spin" />正在读取原对话…</p>}
   {history.coverage === 'legacy_partial' && <p className="node-conversation-coverage">旧版记录可能不完整，早期缺失内容无法还原。作者未知的记录已单独标明。</p>}
   {history.readOnlyReason && <p role="status">{history.readOnlyReason}</p>}
@@ -38,6 +41,21 @@ export function ConversationMessageOrigin({ message, onReadRun }: { message: Nod
  const status = message.status && message.status !== 'succeeded' ? states[message.status] ?? message.status : null;
  const readable = message.source === 'model' && message.role === 'agent' && message.runId && onReadRun;
  return source || status || readable ? <div className="node-conversation-message-meta">{source && <span>{source}</span>}{status && <span>{status}</span>}{readable && <button type="button" onClick={() => { void Promise.resolve().then(() => onReadRun?.(message.runId!)).catch(() => undefined); }}>查看原任务</button>}</div> : null;
+}
+
+/** A removed source has its own transcript; a canvas selection supplies no context or actions. */
+export function ReadOnlyNodeConversation({ title, kind, messages, history, entries, activeId, scriptId, blockedCardIds, onSelect, onReadRun }: {
+ title: string; kind: string; messages: NodeConversationMessage[]; history: NodeConversationHistoryControls;
+ entries: ConversationEntry[]; activeId: string; scriptId: string; blockedCardIds: string[];
+ onSelect: (id: string) => boolean | Promise<boolean>; onReadRun?: (runId: string) => void | Promise<void>;
+}) {
+ const labels: Record<string, string> = { script: '剧本', actor: '角色', character: '角色', scene: '场景', shot: '镜头', reference: '参考' };
+ return <section className="node-conversation-readonly" aria-label="原节点只读对话">
+  <header><div><small>{labels[kind] ?? '原节点'} · 历史记录</small><h2>{title || '原节点'}</h2></div><ConversationHistory entries={entries} activeId={activeId} scriptId={scriptId} blockedCardIds={blockedCardIds} onSelect={onSelect} history={history} /></header>
+  <ConversationRecordControls history={history} />
+  <div className="node-conversation-readonly-messages">{messages.map((message, index) => <article key={message.id ?? index} data-message-id={message.id}><small>{message.role === 'user' ? '你' : '助手'}</small><ConversationMessageOrigin message={message} onReadRun={onReadRun} /><p>{message.text}</p></article>)}</div>
+  {history.draft?.snapshot.text && <details><summary>本话题未发送的本机草稿</summary><pre>{history.draft.snapshot.text}</pre></details>}
+ </section>;
 }
 
 type Props = {

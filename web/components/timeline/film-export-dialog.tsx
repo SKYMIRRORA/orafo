@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useSession } from "@/components/auth-gate";
+import { FunctionHelp } from "@/components/function-help";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cancelFilmExport, downloadFilmExport, downloadFilmSubtitles, downloadFixedFilmSubtitles, getFilmExportStatus, prepareFilmExport, startFilmExport, type FilmExportReceipt, type PreparedFilmExport } from "@/lib/orafo/film-export";
 import { film600Coverage } from "@/lib/orafo/film-600-coverage";
@@ -59,7 +60,7 @@ export function FilmExportDialog({ project, branchId, onSave, onClose }: { proje
     });
   }
   return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent className="film-export-dialog">
-    <DialogHeader><DialogTitle>成片导出</DialogTitle><DialogDescription>{project.title} · MP4 / H.264 / AAC · 按当前画幅1080p</DialogDescription></DialogHeader>
+    <DialogHeader><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, paddingRight: 32 }}><DialogTitle>成片导出</DialogTitle><FunctionHelp topic="timeline" compact /></div><DialogDescription>{project.title} · MP4 / H.264 / AAC · 按当前画幅1080p</DialogDescription></DialogHeader>
     {prepared && <p>固定版本 {prepared.request.expectedPlanDigest.slice(0, 12)} · {prepared.plan.output.programDurationTick / 1000}秒</p>}
     <p role="status">{receipt?.status === "succeeded" ? "成片已完成，文件已核验" : receipt?.status === "failed" ? "渲染失败，源片段和剪辑均保留" : receipt?.status === "cancelled" ? "本次导出已取消" : prepared ? "正在读取或渲染原导出" : "由服务端编译当前时间线，再生成独立成片文件。"}</p>
     {message && <p role="alert">{message}</p>}

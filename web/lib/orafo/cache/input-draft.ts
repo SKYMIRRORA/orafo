@@ -5,15 +5,16 @@ import { getSessionScope, onSessionScope } from '../session-scope';
 
 export type InputDraftTarget = { kind: 'personal' | 'node'; projectId?: string; branchId?: string; targetObjectId?: string; threadId?: string };
 export type DraftSourceRef = { kind: string; id: string; revision?: string };
+export type DraftProvenance = { classification: InputDraft['classification']; sourceRefs: DraftSourceRef[] };
 export type InputDraft = { id: string; authorityId: string; dataEpoch: string; workspaceId: string; actorId: string; revision: string; scope: InputDraftTarget; text: string; classification: 'user_input' | 'mixed' | 'unknown'; sourceRefs: DraftSourceRef[]; deviceId: string; updatedAt: string };
 export type InputDraftStatus = 'loading' | 'local' | 'syncing' | 'saved' | 'conflict' | 'uncertain' | 'error' | 'restricted' | 'disabled';
-export type InputDraftSnapshot = { text: string; revision: string; status: InputDraftStatus; error: string | null; conflict: InputDraft | null; dirty: boolean; storageReady: boolean; canSubmit: boolean };
+export type InputDraftSnapshot = { text: string; revision: string; status: InputDraftStatus; error: string | null; conflict: InputDraft | null; draft: InputDraft | null; dirty: boolean; storageReady: boolean; canSubmit: boolean };
 type WriteBody = { authorityId: string; dataEpoch: string; requestId: string; expectedRevision: string; deviceId: string; scope: InputDraftTarget; text: string; classification: InputDraft['classification']; sourceRefs: DraftSourceRef[] };
 type PendingSave = { body: WriteBody; editSeq: number };
 type LocalDraft = { schemaVersion: 1; scopeKey: string; targetKey: string; text: string; revision: string; baseText: string; classification: InputDraft['classification']; sourceRefs: DraftSourceRef[]; dirty: boolean; editSeq: number; pending: PendingSave | null };
 type Options = { http?: Pick<Http, 'request'>; storage?: ProtectedStorage | null; deviceId?: string; debounceMs?: number; pollMs?: number; uuid?: () => string };
 const ROOT = '/cache/drafts';
-const EMPTY: InputDraftSnapshot = { text: '', revision: '0', status: 'disabled', error: null, conflict: null, dirty: false, storageReady: false, canSubmit: false };
+const EMPTY: InputDraftSnapshot = { text: '', revision: '0', status: 'disabled', error: null, conflict: null, draft: null, dirty: false, storageReady: false, canSubmit: false };
 export const disabledInputDraftSnapshot = EMPTY;
 
 export function normalizeInputDraftTarget(target: InputDraftTarget): InputDraftTarget {
@@ -28,6 +29,7 @@ export function inputDraftStatusLabel(status: InputDraftStatus): string {
   return { loading: '正在读取草稿', local: '本机已保存', syncing: '正在保存草稿', saved: '草稿已保存到服务器', conflict: '草稿在别处更新，请核对两份内容', uncertain: '草稿保存结果待核对', error: '草稿暂未保存', restricted: '当前草稿读取受限', disabled: '' }[status];
 }
 function isDenied(error: unknown) { return error instanceof OrafoApiError && (error.status === 401 || error.status === 403 || error.code === 'cache_authority_changed'); }
+function provenanceKey(value: DraftProvenance) { return JSON.stringify([value.classification, value.sourceRefs.map(ref => [ref.kind, ref.id, ref.revision ?? ''])]); }
 function parseDraft(value: unknown, scope: CacheScope, target: InputDraftTarget): InputDraft {
   if (!value || typeof value !== 'object') throw new Error('草稿回执无法识别，已保留原保存身份。');
   const row = value as InputDraft;
@@ -76,12 +78,16 @@ export class InputDraftClient {
     }
   }
   getSnapshot = () => this.snapshot;
+  /** A lifecycle replacement may inspect the same original draft identity, but
+   * must not start automatic saves while deciding whether an ACK still matches. */
+  readCompanion = () => new InputDraftClient(this.scope, this.target, { ...this.options, debounceMs: -1, pollMs: -1 });
+  hasExactInput = (text: string, provenance: DraftProvenance) => this.local.text === text && provenanceKey(this.local) === provenanceKey(provenance);
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => this.listeners.delete(listener); };
   activate = () => {
     this.disposed = false;
     if (!this.stopSession) this.stopSession = onSessionScope(() => {
       this.epoch++; this.read++; this.initialized = false; this.cancelTimer();
-      this.publish({ text: '', status: 'restricted', conflict: null, error: '登录状态已变化，请重新核对当前草稿。' });
+      this.publish({ text: '', status: 'restricted', conflict: null, draft: null, error: '登录状态已变化，请重新核对当前草稿。' });
     });
   };
   dispose = () => { this.disposed = true; this.epoch++; this.read++; this.cancelTimer(); this.stopSession?.(); this.stopSession = null; };
@@ -109,14 +115,14 @@ export class InputDraftClient {
     const result = await this.http.request<{ draft: unknown }>('GET', this.query());
     return result.draft === null ? null : parseDraft(result.draft, this.scope, this.target);
   }
-  private conflict(remote: InputDraft) { this.publish({ text: this.local.text, revision: this.local.revision, status: 'conflict', conflict: remote, dirty: true, error: null }); }
+  private conflict(remote: InputDraft) { this.publish({ text: this.local.text, revision: this.local.revision, status: 'conflict', conflict: remote, draft: remote, dirty: true, error: null }); }
   private adopt(remote: InputDraft | null) {
     this.local = { ...this.local, text: remote?.text ?? '', revision: remote?.revision ?? '0', baseText: remote?.text ?? '', classification: remote?.classification ?? 'user_input', sourceRefs: remote?.sourceRefs ?? [], dirty: false, pending: null };
-    this.publish({ text: this.local.text, revision: this.local.revision, dirty: false, conflict: null, status: 'saved', error: null }); this.persist();
+    this.publish({ text: this.local.text, revision: this.local.revision, dirty: false, conflict: null, draft: remote, status: 'saved', error: null }); this.persist();
   }
   initialize = async () => {
     const epoch = this.epoch, read = ++this.read, revisionAtRead = this.local.revision;
-    if (!this.scopeAvailable()) { this.publish({ text: '', status: 'restricted', conflict: null }); return; }
+    if (!this.scopeAvailable()) { this.publish({ text: '', status: 'restricted', conflict: null, draft: null }); return; }
     if (this.corrupt) { this.publish({ status: 'error' }); return; }
     this.publish({ text: this.initialized ? this.local.text : '', revision: this.local.revision, dirty: this.local.dirty, status: 'loading', conflict: null });
     try {
@@ -140,14 +146,20 @@ export class InputDraftClient {
     } catch (error) { if (this.current(epoch) && read === this.read) this.handleReadError(error); }
   };
   private handleReadError(error: unknown) {
-    if (isDenied(error)) { this.epoch++; this.cancelTimer(); this.publish({ text: '', status: 'restricted', conflict: null, error: '当前草稿或数据服务的权限已变化，请重新核对。' }); }
+    if (isDenied(error)) { this.epoch++; this.cancelTimer(); this.publish({ text: '', status: 'restricted', conflict: null, draft: null, error: '当前草稿或数据服务的权限已变化，请重新核对。' }); }
     else this.publish({ status: this.local.pending ? 'uncertain' : 'error', error: error instanceof Error ? error.message : '草稿暂时无法读取，已保留本机内容。' });
   }
-  setText = (text: string) => {
+  setText = (text: string, provenance?: DraftProvenance) => {
     if (this.disposed || !this.scopeAvailable() || this.corrupt || this.snapshot.status === 'restricted' || !this.initialized) return;
     const characters = Array.from(text);
     if (characters.some(character => { const point = character.codePointAt(0)!; return point >= 0xd800 && point <= 0xdfff; })) { this.publish({ error: '输入含无法原样保存的字符，原内容已保留。' }); return; }
     if (characters.length > 32000) { this.publish({ error: '草稿不能超过32000字，原内容已保留。' }); return; }
+    if (provenance) {
+      if (!['user_input', 'mixed', 'unknown'].includes(provenance.classification) || !Array.isArray(provenance.sourceRefs) || provenance.sourceRefs.length > 20 || provenance.classification === 'user_input' && provenance.sourceRefs.length > 0 || provenance.sourceRefs.some(ref => !ref || typeof ref.kind !== 'string' || !ref.kind || ref.kind.length > 60 || typeof ref.id !== 'string' || !ref.id || ref.id.length > 200 || ref.revision !== undefined && (typeof ref.revision !== 'string' || ref.revision.length > 120) || /[\u0000\r\n]/.test(ref.kind + ref.id + (ref.revision ?? '')))) { this.publish({ error: '草稿来源无法核对，原内容和来源已保留。' }); return; }
+      if (this.local.text === text && this.snapshot.storageReady && provenanceKey(this.local) === provenanceKey(provenance)) return;
+      this.local.classification = provenance.classification; this.local.sourceRefs = structuredClone(provenance.sourceRefs);
+    }
+    if (this.local.text === text && this.local.dirty && !provenance) return;
     this.local.text = text; this.local.editSeq++; this.local.dirty = true;
     this.publish({ text, dirty: true, status: this.local.pending ? 'uncertain' : this.snapshot.conflict ? 'conflict' : 'local', error: null });
     if (this.persist() && !this.local.pending && !this.snapshot.conflict) this.scheduleSave();
@@ -174,7 +186,7 @@ export class InputDraftClient {
       const response = await this.http.request<{ draft: unknown }>('PUT', ROOT, body);
       if (!this.current(epoch)) return false;
       const saved = parseDraft(response.draft, this.scope, this.target);
-      if (saved.text !== body.text || compareCacheRevision(saved.revision, body.expectedRevision) <= 0) throw new Error('原草稿保存回执无法核对，已保留原身份。');
+      if (saved.text !== body.text || saved.deviceId !== body.deviceId || provenanceKey(saved) !== provenanceKey(body) || compareCacheRevision(saved.revision, body.expectedRevision) <= 0) throw new Error('原草稿保存回执无法核对，已保留原身份。');
       this.acceptSaved(saved, editSeq); return true;
     } catch (error) {
       if (!this.current(epoch)) return false;
@@ -193,7 +205,7 @@ export class InputDraftClient {
     if (compareCacheRevision(saved.revision, this.local.revision) < 0) return;
     const unchanged = this.local.editSeq === sentEditSeq && this.local.text === saved.text;
     this.local.pending = null; this.local.revision = saved.revision; this.local.baseText = saved.text; this.local.dirty = !unchanged;
-    this.publish({ text: this.local.text, revision: saved.revision, status: unchanged ? 'saved' : 'local', dirty: !unchanged, conflict: null, error: null });
+    this.publish({ text: this.local.text, revision: saved.revision, status: unchanged ? 'saved' : 'local', dirty: !unchanged, conflict: null, draft: saved, error: null });
     if (this.persist() && !unchanged) this.scheduleSave();
   }
   private scheduleReconcile() {
@@ -209,7 +221,7 @@ export class InputDraftClient {
       const response = await this.http.request<{ draft: unknown }>('GET', `${ROOT}/requests/${pending.body.requestId}?${query}`);
       if (!this.current(epoch) || this.local.pending?.body.requestId !== pending.body.requestId) return;
       const receipt = parseDraft(response.draft, this.scope, this.target);
-      if (receipt.text !== pending.body.text) throw new Error('原保存回执与原输入不一致。');
+      if (receipt.text !== pending.body.text || receipt.deviceId !== pending.body.deviceId || provenanceKey(receipt) !== provenanceKey(pending.body) || compareCacheRevision(receipt.revision, pending.body.expectedRevision) <= 0) throw new Error('原保存回执与原输入或来源不一致。');
       const latest = knownLatest === undefined ? await this.readLatest() : knownLatest;
       if (!this.current(epoch) || this.local.pending?.body.requestId !== pending.body.requestId) return;
       const newEdits = this.local.editSeq !== pending.editSeq || this.local.text !== pending.body.text;

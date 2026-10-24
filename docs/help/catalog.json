@@ -1,0 +1,339 @@
+[
+  {
+    "id": "getting-started",
+    "title": "开始你的第一次创作",
+    "category": "开始创作",
+    "summary": "对照首页、新建和空白画布，了解哪些操作会建工程、生成文字或准备材料。",
+    "keywords": [
+      "入门",
+      "新建",
+      "首页",
+      "第一次",
+      "灵感",
+      "快捷键"
+    ],
+    "file": "articles/getting-started.md",
+    "related": [
+      "canvas",
+      "scripts-and-skills",
+      "tools-and-plugins",
+      "knowledge-and-inspiration"
+    ]
+  },
+  {
+    "id": "canvas",
+    "title": "在画布里制作图片、声音和视频",
+    "category": "画布与素材",
+    "summary": "选择要修改的节点，确认模型与参考，生成后审阅候选。",
+    "keywords": [
+      "画布",
+      "工作流",
+      "故事板",
+      "图片",
+      "声音",
+      "视频",
+      "候选",
+      "采用"
+    ],
+    "file": "articles/canvas.md",
+    "related": [
+      "assets-and-references",
+      "scripts-and-skills",
+      "editing-and-delivery",
+      "recovery"
+    ]
+  },
+  {
+    "id": "scripts-and-skills",
+    "title": "写剧本、改编小说与使用创作技能",
+    "category": "剧本与技能",
+    "summary": "编辑已有剧本、改编小说与准备章节，使用三项创作技能并核对采用结果。",
+    "keywords": [
+      "剧本",
+      "技能",
+      "对白",
+      "角色",
+      "视觉设定",
+      "导演",
+      "分镜",
+      "创作意图",
+      "小说",
+      "章节",
+      "改编",
+      "制作准备"
+    ],
+    "file": "articles/scripts-and-skills.md",
+    "related": [
+      "canvas",
+      "editing-and-delivery",
+      "history-and-sharing",
+      "recovery"
+    ]
+  },
+  {
+    "id": "assets-and-references",
+    "title": "上传素材、查找原件与设置参考",
+    "category": "画布与素材",
+    "summary": "上传原件、筛选候选和查看使用位置，在符合条件的预览中设置项目图片参考。",
+    "keywords": [
+      "素材",
+      "上传",
+      "参考图",
+      "引用",
+      "原件",
+      "素材库",
+      "文件"
+    ],
+    "file": "articles/assets-and-references.md",
+    "related": [
+      "canvas",
+      "projects-and-reopen",
+      "recovery"
+    ]
+  },
+  {
+    "id": "projects-and-reopen",
+    "title": "保存、归档与完整工程回开",
+    "category": "工程与记录",
+    "summary": "确认保存结果，下载完整工程，并把 ZIP 导入成可继续编辑的工程。",
+    "keywords": [
+      "保存",
+      "备份",
+      "下载",
+      "完整工程",
+      "ZIP",
+      "导入",
+      "回开",
+      "归档",
+      "恢复"
+    ],
+    "file": "articles/projects-and-reopen.md",
+    "related": [
+      "history-and-sharing",
+      "assets-and-references",
+      "recovery"
+    ]
+  },
+  {
+    "id": "history-and-sharing",
+    "title": "查看创作记录与分享作品",
+    "category": "工程与记录",
+    "summary": "回看原任务和固定版本，分享前核对公开内容与有效期。",
+    "keywords": [
+      "历史",
+      "记录",
+      "对话",
+      "版本",
+      "分享",
+      "撤回",
+      "继续",
+      "只读"
+    ],
+    "file": "articles/history-and-sharing.md",
+    "related": [
+      "projects-and-reopen",
+      "recovery",
+      "account-and-billing"
+    ]
+  },
+  {
+    "id": "account-and-billing",
+    "title": "账号、工作室与积分",
+    "category": "账号与恢复",
+    "summary": "了解注册邀请码、成员权限、积分冻结和订单确认。",
+    "keywords": [
+      "账号",
+      "账户",
+      "登录",
+      "注册",
+      "邀请码",
+      "工作室",
+      "成员",
+      "会员",
+      "套餐",
+      "积分",
+      "支付",
+      "余额"
+    ],
+    "file": "articles/account-and-billing.md",
+    "related": [
+      "getting-started",
+      "recovery",
+      "history-and-sharing"
+    ]
+  },
+  {
+    "id": "recovery",
+    "title": "失败、断线和结果待核对怎么办",
+    "category": "账号与恢复",
+    "summary": "保留原任务与草稿，先核对结果，再决定是否重新操作。",
+    "keywords": [
+      "失败",
+      "报错",
+      "断线",
+      "超时",
+      "未知",
+      "unknown",
+      "待核对",
+      "重试",
+      "冲突",
+      "无法连接"
+    ],
+    "file": "articles/recovery.md",
+    "related": [
+      "projects-and-reopen",
+      "canvas",
+      "account-and-billing"
+    ]
+  },
+  {
+    "id": "editing-and-delivery",
+    "category": "导演与剪辑",
+    "summary": "用已有素材选段组接，调整声音与字幕，校验后导出固定版本 MP4 和 SRT。",
+    "keywords": [
+      "时间线",
+      "剪辑",
+      "选段",
+      "插入",
+      "覆盖",
+      "裁剪",
+      "拆分",
+      "滑移",
+      "波纹删除",
+      "字幕",
+      "音轨",
+      "淡入淡出",
+      "MP4",
+      "SRT",
+      "导出"
+    ],
+    "related": [
+      "canvas",
+      "assets-and-references",
+      "projects-and-reopen",
+      "recovery"
+    ],
+    "file": "articles/editing-and-delivery.md",
+    "title": "时间线剪辑、字幕与成片导出"
+  },
+  {
+    "id": "messages-and-notifications",
+    "title": "查看消息与创作通知",
+    "category": "账号与恢复",
+    "summary": "阅读工作室公告、处理未读，了解所有者发布与创作动态。",
+    "keywords": [
+      "消息",
+      "通知",
+      "未读",
+      "已读",
+      "知道了",
+      "公告",
+      "收件箱",
+      "发布",
+      "归档",
+      "定时"
+    ],
+    "file": "articles/messages-and-notifications.md",
+    "related": [
+      "history-and-sharing",
+      "account-and-billing",
+      "recovery"
+    ]
+  },
+  {
+    "id": "preferences-and-shortcuts",
+    "title": "设置偏好与使用快捷键",
+    "category": "账号与恢复",
+    "summary": "设置协作偏好和个人记忆，使用画布快捷键并分清草稿保存范围。",
+    "keywords": [
+      "设置",
+      "偏好",
+      "个人中心",
+      "小拍",
+      "记忆",
+      "Hooks",
+      "快捷键",
+      "Ctrl",
+      "保存",
+      "草稿",
+      "主题"
+    ],
+    "file": "articles/preferences-and-shortcuts.md",
+    "related": [
+      "projects-and-reopen",
+      "history-and-sharing",
+      "recovery"
+    ]
+  },
+  {
+    "id": "tools-and-plugins",
+    "title": "使用工具与查看插件连接",
+    "category": "工具与探索",
+    "summary": "按用途准备工程，查看模型与引擎状态，分清准备、生成和未接入能力。",
+    "keywords": [
+      "工具",
+      "插件",
+      "连接",
+      "AI动画",
+      "补帧",
+      "超分",
+      "图片动漫化",
+      "口型同步",
+      "准备工程"
+    ],
+    "related": [
+      "getting-started",
+      "canvas",
+      "assets-and-references",
+      "recovery"
+    ],
+    "file": "articles/tools-and-plugins.md"
+  },
+  {
+    "id": "director-3d",
+    "title": "用 3D 导演台安排站位与机位",
+    "category": "导演与剪辑",
+    "summary": "摆放素模、调整机位和轨迹，下载站位截图或放入当前工程参考。",
+    "keywords": [
+      "3D",
+      "导演台",
+      "站位",
+      "机位",
+      "素模",
+      "轨迹",
+      "截图",
+      "视野",
+      "片场"
+    ],
+    "related": [
+      "canvas",
+      "assets-and-references",
+      "projects-and-reopen"
+    ],
+    "file": "articles/director-3d.md"
+  },
+  {
+    "id": "knowledge-and-inspiration",
+    "title": "使用创作知识库与灵感广场",
+    "category": "工具与探索",
+    "summary": "核对热梗出处与时效，整理短剧要求，或从内置画面示例开始创作。",
+    "keywords": [
+      "知识库",
+      "热梗",
+      "灵感",
+      "来源",
+      "核验",
+      "时效",
+      "创作配方",
+      "检查新梗",
+      "自动发现"
+    ],
+    "related": [
+      "getting-started",
+      "scripts-and-skills",
+      "history-and-sharing",
+      "recovery"
+    ],
+    "file": "articles/knowledge-and-inspiration.md"
+  }
+]

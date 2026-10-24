@@ -1,10 +1,12 @@
 "use client";
+import { FunctionHelp } from './function-help';
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowUpRight, Check, CheckCheck, ChevronRight, Clock3, FileText, Inbox, Mail, MailOpen, Megaphone, Plus, RefreshCw, Search, Send, Sparkles, Tag, X } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "./ui/alert-dialog";
 import { MarkdownContent } from "./markdown-content";
 import { fallbackCatalog } from "@/lib/orafo/model-catalog";
+import { canSeeDeveloperAction } from '@/lib/orafo/developer-navigation';
 import {
   MESSAGE_ACTIONS,
   MESSAGE_KINDS,
@@ -93,10 +95,11 @@ const MODEL_GROUPS = [
   ["audio", "声音"],
 ] as const;
 
-function MessageComposer({ compose, busy, pendingReview, onChange, onClose, onSave }: {
+function MessageComposer({ compose, busy, pendingReview, developer = false, onChange, onClose, onSave }: {
   compose: { id?: string; status?: ManagedMessage["status"]; timeLocked?: boolean; draft: MessageDraft };
   busy: boolean;
   pendingReview?: boolean;
+  developer?: boolean;
   onChange: (draft: MessageDraft) => void;
   onClose: () => void;
   onSave: (publish: boolean) => void;
@@ -114,7 +117,7 @@ function MessageComposer({ compose, busy, pendingReview, onChange, onClose, onSa
       <button type="button" className="platform-message-back" disabled={busy} onClick={onClose}><ArrowLeft size={16} />返回消息</button>
       <div className="platform-message-form-head">
         <div><h2>{compose.id ? "编辑消息" : "发布消息"}</h2>{compose.status === "published" && <p className="platform-message-field-hint">正在编辑已发布消息</p>}</div>
-        <div className="platform-message-editor-tools"><button type="button" aria-pressed={preview} onClick={() => setPreview(value => !value)}>{preview ? "返回编辑" : "预览效果"}</button><button type="button" aria-label="关闭编辑" disabled={busy} onClick={onClose}><X size={18} /></button></div>
+        <div className="platform-message-editor-tools"><FunctionHelp topic="messages" /><button type="button" aria-pressed={preview} onClick={() => setPreview(value => !value)}>{preview ? "返回编辑" : "预览效果"}</button><button type="button" aria-label="关闭编辑" disabled={busy} onClick={onClose}><X size={18} /></button></div>
       </div>
       {preview ? (
         <article className="platform-message-preview">
@@ -181,7 +184,7 @@ function MessageComposer({ compose, busy, pendingReview, onChange, onClose, onSa
           )}
           <details className="platform-message-more">
             <summary>发布设置 <span>跳转位置 · 定时发布 · 置顶</span><ChevronRight size={16} /></summary>
-            <label>打开<select aria-label="打开位置" value={draft.action} disabled={locked} onChange={event => setDraft({ action: event.target.value as MessageAction })}>{MESSAGE_ACTIONS.map(action => <option key={action} value={action}>{messageActionLabel[action]}</option>)}</select></label>
+            <label>打开<select aria-label="打开位置" value={draft.action} disabled={locked} onChange={event => setDraft({ action: event.target.value as MessageAction })}>{MESSAGE_ACTIONS.filter(action => canSeeDeveloperAction(action, developer)).map(action => <option key={action} value={action}>{messageActionLabel[action]}</option>)}</select></label>
             <label className="platform-message-pin"><input type="checkbox" checked={later} disabled={locked || compose.timeLocked} onChange={event => { setLater(event.target.checked); if (!event.target.checked) setDraft({ startsAt: "" }); }} />{compose.timeLocked ? "发布已开始，时间固定" : "稍后发出"}</label>
             {later && <label>开始<input aria-label="开始时间" type="datetime-local" value={draft.startsAt} disabled={locked || compose.timeLocked} onChange={event => setDraft({ startsAt: event.target.value })} /></label>}
             <label className="platform-message-pin"><input type="checkbox" checked={draft.pinned} disabled={locked} onChange={event => setDraft({ pinned: event.target.checked })} />置顶，同时最多三条</label>
@@ -234,7 +237,7 @@ export function useMessageUnread() {
   return count;
 }
 
-export default function PlatformMessages({ owner, onOpen, assistantTrigger, namespace }: { owner: boolean; onOpen: (action: MessageAction) => void; assistantTrigger?: ReactNode; namespace?: string }) {
+export default function PlatformMessages({ owner, developer = false, onOpen, assistantTrigger, namespace }: { owner: boolean; developer?: boolean; onOpen: (action: MessageAction) => void; assistantTrigger?: ReactNode; namespace?: string }) {
   const [pane, setPane] = useState<"inbox" | "sent">("inbox");
   const [filter, setFilter] = useState<MessageFilter>("all");
   const [items, setItems] = useState<InboxMessage[]>([]);
@@ -261,11 +264,14 @@ export default function PlatformMessages({ owner, onOpen, assistantTrigger, name
   const request = useRef(0);
   const initialDraft = useRef("");
   const detailRef = useRef<HTMLDivElement>(null);
+  const restoredJournal = useRef<string | null>(null);
   const journalKey = namespace ? `orafo.messages.pending.${namespace}` : "";
   const dirty = Boolean(unresolved || compose && JSON.stringify(compose.draft) !== initialDraft.current);
 
   useEffect(() => {
     if (!owner || !journalKey) return;
+    if (restoredJournal.current === journalKey) return;
+    restoredJournal.current = journalKey;
     let previous: MessagePendingWrite | null = null;
     try { previous = parseMessagePendingWrite(sessionStorage.getItem(journalKey)); } catch { /* A new submission checks storage before sending. */ }
     if (!previous) return;
@@ -503,6 +509,7 @@ export default function PlatformMessages({ owner, onOpen, assistantTrigger, name
           <p>模型动态、活动与工作室公告。</p>
         </div>
         <div className="platform-message-header-actions">
+          <FunctionHelp topic="messages" />
           <button type="button" className="platform-message-refresh" aria-label="刷新消息" disabled={refreshing || busy} onClick={() => void load()}><RefreshCw size={17} className={refreshing ? "is-spinning" : ""} /></button>
           {owner && <button type="button" className="platform-message-write" disabled={busy} onClick={() => navigate(() => edit())}><Plus size={17} /><span>写消息</span></button>}
           {assistantTrigger && <span className="xiaopai-inline-launcher">{assistantTrigger}</span>}
@@ -547,7 +554,7 @@ export default function PlatformMessages({ owner, onOpen, assistantTrigger, name
             <div className="platform-message-list-footer"><span className="platform-message-live-dot" />仅工作室内消息<span>每分钟更新</span></div>
           </aside>
           <div className="platform-message-reading" ref={detailRef} tabIndex={-1} aria-label={compose ? "编辑消息" : "消息详情"}>
-            {compose ? <MessageComposer key={compose.id || "new"} compose={compose} busy={busy || Boolean(unresolved)} pendingReview={!busy && Boolean(unresolved)} onClose={() => navigate(() => setCompose(null))} onChange={draft => setCompose({ ...compose, draft })} onSave={publish => publish ? requestPublish(compose) : void save(false)} /> : selected ? <article>
+            {compose ? <MessageComposer key={compose.id || "new"} developer={developer} compose={compose} busy={busy || Boolean(unresolved)} pendingReview={!busy && Boolean(unresolved)} onClose={() => navigate(() => setCompose(null))} onChange={draft => setCompose({ ...compose, draft })} onSave={publish => publish ? requestPublish(compose) : void save(false)} /> : selected ? <article>
               <div className="platform-message-reading-toolbar"><button type="button" className="platform-message-back" onClick={() => setSelectedId(null)}><ArrowLeft size={16} />返回消息</button><span>{pane === "inbox" ? "工作室消息" : "发布记录"}</span>{pane === "inbox" && <span className="platform-message-read-status">{selected.read ? <><CheckCheck size={14} />已读</> : <><span className="platform-message-live-dot" />未读</>}</span>}</div>
               <div className="platform-message-article-content">
                 <p className="platform-message-kicker"><i data-kind={selected.kind}>{messageKindLabel[selected.kind]}</i>{selected.pinned && <span>置顶</span>}<time dateTime={shownWhen(selected)}>{formatMessageWhen(shownWhen(selected))}</time></p>
@@ -563,7 +570,7 @@ export default function PlatformMessages({ owner, onOpen, assistantTrigger, name
                 {managedSelected?.supersededBy && <p className="platform-message-model">这条消息已被后续更新接替，不再出现在收件箱。</p>}
                 <div className="platform-message-reader-actions">
                   {pane === "inbox" && !selected.read && <button type="button" className="platform-message-open" disabled={busy} onClick={() => void markRead([selected.id])}><Check size={16} />知道了</button>}
-                  {selected.action !== "none" && <button type="button" className="platform-message-destination" onClick={() => onOpen(selected.action)}>{messageActionLabel[selected.action]}<ArrowUpRight size={16} /></button>}
+                  {selected.action !== "none" && canSeeDeveloperAction(selected.action, developer) && <button type="button" className="platform-message-destination" onClick={() => onOpen(selected.action)}>{messageActionLabel[selected.action]}<ArrowUpRight size={16} /></button>}
                 </div>
                 <footer className="platform-message-article-footer"><span className="platform-message-sender"><span>O</span>ORAFO 工作室</span><span>{pane === "inbox" ? selected.read ? "你已读过这条消息" : "点击「知道了」后标记为已读" : "仅所有者可以管理消息"}</span></footer>
                 {owner && managedSelected && <div className="platform-message-management">
@@ -581,9 +588,9 @@ export default function PlatformMessages({ owner, onOpen, assistantTrigger, name
           </div>
         </div>
       </div>
-      <AlertDialog open={Boolean(pending)} onOpenChange={value => { if (!value) setPending(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>保留这次编辑？</AlertDialogTitle><AlertDialogDescription>还有尚未保存的内容。继续编辑可保留当前内容；离开会丢弃未保存的修改。</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>继续编辑</AlertDialogCancel><AlertDialogAction onClick={() => { const action = pending; setPending(null); setCompose(null); action?.(); }}>丢弃并离开</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
-      <AlertDialog open={Boolean(archiving)} onOpenChange={value => { if (!value) setArchiving(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>归档这条消息？</AlertDialogTitle><AlertDialogDescription>「{archiving?.title}」将从成员收件箱移出。原文和发布记录会保留在发布管理的「已归档」中。</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>保留消息</AlertDialogCancel><AlertDialogAction onClick={() => { const value = archiving; setArchiving(null); if (value) void archive(value); }}>确认归档</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
-      <AlertDialog open={Boolean(publishing)} onOpenChange={value => { if (!value) setPublishing(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{publicationScheduled ? "安排定时发布？" : "发布这条消息？"}</AlertDialogTitle><AlertDialogDescription>「{publishing ? "draft" in publishing ? publishing.draft.title : publishing.title : ""}」将发送给当前工作室的成员。{publicationScheduled ? `计划于 ${toMessageInputValue(publicationStart).replace("T", " ")} 发布（本地时间）。` : "发布后即可在收件箱查看。"}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>再检查一下</AlertDialogCancel><AlertDialogAction onClick={() => { const value = publishing; setPublishing(null); if (value) { if ("draft" in value) void save(true); else void issue(value); } }}>确认发布</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+      <AlertDialog open={Boolean(pending)} onOpenChange={value => { if (!value) setPending(null); }}><AlertDialogContent><AlertDialogHeader><FunctionHelp topic="messages" /><AlertDialogTitle>保留这次编辑？</AlertDialogTitle><AlertDialogDescription>还有尚未保存的内容。继续编辑可保留当前内容；离开会丢弃未保存的修改。</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>继续编辑</AlertDialogCancel><AlertDialogAction onClick={() => { const action = pending; setPending(null); setCompose(null); action?.(); }}>丢弃并离开</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+      <AlertDialog open={Boolean(archiving)} onOpenChange={value => { if (!value) setArchiving(null); }}><AlertDialogContent><AlertDialogHeader><FunctionHelp topic="messages" /><AlertDialogTitle>归档这条消息？</AlertDialogTitle><AlertDialogDescription>「{archiving?.title}」将从成员收件箱移出。原文和发布记录会保留在发布管理的「已归档」中。</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>保留消息</AlertDialogCancel><AlertDialogAction onClick={() => { const value = archiving; setArchiving(null); if (value) void archive(value); }}>确认归档</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+      <AlertDialog open={Boolean(publishing)} onOpenChange={value => { if (!value) setPublishing(null); }}><AlertDialogContent><AlertDialogHeader><FunctionHelp topic="messages" /><AlertDialogTitle>{publicationScheduled ? "安排定时发布？" : "发布这条消息？"}</AlertDialogTitle><AlertDialogDescription>「{publishing ? "draft" in publishing ? publishing.draft.title : publishing.title : ""}」将发送给当前工作室的成员。{publicationScheduled ? `计划于 ${toMessageInputValue(publicationStart).replace("T", " ")} 发布（本地时间）。` : "发布后即可在收件箱查看。"}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>再检查一下</AlertDialogCancel><AlertDialogAction onClick={() => { const value = publishing; setPublishing(null); if (value) { if ("draft" in value) void save(true); else void issue(value); } }}>确认发布</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
     </section>
   );
 }

@@ -2,6 +2,7 @@
 
 import { createElement, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowLeft, ArrowUp, Bold, BookOpen, ChevronDown, Clapperboard, Image, Italic, List, LoaderCircle, MessageCirclePlus, Minus, PanelRightClose, Pencil, Plus, Redo2, Sparkles, Square, Undo2, Video } from 'lucide-react';
+import { FunctionHelp } from '@/components/function-help';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { ComposerMic } from '@/components/canvas/composer-mic';
@@ -9,12 +10,12 @@ import { CreationModeMenu } from '@/components/canvas/creation-mode-menu';
 import { ScriptClassificationPanel } from '@/components/canvas/script-classification-panel';
 import { ConversationHistory, ConversationMessageOrigin, ConversationRecordControls, type NodeConversationHistoryControls, type NodeConversationMessage } from '@/components/canvas/conversation-history';
 import { planScriptSkills } from '@/lib/orafo/script-skill-recommend';
+import { creationSkillIds, creationSkillName, isCreationSkillId, type CreationSkillId } from '@/lib/orafo/creation-skills';
 import { insertDictationText } from '@/lib/orafo/dictation';
 import type { CreativeMode, ScriptTask } from '@/lib/orafo/script-assistant';
 import { creationLabel } from '@/lib/orafo/creation-brief';
 import { skills, type ConversationEntry, type Project } from '@/lib/studio';
 import './script-editor.css';
-import { InputDraftStatus, type InputDraftControls } from '@/components/input-draft-status';
 
 const DOCUMENT_LIMIT = 24000;
 const SECTIONS = [
@@ -33,7 +34,6 @@ const MODES: { key: CreativeMode; label: string; description: string; Icon: type
 ];
 
 type ScriptEditorProps = {
- inputDraft?: InputDraftControls;
  open: boolean;
  project: Project;
  mode: CreativeMode;
@@ -58,6 +58,7 @@ type ScriptEditorProps = {
  onSend: (text?: string, mode?: CreativeMode) => void;
  onCancel: () => void;
  onClose: () => void;
+ onHelp?: () => void;
  onDocument: (text: string) => void;
  onTitle: (text: string) => void;
  onUndo: () => void;
@@ -68,6 +69,8 @@ type ScriptEditorProps = {
  onPreparation?: () => void;
  onNovel?: () => void;
  onEmotion?: () => void;
+ onDramaRework?: () => void;
+ onCreationSkill?: (id: CreationSkillId) => void;
  emotionOpening?: boolean;
  activity?: ReactNode;
  assistantSlot?: ReactNode;
@@ -176,7 +179,7 @@ export function ScriptEditor(props: ScriptEditorProps) {
  const instructionBox = useRef<HTMLTextAreaElement>(null);
  const assistantPanel = useRef<HTMLDivElement>(null);
  const currentMode = MODES.find(item => item.key === mode) ?? MODES[0];
- const historyBlocked = !!(props.history?.loading || props.history?.importing || props.history?.readOnlyReason) || !!props.inputDraft && !props.inputDraft.canSubmit;
+ const historyBlocked = !!(props.history?.loading || props.history?.importing || props.history?.readOnlyReason) || !!props.history?.draft?.server && !props.history.draft.server.canSubmit;
  const ready = !busy && !historyBlocked && !!instruction.trim();
  const currentSection = SECTIONS.find(item => item.key === section) ?? SECTIONS[0];
  const sectionHeading = (key: string) => headings.filter(heading => heading.section === key).sort((left, right) => left.level - right.level || left.line - right.line)[0];
@@ -187,7 +190,8 @@ export function ScriptEditor(props: ScriptEditorProps) {
  const subheadings = nextSectionIndex < 0 ? followingHeadings : followingHeadings.slice(0, nextSectionIndex);
 
  useEffect(() => { if (!titleFocused) setTitle(project.script.title); }, [project.script.title, titleFocused]);
- useEffect(() => { setEditing(false); setChatCollapsed(false); setZoom(100); }, [project.id]);
+ const editingProject = useRef<string | null>(null);
+ useEffect(() => { if (editingProject.current === project.id) return; editingProject.current = project.id; setEditing(false); setChatCollapsed(false); setZoom(100); }, [project.id]);
  // Switching tabs preserves the writer's scroll position, including while its
  // running request finishes behind the assistant panel.
  useEffect(() => { followLatest.current = true; }, [props.activeConversationId]);
@@ -308,7 +312,7 @@ export function ScriptEditor(props: ScriptEditorProps) {
      <button type="button" aria-label="斜体" title="倾斜所选文字" disabled={!editing} onMouseDown={event => event.preventDefault()} onClick={() => format('italic')}><Italic size={16} /></button>
      <button type="button" aria-label="项目列表" title="切换所选段落为列表" disabled={!editing} onMouseDown={event => event.preventDefault()} onClick={() => format('list')}><List size={17} /></button>
     </div>
-    <div className="script-editor-toolbar-end">{props.onEmotion && <button type="button" className="script-preparation-trigger" onClick={props.onEmotion} disabled={props.emotionOpening}>{props.emotionOpening ? '正在保存…' : '创作意图'}</button>}{props.onNovel && <button type="button" className="script-preparation-trigger" onClick={props.onNovel}><BookOpen size={14} />小说改编</button>}{props.onPreparation && <button type="button" className="script-preparation-trigger" onClick={props.onPreparation}><Clapperboard size={14} />制作准备</button>}<button type="button" className={`script-edit-toggle${editing ? ' is-active' : ''}`} aria-pressed={editing} onClick={() => { setEditing(value => !value); if (!editing) requestAnimationFrame(() => editor.current?.focus()); }}><Pencil size={14} />{editing ? '阅读文稿' : '编辑文稿'}</button><button type="button" className="script-editor-back" onClick={props.onClose}><ArrowLeft size={15} />返回画布</button></div>
+    <div className="script-editor-toolbar-end"><FunctionHelp topic="script" compact onOpen={props.onHelp} />{props.onDramaRework && <button type="button" className="script-preparation-trigger" onClick={props.onDramaRework}>文字返工</button>}{props.onEmotion && <button type="button" className="script-preparation-trigger" onClick={props.onEmotion} disabled={props.emotionOpening}>{props.emotionOpening ? '正在保存…' : '创作意图'}</button>}{props.onNovel && <button type="button" className="script-preparation-trigger" onClick={props.onNovel}><BookOpen size={14} />小说改编</button>}{props.onPreparation && <button type="button" className="script-preparation-trigger" onClick={props.onPreparation}><Clapperboard size={14} />制作准备</button>}<button type="button" className={`script-edit-toggle${editing ? ' is-active' : ''}`} aria-pressed={editing} onClick={() => { setEditing(value => !value); if (!editing) requestAnimationFrame(() => editor.current?.focus()); }}><Pencil size={14} />{editing ? '阅读文稿' : '编辑文稿'}</button><button type="button" className="script-editor-back" onClick={props.onClose}><ArrowLeft size={15} />返回画布</button></div>
    </header>
    <div className={`script-editor-workspace${sideCollapsed ? ' is-chat-collapsed' : ''}`}>
     <nav className="script-editor-toc" aria-label="剧本目录">
@@ -349,9 +353,9 @@ export function ScriptEditor(props: ScriptEditorProps) {
       <div ref={chatEnd} />
      </div>
      {props.activity}
-     {skillPlan.picks.length > 0 && <section className="script-skill-plan" aria-label="按剧本类型推荐的技能"><h3>认出{skillPlan.type}</h3><p>{skillPlan.note}</p><ol>{skillPlan.picks.map(pick => <li key={pick.id}><strong>{pick.name}</strong><small>{pick.scene}</small><small>{pick.gap}</small><button type="button" disabled={busy} onClick={() => { props.onInstruction(pick.instruction); instructionBox.current?.focus(); }}>写入这一步</button></li>)}</ol></section>}
+     {props.onCreationSkill&&<section className="script-skill-plan" aria-label="已接入的创作技能"><h3>继续打磨当前作品</h3><div>{creationSkillIds.map(id=><button type="button" key={id} disabled={busy} onClick={()=>props.onCreationSkill?.(id)}>{creationSkillName(id)}</button>)}</div></section>}
+     {skillPlan.picks.length > 0 && <section className="script-skill-plan" aria-label="按剧本类型推荐的技能"><h3>认出{skillPlan.type}</h3><p>{skillPlan.note}</p><ol>{skillPlan.picks.map(pick => <li key={pick.id}><strong>{pick.name}</strong><small>{pick.scene}</small><small>{pick.gap}</small><button type="button" disabled={busy} onClick={() => { if(isCreationSkillId(pick.id)&&props.onCreationSkill)props.onCreationSkill(pick.id);else{props.onInstruction(pick.instruction); instructionBox.current?.focus();} }}>写入这一步</button></li>)}</ol></section>}
      <div className="script-chat-compose">
-      {props.inputDraft && <InputDraftStatus draft={props.inputDraft} />}
       <div className="script-chat-target"><BookOpen size={12} /><span>{project.script.title || '当前剧本'}</span><span>· {currentSection.label}</span></div>
       <textarea ref={instructionBox} data-voice-ignore aria-label="剧本创作指令" value={instruction} maxLength={4000} placeholder={props.task === 'adaptation' ? '讲一下要改编的故事…' : mode === 'screenwriter' ? '用一句话讲你的原创故事…' : mode === 'director' ? '描述你想呈现的场面与镜头…' : '说一句话：短剧、广告、图片、视频或电影'} onChange={event => props.onInstruction(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) { event.preventDefault(); if (ready) props.onSend(); } }} />
       <div className="script-chat-controls"><CreationModeMenu menuClassName="canvas-menu" mode={mode} task={props.task} disabled={busy} onChange={props.onMode} /><div className="script-chat-send-actions"><ComposerMic available={!!props.canDictate} disabled={busy} onText={spoken} />{mode === 'general' && props.onMedia && <><button type="button" className="script-chat-media" title="到画布出图" aria-label="到画布出图" disabled={busy} onClick={() => props.onMedia?.('image')}><Image size={16} /></button><button type="button" className="script-chat-media" title="到画布制作视频" aria-label="到画布制作视频" disabled={busy} onClick={() => props.onMedia?.('video')}><Video size={16} /></button></>}{busy ? <button type="button" className="script-chat-send" aria-label="停止创作" title="停止创作" onClick={props.onCancel}><Square size={13} fill="currentColor" /></button> : <button type="button" className="script-chat-send" aria-label="发送创作指令" title="发送，Shift + Enter 换行" disabled={!ready} onClick={() => { if (ready) props.onSend(); }}><ArrowUp size={20} /></button>}</div></div>

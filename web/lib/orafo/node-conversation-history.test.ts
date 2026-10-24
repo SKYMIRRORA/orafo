@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OrafoApiError, type Http } from './http';
+import { LocalConversationDraftStore } from './local-conversation-draft';
 import { NodeConversationHistoryClient, nodeConversationContext, nodeConversationMessages, type NodeConversation, type NodeConversationDetail, type NodeConversationTurn } from './node-conversation-history';
 
 const id = (n: number) => `11111111-1111-4111-8111-${n.toString(16).padStart(12, '0')}`;
@@ -23,6 +24,49 @@ function server(initial = page([])) {
 afterEach(() => vi.useRealTimers());
 
 describe('independent node conversation history', () => {
+  it.each(['disabled', 'quota'] as const)('blocks thread creation and Run/notice pointers when identity storage is %s', async kind => {
+    const backend = server(), blocked = kind === 'disabled' ? null : { ...storage(), setItem: () => { throw new Error('quota'); } };
+    const client = new NodeConversationHistoryClient(P, B, 'author', backend.http, blocked); await client.initialize(O);
+    expect(() => client.noteRun(C, id(901))).toThrow('没有提交请求');
+    await expect(client.saveNotice({ threadId: C, baseHead: '0' }, { id: id(902), instruction: '提示', creativeMode: 'general', section: 'outline', notice: { kind: 'score', text: '未存的提示', issues: [] } })).rejects.toThrow('没有提交请求');
+    await expect(client.create(O)).rejects.toThrow('没有提交请求'); client.dispose();
+    const restored = new NodeConversationHistoryClient(P, B, 'author', backend.http, blocked); await restored.initialize(O); await expect(restored.create(O)).rejects.toThrow('没有提交请求');
+    expect(backend.request.mock.calls.every(([method]) => method === 'GET')).toBe(true); restored.dispose();
+  });
+  it('clears inaccessible thread text on a 404 and rejects a late private old page while local draft storage remains untouched', async () => {
+    const old = deferred<unknown>(), backend = server(page([turn(100)], 'older')), fallback = backend.request.getMockImplementation()!; let missing = false;
+    backend.request.mockImplementation((m, p, b) => p.endsWith('?cursor=older') ? old.promise : missing && p === `${ROOT}/${C}` ? Promise.reject(new OrafoApiError(404, { code: 'NOT_FOUND', message: 'private' })) : fallback(m, p, b));
+    const client = new NodeConversationHistoryClient(P, B, 'author', backend.http, storage()); await client.initialize(O); const late = client.loadOlder(); missing = true;
+    await expect(client.refresh()).rejects.toThrow(); old.resolve(page([turn(1)])); await late;
+    expect(client.getSnapshot().detail).toBeNull(); expect(JSON.stringify(client.getSnapshot())).not.toContain('PRIVATE_'); expect(client.getSnapshot().accessRevoked).toBe(true); client.dispose();
+  });
+  it.each(['canvas', 'script', 'poster'] as const)('recovers the %s first draft after create and before any Run POST, with reload issuing only GET', async surface => {
+    const pointers = storage(), base = storage(), drafts = { ...base, get length() { return base.data.size; }, key: (i: number) => [...base.data.keys()][i] ?? null };
+    const scope = { namespace: `${W}:user`, projectId: P, branchId: B, targetId: O, threadId: 'new', surface };
+    const draft = new LocalConversationDraftStore(scope, drafts, 'first-page'); draft.setText('线程已建但首发尚未受理🙂');
+    const backend = server(), fallback = backend.request.getMockImplementation()!; let created = '';
+    backend.request.mockImplementation((m, p, body) => {
+      if (m === 'POST' && p === ROOT) {
+        created = (body as { id: string }).id;
+        expect(new LocalConversationDraftStore({ ...scope, threadId: created }, drafts, 'reload').getSnapshot().text).toBe(draft.getSnapshot().text);
+      }
+      if (m === 'GET' && p === `${ROOT}/${created}`) return Promise.resolve(page([], null, head({ id: created, headOrder: '0' })));
+      return fallback(m, p, body);
+    });
+    const first = new NodeConversationHistoryClient(P, B, scope.namespace, backend.http, pointers, 1800, id => draft.copyToThread(id));
+    await first.create(O); first.dispose(); const beforeReload = backend.request.mock.calls.length;
+    const reloaded = new NodeConversationHistoryClient(P, B, scope.namespace, backend.http, pointers); await reloaded.initialize(O);
+    expect(reloaded.getSnapshot().detail?.conversation.id).toBe(created);
+    expect(new LocalConversationDraftStore({ ...scope, threadId: created }, drafts, 'new-page').getSnapshot().text).toBe('线程已建但首发尚未受理🙂');
+    expect(backend.request.mock.calls.slice(beforeReload).every(([method]) => method === 'GET')).toBe(true);
+    expect(backend.request.mock.calls.filter(([method]) => method === 'POST').map(([, path]) => path)).toEqual([ROOT]); reloaded.dispose();
+  });
+  it('does not persist a new pointer or create a thread when the first-draft preservation fails', async () => {
+    const pointers = storage(), backend = server();
+    const client = new NodeConversationHistoryClient(P, B, 'account', backend.http, pointers, 1800, () => { throw new Error('draft unavailable'); });
+    await expect(client.create(O)).rejects.toThrow('draft unavailable');
+    expect(backend.request).not.toHaveBeenCalled(); expect(pointers.data.size).toBe(0); expect(client.getSnapshot().working).toBe(false); client.dispose();
+  });
   it('reads 150 turns with stable IDs and keeps old pages across refresh while storage contains pointers only', async () => {
     const all = Array.from({ length: 150 }, (_, index) => turn(index)), backend = server(page(all.slice(100), 'older')), fallback = backend.request.getMockImplementation()!, pointers = storage();
     backend.request.mockImplementation((method, path, body) => path.endsWith('?cursor=older') ? Promise.resolve(page(all.slice(50, 100), 'first')) : path.endsWith('?cursor=first') ? Promise.resolve(page(all.slice(0, 50))) : fallback(method, path, body));
@@ -105,7 +149,7 @@ describe('independent node conversation history', () => {
     const all = Array.from({ length: 150 }, (_, n) => turn(n)), pointer = turn(200), backend = server(page(all.slice(0, 50), 'before')), fallback = backend.request.getMockImplementation()!;
     pointer.run!.state = 'paused';
     backend.request.mockImplementation((m, p, b) => p.endsWith(`/by-run/${pointer.id}`) ? Promise.resolve({ turn: pointer }) : p.endsWith('?cursor=middle') ? Promise.resolve(page(all.slice(50, 100), 'before')) : fallback(m, p, b));
-    const client = new NodeConversationHistoryClient(P, B, 'user', backend.http, null); await client.initialize(O); client.noteRun(C, pointer.id); await client.refresh(); backend.set(page(all.slice(100), 'middle')); await client.refresh(); expect(client.getSnapshot().olderCursor).toBe('middle'); await client.loadOlder(); expect(client.getSnapshot().detail?.turns.filter(v => v.id !== pointer.id).map(v => v.id)).toEqual(all.map(v => v.id)); client.dispose();
+    const client = new NodeConversationHistoryClient(P, B, 'user', backend.http, storage()); await client.initialize(O); client.noteRun(C, pointer.id); await client.refresh(); backend.set(page(all.slice(100), 'middle')); await client.refresh(); expect(client.getSnapshot().olderCursor).toBe('middle'); await client.loadOlder(); expect(client.getSnapshot().detail?.turns.filter(v => v.id !== pointer.id).map(v => v.id)).toEqual(all.map(v => v.id)); client.dispose();
   });
 
   it('rereads the newest baseHead before sending and does not create a thread while merely opening history', async () => {
@@ -145,7 +189,7 @@ describe('independent node conversation history', () => {
 
   it('keeps an interrupted original Run unresolved and refuses to start another execution', async () => {
     const original = turn(2); original.run!.state = 'interrupted'; const backend = server(page([original]));
-    const client = new NodeConversationHistoryClient(P, B, 'user', backend.http, null); await client.initialize(O); client.noteRun(C, original.id); await client.refresh();
+    const client = new NodeConversationHistoryClient(P, B, 'user', backend.http, storage()); await client.initialize(O); client.noteRun(C, original.id); await client.refresh();
     expect(client.getSnapshot().pending).toHaveLength(1); await expect(client.prepare(O)).rejects.toThrow('尚待核对'); expect(backend.request.mock.calls.every(([m]) => m === 'GET')).toBe(true); client.dispose();
   });
 });

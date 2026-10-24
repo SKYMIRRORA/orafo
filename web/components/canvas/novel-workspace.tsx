@@ -3,14 +3,20 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, BookOpen, Check, ChevronRight, FileText, Layers3, LoaderCircle, RefreshCw, Settings2, ShieldCheck, Square, Upload } from "lucide-react";
 import type { Project } from "@/lib/studio";
+import { FunctionHelp } from "@/components/function-help";
+import { useSession } from "@/components/auth-gate";
+import { establishNovelPropMaterial, readNovelPropMaterials, type NovelPropMaterial } from "@/lib/orafo/novel-prop-materials";
+import { handoffNovelEpisodeWithProps, linkNovelEpisodeFromHandoff } from "@/lib/orafo/novel-episode-props";
+import { finishNovelEpisodeNavigation } from "@/lib/orafo/novel-episode-navigation";
+import { type AnchorContext, type WorkspaceAnchor } from "@/lib/orafo/workspace-anchors";
 import type { NovelScope } from "@/lib/orafo/novel-store";
 import { DEFAULT_NOVEL_SETTINGS, mergeNovelCanonEntities, type NovelCanon, type NovelEntity, type NovelSettings } from "@/lib/orafo/novel-adaptation";
-import { analyzeNovelBook, cancelNovelJob, handoffNovelEpisode, importNovelSource, loadNovelWorkspace, novelBookChunks, outlineNovelBook, resumeNovelJob, reviewNovelCanon, saveNovelCanon, saveNovelEpisode, saveNovelSettings, updateNovelSource, writeNovelEpisodes, type NovelWorkspaceState } from "@/lib/orafo/novel-workflow";
+import { analyzeNovelBook, cancelNovelJob, importNovelSource, loadNovelWorkspace, novelBookChunks, outlineNovelBook, resumeNovelJob, reviewNovelCanon, saveNovelCanon, saveNovelEpisode, saveNovelSettings, updateNovelSource, writeNovelEpisodes, type NovelWorkspaceState } from "@/lib/orafo/novel-workflow";
 import { decodeNovelUtf8, novelSourceQuote, parseNovelSource, reviseNovelChapters, NOVEL_SOURCE_MAX_BYTES, type NovelSource } from "@/lib/orafo/novel-source";
 import "./novel-workspace.css";
 
 type Stage = "source" | "canon" | "settings" | "episodes" | "handoff";
-export type NovelWorkspaceProps = { project: Project; branchId: string; onBeforeMutation?: () => Promise<unknown>; onRefresh?: () => Promise<void>; onClose: () => void };
+export type NovelWorkspaceProps = { project: Project; branchId: string; isSuspended?: () => boolean; lifetimeSignal?: AbortSignal; suspended?: boolean; onBeforeMutation?: () => Promise<unknown>; onRefresh?: () => Promise<void>; onOpenPropReference?: (id: string) => void; onClose: () => void };
 const STAGES = [
   { id: "source" as const, label: "原著与章节", Icon: BookOpen },
   { id: "canon" as const, label: "全书资料", Icon: Layers3 },
@@ -24,6 +30,7 @@ const KIND = { character: "人物", scene: "场景", prop: "道具", world: "背
 const emptyState = (): NovelWorkspaceState => ({ source: null, settings: { ...DEFAULT_NOVEL_SETTINGS }, analyses: [], canon: null, canonReviewed: false, outline: null, episodes: [], jobs: [] });
 
 export function NovelWorkspace(props: NovelWorkspaceProps) {
+  const { session } = useSession();
   const scope = useMemo<NovelScope>(() => ({ projectId: props.project.id, branchId: props.branchId, scriptId: props.project.script.id }), [props.project.id, props.branchId, props.project.script.id]);
   const [state, setState] = useState<NovelWorkspaceState>(emptyState);
   const [stage, setStage] = useState<Stage>("source");
@@ -52,6 +59,7 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
   const action = useRef<AbortController | null>(null);
   const lock = useRef(false);
   const mounted = useRef(true);
+  const navigationEpoch = useRef(0);
   const live = useRef({ props, scope });
   live.current = { props, scope };
 
@@ -66,22 +74,30 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
       setEpisodeBody(selected?.body ?? ""); setEpisodeDirty(false);
     }
   }
+  const loadedScope = useRef<NovelScope | null>(null);
   useEffect(() => {
     mounted.current = true; let active = true;
-    setLoading(true); setError(""); setState(emptyState()); setPreview(null); setInputText(""); setInputTitle(""); setStage("source");
-    void loadNovelWorkspace(scope).then(next => {
+    const restored = loadedScope.current === scope;
+    if (!lock.current) { setBusy(""); setProgress(""); }
+    if (!restored) {
+     setLoading(true); setError(""); setState(emptyState()); setPreview(null); setInputText(""); setInputTitle(""); setStage("source");
+     void loadNovelWorkspace(scope).then(next => {
       if (!active) return;
+      loadedScope.current = scope;
       setState(next); setSettings(next.settings); setCanonDraft(next.canon); setCanonDirty(false); setEpisodeBody(next.episodes.find(episode => episode.number === 1)?.body ?? ""); setEpisodeNumber(1); setEpisodeDirty(false);
-    }).catch(caught => { if (active) setError(message(caught)); }).finally(() => { if (active) setLoading(false); });
-    return () => { active = false; mounted.current = false; action.current?.abort(); };
+     }).catch(caught => { if (active) setError(message(caught)); }).finally(() => { if (active) setLoading(false); });
+    }
+    return () => { active = false; mounted.current = false; navigationEpoch.current++; if (!(live.current.props.isSuspended?.() ?? live.current.props.suspended)) action.current?.abort(); };
   }, [scope]);
   const source = preview ?? state.source;
   const chunks = useMemo(() => source ? novelBookChunks(source) : [], [source]);
   const savedChunks = useMemo(() => state.source ? novelBookChunks(state.source) : [], [state.source]);
   const chapter = source?.chapters[chapterIndex] ?? source?.chapters[0];
   const chapterText = useMemo(() => source && chapter ? novelSourceQuote(source, chapter) : "", [source, chapter]);
-  useEffect(() => { setChapterTitle(chapter?.title ?? ""); setSplitPosition(""); }, [chapter]);
-  useEffect(() => { mainPanel.current?.scrollTo({ top: 0 }); }, [stage]);
+  const editedChapter = useRef<typeof chapter>(undefined);
+  useEffect(() => { if (editedChapter.current === chapter) return; editedChapter.current = chapter; setChapterTitle(chapter?.title ?? ""); setSplitPosition(""); }, [chapter]);
+  const displayedStage = useRef<Stage | null>(null);
+  useEffect(() => { if (displayedStage.current === stage) return; displayedStage.current = stage; mainPanel.current?.scrollTo({ top: 0 }); }, [stage]);
   const episode = state.episodes.find(item => item.number === episodeNumber);
   const selectedPlan = state.outline?.episodes.find(item => item.number === episodeNumber);
   const settingsDirty = JSON.stringify(settings) !== JSON.stringify(state.settings);
@@ -95,10 +111,12 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
   const totalEpisodes = state.outline?.episodes.length ?? state.settings.episodeCount;
 
   function perform(label: string, work: (signal: AbortSignal) => Promise<void>) {
-    if (lock.current) return;
+    if (lock.current || live.current.props.lifetimeSignal?.aborted) return;
     const controller = new AbortController(); const current = live.current.scope;
     lock.current = true; action.current = controller; setBusy(label); setProgress(""); setError(""); setNotice("");
-    void work(controller.signal).catch(caught => {
+    const owner = live.current.props.lifetimeSignal;
+    const signal = owner ? AbortSignal.any([controller.signal, owner]) : controller.signal;
+    void work(signal).catch(caught => {
       if (!mounted.current || current !== live.current.scope) return;
       if (caught instanceof Error && caught.name === "AbortError") setNotice("已停止等待。已受理的文字任务保留，可查询原任务。");
       else setError(message(caught));
@@ -168,8 +186,34 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
   const saveEpisode = () => { if (episode) perform("正在保存本集正文", async () => {
     await beforeMutation(); await saveNovelEpisode(scope, episode, episodeBody); await refresh(); setNotice("本集正文已保存。");
   }); };
-  const handoff = (number: number) => perform("正在建立本集制作项目", async () => {
-    await beforeMutation(); const result = await handoffNovelEpisode(scope, number); await live.current.props.onRefresh?.(); window.location.hash = `#editor/${result.projectId}`; live.current.props.onClose();
+  const closeWorkspace = () => { navigationEpoch.current++; action.current?.abort(); props.onClose(); };
+  const episodeNavigation = (signal: AbortSignal) => {
+    const epoch = ++navigationEpoch.current, route = window.location.hash;
+    return {
+      isCurrent: () => mounted.current && !signal.aborted && live.current.scope === scope && navigationEpoch.current === epoch && window.location.hash === route,
+      refresh: async () => { await props.onRefresh?.(); },
+      navigate: (result: { projectId: string }) => { window.location.hash = `#editor/${result.projectId}`; props.onClose(); },
+    };
+  };
+  const associateEpisode = async (number: number, signal: AbortSignal) => {
+    const item = state.episodes.find(item => item.number === number);
+    if (!item) throw new Error("本集的原交接记录尚未确认，请重新读取。");
+    const navigation = episodeNavigation(signal);
+    await finishNovelEpisodeNavigation({ ...navigation, prepare: async () => {
+      await beforeMutation();
+      if (!navigation.isCurrent()) throw new DOMException("已离开原交接页面。", "AbortError");
+      return linkNovelEpisodeFromHandoff({ session, projectId: scope.projectId, branchId: scope.branchId }, scope, item);
+    } });
+  };
+  const handoff = (number: number) => perform("正在建立本集制作并关联原著", async signal => {
+    const item = state.episodes.find(item => item.number === number);
+    if (!item) throw new Error("本集原稿尚未保存。");
+    const navigation = episodeNavigation(signal);
+    await finishNovelEpisodeNavigation({ ...navigation, prepare: async () => {
+      await beforeMutation();
+      if (!navigation.isCurrent()) throw new DOMException("已离开原交接页面。", "AbortError");
+      return handoffNovelEpisodeWithProps({ session, projectId: scope.projectId, branchId: scope.branchId }, scope, item);
+    } });
   });
 
   const countLabels: Record<Stage, string> = {
@@ -181,7 +225,7 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
   };
 
   return <section className="novel-workspace canvas-surface" aria-label="小说改编工作区">
-    <header className="novel-topbar"><div><h1>小说改编</h1><p>{props.project.title} · 从整本原著到全部分集正文</p></div><span className="novel-status">{busy || (loading ? "正在读取" : "工程记录")}</span><button type="button" disabled={!!busy || loading} onClick={() => perform("正在重新读取", async () => { await refresh(); })}><RefreshCw size={15} /><span>重新读取</span></button><button type="button" onClick={props.onClose}><ArrowLeft size={15} /><span>返回画布</span></button></header>
+    <header className="novel-topbar" style={{ flexWrap: "wrap" }}><div><h1>小说改编</h1><p>{props.project.title} · 从整本原著到全部分集正文</p></div><span className="novel-status">{busy || (loading ? "正在读取" : "工程记录")}</span><FunctionHelp topic="novel" compact /><button type="button" disabled={!!busy || loading} onClick={() => perform("正在重新读取", async () => { await refresh(); })}><RefreshCw size={15} /><span>重新读取</span></button><button type="button" onClick={closeWorkspace}><ArrowLeft size={15} /><span>返回画布</span></button></header>
     <div className="novel-layout"><nav className="novel-nav" aria-label="小说改编阶段">{STAGES.map(item => <button type="button" key={item.id} className={stage === item.id ? "is-active" : ""} aria-current={stage === item.id ? "step" : undefined} onClick={() => setStage(item.id)}><item.Icon size={17} /><span className="novel-nav-copy"><span>{item.label}</span><small>{countLabels[item.id]}</small></span></button>)}<p className="novel-nav-note">原著、资料、改编正文分别保存。文字完成后，图片、视频与声音仍在制作项目中逐批确认。</p></nav>
     <main className="novel-main" ref={mainPanel}><div className="novel-content">
       {(error || notice) && <p className={`novel-alert${error ? " is-error" : ""}`} role={error ? "alert" : "status"}>{error || notice}</p>}
@@ -208,6 +252,7 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
         {!canonDraft ? <Empty title="全书资料尚未形成" text={state.source ? "开始分析后，每块结果分别保存。完成全部块后在这里核对全书资料。" : "先在原著与章节中保存小说全文。"} /> : <>
           <label className="novel-field">全书梗概<textarea rows={5} value={canonDraft.summary} onChange={event => { setCanonDraft({ ...canonDraft, summary: event.target.value }); setCanonDirty(true); setReviewed(false); }} /></label>
           <div className="novel-data-list">{canonDraft.entities.map(entity => <article key={entity.id}><header><h3>{entity.name}</h3><small>{KIND[entity.kind]} · 原著资料</small></header><div className="novel-settings-grid"><label className="novel-field">名称<input value={entity.name} maxLength={200} onChange={event => updateEntity(entity.id, { name: event.target.value })} /></label><label className="novel-field">别名，以顿号分开<input value={entity.aliases.join("、")} onChange={event => updateEntity(entity.id, { aliases: event.target.value.split(/[、,，]/).map(item => item.trim()).filter(Boolean) })} /></label></div><label className="novel-field">资料说明<textarea rows={3} value={entity.description} onChange={event => updateEntity(entity.id, { description: event.target.value })} /></label>{(() => { const group = duplicateGroups.find(items => items[0].id === entity.id); if (!group) return null; const question = canonDraft.questions.find(item => item.includes(`「${entity.name}」`) && item.includes("重复")) ?? ""; return <div className="novel-actions"><button type="button" disabled={!!busy || !question || (questionNotes[question]?.trim().length ?? 0) < 2} onClick={() => mergeGroup(group, question)}>合并同名资料（{group.length} 条）</button><span>先在下方同名问题中写明身份依据；合并保留全部引文，仍需保存。</span></div>; })()}<details className="novel-evidence"><summary>{entity.evidence.length} 条原文依据</summary>{entity.evidence.map((item, index) => <blockquote key={`${item.start}-${index}`}>{item.quote}<br /><small>原文字符 {item.start}–{item.end}</small></blockquote>)}</details></article>)}</div>
+          <NovelPropMaterials scope={scope} state={state} disabled={!!busy || canonDirty || !!preview} onBeforeMutation={props.onBeforeMutation} onRefresh={props.onRefresh} onOpen={props.onOpenPropReference} />
           {canonDraft.events.length > 0 && <details className="novel-evidence" style={{ marginTop: 24 }}><summary>{canonDraft.events.length} 条事件记录</summary><pre className="novel-original">{canonDraft.events.map(event => `${event.title}\n${event.description}`).join("\n\n")}</pre></details>}
           {canonDraft.questions.length > 0 && <div className="novel-outline"><h3>先处理这些待确认问题</h3>{canonDraft.questions.map(question => <article key={question} style={{ marginTop: 20 }}><p>{question}</p><label className="novel-field">处理说明<textarea rows={2} value={questionNotes[question] ?? ""} onChange={event => setQuestionNotes(previous => ({ ...previous, [question]: event.target.value }))} placeholder="说明依据或明确的创作决定" /></label><div className="novel-actions">{(() => { const group = duplicateGroups.find(items => question.includes(`「${items[0].name}」`) && question.includes("重复")); return group ? <><button type="button" className="novel-primary" disabled={!!busy || (questionNotes[question]?.trim().length ?? 0) < 2} onClick={() => mergeGroup(group, question)}>合并同名资料并记录说明</button><button type="button" disabled={!!busy || (questionNotes[question]?.trim().length ?? 0) < 2} onClick={() => resolveQuestion(question)}>保留不同条目并解决</button></> : <button type="button" disabled={!!busy || (questionNotes[question]?.trim().length ?? 0) < 2} onClick={() => resolveQuestion(question)}>记录说明并解决</button>; })()}</div></article>)}</div>}
           {!!canonDraft.resolutions?.length && <details className="novel-evidence"><summary>已记录 {canonDraft.resolutions.length} 项问题处理</summary>{canonDraft.resolutions.map((item, index) => <blockquote key={index}>{item.question}<br />{item.resolution}</blockquote>)}</details>}
@@ -229,13 +274,13 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
           <div className="novel-actions"><button type="button" className="novel-primary" disabled={!!busy || !!state.outline.questions.length || episodeDirty} onClick={startEpisodes}>{validEpisodes.length ? "继续写完全部分集" : "开始写全部分集"}</button><span>逐集使用文字模型，每集完成即保存</span></div>
           <div className="novel-episode-bar"><select aria-label="选择分集正文" value={episodeNumber} onChange={event => chooseEpisode(Number(event.target.value))}>{state.outline.episodes.map(item => <option key={item.number} value={item.number}>第 {item.number} 集 · {item.title}{state.episodes.some(episode => episode.number === item.number) ? "（有正文）" : "（待写）"}</option>)}</select><span className="novel-muted">{episodeDirty ? "本集有未保存修改" : episode ? "已保存正文" : "尚无正文"}</span></div>
           {selectedPlan && <div className="novel-outline"><p>{selectedPlan.summary}</p><details className="novel-evidence"><summary>本集前后连续性</summary><p className="novel-muted">开场：{selectedPlan.continuityIn}</p><p className="novel-muted">结尾：{selectedPlan.continuityOut}</p></details></div>}
-          {episode ? <><label className="novel-field">改编正文<textarea className="novel-episode-editor" value={episodeBody} onChange={event => { setEpisodeBody(event.target.value); setEpisodeDirty(true); }} /></label><div className="novel-actions"><button type="button" disabled={!!busy || !episodeDirty || !episodeBody.trim()} onClick={saveEpisode}>保存本集正文</button><button type="button" disabled={!!busy || episodeDirty} onClick={() => setStage("handoff")}>进入本集制作<ChevronRight size={15} /></button></div></> : <Empty title="这一集还没有正文" text="开始写全部分集后，已完成的各集会依次保存在这里。" />}
+          {episode ? <>{episode.documentStatus && <p className="novel-alert">{episode.documentStatus === "read-only" ? "本集制作稿已结构化。这里仅显示原文档的只读文字投影；场次、块身份和制作信息保留，请在本集制作项目继续编辑。" : "本集制作稿暂不可读取，原交接身份保留。请检查原项目和权限，不会新建另一份或覆盖正文。"}</p>}<label className="novel-field">改编正文<textarea className="novel-episode-editor" readOnly={!!episode.documentStatus} value={episodeBody} onChange={event => { if (!episode.documentStatus) { setEpisodeBody(event.target.value); setEpisodeDirty(true); } }} /></label><div className="novel-actions">{!episode.documentStatus && <button type="button" disabled={!!busy || !episodeDirty || !episodeBody.trim()} onClick={saveEpisode}>保存本集正文</button>}<button type="button" disabled={!!busy || episodeDirty} onClick={() => setStage("handoff")}>进入本集制作<ChevronRight size={15} /></button></div></> : <Empty title="这一集还没有正文" text="开始写全部分集后，已完成的各集会依次保存在这里。" />}
         </>}
       </>}
       {stage === "handoff" && <>
         <SectionHeading title="从单集正文进入制作" description="每集建立独立制作项目，正文成为该集剧本文稿。之后在画布中准备镜头、人物场景道具与提示词，再逐批确认媒体制作。" />
-        <p className="novel-muted">建立项目不生成图片、视频或声音。已交接的项目可以重新打开；原著工作区仍保留全剧记录。</p>
-        {!state.outline ? <Empty title="先完成分集正文" text="全剧总纲和各集正文保存后，在这里逐集交接。" /> : <div className="novel-data-list">{state.outline.episodes.map(plan => { const item = validEpisodes.find(episode => episode.number === plan.number); return <article key={plan.number}><header><div><h3>第 {plan.number} 集 · {plan.title}</h3><small>{item ? `${Array.from(item.body).length.toLocaleString()} 字符改编正文` : "正文尚未完成"}</small></div><button type="button" className={item && !item.projectId ? "novel-primary" : ""} disabled={!!busy || !item} onClick={() => { if (item?.projectId) { window.location.hash = `#editor/${item.projectId}`; props.onClose(); } else handoff(plan.number); }}>{item?.projectId ? "打开本集制作项目" : "建立本集制作项目"}<ChevronRight size={14} /></button></header><p className="novel-muted">{plan.summary}</p></article>; })}</div>}
+        <p className="novel-muted">建立并关联只登记原分集来源，不生成图片、视频或声音，不复制采用或镜头引用。进入本集「创作参考」后，仍需明确选择原著图片为候选、人工采用并确认本镜引用。打开已有项目不写入。</p>
+        {!state.outline ? <Empty title="先完成分集正文" text="全剧总纲和各集正文保存后，在这里逐集交接。" /> : <div className="novel-data-list">{state.outline.episodes.map(plan => { const item = validEpisodes.find(episode => episode.number === plan.number); return <article key={plan.number}><header><div><h3>第 {plan.number} 集 · {plan.title}</h3><small>{item?.documentStatus === "unavailable" ? "原制作稿暂不可读取，交接身份保留" : item ? `${Array.from(item.body).length.toLocaleString()} 字符${item.documentStatus ? "只读制作稿" : "改编正文"}` : "正文尚未完成"}</small></div><button type="button" className={item && !item.projectId ? "novel-primary" : ""} disabled={!!busy || !item} onClick={() => { if (item?.projectId) { navigationEpoch.current++; window.location.hash = `#editor/${item.projectId}`; props.onClose(); } else handoff(plan.number); }}>{item?.projectId ? "打开本集制作项目" : "建立本集制作并关联原著"}<ChevronRight size={14} /></button>{item?.projectId && <button type="button" disabled={!!busy} onClick={() => perform("正在核对本集原著来源", signal => associateEpisode(plan.number, signal))}>关联本集原著道具来源</button>}</header><p className="novel-muted">{plan.summary}</p></article>; })}</div>}
       </>}
       </>}
       {state.jobs.length > 0 && <details className="novel-jobs"><summary>文字任务记录 · {state.jobs.length} 条</summary><p className="novel-muted">结果未知时查询原任务，不再次提交。同一任务的运行编号保留。</p>{state.jobs.map(job => <div className="novel-job-row" key={job.key}><span>{JOB_STAGE[job.stage] ?? "文字任务"} · {JOB_STATE[job.state] ?? "待核对"}</span><code>{job.runId}</code><button type="button" disabled={!!busy} onClick={() => perform("正在查询原任务", async signal => { await resumeNovelJob(scope, job.key, signal); await refresh(); setNotice("已读取原任务并核对保存，没有重新提交文字请求。"); })}>查询原任务</button>{!["succeeded", "failed", "cancelled", "rejected"].includes(job.state) && <button type="button" disabled={!!busy} onClick={() => perform("正在取消原任务", async () => { await cancelNovelJob(scope, job.key); await refresh(); setNotice("已请求取消原任务，请继续查询其最终状态。"); })}>取消任务</button>}</div>)}</details>}
@@ -244,6 +289,34 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
 }
 
 function SectionHeading({ title, description }: { title: string; description: string }) { return <header className="novel-section-heading"><div><h2>{title}</h2><p>{description}</p></div></header>; }
+
+function NovelPropMaterials({ scope, state, disabled, onBeforeMutation, onRefresh, onOpen }: { scope: NovelScope; state: NovelWorkspaceState; disabled: boolean; onBeforeMutation?: () => Promise<unknown>; onRefresh?: () => Promise<void>; onOpen?: (id: string) => void }) {
+  const { session } = useSession();
+  const beforeMutation = useRef(onBeforeMutation); beforeMutation.current = onBeforeMutation;
+  const ctx = useMemo<AnchorContext>(() => ({ session, projectId: scope.projectId, branchId: scope.branchId, onBeforeMutation: async () => { await beforeMutation.current?.(); } }), [session, scope.projectId, scope.branchId, scope.scriptId]);
+  const [materials, setMaterials] = useState<NovelPropMaterial[]>([]);
+  const [anchors, setAnchors] = useState<WorkspaceAnchor[]>([]);
+  const [targets, setTargets] = useState<Record<string, string>>({});
+  const [pending, setPending] = useState("");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const lock = useRef(false);
+  const current = useRef(ctx); current.current = ctx;
+  const reload = async () => { const value = await readNovelPropMaterials(ctx, scope, state); if (current.current !== ctx) return; setMaterials(value.materials); setAnchors(value.anchors); };
+  useEffect(() => { let alive = true; setError(""); void readNovelPropMaterials(ctx, scope, state).then(value => { if (alive) { setMaterials(value.materials); setAnchors(value.anchors); } }).catch(cause => { if (alive) setError(message(cause)); }); return () => { alive = false; }; }, [ctx, scope, state]);
+  const ready = !disabled && state.canonReviewed && !state.canon?.questions.length;
+  async function establish(row: NovelPropMaterial) {
+    if (lock.current || !ready || !state.canon?.basisHash) return;
+    lock.current = true; setPending(row.entity.id); setError(""); setNotice("");
+    try {
+      await establishNovelPropMaterial(ctx, scope, { canonEntityId: row.entity.id, canonHash: state.canon.basisHash, ...(targets[row.entity.id] ? { targetEntityId: targets[row.entity.id] } : {}) });
+      await onRefresh?.(); await reload(); if (current.current === ctx) setNotice("正史来源已关联原生道具。下一步打开道具参考，核对真实素材并明确采用，再为本工程镜头保存固定引用。");
+    } catch (cause) { if (current.current === ctx) { setError(message(cause)); await reload().catch(() => {}); } }
+    finally { lock.current = false; if (current.current === ctx) setPending(""); }
+  }
+  if (!state.canon?.entities.some(entity => entity.kind === "prop")) return null;
+  return <section className="novel-outline" aria-label="正史道具与制作参考"><h3>正史道具与制作参考</h3><p className="novel-muted">按原著条目身份建立或明确关联本道具，保留来源版本和原文依据。同名不会自动合并。只在本工程连接素材与镜头；分集子工程不会自动复制素材或采用。</p>{!ready && <p className="novel-muted">先保存资料修改并完成本版核对，再建立或关联道具。</p>}{error && <p className="novel-alert is-error" role="alert">{error}</p>}{notice && <p className="novel-alert" role="status">{notice}</p>}{materials.map(row => <article key={row.entity.id} style={{ marginTop: 20 }}><h4>{row.entity.name}</h4><p className="novel-muted">{row.status === "current" ? `已关联道具 ${row.anchor!.title}` : row.status === "stale" ? "关联的正史版本已变化，请重新核对来源；原说明和采用保留。" : row.status === "ambiguous" ? "此正史身份有多个关联，需核对后继续。" : "尚未关联制作道具"}</p><div className="novel-actions">{!row.anchor && <label className="novel-field">关联已有道具<select aria-label={`关联已有道具 ${row.entity.name}`} value={targets[row.entity.id] || ""} disabled={!ready || !!pending} onChange={event => setTargets(previous => ({ ...previous, [row.entity.id]: event.target.value }))}><option value="">建立独立的新道具</option>{anchors.map(anchor => <option key={anchor.id} value={anchor.id}>{anchor.title} · {anchor.id.slice(0, 8)}</option>)}</select></label>}{row.status !== "current" && <button type="button" disabled={!ready || !!pending || row.status === "ambiguous"} onClick={() => void establish(row)}>{pending === row.entity.id ? "正在保存来源关联" : row.status === "stale" ? "核对并更新道具来源" : targets[row.entity.id] ? "确认关联此道具" : "建立正史道具"}</button>}{row.anchor && onOpen && <button type="button" disabled={!!pending || disabled} onClick={() => onOpen(row.anchor!.id)}>打开道具参考 {row.entity.name}</button>}</div><details className="novel-evidence"><summary>来源身份与原文依据</summary><p className="novel-muted" style={{ overflowWrap: "anywhere" }}>条目 {row.entity.id}<br />原著 {state.source?.normalizedHash}<br />章界 {state.source?.chapterRevision} · 资料 {state.canon?.basisHash}</p>{row.entity.evidence.map((item, index) => <blockquote key={index}>{item.quote}<br /><small>原文字符 {item.start}–{item.end}</small></blockquote>)}</details></article>)}</section>;
+}
 function SettingField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) { return <label className="novel-field">{label}<input value={value} maxLength={300} onChange={event => onChange(event.target.value)} /></label>; }
 function Empty({ title, text }: { title: string; text: string }) { return <div className="novel-empty"><FileText size={28} /><h3>{title}</h3><p>{text}</p></div>; }
 function message(error: unknown): string { const text = error instanceof Error ? error.message : ""; return text && text.length < 400 && !/https?:|token|api.?key|Bearer|sk-/i.test(text) && /[\u4e00-\u9fff]/.test(text) ? text : "这一步尚未确认完成。原记录保留，请重新读取或查询原任务。"; }

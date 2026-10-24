@@ -166,6 +166,9 @@ func (r *Repository) BindHistoryMemoryRetrievals(ctx context.Context, run Run, s
 	return nil
 }
 func validateAttemptMemoryRetrievalTx(ctx context.Context, tx pgx.Tx, run Run, a Attempt) error {
+	if err := validateDramaMemoryAttemptPinsTx(ctx, tx, run, a.Render); err != nil {
+		return err
+	}
 	pins := append([]MemoryRetrievalPinV1{}, a.Render.MemoryHistoryRetrievals...)
 	if a.Render.MemoryRetrieval != nil {
 		pins = append(pins, *a.Render.MemoryRetrieval)
@@ -202,7 +205,13 @@ func validateAttemptMemoryRetrievalTx(ctx context.Context, tx pgx.Tx, run Run, a
 			return memoryInvalid("检索不属于本Run/步骤")
 		}
 		if v.Request.RunID == "" && (run.FrozenPrompt == nil || run.FrozenPrompt.Render.MemoryRetrieval == nil || *run.FrozenPrompt.Render.MemoryRetrieval != pin) {
-			return memoryInvalid("手动检索必须经明确的Prompt编译固定后使用")
+			allowed, err := dramaAllowsManualMemoryPinTx(ctx, tx, run, pin)
+			if err != nil {
+				return err
+			}
+			if !allowed {
+				return memoryInvalid("手动检索必须经明确的Prompt或原岗位准备固定后使用")
+			}
 		}
 		want := append([]string{}, run.Scope.ObjectIDs...)
 		got := append([]string{}, v.Scope.EntityIDs...)

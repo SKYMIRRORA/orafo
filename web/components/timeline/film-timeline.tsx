@@ -18,6 +18,7 @@ import {
 import { replaceOffers, replaceTakeCommand, type ReplaceCandidate } from "@/lib/orafo/replace-take";
 import { formatDuration } from "@/lib/studio";
 import { TimelineEditTools } from "./timeline-edit-tools";
+import { FunctionHelp } from "@/components/function-help";
 import "./film-timeline.css";
 
 type Selection = { kind: "picture" | "narration" | "caption"; id: string };
@@ -25,6 +26,7 @@ type TimelineApi = { toggle: () => void; seek: (delta: number) => void };
 
 function SyncedMedia({ clip, source, tick, playing, muted, onBlocked }: { clip: TimelineClip; source: { url: string; mimeType: string }; tick: number; playing: boolean; muted?: boolean; onBlocked: () => void }) {
   const element = useRef<HTMLVideoElement & HTMLAudioElement>(null);
+  useEffect(() => { const media = element.current; return () => { media?.pause(); }; }, []);
   useEffect(() => {
     const media = element.current;
     if (!media) return;
@@ -140,7 +142,10 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
     if (!pool.some((item) => item.id === selected.id)) setSelected(null);
   }, [view, selected]);
 
+  const editedSelection = useRef<{ clip: typeof clip; caption: typeof caption } | null>(null);
   useEffect(() => {
+    if (editedSelection.current?.clip === clip && editedSelection.current?.caption === caption) return;
+    editedSelection.current = { clip, caption };
     if (clip) {
       setStartSeconds(clip.startTick / 1000);
       setEndSeconds((clip.startTick + clip.durationTick) / 1000);
@@ -236,6 +241,7 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
         <button type="button" aria-label={playing ? "暂停" : "播放"} disabled={!view || busy} onClick={() => setPlaying((value) => !value)}>{playing ? "暂停" : "播放"}</button>
         <span>{clock(tick)} / {clock(duration)}</span>
         <strong>{readOnly ? "历史时间线 · 只读" : "时间线"}</strong>
+        <FunctionHelp topic="timeline" compact />
         <label className="film-time-input">播放头<input aria-label="播放头秒数" type="number" min={0} max={duration / 1000} step={0.001} value={Number((tick / 1000).toFixed(3))} onChange={event => setTick(Math.max(0, Math.min(duration, Math.round(Number(event.target.value) * 1000) || 0)))} /></label>
         {!readOnly && onAssemble && <button type="button" disabled={busy} onClick={() => { void onAssemble().catch(() => setNotice("分镜没有补齐，请核对保存状态后再操作。")); }}>按分镜补齐</button>}
         <button type="button" aria-pressed={showPicture} onClick={() => setShowPicture(value => !value)}>预览画面</button>
@@ -287,7 +293,7 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
             </div>;
           })}
           <div className="film-lane">
-            <span>字幕</span>
+            <span style={{ display: "flex", alignItems: "center", gap: 4, flexWrap: "wrap" }}>字幕<FunctionHelp topic="captions" compact /></span>
             <div className="film-lane-body" onClick={event => { const hit = event.target instanceof Element ? event.target : event.target instanceof Node ? event.target.parentElement : null; if (hit?.closest("button")) return; seek(event); }}>
               {view.captions.map((item) => (
                 <Block

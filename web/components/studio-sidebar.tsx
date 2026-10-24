@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { BrainCircuit, Activity, BookOpen, Box, Compass, FolderOpen, HelpCircle, LayoutDashboard, Mail, PanelLeft, Plus, Settings2, Sparkles, Layers } from 'lucide-react';
+import { Wrench, Code2, BookOpen, Box, Compass, FolderOpen, HelpCircle, LayoutDashboard, Mail, PanelLeft, Plus, Settings2, Sparkles, Layers } from 'lucide-react';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarProvider, useSidebar } from '@/components/ui/sidebar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
@@ -15,7 +15,7 @@ const NAV = [
  { id: 'explore', name: '灵感广场', icon: Compass },
 ] as const;
 
-type StudioView = 'home' | 'projects' | 'explore' | 'editor' | 'skills' | 'skill' | 'console' | 'knowledge' | 'director' | 'messages' | 'council';
+type StudioView = 'home' | 'projects' | 'explore' | 'editor' | 'tools' | 'skills' | 'skill' | 'developer' | 'knowledge' | 'director' | 'messages';
 
 function readSidebarPreference() {
  if (typeof document === 'undefined') return true;
@@ -62,7 +62,7 @@ export function StudioSidebar(props: {
  assetView?: boolean;
  workspaceName?: string;
  unreadMessages?: number;
- owner?: boolean;
+ developer?: boolean;
 }) {
  return (
   <Sidebar className="studio-sidebar" collapsible="icon">
@@ -82,7 +82,7 @@ function StudioSidebarBody(props: {
  assetView?: boolean;
  workspaceName?: string;
  unreadMessages?: number;
- owner?: boolean;
+ developer?: boolean;
 }) {
  const { state, toggleSidebar, isMobile } = useSidebar();
  const collapsed = !isMobile && state === 'collapsed';
@@ -149,6 +149,7 @@ function StudioSidebarBody(props: {
      {wide && <span className="side-section-label">创作</span>}
      <RailButton label="画布工作台" onClick={props.onCanvas} tip={tip}><Layers size={glyph}/>{wide && <span>画布工作台</span>}</RailButton>
      <RailButton label="3D导演台" active={props.view === 'director'} onClick={() => props.onNavigate('director')} tip={tip}><Box size={glyph}/>{wide && <span>3D导演台</span>}</RailButton>
+     <RailButton label="工具与插件" active={props.view === 'tools'} onClick={() => props.onNavigate('tools')} tip={tip}><Wrench size={glyph}/>{wide && <span>工具与插件</span>}</RailButton>
      <RailButton label="创作技能" active={props.view === 'skills' || props.view === 'skill'} onClick={() => props.onNavigate('skills')} tip={tip}><Sparkles size={glyph}/>{wide && <span>创作技能</span>}</RailButton>
      {wide && <span className="side-section-label">探索</span>}
      <RailButton label="创作知识库" active={props.view === 'knowledge'} onClick={() => props.onNavigate('knowledge')} tip={tip}><BookOpen size={glyph}/>{wide && <span>创作知识库</span>}</RailButton>
@@ -156,15 +157,11 @@ function StudioSidebarBody(props: {
     </nav>
    </SidebarContent>
    <SidebarFooter className="side-footer">
-    {props.owner && <RailButton label="智囊团" active={props.view === 'council'} onClick={() => props.onNavigate('council')} tip={tip}><BrainCircuit size={glyph} />{wide && <span>智囊团</span>}</RailButton>}
+    {props.developer === true && <RailButton label="开发者中心" active={props.view === 'developer'} onClick={() => props.onNavigate('developer')} tip={tip}><Code2 size={glyph}/>{wide && <span>开发者中心</span>}</RailButton>}
     <RailButton label={props.unreadMessages ? `消息，${props.unreadMessages} 条未读` : '消息'} active={props.view === 'messages'} onClick={() => props.onNavigate('messages')} tip={tip}>
      <Mail size={glyph} />
      {wide && <span>消息</span>}
      {(props.unreadMessages ?? 0) > 0 && (wide ? <span className="side-unread">{props.unreadMessages! > 99 ? '99+' : props.unreadMessages}</span> : <i className="side-unread-dot" />)}
-    </RailButton>
-    <RailButton label="参数台" active={props.view === 'console'} onClick={() => props.onNavigate('console')} tip={tip}>
-     <Activity size={glyph} />
-     {wide && <span>参数台</span>}
     </RailButton>
     <RailButton label="帮助" onClick={props.onHelp} tip={tip}>
      <HelpCircle size={glyph} />

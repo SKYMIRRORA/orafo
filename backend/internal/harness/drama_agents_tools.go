@@ -95,6 +95,12 @@ func (a *Activities) executeDramaAgentTool(ctx context.Context, run Run, step in
 				return nil, err
 			}
 			result = marshal(read)
+		} else if operation == "drama.capabilities.read" {
+			var e error
+			result, e = dramaDirectorReadCapabilities(current, args)
+			if e != nil {
+				return nil, e
+			}
 		} else {
 			var request struct {
 				ExpectedInputDigest string          `json:"expectedInputDigest"`
@@ -111,7 +117,12 @@ func (a *Activities) executeDramaAgentTool(ctx context.Context, run Run, step in
 			if err != nil {
 				return nil, err
 			}
-			if err = validateDramaEvidence(current, request.Payload, receipts); err != nil {
+			if current.RoleID == "director" {
+				err = validateDramaDirectorEvidenceTx(ctx, tx, current, operation, request.Payload, receipts)
+			} else {
+				err = validateDramaEvidence(current, request.Payload, receipts)
+			}
+			if err != nil {
 				return nil, err
 			}
 			if request.ReplacesProposalID != "" {
@@ -245,6 +256,9 @@ func (r *Repository) ValidateDramaResultEvidence(ctx context.Context, run Run, p
 	receipts, err := r.DramaReadReceiptsTx(ctx, tx, binding)
 	if err != nil {
 		return err
+	}
+	if binding.RoleID == "director" {
+		return validateDramaDirectorEvidenceTx(ctx, tx, binding, "drama.role.result", payload, receipts)
 	}
 	return validateDramaEvidence(binding, payload, receipts)
 }
@@ -400,7 +414,9 @@ func validateDramaEvidence(binding DramaTaskBinding, payload json.RawMessage, re
 			}
 		}
 		if len(review.Resolved) > 0 {
-			return invocationError("DRAMA_REVIEW_RESOLUTION_REQUIRED", "问题处置须独立复验命令；岗位提案不能自行消除问题")
+			if err := validateDramaRecheckResolution(binding, payload, receipts); err != nil {
+				return err
+			}
 		}
 	} else {
 		var proposal struct {
@@ -439,6 +455,9 @@ func validateDramaEvidence(binding DramaTaskBinding, payload json.RawMessage, re
 				return invocationError("DRAMA_PATCH_SCOPE_INVALID", "局部修改目标必须属于已读取的固定正文")
 			}
 			seenPatches[patch.BlockID] = true
+		}
+		if proposal.Mode == "patch" {
+			return validateDramaWriterPatch(binding, payload, receipts)
 		}
 	}
 	return nil

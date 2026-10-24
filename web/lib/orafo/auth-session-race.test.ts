@@ -1,0 +1,38 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { currentSession, login, logout } from './auth';
+import { api } from './http';
+import { activateSessionScope, clearSessionScope, getSessionScope } from './session-scope';
+import type { Session } from './types';
+
+const account=(id:string):Session=>({role:'owner',user:{id,name:id,role:'owner'},workspace:{id:'workspace',name:'工作室',role:'owner'},csrfToken:id});
+function deferred<T>(){let resolve!:(v:T)=>void;const promise=new Promise<T>(r=>{resolve=r;});return{promise,resolve};}
+afterEach(()=>{vi.restoreAllMocks();clearSessionScope();});
+describe('authentication responses keep their original intent',()=>{
+  it('shares the initial session read across StrictMode resolving effects and publishes one active generation',async()=>{
+    const deferredRead=deferred<Session>(),request=vi.spyOn(api,'request').mockReturnValueOnce(deferredRead.promise as never);
+    const originalGeneration=getSessionScope().generation,firstEffect=currentSession(),secondEffect=currentSession();
+    expect(request).toHaveBeenCalledExactlyOnceWith('GET','/auth/session');expect(secondEffect).toBe(firstEffect);
+    deferredRead.resolve(account('A'));expect(await firstEffect).toEqual(account('A'));expect(await secondEffect).toEqual(account('A'));
+    expect(getSessionScope().phase).toBe('active');expect(getSessionScope().generation).toBe(originalGeneration+1);
+  });
+  it('separates deferred reads from different generations without letting the older completion clear the current read',async()=>{
+    activateSessionScope(account('A'));const old=deferred<Session>(),renewed=deferred<Session>(),request=vi.spyOn(api,'request').mockReturnValueOnce(old.promise as never).mockReturnValueOnce(renewed.promise as never);
+    const first=currentSession();activateSessionScope(account('B'));const second=currentSession();old.resolve(account('A'));expect(await first).toBeNull();
+    expect(currentSession()).toBe(second);expect(request).toHaveBeenCalledTimes(2);renewed.resolve(account('B'));expect(await second).toEqual(account('B'));expect(getSessionScope().identity).toBe('workspace:B');
+  });
+  it('does not let an older login replace the latest account',async()=>{
+    const old=deferred<Session>();vi.spyOn(api,'request').mockImplementationOnce(()=>old.promise as never).mockResolvedValueOnce(account('B'));
+    const older=login('A','synthetic'),rejected=expect(older).rejects.toMatchObject({code:'auth_scope_changed'});await login('B','synthetic');old.resolve(account('A'));await rejected;
+    expect(getSessionScope().identity).toBe('workspace:B');
+  });
+  it('does not let an old session read reactivate an earlier account',async()=>{
+    activateSessionScope(account('A'));const old=deferred<Session>();vi.spyOn(api,'request').mockReturnValueOnce(old.promise as never);
+    const reading=currentSession();activateSessionScope(account('B'));old.resolve(account('A'));await reading;
+    expect(getSessionScope().identity).toBe('workspace:B');
+  });
+  it('does not clear a newer login when the original logout returns late',async()=>{
+    activateSessionScope(account('A'));const old=deferred<unknown>();vi.spyOn(api,'request').mockReturnValueOnce(old.promise as never).mockResolvedValueOnce(account('B'));
+    const exiting=logout();await login('B','synthetic');old.resolve(undefined);await exiting;
+    expect(getSessionScope().identity).toBe('workspace:B');expect(getSessionScope().phase).toBe('active');
+  });
+});

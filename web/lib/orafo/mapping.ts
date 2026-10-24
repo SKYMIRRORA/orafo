@@ -1,3 +1,4 @@
+import { shotPropReferenceFingerprint } from './shot-prop-references';
 import { layoutScript, layoutShot, type Mode, type PosterElement, type PosterLayout, type Project, type ProjectReference, type Shot, type StoryCard } from "@/lib/studio";
 import { POSTER_RATIOS, type PosterLayoutMap } from "./poster";
 import { plainText, readScriptContent } from "./script-content";
@@ -7,6 +8,7 @@ import { recordedTargetSnapshot, targetHasUpdated, type TargetSnapshot } from ".
 import { parseFilmContinuity } from "./film-continuity";
 import { parseFilmImageReviews } from "./film-image-review-schema";
 import { readStructuredScriptState, type StructuredScriptState } from "./structured-script-save";
+import { boundProjectImageReferences, legacyProjectImageReferenceOrigins, projectReferenceVersion } from "./project-asset-references";
 
 export { plainText } from "./script-content";
 
@@ -234,15 +236,12 @@ export function snapshotCandidates(snapshot: Snapshot): Record<string, Candidate
 }
 
 export function snapshotReferences(snapshot: Snapshot): ProjectReference[] {
-  const placed = new Set(snapshot.boardItems.map((item) => item.entityId));
-  const candidates = snapshotCandidates(snapshot);
-  return snapshot.entities
-    .filter((entity) => placed.has(entity.id) && isReference(entity))
-    .sort((a, b) => timeOf(a.createdAt) - timeOf(b.createdAt))
-    .flatMap((entity): ProjectReference[] => {
-      const take = candidates[entity.id]?.find((candidate) => candidate.selected && candidate.mimeType?.startsWith("image/"));
-      return take ? [{ entityId: entity.id, takeId: take.takeId, assetId: take.assetId, url: take.url }] : [];
-    });
+  const legacy = legacyProjectImageReferenceOrigins(snapshot).map(({ entityId, takeId, assetId, boardItemId, boardItemRevision }): ProjectReference => {
+    const sourceVersion = projectReferenceVersion(snapshot, entityId, takeId, assetId);
+    return { entityId, takeId, assetId, url: assetUrl(assetId), ...(sourceVersion ? { sourceVersion: { ...sourceVersion, legacyBoardItemId: boardItemId, legacyBoardItemRevision: boardItemRevision } } : {}) };
+  });
+  const bound = boundProjectImageReferences(snapshot), boundAssets = new Set(bound.map(row => row.assetId));
+  return [...legacy.filter(row => !boundAssets.has(row.assetId)), ...bound];
 }
 
 // Placeholder cards need the same id on every load, or an untouched placeholder looks like a new card after a reload.
@@ -319,7 +318,7 @@ export function snapshotToProject(snapshot: Snapshot): { project: Project; index
       const notes = e.properties?.notes;
       const dialogueSpeakerId = e.properties?.dialogueSpeakerId;
       const video = adopted(e.id);
-      return { ...card(e), ...(video?.mimeType?.startsWith("video/") ? { video: video.url, takeId: video.takeId } : {}), duration: Number.isFinite(duration) && duration > 0 ? duration : DEFAULT_DURATION, movement: typeof movement === "string" && movement ? movement : DEFAULT_MOVEMENT, ...(typeof notes === "string" && notes ? { notes } : {}), ...(dialogueSpeakerId === null || typeof dialogueSpeakerId === "string" ? { dialogueSpeakerId } : {}), characters: linked(e.id, "character_in_shot"), scenes: linked(e.id, "location_in_shot") };
+      return { ...card(e), ...(video?.mimeType?.startsWith("video/") ? { video: video.url, takeId: video.takeId } : {}), duration: Number.isFinite(duration) && duration > 0 ? duration : DEFAULT_DURATION, movement: typeof movement === "string" && movement ? movement : DEFAULT_MOVEMENT, ...(typeof notes === "string" && notes ? { notes } : {}), ...(dialogueSpeakerId === null || typeof dialogueSpeakerId === "string" ? { dialogueSpeakerId } : {}), characters: linked(e.id, "character_in_shot"), scenes: linked(e.id, "location_in_shot"), ...(shotPropReferenceFingerprint(snapshot, e.id) ? { propReferenceBasis: shotPropReferenceFingerprint(snapshot, e.id) } : {}) };
     });
   const posters: Shot[] = placed
     .filter((e) => e.type === "design")

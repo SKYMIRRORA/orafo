@@ -1,0 +1,1000 @@
+/* Codex-inspired membership view. Other billing tabs retain their original dark theme. */
+.billing-dialog[data-billing-tab=membership][data-slot=dialog-content] {
+  border-color: #e5e5e5 !important;
+  background: #fff !important;
+  color: #171717;
+  color-scheme: light;
+  box-shadow: 0 24px 80px #00000024 !important;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-topbar {
+  border-bottom-color: #e5e5e5;
+  background: #fff;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-brand,
+.billing-dialog[data-billing-tab=membership] .billing-brand strong,
+.billing-dialog[data-billing-tab=membership] .billing-brand > svg {
+  color: #171717;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-brand strong {
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-tabs button {
+  border-radius: 999px;
+  color: #636363;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-tabs button:hover {
+  background: #f7f7f7;
+  color: #171717;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-tabs button[aria-pressed=true] {
+  background: #f2f2f2;
+  color: #171717;
+  font-weight: 500;
+}
+
+.billing-dialog[data-billing-tab=membership] > [data-slot=dialog-close] {
+  color: #636363;
+}
+
+.billing-dialog[data-billing-tab=membership] > [data-slot=dialog-close]:hover {
+  background: #f2f2f2;
+  color: #171717;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-scroll {
+  background: #fff;
+  scrollbar-color: #c7c7c7 transparent;
+}
+
+.billing-dialog[data-billing-tab=membership] :is(button, a, input, summary, [tabindex]):focus-visible {
+  outline: 2px solid #171717;
+  outline-offset: 3px;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-status,
+.billing-dialog[data-billing-tab=membership] .billing-loading,
+.billing-dialog[data-billing-tab=membership] .billing-account-note {
+  color: #636363;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-status button {
+  color: #171717;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-account-note {
+  margin-top: 30px;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-confirm {
+  border-top-color: #e5e5e5;
+  background: #fff;
+  box-shadow: 0 -6px 24px #00000008;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-confirm strong {
+  color: #171717;
+  font-weight: 500;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-confirm p,
+.billing-dialog[data-billing-tab=membership] .billing-confirm small {
+  color: #636363;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-confirm > button {
+  color: #171717;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-confirm > .billing-buy {
+  border-color: #171717;
+  border-radius: 999px;
+  background: #171717;
+  color: #fff;
+  font-weight: 500;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-confirm > .billing-buy:hover:not(:disabled) {
+  border-color: #333;
+  background: #333;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-confirm > .billing-buy:disabled {
+  border-color: #e5e5e5;
+  background: #f2f2f2;
+  color: #7a7a7a;
+  opacity: 1;
+}
+
+.billing-dialog[data-billing-tab=membership] .membership-heading {
+  flex-direction: column;
+  gap: 22px;
+  padding: 36px 0 32px;
+  text-align: center;
+}
+
+.billing-dialog[data-billing-tab=membership] .membership-heading h2 {
+  color: #171717;
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+
+.billing-dialog[data-billing-tab=membership] .membership-heading p {
+  margin-top: 10px;
+  color: #636363;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-cycle {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid #ededed;
+  border-radius: 999px;
+  background: #f2f2f2;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-cycle button {
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 22px;
+  border-radius: 999px;
+  color: #636363;
+  font-size: 13px;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-cycle button[aria-pressed=true] {
+  background: #fff;
+  color: #171717;
+  font-weight: 500;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-cycle em {
+  color: inherit;
+  font-size: 10px;
+  font-style: normal;
+  opacity: .8;
+}
+
+.billing-dialog[data-billing-tab=membership] .membership-plans {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 14px;
+  min-width: 0;
+  padding: 0;
+}
+
+.billing-dialog[data-billing-tab=membership] .membership-plan {
+  --plan-accent: #5c6b70;
+  --plan-ink: #3f4e52;
+  --plan-edge: #9ba7aa;
+  --plan-tint: #edf1f2;
+  --plan-wash: #f7f9f9;
+  --plan-rule: #e0e6e7;
+  --frame-corner-size: 31px;
+  --frame-crest-size: 40px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  padding: 24px;
+  border: 1.5px solid var(--plan-edge);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #fff, inset 0 0 0 3px var(--plan-wash);
+  isolation: isolate;
+}
+
+.billing-dialog[data-billing-tab=membership] .membership-plan[data-tier=chenghuai] {
+  --plan-accent: #496b70;
+  --plan-ink: #3c5b60;
+  --plan-edge: #819c9e;
+  --plan-tint: #e9f0f0;
+  --plan-wash: #f5f8f8;
+  --plan-rule: #d8e3e3;
+}
+
+.billing-dialog[data-billing-tab=membership] .membership-plan[data-tier=yishi] {
+  --plan-accent: #466b99;
+  --plan-ink: #375a84;
+  --plan-edge: #8aa8d0;
+  --plan-tint: #e9f0f9;
+  --plan-wash: #f4f7fb;
+  --plan-rule: #d7e3f1;
+  --frame-corner-size: 35px;
+  --frame-crest-size: 48px;
+}
+
+.billing-dialog[data-billing-tab=membership] .membership-plan[data-tier=yufeng] {
+  --plan-accent: #33725c;
+  --plan-ink: #245d4c;
+  --plan-edge: #74a891;
+  --plan-tint: #e2f1e9;
+  --plan-wash: #f2f8f5;
+  --plan-rule: #cfe3d8;
+  --frame-corner-size: 38px;
+  --frame-crest-size: 56px;
+}
+
+.billing-dialog[data-billing-tab=membership] .membership-plan[data-tier=lingxu] {
+  --plan-accent: #735597;
+  --plan-ink: #5d437e;
+  --plan-edge: #aa93c4;
+  --plan-tint: #eee7f5;
+  --plan-wash: #f7f4fa;
+  --plan-rule: #e1d7ed;
+  --frame-corner-size: 42px;
+  --frame-crest-size: 64px;
+}
+
+.billing-dialog[data-billing-tab=membership] .membership-plan[data-tier=yuhua] {
+  --plan-accent: #85612d;
+  --plan-ink: #755725;
+  --plan-edge: #bda06b;
+  --plan-tint: #f5ecd9;
+  --plan-wash: #fbf8f0;
+  --plan-rule: #e9ddc4;
+  --frame-corner-size: 46px;
+  --frame-crest-size: 72px;
+}
+
+.billing-dialog[data-billing-tab=membership] .membership-plan > :not(.plan-frame) {
+  position: relative;
+  z-index: 1;
+}
+
+/* The frame is an original rectangular construction; it never owns input or content. */
+.billing-dialog[data-billing-tab=membership] .plan-frame {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  user-select: none;
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-frame::before,
+.billing-dialog[data-billing-tab=membership] .plan-frame::after {
+  position: absolute;
+  inset: 6px;
+  border: 1px solid var(--plan-rule);
+  border-radius: 10px;
+  content: '';
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-frame::after {
+  inset: 3px;
+  border-color: var(--plan-edge);
+  opacity: .28;
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-frame-corner {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: var(--frame-corner-size);
+  height: var(--frame-corner-size);
+  overflow: visible;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-frame-corner.is-ne {
+  right: 1px;
+  left: auto;
+  transform: rotate(90deg);
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-frame-corner.is-se {
+  top: auto;
+  right: 1px;
+  bottom: 1px;
+  left: auto;
+  transform: rotate(180deg);
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-frame-corner.is-sw {
+  top: auto;
+  bottom: 1px;
+  transform: rotate(270deg);
+}
+
+.billing-dialog[data-billing-tab=membership] .frame-corner-edge {
+  stroke: var(--plan-accent);
+  stroke-width: 1.8;
+}
+
+.billing-dialog[data-billing-tab=membership] .frame-corner-light {
+  stroke: #fff;
+  stroke-width: 1.2;
+}
+
+.billing-dialog[data-billing-tab=membership] .frame-corner-inlay {
+  stroke: var(--plan-edge);
+  stroke-width: 1;
+}
+
+.billing-dialog[data-billing-tab=membership] :is(.frame-corner-step, .frame-corner-wing, .frame-corner-tip) {
+  display: none;
+}
+
+.billing-dialog[data-billing-tab=membership] .frame-corner-step {
+  stroke: var(--plan-accent);
+  stroke-width: 1;
+}
+
+.billing-dialog[data-billing-tab=membership] .frame-corner-wing {
+  fill: var(--plan-tint);
+  stroke: var(--plan-accent);
+  stroke-width: 1.1;
+}
+
+.billing-dialog[data-billing-tab=membership] .frame-corner-tip {
+  fill: var(--plan-accent);
+  stroke: #fff;
+  stroke-width: .7;
+}
+
+.billing-dialog[data-billing-tab=membership] .membership-plan[data-tier=chenghuai] .frame-corner-inlay {
+  display: none;
+}
+
+.billing-dialog[data-billing-tab=membership] .membership-plan:is([data-tier=yufeng], [data-tier=lingxu], [data-tier=yuhua]) .frame-corner-step,
+.billing-dialog[data-billing-tab=membership] .membership-plan:is([data-tier=lingxu], [data-tier=yuhua]) .frame-corner-wing,
+.billing-dialog[data-billing-tab=membership] .membership-plan[data-tier=yuhua] .frame-corner-tip {
+  display: block;
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-frame-crest {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  width: var(--frame-crest-size);
+  height: 32px;
+  max-width: 40%;
+  overflow: visible;
+  transform: translateX(-50%);
+  stroke: var(--plan-accent);
+  stroke-width: 1.1;
+  stroke-linejoin: miter;
+}
+
+.billing-dialog[data-billing-tab=membership] .frame-crest-seat {
+  fill: #fff;
+  stroke: var(--plan-edge);
+}
+
+.billing-dialog[data-billing-tab=membership] :is(.frame-crest-wings, .frame-crest-spires, .frame-crest-inlay) {
+  display: none;
+}
+
+.billing-dialog[data-billing-tab=membership] .frame-crest-core {
+  fill: var(--plan-wash);
+  stroke-width: 1.3;
+}
+
+.billing-dialog[data-billing-tab=membership] .frame-crest-facet {
+  fill: var(--plan-tint);
+  stroke: var(--plan-edge);
+  stroke-width: .8;
+}
+
+.billing-dialog[data-billing-tab=membership] .membership-plan[data-tier=chenghuai] .frame-crest-seat {
+  display: none;
+}
+
+.billing-dialog[data-billing-tab=membership] .membership-plan:is([data-tier=yufeng], [data-tier=lingxu], [data-tier=yuhua]) .frame-crest-wings,
+.billing-dialog[data-billing-tab=membership] .membership-plan:is([data-tier=lingxu], [data-tier=yuhua]) .frame-crest-spires,
+.billing-dialog[data-billing-tab=membership] .membership-plan[data-tier=yuhua] .frame-crest-inlay {
+  display: block;
+}
+
+.billing-dialog[data-billing-tab=membership] .membership-plan[data-tier=yuhua] .frame-crest-seat {
+  fill: var(--plan-tint);
+  stroke-width: 1.4;
+}
+
+.billing-dialog[data-billing-tab=membership] .membership-plan[data-recommended=true] {
+  border-color: var(--plan-accent);
+}
+
+.billing-dialog[data-billing-tab=membership] .membership-plan.is-current {
+  border-color: var(--plan-accent);
+}
+
+.billing-dialog[data-billing-tab=membership] .membership-plan[data-selected=true] {
+  border-color: var(--plan-accent);
+  box-shadow: inset 0 0 0 1px var(--plan-accent), inset 0 0 0 3px var(--plan-wash);
+}
+
+.billing-dialog[data-billing-tab=membership] .membership-plan:focus-within {
+  border-color: var(--plan-accent);
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-heading > .plan-mark {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  padding: 4px;
+  border: 1px solid var(--plan-rule);
+  border-radius: 9px;
+  background: var(--plan-wash);
+  color: var(--plan-accent);
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-heading h3 {
+  color: var(--plan-ink);
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 32px;
+  letter-spacing: -.025em;
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  padding: 4px 7px;
+  border: 1px solid var(--plan-rule);
+  border-radius: 999px;
+  background: var(--plan-tint);
+  color: var(--plan-ink);
+  font-size: 10px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-status {
+  border-color: var(--plan-edge);
+  background: var(--plan-tint);
+  color: var(--plan-ink);
+  font-weight: 500;
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-intro {
+  min-height: 72px;
+  margin: 16px 0 20px;
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-purpose {
+  color: #171717;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-description {
+  margin-top: 7px;
+  color: #636363;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-pricing {
+  min-height: 72px;
+  margin: 0;
+  text-align: left;
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-pricing .billing-price {
+  justify-content: flex-start;
+  gap: 1px;
+  color: #171717;
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 42px;
+  letter-spacing: -.05em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-pricing .billing-price > span {
+  margin-right: 2px;
+  color: #171717;
+  font-size: 14px;
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-pricing .billing-price small {
+  margin-left: 4px;
+  color: #636363;
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+.billing-dialog[data-billing-tab=membership] .tier-equiv {
+  display: block;
+  min-height: 19px;
+  margin-top: 7px;
+  color: #636363;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.billing-dialog[data-billing-tab=membership] .membership-plan .plan-cta {
+  min-height: 44px;
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #171717;
+  border-radius: 999px;
+  background: #171717;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.billing-dialog[data-billing-tab=membership] .membership-plan .plan-cta:hover:not(:disabled) {
+  border-color: #333;
+  background: #333;
+}
+
+.billing-dialog[data-billing-tab=membership] .membership-plan .plan-cta[aria-pressed=true]:not(:disabled) {
+  border-color: #171717;
+  background: #171717;
+  color: #fff;
+}
+
+.billing-dialog[data-billing-tab=membership] .membership-plan .plan-cta:disabled {
+  border-color: #e5e5e5;
+  background: #f2f2f2;
+  color: #7a7a7a;
+}
+
+.billing-dialog[data-billing-tab=membership] .membership-plan.is-current .plan-cta:disabled {
+  border-color: var(--plan-rule);
+  background: var(--plan-wash);
+  color: var(--plan-ink);
+  opacity: 1;
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-allowance {
+  margin-top: 20px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-credit {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 11px;
+  border: 1px solid var(--plan-rule);
+  border-radius: 10px;
+  background: var(--plan-wash);
+  color: var(--plan-ink);
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-credit > svg {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+  padding: 5px;
+  border-radius: 7px;
+  background: var(--plan-tint);
+  color: var(--plan-accent);
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-credit strong {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -.025em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-credit small {
+  margin-left: 1px;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--plan-accent);
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-credit span {
+  display: block;
+  margin-top: 2px;
+  color: #636363;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-includes {
+  display: grid;
+  gap: 7px;
+  margin-top: 14px;
+  color: #454545;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-includes > div,
+.billing-dialog[data-billing-tab=membership] .plan-benefits li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-includes svg,
+.billing-dialog[data-billing-tab=membership] .plan-benefits svg {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin-top: 0;
+  padding: 3px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--plan-tint);
+  color: var(--plan-accent);
+  stroke-width: 1.6;
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-image span {
+  color: var(--plan-ink);
+  font-weight: 500;
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-video svg {
+  border-color: var(--plan-rule);
+  background: #fff;
+  color: var(--plan-ink);
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-benefits {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--plan-rule);
+  list-style: none;
+  color: #454545;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-benefits strong {
+  color: var(--plan-accent);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-benefits li:nth-child(2) > svg,
+.billing-dialog[data-billing-tab=membership] .plan-benefits li:nth-child(4) > svg {
+  border-color: var(--plan-rule);
+  background: var(--plan-wash);
+  color: var(--plan-ink);
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-benefits li:nth-child(3) > svg {
+  border-color: var(--plan-edge);
+  background: #fff;
+  color: var(--plan-accent);
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-benefits li:nth-child(5) > svg {
+  border-color: var(--plan-rule);
+  color: var(--plan-ink);
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-benefits li[data-available=false] {
+  color: #737373;
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-benefits li[data-available=false] > svg {
+  border-color: #e5e5e5;
+  background: #f7f7f7;
+  color: #8a8a8a;
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-footer {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 20px;
+  color: #636363;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.billing-dialog[data-billing-tab=membership] .plan-footer svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--plan-accent);
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-policy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 0;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #e5e5e5;
+  color: #636363;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-policy > span + span::before {
+  content: '·';
+  margin: 0 16px;
+  color: #aaa;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-policy b {
+  color: #171717;
+  font-weight: 500;
+}
+
+/* Shared by top-up: keep its original dark-tab base values unchanged. */
+.billing-dialog .membership-estimate {
+  margin: 12px 0 0;
+  color: #808080;
+  font-size: 11px;
+  line-height: 1.8;
+  text-align: left;
+}
+
+.billing-dialog[data-billing-tab=membership] .membership-estimate {
+  margin-top: 10px;
+  color: #636363;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-comparison {
+  max-width: none;
+  margin: 0;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-comparison > summary {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 16px 0;
+  color: #171717;
+  font-size: 13px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-comparison > summary::-webkit-details-marker {
+  display: none;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-comparison > summary svg {
+  transition: transform .18s;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-comparison[open] > summary svg {
+  transform: rotate(180deg);
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-table-scroll {
+  overflow: auto;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: #c7c7c7 transparent;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-comparison table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-comparison th,
+.billing-dialog[data-billing-tab=membership] .billing-comparison td {
+  padding: 15px 12px;
+  text-align: center;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-comparison th:first-child {
+  padding-left: 18px;
+  color: #636363;
+  font-size: 12px;
+  text-align: left;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-comparison thead {
+  background: #f7f7f7;
+  color: #171717;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-comparison tbody tr {
+  border-top: 1px solid #e5e5e5;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-comparison td {
+  color: #454545;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-comparison td small {
+  margin-left: 3px;
+  color: #636363;
+  font-size: 11px;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-comparison .comparison-featured {
+  color: #171717;
+  font-weight: 500;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-comparison > p {
+  margin-top: 11px;
+  color: #636363;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-faq {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 38px;
+  max-width: none;
+  margin-top: 36px;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-faq .billing-section-heading {
+  grid-column: 1 / -1;
+  margin-bottom: 8px;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-faq .billing-section-heading h3 {
+  color: #171717;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -.02em;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-faq details {
+  min-width: 0;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-faq summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 12px 0;
+  color: #171717;
+  font-size: 14px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-faq summary svg {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: #636363;
+  transition: transform .15s ease;
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-faq details[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.billing-dialog[data-billing-tab=membership] .billing-faq details p {
+  max-width: 760px;
+  padding: 0 28px 18px 0;
+  color: #636363;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+@media (min-width: 1180px) and (max-width: 1379px) {
+  .billing-dialog[data-billing-tab=membership] .membership-plans { gap: 12px; }
+  .billing-dialog[data-billing-tab=membership] .membership-plan { padding: 24px 18px; }
+  .billing-dialog[data-billing-tab=membership] .plan-heading { gap: 7px; }
+  .billing-dialog[data-billing-tab=membership] .plan-heading > .plan-mark { width: 28px; height: 28px; }
+  .billing-dialog[data-billing-tab=membership] .plan-heading h3 { font-size: 22px; }
+  .billing-dialog[data-billing-tab=membership] .plan-badge { padding: 4px 5px; font-size: 9px; }
+  .billing-dialog[data-billing-tab=membership] .plan-intro { min-height: 88px; }
+  .billing-dialog[data-billing-tab=membership] .plan-pricing .billing-price { font-size: 32px; line-height: 38px; }
+  .billing-dialog[data-billing-tab=membership] .plan-pricing .billing-price > span { font-size: 13px; }
+  .billing-dialog[data-billing-tab=membership] .plan-pricing .billing-price small { margin-left: 3px; font-size: 10px; }
+}
+
+@media (min-width: 700px) and (max-width: 1179px) {
+  .billing-dialog[data-billing-tab=membership] .membership-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .billing-dialog[data-billing-tab=membership] .membership-plan { padding: 26px; }
+  .billing-dialog[data-billing-tab=membership] .plan-intro { min-height: 72px; }
+  .billing-dialog[data-billing-tab=membership] .plan-pricing .billing-price > span { font-size: 15px; }
+  .billing-dialog[data-billing-tab=membership] .plan-pricing .billing-price small,
+  .billing-dialog[data-billing-tab=membership] .tier-equiv { font-size: 12px; }
+}
+
+@media (max-width: 699px) {
+  .billing-dialog[data-billing-tab=membership] .membership-heading { flex-wrap: wrap; gap: 20px; padding: 30px 0 28px; }
+  .billing-dialog[data-billing-tab=membership] .membership-heading > div:first-child { width: 100%; }
+  .billing-dialog[data-billing-tab=membership] .membership-heading h2 { font-size: 28px; line-height: 1.25; }
+  .billing-dialog[data-billing-tab=membership] .membership-heading p { margin-top: 11px; font-size: 14px; line-height: 1.7; }
+  .billing-dialog[data-billing-tab=membership] .billing-cycle button { min-height: 44px; padding: 0 23px; }
+  .billing-dialog[data-billing-tab=membership] .membership-plans { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .billing-dialog[data-billing-tab=membership] .membership-plan { padding: 24px; border-radius: 16px; }
+  .billing-dialog[data-billing-tab=membership] .plan-heading { min-height: 34px; }
+  .billing-dialog[data-billing-tab=membership] .plan-heading h3 { font-size: 26px; line-height: 34px; }
+  .billing-dialog[data-billing-tab=membership] .plan-heading > .plan-mark { width: 32px; height: 32px; }
+  .billing-dialog[data-billing-tab=membership] .plan-badge { padding: 4px 8px; font-size: 10px; }
+  .billing-dialog[data-billing-tab=membership] .plan-intro { min-height: 0; margin: 16px 0 20px; }
+  .billing-dialog[data-billing-tab=membership] .plan-purpose { font-size: 14px; }
+  .billing-dialog[data-billing-tab=membership] .plan-description { margin-top: 8px; font-size: 14px; line-height: 22px; }
+  .billing-dialog[data-billing-tab=membership] .plan-pricing { min-height: 74px; }
+  .billing-dialog[data-billing-tab=membership] .plan-pricing .billing-price > span { font-size: 15px; }
+  .billing-dialog[data-billing-tab=membership] .plan-pricing .billing-price small,
+  .billing-dialog[data-billing-tab=membership] .tier-equiv { font-size: 12px; }
+  .billing-dialog[data-billing-tab=membership] .membership-plan .plan-cta { min-height: 46px; margin-top: 18px; font-size: 14px; }
+  .billing-dialog[data-billing-tab=membership] .plan-allowance { margin-top: 20px; padding-top: 0; }
+  .billing-dialog[data-billing-tab=membership] .plan-credit strong { font-size: 22px; }
+  .billing-dialog[data-billing-tab=membership] .plan-credit small { font-size: 13px; }
+  .billing-dialog[data-billing-tab=membership] .plan-credit span { font-size: 12px; }
+  .billing-dialog[data-billing-tab=membership] .plan-includes { gap: 9px; margin-top: 17px; font-size: 14px; line-height: 1.65; }
+  .billing-dialog[data-billing-tab=membership] .plan-benefits { gap: 10px; margin-top: 18px; padding-top: 18px; font-size: 14px; line-height: 1.65; }
+  .billing-dialog[data-billing-tab=membership] .plan-includes svg,
+  .billing-dialog[data-billing-tab=membership] .plan-benefits svg { width: 24px; height: 24px; padding: 4px; }
+  .billing-dialog[data-billing-tab=membership] .plan-footer { font-size: 12px; }
+  .billing-dialog[data-billing-tab=membership] .billing-policy { align-items: flex-start; flex-direction: column; gap: 6px; margin-top: 28px; }
+  .billing-dialog[data-billing-tab=membership] .billing-policy > span + span::before { content: none; }
+  .billing-dialog[data-billing-tab=membership] .billing-comparison > summary { min-height: 48px; }
+  .billing-dialog[data-billing-tab=membership] .billing-comparison th,
+  .billing-dialog[data-billing-tab=membership] .billing-comparison td { padding: 13px 14px; }
+  .billing-dialog[data-billing-tab=membership] .billing-comparison th:first-child { font-size: 11px; }
+  .billing-dialog[data-billing-tab=membership] .billing-faq { grid-template-columns: minmax(0, 1fr); column-gap: 0; margin-top: 30px; }
+  .billing-dialog[data-billing-tab=membership] .billing-faq summary { min-height: 52px; }
+  .billing-dialog[data-billing-tab=membership] .billing-faq details p { font-size: 14px; }
+}
+
+@media (max-width: 640px) {
+  .billing-dialog .membership-estimate { margin-top: 14px; font-size: 10px; line-height: 1.9; }
+  .billing-dialog[data-billing-tab=membership] .membership-estimate { margin-top: 10px; font-size: 11px; line-height: 1.8; }
+}
+
+@media (max-width: 359px) {
+  .billing-dialog[data-billing-tab=membership] .plan-pricing .billing-price { font-size: 38px; }
+}
+
+@media (min-width: 1180px) and (max-height: 800px) {
+  .billing-dialog[data-billing-tab=membership] .membership-heading { gap: 18px; padding: 26px 0 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .billing-dialog[data-billing-tab=membership] .billing-comparison > summary svg,
+  .billing-dialog[data-billing-tab=membership] .billing-faq summary svg { transition: none; }
+}

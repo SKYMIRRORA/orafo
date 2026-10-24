@@ -34,7 +34,7 @@ func registerCouncilOpenAPI(paths, schemas domain.Row) {
 	schemas["CouncilOverview"] = obj(domain.Row{"config": ref("CouncilConfig"), "roster": array("CouncilAgent"), "signals": array("CouncilSignal"), "reports": array("CouncilReport"), "health": ref("CouncilHealth"), "capabilities": ref("CouncilCapabilities")}, "config", "roster", "signals", "reports", "health", "capabilities")
 	operation := func(summary, input, output string) domain.Row {
 		content := func(name string) domain.Row { return domain.Row{"application/json": domain.Row{"schema": ref(name)}} }
-		out := domain.Row{"summary": summary, "security": []domain.Row{{"sessionCookie": []string{}}}, "responses": domain.Row{"200": domain.Row{"description": "Workspace-owner-private journal with actual scoped execution receipts. Frozen source and patch plans are omitted; no automatic merge or deployment.", "content": content(output)}, "default": domain.Row{"description": "Structured error", "content": content("Error")}}}
+		out := domain.Row{"summary": summary, "description": "Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Workspace ownership or a developer billing plan alone does not grant access; bearer access keys are denied.", "security": []domain.Row{{"sessionCookie": []string{}}}, "responses": domain.Row{"200": domain.Row{"description": "Workspace-owner-private journal with actual scoped execution receipts. Frozen source and patch plans are omitted; no automatic merge or deployment.", "content": content(output)}, "default": domain.Row{"description": "Structured error", "content": content("Error")}}}
 		if input != "" {
 			out["requestBody"] = domain.Row{"required": true, "content": content(input)}
 		}

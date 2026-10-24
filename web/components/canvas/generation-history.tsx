@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ArrowDownUp, ArrowUpRight, AudioLines, Check, ChevronDown, Film, Grid2X2, Grid3X3, Image as ImageIcon, Layers3, LoaderCircle, Search, X } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { FunctionHelp } from "@/components/function-help";
 import type { Project } from "@/lib/studio";
 import type { Candidate } from "@/lib/orafo/mapping";
 import { loadLibrarySnapshot, type LibrarySnapshot } from "@/lib/orafo/media-library";
@@ -132,7 +133,7 @@ export function GenerationHistoryDialog({ open, onOpenChange, project, candidate
       }}
       onKeyDown={event => event.stopPropagation()}>
       <div className="generation-history-header">
-        <DialogTitle className="generation-history-title">生成历史</DialogTitle>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}><DialogTitle className="generation-history-title">生成历史</DialogTitle><FunctionHelp topic="history" compact /></div>
         <label className="generation-history-density" title={`网格密度，每行 ${columns} 项`}>
           <Grid2X2 size={16} aria-hidden />
           <span className="sr-only">网格密度</span>

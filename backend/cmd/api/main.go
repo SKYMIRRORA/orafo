@@ -61,8 +61,10 @@ func main() {
 	}
 	assetService := &assets.Service{Store: store, Root: root}
 	api := httpapi.New(store, assetService)
-	go api.Knowledge.Run(ctx)
-	go api.Uploads.RunCleanup(ctx)
+	if !startBackgroundJob(ctx, api.Knowledge.Run) {
+		slog.Info("API background jobs disabled by operator")
+	}
+	startBackgroundJob(ctx, api.Uploads.RunCleanup)
 	if e = configureRuntime(ctx, api, store, assetService); e != nil {
 		slog.Error("Runtime configuration unavailable", "error", e)
 		os.Exit(1)

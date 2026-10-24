@@ -67,6 +67,46 @@ beforeEach(() => {
 const writes = (type: string) => request.mock.calls.filter(([method, , body]) => method === "POST" && (body as { type?: string })?.type === type);
 
 describe("episode body exists only in its canonical ScriptDocument", () => {
+  it("reads a continued structured production document without flattening or rewriting it", async () => {
+    const ref = await writeNovelEpisodeDocument(scope, input);
+    const doc = snap.scripts[0];
+    doc.revision++;
+    doc.document.blocks = [
+      { id: crypto.randomUUID(), kind: "scene", text: "夜，仓库", contentRevision: 2 },
+      { id: crypto.randomUUID(), kind: "action", text: "周宁把钥匙放回桌上。", contentRevision: 1 },
+      { id: crypto.randomUUID(), kind: "raw", text: "", contentRevision: 1 },
+    ];
+    doc.document.scenes = [{ id: crypto.randomUUID(), number: "1", headingBlockId: doc.document.blocks[0].id }];
+    snap.entities.find(entity => entity.id === ref.scriptId)!.content = doc.document.blocks.map(block => block.text).join("\n\n");
+    const before = structuredClone(snap);
+    const calls = request.mock.calls.length;
+    const view = await readNovelEpisodeDocument(ref, true);
+    expect(view).toMatchObject({ body: "夜，仓库\n\n周宁把钥匙放回桌上。\n\n", readOnly: true, ref: { documentId: ref.documentId, contentRevision: 2 } });
+    expect(request.mock.calls.slice(calls).map(([method]) => method)).toEqual(["GET"]);
+    expect(snap).toEqual(before);
+    await expect(readNovelEpisodeDocument(ref)).rejects.toMatchObject({ code: "episode_document_invalid" });
+    await expect(writeNovelEpisodeDocument(scope, { ...input, body: "试图扁平覆盖" }, view.ref)).rejects.toMatchObject({ code: "episode_document_invalid" });
+    expect(writes("script.save")).toHaveLength(0);
+  });
+
+  it("refuses a production projection whose original document identity or content disagrees", async () => {
+    const ref = await writeNovelEpisodeDocument(scope, input);
+    snap.scripts[0].document.blocks[0].text = "与entity投影不一致";
+    await expect(readNovelEpisodeDocument(ref, true)).rejects.toMatchObject({ code: "episode_document_invalid" });
+    snap.scripts[0].id = crypto.randomUUID();
+    await expect(readNovelEpisodeDocument(ref, true)).rejects.toMatchObject({ code: "episode_document_invalid" });
+    expect(writes("script.save")).toHaveLength(0);
+  });
+
+  it("preserves production metadata even when the child still contains one raw block", async () => {
+    const ref = await writeNovelEpisodeDocument(scope, input);
+    Object.assign(snap.scripts[0].document, { requirements: [{ id: crypto.randomUUID(), revision: 1, text: "保留钥匙来源", disposition: "active" }] });
+    const before = structuredClone(snap.scripts[0]);
+    await expect(readNovelEpisodeDocument(ref, true)).resolves.toMatchObject({ body: input.body, readOnly: true });
+    await expect(writeNovelEpisodeDocument(scope, { ...input, body: "不能清掉制作要求" }, ref)).rejects.toMatchObject({ code: "episode_document_invalid" });
+    expect(snap.scripts[0]).toEqual(before);
+    expect(writes("script.save")).toHaveLength(0);
+  });
   it("creates a stable hidden script and stores only hashes and references in notes", async () => {
     const ref = await writeNovelEpisodeDocument(scope, input);
     expect(ref.contentRevision).toBe(1);

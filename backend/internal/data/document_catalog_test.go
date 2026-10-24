@@ -118,6 +118,24 @@ func TestDocumentCatalogCoversMigrations(t *testing.T) {
 	}
 }
 
+func TestNodeConversationHistoryStaysPrivateOutsideProjectCopies(t *testing.T) {
+	for _, name := range []string{"node_conversations", "node_conversation_turns", "node_conversation_scope_versions", "node_conversation_snapshots", "node_conversation_snapshot_items", "node_conversation_cursors"} {
+		if plane, ok := tablePlane(name); !ok || plane != planePersonal {
+			t.Fatalf("private transcript table %s has plane %q (known=%v)", name, plane, ok)
+		}
+		for _, snapshot := range snapshotDocumentTables {
+			if snapshot.Name == name {
+				t.Fatalf("private transcript %s would be included in a project snapshot", name)
+			}
+		}
+		for _, copied := range branchResourceTables {
+			if copied == name {
+				t.Fatalf("private transcript %s would be copied to a project branch", name)
+			}
+		}
+	}
+}
+
 func TestPrivateDraftAndConversationTablesStayOutsideProjectDocuments(t *testing.T) {
 	for _, name := range []string{"user_drafts", "user_draft_requests", "node_conversations", "node_conversation_turns", "node_conversation_snapshots", "node_conversation_snapshot_items", "node_conversation_cursors", "node_conversation_scope_versions"} {
 		if plane, ok := tablePlane(name); !ok || plane != planePersonal {

@@ -8,6 +8,7 @@ vi.mock('@/components/ui/popover', () => ({
  PopoverContent: ({ children }: { children: ReactNode }) => createElement('div', null, children),
 }));
 vi.mock('@/components/ui/dialog', () => ({
+ useWorkspacePortalContainer: () => null,
  Dialog: ({ children, open }: { children: ReactNode; open: boolean }) => open ? createElement('div', null, children) : null,
  DialogContent: ({ children }: { children: ReactNode }) => createElement('div', null, children),
  DialogTitle: ({ children }: { children: ReactNode }) => createElement('h1', null, children),
@@ -20,7 +21,7 @@ vi.mock('@/components/canvas/media-studio', () => ({ StudioCompose: () => null }
 vi.mock('@/components/canvas/script-classification-panel', () => ({ ScriptClassificationPanel: () => null }));
 vi.mock('@/lib/orafo/model-catalog', () => ({ useModelCatalog: () => [] }));
 
-import { ConversationHistory, ConversationMessageOrigin, ConversationRecordControls } from '@/components/canvas/conversation-history';
+import { ConversationHistory, ConversationMessageOrigin, ConversationRecordControls, ReadOnlyNodeConversation } from '@/components/canvas/conversation-history';
 import { WorkspaceAssistant, type WorkspaceAssistantProps } from '@/components/canvas/workspace-assistant';
 import { ScriptEditor } from '@/components/canvas/script-editor';
 import { snapshotFixture } from './fixtures';
@@ -44,6 +45,17 @@ const scriptProps: ComponentProps<typeof ScriptEditor> = {
 };
 
 describe('node conversation history UI', () => {
+ it('renders a deleted B source from its own title and kind without A images, links, proposals or write actions', () => {
+  const mutate = vi.fn(), currentSelection = { title: 'A_PRIVATE_TITLE', image: '/A_PRIVATE_IMAGE.png', references: [{ id: 'A', title: 'A_PRIVATE_LINK' }], proposal: { title: 'A_PRIVATE_PROPOSAL', prompt: 'A_PRIVATE_PROMPT' }, onGenerate: mutate, onApply: mutate };
+  const html = renderToStaticMarkup(createElement(ReadOnlyNodeConversation, { ...currentSelection,
+   title: '已删除的 B 角色', kind: 'actor', messages: [{ id: 'B-reply', role: 'agent', text: 'B 的原始回复', source: 'model', runId: 'B-run' }],
+   history: { readOnlyReason: '原节点已不可用，可阅读原对话。' }, entries: [], activeId: 'B-thread', scriptId: project.script.id, blockedCardIds: [], onSelect: async () => true, onReadRun: mutate,
+  }));
+  expect(html).toContain('已删除的 B 角色'); expect(html).toContain('角色 · 历史记录'); expect(html).toContain('B 的原始回复'); expect(html).toContain('查看原任务');
+  expect(html).not.toContain('A_PRIVATE'); expect(html).not.toContain('<img');
+  for (const action of ['发送创作要求', '生成画面', '采用', '定位', '写入草稿']) expect(html).not.toContain(action);
+  expect(mutate).not.toHaveBeenCalled();
+ });
  it('offers explicit thread pagination with a loaded-title filter and list refresh', () => {
   const html = renderToStaticMarkup(createElement(ConversationHistory, { entries: [{ id: 'thread', cardId: project.script.id, title: '原对话', messages: [] }], activeId: 'thread', scriptId: project.script.id, blockedCardIds: [], onSelect: async () => true, history: { hasMoreThreads: true, onMoreThreads: noOp, onRefreshThreads: noOp } }));
   expect(html).toContain('仅筛选已载入的对话标题'); expect(html).toContain('搜索已载入的对话标题');

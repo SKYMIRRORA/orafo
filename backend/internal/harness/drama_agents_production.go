@@ -67,6 +67,10 @@ func (s dramaProductionAdapter) finishRun(ctx context.Context, in ProductionDisp
 	if e = json.Unmarshal(rawBinding, &b); e != nil {
 		return ProductionTick{}, e
 	}
+	if b.MemoryPayloadDeleted {
+		artifact := ProductionArtifact{ID: dramaStoreID(in.TaskID, "artifact", in.RunID), Kind: "drama.role.result", Report: map[string]any{"taskId": in.TaskID, "generation": in.Generation, "runId": in.RunID, "payloadDeleted": true, "memoryPayloadDeleted": true}, Checks: []string{"MEMORY_FORGOTTEN"}, ContractPassed: false, SourceRevision: old.Frozen.ObjectRevision, Disposition: "retained_previous_direction"}
+		return s.a.settleProduction(ctx, old, artifact, "MEMORY_FORGOTTEN: 原任务只保留身份与费用记录")
+	}
 	var report map[string]any
 	passed := !failed && run.State == Succeeded && drama.ValidatePayload(b.TaskType, []byte(run.Result.Text)) == nil
 	if passed {
@@ -94,6 +98,18 @@ func (s dramaProductionAdapter) finishRun(ctx context.Context, in ProductionDisp
 }
 
 func (r *Repository) checkDramaSourcesTx(ctx context.Context, tx pgx.Tx, run Run, b DramaTaskBinding) error {
+	if err := CheckDramaMemoryStateTx(ctx, tx, b.TaskID, b.Generation); err != nil {
+		return err
+	}
+	if len(run.Scope.ObjectIDs) != 1 {
+		return invocationError("DRAMA_SCOPE_DENIED", "制作记忆必须对应原目标")
+	}
+	if err := ValidateDramaMemorySelectionsTx(ctx, tx, run.Scope, run.Scope.ObjectIDs[0], run.Goal, b.MemorySelections, b.CreativeTeam); err != nil {
+		return err
+	}
+	if e := checkCreativeTeamBindingTx(ctx, tx, run.Scope.WorkspaceID, b); e != nil {
+		return e
+	}
 	task, e := scanProductionTask(tx.QueryRow(ctx, `SELECT `+taskColumns+` FROM production_tasks WHERE id=$1`, b.TaskID))
 	if e != nil {
 		return e
@@ -112,7 +128,7 @@ func (r *Repository) checkDramaSourcesTx(ctx context.Context, tx pgx.Tx, run Run
 		if res.Kind == "drama_finding" {
 			var raw []byte
 			var resolved bool
-			if e = tx.QueryRow(ctx, `SELECT finding,EXISTS(SELECT 1 FROM drama_agent_finding_reviews WHERE finding_id=f.id) FROM drama_agent_findings f WHERE id=$1`, res.ID).Scan(&raw, &resolved); e != nil || resolved || dramaHash(json.RawMessage(raw)) != res.Digest {
+			if e = tx.QueryRow(ctx, `SELECT finding,EXISTS(SELECT 1 FROM drama_agent_finding_reviews WHERE finding_id=f.id AND NOT(reviewer_task_id=$2 AND reviewer_generation=$3)) FROM drama_agent_findings f WHERE id=$1`, res.ID, b.TaskID, b.Generation).Scan(&raw, &resolved); e != nil || resolved || dramaHash(json.RawMessage(raw)) != res.Digest {
 				return invocationError("DRAMA_REWORK_STALE", "原返工问题已换版或已有复验决定")
 			}
 		}

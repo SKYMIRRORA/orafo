@@ -8,9 +8,20 @@ R-1021-16，2026-10-22 America/Los_Angeles。用户明确要求“按这个方�
 
 原作品正文继续ProjectSync/ScriptDocument，不以聊天草稿覆盖；本批不声称情绪/消息/任意文稿均已跨端存稿，也不扩大到全工程失效feed、全文索引、私有离线正文、删除/分享GC或Redis。原Run/费用/采用/unknown保持，原作者私有，不运行真实收费模型或接管共享服务。
 
+## 系统关联与实际接入
+
+| 项目 | 本批接入 |
+| --- | --- |
+| 用处 | 用户在个人助手、画布节点和剧本小拍找回原对话，保留未发送文字，回到原任务核对，不重复派发 |
+| 位置与复用 | 对话归原Personal/Node存档，作品归ProjectSync/ScriptDocument，草稿复用主线per-writer本机修订与来源manifest；新增服务端私有draft CAS层 |
+| 上游 | 当前session generation、服务bootstrap authority/dataEpoch/accessEpoch、原工程/方案/节点/thread及来源manifest |
+| 下游 | 个人与Node原客户端沿原thread/Run继续；草稿选定文本回到原输入框，确认来源后明确发送；不自动写作品或采用 |
+| 接入 | 根CacheScopeProvider接认证生命周期，HTTP/Store/多步复制/lease在每次await后核原代次；新draft接口只保存未发文字和来源摘要 |
+| 验收 | 独立真实PG/HTTP与完整应用，合成55轮个人/55轮Node及两原unknown；账号切换、刷新、分页与原ID只读恢复分别留证 |
+
 ## 接入与验证计划
 
-- 原095_personal_history/096_node_conversations按完整文件名/checksum与主线其他095/096共同运行，新114_cache_drafts另补持久authority及作者草稿/幂等收据；不改写已应用旧迁移。
+- 最新主线以114_personal_history/115_node_conversations为权威，新123_cache_drafts另补持久authority及作者草稿/幂等收据；不改写已应用旧迁移。
 - 服务端bootstrap核当前身份；草稿scope核原作者/工程/方案/thread，CAS和原request回执分开，网络未知只核原请求。客户端本机/服务器保存状态、冲突保两份、scope切换拒迟到。
 - 账号生命周期同步封旧投影/客户端，原ProjectStore/Sync/API每个异步关键点与写入前复核；旧账号pending不拿新凭据flush。
 - Node/Personal原历史、原turn/Run与冻结上下文保持；原ID指针耐久失败不新派，401/403、确定拒绝和网络未知分别处理。
@@ -18,4 +29,23 @@ R-1021-16，2026-10-22 America/Los_Angeles。用户明确要求“按这个方�
 
 ## 实际结果
 
-当前实施中，尚无最终本批通过或主线推送回执。已普通合并主线进入任务树，业务自动合并无文本冲突；集中账冲突按来源保留，JSON按稳定ID三方合并，生成投影另重建。第一轮合并源PersonalHistory/Node专项真实PG50.181秒通过，最终源仍须复验。其余检查、失败/修复、页面证据、资源清理和Git在[本批交接](../../handoffs/R-1021-16-cache-core.md)补实际结果，不能先报完成。
+原10-22时点尚在实施，最终实现与验证已于10-24完成，结果见后文；Git交付以实际远端回读为准。已普通合并主线进入任务树，业务自动合并无文本冲突；集中账冲突按来源保留，JSON按稳定ID三方合并，生成投影另重建。第一轮合并源PersonalHistory/Node专项真实PG50.181秒通过，最终源仍须复验。其余检查、失败/修复、页面证据、资源清理和Git在[本批交接](../../handoffs/R-1021-16-cache-core.md)补实际结果，不能先报完成。
+
+## 2026-10-24 接续与迁移兼容
+
+主线继续推进至ecc389d7，本批普通merge保留其本机多窗口草稿、来源确认、首条thread拷稿、退出前保存、海报存档及Node撤权/派发前准入等增强。20150c01是吸收旧2041与在途接线的本地checkpoint，不是最终交付。旧任务095/096和114cache文件内容与canonical114/115/123逐一固定SHA核对，别名桥在全部新DDL前原子预检，只追加canonical迁移账本并保旧行/applied_at，不猜数字或表形状，不重放原DDL。坏/空校验与目标SQL变化均拒绝。
+
+独立HTTP已核原旧库升级后authority、旧草稿与原request回执不变，14项覆盖精确原文、同号幂等、CAS冲突、清空、跨账号不可读和错误代际拒绝。合成UI fixture直接建可读历史/Run，不派发；112个Run及0attempt/outbox/provider usage/hold/Take为验收基线，不能当真实模型或费用链通过。
+
+容量边界：原草稿保存回执为未知结果恢复而保留，当前没有ACK/回收/压缩政策；本批不宣称服务器容量治理完成。恢复库须在开放连接前按运维流程轮换dataEpoch，克隆另轮换authorityId，尚无自动灾备水位管理器。架构contracts.json的30个设计反例仍保留原not_run，不用本批局部专项冒充全部完成。
+
+## 本批用户操作与现行边界
+
+| 操作 | 输入与权威 | 实际结果 | 边界 |
+| --- | --- | --- | --- |
+| 同步个人和节点未发送输入 | 当前作者、已验证服务/代际、工程/方案/节点/thread、原输入修订及来源摘要 | 本机逐修订保留，服务器CAS保存，未知保存只GET原request，冲突保留两份并显式选择 | 只同步文字；混合来源须重新核对，不自动恢复附件、执行或采用；共享部署未做 |
+| 切换账号并回到原任务 | 原session generation、预期actor/workspace、服务authority/dataEpoch和原Run指针 | 旧投影同步暂停，旧多步写入拒绝，重新登录后只读核对原thread/Run | 原未知任务不换号，不复用旧批准；全工程增量失效、阅读锚点和容量回收仍待后续 |
+
+## 2026-10-24 验收收口
+
+个人/Node完整历史与原任务、认证/原principal、主线本机修订/来源核对和服务器CAS草稿已实际接通。最终真实PG、HTTP、完整主壳浏览器、3068前端专项/整仓类型与2626模块构建、根110和Studio、CLI169及725注册合同均通过其已运行范围；前端3、CLI4明确跳过保留。完整命令/实际UI、首轮失败、320旧顶栏横溢与本批边界以[核心交接](../../handoffs/R-1021-16-cache-core.md#2026-10-24-最终实现与验证)为准。原30设计反例和20adapter不随本批全部升档。

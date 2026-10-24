@@ -40,6 +40,9 @@ func ValidateEntityProperties(kind string, v any) error {
 	if kind == "shot" {
 		allowed["dialogueSpeakerId"] = true
 	}
+	if kind == "prop" {
+		allowed["novelCanonSources"] = true
+	}
 	if kind == "character" || kind == "location" || kind == "shot" {
 		allowed["filmContinuity"] = true
 		allowed["filmImageReviews"] = true
@@ -103,12 +106,17 @@ func ValidateProperties(v any) error {
 		}
 	}
 	allowed := map[string]bool{}
-	for _, k := range []string{"schemaVersion", "width", "height", "background", "elements", "layouts", "richText", "editRecipe", "durationSeconds", "prompt", "scene", "shotNumber", "movement", "description", "notes", "style", "aspectRatio", "scriptBlocks", "language", "color", "tags", "dialogueSpeakerId", "filmContinuity", "filmImageReviews"} {
+	for _, k := range []string{"schemaVersion", "width", "height", "background", "elements", "layouts", "richText", "editRecipe", "durationSeconds", "prompt", "scene", "shotNumber", "movement", "description", "notes", "style", "aspectRatio", "scriptBlocks", "language", "color", "tags", "dialogueSpeakerId", "filmContinuity", "filmImageReviews", "novelCanonSources"} {
 		allowed[k] = true
 	}
 	for k := range r {
 		if !allowed[k] {
 			return E("invalid_argument", "未知创作属性 "+k)
+		}
+	}
+	if raw, present := r["novelCanonSources"]; present {
+		if _, err := ParseNovelPropSources(raw); err != nil {
+			return err
 		}
 	}
 	if speaker, ok := r["dialogueSpeakerId"]; ok && speaker != nil {

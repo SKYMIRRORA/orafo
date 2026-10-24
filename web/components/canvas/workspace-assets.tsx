@@ -3,13 +3,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, Clapperboard, FileText, Focus, ImageIcon, ImageOff, LayoutGrid, LoaderCircle, MapPin, MessageSquare, Music2, Play, Plus, RefreshCw, Search, Upload, UserRound, Video, X } from "lucide-react";
 import { useSession } from "@/components/auth-gate";
+import { FunctionHelp, useHelpPreservedOperation } from "@/components/function-help";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { Project } from "@/lib/studio";
 import type { Candidate } from "@/lib/orafo/mapping";
 import { filterWorkspaceAssets, snapshotWorkspaceMedia, workspaceAssetReferences, workspaceAssetWarnings, type WorkspaceAsset, type WorkspaceAssetReference } from "@/lib/orafo/workspace-assets";
 import type { MediaComposeRequest } from "@/lib/orafo/model-catalog";
 import { MediaStudio } from "@/components/canvas/media-studio";
-import { cancelLibraryUpload, finishLibraryUpload, libraryError, listLibraryUploads, loadLibrarySnapshot, loadLibraryUsage, readLibraryText, setLibraryPurpose, uploadLibraryFile, type LibraryMedia, type LibraryPurpose, type LibrarySnapshot, type LibraryUpload, type LibraryUploadProgress, type LibraryUsage } from "@/lib/orafo/media-library";
+import { cancelLibraryUpload, finishLibraryUpload, libraryAssetSourceProject, libraryError, listLibraryUploads, loadLibrarySnapshot, loadLibraryUsage, readLibraryText, setLibraryPurpose, uploadLibraryFile, type LibraryMedia, type LibraryPurpose, type LibrarySnapshot, type LibraryUpload, type LibraryUploadProgress, type LibraryUsage } from "@/lib/orafo/media-library";
 import "./workspace-assets.css";
 
 type AssetKind = WorkspaceAsset["kind"];
@@ -45,7 +46,20 @@ export type WorkspaceAssetsProps = {
   onRatio?: (ratio: string) => void;
   onCompose?: (request: MediaComposeRequest) => void;
   canDictate?: boolean;
+  onToggleProjectReference?: (asset: WorkspaceAsset) => Promise<void>;
+  projectReferenceSourceCounts?: Record<string, number>;
+  projectReferenceAssetIds?: string[];
+  projectReferenceSourceProjects?: Record<string, string>;
+  referenceBusy?: boolean;
 };
+
+export function ProjectAssetReferenceAction({ asset, projectId, sourceProjectId, count = 0, referenced, busy, onToggle }: {
+  asset: WorkspaceAsset; projectId: string; sourceProjectId?: string; count?: number; referenced: boolean; busy?: boolean; onToggle: (asset: WorkspaceAsset) => Promise<void>;
+}) {
+  const removing = count > 1 || referenced;
+  const allowed = !sourceProjectId || sourceProjectId === projectId || removing;
+  return <div className="workspace-asset-preview-actions"><button type="button" disabled={busy || !allowed} onClick={() => { if (allowed) void onToggle(asset); }}>{count > 1 ? `解除此原件的${count}处项目参考` : referenced ? "解除此原件的项目参考" : "设为项目参考"}</button></div>;
+}
 
 function RailChips<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { id: T; name: string }[]; onChange: (id: T) => void }) {
   return <div className="workspace-rail-chips" role="group" aria-label={label}>{options.map(option => <button type="button" key={option.id} aria-pressed={value === option.id} onClick={() => onChange(option.id)}>{option.name}</button>)}</div>;
@@ -88,6 +102,7 @@ function AssetRail({ assets, selectedId, locatedId, openId, cancelledRunIds, med
     <header className="workspace-rail-head">
       <div>{onToggle && <button type="button" aria-label="收起项目素材" onClick={onToggle}><ChevronLeft size={16} /></button>}<h1>项目素材</h1></div>
       <div>
+        <FunctionHelp topic="project-assets" compact />
         <button type="button" aria-label="搜索项目素材" aria-pressed={searchOpen} onClick={() => setSearchOpen(open => !open)}><Search size={15} /></button>
         <button type="button" aria-label="上传素材" disabled={loading || uploadBusy} onClick={onUpload}><Plus size={16} /></button>
         <button type="button" aria-label="刷新项目素材" disabled={loading || uploadBusy} onClick={onRefresh}>{loading ? <LoaderCircle size={14} className="animate-spin" /> : <RefreshCw size={14} />}</button>
@@ -146,9 +161,10 @@ function RailPreview({ asset, text, mediaError, references, size, versions, vers
       <button type="button" className="workspace-rail-back" onClick={onClose}><ChevronLeft size={16} />返回素材</button>
       <div className="workspace-rail-preview-title">{studio && <span className="workspace-rail-kind">{studioLabel}</span>}<h2 title={asset.title}>{asset.title}</h2></div>
       {versions.length > 1 && <div className="workspace-rail-versions" aria-label="候选切换"><button type="button" aria-label="上一个候选" disabled={versionIndex <= 0} onClick={() => onVersion(versions[versionIndex - 1].id)}><ChevronLeft size={14} /></button><span>{versionIndex + 1}/{versions.length}</span><button type="button" aria-label="下一个候选" disabled={versionIndex >= versions.length - 1} onClick={() => onVersion(versions[versionIndex + 1].id)}><ChevronRight size={14} /></button></div>}
+      <FunctionHelp topic="project-assets" compact />
       <button type="button" aria-label="关闭预览" onClick={onClose}><X size={16} /></button>
     </header>
-    {studio ? <MediaStudio docked kind={asset.media as "image" | "video" | "audio"} title={asset.title} url={asset.url} prompt={prompt} mediaError={mediaError} references={references} meta={`${kindNames[asset.kind]}${asset.media === "audio" || asset.media === "video" ? ` · ${duration(asset.durationMs)}` : ""}${size ? ` · ${size.width} × ${size.height}` : ""} · ${asset.adopted ? "已采用" : asset.takeId ? "候选" : "原件"}`} ratio={asset.media === "image" ? ratio : undefined} onRatio={onRatio} canDictate={canDictate} onSubmit={request => onCompose?.({ ...request, cardId: asset.cardId, canFocus: asset.canFocus !== false })} onPlay={onPlay} onMeasure={onMeasure} onBroken={onBroken}>
+    {studio ? <MediaStudio readOnly={!onCompose} docked kind={asset.media as "image" | "video" | "audio"} title={asset.title} url={asset.url} prompt={prompt} mediaError={mediaError} references={references} meta={`${kindNames[asset.kind]}${asset.media === "audio" || asset.media === "video" ? ` · ${duration(asset.durationMs)}` : ""}${size ? ` · ${size.width} × ${size.height}` : ""} · ${asset.adopted ? "已采用" : asset.takeId ? "候选" : "原件"}`} ratio={asset.media === "image" ? ratio : undefined} onRatio={onRatio} canDictate={canDictate} onSubmit={request => onCompose?.({ ...request, cardId: asset.cardId, canFocus: asset.canFocus !== false })} onPlay={onPlay} onMeasure={onMeasure} onBroken={onBroken}>
       {asset.old && <p className="workspace-asset-source-note">这份图片基于较早的描述生成，采用前请与当前节点核对。</p>}
       {warnings.length > 0 && <p className="workspace-asset-source-note">{warnings.join(" · ")}</p>}
       <div className="workspace-asset-preview-actions">
@@ -189,7 +205,7 @@ function RailPreview({ asset, text, mediaError, references, size, versions, vers
   </aside>;
 }
 
-export function WorkspaceAssets({variant="page",railCollapsed,onToggleRail,project,candidates,cancelledRunIds,selectedId,locatedId,onFocus,onAdopt,onOpenScript,onOpenPoster,onRefresh,onPreviewChange,ratio,onRatio,onCompose,canDictate}:WorkspaceAssetsProps) {
+export function WorkspaceAssets({variant="page",railCollapsed,onToggleRail,project,candidates,cancelledRunIds,selectedId,locatedId,onFocus,onAdopt,onOpenScript,onOpenPoster,onRefresh,onPreviewChange,ratio,onRatio,onCompose,canDictate,onToggleProjectReference,projectReferenceAssetIds,projectReferenceSourceCounts,projectReferenceSourceProjects,referenceBusy}:WorkspaceAssetsProps) {
   const {session} = useSession();
   const [snapshot,setSnapshot] = useState<LibrarySnapshot|null>(null);
   const [loading,setLoading] = useState(true);
@@ -218,12 +234,15 @@ export function WorkspaceAssets({variant="page",railCollapsed,onToggleRail,proje
   const alive = useRef(true);
   const scope = useRef(project.id); scope.current=project.id;
   const refreshSequence=useRef(0);
+  const initializedScope=useRef<string|null>(null);
   const currentPreview=useRef(previewId);currentPreview.current=previewId;
   const assets=useMemo(()=>snapshotWorkspaceMedia(project,candidates,snapshot),[project,candidates,snapshot]);
   const statusFiltered=useMemo(()=>filterWorkspaceAssets(assets,{query,adoption}),[assets,query,adoption]);
   const available=useMemo(()=>filterWorkspaceAssets(statusFiltered,{media}),[statusFiltered,media]);
   const shown=useMemo(()=>filterWorkspaceAssets(available,{kind}),[available,kind]);
   const preview=assets.find(asset=>asset.id===previewId);
+  const previewOwner=preview?.assetId?(projectReferenceSourceProjects?.[preview.assetId]??libraryAssetSourceProject(snapshot,preview.assetId)):undefined;
+  const foreignPreview=!!previewOwner&&previewOwner!==project.id;
   const previewCandidate=preview?.media==="image" && preview.canFocus!==false && preview.takeId ? (candidates[preview.cardId]??[]).find(candidate=>candidate.entityId===preview.cardId&&candidate.takeId===preview.takeId):undefined;
   const versions=preview ? assets.filter(asset=>asset.cardId===preview.cardId&&asset.media===preview.media&&asset.takeId):[];
   const versionIndex=versions.findIndex(asset=>asset.id===previewId);
@@ -250,7 +269,8 @@ export function WorkspaceAssets({variant="page",railCollapsed,onToggleRail,proje
     } catch { if(alive.current&&scope.current===scopeId)setError("全部原件暂时取不到，当前只显示已载入的节点素材。可以刷新重试。"); }
     finally {if(alive.current&&scope.current===scopeId&&seq===refreshSequence.current)setLoading(false);}
   }
-  useEffect(()=>{alive.current=true;setSnapshot(null);setUploads([]);setPreviewId(null);setNotice("");setPurposeBusy(false);void refresh();return()=>{alive.current=false;controller.current?.abort();playing.current?.pause();};},[project.id]);
+  useHelpPreservedOperation(()=>{alive.current=false;controller.current?.abort();playing.current?.pause();});
+  useEffect(()=>{alive.current=true;const identity=JSON.stringify([session.user.id,session.workspace.id,project.id]);if(initializedScope.current!==identity){if(initializedScope.current){controller.current?.abort();controller.current=null;}initializedScope.current=identity;setSnapshot(null);setUploads([]);setPreviewId(null);setNotice("");setPurposeBusy(false);}if(!controller.current)setUploadBusy(false);void refresh();return()=>{playing.current?.pause();};},[project.id,session.user.id,session.workspace.id]);
   useEffect(()=>{
     setUsage(null);setUsageError("");setUsageBusy(false);
     if(!preview||preview.media!=="text"||!preview.assetId||texts[preview.id])return;
@@ -283,7 +303,7 @@ export function WorkspaceAssets({variant="page",railCollapsed,onToggleRail,proje
         if(alive.current&&scope.current===scopeId){setNotice(`已登记 ${file.name}，尚未自动采用或加入成片。`);await refresh(true);}
       }
     } catch(err){if(alive.current&&scope.current===scopeId){await refresh();setError(err instanceof DOMException&&err.name==="AbortError"?"已暂停，服务端已确认的分片会保留。重新选择原文件可以继续。":libraryError(err));}}
-    finally {controller.current=null;if(alive.current&&scope.current===scopeId){setUploadBusy(false);setProgress(null);}}
+    finally {if(controller.current===abort)controller.current=null;if(alive.current&&scope.current===scopeId){setUploadBusy(false);setProgress(null);}}
   }
   async function cancelUpload(task:LibraryUpload){
     if(progress?.session?.id===task.id)controller.current?.abort();
@@ -313,7 +333,7 @@ export function WorkspaceAssets({variant="page",railCollapsed,onToggleRail,proje
 
   return <section className={variant === "rail" ? `workspace-assets is-rail${railPreview ? " is-previewing" : ""}` : "workspace-assets"} aria-label="项目素材">
     <input ref={input} type="file" className="sr-only" aria-label="上传项目素材文件" accept="image/png,image/jpeg,image/gif,audio/*,video/*,text/plain,.txt,.md,.wav,.mp3,.m4a,.mp4,.mov,.webm,.ogg,.flac" multiple onChange={event=>{const files=Array.from(event.target.files??[]);event.target.value="";void upload(files);}} />
-    {variant !== "rail" && <div className="workspace-assets-heading"><div><h1>项目素材</h1><p>原件、候选与使用记录，来自同一个项目</p></div><div className="workspace-assets-heading-actions"><span className="workspace-assets-total">{assets.length} 项素材</span><button type="button" aria-label="刷新项目素材" disabled={loading||uploadBusy} onClick={()=>{void refresh(true);}}>{loading?<LoaderCircle size={14} className="animate-spin"/>:<RefreshCw size={14}/>}</button><button type="button" className="workspace-assets-upload" disabled={loading||uploadBusy} onClick={()=>chooseFile()}><Upload size={13}/>上传素材</button></div></div>}
+    {variant !== "rail" && <div className="workspace-assets-heading"><div><h1>项目素材</h1><p>原件、候选与使用记录，来自同一个项目</p></div><div className="workspace-assets-heading-actions"><FunctionHelp topic="project-assets" compact /><span className="workspace-assets-total">{assets.length} 项素材</span><button type="button" aria-label="刷新项目素材" disabled={loading||uploadBusy} onClick={()=>{void refresh(true);}}>{loading?<LoaderCircle size={14} className="animate-spin"/>:<RefreshCw size={14}/>}</button><button type="button" className="workspace-assets-upload" disabled={loading||uploadBusy} onClick={()=>chooseFile()}><Upload size={13}/>上传素材</button></div></div>}
     {error&&<p className="workspace-library-error" role="alert">{error}</p>}{notice&&<p className="workspace-library-notice" role="status">{notice}</p>}
     {variant === "rail" && <AssetRail assets={statusFiltered} selectedId={selectedId} locatedId={locatedId} openId={previewId} cancelledRunIds={cancelledRunIds} mediaErrors={mediaErrors} loading={loading} query={query} adoption={adoption} collapsed={railCollapsed} uploadBusy={uploadBusy} onQuery={setQuery} onAdoption={setAdoption} onOpen={openPreview} onFocus={cardId => { openPreview(null); onFocus(cardId); }} onTalk={onOpenScript} onMeasure={measure} onBroken={id => setMediaErrors(old => ({ ...old, [id]: true }))} onUpload={() => chooseFile()} onRefresh={() => { void refresh(true); }} onToggle={onToggleRail} />}
     {railPreview && preview && <RailPreview asset={preview} text={texts[preview.id]} mediaError={mediaErrors[preview.id]} references={references} size={previewSize} versions={versions} versionIndex={versionIndex} warnings={warnings} purposeValue={purposeValue} purposeBusy={purposeBusy} usage={usage} usageBusy={usageBusy} usageError={usageError} candidate={previewCandidate} ratio={ratio} onRatio={onRatio} onCompose={onCompose} canDictate={canDictate} onClose={() => openPreview(null)} onVersion={openPreview} onFocus={() => focus(preview)} onEdit={preview.kind === "script" || preview.kind === "poster" && onOpenPoster ? () => openEditor(preview) : undefined} onAdopt={previewCandidate && onAdopt ? () => onAdopt(previewCandidate) : undefined} onPurpose={value => { void changePurpose(value); }} onUsage={() => { void showUsage(); }} onCopy={() => { void copyReference(); }} onPlay={play} onMeasure={image => measure(preview.id, image)} onBroken={() => setMediaErrors(old => ({ ...old, [preview.id]: true }))} />}
@@ -326,10 +346,12 @@ export function WorkspaceAssets({variant="page",railCollapsed,onToggleRail,proje
       <div className="workspace-asset-card-info"><div><span className="workspace-asset-kind"><Icon size={12}/>{kindNames[asset.kind]}{asset.usedInClips?` · 用于 ${asset.usedInClips} 处片段`:""}</span><h2 title={asset.title}>{asset.title}</h2>{asset.media!=="text"&&<p className="workspace-asset-time">{sourceName(asset)} · {formatTime(asset.createdAt)}</p>}</div>{asset.canFocus!==false&&<button type="button" aria-label={`定位${asset.title}到画布`} title="定位画布" onClick={()=>focus(asset)}><Focus size={15}/></button>}</div>
     </article>;})}</div>:<div className="workspace-assets-empty"><LayoutGrid size={28}/><h2>{loading?"正在读取项目原件":emptyTitle}</h2><p>{emptyDescription}</p>{(query||kind!=="all"||media!=="all"||adoption!=="all")&&<button type="button" onClick={clearFilters}>查看全部素材</button>}{kind==="script"&&!query&&<button type="button" onClick={onOpenScript}>打开剧本</button>}</div>}</>}
     {uploads.some(task=>["failed","cancelled","expired"].includes(task.state))&&<details className="workspace-upload-history"><summary>已停止的上传记录</summary>{uploads.filter(task=>["failed","cancelled","expired"].includes(task.state)).map(task=><p key={task.id}>{task.name}<span>{uploadStateNames[task.state]}{task.errorCode?` · ${task.errorCode}`:""}</span></p>)}</details>}
-    {variant !== "rail" && <Dialog open={!!preview} onOpenChange={open=>{if(!open)openPreview(null);}}>{preview&&<DialogContent className={`canvas-surface workspace-asset-preview${preview.media==="text"?"":" is-studio"}`} data-studio={preview.media}><DialogHeader><div className="workspace-asset-preview-kind"><span>{kindNames[preview.kind]}</span><span className={preview.adopted?"is-adopted":""}>{preview.adopted?"已采用":preview.takeId?"候选 · 尚未采用":"原件 · 未关联当前方案"}</span>{warnings.map(mark=><span className="is-old" key={mark}>{mark}</span>)}</div><DialogTitle>{preview.title}</DialogTitle><DialogDescription>{preview.media==="text"&&!preview.assetId?"当前剧本文稿":`${sourceName(preview)} · ${formatTime(preview.createdAt)}`}{previewSize?` · ${previewSize.width} × ${previewSize.height} 像素`:""}{preview.media==="audio"||preview.media==="video"?` · ${duration(preview.durationMs)}`:""}</DialogDescription></DialogHeader>
+    {variant !== "rail" && <Dialog open={!!preview} onOpenChange={open=>{if(!open)openPreview(null);}}>{preview&&<DialogContent className={`canvas-surface workspace-asset-preview${preview.media==="text"?"":" is-studio"}`} data-studio={preview.media}><DialogHeader><div className="workspace-asset-preview-kind"><span>{kindNames[preview.kind]}</span><span className={preview.adopted?"is-adopted":""}>{preview.adopted?"已采用":preview.takeId?"候选 · 尚未采用":"原件 · 未关联当前方案"}</span>{warnings.map(mark=><span className="is-old" key={mark}>{mark}</span>)}</div><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, paddingRight: 32 }}><DialogTitle>{preview.title}</DialogTitle><FunctionHelp topic="project-assets" compact /></div><DialogDescription>{preview.media==="text"&&!preview.assetId?"当前剧本文稿":`${sourceName(preview)} · ${formatTime(preview.createdAt)}`}{previewSize?` · ${previewSize.width} × ${previewSize.height} 像素`:""}{preview.media==="audio"||preview.media==="video"?` · ${duration(preview.durationMs)}`:""}</DialogDescription></DialogHeader>
       <div className="workspace-asset-preview-body">
+      {foreignPreview&&<p className="workspace-asset-source-note">原件所属工程 {previewOwner}。原著原件仅支持本集具体镜头的固定道具引用，不新增子工程全局参考。<a href={`#editor/${previewOwner}`}>打开原著项目</a></p>}
+      {onToggleProjectReference && preview.media === "image" && preview.assetId && preview.takeId && (preview.mimeType === "image/png" || preview.mimeType === "image/jpeg") && <ProjectAssetReferenceAction asset={preview} projectId={project.id} sourceProjectId={previewOwner} count={projectReferenceSourceCounts?.[preview.cardId]} referenced={!!projectReferenceAssetIds?.includes(preview.assetId)} busy={referenceBusy} onToggle={onToggleProjectReference} />}
       {versions.length>1&&<div className="workspace-asset-version-nav" aria-label="候选切换"><button type="button" aria-label="上一个候选" disabled={versionIndex<=0} onClick={()=>openPreview(versions[versionIndex-1].id)}><ChevronLeft size={15}/></button><span>候选 {versionIndex+1} / {versions.length}</span><button type="button" aria-label="下一个候选" disabled={versionIndex>=versions.length-1} onClick={()=>openPreview(versions[versionIndex+1].id)}><ChevronRight size={15}/></button></div>}
-      {preview.media==="text"?<div className="workspace-asset-preview-text">{preview.assetId?texts[preview.id]?.text??"正在读取文字原件…":preview.prompt}{texts[preview.id]?.truncated&&<p className="workspace-asset-source-note">这里只预览前 256 KB，原件保持完整。</p>}</div>:<MediaStudio kind={preview.media} title={preview.title} url={preview.url} prompt={preview.sourcePrompt||preview.prompt||""} mediaError={mediaErrors[preview.id]} references={references} ratio={preview.media==="image"?ratio:undefined} onRatio={onRatio} canDictate={canDictate} onSubmit={request=>onCompose?.({...request,cardId:preview.cardId,canFocus:preview.canFocus!==false})} onPlay={play} onMeasure={image=>measure(preview.id,image)} onBroken={()=>setMediaErrors(old=>({...old,[preview.id]:true}))}/>}
+      {preview.media==="text"?<div className="workspace-asset-preview-text">{preview.assetId?texts[preview.id]?.text??"正在读取文字原件…":preview.prompt}{texts[preview.id]?.truncated&&<p className="workspace-asset-source-note">这里只预览前 256 KB，原件保持完整。</p>}</div>:<MediaStudio readOnly={!onCompose} kind={preview.media} title={preview.title} url={preview.url} prompt={preview.sourcePrompt||preview.prompt||""} mediaError={mediaErrors[preview.id]} references={references} ratio={preview.media==="image"?ratio:undefined} onRatio={onRatio} canDictate={canDictate} onSubmit={request=>onCompose?.({...request,cardId:preview.cardId,canFocus:preview.canFocus!==false})} onPlay={play} onMeasure={image=>measure(preview.id,image)} onBroken={()=>setMediaErrors(old=>({...old,[preview.id]:true}))}/>}
       {mediaErrors[preview.id]&&<p className="workspace-asset-source-note">浏览器暂时无法读取或播放此格式，可以打开原件检查。</p>}
 {preview.old&&<p className="workspace-asset-source-note">这份图片基于较早的描述生成，采用前请与当前节点核对。</p>}{preview.targetUpdated&&<p className="workspace-asset-source-note">这份候选对应的目标对象已更新，采用前请核对；候选仍被保留。</p>}{warnings.includes("取消前完成")&&<p className="workspace-asset-source-note">关联的生成任务已取消，这份候选仍被保留，采用前请检查。</p>}
       {(preview.assetId||preview.takeId)&&<section className="workspace-asset-provenance" aria-label="素材来源"><div className="workspace-asset-source-summary"><span>{sourceName(preview)}</span>{preview.size&&<span>生成请求尺寸 {preview.size.replace(/x/i," × ")}</span>}{preview.fileName&&<span>原文件 {preview.fileName}</span>}</div>{preview.purpose&&<p className="workspace-asset-source-note">已登记用途 · {preview.purpose}</p>}{preview.cardId&&<label className="workspace-library-purpose">素材用途<select aria-label="素材用途" value={purposeValue} disabled={purposeBusy} onChange={event=>{void changePurpose(event.target.value as LibraryPurpose);}}>{purposes.filter(item=>item.value==="general"||item.value==="voice"&&preview.media==="audio"||(item.value==="prop"||item.value==="blocking")&&preview.media==="image").map(item=><option value={item.value} key={item.value}>{item.name}</option>)}</select></label>}{preview.kind==="voice"&&<p className="workspace-asset-source-note">这是音色参考原件，尚未作为声音输入交给视频或配音生成。</p>}

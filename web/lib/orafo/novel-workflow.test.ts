@@ -18,7 +18,7 @@ const scope: NovelScope = { projectId: "11111111-1111-4111-8111-111111111111", b
 const settings = { ...DEFAULT_NOVEL_SETTINGS, episodeCount: 2 };
 const signal = () => new AbortController().signal;
 const saved = new Map<string, NovelRecord>();
-const documents = new Map<string, { body: string; ref: EpisodeDocRef }>();
+const documents = new Map<string, { body: string; ref: EpisodeDocRef; readOnly?: true }>();
 const load = vi.mocked(loadNovelRecords), save = vi.mocked(saveNovelRecord), run = vi.mocked(runNovelText);
 const readDocument = vi.mocked(readNovelEpisodeDocument), writeDocument = vi.mocked(writeNovelEpisodeDocument);
 let writes: number, failWrite: number, duringRun: ((input: NovelTextInput) => Promise<void>) | undefined;
@@ -95,6 +95,7 @@ describe("novel workflow uses confirmed persistence and current source versions"
     expect((await loadNovelWorkspace(scope)).source?.rawText).toBe(source.rawText);
     await outlined(source);
     const planned = await loadNovelWorkspace(scope);
+    expect(planned.canonBasisRevisions).toEqual(Object.fromEntries(["source", "canon", "canon-review"].map(kind => { const record = get(kind)!; return [record.id, record.revision]; })));
     expect(planned.outline?.episodes).toHaveLength(2);
     expect(planned.episodes).toHaveLength(0);
     const progress: string[] = [];
@@ -313,6 +314,41 @@ describe("novel workflow uses confirmed persistence and current source versions"
     expect((await readNovelEpisodeDocument(metadata.documentRef)).body).toBe(parentBody);
     expect(get("episode", `${first.outlineHash}:1`)!.value).not.toHaveProperty("body");
     expect((get("episode", `${first.outlineHash}:1`)!.value as { documentRef: EpisodeDocRef }).documentRef).toMatchObject(childIdentity);
+  });
+
+  it("keeps a structured child as a read-only view and never saves its flattened text", async () => {
+    const source = await prepare(); await outlined(source);
+    await writeNovelEpisodes(scope, source, settings, () => {}, signal());
+    await handoffNovelEpisode(scope, 1);
+    const original = (await loadNovelWorkspace(scope)).episodes[0];
+    const doc = documents.get(documentKey(original.documentRef!))!;
+    doc.readOnly = true;
+    await externalDocumentEdit(doc.ref, "结构化场次\n\n子工程新对白。");
+    const before = structuredClone([...saved.values()]);
+    const continued = (await loadNovelWorkspace(scope)).episodes[0];
+    expect(continued).toMatchObject({ body: "结构化场次\n\n子工程新对白。", documentStatus: "read-only", projectId: childIdentity.projectId });
+    expect(readDocument).toHaveBeenLastCalledWith(expect.anything(), false);
+    expect(readDocument.mock.calls.some(([ref, view]) => ref.projectId === childIdentity.projectId && view === true)).toBe(true);
+    writeDocument.mockClear();
+    await expect(saveNovelEpisode(scope, continued, "试图用父textarea覆盖结构稿".repeat(20))).rejects.toThrow("只读投影");
+    expect(writeDocument).not.toHaveBeenCalled();
+    expect([...saved.values()]).toEqual(before);
+    expect(await handoffNovelEpisode(scope, 1)).toEqual({ projectId: childIdentity.projectId, scriptId: childIdentity.scriptId });
+    expect(ensureNovelEpisodeProject).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps an unavailable child's original identity without hiding it or creating another project", async () => {
+    const source = await prepare(); await outlined(source);
+    await writeNovelEpisodes(scope, source, settings, () => {}, signal());
+    await handoffNovelEpisode(scope, 1);
+    const original = (await loadNovelWorkspace(scope)).episodes[0];
+    documents.delete(documentKey(original.documentRef!));
+    const next = await loadNovelWorkspace(scope);
+    expect(next.episodes).toHaveLength(2);
+    expect(next.episodes[0]).toMatchObject({ documentStatus: "unavailable", body: "", projectId: childIdentity.projectId, scriptId: childIdentity.scriptId, documentRef: original.documentRef });
+    await expect(saveNovelEpisode(scope, next.episodes[0], "不能覆盖".repeat(30))).rejects.toThrow("原制作项目");
+    await expect(handoffNovelEpisode(scope, 1)).resolves.toEqual({ projectId: childIdentity.projectId, scriptId: childIdentity.scriptId });
+    expect(ensureNovelEpisodeProject).toHaveBeenCalledTimes(1);
   });
 
   it.each([1, 2])("reports no all-episode success when body persistence %s fails", async (failedBody) => {

@@ -5,6 +5,11 @@ import type { AssetRow, Session, Snapshot, TakeRow } from "./types";
 
 export type LibraryMedia = "text" | "image" | "audio" | "video";
 export type LibraryAssetRow = AssetRow & { sha256?: string; size?: number; createdAt?: string; metadata?: Record<string, unknown> };
+/** Reads the owning aggregate from an actual server Asset row, never Take provenance. */
+export function libraryAssetSourceProject(snapshot: Pick<Snapshot, "assets"> | null, assetId?: string): string | undefined {
+  const value = (snapshot?.assets.find(asset => asset.id === assetId) as (AssetRow & { projectId?: unknown }) | undefined)?.projectId;
+  return typeof value === "string" && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value) ? value : undefined;
+}
 export type LibrarySnapshot = Omit<Snapshot, "assets"> & { assets: LibraryAssetRow[]; assetMetadata?: { assetId?: string; displayName?: string; purpose?: string; tags?: string[] }[] };
 export type LibraryUpload = {
   id: string; projectId: string; branchId: string; entityId?: string; name: string; kind: LibraryMedia; mimeType: string;

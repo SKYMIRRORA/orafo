@@ -172,6 +172,22 @@ describe('persistent input drafts', () => {
     expect(value.getSnapshot()).toMatchObject({ text: '完整原输入', status: 'uncertain', canSubmit: false });
     expect(await value.flush()).toBe(false); expect(fake.calls.filter(call => call.method === 'PUT')).toHaveLength(1);
   });
+  it('preserves source-only edits and avoids duplicate writes for identical text and provenance', async () => {
+    const fake = server(call => call.method === 'GET' ? { draft: null } : { draft: draft((call.body as { text: string }).text, '1', home, { classification: 'mixed', sourceRefs: [{ kind: 'conversation_manifest_v1', id: 'original-target', revision: 'digest-v1' }] }) });
+    const value = client(fake.http); await value.initialize();
+    const provenance = { classification: 'mixed' as const, sourceRefs: [{ kind: 'conversation_manifest_v1', id: 'original-target', revision: 'digest-v1' }] };
+    value.setText('包含来源的输入', provenance); expect(await value.flush()).toBe(true);
+    value.setText('包含来源的输入', provenance); expect(await value.flush()).toBe(true);
+    expect(fake.calls.filter(call => call.method === 'PUT')).toHaveLength(1);
+    value.setText('包含来源的输入', { ...provenance, sourceRefs: [{ ...provenance.sourceRefs[0], revision: 'digest-v2' }] });
+    expect(value.getSnapshot().dirty).toBe(true);
+  });
+  it('does not accept a same-text receipt that downgrades mixed provenance', async () => {
+    const fake = server(call => call.method === 'GET' ? { draft: null } : { draft: draft((call.body as { text: string }).text) });
+    const value = client(fake.http); await value.initialize(); value.setText('带原来源的文字', { classification: 'mixed', sourceRefs: [{ kind: 'conversation_manifest_v1', id: 'target', revision: 'digest' }] }); await value.flush();
+    expect(value.getSnapshot()).toMatchObject({ text: '带原来源的文字', status: 'uncertain', canSubmit: false });
+    expect(await value.flush()).toBe(false); expect(fake.calls.filter(call => call.method === 'PUT')).toHaveLength(1);
+  });
   it.each([{ actorId: id(80) }, { workspaceId: id(80) }, { authorityId: id(80) }, { dataEpoch: '2' }, { scope: { kind: 'personal', threadId: id(80) } as InputDraftTarget }, { revision: '0' }, { updatedAt: 'not-a-date' }])('rejects a foreign or unverified server projection %j', async overrides => {
     const fake = server(() => ({ draft: draft('不得显示的正文', '1', home, overrides) })), value = client(fake.http); await value.initialize();
     expect(value.getSnapshot().text).toBe(''); expect(value.getSnapshot().canSubmit).toBe(false); expect(await value.flush()).toBe(false);

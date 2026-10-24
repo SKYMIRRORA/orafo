@@ -4,6 +4,7 @@ import (
 	"context"
 	"sync"
 	"testing"
+	"time"
 
 	"orafo/internal/domain"
 	"orafo/internal/pricelist"
@@ -51,6 +52,36 @@ func TestReserveSpendsSoonestAndSettlesOnce(t *testing.T) {
 	}
 	if err = s.ReserveProvider(ctx, p.WorkspaceID, "op-2", quote); err == nil {
 		t.Fatal("released operation reserved again")
+	}
+}
+
+func TestAllowancesAreAvailableInTheirCreationTransaction(t *testing.T) {
+	s := testStore(t)
+	ctx := context.Background()
+	workspace := domain.ID()
+	if _, err := s.Pool.Exec(ctx, `INSERT INTO workspaces(id,name) VALUES($1,'transaction clock')`, workspace); err != nil {
+		t.Fatal(err)
+	}
+	tx, err := s.Pool.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx.Rollback(ctx)
+	// Start the database transaction before the allowance's application code.
+	if _, err = tx.Exec(ctx, `SELECT transaction_timestamp()`); err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(10 * time.Millisecond)
+	if err = ensureAllowances(ctx, tx, workspace); err != nil {
+		t.Fatal(err)
+	}
+	var available int64
+	if err = tx.QueryRow(ctx, `SELECT COALESCE(sum(credits),0) FROM billing_grants WHERE workspace_id=$1 AND starts_at<=now() AND expires_at>now()`, workspace).Scan(&available); err != nil || available != 3025 {
+		t.Fatal("new allowances must be spendable before the transaction commits", available, err)
+	}
+	var lastsSevenDays bool
+	if err = tx.QueryRow(ctx, `SELECT expires_at=starts_at+interval '7 days' FROM billing_grants WHERE workspace_id=$1 AND bucket='trial'`, workspace).Scan(&lastsSevenDays); err != nil || !lastsSevenDays {
+		t.Fatal("trial lifetime changed", lastsSevenDays, err)
 	}
 }
 

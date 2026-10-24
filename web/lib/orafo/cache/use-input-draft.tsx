@@ -56,5 +56,5 @@ export function usePersistentInputDraft(target: InputDraftTarget | null) {
       queueMicrotask(() => { if (entry.refs === 0) { entry.client.dispose(); if (clients.get(key) === entry) clients.delete(key); } });
     };
   }, [entry, key]);
-  return { ...snapshot, setText: client?.setText ?? (() => {}), flush: client?.flush ?? (async () => false), refresh: client?.refresh ?? (async () => {}), chooseLocal: client?.chooseLocal ?? (() => {}), chooseRemote: client?.chooseRemote ?? (() => {}), clearAfterAccepted: client?.clearAfterAccepted ?? (() => {}) };
+  return { ...snapshot, client, setText: client?.setText ?? (() => {}), flush: client?.flush ?? (async () => false), refresh: client?.refresh ?? (async () => {}), chooseLocal: client?.chooseLocal ?? (() => {}), chooseRemote: client?.chooseRemote ?? (() => {}), clearAfterAccepted: client?.clearAfterAccepted ?? (() => {}) };
 }

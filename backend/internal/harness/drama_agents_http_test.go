@@ -21,6 +21,15 @@ func TestDramaHTTPAllNewRoutesRequireSessionBeforeReadingInput(t *testing.T) {
 		{"POST", "/drama-agents/v1/plans/plan-1/handoffs"},
 		{"POST", "/drama-agents/v1/plans/plan-1/reworks/prepare"},
 		{"POST", "/drama-agents/v1/plans/plan-1/inputs"},
+		{"GET", "/drama-agents/v1/prepare-policy?projectId=invalid"},
+		{"GET", "/drama-agents/v1/plans/plan-1/findings"},
+		{"GET", "/drama-agents/v1/commands/command-1"},
+		{"GET", "/drama-agents/v1/plans/plan-1/candidates/artifact-1"},
+		{"POST", "/drama-agents/v1/plans/plan-1/candidates/artifact-1/adopt"},
+		{"GET", "/drama-agents/v1/plans/plan-1/candidates/artifact-1/adoptions/command-1"},
+		{"GET", "/drama-agents/v1/plans/plan-1/shot-candidates/artifact-1"},
+		{"POST", "/drama-agents/v1/plans/plan-1/shot-candidates/artifact-1/adopt"},
+		{"GET", "/drama-agents/v1/plans/plan-1/shot-candidates/artifact-1/adoptions/command-1"},
 	} {
 		w := httptest.NewRecorder()
 		s.Handler().ServeHTTP(w, httptest.NewRequest(request.method, request.path, strings.NewReader("{invalid")))
@@ -43,13 +52,17 @@ func TestDramaHTTPAuthenticatedCatalogShowsOnlyImplementedAvailability(t *testin
 		t.Fatal(err)
 	}
 	available := 0
+	allowed := map[string]bool{"episode.draft": true, "episode.revise": true, "script.audit": true, "script.recheck": true, "shot.plan": true, "shot.revise": true}
 	for _, task := range catalog.Tasks {
 		if task.Available {
 			available++
+			if !allowed[task.TaskType] {
+				t.Fatal("unimplemented task advertised as available", task.TaskType)
+			}
 		}
 	}
-	if catalog.Profile != drama.Profile || len(catalog.Roles) != 14 || available != 4 {
-		t.Fatalf("profile/availability changed: %+v", catalog)
+	if catalog.Profile != drama.Profile || len(catalog.Roles) != 14 || available != len(allowed) {
+		t.Fatalf("profile/availability changed: profile=%s roles=%d availableTasks=%d", catalog.Profile, len(catalog.Roles), available)
 	}
 }
 

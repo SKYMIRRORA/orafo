@@ -49,6 +49,9 @@ func (s *Store) Migrate(ctx context.Context, dir string) error {
 		return e
 	}
 	sort.Strings(files)
+	if e = s.reconcileKnownMigrationAliases(ctx, files); e != nil {
+		return e
+	}
 	for _, f := range files {
 		if e = s.applyMigrationFile(ctx, f); e != nil {
 			return e
@@ -394,6 +397,9 @@ func snapshotWithUseRecords(ctx context.Context, q querier, id string, includeUs
 	}
 	if includeUseRecords {
 		v.AssetUseRecords, e = LoadAssetUseRecords(ctx, q, Principal{WorkspaceID: v.Project.WorkspaceID}, id, assetUseIdentities(v.Assets), false)
+	}
+	if e == nil {
+		e = appendNovelEpisodeSnapshot(ctx, q, &v, branchID, includeUseRecords)
 	}
 	return v, e
 }

@@ -68,6 +68,9 @@ func (s *Server) export(w http.ResponseWriter, r *http.Request) {
 	} else {
 		v, e = s.Store.SnapshotBranch(r.Context(), p, chi.URLParam(r, "projectID"), r.URL.Query().Get("branchId"))
 	}
+	if e == nil && format == "json" {
+		v, e = data.PortableArchiveSnapshot(v)
+	}
 	if e != nil {
 		fail(w, r, e)
 		return
@@ -121,6 +124,11 @@ func (s *Server) buildArchiveFile(ctx context.Context, p data.Principal, v domai
 // Private service callers may supply real derived files for a new editable
 // graph. Public project export always passes nil and resolves original Assets.
 func (s *Server) buildArchiveFileWithPrivateSources(ctx context.Context, p data.Principal, v domain.Snapshot, audit domain.Row, createdAt any, supplied map[string]string) (*os.File, error) {
+	var portableErr error
+	v, portableErr = data.PortableArchiveSnapshot(v)
+	if portableErr != nil {
+		return nil, portableErr
+	}
 	// Check actual files before writing headers so missing files produce a recoverable JSON error.
 	files := map[string]string{}
 	usedSupplied := 0
@@ -171,6 +179,9 @@ func (s *Server) buildArchiveFileWithPrivateSources(ctx context.Context, p data.
 		return e
 	}
 	b, _ := json.MarshalIndent(v, "", "  ")
+	if len(b) > int(maxArchiveJSON) {
+		return nil, domain.E("archive_limit", "项目快照含完整来源历史超过当前32 MB项目包JSON上限；未导出不可回开的残包")
+	}
 	if e = write("project.orafo.json", b); e != nil {
 		return nil, e
 	}

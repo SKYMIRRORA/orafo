@@ -1,0 +1,8 @@
+.resource-tags{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+.resource-tag{display:inline-flex;align-items:center;max-width:100%;padding:3px 7px;border-radius:4px;background:rgba(128,128,128,.09);color:var(--muted-foreground,#a5a5ad);font-size:11px;font-weight:400;line-height:1.45;overflow-wrap:anywhere}
+.resource-tag-filter{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0;margin:12px 0}
+.resource-tag-filter label{display:flex;align-items:center;flex-wrap:wrap;gap:10px;min-width:0;font-size:12px;color:var(--muted-foreground,#a5a5ad)}
+.resource-tag-filter select{width:auto;max-width:100%;min-height:34px;padding:5px 26px 5px 10px;border:1px solid rgba(128,128,128,.25);border-radius:6px;background:var(--background,#18181b);color:var(--foreground,#eee);font:inherit}
+.resource-tag-filter button{min-height:34px;padding:4px 8px;border:0;border-radius:4px;background:transparent;color:var(--muted-foreground,#a5a5ad);font-size:12px;cursor:pointer}
+.resource-tag-filter :is(select,button):focus-visible{outline:2px solid var(--ring,#9d83ed);outline-offset:2px}
+@media(max-width:600px){.resource-tag-filter :is(select,button){min-height:40px}}

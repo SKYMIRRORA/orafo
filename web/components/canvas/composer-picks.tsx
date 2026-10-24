@@ -7,8 +7,11 @@ import { ModelMark } from "@/components/canvas/model-mark";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { applySkillInstruction, composerGeneration, filterComposerSkills, getComposerModels, getServerComposerModels, readStarredSkillIds, subscribeComposerModels, writeComposerModel, type ComposerSkillTab } from "@/lib/orafo/composer-picks";
 import { fallbackCatalog, pickModel, type CatalogModel, type MediaKind } from "@/lib/orafo/model-catalog";
-import { skillFilters, skills, type Skill } from "@/lib/studio";
+import { skillFilters, skillTags, skills, type Skill } from "@/lib/studio";
+import { ResourceTagFilter, ResourceTags } from '@/components/resource-tags';
+import { resourceTagOptions } from '@/lib/orafo/resource-tags';
 import "./composer-picks.css";
+import { isCreationSkillId, type CreationSkillId } from '@/lib/orafo/creation-skills';
 
 const categories = skillFilters.filter(item => item.id !== "all" && item.id !== "starred");
 
@@ -16,7 +19,7 @@ function stopCanvas(event: { stopPropagation: () => void }) {
   event.stopPropagation();
 }
 
-export function ComposerPicks({ models, disabled, instruction, onInstruction, skillOpen, onSkillOpen, onLibrary, onUsed }: {
+export function ComposerPicks({ models, disabled, instruction, onInstruction, skillOpen, onSkillOpen, onLibrary, onCreationSkill, onUsed }: {
   models: CatalogModel[];
   disabled?: boolean;
   instruction: string;
@@ -24,6 +27,7 @@ export function ComposerPicks({ models, disabled, instruction, onInstruction, sk
   skillOpen: boolean;
   onSkillOpen: (open: boolean) => void;
   onLibrary?: () => void;
+  onCreationSkill?: (id: CreationSkillId) => void;
   onUsed?: () => void;
 }) {
   const saved = useSyncExternalStore(subscribeComposerModels, getComposerModels, getServerComposerModels);
@@ -34,9 +38,12 @@ export function ComposerPicks({ models, disabled, instruction, onInstruction, sk
   const [tab, setTab] = useState<ComposerSkillTab>("general");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
+  const [tag, setTag] = useState('');
   const [detail, setDetail] = useState<string | null>(null);
   const [starred, setStarred] = useState<string[]>([]);
-  const visible = filterComposerSkills(skills, tab, query, starred, category);
+  const candidates = filterComposerSkills(skills, tab, query, starred, category);
+  const visible = candidates.filter(skill => !tag || skillTags(skill).includes(tag));
+  const tagOptions = resourceTagOptions(candidates.map(skill => ({ tags: skillTags(skill) })));
   const listed = catalog.filter(model => model.modality === modality);
   const selectedId = pickModel(catalog, modality, saved[modality])?.id;
   const imageChoice = pickModel(catalog, "image", saved.image);
@@ -57,11 +64,13 @@ export function ComposerPicks({ models, disabled, instruction, onInstruction, sk
     setTab("general");
     setQuery("");
     setCategory("all");
+    setTag('');
     setDetail(null);
     setStarred(readStarredSkillIds(skills.map(skill => skill.id)));
   }, [skillOpen]);
 
   const useSkill = (skill: Skill) => {
+    if (isCreationSkillId(skill.id) && onCreationSkill) { onSkillOpen(false); onCreationSkill(skill.id); return; }
     try { onInstruction(applySkillInstruction(skill, instruction)); }
     catch { toast.error('技能和当前要求超出输入上限，请精简要求或从技能详情创建项目'); return; }
     onSkillOpen(false);
@@ -107,12 +116,13 @@ export function ComposerPicks({ models, disabled, instruction, onInstruction, sk
               {categories.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select>
           </div>
+          <ResourceTagFilter options={tagOptions} selected={tag} onSelect={setTag} label="技能用途" />
           <div className="composer-pick-list" role="listbox" aria-label="技能">
             {visible.length === 0 && <p className="composer-pick-empty">{tab === "mine" ? "还没有自己创建的技能" : tab === "starred" ? "还没有收藏的技能" : "没有匹配的技能"}</p>}
             {visible.map(skill => <div className="composer-skill-row" data-open={detail === skill.id} key={skill.id}>
               <button type="button" role="option" className="composer-skill-main" onClick={() => useSkill(skill)}>
                 <span className="composer-skill-mark" aria-hidden="true"><Puzzle size={14} /></span>
-                <span className="composer-skill-copy"><strong>{skill.name}</strong><small>{skill.summary}</small></span>
+                <span className="composer-skill-copy"><strong>{skill.name}</strong><small>{skill.summary}</small><ResourceTags tags={skillTags(skill)} /></span>
               </button>
               <button type="button" className="composer-skill-detail-toggle" aria-expanded={detail === skill.id} onClick={() => setDetail(current => current === skill.id ? null : skill.id)}>详情</button>
               {detail === skill.id && <div className="composer-skill-detail">

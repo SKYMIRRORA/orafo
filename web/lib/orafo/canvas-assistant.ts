@@ -100,6 +100,7 @@ export function canvasAssistantFingerprint(project: Project, cardId: string): st
       ...source(shot), kind: shot.kind, video: shot.video, duration: shot.duration, movement: shot.movement,
       characters: shot.characters ?? [], scenes: shot.scenes ?? [], notes: shot.notes,
       dialogueSpeakerId: shot.dialogueSpeakerId, layout: shot.layout, layouts: shot.layouts,
+      ...(shot.propReferenceBasis === undefined ? {} : { propReferenceBasis: shot.propReferenceBasis }),
     })),
     workbook: project.workbook, references: project.references,
     boards: studio?.boards, boardNodes: studio?.boardNodes, sequence: studio?.sequence,
@@ -211,14 +212,14 @@ export async function requestCanvasReply(input: CanvasAssistantInput): Promise<C
       dispatched = true;
       // Await creation before cancelling; a late admission must not leave a paid
       // text run alive after the caller has cancelled its conversation.
-      notifyRun(input.onRunPrepared, id);
+      await input.onRunPrepared?.(id);
       try {
         current = await api.request<RunRow>("POST", "/runtime/canvas-agent/runs", {
           id, projectId: project.id, ...(input.branchId ? { branchId: input.branchId } : {}), targetObjectId: cardId,
           ...(input.nodeConversation ?? {}),
           instruction: instruction.trim(), mode: input.mode,
           ...(input.mode === "screenwriter" && input.task ? { task: input.task } : {}),
-        });
+        }, {}, { keepalive: true });
       } catch (error) {
         // A lost response or a 5xx may hide an accepted, billable task. Its
         // prepared id stays available for GET recovery; never submit it again.

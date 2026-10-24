@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, ChevronDown, Database, FolderOpen, KeyRound, Layers3, RefreshCw, Sparkles, Users, Zap } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, Database, FolderOpen, KeyRound, Layers3, RefreshCw, Users, Zap } from 'lucide-react';
 import { toast } from 'sonner';
+import { FunctionHelp } from './function-help';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { buyBilling, cancelBilling, checkoutFor, formatCredits as count, formatMoney as money, formatStorage, getBilling, topupPrice, type BillingAccount, type BillingPlan, type MembershipCapacity } from '@/lib/orafo/billing';
 import { FilmMark, LedgerMark, PictureMark, PouchMark, PriceMark, RealmsMark, PlanMark, TierMark, TopupMark } from './billing-marks';
 import './billing-center.css';
+import './billing-membership.css';
 import PersonalCenter, { type PersonalCenterActions } from './personal-center';
 
 type Tab = 'membership'|'topup'|'manage';
+export type BillingNavigationRequest = { id: string; target: 'membership'|'topup'|'orders'|'team' };
 type Selection = {kind:'subscription'|'topup';tier?:string;cycle?:string;credits:number;amount:number;name:string};
 const topupPacks = [[100000,'灵感补给','drop'],[200000,'日常创作','pages'],[300000,'持续创作','loop'],[600000,'项目启动','start'],[1200000,'重度创作','dense'],[2400000,'无忧创作','open']] as const;
 const permissionRows: {label: string; cell: (cap: MembershipCapacity) => string}[] = [
@@ -32,29 +35,57 @@ const planCopy: Record<string, { title: string; description: string }> = {
  yuhua: { title: '放开创作的尺度', description: '为高频创作准备，支持更多任务与更完整的团队。' },
 };
 
+function MembershipFrame() {
+ return <div className="plan-frame" aria-hidden="true">
+  {(['nw','ne','se','sw'] as const).map(corner=><svg key={corner} className={`plan-frame-corner is-${corner}`} viewBox="0 0 44 44" fill="none" focusable="false">
+   <path className="frame-corner-edge" d="M3 38V16L16 3h22"/>
+   <path className="frame-corner-light" d="M5 36V17L17 5h19"/>
+   <path className="frame-corner-inlay" d="M10 30V20L20 10h10"/>
+   <path className="frame-corner-step" d="m3 28 8-8v-9h9l8-8"/>
+   <path className="frame-corner-wing" d="M3 17V5h12l-7 7v13Z"/>
+   <path className="frame-corner-tip" d="M3 10V3h7Z"/>
+  </svg>)}
+  <svg className="plan-frame-crest" viewBox="0 0 80 40" fill="none" focusable="false">
+   <path className="frame-crest-seat" d="m22 20 10-9h16l10 9-10 9H32Z"/>
+   <path className="frame-crest-wings" d="M5 20h14l10 10h22l10-10h14M17 24h7m32 0h7"/>
+   <path className="frame-crest-spires" d="m11 20 3-12 13 10M69 20 66 8 53 18"/>
+   <path className="frame-crest-inlay" d="m23 13 5-5h24l5 5M30 33h20"/>
+   <path className="frame-crest-core" d="m40 5 10 14-10 12-10-12Z"/>
+   <path className="frame-crest-facet" d="m40 9 6 10-6 7-6-7Z"/>
+  </svg>
+ </div>;
+}
+
 function MembershipPlan({plan,cycle,subscribed,capacity,selected,busy,owner,onChoose}:{plan:BillingPlan;cycle:'month'|'year';subscribed:BillingAccount['subscription'];capacity?:MembershipCapacity;selected:boolean;busy:boolean;owner:boolean;onChoose:(plan:BillingPlan)=>void}) {
  const amount=cycle==='month'?plan.monthFen:plan.yearFen,active=subscribed?.tier===plan.id,recommended=plan.id==='yufeng';
  const copy=planCopy[plan.id]??{title:'为创作留出空间',description:'按需要选择适合自己的创作方案。'};
  const unavailable=busy||!owner||!!subscribed;
  return <article className={`membership-plan tier-${plan.id}${active?' is-current':''}`} aria-labelledby={`plan-${plan.id}`} data-tier={plan.id} data-cycle={cycle} data-recommended={recommended} data-selected={selected}>
-  <div className="plan-heading"><PlanMark id={plan.id} size={24}/><h3 id={`plan-${plan.id}`}>{plan.name}</h3>{active?<span className="plan-badge plan-status">当前方案</span>:recommended&&<span className="plan-badge"><Sparkles size={11}/>推荐</span>}</div>
+  <MembershipFrame/>
+  <div className="plan-heading"><PlanMark id={plan.id} size={24}/><h3 id={`plan-${plan.id}`}>{plan.name}</h3>{active?<span className="plan-badge plan-status">当前方案</span>:recommended&&<span className="plan-badge">推荐</span>}</div>
   <div className="plan-intro"><p className="plan-purpose">{copy.title}</p><p className="plan-description">{copy.description}</p></div>
-  <button className="billing-buy plan-cta" disabled={unavailable} onClick={()=>onChoose(plan)}>{subscribed?(active?'当前方案':'暂不可换档'):!owner?'由所有者购买':<>{recommended&&<Sparkles size={15}/>}选择{plan.name}</>}</button>
   <div className="plan-pricing"><div className="billing-price"><span>¥</span>{money(amount)}<small>{cycle==='month'?'/31 天':'/年付'}</small></div><small className="tier-equiv">{cycle==='year'?`折合 ¥${money(plan.yearFen/12)} / 31 天`:'单次购买，到期手动续费'}</small></div>
+  <button className="billing-buy plan-cta" disabled={unavailable} aria-pressed={selected} onClick={()=>onChoose(plan)}>{subscribed?(active?'当前方案':'暂不可换档'):!owner?'由所有者购买':<>{selected&&<Check size={15}/>}选择{plan.name}</>}</button>
   <div className="plan-allowance">
    <div className="plan-credit" role="group" aria-label={`每期 ${count(plan.credits)} 积分，每 31 天发放`}><Layers3 size={17}/><div><strong>{plan.credits/10000}<small> 万积分</small></strong><span>每 31 天发放</span></div></div>
    <div className="plan-includes"><div className="plan-image" role="group" aria-label={`image-01 图片约 ${count(plan.credits/25)} 张`}><PictureMark/><span>约 {count(plan.credits/25)} 张图片</span></div><div className="plan-video" role="group" aria-label={`480P 五秒视频约 ${count(Math.floor(plan.credits/2310))} 段`}><FilmMark/><span>或 {count(Math.floor(plan.credits/2310))} 段视频</span></div></div>
-   {capacity&&<ul className="plan-benefits"><li><Zap/><span>同时生成 {capacity.generationConcurrent} 项</span></li><li><Database/><span>{formatStorage(capacity.storageBytesEffective)} 工作室空间</span></li><li><Users/><span>{capacity.members===1?'个人工作室':`${capacity.members} 人工作室，含所有者`}</span></li><li><FolderOpen/><span>{capacity.editors===0?'不能邀请编辑':`最多 ${capacity.editors} 名编辑`}</span></li><li><KeyRound/><span>{capacity.tokens===0?'不能签发密钥':`${capacity.tokenWrite?'可写':'只读'}密钥 ${capacity.tokens} 把`}</span></li></ul>}
+   {capacity&&<ul className="plan-benefits"><li><Zap/><span>同时生成 <strong>{capacity.generationConcurrent}</strong> 项</span></li><li><Database/><span><strong>{formatStorage(capacity.storageBytesEffective)}</strong> 工作室空间</span></li><li><Users/><span>{capacity.members===1?'个人工作室':`${capacity.members} 人工作室，含所有者`}</span></li><li data-available={capacity.editors>0}><FolderOpen/><span>{capacity.editors===0?'不能邀请编辑':`最多 ${capacity.editors} 名编辑`}</span></li><li data-available={capacity.tokens>0}><KeyRound/><span>{capacity.tokens===0?'不能签发密钥':`${capacity.tokenWrite?'可写':'只读'}密钥 ${capacity.tokens} 把`}</span></li></ul>}
   </div>
   <p className="plan-footer"><Check size={13}/>已标价且已接入的模型均可用</p>
  </article>;
 }
-export default function BillingCenter({owner,profile}:{owner:boolean;profile?:PersonalCenterActions}) {
+export default function BillingCenter({owner,profile,navigationRequest}:{owner:boolean;profile?:PersonalCenterActions;navigationRequest?:BillingNavigationRequest}) {
  const [account,setAccount]=useState<BillingAccount|null>(null),[error,setError]=useState(false),[tab,setTab]=useState<Tab>('membership'),[open,setOpen]=useState(false),[cycle,setCycle]=useState<'month'|'year'>('month'),[custom,setCustom]=useState(100000),[busy,setBusy]=useState(false),[selection,setSelection]=useState<Selection|null>(null);
  const lock=useRef(false),requestKey=useRef(''),confirmRef=useRef<HTMLDivElement>(null);
+ const lastHandledId=useRef('');
  const refresh=async()=>{try{setAccount(await getBilling());setError(false)}catch{setError(true)}};
  useEffect(()=>{void refresh();const focus=()=>void refresh();const openMembership=()=>{setTab('membership');setOpen(true);void refresh()};window.addEventListener('focus',focus);window.addEventListener('orafo:open-membership',openMembership);return()=>{window.removeEventListener('focus',focus);window.removeEventListener('orafo:open-membership',openMembership)}},[]);
  useEffect(()=>{if(selection)confirmRef.current?.focus()},[selection]);
+ useEffect(()=>{
+  if(!navigationRequest?.id||navigationRequest.target==='team'||lastHandledId.current===navigationRequest.id)return;
+  lastHandledId.current=navigationRequest.id;
+  setTab(navigationRequest.target==='orders'?'manage':navigationRequest.target);setOpen(true);void refresh();
+ },[navigationRequest?.id,navigationRequest?.target]);
  const show=(next:Tab)=>{setTab(next);setOpen(true);void refresh()};
  const choose=(value:Selection)=>{requestKey.current=crypto.randomUUID();setSelection(value)};
  const purchase=async()=>{
@@ -63,11 +94,12 @@ export default function BillingCenter({owner,profile}:{owner:boolean;profile?:Pe
  };
  const cancel=async(id:string)=>{if(lock.current)return;lock.current=true;setBusy(true);try{await cancelBilling(id);await refresh();toast.success('订单已取消')}catch(e){toast.error(e instanceof Error?e.message:'取消失败')}finally{lock.current=false;setBusy(false)}};
  const sub=account?.subscription, tier=account?.plans.find(p=>p.id===sub?.tier),priceCycle=sub?.cycle;
- return <><div className="billing-entry"><button className="entry-topup" aria-label="积分加油包" onClick={()=>show('topup')}><PouchMark size={15}/><span>积分加油包</span></button><button className={`entry-membership${sub?.tier?` is-${sub.tier}`:''}`} aria-label="会员中心" onClick={()=>show('membership')}>{sub?.tier?<TierMark id={sub.tier} size={15}/>:<RealmsMark size={15}/>}<span>会员中心</span></button><Popover><PopoverTrigger asChild><button className="entry-balance" aria-label="查看积分余额"><LedgerMark size={15}/>{account?count(account.balance):'—'}</button></PopoverTrigger><PopoverContent className="billing-wallet" align="end"><div className={`wallet-membership${sub?.tier?` is-${sub.tier}`:''}`}>{sub?.tier?<TierMark id={sub.tier} size={22}/>:<RealmsMark size={22}/>}<strong>{tier?`${tier.name}会员`:'尚未开通会员'}</strong><button onClick={()=>show('membership')}>{tier?'查看':'开通'}</button>{sub&&<small>{new Date(sub.endsAt).toLocaleDateString()} 到期 · 到期后手动续费</small>}</div><h3>积分余额 <b>{account?count(account.balance):'—'}</b></h3><p>会员积分 <span>{count(account?.subscriptionCredits??0)}</span></p><p>加油包积分 <span>{count(account?.topupCredits??0)}</span></p><button className="wallet-link" onClick={()=>show('manage')}>订阅与订单管理<ArrowRight size={16}/></button><button className="wallet-link" onClick={()=>show('topup')}>购买积分加油包<ArrowRight size={16}/></button><small>生成时先冻结积分，确认失败按这一项原数退回。</small></PopoverContent></Popover>{profile&&<PersonalCenter {...profile} account={account} error={error} onRefresh={()=>void refresh()} onMembership={()=>show('membership')} onTopup={()=>show('topup')} onManage={()=>show('manage')}/>}</div>
+ return <><div className="billing-entry"><button className="entry-topup" aria-label="积分加油包" onClick={()=>show('topup')}><PouchMark size={15}/><span>积分加油包</span></button><button className={`entry-membership${sub?.tier?` is-${sub.tier}`:''}`} aria-label="会员中心" onClick={()=>show('membership')}>{sub?.tier?<TierMark id={sub.tier} size={15}/>:<RealmsMark size={15}/>}<span>会员中心</span></button><Popover><PopoverTrigger asChild><button className="entry-balance" aria-label="查看积分余额"><LedgerMark size={15}/><span className="entry-balance-value">{account?count(account.balance):'—'}</span></button></PopoverTrigger><PopoverContent className="billing-wallet" align="end"><div className={`wallet-membership${sub?.tier?` is-${sub.tier}`:''}`}>{sub?.tier?<TierMark id={sub.tier} size={22}/>:<RealmsMark size={22}/>}<strong>{tier?`${tier.name}会员`:'尚未开通会员'}</strong><button onClick={()=>show('membership')}>{tier?'查看':'开通'}</button>{sub&&<small>{new Date(sub.endsAt).toLocaleDateString()} 到期 · 到期后手动续费</small>}</div><h3>积分余额 <b>{account?count(account.balance):'—'}</b></h3><p>会员积分 <span>{count(account?.subscriptionCredits??0)}</span></p><p>加油包积分 <span>{count(account?.topupCredits??0)}</span></p><button className="wallet-link" onClick={()=>show('manage')}>订阅与订单管理<ArrowRight size={16}/></button><button className="wallet-link" onClick={()=>show('topup')}>购买积分加油包<ArrowRight size={16}/></button><small>生成时先冻结积分，确认失败按这一项原数退回。</small></PopoverContent></Popover>{profile&&<PersonalCenter {...profile} account={account} error={error} onRefresh={()=>void refresh()} onMembership={()=>show('membership')} onTopup={()=>show('topup')} onManage={()=>show('manage')} navigationRequest={navigationRequest?.target==='team'?{id:navigationRequest.id,target:'team'}:undefined}/>}</div>
  <Dialog open={open} onOpenChange={v=>{setOpen(v);if(!v)setSelection(null)}}>
-  <DialogContent className="billing-dialog">
+  <DialogContent className="billing-dialog" data-billing-tab={tab}>
    <DialogHeader><DialogTitle className="sr-only">会员与积分中心</DialogTitle><DialogDescription className="sr-only">选择订阅方案、购买加油包或管理订单</DialogDescription></DialogHeader>
    <div className="billing-topbar">
+    <FunctionHelp topic={tab==='membership'?'membership':tab==='topup'?'topup':'orders'} />
     <div className="billing-brand" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 28 28" fill="none"><path d="m14 2 11 12-11 12L3 14 14 2Z" stroke="currentColor" strokeWidth="1.4"/><path d="m14 7 6 7-6 7-6-7 6-7Z" stroke="currentColor" strokeWidth="1.4"/></svg><strong>ORAFO</strong><span>会员与积分</span></div>
     <nav className="billing-tabs" aria-label="会员中心导航">
      {([['membership','会员订阅'],['topup','积分加油包'],['manage','订阅与订单']] as const).map(([id,label])=><button key={id} aria-pressed={tab===id} onClick={()=>{setTab(id);setSelection(null)}}>{id==='membership'?<RealmsMark size={16}/>:id==='topup'?<PouchMark size={16}/>:<LedgerMark size={16}/>}<span>{label}</span></button>)}

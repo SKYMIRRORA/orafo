@@ -57,11 +57,15 @@ export function createHttp(options: { base?: string; fetchImpl?: typeof fetch; o
   const base = options.base ?? "/api/v1";
   const guard = (path: string) => {
     const initial = getSessionScope();
-    return () => {
-      if (!options.guardSessionScope || path.startsWith('/auth/')) return;
+    const publicAuth=path.startsWith('/auth/')||path==='/invitations/accept'||path.startsWith('/invitations/inspect?');
+    const parts=initial.identity?.split(':');
+    const principalHeaders:Record<string,string>=options.guardSessionScope&&!publicAuth&&initial.phase==='active'&&parts?.length===2?{'X-ORAFO-Workspace-ID':parts[0],'X-ORAFO-Actor-ID':parts[1]}:{};
+    const assertCurrent = () => {
+      if (!options.guardSessionScope || publicAuth) return;
       const latest = getSessionScope();
       if (latest.generation !== initial.generation || latest.phase === 'suspended' || latest.phase === 'anonymous') throw new OrafoApiError(401, { code: 'auth_scope_changed', message: '账号或工作室已变化，请在原账号核对原请求。' });
     };
+    return {assertCurrent,principalHeaders};
   };
   let csrf: string | null = null;
   const http: Http = {
@@ -70,9 +74,9 @@ export function createHttp(options: { base?: string; fetchImpl?: typeof fetch; o
     },
     // Reads are retried once on a transient gateway failure; writes never are, because they may already have taken effect.
     async requestBlob(method: Method, path: string, body?: unknown) {
-      const assertCurrent = guard(path); assertCurrent();
+      const {assertCurrent,principalHeaders} = guard(path); assertCurrent();
       const doFetch = options.fetchImpl ?? fetch;
-      const headers: Record<string, string> = { Accept: "image/png, application/zip" };
+      const headers: Record<string, string> = { Accept: "image/png, application/zip",...principalHeaders };
       const init: RequestInit = { method, headers, credentials: "same-origin" };
       if (method !== "GET") {
         if (csrf) headers["X-CSRF-Token"] = csrf;
@@ -91,13 +95,13 @@ export function createHttp(options: { base?: string; fetchImpl?: typeof fetch; o
       const blob = await response.blob(); assertCurrent(); return blob;
     },
     async request<T>(method: Method, path: string, body?: unknown, headers: Record<string, string> = {}, extra: { keepalive?: boolean } = {}) {
-      const assertCurrent = guard(path); assertCurrent();
+      const {assertCurrent,principalHeaders} = guard(path); assertCurrent();
       try {
-        return await send<T>(method, path, body, headers, extra, assertCurrent);
+        return await send<T>(method, path, body, {...headers,...principalHeaders}, extra, assertCurrent);
       } catch (error) {
         if (method !== "GET" || !(error instanceof OrafoApiError) || !TRANSIENT.includes(error.status)) throw error;
         await new Promise((resolve) => setTimeout(resolve, options.retryDelayMs ?? 300));
-        assertCurrent(); return send<T>(method, path, body, headers, extra, assertCurrent);
+        assertCurrent(); return send<T>(method, path, body, {...headers,...principalHeaders}, extra, assertCurrent);
       }
     },
   };

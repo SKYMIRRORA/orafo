@@ -9,6 +9,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5"
+	"orafo/internal/domain"
 	"orafo/internal/drama"
 )
 
@@ -44,6 +45,11 @@ func decodeDramaHTTP(w http.ResponseWriter, r *http.Request, dst any) error {
 }
 
 func writeDramaError(w http.ResponseWriter, err error) {
+	var scopeError *domain.Error
+	if errors.As(err, &scopeError) && scopeError.Code == "not_found" {
+		writeError(w, pgx.ErrNoRows)
+		return
+	}
 	var de *drama.Error
 	if errors.As(err, &de) {
 		err = &RuntimeError{de.Code, de.Message}
@@ -120,6 +126,11 @@ func (s *Service) dramaAgentRoutes(r chi.Router) {
 			})
 		})
 		r.Get("/catalog", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, http.StatusOK, drama.Catalog()) })
+		r.Get("/prepare-policy", s.dramaPreparePolicyHTTP)
+		s.dramaCandidateRoutes(r)
+		s.dramaDirectorRoutes(r)
+		s.dramaMemoryRoutes(r)
+		s.dramaMemoryCommandRoutes(r)
 		r.Post("/plans/prepare", func(w http.ResponseWriter, r *http.Request) {
 			var input dramaPrepareHTTP
 			if err := decodeDramaHTTP(w, r, &input); err != nil {
@@ -141,7 +152,7 @@ func (s *Service) dramaAgentRoutes(r chi.Router) {
 				writeDramaError(w, err)
 				return
 			}
-			writeJSON(w, http.StatusOK, prepared)
+			writeJSON(w, http.StatusOK, dramaPreparedPublic(prepared))
 		})
 		r.Post("/plans", func(w http.ResponseWriter, r *http.Request) {
 			var input dramaAdmitHTTP
@@ -178,7 +189,12 @@ func (s *Service) dramaAgentRoutes(r chi.Router) {
 				writeDramaError(w, err)
 				return
 			}
-			writeJSON(w, http.StatusOK, json.RawMessage(raw))
+			var original DramaPrepared
+			if err = json.Unmarshal(raw, &original); err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			writeJSON(w, http.StatusOK, dramaPreparedPublic(original))
 		})
 		r.Get("/plans/{planID}", func(w http.ResponseWriter, r *http.Request) {
 			plan, _, err := s.dramaHTTPPlan(r)

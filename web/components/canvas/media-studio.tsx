@@ -142,33 +142,35 @@ function ReferenceStrip({ references }: { references: WorkspaceAssetReference[] 
   </figure>)}</div>;
 }
 
-export function MediaStudio({ kind, title, url, prompt, mediaError, references, meta, ratio, onRatio, canDictate, onSubmit, onPlay, onMeasure, onBroken, docked, children }: {
+export function MediaStudio({ kind, title, url, prompt, mediaError, references, meta, ratio, onRatio, canDictate, onSubmit, onPlay, onMeasure, onBroken, docked, children, readOnly }: {
   kind: MediaKind; title: string; url: string; prompt: string; mediaError?: boolean; references: WorkspaceAssetReference[];
   meta?: string; ratio?: string; onRatio?: (ratio: string) => void; canDictate?: boolean;
   onSubmit: (request: MediaComposeRequest) => void; onPlay: (element: HTMLMediaElement) => void;
-  onMeasure?: (image: HTMLImageElement) => void; onBroken: () => void; docked?: boolean; children?: ReactNode;
+  onMeasure?: (image: HTMLImageElement) => void; onBroken: () => void; docked?: boolean; children?: ReactNode; readOnly?: boolean;
 }) {
   const models = useModelCatalog();
   const savedModels = useSyncExternalStore(subscribeComposerModels, getComposerModels, getServerComposerModels);
   const [draft, setDraft] = useState(prompt);
   const [audioModelId, setAudioModelId] = useState<string>();
-  useEffect(() => { setDraft(prompt); }, [url, prompt]);
-  useEffect(() => { setAudioModelId(undefined); }, [url, kind]);
+  const draftSource = useRef<{ url: string; prompt: string } | null>(null);
+  const modelSource = useRef<{ url: string; kind: typeof kind } | null>(null);
+  useEffect(() => { if (draftSource.current?.url === url && draftSource.current.prompt === prompt) return; draftSource.current = { url, prompt }; setDraft(prompt); }, [url, prompt]);
+  useEffect(() => { if (modelSource.current?.url === url && modelSource.current.kind === kind) return; modelSource.current = { url, kind }; setAudioModelId(undefined); }, [url, kind]);
   const modelId = kind === "audio" ? audioModelId : savedModels[kind];
   const imageTools = kind === "image" ? IMAGE_INTENTS : [];
-  return <section className={`media-studio${docked ? " is-docked" : ""}`} data-studio={kind} aria-label={kind === "image" ? "图片创作" : kind === "video" ? "视频创作" : "音频创作"}>
+  return <section className={`media-studio${docked ? " is-docked" : ""}`} data-studio={kind} aria-label={readOnly ? "素材预览" : kind === "image" ? "图片创作" : kind === "video" ? "视频创作" : "音频创作"}>
     <div className="media-studio-scroll">
       <div className={`media-studio-stage is-${kind}`}>
         {mediaError ? <p>浏览器暂时无法读取这个原件</p> : kind === "video" ? <div className="media-studio-video">
           <video key={url} controls playsInline preload="metadata" src={url} aria-label={`播放${title}`} onPlay={event => onPlay(event.currentTarget)} onError={onBroken} />
-          <div className="media-studio-video-tools" role="group" aria-label="视频调整">{VIDEO_INTENTS.map(item => {
+          {!readOnly && <div className="media-studio-video-tools" role="group" aria-label="视频调整">{VIDEO_INTENTS.map(item => {
             const on = activeIntents(draft, VIDEO_INTENTS).includes(item.id);
             return <button type="button" key={item.id} aria-pressed={on} className={on ? "is-on" : ""} onClick={() => setDraft(toggleIntent(draft, item.text, !on, STUDIO_LIMIT.video))}>{item.label}</button>;
-          })}</div>
+          })}</div>}
         </div> : kind === "audio" ? <AudioStage src={url} label={title} onPlay={onPlay} onBroken={onBroken} /> : <img key={url} src={url} alt={title} onLoad={event => onMeasure?.(event.currentTarget)} onError={onBroken} />}
       </div>
       {meta && <p className="media-studio-meta">{meta}</p>}
-      {imageTools.length > 0 && <div className="media-studio-tools" role="group" aria-label="画面调整">{imageTools.map(item => {
+      {!readOnly && imageTools.length > 0 && <div className="media-studio-tools" role="group" aria-label="画面调整">{imageTools.map(item => {
         const Icon = item.id === "texture" ? SwatchBook : item.id === "wide" ? Maximize2 : item.id === "angles" ? GalleryHorizontal : item.id === "light" ? SunMedium : Grid3x3;
         const on = activeIntents(draft, IMAGE_INTENTS).includes(item.id);
         return <button type="button" key={item.id} aria-pressed={on} className={on ? "is-on" : ""} onClick={() => setDraft(toggleIntent(draft, item.text, !on, STUDIO_LIMIT.image))}><Icon size={13} />{item.label}</button>;
@@ -176,6 +178,6 @@ export function MediaStudio({ kind, title, url, prompt, mediaError, references, 
       {(docked || kind === "video") && <ReferenceStrip references={references} />}
       {children}
     </div>
-    <StudioCompose kind={kind} value={draft} onChange={setDraft} onSubmit={onSubmit} ratio={ratio} onRatio={onRatio} canDictate={canDictate} models={models} modelId={modelId} onModel={id => { if (kind === "audio") setAudioModelId(id); else writeComposerModel(kind, id); }} showTools={false} />
+    {!readOnly && <StudioCompose kind={kind} value={draft} onChange={setDraft} onSubmit={onSubmit} ratio={ratio} onRatio={onRatio} canDictate={canDictate} models={models} modelId={modelId} onModel={id => { if (kind === "audio") setAudioModelId(id); else writeComposerModel(kind, id); }} showTools={false} />}
   </section>;
 }

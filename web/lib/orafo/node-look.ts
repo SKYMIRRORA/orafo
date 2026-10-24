@@ -151,7 +151,7 @@ export function recipeReferenceIds(input: { prompt: string; ownAssetId?: string;
   const recipe = readRecipe(input.prompt);
   const picture = recipe?.source === "picture" && input.ownAssetId ? [input.ownAssetId] : [];
   const linked = recipe?.source === "picture" || recipe?.source === "links" ? input.linkedAssetIds ?? [] : [];
-  return [...picture, ...linked, ...(input.base ?? [])].filter((id, index, all) => !!id && all.indexOf(id) === index).slice(0, 3);
+  return [...picture, ...linked, ...(input.base ?? [])].filter((id, index, all) => !!id && all.indexOf(id) === index);
 }
 
 export function compileRecipeGoal(input: { style: string; prompt: string; prefix?: string; links?: string[] }) {

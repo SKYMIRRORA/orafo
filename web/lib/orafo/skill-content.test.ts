@@ -60,8 +60,10 @@ describe('Skill 创作内容合同', () => {
   expect(byId('music-mv').checks.join()).toContain('未读取音频');
   expect(byId('female-serial').checks.join()).toContain('不能用前三集代替整季');
   expect(byId('social-story').boundaries.join()).toContain('亲历');
-  expect(byId('cast-sheet').source.url).toBeUndefined();
+  expect(byId('cast-sheet').source.url).toContain('/fdb7b7c58017e3eae64eca382c2a85ede368dab0/');
   expect(byId('cast-sheet').source.note).toContain('非原包');
+  expect(byId('script-rewrite').source.url).toContain('/51115f18d160aa8b2ac5813e4432b6f0b425358f/');
+  expect(byId('script-rewrite').boundaries.join()).toContain('原句替换');
  });
 
  it('创作标准与使用提示明确真实媒体、费用和示例层级', () => {

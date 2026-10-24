@@ -5,6 +5,7 @@ import { compileSkillDocument } from './orafo/skill-content.ts';
 import { remapConversationMetadata } from './orafo/conversation-history.ts';
 import { isFilmContinuity, parseFilmContinuity, type FilmContinuity, type FilmShotContinuity } from './orafo/film-continuity.ts';
 import { parseFilmImageReviews } from './orafo/film-image-review-schema.ts';
+import { resourceMatches } from './orafo/resource-tags.ts';
 
 export type Mode = 'agent' | 'video' | 'image' | 'audio';
 export type PosterCount = 1 | 4 | 6 | 9;
@@ -23,9 +24,9 @@ export type StoryCard = { id: string; title: string; prompt: string; image: stri
 export type PosterBrandRef = { kitId: string; revisionId: string; revisionHash: string; variantId: string; sourceAssetId: string; assetId: string; sha256: string };
 export type PosterElement = { id: string; type: string; x: number; y: number; width: number; height: number; opacity?: number; rotation?: number; text?: string; fontSize?: number; fontFamily?: string; fontWeight?: number; letterSpacing?: number; lineHeight?: number; color?: string; textAlign?: "left" | "center" | "right"; assetId?: string; url?: string; hidden?: boolean; brandRef?: PosterBrandRef };
 export type PosterLayout = { width: number; height: number; background?: string; elements: PosterElement[] };
-export type Shot = { id: string; title: string; prompt: string; duration: number; movement: string; image: string; video?: string; takeId?: string; position?: Point; messages?: ChatTurn[]; characters?: string[]; scenes?: string[]; generation?: Generation; kind?: 'poster'; layout?: PosterLayout; layouts?: Record<string, PosterLayout>; notes?: string; dialogueSpeakerId?: string | null; filmContinuity?: FilmContinuity; filmImageReviews?: FilmImageReview[] };
+export type Shot = { id: string; title: string; prompt: string; duration: number; movement: string; image: string; video?: string; takeId?: string; position?: Point; messages?: ChatTurn[]; characters?: string[]; scenes?: string[]; propReferenceBasis?: string; generation?: Generation; kind?: 'poster'; layout?: PosterLayout; layouts?: Record<string, PosterLayout>; notes?: string; dialogueSpeakerId?: string | null; filmContinuity?: FilmContinuity; filmImageReviews?: FilmImageReview[] };
 export type Workbook = { design: string; film: string; comic: string; method: string; typeface?: string };
-export type ProjectReference = { entityId: string; takeId: string; assetId: string; url: string };
+export type ProjectReference = { entityId: string; takeId: string; assetId: string; url: string; sourceVersion?: { entityRevision: number; takeRevision: number; sha256: string; bindingId?: string; bindingRevision?: number; legacyBoardItemId?: string; legacyBoardItemRevision?: number } };
 export type Project = { id: string; title: string; kind: Mode; style: string; ratio: string; prompt: string; cover: string; updatedAt: number; favorite: boolean; script: StoryCard; characters: StoryCard[]; scenes: StoryCard[]; shots: Shot[]; workbook?: Workbook; references?: ProjectReference[] };
 export type Asset = { id: string; name: string; image: string; category: string; uploaded?: boolean };
 export type GraphNode = { id: string; kind: NodeKind; title: string; prompt: string; image: string; video?: string; position: Point; width: number; height: number };
@@ -44,6 +45,8 @@ export type Skill = {
  scene: string;
  /** 用户会说、但使用场景原文里还没写出的触发词。空着就只按名称和场景匹配。 */
  fits?: string[];
+ /** 用途标签只用于查找，不授予执行能力。 */
+ tags?: readonly string[];
  description: string;
  image: string;
  prompt: string;
@@ -384,13 +387,28 @@ export function skillDuration(skill: Skill) {
  if (skill.ratio === '2.35:1') return '30–60 秒';
  return '30–90 秒';
 }
-export function filterSkills(list: Skill[], filter: string, query: string, starred: string[]) {
- const q = query.trim().toLowerCase();
+const skillCategoryTags: Record<SkillCategory, string> = { story: '剧本', remake: '改编', character: '人物', scene: '场景', ad: '广告营销', music: '音乐', social: '社媒内容' };
+const skillPurposeTags: Record<string, readonly string[]> = {
+ 'story-short': ['分镜', '短片'], remake: ['分镜', '参考解析'], grid: ['分镜', '九宫格'],
+ 'anime-twist': ['动画', '反转'], 'film-mood': ['短片', '情绪'], turnaround: ['三视图', '视觉设定'],
+ merch: ['周边设计'], views: ['多视角', '空间设计'], 'product-ad': ['商品展示'],
+ 'game-ad': ['广告营销', '游戏'], 'music-mv': ['视频创作'], 'social-story': ['故事创作'],
+ 'hit-writer': ['故事创作'], 'script-doctor': ['审校', '改稿'], 'cast-sheet': ['场景', '视觉设定'],
+ 'script-rewrite': ['对白', '改稿'], 'female-serial': ['短剧', '女性向'], 'eastern-epic': ['短剧', '国风'],
+ 'shot-prompt': ['分镜', '镜头设计'], 'micro-drama': ['短剧'],
+};
+/** Derived from the existing catalog; tags never alter the method or its execution path. */
+export function skillTags(skill: Skill): string[] {
+ const integrated = ['script-rewrite', 'cast-sheet', 'shot-prompt'].includes(skill.id);
+ const kind = integrated ? '文字创作' : skill.kind === 'image' ? '图像创作' : skill.kind === 'video' ? '视频创作' : skill.kind === 'audio' ? '声音' : '故事创作';
+ return [...new Set([skillCategoryTags[skill.category], ...(skillPurposeTags[skill.id] ?? []), kind, ...(skill.tags ?? [])].map(tag => tag.trim()).filter(Boolean))];
+}
+export function filterSkills(list: Skill[], filter: string, query: string, starred: string[], tag = '') {
  return list.filter(skill => {
   const inFilter = filter === 'all' || (filter === 'starred' ? starred.includes(skill.id) : skill.category === filter);
   if (!inFilter) return false;
-  if (!q) return true;
-  return `${skill.name}${skill.summary}${skill.description}${skill.example}`.toLowerCase().includes(q);
+  const tags = skillTags(skill);
+  return (!tag || tags.includes(tag)) && resourceMatches([skill.name, skill.summary, skill.description, skill.example, skill.scene, skill.style, ...(skill.fits ?? []), ...tags], query);
  }).sort((a, b) => (filter === 'all' ? Number(!!b.featured) - Number(!!a.featured) : 0));
 }
 export const MEDIA_CARD_WIDTH = 640;

@@ -51,24 +51,47 @@ func (r *Repository) Memories(ctx context.Context, workspace, project string, on
 	return out, rows.Err()
 }
 func (r *Repository) CreateMemory(ctx context.Context, m MemoryEntry) (MemoryEntry, error) {
-	if m.Kind != "preference" && m.Kind != "lesson" && m.Kind != "reference" {
-		return m, &RuntimeError{"MEMORY_KIND_INVALID", "Project facts must be edited at their authoritative source"}
+	if e := validateNewMemoryEntry(m); e != nil {
+		return m, e
 	}
-	if strings.TrimSpace(m.Predicate) == "" || m.Context == nil && (strings.TrimSpace(m.Value) == "" || m.Source == "") {
-		return m, &RuntimeError{"MEMORY_INPUT_REQUIRED", "Predicate, value and source are required"}
-	}
-	if m.Status != "candidate" && m.Status != "confirmed" {
-		return m, &RuntimeError{"MEMORY_STATUS_INVALID", "New memories are candidate or explicitly confirmed"}
-	}
-	if m.ID == "" {
-		m.ID = uuid.NewString()
-	}
-	m.Revision = 1
 	tx, e := r.Pool.Begin(ctx)
 	if e != nil {
 		return m, e
 	}
 	defer tx.Rollback(ctx)
+	out, e := createMemoryTx(ctx, tx, m)
+	if e != nil {
+		return out, e
+	}
+	return out, tx.Commit(ctx)
+}
+
+// Private same-transaction primitive; ordinary public wrappers and the scoped
+// drama command journal share exactly the original validation and mutation.
+func createMemoryTx(ctx context.Context, tx pgx.Tx, m MemoryEntry) (MemoryEntry, error) {
+	if e := validateNewMemoryEntry(m); e != nil {
+		return m, e
+	}
+	if m.ID == "" {
+		m.ID = uuid.NewString()
+	}
+	return insertMemoryEntryTx(ctx, tx, m)
+}
+func validateNewMemoryEntry(m MemoryEntry) error {
+	if m.Kind != "preference" && m.Kind != "lesson" && m.Kind != "reference" {
+		return &RuntimeError{"MEMORY_KIND_INVALID", "Project facts must be edited at their authoritative source"}
+	}
+	if strings.TrimSpace(m.Predicate) == "" || m.Context == nil && (strings.TrimSpace(m.Value) == "" || m.Source == "") {
+		return &RuntimeError{"MEMORY_INPUT_REQUIRED", "Predicate, value and source are required"}
+	}
+	if m.Status != "candidate" && m.Status != "confirmed" {
+		return &RuntimeError{"MEMORY_STATUS_INVALID", "New memories are candidate or explicitly confirmed"}
+	}
+	return nil
+}
+func insertMemoryEntryTx(ctx context.Context, tx pgx.Tx, m MemoryEntry) (MemoryEntry, error) {
+	m.Revision = 1
+	var e error
 	if e = projectAuthoringAuthority(ctx, tx, Scope{WorkspaceID: m.WorkspaceID, ProjectID: m.ProjectID, ActorID: m.ActorID}); e != nil {
 		return m, e
 	}
@@ -101,7 +124,10 @@ func (r *Repository) CreateMemory(ctx context.Context, m MemoryEntry) (MemoryEnt
 	if e = tx.QueryRow(ctx, `INSERT INTO runtime_memories(id,workspace_id,project_id,actor_id,kind,predicate,value,source,status,context,confirmed_by,reviewed_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING created_at`, m.ID, m.WorkspaceID, m.ProjectID, m.ActorID, m.Kind, m.Predicate, m.Value, m.Source, m.Status, scopeJSON, m.ConfirmedBy, m.ReviewedAt).Scan(&m.CreatedAt); e != nil {
 		return m, e
 	}
-	return m, tx.Commit(ctx)
+	if e = invalidateDramaMemoryProjectTx(ctx, tx, m.WorkspaceID, m.ProjectID, m.ID, false); e != nil {
+		return m, e
+	}
+	return m, nil
 }
 func (r *Repository) UpdateMemory(ctx context.Context, workspace, project, actor, id string, revision int64, status, value string) error {
 	if status != "candidate" && status != "confirmed" && status != "disabled" && status != "deleted" && status != "contested" {
@@ -112,6 +138,16 @@ func (r *Repository) UpdateMemory(ctx context.Context, workspace, project, actor
 		return e
 	}
 	defer tx.Rollback(ctx)
+	if e = updateMemoryTx(ctx, tx, workspace, project, actor, id, revision, status, value); e != nil {
+		return e
+	}
+	return tx.Commit(ctx)
+}
+func updateMemoryTx(ctx context.Context, tx pgx.Tx, workspace, project, actor, id string, revision int64, status, value string) error {
+	if status != "candidate" && status != "confirmed" && status != "disabled" && status != "deleted" && status != "contested" {
+		return &RuntimeError{"MEMORY_STATUS_INVALID", "Use confirmed, disabled, contested or deleted"}
+	}
+	var e error
 	if e = projectAuthoringAuthority(ctx, tx, Scope{WorkspaceID: workspace, ProjectID: project, ActorID: actor}); e != nil {
 		return e
 	}
@@ -151,20 +187,20 @@ func (r *Repository) UpdateMemory(ctx context.Context, workspace, project, actor
 		if e != nil {
 			return e
 		}
-		_, e = tx.Exec(ctx, `UPDATE runtime_runs SET result=jsonb_build_object('payloadDeleted',true,'artifactRefs',result->'artifactRefs') WHERE id IN(SELECT run_id FROM runtime_payload_purge WHERE completed_at IS NULL AND run_id IN(SELECT id FROM runtime_runs WHERE workspace_id=$1 AND project_id=$2))`, workspace, project)
+		_, e = tx.Exec(ctx, `UPDATE runtime_runs SET result=`+memoryResultMetadataSQL+` WHERE id IN(SELECT run_id FROM runtime_payload_purge WHERE completed_at IS NULL AND run_id IN(SELECT id FROM runtime_runs WHERE workspace_id=$1 AND project_id=$2))`, workspace, project)
 		if e != nil {
 			return e
 		}
-		_, e = tx.Exec(ctx, `UPDATE runtime_memories SET source='[deleted]' WHERE id=$1`, id)
+		_, e = tx.Exec(ctx, `UPDATE runtime_memories SET source='[deleted]',predicate='' WHERE id=$1`, id)
 		if e != nil {
 			return e
 		}
-		_, e = tx.Exec(ctx, `UPDATE runtime_attempts SET request='{"payloadDeleted":true}',render='{"payloadDeleted":true}',result=jsonb_build_object('payloadDeleted',true,'artifactRefs',result->'artifactRefs') WHERE run_id IN(SELECT id FROM runtime_runs WHERE workspace_id=$1 AND project_id=$2) AND render->'memoryIds' ? $3`, workspace, project, id)
+		_, e = tx.Exec(ctx, `UPDATE runtime_attempts SET request='{"payloadDeleted":true}',render=`+memoryAttemptMetadataSQL+`,result=`+memoryResultMetadataSQL+` WHERE run_id IN(SELECT id FROM runtime_runs WHERE workspace_id=$1 AND project_id=$2) AND render->'memoryIds' ? $3`, workspace, project, id)
 		if e != nil {
 			return e
 		}
 	}
-	return tx.Commit(ctx)
+	return invalidateDramaMemoryProjectTx(ctx, tx, workspace, project, id, status == "deleted")
 }
 func ValidateMemoryConflicts(entries []MemoryEntry) error {
 	seen := map[string]string{}

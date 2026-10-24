@@ -39,7 +39,7 @@ func configureCouncil(ctx context.Context, api *httpapi.Server, store *data.Stor
 	api.CouncilObservationAvailable = available
 	api.CouncilSourceCatalog = council.ExternalSourceCatalog
 	api.CouncilRepair, api.CouncilRepairStatus = svc.Repair, svc.RepairEligibility
-	go svc.Run(ctx)
+	startBackgroundJob(ctx, svc.Run)
 }
 
 // Execution reuses the operator's fixed repository/workspace binding. Commands

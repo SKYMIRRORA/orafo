@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OrafoApiError, type Http } from './http';
+import { LocalConversationDraftStore } from './local-conversation-draft';
 import { personalImageQuote, PersonalAgentRuntimeClient, type PersonalConversation, type PersonalConversationDetail, type PersonalImageProposal, type PersonalRun, type PersonalTurn } from './personal-agent-runtime';
 
 const C = '11111111-1111-4111-8111-111111111111';
@@ -47,7 +48,7 @@ function server(initial?: PersonalConversationDetail) {
 }
 function client(backend: ReturnType<typeof server>, options: ConstructorParameters<typeof PersonalAgentRuntimeClient>[2] = {}) {
   const values = [C, T, R, Q, CHILD]; let index = 0;
-  return new PersonalAgentRuntimeClient('workspace:user', backend.http, { storage: null, id: () => values[index++] ?? crypto.randomUUID(), ...options });
+  return new PersonalAgentRuntimeClient('workspace:user', backend.http, { storage: storage(), id: () => values[index++] ?? crypto.randomUUID(), ...options });
 }
 afterEach(() => vi.useRealTimers());
 
@@ -55,6 +56,54 @@ const historyId = (index: number) => `99999999-9999-4999-8999-${index.toString(1
 const historyTurn = (index: number, state = 'succeeded'): PersonalTurn => ({ ...turn(state), id: historyId(index * 2 + 1000), text: `第${index}条原始请求`, createdAt: new Date(Date.UTC(2026, 9, 21, 0, 0, index)).toISOString(), run: { ...run(state), id: historyId(index * 2 + 1001) } });
 
 describe('personal history pagination', () => {
+  it.each(['disabled', 'quota'] as const)('blocks all admission before POST if the original pointer storage is %s, including after reconstruction', async kind => {
+    const backend = server(), blocked = kind === 'disabled' ? null : { ...storage(), setItem: () => { throw new Error('quota'); } };
+    const first = client(backend, { storage: blocked }); await first.initialize(); await expect(first.send({ text: '保留的首发' })).rejects.toThrow('没有提交请求'); first.dispose();
+    const restored = client(backend, { storage: blocked }); await restored.initialize(); await expect(restored.send({ text: '保留的首发' })).rejects.toThrow('没有提交请求');
+    expect(backend.request.mock.calls.every(([method]) => method === 'GET')).toBe(true); expect(backend.conversations.size).toBe(0); restored.dispose();
+  });
+  it('holds one controller preparation lock across compact/full views and freezes the original thread and scope', async () => {
+    const backend = server({ conversation: head(C), turns: [] }); backend.conversations.set(Q, { conversation: head(Q), turns: [] });
+    const agent = client(backend); await agent.initialize(); const prepared = deferred<void>(), scope = { projectId: P, branchId: B, targetObjectId: O };
+    const sending = agent.send({ text: 'A话题原输入', scope }, () => prepared.promise);
+    expect(agent.getSnapshot().working).toBe(true);
+    await expect(agent.openConversation(Q)).rejects.toThrow('准备或提交');
+    await expect(agent.newConversation()).rejects.toThrow('上一项操作');
+    await expect(agent.send({ text: '另一个视图不应穿透' })).rejects.toThrow('上一项操作');
+    scope.targetObjectId = Q; prepared.resolve(); await sending;
+    const writes = backend.request.mock.calls.filter(([method, path]) => method === 'POST' && path.endsWith('/messages'));
+    expect(writes).toHaveLength(1); expect(writes[0][1]).toBe(`${ROOT}/${C}/messages`); expect(writes[0][2]).toMatchObject({ targetObjectId: O, text: 'A话题原输入' });
+    expect(backend.conversations.get(Q)?.turns).toHaveLength(0); agent.dispose();
+  });
+  it('does not dispatch after its preparing account is disposed', async () => {
+    const backend = server({ conversation: head(), turns: [] }), agent = client(backend), prepared = deferred<void>(); await agent.initialize();
+    const sending = agent.send({ text: '等待保存的原输入' }, () => prepared.promise).catch(error => error); agent.dispose(); prepared.resolve();
+    expect((await sending).message).toContain('账户已切换'); expect(backend.request.mock.calls.every(([method]) => method === 'GET')).toBe(true);
+  });
+  it('restores a first personal draft after thread creation while the message POST is blocked and reload never replays it', async () => {
+    const pointers = storage(), base = storage(), drafts = { ...base, get length() { return base.data.size; }, key: (i: number) => [...base.data.keys()][i] ?? null };
+    const scope = { namespace: 'workspace:user', threadId: 'new', surface: 'personal' as const }, text = '创建话题后尚未受理的完整原文🙂';
+    const draft = new LocalConversationDraftStore(scope, drafts, 'first-page'); draft.setText(text);
+    const backend = server(), fallback = backend.request.getMockImplementation()!, blocked = deferred<unknown>();
+    backend.request.mockImplementation((m, p, body) => {
+      if (m === 'POST' && p === ROOT) expect(new LocalConversationDraftStore({ ...scope, threadId: (body as { id: string }).id }, drafts, 'inspect').getSnapshot().text).toBe(text);
+      return m === 'POST' && p.endsWith('/messages') ? blocked.promise : fallback(m, p, body);
+    });
+    const first = client(backend, { storage: pointers, beforeCreate: id => draft.copyToThread(id) }); await first.initialize();
+    const sending = first.send({ text }).catch(() => undefined);
+    await vi.waitFor(() => expect(backend.request.mock.calls.some(([m, p]) => m === 'POST' && p.endsWith('/messages'))).toBe(true));
+    first.dispose(); const beforeReload = backend.request.mock.calls.length;
+    const reloaded = client(backend, { storage: pointers }); await reloaded.initialize();
+    expect(reloaded.getSnapshot().currentConversationId).toBe(C); expect(reloaded.getSnapshot().detail?.turns).toEqual([]);
+    expect(new LocalConversationDraftStore({ ...scope, threadId: C }, drafts, 'reload').getSnapshot().text).toBe(text);
+    expect(backend.request.mock.calls.slice(beforeReload).every(([method]) => method === 'GET')).toBe(true);
+    expect(backend.conversations.get(C)?.turns).toHaveLength(0); reloaded.dispose(); blocked.reject(new Error('page closed')); await sending;
+  });
+  it('keeps the personal pointer unchanged if its first-draft copy cannot be saved', async () => {
+    const backend = server(), pointers = storage(), agent = client(backend, { storage: pointers, beforeCreate: () => { throw new Error('draft unavailable'); } });
+    await agent.initialize(); await expect(agent.send({ text: '原文' })).rejects.toThrow('draft unavailable');
+    expect(agent.getSnapshot().currentConversationId).toBeNull(); expect(backend.request.mock.calls.every(([m]) => m === 'GET')).toBe(true); agent.dispose();
+  });
   it('reads more than 100 conversations with opaque cursors, stable order and no repeated heads or writes', async () => {
     const heads = [head(), ...Array.from({ length: 125 }, (_, index) => ({ ...head(historyId(index + 1)), title: `旧对话${index}` }))];
     const backend = server({ conversation: head(), turns: [] }), fallback = backend.request.getMockImplementation()!;
@@ -450,8 +499,8 @@ describe('server personal agent runtime', () => {
     await agent.initialize();
     await agent.send({ text: '自由讨论', useMemories: false });
     expect(backend.request.mock.calls.filter(([method]) => method === 'POST')).toEqual([
-      ['POST', ROOT, { id: C }],
-      ['POST', `${ROOT}/${C}/messages`, { id: T, runId: R, text: '自由讨论', useMemories: false }],
+      ['POST', ROOT, { id: C }, {}, { keepalive: true }],
+      ['POST', `${ROOT}/${C}/messages`, { id: T, runId: R, text: '自由讨论', useMemories: false }, {}, { keepalive: true }],
     ]);
     expect(agent.getSnapshot().detail?.turns[0].run.state).toBe('queued');
     expect(backend.request.mock.calls.some(([method]) => method === 'PUT')).toBe(false);

@@ -5,6 +5,7 @@ import (
 	"context"
 	"go.temporal.io/sdk/activity"
 	"go.temporal.io/sdk/client"
+	"go.temporal.io/sdk/temporal"
 	"go.temporal.io/sdk/worker"
 	"go.temporal.io/sdk/workflow"
 	"io"
@@ -113,7 +114,13 @@ func main() {
 			return nil, err
 		}
 		if domain.String(asset, "project_id") != scope.ProjectID {
-			return nil, &harness.RuntimeError{Code: "EDIT_ASSET_SCOPE", Message: "Asset is outside the authorized project"}
+			origin, err := harness.AuthorizeShotPropAsset(c, store.Pool, scope, assetID)
+			if err != nil || origin != domain.String(asset, "project_id") {
+				return nil, &harness.RuntimeError{Code: "EDIT_ASSET_SCOPE", Message: "Asset has no current verified shot prop source"}
+			}
+			if err := store.CheckProject(c, p, origin); err != nil {
+				return nil, err
+			}
 		}
 		filePath, err := assetStore.Resolve(c, p, assetID)
 		if err != nil {
@@ -133,7 +140,7 @@ func main() {
 		}
 		return content, nil
 	}
-	act.Sink = func(c context.Context, run harness.Run, op string, file gateway.Artifact) (string, error) {
+	act.Sink = guardCreationSkillSink(func(c context.Context, run harness.Run, op string, file gateway.Artifact) (string, error) {
 		p, err := principal(c, run.Scope.WorkspaceID, run.Scope.ActorID, run.Scope.ProjectID)
 		if err != nil {
 			return "", err
@@ -151,7 +158,7 @@ func main() {
 			return "take:" + take.ID, nil
 		}
 		return "asset:" + asset.ID, nil
-	}
+	})
 	w := worker.New(tc, workflows.TaskQueue, worker.Options{MaxConcurrentActivityExecutionSize: 4, MaxConcurrentWorkflowTaskExecutionSize: 8, WorkerStopTimeout: 20 * time.Second})
 	act.Repo.LoadBrief = func(c context.Context, scope harness.Scope) (domain.BriefInputSnapshot, error) {
 		return store.ResolveBriefInputs(c, data.Principal{WorkspaceID: scope.WorkspaceID, UserID: scope.ActorID}, scope.ProjectID, scope.BranchID, scope.ObjectIDs)
@@ -161,6 +168,39 @@ func main() {
 	w.RegisterActivityWithOptions(act.SetState, activity.RegisterOptions{Name: "RuntimeSetState"})
 	w.RegisterActivityWithOptions(act.ExecuteStep, activity.RegisterOptions{Name: "RuntimeExecuteStep"})
 	workflows.RegisterProduction(w, act)
+	// The API permanently routes bounded creation skills to their own queue.
+	// A normal full deployment consumes it too, with the same per-activity
+	// original-Run checks as the standalone creation-skill-worker command.
+	creationSkillWorker := worker.New(tc, harness.CreationSkillTaskQueue, worker.Options{MaxConcurrentActivityExecutionSize: 1, MaxConcurrentWorkflowTaskExecutionSize: 2, WorkerStopTimeout: 20 * time.Second})
+	checkCreationSkill := func(ctx context.Context, id string) error {
+		run, err := act.Repo.Get(ctx, id)
+		if err != nil {
+			return err
+		}
+		if run.ID != id || harness.ValidateCreationSkillRun(run) != nil {
+			return temporal.NewNonRetryableApplicationError("This worker only accepts the original bounded creation skill protocol", "CREATION_SKILL_RUN_INVALID", nil)
+		}
+		return nil
+	}
+	creationSkillWorker.RegisterWorkflowWithOptions(workflows.Creative, workflow.RegisterOptions{Name: workflows.WorkflowName})
+	creationSkillWorker.RegisterActivityWithOptions(func(ctx context.Context, id string) (harness.Run, error) {
+		if err := checkCreationSkill(ctx, id); err != nil {
+			return harness.Run{}, err
+		}
+		return act.Inspect(ctx, id)
+	}, activity.RegisterOptions{Name: "RuntimeInspect"})
+	creationSkillWorker.RegisterActivityWithOptions(func(ctx context.Context, in harness.StateChange) (harness.Run, error) {
+		if err := checkCreationSkill(ctx, in.RunID); err != nil {
+			return harness.Run{}, err
+		}
+		return act.SetState(ctx, in)
+	}, activity.RegisterOptions{Name: "RuntimeSetState"})
+	creationSkillWorker.RegisterActivityWithOptions(func(ctx context.Context, in harness.StepInput) (harness.StepResult, error) {
+		if err := checkCreationSkill(ctx, in.RunID); err != nil {
+			return harness.StepResult{}, err
+		}
+		return act.ExecuteStep(ctx, in)
+	}, activity.RegisterOptions{Name: "RuntimeExecuteStep"})
 	sandboxControl := worker.New(tc, harness.SandboxTaskQueue, worker.Options{MaxConcurrentActivityExecutionSize: 4, MaxConcurrentWorkflowTaskExecutionSize: 4, WorkerStopTimeout: 10 * time.Second})
 	sandboxControl.RegisterWorkflowWithOptions(workflows.Sandbox, workflow.RegisterOptions{Name: harness.SandboxWorkflowName})
 	sandboxControl.RegisterActivityWithOptions(act.Inspect, activity.RegisterOptions{Name: "RuntimeInspect"})
@@ -189,6 +229,10 @@ func main() {
 		log.Fatal("worker startup failed")
 	}
 	defer w.Stop()
+	if e = creationSkillWorker.Start(); e != nil {
+		log.Fatal("creation skill worker startup failed")
+	}
+	defer creationSkillWorker.Stop()
 	if e = sandboxControl.Start(); e != nil {
 		log.Fatal("sandbox control worker startup failed")
 	}

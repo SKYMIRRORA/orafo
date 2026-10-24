@@ -2,11 +2,11 @@
   "version": 1,
   "meta": {
     "lastScanned": "2026-10-21T22:22:37.085Z",
-    "fileCount": 947,
+    "fileCount": 962,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "a3dd118b2af459a078b8288317a52b77f93ce40917e638eb7947618fc9b68cba",
-    "storeUpdatedAt": "2026-10-22T06:54:15.895280+00:00",
+    "renderedHash": "f757bf81a8ede0677d4a350130304d3d681efc985eccdee9590dedca4a887d62",
+    "storeUpdatedAt": "2026-10-24T14:31:56.885Z",
     "rootHash": "1438211a9d051e80"
   },
   "files": {
@@ -37324,6 +37324,141 @@
       "updatedAt": "2026-10-22T06:54:15.895280+00:00",
       "source": "task-delta",
       "importance": 0.0044
+    },
+    "backend/internal/data/cache_drafts.go": {
+      "description": "Verified cache bootstrap and private author-scoped draft CAS with exact original-request receipts",
+      "tokens": 3766,
+      "hash": "ad2cdea58c44b791",
+      "size": 15062,
+      "mtimeMs": 1792737847072.2312,
+      "updatedAt": "2026-10-24T14:31:56.885Z",
+      "source": "manual"
+    },
+    "backend/internal/data/migration_aliases.go": {
+      "description": "Exact published SQL checksum aliases preserving legacy ledger and source identities",
+      "tokens": 752,
+      "hash": "5b09f4d5637c05dd",
+      "size": 3008,
+      "mtimeMs": 1792849891735.748,
+      "updatedAt": "2026-10-24T14:31:56.885Z",
+      "source": "manual"
+    },
+    "backend/internal/httpapi/cache_drafts.go": {
+      "description": "Strict authenticated draft routes; duplicate and malformed Unicode rejection",
+      "tokens": 1651,
+      "hash": "82c3ac0e9e0dad2f",
+      "size": 6604,
+      "mtimeMs": 1792849610220.1013,
+      "updatedAt": "2026-10-24T14:31:56.885Z",
+      "source": "manual"
+    },
+    "backend/internal/httpapi/cache_drafts_openapi.go": {
+      "description": "Private bootstrap/draft/receipt OpenAPI contracts without execution authority",
+      "tokens": 1430,
+      "hash": "78469b2c5b874e18",
+      "size": 5719,
+      "mtimeMs": 1792849605301.6936,
+      "updatedAt": "2026-10-24T14:31:56.885Z",
+      "source": "manual"
+    },
+    "backend/internal/httpapi/expected_principal.go": {
+      "description": "Optional strict expected actor/workspace headers narrow authenticated session authority",
+      "tokens": 280,
+      "hash": "08f34632199a1407",
+      "size": 1119,
+      "mtimeMs": 1792850734677.6262,
+      "updatedAt": "2026-10-24T14:31:56.885Z",
+      "source": "manual"
+    },
+    "backend/migrations/123_cache_drafts.sql": {
+      "description": "Durable authority/data epoch, private draft revision and idempotent save receipts",
+      "tokens": 355,
+      "hash": "98ff085d8cc59d01",
+      "size": 1420,
+      "mtimeMs": 1792737498785.0703,
+      "updatedAt": "2026-10-24T14:31:56.885Z",
+      "source": "manual"
+    },
+    "web/lib/orafo/session-scope.ts": {
+      "description": "Synchronous login generation and secret-free cross-tab invalidation notices",
+      "tokens": 941,
+      "hash": "1a62d5cf845810a2",
+      "size": 3761,
+      "mtimeMs": 1792851207656.589,
+      "updatedAt": "2026-10-24T14:31:56.885Z",
+      "source": "manual"
+    },
+    "web/lib/orafo/cache/scope.ts": {
+      "description": "Verified service/data/account scope identity and canonical decimal revisions",
+      "tokens": 652,
+      "hash": "1c16d13e1b4de1f7",
+      "size": 2607,
+      "mtimeMs": 1792849681998.9895,
+      "updatedAt": "2026-10-24T14:31:56.885Z",
+      "source": "manual"
+    },
+    "web/lib/orafo/cache/protected-storage.ts": {
+      "description": "Readback-verified protected operation identity storage, never silent deletion",
+      "tokens": 303,
+      "hash": "6aedd836dd72cd2a",
+      "size": 1212,
+      "mtimeMs": 1792737619601.6377,
+      "updatedAt": "2026-10-24T14:31:56.885Z",
+      "source": "manual"
+    },
+    "web/lib/orafo/cache/input-draft.ts": {
+      "description": "Exact input local/server CAS, unknown-save reconciliation and conflict choices",
+      "tokens": 5653,
+      "hash": "5a86acc35585a532",
+      "size": 22611,
+      "mtimeMs": 1792850865944.6162,
+      "updatedAt": "2026-10-24T14:31:56.885Z",
+      "source": "manual"
+    },
+    "web/lib/orafo/cache/use-input-draft.tsx": {
+      "description": "Verified scope provider and generation-bound draft client lifecycle",
+      "tokens": 1161,
+      "hash": "5a408d153a83632d",
+      "size": 4643,
+      "mtimeMs": 1792850219852.1372,
+      "updatedAt": "2026-10-24T14:31:56.885Z",
+      "source": "manual"
+    },
+    "web/lib/orafo/cache/conversation-draft-sync.ts": {
+      "description": "Source-reviewed per-writer local drafts bridged to private server draft tier",
+      "tokens": 2648,
+      "hash": "bd28353db9ab25a6",
+      "size": 10591,
+      "mtimeMs": 1792850865945.618,
+      "updatedAt": "2026-10-24T14:31:56.885Z",
+      "source": "manual"
+    },
+    "web/lib/orafo/cache/use-synced-conversation-draft.ts": {
+      "description": "Personal/node/script draft scope adapter retaining mainline local behavior",
+      "tokens": 600,
+      "hash": "e7fdb0793acba8d3",
+      "size": 2400,
+      "mtimeMs": 1792850343380.5693,
+      "updatedAt": "2026-10-24T14:31:56.885Z",
+      "source": "manual"
+    },
+    "web/components/input-draft-status.tsx": {
+      "description": "Saved/local/restricted/uncertain states and explicit two-version conflict choices",
+      "tokens": 286,
+      "hash": "01706f504cd573b0",
+      "size": 1144,
+      "mtimeMs": 1792849614438.502,
+      "updatedAt": "2026-10-24T14:31:56.885Z",
+      "source": "manual"
+    },
+    "docs/handoffs/R-1021-16-cache-core.md": {
+      "description": "Cache core implementation, current validation receipts and delivery boundaries",
+      "tokens": 1789,
+      "hash": "d6a4a4f1d9b03add",
+      "size": 7154,
+      "mtimeMs": 1792852250465.7002,
+      "updatedAt": "2026-10-24T14:31:56.885Z",
+      "source": "manual"
     }
   },
   "preamble": [

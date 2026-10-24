@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Box, Camera, Circle, Copy, Eye, EyeOff, Minus, Plus, Square, Trash2, Users, X } from 'lucide-react';
 import { toast } from 'sonner';
+import { FunctionHelp } from '../function-help';
 import { drawStage } from '@/lib/orafo/director-draw';
 import {
  activeCamera, addActor, appendPath, clearPath, createBox, DIRECTOR_BOXES_KEY, directorPresets, dumpBoxes, fitFrame, frameSize,
@@ -74,8 +75,6 @@ export default function DirectorConsole({ initialPreset, onConsumePreset, onClos
  const canvasRef = useRef<HTMLCanvasElement>(null);
  const drag = useRef<Drag | null>(null);
  const fileRef = useRef<File | null>(null);
- const shotsRef = useRef<string[]>([]);
- shotsRef.current = shots;
  const stage = boxes.find(item => item.id === activeId) ?? null;
  const selectedActors = stage ? stage.actors.filter(item => selected.includes(item.id)) : [];
  const one = selectedActors.length === 1 ? selectedActors[0] : null;
@@ -86,7 +85,6 @@ export default function DirectorConsole({ initialPreset, onConsumePreset, onClos
   try { localStorage.setItem(DIRECTOR_BOXES_KEY, dumpBoxes(boxes)); } catch { /* 空间不够时仍留在当前页面 */ }
  }, [boxes]);
 
- useEffect(() => () => { shotsRef.current.forEach(url => URL.revokeObjectURL(url)); }, []);
 
  const replace = (next: Stage) => setBoxes(prev => prev.map(item => item.id === next.id ? next : item));
 
@@ -256,12 +254,10 @@ export default function DirectorConsole({ initialPreset, onConsumePreset, onClos
   if (!blob) return;
   const file = new File([blob], '素模站位参考.png', { type: 'image/png' });
   fileRef.current = file;
-  const url = URL.createObjectURL(blob);
-  setShots(prev => {
-   const next = [url, ...prev].slice(0, 6);
-   prev.filter(item => !next.includes(item)).forEach(item => URL.revokeObjectURL(item));
-   return next;
-  });
+  // Keep the six previews in component state; hiding a retained workspace must
+  // not revoke the screenshot that the creator is about to use as a reference.
+  const url = board.toDataURL('image/png');
+  setShots(prev => [url, ...prev].slice(0, 6));
   const link = document.createElement('a');
   link.href = url;
   link.download = file.name;
@@ -319,6 +315,7 @@ export default function DirectorConsole({ initialPreset, onConsumePreset, onClos
      <h1>先把片场摆清楚</h1>
      <span>素模、几何体和机位用来定站位。截图是参考，不会生成成片。</span>
     </div>
+    <FunctionHelp topic="director" compact />
     {onClose && <button type="button" onClick={onClose} aria-label="关闭导演台"><X size={18} /></button>}
    </header>
    <section>
@@ -352,6 +349,7 @@ export default function DirectorConsole({ initialPreset, onConsumePreset, onClos
 
  return <div className={`director-console${overlay ? ' is-overlay' : ''} is-${pane}`}>
   <header className="director-top">
+   <FunctionHelp topic="director" compact />
    <button type="button" onClick={() => { setEditing(false); setSelected([]); }}>片场</button>
    <input aria-label="片场名称" value={stage.name} maxLength={32} onChange={event => replace({ ...stage, name: event.target.value, updatedAt: Date.now() })} />
    <div className="director-switch" role="group" aria-label="视角">

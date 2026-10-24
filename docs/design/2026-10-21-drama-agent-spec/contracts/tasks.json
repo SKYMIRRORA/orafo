@@ -340,7 +340,9 @@
       "drama.story.state.read",
       "drama.capabilities.read",
       "drama.impact.preview",
-      "drama.shots.plan.propose"
+      "drama.shots.plan.propose",
+      "drama.scene.design.propose",
+      "drama.scene.coverage.propose"
     ]
   },
   {
@@ -362,7 +364,9 @@
       "drama.story.state.read",
       "drama.capabilities.read",
       "drama.impact.preview",
-      "drama.shots.plan.propose"
+      "drama.shots.plan.propose",
+      "drama.scene.design.propose",
+      "drama.scene.coverage.propose"
     ]
   },
   {

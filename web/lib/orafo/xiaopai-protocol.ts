@@ -170,7 +170,7 @@ export function xiaopaiFingerprint(context: XiaopaiContext): string {
   return JSON.stringify({
     projectId: project?.id ?? null,
     selectedId: context.selectedId ?? null,
-    selected: card ? { ...brief(card), ...(shot ? { duration: shot.duration, movement: shot.movement, characters: shot.characters ?? [], scenes: shot.scenes ?? [] } : {}) } : null,
+    selected: card ? { ...brief(card), ...(shot ? { duration: shot.duration, movement: shot.movement, characters: shot.characters ?? [], scenes: shot.scenes ?? [], ...(shot.propReferenceBasis === undefined ? {} : { propReferenceBasis: shot.propReferenceBasis }) } : {}) } : null,
     canon: project ? {
       style: project.style, ratio: project.ratio, idea: project.prompt,
       script: { id: project.script.id, title: project.script.title, ...(card?.id === project.script.id ? {} : { prompt: project.script.prompt }), mode: project.script.scriptStudio?.mode ?? "general" },
