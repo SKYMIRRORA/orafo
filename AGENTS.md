@@ -23,6 +23,8 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 ### 清单
 
+- 2026-10-24，R-1021-13继续细化：用户明确选方案设计；固定3d3c源码复核后补08权威差距、09编译/增量返工、10五场景交付决策及官方资料复核，仍只定规则、待评阅。旧prop/团队/导演文字岗/Comic静态导出与Graphic如实复用，不当通用媒体已开；原Run/Meter、费用/采用/首帧/unknown/交付门禁保持，不动共享目录WIP/服务/数据。交接docs/handoffs/R-1021-13-general-creation.md。
+
 - 2026-10-24，R-1021-09：用户要求将完整七节接手指令更新入仓并推GitHub，家里电脑以后直接读 docs/handoffs/home-development-prompt.md 最新版本；保本地修改和数据，不影响部署。先核现场及当次GitHub基线，脏树/分叉保原目录并隔离续接、按路径审阅整合WIP；已授权任务才开发，验证后显式暂存并实际提交推送、回读SHA。固定入口不当新机已执行、源码推送不当部署或数据迁移。
 
 - 2026-10-24，R-1024-01智能体入口继续：用户明确系统智能体由开发者控制，要有对应标签页面并打开查看。独立#developer/agents复用真实开发者fresh权限门禁，owner/套餐/本机深度不给身份；36岗位定义仅供查找/读规则，不冒充配置已启用。当前116无团队管理接口，保存/启停仍未上线；不更改原个人助手设置或生产费用/采用/unknown门禁。

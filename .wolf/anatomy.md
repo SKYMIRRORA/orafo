@@ -1,8 +1,8 @@
 # anatomy.md
 
 > Auto-maintained by OpenWolf. Last scanned: 2026-10-21T22:22:37.085Z
-> Task delta indexed: 2026-10-22T06:54:15.895280+00:00; preserved existing records; not a full scan.
-> Files: 947 tracked | Anatomy hits: 0 | Misses: 0
+> Task delta indexed: 2026-10-24T13:58:30.039318+00:00; preserved existing records; not a full scan.
+> Files: 959 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -11,13 +11,13 @@
 ## ./
 
 - `.gitignore` — Git ignore rules (~289 tok)
-- `AGENTS.md` — OpenWolf (~5913 tok)
+- `AGENTS.md` — OpenWolf (~10502 tok)
 - `CHANGELOG.md` — Change log (~108 tok)
 - `Claude-Fable-5.1.md` — Declares model (~68652 tok)
-- `CLAUDE.md` — OpenWolf (~5961 tok)
+- `CLAUDE.md` — OpenWolf (~10550 tok)
 - `ORAFO-完全重构开发命令.md` — ORAFO 完全重构开发命令 (~35866 tok)
 - `package.json` — Node.js package manifest (~504 tok)
-- `README.md` — Project documentation (~5631 tok)
+- `README.md` — Project documentation (~9014 tok)
 - `skills-lock.json` (~80 tok)
 - `VERSION` (~2 tok)
 
@@ -1006,18 +1006,20 @@
 
 ## docs/design/
 
-- `2026-10-19-features-and-progress.md` — ORAFO 功能与进度 (~10173 tok)
-- `2026-10-20-module-progress.md` — 各模块进度 (~4271 tok)
+- `2026-10-19-features-and-progress.md` — ORAFO 功能与进度 (~13517 tok)
+- `2026-10-20-module-progress.md` — 各模块进度 (~6210 tok)
 - `2026-10-21-product-team-execution.md` — 产品团队真实开发执行 (~994 tok)
 - `2026-10-21-产品团队.md` — 产品团队 (~1660 tok)
-- `2026-10-需求台账.md` — 2026-10 需求台账 (~11483 tok)
+- `2026-10-需求台账.md` — 2026-10 需求台账 (~18035 tok)
 - `feature-details-foundation.json` — Task source or contract for integrated creation workflow (~47680 tok)
 - `2026-10-21-drama-production-wave1.md` — 短剧智能体 Production 第一批实施
  (~2019 tok)
  (~2019 tok)
  (~2019 tok)
 - `2026-10-21-emotion-creation-wave1.md` — 情绪创作第一批实施 (~1108 tok)
-- `feature-details-production.json` — Task source or contract for integrated creation workflow (~71433 tok)
+- `feature-details-production.json` — Task source or contract for integrated creation workflow (~88373 tok)
+- `feature-progress-plan.json` — Task source or contract for integrated creation workflow (~5962 tok)
+
 
 ## docs/design/feature-progress/
 
@@ -1035,7 +1037,7 @@
 
 - `R-1021-06-product-team-execution.md` — R-1021-06 产品团队开发执行交接 (~1530 tok)
 - `R-1021-12-emotion-wave1.md` — R-1021-12 情绪创作第一批实施交接 (~2269 tok)
-- `R-1021-13-general-creation.md` — R-1021-13 通用创作设计与集中整合交接 (~3326 tok)
+- `R-1021-13-general-creation.md` — R-1021-13 通用创作设计与集中整合交接 (~3935 tok)
 - `R-1021-14-creation-process-implementation.md` — R14 / R15 真实流程实施交接 (~1749 tok)
 - `R-1021-14-creation-process.md` — R-1021-14 / R-1021-15 创作过程保存分享与剪辑交接
  (~985 tok)
@@ -1483,3 +1485,21 @@
 
 - `web/components/developer-agent-directory.tsx`, `.css` — 开发者只读系统智能体目录；用途交集、岗位规则、窄屏定位。
 - `web/lib/orafo/developer-agent-catalog.ts`, `.test.ts` — 36权威岗位/3专项静态定义及LF源版本；防漂移与搜索标签检查。
+
+## docs/design/2026-10-21-通用创作平台/
+
+- `README.md` — ORAFO 通用图片与视频创作平台设计 (~688 tok)
+- `architecture-baseline.md` — ORAFO架构与能力基线核对 (~2233 tok)
+- `05-编排与质量.md` — 05 编排、质量、费用与恢复 (~1051 tok)
+- `research-2026-10-24.md` — 2026-10-24 公开一手资料复核与设计取舍 (~591 tok)
+
+
+## docs/design/2026-10-21-通用创作平台/spec/
+
+- `00-索引与合同约定.md` — 开发规格：范围、合同及阅读顺序 (~1099 tok)
+- `04-操作与页面状态.md` — 页面、按钮与状态开发规格 (~2214 tok)
+- `06-实现落点与迁移顺序.md` — 06 实现落点、数据迁移与可合入工作包 (~7077 tok)
+- `07-实施任务与验收追踪.md` — 07 实施任务与验收追踪 (~9156 tok)
+- `08-源码差距与职责边界.md` — 08 源码差距、唯一权威与接入职责 (~3356 tok)
+- `09-计划编译与增量返工开发规格.md` — 09 计划编译、范围保护与增量返工 (~2714 tok)
+- `10-五场景交付与实施决策.md` — 10 五场景交付合同与实施决策 (~5024 tok)

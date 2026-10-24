@@ -602,7 +602,7 @@
       "source": {
         "path": "docs/design/2026-10-21-通用创作平台/05-编排与质量.md",
         "line": 3,
-        "anchor": "R-1021-13，2026-10-21。复用现有Production任务、generation、Runtime、Meter、artifact/outbox及R-1021-07合同；以下是扩展设计，不扩大当前二岗四工具或旧三角色的可用范围。"
+        "anchor": "R-1021-13，2026-10-24校准。复用现有Production任务、generation、Runtime、Meter、artifact/outbox及R-1021-07合同；以下是扩展设计，不扩大各已准入文字岗、领域profile或旧三角色的可用范围。当前固定源码与团队/Skill分层见spec/08，不将2026-10-21历史二岗数量套用到新目录。"
       }
     },
     {
