@@ -11653,6 +11653,50 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T03:25:45.217Z"
+    },
+    {
+      "id": "membership-studies-still-lack-visual-design-20261024",
+      "timestamp": "2026-10-24T03:28:04.757Z",
+      "error_message": "用户反馈没有看到多少设计感，要求寻找参考网页。",
+      "file": "web/components/billing-membership.css; docs/handoffs/R-1021-17-membership-cards.md",
+      "root_cause": "上一轮A/B/C变化集中于文字大小、顺序和间距，缺乏足够可辨的视觉主次；功能/几何通过不能证明设计获认可。",
+      "fix": "本轮按新请求实际浏览6官方页面，精选Raycast/Screen Studio/Rive/Resend并说明具体借鉴及避免照搬；前轮视觉仍未认可，本轮只研究未声称已修好UI。",
+      "tags": [
+        "billing",
+        "design-feedback",
+        "R-1021-17"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:28:04.758Z"
+    },
+    {
+      "id": "membership-reference-doc-json-eol-20261024",
+      "timestamp": "2026-10-24T03:28:04.758Z",
+      "error_message": "文档代理首次JSON精确匹配被CRLF与LF差异守卫拒绝。",
+      "file": "docs/design/feature-details-foundation.json",
+      "root_cause": "源码JSON为CRLF，节点序列化结果为LF；旧文本保护拒绝不匹配，JSON尚未写入。",
+      "fix": "沿原EOL精确定位D-BILL-001后写入并同步权威段落锚点；保此前已写7正文，不绕过守卫。",
+      "tags": [
+        "local-tooling",
+        "line-endings"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:28:04.758Z"
+    },
+    {
+      "id": "reference-research-merge-dependent-step-guard-20261024",
+      "timestamp": "2026-10-24T03:29:35.565Z",
+      "error_message": "本轮远端已推进2d51562d，正常merge出现仅记录/投影冲突后，工具编排仍运行check/commit/push。",
+      "file": "docs/design/feature-progress/snapshot.json; local tool orchestration",
+      "root_cause": "多步编排虽await串行，但未按每步exit_code中止依赖步骤；未解冲突snapshot被检查失败，commit被Git拒绝，push只报告Everything up-to-date，未发布研究合并。",
+      "fix": "逐段并存文本、按ID三方校准日志，32MiB读取主分支投影底本后按权威重建；后续依赖步骤明确检查exit_code后才继续。任务a625已在独立分支，未强推或丢弃他人成果。首轮锚点准备还误用了旧段落开头而被守卫拒绝，随后直接按当前D-BILL权威anchor精确定位，未写错源段落。",
+      "tags": [
+        "git",
+        "local-tooling",
+        "R-1021-17"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:29:35.566Z"
     }
   ]
 }
