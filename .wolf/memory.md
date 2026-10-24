@@ -1357,8 +1357,16 @@ description: chronological action log per session, consolidated weekly
 
 | R07 Git回读 | master/任务分支82d2e236一致，独立master安全FF/push；原共享目录与服务不动 | 固定R07交接 | 已交付源码，普通主站未部署，回执提交见历史 | ~230 |
 
+| 15:10 | R-1023-07第二批：真实限额/Public prepare与导演链/原script.shots采用、原ID恢复/后改史；R3实页及全Web/Go/CLI核对，自有服务清理，待普通Git交付 | drama_director*, drama_prepare_policy*, drama-production/panel, 121, R07交接 | 三岗六任务八工具有边界，知识记忆/媒体/共享部署未接 | ~31000 |
+
+| 15:07 SGT 2026-10-24 | R-1024-01 四类资源用途标签、交集检索与原入口展示；68专项/类型/构建、模拟只读页面9组与短屏复验，原权限状态及脏master保留 | web/components/resource-tags*、studio、目录、docs/handoffs/R-1024-01-resource-tags.md | 有边界，主站未部署；最终Git回读见交接 | ~22000 |
+| 15:13 SGT 2026-10-24 | R-1024-01 标签功能a6e34882正常合入7465d8df并推GitHub master/回读一致；已验完整树相同，原脏目录和共享运行保持 | docs/handoffs/R-1024-01-resource-tags.md | 交付有边界，主站未部署；本行随独立文档回执追加 | ~1000 |
+| 15:23 | R-1023-07第二批c3b0bcb1正常保资源标签daa245ba，9ddbe63a已推GitHub任务分支/master并回读同SHA | R07交接/STATUS | 源码真实交付，未部署共享主站；最终文档回执沿历史追加 | ~1000 |
+
 ## Session: 2026-10-24 R08/R-1024-02 Dify详情与本机工具
 
 | Time | Action | File(s) | Outcome | ~Tokens |
 | --- | --- | --- | --- | --- |
 | 15:40 SGT | 用户继续否定详情，实看Tavily并重排市场文档；核官方工具SHA独立接6本机工具 | 目录/LocalTools/utility panel+engine+Worker/QR依赖与两固定交接 | 51专项/类型/最终Vite7.91、6真实执行/复制下载/QR解码及手机短屏通过；PNG下载与list reset实修，230Web保程序配置，无收费或DB操作，tab15待评阅；Git沿实际回读 | ~25000 |
+
+| 15:51 SGT | R08/R02正常合远端标签/导演，校正并行编号并保双方上下文/70路径/813bug | 固定R08/R02交接、目录标签适配与6utility用途 | 8文件66专项/类型/Vite2.94及115/102/767/312投影过；无额外部署或后台操作，Git交付沿实际历史 | ~4500 |

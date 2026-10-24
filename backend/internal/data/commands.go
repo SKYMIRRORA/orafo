@@ -47,6 +47,11 @@ func (s *Store) Execute(ctx context.Context, p Principal, c domain.Command) (res
 }
 
 func (s *Store) execute(ctx context.Context, p Principal, c domain.Command, profile domainCommandBridge) (result domain.Result, returned error) {
+	if c.Type == "drama.director.shots.apply" {
+		if _, ok := profile.(*dramaDirectorBridge); !ok {
+			return result, domain.E("drama_director_adoption_required", "导演分镜只可从原候选明确采用入口提交")
+		}
+	}
 	if e := c.Validate(); e != nil {
 		return result, e
 	}
@@ -361,7 +366,12 @@ func (s *Store) execute(ctx context.Context, p Principal, c domain.Command, prof
 	if profile != nil {
 		profile.prepare(x)
 	}
-	if e = x.apply(); e != nil {
+	if director, ok := profile.(*dramaDirectorBridge); ok {
+		e = director.apply(x)
+	} else {
+		e = x.apply()
+	}
+	if e != nil {
 		return result, e
 	}
 	if e = x.guardEmotionChanges(); e != nil {

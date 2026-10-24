@@ -1,7 +1,11 @@
 "use client";
 
 import { Heart, Search, Sparkles } from 'lucide-react';
-import { filterSkills, type Skill } from '@/lib/studio';
+import { useState } from 'react';
+import { filterSkills, skillTags, type Skill } from '@/lib/studio';
+import { resourceTagOptions } from '@/lib/orafo/resource-tags';
+import { ResourceTagFilter, ResourceTags } from './resource-tags';
+import './skill-library.css';
 
 type SkillLibraryProps = {
  skills: Skill[];
@@ -14,8 +18,13 @@ type SkillLibraryProps = {
 };
 
 export default function SkillLibrary(props: SkillLibraryProps) {
- const visible = filterSkills(props.skills, props.filter, props.query, props.starred);
+ const [tag, setTag] = useState('');
+ const candidates = filterSkills(props.skills, props.filter, props.query, props.starred);
+ const options = resourceTagOptions(candidates.map(skill => ({ tags: skillTags(skill) })));
+ const visible = filterSkills(props.skills, props.filter, props.query, props.starred, tag);
  return <div className="skill-library">
+  <ResourceTagFilter options={options} selected={tag} onSelect={setTag} label="技能用途标签" />
+  <p className="skill-results-count" role="status" aria-live="polite">{visible.length} 个技能{tag && ` · ${tag}`}</p>
   {visible.length ? <div className="skill-capsules">
    {visible.map(skill => {
     const saved = props.starred.includes(skill.id);
@@ -25,6 +34,7 @@ export default function SkillLibrary(props: SkillLibraryProps) {
       <span className="skill-row-copy">
        <strong>{skill.name}</strong>
        <small>{skill.summary}</small>
+       <ResourceTags tags={skillTags(skill)} />
       </span>
      </button>
      <span className="skill-row-actions">
@@ -37,7 +47,8 @@ export default function SkillLibrary(props: SkillLibraryProps) {
    })}
   </div> : <div className="empty-state">
    {props.filter === 'starred' ? <Heart size={32} /> : props.query ? <Search size={32} /> : <Sparkles size={32} />}
-   <h2>{props.filter === 'starred' ? '还没有收藏的技能' : props.query ? '没有匹配的技能' : '这一类还是空的'}</h2>
+   <h2>{tag || props.query ? '没有匹配的技能' : props.filter === 'starred' ? '还没有收藏的技能' : '这一类还是空的'}</h2>
+   {tag && <button type="button" className="skill-clear-tag" onClick={() => setTag('')}>清除标签筛选</button>}
   </div>}
  </div>;
 }

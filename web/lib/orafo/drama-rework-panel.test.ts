@@ -1,10 +1,10 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { DramaCandidatePreview, DramaReviewResult, DramaReworkPanel, dramaAdoptionConfirmed, dramaDefaultInstructions, dramaInstructionForTask, type DramaConfirmedAdoption } from "@/components/canvas/drama-rework-panel";
+import { DramaCandidatePreview, DramaExecutionSummary, DramaReviewResult, DramaReworkPanel, DramaShotCandidatePreview, dramaAdoptionConfirmed, dramaDefaultInstructions, dramaInstructionForTask, type DramaConfirmedAdoption } from "@/components/canvas/drama-rework-panel";
 import { createProject } from "@/lib/studio";
 import { api } from "./http";
-import type { DramaCandidateRead, DramaReview } from "./drama-production";
+import { dramaBudget, dramaLimits, type DramaCandidateRead, type DramaPrepared, type DramaReview, type DramaShotCandidate } from "./drama-production";
 import type { Session } from "./types";
 
 const id = (n: number) => `92000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -15,6 +15,36 @@ function candidate(): DramaCandidateRead {
   return { candidate: { artifactId: id(1), taskId: id(2), generation: 2, runId: id(3), inputDigest: sha, artifactDigest: sha, baseRefId: "script-source", baseSource: { kind: "script", id: id(4), revision: 9, digest: sha }, baseDocumentDigest: sha, contentDigest: sha, mode: "patch", baseView: { blocks: [before] }, view: { scriptRefId: "candidate-script", scriptRevision: 2, documentDigest: sha, blocks: [after] }, patches: [], changes: [{ op: "replace_block", blockId: before.blockId, resultBlockIds: [after.blockId] }], retiredBlockIds: [], findingIds: [] }, reviews: [], adoption: null };
 }
 describe("ordinary drama rework panel", () => {
+  it("shows a complete director proposal and execution blockers as escaped text without implying media delivery", () => {
+    const candidate = { generation: 2, expectedDocumentRevision: 7, shots: [{ shotId: "local-1", proposalId: id(51), title: "封口特写", description: "<script>不执行</script>\n原始编译记录，应只在详情中出现。", durationSeconds: 4 }], payload: { kind: "shot_plan", shots: [{ shotId: "local-1", framing: "近景", cameraRegion: "桌面南侧", cameraPath: "固定机位", actorRequirements: ["手停住，视线落向封口。"], mustBeVisible: ["破损封口与停住的手"], audioRoute: "voiceover", audioInputRefIds: [], hardConstraints: ["保留桌面对话轴线"], softTargets: ["保留短暂停顿"], forbiddenResults: ["不新增剧情事实"], executionBlockers: ["缺少确认后的声音节奏"] }], openDecisions: ["背景音乐尚未选择"] }, blockers: [], adoption: null } as unknown as DramaShotCandidate;
+    const html = renderToStaticMarkup(createElement(DramaShotCandidatePreview, { candidate }));
+    for (const value of ["尚未采用", "封口特写", "4 秒", "&lt;script&gt;不执行&lt;/script&gt;", "完整导演规划", "缺少确认后的声音节奏", "背景音乐尚未选择", "不派发图片、视频或首帧", "规划镜头 local-1"]) expect(html).toContain(value);
+    expect(html).not.toContain("<script>"); expect(html).not.toContain("已生成视频"); expect(html).not.toContain("正式镜头 local-1");
+    const main = html.split("<details")[0];
+    for (const value of ["近景", "桌面南侧", "固定机位", "手停住", "破损封口", "旁白", "尚无固定音频输入", "保留桌面对话轴线", "保留短暂停顿", "不新增剧情事实", "缺少确认后的声音节奏"]) expect(main).toContain(value);
+    expect(main).not.toContain("原始编译记录"); expect(main).not.toContain("&quot;kind&quot;"); expect(html).toContain("原始镜头记录 · local-1"); expect(html).toContain("尚待决定");
+    candidate.adoption = { commandId: id(70), result: { commandId: id(70), projectRevision: 2, revisions: {} } };
+    const historical = renderToStaticMarkup(createElement(DramaShotCandidatePreview, { candidate }));
+    expect(historical).toContain("已人工采用"); expect(historical).toContain("当前镜头可能已继续修改");
+  });
+  it.each(["missing", "duplicate"])("does not borrow another shot's human-readable plan when the original shot id is %s", mode => {
+    const original = { shotId: "other-local-id", framing: "不得借用的远景", actorRequirements: ["不得借用的动作"] };
+    const candidate = { generation: 1, expectedDocumentRevision: 2, shots: [{ shotId: "local-1", proposalId: id(51), title: "镜头", description: "原始完整描述", durationSeconds: 4 }], payload: { kind: "shot_plan", shots: mode === "missing" ? [original] : [{ ...original, shotId: "local-1" }, { ...original, shotId: "local-1" }] }, blockers: [], adoption: null } as unknown as DramaShotCandidate;
+    const html = renderToStaticMarkup(createElement(DramaShotCandidatePreview, { candidate })), main = html.split("<details")[0];
+    expect(main).toContain("没有唯一对应的镜头信息"); expect(main).not.toContain("不得借用的远景"); expect(main).not.toContain("不得借用的动作"); expect(html).toContain("原始完整描述"); expect(html).toContain("不得借用的远景");
+  });
+  it("shows only the frozen member, versions and actual limits while excluding private definition snapshots", () => {
+    const prepared = { commandId: id(31), roleId: "episode_writer", configurationId: "original-gateway", inputDigest: sha, request: { budget: { ...dramaBudget, maxOutputTokens: 4000, maxDurationSeconds: 600 }, limits: { ...dramaLimits, outputTokenLimit: 4000, maxContextBytes: 131072, deadlineMs: 600000 } }, preparationPolicy: { memberName: "林墨<script>私有</script>", roleId: "episode_writer", roleRevision: 2, definitionRef: { id: "episode_writer", revision: 3 }, recipeRef: { id: "short_drama", revision: 4 }, policyDigest: sha }, creativeTeam: { definition: { professionalPrompt: "不得渲染的私有专业提示词" } } } as unknown as DramaPrepared;
+    const html = renderToStaticMarkup(createElement(DramaExecutionSummary, { prepared }));
+    for (const value of ["本次冻结团队", "林墨&lt;script&gt;私有&lt;/script&gt;", "合同修订 2", "episode_writer v3", "short_drama v4", "4,000", "600 秒", "131,072", "original-gateway", "准备不派发模型"]) expect(html).toContain(value);
+    expect(html).not.toContain("不得渲染的私有专业提示词"); expect(html).not.toContain("<script>"); expect(html).not.toContain("4,096"); expect(html).toContain("overflow-wrap:anywhere");
+  });
+  it("keeps the original prepared scope visible when an older receipt has no configuration policy", () => {
+    const prepared = { commandId: id(31), roleId: "script_reviewer", configurationId: "original-gateway", inputDigest: sha, request: { budget: dramaBudget, limits: dramaLimits } } as unknown as DramaPrepared;
+    const html = renderToStaticMarkup(createElement(DramaExecutionSummary, { prepared }));
+    for (const value of ["剧本审校", "4,096", "900 秒", "1,000,000", "原准备回执的固定范围", "原回执未附岗位定义版本", "没有用新配置替换旧批准"]) expect(html).toContain(value);
+    expect(html).not.toContain("团队配方"); expect(html).not.toContain("当前生效专业配置"); expect(html).not.toContain("内置原岗位定义");
+  });
   it("renders original frozen differences and full candidate as escaped text", () => {
     const html = renderToStaticMarkup(createElement(DramaCandidatePreview, { read: candidate() }));
     expect(html).toContain("原稿\n空格  保留。"); expect(html).toContain("改后原句。"); expect(html).toContain("&lt;script&gt;"); expect(html).not.toContain("<script>"); expect(html).toContain("完整候选正文"); expect(html).toContain("尚未采用");
@@ -71,6 +101,7 @@ describe("ordinary drama rework panel", () => {
       const session = { workspace: { id: id(8) }, user: { id: id(9) } } as Session;
       const html = renderToStaticMarkup(createElement(DramaReworkPanel, { project, branchId: id(10), session, onBeforeMutation: vi.fn(), onRefresh: vi.fn(), onClose: vi.fn() }));
       expect(html).toContain("准备并核对执行范围"); expect(html).toContain("最多 3 次"); expect(html).not.toContain("确认并执行文字任务"); expect(html).not.toContain("采用到原稿并保存"); expect(request).not.toHaveBeenCalled();
+      expect(html).toContain("导演分镜"); expect(html).toContain('value="shot.plan"'); expect(html).toContain('value="shot.revise"');
     } finally { request.mockRestore(); }
   });
 });

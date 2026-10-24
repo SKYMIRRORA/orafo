@@ -26,6 +26,7 @@ type DramaPrepareRequest struct {
 	TargetObjectID         string         `json:"targetObjectId"`
 	ExpectedObjectRevision int64          `json:"expectedObjectRevision"`
 	TaskType               string         `json:"taskType"`
+	ExpectedPolicyDigest   string         `json:"expectedPolicyDigest,omitempty"`
 	Goal                   string         `json:"goal"`
 	CandidateArtifactID    string         `json:"candidateArtifactId,omitempty"`
 	RecheckFindingIDs      []string       `json:"recheckFindingIds,omitempty"`
@@ -46,6 +47,7 @@ type DramaPrepared struct {
 	InputVector            map[string]any               `json:"inputVector"`
 	ApprovalRequired       string                       `json:"approvalRequired"`
 	CreativeTeam           *creativeteam.RuntimeBinding `json:"creativeTeam,omitempty"`
+	PreparationPolicy      *DramaPreparePolicy          `json:"preparationPolicy,omitempty"`
 	DefinitionSourceDigest string                       `json:"definitionSourceDigest,omitempty"`
 }
 type DramaAdmitRequest struct {
@@ -68,6 +70,9 @@ func validateDramaPrepare(in DramaPrepareRequest) (drama.TaskDefinition, error) 
 	task, e := drama.Task(in.TaskType)
 	if e != nil {
 		return task, e
+	}
+	if in.ExpectedPolicyDigest != "" && !domain.ValidSHA256(in.ExpectedPolicyDigest) {
+		return task, invocationError("DRAMA_POLICY_INVALID", "准备策略摘要无效")
 	}
 	if _, e = uuid.Parse(in.CommandID); e != nil {
 		return task, invocationError("DRAMA_COMMAND_INVALID", "需要稳定准备命令 UUID")
@@ -249,6 +254,11 @@ func (r *Repository) PrepareDrama(ctx context.Context, scope Scope, in DramaPrep
 	if e != nil {
 		return out, e
 	}
+	if task.RoleID == "director" {
+		if e = validateDramaDirectorSourceTx(ctx, tx, scope, in.TargetObjectID, out.Resources); e != nil {
+			return out, e
+		}
+	}
 	var materialized *DramaMaterializedCandidate
 	if in.CandidateArtifactID != "" {
 		if in.ReplaceTaskID != "" {
@@ -319,6 +329,9 @@ func (r *Repository) PrepareDrama(ctx context.Context, scope Scope, in DramaPrep
 			out.Resources = append(out.Resources, DramaFrozenResource{InputRefID: "finding-" + id, Kind: "drama_finding", ID: id, Revision: 1, Digest: dramaHash(json.RawMessage(finding)), Data: finding})
 		}
 	}
+	if task.RoleID == "director" {
+		out.Resources = append(out.Resources, dramaDirectorCapabilityResource())
+	}
 	operations, e := drama.OperationsForTask(in.TaskType)
 	if e != nil {
 		return out, e
@@ -350,6 +363,14 @@ func (r *Repository) PrepareDrama(ctx context.Context, scope Scope, in DramaPrep
 		return out, err
 	}
 	out.CreativeTeam = &team
+	policy, err := assembleDramaPreparePolicy(scope, in.TargetObjectID, task, team)
+	if err != nil {
+		return out, err
+	}
+	if in.ExpectedPolicyDigest != "" && in.ExpectedPolicyDigest != policy.PolicyDigest {
+		return out, invocationError("DRAMA_POLICY_CHANGED", "准备前岗位配置已变化；保留原要求，重新读取实际限额后再准备")
+	}
+	out.PreparationPolicy = &policy
 	if err = checkCreativeTeamLimits(team, in.TaskType, in.Limits); err != nil {
 		return out, err
 	}
@@ -499,6 +520,11 @@ func (r *Repository) AdmitDrama(ctx context.Context, scope Scope, in DramaAdmitR
 	fresh, resources, e := dramaSourceResourcesTx(ctx, tx, scope, request.TargetObjectID, request.ExpectedObjectRevision)
 	if e != nil {
 		return out, e
+	}
+	if prepared.RoleID == "director" {
+		if e = validateDramaDirectorSourceTx(ctx, tx, scope, request.TargetObjectID, resources); e != nil {
+			return out, e
+		}
 	}
 	if !sameProductionSource(fresh, prepared.Frozen) || dramaHash(resources[0]) != dramaHash(prepared.Resources[0]) {
 		return out, invocationError("DRAMA_SOURCE_CONFLICT", "准备后正文或保护项已变化")

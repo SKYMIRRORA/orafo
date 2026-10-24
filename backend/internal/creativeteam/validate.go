@@ -145,6 +145,9 @@ func ValidateDefinition(d Definition) ValidationReport {
 		if key == "inputTokenLimit" || key == "maxContextBytes" {
 			min = 1024
 		}
+		if key == "deadlineMs" {
+			min = 1000
+		}
 		if !ok || v < min || v > max {
 			r.Add("limit_out_of_bounds", "limits."+key, fmt.Sprintf("范围 %d..%d", min, max), true)
 		}

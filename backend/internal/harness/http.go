@@ -21,21 +21,24 @@ import (
 )
 
 type Service struct {
-	SandboxClient              sandbox.Client
-	PythonSandboxClient        sandbox.Client
-	PythonSandboxProfileDigest string
-	Repo                       *Repository
-	Temporal                   client.Client
-	Gateway                    *gateway.Gateway
-	DevImageCap                int
-	authorize                  func(*http.Request) (string, string, error)
-	projectAccess              ProjectAccess
-	loadAsset                  AssetLoader
-	experimentSink             ArtifactSink
-	textRevisionReauthenticate func(*http.Request) (string, string, error)
-	storyOutlineReauthenticate func(*http.Request, bool) (string, string, error)
-	dramaScriptAdopter         DramaScriptAdopter
-	dramaScriptAdoptionReader  DramaScriptAdoptionReader
+	SandboxClient                sandbox.Client
+	PythonSandboxClient          sandbox.Client
+	PythonSandboxProfileDigest   string
+	Repo                         *Repository
+	Temporal                     client.Client
+	Gateway                      *gateway.Gateway
+	DevImageCap                  int
+	authorize                    func(*http.Request) (string, string, error)
+	projectAccess                ProjectAccess
+	loadAsset                    AssetLoader
+	experimentSink               ArtifactSink
+	textRevisionReauthenticate   func(*http.Request) (string, string, error)
+	storyOutlineReauthenticate   func(*http.Request, bool) (string, string, error)
+	dramaScriptAdopter           DramaScriptAdopter
+	dramaScriptAdoptionReader    DramaScriptAdoptionReader
+	dramaDirectorCandidateReader DramaDirectorCandidateReader
+	dramaDirectorAdopter         DramaDirectorAdopter
+	dramaDirectorAdoptionReader  DramaDirectorAdoptionReader
 }
 
 func NewService(pool *pgxpool.Pool, temporal client.Client, g *gateway.Gateway) *Service {

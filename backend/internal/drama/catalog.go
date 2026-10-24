@@ -21,8 +21,8 @@ const schemaBase = "https://schemas.orafo.local/drama-agents-v1/"
 //go:embed contracts/*.json
 var contractFS embed.FS
 
-var initialTasks = map[string]bool{"episode.draft": true, "episode.revise": true, "script.audit": true, "script.recheck": true}
-var initialOperations = map[string]bool{"drama.script.revision.read": true, "drama.script.draft.propose": true, "drama.script.patch.propose": true, "drama.review.findings.submit": true}
+var initialTasks = map[string]bool{"episode.draft": true, "episode.revise": true, "script.audit": true, "script.recheck": true, "shot.plan": true, "shot.revise": true}
+var initialOperations = map[string]bool{"drama.script.revision.read": true, "drama.script.draft.propose": true, "drama.script.patch.propose": true, "drama.review.findings.submit": true, "drama.capabilities.read": true, "drama.scene.design.propose": true, "drama.scene.coverage.propose": true, "drama.shots.plan.propose": true}
 var state struct {
 	sync.Once
 	err         error
@@ -88,7 +88,7 @@ func load() error {
 		return err
 	}
 	for i := range roles {
-		roles[i].Available = roles[i].RoleID == "episode_writer" || roles[i].RoleID == "script_reviewer"
+		roles[i].Available = roles[i].RoleID == "episode_writer" || roles[i].RoleID == "script_reviewer" || roles[i].RoleID == "director"
 		if !roles[i].Available {
 			roles[i].AvailabilityReason = "first_batch_not_implemented"
 		}
@@ -139,6 +139,9 @@ func load() error {
 		payload := schema["properties"].(map[string]any)["payload"].(map[string]any)
 		if mode := modeForTask(taskType); mode != "" {
 			payload["allOf"] = append(payload["allOf"].([]any), map[string]any{"properties": map[string]any{"mode": map[string]any{"const": mode}}})
+		}
+		if taskType == "shot.plan" || taskType == "shot.revise" {
+			payload["allOf"] = append(payload["allOf"].([]any), map[string]any{"properties": map[string]any{"kind": map[string]any{"const": "shot_plan"}}})
 		}
 		schema["$schema"] = "https://json-schema.org/draft/2020-12/schema"
 		// The RoleResult branch originated inside roles.schema.json.

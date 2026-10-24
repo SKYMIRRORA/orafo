@@ -1,8 +1,12 @@
+import { resourceMatches } from "./resource-tags";
+
 export type DirectoryTool = {
   id: string;
   name: string;
   englishName: string;
   group: string;
+  /** Discovery metadata only; connection and execution state come from their original receipts. */
+  tags?: readonly string[];
   summary: string;
   result: string;
   steps: readonly string[];
@@ -28,15 +32,8 @@ export type DirectoryConnectionState = {
   description: string;
 };
 
-function searchable(value: string): string {
-  return value.normalize("NFKC").toLowerCase().replace(new RegExp("[\\p{P}\\p{S}\\s]+", "gu"), " ").trim();
-}
-
 export function directoryMatches(tool: DirectoryTool, query: string): boolean {
-  const normalized = searchable(query);
-  if (!normalized) return true;
-  const content = searchable([tool.name, tool.englishName, tool.summary, tool.result].join(" "));
-  return normalized.split(" ").every(term => content.includes(term));
+  return resourceMatches([tool.name, tool.englishName, tool.summary, tool.result, ...(tool.tags ?? [])], query);
 }
 
 export function connectionState(engine?: DirectoryEngine, error?: string): DirectoryConnectionState {

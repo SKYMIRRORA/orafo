@@ -35,7 +35,7 @@ func TestExecutableRegistryKeepsUnavailableCapabilitiesClosed(t *testing.T) {
 			availableOperations++
 		}
 	}
-	if availableRoles != 2 || availableTasks != 4 || availableOperations != 4 {
+	if availableRoles != 3 || availableTasks != 6 || availableOperations != 8 {
 		t.Fatalf("unexpected enabled surface %d/%d/%d", availableRoles, availableTasks, availableOperations)
 	}
 	if _, err := Task("final_qc.evidence_review"); Code(err) != "DRAMA_TASK_UNAVAILABLE" {
@@ -70,6 +70,44 @@ func TestExecutableRegistryKeepsUnavailableCapabilitiesClosed(t *testing.T) {
 	again, _ := OperationsForTask("script.audit")
 	if _, ok := again[0].InputSchema["malicious"]; ok {
 		t.Fatal("callers can mutate registry")
+	}
+}
+
+func TestDirectorOnlyEmitsImplementedPlanningTools(t *testing.T) {
+	want := map[string]bool{"drama.script.revision.read": true, "drama.capabilities.read": true, "drama.scene.design.propose": true, "drama.scene.coverage.propose": true, "drama.shots.plan.propose": true}
+	for _, taskType := range []string{"shot.plan", "shot.revise"} {
+		task, err := Task(taskType)
+		if err != nil || task.RoleID != "director" {
+			t.Fatal(task, err)
+		}
+		operations, err := OperationsForTask(taskType)
+		if err != nil || len(operations) != len(want) {
+			t.Fatal(operations, err)
+		}
+		for _, op := range operations {
+			if !want[op.OperationID] {
+				t.Fatal("unexpected director tool", op.OperationID)
+			}
+			assertNoRefs(t, op.InputSchema)
+			assertNoRefs(t, op.OutputSchema)
+		}
+		if AllowsOperation(taskType, "drama.script.patch.propose") || AllowsOperation(taskType, "drama.story.state.read") || AllowsOperation(taskType, "drama.media.video.generate") {
+			t.Fatal("director escaped text planning")
+		}
+		schema, err := SchemaForTask(taskType)
+		if err != nil {
+			t.Fatal(err)
+		}
+		assertNoRefs(t, schema)
+		for _, kind := range []string{"scene_design", "coverage_plan"} {
+			raw, _ := json.Marshal(RoleResult{SchemaVersion: 1, TaskType: taskType, InputDigest: strings.Repeat("a", 64), Payload: json.RawMessage(`{"kind":"` + kind + `"}`), Unresolved: []string{}})
+			if ValidatePayload(taskType, raw) == nil {
+				t.Fatal("intermediate scene/coverage accepted as final shot plan")
+			}
+		}
+	}
+	if _, err := Task("scene.blocking"); Code(err) != "DRAMA_TASK_UNAVAILABLE" {
+		t.Fatal("separate scene task silently enabled", err)
 	}
 }
 func assertNoRefs(t *testing.T, v any) {
