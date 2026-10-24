@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-24T15:39:31.185Z",
+  "generatedAt": "2026-10-24T15:41:12.087Z",
   "version": "0.4.0",
   "sources": [
     {
@@ -200,7 +200,7 @@
     {
       "path": "docs/handoffs/R-1024-01-resource-tags.md",
       "label": "操作细项引用依据",
-      "sha256": "e2d410a0a8d575712d0fde0308eee8e96f56ede7c9ceae8cc6f889c90aba483b"
+      "sha256": "07f013650f72889e6f35751fee9926f5f72bbaf287c9380fffa025557458275e"
     },
     {
       "path": "docs/handoffs/R-1024-02-dify-local-utilities.md",

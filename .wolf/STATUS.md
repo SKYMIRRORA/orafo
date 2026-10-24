@@ -1,3 +1,5 @@
+2026-10-24 R01源码GitHub回执：ec57f1a55a11bc31bd00844cf3541e90c8051ab5已推master并回读一致；task394aa391保持。合后类型/101专项/2616构建/HTTP测试编译、投影与数据留家通过；实际主站仍a020兼容release，不随Git merge换组。此段为后续文档回执，运行依赖与范围见下。
+
 2026-10-24 R-1024-01真实管理已上本机主站（14:59:13Z）：#developer/agents→管理此岗位，原修订/CAS/校验/零模型试装配/明确启停可用，保存不启用，停止阻新派发且保旧ID。现行兼容只2岗4任务，36目录/8配方其他可存草案不可越适配器启用；117+120精确增量，118/119/121/122及新制作记忆链未部署，本次兼容管理上线不代表远端R07第三批随之部署。主站真实三宽读取/隔离完整生命周期和PG/HTTP通过，原Run113/attempt141/held3/usage130/8workflow保持；会话续期、固定日报心跳/到期claim、4旧过期空cache清理+1空cache新增单独归因，源历史不动，无新模型调用。实际main截图见本任务.local/agent-management-live/main-ui；CUA故障/open queued，不报当前用户tab已显示。运行源码在catalog-tags-20261024工作树.local/agent-management-live/release及两个candidate，勿归档/清理该工作树或旧116 env/parser目录；中央active指针和Git最终回执见固定R01交接。
 
 以下并行源码/设计记录保留其各自交付时点；本次R01主站兼容集不含远端R07第三批制作记忆、122迁移及后续memory chain。
