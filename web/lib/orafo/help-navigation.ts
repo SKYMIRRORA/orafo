@@ -3,7 +3,7 @@ export { resolveHelpUrl } from './help-url.mjs';
 export function helpSearchExcerpt(article: { summary: string; body: string }, query: string): string {
   const firstWord = query.trim().toLowerCase().split(/\s+/)[0];
   if (!firstWord) return article.summary;
-  const plain = article.body.replace(/^#+\s+/gm, '').replace(/[*`>]/g, '').replace(/\s+/g, ' ').trim();
+  const plain = article.body.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/^#+\s+/gm, '').replace(/[*`>]/g, '').replace(/\s+/g, ' ').trim();
   const index = plain.toLowerCase().indexOf(firstWord);
   if (index < 0) return article.summary;
   const start = Math.max(0, index - 36);

@@ -40,6 +40,7 @@ export default function KnowledgeLibrary({ onCreate, canManage = false, namespac
  const busyRef = useRef('');
  const creativeRef = useRef<HTMLElement>(null);
  const detailRef = useRef<HTMLElement>(null);
+ const restoredNamespace = useRef<string | null>(null);
 
  const load = useCallback(async (quiet = false) => {
   if (busyRef.current) return;
@@ -65,6 +66,8 @@ export default function KnowledgeLibrary({ onCreate, canManage = false, namespac
   return () => { mounted.current = false; readVersion.current++; window.clearInterval(timer); window.removeEventListener('focus', focus); };
  }, [load]);
  useEffect(() => {
+  if (restoredNamespace.current === namespace) return;
+  restoredNamespace.current = namespace;
   const pending = createKnowledgeImportIntents(namespace, knowledgeImportSessionStorage()).read();
   setRestoredImport(pending);
   if (pending) { setEditing(null); setImportOpen(true); setNotice('已恢复上次未确认的导入。先核对记录，再决定是否重试同一次提交。'); }

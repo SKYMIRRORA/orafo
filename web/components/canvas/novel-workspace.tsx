@@ -15,7 +15,7 @@ import { decodeNovelUtf8, novelSourceQuote, parseNovelSource, reviseNovelChapter
 import "./novel-workspace.css";
 
 type Stage = "source" | "canon" | "settings" | "episodes" | "handoff";
-export type NovelWorkspaceProps = { project: Project; branchId: string; onBeforeMutation?: () => Promise<unknown>; onRefresh?: () => Promise<void>; onOpenPropReference?: (id: string) => void; onClose: () => void };
+export type NovelWorkspaceProps = { project: Project; branchId: string; isSuspended?: () => boolean; lifetimeSignal?: AbortSignal; suspended?: boolean; onBeforeMutation?: () => Promise<unknown>; onRefresh?: () => Promise<void>; onOpenPropReference?: (id: string) => void; onClose: () => void };
 const STAGES = [
   { id: "source" as const, label: "原著与章节", Icon: BookOpen },
   { id: "canon" as const, label: "全书资料", Icon: Layers3 },
@@ -73,22 +73,30 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
       setEpisodeBody(selected?.body ?? ""); setEpisodeDirty(false);
     }
   }
+  const loadedScope = useRef<NovelScope | null>(null);
   useEffect(() => {
     mounted.current = true; let active = true;
-    setLoading(true); setError(""); setState(emptyState()); setPreview(null); setInputText(""); setInputTitle(""); setStage("source");
-    void loadNovelWorkspace(scope).then(next => {
+    const restored = loadedScope.current === scope;
+    if (!lock.current) { setBusy(""); setProgress(""); }
+    if (!restored) {
+     setLoading(true); setError(""); setState(emptyState()); setPreview(null); setInputText(""); setInputTitle(""); setStage("source");
+     void loadNovelWorkspace(scope).then(next => {
       if (!active) return;
+      loadedScope.current = scope;
       setState(next); setSettings(next.settings); setCanonDraft(next.canon); setCanonDirty(false); setEpisodeBody(next.episodes.find(episode => episode.number === 1)?.body ?? ""); setEpisodeNumber(1); setEpisodeDirty(false);
-    }).catch(caught => { if (active) setError(message(caught)); }).finally(() => { if (active) setLoading(false); });
-    return () => { active = false; mounted.current = false; navigationEpoch.current++; action.current?.abort(); };
+     }).catch(caught => { if (active) setError(message(caught)); }).finally(() => { if (active) setLoading(false); });
+    }
+    return () => { active = false; mounted.current = false; navigationEpoch.current++; if (!(live.current.props.isSuspended?.() ?? live.current.props.suspended)) action.current?.abort(); };
   }, [scope]);
   const source = preview ?? state.source;
   const chunks = useMemo(() => source ? novelBookChunks(source) : [], [source]);
   const savedChunks = useMemo(() => state.source ? novelBookChunks(state.source) : [], [state.source]);
   const chapter = source?.chapters[chapterIndex] ?? source?.chapters[0];
   const chapterText = useMemo(() => source && chapter ? novelSourceQuote(source, chapter) : "", [source, chapter]);
-  useEffect(() => { setChapterTitle(chapter?.title ?? ""); setSplitPosition(""); }, [chapter]);
-  useEffect(() => { mainPanel.current?.scrollTo({ top: 0 }); }, [stage]);
+  const editedChapter = useRef<typeof chapter>(undefined);
+  useEffect(() => { if (editedChapter.current === chapter) return; editedChapter.current = chapter; setChapterTitle(chapter?.title ?? ""); setSplitPosition(""); }, [chapter]);
+  const displayedStage = useRef<Stage | null>(null);
+  useEffect(() => { if (displayedStage.current === stage) return; displayedStage.current = stage; mainPanel.current?.scrollTo({ top: 0 }); }, [stage]);
   const episode = state.episodes.find(item => item.number === episodeNumber);
   const selectedPlan = state.outline?.episodes.find(item => item.number === episodeNumber);
   const settingsDirty = JSON.stringify(settings) !== JSON.stringify(state.settings);
@@ -102,10 +110,12 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
   const totalEpisodes = state.outline?.episodes.length ?? state.settings.episodeCount;
 
   function perform(label: string, work: (signal: AbortSignal) => Promise<void>) {
-    if (lock.current) return;
+    if (lock.current || live.current.props.lifetimeSignal?.aborted) return;
     const controller = new AbortController(); const current = live.current.scope;
     lock.current = true; action.current = controller; setBusy(label); setProgress(""); setError(""); setNotice("");
-    void work(controller.signal).catch(caught => {
+    const owner = live.current.props.lifetimeSignal;
+    const signal = owner ? AbortSignal.any([controller.signal, owner]) : controller.signal;
+    void work(signal).catch(caught => {
       if (!mounted.current || current !== live.current.scope) return;
       if (caught instanceof Error && caught.name === "AbortError") setNotice("已停止等待。已受理的文字任务保留，可查询原任务。");
       else setError(message(caught));

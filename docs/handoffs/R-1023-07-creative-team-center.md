@@ -37,3 +37,13 @@ drama prepare/admit固定definitionRef/可选recipeRef、专业快照和sourceDi
 ## 进度和剩余关
 
 R-1023-07及D-ADC-001/002/003/005/006只按已验部分升“有边界”，D-ADC-004知识/制作记忆仍“只定规则”。集中台账、模块、对象、README、协作清单与脑图已同步；旧角色/流程设计不批量升档。普通共享主站未部署，新增120不能直接对不符现行迁移链的库盲跑。后续应沿本版部署/回读维护身份与配置，再按原合同逐岗接真实工具、知识记忆检索和独立质量评测，不能靠勾选模型/目录宣称已可执行。费用、正文/媒体采用、首帧、真实交付和unknown恢复边界不扩大。
+
+## 合后最终核验
+
+业务提交83785ea5，正常合入GitHub cac5b580（含帮助真实入口、保稿与订阅上线记录）。六个Markdown日志冲突保双方正文，buglog逐ID三方核原条目完整、777条去重记录保全，四份进度投影重建为113模块/100需求/757细项/312关系；业务源码无冲突，未操作原共享checkout或服务。
+
+合后完整类型/生产构建（Vite3.58秒）、3文件33专项与两条真实页面再次通过，页面耗时11.222秒、0skip/0retry。新隔离schema http_fb10a743重新走实际配置→prepare/admit→4次loopback模型wire→候选/追踪/人评，随后明确stop，fixture正常PASS（86.80秒，package91.126秒）并自动移除schema/API8886。此前单独新增的“停用后原unknown照原ID返回、1原attempt/0新增发送”真实HTTP断连专项也PASS（5.66秒）。不把两次UI验收的4+4本地wire混称收费调用或独立8岗。
+
+原第二fixture在页面通过后等待根收口、遭Go默认10分钟timeout，原日志/数据库只含本次夹具；已将精确自有http_9283824a schema先备份到.local/.../browser-second/original-fixture.sql再删除。本轮最终fixture用-timeout 30m且页面后及时stop正常清理，不扩大业务deadline或靠延时掩盖产品失败。合并投影初次因conflicted旧snapshot无法JSON解析而停；预置本次已提交的四个可再生投影后重建成功，初次Node git-show默认1MiB缓冲ENOBUFS也留证并改显式大缓冲，不改业务来源或丢双方台账。
+
+只清理本任务自己的临时API/浏览器预览/独立PG，媒体、证据、备份和运行数据留本机忽略目录。最终Git普通merge/推送与回读另按真实历史补记，未部署共享主站。

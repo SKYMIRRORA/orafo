@@ -4,6 +4,7 @@ import * as React from "react"
 import { Popover as PopoverPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
+import { useWorkspacePortalContainer } from "@/components/ui/dialog"
 
 // Canvas gestures cancel pointerdown, and Chrome then skips the click Radix uses to close a popover.
 function relaySuppressedPopoverClick() {
@@ -46,9 +47,10 @@ function PopoverContent({
   sideOffset = 4,
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Content>) {
+  const workspaceContainer = useWorkspacePortalContainer()
   relaySuppressedPopoverClick()
   return (
-    <PopoverPrimitive.Portal>
+    <PopoverPrimitive.Portal container={workspaceContainer}>
       <PopoverPrimitive.Content
         data-slot="popover-content"
         align={align}

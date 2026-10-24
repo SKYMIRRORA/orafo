@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Bell, ChevronRight, Copy, Gift, HelpCircle, LogOut, Mail, Moon, Plug, ReceiptText, Stamp, Sun, UserRound } from 'lucide-react';
 import { toast } from 'sonner';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -25,6 +25,7 @@ type Props = PersonalCenterActions & {
  onMembership: () => void;
  onTopup: () => void;
  onManage: () => void;
+ navigationRequest?: { id: string; target: 'team' };
 };
 
 function Avatar() { return <span className="personal-avatar" aria-hidden="true"><i><b>··</b><em>⌣</em></i></span>; }
@@ -33,6 +34,12 @@ export default function PersonalCenter(props: Props) {
  const [open,setOpen]=useState(false),[leaving,setLeaving]=useState(false),[panel,setPanel]=useState<null|'keys'|'team'>(null);
  const panelRef=useRef<HTMLDivElement>(null);
  const [openVersion,setOpenVersion]=useState(0);
+ const lastHandledId=useRef('');
+ useEffect(()=>{
+  const request=props.navigationRequest;
+  if(!request?.id||lastHandledId.current===request.id)return;
+  lastHandledId.current=request.id;setOpen(false);setPanel('team');
+ },[props.navigationRequest?.id]);
  const {account,session}=props;
  const subscription=account?.subscription;
  const tier=account?.plans.find(p=>p.id===subscription?.tier);

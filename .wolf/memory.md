@@ -1329,6 +1329,8 @@ description: chronological action log per session, consolidated weekly
 
 | 11:29 | R11帮助14篇及双方远程改动已普通推GitHub并回读abc9510d一致 | R11交接 | 本机已开，数据/WIP/运行保留；回执按常规另提交 | ~700 |
 
+| 04:58 UTC | R11文档入口41处/32动作、保稿返回已接入并静态更新主站 | 帮助/宿主/13生命周期桥及R11记录 | 19UI及真实主站通过，2753+3skip；原数据/WIP/4进程保持，Git回读随后 | ~23000 |
+
 | 2026-10-24 11:47 SGT | R17用户指定Codex并授权直接实现，实看官方白底套餐页，开始仅会员tab浅色/黑pill与统一勾选权益 | billing-center.tsx; billing-membership.css; 原R17交接 | 实施中，保五档与原业务，非全站换色/部署 | ~700 |
 
 | 2026-10-24 11:52 SGT | R17 Codex白版已实施并实看，保五档；类型/价格2项/构建/六态9.5s/原完整UI1项23.0s均过 | billing-center.tsx; billing-membership.css; R17交接 | 最终直达5327已开，视觉待用户评阅；features/data/Git随后，未共享部署 | ~800 |
@@ -1344,3 +1346,11 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-24 12:17 SGT | G4跨子工程只读审阅/81源码与真实原件、原Run、ZIP证据核同；正常FF86ca，18纯例PASS，独立回执分支提交 | R04/R01交接 | 功能主线已交付、共享未部署 | ~4600 |
 
 | 2026-10-24 R07实施 | 创作团队开发者定义/配方CAS、冻结Runtime、追踪/人工评价/比较与原ID恢复已接真实流程 | 120/creativeteam/data/httpapi/harness/web/固定交接 | 68 Runtime、33 Web、2真实页面及PG专项过；其余岗/检索/共享部署待接，Git以回执为准 | ~17000 |
+
+| 2026-10-24 12:23 SGT | R17按授权上线本机5173并打开实际会员中心，月年/羽化禁换档实见 | 原R17交接; 两billing视觉文件 | 222Web/2441nonWeb/219旧资源/870源/原WIP与4进程保持；新页面tab16留开，未建单/启停 | ~900 |
+
+| 2026-10-24 R11合并验收 | 正常合0ab4f320，套餐双修改/小说导航与保稿双守卫、双方766日志保全 | R11交接/merge验证 | 188文件2810+3原skip、类型/2566构建、Novel61+3React及757投影通过；主站不整包升级，正常push随后 | ~1200 |
+
+| 2026-10-24 R11交付回读 | 正常merge 1b2b6e19e2e6已推master并ls-remote同SHA，源码tracked/暂存清洁 | 固定R11交接 | 主站入口/保稿实页已开，双方源码及原运行保全；回执随后普通提交 | ~650 |
+
+| 2026-10-24 R07合后复验 | 83785ea5与cac5b580正常合并，保双方记录/777旧日志并重建757细项；新fixture两UI11.222秒、4原wire、33Web/类型/构建通过，stop正常清schema/API | 固定R07交接 | 原fixture默认10分钟超时与投影工具失败单列保留；实际二岗、共享未部署 | ~1800 |

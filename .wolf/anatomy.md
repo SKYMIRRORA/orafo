@@ -1371,6 +1371,13 @@
  - `e2e/prop-reference.integration.config.ts` — 道具同源、原绑定/来源鲜度、原ID恢复或真实隔离验收；详见固定R04交接。
  - `e2e/prop-reference.integration.spec.ts` — 道具同源、原绑定/来源鲜度、原ID恢复或真实隔离验收；详见固定R04交接。
 
+### R-1023-11 controlled help entry sources
+
+- `docs/help/actions.json` — Fixed labels and project requirements for 32 pure help navigation actions (~500 tok)
+- `web/lib/orafo/help-actions.ts` / `help-actions.test.ts` — Strict action ID parsing and href whitelist; no arbitrary route or execution (~600 tok)
+- `e2e/help-entry-navigation.spec.ts` — Real full-app fixture acceptance for entry destinations, source DOM/drafts/caret, history, late reads and no business writes (~6500 tok)
+- `web/components/ui/dialog.tsx` — Dialog and WorkspacePortalScope; Activity frame host retains form DOM while hiding scoped overlays (~2000 tok)
+
 ## R-1023-04 跨制作子工程续接（2026-10-24）
 
 - `backend/internal/data/novel_episode_commands.go` — Original handoff/create/initialize proof, ordered project locks and exact candidate reuse commands; fixed R04 handoff records actual verification.

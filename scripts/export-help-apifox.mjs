@@ -17,6 +17,7 @@ export async function validateHelpProject(rootDir = projectRoot) {
   const helpDir = path.join(rootDir, 'docs', 'help');
   const catalog = JSON.parse(await readFile(path.join(helpDir, 'catalog.json'), 'utf8'));
   const config = JSON.parse(await readFile(path.join(helpDir, 'apifox.json'), 'utf8'));
+  const actions = JSON.parse(await readFile(path.join(helpDir, 'actions.json'), 'utf8'));
   if (!Array.isArray(catalog) || !catalog.length) throw new Error('帮助目录不能为空。');
   const ids = new Set();
   const files = new Set();
@@ -33,6 +34,10 @@ export async function validateHelpProject(rootDir = projectRoot) {
   for (const article of catalog) {
     if (article.related.some(id => !ids.has(id))) throw new Error(`相关帮助不存在：${article.id}`);
     const body = await readFile(path.join(helpDir, article.file), 'utf8');
+    for (const match of body.matchAll(/\]\((#orafo-open\/[^)]*)\)/g)) {
+      const id = match[1].slice('#orafo-open/'.length);
+      if (!Object.prototype.hasOwnProperty.call(actions, id)) throw new Error(`帮助入口未登记：${article.id} → ${id}`);
+    }
     if (!body.startsWith(`# ${article.title}\n`) && !body.startsWith(`# ${article.title}\r\n`)) throw new Error(`正文标题与目录不一致：${article.id}`);
     if (!/^## .+/m.test(body)) throw new Error(`帮助正文缺少操作小节：${article.id}`);
     articles.push({ ...article, body });

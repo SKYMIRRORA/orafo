@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dial
 import { MarkdownContent } from './markdown-content';
 import { helpArticles, helpCategories } from '../lib/orafo/help-content';
 import { helpSearchExcerpt, resolveHelpUrl, searchHelp, suggestedHelpId } from '../lib/orafo/help-navigation';
+import { helpActionHref, helpActions, type HelpActionId, type HelpNavigationResult } from '../lib/orafo/help-actions';
 import { extractMarkdownHeadings } from '../lib/orafo/markdown';
 import apifox from '../../docs/help/apifox.json';
 import './help-center.css';
@@ -21,7 +22,7 @@ const questions = [
   ['account-and-billing', '账号、工作室和积分怎么看？'],
 ];
 
-export default function HelpCenter({ open, onOpenChange, context = 'home', fallbackFocusSelector }: { open: boolean; onOpenChange: (open: boolean) => void; context?: string; fallbackFocusSelector?: string }) {
+export default function HelpCenter({ open, onOpenChange, context = 'home', fallbackFocusSelector, onNavigate }: { open: boolean; onOpenChange: (open: boolean) => void; context?: string; fallbackFocusSelector?: string; onNavigate?: (id: HelpActionId) => HelpNavigationResult | Promise<HelpNavigationResult> }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
@@ -31,6 +32,7 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', fallb
   const [activeResult, setActiveResult] = useState(0);
   const [activeHeading, setActiveHeading] = useState('');
   const [copyNotice, setCopyNotice] = useState({ id: '', message: '' });
+  const [navigationNotice, setNavigationNotice] = useState<{ text: string; failed: boolean; project?: boolean } | null>(null);
   const reader = useRef<HTMLElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
@@ -41,6 +43,12 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', fallb
   const menuChoice = useRef(false);
   const positions = useRef<Record<string, number>>({});
   const copyAttempt = useRef(0);
+  const navigationAttempt = useRef(0);
+  const navigationPending = useRef(false);
+  const navigationSucceeded = useRef(false);
+  const navigationAlert = useRef<HTMLDivElement>(null);
+  const openActionRef = useRef<(id: HelpActionId) => void>(() => {});
+  const resumeEntry = useRef<{ article: string | null; id: HelpActionId; index: number } | null>(null);
   const currentPage = useRef({ open, selected });
   currentPage.current = { open, selected };
   const article = helpArticles.find(item => item.id === selected);
@@ -57,6 +65,8 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', fallb
   const next = orderedArticles[articleIndex + 1];
 
   const openDocument = (id: string | null) => {
+    resumeEntry.current = null;
+    navigationAttempt.current++; navigationPending.current = false; setNavigationNotice(null);
     copyAttempt.current++;
     setCopyNotice({ id: '', message: '' });
     if (reader.current) positions.current[pageKey] = reader.current.scrollTop;
@@ -70,12 +80,36 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', fallb
   };
   const restoreReading = () => {
     if (reader.current) reader.current.scrollTop = positions.current[pageKey] ?? 0;
-    title.current?.focus({ preventScroll: true });
+    const resume = resumeEntry.current;
+    const entry = resume?.article === selected ? reader.current?.querySelectorAll<HTMLElement>(`[data-help-action="${resume.id}"]`)[resume.index] : null;
+    (entry ?? title.current)?.focus({ preventScroll: true });
   };
   const changeOpen = (value: boolean) => {
-    if (!value) { copyAttempt.current++; setCopyNotice({ id: '', message: '' }); setSearchOpen(false); setMenuOpen(false); }
+    if (!value) { navigationAttempt.current++; navigationPending.current = false; setNavigationNotice(null); copyAttempt.current++; setCopyNotice({ id: '', message: '' }); setSearchOpen(false); setMenuOpen(false); }
     onOpenChange(value);
   };
+  const openAction = async (id: HelpActionId) => {
+    if (!open || navigationPending.current) return;
+    const attempt = ++navigationAttempt.current;
+    const entries = Array.from(reader.current?.querySelectorAll<HTMLElement>(`[data-help-action="${id}"]`) ?? []);
+    const entryIndex = Math.max(0, entries.indexOf(document.activeElement as HTMLElement));
+    navigationPending.current = true;
+    setNavigationNotice({ text: `正在打开${helpActions[id].label.replace(/^(打开|查看)/, '')}…`, failed: false });
+    try {
+      const result = onNavigate ? await onNavigate(id) : { ok: false, message: '当前阅读页面不能直接打开功能，请回到 ORAFO 站内帮助使用此入口。' };
+      if (attempt !== navigationAttempt.current || !currentPage.current.open) return;
+      navigationPending.current = false;
+      if (result.ok) { resumeEntry.current = { article: selected, id, index: entryIndex }; navigationSucceeded.current = true; changeOpen(false); }
+      else setNavigationNotice({ text: result.message || '暂时无法打开，请保留当前草稿并稍后重试。', failed: true, project: helpActions[id].project });
+    } catch {
+      if (attempt === navigationAttempt.current && currentPage.current.open) {
+        navigationPending.current = false;
+        setNavigationNotice({ text: '暂时无法打开，当前创作和帮助阅读位置已保留。', failed: true });
+      }
+    }
+  };
+  openActionRef.current = id => { void openAction(id); };
+  const actionLinks = useMemo(() => Object.fromEntries((Object.keys(helpActions) as HelpActionId[]).map(id => [helpActionHref(id), { id, onClick: () => openActionRef.current(id) }])), []);
   const followHeading = (id: string) => {
     const target = reader.current?.ownerDocument.getElementById(id);
     if (!target || !reader.current?.contains(target)) return;
@@ -107,7 +141,16 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', fallb
   };
 
   useEffect(() => { if (open) restoreReading(); }, [open, selected]);
-  useEffect(() => () => { copyAttempt.current++; }, []);
+  useEffect(() => {
+    if (open) return;
+    navigationAttempt.current++;
+    navigationPending.current = false;
+    setNavigationNotice(null);
+    copyAttempt.current++;
+    setCopyNotice({ id: '', message: '' });
+  }, [open]);
+  useEffect(() => () => { copyAttempt.current++; navigationAttempt.current++; }, []);
+  useEffect(() => { if (navigationNotice?.failed) navigationAlert.current?.focus(); }, [navigationNotice]);
   useEffect(() => { setActiveHeading(headings[0]?.id ?? ''); }, [headings]);
   useEffect(() => { setActiveResult(0); }, [query, searchOpen]);
   useEffect(() => {
@@ -134,7 +177,7 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', fallb
   return <Dialog open={open} onOpenChange={changeOpen}>
     <DialogContent className="help-center help-docs" overlayClassName="help-docs-backdrop" showCloseButton={false} style={{ inset: 0, top: 0, left: 0, translate: 'none', transform: 'none', width: '100vw', height: '100dvh' }}
       onOpenAutoFocus={event => { event.preventDefault(); returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; restoreReading(); }}
-      onCloseAutoFocus={event => { event.preventDefault(); const target = returnFocus.current?.isConnected ? returnFocus.current : fallbackFocusSelector ? document.querySelector<HTMLElement>(fallbackFocusSelector) : null; target?.focus(); }}>
+      onCloseAutoFocus={event => { event.preventDefault(); if (navigationSucceeded.current) { navigationSucceeded.current = false; return; } const target = returnFocus.current?.isConnected ? returnFocus.current : fallbackFocusSelector ? document.querySelector<HTMLElement>(fallbackFocusSelector) : null; target?.focus(); }}>
       <DialogTitle className="sr-only">帮助中心</DialogTitle>
       <DialogDescription className="sr-only">阅读操作说明、搜索问题，随时返回当前创作。</DialogDescription>
       <header className="help-docs-header">
@@ -143,6 +186,7 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', fallb
         <button type="button" ref={searchTrigger} className="help-search-trigger" aria-label="搜索帮助" onClick={() => setSearchOpen(true)}><Search size={17}/><span>搜索文档、功能或问题</span><kbd>Ctrl K</kbd></button>
         <button type="button" className="help-return" aria-label="关闭帮助" onClick={() => changeOpen(false)}><ArrowLeft size={16}/><span>返回创作</span></button>
       </header>
+      {navigationNotice && <div ref={navigationAlert} tabIndex={-1} className={`help-action-notice${navigationNotice.failed ? ' is-error' : ''}`} role={navigationNotice.failed ? 'alert' : 'status'}><span>{navigationNotice.text}</span>{navigationNotice.failed && navigationNotice.project && <button type="button" onClick={() => { void openAction('nav.projects'); }}>选择已有工程</button>}</div>}
       <div className="help-docs-tabs"><button type="button" className="is-active" onClick={() => openDocument(null)}>帮助文档</button><button type="button" onClick={() => openDocument('recovery')}>常见问题</button>{siteUrl && <a href={siteUrl} target="_blank" rel="noopener noreferrer">在线文档<ExternalLink size={12}/></a>}</div>
       <div className="help-docs-layout">
         <aside className="help-sidebar"><nav aria-label="帮助文档目录">{tree('desktop')}</nav><div className="help-sidebar-note"><BookOpen size={14}/><span>一步一步，把想法做出来。</span></div></aside>
@@ -154,10 +198,10 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', fallb
               <p className="help-article-summary">{article.summary}</p>
               <span className="help-copy-status" role="status">{copyNotice.id === article.id && copyNotice.message !== '已复制' ? copyNotice.message : ''}</span>
               {articleUrl && <a href={articleUrl} target="_blank" rel="noopener noreferrer" className="help-online-link">在 Apifox 阅读<ExternalLink size={13}/></a>}
-              <MarkdownContent text={articleText} idPrefix={prefix} headings={headings}/>
+              <MarkdownContent text={articleText} idPrefix={prefix} headings={headings} actionLinks={actionLinks}/>
               <nav className="help-related" aria-label="相关阅读"><h2>相关阅读</h2>{article.related.map(id => { const related = helpArticles.find(item => item.id === id); return related && <button type="button" key={id} onClick={() => openDocument(id)}><FileText size={15}/>{related.title}<ChevronRight size={14}/></button>; })}</nav>
               <nav className="help-pagination" aria-label="前后文档">{previous ? <button type="button" aria-label={`上一页：${previous.title}`} onClick={() => openDocument(previous.id)}><span><ArrowLeft size={13}/>上一页</span><strong>{previous.title}</strong></button> : <span/>}{next && <button type="button" aria-label={`下一页：${next.title}`} onClick={() => openDocument(next.id)}><span>下一页<ArrowRight size={13}/></span><strong>{next.title}</strong></button>}</nav>
-              <footer className="help-page-footer">阅读帮助不会修改工程或开始生成</footer>
+              <footer className="help-page-footer">功能入口只打开页面或面板，不会自动生成或提交</footer>
             </article>
             {!!headings.length && <aside className={`help-outline${outlineOpen ? ' is-open' : ''}`}><button type="button" className="help-outline-toggle" aria-expanded={outlineOpen} onClick={() => setOutlineOpen(value => !value)}><List size={16}/>本文目录<ChevronDown size={14}/></button><nav aria-label="本文目录"><p>本文目录</p>{headings.map(heading => <button type="button" key={heading.id} className={heading.depth === 3 ? 'is-subheading' : ''} data-heading-id={heading.id} aria-current={activeHeading === heading.id ? 'location' : undefined} onClick={() => followHeading(heading.id)}>{heading.text}</button>)}</nav></aside>}
           </div> : <div className="help-home">

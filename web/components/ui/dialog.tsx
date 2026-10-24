@@ -7,6 +7,20 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 
+const WorkspacePortalContext = React.createContext<HTMLElement | undefined>(undefined)
+
+function useWorkspacePortalContainer() {
+  return React.useContext(WorkspacePortalContext)
+}
+
+function WorkspacePortalScope({ children }: { children: React.ReactNode }) {
+  const [container, setContainer] = React.useState<HTMLDivElement | null>(null)
+  // Activity detaches refs while hidden. Keep the same portal host and children
+  // until the frame itself is removed, so existing form DOM stays intact.
+  const attach = React.useCallback((node: HTMLDivElement | null) => { if (node) setContainer(node) }, [])
+  return <><div ref={attach} data-workspace-portal-root="" style={{ display: "contents" }}><style>{`[data-workspace-portal-root] :is([data-slot="popover-content"],[data-slot="dropdown-menu-content"],[data-slot="dropdown-menu-sub-content"],[data-slot="select-content"],[data-slot="tooltip-content"],.canvas-shortcut-panel)[data-state="closed"]{display:none!important}`}</style></div>{container && <WorkspacePortalContext.Provider value={container}>{children}</WorkspacePortalContext.Provider>}</>
+}
+
 function Dialog({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Root>) {
@@ -20,9 +34,11 @@ function DialogTrigger({
 }
 
 function DialogPortal({
+  container,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Portal>) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />
+  const workspaceContainer = useWorkspacePortalContainer()
+  return <DialogPrimitive.Portal data-slot="dialog-portal" container={container === undefined ? workspaceContainer : container} {...props} />
 }
 
 function DialogClose({
@@ -147,6 +163,8 @@ function DialogDescription({
 }
 
 export {
+  WorkspacePortalScope,
+  useWorkspacePortalContainer,
   Dialog,
   DialogClose,
   DialogContent,

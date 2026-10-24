@@ -34,10 +34,11 @@ export function PersonalAgentSettings({ namespace, projectId, onOpenWorkspace }:
  const [notice, setNotice] = useState('');
  const [legacy, setLegacy] = useState<LegacyTask[] | null>(null);
  const [legacyError, setLegacyError] = useState('');
+ const profileInitialized = useRef(false);
 
  const loadProfile = async (token: number, replaceDraft: boolean) => {
   setProfileLoading(true);
-  try { const out = await api.request<Profile>('GET', '/personal-agent/profile'); if (epoch.current !== token) return false; setProfile(out); if (replaceDraft) { setName(out.name); setInstructions(out.instructions); } setProfileError(''); return true; }
+  try { const out = await api.request<Profile>('GET', '/personal-agent/profile'); if (epoch.current !== token) return false; setProfile(out); if (replaceDraft) { setName(out.name); setInstructions(out.instructions); } profileInitialized.current = true; setProfileError(''); return true; }
   catch { if (epoch.current === token) setProfileError('个人资料暂时无法读取，可以继续使用智能体对话。'); return false; }
   finally { if (epoch.current === token) setProfileLoading(false); }
  };
@@ -47,8 +48,21 @@ export function PersonalAgentSettings({ namespace, projectId, onOpenWorkspace }:
   catch { if (epoch.current === token) setMemoryError('个人记忆暂时无法读取，当前对话和任务仍可查看。'); return false; }
   finally { if (epoch.current === token) setMemoriesLoading(false); }
  };
+ const initializedNamespace = useRef<string | null | undefined>(undefined);
+ const profileInFlight = useRef<Mutation | null>(null);
+ const memoryInFlight = useRef<Mutation | null>(null);
  useEffect(() => {
   const token = ++epoch.current;
+  if (initializedNamespace.current === namespace) {
+   setProfileSaving(false); setMemorySaving(false);
+   if (profileInFlight.current) setProfilePending(profileInFlight.current);
+   if (memoryInFlight.current) setMemoryPending(memoryInFlight.current);
+   if (namespace) { void loadProfile(token, !profileInitialized.current); void loadMemories(token); }
+   return () => { epoch.current++; };
+  }
+  initializedNamespace.current = namespace;
+  profileInitialized.current = false;
+  profileInFlight.current = null; memoryInFlight.current = null;
   setProfile(null); setName(''); setInstructions(''); setMemories([]); setMemoryText(''); setEditing(null); setScope('personal'); setForgetting(null); setProfilePending(null); setMemoryPending(null); setNotice(''); setLegacy(null); setLegacyError(''); setProfileSaving(false); setMemorySaving(false);
   if (namespace) { void loadProfile(token, true); void loadMemories(token); }
   else { setProfileLoading(false); setMemoriesLoading(false); }
@@ -56,6 +70,7 @@ export function PersonalAgentSettings({ namespace, projectId, onOpenWorkspace }:
  }, [namespace]);
 
  const writeProfile = async (command: Mutation) => {
+  profileInFlight.current = command;
   const token = epoch.current; setProfileSaving(true); setProfileError(''); setNotice('');
   try { const out = await api.request<Profile>(command.method, command.path, command.body, undefined, { keepalive: true }); if (epoch.current !== token) return; setProfile(out); setName(out.name); setInstructions(out.instructions); setProfilePending(null); setNotice('协作偏好已保存。'); }
   catch (error) {
@@ -63,9 +78,10 @@ export function PersonalAgentSettings({ namespace, projectId, onOpenWorkspace }:
    if (error instanceof OrafoApiError && error.status === 409) { const loaded = await loadProfile(token, false); if (epoch.current === token) { setProfilePending(null); setProfileError(loaded ? '资料已在别处更新。已读取新版本，输入仍保留，请核对后保存。' : '资料已在别处更新，新版本尚未读出。输入仍保留，请重新读取。'); } }
    else if (error instanceof OrafoApiError && error.status > 0 && ![502, 503, 504].includes(error.status)) setProfileError('个人资料没有保存，请检查内容后重试。');
    else { setProfilePending(command); setProfileError('保存结果尚未确认。重试会使用同一操作编号。'); }
-  } finally { if (epoch.current === token) setProfileSaving(false); }
+  } finally { if (epoch.current === token) { profileInFlight.current = null; setProfileSaving(false); } }
  };
  const writeMemory = async (command: Mutation) => {
+  memoryInFlight.current = command;
   const token = epoch.current; setMemorySaving(true); setMemoryError(''); setNotice('');
   try {
    await api.request<Memory>(command.method, command.path, command.body, undefined, { keepalive: true }); if (epoch.current !== token) return;
@@ -75,7 +91,7 @@ export function PersonalAgentSettings({ namespace, projectId, onOpenWorkspace }:
    if (error instanceof OrafoApiError && error.status === 409) { const loaded = await loadMemories(token); if (epoch.current === token) { setMemoryPending(null); setMemoryError(loaded ? '记忆已在别处更新。输入仍保留，请核对新版本后再保存。' : '记忆已在别处更新，新版本尚未读出。输入仍保留，请重新读取。'); } }
    else if (error instanceof OrafoApiError && error.status > 0 && ![502, 503, 504].includes(error.status)) setMemoryError('这次记忆操作没有完成，请重新读取并检查内容。');
    else { setMemoryPending(command); setMemoryError('操作结果尚未确认。重试会使用同一编号，不会再新增一条。'); }
-  } finally { if (epoch.current === token) setMemorySaving(false); }
+  } finally { if (epoch.current === token) { memoryInFlight.current = null; setMemorySaving(false); } }
  };
  const selected = editing ? memories.find(item => item.id === editing.id) : undefined;
  const submitMemory = () => {
@@ -124,7 +140,7 @@ export function PersonalAgentSettings({ namespace, projectId, onOpenWorkspace }:
    <div className="pa-form-foot"><small>用于交流和建议，不能改变操作权限。{profile && ` · 版本 ${profile.revision}`}</small><button type="submit" className="pa-primary" disabled={!profile || profileLoading || profileSaving || !!profilePending || !name.trim()}><Check size={14} />{profileSaving ? '保存中…' : '保存偏好'}</button></div>
   </form>
   </section>
-  {profileError && <div className="pa-error" role="alert"><span>{profileError}</span><button type="button" disabled={profileSaving || profileLoading} onClick={() => profilePending ? void writeProfile(profilePending) : void loadProfile(epoch.current, profile === null)}><RotateCcw size={14} />{profilePending ? '重试原保存' : '重新读取'}</button></div>}
+  {(profileError || profilePending) && <div className="pa-error" role="alert"><span>{profileError || "保存结果尚未确认，当前填写已保留。"}</span><button type="button" disabled={profileSaving || profileLoading} onClick={() => profilePending ? void writeProfile(profilePending) : void loadProfile(epoch.current, profile === null)}><RotateCcw size={14} />{profilePending ? '重试原保存' : '重新读取'}</button></div>}
   <section className="pa-group" aria-label="个人记忆"><div className="pa-section-head"><h4>记下的 <span>{memories.length} / 256</span></h4><button type="button" disabled={memoriesLoading || memorySaving} onClick={() => void loadMemories(epoch.current)}><RotateCcw size={13} />刷新</button></div>
    <p className="pa-note">每条后面写着下一轮能不能检索到。个人通用跨项目。项目偏好只在打开那个项目时进入检索。</p>
    <form className="pa-memory-add pa-memory-editor" onSubmit={event => { event.preventDefault(); submitMemory(); }}>
@@ -132,7 +148,7 @@ export function PersonalAgentSettings({ namespace, projectId, onOpenWorkspace }:
     <div className="pa-memory-options"><label>适用范围<select aria-label="记忆适用范围" value={selected?.projectId ? 'project' : editing ? 'personal' : scope} disabled={memoryBusy || !!editing} onChange={event => setScope(event.target.value as 'personal' | 'project')}><option value="personal">个人通用</option>{(projectId || selected?.projectId) && <option value="project">{selected?.projectId && selected.projectId !== projectId ? '原项目' : '当前项目'}</option>}</select></label><div>{editing && <button type="button" disabled={memorySaving || !!memoryPending} onClick={() => { setEditing(null); setMemoryText(''); }}>取消编辑</button>}<button type="submit" className="pa-primary" disabled={memoryBusy || !memoryText.trim() || !editing && memories.length >= 256}><Plus size={14} />{editing?.correct ? '保存更正并替代旧记录' : editing ? '保存修改' : '记住'}</button></div></div>
     {selected && <p className="pa-note">原记录 · 版本 {selected.revision} · {selected.text}{editing?.correct ? '。保存后旧记录停用，保留更正关系。' : ''}</p>}
    </form>
-   {memoryError && <div className="pa-error" role="alert"><span>{memoryError}</span><button type="button" disabled={memorySaving} onClick={() => memoryPending ? void writeMemory(memoryPending) : void loadMemories(epoch.current)}>{memoryPending ? '重试原操作' : '重新读取'}</button></div>}
+   {(memoryError || memoryPending) && <div className="pa-error" role="alert"><span>{memoryError || "操作结果尚未确认，原操作编号已保留。"}</span><button type="button" disabled={memorySaving} onClick={() => memoryPending ? void writeMemory(memoryPending) : void loadMemories(epoch.current)}>{memoryPending ? '重试原操作' : '重新读取'}</button></div>}
    {memoriesLoading ? <p className="pa-empty" role="status">正在读取记忆…</p> : memories.length ? <div className="pa-memory-groups">{memoryGroups.map(group => <section key={group.key} className="pa-memory-group" aria-label={group.title}><h5>{group.title}</h5><ul className="pa-memories">{group.items.map(item => <li key={item.id} className={item.status === 'inactive' ? 'is-inactive' : ''}><div className="pa-memory-content"><p>{item.text}</p><small>{reachLabel(item, projectId)} · 版本 {item.revision}{item.supersedesId ? ' · 更正记录' : ''}</small><div className="pa-memory-actions"><button type="button" disabled={memoryBusy} onClick={() => { setEditing({ id: item.id, correct: false }); setMemoryText(item.text); }}><Pencil size={13} />编辑</button><button type="button" disabled={memoryBusy || item.status !== 'active'} onClick={() => { setEditing({ id: item.id, correct: true }); setMemoryText(item.text); }}>更正并替代</button><button type="button" disabled={memoryBusy} onClick={() => void writeMemory({ method: 'PATCH', path: `/personal-agent/memories/${item.id}`, body: { messageId: crypto.randomUUID(), expectedRevision: item.revision, status: item.status === 'active' ? 'inactive' : 'active' } })}>{item.status === 'active' ? '停用' : '启用'}</button><button type="button" disabled={memoryBusy} onClick={() => setForgetting(item.id)}><Trash2 size={13} />遗忘</button></div>{forgetting === item.id && <div className="pa-forget-confirm"><p>遗忘后会清除这条记忆，后续请求不再使用。</p><button type="button" disabled={memoryBusy} onClick={() => void writeMemory({ method: 'DELETE', path: `/personal-agent/memories/${item.id}`, body: { messageId: crypto.randomUUID(), expectedRevision: item.revision } })}>确认遗忘</button><button type="button" disabled={memorySaving} onClick={() => setForgetting(null)}>保留</button></div>}</div></li>)}</ul></section>)}</div> : <p className="pa-empty">还没有个人记忆。添加一条明确、长期适用的偏好即可。</p>}
   </section>
   <details className="pa-section pa-legacy" onToggle={event => { if (event.currentTarget.open) void readLegacy(); }}><summary>旧版请求记录 · 只读</summary><p className="pa-note">保留先前请求与回复。这些旧记录不代表当前执行状态；新任务请在个人智能体中查看。</p>{legacyError && <p className="pa-note">{legacyError}</p>}{legacy?.length ? <ul className="pa-tasks">{[...legacy].reverse().map(task => <li key={task.id}><small>{task.projectTitle || '工作室'}</small><p className="pa-task-instruction">{task.instruction}</p><p className="pa-task-reply">{task.reply}</p></li>)}</ul> : legacy && <p className="pa-empty">没有旧版记录。</p>}</details>

@@ -8,6 +8,7 @@ vi.mock('@/components/ui/popover', () => ({
  PopoverContent: ({ children }: { children: ReactNode }) => createElement('div', null, children),
 }));
 vi.mock('@/components/ui/dialog', () => ({
+ useWorkspacePortalContainer: () => null,
  Dialog: ({ children, open }: { children: ReactNode; open: boolean }) => open ? createElement('div', null, children) : null,
  DialogContent: ({ children }: { children: ReactNode }) => createElement('div', null, children),
  DialogTitle: ({ children }: { children: ReactNode }) => createElement('h1', null, children),

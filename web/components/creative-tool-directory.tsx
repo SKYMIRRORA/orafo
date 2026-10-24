@@ -89,8 +89,10 @@ function ConnectionDetailContent({ tool, engine, state, onRefresh, onPrepare }: 
   </>;
 }
 
+export type ToolDirectoryNavigationRequest = { id: string; target: 'tools' | 'connections' };
+
 /** The host supplies authoritative definitions and capability receipts. Browsing never starts work. */
-export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines, engineError = '', onRefresh, onOpen, active = true, connectionTools, connectionCategory = '本地引擎', connectionIntro = '查看视频工具依赖的引擎和使用条件。', connectionNote = '这里只展示现有引擎连接，暂不支持安装第三方插件。' }: {
+export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines, engineError = '', onRefresh, onOpen, active = true, connectionTools, connectionCategory = '本地引擎', connectionIntro = '查看视频工具依赖的引擎和使用条件。', connectionNote = '这里只展示现有引擎连接，暂不支持安装第三方插件。', navigationRequest }: {
   tools: readonly T[];
   engines?: readonly DirectoryEngine[];
   engineError?: string;
@@ -101,6 +103,7 @@ export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines,
   connectionCategory?: string;
   connectionIntro?: string;
   connectionNote?: string;
+  navigationRequest?: ToolDirectoryNavigationRequest;
 }) {
   const [pane, setPane] = useState<'tools' | 'connections'>('tools');
   const [category, setCategory] = useState('all');
@@ -112,6 +115,12 @@ export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines,
   const lastCard = useRef<HTMLButtonElement | null>(null);
   const guideTrigger = useRef<HTMLButtonElement>(null);
   const search = useRef<HTMLInputElement>(null);
+  const lastHandledId = useRef('');
+  useEffect(() => {
+    if (!navigationRequest?.id || lastHandledId.current === navigationRequest.id) return;
+    lastHandledId.current = navigationRequest.id;
+    setPane(navigationRequest.target); setDetail(undefined); setGuide(false);
+  }, [navigationRequest?.id, navigationRequest?.target]);
   const connections = connectionTools ?? tools.filter(tool => tool.group === 'video');
   const matchesQuery = (tool: T) => {
     if (pane === 'tools') return directoryMatches(tool, query);

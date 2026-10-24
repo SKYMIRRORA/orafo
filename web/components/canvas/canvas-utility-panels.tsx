@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState, type RefObject } from "rea
 import { Hand, Mouse, Move, X } from "lucide-react";
 import { Popover as PopoverPrimitive } from "radix-ui";
 import { canvasShortcutGroups } from "@/lib/orafo/canvas-shortcuts";
+import { useWorkspacePortalContainer } from "@/components/ui/dialog";
 export { GenerationHistoryDialog } from "./generation-history";
 export { CharacterLookDialog } from "./character-look";
 import "./canvas-utility-panels.css";
@@ -29,6 +30,7 @@ export function CanvasShortcutPanel({ open, onOpenChange, anchorRef, workspaceRe
 }) {
   const titleId = useId();
   const hintId = useId();
+  const workspaceContainer = useWorkspacePortalContainer();
   const interactedOutside = useRef(false);
   const [mac] = useState(() => /Mac|iPhone|iPad|iPod/.test(navigator.platform));
   // The keyboard/menu can open this panel too, without a PopoverTrigger.
@@ -41,7 +43,7 @@ export function CanvasShortcutPanel({ open, onOpenChange, anchorRef, workspaceRe
 
   return <PopoverPrimitive.Root open={open} onOpenChange={onOpenChange}>
     <PopoverPrimitive.Anchor virtualRef={anchor} />
-    <PopoverPrimitive.Portal>
+    <PopoverPrimitive.Portal container={workspaceContainer}>
     <PopoverPrimitive.Content className="canvas-shortcut-panel" side="top" sideOffset={14} collisionPadding={16}
       aria-labelledby={titleId} aria-describedby={hintId}
       onOpenAutoFocus={() => { interactedOutside.current = false; }}

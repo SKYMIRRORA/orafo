@@ -1181,6 +1181,10 @@ budget_tokens: 2000
 
 - [2026-10-24 R08详情] 用户说市场详情时先分辨公开market宽详情与控制台400px管理抽屉。仅换图标不改变长说明/状态/动作层次会继续单调。固定顶栏+身份头+footer的弹窗须核短高度；max-height540让身份与正文同滚、关闭/footer仍有界，不只测窄宽。原promptHint/material/result来自同定义，状态未知时具体型号须标上次读取，不包装为当前已验证。
 
+- [2026-10-24] R11用户要求文档对应入口可点击、直开功能且返回保原创作与草稿；不是只记返回URL。共享Markdown只能在帮助显式白名单下响应动作，普通reader仍安全/只读；所有入口只打开，不替用户生成保存采用或支付。保活需核Activity effect重放及Portal/键盘，字幕选择、小说RAM、未保存偏好和工具参考都不能被初始化覆盖。
+
+- [2026-10-24 R11] Activity保DOM但隐藏会清effects，回显重跑初始化；脚本/小说/字幕/偏好/工具日记必须按用户/工作室/工程/分支只初始化一次，不拿默认值覆盖RAM。原GET loading禁用可导致焦点恢复失败，须守帧/轮次等待原节点可聚焦，不能取消revision门禁。history pop时location已是目的hash，outgoing必须用上一帧commit hash；普通明确操作清纯导航标记与旧面板request。异步timeline/创建回执同时核frame/epoch/hash身份，父控帮助关闭要失效旧回执。
+
 - 2026-10-24 R17实图：Codex参考用于会员tab局部白底/黑pill/轻边框与统一勾选，未改ORAFO五档数据或全站主题。实际1440五卡对齐、320年付、1180五位金额、短屏确认及手机表/FAQ可读；topup/manage仍暗色。截图与流程通过只证明当前实现，用户仍待评阅；用户要求“改好给我看”应直接打开/__app?design=final并给实图，别只展示研究板或继续询问。
 
 - [2026-10-24] 独立验收不能只看Playwright spec.ok：静态list可ok却skipped/results=[]；须逐条actual results passed且0skip/0retry。billing/quote是逻辑读取POST，与新command/Run/供应商调用分开锁。复用data两报告16+9含同一TestPropCommandReceipt...，去重24，不把25事件称独立项。模型只本地替代时仍须真实worker式fresh membership/Sink/Meter与candidate默认状态，fixture PASS不等于页面已通过。
@@ -1192,3 +1196,7 @@ budget_tokens: 2000
 - [2026-10-24 R07] 用户要求按现行文档把创作团队实际做完，开发者能配置/跟踪/优化；配置必须进入新任务冻结输入/真实专业提示词，旧roleRevision=1及Gateway配置ID不当岗位配置修订。目录与可执行/已验分列，专业判断不自动采用或收费。
 
 2026-10-24 R-1023-07实证：岗位配置revision、旧roleRevision=1和Gateway route ConfigurationID必须分开；不可变定义进入真实任务编译，sourceDigest排除团队版本和命令身份，inputDigest仍含配置。配置启停要在Meter等待后的最后本地发送门复核，原unknown分支须在新派发门前回读。零模型stage/人评观察不当语义提升或灰度。Snapshot legacy optional的反射夹具不得漏现行显式[]字段；开发者页面fresh session同ID换epoch也须重核。
+
+- [2026-10-24 R17主站授权] 用户明确“把这个版本更新到主页面，我直接看实际效果”，本机5173部署与实际开页无需再确认。主站是带R09/R10运行扩展及R08/R11页面的冻结preview，必须从live manifest最新frontendHelpContentUpdate的872份source取基线，不能整包部署当前Git或改原2041脏目录；本轮仅2视觉文件叠加、保870，baseCSS raw hash差异仅53个CRLF，保持原字节。新assets+index/manifest联动守卫更新无须重启任何服务。真实账号已有羽化，禁换档灰按钮是原业务规则，不应为模仿黑色CTA而解锁。
+
+- [2026-10-24 R17发布后来源] 主站最新冻结source已由frontendSubscriptionVisualUpdate指向subscription-refinement任务.local/subscription-main-20261024/candidate/source（872输入）；frontendHelpContentUpdate等5旧provenance故意保留，后续任务不能只按固定旧key取help-content source，否则会回退订阅。以fresh manifest、最新实际index和完整source-after/verified-candidate共同校验最新复合源，保此前6类元数据。

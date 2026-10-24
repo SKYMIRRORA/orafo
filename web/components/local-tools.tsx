@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, ImagePlus, LoaderCircle, X } from 'lucide-react';
-import { CreativeToolDirectory } from './creative-tool-directory';
+import { CreativeToolDirectory, type ToolDirectoryNavigationRequest } from './creative-tool-directory';
 import { useSession } from './auth-gate';
 import { connectionReceipts, getLocalTool, LOCAL_CONNECTION_TOOLS, LOCAL_TOOLS, localToolInput, localToolRatios, type LocalTool } from '@/lib/orafo/local-tool-catalog';
 import { getCapabilities, type Capability } from '@/lib/orafo/runtime';
@@ -14,24 +14,38 @@ import './local-tools.css';
 
 function readTool() { return getLocalTool(window.location.hash.slice(1).split('/')[1] || ''); }
 
-export default function LocalTools({ onCreate, onProjects }: { onCreate: (input: NewProjectInput, isCurrent: () => boolean) => Promise<Project | undefined>; onProjects: () => void }) {
+export default function LocalTools({ onCreate, onProjects, navigationRequest }: { onCreate: (input: NewProjectInput, isCurrent: () => boolean) => Promise<Project | undefined>; onProjects: () => void; navigationRequest?: ToolDirectoryNavigationRequest }) {
   const { session } = useSession();
   const [selected, setSelected] = useState<LocalTool | undefined>(readTool);
+  const [preparationTool, setPreparationTool] = useState<LocalTool | undefined>(readTool);
+  const lastHandledId = useRef('');
   const [capabilities, setCapabilities] = useState<Capability[]>();
   const [error, setError] = useState('');
   const [refresh, setRefresh] = useState(0);
   const namespace = `${session.workspace.id}:${session.user.id}`;
-  useEffect(() => { const read = () => setSelected(readTool()); window.addEventListener('hashchange', read); window.addEventListener('popstate', read); return () => { window.removeEventListener('hashchange', read); window.removeEventListener('popstate', read); }; }, []);
+  useEffect(() => {
+    const read = () => {
+      if (window.location.hash.slice(1).split('/')[0] !== 'tools') return;
+      const tool = readTool(); setSelected(tool); if (tool) setPreparationTool(tool);
+    };
+    read();
+    window.addEventListener('hashchange', read); window.addEventListener('popstate', read);
+    return () => { window.removeEventListener('hashchange', read); window.removeEventListener('popstate', read); };
+  }, []);
+  useEffect(() => {
+    if (!navigationRequest?.id || lastHandledId.current === navigationRequest.id) return;
+    lastHandledId.current = navigationRequest.id; setSelected(undefined);
+  }, [navigationRequest?.id]);
   useEffect(() => {
     let active = true;
     setCapabilities(undefined); setError('');
     void getCapabilities().then(value => { if (active) setCapabilities(value); }).catch(cause => { if (active) setError(shownError(cause, '本机服务能力暂时无法读取')); });
     return () => { active = false; };
   }, [namespace, refresh]);
-  const choose = (tool?: LocalTool) => { if (tool?.disabledReason) return; history.pushState(null, '', tool ? `#tools/${tool.id}` : '#tools'); setSelected(tool); };
+  const choose = (tool?: LocalTool) => { if (tool?.disabledReason) return; history.pushState(null, '', tool ? `#tools/${tool.id}` : '#tools'); setSelected(tool); if (tool) setPreparationTool(tool); };
   return <div className="creative-tools-page ctd-host local-tools">
-    <div hidden={!!selected}><CreativeToolDirectory tools={LOCAL_TOOLS} active={!selected} connectionTools={LOCAL_CONNECTION_TOOLS} connectionCategory="服务与引擎" connectionIntro="查看本机模型配置与视频引擎的接入情况。" connectionNote="模型配置由本机服务返回；第三方插件安装暂未开放。" engines={connectionReceipts(capabilities)} engineError={error} onRefresh={() => setRefresh(value => value + 1)} onOpen={choose} /></div>
-    {selected && <><button type="button" className="lt-back" onClick={() => choose()}><ArrowLeft size={15} />全部工具</button><header className="lt-heading"><span>{selected.englishName}</span><h1>{selected.name}</h1><p>{selected.summary}</p></header><div className="lt-layout"><ToolPreparation key={`${namespace}:${selected.id}`} tool={selected} namespace={namespace} writable={session.role === 'owner' || session.role === 'editor'} onCreate={onCreate} onProjects={onProjects} /><aside className="lt-aside"><h2>接下来怎么做</h2><ol>{selected.steps.map((step, index) => <li key={`${index}:${step}`}><span>{index + 1}</span>{step}</li>)}</ol><div className="lt-result"><Check size={16} /><div><strong>本次准备</strong><p>{selected.result}</p></div></div><p className="lt-side-note">这里先保存材料并打开画布。生成、报价和采用在后续制作时逐项确认。</p></aside></div></>}
+    <div hidden={!!selected}><CreativeToolDirectory tools={LOCAL_TOOLS} active={!selected} connectionTools={LOCAL_CONNECTION_TOOLS} connectionCategory="服务与引擎" connectionIntro="查看本机模型配置与视频引擎的接入情况。" connectionNote="模型配置由本机服务返回；第三方插件安装暂未开放。" engines={connectionReceipts(capabilities)} engineError={error} onRefresh={() => setRefresh(value => value + 1)} onOpen={choose} navigationRequest={navigationRequest} /></div>
+    {preparationTool && <div hidden={!selected}><button type="button" className="lt-back" onClick={() => choose()}><ArrowLeft size={15} />全部工具</button><header className="lt-heading"><span>{preparationTool.englishName}</span><h1>{preparationTool.name}</h1><p>{preparationTool.summary}</p></header><div className="lt-layout"><ToolPreparation key={`${namespace}:${preparationTool.id}`} tool={preparationTool} namespace={namespace} writable={session.role === 'owner' || session.role === 'editor'} onCreate={onCreate} onProjects={onProjects} /><aside className="lt-aside"><h2>接下来怎么做</h2><ol>{preparationTool.steps.map((step, index) => <li key={`${index}:${step}`}><span>{index + 1}</span>{step}</li>)}</ol><div className="lt-result"><Check size={16} /><div><strong>本次准备</strong><p>{preparationTool.result}</p></div></div><p className="lt-side-note">这里先保存材料并打开画布。生成、报价和采用在后续制作时逐项确认。</p></aside></div></div>}
   </div>;
 }
 
@@ -54,7 +68,7 @@ function ToolPreparation({ tool, namespace, writable, onCreate, onProjects }: { 
   const imageVersion = useRef(0);
   const alive = useRef(true);
   const upload = useRef<HTMLInputElement>(null);
-  useEffect(() => { alive.current = true; return () => { alive.current = false; imageVersion.current += 1; }; }, []);
+  useEffect(() => { alive.current = true; setPreparingImage(false); setBusy(false); return () => { alive.current = false; imageVersion.current += 1; }; }, []);
   useEffect(() => { if (!writable) return; try { localStorage.setItem(draftKey, JSON.stringify(draft)); setDraftWarning(''); } catch { setDraftWarning('浏览器暂时无法保存草稿，离开前请保留当前文字。'); } }, [draft, draftKey, writable]);
   const update = (key: keyof typeof draft, value: string) => setDraft(previous => ({ ...previous, [key]: value }));
   async function chooseImage(file?: File) {

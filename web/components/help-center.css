@@ -72,6 +72,12 @@
 .help-article .markdown-content th{background:#f7f8fa;color:#3f4653}.help-article .markdown-content :is(td,th){border-color:#e3e6ec}
 .help-article .markdown-content .markdown-codeblock{background:#f6f7fa;border-color:#e5e7ed}.help-article .markdown-content .markdown-code-header{background:#f0f2f6;border-color:#e2e5eb;color:#77808e}.help-article .markdown-content .markdown-code-header button{color:#7655d7;border-color:#d9d3ea;background:#fff}.help-article .markdown-content pre,.help-article .markdown-content pre code{background:#f6f7fa;color:#555f70}
 .help-article .markdown-content :is(a,button,[tabindex]):focus-visible{outline-color:var(--help-accent)}
+.help-article .markdown-action{display:inline;padding:0;border:0;border-radius:2px;background:none;color:var(--help-accent);font:inherit;line-height:inherit;text-decoration:underline;text-decoration-color:#c9bbed;text-underline-offset:3px;overflow-wrap:anywhere;cursor:pointer}
+.help-article .markdown-action:hover{color:#5439b4;text-decoration-color:currentColor}
+.help-action-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;padding:12px 24px;border-bottom:1px solid #e3e6ec;background:#f7f5ff;color:#5c4a8f;font-size:13px;line-height:22px;outline:none;overflow-wrap:anywhere}
+.help-action-notice.is-error{background:#fff9ef;color:#805a27}
+.help-action-notice button{flex-shrink:0;min-height:36px;padding:5px 10px;border:1px solid #d8c9aa;border-radius:6px;background:#fff;color:inherit;font:inherit}
+@media(max-width:520px){.help-action-notice{align-items:flex-start;flex-direction:column;gap:7px;padding:10px 20px}}
 .help-related{margin-top:44px;padding-top:22px;border-top:1px solid var(--help-line)}
 .help-related>h2{margin:0 0 8px;font-size:13px;line-height:24px;font-weight:500;color:#858c98}
 .help-related button{display:flex;align-items:center;gap:9px;width:100%;min-height:40px;padding:8px 0;background:none;border:0;color:var(--help-accent);font-size:13px;line-height:22px;text-align:left}.help-related button>svg{flex:none}.help-related button>svg:last-child{margin-left:auto;color:#bbb0d9}.help-related button:hover{color:#5439b4}
