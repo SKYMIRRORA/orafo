@@ -11287,6 +11287,24 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T02:26:23.344Z"
+    },
+    {
+      "id": "creation-skill-fifth-audit-contract-and-concurrent-rows-20261024",
+      "timestamp": "2026-10-24T02:23:18.574Z",
+      "error_message": "Independent fifth-call audit initially expected six total shot rows, UI.duration, reverse shot references and only two new entities in the entire database.",
+      "file": ".local/creation-skill-fifth-incremental-reconcile.mjs; docs/handoffs/R-1023-10-creation-skills.md",
+      "root_cause": "The authoritative copied project also has four existing template shots; duration/movement are stored in properties and references point from character/location to shot. Two concurrently created entities belong to independent projects and commands, so global-only-E5 counts correctly fail.",
+      "fix": "Keep original false receipts. Match exact original eighteen entity/twelve relation IDs and hashes, six numbered empty shots plus four template shots, properties.durationSeconds/movement and exact six new reference edges. Final scope confirms only the approved fifth M3 call, reported3073/441, settle10 and original unknown held94 unchanged. Independently attribute the other two project/entity/create-command/event correlations; retain globalOnlyE5AuthoringAdditions=false and report E5 scoped success separately. No product, billing or main-DB changes were made to satisfy the audit.",
+      "tags": [
+        "creation-skills",
+        "audit-fixture",
+        "copied-project",
+        "concurrent-writes",
+        "unknown",
+        "billing"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:23:18.574Z"
     }
   ]
 }
