@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "@/components/auth-gate";
+import { FunctionHelp } from "@/components/function-help";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { Project } from "@/lib/studio";
 import { filmBatchFingerprint, filmProductionItems, filmProductionTargets, filmVideoPrompt, requireFilmBatchReady, type FilmProductionItem } from "@/lib/orafo/film-production";
@@ -157,14 +158,16 @@ export function FilmProduction(props: FilmProductionProps) {
       setPending({ kind, ids: targetItems.map(item => item.id), fingerprint: filmBatchFingerprint(props.project, props.branchId, kind, targetItems, imageChannel), imageChannel, videoModel, videoSources });
     } catch (error) { setMessage(shownError(error, "当前输入尚未就绪，请检查素材和制作通道。")); }
   }
+  const pendingQuote = useRef<{ pending: typeof pending; promise: Promise<GenerationQuote> } | null>(null);
   useEffect(() => {
     if (!pending) { setBatchQuote(null); setBatchQuoteError(null); setBatchQuoteLoading(false); return; }
     let cancelled = false;
-    setBatchQuote(null); setBatchQuoteLoading(true); setBatchQuoteError(null);
-    let items;
-    try { items = filmQuoteItems(props.project, pending, visible, props.capabilities, pending.videoModel); }
+    let request = pendingQuote.current?.pending === pending ? pendingQuote.current.promise : null;
+    try {
+      if (!request) { setBatchQuote(null); setBatchQuoteLoading(true); setBatchQuoteError(null); request = quoteGeneration(filmQuoteItems(props.project, pending, visible, props.capabilities, pending.videoModel)); pendingQuote.current = { pending, promise: request }; }
+    }
     catch (error) { setBatchQuoteError(quoteError(error)); setBatchQuoteLoading(false); return; }
-    void quoteGeneration(items).then(quote => { if (!cancelled) { setBatchQuote(quote); setBatchQuoteLoading(false); } }, error => { if (!cancelled) { setBatchQuoteError(quoteError(error)); setBatchQuoteLoading(false); } });
+    void request.then(quote => { if (!cancelled) { setBatchQuote(quote); setBatchQuoteLoading(false); } }, error => { if (!cancelled) { setBatchQuoteError(quoteError(error)); setBatchQuoteLoading(false); } });
     return () => { cancelled = true; };
   }, [pending]);
   async function confirm() {
@@ -278,7 +281,7 @@ export function FilmProduction(props: FilmProductionProps) {
   }
   return <><Dialog open onOpenChange={open => { if (!open) props.onClose(); }}>
     <DialogContent className="film-production-dialog canvas-surface" aria-busy={busy}>
-      <DialogHeader><DialogTitle>短剧制作</DialogTitle><DialogDescription>{props.project.shots.filter(shot => shot.kind !== "poster").length}镜 · {props.project.shots.filter(shot => shot.kind !== "poster").reduce((sum, shot) => sum + shot.duration, 0)}秒 · {props.project.style} · {props.project.ratio}</DialogDescription></DialogHeader>
+      <DialogHeader><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, paddingRight: 32 }}><DialogTitle>短剧制作</DialogTitle><FunctionHelp topic="production" compact /></div><DialogDescription>{props.project.shots.filter(shot => shot.kind !== "poster").length}镜 · {props.project.shots.filter(shot => shot.kind !== "poster").reduce((sum, shot) => sum + shot.duration, 0)}秒 · {props.project.style} · {props.project.ratio}</DialogDescription></DialogHeader>
       <div className="film-production-body">
       <nav aria-label="制作阶段">{(Object.keys(names) as Kind[]).map(value => <button type="button" key={value} aria-pressed={kind === value} onClick={() => { setKind(value); setSelectedIds([]); }}>{names[value]} <small>{items.filter(item => item.kind === value && item.adoptedTakeId).length}/{items.filter(item => item.kind === value).length}</small></button>)}</nav>
       {kind !== "reference" && filmShots.length > 6 && <label className="film-production-segments">制作分段 <select aria-label="制作分段" value={segment} onChange={event => { setSegment(Number(event.target.value)); setSelectedIds([]); setPending(null); }}>{Array.from({ length: Math.ceil(filmShots.length / 6) }, (_, index) => <option value={index} key={index}>第{index + 1}段 · 第{index * 6 + 1}–{Math.min(filmShots.length, index * 6 + 6)}镜</option>)}</select></label>}
@@ -342,7 +345,7 @@ function FilmImageReviewDialog({ title, candidate, decision, onClose, onRestoreF
   const validIssues = issues.split(/\r?\n/).map(issue => issue.trim()).filter(Boolean);
   const ready = approving ? candidate.imageSourceFresh && checks.every(Boolean) : validIssues.length > 0 && validIssues.length <= 12 && validIssues.every(issue => issue.length <= 500);
   return <Dialog open onOpenChange={open => { if (!open && !busy) onClose(); }}><DialogContent className="film-image-review-dialog canvas-surface" onCloseAutoFocus={event => { event.preventDefault(); onRestoreFocus(); }} onEscapeKeyDown={event => { if (busy) event.preventDefault(); }} onPointerDownOutside={event => { if (busy) event.preventDefault(); }}>
-    <DialogHeader><DialogTitle>画面审阅 · {title}</DialogTitle><DialogDescription>审阅绑定当前候选与素材指纹。退回会取消本图采用，保留原始生成记录。</DialogDescription></DialogHeader>
+    <DialogHeader><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, paddingRight: 32 }}><DialogTitle>画面审阅 · {title}</DialogTitle><FunctionHelp topic="production" compact /></div><DialogDescription>审阅绑定当前候选与素材指纹。退回会取消本图采用，保留原始生成记录。</DialogDescription></DialogHeader>
     <form aria-label="确认画面审阅" role="region" onSubmit={event => { event.preventDefault(); if (!ready || busy) return; setBusy(true); setError(""); void onSave(approving ? [] : validIssues).then(onClose).catch(error => setError(shownError(error, "审阅未保存，请核对原候选后继续。"))).finally(() => setBusy(false)); }}>
       <div className="film-image-review-body"><img src={candidate.url} alt={`${title}本次审阅原图`} />{approving ? <fieldset><legend>请逐项核对实际画面</legend>{["外观与已保存设计一致", "构图、方位和物件状态正确", "没有多余角色、文字或提前完成的动作"].map((label, index) => <label key={label}><input type="checkbox" checked={checks[index]} disabled={busy} onChange={event => setChecks(value => value.map((check, i) => i === index ? event.target.checked : check))} />{label}</label>)}</fieldset> : <label>画面问题<textarea aria-label="画面问题" value={issues} disabled={busy} maxLength={6012} rows={5} placeholder="每行一项，写明需要修正的外观、方位或状态" onChange={event => setIssues(event.target.value)} /><small>最多12项，每项500字；退回后先修改对应节点，再明确制作新版本。</small></label>}</div>
       <footer>{error && <p role="alert">{error}</p>}<button type="button" disabled={busy} onClick={onClose}>返回候选</button><button type="submit" disabled={busy || !ready}>{busy ? "正在保存审阅" : approving ? "确认通过画面审阅" : "确认退回修复"}</button></footer>

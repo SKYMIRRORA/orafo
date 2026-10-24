@@ -117,3 +117,22 @@ R3浏览器后立即stop，fixture正常PASS（138.48秒/package147.006秒）并
 正确Go参数串行运行原五包范围：152顶层/441含子例PASS，0fail，4项opt-in浏览器fixture仅在普通命令skip；本批记忆fixture另R5实跑。wave3-go-domain-frozen-final.jsonl及summary保留每包终态，包含修复后的原Narration固定包路径，不skip或降hash。并发admission/context两子例6.51秒和独立实际三步producer继承12.50秒通过，另目标新增且scopeDigest不变时均拒继续、不新建Run/prepare。
 
 API/worker构建、最终OpenAPI三族合同5.806秒、721操作/660路径/1948schema和真实路由一致；两TS/CLI已重生并check，最终CLI169通过/4原条件skip。未部署共享主站。Git合后与实页复验继续接续。
+
+
+## 第三批合后最终验收与当前边界
+
+业务06bc2b10正常合入GitHub cb33c604，保双方记录及56份远程Web变更规范化正文，手工逐段保文字面板的记忆与帮助逻辑；后端与441测试所核业务提交完全无内容差异。七份Markdown上下文/台账、buglog按原ID三方保全，四投影从有效父版种子按双方权威源重生，最终115模块/102需求/768细项/314关系。知识/全部岗位与媒体不从此继承完成状态。
+
+合后新发现的帮助往返问题已经修复：纯帮助隐藏/回显保原记忆草稿、整组选用、准备确认、原操作和实际usage；真实actor/workspace/project/branch/target/task/goal/source变化仍清旧选择。Activity effect teardown不向父组件发清选择状态。R6真实页面曾发现checkbox在而prepare无pin，准入前停止，零Run/零wire；原失败和fixture预期两wire但实际零的退出日志保留。独立源审阅确认当前child始终挂载且父子同完整scope key，没有靠删cleanup放过真实换范围。
+
+R7全部功能断言通过，但原零error检查发现帮助字体403。仅在Vite默认工作区之外额外允许解析出的Noto字体包实际目录，所有deny保持。16个原woff2返回200，.local数据/后端/另一checkout README仍403；真实帮助只读复验6.2秒、零POST/console/pageerror。R7页面仍记失败，fixture两wire校验正常PASS。R8最后手机历史点击超时，原报告SHA94552355027ac7921c4a13524595cf426e51842e80247d881cfe4c91e88e57ba保留；只读原范围7秒复开可滚可点，未确认CSS业务缺陷。最终验收明确滚入真实按钮并核实际裁剪可见后正常click，未force、延长deadline或放宽业务断言。
+
+最终R9真实普通creator完整case 18.197140000000005秒，1实际passed、0fail/skip/retry、浏览器错误0。新建/确认和丢ack只查原ID、完整固定批次明确选入、四次实际帮助往返、prepare携原pin、原Runtime两次实际loopback请求均含固定记忆、候选与逐attempt真实usage、遗忘、刷新原身份元数据及原命令恢复全部通过；仅6次明确POST，无重复create/preview，导航/恢复不增业务POST，journal无正文canary。报告SHA256=96c6a492105141133a8a7c1da17f5b4b5fb74bfa6c0b5aece10a4e680ee6a56f。R5的初版完整通过报告及R1-R8原失败/局部范围分别保留，累计多轮wire不当最终轮调用次数。
+
+最终合后完整Web2991通过/3原条件skip，TypeScript退出0，Vite2616模块/7.02秒；相关123专项通过。CLI169通过/4原条件skip与合后catalog --check通过，API/worker构建及721操作/660路径/1948schema已核。后端最终五包152顶层/441含子例PASS，4项opt-in浏览器fixture仅普通命令skip，R9独立实跑不冒充普通命令运行。所有报告/截图/会话/DB/媒体/备份只留本机忽略目录。
+
+自有R9 fixture明确stop后PASS并自动清schema/API；自有Vite和独立PG随后精确核身份关闭，清理结果另留本机收据。共享主目录和运行服务未接管，原Meter/unknown/采用/canonical保持。普通共享主站尚未部署；当前实际为三岗六任务八工具的文字流程及项目共享软偏好/经验。知识检索、硬事实SourcePins/强制记忆、岗位私人便笺、其余生产岗位/音视频工具、商业模型专业质量和自动灰度仍待接/待验。
+
+Git正常merge/任务分支及master推送、远端SHA回读接续于下条实际回执，不能用上述源整合当主站部署。
+
+最终独立R9清单frontend-final-r9.json SHA256=8d4fa5abcf5215053eb02b7931f7f2e9c704e0d40909c878cdbfcd4cbd3e7d37；原报告96c6a492105141133a8a7c1da17f5b4b5fb74bfa6c0b5aece10a4e680ee6a56f。C逐张目视三宽、根复看最终320。已核postmaster原PID11612/data路径/55633，专用schema清零；仅停自有Vite58908，API已随fixture关闭，5287/8886/55633均无监听。清理收据wave3-cleanup.json在本机，数据/证据保留。

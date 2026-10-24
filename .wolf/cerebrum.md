@@ -14,6 +14,14 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- 2026-10-24，R-1024-01：用户明确“智能体是开发者控制的”，并要求对应标签页面及实际打开。系统岗位的发现与管理入口放开发者中心且fresh核权；模式/个人面板的局部标签不能代替专属页面。内置定义与真实运行状态分开，backend116未有管理接口，不借页面假报已启用或保存。
+
+- 2026-10-24，R-1024-01：用户在标签源码交付后明确“更新到主页面，我看下实际效果”，已授权本机5173前端更新；沿fresh实际部署叠加并保其他聊天刚发布的样式，不能用旧整包回退。显示已生效须区分HTTP资源与真实浏览器目视，工具路径故障不冒作实页已验。
+
+- [2026-10-24] R-1021-17用户说“你看看王者荣耀的边框”，是在现有五档套餐设计上增加具体游戏边框参考。研究后沿前文边框/权益实施和主页面更新授权实际适配，不把“看看”当用户认可某档框/已选游戏化页面。此前“不加宝石/翅膀/发光徽章”为代理当时的收敛选择，不是用户永久禁令；新参考可据实分析角部、层数、徽记和材质，再按原Codex清楚排版适配。官方2021历史图不当现行贵族规则；本轮实际改动和发布结果必须以最终候选/HTTP及浏览器回执为准。
+
+- [2026-10-24 R08/R1024-02] 用户仍认为详情不像Dify，明确继续优化排版和视觉层次；前版不当认可。本轮实看Tavily官方页后采用顶部身份/动作、统一文档滚动、较深14px正文、输入输出表与轻配置栏，减少小灰盒/装饰时间线和固定头尾。用户另要求收集官方GitHub好用工具并重写：应核源码I/O与许可，独立接真实执行和复制下载，不能只做卡片；首批6项由代理筛选，外部服务缺配置明确。
+
 - 2026-10-24，R-1024-01：用户要求给skill、智能体、工具、插件都打标签，方便查找和使用。统一中文用途词，接现有入口及搜索筛选；标签不代表授权、已安装或已接入，不扩原生成/费用/采用权限。
 
 - [2026-10-24] R-1021-17用户明确「参考codex的」，并继续授权「直接按 Codex 的风格改订阅页面，保留原来的五档套餐，改好给我看」。Codex现为指定主参考，Raycast等仅历史代理候选；本轮真实实施不再停研究。依据实看公开Codex套餐页，代理选择仅会员tab浅色、黑胶囊CTA/轻边框/灰白周期/勾选权益，非用户指定全站浅色。原五档、徽记、文案、真价格/积分/有效容量和逐卡原确认保持，新视觉仍须用户评阅。
@@ -424,6 +432,8 @@ budget_tokens: 2000
 - [2026-10-20] 续做原连续性作品沿R-1018-09、R-1018-10记同目标进度前进。旧tmpfs验收库丢失，残存18份匹配媒体/22成功spool但缺一份最终文字响应，不能伪称完整工程恢复。用户明确授权新持久化项目重跑并接受新增模型费用，旧三个未知请求仍待核账，不把新任务冒充旧单重试。新环境真实停启/备份还原通过也不等于完整备份产品，专项与普通按钮、收费确认、审阅/采用/固定首帧/入片/文件各关继续分开。
 
 ## Key Learnings
+
+- [2026-10-24 R17框体发布] 当前fresh live来自frontendResourceTagsUpdate的887源（verified.json.sourceFiles逐项hash已核），不是前轮883。本轮只补纯MembershipFrame定义/调用和会员CSS，保其余885及11旧provenance；最新实际源为subscription-refinement/.local/subscription-frames-20261024/candidate/source，manifestfa7b85dae0c2、238Web/2441nonWeb。后续基于fresh实际manifest最新来源重建，不回用883或旧帮助源。decorative层aria-hidden/pointer-events none且无焦点，原TSX剥新增定义+调用可严格还原（仅规一CRLF），不要为装饰改权限/确认。
 
 - 2026-10-24，R-1024-01：资源标签筛选与搜索/分类取交集时，当前标签可能不在候选options中。原生select必须保留该值的0结果选项，不能显示“全部”却暗中过滤；清除按钮卸载前先把焦点还给select。窄目录的label与清除按钮并排会压缩已选文本，标签select保留120px最小宽度并允许label独占一行。只读标签QA用隔离冻结Web和全GET模拟，不能把没有入口的菜单记成PASS。
 
@@ -1205,6 +1215,8 @@ budget_tokens: 2000
 
 - [2026-10-24 R17发布后来源] 主站最新冻结source已由frontendSubscriptionVisualUpdate指向subscription-refinement任务.local/subscription-main-20261024/candidate/source（872输入）；frontendHelpContentUpdate等5旧provenance故意保留，后续任务不能只按固定旧key取help-content source，否则会回退订阅。以fresh manifest、最新实际index和完整source-after/verified-candidate共同校验最新复合源，保此前6类元数据。
 
+- [2026-10-24 R1024-02实页] IAB下载生成二维码时data URL anchor未触发下载；自己的PNG先atob转Blob URL后真实下载/解码通过。浏览器session clipboard API为空不能判复制失败，原生CtrlV回粘到自有输入核同。Tailwind reset移除ol/ul默认marker须显式声明；跨React/viewport动画后的瞬时读数不当最终几何，稳定后再核。
+
 - [2026-10-24 R07导演] 普通准备须先读当前实际限额并固定policy摘要；private冻结定义和public准备回执分开。导演必须准备前核真实结构化script及场次，不能沿writer raw占位等计费后才拒。scene→coverage→shot refs全部来自同task/gen/input原提案；cap工具只声明本适配器文字规划，最终精确已提交shot plan。首次采用复用原script.shots双原语同事务，回执查原doc修订而非虚构entity写入，已采用史从原artifact/reservation读，不依赖后改source。StrictMode可撤销初读不得先占perform锁后令重放跳过；实页reload测计划列表与原ID恢复。
 
 
@@ -1215,3 +1227,20 @@ budget_tokens: 2000
 
 - [2026-10-24 R07锁等待] 原scopeDigest只反映检索目标；项目其他目标新增也会保守失效。Validate等到memory-scope锁后须在同Tx再读原prepare/binding flags，不能只信等锁前的内存对象。并发反例按pg_stat_activity与精确blocking_pid定位，不靠随机sleep。
 - [2026-10-24 R07固定字节] Git clean或零diff不保证固定包物理换行正确。逐文件raw/HEAD/index/信任锚核同，只恢复精确已证明的45文件；保原常量/manifest，刷新stat不纳入无内容变更。Go真实参数为-p 1 -parallel 1，压缩摘要的缩写不能直接复制执行。
+
+- [2026-10-24 R11] 用户要求各功能帮助入口统一且直接定位当前说明。新功能页显式帮助应新请求到文章/章节，不能恢复另功能上一篇；「返回帮助」才保原篇/位置。不要把技能方法指南误改成站内教程，也不要丢快捷键速查；modal必须内部可达且不关草稿。
+
+- [2026-10-24 R17配色反馈] 用户在实际主站明确“边框需要颜色还有其他东西点缀 权益也是”。白底/Codex排版和五档继续，纯灰边/全勾选权益未获最终认可；本轮用五档完整主题彩边、短色线、轻底徽记与额度带、语义权益icons和关键数值强调；不凭配色解锁禁购或夸大真实权益，前轮主站更新授权持续。
+- [2026-10-24 R17 fresh运行纠偏] 主站已由并行任务推进至Dify R5/download-fix，新的实际source为原根.local/dify-tools-r5-20261024/candidate/source，883输入；旧sourceChecks内2处hash可落后于已发布显式DifyToolsDownloadFix，须由fresh manifest对应sourcePaths逐hash校准并核实际入口，不能盲按旧verified=true，也不能固定取前轮Subscription872源。窄补保navigationRequest及其它881输入。
+
+- [2026-10-24 R17配色已发布] 最新实际Web源现为subscription-refinement/.local/subscription-color-20261024/candidate/source（883），对应frontendSubscriptionColorUpdate；保原9份provenance、R5工具下载与帮助跳转，不能回用旧Subscription872或R5旧源回退彩色订阅。CUA出现kernel assets路径缺失时reset仍失败，不能把open_in_codex queued当已开页或把候选图当主站实拍；HTTP/产物身份可证实已发布，明确用户需刷新现有页。
+
+- [2026-10-24 R02并行整合] 研发期间新需求编号仍可能被并行提交占用；fresh fetch核实资源标签已占R-1024-01后，仅未提交本机工具校正R-1024-02并注明别名，不当用户改口或回写已发布私有回执。合源码保远程标签语义并给6新增工具补标签；不把源码merge当远程导演/新迁移已部署。
+
+- [2026-10-24] R11章节直达：Dialog portal可能晚于父open effect挂载。定位请求须等真实reader/title，并在同次打开供effect与onOpenAutoFocus幂等定位；不能先清目标再由autofocus恢复文章顶部。明确换文/点目录或关闭才清直达状态，阅读位置另保；两种导航不能共用一个被提前消费的标记。Activity隐藏与真实owner销毁分开，Worker/报价/导入锁等按原身份保留，权限复核不跳过。最终R4 25UI与主站工具往返已核，原失败证据保留；光标验证在每次实际帮助入口前只读快照，同时保最初DOM/value与各次光标断言，不拿普通编辑器操作前的陈旧selection当后续帮助基线。
+
+- [2026-10-24] R11收口：Markdown单句校正的定向页面验收与此前完整UI分阶段记录，不把沿用历史证据写成本轮重跑。日志按ID三方比较：本方恰等base时接受远端occurrence追加，双方真正divergent才拒；完整旧/新版本可保receipt及Git父提交，不能为“保两边”把未变旧base写回覆盖合法更新。
+
+- [2026-10-24 R07帮助状态] Activity可重放effect cleanup，preserved-operation只管原异步生命周期；不能在child cleanup向parent清selection却保child checkbox。真实scope/task/goal/source基线负责撤销，当前父子同完整scope key且child始终挂载；帮助回归必须核实际prepare携原pin，不能只看复选框。
+
+- [2026-10-24 R07字体依赖] 共享node_modules junction会令woff2落到另一个checkout的物理路径。保Vite默认searchForWorkspaceRoot，仅额外allow resolve出来的单字体包，不放开整个同级主目录；真实字体200与.local/backend/另一checkout403均实核。零consoleerror不能为通过功能断言而排除资源403。

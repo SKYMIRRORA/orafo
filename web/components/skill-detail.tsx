@@ -1,4 +1,5 @@
 "use client";
+import { FunctionHelp } from './function-help';
 
 import { useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowUpRight, ChevronDown, Heart, Share2 } from 'lucide-react';
@@ -101,6 +102,7 @@ export default function SkillDetail(props: SkillDetailProps) {
     <ResourceTags tags={skillTags(props.skill)} />
    </div>
    <div className="skill-head-actions"><div className="skill-detail-utilities">
+    <FunctionHelp topic="skill-detail" />
     <button type="button" className="skill-utility" aria-label="分享技能" title="分享技能" onClick={share}><Share2 size={16} /></button>
     <button type="button" className="skill-utility" aria-pressed={props.starred} aria-label={props.starred ? '取消收藏技能' : '收藏技能'} title={props.starred ? '取消收藏技能' : '收藏技能'} onClick={props.onStar}><Heart size={16} fill={props.starred ? 'currentColor' : 'none'} /></button>
     {props.assistantTrigger && <span className="xiaopai-inline-launcher">{props.assistantTrigger}</span>}
@@ -129,7 +131,7 @@ export default function SkillDetail(props: SkillDetailProps) {
   </div>
  </div>
   <DialogContent className="skill-use-dialog skill-redesign" onOpenAutoFocus={event => { event.preventDefault(); ideaInput.current?.focus(); }}>
-   <DialogTitle className="skill-use-title">用于你的创作</DialogTitle>
+   <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,paddingRight:32}}><DialogTitle className="skill-use-title">用于你的创作</DialogTitle><FunctionHelp topic="skill-detail" /></div>
    <DialogDescription className="skill-use-description">{props.skill.name}</DialogDescription>
    <div className="skill-use-form">
    <div className="skill-idea-label"><label htmlFor="skill-idea">这次的创作要求<span>可选</span></label><span>{idea.length} / 600</span></div>

@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { DramaProjectMemoryClient, projectMemoryDigest, projectMemoryGoalKey, projectMemoryPolicySchema, type NewProjectMemory, type ProjectMemoryEntry, type ProjectMemoryPreview, type ProjectMemoryUsage } from "./drama-project-memory";
+import { DramaProjectMemoryClient, projectMemoryDigest, projectMemoryFrameKey, projectMemoryGoalKey, projectMemoryPolicySchema, type NewProjectMemory, type ProjectMemoryEntry, type ProjectMemoryPreview, type ProjectMemoryUsage } from "./drama-project-memory";
 import { DramaProjectMemoryPanel, ProjectMemoryBatch, ProjectMemoryUsageView } from "@/components/canvas/drama-project-memory";
 import { OrafoApiError, api } from "./http";
 import type { DramaScope } from "./drama-production";
@@ -110,6 +110,12 @@ describe("project production memory original identities", () => {
     expect(projectMemoryPolicySchema.parse({ mode: "disabled" })).toEqual({ mode: "disabled" }); expect(projectMemoryPolicySchema.safeParse({ mode: "confirmed_project", maxEntries: 21 }).success).toBe(false); expect(projectMemoryPolicySchema.safeParse({ mode: "confirmed_project", maxCharacters: 8001 }).success).toBe(false); expect(projectMemoryPolicySchema.safeParse({ mode: "private" }).success).toBe(false);
     expect(projectMemoryGoalKey("episode.revise", "要求")).not.toBe(projectMemoryGoalKey("shot.plan", "要求")); expect(projectMemoryGoalKey("episode.revise", "要求 ")).not.toBe(projectMemoryGoalKey("episode.revise", "要求"));
     expect(teamMemoryPolicySchema.parse({ mode: "confirmed_project", maxEntries: 20, maxCharacters: 8000 })).toEqual({ mode: "confirmed_project", maxEntries: 20, maxCharacters: 8000 }); expect(teamMemoryPolicySchema.safeParse({ mode: "confirmed_project", maxEntries: 0 }).success).toBe(false);
+  });
+  it("preserves the exact selection basis across a help roundtrip while invalidating real identity, goal or source changes", () => {
+    const original = projectMemoryFrameKey(scope, "episode.revise", "原要求", "原稿修订7");
+    expect(projectMemoryFrameKey({ ...scope }, "episode.revise", "原要求", "原稿修订7")).toBe(original);
+    for (const key of ["workspaceId", "userId", "projectId", "branchId", "targetId"] as const) expect(projectMemoryFrameKey({ ...scope, [key]: id(99) }, "episode.revise", "原要求", "原稿修订7")).not.toBe(original);
+    expect(projectMemoryFrameKey(scope, "shot.plan", "原要求", "原稿修订7")).not.toBe(original); expect(projectMemoryFrameKey(scope, "episode.revise", "新要求", "原稿修订7")).not.toBe(original); expect(projectMemoryFrameKey(scope, "episode.revise", "原要求", "原稿修订8")).not.toBe(original);
   });
   it("lets the original author inspect only the same pinned historical retrieval without creating new previews", async () => {
     const h = fixture(), value = await preview(id(30)); h.request.mockResolvedValueOnce(value.retrieval);

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { FunctionHelp } from './function-help';
 import { OrafoApiError } from "@/lib/orafo/http";
 import { shownError } from "@/lib/orafo/shown-error";
 import { formatConsoleTime } from "@/lib/orafo/platform-console";
@@ -108,7 +109,7 @@ export function AccessKeyDialog(props: { open: boolean; owner: boolean; onOpenCh
   return <Dialog open={props.open} onOpenChange={props.onOpenChange}>
     <DialogContent className="account-access-dialog">
       <DialogHeader>
-        <DialogTitle>Access key</DialogTitle>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,paddingRight:32}}><DialogTitle>Access key</DialogTitle><FunctionHelp topic="access-keys" /></div>
         <DialogDescription>用来让脚本以你的身份访问这个工作室。密钥只在创建时出现一次，30 天后失效。</DialogDescription>
       </DialogHeader>
       {error && <p className="account-access-error" role="alert">{error}</p>}
@@ -208,7 +209,7 @@ export function WorkspaceTeamDialog(props: { open: boolean; owner: boolean; onOp
   return <Dialog open={props.open} onOpenChange={props.onOpenChange}>
     <DialogContent className="account-access-dialog">
       <DialogHeader>
-        <DialogTitle>工作室成员</DialogTitle>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,paddingRight:32}}><DialogTitle>工作室成员</DialogTitle><FunctionHelp topic="team" /></div>
         <DialogDescription>这里管理当前工作室的成员。新的工作室还不能从这里另开，可以邀请编辑、审核或查看加入。</DialogDescription>
       </DialogHeader>
       {error && <p className="account-access-error" role="alert">{error}</p>}

@@ -3,6 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Grid2X2, Grid3X3, LayoutPanelLeft, LocateFixed, Plus, Search, UserRound, UserRoundPlus, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { FunctionHelp } from "@/components/function-help";
 import type { Project } from "@/lib/studio";
 import type { Candidate } from "@/lib/orafo/mapping";
 import { characterLooks, filterCharacterLooks, type CharacterLook } from "@/lib/orafo/canvas-shortcuts";
@@ -70,7 +71,10 @@ export function CharacterLookDialog({ open, onOpenChange, project, candidates, s
   const columns = Math.max(minColumns, Math.min(maxColumns, density));
   const isLinked = Boolean(selected && linked.has(selected.id));
 
+  const initializedProject = useRef<string | null>(null);
   useEffect(() => {
+    if (initializedProject.current === project.id) return;
+    initializedProject.current = project.id;
     setQuery("");
     setStatus("all");
     setSelectedId(null);
@@ -93,7 +97,11 @@ export function CharacterLookDialog({ open, onOpenChange, project, candidates, s
     return () => observer.disconnect();
   }, [open, body]);
 
+  const galleryPosition = useRef<{ open: boolean; view: typeof view; selectedId: string | undefined; body: typeof body } | null>(null);
   useEffect(() => {
+    const previous = galleryPosition.current;
+    if (previous?.open === open && previous.view === view && previous.selectedId === selected?.id && previous.body === body) return;
+    galleryPosition.current = { open, view, selectedId: selected?.id, body };
     if (open && view === "gallery" && body) body.scrollTop = 0;
   }, [open, view, selected?.id, body]);
 
@@ -132,13 +140,13 @@ export function CharacterLookDialog({ open, onOpenChange, project, candidates, s
       }}>
       <DialogTitle className="sr-only">角色造型</DialogTitle>
       <DialogDescription className="sr-only">浏览这个项目的真实人物与造型，选择后可定位到画布，或关联到当前镜头。</DialogDescription>
-      <header className="character-library-header">
+      <header className="character-library-header" style={{ flexWrap: "wrap", gap: 8 }}>
         <div className="character-library-tabs" role="tablist" aria-label="角色库">
           <button id={`${instanceId}-mine`} type="button" role="tab" aria-selected={tab === "mine"} aria-controls={`${instanceId}-panel`} tabIndex={tab === "mine" ? 0 : -1} onClick={() => changeTab("mine")} onKeyDown={tabKeys}>我的角色库 <span>{looks.length}</span></button>
           <i aria-hidden />
           <button id={`${instanceId}-official`} type="button" role="tab" aria-selected={tab === "official"} aria-controls={`${instanceId}-panel`} tabIndex={tab === "official" ? 0 : -1} onClick={() => changeTab("official")} onKeyDown={tabKeys}>官方角色库</button>
         </div>
-        <button type="button" className="character-library-close" aria-label="关闭角色库" onClick={() => { restoreFocus.current = true; onOpenChange(false); }}><X size={20} strokeWidth={1.6} /></button>
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}><FunctionHelp topic="references" compact /><button type="button" className="character-library-close" aria-label="关闭角色库" onClick={() => { restoreFocus.current = true; onOpenChange(false); }}><X size={20} strokeWidth={1.6} /></button></div>
       </header>
 
       {tab === "mine" && <div className="character-library-tools">

@@ -37,6 +37,7 @@ export const projectMemoryAccessDenied = (error: unknown) => error instanceof Or
 const definite = (error: unknown) => error instanceof OrafoApiError && error.status >= 400 && error.status < 500 && ![408, 425, 429].includes(error.status);
 export async function projectMemoryDigest(value: string): Promise<string> { return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value))), byte => byte.toString(16).padStart(2, "0")).join(""); }
 export function projectMemoryGoalKey(taskType: string, goal: string): string { return JSON.stringify([taskType, goal]); }
+export function projectMemoryFrameKey(scope: DramaScope, taskType: string, goal: string, basisKey: string): string { return JSON.stringify([scope.workspaceId, scope.userId, scope.projectId, scope.branchId, scope.targetId, taskType, goal, basisKey]); }
 function validText(value: string, max: number) { return !!value.trim() && Array.from(value.trim()).length <= max && !value.includes("\0") && !/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u.test(value); }
 /** Journals contain immutable request identities and hashes only. No entry or retrieval body is cached. */
 export class DramaProjectMemoryClient {

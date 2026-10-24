@@ -1,0 +1,66 @@
+"use client";
+
+import { useRef, useState } from 'react';
+import { ArrowUp, BookOpen, ChevronRight, Info, Search, X } from 'lucide-react';
+import { useSession } from './auth-gate';
+import { ResourceTagFilter, ResourceTags } from './resource-tags';
+import { resourceTagOptions } from '@/lib/orafo/resource-tags';
+import { filterSystemAgents, SYSTEM_AGENT_CATALOG, SYSTEM_AGENT_CATALOG_REVISION, systemAgentTags, type SystemAgentDefinition } from '@/lib/orafo/developer-agent-catalog';
+import './developer-agent-directory.css';
+
+/** The parent refreshes the developer grant; this view also rejects a stale non-developer session. */
+export default function DeveloperAgentDirectory() {
+ const { session } = useSession();
+ if (session.developer !== true) return null;
+ return <SystemAgentDirectory key={`${session.workspace.id}:${session.user.id}`} />;
+}
+
+function SystemAgentDirectory() {
+ const [query, setQuery] = useState('');
+ const [tag, setTag] = useState('');
+ const [selection, setSelection] = useState(SYSTEM_AGENT_CATALOG[0]?.personaId ?? '');
+ const search = useRef<HTMLInputElement>(null);
+ const listHeading = useRef<HTMLHeadingElement>(null);
+ const detailHeading = useRef<HTMLHeadingElement>(null);
+ const searched = filterSystemAgents(SYSTEM_AGENT_CATALOG, query);
+ const visible = filterSystemAgents(searched, '', tag);
+ const options = resourceTagOptions(searched.map(agent => ({ tags: systemAgentTags(agent.personaId) })));
+ const selected = visible.find(agent => agent.personaId === selection) ?? visible[0];
+
+ function choose(agent: SystemAgentDefinition) {
+  setSelection(agent.personaId);
+  if (window.matchMedia('(max-width: 760px)').matches) requestAnimationFrame(() => {
+   detailHeading.current?.focus({ preventScroll: true });
+   detailHeading.current?.scrollIntoView({ block: 'start' });
+  });
+ }
+ function reset() { setQuery(''); setTag(''); search.current?.focus(); }
+
+ return <section className="system-agent-directory" aria-label="系统智能体目录">
+  <div className="sad-content">
+   <header className="sad-heading"><h1>系统智能体</h1><p>按职责和用途查找智能体，查看专业规则。</p></header>
+   <div className="sad-notice"><Info size={17} aria-hidden="true" /><p><strong>本页仅查看系统定义</strong><span>配置修改与启用管理尚未上线。已有创作任务仍沿原流程运行。</span></p></div>
+   <div className="sad-toolbar">
+    <label className="sad-search"><Search size={17} aria-hidden="true" /><input ref={search} type="search" aria-label="搜索系统智能体" value={query} placeholder="搜索岗位、姓名或用途" onChange={event => setQuery(event.target.value)} />{query && <button type="button" aria-label="清空智能体搜索" onClick={() => { setQuery(''); search.current?.focus(); }}><X size={15} aria-hidden="true" /></button>}</label>
+    <ResourceTagFilter options={options} selected={tag} onSelect={setTag} label="智能体用途" />
+   </div>
+   {!visible.length ? <div className="sad-empty" role="status"><Search size={28} strokeWidth={1.5} aria-hidden="true" /><h2>没有匹配的智能体</h2><p>换个职责关键词，或清除筛选后继续查看。</p><button type="button" onClick={reset}>清除筛选</button></div> : <div className="sad-layout">
+    <aside className="sad-directory" aria-label="系统岗位列表">
+     <div className="sad-directory-heading"><h2 ref={listHeading} tabIndex={-1}>岗位</h2><span>选择查看职责</span></div>
+     <ul className="sad-agent-list">{visible.map(agent => <li key={agent.personaId}><button type="button" className="sad-agent-row" aria-current={selected?.personaId === agent.personaId ? 'true' : undefined} onClick={() => choose(agent)}>
+      <span className="sad-agent-identity"><strong>{agent.title}</strong><span>{agent.name}</span><ChevronRight size={15} aria-hidden="true" /></span>
+      <ResourceTags tags={systemAgentTags(agent.personaId)} />
+     </button></li>)}</ul>
+    </aside>
+    {selected && <article className="sad-detail" aria-label={`${selected.title}岗位详情`} key={selected.personaId}>
+     <button type="button" className="sad-back-to-list" onClick={() => { listHeading.current?.focus({ preventScroll: true }); listHeading.current?.scrollIntoView({ block: 'start' }); }}><ArrowUp size={14} aria-hidden="true" />返回岗位列表</button>
+     <header className="sad-detail-heading"><span className="sad-persona-name">{selected.name}</span><h2 ref={detailHeading} tabIndex={-1}>{selected.title}</h2><ResourceTags tags={systemAgentTags(selected.personaId)} /></header>
+     <section className="sad-purpose"><h3>负责什么</h3><p>{selected.purpose}</p></section>
+     <details className="sad-rules" open><summary><BookOpen size={17} aria-hidden="true" /><span>岗位专业规则</span><ChevronRight size={16} aria-hidden="true" /></summary><div className="sad-rule-body"><p>{selected.professionalPrompt}</p></div></details>
+     {selected.specialtyProfiles.length > 0 && <section className="sad-specialties"><h3>专项方法</h3>{selected.specialtyProfiles.map(profile => <details className="sad-rules sad-specialty" key={profile.id}><summary><span>{profile.title}</span><ChevronRight size={16} aria-hidden="true" /></summary><div className="sad-rule-body"><p>{profile.professionalPrompt}</p>{profile.qualityChecklist.length > 0 && <><h4>检查要点</h4><ul>{profile.qualityChecklist.map((item, index) => <li key={`${index}:${item}`}>{item}</li>)}</ul></>}</div></details>)}</section>}
+     <footer className="sad-definition-source"><span>内置定义</span><dl><div><dt>岗位标识</dt><dd>{selected.personaId}</dd></div><div><dt>目录版本</dt><dd>{SYSTEM_AGENT_CATALOG_REVISION}</dd></div></dl></footer>
+    </article>}
+   </div>}
+  </div>
+ </section>;
+}

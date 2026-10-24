@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Check, LoaderCircle, RefreshCw } from "lucide-react";
 import type { Project } from "@/lib/studio";
+import { FunctionHelp, useHelpPreservedOperation } from "@/components/function-help";
 import { snapshotToProject } from "@/lib/orafo/mapping";
 import type { Session, Snapshot } from "@/lib/orafo/types";
 import { DramaProductionClient, DramaProductionError, DramaPayloadDeletedError, type DramaPurgedCandidate, dramaAccessDenied, dramaAdoptionProblem, dramaAdoptionReadbackMatches, dramaArtifactCurrent, dramaArtifactType, dramaPurgedCandidateRoute, dramaScope, dramaShotAdoptionProblem, dramaTaskBudget, dramaTaskLabel, type DramaArtifact, type DramaCandidateRead, type DramaFinding, type DramaOperation, type DramaPlan, type DramaPrepared, type DramaReview, type DramaShotCandidate, type DramaTaskType } from "@/lib/orafo/drama-production";
@@ -144,11 +145,15 @@ export function DramaReworkPanel(props: DramaReworkPanelProps) {
   const [notice, setNotice] = useState("");
   const [confirmedAdoption, setConfirmedAdoption] = useState<DramaConfirmedAdoption | null>(null);
   const alive = useRef(true), lock = useRef(false), selection = useRef(0);
+  const activeClient = useRef(client);
   const latest = useRef(props); latest.current = props;
-  useEffect(() => { alive.current = true; return () => { alive.current = false; selection.current++; }; }, [client]);
+  useHelpPreservedOperation(() => { alive.current = false; selection.current++; });
+  useEffect(() => { if (activeClient.current !== client) { activeClient.current = client; selection.current++; } alive.current = true; }, [client]);
   const clearPrivate = () => { setPurgedCandidate(null); setMemory(null); setPlans([]); setPlan(null); setRead(null); setShotRead(null); setShotRequirement(""); setPrepared(null); setBasis(null); setFindings([]); setSelectedFindings([]); };
+
   const reportError = (value: unknown) => {
     if (!alive.current) return;
+    if (value instanceof DramaPayloadDeletedError) { setRead(null); setShotRead(null); setPrepared(null); setPurgedCandidate(value.metadata); setNotice(value.message); return; }
     if (dramaAccessDenied(value) || value instanceof DramaProductionError && value.code === "scope") clearPrivate();
     setError(value instanceof DramaProductionError ? value.message : "原任务暂时无法核对，请稍后刷新；当前稿件没有改动。");
   };
@@ -182,7 +187,9 @@ export function DramaReworkPanel(props: DramaReworkPanelProps) {
       else setShotRead(null);
     }
   }
+  const initializedClient = useRef<DramaProductionClient | null>(null);
   useEffect(() => {
+    if (initializedClient.current === client) { if (!lock.current) setBusy(""); return; }
     // A discarded StrictMode setup must not acquire the shared action lock and
     // leave the live setup with a cancelled read and no initial plan list.
     let active = true;
@@ -191,6 +198,7 @@ export function DramaReworkPanel(props: DramaReworkPanelProps) {
       void perform("读取", async () => {
         await refreshPlans();
         if (!active) return;
+        initializedClient.current = client;
         const original = client.operations().at(-1);
         if (!original || original.state === "rejected") return;
         setOperation(original);
@@ -204,8 +212,11 @@ export function DramaReworkPanel(props: DramaReworkPanelProps) {
     return () => { active = false; };
   }, [client]);
   const sourceFingerprint = source(props.project);
-  useEffect(() => { setConfirmed(false); setHumanConfirmed(false); }, [sourceFingerprint, plan?.revision, read?.candidate.contentDigest, shotRead?.expectedDocumentDigest, shotRequirement]);
-  useEffect(() => { setMemory(null); }, [sourceFingerprint, taskType, instruction]);
+  const confirmationBasis = useRef<string | null>(null);
+  useEffect(() => { const key = JSON.stringify([sourceFingerprint, plan?.revision, read?.candidate.contentDigest, shotRead?.expectedDocumentDigest, shotRequirement]); if (confirmationBasis.current === key) return; confirmationBasis.current = key; setConfirmed(false); setHumanConfirmed(false); }, [sourceFingerprint, plan?.revision, read?.candidate.contentDigest, shotRead?.expectedDocumentDigest, shotRequirement]);
+  const memoryBasis = useRef<string | null>(null);
+  useEffect(() => { const key = JSON.stringify([scope.workspaceId, scope.userId, scope.projectId, scope.branchId, scope.targetId, sourceFingerprint, taskType, instruction]); if (memoryBasis.current === key) return; memoryBasis.current = key; setMemory(null); }, [scope, sourceFingerprint, taskType, instruction]);
+
   function current(before: string) {
     if (!alive.current || source(latest.current.project) !== before) throw new DramaProductionError("stale", "文稿已在等待期间变化，请按新稿重新准备；原任务身份已保留。");
   }
@@ -326,7 +337,7 @@ export function DramaReworkPanel(props: DramaReworkPanelProps) {
   let handoff: ReturnType<DramaProductionClient["pendingHandoff"]> = null;
   try { if (plan) handoff = client.pendingHandoff(plan); } catch { /* The action path reports journal failures and refuses writes. */ }
   return <div className="drama-rework-workspace" aria-label="文字返工与审校">
-    <header className="drama-workspace-header"><div><h2>文字返工与审校</h2><p>{props.project.script.title} · 原任务与候选保留在当前工程</p></div><button type="button" onClick={props.onClose}><ArrowLeft size={15} />返回文稿</button></header>
+    <header className="drama-workspace-header" style={{ flexWrap: "wrap" }}><div><h2>文字返工与审校</h2><p>{props.project.script.title} · 原任务与候选保留在当前工程</p></div><FunctionHelp topic="script" compact /><button type="button" onClick={props.onClose}><ArrowLeft size={15} />返回文稿</button></header>
     <div className="drama-workspace-toolbar"><label>原制作计划<select aria-label="原制作计划" value={plan?.id ?? ""} disabled={!!busy || !!pending} onChange={event => void perform("读取计划", () => choosePlan(event.target.value))}><option value="">新建文字计划</option>{plans.map(value => <option key={value.id} value={value.id}>{value.spec.goal.slice(0, 48)} · {names[value.state] ?? value.state}</option>)}</select></label><button type="button" disabled={!!busy} onClick={() => void perform("刷新", () => refreshPlans(plan?.id))}><RefreshCw size={14} />刷新原任务</button></div>
     {error && <p className="drama-error" role="alert">{error}</p>}{notice && <p className="drama-notice" role="status">{notice}</p>}
     {operation && operation.state !== "rejected" && <div className="drama-operation"><span>{operation.state === "pending" ? "原操作待核对" : "原操作身份已保存"} · {operation.id.slice(0, 8)}</span><button type="button" disabled={!!busy} onClick={() => void perform("查询原操作", recover)}>查询原操作</button></div>}

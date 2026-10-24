@@ -304,3 +304,49 @@ abc9510d24e8bb0541a99c31f119b3835fb1d2b4 已普通push到GitHub origin/master，
 ### 本轮GitHub实际交付回读
 
 入口源码提交61724b71ebf4b2008b0033695e57591c9e262c3b，正常双亲合并提交1b2b6e19e2e6466fb29bdeda2fd091b95668f2f7（另一父0ab4f3208cb8e5613cd3b044c8c15f27e6447372）已用git push origin HEAD:master成功推GitHub；随后独立ls-remote origin refs/heads/master与本地HEAD均回读1b2b6e19e2e6466fb29bdeda2fd091b95668f2f7，tracked/暂存差异为空。原web/.local缓存按原拒绝边界保留未收，不含运行数据/证据。没有修改原主目录master/index/WIP或强推。此段为实际交付回执，随后普通提交本记录，不改写已推历史。
+
+## 2026-10-24 各功能页上下文帮助继续
+
+用户原话「各个功能页面的帮助入口也统一好，点开直接定位到当前功能的操作说明，返回时继续保留原来的内容和草稿。」沿R11同目标推进。现selected仅恢复上一篇，context仅首页推荐；工具另有独立指南，modal缺可达帮助。复用14篇同源正文/32受控动作与原Activity有限往返，增加固定topic→文章/章节及独立请求轮次，明确功能入口定位与返回帮助续阅读两种动作；不靠hash/URL执行，不改变Store或复制第二份业务稿。上游取实际当前页、面板和既有文档标题，下游直接返回原功能继续填写；章定位只读不存/生成/采用/支付。主要页面和modal统一CircleHelp+帮助，原技能方法指南/快捷键速查保功能。验收必须先断言自动H1/H2/焦点，再核原DOM/内容/光标、返回帮助阅读及零业务写。最新主站Dify DownloadFix883源先逐hash证明再最小叠本轮增量，不能用Git整包覆盖或重启共享服务。实施中，未据此升级验收档。
+
+### 上下文帮助源码与保稿专项
+
+源码先提交fa718451，再正常合远程4bf9a399为0230443d，保最新Dify详情、6个本机工具、用途标签和套餐配色。合后195文件2956通过/原3条件skip、全类型/2610模块构建通过；qrcode用与本仓package-lock逐字一致的已安装官方包缓存作私有验证resolution（1.5.4/@types1.5.6），不是stub，不改共享依赖。尝试替换本任务旧依赖junction被自动审查零写拒绝，未重试删除；上述独立配置是安全替代。来源保稿实际React 4组/5case、面板8项、utility4项均通过；夹具只用本地内存操作，不能当真实导入、密钥签发或收费制作验收。
+
+开发者frame在帮助及有限往返时保活动核验/listener，背景容器display:none且inert，避免重新初始化卸载表单；不跳过服务端权限核验，不给非开发者入口。其它来源沿原Activity隐藏，owner信号由frame外持有；本机处理的在途Worker可隐藏完成，真正frame结束仍终止且迟到结果无效。原报价缓存仅防隐藏回显重发，明确确认的fresh报价不改。原快捷键速查、技能方法正文保持。最新候选沿实际主站最新冻结源，仅叠帮助差异，库内新增但主站尚无的drama-rework-panel不带进部署。
+
+本轮最终候选页面/主站/推送验收仍待后段实际回执，不以源码提交或专项通过冒充已部署。
+
+### 保留并行智能体目录后的最终候选准备
+
+本机随后上线系统智能体目录，891份实际输入与13份旧前端来源记录必须保留。R4按其原始字节精确叠加40项帮助差异为896份输入，新增43号上下文主题developer-agents，对应账号说明中的「查看系统智能体」真实H3；开发者页签帮助与侧栏/头像帮助均按当前工具映射。主站未有的drama-rework-panel仍不带入。DeveloperCenter仅该已固定原SHA的两处CRLF锚精确插入，保原两个LF行、全部锚外字节及新目录分支，正逆字节核对和反例检查通过；不规范化整个运行文件。
+
+R4完整类型35.452秒、10文件165专项零失败/skip、2601模块构建通过；开发者smoke最终1项7.8秒通过，含智能体header/侧栏两种帮助专属H3、搜索/用途/详情原DOM和光标保留及非开发者旧链接拦截。首轮smoke误从宽搜索结果取首个岗位用途、随后寻找另一个岗位；只修测试为取真实目标行的标签，原产品筛选与全部断言保持。R2/R3失败和光标诊断证据保留，当前完整25项仍待最终回执；至此本轮主站写入为零，原服务和用户页不动。
+
+### 上下文帮助最终验收与本机发布
+
+43个固定功能主题统一帮助入口，自动打开同源文章并聚焦真实章节；返回帮助续原文，返回创作保来源身份、DOM与本页RAM草稿。
+
+R4沿主站最新实际创作团队目录复合源891项，仅40项帮助叠加（35既存修改、5新增）准备896项输入，134个唯一可逆替换；856原输入字节保持。新增为topics目录、FunctionHelp组件与样式、help-context模块及测试，不是5个业务模块。13份原前端来源对象完整保留，只新增frontendContextHelpUpdate；创作团队目录专用主题定位其真实H3，开发者父页与目录子页各按当前功能打开说明。主站尚无的drama-rework-panel未带入，原release定义保持，不当最新Git/后台迁移整包部署。实际来源、增量与产物计数读取candidate-r4/source-proof.json、preparation-receipt.json及verified-candidate.json，不沿用旧候选或旧基线。
+
+43主题新增前、R3修复阶段的canonical完整检查为历史该阶段证据，见此前原始回执，不当新增主题后的全lib验收；当前R4完整类型35.452秒、10文件165专项零失败/skip、2601模块构建通过。最终25项实页零失败/skip/flaky通过，覆盖自动H1/H2/H3、真实焦点/视口、同篇新请求、返回续读、来源DOM/内容/光标/滚动、新建设置与Workbench面板、工具筛选/详情、本机真实正则Worker输入结果及开发者授权旧链接。来源实际React四组五case、面板八项、utility四项专项另核；隔离内存夹具不当真实导入/签发/收费制作。14篇同源说明与导出校验另留专项回执。此处只在本轮完整候选、实际主站和最终独立审计全部通过后记录，不把待跑或旧轮通过拼成当前验收。
+
+R2首轮两旧菜单helper仍找“帮助与反馈”，已按实际菜单“帮助”修；第二轮真实13过12失败均为章节焦点/滚动，证据原样保留。修复HelpCenter等待真实portal reader、同次打开幂等重复目的地，关闭清目标且保阅读记录。R3完整25项为24过1失败，失败为陈旧光标oracle：最初诊断selection为3–9，经过普通script/novel操作后、再次开帮助前已为20–20，帮助返回后仍为20–20。用例改为每次进入帮助前只读快照当前selection，同时继续断言最初DOM/value及每次往返的光标；未放宽产品焦点、视口或保稿断言。R2、R3原失败完整保留，最终R4完整25项独立重新跑，未拼接旧通过结果。发布脚本独立审阅并以6个真实AST内存交错例核回滚所有权，两个rename各自原子、不宣称两文件事务；第三方值绝不覆盖。
+
+已fresh preflight并静态发布，Web 242项，旧239件资源及2441非Web对象逐hash保持，13旧metadata、原46tracked/24untracked源、原master HEAD/index/status、4进程/2程序/4配置全保。HTTP入口及入口资产hash、/health/ready 200通过，最终独立只读保全审计通过。index SHA256 daafae11eb660fb77b9f9b5466ec3df7c67da078b45eeb11d15f2783a82db45b；manifest SHA256 47e56cf15d3c959aaf6d7861501aceea442b55b0ed60161e904baf0dd5129a26。本轮baseline-r4.json、deployment-receipt-r4.json及final-preservation-r4.json相互核对，未引用旧baseline或fa7轮回执。备份、全部原始检查及最终receipt留本机.local/help-context-20261024，不入Git。未执行DB命令或服务启停，不能据此声称活动数据库全局零写。
+
+真实5173以新标签页打开并核对本机工具输入→帮助自动直达对应H2→返回仍保输入/结果，再留帮助页面供查看。实拍C:/Users/qianye/.codex/worktrees/help-apifox/orafo/.local/help-context-20261024/main-context-help-r4.png；原用户标签未刷新，原内容不动。主站只读页面验证不当收费制作/支付验收。草稿仅本页RAM，刷新/重启/跨机恢复不保证；视觉待用户评阅，Apifox仍无项目/URL且未上传发布。Git按随后正常合并与实际push回读收口。
+
+### R5文案末修、本机发布与远程合后验证
+
+R5仅把工具说明一处「使用指南」改为真实按钮「帮助」；896项复合输入中其余895项逐hash保持，原14份前端来源对象保留。实际57项主题检查、4项导出检查、2601模块生产构建及2组定向页面通过，verified SHA256 3059ded279a87c45408ca86ea905c72fcbe986c39c5c8a0dac472b9170a2104d。R4完整25组帮助往返、全类型及165专项为此前版本历史，不冒称R5重新跑过完整25组。两组本轮页面核对新版按钮说明/工具帮助往返与新建表单保稿；隔离只读导航仍不当真实生成、导入签发或支付验收。
+
+R5已fresh preflight、静态发布并独立终核：Web 243项、241件旧资源/2441非Web对象及14旧metadata保持；46tracked WIP/24untracked源、原master HEAD/index/status与4进程/2程序/4启动配置保持。index SHA256 604ea2b02479a6744d20cd8310dd37af22968ba1a0c22d4cb3099aba4bad07a4；manifest SHA256 ac3470878daca81353691fb02dd9aadfdb989c5f35de19fdf451ae9e155e5038。实际主站新测试标签核对旧句已无、新句正确、帮助直达真实H2并聚焦，返回保原输入和Worker结果；截图C:/Users/qianye/.codex/worktrees/help-apifox/orafo/.local/help-context-20261024/main-context-help-r5.png，原用户标签不动。发布、保全与主站证据分别为deployment-receipt-r5.json、final-preservation-r5.json和main-ui-r5.json；无DB命令或启停，不声称活动后台数据库全局零变化。旧R4发布状态以下均是其历史时点，最新主站以本段R5为准。
+
+Git源码阶段：本地b30c0ea16be4cc9dfa3efdfa79ed660a2ecef54f正常合远程f7929f95f61bb6d3d1c67f602edde13178e4b30c，九处冲突保双方；final-source-merge-audit.json通过，11份remote-only/44份ours-only路径完整，842条既存日志ID union保全。初始严格审计误把两条未变base旧值与远端合法occurrence追加视作覆盖，随后按逐ID三方比较纠正：未变base让位另一方更新，真正divergent更新仍拒绝；两个完整版本保于私有receipt和Git父提交，不把旧base重新覆盖较新记录。此次为审计规则修正，不是放宽日志合并。
+
+合后实际源码检查.local/help-context-20261024/integration-checks/run-2026-10-24T09-07-36-619Z/results.json：196文件2965通过/3原条件skip、全类型66.165秒、Vite 2613模块构建，allPassed/sourceUnchanged均true；输入前后hash保持。此为合后canonical源码验证，产物deploymentAllowed:false，不替换R5已验兼容来源。最终合并提交、正常push及远端SHA回读另由root按实际追加；本段不预报Git已提交或推送。当前页RAM保稿、视觉待评阅及Apifox未创建发布边界保持。
+
+### 本轮统一帮助GitHub实际回读
+
+2026-10-24T09:19:11.621Z，正常双亲合并交付4648f4e89b2fc5914aaa98a83f07da7b2a4bb4f0已普通push到GitHub master，随后独立ls-remote回读同SHA。实际保双方源码、系统智能体目录、工具用途标签、订阅边框和全部日志；未强推或改写历史。合后196文件2965通过/3原条件skip、全类型/2613模块构建，以及R4完整25和R5仅文案2定向/实际主站往返证据分别保留。最终Web index604ea2b02479a6744d20cd8310dd37af22968ba1a0c22d4cb3099aba4bad07a4、manifestac3470878daca81353691fb02dd9aadfdb989c5f35de19fdf451ae9e155e5038；原2041脏master/46tracked/24untracked源、数据边界和四服务不接管。本回执随后按常规独立提交，回执自身SHA以Git历史/最后远端回读认定，不循环写自身SHA。

@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { filterSkills, skillTags, type Skill } from '@/lib/studio';
 import { resourceTagOptions } from '@/lib/orafo/resource-tags';
 import { ResourceTagFilter, ResourceTags } from './resource-tags';
+import { FunctionHelp } from './function-help';
 import './skill-library.css';
 
 type SkillLibraryProps = {
@@ -23,6 +24,7 @@ export default function SkillLibrary(props: SkillLibraryProps) {
  const options = resourceTagOptions(candidates.map(skill => ({ tags: skillTags(skill) })));
  const visible = filterSkills(props.skills, props.filter, props.query, props.starred, tag);
  return <div className="skill-library">
+  <div style={{display:'flex',justifyContent:'flex-end',marginBottom:12}}><FunctionHelp topic="skills" /></div>
   <ResourceTagFilter options={options} selected={tag} onSelect={setTag} label="技能用途标签" />
   <p className="skill-results-count" role="status" aria-live="polite">{visible.length} 个技能{tag && ` · ${tag}`}</p>
   {visible.length ? <div className="skill-capsules">

@@ -11948,15 +11948,15 @@
       "error_message": "features:check reported 功能预览已过期 after the clean normal integration checkout materialized task files.",
       "file": "docs/design/feature-progress/*",
       "root_cause": "Windows Git materialized snapshot as34876CRLF lines and source text changed raw byte hashes during switch/merge; tree comparison against tested task source passed, but byte-exact derived preview guard correctly rejected it.",
-      "fix": "Stopped before data check/commit, preserved the failed receipt, regenerated the four derived projections from this actual checkout, then features:check passed113modules/100requirements/755details/308relations. Local before/after inspection changed only generatedAt/sources; beforeCRLF34876 versus after0. No UI/business source or guard changed.",
+      "fix": "Stopped before data check/commit, preserved the failed receipt, regenerated the four derived projections from this actual checkout, then features:check passed113modules/100requirements/755details/308relations. Local before/after inspection changed only generatedAt/sources; beforeCRLF34876 versus after0. No UI/business source or guard changed. R17 frame release recurrence: the initial integration guard stopped before commit after materialization. Retained pushed task7bf33e31, safely aborted the identical-tree uncommitted merge, fast-forwarded the own integration checkout to fresh8bcd9a71 resource-tags receipt, preserved both sides of six append-only text conflicts and all authority objects, then regenerated four projections from the merged authorities. UI sources and live release are unchanged by this repair.",
       "tags": [
         "R-1021-17",
         "feature-progress",
         "windows",
         "expected-guard"
       ],
-      "occurrences": 1,
-      "last_seen": "2026-10-24T03:52:43.580Z"
+      "occurrences": 2,
+      "last_seen": "2026-10-24T08:21:55.822Z"
     },
     {
       "id": "g3b-independent-evidence-overlap-and-tool-compiler-root-20261024",
@@ -13030,6 +13030,620 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T09:41:58.676Z"
+    },
+    {
+      "id": "dify-detail-r5-hierarchy-20261024",
+      "error_message": "用户仍认为插件详情不像Dify，要求再优化排版与视觉层次",
+      "file": "web/components/creative-tool-directory.tsx; web/components/creative-tool-directory.css",
+      "root_cause": "前轮小字号灰正文、装饰时间线/能力灰盒与固定头尾挤阅读面，只有宽度相近而未贴市场详情文档层次。",
+      "fix": "实看Tavily官方页后改顶部身份/主操作、统一阅读滚动、较深正文、输入输出表及轻信息栏；桌面/手机实页随后核对，旧稿未认可。",
+      "timestamp": "2026-10-24T07:17:03.173Z",
+      "tags": [
+        "R-1023-08",
+        "R-1024-02"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:17:03.173Z"
+    },
+    {
+      "id": "dify-r5-private-crlf-anchor-20261024",
+      "error_message": "Private layout helper stopped Detail function not found before any write",
+      "file": ".local/dify-r5-layout.mjs",
+      "root_cause": "fresh fast-forward restored CRLF, private helper used LF-only closing anchor.",
+      "fix": "Normalize in-memory source line endings before exact replacement; rerun successful, unrelated source preserved.",
+      "timestamp": "2026-10-24T07:17:03.173Z",
+      "tags": [
+        "R-1023-08",
+        "R-1024-02"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:17:03.173Z"
+    },
+    {
+      "id": "local-utility-svg-safety-test-20261024",
+      "error_message": "First helper suite 22/23: SVG security assertion matched an escaped onload= text",
+      "file": "web/lib/orafo/local-utility-engine.test.ts",
+      "root_cause": "Test incorrectly treated text node content as an executable SVG tag attribute.",
+      "fix": "Narrow assertion to actual executable tags/attributes; actual generated output remained escaped. Final new helper23/23 and combined51/51 passed.",
+      "timestamp": "2026-10-24T07:17:03.173Z",
+      "tags": [
+        "R-1023-08",
+        "R-1024-02"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:17:03.173Z"
+    },
+    {
+      "id": "local-utility-clipboard-stale-receipt-20261024",
+      "error_message": "Independent review found delayed clipboard receipt could mark edited/new result copied",
+      "file": "web/components/local-utility-workbench.tsx",
+      "root_cause": "copyResult awaited browser clipboard without checking alive/generation before UI state updates.",
+      "fix": "Capture execution generation and guard both success/error state after await; final canonical/candidate typecheck passed, UI copy flow to verify.",
+      "timestamp": "2026-10-24T07:17:03.173Z",
+      "tags": [
+        "R-1023-08",
+        "R-1024-02"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:17:03.173Z"
+    },
+    {
+      "id": "local-utility-png-data-url-download-20261024",
+      "error_message": "Actual IAB QR data URL anchor produced no download event/file although preview was generated",
+      "file": "web/components/local-utility-workbench.tsx",
+      "root_cause": "PNG used direct data URL while the proven JSON/SVG path used Blob URLs; actual IAB did not initiate data URL download.",
+      "fix": "Decode own generated base64 PNG locally with atob, create Blob URL with image/png, use same download path; final live actual PNG8647B/512² downloaded and jsQR decoded exact input. Original no-download attempt and CUA timeout retained separately.",
+      "timestamp": "2026-10-24T07:41:45.810Z",
+      "last_seen": "2026-10-24T07:41:45.810Z",
+      "occurrences": 1,
+      "tags": [
+        "R-1023-08",
+        "R-1024-02"
+      ]
+    },
+    {
+      "id": "plugin-detail-list-reset-20261024",
+      "error_message": "Actual R5 detail workflow/condition markers absent under global CSS reset",
+      "file": "web/components/creative-tool-directory.css",
+      "root_cause": "Plain ol/ul styling relied on browser defaults removed by Tailwind preflight.",
+      "fix": "Explicit decimal and disc list styles; final actual AX list markers, computed style and screenshot verified. Final minimal two-source patch type/build and static readback passed.",
+      "timestamp": "2026-10-24T07:41:45.810Z",
+      "last_seen": "2026-10-24T07:41:45.810Z",
+      "occurrences": 1,
+      "tags": [
+        "R-1023-08",
+        "R-1024-02"
+      ]
+    },
+    {
+      "id": "dify-r5-ui-automation-transient-state-20261024",
+      "error_message": "Some chained browser actions hit old React view or viewport transition; clipboard session read API empty",
+      "file": "Browser verification only",
+      "root_cause": "UI automation crossed view changes without a fresh observation; resize transient geometry and clipboard abstraction were not authoritative product results.",
+      "fix": "Observed fresh UI before retry; rejected one309.3px transition measurement, rechecked stable304px x8/y8 at320; JSON example then executed, nativeCtrlV verified real copy, JSON/SVG downloaded exactly. No product behavior weakened for automation.",
+      "timestamp": "2026-10-24T07:41:45.810Z",
+      "last_seen": "2026-10-24T07:41:45.810Z",
+      "occurrences": 1,
+      "tags": [
+        "R-1023-08",
+        "R-1024-02"
+      ]
+    },
+    {
+      "id": "dify-r5-merge-authority-gitshow-maxbuffer-20261024",
+      "timestamp": "2026-10-24T07:50:10.195Z",
+      "error_message": "spawnSync git ENOBUFS while execFileSync captured a large parent projection blob for the R5 merge",
+      "file": ".local/dify-r5-merge-authorities.mjs",
+      "root_cause": "The private merge helper used Node execFileSync default maxBuffer (1 MiB); git show output for the generated projection exceeded it. The read-only capture failed before any truncated content was written.",
+      "fix": "Set explicit maxBuffer: 8e6 (about 8 MB), rerun the same capture successfully, and leave the authoritative source merge and final projection regeneration to the root agent. No business code or runtime changed.",
+      "tags": [
+        "git",
+        "merge",
+        "openwolf",
+        "node",
+        "max-buffer",
+        "private-script",
+        "projection"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:50:10.195Z"
+    },
+    {
+      "id": "r17-color-palette-small-text-contrast-20261024",
+      "error_message": "Draft warm-gold accent on its light quota wash had calculated contrast4.25 below4.5.",
+      "file": "web/components/billing-membership.css",
+      "root_cause": "Initial decorative palette accent was reused for small entitlement text without first checking the actual tinted surfaces.",
+      "fix": "Darkened accent palette before candidate build (gold#85612d); independent review measured all five accents >=4.77 on tint and >=5.11 on wash. Badge text >=5.68. Keep decorative edge separate from readable accent; no failing draft was published.",
+      "tags": [
+        "R-1021-17",
+        "visual-review",
+        "contrast"
+      ],
+      "timestamp": "2026-10-24T07:50:18.554Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:50:18.554Z"
+    },
+    {
+      "id": "r17-color-publisher-provenance-field-20261024",
+      "error_message": "Independent review found copied publisher read prep.canonicalSubscriptionOverlay, while new receipt exposes canonicalSubscriptionColorOverlay.",
+      "file": ".local/subscription-color-20261024/publish.mjs",
+      "root_cause": "Copied previous task publisher without first comparing the new preparation receipt metadata keys; undefined would be omitted from JSON.",
+      "fix": "Before any publication, changed both target field and read to canonicalSubscriptionColorOverlay and asserted its nonempty actual value semantic-benefits-and-five-tier-color-refinement. Keep two-file/source/runtime guards; no live write occurred before correction.",
+      "tags": [
+        "R-1021-17",
+        "local-tooling",
+        "publication"
+      ],
+      "timestamp": "2026-10-24T07:50:18.554Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:50:18.554Z"
+    },
+    {
+      "id": "r17-cua-kernel-assets-unavailable-20261024",
+      "timestamp": "2026-10-24T07:54:58.029Z",
+      "error_message": "cua_repl createBrowserTab failed twice: failed to write kernel assets, 系统找不到指定的路径 (os error3); js_reset did not restore it.",
+      "file": "browser verification tooling",
+      "root_cause": "Browser tool kernel asset initialization could not find a required path; exact missing asset was not supplied, so no application/cache cause is inferred.",
+      "fix": "Did not modify Codex runtime or user browser by another automation method. Main static publication verified by exact HTTP/index/assets and preserved runtime guard; open_in_codex URL returned queued only. Report actual browser refresh/screenshot as unverified and ask no extra permission; existing main page can be refreshed by user. Tool issue remains unresolved. 2026-10-24 root getState reproduced the same asset-path failure. Research subagent successfully inspected official frame images through its own documented Chrome CUA session; root main-page refresh remains unverified and the tool issue is unresolved. Later this turn the research agent refreshed the actual 5173 main tab in its Chrome CUA session, verified the new JS/CSS plus 5 frames/20 corners/5 crests and real screenshot visibility. This supersedes the earlier main-browser-unverified boundary for this frame release; root kernel remains unavailable and user IAB automatic refresh is not claimed.",
+      "tags": [
+        "R-1021-17",
+        "local-tooling",
+        "browser",
+        "unresolved"
+      ],
+      "occurrences": 3,
+      "last_seen": "2026-10-24T08:11:01.786Z"
+    },
+    {
+      "id": "r17-color-normal-merge-records-20261024",
+      "timestamp": "2026-10-24T07:57:46.166Z",
+      "error_message": "Normal merge of color task onto fresh248af1f0 stopped on11 record/derived-file conflicts; no billing source conflict.",
+      "file": ".wolf and requirement/feature records",
+      "root_cause": "Both tasks appended shared records and regenerated the same documentation projections while working independently.",
+      "fix": "Stopped dependent checks/commit; preserved remote813 log objects and local3 new entries by three-way ID comparison with no duplicate or changed-both IDs. Text conflicts are merged preserving both task records; four projections restored from latest valid base then regenerated after merged source anchors are verified. No forced push or main-site redeployment.",
+      "tags": [
+        "R-1021-17",
+        "git",
+        "documentation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:57:46.166Z"
+    },
+    {
+      "id": "context-help-stale-article-20261024",
+      "timestamp": "2026-10-24T08:20:21.682Z",
+      "error_message": "功能页帮助打开上一篇文章，工具另开独立三步指南",
+      "file": "web/components/help-center.tsx;web/app/page.tsx",
+      "root_cause": "context只算首页推荐，selected和阅读位置总是恢复；无固定章节请求",
+      "fix": "42固定topic与单调请求轮次定位真实文章/章节，返回帮助不发新请求；统一FunctionHelp，原方法指南/快捷键功能保留",
+      "tags": [
+        "R-1023-11",
+        "contextual-help",
+        "draft-preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:20:21.682Z"
+    },
+    {
+      "id": "context-help-panel-replay-20261024",
+      "timestamp": "2026-10-24T08:20:21.682Z",
+      "error_message": "新增帮助来源的Activity回显重置制作准备/素材/角色/返工/创作意图/音频稿，导入restore重读覆盖RAM",
+      "file": "web/components/canvas;web/components/project-archive-import.tsx;web/components/project-asset-library.tsx",
+      "root_cause": "初始化effect与真实身份/源变更未区分；隐藏cleanup当真正销毁",
+      "fix": "同owner/源初始化守卫，frame外owner lifetime，403与fresh/CAS门禁保持；来源4组5case/面板8专项通过",
+      "tags": [
+        "R-1023-11",
+        "contextual-help",
+        "draft-preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:20:21.682Z"
+    },
+    {
+      "id": "context-help-utility-worker-lifetime-20261024",
+      "timestamp": "2026-10-24T08:20:21.682Z",
+      "error_message": "帮助隐藏时本机正则Worker终止且busy可能保true，无法继续",
+      "file": "web/components/local-utility-workbench.tsx;web/components/function-help.tsx",
+      "root_cause": "Activity cleanup清alive/generation并终止Worker，而晚finally因current=false不清busy",
+      "fix": "useHelpPreservedOperation保隐藏操作，真owner结束仍销毁；实际React慢Worker/销毁/PNG/SVG四项通过，原下载代码不改",
+      "tags": [
+        "R-1023-11",
+        "contextual-help",
+        "draft-preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:20:21.682Z"
+    },
+    {
+      "id": "context-help-stale-verification-view-20261024",
+      "timestamp": "2026-10-24T08:20:21.682Z",
+      "error_message": "首轮完整lib只1项失败，developer仍被新单测当未知路由",
+      "file": "web/lib/orafo/help-context.test.ts",
+      "root_cause": "单测先于本轮新增开发者独立topic，旧未知列表未跟新合同",
+      "fix": "将已接入developer列真实view映射，未知/URL样输入仍回安全home；55项及合后2956项全过",
+      "tags": [
+        "R-1023-11",
+        "contextual-help",
+        "draft-preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:20:21.682Z"
+    },
+    {
+      "id": "context-help-private-fixture-resolution-20261024",
+      "timestamp": "2026-10-24T08:20:21.682Z",
+      "error_message": "专项夹具曾漏Vite绝对alias/mock、缺CSS、重复abort观察器或重复React导致useState错误",
+      "file": "private Activity preservation fixtures",
+      "root_cause": "测试宿主模块解析/观察器不等实际React单实例与正确源路径",
+      "fix": "只修私有resolver/dedupe/一次观察，保原失败证据与生产断言；来源/面板/utility最终专项均过，未访问主站或真实业务",
+      "tags": [
+        "R-1023-11",
+        "contextual-help",
+        "draft-preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:20:21.682Z"
+    },
+    {
+      "id": "context-help-private-record-tools-20261024",
+      "timestamp": "2026-10-24T08:20:21.682Z",
+      "error_message": "私有page patch不匹配条件DialogTitle、检查错找web/package-lock、审计把已批准utility增量当远程覆盖，Windows rg字面通配报错",
+      "file": "private help-context patch/check scripts",
+      "root_cause": "假定静态短标题或锁文件位置，审计未计补充utility补丁；PowerShell不展开该rg glob",
+      "fix": "匹配真实条件标题且只在全部锚唯一时一次写；用根workspace lock及真实版本；utility严格对比已验规范化SHA，不跳过其它远程路径；精确路径/--glob检索",
+      "tags": [
+        "R-1023-11",
+        "contextual-help",
+        "draft-preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:20:21.682Z"
+    },
+    {
+      "id": "context-help-concurrent-baseline-guards-20261024",
+      "timestamp": "2026-10-24T08:20:21.682Z",
+      "error_message": "候选准备时主站多次新增Dify下载修复/套餐配色/用途标签/框线，旧pin检查被拒",
+      "file": "private source-patch and candidate preparation",
+      "root_cause": "并行任务已更新主站，旧冻结来源不再代表现状",
+      "fix": "各次零写停止并保失败；每次核完整源闭包、已声明增量、全部旧metadata和非Web/进程后重基线，禁止整包覆盖；最终以实际验收回执为准；R3实际验收期间新系统智能体目录891源/13旧metadata上线，再次零写停止，R4按完整新闭包与真实字节叠加，新增对应43rd帮助主题。",
+      "tags": [
+        "R-1023-11",
+        "contextual-help",
+        "draft-preservation"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-24T08:46:38.683Z"
+    },
+    {
+      "id": "context-help-direct-portal-focus-20261024",
+      "timestamp": "2026-10-24T08:34:55.367Z",
+      "error_message": "R2完整页面验收13过12失败，当前功能H2已渲染却不聚焦，页面回文章顶部",
+      "file": "web/components/help-center.tsx",
+      "root_cause": "open effect早于portal挂载即消费directEntry，或effect先定位后onOpenAutoFocus走普通title恢复，导致同一打开轮次目的地丢失",
+      "fix": "真实reader/title就绪才恢复，同次打开保留direct目标供effect与autofocus幂等使用，显式换文/点目录或关闭清除；R2失败证据保留，R3严格复验另记",
+      "tags": [
+        "R-1023-11",
+        "contextual-help",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:34:55.367Z"
+    },
+    {
+      "id": "context-help-legacy-menu-label-20261024",
+      "timestamp": "2026-10-24T08:34:55.367Z",
+      "error_message": "R2首轮旧helper仍定位帮助与反馈，菜单实页已统一为帮助",
+      "file": "e2e/help-center.spec.ts;e2e/help-test-fixtures.ts",
+      "root_cause": "统一入口文案后两处旧测试菜单选择器滞后",
+      "fix": "按实际个人中心菜单及帮助精确定位；原章节焦点/视口、草稿、网络写断言不变，旧partial及attempt2失败证据保留",
+      "tags": [
+        "R-1023-11",
+        "contextual-help",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:34:55.367Z"
+    },
+    {
+      "id": "context-help-projection-refresh-20261024",
+      "timestamp": "2026-10-24T08:34:55.367Z",
+      "error_message": "追加R11交接后features:check提示功能预览已过期",
+      "file": "docs/design/feature-progress",
+      "root_cause": "投影源摘要含交接内容，进度追加后需顺序再生检查",
+      "fix": "实际先features:build再features:check通过；最终中央记录及远程合并后仍须重建再查",
+      "tags": [
+        "R-1023-11",
+        "contextual-help",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:34:55.367Z"
+    },
+    {
+      "id": "context-help-caret-baseline-20261024",
+      "timestamp": "2026-10-24T08:46:38.683Z",
+      "error_message": "R3完整25中24过1失败：Workbench初始3–9与回程20–20不符",
+      "file": "e2e/help-context-navigation.spec.ts",
+      "root_cause": "只读诊断证明普通script/novel返回后、进入帮助之前已为20–20，帮助回来仍20–20；测试错误跨正常编辑导航套用旧选区",
+      "fix": "每次帮助旅程前只读快照实际caret/scroll，保初始同DOM/值及本次before/after严格断言；不重设光标、不改生产或放宽到只验value；R3原失败及阶段证据保留",
+      "tags": [
+        "R-1023-11",
+        "verification",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:46:38.683Z"
+    },
+    {
+      "id": "context-help-agent-directory-mixed-eol-20261024",
+      "timestamp": "2026-10-24T08:46:38.683Z",
+      "error_message": "R4 exporter拒绝实际新DeveloperCenter的64CRLF和2LF混合换行",
+      "file": "private exact runtime overlay exporter",
+      "root_cause": "新并行目录保留两个LF新增行；整文件normalize会丢实际原字节，不能强当统一EOL",
+      "fix": "仅已pin原SHA这一路的两个CRLF锚使用raw唯一正逆替换，保原两个LF及锚外字节，逆向hash须等原件；其它runtime混合EOL仍拒绝，首轮零写证据保持",
+      "tags": [
+        "R-1023-11",
+        "verification",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:46:38.683Z"
+    },
+    {
+      "id": "context-help-agent-baseline-index-buffer-20261024",
+      "timestamp": "2026-10-24T08:46:38.683Z",
+      "error_message": "新目录baseline只读Git索引清单超Node默认1MiB缓冲ENOBUFS",
+      "file": "private agent-directory-baseline-audit",
+      "root_cause": "扩大后的实际索引输出超过默认maxBuffer，之前对象/源/进程核对已过但完整审计未完",
+      "fix": "改为原审计既有16MiB明确上限重新读取完整原数据再核，不截断、不跳过清单；保初次失败输出",
+      "tags": [
+        "R-1023-11",
+        "verification",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:46:38.683Z"
+    },
+    {
+      "id": "context-help-agent-filter-oracle-20261024",
+      "timestamp": "2026-10-24T08:52:31.479Z",
+      "error_message": "R4开发者smoke首轮选择创作统筹后误找主导演岗位超时",
+      "file": "e2e/help-context-navigation.spec.ts",
+      "root_cause": "主导演宽搜索也命中总制片purpose的“不替主导演”，测试取全部结果第一tag而非目标岗位tag；实际筛选正确",
+      "fix": "按真实主导演行读取可见用途tag再选择；原H3/focus/viewport、DOM/value/caret/详情及零写断言不改，最终smoke1/1 7.8秒通过，失败证据保留",
+      "tags": [
+        "R-1023-11",
+        "fixture",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:52:31.479Z"
+    },
+    {
+      "id": "context-help-hidden-diagnostic-role-20261024",
+      "timestamp": "2026-10-24T09:05:34.678Z",
+      "error_message": "R4初次完整验收的新增observeCaret在script弹窗中找不到原助手",
+      "file": "e2e/help-context-navigation.spec.ts",
+      "root_cause": "原助手DOM被保留但底层被aria-hidden，默认getByRole不能读取隐藏来源；辅助诊断错误跨可访问树找它",
+      "fix": "读取最初捕获的真实ElementHandle，强验isConnected并拒绝空selection；保原DOM/value及逐旅程caret/scroll全部断言。先Workbench smoke1项过，再完整25零失败/skip/flaky；旧partial不删",
+      "tags": [
+        "R-1023-11",
+        "help",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T09:05:34.678Z"
+    },
+    {
+      "id": "context-help-stale-guide-copy-20261024",
+      "timestamp": "2026-10-24T09:05:34.678Z",
+      "error_message": "主站实际帮助仍有一句点使用指南，但工具页已统一帮助",
+      "file": "docs/help/articles/tools-and-plugins.md",
+      "root_cause": "统一工具帮助按钮后，查找流程末尾的旧标签一句漏同步",
+      "fix": "仅将使用指南改帮助，TS/CSS/topics与标题不动；在R4已验代码基础上准备R5单文章字节增量与定向实页检查，最终发布回执另记",
+      "tags": [
+        "R-1023-11",
+        "help",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T09:05:34.678Z"
+    },
+    {
+      "id": "context-help-readme-eof-20261024",
+      "timestamp": "2026-10-24T09:06:09.995Z",
+      "error_message": "git diff --cached --check: README.md:312 new blank line at EOF",
+      "file": "README.md",
+      "root_cause": "移除临时实施中行后保留了多余空末行",
+      "fix": "仅将文件末尾换行收为一个，再生投影、重新暂存并核差异；失败期间未提交",
+      "tags": [
+        "R-1023-11",
+        "documentation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T09:06:09.995Z"
+    },
+    {
+      "id": "developer-agent-private-helper-errors-20261024",
+      "timestamp": "2026-10-24T08:36:33.259Z",
+      "error_message": "Private registration helper reassigned a const after registering the first documents; a later PowerShell inline JavaScript escaped-quote command had a parse error.",
+      "file": ".local/developer-agent-tags/register.cjs; local shell command",
+      "root_cause": "A reused path binding was const; JavaScript double-quote escaping was not PowerShell escaping.",
+      "fix": "Resume only the remaining registration statements without duplicate records. Write exact JavaScript via a single-quoted here-string and run a saved helper. No runtime or product writes occurred in these failed commands.",
+      "tags": [
+        "R-1024-01",
+        "local-tooling"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-24T08:36:33.259Z"
+    },
+    {
+      "id": "developer-agent-preview-dependency-layout-20261024",
+      "timestamp": "2026-10-24T08:36:33.259Z",
+      "error_message": "Candidate typecheck/build initially missed TypeScript and qrcode under the upstream candidate root node_modules.",
+      "file": ".local/developer-agent-tags/source/node_modules",
+      "root_cause": "Latest subscription candidate root contains only generated vitest cache; its compiler and QR dependency resolution came from another tree. Copying that root junction was insufficient.",
+      "fix": "Use this task installed compiler and ignored source/web/node_modules junctions for locked qrcode1.5.4/types1.5.6; build in a new output directory. Complete typecheck and 13.79s build passed; failed outputs retained and never published.",
+      "tags": [
+        "R-1024-01",
+        "local-tooling"
+      ],
+      "occurrences": 3,
+      "last_seen": "2026-10-24T08:36:33.259Z"
+    },
+    {
+      "id": "developer-agent-page-absent-20261024",
+      "timestamp": "2026-10-24T08:36:33.259Z",
+      "error_message": "User could not find system agent tags in the live developer center.",
+      "file": "web/components/developer-center.tsx; web/lib/orafo/developer-navigation.ts",
+      "root_cause": "Prior label rollout only covered original mode/personal surfaces; the full team control plane remained source-only and backend116 had no management API.",
+      "fix": "Add a dedicated developer-gated definition directory route with reviewed static metadata and tags; label management as unavailable instead of shipping a failing control UI. Three-width isolated verification and live assets passed.",
+      "tags": [
+        "R-1024-01",
+        "local-tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:36:33.259Z"
+    },
+    {
+      "id": "resource-tags-integration-local-qr-dependency-20261024",
+      "timestamp": "2026-10-24T08:19:00.573Z",
+      "error_message": "After merging upstream local utilities, canonical typecheck and build could not resolve the newly added qrcode dependency in this worktree shared older dependency tree.",
+      "file": "web/node_modules; web/components/local-utility-workbench.tsx",
+      "root_cause": "The current task used a junction to the original older node_modules. Upstream lockfile correctly declares qrcode 1.5.4 and @types/qrcode 1.5.6; its isolated utility worktree already has those exact packages.",
+      "fix": "Add only ignored worktree-local dependency junctions to those existing exact versions; leave shared node_modules, manifests, locks and live deployment unchanged. Canonical complete typecheck, Vite build and seven test files/62 tests then passed.",
+      "tags": [
+        "R-1024-01",
+        "local-tooling",
+        "dependency"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:19:00.573Z"
+    },
+    {
+      "id": "resource-tags-integration-projection-buffer-20261024",
+      "timestamp": "2026-10-24T08:16:23.766Z",
+      "error_message": "The private merge helper hit Node default execFileSync output ENOBUFS while reading the large generated progress HTML, leaving generated conflict markers until repair.",
+      "file": ".local/resource-tags-live/resolve-integration.cjs",
+      "root_cause": "The generated HTML exceeds the Node default 1 MiB child output buffer. Authoritative text and bug union had already been safely resolved before the failed projection read.",
+      "fix": "Resume only the unresolved generated-output restoration with an explicit 32 MiB bound, retain all source records, then regenerate projections and check them. No live files or shared Git were affected.",
+      "tags": [
+        "R-1024-01",
+        "local-tooling",
+        "merge"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:16:23.766Z"
+    },
+    {
+      "id": "browser-kernel-assets-missing-20261024",
+      "timestamp": "2026-10-24T08:11:39.369Z",
+      "error_message": "CUA navigation timed out, then CUA and computer-use node_repl could not write kernel assets because a local path was missing.",
+      "file": "browser/computer-use runtime (outside repository)",
+      "root_cause": "The automation runtime reported a missing kernel asset path. Its internals were not diagnosed or modified in this frontend task.",
+      "fix": "Do not claim DOM or screenshot verification. Keep existing user tabs, verify live HTTP/index/assets and deployment guards, request the actual page through open_in_codex (queued), and provide direct localhost links. No raw CDP fallback or app/security configuration change.",
+      "tags": [
+        "R-1024-01",
+        "tool-unavailable",
+        "ui-verification"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-24T08:36:33.259Z"
+    },
+    {
+      "id": "resource-tags-live-guard-harness-20261024",
+      "timestamp": "2026-10-24T08:11:39.369Z",
+      "error_message": "Initial private preparation guards missed the existing conhost, enumerated untracked evidence beyond the buffer, and counted a generated tsbuildinfo as source. A later preflight correctly stopped on a new subscription color manifest.",
+      "file": ".local/resource-tags-live/freeze.mjs; certify.mjs; publish.mjs",
+      "root_cause": "The first harness encoded four functional PIDs rather than all five actual children, scoped untracked inventory too broadly, and allowed incremental compiler output inside the frozen source. Another authorized task published two color files during preparation; old manifest expectations correctly rejected it.",
+      "fix": "Verify the exact existing conhost and all five process identities, protect tracked Git plus explicit untracked source extensions without traversing evidence, preserve generated buildinfo outside source, and re-freeze the incoming two-file color update against the complete 883-input closure. Preserve all failures. Final 887 inputs/15 changes and all hash/program/config/Git guards passed before and after publication.",
+      "tags": [
+        "R-1024-01",
+        "local-tooling",
+        "deployment-guard"
+      ],
+      "occurrences": 4,
+      "last_seen": "2026-10-24T08:11:39.369Z"
+    },
+    {
+      "id": "r17-tier-frame-depth-20261024",
+      "timestamp": "2026-10-24T08:17:31.011Z",
+      "error_message": "User requested reviewing Honor of Kings frames after subscription color accents; prior tier outlines lacked structural hierarchy.",
+      "file": "web/components/billing-center.tsx; web/components/billing-membership.css",
+      "root_cause": "The color refinement differentiated palette and benefits, while every card retained essentially the same single outline silhouette.",
+      "fix": "Researched three official historical circular avatar frames in Chrome; implemented original rectangular layered edges, corner inlays and central crest progression with aria-hidden noninteractive SVG, keeping all business expressions exactly unchanged. Actual 887-input candidate checks, 8 scenarios and original UI passed; local static publication verified. User visual acceptance remains pending.",
+      "tags": [
+        "R-1021-17",
+        "membership",
+        "visual-refinement",
+        "original-frame"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:17:31.013Z"
+    },
+    {
+      "id": "r11-three-way-base-occurrence-audit-20261024",
+      "timestamp": "2026-10-24T09:18:12.127Z",
+      "error_message": "Strict merge preservation audit initially classified two unchanged-base buglog rows superseded by legitimate remote occurrence updates as lost local variants.",
+      "file": ".wolf/buglog.json; .local/help-context-20261024/final-source-merge-audit.json",
+      "root_cause": "The initial comparison required both complete same-ID variants to remain in the authority even when our row was exactly the merge base and the remote row legitimately appended recurrence details. It did not distinguish an unchanged base from divergent updates.",
+      "fix": "Corrected to exact three-way comparison per ID: an unchanged-base side yields to the other side update; divergent updates still reject. Preserved all 842 IDs, retained both complete versions in the private merge receipt and Git parents, and independently verified 11 remote-only and 44 local-only paths. No entry was silently discarded and no divergent-update guard was weakened.",
+      "tags": [
+        "R-1023-11",
+        "merge",
+        "buglog",
+        "three-way",
+        "audit"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T09:18:12.127Z"
+    },
+    {
+      "id": "creative-team-memory-help-frame-20261024",
+      "timestamp": "2026-10-24T09:57:10.980Z",
+      "error_message": "Help hiding/reveal reset project memory selection, and an initial fix retained the child checkbox while the parent prepared without memoryRetrieval.",
+      "file": "web/components/canvas/drama-project-memory.tsx",
+      "root_cause": "Activity replays effects on reveal. The new memory lifecycle and parent selection callback were initially treated as ordinary unmount/reinitialization instead of the existing help-preserved frame.",
+      "fix": "Preserve real frame ownership across pure help suspension; invalidate only actual scope/task/goal/source changes or destruction. Keep the real request pin assertion and four actual help round trips, retain R6 failure with zero Run/wire, then rerun fresh after the complete synchronization fix. The final narrow fix removes the upward parent-selection mutation from effect teardown; original real frame/scope guards remain. Independent source audit confirms the child is always mounted under the same complete scope key as the parent.",
+      "tags": [
+        "R-1023-07",
+        "help",
+        "state-preservation",
+        "integration"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-24T09:57:10.981Z"
+    },
+    {
+      "id": "creative-team-memory-help-font-junction-20261024",
+      "timestamp": "2026-10-24T10:11:17.867Z",
+      "error_message": "R7 completed all production/help assertions but zero-console-error check caught32 HTTP403 font requests.",
+      "file": "web/vite.config.ts",
+      "root_cause": "The task shares node_modules through a junction; help font URLs resolve to the physical package in another checkout, outside the default Vite workspace allow-list.",
+      "fix": "Keep the default workspace allow root and add only the resolved Noto font package directory. All deny rules remain. Sixteen original failed font assets now return200; ignored local data, backend source and peer checkout README remain403. A real help-only diagnostic passes with zero errors/POST; final full UI rerun is separate.",
+      "tags": [
+        "R-1023-07",
+        "vite",
+        "font",
+        "junction"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T10:11:17.868Z"
+    },
+    {
+      "id": "creative-team-memory-mobile-history-scroll-20261024",
+      "timestamp": "2026-10-24T10:16:30.847Z",
+      "error_message": "R8 normal click on the forgotten-candidate history button timed out after mobile reload despite correct original metadata.",
+      "file": "e2e/drama-memory.spec.ts",
+      "root_cause": "After selecting the original plan, preserved focus scrolled the containing body so the button was outside its clipped scrollport. Read-only ten-frame geometry and a fresh same-scope replay showed it was reachable and clickable; no deterministic product CSS defect was established.",
+      "fix": "Retain R8 failure and zero-POST7s recovery diagnostic. The comprehensive case explicitly scrolls the real button into its scroll container, asserts viewport intersection, then performs an ordinary click. No force, deadline increase or business assertion relaxation; attach body-free geometry/scroll/errors on failure.",
+      "tags": [
+        "R-1023-07",
+        "browser-verification",
+        "mobile-scroll"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T10:16:30.848Z"
     }
   ]
 }
