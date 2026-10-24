@@ -1133,3 +1133,5 @@ budget_tokens: 2000
 - [2026-10-23 R08后续观察] 保护表在切换前后某一时窗全等，不保证并行创作之后永远相等。重跑比较须另存阶段结果，避免覆盖首轮证据；仅前端补更时新的Run/资产/费用可能来自别的活动，保原行身份并只读归因，不为了表hash回绿回滚或结算外部任务。后端e1a复合与后来前端1f20分别标sourceBase，不能用一次前端metadata冒充全后端提交。
 
 - [2026-10-23 R08收尾] 私有CRLF文件与Git blob LF直接merge-file会虚报整页冲突；先保raw原件/hash，再规范三方换行为LF，确认语义差异后合并。无冲突后仍逐项核16运行扩展hash，不以行尾归一掩盖业务差异。含引号的较长JS生成脚本应保存为.mjs执行，避免PowerShell与node -e双层解析把字面值截断。
+
+- [2026-10-24] G3b审阅：prop在064已原生存在，不沿旧I06描述重造类型或第二shot关系；readonly propReferenceBasis需要进入canvasAssistantFingerprint和xiaopaiFingerprint，不能只接creationSkillFingerprint/草稿。原始TS函数单改basis可稳定复现，修后同脚本核变化；只读WIP发现须与冻结最终缺陷分开。

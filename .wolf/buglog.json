@@ -11237,9 +11237,30 @@
       "file": "private prepare-r05-final-verdict.mjs and finalize-r05-docs.mjs",
       "root_cause": "The frozen executed zero-paid52-test plan uses paidBoundary.selectedPaidTopLevelCount=0 rather than top-level paidSelected. A later private preview also restricted source anchors to docs Markdown although eight existing foundation items legitimately reference CONTRIBUTING.md and three exact repository code paths. Both guards failed before writing tracked documents; test/runtime evidence was complete.",
       "fix": "Accepted explicit zero from either schema location and only the four existing non-docs source paths for read-only exact-anchor refresh, retaining unique anchors, foreign business object equality and source/test-event guards. The original frozen plan/intent/SHA and runtime evidence remained unchanged. Verdict preparation, preview and explicit apply then passed:35SHA-pinned evidence files,9central documents,118source-line metadata refreshes and only2required source-anchor metadata updates; no Go rerun or evidence rewrite.",
-      "tags": ["R-1023-05", "private-helper", "evidence-schema"],
+      "tags": [
+        "R-1023-05",
+        "private-helper",
+        "evidence-schema"
+      ],
       "occurrences": 2,
       "last_seen": "2026-10-23"
+    },
+    {
+      "id": "g3b-review-feature-preview-checkout-hashes-20261024",
+      "timestamp": "2026-10-24T02:45:40.476Z",
+      "error_message": "features:check rejected the first clean-upstream checkout preview as stale before independent G3b review delivery.",
+      "file": "docs/design/feature-progress/snapshot.json",
+      "root_cause": "This task tree uses different physical checkout bytes from the previously generated source hashes. Regeneration changed only generatedAt and24 sources.*.sha256 leaves; no authority text or progress counts changed.",
+      "fix": "Regenerated four projections from this exact checkout and reran features:check successfully:113modules/100requirements/751details/305relations. Kept the initial failed check separate from business tests. Windows rg filename globs use --glob; missing guessed file paths were corrected via rg --files, without inferring missing business capability.",
+      "tags": [
+        "G3b",
+        "independent-review",
+        "generated-projection",
+        "line-endings",
+        "local-tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:45:40.477Z"
     }
   ]
 }

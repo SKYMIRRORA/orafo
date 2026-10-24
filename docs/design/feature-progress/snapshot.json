@@ -1,26 +1,26 @@
 {
-  "generatedAt": "2026-10-23T11:24:47.334Z",
+  "generatedAt": "2026-10-24T02:44:18.078Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "d2c133eda8daca9cf8b90db99dc4fef632b98535ceb9f3fc5c6f95c8979ae15e"
+      "sha256": "0c101b35144b887ea28a50ba4285e2d61d2cf1a340204c719e37386b9ba13b9e"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "03622dc48cd75dbfdc820ce15ae088da4f94ab32db44895d215d64592271f428"
+      "sha256": "5b2c4e71e05fe315f8aeaf1609608cef65c7a80f17ba8b8e8fbf19c2628b3001"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
       "label": "对象、记录与闸门",
-      "sha256": "f464b7dc11a43515caf60d6d7171124368036a714b4336ea311fe606d9b00117"
+      "sha256": "d1cd8d8cf4f5e928ead8daa6b7f6da8912729cc8258cca43a5c51fa3337402d2"
     },
     {
       "path": "docs/design/需求与进度规范.md",
       "label": "需求更新规范",
-      "sha256": "0bdf7f4028973b55345833deea4f53230578c61f8e2508dd65222a6236fb897a"
+      "sha256": "682b6624903ac4937b0ceeda153d7e68363f41933f5c02e812d3791e336795f6"
     },
     {
       "path": "docs/design/2026-10-20-feature-progress-module.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "125e198f6f13fb9cb49d0ba9a10ea5e10181eaacf9af2912880affbd582f611c"
+      "sha256": "895e12c312121088bbf6b38c00a94490137d9c7d7a8c48b48fc74123d9ff9f5a"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "edac44b3e0e10bb09a432f006496db12595e44fac1498322a2c3d75f9d65e2e6"
+      "sha256": "2a31ad4c3c2ef20daa6778100c210435446c2a743b0626007d9dae3d6f000438"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "e054f6c71570dafebba10e83c6f3a8a19516c39c7d620d02d8daf0ff876f658b"
+      "sha256": "6eb5957f70749844bcc5fb2a94bed0d9a95ed92746cc2ac2ea43cbdcd807dce5"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -60,7 +60,7 @@
     {
       "path": "docs/design/feature-details-foundation.json",
       "label": "基础、生成、助手与运营操作细项",
-      "sha256": "5d40100b9bd4da238a230e4a2553a6ce4be63931a764778c03047801b66da036"
+      "sha256": "d823e9255bbd05a5d8f322d60b2dd4c96b68fe9eda8b9aee1c1e0ed73d79e280"
     },
     {
       "path": "docs/design/feature-details-production.json",
@@ -115,7 +115,7 @@
     {
       "path": "backend/internal/data/members.go",
       "label": "操作细项引用依据",
-      "sha256": "abbf16718981c5ee9c1771349a8d9bce3a98e2c0d8d197e92119190c4bcd90d5"
+      "sha256": "7ac33ddd7f05c9d2a282525e274105e6196995462309b699d687961fb89094f0"
     },
     {
       "path": "docs/design/refs/2026-10-20-ai-control-icons/README.md",
@@ -125,7 +125,7 @@
     {
       "path": "docs/design/2026-10-23-system-integration-review.md",
       "label": "操作细项引用依据",
-      "sha256": "983e3cf3ace21446be9808560a9cb3fa8970717505242eb3237ddbec511cfd92"
+      "sha256": "a94a8880f8e13972e291ce092f7f86e434ce0df5c61c250f329de75b71ec453c"
     },
     {
       "path": "docs/design/2026-10-20-project-council.md",
@@ -140,7 +140,7 @@
     {
       "path": "docs/design/2026-10-20-art-film-brand-redesign.md",
       "label": "操作细项引用依据",
-      "sha256": "46327c492d1ed0706b01baf7b31e5f65249cf02e664d0432b10be94b8e5fb538"
+      "sha256": "14bcca75e9cede97c31f8b334892983a17c768ad11713d7d16d81060b25408c5"
     },
     {
       "path": "docs/design/2026-10-21-产品团队.md",
@@ -170,22 +170,22 @@
     {
       "path": "docs/design/2026-10-23-创作团队系统/05-关系画布与开发者总览.md",
       "label": "操作细项引用依据",
-      "sha256": "f04bd2f5e5a2a36fb3e7b81b1b2537d05241b7bf112ab2f771a3d9bd3ad0df5d"
+      "sha256": "1fe6e80308e626048421df7067bc49b07389fdbc88f2f9ee8fc323d3d9e8446b"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/06-数据合同与实施验收.md",
       "label": "操作细项引用依据",
-      "sha256": "4041ceed852c91721e4be52a52b7b6d2230816b481c3e2ed815dbdaeac1cef2a"
+      "sha256": "ea60d2cbcf8f8bd2553047e87c41bb3e012edf12ab4257fe4ee3e6f9db856d9d"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/03-语料知识库与创作机制.md",
       "label": "操作细项引用依据",
-      "sha256": "f7443090acbd3a6696539a412b05d8460f02cd7561a0028e31be5c9bde6b4b63"
+      "sha256": "09ab57db2e1735c9d630cf6484af3756dd84627cf68c72ab702744d961e70bf9"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/09-创作工作台与团队运营.md",
       "label": "操作细项引用依据",
-      "sha256": "379a12503671fb1d26d222d8e45047a781d2d1e96384170bb6a7aeb2b645bcbc"
+      "sha256": "28957ff7f3c8c0db07b333dcddcd2325f4bd91c019a1caa94b5563575b586b9d"
     },
     {
       "path": "docs/handoffs/R-1023-08-tools-dify-redesign.md",
@@ -320,47 +320,47 @@
     {
       "path": "docs/design/2026-10-23-创作团队系统/01-创作团队与岗位提示词.md",
       "label": "操作细项引用依据",
-      "sha256": "5a98d4e9b9c88acc6bdd83f03a234a170ab164e1ad16a2f9fbe5d6cd7273478f"
+      "sha256": "def6d725c996a196f99581afb122cf6fe45ac81cb66f892f5b8a6909b708b7b5"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/02-制作流程与三十秒示例.md",
       "label": "操作细项引用依据",
-      "sha256": "f5617d4b0fb6a74305e78f8cacd68d2bba6a7d303b4d28cf75163a736b56a1d6"
+      "sha256": "cac334cabf787c51078dfe8a50d631502f72d11d8c7a54bbaf1c30a794ff664a"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/07-创作决策与系列叙事.md",
       "label": "操作细项引用依据",
-      "sha256": "8fb01b7eaeeb83a6890f596a9946b8a8c0f67959adea86d5126f00e0ced73c89"
+      "sha256": "08ef38585304636953423107850a5dc668a1b2eb87887ddaaaa29df6595de6df"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/08-视听生产与交付体系.md",
       "label": "操作细项引用依据",
-      "sha256": "011f10750f4cc94c927ae6400e92a8cd53c3591277504ca28be07867de4b3e75"
+      "sha256": "a14d710a7bc29ccb5c16c2203569eebee093ec96c19815788c2f71a15910e3ef"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/10-体系架构与功能闭环.md",
       "label": "操作细项引用依据",
-      "sha256": "8624834b0a09eefff74b0d330795fd94037eeb1bc0182b6373294e09074b426b"
+      "sha256": "1baef9936440f368c5ab1753ea98016dac511ad03ebea0684cb2c11dcc11a323"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/11-板块职责与系统接入.md",
       "label": "操作细项引用依据",
-      "sha256": "5c6d90b400edab132b93d9c9d97baaac2c04455af2e0a2fb36cba6ff3a69e971"
+      "sha256": "760a04ddcd9c5929451f0c3d85c8efa8025c9a71ac1ff896ca03f3f085ddca5c"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/13-团队编排与协作协议.md",
       "label": "操作细项引用依据",
-      "sha256": "fb054391e23a7982242a49d89a442c2d0aa816d1f2863fd8a7190d42e5164886"
+      "sha256": "8ce97e0386c8cd4bae95ae9633bf4543a0d34733fee9c41807f6b8df8a576093"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/14-角色智能体合同与管理.md",
       "label": "操作细项引用依据",
-      "sha256": "b45505dc22b0c534c95e6c060765b960c8a8ef9fff0fa8393d023679f31758b2"
+      "sha256": "b7e752ad9081fa02417331948dd77e455d6898cc7e14253fd0edd10d0d789d39"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/12-岗位目录与专业能力.md",
       "label": "操作细项引用依据",
-      "sha256": "f850449dfd26fd298479f685f5017198026249e582e6280a474c907db3c1931b"
+      "sha256": "5e239ef26e6fbe95284868c80f6b6a0c85fb5309d33caf0c5e4f5992d38c975b"
     }
   ],
   "templateSha256": "53f94d16245d3ac9eb67d66b5ae11292f6f0ff64d644ec90e540732c5fea39f2",
