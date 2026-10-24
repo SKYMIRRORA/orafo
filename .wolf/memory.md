@@ -1318,3 +1318,9 @@ description: chronological action log per session, consolidated weekly
 | 11:26 | R11帮助逐项对照本机，8→14篇补步骤/FAQ/入口并最小静态更新 | docs/help/、R11交接 | 类型/专项/构建/7UI/导出与主站只读通过，保数据/WIP/插件/进程，Apifox待配置 | ~2500 |
 
 | 11:26 | R11源码正常合8c并复验：2749 passed/3原条件skip、完整类型/基础检查/2560构建 | R11交接/integration-checks本机证据 | 原道具更新与帮助保双方；实际仅部署r4兼容帮助，整合包未部署 | ~1000 |
+
+## Session: 2026-10-24 R-1023-08 插件详情继续
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+| --- | --- | --- | --- | --- |
+| 11:30 SGT | 用户否定单调详情后按Dify市场重做宽版身份/文档/真实配置栏，保原工具抽屉与准备动作 | 目录TSX/CSS、固定R08交接与集中账 | 类型/27helper/Vite9.77秒及桌面/390/320/320短高实核；218Web/2441nonWeb和服务配置保持，tab12详情待评阅，无生成或DB操作，最终Git沿实际回读 | ~19000 |
