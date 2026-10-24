@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, ChevronRight, CircleHelp, Clapperboard, Copy, ExternalLink, FileText, FolderOpen, Home, List, Menu, Search, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog';
 import { MarkdownContent } from './markdown-content';
@@ -6,6 +6,7 @@ import { helpArticles, helpCategories } from '../lib/orafo/help-content';
 import { helpSearchExcerpt, resolveHelpUrl, searchHelp, suggestedHelpId } from '../lib/orafo/help-navigation';
 import { helpActionHref, helpActions, type HelpActionId, type HelpNavigationResult } from '../lib/orafo/help-actions';
 import { extractMarkdownHeadings } from '../lib/orafo/markdown';
+import { helpTopics, type HelpOpenRequest } from '../lib/orafo/help-context';
 import apifox from '../../docs/help/apifox.json';
 import './help-center.css';
 
@@ -22,7 +23,7 @@ const questions = [
   ['account-and-billing', '账号、工作室和积分怎么看？'],
 ];
 
-export default function HelpCenter({ open, onOpenChange, context = 'home', fallbackFocusSelector, onNavigate }: { open: boolean; onOpenChange: (open: boolean) => void; context?: string; fallbackFocusSelector?: string; onNavigate?: (id: HelpActionId) => HelpNavigationResult | Promise<HelpNavigationResult> }) {
+export default function HelpCenter({ open, onOpenChange, context = 'home', request, fallbackFocusSelector, onNavigate }: { open: boolean; onOpenChange: (open: boolean) => void; context?: string; request?: HelpOpenRequest; fallbackFocusSelector?: string; onNavigate?: (id: HelpActionId) => HelpNavigationResult | Promise<HelpNavigationResult> }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
@@ -49,6 +50,8 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', fallb
   const navigationAlert = useRef<HTMLDivElement>(null);
   const openActionRef = useRef<(id: HelpActionId) => void>(() => {});
   const resumeEntry = useRef<{ article: string | null; id: HelpActionId; index: number } | null>(null);
+  const handledRequest = useRef<number | undefined>(undefined);
+  const directEntry = useRef<{ article: string; heading: string } | null>(null);
   const currentPage = useRef({ open, selected });
   currentPage.current = { open, selected };
   const article = helpArticles.find(item => item.id === selected);
@@ -65,6 +68,7 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', fallb
   const next = orderedArticles[articleIndex + 1];
 
   const openDocument = (id: string | null) => {
+    directEntry.current = null;
     resumeEntry.current = null;
     navigationAttempt.current++; navigationPending.current = false; setNavigationNotice(null);
     copyAttempt.current++;
@@ -79,6 +83,18 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', fallb
     if (id === selected) { reader.current?.scrollTo(0, 0); title.current?.focus({ preventScroll: true }); }
   };
   const restoreReading = () => {
+    const direct = directEntry.current;
+    if (direct) {
+      if (selected !== direct.article) return;
+      const heading = headings.find(item => item.text === direct.heading);
+      const target = heading ? reader.current?.ownerDocument.getElementById(heading.id) : null;
+      if (target && reader.current?.contains(target)) {
+        target.scrollIntoView({ block: 'start' }); target.focus({ preventScroll: true }); setActiveHeading(heading!.id);
+      } else { reader.current?.scrollTo(0, 0); title.current?.focus({ preventScroll: true }); }
+      if (reader.current) positions.current[pageKey] = reader.current.scrollTop;
+      directEntry.current = null;
+      return;
+    }
     if (reader.current) reader.current.scrollTop = positions.current[pageKey] ?? 0;
     const resume = resumeEntry.current;
     const entry = resume?.article === selected ? reader.current?.querySelectorAll<HTMLElement>(`[data-help-action="${resume.id}"]`)[resume.index] : null;
@@ -140,7 +156,16 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', fallb
     }
   };
 
-  useEffect(() => { if (open) restoreReading(); }, [open, selected]);
+  useLayoutEffect(() => {
+    if (!open || !request || handledRequest.current === request.id) return;
+    handledRequest.current = request.id;
+    const topic = helpTopics[request.topic];
+    if (!topic || !helpArticles.some(item => item.id === topic.article)) return;
+    openDocument(topic.article);
+    directEntry.current = { article: topic.article, heading: topic.heading };
+    setSearchOpen(false); setOutlineOpen(false); setMenuOpen(false);
+  }, [open, request?.id]);
+  useEffect(() => { if (open) restoreReading(); }, [open, selected, request?.id]);
   useEffect(() => {
     if (open) return;
     navigationAttempt.current++;
@@ -151,7 +176,7 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', fallb
   }, [open]);
   useEffect(() => () => { copyAttempt.current++; navigationAttempt.current++; }, []);
   useEffect(() => { if (navigationNotice?.failed) navigationAlert.current?.focus(); }, [navigationNotice]);
-  useEffect(() => { setActiveHeading(headings[0]?.id ?? ''); }, [headings]);
+  useEffect(() => { if (!directEntry.current) scrollReader(); }, [headings]);
   useEffect(() => { setActiveResult(0); }, [query, searchOpen]);
   useEffect(() => {
     if (!searchOpen) return;

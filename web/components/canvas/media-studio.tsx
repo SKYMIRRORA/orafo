@@ -152,8 +152,10 @@ export function MediaStudio({ kind, title, url, prompt, mediaError, references, 
   const savedModels = useSyncExternalStore(subscribeComposerModels, getComposerModels, getServerComposerModels);
   const [draft, setDraft] = useState(prompt);
   const [audioModelId, setAudioModelId] = useState<string>();
-  useEffect(() => { setDraft(prompt); }, [url, prompt]);
-  useEffect(() => { setAudioModelId(undefined); }, [url, kind]);
+  const draftSource = useRef<{ url: string; prompt: string } | null>(null);
+  const modelSource = useRef<{ url: string; kind: typeof kind } | null>(null);
+  useEffect(() => { if (draftSource.current?.url === url && draftSource.current.prompt === prompt) return; draftSource.current = { url, prompt }; setDraft(prompt); }, [url, prompt]);
+  useEffect(() => { if (modelSource.current?.url === url && modelSource.current.kind === kind) return; modelSource.current = { url, kind }; setAudioModelId(undefined); }, [url, kind]);
   const modelId = kind === "audio" ? audioModelId : savedModels[kind];
   const imageTools = kind === "image" ? IMAGE_INTENTS : [];
   return <section className={`media-studio${docked ? " is-docked" : ""}`} data-studio={kind} aria-label={readOnly ? "素材预览" : kind === "image" ? "图片创作" : kind === "video" ? "视频创作" : "音频创作"}>

@@ -1,4 +1,5 @@
 "use client";
+import { FunctionHelp } from './function-help';
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowUpRight, Check, CheckCheck, ChevronRight, Clock3, FileText, Inbox, Mail, MailOpen, Megaphone, Plus, RefreshCw, Search, Send, Sparkles, Tag, X } from "lucide-react";
@@ -116,7 +117,7 @@ function MessageComposer({ compose, busy, pendingReview, developer = false, onCh
       <button type="button" className="platform-message-back" disabled={busy} onClick={onClose}><ArrowLeft size={16} />返回消息</button>
       <div className="platform-message-form-head">
         <div><h2>{compose.id ? "编辑消息" : "发布消息"}</h2>{compose.status === "published" && <p className="platform-message-field-hint">正在编辑已发布消息</p>}</div>
-        <div className="platform-message-editor-tools"><button type="button" aria-pressed={preview} onClick={() => setPreview(value => !value)}>{preview ? "返回编辑" : "预览效果"}</button><button type="button" aria-label="关闭编辑" disabled={busy} onClick={onClose}><X size={18} /></button></div>
+        <div className="platform-message-editor-tools"><FunctionHelp topic="messages" /><button type="button" aria-pressed={preview} onClick={() => setPreview(value => !value)}>{preview ? "返回编辑" : "预览效果"}</button><button type="button" aria-label="关闭编辑" disabled={busy} onClick={onClose}><X size={18} /></button></div>
       </div>
       {preview ? (
         <article className="platform-message-preview">
@@ -508,6 +509,7 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
           <p>模型动态、活动与工作室公告。</p>
         </div>
         <div className="platform-message-header-actions">
+          <FunctionHelp topic="messages" />
           <button type="button" className="platform-message-refresh" aria-label="刷新消息" disabled={refreshing || busy} onClick={() => void load()}><RefreshCw size={17} className={refreshing ? "is-spinning" : ""} /></button>
           {owner && <button type="button" className="platform-message-write" disabled={busy} onClick={() => navigate(() => edit())}><Plus size={17} /><span>写消息</span></button>}
           {assistantTrigger && <span className="xiaopai-inline-launcher">{assistantTrigger}</span>}
@@ -586,9 +588,9 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
           </div>
         </div>
       </div>
-      <AlertDialog open={Boolean(pending)} onOpenChange={value => { if (!value) setPending(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>保留这次编辑？</AlertDialogTitle><AlertDialogDescription>还有尚未保存的内容。继续编辑可保留当前内容；离开会丢弃未保存的修改。</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>继续编辑</AlertDialogCancel><AlertDialogAction onClick={() => { const action = pending; setPending(null); setCompose(null); action?.(); }}>丢弃并离开</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
-      <AlertDialog open={Boolean(archiving)} onOpenChange={value => { if (!value) setArchiving(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>归档这条消息？</AlertDialogTitle><AlertDialogDescription>「{archiving?.title}」将从成员收件箱移出。原文和发布记录会保留在发布管理的「已归档」中。</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>保留消息</AlertDialogCancel><AlertDialogAction onClick={() => { const value = archiving; setArchiving(null); if (value) void archive(value); }}>确认归档</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
-      <AlertDialog open={Boolean(publishing)} onOpenChange={value => { if (!value) setPublishing(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{publicationScheduled ? "安排定时发布？" : "发布这条消息？"}</AlertDialogTitle><AlertDialogDescription>「{publishing ? "draft" in publishing ? publishing.draft.title : publishing.title : ""}」将发送给当前工作室的成员。{publicationScheduled ? `计划于 ${toMessageInputValue(publicationStart).replace("T", " ")} 发布（本地时间）。` : "发布后即可在收件箱查看。"}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>再检查一下</AlertDialogCancel><AlertDialogAction onClick={() => { const value = publishing; setPublishing(null); if (value) { if ("draft" in value) void save(true); else void issue(value); } }}>确认发布</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+      <AlertDialog open={Boolean(pending)} onOpenChange={value => { if (!value) setPending(null); }}><AlertDialogContent><AlertDialogHeader><FunctionHelp topic="messages" /><AlertDialogTitle>保留这次编辑？</AlertDialogTitle><AlertDialogDescription>还有尚未保存的内容。继续编辑可保留当前内容；离开会丢弃未保存的修改。</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>继续编辑</AlertDialogCancel><AlertDialogAction onClick={() => { const action = pending; setPending(null); setCompose(null); action?.(); }}>丢弃并离开</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+      <AlertDialog open={Boolean(archiving)} onOpenChange={value => { if (!value) setArchiving(null); }}><AlertDialogContent><AlertDialogHeader><FunctionHelp topic="messages" /><AlertDialogTitle>归档这条消息？</AlertDialogTitle><AlertDialogDescription>「{archiving?.title}」将从成员收件箱移出。原文和发布记录会保留在发布管理的「已归档」中。</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>保留消息</AlertDialogCancel><AlertDialogAction onClick={() => { const value = archiving; setArchiving(null); if (value) void archive(value); }}>确认归档</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+      <AlertDialog open={Boolean(publishing)} onOpenChange={value => { if (!value) setPublishing(null); }}><AlertDialogContent><AlertDialogHeader><FunctionHelp topic="messages" /><AlertDialogTitle>{publicationScheduled ? "安排定时发布？" : "发布这条消息？"}</AlertDialogTitle><AlertDialogDescription>「{publishing ? "draft" in publishing ? publishing.draft.title : publishing.title : ""}」将发送给当前工作室的成员。{publicationScheduled ? `计划于 ${toMessageInputValue(publicationStart).replace("T", " ")} 发布（本地时间）。` : "发布后即可在收件箱查看。"}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>再检查一下</AlertDialogCancel><AlertDialogAction onClick={() => { const value = publishing; setPublishing(null); if (value) { if ("draft" in value) void save(true); else void issue(value); } }}>确认发布</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
     </section>
   );
 }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, FileText, LoaderCircle, LocateFixed, RefreshCw, ShieldCheck, Square } from "lucide-react";
 import type { Project } from "@/lib/studio";
+import { FunctionHelp, useHelpPreservedOperation } from "@/components/function-help";
 import { extractScriptSection, type SourceSection } from "@/lib/orafo/script-source";
 import { applyPreparationSubject, auditPreparation, AUDIT_LABELS, cancelPreparationJob, loadPreparationRecords, markPreparationShotsApplied, preparationCurrent, preparationReviewable, proposePreparation, resumePreparationJob, saveReviewedPreparation, verifiedPreparationShotChanges, ScriptPreparationError, type PreparationDraft, type PreparationJob, type PreparationNote } from "@/lib/orafo/script-preparation";
 import "./script-preparation.css";
@@ -34,9 +35,15 @@ export function ScriptPreparation(props: ScriptPreparationProps) {
   const live = useRef(props);
   live.current = props;
   const mounted = useRef(true);
+  const initializedScope = useRef<string | null>(null);
+  const loadedScope = useRef<string | null>(null);
+  const sourceInput = useRef<{ prompt: string; section: string } | null>(null);
 
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false; task.current?.abort(); }; }, []);
+  useHelpPreservedOperation(() => { mounted.current = false; task.current?.abort(); });
+  useEffect(() => { mounted.current = true; if (!lock.current) setBusy(""); }, []);
   useEffect(() => {
+    if (sourceInput.current?.prompt === props.project.script.prompt && sourceInput.current.section === props.section) return;
+    sourceInput.current = { prompt: props.project.script.prompt, section: props.section };
     setError("");
     try { setSource(extractScriptSection(props.project.script.prompt, props.section)); }
     catch (caught) { setSource(null); setError(caught instanceof Error ? caught.message : "当前章节还没有正文。"); }
@@ -49,9 +56,10 @@ export function ScriptPreparation(props: ScriptPreparationProps) {
   }, [draft, props.project, props.branchId]);
   useEffect(() => {
     let active = true;
-    setDraft(null); setReviewed(false); setNotes([]); setJobs([]);
-    void loadPreparationRecords(props.project.id, props.branchId).then((result) => { if (active) { setNotes(result.notes); setJobs(result.jobs); setEntities(result.entities); } }).catch(() => { if (active) setError("准备记录暂时取不到，可以重新读取。"); });
-    return () => { active = false; task.current?.abort(); };
+    const identity = JSON.stringify([props.project.id, props.branchId]);
+    if (initializedScope.current !== identity) { if (initializedScope.current) task.current?.abort(); initializedScope.current = identity; loadedScope.current = null; setDraft(null); setReviewed(false); setNotes([]); setJobs([]); }
+    if (loadedScope.current !== identity) void loadPreparationRecords(props.project.id, props.branchId).then((result) => { if (active) { loadedScope.current = identity; setNotes(result.notes); setJobs(result.jobs); setEntities(result.entities); } }).catch(() => { if (active) setError("准备记录暂时取不到，可以重新读取。"); });
+    return () => { active = false; };
   }, [props.project.id, props.branchId]);
 
   async function reload() {
@@ -126,7 +134,7 @@ export function ScriptPreparation(props: ScriptPreparationProps) {
   const unknown = draft?.audit?.checks.filter((check) => check.status === "not_assessable").length ?? 0;
 
   return <section className="script-preparation canvas-surface" aria-label="章节制作准备">
-    <header className="prep-header"><div><p>从原文到制作</p><h2>章节制作准备</h2><span>先读这一章，整理人物、场景和道具。核对后写入已有分镜，不出图。</span></div><button type="button" disabled={!!busy} onClick={() => perform("正在读取记录", async () => { await reload(); })}><RefreshCw size={14} />重新读取</button></header>
+    <header className="prep-header"><div><p>从原文到制作</p><h2>章节制作准备</h2><span>先读这一章，整理人物、场景和道具。核对后写入已有分镜，不出图。</span></div><FunctionHelp topic="preparation" compact /><button type="button" disabled={!!busy} onClick={() => perform("正在读取记录", async () => { await reload(); })}><RefreshCw size={14} />重新读取</button></header>
     {(error || notice) && <p className={error ? "prep-alert is-error" : "prep-alert"} role={error ? "alert" : "status"}>{error || notice}</p>}
     {source && <details className="prep-source" open><summary><FileText size={15} /><strong>{source.headingPath.join(" / ")}</strong><span>{source.beats.length} 段原文</span></summary><pre>{source.quote}</pre><small>来源使用正文 SHA-256 和 Unicode 字符区间记录；不会把剧本 JSON 元数据当作原文。</small></details>}
     <div className="prep-actions"><button type="button" className="prep-primary" disabled={!source || !!busy} onClick={begin}>{busy === "正在整理章节" ? <LoaderCircle size={14} className="prep-spin" /> : <ArrowRight size={14} />}{draft ? "按当前原文重新提案" : "整理制作提案"}</button>{["正在整理章节", "正在独立复核", "正在查询原文字任务"].includes(busy) && <button type="button" onClick={() => task.current?.abort()}><Square size={12} />停止等待</button>}<span>{busy || "提案与独立复核各使用一次文字生成"}</span></div>

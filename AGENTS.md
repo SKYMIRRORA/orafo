@@ -293,3 +293,5 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 - 2026-10-24，R-1023-04跨分集收口：仅原著真实handoff/create/initialize核验的直接原分集沿同Asset/原SHA进本地候选、独立人工采用和本镜固定引用；119证明不复制。便携ZIP/普通复制保原出处/许可，外来源Take/绑定待核，强父canon转历史且保本地来源/采用。含外来源直接分支明确原子拒绝、先便携再分支；JSON原生导出不当已有JSON导入。离页旧handoff不回跳，foreign不开放child全局参考/父许可编辑。真实PG/HTTP/两条页面已核，自有服务已清理；共享部署、收费质量和通用跨工程授权未放开。
 
 - 2026-10-24，R-1023-07进度前进：普通准备读取/确认真实岗位限额并固定policy摘要，公开准备剥private prompt/full recipe；导演真实场面→覆盖→分镜提案接原script.shots首次1–6镜同事务人工采用，原稿后改保完整历史/原ID，结构化来源在policy/prepare/admit早拒。三岗六任务八工具仅文字，知识记忆/视听/共享部署仍待接；不扩大unknown、费用、采用或首帧权限。
+
+- 2026-10-24，R-1023-11上下文帮助：功能页与面板显式固定topic定位真实说明章节，每次明确帮助请求重新定位；返回帮助续原篇/位置。统一可达按钮，保原表单DOM/RAM/光标和现有快捷键/方法内容；仅阅读，不扩保存生成采用支付或开发者权限，主站沿fresh冻结来源最小叠加。

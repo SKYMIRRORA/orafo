@@ -304,3 +304,7 @@ abc9510d24e8bb0541a99c31f119b3835fb1d2b4 已普通push到GitHub origin/master，
 ### 本轮GitHub实际交付回读
 
 入口源码提交61724b71ebf4b2008b0033695e57591c9e262c3b，正常双亲合并提交1b2b6e19e2e6466fb29bdeda2fd091b95668f2f7（另一父0ab4f3208cb8e5613cd3b044c8c15f27e6447372）已用git push origin HEAD:master成功推GitHub；随后独立ls-remote origin refs/heads/master与本地HEAD均回读1b2b6e19e2e6466fb29bdeda2fd091b95668f2f7，tracked/暂存差异为空。原web/.local缓存按原拒绝边界保留未收，不含运行数据/证据。没有修改原主目录master/index/WIP或强推。此段为实际交付回执，随后普通提交本记录，不改写已推历史。
+
+## 2026-10-24 各功能页上下文帮助继续
+
+用户原话「各个功能页面的帮助入口也统一好，点开直接定位到当前功能的操作说明，返回时继续保留原来的内容和草稿。」沿R11同目标推进。现selected仅恢复上一篇，context仅首页推荐；工具另有独立指南，modal缺可达帮助。复用14篇同源正文/32受控动作与原Activity有限往返，增加固定topic→文章/章节及独立请求轮次，明确功能入口定位与返回帮助续阅读两种动作；不靠hash/URL执行，不改变Store或复制第二份业务稿。上游取实际当前页、面板和既有文档标题，下游直接返回原功能继续填写；章定位只读不存/生成/采用/支付。主要页面和modal统一CircleHelp+帮助，原技能方法指南/快捷键速查保功能。验收必须先断言自动H1/H2/焦点，再核原DOM/内容/光标、返回帮助阅读及零业务写。最新主站Dify DownloadFix883源先逐hash证明再最小叠本轮增量，不能用Git整包覆盖或重启共享服务。实施中，未据此升级验收档。

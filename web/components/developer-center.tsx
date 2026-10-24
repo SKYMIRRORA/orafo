@@ -7,6 +7,7 @@ import TransferCenter from './transfer-center';
 import CreativeTeamCenter from './creative-team-center';
 import { DEVELOPER_TOOLS, isDeveloper, type DeveloperTool } from '@/lib/orafo/developer-navigation';
 import './developer-center.css';
+import { FunctionHelp } from './function-help';
 
 const icons = { transfers: ArrowDownUp, council: BrainCircuit, 'creative-team': Users, console: Activity };
 
@@ -50,6 +51,7 @@ export default function DeveloperCenter(props: Props) {
 
 function ToolNavigation({ tool, onSelect }: Pick<Props, 'tool' | 'onSelect'>) {
   return <nav className="developer-tools" aria-label="开发者工具">
+      <FunctionHelp topic="developer"/>
       {DEVELOPER_TOOLS.map(item => {
         const Icon = icons[item.id];
         return <button key={item.id} type="button" aria-current={tool === item.id ? 'page' : undefined} onClick={() => onSelect(item.id)}><Icon size={16}/>{item.name}</button>;

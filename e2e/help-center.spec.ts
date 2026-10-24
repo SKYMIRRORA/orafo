@@ -24,6 +24,7 @@ const titles = {
 };
 const newTopics = ['editing-and-delivery', 'messages-and-notifications', 'preferences-and-shortcuts', 'tools-and-plugins', 'director-3d', 'knowledge-and-inspiration'];
 const entryDefinitions = JSON.parse(readFileSync(new URL('../docs/help/actions.json', import.meta.url), 'utf8')) as Record<string, { label: string; project: boolean }>;
+const homeTopic = (JSON.parse(readFileSync(new URL('../docs/help/topics.json', import.meta.url), 'utf8')) as Record<string, { article: string; heading: string }>).home;
 const newTopicBodyQueries: Record<string, string> = {
   'editing-and-delivery': '预览精确移动',
   'messages-and-notifications': '核对原消息状态',
@@ -87,6 +88,10 @@ async function openFromProfile(page: Page) {
   await page.getByRole('button', { name: '打开个人中心', exact: true }).click();
   await page.getByRole('button', { name: '帮助与反馈', exact: true }).click();
   await settle(help(page));
+  await expect(reader(page).getByRole('heading', { level: 1, name: articleById(homeTopic.article).title, exact: true })).toBeAttached();
+  const heading = reader(page).getByRole('heading', { name: homeTopic.heading, exact: true });
+  await expect(heading).toBeFocused();
+  await expect(heading).toBeInViewport();
 }
 
 async function openArticle(page: Page, title: string) {
@@ -244,7 +249,7 @@ test('document tree, heading navigation, adjacent pages and related reading keep
   await proof(page, 'document-navigation', requests);
 });
 
-test('search keyboard, empty results and cancellation preserve the current document and reopen state', async ({ page }) => {
+test('search cancellation preserves reading while a fresh profile help request opens the current home topic', async ({ page }) => {
   const requests = await prepare(page);
   await openFromProfile(page);
   await openArticle(page, titles.projects);
@@ -274,8 +279,7 @@ test('search keyboard, empty results and cancellation preserve the current docum
   await help(page).getByRole('button', { name: '关闭帮助', exact: true }).click();
   await expect(help(page)).toBeHidden();
   await openFromProfile(page);
-  await expect(reader(page).getByRole('heading', { name: titles.projects, exact: true })).toBeAttached();
-  await expect.poll(() => reader(page).evaluate(element => element.scrollTop)).toBe(originalScroll);
+  await expect(reader(page).getByRole('heading', { level: 1, name: articleById(homeTopic.article).title, exact: true })).toBeAttached();
   await page.keyboard.press('Escape');
   await expect(help(page)).toBeHidden();
   await expect(page.getByRole('textbox', { name: '你的创作想法' })).toHaveValue(draft);
@@ -287,6 +291,8 @@ for (const [width, height] of [[1440, 900], [390, 844], [320, 480]]) {
     await page.setViewportSize({ width, height });
     const requests = await prepare(page);
     await openFromProfile(page);
+    await help(page).getByRole('button', { name: '返回帮助首页', exact: true }).click();
+    await expect(reader(page).getByRole('heading', { level: 1, name: '帮助中心', exact: true })).toBeVisible();
     await fullscreen(page);
     await snapshot(page, `home-${width}x${height}`);
     await openArticle(page, titles.projects);

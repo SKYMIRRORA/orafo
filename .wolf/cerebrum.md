@@ -1206,3 +1206,5 @@ budget_tokens: 2000
 - [2026-10-24 R17发布后来源] 主站最新冻结source已由frontendSubscriptionVisualUpdate指向subscription-refinement任务.local/subscription-main-20261024/candidate/source（872输入）；frontendHelpContentUpdate等5旧provenance故意保留，后续任务不能只按固定旧key取help-content source，否则会回退订阅。以fresh manifest、最新实际index和完整source-after/verified-candidate共同校验最新复合源，保此前6类元数据。
 
 - [2026-10-24 R07导演] 普通准备须先读当前实际限额并固定policy摘要；private冻结定义和public准备回执分开。导演必须准备前核真实结构化script及场次，不能沿writer raw占位等计费后才拒。scene→coverage→shot refs全部来自同task/gen/input原提案；cap工具只声明本适配器文字规划，最终精确已提交shot plan。首次采用复用原script.shots双原语同事务，回执查原doc修订而非虚构entity写入，已采用史从原artifact/reservation读，不依赖后改source。StrictMode可撤销初读不得先占perform锁后令重放跳过；实页reload测计划列表与原ID恢复。
+
+- [2026-10-24 R11] 用户要求各功能帮助入口统一且直接定位当前说明。新功能页显式帮助应新请求到文章/章节，不能恢复另功能上一篇；「返回帮助」才保原篇/位置。不要把技能方法指南误改成站内教程，也不要丢快捷键速查；modal必须内部可达且不关草稿。

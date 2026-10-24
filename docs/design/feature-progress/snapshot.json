@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-10-24T07:16:45.507Z",
+  "generatedAt": "2026-10-24T08:06:43.363Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "991dc526e7993f4afa5f4a7671a109a643f191a65414dc8a6b9653b162460c39"
+      "sha256": "332635239e4a11dff20cdae6e1b72577e4b0021aaf88b7cd73ddadf81255f6a7"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
@@ -15,7 +15,7 @@
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
       "label": "对象、记录与闸门",
-      "sha256": "eea736fab62313357663ec9d1e716b2821c2747e3f5d362c2b24a50e10d8b6ad"
+      "sha256": "bdd626e4019935993bd33d24a77d96eafce83793bbde31fb311da9df64b1064b"
     },
     {
       "path": "docs/design/需求与进度规范.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "6968f3e3ec5402dce5d37ad7eea11b00a9c6c4c6f7e92891b6dd73cb2d238635"
+      "sha256": "fd07b4a311ef69e5b7bff28d27f2a0a3d8b37de121f87e7919e2de056fb1cc23"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "29d6792b8335363d2575e3a7ee9135b460462f505cb2184cac57f11219b27fdf"
+      "sha256": "bdc215166877be436cf6d910b0fec64d74b585b90b6d6430e4755ede44a3f833"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "701f1ffbfa195ccfeb3e0682ed814726e5077f7ece075aba20b3ebcbab84356f"
+      "sha256": "6d986798348362879cb68b95e0a935eee5923073a764dccd745553f9dcbece4b"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -170,22 +170,22 @@
     {
       "path": "docs/design/2026-10-23-创作团队系统/05-关系画布与开发者总览.md",
       "label": "操作细项引用依据",
-      "sha256": "1fe6e80308e626048421df7067bc49b07389fdbc88f2f9ee8fc323d3d9e8446b"
+      "sha256": "f04bd2f5e5a2a36fb3e7b81b1b2537d05241b7bf112ab2f771a3d9bd3ad0df5d"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/06-数据合同与实施验收.md",
       "label": "操作细项引用依据",
-      "sha256": "ea60d2cbcf8f8bd2553047e87c41bb3e012edf12ab4257fe4ee3e6f9db856d9d"
+      "sha256": "4041ceed852c91721e4be52a52b7b6d2230816b481c3e2ed815dbdaeac1cef2a"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/03-语料知识库与创作机制.md",
       "label": "操作细项引用依据",
-      "sha256": "09ab57db2e1735c9d630cf6484af3756dd84627cf68c72ab702744d961e70bf9"
+      "sha256": "f7443090acbd3a6696539a412b05d8460f02cd7561a0028e31be5c9bde6b4b63"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/09-创作工作台与团队运营.md",
       "label": "操作细项引用依据",
-      "sha256": "28957ff7f3c8c0db07b333dcddcd2325f4bd91c019a1caa94b5563575b586b9d"
+      "sha256": "379a12503671fb1d26d222d8e45047a781d2d1e96384170bb6a7aeb2b645bcbc"
     },
     {
       "path": "docs/handoffs/R-1023-08-tools-dify-redesign.md",
@@ -195,7 +195,7 @@
     {
       "path": "docs/handoffs/R-1023-11-help-apifox.md",
       "label": "操作细项引用依据",
-      "sha256": "6439b08c47c4cb75deb9cdbc1bd285925102c854a2b5a4d9b96280ac233697f9"
+      "sha256": "8f8d84bc5a37174af3a769c6e51d9d100c20a909e14042fa79a4b840df645e99"
     },
     {
       "path": "docs/handoffs/R-1024-01-resource-tags.md",
@@ -325,47 +325,47 @@
     {
       "path": "docs/design/2026-10-23-创作团队系统/01-创作团队与岗位提示词.md",
       "label": "操作细项引用依据",
-      "sha256": "def6d725c996a196f99581afb122cf6fe45ac81cb66f892f5b8a6909b708b7b5"
+      "sha256": "5a98d4e9b9c88acc6bdd83f03a234a170ab164e1ad16a2f9fbe5d6cd7273478f"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/02-制作流程与三十秒示例.md",
       "label": "操作细项引用依据",
-      "sha256": "cac334cabf787c51078dfe8a50d631502f72d11d8c7a54bbaf1c30a794ff664a"
+      "sha256": "f5617d4b0fb6a74305e78f8cacd68d2bba6a7d303b4d28cf75163a736b56a1d6"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/07-创作决策与系列叙事.md",
       "label": "操作细项引用依据",
-      "sha256": "08ef38585304636953423107850a5dc668a1b2eb87887ddaaaa29df6595de6df"
+      "sha256": "8fb01b7eaeeb83a6890f596a9946b8a8c0f67959adea86d5126f00e0ced73c89"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/08-视听生产与交付体系.md",
       "label": "操作细项引用依据",
-      "sha256": "a14d710a7bc29ccb5c16c2203569eebee093ec96c19815788c2f71a15910e3ef"
+      "sha256": "011f10750f4cc94c927ae6400e92a8cd53c3591277504ca28be07867de4b3e75"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/10-体系架构与功能闭环.md",
       "label": "操作细项引用依据",
-      "sha256": "1baef9936440f368c5ab1753ea98016dac511ad03ebea0684cb2c11dcc11a323"
+      "sha256": "8624834b0a09eefff74b0d330795fd94037eeb1bc0182b6373294e09074b426b"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/11-板块职责与系统接入.md",
       "label": "操作细项引用依据",
-      "sha256": "760a04ddcd9c5929451f0c3d85c8efa8025c9a71ac1ff896ca03f3f085ddca5c"
+      "sha256": "5c6d90b400edab132b93d9c9d97baaac2c04455af2e0a2fb36cba6ff3a69e971"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/13-团队编排与协作协议.md",
       "label": "操作细项引用依据",
-      "sha256": "8ce97e0386c8cd4bae95ae9633bf4543a0d34733fee9c41807f6b8df8a576093"
+      "sha256": "fb054391e23a7982242a49d89a442c2d0aa816d1f2863fd8a7190d42e5164886"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/14-角色智能体合同与管理.md",
       "label": "操作细项引用依据",
-      "sha256": "b7e752ad9081fa02417331948dd77e455d6898cc7e14253fd0edd10d0d789d39"
+      "sha256": "b45505dc22b0c534c95e6c060765b960c8a8ef9fff0fa8393d023679f31758b2"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/12-岗位目录与专业能力.md",
       "label": "操作细项引用依据",
-      "sha256": "5e239ef26e6fbe95284868c80f6b6a0c85fb5309d33caf0c5e4f5992d38c975b"
+      "sha256": "f850449dfd26fd298479f685f5017198026249e582e6280a474c907db3c1931b"
     },
     {
       "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
@@ -2102,7 +2102,7 @@
       "id": "R-1023-11",
       "date": "10-23",
       "group": "范围、文档和交付",
-      "requirement": "帮助使用Apifox并做好交互与文档，尚无项目；保双方修改合远程并验证推GitHub；认真对比Apifox，更新本机主站保数据/修改并打开；继续逐项对照本机功能补操作步骤、常见问题和对应入口；入口可点击打开功能并在返回时保原创作及草稿",
+      "requirement": "帮助使用Apifox并做好交互与文档，尚无项目；保双方修改合远程并验证推GitHub；认真对比Apifox，更新本机主站保数据/修改并打开；继续逐项对照本机功能补操作步骤、常见问题和对应入口；入口可点击打开功能并在返回时保原创作及草稿；各功能页帮助统一，直达当前功能操作说明并保原内容/草稿",
       "progress": "有边界",
       "review": null,
       "boundary": "14篇提供41处可点击入口、32项固定纯打开动作；缺当前工程或权限不足明确提示，返回帮助续原文，返回原创作保原页面实例及RAM草稿。候选类型、85项helper、构建及19组页面通过，已最小更新本机5173并查看实页。仅Web静态更新，原数据/WIP/index/4进程及2441非Web保留；不扩生成/保存/采用/支付权限。草稿保留限当前页面会话，不承诺刷新、重启或跨机恢复；视觉待评阅、Apifox未创建发布。见固定交接",

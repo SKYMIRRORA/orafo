@@ -305,3 +305,5 @@ npm run cli:catalog:check
 页面对支持 WebMCP 的浏览器提供 `list_local_projects` 与 `create_local_project`，后者在本机工作室创建项目。当前环境未提供可验证的 WebMCP 浏览器上下文，因此不声称该扩展已完成浏览器契约验证。
 
 图片来自 Unsplash，灵感卡片标题、作者名与创意描述为界面示例，不代表真实用户作品；真实图片作者见素材来源文件。
+
+R-1023-11继续完善各功能页的上下文帮助入口，当前实施与验证中；当前页RAM草稿往返和已上线32个只读打开入口保持，最终范围见[固定交接](docs/handoffs/R-1023-11-help-apifox.md)。

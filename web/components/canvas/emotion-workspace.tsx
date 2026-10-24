@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSession } from "@/components/auth-gate";
 import { currentSession } from "@/lib/orafo/auth";
 import type { Project } from "@/lib/studio";
+import { FunctionHelp, useHelpPreservedOperation } from "@/components/function-help";
 import { activateEmotionDraftOwner, emotionOwnerKey, emotionScopeKey, forgetEmotionPageDraft, protectEmotionPageUnload, readEmotionPageDraft, restoreEmotionPageDraft, stashEmotionPageDraft, type EmotionDraftOwner, type EmotionPageDraft } from "@/lib/orafo/emotion-draft-cache";
 import { anchorEmotionSelection, domEmotionSelection, emotionDraft, emotionDraftKey, emotionErrorMessage, emotionSourceNeedsRefresh, emptyEmotionDraft, loadEmotionDesign, rebindEmotionDraft, reviewEmotionDesign, saveEmotionDesign, scalarEmotionSelection, EmotionDesignError, type EmotionContext, type EmotionDraft, type EmotionIntent } from "@/lib/orafo/emotion-design";
 import "./emotion-workspace.css";
@@ -60,10 +61,15 @@ export function EmotionWorkspace(props: EmotionWorkspaceProps) {
     setNotice(restored.confirmed ? "已核对原保存记录，未加入的自定义输入仍保留。" : "已恢复本页未保存的填写，原文按当前版本重新读取。");
     if (restored.conflict) setError("服务端设计已有新版。未保存填写和原保存版本已保留，不能直接覆盖；重新读取前请先核对。");
   }
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  useHelpPreservedOperation(() => { mounted.current = false; });
+  useEffect(() => { mounted.current = true; }, []);
+  const initializedScope = useRef<string | null>(null);
   useEffect(() => {
-    let alive = true; setLoaded(null); setContext(null); setDraft(null); setError(""); setNotice(""); setDiscard(null); setBusy("正在读取");
-    void (async () => { const owner = await verifiedOwner(); if (!alive || !active()) return; activateEmotionDraftOwner(owner); const value = await loadEmotionDesign(scope); if (alive && active()) recover(value, owner); })().catch(e => { if (alive) setError(emotionErrorMessage(e)); }).finally(() => { if (alive) setBusy(""); });
+    const identity = JSON.stringify([key, ownerKey, session.csrfToken]), restored = initializedScope.current === identity;
+    let alive = true;
+    if (!restored) { setLoaded(null); setContext(null); setDraft(null); setError(""); setNotice(""); setDiscard(null); setBusy("正在读取"); }
+    else if (!lock.current) setBusy("");
+    void (async () => { const owner = await verifiedOwner(); if (!alive || !active()) return; activateEmotionDraftOwner(owner); if (restored) return; const value = await loadEmotionDesign(scope); if (alive && active()) { recover(value, owner); initializedScope.current = identity; } })().catch(e => { if (alive) setError(emotionErrorMessage(e)); }).finally(() => { if (alive && !lock.current) setBusy(""); });
     return () => { alive = false; stashCurrent(); };
   }, [key, ownerKey, session.csrfToken]);
   useEffect(() => { if (!dirty) return; window.addEventListener("beforeunload", protectEmotionPageUnload); return () => window.removeEventListener("beforeunload", protectEmotionPageUnload); }, [dirty]);
@@ -135,7 +141,7 @@ export function EmotionWorkspace(props: EmotionWorkspaceProps) {
     } catch (e) { if (active(captured)) setError(emotionErrorMessage(e)); } finally { lock.current = false; if (active(captured)) setBusy(""); }
   }
   return <section className="emotion-workspace" aria-label="情绪创作工作区" aria-busy={!!busy}>
-    <header className="emotion-head"><div><h2>创作意图</h2><p>把希望留下的感受，落到原文中的选择与发现。</p></div><button type="button" disabled={!!busy} onClick={() => dirty ? setDiscard("close") : props.onClose()}>返回剧本</button></header>
+    <header className="emotion-head"><div><h2>创作意图</h2><p>把希望留下的感受，落到原文中的选择与发现。</p></div><FunctionHelp topic="creation-intent" compact /><button type="button" disabled={!!busy} onClick={() => dirty ? setDiscard("close") : props.onClose()}>返回剧本</button></header>
     <div className="emotion-status"><span>{ready && context?.record ? `已保存版本 ${context.record.revision}` : "尚未保存"}{dirty ? " · 有未保存填写" : ""}</span><button type="button" disabled={!!busy} onClick={() => dirty ? setDiscard("refresh") : void refresh()}>重新读取</button></div>
     {discard && <div className="emotion-warning" role="alert"><p>当前有未保存的填写。可以继续编辑，或明确放弃这次填写。</p><div className="emotion-actions"><button type="button" onClick={() => setDiscard(null)}>继续编辑</button><button type="button" onClick={() => discard === "close" ? discardAndClose() : void refresh(true)}>放弃填写并{discard === "close" ? "返回" : "重新读取"}</button></div></div>}
     {error && <p className="emotion-error" role="alert">{error}</p>}{notice && <p className="emotion-notice" role="status">{notice}</p>}{busy && <p role="status">{busy}…</p>}

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, FileArchive, LoaderCircle, Upload } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { FunctionHelp, useHelpPreservedOperation } from './function-help';
 import { MAX_PROJECT_ARCHIVE_BYTES } from '@/lib/orafo/project-archive-import';
 import { ProjectArchiveImportEntry, type ArchiveImportEntryState } from '@/lib/orafo/project-archive-import-entry';
 import { shownError } from '@/lib/orafo/shown-error';
@@ -27,13 +28,15 @@ function ArchiveImportScope({ open, onOpenChange, scopeKey, onImported }: Props)
   const [file, setFile] = useState<File | null>(null), [name, setName] = useState('');
   const [busy, setBusy] = useState(''), [error, setError] = useState('');
   const alive = useRef(true), epoch = useRef(0), lock = useRef<symbol | null>(null);
+  const initialized = useRef(false);
+  useHelpPreservedOperation(() => { alive.current = false; epoch.current++; });
   const restore = () => {
     if (lock.current) return;
     setError('');
     try { const next = entry.current!.restore(); setState(next); if (next.pending) setName(next.pending.name); }
     catch (error) { setState(entry.current!.state); setError(shownError(error, '原导入记录暂时无法核对，没有开始新的导入。')); }
   };
-  useEffect(() => { alive.current = true; epoch.current++; restore(); return () => { alive.current = false; epoch.current++; }; }, []);
+  useEffect(() => { alive.current = true; if (!initialized.current) { initialized.current = true; restore(); } if (!lock.current) setBusy(''); }, []);
 
   const selectFile = (next?: File) => {
     if (lock.current || state.receipt) return;
@@ -50,19 +53,19 @@ function ArchiveImportScope({ open, onOpenChange, scopeKey, onImported }: Props)
     const current = () => alive.current && epoch.current === turn;
     try { await entry.current!.submit(file, name, current, setState); if (current() && entry.current!.state.receipt) setFile(null); }
     catch (error) { if (current()) setError(shownError(error, '导入结果尚未确认。请重新选择原 ZIP，核对同一次导入；不会自动创建另一份工程。')); }
-    finally { if (lock.current === owner) { lock.current = null; if (current()) setBusy(''); } }
+    finally { if (lock.current === owner) { lock.current = null; if (alive.current) setBusy(''); } }
   };
   const openProject = async () => {
     if (lock.current || !state.receipt) return;
     const owner = Symbol('open'), turn = epoch.current; lock.current = owner; setBusy('open'); setError('');
     try { await onImported(state.receipt.projectId); if (alive.current && epoch.current === turn) onOpenChange(false); }
     catch { if (alive.current && epoch.current === turn) setError('工程已导入，但暂时无法打开。可以再次打开，工程不会重新导入。'); }
-    finally { if (lock.current === owner) { lock.current = null; if (alive.current && epoch.current === turn) setBusy(''); } }
+    finally { if (lock.current === owner) { lock.current = null; if (alive.current) setBusy(''); } }
   };
   const close = () => { if (!lock.current) onOpenChange(false); };
 
   return <Dialog open={open} onOpenChange={next => { if (!next) close(); }}><DialogContent className="project-archive-import canvas-surface" showCloseButton={!busy} onEscapeKeyDown={event => { if (lock.current) event.preventDefault(); }} onPointerDownOutside={event => { if (lock.current) event.preventDefault(); }}>
-    <DialogHeader><DialogTitle>导入完整工程</DialogTitle><DialogDescription>把保存的稿件、画布和原素材带回工作室，继续创作。</DialogDescription></DialogHeader>
+    <DialogHeader><div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,paddingRight:32}}><DialogTitle>导入完整工程</DialogTitle><FunctionHelp topic="import-archive" /></div><DialogDescription>把保存的稿件、画布和原素材带回工作室，继续创作。</DialogDescription></DialogHeader>
     <ProjectArchiveImportContent state={state} file={file} name={name} busy={busy} error={error} onFile={selectFile} onName={value => { if (!lock.current && !state.pending) setName(value); }} onSubmit={() => void submit()} onRead={restore} onOpen={() => void openProject()} onClose={close} />
   </DialogContent></Dialog>;
 }

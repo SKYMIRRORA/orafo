@@ -5,6 +5,7 @@ import { AudioLines, BookOpen, ChevronDown, ChevronRight, CircleHelp, Clapperboa
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Kbd } from '@/components/ui/kbd';
+import { useFunctionHelp } from '@/components/function-help';
 
 function Tool({ label, hint, active, onClick, children }: { label: string; hint?: string; active?: boolean; onClick: () => void; children: ReactNode }) {
  return (
@@ -18,6 +19,7 @@ function Tool({ label, hint, active, onClick, children }: { label: string; hint?
 }
 
 export function CanvasProjectBar({ title, onBack, onHome, onCreate, onDelete, onTitle, onSettings, onModules, onArrange, onUndo, onRedo, canUndo, canRedo, onGenerateEmpty, onHelp, onTutorial, onImport, onArchiveImport, onExport }: { title: string; onBack: () => void; onHome?: () => void; onCreate?: () => void; onDelete?: () => void; onTitle: (value: string) => void; onSettings: () => void; onModules: () => void; onArrange: () => void; onUndo: () => void; onRedo: () => void; canUndo: boolean; canRedo: boolean; onGenerateEmpty: () => void; onHelp: () => void; onTutorial: () => void; onImport: () => void; onArchiveImport?: () => void; onExport: () => void }) {
+ const openTutorial = useFunctionHelp('canvas', onTutorial);
  return (
   <header className="canvas-project-bar">
    <DropdownMenu>
@@ -46,7 +48,7 @@ export function CanvasProjectBar({ title, onBack, onHome, onCreate, onDelete, on
      <DropdownMenuItem onSelect={onArrange}><Layers />整理</DropdownMenuItem>
      <DropdownMenuItem onSelect={onGenerateEmpty}><Sparkles />生成空画面</DropdownMenuItem>
      <DropdownMenuItem onSelect={onHelp}><Keyboard />快捷键<Kbd>?</Kbd></DropdownMenuItem>
-     <DropdownMenuItem onSelect={onTutorial}><BookOpen />使用教程</DropdownMenuItem>
+     <DropdownMenuItem aria-label="查看创作帮助" onSelect={openTutorial}><BookOpen />使用教程</DropdownMenuItem>
      <DropdownMenuSeparator />
      <DropdownMenuItem disabled={!canUndo} onSelect={onUndo}><Undo2 />撤销<Kbd>⌘Z</Kbd></DropdownMenuItem>
      <DropdownMenuItem disabled={!canRedo} onSelect={onRedo}><Redo2 />重做<Kbd>⇧⌘Z</Kbd></DropdownMenuItem>
@@ -72,10 +74,11 @@ export function CanvasBoardSwitch({ boards, activeId, onSelect, onAdd }: { board
 }
 
 export function CanvasHelpMenu({ onTutorial, onShortcuts, onActivity }: { onTutorial: () => void; onShortcuts: () => void; onActivity?: () => void }) {
+ const openTutorial = useFunctionHelp('canvas', onTutorial);
  return <DropdownMenu>
   <DropdownMenuTrigger asChild><button type="button" aria-label="帮助与教程" title="帮助与教程"><CircleHelp size={16} /></button></DropdownMenuTrigger>
   <DropdownMenuContent side="top" align="end" sideOffset={12} className="canvas-menu canvas-help-menu canvas-chrome-menu">
-   <DropdownMenuItem onSelect={onTutorial}><BookOpen />使用教程</DropdownMenuItem>
+   <DropdownMenuItem aria-label="查看创作帮助" onSelect={openTutorial}><BookOpen />使用教程</DropdownMenuItem>
    <DropdownMenuItem onSelect={onShortcuts}><Keyboard />画布快捷键<Kbd>?</Kbd></DropdownMenuItem>
    {onActivity && <><DropdownMenuSeparator /><DropdownMenuItem onSelect={onActivity}><History />创作记录</DropdownMenuItem></>}
   </DropdownMenuContent>

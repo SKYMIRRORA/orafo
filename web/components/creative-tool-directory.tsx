@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, AudioLines, BookOpen, Box, Check, ChevronRight, Clapperboard, Film, Grid2X2, Image, Layers, Megaphone, Plug, RefreshCw, ScanLine, Search, SlidersHorizontal, Sparkles, UserRound, WandSparkles, X, type LucideIcon } from 'lucide-react';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { FunctionHelp } from './function-help';
 import { connectionState, directoryMatches, type DirectoryEngine, type DirectoryTool } from '@/lib/orafo/tool-directory';
 import { resourceTagOptions } from '@/lib/orafo/resource-tags';
 import { ResourceTagFilter, ResourceTags } from './resource-tags';
@@ -67,7 +68,7 @@ function ConnectionDetailContent({ tool, engine, state, onRefresh, onPrepare }: 
   const modelConnection = isModelConnection(tool);
   const modelName = engine?.engine && engine.engine !== '当前服务' ? engine.engine : undefined;
   return <>
-    <div className="cpd-topbar"><DialogClose className="cpd-back"><ArrowLeft size={15} aria-hidden="true" />返回插件与连接</DialogClose><DialogClose className="ctd-close" aria-label="关闭详情"><X size={19} /></DialogClose></div>
+    <div className="cpd-topbar"><DialogClose className="cpd-back"><ArrowLeft size={15} aria-hidden="true" />返回插件与连接</DialogClose><FunctionHelp topic="connection-detail" /><DialogClose className="ctd-close" aria-label="关闭详情"><X size={19} /></DialogClose></div>
     <div className="cpd-content"><header className="cpd-header">
       <div className="cpd-identity"><ConnectionIcon tool={tool} large /><div><DialogTitle className="cpd-title">{engineName(tool)}</DialogTitle><p className="cpd-subtitle">{tool.englishName}</p></div></div>
       <div className="cpd-meta"><span><span className="cpd-scope-mark" aria-hidden="true">O</span>当前工作室</span><span>{tool.connectionKind || (modelConnection ? '模型服务' : '本地引擎')}</span></div>
@@ -149,7 +150,7 @@ export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines,
   return <div className={`ctd${pane === 'connections' ? ' is-connections' : ''}`}>
     <header className="ctd-heading">
       <div><h1>工具与插件</h1><p>探索创作工具，管理工作室的服务与连接。</p></div>
-      <button ref={guideTrigger} type="button" className="ctd-guide-button" onClick={() => setGuide(true)}><BookOpen size={15} aria-hidden="true" />使用指南</button>
+      <span ref={node => { guideTrigger.current = node?.querySelector('button') ?? null; }}><FunctionHelp topic={pane === 'connections' ? 'connections' : 'tools'} onOpen={() => setGuide(true)} /></span>
     </header>
     <div className="ctd-tabs" role="group" aria-label="资源类型">
       <button type="button" aria-pressed={pane === 'tools'} onClick={() => switchPane('tools')}><Grid2X2 size={16} aria-hidden="true" />创作工具<span>{tools.length}</span></button>
@@ -191,7 +192,7 @@ export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines,
     <Dialog open={!!detail} onOpenChange={open => { if (!open) setDetail(undefined); }}>
       <DialogContent className={`ctd-detail${pane === 'connections' ? ' ctd-plugin-detail' : ''}`} showCloseButton={false} onCloseAutoFocus={event => { event.preventDefault(); restoreFocus(); }}>
         {detail && (pane === 'connections' ? <ConnectionDetailContent tool={detail} engine={detailEngine} state={detailState} onRefresh={onRefresh} onPrepare={() => { if (detail.disabledReason) return; const next = detail; setDetail(undefined); onOpen(next); }} /> : <>
-          <div className="ctd-detail-top"><span>工具详情</span><DialogClose className="ctd-close" aria-label="关闭详情"><X size={19} /></DialogClose></div>
+          <div className="ctd-detail-top"><span>工具详情</span><FunctionHelp topic="tool-detail" /><DialogClose className="ctd-close" aria-label="关闭详情"><X size={19} /></DialogClose></div>
           <div className="ctd-detail-scroll">
             <div className="ctd-detail-identity"><ToolIcon tool={detail} large /><div><DialogTitle className="ctd-detail-title">{detail.name}</DialogTitle><span className="ctd-detail-subtitle">{detail.englishName}</span></div></div>
             <div className="ctd-detail-tags"><span>{groupName(detail.group)}</span><span>{detail.group === 'video' ? '本地处理' : 'ORAFO 内置工具'}</span></div>
@@ -208,7 +209,7 @@ export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines,
     </Dialog>
     <Dialog open={guide} onOpenChange={setGuide}>
       <DialogContent className="ctd-guide" showCloseButton={false} onCloseAutoFocus={event => { event.preventDefault(); guideTrigger.current?.focus(); }}>
-        <div className="ctd-detail-top"><BookOpen size={19} aria-hidden="true" /><DialogClose className="ctd-close" aria-label="关闭使用指南"><X size={19} /></DialogClose></div>
+        <div className="ctd-detail-top"><BookOpen size={19} aria-hidden="true" /><FunctionHelp topic="tools" /><DialogClose className="ctd-close" aria-label="关闭使用指南"><X size={19} /></DialogClose></div>
         <DialogTitle>从工具开始创作</DialogTitle><DialogDescription>选择用途，准备材料，再到工程里完成作品。</DialogDescription>
         <ol className="ctd-guide-steps"><li><Search size={19} /><div><h3>找到合适的工具</h3><p>按用途筛选，或搜索中文、英文名称。点开卡片，先了解输出和制作流程。</p></div></li><li><Image size={19} /><div><h3>准备你的创作材料</h3><p>打开工具后填写要求。已有图片和视频可从工程素材中选择。</p></div></li><li><SlidersHorizontal size={19} /><div><h3>在工程里继续制作</h3><p>创建工程后继续编辑。模型、报价、生成和采用按原流程逐项确认。</p></div></li></ol>
       </DialogContent>

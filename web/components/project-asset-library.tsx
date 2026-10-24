@@ -1,4 +1,5 @@
 "use client";
+import { FunctionHelp } from './function-help';
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FolderOpen, RefreshCw } from "lucide-react";
@@ -35,6 +36,7 @@ export function ProjectAssetLibrary({ projects, projectId, loadingProjects, onSe
   const scopeKey = `${session.workspace.id}:${session.user.id}:${projectId}`;
   const currentScope = useRef(scopeKey); currentScope.current = scopeKey;
   const selected = projects.find(project => project.id === projectId);
+  const initializedScope = useRef<string | null>(null);
   const bindings = loaded ? projectAssetBindings(loaded.snapshot) : [];
   const bindingCounts: Record<string, number> = {};
   for (const sourceId of new Set([...(loaded?.snapshot.takes.map(row => row.entityId) ?? []), ...bindings.map(row => row.sourceId)])) {
@@ -64,7 +66,12 @@ export function ProjectAssetLibrary({ projects, projectId, loadingProjects, onSe
   }, [projectId, scopeKey, allowedKey, onRefreshProject]);
 
   useEffect(() => {
-    setLoaded(null); setError(""); setNotice(""); setPending(false); setOpening(false); openingSequence.current++;
+    const identity = `${scopeKey}:${!!selected}`;
+    if (initializedScope.current !== identity) {
+      initializedScope.current = identity;
+      setLoaded(null); setError(""); setNotice(""); setPending(false);
+    }
+    setOpening(false); openingSequence.current++;
     if (projectId && selected) void refresh().catch(() => undefined);
     return () => { sequence.current += 1; openingSequence.current += 1; };
   }, [scopeKey, !!selected, refresh]);
@@ -112,7 +119,7 @@ export function ProjectAssetLibrary({ projects, projectId, loadingProjects, onSe
   return <section className="project-asset-library" aria-label="工作室项目素材">
     <header className="project-asset-scope">
       <div><h1>素材</h1><p>选择项目，查看与画布共用的真实原件、版本和使用位置。</p></div>
-      <div className="project-asset-scope-actions"><label>来源项目<select aria-label="素材来源项目" value={selected ? projectId : ""} disabled={loadingProjects || pending} onChange={event => onSelectProject(event.target.value)}><option value="" disabled>{loadingProjects ? "正在读取项目" : "选择项目"}</option>{projects.map(project => <option key={project.id} value={project.id}>{project.title || "未命名项目"}</option>)}</select></label>{loaded && <button type="button" disabled={opening || pending} onClick={() => { void openProject(); }}><FolderOpen size={15}/>{opening ? "正在打开" : "进入项目画布"}</button>}</div>
+      <div className="project-asset-scope-actions"><FunctionHelp topic="assets" compact /><label>来源项目<select aria-label="素材来源项目" value={selected ? projectId : ""} disabled={loadingProjects || pending} onChange={event => onSelectProject(event.target.value)}><option value="" disabled>{loadingProjects ? "正在读取项目" : "选择项目"}</option>{projects.map(project => <option key={project.id} value={project.id}>{project.title || "未命名项目"}</option>)}</select></label>{loaded && <button type="button" disabled={opening || pending} onClick={() => { void openProject(); }}><FolderOpen size={15}/>{opening ? "正在打开" : "进入项目画布"}</button>}</div>
     </header>
     {error && <p className="project-asset-error" role="alert">{error}</p>}
     {notice && <p className="project-asset-notice" role="status">{notice}</p>}

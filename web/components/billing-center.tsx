@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, ChevronDown, Layers3, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
+import { FunctionHelp } from './function-help';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { buyBilling, cancelBilling, checkoutFor, formatCredits as count, formatMoney as money, formatStorage, getBilling, topupPrice, type BillingAccount, type BillingPlan, type MembershipCapacity } from '@/lib/orafo/billing';
@@ -76,6 +77,7 @@ export default function BillingCenter({owner,profile,navigationRequest}:{owner:b
   <DialogContent className="billing-dialog" data-billing-tab={tab}>
    <DialogHeader><DialogTitle className="sr-only">会员与积分中心</DialogTitle><DialogDescription className="sr-only">选择订阅方案、购买加油包或管理订单</DialogDescription></DialogHeader>
    <div className="billing-topbar">
+    <FunctionHelp topic={tab==='membership'?'membership':tab==='topup'?'topup':'orders'} />
     <div className="billing-brand" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 28 28" fill="none"><path d="m14 2 11 12-11 12L3 14 14 2Z" stroke="currentColor" strokeWidth="1.4"/><path d="m14 7 6 7-6 7-6-7 6-7Z" stroke="currentColor" strokeWidth="1.4"/></svg><strong>ORAFO</strong><span>会员与积分</span></div>
     <nav className="billing-tabs" aria-label="会员中心导航">
      {([['membership','会员订阅'],['topup','积分加油包'],['manage','订阅与订单']] as const).map(([id,label])=><button key={id} aria-pressed={tab===id} onClick={()=>{setTab(id);setSelection(null)}}>{id==='membership'?<RealmsMark size={16}/>:id==='topup'?<PouchMark size={16}/>:<LedgerMark size={16}/>}<span>{label}</span></button>)}
