@@ -1376,3 +1376,10 @@ description: chronological action log per session, consolidated weekly
 | Time | Action | File(s) | Outcome | ~Tokens |
 | --- | --- | --- | --- | --- |
 | 2026-10-24 15:54:58 SGT | R17五色彩边/徽记/额度与权益精修已实际更新5173静态资源 | 两billing视觉文件; 原R17交接 | 883保881/8态+原e2e过，232Web/2441nonWeb保全；CUA工具未恢复，未冒称已刷新主站 | ~1000 |
+
+## Session: 2026-10-24 R-1024-01 主页面标签发布
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+| --- | --- | --- | --- | --- |
+| 16:11 SGT 2026-10-24 | R-1024-01已实际更新5173，保R5/下载/新套餐颜色；887输入15标签源、原数据/服务/脏Git保持，HTTP资源已核；kernel路径故障令实页目视未验，打开请求queued | docs/handoffs/R-1024-01-resource-tags.md | 有边界、视觉待评阅，Git回读随后 | ~18000 |
+| 16:19 SGT | R01合并fresh4bf9主仓，保R5+配色；完整类型/构建/7文件62项通过，投影115/102/767/312。又只读核最新订阅框2源叠加，15标签源全保/885源同hash、HTTP新入口一致 | 固定R01交接 | 主页面标签持续生效、视觉待用户；无再次部署 | ~4500 |

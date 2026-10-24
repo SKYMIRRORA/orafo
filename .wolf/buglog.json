@@ -2,6 +2,66 @@
   "version": 1,
   "bugs": [
     {
+      "id": "resource-tags-integration-local-qr-dependency-20261024",
+      "timestamp": "2026-10-24T08:19:00.573Z",
+      "error_message": "After merging upstream local utilities, canonical typecheck and build could not resolve the newly added qrcode dependency in this worktree shared older dependency tree.",
+      "file": "web/node_modules; web/components/local-utility-workbench.tsx",
+      "root_cause": "The current task used a junction to the original older node_modules. Upstream lockfile correctly declares qrcode 1.5.4 and @types/qrcode 1.5.6; its isolated utility worktree already has those exact packages.",
+      "fix": "Add only ignored worktree-local dependency junctions to those existing exact versions; leave shared node_modules, manifests, locks and live deployment unchanged. Canonical complete typecheck, Vite build and seven test files/62 tests then passed.",
+      "tags": [
+        "R-1024-01",
+        "local-tooling",
+        "dependency"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:19:00.573Z"
+    },
+    {
+      "id": "resource-tags-integration-projection-buffer-20261024",
+      "timestamp": "2026-10-24T08:16:23.766Z",
+      "error_message": "The private merge helper hit Node default execFileSync output ENOBUFS while reading the large generated progress HTML, leaving generated conflict markers until repair.",
+      "file": ".local/resource-tags-live/resolve-integration.cjs",
+      "root_cause": "The generated HTML exceeds the Node default 1 MiB child output buffer. Authoritative text and bug union had already been safely resolved before the failed projection read.",
+      "fix": "Resume only the unresolved generated-output restoration with an explicit 32 MiB bound, retain all source records, then regenerate projections and check them. No live files or shared Git were affected.",
+      "tags": [
+        "R-1024-01",
+        "local-tooling",
+        "merge"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:16:23.766Z"
+    },
+    {
+      "id": "browser-kernel-assets-missing-20261024",
+      "timestamp": "2026-10-24T08:11:39.369Z",
+      "error_message": "CUA navigation timed out, then CUA and computer-use node_repl could not write kernel assets because a local path was missing.",
+      "file": "browser/computer-use runtime (outside repository)",
+      "root_cause": "The automation runtime reported a missing kernel asset path. Its internals were not diagnosed or modified in this frontend task.",
+      "fix": "Do not claim DOM or screenshot verification. Keep existing user tabs, verify live HTTP/index/assets and deployment guards, request the actual page through open_in_codex (queued), and provide direct localhost links. No raw CDP fallback or app/security configuration change.",
+      "tags": [
+        "R-1024-01",
+        "tool-unavailable",
+        "ui-verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:11:39.369Z"
+    },
+    {
+      "id": "resource-tags-live-guard-harness-20261024",
+      "timestamp": "2026-10-24T08:11:39.369Z",
+      "error_message": "Initial private preparation guards missed the existing conhost, enumerated untracked evidence beyond the buffer, and counted a generated tsbuildinfo as source. A later preflight correctly stopped on a new subscription color manifest.",
+      "file": ".local/resource-tags-live/freeze.mjs; certify.mjs; publish.mjs",
+      "root_cause": "The first harness encoded four functional PIDs rather than all five actual children, scoped untracked inventory too broadly, and allowed incremental compiler output inside the frozen source. Another authorized task published two color files during preparation; old manifest expectations correctly rejected it.",
+      "fix": "Verify the exact existing conhost and all five process identities, protect tracked Git plus explicit untracked source extensions without traversing evidence, preserve generated buildinfo outside source, and re-freeze the incoming two-file color update against the complete 883-input closure. Preserve all failures. Final 887 inputs/15 changes and all hash/program/config/Git guards passed before and after publication.",
+      "tags": [
+        "R-1024-01",
+        "local-tooling",
+        "deployment-guard"
+      ],
+      "occurrences": 4,
+      "last_seen": "2026-10-24T08:11:39.369Z"
+    },
+    {
       "id": "g4-context-merge-helper-repo-root-20261024",
       "timestamp": "2026-10-24T04:00:49.045Z",
       "error_message": "The local six-path context resolution helper initially computed the repository root one parent too high; its Git guard stopped before any tracked write. An optional final checker also defaulted to Windows cp1252 for UTF-8 JSON; its retry found the next root-owned merge already in progress.",

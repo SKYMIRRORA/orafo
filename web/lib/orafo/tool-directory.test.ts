@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { connectionState, directoryMatches, type DirectoryEngine, type DirectoryTool } from "./tool-directory";
+import { connectionState, directoryMatches, directoryTags, type DirectoryEngine, type DirectoryTool } from "./tool-directory";
 
 const film: DirectoryTool = {
   id: "ai-film-maker",
@@ -45,6 +45,17 @@ describe("tool directory search", () => {
     expect(directoryMatches(tagged, "国风 ＦＩＬＭ")).toBe(true);
     expect(directoryMatches(tagged, "视频创作 超分")).toBe(false);
     expect(connectionState()).toMatchObject({ kind: "unknown" });
+  });
+
+  it("lets live browser utilities share discovery tags without changing capability state", () => {
+    const utility = { ...film, id: "utility-json-extract" };
+    expect(directoryTags(utility)).toEqual(["数据处理", "JSON"]);
+    expect(directoryMatches(utility, "数据处理 ＪＳＯＮ")).toBe(true);
+    expect(directoryTags({ id: "utility-math" })).toEqual(["数学计算"]);
+    expect(directoryTags({ id: "toString" })).toEqual([]);
+    expect(directoryTags({ id: "unregistered-utility" })).toEqual([]);
+    expect(directoryTags({ id: "utility-json-extract", tags: ["自定义用途"] })).toEqual(["自定义用途"]);
+    expect(directoryTags({ id: "utility-json-extract", tags: [] })).toEqual([]);
   });
 });
 
