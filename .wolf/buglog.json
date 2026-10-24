@@ -13646,6 +13646,22 @@
       "last_seen": "2026-10-24T10:16:30.848Z"
     },
     {
+      "id": "r13-design-anchor-relative-link-20261024",
+      "timestamp": "2026-10-24T13:56:35.033Z",
+      "error_message": "features:build resolved an embedded source-anchor Markdown link relative to feature-progress-plan.json and failed ENOENT docs/design/spec/08.",
+      "file": "docs/design/feature-progress-plan.json",
+      "root_cause": "A changed exact source anchor contained a file-relative Markdown link from its source directory; the JSON itself is also scanned for document links.",
+      "fix": "Keep the exact source anchor in plain text and keep the actual navigable link in the source document reading map. Preserve reference validation; rebuild passes. Design review also corrected stale prop/two-role/comic statements and clarified P02, Ref bridges and compile/prepare digest domains.",
+      "tags": [
+        "R-1021-13",
+        "design",
+        "feature-progress",
+        "source-anchor"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T13:56:35.033Z"
+    },
+    {
       "id": "r16-cache-design-audience-feed-20261022",
       "error_message": "独立设计复核发现workspace全局feed seq与actor过滤造成无法补齐的洞，或泄露私人事件数量。",
       "file": "docs/design/2026-10-22-cache-architecture/01-contracts.md",

@@ -23,6 +23,8 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 ### 清单
 
+- 2026-10-24，R-1021-13继续细化：用户明确选方案设计；固定3d3c源码复核后补08权威差距、09编译/增量返工、10五场景交付决策及官方资料复核，仍只定规则、待评阅。旧prop/团队/导演文字岗/Comic静态导出与Graphic如实复用，不当通用媒体已开；原Run/Meter、费用/采用/首帧/unknown/交付门禁保持，不动共享目录WIP/服务/数据。交接docs/handoffs/R-1021-13-general-creation.md。
+
 - 2026-10-24，R-1021-16核心接线：用户明确按方案开发个人/节点存档主线整合、账号隔离、草稿保存和原任务恢复。保留主线本机多窗口/来源确认/退出前保存，新增服务authority/dataEpoch、服务器文字草稿CAS及原请求核对；旧账号多步/迟到请求和跨标签Cookie变更受保护，原Run/费用/采用保持。隔离PG/HTTP/完整页面与共享部署分开，附件/检索/删除/容量治理不随本批开放；最终结果见docs/handoffs/R-1021-16-cache-core.md。
 
 - 2026-10-24，R-1021-09：用户要求将完整七节接手指令更新入仓并推GitHub，家里电脑以后直接读 docs/handoffs/home-development-prompt.md 最新版本；保本地修改和数据，不影响部署。先核现场及当次GitHub基线，脏树/分叉保原目录并隔离续接、按路径审阅整合WIP；已授权任务才开发，验证后显式暂存并实际提交推送、回读SHA。固定入口不当新机已执行、源码推送不当部署或数据迁移。
