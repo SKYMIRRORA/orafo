@@ -248,3 +248,11 @@ Git源102664e3正常合远程8c1b8a15时，三处清单/学习冲突保双方正
 四项独立并行检查实际完成：完整web类型exit0（40.04秒）；全lib Vitest183文件、2752总例=2749通过/0失败/3原条件跳过（25.63秒）；原test-studio通过；安全Vite生产构建2560模块、日志3.86秒。三个条件跳过分别依赖历史实际采用证据、可选派发回执与显式NOVEL_LOCAL_CONTRACT=1，均未改skip/断言；不当真实本机PG或合同环境验收。configFile/envFile:false、无dev-session插件，供应商/DB环境不继承、API指向拒绝目标1，无业务服务启停或新供应商调用。整合build在独立integration-checks/run-*，未用于部署；实际部署仍candidate-r4的当前兼容来源。
 
 本轮14篇普通Markdown导出与最终正文逐字节匹配，4项导出/结构/安全URL测试通过；14篇目录配置检查通过，内部API未导出，未连接或发布Apifox。实际主站220Web与217旧资产/2441非Web、4精确进程/程序/配置及原46+24源/index保全回执均独立留本机。Git最终推送回读随后补，不把源码、候选、主站或外部文档站混报。
+
+### 最终R4源码合并与独立终核
+
+GitHub插件详情源码2d51562d随后到达，已在4619812c正常合入，帮助/道具链/插件详情三方全部保留。五处清单/记忆冲突保双方独立记录，四投影先取有效派生基底再从合后权威资料重建755细项/308关系，无冲突标记；两插件源与远程R4逐字节相同。
+
+对最终4619812c再次完整验证，732份输入前后hash保持：tsc38.46秒exit0；全lib183文件、2752总例=2749通过/3原条件跳过/0失败（21.03秒）；原studio通过；安全生产构建2560模块、Vite3.40秒；总39.56秒。原3条件skip及拒绝真实合同/供应商环境的边界保持。此源码验证产物单列、deploymentAllowed:false，不覆盖实际candidate-r4。
+
+独立终核final-preservation.json全过：2661份实际manifest文件逐hash/bytes一致（220Web+2441nonWeb）、217旧资源和4旧provenance/其它metadata保持；候选199产物全命中。4精确CIM身份、2程序hash和4启动配置、原主目录HEAD2041f1a5及46tracked WIP/24untracked源、status/index摘要全部不变；核对期间manifest7f411c6d/index2d212626稳定。最终实际主站帮助已开并保留在tab3，截图main-help-content.png留本机。无DB命令、重启、生成、采用或外部文档站发布。
