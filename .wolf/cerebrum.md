@@ -1164,3 +1164,5 @@ budget_tokens: 2000
 
 - [2026-10-24] R11 Web-only发布核验：主站ready实际是/health/ready，先从server/launcher认端点，不猜/health。文件/进程审计后HTTP回读避免复用久闲fetch连接，各GET独立连接且错误带URL；失败只在index/manifest仍同时属本轮时联动回自己入口。保旧资源，重做preflight可接受精确本轮候选hash残留，未知资源仍拒。WIP盘点只扫源根，不递归evidence/媒体/独立仓库；原46+24源、索引、2441非Web与4进程可独立核保留，不宣称活跃DB恒定。
 - [2026-10-24] G3b审阅：prop在064已原生存在，不沿旧I06描述重造类型或第二shot关系；readonly propReferenceBasis需要进入canvasAssistantFingerprint和xiaopaiFingerprint，不能只接creationSkillFingerprint/草稿。原始TS函数单改basis可稳定复现，修后同脚本核变化；只读WIP发现须与冻结最终缺陷分开。
+
+- [2026-10-24] 独立验收不能只看Playwright spec.ok：静态list可ok却skipped/results=[]；须逐条actual results passed且0skip/0retry。billing/quote是逻辑读取POST，与新command/Run/供应商调用分开锁。复用data两报告16+9含同一TestPropCommandReceipt...，去重24，不把25事件称独立项。模型只本地替代时仍须真实worker式fresh membership/Sink/Meter与candidate默认状态，fixture PASS不等于页面已通过。

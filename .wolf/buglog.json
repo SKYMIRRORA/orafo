@@ -11608,6 +11608,23 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T02:45:40.477Z"
+    },
+    {
+      "id": "g3b-independent-evidence-overlap-and-tool-compiler-root-20261024",
+      "timestamp": "2026-10-24T03:15:11.305Z",
+      "error_message": "Independent evidence verifier incorrectly expected25 unique data cases from16+9 reports; final local pure-source rerun initially could not resolve TypeScript in this checkout.",
+      "file": ".local/verify-g3b-delivery.cjs; .local/review-prop-fingerprints.cjs",
+      "root_cause": "One full-named test overlaps the two data reports. The review checkout has no installed TS package, unlike the business checkout. Tooling assumptions are not product failures.",
+      "fix": "Recount by Package/Test and retain25events/24unique with the exact overlap; explicitly select the installed compiler root while loading only the final8c source checkout. Both10 pure checks and final60-source/raw-evidence verification pass; all original failures retained. Review helpers were extended multiple times for explicit source/version and merge-scope checks; no report or business assertion weakened.",
+      "tags": [
+        "G3b",
+        "independent-review",
+        "local-tooling",
+        "evidence",
+        "deduplication"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:15:11.306Z"
     }
   ]
 }
