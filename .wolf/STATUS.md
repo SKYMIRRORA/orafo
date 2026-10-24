@@ -1,3 +1,5 @@
+2026-10-24 R17五色边框与权益精修已上线本机5173资源：fresh R5/download-fix 883输入窄补2视觉文件保881；青灰/蓝/青绿/紫/金彩边、短线、徽记底、积分带与语义权益icon/strong数值，禁购和真数据保持。canonical全类型/价格2项通过，真实兼容候选类型53.787s/2价格2.626s/Vite4.288s、8态及原e2e1项33.192s均过，根实看桌面/手机/1180/320/current图。独立publisher/source/身份review通过；freshpreflight后15:53:38 SGT静态发布成功，232Web+2441nonWeb/旧229资源/9旧provenance和4PID程序配置/原2041 WIP46+untracked24/status/index保持，HTTP入口两资源hash/ready200。indexf1bb5952、manifest8de1d2d2；最新实际源为本任务.local/subscription-color-20261024/candidate/source（883），manifest.frontendSubscriptionColorUpdate指向它，后续不得回用旧872源。重要限制：本轮CUA两次kernel assets路径缺失/reset未恢复，open_in_codex仅queued，没有新主站浏览器刷新或实拍，不能将候选图当实拍；用户刷新既有主站会员中心可看。无DB/重启/真实建单或生成，视觉待用户评阅，Git按原R17交接和最终远端回读。
+
 2026-10-24 R07第二批GitHub已交付：业务c3b0bcb1合远程daa245ba得9ddbe63a79917c3909dc5589bd893865bb0ad865，任务分支/master普通推送并ls-remote回读同SHA。合后2875+3原skip/类型/构建、Go344去重含子例、CLI169+4原skip与R3真实原ID链证据均留固定R07交接。自有服务清理、共享服务不动，知识记忆/其余岗位/媒体/共享部署尚未完成；本行随文档回执追加。
 
 2026-10-24 R07第二批合后：c3b0bcb1正常保GitHub daa245ba用途标签，远端25Web/本次3核心UI字节分别核同，backend不变；合后2875+3原skip/类型/2574构建及114模块101需求761细项、804bug保全。自有服务已清理，仅待普通提交/推送回读，知识记忆/媒体/共享主站未开。

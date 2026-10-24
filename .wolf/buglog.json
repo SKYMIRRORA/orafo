@@ -12791,6 +12791,52 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T07:22:11.440Z"
+    },
+    {
+      "id": "r17-color-palette-small-text-contrast-20261024",
+      "error_message": "Draft warm-gold accent on its light quota wash had calculated contrast4.25 below4.5.",
+      "file": "web/components/billing-membership.css",
+      "root_cause": "Initial decorative palette accent was reused for small entitlement text without first checking the actual tinted surfaces.",
+      "fix": "Darkened accent palette before candidate build (gold#85612d); independent review measured all five accents >=4.77 on tint and >=5.11 on wash. Badge text >=5.68. Keep decorative edge separate from readable accent; no failing draft was published.",
+      "tags": [
+        "R-1021-17",
+        "visual-review",
+        "contrast"
+      ],
+      "timestamp": "2026-10-24T07:50:18.554Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:50:18.554Z"
+    },
+    {
+      "id": "r17-color-publisher-provenance-field-20261024",
+      "error_message": "Independent review found copied publisher read prep.canonicalSubscriptionOverlay, while new receipt exposes canonicalSubscriptionColorOverlay.",
+      "file": ".local/subscription-color-20261024/publish.mjs",
+      "root_cause": "Copied previous task publisher without first comparing the new preparation receipt metadata keys; undefined would be omitted from JSON.",
+      "fix": "Before any publication, changed both target field and read to canonicalSubscriptionColorOverlay and asserted its nonempty actual value semantic-benefits-and-five-tier-color-refinement. Keep two-file/source/runtime guards; no live write occurred before correction.",
+      "tags": [
+        "R-1021-17",
+        "local-tooling",
+        "publication"
+      ],
+      "timestamp": "2026-10-24T07:50:18.554Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:50:18.554Z"
+    },
+    {
+      "id": "r17-cua-kernel-assets-unavailable-20261024",
+      "timestamp": "2026-10-24T07:54:58.029Z",
+      "error_message": "cua_repl createBrowserTab failed twice: failed to write kernel assets, 系统找不到指定的路径 (os error3); js_reset did not restore it.",
+      "file": "browser verification tooling",
+      "root_cause": "Browser tool kernel asset initialization could not find a required path; exact missing asset was not supplied, so no application/cache cause is inferred.",
+      "fix": "Did not modify Codex runtime or user browser by another automation method. Main static publication verified by exact HTTP/index/assets and preserved runtime guard; open_in_codex URL returned queued only. Report actual browser refresh/screenshot as unverified and ask no extra permission; existing main page can be refreshed by user. Tool issue remains unresolved.",
+      "tags": [
+        "R-1021-17",
+        "local-tooling",
+        "browser",
+        "unresolved"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-24T07:54:58.029Z"
     }
   ]
 }

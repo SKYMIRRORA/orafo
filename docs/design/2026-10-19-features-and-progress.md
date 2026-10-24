@@ -345,7 +345,7 @@ R-1021-06真实开发执行整体有边界：源码读取、局部补丁、隔�
 
 个人中心可以看会员、积分和订单。权益兑换、AI 水印、插件保持停用。去水印、商用授权、加速和团队积分池不在档位里。会员页的视觉还等你看过再说。
 
-R-1021-17 套餐页Codex版按用户「把这个版本更新到主页面，我直接看实际效果」授权，已于10-24 12:21:30 SGT在本机5173实际生效，同目标推进不新号不标改口。根沿live help-content-r4/source872按hash复制，仅billing-center.tsx与membership.css两源叠加，870输入和baseCSS原bytes保；候选类型15.062秒/价格2项0.604秒/Vite1.988秒均退出0，199产物/101引用无缺，六态/tabs7.06秒及原e2e1项16.7秒/总19.558秒零失败跳过通过。发布后222Web/2441nonWeb、旧219资源和原五份provenance全保，仅新增frontendSubscriptionVisualUpdate，HTTP入口及两资源hash一致、ready200；四PID/程序配置和原主目录HEAD2041/WIP46+untracked24/status/index保持，无DB命令或服务启停。根从真实主站会员入口核已有羽化年付当前/禁换档、切年付五价回读再回月付，tab16已留开；原五档/小徽记/文案/价目/积分、plans/capacities及storageBytesEffective权威、会员/owner限制和明确确认才建单保持，仅会员tab浅色、充值/管理原暗色。整体有边界、用户视觉待评阅，无真实买单/充值/生成；候选模拟回归与真实页面查看分层，不当真实购买验收，旧未部署仅为历史时点。
+R-1021-17 套餐页按用户「边框需要颜色还有其他东西点缀 权益也是」反馈保Codex白底/原五档完成配色修订，五档彩边/顶短线/轻底徽记/积分色块/语义权益icon与strong数值已实现，强调文字实测最小对比4.77，false权益中性灰、当前羽化金色disabled仍禁购，不增加权益。根以fresh live02bec677和最新R5 source883接续，旧sourceChecks两hash按已发布DifyToolsDownloadFix显式校准，两源窄补保881，canonical/live导航新增保留；候选类型53.787秒/价格2项2.626秒/Vite4.288秒退出0，201产物，8态含current羽化桌面手机及原e2e1项27.5秒/suite33.192秒零失败跳过通过，根已目视候选桌面/手机/1180/320/current。fresh preflight后15:53:38 SGT成功发布本机5173资源，新live232Web/2441nonWeb、旧229assets及9份provenance全保，仅新增frontendSubscriptionColorUpdate，HTTP入口/两资源hash和ready200，四PID程序配置及原2041 WIP46+untracked24/status/index保持。本轮真实主站浏览器刷新/实拍因CUA写kernel assets的OS error 3及reset未恢复而未完成，主站URL打开仅queued，不能把候选图当主站实拍；用户可刷新原5173查看。原五档名称/文案/真价积分、plans/capacities和storageBytesEffective权威、会员/owner限制/切周期清确认/明确确认才建单保持，充值/管理原base；整体有边界、用户视觉待评阅，无DB/重启/真实订单充值模型，本轮发布不当主站浏览器已刷新或用户认可。
 
 出图按钮、超过 4 张的确认、短剧本批确认和局部重绘写出本次冻结的积分和价目版本。配音在确认里标明按字符预估，实扣仍以供应商计费字符为准。退款只退没用掉的部分，还没做。
 

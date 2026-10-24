@@ -1206,3 +1206,8 @@ budget_tokens: 2000
 - [2026-10-24 R17发布后来源] 主站最新冻结source已由frontendSubscriptionVisualUpdate指向subscription-refinement任务.local/subscription-main-20261024/candidate/source（872输入）；frontendHelpContentUpdate等5旧provenance故意保留，后续任务不能只按固定旧key取help-content source，否则会回退订阅。以fresh manifest、最新实际index和完整source-after/verified-candidate共同校验最新复合源，保此前6类元数据。
 
 - [2026-10-24 R07导演] 普通准备须先读当前实际限额并固定policy摘要；private冻结定义和public准备回执分开。导演必须准备前核真实结构化script及场次，不能沿writer raw占位等计费后才拒。scene→coverage→shot refs全部来自同task/gen/input原提案；cap工具只声明本适配器文字规划，最终精确已提交shot plan。首次采用复用原script.shots双原语同事务，回执查原doc修订而非虚构entity写入，已采用史从原artifact/reservation读，不依赖后改source。StrictMode可撤销初读不得先占perform锁后令重放跳过；实页reload测计划列表与原ID恢复。
+
+- [2026-10-24 R17配色反馈] 用户在实际主站明确“边框需要颜色还有其他东西点缀 权益也是”。白底/Codex排版和五档继续，纯灰边/全勾选权益未获最终认可；本轮用五档完整主题彩边、短色线、轻底徽记与额度带、语义权益icons和关键数值强调；不凭配色解锁禁购或夸大真实权益，前轮主站更新授权持续。
+- [2026-10-24 R17 fresh运行纠偏] 主站已由并行任务推进至Dify R5/download-fix，新的实际source为原根.local/dify-tools-r5-20261024/candidate/source，883输入；旧sourceChecks内2处hash可落后于已发布显式DifyToolsDownloadFix，须由fresh manifest对应sourcePaths逐hash校准并核实际入口，不能盲按旧verified=true，也不能固定取前轮Subscription872源。窄补保navigationRequest及其它881输入。
+
+- [2026-10-24 R17配色已发布] 最新实际Web源现为subscription-refinement/.local/subscription-color-20261024/candidate/source（883），对应frontendSubscriptionColorUpdate；保原9份provenance、R5工具下载与帮助跳转，不能回用旧Subscription872或R5旧源回退彩色订阅。CUA出现kernel assets路径缺失时reset仍失败，不能把open_in_codex queued当已开页或把候选图当主站实拍；HTTP/产物身份可证实已发布，明确用户需刷新现有页。
