@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ids, snapshotFixture } from "./fixtures";
 import { api, OrafoApiError } from "./http";
 import { getSnapshot } from "./projects";
-import { ANCHOR_TAG, ANCHOR_TAGS, adoptWorkspaceAnchorTake, collectWorkspaceAnchors, createWorkspaceAnchor, inspectAnchorOperation, listAnchorOperations, prepareAnchorOperation, readAnchorSnapshot, settleAnchorOperation, submitAnchorCommand, updateWorkspaceAnchor, uploadWorkspaceAnchor, type AnchorContext, type AnchorSnapshot } from "./workspace-anchors";
+import { ANCHOR_TAG, ANCHOR_TAGS, adoptWorkspaceAnchorTake, collectWorkspaceAnchors, createWorkspaceAnchor, inspectAnchorOperation, listAnchorOperations, prepareAnchorOperation, readAnchorSnapshot, resolveWorkspaceAnchorSelection, reuseWorkspaceAnchorMedia, settleAnchorOperation, submitAnchorCommand, updateWorkspaceAnchor, uploadWorkspaceAnchor, type AnchorContext, type AnchorSnapshot } from "./workspace-anchors";
 vi.mock("./projects", () => ({ getSnapshot: vi.fn() }));
 vi.mock("./http", async original => ({ ...await original<typeof import("./http")>(), api: { request: vi.fn(), requestBlob: vi.fn() } }));
 const ctx: AnchorContext = { session: { role: "owner", csrfToken: "test", user: { id: ids.char1, name: "测试", role: "owner" }, workspace: { id: ids.char2, name: "测试", role: "owner" } }, projectId: ids.project, branchId: ids.branch };
@@ -28,7 +28,7 @@ describe("immutable original command receipt recovery", () => {
   }
   const receiptFor = (operation: Awaited<ReturnType<typeof lostCommand>>) => ({ kind: "command-receipt", schemaVersion: 1, state: "accepted", identity: { workspaceId: ctx.session.workspace.id, projectId: ids.project, branchId: ids.branch, commandId: operation.id }, request: structuredClone(operation.request), result: { commandId: operation.id, branchId: ids.branch }, code: "COMMAND_ACCEPTED" });
 
-  it.each(["reference.bind", "reference.update", "reference.delete", "board.item.delete", "take.select"])("recovers %s through one GET of the exact original receipt after later edits", async type => {
+  it.each(["reference.bind", "reference.update", "reference.delete", "board.item.delete", "take.select", "take.reuse"])("recovers %s through one GET of the exact original receipt after later edits", async type => {
     const operation = await lostCommand(type);
     snapshot.referenceBindings = [];
     snapshot.entities.find(row => row.id === ids.note)!.revision = 99;
@@ -102,6 +102,55 @@ describe("immutable original command receipt recovery", () => {
   });
 });
 describe("native workspace anchors", () => {
+  it("holds a disappeared P selection instead of borrowing Q, including when every live anchor disappeared", () => {
+    const p = collectWorkspaceAnchors(snapshot)[0], q = { ...p, id: ids.runNew, title: "另一个道具Q" };
+    expect(resolveWorkspaceAnchorSelection([q], p.id, p)).toEqual({ anchor: p, missing: true });
+    expect(resolveWorkspaceAnchorSelection([], p.id, p)).toEqual({ anchor: p, missing: true });
+    expect(resolveWorkspaceAnchorSelection([q], p.id, null)).toEqual({ anchor: null, missing: true });
+    expect(resolveWorkspaceAnchorSelection([q], q.id, p)).toEqual({ anchor: q, missing: false });
+  });
+  it.each(["create", "update"])("recovers an ordinary native prop %s from the original full receipt after later edits", async action => {
+    request.mockRejectedValueOnce(new OrafoApiError(0, { code: "network", message: "lost" }));
+    const work = action === "create" ? createWorkspaceAnchor(ctx, { kind: "prop", title: "原生信封", content: "原始说明" }) : updateWorkspaceAnchor(ctx, ids.note, { title: "原生信封", content: "原始说明", revision: 3 });
+    await expect(work).rejects.toThrow("结果待核对");
+    const operation = listAnchorOperations(ctx)[0]; expect(operation.nativeTargetType).toBe("prop");
+    snapshot.entities = snapshot.entities.filter(entity => entity.id !== operation.targetId);
+    request.mockResolvedValueOnce({ kind: "command-receipt", schemaVersion: 1, state: "accepted", identity: { workspaceId: ctx.session.workspace.id, projectId: ids.project, branchId: ids.branch, commandId: operation.id }, request: operation.request, result: { commandId: operation.id, branchId: ids.branch } });
+    vi.mocked(getSnapshot).mockClear();
+    await expect(inspectAnchorOperation(ctx, operation)).resolves.toContain("完整提交回执");
+    expect(getSnapshot).not.toHaveBeenCalled(); expect(writes()).toHaveLength(1);
+    expect(request.mock.calls.at(-1)).toEqual(["GET", `/projects/${ids.project}/commands/${operation.id}/receipt?branchId=${ids.branch}`]);
+  });
+  it("reuses one real original Take as a same-Asset prop candidate without downloading, uploading or selecting", async () => {
+    const original = snapshot.takes.find(take => take.id === ids.take)!;
+    const asset = snapshot.assets.find(asset => asset.id === original.assetId)!;
+    asset.sha256 = "a".repeat(64);
+    original.selected = false;
+    await reuseWorkspaceAnchorMedia(ctx, ids.note, original.id);
+    const command = writes()[0][2] as any;
+    expect(command).toMatchObject({ type: "take.reuse", scope: { entityIds: [original.entityId, ids.note] }, expectedRevisions: { [original.entityId]: snapshot.entities.find(entity => entity.id === original.entityId)!.revision, [original.id]: original.revision, [ids.note]: 3 }, payload: { entityId: ids.note, sourceEntityId: original.entityId, sourceTakeId: original.id, assetId: asset.id, sha256: asset.sha256 } });
+    expect(command.payload.id).not.toBe(original.id);
+    expect(writes()).toHaveLength(1); expect(request.mock.calls).toHaveLength(1); expect(api.requestBlob).not.toHaveBeenCalled();
+    expect(listAnchorOperations(ctx)[0]).toMatchObject({ type: "take.reuse", state: "accepted" });
+  });
+  it.each(["rejected", "missing-sha", "missing-source", "wrong-type"])("refuses %s source candidates before take.reuse", async kind => {
+    const original = snapshot.takes.find(take => take.id === ids.take)!;
+    const asset = snapshot.assets.find(asset => asset.id === original.assetId)!;
+    asset.sha256 = "a".repeat(64);
+    if (kind === "rejected") original.status = "rejected";
+    if (kind === "missing-sha") delete asset.sha256;
+    if (kind === "missing-source") snapshot.entities = snapshot.entities.filter(entity => entity.id !== original.entityId);
+    if (kind === "wrong-type") asset.mimeType = "video/mp4";
+    await expect(reuseWorkspaceAnchorMedia(ctx, ids.note, original.id)).rejects.toThrow("原候选与原件校验值");
+    expect(writes()).toHaveLength(0);
+  });
+  it("does not dispatch same-Asset reuse when the original operation journal cannot persist", async () => {
+    const original = snapshot.takes.find(take => take.id === ids.take)!;
+    snapshot.assets.find(asset => asset.id === original.assetId)!.sha256 = "a".repeat(64);
+    vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => { throw new Error("quota"); } });
+    await expect(reuseWorkspaceAnchorMedia(ctx, ids.note, original.id)).rejects.toThrow("本机无法保存操作身份");
+    expect(writes()).toHaveLength(0);
+  });
   it.each(["prop", "pose", "voice"] as const)("creates a real %s entity and nearby board placement without generating media", async kind => {
     await createWorkspaceAnchor(ctx, { kind, title: "参考", content: "人工填写的说明" });
     const body = writes()[0][2] as any;

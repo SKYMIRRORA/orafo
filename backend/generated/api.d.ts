@@ -12648,7 +12648,7 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** Read full original take.select or its undo receipt; no execution, no legacy backfill */
+        /** Read a supported complete original command receipt, including same-Asset take.reuse and server-verified native prop create/update; scoped actor and canonical request must match. Historical result survives later editing or deletion. No execution, current-entity guessing, legacy backfill or automatic resubmission */
         get: {
             parameters: {
                 query: {
@@ -63203,7 +63203,7 @@ export interface components {
                 content?: string;
                 /** Format: uuid */
                 id?: string;
-                /** @description Versioned entity properties. dialogueSpeakerId is allowed only on shot: a character UUID in the same project and branch, or null for explicit narration. Dialogue text remains in notes. filmContinuity and filmImageReviews are strict versioned properties on character/location/shot; remove a property to clear it, null is invalid. */
+                /** @description Versioned entity properties. dialogueSpeakerId is allowed only on shot: a character UUID in the same project and branch, or null for explicit narration. Dialogue text remains in notes. filmContinuity and filmImageReviews are strict versioned properties on character/location/shot; remove a property to clear it, null is invalid. novelCanonSources is prop-only original source provenance; new or changed entries require three actual source/canon/review note revisions in scope and expectedRevisions. Per project/branch/script scope the last entry is current; earlier entries retain history without adoption authority. */
                 properties?: {
                     dialogueSpeakerId?: string | null;
                     /** @description Persisted production continuity v1: character only on character, scene only on location, shot only on shot. Actor/scene UUIDs must resolve in this project and branch. Fixture slugs are scene-local, not entity IDs. Server enforces unique sets, fixture legal states, immutable fixtures not held, causal state changes, hold invariance and time-jump reason. This is structural validation, never visual approval. */
@@ -63310,6 +63310,28 @@ export interface components {
                         /** Format: uuid */
                         takeId: string;
                     }[];
+                    novelCanonSources?: {
+                        basisRevisions?: {
+                            [key: string]: number;
+                        };
+                        canonEntityId: string;
+                        canonHash: string;
+                        chapterRevision: number;
+                        evidence: {
+                            end: number;
+                            quote: string;
+                            start: number;
+                        }[];
+                        scope: {
+                            /** Format: uuid */
+                            branchId: string;
+                            /** Format: uuid */
+                            projectId: string;
+                            /** Format: uuid */
+                            scriptId: string;
+                        };
+                        sourceHash: string;
+                    }[];
                 };
                 title: string;
                 /** @enum {string} */
@@ -63407,7 +63429,7 @@ export interface components {
                 content?: string;
                 /** Format: uuid */
                 id: string;
-                /** @description Versioned entity properties. dialogueSpeakerId is allowed only on shot: a character UUID in the same project and branch, or null for explicit narration. Dialogue text remains in notes. filmContinuity and filmImageReviews are strict versioned properties on character/location/shot; remove a property to clear it, null is invalid. */
+                /** @description Versioned entity properties. dialogueSpeakerId is allowed only on shot: a character UUID in the same project and branch, or null for explicit narration. Dialogue text remains in notes. filmContinuity and filmImageReviews are strict versioned properties on character/location/shot; remove a property to clear it, null is invalid. novelCanonSources is prop-only original source provenance; new or changed entries require three actual source/canon/review note revisions in scope and expectedRevisions. Per project/branch/script scope the last entry is current; earlier entries retain history without adoption authority. */
                 properties?: {
                     dialogueSpeakerId?: string | null;
                     /** @description Persisted production continuity v1: character only on character, scene only on location, shot only on shot. Actor/scene UUIDs must resolve in this project and branch. Fixture slugs are scene-local, not entity IDs. Server enforces unique sets, fixture legal states, immutable fixtures not held, causal state changes, hold invariance and time-jump reason. This is structural validation, never visual approval. */
@@ -63513,6 +63535,28 @@ export interface components {
                         sourceDigest: string;
                         /** Format: uuid */
                         takeId: string;
+                    }[];
+                    novelCanonSources?: {
+                        basisRevisions?: {
+                            [key: string]: number;
+                        };
+                        canonEntityId: string;
+                        canonHash: string;
+                        chapterRevision: number;
+                        evidence: {
+                            end: number;
+                            quote: string;
+                            start: number;
+                        }[];
+                        scope: {
+                            /** Format: uuid */
+                            branchId: string;
+                            /** Format: uuid */
+                            projectId: string;
+                            /** Format: uuid */
+                            scriptId: string;
+                        };
+                        sourceHash: string;
                     }[];
                 };
                 title?: string;
@@ -65860,6 +65904,61 @@ export interface components {
             };
             /** @constant */
             type: "take.clear";
+            /** Format: uuid */
+            workspaceId: string;
+        } | {
+            actor: {
+                /** Format: uuid */
+                id: string;
+                /** @constant */
+                kind: "user";
+            };
+            /** Format: uuid */
+            branchId: string;
+            causationId?: string;
+            /** Format: uuid */
+            commandId: string;
+            correlationId: string;
+            editLeases?: {
+                /** Format: uuid */
+                clientId: string;
+                generation: number;
+                /** Format: uuid */
+                resourceId: string;
+                /** @enum {string} */
+                resourceKind: "timeline" | "mask" | "document";
+                /** @description Credential for this authenticated window only; omitted from shared snapshots and audit. */
+                token: string;
+            }[];
+            expectedRevisions: {
+                [key: string]: number;
+            };
+            payload: {
+                /** Format: uuid */
+                assetId: string;
+                /** Format: uuid */
+                entityId: string;
+                /** Format: uuid */
+                id: string;
+                label?: string;
+                sha256: string;
+                /** Format: uuid */
+                sourceEntityId: string;
+                /** Format: uuid */
+                sourceTakeId: string;
+            };
+            /** Format: uuid */
+            projectId: string;
+            /** @constant */
+            schemaVersion: 1;
+            scope: {
+                assetIds?: string[];
+                boardItemIds?: string[];
+                entityIds: string[];
+                usageIds?: string[];
+            };
+            /** @constant */
+            type: "take.reuse";
             /** Format: uuid */
             workspaceId: string;
         } | {
@@ -77714,7 +77813,7 @@ export interface components {
                 content?: string;
                 /** Format: uuid */
                 id?: string;
-                /** @description Versioned entity properties. dialogueSpeakerId is allowed only on shot: a character UUID in the same project and branch, or null for explicit narration. Dialogue text remains in notes. filmContinuity and filmImageReviews are strict versioned properties on character/location/shot; remove a property to clear it, null is invalid. */
+                /** @description Versioned entity properties. dialogueSpeakerId is allowed only on shot: a character UUID in the same project and branch, or null for explicit narration. Dialogue text remains in notes. filmContinuity and filmImageReviews are strict versioned properties on character/location/shot; remove a property to clear it, null is invalid. novelCanonSources is prop-only original source provenance; new or changed entries require three actual source/canon/review note revisions in scope and expectedRevisions. Per project/branch/script scope the last entry is current; earlier entries retain history without adoption authority. */
                 properties?: {
                     dialogueSpeakerId?: string | null;
                     /** @description Persisted production continuity v1: character only on character, scene only on location, shot only on shot. Actor/scene UUIDs must resolve in this project and branch. Fixture slugs are scene-local, not entity IDs. Server enforces unique sets, fixture legal states, immutable fixtures not held, causal state changes, hold invariance and time-jump reason. This is structural validation, never visual approval. */
@@ -77820,6 +77919,28 @@ export interface components {
                         sourceDigest: string;
                         /** Format: uuid */
                         takeId: string;
+                    }[];
+                    novelCanonSources?: {
+                        basisRevisions?: {
+                            [key: string]: number;
+                        };
+                        canonEntityId: string;
+                        canonHash: string;
+                        chapterRevision: number;
+                        evidence: {
+                            end: number;
+                            quote: string;
+                            start: number;
+                        }[];
+                        scope: {
+                            /** Format: uuid */
+                            branchId: string;
+                            /** Format: uuid */
+                            projectId: string;
+                            /** Format: uuid */
+                            scriptId: string;
+                        };
+                        sourceHash: string;
                     }[];
                 };
                 title: string;
@@ -90120,6 +90241,22 @@ export interface components {
                     /** Format: int64 */
                     projectionVersion?: number;
                     prompt: string;
+                    propReferences?: {
+                        assetId: string;
+                        bindingId: string;
+                        /** Format: int64 */
+                        bindingRevision: number;
+                        content: string;
+                        entityId: string;
+                        /** Format: int64 */
+                        entityRevision: number;
+                        sha256: string;
+                        sourceDigest?: string;
+                        takeId: string;
+                        /** Format: int64 */
+                        takeRevision: number;
+                        title: string;
+                    }[] | null;
                     referenceOrder?: string[] | null;
                     reviewedImages?: {
                         assetId: string;
@@ -92390,7 +92527,7 @@ export interface components {
                                 pronunciationDictionaries?: ({
                                     [key: string]: unknown;
                                 } | null)[] | null;
-                                referenceBindings?: ({
+                                referenceBindings: ({
                                     [key: string]: unknown;
                                 } | null)[] | null;
                                 relations: ({
@@ -93339,6 +93476,16 @@ export interface components {
                         };
                         takeId: string;
                     }[] | null;
+                    target?: {
+                        entityId: string;
+                        /** Format: int64 */
+                        entityRevision: number;
+                        propBindings: {
+                            bindingId: string;
+                            /** Format: int64 */
+                            bindingRevision: number;
+                        }[] | null;
+                    } | null;
                 } | null;
                 referenceInputs?: {
                     assetId: string;
@@ -101842,9 +101989,10 @@ export interface components {
             /** Format: uuid */
             takeId: string;
         };
-        /** @description Optional strict image-reference admission fence, in exactly the sent referenceAssetIds order. Current entity/Take revisions, original asset SHA and a supplied fixed confirmed project binding are verified under the same transaction locks as Run/outbox insertion, then again before the first attempt/budget record. Without bindingId the Take must be currently selected; legacyBoardItemId also pins the original legacy reference placement and is mutually exclusive with bindingId. Changes/revocation before Run acceptance reject without a Run or hold; changes before first dispatch reject without a new attempt/hold. Accepted Runs retain the original fence; later changes never rewrite a dispatched original or authorize unknown retries. Legacy requests omitting this field retain their existing asset-id contract. This scope covers project-wide fixed bindings, legacy project reference placements and selected recipe Takes; specialized asset-use/rights records retain their separate existing admission gates. This neither adopts a Take nor grants generation or billing authority. */
+        /** @description Optional strict image-reference admission fence, in exactly the sent referenceAssetIds order. Current entity/Take revisions, original asset SHA and a supplied fixed confirmed project binding are verified under the same transaction locks as Run/outbox insertion, then again before the first attempt/budget record. Without bindingId the Take must be currently selected; legacyBoardItemId also pins the original legacy reference placement and is mutually exclusive with bindingId. Changes/revocation before Run acceptance reject without a Run or hold; changes before first dispatch reject without a new attempt/hold. Accepted Runs retain the original fence; later changes never rewrite a dispatched original or authorize unknown retries. Legacy requests omitting this field retain their existing asset-id contract. This scope covers project-wide fixed bindings, legacy project reference placements and selected recipe Takes; specialized asset-use/rights records retain their separate existing admission gates. This neither adopts a Take nor grants generation or billing authority. A shot target freezes its actual entity revision and the complete active object-role prop binding set, including an explicit empty array. Shot prop references require their exact target-specific confirmed fixed whole include binding, current selected accepted Take and original source snapshot. All character, location and prop images share the existing three-image limit. Current novel source/canon/review note pins are checked for consumed props. Target/source changes are also checked at the last local gate before a newly owned provider dispatch; already dispatched unknown operations retain their original recovery identity. */
         RuntimeReferenceFence: {
             references: components["schemas"]["RuntimeProjectReferenceFence"][];
+            target?: components["schemas"]["RuntimeShotReferenceTargetFence"];
         };
         RuntimeReferenceSourceVersion: {
             /** Format: uuid */
@@ -102898,6 +103046,22 @@ export interface components {
                 /** Format: int64 */
                 projectionVersion?: number;
                 prompt: string;
+                propReferences?: {
+                    assetId: string;
+                    bindingId: string;
+                    /** Format: int64 */
+                    bindingRevision: number;
+                    content: string;
+                    entityId: string;
+                    /** Format: int64 */
+                    entityRevision: number;
+                    sha256: string;
+                    sourceDigest?: string;
+                    takeId: string;
+                    /** Format: int64 */
+                    takeRevision: number;
+                    title: string;
+                }[];
                 referenceOrder?: string[];
                 reviewedImages?: {
                     assetId: string;
@@ -105171,7 +105335,7 @@ export interface components {
                             pronunciationDictionaries?: {
                                 [key: string]: unknown;
                             }[];
-                            referenceBindings?: {
+                            referenceBindings: {
                                 [key: string]: unknown;
                             }[];
                             relations: {
@@ -109235,6 +109399,22 @@ export interface components {
                 /** Format: int64 */
                 projectionVersion?: number;
                 prompt: string;
+                propReferences?: {
+                    assetId: string;
+                    bindingId: string;
+                    /** Format: int64 */
+                    bindingRevision: number;
+                    content: string;
+                    entityId: string;
+                    /** Format: int64 */
+                    entityRevision: number;
+                    sha256: string;
+                    sourceDigest?: string;
+                    takeId: string;
+                    /** Format: int64 */
+                    takeRevision: number;
+                    title: string;
+                }[];
                 referenceOrder?: string[];
                 reviewedImages?: {
                     assetId: string;
@@ -111084,7 +111264,7 @@ export interface components {
                             pronunciationDictionaries?: {
                                 [key: string]: unknown;
                             }[];
-                            referenceBindings?: {
+                            referenceBindings: {
                                 [key: string]: unknown;
                             }[];
                             relations: {
@@ -113990,6 +114170,19 @@ export interface components {
             /** Format: int64 */
             useRevision: number;
         };
+        RuntimeShotPropBindingFence: {
+            /** Format: uuid */
+            bindingId: string;
+            /** Format: int64 */
+            bindingRevision: number;
+        };
+        RuntimeShotReferenceTargetFence: {
+            /** Format: uuid */
+            entityId: string;
+            /** Format: int64 */
+            entityRevision: number;
+            propBindings: components["schemas"]["RuntimeShotPropBindingFence"][];
+        };
         RuntimeUsage: {
             caps: {
                 images: number | null;
@@ -116886,7 +117079,7 @@ export interface components {
             pronunciationDictionaries?: ({
                 [key: string]: unknown;
             } | null)[] | null;
-            referenceBindings?: ({
+            referenceBindings: ({
                 [key: string]: unknown;
             } | null)[] | null;
             relations: ({
@@ -118042,6 +118235,7 @@ export interface components {
             /** Format: int64 */
             projectionVersion?: number;
             prompt: string;
+            propReferences?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_shotPropReference"][] | null;
             referenceOrder?: string[] | null;
             reviewedImages?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_filmReviewedImageV1"][] | null;
             revisions: {
@@ -118826,6 +119020,7 @@ export interface components {
         };
         RuntimeWorkflowSource_orafo_internal_harness_ReferenceFence: {
             references: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ProjectReferenceFence"][] | null;
+            target?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ShotReferenceTargetFence"] | null;
         };
         RuntimeWorkflowSource_orafo_internal_harness_ReferenceSourceVersion: {
             bindingId?: string;
@@ -119052,6 +119247,17 @@ export interface components {
             sessionId: string;
             variantKey: string;
         };
+        RuntimeWorkflowSource_orafo_internal_harness_ShotPropBindingFence: {
+            bindingId: string;
+            /** Format: int64 */
+            bindingRevision: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_ShotReferenceTargetFence: {
+            entityId: string;
+            /** Format: int64 */
+            entityRevision: number;
+            propBindings: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ShotPropBindingFence"][] | null;
+        };
         RuntimeWorkflowSource_orafo_internal_harness_Skill: {
             capabilities: string[] | null;
             checks: string[] | null;
@@ -119270,6 +119476,22 @@ export interface components {
             sha256: string;
             sourceDigest: string;
             takeId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_shotPropReference: {
+            assetId: string;
+            bindingId: string;
+            /** Format: int64 */
+            bindingRevision: number;
+            content: string;
+            entityId: string;
+            /** Format: int64 */
+            entityRevision: number;
+            sha256: string;
+            sourceDigest?: string;
+            takeId: string;
+            /** Format: int64 */
+            takeRevision: number;
+            title: string;
         };
         RuntimeWorkflowSource_orafo_internal_sandbox_PythonOutputSpec: {
             mediaType: string;
@@ -121473,7 +121695,7 @@ export interface components {
                 pronunciationDictionaries?: ({
                     [key: string]: unknown;
                 } | null)[] | null;
-                referenceBindings?: ({
+                referenceBindings: ({
                     [key: string]: unknown;
                 } | null)[] | null;
                 relations: ({
@@ -124652,6 +124874,7 @@ export interface components {
                 [key: string]: unknown;
             }[];
             project: components["schemas"]["Project"];
+            /** @description New project/branch reads always return the complete collection, including an explicit empty array, so a shot can freeze its empty prop-binding set. Optional only for compatibility with legacy imported snapshots. */
             referenceBindings?: {
                 [key: string]: unknown;
             }[];

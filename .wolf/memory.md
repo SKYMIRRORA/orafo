@@ -1290,3 +1290,5 @@ description: chronological action log per session, consolidated weekly
 | 18:40 | R-1023-04 G3a原稿/原任务返工→独立复验→人工采用整链收口，合主线并修协议前缀/时区/跨候选回执归属 | drama materialize/review/adoption、普通剧本入口与固定R04交接 | ade组合188后端/164前端/G3两browser及帮助6条通过；原ID/后改稿保持，隔离服务已停留数据，最终普通推送见Git，无收费/共享部署 | ~16000 |
 
 | 19:24 | R05补齐隔离环境并按唯一身份补跑原1443 Go/4 CLI；4c53失败闭环，S3与双SIGKILL通过，整合c5后52/256通过 | docs/handoffs/R-1023-05-go-validation.md | 四次已批调用用完未采用，专用环境收口，实际Git交付见本次历史 | ~240 |
+
+| 11:03 | R-1023-04 G3b同源道具→本镜实际制作及原ID恢复整链验收，独立审阅缺口逐项实修 | take.reuse/原prop receipts、canon pins、reference_bindings/Runtime/原参考UI与固定R04交接 | 真实PG/HTTP/页面2pass，115 Runtime/25data/729domain与前端专项通过；原件/原ID/人工采用保持，无收费或共享部署，Git交付正常同步见历史 | ~22000 |

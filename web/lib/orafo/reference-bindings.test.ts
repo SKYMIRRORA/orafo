@@ -3,7 +3,7 @@ import { ids, snapshotFixture } from "./fixtures";
 import { api, OrafoApiError } from "./http";
 import { getSnapshot } from "./projects";
 import { ANCHOR_TAG, ANCHOR_TAGS, inspectAnchorOperation, listAnchorOperations, type AnchorContext, type AnchorSnapshot } from "./workspace-anchors";
-import { readAnchorReferences, referenceStatusLabel, removeAnchorReference, saveAnchorReference } from "./reference-bindings";
+import { readAnchorReferences, referenceStatusLabel, removeAnchorReference, removeShotPropReference, saveAnchorReference, shotPropReferenceRows } from "./reference-bindings";
 vi.mock("./projects", () => ({ getSnapshot: vi.fn() }));
 vi.mock("./http", async original => ({ ...await original<typeof import("./http")>(), api: { request: vi.fn() } }));
 const ctx: AnchorContext = { session: { role: "owner", csrfToken: "test", user: { id: ids.char1, name: "测试", role: "owner" }, workspace: { id: ids.char2, name: "测试", role: "owner" } }, projectId: ids.project, branchId: ids.branch };
@@ -18,6 +18,25 @@ beforeEach(() => {
 });
 const input = () => ({ sourceId: ids.note, sourceRevision: 3, targetId: ids.shot1, role: "object" as const, policy: "fixed" as "fixed" | "current", name: "信封连续性", explanation: "沿用旧邮戳", takeId: ids.run });
 describe("versioned anchor references", () => {
+  it("shows the exact fixed original Take and asset on only the bound shot, preserving a missing prop source", async () => {
+    await saveAnchorReference(ctx, input());
+    const payload = (writes()[0][2] as any).payload;
+    const binding = { ...payload, revision: 1, sourceSnapshot: { entityId: ids.note, type: "prop", title: "原信封", takeId: ids.run, asset: { id: ids.assetOld, sha256: "a".repeat(64) } } };
+    snapshot.entities = snapshot.entities.filter(entity => entity.id !== ids.note);
+    const rows = shotPropReferenceRows(snapshot, [binding], ids.shot1);
+    expect(rows).toEqual([{ binding, sourceTitle: "原信封", sourceExists: false, takeId: ids.run, assetId: ids.assetOld, sha256: "a".repeat(64) }]);
+    expect(shotPropReferenceRows(snapshot, [binding], ids.shot2)).toEqual([]);
+    expect(shotPropReferenceRows(snapshot, [{ ...binding, sourceSnapshot: { ...(binding.sourceSnapshot as any), takeId: ids.takeNew } }], ids.shot1)[0].assetId).toBeUndefined();
+  });
+  it("removes an expired prop reference from its surviving target without claiming the deleted source exists", async () => {
+    await saveAnchorReference(ctx, input()); const payload = (writes()[0][2] as any).payload;
+    snapshot.referenceBindings = [{ ...payload, revision: 4, sourceSnapshot: { entityId: ids.note, type: "prop", title: "旧信封" } }];
+    snapshot.entities = snapshot.entities.filter(entity => entity.id !== ids.note);
+    await removeShotPropReference(ctx, ids.shot1, payload.id, 4);
+    expect(writes()[1][2]).toMatchObject({ type: "reference.delete", scope: { entityIds: [ids.shot1] }, expectedRevisions: { [payload.id]: 4, [ids.shot1]: snapshot.entities.find(entity => entity.id === ids.shot1)!.revision }, payload: { id: payload.id } });
+    await expect(removeShotPropReference(ctx, ids.shot2, payload.id, 4)).rejects.toThrow("本镜或道具引用已变化");
+    expect(writes()).toHaveLength(2);
+  });
   it.each(["fixed", "current"] as const)("saves %s using real source and target without invoking a model", async policy => {
     await saveAnchorReference(ctx, { ...input(), policy }); const body = writes()[0][2] as any;
     expect(body.type).toBe("reference.bind"); expect(body.scope.entityIds).toEqual([ids.note, ids.shot1]); expect(body.expectedRevisions[ids.note]).toBe(3);

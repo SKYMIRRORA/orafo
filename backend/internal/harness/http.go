@@ -652,7 +652,7 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 	}
 	if in.ImageCapabilityID != "" || in.ImageProvider != "" {
 		// Explicit capability or named image model admission owns size and reference checks.
-	} else if in.ReferenceAssetIDs == nil {
+	} else if in.ReferenceAssetIDs == nil || len(in.ReferenceAssetIDs) == 0 && in.ReferenceFence != nil && in.ReferenceFence.Target != nil {
 		if in.Modality == "image" && in.ImageEdit == nil && !gateway.ImageSizeAllowed(s.Gateway.ImageProtocol, in.Size) {
 			writeError(w, &RuntimeError{"CONTROL_UNSUPPORTED", "这个画幅暂不支持出图"})
 			return
@@ -848,7 +848,7 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 		if old.ImageEdit != nil {
 			oldEdit = &old.ImageEdit.ImageEditRequest
 		}
-		if old.ImageCapabilityID == string(in.ImageCapabilityID) && old.ImageProvider == in.ImageProvider && string(marshal(old.ContextPolicy)) == string(marshal(in.ContextPolicy)) && sameMethodRunRequest(old, in) && sameSpeechSegmentRequest(old, in) && (in.PromptSelection != nil || sameReferenceRequest(old, in)) && old.Scope.WorkspaceID == workspace && old.Scope.ActorID == actor && old.Scope.ProjectID == in.ProjectID && old.Scope.BranchID == in.BranchID && old.Goal == in.Goal && old.Modality == in.Modality && old.Mode == in.Mode && old.SkillRef == in.SkillRef && old.Size == in.Size && string(marshal(old.ReferenceAssetIDs)) == string(marshal(in.ReferenceAssetIDs)) && string(marshal(old.ReferenceFence)) == string(marshal(in.ReferenceFence)) && string(marshal(old.Scope.ObjectIDs)) == string(marshal(objects)) && samePromptRunRequest(old, in) && string(marshal(old.Budget)) == string(marshal(in.Budget)) && string(marshal(oldEdit)) == string(marshal(in.ImageEdit)) && string(marshal(old.Speech)) == string(marshal(in.Speech)) && string(marshal(old.Video)) == string(marshal(in.Video)) && string(marshal(old.Text)) == string(marshal(in.Text)) {
+		if old.ImageCapabilityID == string(in.ImageCapabilityID) && old.ImageProvider == in.ImageProvider && string(marshal(old.ContextPolicy)) == string(marshal(in.ContextPolicy)) && sameMethodRunRequest(old, in) && sameSpeechSegmentRequest(old, in) && (in.PromptSelection != nil || sameReferenceRequest(old, in)) && old.Scope.WorkspaceID == workspace && old.Scope.ActorID == actor && old.Scope.ProjectID == in.ProjectID && old.Scope.BranchID == in.BranchID && old.Goal == in.Goal && old.Modality == in.Modality && old.Mode == in.Mode && old.SkillRef == in.SkillRef && old.Size == in.Size && sameReferenceAssetRequest(old, in) && string(marshal(old.ReferenceFence)) == string(marshal(in.ReferenceFence)) && string(marshal(old.Scope.ObjectIDs)) == string(marshal(objects)) && samePromptRunRequest(old, in) && string(marshal(old.Budget)) == string(marshal(in.Budget)) && string(marshal(oldEdit)) == string(marshal(in.ImageEdit)) && string(marshal(old.Speech)) == string(marshal(in.Speech)) && string(marshal(old.Video)) == string(marshal(in.Video)) && string(marshal(old.Text)) == string(marshal(in.Text)) {
 			writeJSON(w, 202, old)
 			return
 		}

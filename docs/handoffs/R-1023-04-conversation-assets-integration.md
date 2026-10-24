@@ -1,5 +1,59 @@
 # R-1023-04 会话防丢与素材同源实施交接
 
+## G3b道具引用继续实施（2026-10-24 Asia/Singapore）
+
+用户原话：“继续按方案推进道具引用整合，复用现有素材和引用关系，把道具真正接入镜头和创作流程，接通后认真验证，完成后提交推送，不要只停在页面、接口和文档上。”同一R-1023-04目标进度前进，不新造需求编号，原R-1020-09小说道具目标一并接续。
+
+起始独立树`codex/conversation-assets-integration`在`c5aab04c`清洁，已fetch并快进GitHub `origin/master`的`4e532f05`；原共享目录master2041的脏改/数据/嵌套仓库保留。根代理负责前端Production/fence/语义映射、合同、真实流程验收、集中记录/投影与Git；后端代理独占Runtime/Film解析与派发守卫；前端代理独占canon桥、原参考资料UI/journal及专用浏览器规格；数据代理独占take.reuse/原命令回执/来源CAS/118迁移。不把文档当自动锁。另一聊天“整理智能体创作团队方案”的用户已明确授权跨聊天协调并整合，根实际回读该人类答复后才发协调消息；对方本轮只读审阅，不并行改业务或集中记录，窄缺陷已按实际源码吸收。
+
+系统关联六项：用处是小说已核对道具能在指定镜头实际使用同一已采用参考，减少重建和错图；位置归原小说改编、连续性实体/素材、镜头Production及Runtime参考链，不另建道具资产库；上游为原canon及其来源证据、真实Asset/Take和已采用状态；下游是镜头typed关系、原准备/报价/明确执行、冻结供应商输入和原候选；接入必须核实已有实体类型/迁移并贯通快照/克隆/删除、mapping/diff、普通选择操作和服务端解析/首次派发fence；验收以真实本机隔离PG/HTTP/页面跟踪同一小说道具→原素材/引用→指定镜头prepare/实际本地供应商请求，核版本、权限、上限、解除/改版局部影响与unknown只查原ID。
+
+本轮不自动采用、调用收费模型、部署或接管共享服务；原报价、费用、已派发unknown、首帧和交付门禁继续有效。现有G1/G2/G3a交付不倒改。以下为G3b实际接线，验收回执单列，不把新增接口或纯函数测试当完整页面通过。
+
+### G3b权威合同与实际使用
+
+- 原生`prop`自064迁移已经存在，本轮未再造类型迁移。道具沿现有AuxiliaryCanvas/创作参考编辑，**镜头引用唯一权威是原reference_bindings**：source为prop、target为明确shot、object/fixed/whole/include/confirmed。不另存Project.props、Shot.propsRef、prop_in_shot关系或第二canon。Shot.propReferenceBasis仅是只读失效指纹。
+- 小说全书资料中的非UUID canon ID按明确原身份关联原生prop，来源记录保原文锚点、sourceHash/chapterRevision/canonHash和三条原source/canon/review note的实际CAS版本。新建或改来源同事务核实际note类型、标签、envelope、scope与expectedRevisions，不凭名称猜同一物件。每project/branch/script scope最后一条显式关联为当前，旧条保追溯；人工原说明、Takes和采用不被刷新资料覆盖。
+- 原“复用已有素材”实际下载后重新上传形成第二Asset。本轮改为`take.reuse`，从同workspace/project/branch原Take和PNG/JPEG原件创建**未采用**候选，沿原asset_id、storage_key与SHA，不复制文件/Run/批准/filmReview。源Take可为未采用上传；源实体/源Take/目标prop三方CAS，随后独立人工take.select，再明确确认本镜固定绑定。
+- 普通镜头准备、报价、确认和原image Run共用同一冻结referenceFence；顺序为原人物/场景加确定排序的道具，合计最多3图，重复原件或超限显式拒绝，不裁短。target同时冻结原shot修订及完整propBindings，空集也明确冻结。草案、未确认、current、未采用、陈旧Take/原件/来源note或缺失绑定均不静默降级；无绑定prop不能凭裸asset或nil target绕过。
+- Typed FilmContinuity把道具证据并入原Source/SourceDigest/ReferenceOrder，人物和场景原视觉review仍独立有效；道具人工采用及固定绑定不冒充原film视觉审校。实际ReferenceAssetIDs消费已接Brief门禁，旧ReferenceInputs不改role。准入、PrepareAttempt及计费等待后的最后本地派发前复核当前目标、prop绑定、来源pins；typed video同时复核原firstFrame固定绑定。数据库事务与网络不宣称原子，已派发unknown始终原Run/attempt/provider身份恢复、不重派。
+- 镜头“本镜道具参考”可核对原prop/Take/Asset/SHA；源对象删除后仍能从目标解除固定绑定，保留原件及别处使用。当前选P被删不借用Q控件或丢RAM草稿；必须主动选Q才切换。原生prop create/update、reuse、采用和引用的未知操作沿原完整命令回执查询，不能凭当前对象相同猜成功；先删后旧update也留下真实拒绝回执，404不授权重建或新ID重发。
+- 道具变化会更新使用镜头的草稿/创作技能/小拍上下文指纹。画布助手原可读整branch，继续冻结全部已读创作资料，远处镜头道具变化也会使其旧提案失效；这不改变其他镜头的实体、引用或Run。
+
+### G3b范围和未通过项
+
+本批完整链是**同原著工程内canon→原生prop→同工程指定shot→实际参考字节→原未采用候选**。打开某集独立制作子工程仍不自动跨项目搬Asset、映射父canon或复制采用批准，不把这条子工程链称为贯通。普通prop fork沿原实体/Take/绑定重映、同源Asset；带小说来源的fork必须在新scope重新核对关联，外scope历史不授予fresh，不能靠改名恢复。小说道具持有人/状态账、三集/整季质量、收费模型视觉质量和共享部署未因此完成。
+
+### G3b验证记录
+
+使用本任务自有PG `127.0.0.1:55631`，每批全新隔离schema，DDL串行；页面为生产构建`5276`，原HTTP/Runtime Activities为`8876`。仅模型供应商替换为本地确定性HTTP；实际授权、命令、CAS、Asset原字节、原绑定、报价/Run/attempt和候选持久化不mock。证据留本树`.local/integration-verification/g3b`，不提交运行数据。最终统计和Git回执待下段实际收口。
+
+初轮失败保留：根启动自有PG漏端口参数，cluster只绑`::1:5432`导致55631拒连；核postmaster.pid/CIM确认仅本任务进程后停止并显式改回127.0.0.1/55631，原共享5432未动。data断言修正真实Snapshot大小写及撤权not_found隐私响应；新类型跨代理编译时序失败单列，不当业务已运行。实际Runtime还暴露显式target空集被旧1–3图校验误拦、三图prop已发送来源未计入Brief消费，均按真实语义窄修，保旧无target[]与旧ReferenceInputs合同。首次PG SHA变更被更早原件预检400拒绝，测试承认零Run/零派发的正确早拒，不为固定错误码放宽产品守卫。临时工具的PowerShell rg glob/相对输出目录误用已纠正，不将本机wrapper失败归因业务。
+
+### G3b实际验收收口
+
+实际操作路径为全书资料→明确建立/关联道具→创作参考选择同工程原Take关联未采用候选→人采用→明确目标镜头、道具画面、固定与确认。普通镜头底栏保持原video；画面沿原图片卡的数量设置，再选目标shot、核对“本镜道具参考”并右键“生成”，复用Workbench原报价与runImages，不把目标改成poster迁就测试。
+
+| 验证 | 实际结果与范围 |
+| --- | --- |
+| 原件复用/来源/回执 | `g3b/take-reuse-pg.jsonl`16项、`g3b/prop-canon-pg-initial.jsonl`9项均PASS/0skip，含同Asset/storage/SHA、三方CAS、并发原ID、未采用原上传、当前三真note、先删后旧update及legacy资格。不是重建旧generic完整回执 |
+| Domain | `g3b/domain-final-after-source.jsonl`242顶层/487子例共729 PASS/0skip，包含200条合并引文完整保全；新来源不截引文，不复制第二canon |
+| Runtime/Film/Brief | `shot-prop-pg-complete.jsonl`63项与`shot-prop-final-regressions.jsonl`53项按Test名去重为34顶层/81子例共115 PASS/0skip。包含真实PG与纯函数，不把115都称PG。实际普通prop字节、typed三图、全局fixed原图+本镜道具混用的两图SHA/顺序、三note九种时点变化、空集重放与Meter中新增绑定、旧fence/film、普通fork及新scope重关联均通过 |
+| 首帧邻接专项 | typed image真实候选证据→人工review→video真实预检fresh/reject/reapprove，以及Meter期间删除原firstFrame绑定均核；未发送视频供应商，不当收费视频/实际视听交付通过 |
+| 前端 | `g3b/frontend-barrier-final.json`16文件467 PASS/0pending；`g3b/derived-diff-sync-final.json`3文件82 PASS/0pending，与前组有重叠、不相加冒充独立549。后一组明确仅propReferenceBasis变化不生成关系或实体写入。全Web类型检查通过 |
+| 真实页面整链 | `g3b/browser/results-final.json`2 PASS、0skip/0retry/0flaky，24.540837秒。真实PG/HTTP/Runtime Activities/Store Meter/Asset候选持久化，仅外部供应商为本地确定性HTTP。第一条原Run `e9979c92-8e7d-46c3-90ea-dde409308bb5`的真实202响应丢失后客户端只GET同ID，imagePOST和wire各一次，原件SHA一致、原目标候选未采用、B未动；刷新原Take/Asset/绑定修订不变，项目素材中实际结果图可见 |
+| 缺源/解除/恢复 | 第二条原reuse命令`0455f586…`只GET完整回执恢复；先证普通删除409/resource_in_use，再以原子文件协议对隔离schema精确注入外部缺源。P原RAM草稿保留禁写、不借Q，目标端解除保原Asset/sourceTake；必须明确选Q才切换。fresh空集Run `619422da…`与wire-4只一次，未把故障注入当普通删除功能 |
+| HTTP合同与构建 | 新fence/empty Snapshot合同2项PASS；Go OpenAPI、两份相同TS、CLI目录已再生，699操作/640路径/1866schema、0未注册。API/worker均实际编译，未启动共享worker |
+| CLI | 169 PASS，4既有条件跳过：Windows文件权限/符号链接2项，未选择普通CLI/MCP live profile2项；不声称整套CLI零skip或本轮验证了这些端点 |
+
+该真实浏览器报告SHA256为`ca867ed6a5c42583de7992f024c63fcd76121f334d6a2047e9ab009b40708b99`。主代理已目视1440×900实际本镜参考页，能读到原Take/Asset/SHA及核对/解除动作；不扩大到手机或收费生成质量。
+
+恢复原任务只GET；刷新及选镜头会出现原`POST /billing/quote`只读重新核价，测试单列它们并严格证明零新增command/Run/供应商，不能写全页面只GET。普通prop fork保留原分支复制对selected/status的既有行为，本批take.reuse才明确创建未采用候选；不把所有复制一概称为重置采用。同Asset选择器本批仅prop开放，站位图/声线仍可上传，旧项目内下载再上传入口收起，不称这两种资料也已同源复用。
+
+所有失败轮保留：初始JSONB误stale、round2普通shot视频底栏测试假设、round3 fixture漏membership Role导致原输出FINALIZATION_FAILED、round4只读报价误算写入及故障文件非原子发布。候选Sink已按真实worker读取当前Role/权限并使用真实Store Meter，driver区分waiting_input/waiting_external/interrupted，不弱化产品授权；fault请求改临时文件完成后同目录rename，旧请求原样归档，未对已清理旧schema重放。最终第5轮才作为两条整链通过，不将静态list产生的skipped或旧零供应商窗口当验收。
+
+提交前将保留最新主线及独立只读审阅检查点，重建集中进度并核data:home边界；实际合并、最终Git/服务清理回执在后续本段追加，以真实远端回读为准。
+
 ## G3a继续实施（2026-10-23）
 
 用户原话：“继续推进文字差异回套，把返工结果真正接回审校和人工采用流程，沿用原稿和原任务，接通真实流程并验证，完成后提交推送，不要只停在接口和文档上。”

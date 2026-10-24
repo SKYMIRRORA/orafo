@@ -1133,3 +1133,8 @@ budget_tokens: 2000
 - [2026-10-23 R08后续观察] 保护表在切换前后某一时窗全等，不保证并行创作之后永远相等。重跑比较须另存阶段结果，避免覆盖首轮证据；仅前端补更时新的Run/资产/费用可能来自别的活动，保原行身份并只读归因，不为了表hash回绿回滚或结算外部任务。后端e1a复合与后来前端1f20分别标sourceBase，不能用一次前端metadata冒充全后端提交。
 
 - [2026-10-23 R08收尾] 私有CRLF文件与Git blob LF直接merge-file会虚报整页冲突；先保raw原件/hash，再规范三方换行为LF，确认语义差异后合并。无冲突后仍逐项核16运行扩展hash，不以行尾归一掩盖业务差异。含引号的较长JS生成脚本应保存为.mjs执行，避免PowerShell与node -e双层解析把字面值截断。
+
+- [2026-10-24 R-1023-04 G3b] native prop从064已支持，先查真实迁移，不能照过时规格再造类型。镜头道具唯一边是target reference_bindings；propReferenceBasis只派生，不落第二关系。新Snapshot空绑定必须显式[]，新target连空集也冻结，raw未采用prop Asset不能绕edge。same-Asset复用只建候选，人工另采用。
+- [2026-10-24 G3b来源/恢复] 当前project/branch每script取最后显式canon关联，三真note的ID/rev在保存与制作分别核；外scope旧历史不授fresh，新scope明确重联可恢复。JSONB对象键序不等于引文语义，按start/end/quote及pin map内容比；改note也要使使用镜头草稿/提案失效。已派发unknown保原Run/attempt，角色/场景/道具合计3图；真正wire和reviewed首帧消费须接Brief，Meter等待后再核。
+- [2026-10-24 G3b验收] 普通shot底栏为video，画面沿原右键“生成”，原图片卡是design；不能改目标类型迁就测试。刷新选镜头会POST只读billing/quote，须区分与命令/Run/供应商写入。Native fixture Sink必须像真实worker读取当前membership Role并接Store Meter，缺Role会真拒发布；恢复状态不能都封Failed。文件故障IPC先写临时文件再原子rename，保存失败报告和旧wire，不覆盖证据。
+- [2026-10-24 G3b提交屏障] capability或explicit target（含空集）的图像请求需完整原ID journal，含provider。首次submitting必须核原prepared行/原intent/owner scope并写后回读，原行丢失不能容错放行；后续纯GET历史更新可保持缺行容错。旧nil-target provider合同与新保护边界分清。

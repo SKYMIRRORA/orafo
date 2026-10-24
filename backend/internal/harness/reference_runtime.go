@@ -65,6 +65,12 @@ func referenceConsumed(run Run, row domain.Row) bool {
 	if json.Unmarshal(marshal(row["spec"]), &spec) != nil || spec.Status != "confirmed" || spec.Polarity != "include" || spec.Range.Kind != "whole" {
 		return false
 	}
+	if shotPropReferenceConsumed(run, row, spec) {
+		return true
+	}
+	if projectReferenceConsumed(run, row, spec) {
+		return true
+	}
 	for _, ref := range run.ReferenceInputs {
 		if ref.BindingID == domain.String(row, "bindingId") && ref.BindingRevision == int64(domain.Number(row, "revision")) && ref.Role == spec.Role && referenceContract(run.Modality, run.ReferenceModel, ref) == nil {
 			return true
@@ -133,6 +139,9 @@ func (s *Service) freezeReferenceRun(ctx context.Context, run *Run, in CreateRun
 	if e != nil {
 		return e
 	}
+	if e = s.Repo.previewFilmReferenceContext(ctx, run); e != nil {
+		return e
+	}
 	if e = s.Repo.checkBrief(ctx, *run); e != nil {
 		return e
 	}
@@ -181,10 +190,22 @@ func (s *Service) referenceRoutes(router chi.Router) {
 		}
 		items := []domain.Row{}
 		issues := []domain.Row{}
+		var propContext *Run
+		var propContextError error
+		if modality == "video" {
+			propContext, propContextError = s.Repo.previewVideoPropContext(r.Context(), scope, brief, model)
+		}
 		for _, row := range brief.References {
 			var spec domain.ReferenceSpec
 			_ = json.Unmarshal(marshal(row["spec"]), &spec)
 			if spec.Role == "text" {
+				continue
+			}
+			if spec.Role == "object" && propContext != nil && referenceConsumed(*propContext, row) {
+				continue
+			}
+			if propContextError != nil && fixedWholeFirstFrame(spec) && spec.SourceEntityID == target {
+				issues = append(issues, domain.Row{"bindingId": row["bindingId"], "name": row["name"], "reason": propContextError.Error()})
 				continue
 			}
 			selection := ReferenceInputSelection{domain.String(row, "bindingId"), int64(domain.Number(row, "revision"))}

@@ -31,6 +31,7 @@ type FilmContinuityRunV1 struct {
 	Prompt            string                `json:"prompt"`
 	ReferenceOrder    []string              `json:"referenceOrder,omitempty"`
 	ReviewedImages    []filmReviewedImageV1 `json:"reviewedImages,omitempty"`
+	PropReferences    []shotPropReference   `json:"propReferences,omitempty"`
 }
 
 type filmContinuityEntity struct {
@@ -207,6 +208,16 @@ func filmStageDigest(material domain.Row) string {
 	for _, subject := range subjects {
 		aliases[domain.String(subject, "entityId")] = domain.String(subject, "entityType") + ":" + domain.String(subject, "title") + ":" + domain.RenderDigest(subject["design"])
 	}
+	props := filmRows(copy["propReferences"])
+	for _, p := range props {
+		aliases[domain.String(p, "entityId")] = "prop:" + domain.String(p, "title") + ":" + domain.String(p, "sha256") + ":" + domain.String(p, "content") + ":" + domain.String(p, "sourceDigest")
+	}
+	if len(props) > 0 {
+		sort.Slice(props, func(i, j int) bool {
+			return aliases[domain.String(props[i], "entityId")] < aliases[domain.String(props[j], "entityId")]
+		})
+		copy["propReferences"] = props
+	}
 	sort.Slice(subjects, func(i, j int) bool {
 		return aliases[domain.String(subjects[i], "entityId")] < aliases[domain.String(subjects[j], "entityId")]
 	})
@@ -280,6 +291,10 @@ func freezeFilmContinuityTx(ctx context.Context, tx pgx.Tx, run *Run) error {
 		}
 		return filmContinuityError("镜头或关联设计不在当前项目方案内")
 	}
+	props, err := shotPropReferencesTx(ctx, tx, *run)
+	if err != nil {
+		return err
+	}
 	if target.Design == nil {
 		if target.Kind == "shot" {
 			var typed bool
@@ -302,6 +317,12 @@ func freezeFilmContinuityTx(ctx context.Context, tx pgx.Tx, run *Run) error {
 		return filmContinuityError("镜头设计在准入前已改变，请重新核对")
 	}
 	frozen := &FilmContinuityRunV1{SchemaVersion: 1, ProjectionVersion: 2, TargetID: target.ID, Revisions: map[string]int64{"entity:" + target.ID: target.Revision}}
+	frozen.PropReferences = props
+	for _, p := range props {
+		frozen.Revisions["entity:"+p.EntityID] = p.EntityRevision
+		frozen.Revisions["take:"+p.TakeID] = p.TakeRevision
+		frozen.Revisions["binding:"+p.BindingID] = p.BindingRevision
+	}
 	subjects := []filmContinuityEntity{}
 	if target.Kind == "shot" {
 		refs := domain.FilmContinuityEntityReferences(target.Design)
@@ -373,8 +394,8 @@ func freezeFilmContinuityTx(ctx context.Context, tx pgx.Tx, run *Run) error {
 		}
 		frozen.ReviewedImages = reviewed
 		if run.Modality == "image" {
-			if len(run.ReferenceInputs) != 0 || len(subjects) > 3 {
-				return filmContinuityError("首帧须使用本镜全部已采用人物/场景参考，当前最多3图，不混入视频首帧控制")
+			if len(run.ReferenceInputs) != 0 || len(subjects)+len(props) > 3 {
+				return filmContinuityError("首帧须使用本镜全部已采用人物/场景和已确认道具参考，合计最多3图，不混入视频首帧控制")
 			}
 			expected := map[string]string{}
 			for _, image := range reviewed {
@@ -382,6 +403,12 @@ func freezeFilmContinuityTx(ctx context.Context, tx pgx.Tx, run *Run) error {
 					return filmContinuityError("不同角色/场景不能使用同一图片冒充独立身份参考")
 				}
 				expected[image.AssetID] = image.EntityID
+			}
+			for _, p := range props {
+				if expected[p.AssetID] != "" {
+					return filmContinuityError("道具与人物/场景不能使用同一图片冒充独立参考")
+				}
+				expected[p.AssetID] = p.EntityID
 			}
 			if len(run.ReferenceAssetIDs) != len(expected) {
 				return filmContinuityError("首帧参考必须恰好是本镜关联且已采用的人物/场景图片，不能遗漏或附加无关图")
@@ -403,6 +430,7 @@ func freezeFilmContinuityTx(ctx context.Context, tx pgx.Tx, run *Run) error {
 				return err
 			}
 			addFilmReferenceMaterial(material, reviewed)
+			addFilmPropMaterial(material, props)
 			image, err := reviewedFilmImageTx(ctx, tx, run.Scope, target, run.ReferenceInputs[0].TakeID, filmStageDigest(material))
 			if err != nil {
 				return err
@@ -422,6 +450,7 @@ func freezeFilmContinuityTx(ctx context.Context, tx pgx.Tx, run *Run) error {
 	if policy == "image.start" {
 		addFilmReferenceMaterial(material, frozen.ReviewedImages)
 	}
+	addFilmPropMaterial(material, props)
 	frozen.Policy, frozen.Source, frozen.SourceDigest = policy, material, filmStageDigest(material)
 	frozen.Prompt = canonicalFilmPrompt(material, policy, frozen.ReferenceOrder)
 	max := 1500

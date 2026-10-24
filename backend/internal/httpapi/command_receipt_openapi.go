@@ -103,7 +103,7 @@ func registerCompleteReceiptsOpenAPI(paths, schemas domain.Row) {
 	schemas["ProtectedImageRunCreated"] = obj(domain.Row{"run": ref("ProtectedImageRun"), "admission": ref("RunAdmissionAccepted")}, "run", "admission")
 	schemas["RunAdmissionCreateRejected"] = obj(domain.Row{"error": obj(domain.Row{"code": constant("RUN_CREATE_REJECTED"), "message": StringSchema(), "admission": ref("RunAdmissionRejected")}, "code", "message", "admission")}, "error")
 	paths["/runtime/projects/{projectID}/branches/{branchID}/run-admissions/{runID}"] = domain.Row{"get": operation("Read original scoped protected image admission; not_found is a committed read snapshot, never automatic retry", nil, ref("RunAdmission"))}
-	paths["/projects/{projectID}/commands/{commandID}/receipt"] = domain.Row{"get": operation("Read full original take.select or its undo receipt; no execution, no legacy backfill", nil, ref("CommandReceiptV1"))}
+	paths["/projects/{projectID}/commands/{commandID}/receipt"] = domain.Row{"get": operation("Read a supported complete original command receipt, including same-Asset take.reuse and server-verified native prop create/update; scoped actor and canonical request must match. Historical result survives later editing or deletion. No execution, current-entity guessing, legacy backfill or automatic resubmission", nil, ref("CommandReceiptV1"))}
 	paths["/projects/{projectID}/commands/{commandID}/receipt"].(domain.Row)["get"].(domain.Row)["parameters"] = []domain.Row{{"name": "branchId", "in": "query", "required": true, "schema": UUIDSchema()}}
 	// Preserve legacy generic request/result and every existing response status.
 	create := paths["/runtime/runs"].(domain.Row)["post"].(domain.Row)

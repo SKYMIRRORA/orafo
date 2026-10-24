@@ -47206,7 +47206,7 @@
                     "type": "string"
                   },
                   "properties": {
-                    "description": "Versioned entity properties. dialogueSpeakerId is allowed only on shot: a character UUID in the same project and branch, or null for explicit narration. Dialogue text remains in notes. filmContinuity and filmImageReviews are strict versioned properties on character/location/shot; remove a property to clear it, null is invalid.",
+                    "description": "Versioned entity properties. dialogueSpeakerId is allowed only on shot: a character UUID in the same project and branch, or null for explicit narration. Dialogue text remains in notes. filmContinuity and filmImageReviews are strict versioned properties on character/location/shot; remove a property to clear it, null is invalid. novelCanonSources is prop-only original source provenance; new or changed entries require three actual source/canon/review note revisions in scope and expectedRevisions. Per project/branch/script scope the last entry is current; earlier entries retain history without adoption authority.",
                     "properties": {
                       "dialogueSpeakerId": {
                         "anyOf": [
@@ -47730,6 +47730,106 @@
                         },
                         "maxItems": 32,
                         "type": "array"
+                      },
+                      "novelCanonSources": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "basisRevisions": {
+                              "additionalProperties": {
+                                "maximum": 9007199254740991,
+                                "minimum": 1,
+                                "type": "integer"
+                              },
+                              "maxProperties": 3,
+                              "propertyNames": {
+                                "format": "uuid"
+                              },
+                              "type": "object"
+                            },
+                            "canonEntityId": {
+                              "maxLength": 300,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "canonHash": {
+                              "pattern": "^[a-f0-9]{64}$",
+                              "type": "string"
+                            },
+                            "chapterRevision": {
+                              "maximum": 9007199254740991,
+                              "minimum": 1,
+                              "type": "integer"
+                            },
+                            "evidence": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "end": {
+                                    "maximum": 9007199254740991,
+                                    "minimum": 1,
+                                    "type": "integer"
+                                  },
+                                  "quote": {
+                                    "maxLength": 1200,
+                                    "minLength": 1,
+                                    "type": "string"
+                                  },
+                                  "start": {
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "start",
+                                  "end",
+                                  "quote"
+                                ],
+                                "type": "object"
+                              },
+                              "minItems": 1,
+                              "type": "array"
+                            },
+                            "scope": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "branchId": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                },
+                                "projectId": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                },
+                                "scriptId": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "projectId",
+                                "branchId",
+                                "scriptId"
+                              ],
+                              "type": "object"
+                            },
+                            "sourceHash": {
+                              "pattern": "^[a-f0-9]{64}$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "scope",
+                            "sourceHash",
+                            "chapterRevision",
+                            "canonHash",
+                            "canonEntityId",
+                            "evidence"
+                          ],
+                          "type": "object"
+                        },
+                        "maxItems": 64,
+                        "type": "array"
                       }
                     },
                     "type": "object"
@@ -48102,7 +48202,7 @@
                     "type": "string"
                   },
                   "properties": {
-                    "description": "Versioned entity properties. dialogueSpeakerId is allowed only on shot: a character UUID in the same project and branch, or null for explicit narration. Dialogue text remains in notes. filmContinuity and filmImageReviews are strict versioned properties on character/location/shot; remove a property to clear it, null is invalid.",
+                    "description": "Versioned entity properties. dialogueSpeakerId is allowed only on shot: a character UUID in the same project and branch, or null for explicit narration. Dialogue text remains in notes. filmContinuity and filmImageReviews are strict versioned properties on character/location/shot; remove a property to clear it, null is invalid. novelCanonSources is prop-only original source provenance; new or changed entries require three actual source/canon/review note revisions in scope and expectedRevisions. Per project/branch/script scope the last entry is current; earlier entries retain history without adoption authority.",
                     "properties": {
                       "dialogueSpeakerId": {
                         "anyOf": [
@@ -48625,6 +48725,106 @@
                           "type": "object"
                         },
                         "maxItems": 32,
+                        "type": "array"
+                      },
+                      "novelCanonSources": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "basisRevisions": {
+                              "additionalProperties": {
+                                "maximum": 9007199254740991,
+                                "minimum": 1,
+                                "type": "integer"
+                              },
+                              "maxProperties": 3,
+                              "propertyNames": {
+                                "format": "uuid"
+                              },
+                              "type": "object"
+                            },
+                            "canonEntityId": {
+                              "maxLength": 300,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "canonHash": {
+                              "pattern": "^[a-f0-9]{64}$",
+                              "type": "string"
+                            },
+                            "chapterRevision": {
+                              "maximum": 9007199254740991,
+                              "minimum": 1,
+                              "type": "integer"
+                            },
+                            "evidence": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "end": {
+                                    "maximum": 9007199254740991,
+                                    "minimum": 1,
+                                    "type": "integer"
+                                  },
+                                  "quote": {
+                                    "maxLength": 1200,
+                                    "minLength": 1,
+                                    "type": "string"
+                                  },
+                                  "start": {
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "start",
+                                  "end",
+                                  "quote"
+                                ],
+                                "type": "object"
+                              },
+                              "minItems": 1,
+                              "type": "array"
+                            },
+                            "scope": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "branchId": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                },
+                                "projectId": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                },
+                                "scriptId": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "projectId",
+                                "branchId",
+                                "scriptId"
+                              ],
+                              "type": "object"
+                            },
+                            "sourceHash": {
+                              "pattern": "^[a-f0-9]{64}$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "scope",
+                            "sourceHash",
+                            "chapterRevision",
+                            "canonHash",
+                            "canonEntityId",
+                            "evidence"
+                          ],
+                          "type": "object"
+                        },
+                        "maxItems": 64,
                         "type": "array"
                       }
                     },
@@ -57377,6 +57577,202 @@
               },
               "type": {
                 "const": "take.clear",
+                "type": "string"
+              },
+              "workspaceId": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "commandId",
+              "type",
+              "schemaVersion",
+              "workspaceId",
+              "projectId",
+              "branchId",
+              "actor",
+              "scope",
+              "expectedRevisions",
+              "payload",
+              "correlationId"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "actor": {
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "kind": {
+                    "const": "user",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ],
+                "type": "object"
+              },
+              "branchId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "causationId": {
+                "type": "string"
+              },
+              "commandId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "correlationId": {
+                "type": "string"
+              },
+              "editLeases": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "clientId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "generation": {
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "resourceId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "resourceKind": {
+                      "enum": [
+                        "timeline",
+                        "mask",
+                        "document"
+                      ],
+                      "type": "string"
+                    },
+                    "token": {
+                      "description": "Credential for this authenticated window only; omitted from shared snapshots and audit.",
+                      "maxLength": 128,
+                      "minLength": 32,
+                      "pattern": "^[A-Za-z0-9_-]+$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "resourceKind",
+                    "resourceId",
+                    "clientId",
+                    "token",
+                    "generation"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "expectedRevisions": {
+                "additionalProperties": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              "payload": {
+                "additionalProperties": false,
+                "properties": {
+                  "assetId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "entityId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "label": {
+                    "maxLength": 300,
+                    "type": "string"
+                  },
+                  "sha256": {
+                    "pattern": "^[a-f0-9]{64}$",
+                    "type": "string"
+                  },
+                  "sourceEntityId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "sourceTakeId": {
+                    "format": "uuid",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "entityId",
+                  "sourceEntityId",
+                  "sourceTakeId",
+                  "assetId",
+                  "sha256"
+                ],
+                "type": "object"
+              },
+              "projectId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "schemaVersion": {
+                "const": 1,
+                "type": "integer"
+              },
+              "scope": {
+                "additionalProperties": false,
+                "properties": {
+                  "assetIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "boardItemIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "entityIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "usageIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "entityIds"
+                ],
+                "type": "object"
+              },
+              "type": {
+                "const": "take.reuse",
                 "type": "string"
               },
               "workspaceId": {
@@ -103397,7 +103793,7 @@
                     "type": "string"
                   },
                   "properties": {
-                    "description": "Versioned entity properties. dialogueSpeakerId is allowed only on shot: a character UUID in the same project and branch, or null for explicit narration. Dialogue text remains in notes. filmContinuity and filmImageReviews are strict versioned properties on character/location/shot; remove a property to clear it, null is invalid.",
+                    "description": "Versioned entity properties. dialogueSpeakerId is allowed only on shot: a character UUID in the same project and branch, or null for explicit narration. Dialogue text remains in notes. filmContinuity and filmImageReviews are strict versioned properties on character/location/shot; remove a property to clear it, null is invalid. novelCanonSources is prop-only original source provenance; new or changed entries require three actual source/canon/review note revisions in scope and expectedRevisions. Per project/branch/script scope the last entry is current; earlier entries retain history without adoption authority.",
                     "properties": {
                       "dialogueSpeakerId": {
                         "anyOf": [
@@ -103920,6 +104316,106 @@
                           "type": "object"
                         },
                         "maxItems": 32,
+                        "type": "array"
+                      },
+                      "novelCanonSources": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "basisRevisions": {
+                              "additionalProperties": {
+                                "maximum": 9007199254740991,
+                                "minimum": 1,
+                                "type": "integer"
+                              },
+                              "maxProperties": 3,
+                              "propertyNames": {
+                                "format": "uuid"
+                              },
+                              "type": "object"
+                            },
+                            "canonEntityId": {
+                              "maxLength": 300,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "canonHash": {
+                              "pattern": "^[a-f0-9]{64}$",
+                              "type": "string"
+                            },
+                            "chapterRevision": {
+                              "maximum": 9007199254740991,
+                              "minimum": 1,
+                              "type": "integer"
+                            },
+                            "evidence": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "end": {
+                                    "maximum": 9007199254740991,
+                                    "minimum": 1,
+                                    "type": "integer"
+                                  },
+                                  "quote": {
+                                    "maxLength": 1200,
+                                    "minLength": 1,
+                                    "type": "string"
+                                  },
+                                  "start": {
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "start",
+                                  "end",
+                                  "quote"
+                                ],
+                                "type": "object"
+                              },
+                              "minItems": 1,
+                              "type": "array"
+                            },
+                            "scope": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "branchId": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                },
+                                "projectId": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                },
+                                "scriptId": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "projectId",
+                                "branchId",
+                                "scriptId"
+                              ],
+                              "type": "object"
+                            },
+                            "sourceHash": {
+                              "pattern": "^[a-f0-9]{64}$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "scope",
+                            "sourceHash",
+                            "chapterRevision",
+                            "canonHash",
+                            "canonEntityId",
+                            "evidence"
+                          ],
+                          "type": "object"
+                        },
+                        "maxItems": 64,
                         "type": "array"
                       }
                     },
@@ -154873,6 +155369,70 @@
                       "prompt": {
                         "type": "string"
                       },
+                      "propReferences": {
+                        "anyOf": [
+                          {
+                            "items": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "assetId": {
+                                  "type": "string"
+                                },
+                                "bindingId": {
+                                  "type": "string"
+                                },
+                                "bindingRevision": {
+                                  "format": "int64",
+                                  "type": "integer"
+                                },
+                                "content": {
+                                  "type": "string"
+                                },
+                                "entityId": {
+                                  "type": "string"
+                                },
+                                "entityRevision": {
+                                  "format": "int64",
+                                  "type": "integer"
+                                },
+                                "sha256": {
+                                  "type": "string"
+                                },
+                                "sourceDigest": {
+                                  "type": "string"
+                                },
+                                "takeId": {
+                                  "type": "string"
+                                },
+                                "takeRevision": {
+                                  "format": "int64",
+                                  "type": "integer"
+                                },
+                                "title": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "bindingId",
+                                "bindingRevision",
+                                "entityId",
+                                "entityRevision",
+                                "takeId",
+                                "takeRevision",
+                                "assetId",
+                                "sha256",
+                                "title",
+                                "content"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "referenceOrder": {
                         "anyOf": [
                           {
@@ -165301,6 +165861,7 @@
                                       "entities",
                                       "boardItems",
                                       "relations",
+                                      "referenceBindings",
                                       "assets",
                                       "takes",
                                       "tracks",
@@ -169006,6 +169567,58 @@
                               "type": "object"
                             },
                             "type": "array"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "target": {
+                        "anyOf": [
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "entityId": {
+                                "type": "string"
+                              },
+                              "entityRevision": {
+                                "format": "int64",
+                                "type": "integer"
+                              },
+                              "propBindings": {
+                                "anyOf": [
+                                  {
+                                    "items": {
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "bindingId": {
+                                          "type": "string"
+                                        },
+                                        "bindingRevision": {
+                                          "format": "int64",
+                                          "type": "integer"
+                                        }
+                                      },
+                                      "required": [
+                                        "bindingId",
+                                        "bindingRevision"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    "type": "array"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "entityId",
+                              "entityRevision",
+                              "propBindings"
+                            ],
+                            "type": "object"
                           },
                           {
                             "type": "null"
@@ -203230,7 +203843,7 @@
       },
       "RuntimeReferenceFence": {
         "additionalProperties": false,
-        "description": "Optional strict image-reference admission fence, in exactly the sent referenceAssetIds order. Current entity/Take revisions, original asset SHA and a supplied fixed confirmed project binding are verified under the same transaction locks as Run/outbox insertion, then again before the first attempt/budget record. Without bindingId the Take must be currently selected; legacyBoardItemId also pins the original legacy reference placement and is mutually exclusive with bindingId. Changes/revocation before Run acceptance reject without a Run or hold; changes before first dispatch reject without a new attempt/hold. Accepted Runs retain the original fence; later changes never rewrite a dispatched original or authorize unknown retries. Legacy requests omitting this field retain their existing asset-id contract. This scope covers project-wide fixed bindings, legacy project reference placements and selected recipe Takes; specialized asset-use/rights records retain their separate existing admission gates. This neither adopts a Take nor grants generation or billing authority.",
+        "description": "Optional strict image-reference admission fence, in exactly the sent referenceAssetIds order. Current entity/Take revisions, original asset SHA and a supplied fixed confirmed project binding are verified under the same transaction locks as Run/outbox insertion, then again before the first attempt/budget record. Without bindingId the Take must be currently selected; legacyBoardItemId also pins the original legacy reference placement and is mutually exclusive with bindingId. Changes/revocation before Run acceptance reject without a Run or hold; changes before first dispatch reject without a new attempt/hold. Accepted Runs retain the original fence; later changes never rewrite a dispatched original or authorize unknown retries. Legacy requests omitting this field retain their existing asset-id contract. This scope covers project-wide fixed bindings, legacy project reference placements and selected recipe Takes; specialized asset-use/rights records retain their separate existing admission gates. This neither adopts a Take nor grants generation or billing authority. A shot target freezes its actual entity revision and the complete active object-role prop binding set, including an explicit empty array. Shot prop references require their exact target-specific confirmed fixed whole include binding, current selected accepted Take and original source snapshot. All character, location and prop images share the existing three-image limit. Current novel source/canon/review note pins are checked for consumed props. Target/source changes are also checked at the last local gate before a newly owned provider dispatch; already dispatched unknown operations retain their original recovery identity.",
         "properties": {
           "references": {
             "items": {
@@ -203238,6 +203851,9 @@
             },
             "maxItems": 3,
             "type": "array"
+          },
+          "target": {
+            "$ref": "#/components/schemas/RuntimeShotReferenceTargetFence"
           }
         },
         "required": [
@@ -207350,6 +207966,63 @@
                   },
                   "prompt": {
                     "type": "string"
+                  },
+                  "propReferences": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "assetId": {
+                          "type": "string"
+                        },
+                        "bindingId": {
+                          "type": "string"
+                        },
+                        "bindingRevision": {
+                          "format": "int64",
+                          "type": "integer"
+                        },
+                        "content": {
+                          "type": "string"
+                        },
+                        "entityId": {
+                          "type": "string"
+                        },
+                        "entityRevision": {
+                          "format": "int64",
+                          "type": "integer"
+                        },
+                        "sha256": {
+                          "type": "string"
+                        },
+                        "sourceDigest": {
+                          "type": "string"
+                        },
+                        "takeId": {
+                          "type": "string"
+                        },
+                        "takeRevision": {
+                          "format": "int64",
+                          "type": "integer"
+                        },
+                        "title": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "bindingId",
+                        "bindingRevision",
+                        "entityId",
+                        "entityRevision",
+                        "takeId",
+                        "takeRevision",
+                        "assetId",
+                        "sha256",
+                        "title",
+                        "content"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
                   },
                   "referenceOrder": {
                     "items": {
@@ -216274,6 +216947,7 @@
                                   "entities",
                                   "boardItems",
                                   "relations",
+                                  "referenceBindings",
                                   "assets",
                                   "takes",
                                   "tracks",
@@ -231776,6 +232450,63 @@
                   "prompt": {
                     "type": "string"
                   },
+                  "propReferences": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "assetId": {
+                          "type": "string"
+                        },
+                        "bindingId": {
+                          "type": "string"
+                        },
+                        "bindingRevision": {
+                          "format": "int64",
+                          "type": "integer"
+                        },
+                        "content": {
+                          "type": "string"
+                        },
+                        "entityId": {
+                          "type": "string"
+                        },
+                        "entityRevision": {
+                          "format": "int64",
+                          "type": "integer"
+                        },
+                        "sha256": {
+                          "type": "string"
+                        },
+                        "sourceDigest": {
+                          "type": "string"
+                        },
+                        "takeId": {
+                          "type": "string"
+                        },
+                        "takeRevision": {
+                          "format": "int64",
+                          "type": "integer"
+                        },
+                        "title": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "bindingId",
+                        "bindingRevision",
+                        "entityId",
+                        "entityRevision",
+                        "takeId",
+                        "takeRevision",
+                        "assetId",
+                        "sha256",
+                        "title",
+                        "content"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
                   "referenceOrder": {
                     "items": {
                       "type": "string"
@@ -239031,6 +239762,7 @@
                                   "entities",
                                   "boardItems",
                                   "relations",
+                                  "referenceBindings",
                                   "assets",
                                   "takes",
                                   "tracks",
@@ -250040,6 +250772,54 @@
           "size",
           "generation",
           "useRevision"
+        ],
+        "type": "object"
+      },
+      "RuntimeShotPropBindingFence": {
+        "additionalProperties": false,
+        "properties": {
+          "bindingId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "bindingRevision": {
+            "format": "int64",
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bindingId",
+          "bindingRevision"
+        ],
+        "type": "object"
+      },
+      "RuntimeShotReferenceTargetFence": {
+        "additionalProperties": false,
+        "properties": {
+          "entityId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "entityRevision": {
+            "format": "int64",
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "propBindings": {
+            "items": {
+              "$ref": "#/components/schemas/RuntimeShotPropBindingFence"
+            },
+            "maxItems": 3,
+            "type": "array"
+          }
+        },
+        "required": [
+          "entityId",
+          "entityRevision",
+          "propBindings"
         ],
         "type": "object"
       },
@@ -262711,6 +263491,7 @@
           "entities",
           "boardItems",
           "relations",
+          "referenceBindings",
           "assets",
           "takes",
           "tracks",
@@ -267893,6 +268674,19 @@
           "prompt": {
             "type": "string"
           },
+          "propReferences": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_shotPropReference"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "referenceOrder": {
             "anyOf": [
               {
@@ -271455,6 +272249,16 @@
                 "type": "null"
               }
             ]
+          },
+          "target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_ShotReferenceTargetFence"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -272605,6 +273409,54 @@
         ],
         "type": "object"
       },
+      "RuntimeWorkflowSource_orafo_internal_harness_ShotPropBindingFence": {
+        "additionalProperties": false,
+        "properties": {
+          "bindingId": {
+            "type": "string"
+          },
+          "bindingRevision": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bindingId",
+          "bindingRevision"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_harness_ShotReferenceTargetFence": {
+        "additionalProperties": false,
+        "properties": {
+          "entityId": {
+            "type": "string"
+          },
+          "entityRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "propBindings": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_ShotPropBindingFence"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "entityId",
+          "entityRevision",
+          "propBindings"
+        ],
+        "type": "object"
+      },
       "RuntimeWorkflowSource_orafo_internal_harness_Skill": {
         "additionalProperties": false,
         "properties": {
@@ -273682,6 +274534,60 @@
           "assetId",
           "sha256",
           "sourceDigest"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_harness_shotPropReference": {
+        "additionalProperties": false,
+        "properties": {
+          "assetId": {
+            "type": "string"
+          },
+          "bindingId": {
+            "type": "string"
+          },
+          "bindingRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "content": {
+            "type": "string"
+          },
+          "entityId": {
+            "type": "string"
+          },
+          "entityRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "sourceDigest": {
+            "type": "string"
+          },
+          "takeId": {
+            "type": "string"
+          },
+          "takeRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "bindingId",
+          "bindingRevision",
+          "entityId",
+          "entityRevision",
+          "takeId",
+          "takeRevision",
+          "assetId",
+          "sha256",
+          "title",
+          "content"
         ],
         "type": "object"
       },
@@ -283136,6 +284042,7 @@
               "entities",
               "boardItems",
               "relations",
+              "referenceBindings",
               "assets",
               "takes",
               "tracks",
@@ -296397,6 +297304,7 @@
             "$ref": "#/components/schemas/Project"
           },
           "referenceBindings": {
+            "description": "New project/branch reads always return the complete collection, including an explicit empty array, so a shot can freeze its empty prop-binding set. Optional only for compatibility with legacy imported snapshots.",
             "items": {
               "additionalProperties": true,
               "type": "object"
@@ -327789,7 +328697,7 @@
             "description": "Temporary or incomplete receipt; preserve original identity"
           }
         },
-        "summary": "Read full original take.select or its undo receipt; no execution, no legacy backfill"
+        "summary": "Read a supported complete original command receipt, including same-Asset take.reuse and server-verified native prop create/update; scoped actor and canonical request must match. Historical result survives later editing or deletion. No execution, current-entity guessing, legacy backfill or automatic resubmission"
       },
       "parameters": [
         {

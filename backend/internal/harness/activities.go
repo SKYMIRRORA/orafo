@@ -814,7 +814,7 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 			return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
 		}
 	}
-	if run.ReferenceFence != nil {
+	if run.ReferenceFence != nil || run.FilmContinuity != nil {
 		// Provider admission may wait after PrepareAttempt committed. Recheck
 		// this original fence and current access at the last local send gate;
 		// do not hold database locks across Meter or the provider request.

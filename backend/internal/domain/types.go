@@ -133,7 +133,7 @@ type Snapshot struct {
 	Entities                  []Row            `json:"entities"`
 	BoardItems                []Row            `json:"boardItems"`
 	Relations                 []Row            `json:"relations"`
-	ReferenceBindings         []Row            `json:"referenceBindings,omitempty"`
+	ReferenceBindings         []Row            `json:"referenceBindings"`
 	PaperEdits                []Row            `json:"paperEdits,omitempty"`
 	Collections               []Row            `json:"collections,omitempty"`
 	Transcripts               []Row            `json:"transcripts,omitempty"`

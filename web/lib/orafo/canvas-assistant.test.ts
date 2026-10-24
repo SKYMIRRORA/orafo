@@ -563,6 +563,18 @@ describe("requestCanvasReply", () => {
 });
 
 describe("canvasAssistantFingerprint", () => {
+  it("invalidates a changed prop basis in the saved branch read by the canvas agent", () => {
+    const initial = structuredClone(project);
+    initial.shots[0].propReferenceBasis = "binding-P@1";
+    const changed = structuredClone(initial);
+    changed.shots[0].propReferenceBasis = "binding-P@2";
+    expect(canvasAssistantFingerprint(changed, project.shots[0].id)).not.toBe(canvasAssistantFingerprint(initial, project.shots[0].id));
+    // This agent can read the entire saved branch, including distant shots.
+    const secondId = "44444444-4444-4444-8444-444444444446";
+    initial.shots.push({ ...initial.shots[0], id: secondId, propReferenceBasis: undefined });
+    changed.shots.push({ ...initial.shots[1] });
+    expect(canvasAssistantFingerprint(changed, secondId)).not.toBe(canvasAssistantFingerprint(initial, secondId));
+  });
   it("invalidates a shot proposal when neighboring text, order or linked canon changes", () => {
     const previous = { ...project.shots[0], id: "44444444-4444-4444-8444-444444444446", title: "开门", characters: [project.characters[1].id] };
     const next = { ...project.shots[0], id: "44444444-4444-4444-8444-444444444447", title: "辨认" };
