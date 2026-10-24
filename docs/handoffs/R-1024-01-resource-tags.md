@@ -94,3 +94,17 @@ web/dev/resource-tags-review.html/.tsx只用于离线组件预览，导入真实
 16:19 SGT收尾只读核到另一聊天16:16:37新增frontendSubscriptionFrameUpdate。该更新沿本轮manifest 0225e990叠加两billing装饰源；当前887输入中885逐hash保持，全部15标签源完整保持，仅2登记源变化。新入口index-DLUYT7Sv.js/index-6tHzK9HB.css及HTTP逐hash一致，当前index38980a6f、manifestfa7b85da。本轮未再次发布或回退；静态数据以该最新来源接续，不将16:06入口当当前入口。证据.local/resource-tags-live/after-parallel-frames.json。
 
 Git实际回执：任务提交84997c69e4b0d44c66f3cb580b77fae344e2ff05已推任务分支；正常集成提交a1c9bbcccb581326aabc530ebbf1360b40689a9e已推GitHub master，ls-remote回读同SHA。本段是随后文档回执，不改业务或实际部署。原脏共享目录未切分支/合并，当前自有树干净；后续从GitHub最新master接手，不回退并行新增订阅框。
+
+## 开发者智能体目录接续
+
+用户原话“智能体的标签在哪看？智能体是开发者控制的 设计好对应页面 把对应页面也打开给我看看”。沿R01同目标前进，不新编号或改口。基线8bcd9a71，从干净自有树建立codex/developer-agent-tags-20261024；保原目录脏Git及运行组。
+
+系统关联核对：使用者为有服务端developer授权的开发者，从#developer/agents查找系统岗位；归开发者中心，复用fresh会话鉴权、现有标签组件/词表和backend/internal/creativeteam/catalog.json的36岗位及专业档。目录元数据为构建时系统定义、明确版本，不冒充工作室当前配置或Runtime实测。输出职责、标签、专业提示规则给开发者阅读，无自动Run/工程写入。现行backend116仅旧生产目录可读，无creative-team管理HTTP，因此不移入不能用的保存/启停；canonical原#developer/creative-team控制台留库不整包部署。验收需未授developer/撤权不挂载、搜索+用途交集/0结果恢复/窄屏规则可达、HTTP资源hash及原后台/全部并行更新保全；真实浏览器工具故障与候选隔离证据分开。
+
+实际发布回执 2026-10-24T08:34:53.362Z：891输入/6路径变化/885原样，240Web/2441nonWeb，原5PIDs/程序/配置/脏Git保持，无启停/DB命令/模型调用。新增frontendDeveloperAgentDirectoryUpdate，其他metadata及旧assets完整保留。index SHA256 6e816abafe34568036d30ee5cb65dfe74d75625dd69106758d513288f2f9d92b；manifest 98897d2a304153f1a545e1efcceabb0022ec21e53afe0c244b44a23e14f0190f；入口资源 assets/index-D18Me4AK.js、assets/index-gQyHC1sY.css。当前主站沿最新订阅框887输入冻结，不整包部署canonical。原PNG工具下载、标签和订阅框逐hash保持。
+
+验证：主树完整TypeScript及891源候选TypeScript通过，候选Vite13.79秒；5文件32专项通过（目录防漂移/搜索标签、开发者导航/会话、相邻标签）。隔离真实组件1440/390/320、36岗位/搜索标签交集/0结果selected与恢复/专业规则开合/专项规则/手机详情及返回焦点/清标签焦点和developer=false无DOM全部通过，零API/外网/pageerror；root实看1440总览和320详情。截图属于自有离线组件，不冒充登录主站。自有QA5294/headless均已核实关闭。CUA再试仍kernel assets路径错误，未绕过接原浏览器；将用open_in_codex请求真正#developer/agents，并如实记录结果。
+
+本机辅助脚本const重赋与PowerShell转义、candidate依赖根仅vitest cache导致首次QR/TS路径失败已记录并修复，不改锁或共享node_modules；失败证据保留.local/developer-agent-tags。最终候选只使用锁定已有QR依赖，重新构建到干净新目录后certify/preflight/publish均通过，未降任何保护。Git提交及远端回读随后追加。
+
+打开主站页面请求：open_in_codex(http://localhost:5173/#developer/agents)返回queued，不能报已在窗口显示。真实页面已发布，给用户直接链接查看；本轮未用浏览器控制绕过kernel故障。Git沿独立任务分支先推，再从fresh主线正常合入。

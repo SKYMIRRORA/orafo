@@ -1,3 +1,9 @@
+# R-1024-01 开发者智能体目录已更新 — 2026-10-24 SGT
+
+16:34 SGT真实发布#developer/agents，新增开发者中心“智能体”：36岗位用途/职责/专业规则与3专业档只读。fresh开发者门禁保持，原owner/套餐不给权限；配置/启停尚未上线，原Production保持。891输入6变化/885逐hash保留，240Web/2441nonWeb、旧assets/全部provenance/5PIDs程序配置/原脏Git保持；HTTP/JS/CSS核同。32专项、canonical和候选完整类型/构建、1440/390/320隔离组件通过，root目视桌面/320截图。CUA kernel缺路径，真实登录主站未目视；打开请求结果与最终Git回执见固定R01交接。
+
+以下此前记录保留为历史时点，不用于回退当前目录。
+
 # R-1024-01 本机主页面已更新 — 2026-10-24 SGT
 
 16:06 SGT实际发布887输入/15标签源，保最新R5下载修复及并行套餐颜色；HTTP新入口/JS/CSS hash一致，236Web/2441nonWeb、旧assets/metadata、原程序配置5PIDs及脏Git保持。现有技能、三模式/个人智能体、18工具/6连接可按用途发现；新团队控制面未部署。CUA/电脑控制kernel缺路径，实页DOM/截图/筛选本轮未验；open_in_codex只返回queued，给用户localhost:5173/#skills及#tools链接查看。真实发布和Git回执见docs/handoffs/R-1024-01-resource-tags.md。
