@@ -23,6 +23,8 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ### 清单
 
+- 2026-10-24，R-1023-10跟进确认：用户再次确认拿到MiniMax原请求回执后处理原94并完成后告知，保原任务、不生成/重试。既有同线程automation minimax已核ACTIVE，包含完成通知及停止跟进；沿原实例工作日10:10接续，不重复创建、建单或在缺可信单次证据时改账。
+
 - 2026-10-24，R-1023-10供应商对账：用户授权核实后结算/释放原94，并明确允许向MiniMax官方客服发送并跟进原请求核查。原文字为订阅密钥，按量页无文字记录不能证明免费；套餐小时汇总/余额差和当前quota2062都不能作为原单次费用证据。10:46消息一次发出后人工离线、系统终结无工单；同线程heartbeat工作日10:10跟进，可信回执前held94保持，不生成/重试/取消或改原执行结果。
 
 - 2026-10-24，R-1023-10未知核查：用户只要求查询实际状态和确认94积分处理依据，保原任务、不新生成或重试。原81677仍waiting_external/unknown_outcome，Temporal RUNNING但无pending activity、等待signal；94 held未结算，0 token是未知占位。无供应商最终回执/账单前保持，不能直接改库退款、结算或把费用核对当候选成功；现有同步M3无供应商GET/公开对账入口。
