@@ -256,3 +256,7 @@ GitHub插件详情源码2d51562d随后到达，已在4619812c正常合入，帮�
 对最终4619812c再次完整验证，732份输入前后hash保持：tsc38.46秒exit0；全lib183文件、2752总例=2749通过/3原条件跳过/0失败（21.03秒）；原studio通过；安全生产构建2560模块、Vite3.40秒；总39.56秒。原3条件skip及拒绝真实合同/供应商环境的边界保持。此源码验证产物单列、deploymentAllowed:false，不覆盖实际candidate-r4。
 
 独立终核final-preservation.json全过：2661份实际manifest文件逐hash/bytes一致（220Web+2441nonWeb）、217旧资源和4旧provenance/其它metadata保持；候选199产物全命中。4精确CIM身份、2程序hash和4启动配置、原主目录HEAD2041f1a5及46tracked WIP/24untracked源、status/index摘要全部不变；核对期间manifest7f411c6d/index2d212626稳定。最终实际主站帮助已开并保留在tab3，截图main-help-content.png留本机。无DB命令、重启、生成、采用或外部文档站发布。
+
+### GitHub实际交付回读
+
+abc9510d24e8bb0541a99c31f119b3835fb1d2b4 已普通push到GitHub origin/master，ls-remote回读同SHA；含帮助正文首交102664e3、8c1b8a15道具链整合、2d51562d插件详情以及本机发布/保留记录，双方修改与历史保留，无force。最终全源码检查和实际部署证据分别见上节；合并后的普通Git source不替换当前已验r4兼容运行目录。原主目录2041f1a5和46tracked/24untracked源、索引保留；本任务仅遗留既存web/.local未跟踪缓存，不清理或提交。此交付回执再单独提交推送，最终记录SHA见Git历史。
