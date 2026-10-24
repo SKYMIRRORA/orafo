@@ -4,18 +4,18 @@
     {
       "id": "g4-context-merge-helper-repo-root-20261024",
       "timestamp": "2026-10-24T04:00:49.045Z",
-      "error_message": "The local six-path context resolution helper initially computed the repository root one parent too high; its Git guard stopped before any tracked write.",
+      "error_message": "The local six-path context resolution helper initially computed the repository root one parent too high; its Git guard stopped before any tracked write. An optional final checker also defaulted to Windows cp1252 for UTF-8 JSON; its retry found the next root-owned merge already in progress.",
       "file": ".local/integration-verification/g4/apply_context_master_f0dcf732.py",
-      "root_cause": "The ignored evidence script used parents[4] although its repository root is parents[3]. This was a local helper path error, not a product or merge-data failure.",
-      "fix": "Correct the root depth, then require the exact six reviewed unmerged-stage identities and original worktree SHA256s before validating all candidates and writing. Preserve the initial failure and all three versions; merge 745 unique historical IDs, keep both independent Markdown additions without repeating the common base, and stage only the six root-authorized paths.",
+      "root_cause": "The ignored evidence script used parents[4] although its repository root is parents[3]. This was a local helper path error, not a product or merge-data failure. The checker omitted an explicit UTF-8 encoding, then tried to parse a worktree whose index stages had already advanced to the next merge. This did not change the valid first-merge result.",
+      "fix": "Correct the root depth, then require the exact six reviewed unmerged-stage identities and original worktree SHA256s before validating all candidates and writing. Preserve the initial failure and all three versions; merge 745 unique historical IDs, keep both independent Markdown additions without repeating the common base, and stage only the six root-authorized paths. Use explicit UTF-8 for evidence checks and verify current index-stage identity before parsing tracked JSON. Start a new evidence snapshot for each root-owned merge; never reuse an old candidate after the index advances.",
       "tags": [
         "R-1023-04",
         "G4",
         "local-tooling",
         "context-merge"
       ],
-      "occurrences": 1,
-      "last_seen": "2026-10-24T04:00:49.045Z"
+      "occurrences": 2,
+      "last_seen": "2026-10-24T04:02:15.252Z"
     },
     {
       "id": "help-content-ui-evidence-distinct-output-20261024",
@@ -11880,6 +11880,23 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T03:52:43.580Z"
+    },
+    {
+      "id": "g3b-independent-evidence-overlap-and-tool-compiler-root-20261024",
+      "timestamp": "2026-10-24T03:15:11.305Z",
+      "error_message": "Independent evidence verifier incorrectly expected25 unique data cases from16+9 reports; final local pure-source rerun initially could not resolve TypeScript in this checkout.",
+      "file": ".local/verify-g3b-delivery.cjs; .local/review-prop-fingerprints.cjs",
+      "root_cause": "One full-named test overlaps the two data reports. The review checkout has no installed TS package, unlike the business checkout. Tooling assumptions are not product failures.",
+      "fix": "Recount by Package/Test and retain25events/24unique with the exact overlap; explicitly select the installed compiler root while loading only the final8c source checkout. Both10 pure checks and final60-source/raw-evidence verification pass; all original failures retained. Review helpers were extended multiple times for explicit source/version and merge-scope checks; no report or business assertion weakened.",
+      "tags": [
+        "G3b",
+        "independent-review",
+        "local-tooling",
+        "evidence",
+        "deduplication"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:15:11.306Z"
     }
   ]
 }

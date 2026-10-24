@@ -1334,3 +1334,5 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-24 11:52 SGT | R17 Codex白版已实施并实看，保五档；类型/价格2项/构建/六态9.5s/原完整UI1项23.0s均过 | billing-center.tsx; billing-membership.css; R17交接 | 最终直达5327已开，视觉待用户评阅；features/data/Git随后，未共享部署 | ~800 |
 
 | 2026-10-24 11:55 SGT | R17集中8文档和D-BILL锚收口，features:build/check 113模块/100需求/755细项/308关系通过 | 原R17交接; feature-progress派生 | 明确路径暂存及Git串行收尾，实图留.local、最终预览保留 | ~300 |
+
+| 2026-10-24 | G3b实际交付8c本树FF，独立核60源码/原件SHA、115Runtime/data去重24/467前端/合后2UI12.55秒，wire5同原图、原Run恢复、缺源保稿/解除；同8c纯例10 PASS，专属服务清理已核 | R01/R04固定交接、STATUS | 有边界/未共享部署或收费；最后只推审阅分支 | ~6000 |

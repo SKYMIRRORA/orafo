@@ -1182,3 +1182,5 @@ budget_tokens: 2000
 - [2026-10-24 R08详情] 用户说市场详情时先分辨公开market宽详情与控制台400px管理抽屉。仅换图标不改变长说明/状态/动作层次会继续单调。固定顶栏+身份头+footer的弹窗须核短高度；max-height540让身份与正文同滚、关闭/footer仍有界，不只测窄宽。原promptHint/material/result来自同定义，状态未知时具体型号须标上次读取，不包装为当前已验证。
 
 - 2026-10-24 R17实图：Codex参考用于会员tab局部白底/黑pill/轻边框与统一勾选，未改ORAFO五档数据或全站主题。实际1440五卡对齐、320年付、1180五位金额、短屏确认及手机表/FAQ可读；topup/manage仍暗色。截图与流程通过只证明当前实现，用户仍待评阅；用户要求“改好给我看”应直接打开/__app?design=final并给实图，别只展示研究板或继续询问。
+
+- [2026-10-24] 独立验收不能只看Playwright spec.ok：静态list可ok却skipped/results=[]；须逐条actual results passed且0skip/0retry。billing/quote是逻辑读取POST，与新command/Run/供应商调用分开锁。复用data两报告16+9含同一TestPropCommandReceipt...，去重24，不把25事件称独立项。模型只本地替代时仍须真实worker式fresh membership/Sink/Meter与candidate默认状态，fixture PASS不等于页面已通过。
