@@ -3,6 +3,17 @@ import { connectionReceipts, getLocalTool, LOCAL_CONNECTION_TOOLS, LOCAL_TOOLS, 
 import { createProject } from "@/lib/studio";
 
 describe("local tool project preparation", () => {
+  it("gives every real tool and connection purpose tags without changing preparation availability", () => {
+    for (const tool of [...LOCAL_TOOLS, ...LOCAL_CONNECTION_TOOLS]) {
+      expect(tool.tags?.length, tool.id).toBeGreaterThan(0);
+      expect(new Set(tool.tags).size, tool.id).toBe(tool.tags?.length);
+      expect(tool.tags?.every(tag => tag.trim() === tag && tag.length > 0), tool.id).toBe(true);
+    }
+    expect(getLocalTool("video-smoothing")?.tags).toContain("视频处理");
+    expect(getLocalTool("service-audio")?.tags).toContain("声音");
+    expect(LOCAL_TOOLS.filter(tool => !tool.disabledReason)).toHaveLength(8);
+  });
+
   it("retains all twelve tool identities while exposing only eight preparation flows", () => {
     expect(new Set(LOCAL_TOOLS.map(tool => tool.id)).size).toBe(12);
     expect(LOCAL_TOOLS.filter(tool => !tool.disabledReason)).toHaveLength(8);

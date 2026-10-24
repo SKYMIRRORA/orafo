@@ -1,6 +1,14 @@
+2026-10-24 R07第二批合后：c3b0bcb1正常保GitHub daa245ba用途标签，远端25Web/本次3核心UI字节分别核同，backend不变；合后2875+3原skip/类型/2574构建及114模块101需求761细项、804bug保全。自有服务已清理，仅待普通提交/推送回读，知识记忆/媒体/共享主站未开。
+
 2026-10-24 R07第二批已验证待Git交付：普通策略限额/公开准备与导演实际source+cap→scene→coverage→shot→人工首次普通镜头采用接通；三岗六任务八工具仅文字。最终R3 1UI/17.582秒、全Web2863+3原skip/类型/构建、CLI169+4原skip及去重Go344含子例通过（旧HTTP4断言修复/条件skip分列），自有fixture/5287/8886/55633已清理，未动共享服务/收费。知识记忆/其余岗位/媒体/共享部署仍待做，见固定R07交接；旧进度均历史时点。
 
 2026-10-24 R07继续在做：从90d52ccf同步后，A独占新prepare-policy/helper/PublicDTO/OpenAPIhelper与deadline最小1000修复，B独占director planner/adoption/121，C独占普通drama client/panel；根共享目录与Runtime/HTTP/桥挂载及中央记录验收。默认定义与普通UI预算不符先修；director引用走本代真实提案链并显式采用，绝不占位模拟完整生产。原共享服务不动，独立PG55633已恢复；未验不报通过。
+
+# R-1024-01 资源用途标签 — 2026-10-24 SGT
+
+已交付GitHub master：正常集成7465d8df（任务a6e34882）已推并回读一致，任务/集成源码树561bd542相同；本轮最终文档回执沿其追加。当前独立catalog-tags集成树clean、上游origin/master；原2041f1a5脏master保留。主站未部署，不把源码同步当页面已更新。
+
+四类资源已接已有技能、创作团队、工具与连接入口；创作模式和个人面板有用途说明。68专项、完整类型/2574构建、模拟只读主app9组及320短屏修复复验通过。源码在独立catalog-tags工作树，原2041f1a5脏master保留；共享页面未部署，视觉待评阅。主代理负责按fresh origin/master正常集成并推GitHub，最终SHA核Git历史/回读。输入条/菜单独立真实组件三宽最终QA通过、零请求，旧桌面子项裁切已修；最终Git见 docs/handoffs/R-1024-01-resource-tags.md。
 
 2026-10-24 Git交付已核：业务83785ea5正常合cac5b580得到82d2e23616518e427dadec5175acc4550b6524cb，GitHub任务分支和master均实际推送并ls-remote回读同SHA。按并行集成人流程在忽略目录delivery-master建独立master checkout，从GitHub主线安全快进已验整合提交后普通push；原共享master/源WIP/运行服务未接管。最终源码、测试和数据边界保持，回执提交本身以Git历史为准。
 

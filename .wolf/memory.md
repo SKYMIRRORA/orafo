@@ -1358,3 +1358,6 @@ description: chronological action log per session, consolidated weekly
 | R07 Git回读 | master/任务分支82d2e236一致，独立master安全FF/push；原共享目录与服务不动 | 固定R07交接 | 已交付源码，普通主站未部署，回执提交见历史 | ~230 |
 
 | 15:10 | R-1023-07第二批：真实限额/Public prepare与导演链/原script.shots采用、原ID恢复/后改史；R3实页及全Web/Go/CLI核对，自有服务清理，待普通Git交付 | drama_director*, drama_prepare_policy*, drama-production/panel, 121, R07交接 | 三岗六任务八工具有边界，知识记忆/媒体/共享部署未接 | ~31000 |
+
+| 15:07 SGT 2026-10-24 | R-1024-01 四类资源用途标签、交集检索与原入口展示；68专项/类型/构建、模拟只读页面9组与短屏复验，原权限状态及脏master保留 | web/components/resource-tags*、studio、目录、docs/handoffs/R-1024-01-resource-tags.md | 有边界，主站未部署；最终Git回读见交接 | ~22000 |
+| 15:13 SGT 2026-10-24 | R-1024-01 标签功能a6e34882正常合入7465d8df并推GitHub master/回读一致；已验完整树相同，原脏目录和共享运行保持 | docs/handoffs/R-1024-01-resource-tags.md | 交付有边界，主站未部署；本行随独立文档回执追加 | ~1000 |

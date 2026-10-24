@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { BookOpen, Check, ChevronDown, ChevronRight, Clapperboard, Sparkles } from "lucide-react";
 import { creationLabel } from "@/lib/orafo/creation-brief";
 import type { CreativeMode, ScriptTask } from "@/lib/orafo/script-assistant";
+import { ResourceTags } from '../resource-tags';
 import "./creation-mode-menu.css";
 
 type Props = {
@@ -73,11 +74,11 @@ export function CreationModeMenu({ mode, task, disabled, onChange, menuClassName
 
   const menu = open ? <div ref={panel} className={`creation-mode-menu${box?.flip ? " is-flip" : ""}${menuClassName ? ` ${menuClassName}` : ""}`} role="menu" aria-labelledby={titleId} style={box ? { left: box.left, top: box.top, width: box.width } : { left: 8, top: 8, visibility: "hidden" }}>
     <button type="button" role="menuitemradio" aria-checked={mode === "general"} className="creation-mode-option" onClick={() => choose("general")}>
-      <Sparkles size={15} /><span>全能创作</span>{mode === "general" && <Check size={14} />}
+      <Sparkles size={15} /><span className="creation-mode-copy"><span>全能创作</span><ResourceTags tags={['创作规划', '文字讨论']} /></span>{mode === "general" && <Check size={14} />}
     </button>
     <div className={`creation-mode-group${scripts ? " is-open" : ""}`}>
       <button type="button" className="creation-mode-option" aria-expanded={scripts} onClick={() => setScripts(value => !value)}>
-        <BookOpen size={15} /><span>剧本创编</span><ChevronRight size={14} style={scripts ? { transform: "rotate(90deg)" } : undefined} />
+        <BookOpen size={15} /><span className="creation-mode-copy"><span>剧本创编</span><ResourceTags tags={['文字创作', '剧本']} /></span><ChevronRight size={14} style={scripts ? { transform: "rotate(90deg)" } : undefined} />
       </button>
       {scripts && <div className="creation-mode-sub" role="group" aria-label="剧本创编">
         <button type="button" role="menuitemradio" aria-checked={mode === "screenwriter" && task === "original"} className="creation-mode-option" onClick={() => choose("screenwriter", "original")}>
@@ -89,7 +90,7 @@ export function CreationModeMenu({ mode, task, disabled, onChange, menuClassName
       </div>}
     </div>
     <button type="button" role="menuitemradio" aria-checked={mode === "director"} className="creation-mode-option" onClick={() => choose("director")}>
-      <Clapperboard size={15} /><span>导演执导</span>{mode === "director" && <Check size={14} />}
+      <Clapperboard size={15} /><span className="creation-mode-copy"><span>导演执导</span><ResourceTags tags={['分镜', '视听方案']} /></span>{mode === "director" && <Check size={14} />}
     </button>
   </div> : null;
 

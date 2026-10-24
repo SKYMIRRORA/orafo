@@ -77,3 +77,9 @@ R-1023-07及D-ADC-001/002/003/005/006只按已验部分升“有边界”，D-AD
 真实失败与修复记录：原source/anchor夹具的9字end10、initialize后仍期待entity revision1分别改为实际rune/真实revision；uuid/text原查询显式cast；已采用候选旧回读漏身份、UI误用entity修订均按真实原回执修复；StrictMode初始setup先占perform锁使effect重放丢弃列表，改可撤销microtask启动并由真实reload验证，未用延时/手动刷新掩盖。R1 UI流程在原稿后改reload缺计划列表失败，首轮5wire/真实采用与原fail记录保留。R2实跑曾通过，随后--list误覆盖其完整JSON报告；保其wire/截图/fixture正常PASS和当时工具实见，最终只以R3原始完整report为准，不回填旧hash。后续静态--list须显式reporter=line。详情见buglog 799条完整记录及各本机原件。
 
 R3浏览器后立即stop，fixture正常PASS（138.48秒/package147.006秒）并自动清schema/API。主回归后自有PG非系统schema查询为空；按精确PID/父PID/程序/命令停止自有Vite51176和owned pgdata/PID80956，5287/8886/55633均无监听，wave2-cleanup.json记录。数据库、会话、媒体、证据和构建全在忽略.local，本批无收费供应商、共享部署或第二任务/费用账。最终Git普通提交/推送/回读随后追加。
+
+## 第二批合后核验
+
+业务提交c3b0bcb1正常合入GitHub daa245ba（R-1024-01资源用途标签）。四处上下文/README冲突保留双方最新正文；旧R07二岗句不覆盖本次三岗现行行，四份进度投影从保双方的权威源重建为114模块/101需求/761细项/312关系。两父bug记录逐ID核齐、804条无重号，未删除双方历史。远端25个Web源/测试逐index blob核与其提交相同，本次已实页的panel/client/e2e三个核心文件逐blob核与c3b0bcb1相同，全部已验后端没有合并改动。
+
+合后全Web2875 PASS/3原条件skip、完整类型及Vite2574模块2.04秒通过，features/CLI715合同与数据留家检查通过；未再启动共享或独立服务。R3真实浏览器证据仍对应完全相同的导演UI/Runtime源码；远端标签宿主变化另做上述合后类型/测试/构建，不把结构检查冒充新增一轮浏览器。普通merge提交和实际GitHub回读随后记录，不强推或覆盖原共享checkout。

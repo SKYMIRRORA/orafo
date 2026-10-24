@@ -9,6 +9,7 @@ import type { PersonalAgentRuntimeController } from '@/lib/orafo/use-personal-ag
 import { XiaopaiAvatar } from './xiaopai-avatar';
 import { SandboxInspection } from './sandbox-inspection';
 import './personal-agent-workspace.css';
+import { ResourceTags } from '../resource-tags';
 
 export type PersonalAgentWorkspaceProps = {
   controller: PersonalAgentRuntimeController; projects: { id: string; title: string }[];
@@ -228,6 +229,7 @@ export function PersonalAgentWorkspace({ controller, projects, namespace = null,
     catch { /* The shared controller presents the verified failure. */ }
   };
   return <section className={`personal-agent-workspace${compact ? ' is-compact' : ''}${historyOpen ? ' is-history-open' : ''}`} aria-label="小拍个人智能体工作区" onKeyDown={event => event.stopPropagation()}>
+    {!compact && <div style={{ padding: '12px 16px 0' }}><ResourceTags tags={['自由讨论', '个人记忆', '图像提案']} /></div>}
     <header className="paw-header"><div className="paw-identity"><XiaopaiAvatar size={32} state={active ? 'working' : unknown ? 'attention' : 'idle'} /><div><strong>{name}</strong><small>一起把想法做成作品</small></div></div><div className="paw-header-actions"><button type="button" aria-label={historyOpen ? '关闭对话历史' : '打开对话历史'} aria-expanded={historyOpen} onClick={() => setHistoryOpen(value => !value)}><History size={17} /></button><button type="button" aria-label="新建个人对话" title="新建对话" disabled={controller.working || controller.loading || preparing} onClick={() => void newConversation()}><Plus size={18} /></button>{onSettings && !(compact && onExpand) && <button type="button" aria-label="个人资料与记忆" onClick={onSettings}><Brain size={17} /></button>}{compact && onExpand && <button type="button" aria-label="打开个人智能体工作区" title="打开完整工作区" onClick={onExpand}><Expand size={17} /></button>}{onClose && <button type="button" aria-label="收起个人智能体" onClick={onClose}><X size={17} /></button>}</div></header>
     <div className="paw-body">
       <aside className="paw-history" aria-label="个人对话历史">
