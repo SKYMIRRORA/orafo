@@ -1,0 +1,176 @@
+package harness
+
+import (
+	"context"
+	"net/http"
+	"net/url"
+
+	"github.com/jackc/pgx/v5"
+	"orafo/internal/creativeteam"
+	"orafo/internal/data"
+	"orafo/internal/domain"
+	"orafo/internal/drama"
+)
+
+// DramaPreparePolicy is the creator-facing preparation contract, not the
+// Developer's professional prompt or a permission to dispatch a model.
+type DramaPreparePolicy struct {
+	ProjectID        string            `json:"projectId"`
+	BranchID         string            `json:"branchId"`
+	TargetObjectID   string            `json:"targetObjectId"`
+	TaskType         string            `json:"taskType"`
+	RoleID           string            `json:"roleId"`
+	RoleRevision     int               `json:"roleRevision"`
+	Available        bool              `json:"available"`
+	PolicyDigest     string            `json:"policyDigest"`
+	DefinitionSource string            `json:"definitionSource"`
+	DefinitionRef    *creativeteam.Ref `json:"definitionRef,omitempty"`
+	RecipeRef        *creativeteam.Ref `json:"recipeRef,omitempty"`
+	MemberName       string            `json:"memberName,omitempty"`
+	Limits           map[string]int    `json:"limits"`
+}
+
+// The private snapshot retains CreativeTeam for admission/compilation. HTTP
+// returns only this allowlisted projection of that original snapshot; it never
+// resolves current active configuration while recovering an older prepare.
+type DramaPreparedPublic struct {
+	CommandID              string                `json:"commandId"`
+	Request                DramaPrepareRequest   `json:"request"`
+	RoleID                 string                `json:"roleId"`
+	InputDigest            string                `json:"inputDigest"`
+	ConfigurationID        string                `json:"configurationId"`
+	Resources              []DramaFrozenResource `json:"resources"`
+	Frozen                 ProductionFrozen      `json:"frozen"`
+	InputVector            map[string]any        `json:"inputVector"`
+	ApprovalRequired       string                `json:"approvalRequired"`
+	DefinitionSourceDigest string                `json:"definitionSourceDigest,omitempty"`
+	PreparationPolicy      *DramaPreparePolicy   `json:"preparationPolicy,omitempty"`
+}
+
+func dramaPreparedPublic(in DramaPrepared) DramaPreparedPublic {
+	return DramaPreparedPublic{CommandID: in.CommandID, Request: in.Request, RoleID: in.RoleID, InputDigest: in.InputDigest, ConfigurationID: in.ConfigurationID, Resources: in.Resources, Frozen: in.Frozen, InputVector: in.InputVector, ApprovalRequired: in.ApprovalRequired, DefinitionSourceDigest: in.DefinitionSourceDigest, PreparationPolicy: in.PreparationPolicy}
+}
+
+func (r *Repository) DramaPreparePolicy(ctx context.Context, scope Scope, target, taskType string) (DramaPreparePolicy, error) {
+	tx, err := r.Pool.Begin(ctx)
+	if err != nil {
+		return DramaPreparePolicy{}, err
+	}
+	defer tx.Rollback(ctx)
+	out, err := resolveDramaPreparePolicyTx(ctx, tx, scope, target, taskType)
+	if err != nil {
+		return out, err
+	}
+	return out, tx.Commit(ctx)
+}
+
+// Shared by the read-only endpoint and actual Prepare's transaction. Existing
+// production authority, source eligibility and configuration locks are retained;
+// no Run, command, provider quote, approval or configuration is written.
+func resolveDramaPreparePolicyTx(ctx context.Context, tx pgx.Tx, scope Scope, target, taskType string) (DramaPreparePolicy, error) {
+	task, err := drama.Task(taskType)
+	if err != nil {
+		return DramaPreparePolicy{}, err
+	}
+	if !domain.ValidID(target) || !domain.ValidID(scope.ProjectID) || !domain.ValidID(scope.BranchID) || !domain.ValidID(scope.WorkspaceID) || !domain.ValidID(scope.ActorID) {
+		return DramaPreparePolicy{}, invocationError("DRAMA_SCOPE_INVALID", "准备策略需要明确工程、分支、目标和当前作者")
+	}
+	if err = productionAuthority(ctx, tx, scope, scope.ActorID, true); err != nil {
+		return DramaPreparePolicy{}, err
+	}
+	var revision int64
+	if err = tx.QueryRow(ctx, `SELECT revision FROM creative_entities WHERE id::text=$1 AND workspace_id::text=$2 AND project_id::text=$3 AND branch_id::text=$4 FOR SHARE`, target, scope.WorkspaceID, scope.ProjectID, scope.BranchID).Scan(&revision); err != nil {
+		if err == pgx.ErrNoRows {
+			return DramaPreparePolicy{}, invocationError("DRAMA_SCOPE_DENIED", "目标不在当前工程与分支")
+		}
+		return DramaPreparePolicy{}, err
+	}
+	_, resources, err := dramaSourceResourcesTx(ctx, tx, scope, target, revision)
+	if err != nil {
+		return DramaPreparePolicy{}, err
+	}
+	if task.RoleID == "director" {
+		if err = validateDramaDirectorSourceTx(ctx, tx, scope, target, resources); err != nil {
+			return DramaPreparePolicy{}, err
+		}
+	}
+	team, err := data.ResolveCreativeTeamRuntimeTx(ctx, tx, scope.WorkspaceID, task.RoleID, taskType)
+	if err != nil {
+		return DramaPreparePolicy{}, err
+	}
+	return assembleDramaPreparePolicy(scope, target, task, team)
+}
+
+func assembleDramaPreparePolicy(scope Scope, target string, task drama.TaskDefinition, team creativeteam.RuntimeBinding) (DramaPreparePolicy, error) {
+	out := DramaPreparePolicy{ProjectID: scope.ProjectID, BranchID: scope.BranchID, TargetObjectID: target, TaskType: task.TaskType, RoleID: task.RoleID, RoleRevision: 1, Available: true, DefinitionSource: "legacy_builtin", Limits: map[string]int{}}
+	registered, err := drama.Task(task.TaskType)
+	if err != nil || registered.RoleID != task.RoleID {
+		return DramaPreparePolicy{}, invocationError("DRAMA_TASK_UNAVAILABLE", "准备策略不能扩大已注册的岗位任务")
+	}
+	for key, value := range creativeteam.HardLimits() {
+		out.Limits[key] = int(value)
+	}
+	if team.Legacy {
+		if team.Definition != nil || team.DefinitionRef != nil || team.Recipe != nil || team.RecipeRef != nil {
+			return DramaPreparePolicy{}, invocationError("DRAMA_TEAM_INVALID", "旧合同不能夹带专业定义")
+		}
+	} else {
+		if team.Definition == nil || team.DefinitionRef == nil || team.Definition.RoleID == nil || *team.Definition.RoleID != task.RoleID || team.DefinitionRef.Kind != creativeteam.DefinitionKind || team.DefinitionRef.ID != team.Definition.PersonaID || !creativeteam.ValidRef(*team.DefinitionRef) || creativeteam.Digest(marshal(team.Definition)) != team.DefinitionRef.Digest {
+			return DramaPreparePolicy{}, invocationError("DRAMA_TEAM_INVALID", "固定专业定义与岗位或摘要不符")
+		}
+		if err = creativeteam.CheckTask(*team.Definition, task.TaskType); err != nil {
+			return DramaPreparePolicy{}, invocationError("DRAMA_TEAM_INVALID", err.Error())
+		}
+		for key, value := range out.Limits {
+			cap, ok := team.Definition.Limits[key]
+			if !ok || cap < 0 {
+				return DramaPreparePolicy{}, invocationError("DRAMA_TEAM_LIMIT", "专业配置缺少完整有限上限")
+			}
+			if cap < int64(value) {
+				out.Limits[key] = int(cap)
+			}
+		}
+		out.DefinitionSource = "creative_team"
+		out.DefinitionRef = team.DefinitionRef
+		out.RecipeRef = team.RecipeRef
+		out.MemberName = team.MemberName
+	}
+	if out.Limits["deadlineMs"] < 1000 {
+		return DramaPreparePolicy{}, invocationError("DRAMA_TEAM_LIMIT", "专业期限小于原预算可表达的最少一秒，当前任务不可准备")
+	}
+	// Scope includes the current actor. A same-name target, task or configuration
+	// in a different project/branch is never the same preparation policy.
+	out.PolicyDigest = dramaHash(map[string]any{"scope": invocationIdentity(scope), "policy": out})
+	return out, nil
+}
+
+func (s *Service) dramaPreparePolicyHTTP(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	q, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		writeDramaError(w, invocationError("DRAMA_REQUEST_INVALID", "准备策略查询编码无效"))
+		return
+	}
+	allowed := map[string]bool{"projectId": true, "branchId": true, "targetObjectId": true, "taskType": true}
+	for key, values := range q {
+		if !allowed[key] || len(values) != 1 || values[0] == "" {
+			writeDramaError(w, invocationError("DRAMA_REQUEST_INVALID", "准备策略查询包含未知、重复或空字段"))
+			return
+		}
+	}
+	if len(q) != len(allowed) || !domain.ValidID(q.Get("projectId")) || !domain.ValidID(q.Get("branchId")) || !domain.ValidID(q.Get("targetObjectId")) {
+		writeDramaError(w, invocationError("DRAMA_SCOPE_INVALID", "请选择明确工程、分支和目标"))
+		return
+	}
+	scope, err := s.dramaHTTPScope(r, q.Get("projectId"), q.Get("branchId"))
+	if err != nil {
+		writeDramaError(w, err)
+		return
+	}
+	out, err := s.Repo.DramaPreparePolicy(r.Context(), scope, q.Get("targetObjectId"), q.Get("taskType"))
+	if err != nil {
+		writeDramaError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, out)
+}

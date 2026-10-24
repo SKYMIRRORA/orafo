@@ -95,6 +95,12 @@ func (a *Activities) executeDramaAgentTool(ctx context.Context, run Run, step in
 				return nil, err
 			}
 			result = marshal(read)
+		} else if operation == "drama.capabilities.read" {
+			var e error
+			result, e = dramaDirectorReadCapabilities(current, args)
+			if e != nil {
+				return nil, e
+			}
 		} else {
 			var request struct {
 				ExpectedInputDigest string          `json:"expectedInputDigest"`
@@ -111,7 +117,12 @@ func (a *Activities) executeDramaAgentTool(ctx context.Context, run Run, step in
 			if err != nil {
 				return nil, err
 			}
-			if err = validateDramaEvidence(current, request.Payload, receipts); err != nil {
+			if current.RoleID == "director" {
+				err = validateDramaDirectorEvidenceTx(ctx, tx, current, operation, request.Payload, receipts)
+			} else {
+				err = validateDramaEvidence(current, request.Payload, receipts)
+			}
+			if err != nil {
 				return nil, err
 			}
 			if request.ReplacesProposalID != "" {
@@ -245,6 +256,9 @@ func (r *Repository) ValidateDramaResultEvidence(ctx context.Context, run Run, p
 	receipts, err := r.DramaReadReceiptsTx(ctx, tx, binding)
 	if err != nil {
 		return err
+	}
+	if binding.RoleID == "director" {
+		return validateDramaDirectorEvidenceTx(ctx, tx, binding, "drama.role.result", payload, receipts)
 	}
 	return validateDramaEvidence(binding, payload, receipts)
 }

@@ -1356,3 +1356,5 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-24 R07合后复验 | 83785ea5与cac5b580正常合并，保双方记录/777旧日志并重建757细项；新fixture两UI11.222秒、4原wire、33Web/类型/构建通过，stop正常清schema/API | 固定R07交接 | 原fixture默认10分钟超时与投影工具失败单列保留；实际二岗、共享未部署 | ~1800 |
 
 | R07 Git回读 | master/任务分支82d2e236一致，独立master安全FF/push；原共享目录与服务不动 | 固定R07交接 | 已交付源码，普通主站未部署，回执提交见历史 | ~230 |
+
+| 15:10 | R-1023-07第二批：真实限额/Public prepare与导演链/原script.shots采用、原ID恢复/后改史；R3实页及全Web/Go/CLI核对，自有服务清理，待普通Git交付 | drama_director*, drama_prepare_policy*, drama-production/panel, 121, R07交接 | 三岗六任务八工具有边界，知识记忆/媒体/共享部署未接 | ~31000 |

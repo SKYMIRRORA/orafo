@@ -50,3 +50,30 @@ R-1023-07及D-ADC-001/002/003/005/006只按已验部分升“有边界”，D-AD
 
 
 2026-10-24 Git交付已核：业务83785ea5正常合cac5b580得到82d2e23616518e427dadec5175acc4550b6524cb，GitHub任务分支和master均实际推送并ls-remote回读同SHA。按并行集成人流程在忽略目录delivery-master建独立master checkout，从GitHub主线安全快进已验整合提交后普通push；原共享master/源WIP/运行服务未接管。最终源码、测试和数据边界保持，回执提交本身以Git历史为准。
+
+
+## 2026-10-24 继续实施
+
+用户继续要求推进。沿同一R07及R-1021-07，当前从90d52ccf同步GitHub后，根负责公共Runtime/目录/合同与整体验收，A实现创作者prepare-policy真实生效限额与公开准备回执投影，B实现导演shot.plan/revise的真实read→场景提案→覆盖提案→分镜提案和initial_only显式采用原镜头事务（121仅原回执），C接普通创作入口限额确认与导演候选。先修已发现默认定义4000token/600秒/131072字节与普通旧固定4096/900秒/1000000的准入断点；新策略必须fresh GET并预期digest核对，不改已经批准的Run。导演内部planning引用必须原task/generation真实proposal ID，不用占位符冒充；保原script.shots、CAS/edit lease/采用/unknown/费用边界。知识/记忆检索尚未启用，不碰共享主站/收费模型。PG55633仅本树独立cluster恢复用于本轮fixture。当前在做、尚未验收，最终按实际证据接续。
+
+## 第二批最终实证与剩余关（2026-10-24）
+
+从90d52ccf继续；本批不改需求编号、原共享checkout或运行服务。实际可执行现为episode_writer/script_reviewer/director三岗、六任务八工具；scene/coverage是同shot任务内工具，不是另开scene.blocking或完整媒体导演。开发者已可维护导演定义/受限工具/限额，配置真实冻结进新任务并进入原trace/人评/版本比较；知识和制作记忆仍disabled，专业语义质量/自动评测与灰度、其余生产适配器和共享主站部署待做。
+
+普通入口为原剧本编辑器“文字返工→导演分镜”：先GET当前scoped prepare-policy，展示实际成员/版本/调用、token、时长及上下文限额；用户确认后准入。默认4000输出token、600秒、131072字节与UI正确取交集，旧四任务最多三次、导演本页最多六次，非最低调用次数。expectedPolicyDigest防读取后配置变化，历史prepare只回原策略。HTTP prepare POST/GET只给Public DTO，专业prompt/整配方不泄给普通创作者；DB/Runtime仍保完整原冻结体。
+
+导演在policy/prepare/admit前核真实script实体、有效完整ScriptDocument及注册场次/非空分场正文；raw note、非script历史document、无场次/标题独稿、未分场及伪造view均零Run/attempt/prepare/供应商拒绝。实际工具先读script和固定文字能力，再提交本task/gen/input的scene→coverage→shot；引用均为实际工具回执ID，最终结果精确等于已提交shot plan。能力四项里仅planning.text可用，媒体生成、图像观察、声音观察全不可用；所有计划保媒体执行阻塞。
+
+明确人工采用initial_only并选有效同场原文要求，原CAS/lease/当前权限再核，一至六镜通过原script.shots.propose/apply同事务写原ScriptDocument/proposals/links和正式shot。121仅存原adoption映射/回执；第二镜真实INSERT失败全回滚，并发同ID仅一组镜头，普通commands不能借此ID。已采用历史从原artifact/reservation恢复完整task/gen/Run/source/payload，不因后来改稿丢失；前端按真实document修订回读，不要求不存在的entity写入。
+
+| 验证与本机证据 | 最终实际范围 |
+| --- | --- |
+| Go核心和回归 | wave2-go-regression.jsonl、wave2-http-availability-final.jsonl、wave2-core-final.jsonl按Package/Test去重最终108顶层/344含子例PASS，无未解决失败；data90、harness107、HTTP113、drama16、creativeteam18。主回归首轮唯一旧HTTP可用任务数4断言失败，校为实际六任务精确allowlist并补全部17路未登录先拒，4项HTTP纯复验通过；没有靠改真实可用目录迁就旧测试。3个opt-in浏览器fixture在普通命令skip，director单独实际启动见下行。纯复验中一项PG测试因未设DSN skip，其此前主回归实际PG PASS保留，未当新一遍DB复验。 |
+| 专项PG | B最终12项真实PG（另纯合同/证据子例不混称PG）；A来源3顶层11子例14PASS；原policy3项真实PG/HTTP与pure/helper分列。全部只用自有PG55633，不拿替身当数据库，原失败及重跑日志保留。 |
+| 真实普通创作页面 | 最终R3 17.582265秒、1综合case、0fail/skip/retry；报告SHA256 069f883dedb682c8b3912365556ab1454bc466c77ad5cf1f5034da15660de01e。普通creator（已撤developer）+未放宽默认writer/director定义，页面自己prepare/admit；真实Runtime五步、5次loopback wire均actualFrozenPromptConsumed=true、真实source/cap与scene/coverage/shot ID逐步被消费。prepare和adopt各丢一次ack，均只GET原ID恢复、不二POST；共3次明确POST、原父+子2个Run，后改稿/reload/只读历史无增加。 |
+| 可读概览和完整保存 | 六张director-overview/完整payload的1440/390/320截图由C逐张、根桌面/320实看；主卡呈景别/运镜/动作/声音/约束/阻塞，完整原description与JSON只在详情展开。错/重shotID不借另一镜；正式保存description逐字等同原候选，非偷偷精简规划。 |
+| Web/构建/CLI | 最终全Web 2863 PASS/3原条件skip、0fail，完整tsc、Vite2569模块3.98秒通过；CLI169 PASS/4原skip。CLI首次与尚未回收的生成器并发读旧目录hash失败，保wave2-cli-generator-race.log，等待生成完成并check后再跑PASS。API/worker实际构建通过；OpenAPI715操作/654路径/1927schema与实际路由对齐，双TS和CLI均已再生/check。 |
+
+真实失败与修复记录：原source/anchor夹具的9字end10、initialize后仍期待entity revision1分别改为实际rune/真实revision；uuid/text原查询显式cast；已采用候选旧回读漏身份、UI误用entity修订均按真实原回执修复；StrictMode初始setup先占perform锁使effect重放丢弃列表，改可撤销microtask启动并由真实reload验证，未用延时/手动刷新掩盖。R1 UI流程在原稿后改reload缺计划列表失败，首轮5wire/真实采用与原fail记录保留。R2实跑曾通过，随后--list误覆盖其完整JSON报告；保其wire/截图/fixture正常PASS和当时工具实见，最终只以R3原始完整report为准，不回填旧hash。后续静态--list须显式reporter=line。详情见buglog 799条完整记录及各本机原件。
+
+R3浏览器后立即stop，fixture正常PASS（138.48秒/package147.006秒）并自动清schema/API。主回归后自有PG非系统schema查询为空；按精确PID/父PID/程序/命令停止自有Vite51176和owned pgdata/PID80956，5287/8886/55633均无监听，wave2-cleanup.json记录。数据库、会话、媒体、证据和构建全在忽略.local，本批无收费供应商、共享部署或第二任务/费用账。最终Git普通提交/推送/回读随后追加。

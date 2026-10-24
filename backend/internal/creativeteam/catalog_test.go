@@ -22,6 +22,12 @@ func TestCatalogKeepsProfessionalSourceAndActualRuntimeAvailability(t *testing.T
 		t.Fatalf("catalog sizes %d/%d/%d", len(c.Personas), len(c.SpecialtyProfiles), len(c.RecipeTemplates))
 	}
 	registered, available := 0, 0
+	availableRoles := map[string]bool{}
+	for _, role := range c.Runtime.Roles {
+		if role.Available {
+			availableRoles[role.RoleID] = true
+		}
+	}
 	seen := map[string]bool{}
 	sources := ""
 	for _, file := range []string{"01-创作团队与岗位提示词.md", "12-岗位目录与专业能力.md"} {
@@ -41,7 +47,7 @@ func TestCatalogKeepsProfessionalSourceAndActualRuntimeAvailability(t *testing.T
 		}
 		if p.Available {
 			available++
-			if p.PersonaID != "episode_writer" && p.PersonaID != "script_reviewer" {
+			if !availableRoles[p.PersonaID] || p.PersonaID != "episode_writer" && p.PersonaID != "script_reviewer" && p.PersonaID != "director" {
 				t.Fatal("invented capability", p)
 			}
 		}
@@ -53,7 +59,7 @@ func TestCatalogKeepsProfessionalSourceAndActualRuntimeAvailability(t *testing.T
 			t.Fatalf("default %s: %v", p.PersonaID, err)
 		}
 	}
-	if registered != 14 || available != 2 {
+	if registered != 14 || available != len(availableRoles) {
 		t.Fatalf("runtime identity changed %d/%d", registered, available)
 	}
 	for _, p := range c.SpecialtyProfiles {
@@ -85,6 +91,7 @@ func TestDefinitionValidationCannotExpandAuthority(t *testing.T) {
 		{"limit", func(d *Definition) { d.Limits["maxModelSteps"] = 9 }},
 		{"media", func(d *Definition) { d.Limits["maxAudioSeconds"] = 1 }},
 		{"extra limit", func(d *Definition) { d.Limits["unlimitedCalls"] = 1 }},
+		{"subsecond deadline", func(d *Definition) { d.Limits["deadlineMs"] = 999 }},
 		{"missing limit", func(d *Definition) { delete(d.Limits, "maxToolCalls") }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -100,6 +107,11 @@ func TestDefinitionValidationCannotExpandAuthority(t *testing.T) {
 	r := ValidateDefinition(d)
 	if !r.Valid || r.Executable {
 		t.Fatalf("unregistered persona must remain useful draft: %+v", r)
+	}
+	minimum := catalogDefinition(t, "episode_writer")
+	minimum.Limits["deadlineMs"] = 1000
+	if r := ValidateDefinition(minimum); !r.Valid || !r.Executable {
+		t.Fatalf("minimum original integer-second budget rejected: %+v", r)
 	}
 	d = catalogDefinition(t, "episode_writer")
 	d.OperationIDs = []string{}

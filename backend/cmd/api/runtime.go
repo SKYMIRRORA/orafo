@@ -32,6 +32,25 @@ func configureRuntime(ctx context.Context, api *httpapi.Server, store *data.Stor
 		temporalClient = nil
 	}
 	svc := harness.NewService(store.Pool, temporalClient, gateway.FromEnv())
+	svc.SetDramaDirectorAdopter(func(r *http.Request, p harness.ProductionPlan, artifact string) (data.DramaDirectorCandidate, error) {
+		principal, ok := httpapi.Principal(r)
+		if !ok {
+			return data.DramaDirectorCandidate{}, domain.E("forbidden", "需要当前登录身份")
+		}
+		return store.ReadDramaDirectorCandidate(r.Context(), principal, p.Scope.ProjectID, p.ID, artifact)
+	}, func(r *http.Request, p harness.ProductionPlan, artifact string, in data.DramaDirectorAdoptionRequest) (domain.Result, error) {
+		principal, ok := httpapi.Principal(r)
+		if !ok {
+			return domain.Result{}, domain.E("forbidden", "需要当前登录身份")
+		}
+		return store.AdoptDramaDirectorCandidate(r.Context(), principal, p.Scope.ProjectID, p.ID, artifact, in)
+	}, func(r *http.Request, p harness.ProductionPlan, artifact, command string) (domain.Result, error) {
+		principal, ok := httpapi.Principal(r)
+		if !ok {
+			return domain.Result{}, domain.E("forbidden", "需要当前登录身份")
+		}
+		return store.ReadDramaDirectorAdoption(r.Context(), principal, p.Scope.ProjectID, p.ID, artifact, command)
+	})
 	svc.SetDramaScriptAdopter(func(r *http.Request, p harness.ProductionPlan, artifact string, in data.DramaScriptAdoptionRequest) (domain.Result, error) {
 		principal, ok := httpapi.Principal(r)
 		if !ok {

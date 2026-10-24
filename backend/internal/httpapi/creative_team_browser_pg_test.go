@@ -228,14 +228,35 @@ func TestCreativeTeamBrowserFixturePG(t *testing.T) {
 		}
 		return saved.Ref
 	}
-	prepare := func() (harness.DramaPrepared, harness.DramaAdmissionReceipt) {
+	prepare := func() (harness.DramaPreparedPublic, harness.DramaAdmissionReceipt) {
 		t.Helper()
 		limits := map[string]int{"inputTokenLimit": 200000, "outputTokenLimit": 1024, "maxModelSteps": 3, "maxToolCalls": 8, "maxContextBytes": 65536, "maxContextItems": 8, "maxObservationFrames": 0, "maxAudioSeconds": 0, "deadlineMs": 600000, "maxSchemaRepairRounds": 0, "maxSemanticReworkRounds": 1}
-		var prepared harness.DramaPrepared
-		call("POST", "/api/v1/runtime/drama-agents/v1/plans/prepare", domain.Row{"projectId": project.ID, "branchId": project.BranchID, "commandId": domain.ID(), "targetObjectId": target, "expectedObjectRevision": 1, "taskType": "episode.draft", "goal": "用可拍的动作保留封口破损这一事实，生成待审候选", "budget": harness.Budget{MaxSteps: 3, MaxOutputTokens: 1024, MaxDurationSeconds: 600}, "limits": limits}, 200, &prepared)
+		var public json.RawMessage
+		call("POST", "/api/v1/runtime/drama-agents/v1/plans/prepare", domain.Row{"projectId": project.ID, "branchId": project.BranchID, "commandId": domain.ID(), "targetObjectId": target, "expectedObjectRevision": 1, "taskType": "episode.draft", "goal": "用可拍的动作保留封口破损这一事实，生成待审候选", "budget": harness.Budget{MaxSteps: 3, MaxOutputTokens: 1024, MaxDurationSeconds: 600}, "limits": limits}, 200, &public)
+		if strings.Contains(string(public), `"creativeTeam"`) || strings.Contains(string(public), `"professionalPrompt"`) || strings.Contains(string(public), "CREATIVE_TEAM_BROWSER_V") {
+			t.Fatal("public preparation leaked private configuration")
+		}
+		var prepared harness.DramaPreparedPublic
+		if err := json.Unmarshal(public, &prepared); err != nil {
+			t.Fatal(err)
+		}
 		var admitted harness.DramaAdmissionReceipt
 		call("POST", "/api/v1/runtime/drama-agents/v1/plans", domain.Row{"projectId": project.ID, "branchId": project.BranchID, "commandId": domain.ID(), "prepareCommandId": prepared.CommandID, "expectedInputDigest": prepared.InputDigest, "approveTextCalls": 3, "approveOutputTokensPerCall": 1024}, 202, &admitted)
 		return prepared, admitted
+	}
+	assertFrozenPrepared := func(prepared harness.DramaPreparedPublic, ref creativeteam.Ref) {
+		t.Helper()
+		if prepared.PreparationPolicy == nil || prepared.PreparationPolicy.DefinitionRef == nil || *prepared.PreparationPolicy.DefinitionRef != ref || prepared.PreparationPolicy.DefinitionSource != "creative_team" {
+			t.Fatal("public preparation policy did not retain the original configuration ref", prepared.PreparationPolicy)
+		}
+		var raw []byte
+		if err := store.Pool.QueryRow(ctx, `SELECT snapshot FROM drama_agent_prepares WHERE command_id=$1 AND actor_id=$2 AND workspace_id=$3`, prepared.CommandID, principal.UserID, principal.WorkspaceID).Scan(&raw); err != nil {
+			t.Fatal("missing private frozen preparation", err)
+		}
+		var frozen harness.DramaPrepared
+		if err := json.Unmarshal(raw, &frozen); err != nil || frozen.CreativeTeam == nil || frozen.CreativeTeam.DefinitionRef == nil || *frozen.CreativeTeam.DefinitionRef != ref || frozen.CreativeTeam.Definition == nil || !strings.Contains(frozen.CreativeTeam.Definition.ProfessionalPrompt, fmt.Sprintf("CREATIVE_TEAM_BROWSER_V%d", ref.Revision)) {
+			t.Fatal("private preparation did not freeze the original professional definition", err)
+		}
 	}
 	execute := func(admitted harness.DramaAdmissionReceipt, ref creativeteam.Ref) domain.Row {
 		t.Helper()
@@ -286,16 +307,12 @@ func TestCreativeTeamBrowserFixturePG(t *testing.T) {
 	}
 	firstRef := publish(1, 0, 0)
 	firstPrepared, firstAdmission := prepare()
-	if firstPrepared.CreativeTeam == nil || firstPrepared.CreativeTeam.DefinitionRef == nil || *firstPrepared.CreativeTeam.DefinitionRef != firstRef {
-		t.Fatal("v1 preparation did not freeze config")
-	}
+	assertFrozenPrepared(firstPrepared, firstRef)
 	secondRef := publish(2, 1, 1)
 	// Activation changed before v1 executes. Its provider request must retain v1.
 	first := execute(firstAdmission, firstRef)
 	secondPrepared, secondAdmission := prepare()
-	if secondPrepared.CreativeTeam == nil || secondPrepared.CreativeTeam.DefinitionRef == nil || *secondPrepared.CreativeTeam.DefinitionRef != secondRef {
-		t.Fatal("v2 preparation did not consume active config")
-	}
+	assertFrozenPrepared(secondPrepared, secondRef)
 	second := execute(secondAdmission, secondRef)
 	if first["sourceDigest"] != second["sourceDigest"] || first["inputDigest"] == second["inputDigest"] {
 		t.Fatal("source and versioned total input digests were conflated")

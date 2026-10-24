@@ -1200,3 +1200,5 @@ budget_tokens: 2000
 - [2026-10-24 R17主站授权] 用户明确“把这个版本更新到主页面，我直接看实际效果”，本机5173部署与实际开页无需再确认。主站是带R09/R10运行扩展及R08/R11页面的冻结preview，必须从live manifest最新frontendHelpContentUpdate的872份source取基线，不能整包部署当前Git或改原2041脏目录；本轮仅2视觉文件叠加、保870，baseCSS raw hash差异仅53个CRLF，保持原字节。新assets+index/manifest联动守卫更新无须重启任何服务。真实账号已有羽化，禁换档灰按钮是原业务规则，不应为模仿黑色CTA而解锁。
 
 - [2026-10-24 R17发布后来源] 主站最新冻结source已由frontendSubscriptionVisualUpdate指向subscription-refinement任务.local/subscription-main-20261024/candidate/source（872输入）；frontendHelpContentUpdate等5旧provenance故意保留，后续任务不能只按固定旧key取help-content source，否则会回退订阅。以fresh manifest、最新实际index和完整source-after/verified-candidate共同校验最新复合源，保此前6类元数据。
+
+- [2026-10-24 R07导演] 普通准备须先读当前实际限额并固定policy摘要；private冻结定义和public准备回执分开。导演必须准备前核真实结构化script及场次，不能沿writer raw占位等计费后才拒。scene→coverage→shot refs全部来自同task/gen/input原提案；cap工具只声明本适配器文字规划，最终精确已提交shot plan。首次采用复用原script.shots双原语同事务，回执查原doc修订而非虚构entity写入，已采用史从原artifact/reservation读，不依赖后改source。StrictMode可撤销初读不得先占perform锁后令重放跳过；实页reload测计划列表与原ID恢复。

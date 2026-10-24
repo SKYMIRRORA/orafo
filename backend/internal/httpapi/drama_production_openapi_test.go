@@ -234,6 +234,8 @@ func TestDramaProductionOpenAPIRequestExamplesAndAuthorityBoundary(t *testing.T)
 					ExpectedTaskRevisions map[string]int64 `json:"expectedTaskRevisions"`
 					Text                  string           `json:"text,omitempty"`
 				}{}
+			case strings.Contains(path, "/shot-candidates/") && strings.HasSuffix(path, "/adopt"):
+				dest = &data.DramaDirectorAdoptionRequest{}
 			case strings.HasSuffix(path, "/adopt"):
 				dest = &data.DramaScriptAdoptionRequest{}
 			default:
@@ -273,7 +275,8 @@ func TestDramaProductionOpenAPIReadProjectionAndAvailability(t *testing.T) {
 		name  string
 		value any
 	}{
-		{"Prepared", harness.DramaPrepared{}}, {"AdmissionReceipt", harness.DramaAdmissionReceipt{}},
+		{"Prepared", harness.DramaPreparedPublic{}}, {"AdmissionReceipt", harness.DramaAdmissionReceipt{}},
+		{"DirectorCandidate", data.DramaDirectorCandidate{}},
 		{"Plan", harness.ProductionPlan{}}, {"HandoffReceipt", harness.DramaHandoffReceipt{}}, {"ReworkReceipt", harness.DramaReworkReceipt{}},
 		{"MaterializedCandidate", harness.DramaMaterializedCandidate{}}, {"AdoptionResult", domain.Result{}},
 	} {

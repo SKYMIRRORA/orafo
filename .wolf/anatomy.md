@@ -1420,3 +1420,15 @@
 - `web/components/creative-team-center.tsx`, `.css` and `web/lib/orafo/creative-team-center.ts` — Configuration/editor, original-operation journal, generation trace/evaluation/comparison.
 - `e2e/creative-team.*.ts` — Real isolated API/PG/browser activation/recovery and zero-Run management checks.
 - `docs/handoffs/R-1023-07-creative-team-center.md` — Current evidence, exact scope and remaining deployment/adapters.
+
+## R-1023-07 second implementation wave
+- `backend/internal/harness/drama_prepare_policy.go` — Scoped current caps/ref digest; allowlisted public prepare receipts and original-version recovery. Tests in `drama_prepare_policy_test.go`.
+- `backend/internal/harness/drama_director_source.go` — Director-only preflight for actual structured script, registered scenes and exact frozen source before policy/prepare/admit; real PG counterexamples in matching test.
+- `backend/internal/harness/drama_director_capabilities.go` — Fixed planning-only adapter capability snapshot and actual read tool; matching tests reject role/resource/digest/unknown-feature substitution.
+- `backend/internal/harness/drama_director.go` — Same-task/generation original scene→coverage→shot proposals, actual source/capability reads and exact final plan validation; matching evidence tests.
+- `backend/internal/harness/drama_director_http.go` — Original director candidate, explicit native adoption and same-command recovery routes.
+- `backend/internal/data/drama_director_adoption.go` — Planning contracts, exact evidence/source checks and private one-transaction ordinary script.shots adoption bridge. Matching tests include actual PG atomicity/replay/rollback/lease/unknown/source checks.
+- `backend/migrations/121_drama_director_adoptions.sql` — Original director adoption reservation/result identity; no second manuscript or task ledger.
+- `backend/internal/httpapi/creative_team_prepare_policy_openapi.go` — Public policy/limits/ref schema and actual Cookie/Bearer read route contract; matching tests.
+- `backend/internal/httpapi/drama_director_browser_pg_test.go` — Opt-in ordinary-creator API/PG fixture with unchanged default definitions, actual source and five-step loopback Runtime chain; browser alone prepares/admits/adopts.
+- `e2e/drama-director.spec.ts`, `e2e/drama-director.config.ts` — Actual creator confirmation, lost-ack original identity recovery, native shots, later-source historical read and desktop/mobile checks.

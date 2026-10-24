@@ -126,7 +126,9 @@ func (s *Service) dramaAgentRoutes(r chi.Router) {
 			})
 		})
 		r.Get("/catalog", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, http.StatusOK, drama.Catalog()) })
+		r.Get("/prepare-policy", s.dramaPreparePolicyHTTP)
 		s.dramaCandidateRoutes(r)
+		s.dramaDirectorRoutes(r)
 		r.Post("/plans/prepare", func(w http.ResponseWriter, r *http.Request) {
 			var input dramaPrepareHTTP
 			if err := decodeDramaHTTP(w, r, &input); err != nil {
@@ -148,7 +150,7 @@ func (s *Service) dramaAgentRoutes(r chi.Router) {
 				writeDramaError(w, err)
 				return
 			}
-			writeJSON(w, http.StatusOK, prepared)
+			writeJSON(w, http.StatusOK, dramaPreparedPublic(prepared))
 		})
 		r.Post("/plans", func(w http.ResponseWriter, r *http.Request) {
 			var input dramaAdmitHTTP
@@ -185,7 +187,12 @@ func (s *Service) dramaAgentRoutes(r chi.Router) {
 				writeDramaError(w, err)
 				return
 			}
-			writeJSON(w, http.StatusOK, json.RawMessage(raw))
+			var original DramaPrepared
+			if err = json.Unmarshal(raw, &original); err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			writeJSON(w, http.StatusOK, dramaPreparedPublic(original))
 		})
 		r.Get("/plans/{planID}", func(w http.ResponseWriter, r *http.Request) {
 			plan, _, err := s.dramaHTTPPlan(r)

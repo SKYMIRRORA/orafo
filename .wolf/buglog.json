@@ -12395,6 +12395,310 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T05:17:08.876Z"
+    },
+    {
+      "id": "r1023-07-wave2-default-limits-20261024",
+      "timestamp": "2026-10-24T06:52:53.991Z",
+      "error_message": "Default active definition rejects ordinary creator fixed 4096/900s/1000000-byte preparation",
+      "file": "web/lib/orafo/drama-production.ts; backend/internal/harness/drama_prepare_policy.go",
+      "root_cause": "Creator hardcoded old limits exceeded actual default definition 4000/600s/131072 caps.",
+      "fix": "Read fresh actor/scope/task policy; intersect all coupled limits before explicit confirmation; bind expectedPolicyDigest and keep original prepared policy for recovery.",
+      "tags": [
+        "R-1023-07",
+        "creative-team",
+        "director",
+        "wave2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T06:52:53.991Z"
+    },
+    {
+      "id": "r1023-07-wave2-private-prepare-20261024",
+      "timestamp": "2026-10-24T06:52:53.991Z",
+      "error_message": "Creator prepare POST/GET returned full frozen creativeTeam professionalPrompt and recipe",
+      "file": "backend/internal/harness/drama_agents_http.go; backend/internal/harness/drama_prepare_policy.go",
+      "root_cause": "Private persistence DTO was also used as public HTTP response.",
+      "fix": "Use explicit DramaPreparedPublic projection; retain private frozen definition only in original DB snapshot/runtime.",
+      "tags": [
+        "R-1023-07",
+        "creative-team",
+        "director",
+        "wave2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T06:52:53.991Z"
+    },
+    {
+      "id": "r1023-07-wave2-deadline-budget-20261024",
+      "timestamp": "2026-10-24T06:52:53.991Z",
+      "error_message": "Definition deadlineMs below 1000 validates but is impossible to express as original whole-second budget",
+      "file": "backend/internal/creativeteam/validate.go",
+      "root_cause": "Definition minimum did not match original budget deadline unit.",
+      "fix": "New definitions require deadlineMs >= 1000; old incompatible definitions reject rather than widen user budget.",
+      "tags": [
+        "R-1023-07",
+        "creative-team",
+        "director",
+        "wave2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T06:52:53.991Z"
+    },
+    {
+      "id": "r1023-07-wave2-openapi-route-20261024",
+      "timestamp": "2026-10-24T06:52:53.991Z",
+      "error_message": "Dedicated route coverage reported prepare-policy actual route absent in dedicated spec",
+      "file": "backend/internal/httpapi/drama_production_openapi.go",
+      "root_cause": "Helper registered only in aggregate or before response schema existed.",
+      "fix": "Register helper at end of dedicated OpenAPI builder and regenerate all API/CLI projections.",
+      "tags": [
+        "R-1023-07",
+        "creative-team",
+        "director",
+        "wave2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T06:52:53.991Z"
+    },
+    {
+      "id": "r1023-07-wave2-openapi-bearer-20261024",
+      "timestamp": "2026-10-24T06:52:53.991Z",
+      "error_message": "TestDramaProductionOpenAPIRoutesMatchAuthenticatedHandlers missing bearerAuth for prepare-policy",
+      "file": "backend/internal/httpapi/creative_team_prepare_policy_openapi.go",
+      "root_cause": "New read route omitted existing platform scoped bearer security alternative.",
+      "fix": "Document and assert Cookie and Bearer alternatives without widening maintenance authority.",
+      "tags": [
+        "R-1023-07",
+        "creative-team",
+        "director",
+        "wave2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T06:52:53.991Z"
+    },
+    {
+      "id": "r1023-07-wave2-openapi-adopt-example-20261024",
+      "timestamp": "2026-10-24T06:52:53.991Z",
+      "error_message": "Director adopt example cannot decode into actual DTO: unknown field confirmed",
+      "file": "backend/internal/httpapi/drama_production_openapi_test.go",
+      "root_cause": "Old examples test matched any /adopt suffix to script patch request.",
+      "fix": "Select exact shot-candidates path before generic patch adoption and validate strict director request DTO.",
+      "tags": [
+        "R-1023-07",
+        "creative-team",
+        "director",
+        "wave2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T06:52:53.991Z"
+    },
+    {
+      "id": "r1023-07-wave2-old-browser-private-20261024",
+      "timestamp": "2026-10-24T06:52:53.991Z",
+      "error_message": "Old team fixture still expected public prepared.creativeTeam after explicit public projection",
+      "file": "backend/internal/httpapi/creative_team_browser_pg_test.go",
+      "root_cause": "Fixture asserted obsolete public persistence shape.",
+      "fix": "Assert public policy and no professional leak; independently read original DB snapshot to verify frozen configuration consumption.",
+      "tags": [
+        "R-1023-07",
+        "creative-team",
+        "director",
+        "wave2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T06:52:53.991Z"
+    },
+    {
+      "id": "r1023-07-wave2-director-late-source-20261024",
+      "timestamp": "2026-10-24T06:52:53.991Z",
+      "error_message": "Raw or unassigned source could admit paid director work before first scene proposal rejects",
+      "file": "backend/internal/harness/drama_director_source.go; backend/internal/harness/drama_agents_admission.go",
+      "root_cause": "Writer raw-entity compatibility was reused for director without checking structured script and actual registered scenes.",
+      "fix": "Check original script type, valid complete document, exact frozen view and all nonempty blocks registered before policy/prepare/admit; preserve old four tasks compatibility.",
+      "tags": [
+        "R-1023-07",
+        "creative-team",
+        "director",
+        "wave2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T06:52:53.991Z"
+    },
+    {
+      "id": "r1023-07-wave2-director-pg-cast-20261024",
+      "timestamp": "2026-10-24T06:52:53.991Z",
+      "error_message": "Director candidate PG preview operator does not exist uuid = text",
+      "file": "backend/internal/data/drama_director_adoption.go",
+      "root_cause": "Production plan stores project identifier as text while projects ID is uuid.",
+      "fix": "Use explicit text casts in actual plan/project query and verify real PG adoption.",
+      "tags": [
+        "R-1023-07",
+        "creative-team",
+        "director",
+        "wave2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T06:52:53.991Z"
+    },
+    {
+      "id": "r1023-07-wave2-director-historical-candidate-20261024",
+      "timestamp": "2026-10-24T06:52:53.991Z",
+      "error_message": "Adopted director candidate GET omitted task/generation/Run/source/version/payload and strict refresh rejected it",
+      "file": "backend/internal/data/drama_director_adoption.go",
+      "root_cause": "Historical receipt branch returned incomplete projection rather than original artifact plus reservation.",
+      "fix": "Recover full original immutable identity and payload; do not compile against later source or erase completed receipt.",
+      "tags": [
+        "R-1023-07",
+        "creative-team",
+        "director",
+        "wave2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T06:52:53.991Z"
+    },
+    {
+      "id": "r1023-07-wave2-director-readback-20261024",
+      "timestamp": "2026-10-24T06:52:53.991Z",
+      "error_message": "Director adoption UI demanded revisions[sourceEntity] though native command only revises sourceDocument and creates shots",
+      "file": "web/lib/orafo/drama-production.ts; web/components/canvas/drama-rework-panel.tsx",
+      "root_cause": "Text patch adoption readback assumption leaked into shot adoption.",
+      "fix": "Persist sourceDocumentId in original shot-adopt journal and verify actual document result/readback; preserve old text patch entity checks.",
+      "tags": [
+        "R-1023-07",
+        "creative-team",
+        "director",
+        "wave2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T06:52:53.991Z"
+    },
+    {
+      "id": "r1023-07-wave2-director-fixture-anchor-20261024",
+      "timestamp": "2026-10-24T06:52:53.991Z",
+      "error_message": "Initial real PG adoption fixture source anchor end exceeded actual text length",
+      "file": "backend/internal/data/drama_director_adoption_test.go",
+      "root_cause": "Test literal had nine runes but used end=10.",
+      "fix": "Build anchor end from actual rune count; keep original native anchor validator.",
+      "tags": [
+        "R-1023-07",
+        "creative-team",
+        "director",
+        "wave2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T06:52:53.991Z"
+    },
+    {
+      "id": "r1023-07-wave2-director-source-fixture-revision-20261024",
+      "timestamp": "2026-10-24T06:52:53.991Z",
+      "error_message": "Source preflight test failed at DRAMA_SOURCE_CONFLICT before new gate",
+      "file": "backend/internal/harness/drama_director_source_test.go",
+      "root_cause": "New test reused old note expected revision 1 after script.initialize had changed entity to revision 2.",
+      "fix": "Read actual entity revision after initialization in test; leave original version guard strict.",
+      "tags": [
+        "R-1023-07",
+        "creative-team",
+        "director",
+        "wave2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T06:52:53.991Z"
+    },
+    {
+      "id": "r1023-07-wave2-director-strictmode-history-20261024",
+      "timestamp": "2026-10-24T06:52:53.991Z",
+      "error_message": "Actual browser reload showed empty original plan list while scoped API history was intact",
+      "file": "web/components/canvas/drama-rework-panel.tsx",
+      "root_cause": "StrictMode first setup occupied perform lock, cleanup advanced epoch, replay setup skipped due lock and first result was discarded.",
+      "fix": "Schedule cancellable initial read so revoked setup cannot hold shared lock; retain epoch and unknown identity protections. Verify real reload after source edit without extra manual refresh.",
+      "tags": [
+        "R-1023-07",
+        "creative-team",
+        "director",
+        "wave2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T06:52:53.991Z"
+    },
+    {
+      "id": "r1023-07-wave2-buglog-shape-20261024",
+      "timestamp": "2026-10-24T06:52:53.991Z",
+      "error_message": "Wave2 local record helper TypeError reading log.errors.some",
+      "file": " .local/creative-team-verification/record-wave2-bugs.mjs",
+      "root_cause": "Helper guessed errors property instead of inspecting existing version/bugs root.",
+      "fix": "Read actual root keys and append to bugs while preserving all original IDs; no source log was written by failed script.",
+      "tags": [
+        "R-1023-07",
+        "creative-team",
+        "director",
+        "wave2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T06:52:53.991Z"
+    },
+    {
+      "id": "r1023-07-wave2-http-availability-fixture-20261024",
+      "timestamp": "2026-10-24T07:06:39.208Z",
+      "error_message": "Regression TestDramaHTTPAuthenticatedCatalogShowsOnlyImplementedAvailability expected four available tasks",
+      "file": "backend/internal/harness/drama_agents_http_test.go",
+      "root_cause": "HTTP regression fixture retained old availability ceiling after actual director adapter enabled two tested tasks.",
+      "fix": "Assert exact six implemented task IDs and retain denied unimplemented tasks; expand unauthenticated coverage to all seventeen dedicated routes.",
+      "tags": [
+        "R-1023-07",
+        "creative-team",
+        "director",
+        "wave2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:06:39.208Z"
+    },
+    {
+      "id": "r1023-07-wave2-cli-generation-race-20261024",
+      "timestamp": "2026-10-24T07:06:39.208Z",
+      "error_message": "CLI catalog runtimeSourcesSha256 assertion saw old imported catalog while generator rewrote it",
+      "file": "packages/cli/src/catalog.mjs; .local/creative-team-verification/wave2-cli-generator-race.log",
+      "root_cause": "Root launched dependent CLI tests before the running catalog generator completion was collected.",
+      "fix": "Finish generation and --check sequentially, then rerun CLI; preserve failed race log. No application contract was relaxed.",
+      "tags": [
+        "R-1023-07",
+        "creative-team",
+        "director",
+        "wave2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:06:39.208Z"
+    },
+    {
+      "id": "r1023-07-wave2-browser-list-report-20261024",
+      "timestamp": "2026-10-24T07:06:39.208Z",
+      "error_message": "Playwright --list overwrote R2 full JSON report in configured outputFile",
+      "file": "e2e/drama-director.config.ts; .local/creative-team-verification/director-browser/results.json",
+      "root_cause": "Static compile command reused configured JSON reporter output path.",
+      "fix": "Use --reporter=line for static --list; retain R2 wire/screens/fixture PASS and prior tool-observed result, rely on separately rerun R3 original full report for final delivery rather than reconstruct old report.",
+      "tags": [
+        "R-1023-07",
+        "creative-team",
+        "director",
+        "wave2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:06:39.208Z"
+    },
+    {
+      "id": "r1023-07-wave2-director-json-overview-20261024",
+      "timestamp": "2026-10-24T07:06:39.208Z",
+      "error_message": "Ordinary director overview displayed complete compiled JSON as main prose",
+      "file": "web/components/canvas/drama-rework-panel.tsx",
+      "root_cause": "Original compiled shot description includes complete archival plan but was rendered directly in the primary candidate card.",
+      "fix": "Show human readable framing/action/camera/audio/blockers from exact matching shot ID; keep original description and full payload expandable, save bytes unchanged.",
+      "tags": [
+        "R-1023-07",
+        "creative-team",
+        "director",
+        "wave2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:06:39.208Z"
     }
   ]
 }
