@@ -47,3 +47,6 @@ R-1023-07及D-ADC-001/002/003/005/006只按已验部分升“有边界”，D-AD
 原第二fixture在页面通过后等待根收口、遭Go默认10分钟timeout，原日志/数据库只含本次夹具；已将精确自有http_9283824a schema先备份到.local/.../browser-second/original-fixture.sql再删除。本轮最终fixture用-timeout 30m且页面后及时stop正常清理，不扩大业务deadline或靠延时掩盖产品失败。合并投影初次因conflicted旧snapshot无法JSON解析而停；预置本次已提交的四个可再生投影后重建成功，初次Node git-show默认1MiB缓冲ENOBUFS也留证并改显式大缓冲，不改业务来源或丢双方台账。
 
 只清理本任务自己的临时API/浏览器预览/独立PG，媒体、证据、备份和运行数据留本机忽略目录。最终Git普通merge/推送与回读另按真实历史补记，未部署共享主站。
+
+
+2026-10-24 Git交付已核：业务83785ea5正常合cac5b580得到82d2e23616518e427dadec5175acc4550b6524cb，GitHub任务分支和master均实际推送并ls-remote回读同SHA。按并行集成人流程在忽略目录delivery-master建独立master checkout，从GitHub主线安全快进已验整合提交后普通push；原共享master/源WIP/运行服务未接管。最终源码、测试和数据边界保持，回执提交本身以Git历史为准。
