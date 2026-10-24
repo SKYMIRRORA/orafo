@@ -1,3 +1,9 @@
+# R-1024-01 本机主页面已更新 — 2026-10-24 SGT
+
+16:06 SGT实际发布887输入/15标签源，保最新R5下载修复及并行套餐颜色；HTTP新入口/JS/CSS hash一致，236Web/2441nonWeb、旧assets/metadata、原程序配置5PIDs及脏Git保持。现有技能、三模式/个人智能体、18工具/6连接可按用途发现；新团队控制面未部署。CUA/电脑控制kernel缺路径，实页DOM/截图/筛选本轮未验；open_in_codex只返回queued，给用户localhost:5173/#skills及#tools链接查看。真实发布和Git回执见docs/handoffs/R-1024-01-resource-tags.md。
+
+以下保留此前源码交付与历史状态。
+
 2026-10-24 R07第二批GitHub已交付：业务c3b0bcb1合远程daa245ba得9ddbe63a79917c3909dc5589bd893865bb0ad865，任务分支/master普通推送并ls-remote回读同SHA。合后2875+3原skip/类型/构建、Go344去重含子例、CLI169+4原skip与R3真实原ID链证据均留固定R07交接。自有服务清理、共享服务不动，知识记忆/其余岗位/媒体/共享部署尚未完成；本行随文档回执追加。
 
 2026-10-24 R07第二批合后：c3b0bcb1正常保GitHub daa245ba用途标签，远端25Web/本次3核心UI字节分别核同，backend不变；合后2875+3原skip/类型/2574构建及114模块101需求761细项、804bug保全。自有服务已清理，仅待普通提交/推送回读，知识记忆/媒体/共享主站未开。

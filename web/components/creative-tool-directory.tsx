@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, AudioLines, BookOpen, Box, Check, ChevronRight, Clapperboard, Film, Grid2X2, Image, Layers, Megaphone, Plug, RefreshCw, ScanLine, Search, SlidersHorizontal, Sparkles, UserRound, WandSparkles, X, type LucideIcon } from 'lucide-react';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { connectionState, directoryMatches, type DirectoryEngine, type DirectoryTool } from '@/lib/orafo/tool-directory';
+import { connectionState, directoryMatches, directoryTags, type DirectoryEngine, type DirectoryTool } from '@/lib/orafo/tool-directory';
 import { resourceTagOptions } from '@/lib/orafo/resource-tags';
 import { ResourceTagFilter, ResourceTags } from './resource-tags';
 import './creative-tool-directory.css';
@@ -75,7 +75,7 @@ function ConnectionDetailContent({ tool, engine, state, onRefresh, onPrepare }: 
     </header>
     <div className="cpd-body">
       <div className="cpd-document">
-        <section className="cpd-section"><div className="cpd-section-heading"><h3>能力概览</h3><div className="cpd-use-tags"><ResourceTags tags={tool.tags ?? []} /></div></div>
+        <section className="cpd-section"><div className="cpd-section-heading"><h3>能力概览</h3><div className="cpd-use-tags"><ResourceTags tags={directoryTags(tool)} /></div></div>
           <dl className="cpd-io"><div><dt><BookOpen size={17} aria-hidden="true" />准备材料</dt><dd>{material}</dd></div><div><dt><Layers size={17} aria-hidden="true" />预期结果</dt><dd>{tool.result}</dd></div></dl>
           <p className="cpd-overview-note">{modelConnection ? '从材料准备进入创作工程，在工程内确认模型与报价后继续制作。' : '处理前先核对真实视频、目标参数和专用引擎的接入状态。'}</p>
         </section>
@@ -131,9 +131,9 @@ export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines,
     return directoryMatches({ ...tool, summary: [tool.summary, engineName(tool), tool.connectionKind, profile?.description].filter(Boolean).join(' ') }, query);
   };
   const paneTools = pane === 'connections' ? connections : tools;
-  const tagOptions = resourceTagOptions(paneTools.map(tool => ({ tags: tool.tags ?? [] })));
+  const tagOptions = resourceTagOptions(paneTools.map(tool => ({ tags: directoryTags(tool) })));
   const matching = paneTools.filter(tool =>
-    (!selectedTag || tool.tags?.includes(selectedTag)) &&
+    (!selectedTag || directoryTags(tool).includes(selectedTag)) &&
     (pane === 'connections' ? connectionCategoryId === 'all' || (connectionCategoryId === 'models' ? isModelConnection(tool) : !isModelConnection(tool)) : category === 'all' || tool.group === category) && matchesQuery(tool) &&
     (pane !== 'connections' || !readyOnly || connectionState(engines?.find(engine => engine.id === tool.id), engineError).kind === 'ready'));
   const detailEngine = detail ? engines?.find(engine => engine.id === detail.id) : undefined;
@@ -179,7 +179,7 @@ export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines,
               {isEngine && <span className="ctd-connection-type">{isModelConnection(tool) ? '模型' : '引擎'}</span>}
               <div className="ctd-card-top">{isEngine ? <ConnectionIcon tool={tool} /> : <ToolIcon tool={tool} />}<div className="ctd-card-identity"><h3>{isEngine ? engineName(tool) : tool.name}</h3><span className="ctd-card-publisher">{tool.englishName}</span></div>{!isEngine && <span className="ctd-card-kind" title="ORAFO 内置工具"><Box size={15} aria-hidden="true" /></span>}</div>
               <p>{profile?.description || tool.summary}</p>
-              <div className="ctd-use-tags"><ResourceTags tags={tool.tags ?? []} /></div>
+              <div className="ctd-use-tags"><ResourceTags tags={directoryTags(tool)} /></div>
               {isEngine ? <><div className="ctd-card-footer"><span className="ctd-connection-origin">{isModelConnection(tool) ? '工作室模型' : '本地视频处理'}</span><span className="ctd-status" data-state={state.kind}>{state.label}</span></div></> : <div className="ctd-card-footer"><div className="ctd-card-tags"><span className="ctd-tag">{groupName(tool.group)}</span><span className={tool.group === 'video' || tool.disabledReason ? 'ctd-status' : 'ctd-builtin'} data-state={tool.disabledReason ? 'unavailable' : state.kind}>{tool.disabledReason ? '待接入' : tool.group === 'video' ? state.label : '内置'}</span></div><span>查看详情<ChevronRight size={13} aria-hidden="true" /></span></div>}
             </button>;
           })}
@@ -195,7 +195,7 @@ export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines,
           <div className="ctd-detail-scroll">
             <div className="ctd-detail-identity"><ToolIcon tool={detail} large /><div><DialogTitle className="ctd-detail-title">{detail.name}</DialogTitle><span className="ctd-detail-subtitle">{detail.englishName}</span></div></div>
             <div className="ctd-detail-tags"><span>{groupName(detail.group)}</span><span>{detail.group === 'video' ? '本地处理' : 'ORAFO 内置工具'}</span></div>
-            <div className="ctd-detail-use-tags"><ResourceTags tags={detail.tags ?? []} /></div>
+            <div className="ctd-detail-use-tags"><ResourceTags tags={directoryTags(detail)} /></div>
             <DialogDescription className="ctd-detail-description">{detail.summary}</DialogDescription>
             {detail.group === 'video' && <section className="ctd-detail-section"><h3>连接状态</h3><div className="ctd-connection-detail"><span className="ctd-status" data-state={detailState.kind}>{detailState.label}</span><p>{detailState.description}</p>{detailEngine?.engine && <dl><dt>处理引擎</dt><dd>{detailEngine.engine}</dd></dl>}{onRefresh && <button type="button" className="ctd-inline-button" onClick={onRefresh}><RefreshCw size={14} />重新检查连接</button>}</div></section>}
             <section className="ctd-detail-section"><h3>你会得到</h3><p className="ctd-result"><Check size={16} aria-hidden="true" />{detail.result}</p></section>

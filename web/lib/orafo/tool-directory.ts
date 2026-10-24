@@ -32,8 +32,23 @@ export type DirectoryConnectionState = {
   description: string;
 };
 
+// The live directory may include these browser-only utilities before their
+// catalog source reaches this checkout. Labels add no processing capability.
+const localUtilityTags: Readonly<Record<string, readonly string[]>> = {
+  "utility-text-chunk": ["文本处理", "分块"],
+  "utility-json-extract": ["数据处理", "JSON"],
+  "utility-regex-extract": ["文本处理", "正则"],
+  "utility-math": ["数学计算"],
+  "utility-chart": ["数据处理", "图表"],
+  "utility-qrcode": ["二维码", "本机处理"],
+};
+
+export function directoryTags(tool: Pick<DirectoryTool, "id" | "tags">): readonly string[] {
+  return tool.tags ?? (Object.hasOwn(localUtilityTags, tool.id) ? localUtilityTags[tool.id] : []);
+}
+
 export function directoryMatches(tool: DirectoryTool, query: string): boolean {
-  return resourceMatches([tool.name, tool.englishName, tool.summary, tool.result, ...(tool.tags ?? [])], query);
+  return resourceMatches([tool.name, tool.englishName, tool.summary, tool.result, ...directoryTags(tool)], query);
 }
 
 export function connectionState(engine?: DirectoryEngine, error?: string): DirectoryConnectionState {

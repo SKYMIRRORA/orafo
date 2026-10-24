@@ -2,6 +2,36 @@
   "version": 1,
   "bugs": [
     {
+      "id": "browser-kernel-assets-missing-20261024",
+      "timestamp": "2026-10-24T08:11:39.369Z",
+      "error_message": "CUA navigation timed out, then CUA and computer-use node_repl could not write kernel assets because a local path was missing.",
+      "file": "browser/computer-use runtime (outside repository)",
+      "root_cause": "The automation runtime reported a missing kernel asset path. Its internals were not diagnosed or modified in this frontend task.",
+      "fix": "Do not claim DOM or screenshot verification. Keep existing user tabs, verify live HTTP/index/assets and deployment guards, request the actual page through open_in_codex (queued), and provide direct localhost links. No raw CDP fallback or app/security configuration change.",
+      "tags": [
+        "R-1024-01",
+        "tool-unavailable",
+        "ui-verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:11:39.369Z"
+    },
+    {
+      "id": "resource-tags-live-guard-harness-20261024",
+      "timestamp": "2026-10-24T08:11:39.369Z",
+      "error_message": "Initial private preparation guards missed the existing conhost, enumerated untracked evidence beyond the buffer, and counted a generated tsbuildinfo as source. A later preflight correctly stopped on a new subscription color manifest.",
+      "file": ".local/resource-tags-live/freeze.mjs; certify.mjs; publish.mjs",
+      "root_cause": "The first harness encoded four functional PIDs rather than all five actual children, scoped untracked inventory too broadly, and allowed incremental compiler output inside the frozen source. Another authorized task published two color files during preparation; old manifest expectations correctly rejected it.",
+      "fix": "Verify the exact existing conhost and all five process identities, protect tracked Git plus explicit untracked source extensions without traversing evidence, preserve generated buildinfo outside source, and re-freeze the incoming two-file color update against the complete 883-input closure. Preserve all failures. Final 887 inputs/15 changes and all hash/program/config/Git guards passed before and after publication.",
+      "tags": [
+        "R-1024-01",
+        "local-tooling",
+        "deployment-guard"
+      ],
+      "occurrences": 4,
+      "last_seen": "2026-10-24T08:11:39.369Z"
+    },
+    {
       "id": "resource-tags-offline-qa-harness-20261024",
       "timestamp": "2026-10-24T07:12:08.346Z",
       "error_message": "Initial offline UI verification stalled in Vite dependency scanning; subsequent exact implicit-label and detail-copy expectations did not match the real controls/content.",
