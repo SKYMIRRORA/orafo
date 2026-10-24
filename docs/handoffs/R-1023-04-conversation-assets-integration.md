@@ -26,7 +26,7 @@
 
 ### G3b验证记录
 
-使用本任务自有PG `127.0.0.1:55631`，每批全新隔离schema，DDL串行；页面为生产构建`5276`，原HTTP/Runtime Activities为`8876`。仅模型供应商替换为本地确定性HTTP；实际授权、命令、CAS、Asset原字节、原绑定、报价/Run/attempt和候选持久化不mock。证据留本树`.local/integration-verification/g3b`，不提交运行数据。最终统计和Git回执待下段实际收口。
+使用本任务自有PG `127.0.0.1:55631`，每批全新隔离schema，DDL串行；页面为生产构建`5276`，原HTTP/Runtime Activities为`8876`。仅模型供应商替换为本地确定性HTTP；实际授权、命令、CAS、Asset原字节、原绑定、报价/Run/attempt和候选持久化不mock。证据留本树`.local/integration-verification/g3b`，不提交运行数据。最终统计与普通Git交付、服务清理回执见下段实际收口。
 
 初轮失败保留：根启动自有PG漏端口参数，cluster只绑`::1:5432`导致55631拒连；核postmaster.pid/CIM确认仅本任务进程后停止并显式改回127.0.0.1/55631，原共享5432未动。data断言修正真实Snapshot大小写及撤权not_found隐私响应；新类型跨代理编译时序失败单列，不当业务已运行。实际Runtime还暴露显式target空集被旧1–3图校验误拦、三图prop已发送来源未计入Brief消费，均按真实语义窄修，保旧无target[]与旧ReferenceInputs合同。首次PG SHA变更被更早原件预检400拒绝，测试承认零Run/零派发的正确早拒，不为固定错误码放宽产品守卫。临时工具的PowerShell rg glob/相对输出目录误用已纠正，不将本机wrapper失败归因业务。
 
@@ -52,7 +52,15 @@
 
 所有失败轮保留：初始JSONB误stale、round2普通shot视频底栏测试假设、round3 fixture漏membership Role导致原输出FINALIZATION_FAILED、round4只读报价误算写入及故障文件非原子发布。候选Sink已按真实worker读取当前Role/权限并使用真实Store Meter，driver区分waiting_input/waiting_external/interrupted，不弱化产品授权；fault请求改临时文件完成后同目录rename，旧请求原样归档，未对已清理旧schema重放。最终第5轮才作为两条整链通过，不将静态list产生的skipped或旧零供应商窗口当验收。
 
-提交前将保留最新主线及独立只读审阅检查点，重建集中进度并核data:home边界；实际合并、最终Git/服务清理回执在后续本段追加，以真实远端回读为准。
+### G3b最终合并与交付
+
+业务提交`b5cf37a8`后，正常合入GitHub主线`6afe525d`为`20ca6d3c`，保留同期帮助中心与插件市场源码；再正常合入独立审阅`ae10b536`为`51c193d9`。无Go生产、迁移、Runtime客户端或道具业务冲突。OpenWolf按三方逐ID保全，最终728唯一bug记录，无同ID双边内容分叉；旧tools单边续记不回退，双方Markdown原行保留。4进度投影从合后权威源重建，113模块/100需求/755细项/308关系，旧待核范围保持。生成器读取旧snapshot时遇冲突标记的本机包装失败已修正为先取已解析快照再实际重建，未丢远端权威源。
+
+合后全Web类型、帮助/工具3文件27测试（0失败/0pending）、CLI目录699/640/1866与帮助8篇同源检查通过。最终实际页面构建1分33秒通过，随后重跑相同两条真实浏览器整链，`g3b/browser/results-merged-final.json`为2 PASS、0skip/0retry/0flaky，报告SHA256=`60bb17922d7c51082abc5db5b5dc111dbcaf66a7aa465c5e3e9a0f3fd9ee0fea`。原通过报告/截图与wire1–4原样保留，新wire另号追加；本轮最终页面使用已合主线全部生产Web代码的构建，不以旧预览替代。Go生产源码与先前115/25/729证据一致，不将合入的元数据或帮助变更说成重新跑过所有Go测试。
+
+专属native fixture经stop文件正常退出并PASS，隔离schema `http_e13a457f`已回查移除；仅本任务preview5276停止。停止PG前`SHOW data_directory`与本工作树`.local/integration-verification/pgdata`绝对路径精确匹配，再fast stop自有55631，原数据保留。8876/5276/55631均无监听；未接管原目录、共享5432/8790/5173或其他服务。`g3b/service-cleanup-final.json`和`g3b/verification-delivery-summary.json`保程序/报告/最终产品源码哈希与实际清理回执，全部留本机，不入Git。
+
+暂存源码/上下文按路径检查，`npm run data:home:check`及差异检查通过；运行数据、原件、证据和产物未入暂存。最后以普通提交推送GitHub master与本任务分支，远端最终SHA以本轮Git历史及实际回读为准，不强推、不把源码交付当共享部署。
 
 ## G3a继续实施（2026-10-23）
 

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-24T03:06:42.084Z",
+  "generatedAt": "2026-10-24T03:10:00.080Z",
   "version": "0.4.0",
   "sources": [
     {
@@ -365,7 +365,7 @@
     {
       "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
       "label": "操作细项引用依据",
-      "sha256": "ce43d3b5ef477eeb77eba4e3bd6970e8c0553c8063ff34884e889ede87147fa3"
+      "sha256": "cb2392ab33afc62b116560ad9f7e6479a2e3383aca4edadd4950f536a5a400f7"
     }
   ],
   "templateSha256": "53f94d16245d3ac9eb67d66b5ae11292f6f0ff64d644ec90e540732c5fea39f2",

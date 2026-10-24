@@ -24,7 +24,7 @@
       "error_message": "Integration tests assumed the ordinary shot video toolbar was an image toolbar, treated read-only billing quote POSTs as writes, and used fragile textarea labels.",
       "file": "e2e/prop-reference.integration.spec.ts;.local/integration-verification/g3b",
       "root_cause": "The actual image action is the existing shot context menu Generate; normal image cards persist as design. Reload/selection re-quotes without executing. Temporary shell glob/cwd/quoting and live partial JSONL assumptions also failed.",
-      "fix": "Use the real image card settings and ordinary shot context action, preserve video mode, separately assert read-only quote POSTs and zero execution writes, and locate the actual labelled textbox. Keep all initial reports, use atomic IPC, absolute output paths and completed JSONL before summaries. Own PG startup was corrected to explicit 127.0.0.1:55631 after verifying its PID/data directory; shared services stayed untouched.",
+      "fix": "Use the real image card settings and ordinary shot context action, preserve video mode, separately assert read-only quote POSTs and zero execution writes, and locate the actual labelled textbox. Keep all initial reports, use atomic IPC, absolute output paths and completed JSONL before summaries. Own PG startup was corrected to explicit 127.0.0.1:55631 after verifying its PID/data directory; shared services stayed untouched. Final source staging initially treated the legitimate backend/internal/data source segment as runtime data; restrict the helper to root runtime directories, then data:home independently passes. For generated merge conflicts, materialize the parsed snapshot before rebuilding from merged authorities; never parse conflict markers or drop either source.",
       "tags": [
         "R-1023-04",
         "G3b",
@@ -32,7 +32,7 @@
         "multi-edit"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-24T03:00:56.426Z"
+      "last_seen": "2026-10-24T03:09:59.564Z"
     },
     {
       "id": "g3b-native-fixture-worker-fidelity-20261024",
