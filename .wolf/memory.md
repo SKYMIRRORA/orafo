@@ -1376,3 +1376,9 @@ description: chronological action log per session, consolidated weekly
 | Time | Action | File(s) | Outcome | ~Tokens |
 | --- | --- | --- | --- | --- |
 | 2026-10-24 15:54:58 SGT | R17五色彩边/徽记/额度与权益精修已实际更新5173静态资源 | 两billing视觉文件; 原R17交接 | 883保881/8态+原e2e过，232Web/2441nonWeb保全；CUA工具未恢复，未冒称已刷新主站 | ~1000 |
+
+| 2026-10-24 | R-1021-17研究接续：核4bf9a399 clean，fresh origin后建codex/subscription-hok-reference；用户要求看王者荣耀框，官方历史公告原图研究与原8记录更新，当前线上版不变。 | docs/handoffs/R-1021-17-membership-cards.md | research only |
+
+| 2026-10-24 16:16 SGT | R-1021-17实际完成原创分层框体；887实际源窄补2保885，候选类型/价格/构建/8态/原UI通过，235旧assets/2441nonWeb/11provenance保全。静态发布fa7b85dae0c2，主站实际Chrome刷新和Git回读随后。 | .local/subscription-frames-20261024/deployment-receipt.json；原R17交接 | published |
+
+| 2026-10-24 16:18 SGT | R17真实主站Chrome tab386372909刷新核新JS DLUYT7Sv/CSS6tHzK9HB，5框/20角/5嵌饰与羽化禁购正常，顶部/底角实际截图已核并回顶部展示。自有只读预览60984按命令身份精确停止，原四进程不动；本轮后续Git以正常历史回读为准。 | docs/handoffs/R-1021-17-membership-cards.md | live browser verified |

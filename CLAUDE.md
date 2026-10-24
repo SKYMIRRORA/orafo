@@ -23,6 +23,8 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ### 清单
 
+- 2026-10-24，R-1021-17王者边框结构完成：历史三圆框提炼的亮暗线/内沿/四角折阶/中轴菱嵌逐档递进已实施，角饰和权益徽章是代理适配、非用户指定图样。仅两视觉源，MembershipFrame定义与调用移除可normLF还原旧TSX，原13处navigationRequest与业务保留；本轮887输入候选保885仅窄补两源，类型34.700秒/原价格2项3.515秒/Vite1.971秒退出0，201产物，8态零errors/writes、原billing UI1项21.8秒/suite24.514秒且0skip/0retry通过。16:16:41 SGT已真实发布本机主站资源，新238Web/2441nonWeb，旧235assets与11份provenance全保，仅新增frontendSubscriptionFrameUpdate；独立代理Chrome已刷新核实真实5173新框结构/五色与当前禁购，根CUA仍失败、不称用户IAB已刷新；无可导出本地主站实拍路径，候选图仍只作候选；原五档/价目/有效容量/权限/确认和四PID/程序配置/原2041现场保持，无DB/启停/真单/模型，视觉待评阅，最新后续运行源为subscription-frames candidate/source887，不回退旧883源。
+
 - 2026-10-24，R-1021-17边框权益配色完成：用户要求边框颜色/点缀和权益层次，五档彩边/顶短线/轻底徽记/积分色块/语义icon与strong数值已完成，false权益中性灰、当前羽化金色disabled仍禁购。10-24 15:53:38 SGT已发布本机5173资源，fresh R5 source883保881仅窄补两源，导航/旧229资源/9份provenance/四进程与2041现场保持；本轮候选类型/价格/构建/8态/原e2e通过，但真实主站浏览器刷新和实拍因CUA OS error 3未完成、打开仅queued，候选图不当实拍，用户刷新原5173可看，视觉待评阅，无DB/启停/真实交易模型。
 
 - 2026-10-24，R-1023-08详情排版与层次继续：上一轮1040详情明确未获认可，沿用户「还是不太像 Dify，插件详情页的排版和视觉层次再好好优化一下」同目标重做。R5已仅Web上本机：1120详情/64图标/顶部主动作、14px深色正文与I/O表、普通有序步骤、224轻配置栏和统一滚动；原12工具仍420抽屉。文字刷新/查询1卡/Escape下一帧回焦、原准备空材料创建禁用未填提交及390/320/320短屏末尾与按钮可达实核，console error[]。root/候选类型、4文件51helper含新23及最终2589模块Vite7.91秒通过；首轮列表reset问题已修decimal/disc，不当一次全过。最终230Web/HTTP与2441非Web/8旧metadata/4PID程序配置全保，仅追加2visual标记，无服务DB/模型/费用/采用/unknown操作。8准备/4禁用与manual/权限保持，Git90d52ccf及119/120未整包部署；新视觉仍待用户评阅，不预报Git已推。
