@@ -5,10 +5,12 @@ import { assertFilm600Assembly, type Film600Coverage } from "./film-600-coverage
 const NARRATION_NAME = "orafo/film-narration/v1";
 
 export type TimelineShot = { id: string; duration: number; kind?: string; title?: string; notes?: string };
-export type TimelineTrack = { id: string; kind?: string; name?: string; order?: number; revision?: number };
+export type TimelineTrack = { id: string; kind?: string; name?: string; order?: number; revision?: number; locked?: boolean; muted?: boolean };
 export type TimelineCaption = { id: string; startTick: number; endTick: number; text: string; revision: number };
 export type TimelineSpeech = { shotId: string; takeId: string; durationMs: number };
 export type TimelineMedia = { shotId: string; takeId: string; mimeType: string; durationMs?: number };
+export type TimelineMaterial = { takeId: string; entityId: string; mimeType: string; durationMs?: number; title?: string };
+export type TimelineSource = { url: string; mimeType: string; durationMs?: number };
 
 export type TimelineClip = {
   id: string;
@@ -22,6 +24,8 @@ export type TimelineClip = {
   takeId?: string;
   revision?: number;
   trackRevision?: number;
+  timebase?: number;
+  sourceTimebase?: number;
   playbackRate?: { numerator: number; denominator: number };
   audioFades?: { fadeInTick: number; fadeOutTick: number };
 };
@@ -34,7 +38,8 @@ export type FilmTimelineInput = {
   captions?: TimelineCaption[];
   speech?: TimelineSpeech[];
   media?: TimelineMedia[];
-  sources?: Record<string, { url: string; mimeType: string; durationMs?: number }>;
+  sources?: Record<string, TimelineSource>;
+  materials?: TimelineMaterial[];
 };
 
 export type FilmAssembly = {
@@ -48,7 +53,9 @@ export type FilmTimelineView = FilmAssembly & {
   titles: Record<string, string>;
   shots: TimelineShot[];
   media: TimelineMedia[];
-  sources?: Record<string, { url: string; mimeType: string }>;
+  sources?: Record<string, TimelineSource>;
+  tracks?: TimelineTrack[];
+  materials?: TimelineMaterial[];
 };
 
 function filmShots(shots: TimelineShot[]) {
@@ -172,7 +179,7 @@ function upsertCommand(clip: TimelineClip): PlannedCommand {
     durationTick: clip.durationTick,
     sourceTimebase: 1000,
     timebase: 1000,
-    playbackRate: { numerator: 1, denominator: 1 },
+    playbackRate: clip.playbackRate ?? { numerator: 1, denominator: 1 },
     volume: clip.volume,
   };
   if (clip.kind === "media" && clip.takeId) payload.takeId = clip.takeId;
@@ -204,29 +211,22 @@ export function filmAssemblyCommands(input: FilmTimelineInput): PlannedCommand[]
 }
 
 export function presentFilmTimeline(input: FilmTimelineInput): FilmTimelineView | null {
-  const assembled = assembleFilmTimeline(input);
-  if (!assembled) return null;
   const video = pickTrack(input.tracks, "video", "画面");
-  const audio = pickTrack(input.tracks, "audio", "声音");
+  if (!video) return null;
   const clips = input.clips ?? [];
-  const known = new Set(clips.map((clip) => clip.id));
-  const shotIds = new Set(filmShots(input.shots).map((shot) => shot.id));
-  const pictureIds = new Set(assembled.picture.map((clip) => clip.id));
-  const narrationIds = new Set(assembled.narration.map((clip) => clip.id));
   const byTime = (left: TimelineClip, right: TimelineClip) => left.startTick - right.startTick || left.id.localeCompare(right.id);
-  const picture = [
-    ...assembled.picture.filter((clip) => known.has(clip.id)),
-    ...clips.filter((clip) => video && clip.trackId === video.id && shotIds.has(clip.entityId) && !pictureIds.has(clip.id)),
-  ].sort(byTime);
-  const narration = [
-    ...assembled.narration.filter((clip) => known.has(clip.id)),
-    ...clips.filter((clip) => audio && clip.trackId === audio.id && shotIds.has(clip.entityId) && !narrationIds.has(clip.id)),
-  ].sort(byTime);
+  const pictureTracks = new Set(input.tracks.filter(track => track.kind === "video" || track.kind === "image").map(track => track.id));
+  const soundTracks = new Set(input.tracks.filter(track => track.kind === "audio").map(track => track.id));
+  // Viewing a saved sequence never assembles, promotes placeholders, or restores deleted usages.
+  const picture = clips.filter(clip => pictureTracks.has(clip.trackId)).sort(byTime);
+  const narration = clips.filter(clip => soundTracks.has(clip.trackId)).sort(byTime);
+  const captions = input.captions ?? [];
   const ends = [...picture, ...narration].map((clip) => clip.startTick + clip.durationTick);
-  for (const caption of assembled.captions) ends.push(caption.endTick);
+  for (const caption of captions) ends.push(caption.endTick);
   const titles: Record<string, string> = {};
   for (const shot of filmShots(input.shots)) if (shot.title) titles[shot.id] = shot.title;
-  return { picture, narration, captions: assembled.captions, durationTick: Math.max(1000, ...ends, 0), titles, shots: input.shots, media: input.media ?? [], ...(input.sources ? { sources: input.sources } : {}) };
+  for (const material of input.materials ?? []) if (material.title && !titles[material.entityId]) titles[material.entityId] = material.title;
+  return { picture, narration, captions, durationTick: Math.max(1000, ...ends, 0), titles, shots: input.shots, tracks: input.tracks, materials: input.materials ?? [], media: input.media ?? [], ...(input.sources ? { sources: input.sources } : {}) };
 }
 
 export function shotAtPlayhead(clips: { entityId: string; startTick: number; durationTick: number }[], playheadTick: number) {
@@ -292,6 +292,9 @@ export function deleteClipCommand(clip: TimelineClip) {
 export function volumeCommand(clip: TimelineClip, volume: number): PlannedCommand | null {
   if (clip.revision == null || !Number.isFinite(volume) || volume < 0 || volume > 4) return null;
   if (clip.kind === "media" && !clip.takeId) return null;
+  if ((clip.timebase ?? 1000) !== 1000 || (clip.sourceTimebase ?? 1000) !== 1000) return null;
+  const rate = clip.playbackRate ?? { numerator: 1, denominator: 1 };
+  if (!Number.isSafeInteger(rate.numerator) || !Number.isSafeInteger(rate.denominator) || rate.numerator <= 0 || rate.denominator <= 0) return null;
   const payload: Record<string, unknown> = {
     id: clip.id,
     entityId: clip.entityId,
@@ -302,7 +305,7 @@ export function volumeCommand(clip: TimelineClip, volume: number): PlannedComman
     durationTick: clip.durationTick,
     sourceTimebase: 1000,
     timebase: 1000,
-    playbackRate: { numerator: 1, denominator: 1 },
+    playbackRate: rate,
     volume,
   };
   if (clip.kind === "media" && clip.takeId) payload.takeId = clip.takeId;
@@ -342,6 +345,7 @@ export function reorderFilmClips(clips: TimelineClip[], usageId: string, directi
 }
 
 export function moveCommand(clip: TimelineClip, startTick: number, destination?: { id: string; revision?: number }): PlannedCommand | null {
+  if (!Number.isSafeInteger(startTick) || startTick < 0 || !Number.isSafeInteger(startTick + clip.durationTick)) return null;
   const trackId = destination?.id || clip.trackId;
   const expected = editExpected(clip, destination && destination.id !== clip.trackId ? destination : undefined);
   if (!expected) return null;

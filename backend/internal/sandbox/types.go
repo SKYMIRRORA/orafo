@@ -1,4 +1,4 @@
-// Package sandbox implements the fixed, network-free media inspection data plane.
+// Package sandbox implements fixed-profile, network-free isolated execution.
 // It never executes a guest command on the host and has no runc fallback.
 package sandbox
 
@@ -38,8 +38,11 @@ type Manifest struct {
 	Files         []InputFile `json:"files"`
 }
 type Request struct {
-	OperationID string   `json:"operationId"`
-	Manifest    Manifest `json:"manifest"`
+	OperationID string             `json:"operationId"`
+	Manifest    Manifest           `json:"manifest"`
+	Profile     string             `json:"profile,omitempty"`
+	Program     *PythonProgram     `json:"program,omitempty"`
+	Outputs     []PythonOutputSpec `json:"outputs,omitempty"`
 }
 type Operation struct {
 	OperationID        string          `json:"operationId"`
@@ -54,6 +57,7 @@ type Operation struct {
 	ReportSHA256       string          `json:"reportSHA256,omitempty"`
 	ContactSheetSHA256 string          `json:"contactSheetSHA256,omitempty"`
 	DroppedLogBytes    int64           `json:"droppedLogBytes,omitempty"`
+	Outputs            []PythonOutput  `json:"outputs,omitempty"`
 }
 
 func (o Operation) Terminal() bool {
@@ -85,6 +89,9 @@ var validID = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$`)
 
 func ValidateID(s string) bool { return validID.MatchString(s) }
 func Validate(r Request) (string, error) {
+	if err := validateProfileRequest(r); err != nil {
+		return "", err
+	}
 	if !ValidateID(r.OperationID) || r.Manifest.SchemaVersion != 1 || len(r.Manifest.Files) < 1 || len(r.Manifest.Files) > 16 {
 		return "", failure("input_invalid")
 	}

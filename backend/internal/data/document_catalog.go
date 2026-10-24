@@ -31,6 +31,7 @@ var explicitPlanes = map[string]string{
 	"brief_revisions":                  planeHistory,
 	"briefs":                           planeDocument,
 	"captions":                         planeDocument,
+	"cache_authority":                  planeSystem,
 	"checkpoints":                      planeDocument,
 	"clips":                            planeDocument,
 	"collection_asset_member_versions": planeHistory,
@@ -38,6 +39,9 @@ var explicitPlanes = map[string]string{
 	"constraints":                      planeDocument,
 	"creative_collections":             planeDocument,
 	"creative_entities":                planeDocument,
+	"creation_share_commands":          planeHistory,
+	"creation_shares":                  planeHistory,
+	"creation_versions":                planeHistory,
 	"delivery_drafts":                  planeDocument,
 	"delivery_packages":                planeHistory,
 	"delivery_revisions":               planeHistory,
@@ -50,6 +54,7 @@ var explicitPlanes = map[string]string{
 	"media_exports":                    planeHistory,
 	"memberships":                      planeAccount,
 	"platform_message_reads":           planeAccount,
+	"platform_message_requests":        planeAccount,
 	"platform_messages":                planeAccount,
 	"outbox":                           planeHistory,
 	"paper_edits":                      planeDocument,
@@ -69,12 +74,15 @@ var explicitPlanes = map[string]string{
 	"script_revisions":                 planeHistory,
 	"speech_documents":                 planeDocument,
 	"speech_revisions":                 planeHistory,
+	"support_feedback":                 planeAccount,
 	"takes":                            planeDocument,
 	"timelines":                        planeDocument,
 	"tracks":                           planeDocument,
 	"transcript_revisions":             planeHistory,
 	"transcripts":                      planeDocument,
 	"users":                            planeAccount,
+	"user_drafts":                      planePersonal,
+	"user_draft_requests":              planePersonal,
 	"workspace_audit":                  planeAccount,
 	"workspace_invitations":            planeAccount,
 	"workspaces":                       planeAccount,
@@ -158,7 +166,7 @@ func automaticPlane(name string) (string, bool) {
 		return planeRuntime, true
 	case strings.HasPrefix(name, "community_"), name == "source_publication_generations":
 		return planeCommunity, true
-	case strings.HasPrefix(name, "personal_"):
+	case strings.HasPrefix(name, "personal_"), strings.HasPrefix(name, "node_conversation"):
 		return planePersonal, true
 	case strings.HasPrefix(name, "knowledge_"):
 		return planeKnowledge, true
@@ -177,7 +185,7 @@ func automaticPlane(name string) (string, bool) {
 		"series_adaptation_", "story_method_", "skill_invocation_", "production_",
 		"render_plan_", "creative_decision_", "edit_lease", "edit_takeover",
 		"upload_", "import_batch", "asset_organization", "text_revision_",
-		"audio_delivery_", "clip_replacement_",
+		"audio_delivery_", "clip_replacement_", "drama_agent_",
 	} {
 		if strings.HasPrefix(name, prefix) {
 			return planeRuntime, true

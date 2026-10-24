@@ -1156,6 +1156,61 @@ description: chronological action log per session, consolidated weekly
 
 | 21:08 UTC | R17恢复三源hash绑定后独立类型/构建/2单测/1页面25秒及目视通过，套餐账/改口/继承权限并齐 | billing-center/e2e/六账/交接 | 有边界、待评阅；全web原council类型错保留，无真实支付/模型/部署 | ~integration |
 
+| 22:05 UTC | R07八既有HTTP发现合同补齐，Go12/79子例+CLI29过，660/660；继续分支闸门复核 | API/schema/生成/六账/R13交接 | 库里有；无新费用/业务部署；R06/R14等待冻结核准 | ~integration |
+| 21:40 UTC | R06真实开发接线：隔离补丁/固定检查/原行动跨日/同Run暂停恢复及设置50上限 | council/productdev/数据/API/web与R06交接 | 六组后端、59前端/类型/构建及features过；库里有，未共享部署/收费 | ~implementation |
+
+| 21:59 UTC | R06已核集中聊天既有直接人类Git身份回执，交唯一集成人用命令级身份代提交推送；不改配置不再追问 | R06交接/STATUS | 56路径冻结暂存，待实际Git回执 | ~handoff |
+
+| 22:19 UTC | R06源码64018676实际提交推任务分支并远程回读一致，源码同冻结tree；master交唯一集成人 | R06交接/STATUS | 56路径无运行产物，零共享部署/新费用 | ~delivery |
+
+| 2026-10-21 | R06固定902普通合并，保集中记录；59前端/全类型/Vite、HTTP13+79/构建/CLI29通过；无共享部署 | R13/R06交接 | 待本批Git实际回执 | ~100 |
+
+| 2026-10-21 | R06当前新库启用授权及旧恢复未验入六账/交接；值日27/1500、AI日程关闭，部署/保存仍准备中 | R06-main-activation/六账 | 零服务/库/模型操作，待根原回执 | ~docs |
+
+| 2026-10-22 UTC | R06首轮抢端口失败/外部迁移到096；根在runtime apply45兼容路径，保R06最终/master，准备固定源 | R06-main-activation/六账 | 完整Go/PG、stamp、SHA和再次启用待根，不当新功能实施，旧task未提交保留 | ~compat-docs |
+| 2026-10-21 | 固定793集中合并；七账17细项、676合同、独立PG36组/97子例、web2212+3条件skip及最终77项通过 | R13/R14交接 | 最后状态码合同复验/提交推送另核，无共享部署 | ~140 |
+
+| 2026-10-21 | R12固定195807合入与9路径SHA核；独立PG45+107/web2236+3条件skip/类型构建/676合同与CLI29通过 | R12/R13交接 | 普通UI部署和观众效果未验，Git另核 | ~130 |
+
+| 2026-10-21 | 完整ZIP普通回开冻结f3/3749与三处补修；PG37/39、web2276+3条件skip/69专项/类型构建；部署冲突另记 | R13/R14回开交接 | 最后Git实际SHA另核，无root共享部署 | ~160 |
+
+| 2026-10-21 | 本轮44路径merge/push及远端同5d0b5f40；37/39独立Go、2276web及构建/合同/进度/数据门禁通过，原跳过与孤儿回收边界保留 | R13实际Git回执 | 本批集成收口，无共享部署或新WIP | ~100 |
+
+| 2026-10-21 | R12兼容联合源准备：229与f0记录保双方，683路由合同重生，API/worker与类型/前端/CLI通过；PG专项及最终冻结另核 | emotion-main-compat | 零共享服务/主库操作，无提交推送 | ~compat |
+
+| 2026-10-21 | R12兼容联合源离线准备完成：API/worker、2278web+3原条件skip、类型/Vite2497、683合同/CLI29/进度通过；Go去重289顶层545子例已有通过，首轮资源/ffprobe失败与串行三例复验分别留证 | emotion-main-compat | 无提交/主台部署/主库写入；等唯一R06安全窗口 | ~compat-final |
+
+| 2026-10-21 PDT | R04/R12固定兼容批次：两P2与113、43顶层44子例独立回归，684合同、CLI166+4skip、类型/2497构建；原229恢复另由R12单操作人 | docs/handoffs/R-1021-04-12-compatible-release.md | 源码与集中账待最终Git；无主库/服务/收费操作 | ~message-union |
+
+| 2026-10-21 PDT | R04/R12主台e247/113真实升级；R12四项实体文字/390320/134行归因，消息44/211+独立originUI/18归档及两fixture赠额归因；最小6前端39测试/类型/2498构建，中央收口 | docs/handoffs/R-1021-04-12-main-upgrade.md | 原unknown/旧账保持；94重启未实现，最终Git按实际回读，排除运行数据 | ~main-final |
+
+| 11:56 | R-1023-01 用户确认统一 Git 身份 skymirrora <hrqqianye@163.com>；168996c2 留本地检查点，沿 GitHub 最新 e5cd3f1f 追加集中记录，保同期业务成果 | docs/handoffs/R-1023-01-github-publish.md | 本轮只改文档，实际提交与远端回读见 Git 历史 | ~1500 |
+
+| 11:58 | R-1023-01 统一身份交付3c58dedc已推GitHub且回读一致；Gitee1037.230MB超1024MB拒绝，仍f0ef10d1，停止该远端重试 | docs/handoffs/R-1023-01-github-publish.md | 回执仅追加GitHub；原共享现场未操作 | ~400 |
+
+| 12:04 | R-1023-02 以后只用GitHub，已改origin fetch/push/default及本仓库统一身份，现行协作入口/变更/模块和细项同步 | docs/handoffs/R-1023-02-github-default.md | 原共享冲突与未提交修改保留；验证与交付见Git历史 | ~1800 |
+
+## Session: 2026-10-21 22:38
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 22:47 | Diagnosed home SSH to this PC | C:\ProgramData\ssh\sshd_config, administrators_authorized_keys | LAN 192.168.1.124 reached sshd; admin Match ignored ~/.ssh/authorized_keys; appended home ed25519 and restarted sshd | ~8k |
+
+## Session: 2026-10-22 17:45
+
+| 17:55 | 注册按钮短邀请码被静默禁用，改为可点击并提示原因 | DESKTOP-N1GVQUH web/components/auth-gate.tsx | 444444 不能注册；点击会说明邀请码不完整 | ~8k |
+| 18:16 | R-1022-01 登录会话改为 30 天并在使用时续期 | backend auth.go、server.go、members.go、台账 | 有边界；旧 API 进程未替换 | ~6k |
+| 18:35 | 10.88.0.6 开发 API 换成 30 天会话程序并重启 | backend/.bin/dev/api.exe | 健康检查 alive；库里仍有 8 条未过期会话 | ~3k |
+
+## Session: 2026-10-22 18:14
+
+| 18:20 | R-1022-02 按创作者、所有者、开发者梳理功能可见范围 | docs/design/2026-10-22-功能可见范围.md | 只定规则；侧栏未改，参数台仍全员可见 | ~12k |
+| 19:05 | R-1022-03 注册邀请码改为选填 | auth.go、server.go、auth-gate.tsx | 留空建自己的工作室；10.88.0.6 API 已换，短密码 400 | ~8k |
+
+| 12:25 | R-1023-03 用户授权本地源码/文档集中整合与冲突处理；快照2保全，按9e基线保远程新功能，系统机制撞号R04 | docs/handoffs/R-1023-03-local-consolidation.md | 编译/纯测试部分已过，真实PG启动被自动审批拒绝，完整回执见后续 | ~2400 |
+
+| 12:39 | R-1023-03本地整合收口：源码0e4f118a已推GitHub且原master安全快进，memory UU/受控源码差异清零，38源/index保全、288实质日志无丢；5基线Go包失败/PG审批阻断保持 | auth/设计/交接/Git | 源码同步能走，未部署或扩业务权限 | ~600 |
+
 | 22:14 UTC | R16第一批个人完整历史分页/原请求GET恢复；十万旧轮真实升级与16组后端、OpenAPI2项、前端118项/专项类型/构建通过 | personal_history/095/个人工作区/R16交接 | 库里有；共享部署/实页与节点日志未做，原费用/采用/unknown保持 | ~history |
 
 | 03:28 UTC | R16节点独立完整日志/原话题续聊与旧来源显式导入；受理原子存档/失败恢复/私有边界及终审修复 | node_conversation/096/Workbench/两助手/OpenAPI/节点交接 | 库里有；Node8组/宽回归119s/OpenAPI9组/前端289项/专项类型/Vite2484通过，主台HTTP/手机/真实模型/共享部署未验 | ~node-history |

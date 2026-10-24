@@ -46,6 +46,7 @@ export type ClipRow = {
   startTick?: number;
   durationTick?: number;
   timebase?: number;
+  sourceTimebase?: number;
   sourceInTick?: number;
   volume?: number;
   audioFades?: { fadeInTick?: number; fadeOutTick?: number } | null;
@@ -53,7 +54,7 @@ export type ClipRow = {
   visual?: { version?: number; scaleBP?: number; opacityBP?: number; position?: { xBP?: number; yBP?: number }; crop?: { leftBP?: number; topBP?: number; rightBP?: number; bottomBP?: number } };
   pictureMotion?: { version?: number; timebase?: number; interpolation?: string; basisDurationTick?: number; offsetTick?: number; end?: { scaleBP?: number; position?: { xBP?: number; yBP?: number } } };
 };
-export type TrackRow = { id: string; kind?: string; name?: string; order?: number; sortOrder?: number; revision?: number };
+export type TrackRow = { id: string; kind?: string; name?: string; order?: number; sortOrder?: number; revision?: number; locked?: boolean; muted?: boolean };
 export type EntityRefRow = { id: string; entityId?: string | null };
 
 export type Snapshot = {

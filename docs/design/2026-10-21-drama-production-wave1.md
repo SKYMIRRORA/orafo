@@ -97,3 +97,16 @@ DramaTaskBinding 保存不可变 manifest 与真实资源数据，不建立第�
 返工只针对原固定基稿建立局部补丁。本批尚未实现把任意 patch 候选物化成下一份待审正文；传自身旧候选建立返工依赖、不可物化的候选审校均明确拒绝。作者提交 resolvedFindingIds 也不能关闭问题。后续要补补丁回套、独立复验关闭、普通 UI 和共享部署；后续十二岗及音视频工具继续 unavailable。真实付费模型、专业成片质量和十四岗整链未验，用户采用仍走原流程。
 
 台账、模块、对象闸门、README/CLAUDE/AGENTS 和 D-DRTEAM-030–034 已同步，生成脑图及细项检查通过；本轮没有用专项测试把普通按钮升档。原始日志保存在本机 `.local/drama-production-wave1-20261021/`，不进入提交。
+
+
+## 后续接口发现修复（2026-10-21）
+
+集中集成在`85e4d38f`基线实跑发现660条实际operation仅652条有OpenAPI，缺的恰是本节上方已实现八条专用HTTP。新增`httpapi/drama_production_openapi.go`及专项，主OpenAPI真实注册，不增加处理器或能力；`backend/openapi.json`、两份generated/api.d.ts和CLI目录均由实际源再生。
+
+合同沿原严格DTO、256KiB、项目/分支/原作者范围和公开writer投影，未反射完整私有Run。准备和回执200、原准入和inputs202；body可选空值按Go解码的真实零值/default语义，查询参数另型。非offer动作必须带原非空offerId；新source绑定必须携当前版本。无参数操作省略parameters，不能写null。媒体、泛化控制、采用及权限字段仍拒。
+
+实际根复验：唯一源hash命名binary先编译再从包cwd执行，12顶层/79子例、0失败0跳过、exit0，含660实际/660文档、规范确定且与磁盘一致、全部引用闭合及8组专用合同。CLI catalog check为660operation/605path/1796schema，无route/runtime supplement或未注册项；29项CLI测试全过，覆盖离线请求校验和MCP预览零HTTP。旧literal regex将嵌套路由误认/runtime/catalog的测试失败保留；以实际Go router walk作全量覆盖证据，改为验证真实嵌套前缀及无虚构根目录，不降低全路由门。
+
+生成工具沿仓库固定openapi-typescript7.13.0，两份TS逐字相同。初次dlx缓存缺@babel/code-frame，独立工具安装又遇TLS证书链错误；最终只为本命令启用系统信任CA，保持TLS校验，用隔离.local依赖完成。依据[Node官方命令说明](https://nodejs.org/download/release/v24.20.0/docs/api/cli.html#node_use_system_ca1)，未关闭证书检查或改全局配置。初轮go test断言通过但Windows清理exe占用exit1，另有PowerShell参数和旧binary覆盖占用；最终独立binary实跑exit0，与这些失败分开记。
+
+日志、binary、工具和包依赖留本机.local，不进Git。无数据库或供应商调用，无真实费用、共享服务更新或普通UI验收；原本节上方全部业务/采用/首帧/unknown边界保持。实际集成提交/推送回执见R13主交接，不把本规范修复当十四岗可用。

@@ -62,6 +62,7 @@ type Server struct {
 	CouncilSchedulerSupported   bool
 	CouncilAIAvailable          func() bool
 	CouncilObservationAvailable func() bool
+	CouncilExecutionAvailable   func(data.Principal) bool
 	CouncilSourceCatalog        func() []data.CouncilExternalSource
 	CouncilRepair               func(context.Context, data.Principal, string, data.CouncilRepairInput) (data.CouncilReport, error)
 	CouncilRepairStatus         func(data.CouncilReport, data.CouncilConfig) data.CouncilRepairEligibility
@@ -117,13 +118,16 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 			respond(w, 200, domain.Row{"needsSetup": n})
 		})
 		r.Post("/auth/setup", s.setup)
+		r.Post("/auth/register", s.register)
 		r.Post("/auth/login", s.login)
 		r.Get("/invitations/inspect", s.inspectInvitation)
 		r.Post("/invitations/accept", s.acceptInvitation)
 		r.Get("/openapi.json", func(w http.ResponseWriter, r *http.Request) { respond(w, 200, OpenAPI()) })
 		s.registerAssetSearch(r)
+		s.registerCreationProcess(r)
 		s.registerCommunity(r)
 		s.registerBilling(r)
+		s.registerStorageSpace(r)
 		s.registerAssetUsageImpact(r)
 		s.registerAssetReferenceScan(r)
 		s.registerAssetUseRecords(r)
@@ -141,6 +145,8 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 			s.registerPersonalAgent(r)
 			s.registerKnowledgeMemes(r)
 			s.registerPlatformMessages(r)
+			s.registerSupportFeedback(r)
+			s.registerCacheDrafts(r)
 			s.registerCouncil(r)
 			r.Post("/auth/logout", s.logout)
 			r.Get("/auth/tokens", s.tokens)
@@ -290,6 +296,12 @@ func (s *Server) authenticate(next http.Handler) http.Handler {
 			return
 		}
 		ss.Token = token
+		if !bearer {
+			// Renewing the stored row and the browser cookie keeps a login for 30 days
+			// across API restarts. A renewal failure must not turn a valid login into a logout.
+			_ = s.Store.TouchSession(r.Context(), token)
+			setCookie(w, r, token)
+		}
 		if !bearer && r.Method != "GET" && r.Method != "HEAD" && r.Method != "OPTIONS" {
 			if subtle.ConstantTimeCompare([]byte(ss.CSRFToken), []byte(r.Header.Get("X-CSRF-Token"))) != 1 {
 				fail(w, r, domain.E("csrf_failed", "请求缺少有效 CSRF token，请重新加载工作室"))
@@ -356,6 +368,8 @@ func fail(w http.ResponseWriter, r *http.Request, e error) {
 	}
 	status := 400
 	switch de.Code {
+	case "draft_revision_conflict":
+		status = http.StatusConflict
 	case "interview_package_changed", "interview_package_incomplete", "interview_method_completed", "interview_cover_changed", "interview_cover_review_required", "interview_cover_stopped", "interview_cover_unknown", "interview_cover_pending", "interview_audio_changed", "interview_draft_changed", "interview_review_required", "interview_method_adopted", "interview_method_expired", "interview_source_changed", "interview_source_unconfirmed", "interview_method_changed", "interview_adoption_changed", "interview_method_stopped", "interview_candidate_pending", "interview_adoption_required", "interview_model_stopped":
 		status = http.StatusConflict
 	case "interview_package_unavailable", "interview_cover_unavailable", "interview_audio_unavailable", "interview_record_unverifiable", "interview_model_unverifiable", "interview_source_unavailable":
@@ -432,7 +446,7 @@ func fail(w http.ResponseWriter, r *http.Request, e error) {
 		status = 403
 	case "not_found", "asset_missing":
 		status = 404
-	case "lease_required", "lease_lost", "lease_conflict", "lease_held", "lease_reserved", "presence_unavailable", "presence_conflict", "merge_conflict", "track_locked", "revision_conflict", "idempotency_conflict", "undo_conflict", "asset_metadata_preview_changed", "asset_metadata_undo_conflict", "constraint_violation", "resource_in_use", "conflict", "already_configured", "project_archived", "checksum_mismatch", "immutable_conflict", "last_owner", "already_member", "invitation_used", "invitation_revoked", "invitation_expired":
+	case "cache_authority_changed", "lease_required", "lease_lost", "lease_conflict", "lease_held", "lease_reserved", "presence_unavailable", "presence_conflict", "merge_conflict", "track_locked", "revision_conflict", "idempotency_conflict", "undo_conflict", "asset_metadata_preview_changed", "asset_metadata_undo_conflict", "constraint_violation", "resource_in_use", "conflict", "already_configured", "project_archived", "checksum_mismatch", "immutable_conflict", "last_owner", "already_member", "invitation_used", "invitation_revoked", "invitation_expired":
 		status = 409
 	case "asset_reference_response_limit", "asset_use_limit", "file_too_large":
 		status = 413
@@ -468,6 +482,23 @@ func (s *Server) setup(w http.ResponseWriter, r *http.Request) {
 	setCookie(w, r, ss.Token)
 	respond(w, 201, ss)
 }
+func (s *Server) register(w http.ResponseWriter, r *http.Request) {
+	var b struct {
+		Name     string `json:"name"`
+		Password string `json:"password"`
+	}
+	if e := decode(w, r, &b); e != nil {
+		fail(w, r, e)
+		return
+	}
+	ss, e := s.Store.Register(r.Context(), b.Name, b.Password)
+	if e != nil {
+		fail(w, r, e)
+		return
+	}
+	setCookie(w, r, ss.Token)
+	respond(w, 201, ss)
+}
 func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	var b struct {
 		Name        string `json:"name"`
@@ -487,7 +518,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	respond(w, 200, ss)
 }
 func setCookie(w http.ResponseWriter, r *http.Request, t string) {
-	http.SetCookie(w, &http.Cookie{Name: "orafo_session", Value: t, Path: "/", HttpOnly: true, Secure: r.TLS != nil, SameSite: http.SameSiteLaxMode, MaxAge: 7 * 86400})
+	http.SetCookie(w, &http.Cookie{Name: "orafo_session", Value: t, Path: "/", HttpOnly: true, Secure: r.TLS != nil, SameSite: http.SameSiteLaxMode, MaxAge: int(data.SessionLifetime / time.Second)})
 }
 func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
 	if c, e := r.Cookie("orafo_session"); e == nil {

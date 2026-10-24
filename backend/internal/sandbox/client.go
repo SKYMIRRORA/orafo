@@ -22,8 +22,14 @@ type HTTPClient struct {
 }
 
 func NewHTTPClient(baseURL, token string) *HTTPClient {
+	return newHTTPClient(baseURL, token, "ORAFO_SANDBOX_")
+}
+func NewPythonHTTPClient(baseURL, token string) *HTTPClient {
+	return newHTTPClient(baseURL, token, "ORAFO_PYTHON_SANDBOX_")
+}
+func newHTTPClient(baseURL, token, prefix string) *HTTPClient {
 	c := &HTTPClient{BaseURL: strings.TrimRight(baseURL, "/"), Token: token, AllowLoopbackHTTP: os.Getenv("ORAFO_SANDBOX_TEST_PROFILE") == "true", HTTP: &http.Client{Timeout: 90 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
-	ca, cert, key := os.Getenv("ORAFO_SANDBOX_CA_FILE"), os.Getenv("ORAFO_SANDBOX_CERT_FILE"), os.Getenv("ORAFO_SANDBOX_KEY_FILE")
+	ca, cert, key := os.Getenv(prefix+"CA_FILE"), os.Getenv(prefix+"CERT_FILE"), os.Getenv(prefix+"KEY_FILE")
 	if ca != "" || cert != "" || key != "" {
 		cfg := &tls.Config{MinVersion: tls.VersionTLS13}
 		if ca != "" {

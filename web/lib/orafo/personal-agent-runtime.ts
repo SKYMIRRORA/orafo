@@ -1,5 +1,7 @@
 import { api, OrafoApiError, type Http } from './http';
 import type { GenerationQuote } from './generation-quote';
+import { onSessionScope } from './session-scope';
+import { writeProtected } from './cache/protected-storage';
 
 export type PersonalConversation = { id: string; title: string; revision: number; createdAt: string; updatedAt: string };
 export type PersonalRun = {
@@ -39,6 +41,7 @@ export type PersonalRuntimeSnapshot = {
 };
 type MemoryStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 type RuntimeOptions = {
+  requireDurableStorage?: boolean;
   storage?: MemoryStorage | null; id?: () => string; pollMs?: number;
   schedule?: (callback: () => void, delay: number) => ReturnType<typeof setTimeout>;
   unschedule?: (timer: ReturnType<typeof setTimeout>) => void;
@@ -202,6 +205,7 @@ export class PersonalAgentRuntimeClient {
   private readonly readOlderCursors = new Set<string>();
   private readonly coveredTurnIds = new Set<string>();
   private disposed = false;
+  private stopSession: (() => void) | null = null;
   private mutation = false;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private polling = false;
@@ -232,8 +236,10 @@ export class PersonalAgentRuntimeClient {
     this.snapshot = { ...this.snapshot, ...patch };
     this.listeners.forEach(listener => listener());
   }
-  private savePointer() {
-    try { this.storage?.setItem(this.key, JSON.stringify({ conversationId: this.snapshot.currentConversationId, pendingSubmissions: [...this.pendingSubmissions.values()], pendingControls: [...this.pendingControls.values()].map(({ reads: _reads, ...pointer }) => pointer) })); } catch { /* No chat or result is cached. */ }
+  private savePointer(required = false) {
+    const value = JSON.stringify({ conversationId: this.snapshot.currentConversationId, pendingSubmissions: [...this.pendingSubmissions.values()], pendingControls: [...this.pendingControls.values()].map(({ reads: _reads, ...pointer }) => pointer) });
+    try { if (this.options.requireDurableStorage) writeProtected(this.storage, this.key, value); else this.storage?.setItem(this.key, value); }
+    catch (error) { this.publish({error:'本机无法保留原请求编号，请检查浏览器存储。本次没有发送新请求。'}); if (required) throw error; }
   }
   private current(epoch: number) { if (this.disposed || epoch !== this.epoch) throw new PersonalRuntimeError(changedAccount); }
   private revokeAccess(error: unknown) {
@@ -245,8 +251,8 @@ export class PersonalAgentRuntimeClient {
     return true;
   }
   private nextId() { return this.options.id?.() ?? crypto.randomUUID(); }
-  activate = () => { this.disposed = false; };
-  dispose = () => { this.disposed = true; this.epoch++; this.view++; this.listVersion++; this.olderVersion++; this.coveredTurnIds.clear(); this.stopTimer(); this.listeners.clear(); };
+  activate = () => { this.disposed = false; if (!this.stopSession) this.stopSession = onSessionScope(() => { this.epoch++; this.view++; this.listVersion++; this.olderVersion++; this.stopTimer(); this.accessDenied = true; this.publish({conversations:[],detail:null,events:{},accessRevoked:true,error:revokedAccess,working:false,loading:false,refreshing:false}); }); };
+  dispose = () => { this.disposed = true; this.epoch++; this.view++; this.listVersion++; this.olderVersion++; this.coveredTurnIds.clear(); this.stopTimer(); this.stopSession?.(); this.stopSession=null; this.listeners.clear(); };
   setPolling = (enabled: boolean) => { this.pollEnabled = enabled; if (!enabled) this.stopTimer(); else this.schedule(); };
   private stopTimer() { if (this.timer !== null) { (this.options.unschedule ?? clearTimeout)(this.timer); this.timer = null; } }
   private schedule() {
@@ -477,7 +483,7 @@ export class PersonalAgentRuntimeClient {
   private setPending(pending: PersonalPendingSubmission | null) {
     if (pending) this.pendingSubmissions.set(pending.conversationId, pending);
     else if (this.snapshot.currentConversationId) this.pendingSubmissions.delete(this.snapshot.currentConversationId);
-    this.publish({ unknownSubmission: this.snapshot.currentConversationId ? this.pendingSubmissions.get(this.snapshot.currentConversationId) ?? null : null, unresolvedSubmissions: [...this.pendingSubmissions.values()] }); this.savePointer();
+    this.publish({ unknownSubmission: this.snapshot.currentConversationId ? this.pendingSubmissions.get(this.snapshot.currentConversationId) ?? null : null, unresolvedSubmissions: [...this.pendingSubmissions.values()] }); this.savePointer(!!pending);
   }
   private async createConversation(epoch: number): Promise<string> {
     const conversationId = this.nextId();
@@ -538,7 +544,7 @@ export class PersonalAgentRuntimeClient {
     const messageId = this.nextId(), conversationId = this.snapshot.currentConversationId!, intentEpoch = this.epoch;
     await this.command(async () => {
       this.pendingControls.set(messageId, { conversationId, runId: original.id, messageId, kind, baselineRevision: original.revision, reads: 0 });
-      this.publish({ pendingRunIds: this.controlRunIds(conversationId) }); this.savePointer();
+      this.publish({ pendingRunIds: this.controlRunIds(conversationId) }); this.savePointer(true);
       try { return await this.http.request('POST', `/runtime/runs/${original.id}/inputs`, { messageId, kind, expectedPlanRevision: original.planRevision }); }
       catch (error) { if (!this.disposed && intentEpoch === this.epoch && !ambiguous(error)) { this.pendingControls.delete(messageId); this.publish({ pendingRunIds: this.controlRunIds(conversationId) }); this.savePointer(); } throw error; }
     });

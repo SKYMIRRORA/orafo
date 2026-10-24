@@ -5,6 +5,9 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 func TestLoginFailureWindow(t *testing.T) {
@@ -78,4 +81,98 @@ func TestLoginRejectsOversizedNameWithoutLookup(t *testing.T) {
 	if err == nil || errorCode(err) != "unauthenticated" {
 		t.Fatal(err)
 	}
+}
+
+func TestSessionLastsThirtyDaysAcrossRestart(t *testing.T) {
+	s, _, _ := fixture(t)
+	ctx := context.Background()
+	ss, err := s.Login(ctx, "test-owner", "test-password-1234")
+	if err != nil {
+		t.Fatal(err)
+	}
+	expires := sessionExpiry(t, s, ctx, ss.Token)
+	if expires.Before(time.Now().Add(29*24*time.Hour)) || expires.After(time.Now().Add(31*24*time.Hour)) {
+		t.Fatal(expires)
+	}
+	if err = s.TouchSession(ctx, ss.Token); err != nil {
+		t.Fatal(err)
+	}
+	if unchanged := sessionExpiry(t, s, ctx, ss.Token); !unchanged.Equal(expires) {
+		t.Fatal("a session with more than 29 days left was unnecessarily extended")
+	}
+	if _, err = s.Authenticate(ctx, ss.Token, false); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = s.Pool.Exec(ctx, `UPDATE auth_sessions SET expires_at=now() + interval '2 days' WHERE token_hash=$1`, Hash(ss.Token)); err != nil {
+		t.Fatal(err)
+	}
+	// A fresh store and database pool must read the same persisted session.
+	reopenedPool, err := pgxpool.NewWithConfig(ctx, s.Pool.Config())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer reopenedPool.Close()
+	reopened := &Store{Pool: reopenedPool}
+	if _, err = reopened.Authenticate(ctx, ss.Token, false); err != nil {
+		t.Fatal(err)
+	}
+	if err = reopened.TouchSession(ctx, ss.Token); err != nil {
+		t.Fatal(err)
+	}
+	expires = sessionExpiry(t, s, ctx, ss.Token)
+	if expires.Before(time.Now().Add(29 * 24 * time.Hour)) {
+		t.Fatal(expires)
+	}
+	if _, err = s.Authenticate(ctx, ss.Token, false); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = s.Pool.Exec(ctx, `UPDATE auth_sessions SET expires_at=now() - interval '1 minute' WHERE token_hash=$1`, Hash(ss.Token)); err != nil {
+		t.Fatal(err)
+	}
+	if err = reopened.TouchSession(ctx, ss.Token); err != nil {
+		t.Fatal(err)
+	}
+	if expires = sessionExpiry(t, s, ctx, ss.Token); !expires.Before(time.Now()) {
+		t.Fatal("an expired session was revived")
+	}
+	if _, err = reopened.Authenticate(ctx, ss.Token, false); errorCode(err) != "unauthenticated" {
+		t.Fatal(err)
+	}
+}
+
+func TestRegisterWithoutInvitationGetsOwnWorkspace(t *testing.T) {
+	s, _, _ := fixture(t)
+	ctx := context.Background()
+	if _, err := s.Register(ctx, "register-guest", "short"); err == nil || errorCode(err) != "invalid_argument" {
+		t.Fatal(err)
+	}
+	ss, err := s.Register(ctx, "register-guest", "register-password-1234")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ss.Role != "owner" || ss.Workspace["name"] != "register-guest的工作室" {
+		t.Fatal(ss.Role, ss.Workspace)
+	}
+	var ownerWorkspace string
+	if err = s.Pool.QueryRow(ctx, `SELECT workspace_id FROM memberships m JOIN users u ON u.id=m.user_id WHERE lower(u.name)='test-owner'`).Scan(&ownerWorkspace); err != nil {
+		t.Fatal(err)
+	}
+	if ss.Workspace["id"] == ownerWorkspace {
+		t.Fatal("registration joined the existing workspace")
+	}
+	if _, err = s.Login(ctx, "register-guest", "register-password-1234"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = s.Register(ctx, "Register-Guest", "register-password-1234"); err == nil || errorCode(err) != "conflict" {
+		t.Fatal(err)
+	}
+}
+
+func sessionExpiry(t *testing.T, s *Store, ctx context.Context, token string) time.Time {
+	t.Helper()
+	var expires time.Time
+	if err := s.Pool.QueryRow(ctx, `SELECT expires_at FROM auth_sessions WHERE token_hash=$1`, Hash(token)).Scan(&expires); err != nil {
+		t.Fatal(err)
+	}
+	return expires
 }

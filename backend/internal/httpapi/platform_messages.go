@@ -81,6 +81,16 @@ func (s *Server) registerPlatformMessages(r chi.Router) {
 		w.Header().Set("Cache-Control", "private, no-store")
 		respond(w, 200, out)
 	})
+	r.Get("/messages/{id}", func(w http.ResponseWriter, r *http.Request) {
+		p, _ := Principal(r)
+		out, e := s.Store.PlatformManagedMessage(r.Context(), p, chi.URLParam(r, "id"))
+		if e != nil {
+			fail(w, r, e)
+			return
+		}
+		w.Header().Set("Cache-Control", "private, no-store")
+		respond(w, 200, out)
+	})
 	r.Post("/messages/read", func(w http.ResponseWriter, r *http.Request) {
 		var in struct {
 			IDs []string `json:"ids"`

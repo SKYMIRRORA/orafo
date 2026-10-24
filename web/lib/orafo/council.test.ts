@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api, OrafoApiError } from './http';
-import { availableActionStates, councilActionsEditable, councilApi, councilDailyStatus, councilDiscussionProgress, councilError, councilObservedAt, councilObservedInput, councilRepairNotes, councilRepairReason, councilRepairRecorded, councilSemanticReviewTarget, councilReportStateLabel, councilSourceUrl, councilStateLabel, councilStale, councilValidationLabel, councilWhen, councilWriteUncertain, isCouncilRepairPhase, validateCouncilRepairNotes, validateCouncilSignal, type CouncilAction, type CouncilConfig, type CouncilMember, type CouncilRepairIntent, type CouncilReport, type CouncilSignal } from './council';
+import { availableActionStates, councilActionsEditable, councilActionStates, councilActionExecutionLabel, councilConfigCallRange, chooseCouncilProfile, validateCouncilConfig, councilApi, councilDailyStatus, councilDiscussionProgress, councilError, councilObservedAt, councilObservedInput, councilRepairNotes, councilRepairReason, councilRepairRecorded, councilSemanticReviewTarget, councilReportStateLabel, councilSourceUrl, councilStateLabel, councilStale, councilValidationLabel, councilWhen, councilWriteUncertain, isCouncilRepairPhase, validateCouncilRepairNotes, validateCouncilSignal, type CouncilAction, type CouncilConfig, type CouncilMember, type CouncilRepairIntent, type CouncilReport, type CouncilSignal } from './council';
 
 const id = 'ddfb3093-b421-4a2b-bc1a-bc1866c14fd1';
 const reportId = 'a8db873b-0a94-4f9a-87ac-123456789abc';
@@ -259,5 +259,70 @@ describe('bounded synthesis repair submission', () => {
     expect(() => councilApi.repair({ id: reportId }, id, [], persist)).toThrow('invalid_council_revision');
     expect(() => councilApi.repair({ id: reportId, revision: 1 }, id, ['字'.repeat(801)], persist)).toThrow('invalid_council_repair_notes');
     expect(persist).not.toHaveBeenCalled(); expect(request).not.toHaveBeenCalled();
+  });
+});
+
+
+describe('product team configuration and execution evidence', () => {
+  const saved: CouncilConfig = { enabled: true, aiEnabled: true, dailyHour: 9, timezone: 'Asia/Singapore', maxModelCalls: 23, maxOutputTokens: 1500, revision: 4, observationVersion: 2 };
+  it('keeps native input and save validation inside the same profile budget', () => {
+    for (const tier of ['duty', 'full'] as const) for (const executionEnabled of [false, true]) {
+      const config = chooseCouncilProfile({ ...saved, executionEnabled }, 3, tier);
+      const minimum = (tier === 'full' ? 44 : 21) + (executionEnabled ? 6 : 0);
+      expect(councilConfigCallRange(config)).toEqual({ min: minimum, max: 64 });
+      expect(config.maxModelCalls).toBe(Math.max(23, minimum));
+      expect(validateCouncilConfig(config)).toBe('');
+      expect(validateCouncilConfig({ ...config, maxModelCalls: minimum - 1 })).toContain(minimum + ' 至 64');
+      expect(validateCouncilConfig({ ...config, maxModelCalls: 65 })).toContain(minimum + ' 至 64');
+    }
+    expect(saved.maxModelCalls).toBe(23); expect(saved.observationVersion).toBe(2);
+  });
+  it('bounds return to old observers and clears development permission without changing saved input', () => {
+    const full = chooseCouncilProfile({ ...saved, executionEnabled: true }, 3, 'full');
+    const legacy = chooseCouncilProfile(full, 2);
+    expect(legacy).toMatchObject({ observationVersion: 2, productTeamTier: '', executionEnabled: false, maxModelCalls: 24 });
+    expect(validateCouncilConfig(legacy)).toBe('');
+    expect(validateCouncilConfig({ ...full, maxModelCalls: 30 })).toContain('50 至 64');
+    expect(full.maxModelCalls).toBe(50);
+    expect(validateCouncilConfig({ ...full, maxModelCalls: 50.5 })).not.toBe('');
+  });
+  it('does not present an action registry state as execution evidence', () => {
+    const action: CouncilAction = { id, title: '修改页面', rationale: '真实证据', priority: 'P1', status: 'in_progress', verification: '', revision: 1 };
+    expect(councilActionExecutionLabel(action)).toBe('实施已登记 · 无执行回执');
+    expect(councilActionExecutionLabel({ ...action, execution: { id: 'execution', state: 'succeeded', changedFiles: ['web/page.tsx'], checks: [{ name: 'typecheck', exitCode: 0, output: 'passed' }] } })).toBe('执行完成 · 待评阅');
+    expect(councilActionExecutionLabel({ ...action, execution: { id: 'execution', state: 'unknown', changedFiles: [], checks: [] } })).toBe('执行结果待核对');
+  });
+  it('saves explicit development permission and frozen budget in the same revision', async () => {
+    const request = vi.spyOn(api, 'request').mockResolvedValue({});
+    const config = chooseCouncilProfile({ enabled: true, aiEnabled: true, dailyHour: 9, timezone: 'Asia/Singapore', maxModelCalls: 23, maxOutputTokens: 4000, executionEnabled: true, revision: 4 }, 3, 'full');
+    await councilApi.config(config);
+    expect(request).toHaveBeenCalledWith('PATCH', '/council/config', { enabled: true, aiEnabled: true, dailyHour: 9, timezone: 'Asia/Singapore', maxModelCalls: 50, maxOutputTokens: 4000, executionEnabled: true, observationVersion: 3, productTeamTier: 'full', expectedRevision: 4 });
+  });
+});
+
+
+describe('owner pause and resume of the exact running development action', () => {
+  const action: CouncilAction = { id, title: '当前开发', rationale: '原证据', priority: 'P1', status: 'in_progress', verification: '', revision: 2, execution: { id: 'execution-original', state: 'running', changedFiles: [], checks: [] } };
+  const running: CouncilReport = { id: reportId, day: '2026-10-21', engine: 'ai', state: 'running', createdAt: '2026-10-21T00:00:00Z', summary: '', observationVersion: 3, discussion: [], actions: [action], gaps: [], findings: [], health: { projects: 1, activeRuns: 0, failedRuns: 0, unknownRuns: 0, observedAt: '2026-10-21T00:00:00Z', evidence: [], gaps: [] }, developmentAction: { reportId, actionId: id, executionId: 'execution-original' } };
+  it('offers only pause or rejection for the precise current report, action and execution identity', () => {
+    expect(councilActionStates(running, action)).toEqual(['deferred', 'rejected']);
+    expect(councilActionStates(running, { ...action, id: 'another-action' })).toEqual([]);
+    expect(councilActionStates(running, { ...action, execution: { ...action.execution!, id: 'another-execution' } })).toEqual([]);
+    expect(councilActionStates({ ...running, developmentAction: { ...running.developmentAction!, reportId: 'previous-report' } }, action)).toEqual([]);
+    expect(councilActionStates({ ...running, developmentAction: undefined }, action)).toEqual([]);
+  });
+  it('resumes deferred original work through accepted, while retaining the old receipt state', () => {
+    const paused = { ...action, status: 'deferred' as const };
+    expect(councilActionStates(running, paused)).toEqual(['accepted', 'rejected']);
+    expect(councilActionExecutionLabel(paused)).toBe('已暂缓 · 保留原执行');
+    expect(paused.execution!.state).toBe('running');
+    expect(councilActionExecutionLabel({ ...paused, execution: { ...paused.execution!, state: 'queued' } })).toBe('已暂缓 · 保留原执行');
+    expect(councilActionStates(running, { ...action, status: 'rejected' })).toEqual([]);
+  });
+  it('keeps pending or active synthesis repair read only and preserves succeeded workflow rules', () => {
+    expect(councilActionStates(running, action, true)).toEqual([]);
+    expect(councilActionStates({ ...running, discussion: [{ agentId: 'editor', phase: 'synthesis_repair_1', text: '', state: 'running' }] }, action)).toEqual([]);
+    expect(councilActionStates({ ...running, state: 'succeeded' }, action)).toEqual(availableActionStates(action.status));
+    expect(councilActionStates({ ...running, observationVersion: 2 }, action)).toEqual([]);
   });
 });

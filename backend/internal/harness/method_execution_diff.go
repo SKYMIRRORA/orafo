@@ -55,7 +55,7 @@ func methodDiffKeys(before, after map[string]any) []string {
 func methodExecutionFieldName(field string) string {
 	names := map[string]string{
 		"imageContext": "图像制作材料范围",
-		"size": "图像尺寸", "schemaVersion": "执行规则版本", "kind": "执行方式", "targets": "制作目标与允许类型", "results": "最终交付映射",
+		"size":         "图像尺寸", "schemaVersion": "执行规则版本", "kind": "执行方式", "targets": "制作目标与允许类型", "results": "最终交付映射",
 		"title": "阶段名称", "target": "制作目标", "roleId": "执行角色", "roleRevision": "角色版本", "recipe": "制作方式", "instructions": "阶段说明",
 		"dependsOn": "前置阶段", "textInputs": "文字输入来源", "output": "阶段交付", "requiresReview": "人工确认要求",
 		"maxSteps": "制作步骤上限", "maxImages": "图片数量上限", "maxAudio": "音频数量上限", "maxVideos": "视频数量上限", "maxOutputTokens": "输出 token 上限", "maxDurationSeconds": "最长执行时间",

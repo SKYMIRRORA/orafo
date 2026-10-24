@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { createPortal } from 'react-dom';
 import { ArrowUp, ArrowUpRight, Brain, Check, ChevronDown, FileText, FolderOpen, History, LocateFixed, Palette, SlidersHorizontal, Sparkles, Square, Type, WandSparkles, X } from 'lucide-react';
 import { toast } from 'sonner';
+import { cacheScopeNamespace, useCacheScope, usePersistentInputDraft } from '@/lib/orafo/cache';
 import { ComposerMic } from '@/components/canvas/composer-mic';
 import { insertDictationText } from '@/lib/orafo/dictation';
 import { XiaopaiAvatar, type XiaopaiAvatarState } from './xiaopai-avatar';
@@ -111,12 +112,15 @@ export function XiaopaiProvider({ children }: { children: ReactNode }) {
  const [host, setHost] = useState<Binding<XiaopaiHost> | null>(null);
  const [workspace, setWorkspace] = useState<Binding<XiaopaiWorkspace> | null>(null);
  const [posterEditor, setPosterEditor] = useState<Binding<XiaopaiPosterEditor | null> | null>(null);
- const namespace = host?.current.namespace ?? null;
+ const cacheScope = useCacheScope();
+ const namespace = cacheScope ? cacheScopeNamespace(cacheScope) : null;
  const personalRuntime = usePersonalAgentRuntime(namespace);
  const [personalOpen, setPersonalOpen] = useState(false);
  const [inspectionRequest, setInspectionRequest] = useState(0);
  const [personalSettings, setPersonalSettings] = useState(false);
- const [personalDraft, setPersonalDraft] = useState('');
+ const personalInputDraft = usePersistentInputDraft({kind:'personal',...(personalRuntime.currentConversationId?{threadId:personalRuntime.currentConversationId}:{})});
+ const personalDraft = personalInputDraft.text;
+ const setPersonalDraft = personalInputDraft.setText;
  const [memoryReview, setMemoryReview] = useState<{ text: string; projectId?: string } | null>(null);
  const [identity, setIdentity] = useState<{ namespace: string | null; name: string }>({ namespace: null, name: '小拍' });
  const personalName = identity.namespace === namespace ? identity.name : '小拍';
@@ -180,7 +184,7 @@ export function XiaopaiProvider({ children }: { children: ReactNode }) {
   if (scope !== 'home') noteHook('SessionStart', title, '对话');
   return () => { if (scope !== 'home') noteHook('SessionEnd', title, '对话'); };
  }, [storageKey, scope]);
- useEffect(() => { setPersonalOpen(false); setPersonalSettings(false); setPersonalDraft(''); setMemoryReview(null); }, [namespace]);
+ useEffect(() => { setPersonalOpen(false); setPersonalSettings(false); setMemoryReview(null); }, [namespace]);
  useEffect(() => {
   let current = true;
   if (namespace) void api.request<{ name: string }>('GET', '/personal-agent/profile').then(profile => { if (current && typeof profile.name === 'string') setIdentity({ namespace, name: profile.name }); }).catch(() => undefined);
@@ -409,7 +413,7 @@ export function XiaopaiProvider({ children }: { children: ReactNode }) {
   setMemoryReview({ text, projectId: scope?.projectId }); setPersonalSettings(false); setPersonalOpen(true);
   return true;
  };
- const workspaceView = (compact: boolean) => <PersonalAgentWorkspace controller={personalRuntime} namespace={namespace} inspectionRequest={inspectionRequest} name={personalName} projects={host?.current.projects ?? []} context={personalScope} compact={compact} beforeSend={beforePersonalSend} onMemoryIntent={reviewMemory} onOpenProject={openPersonalProject} onSettings={() => { setPersonalSettings(true); setPersonalOpen(true); }} onClose={compact ? () => setExpanded(false) : () => setPersonalOpen(false)} draft={personalDraft} onDraftChange={setPersonalDraft} onExpand={() => openPersonal()} />;
+ const workspaceView = (compact: boolean) => <PersonalAgentWorkspace controller={personalRuntime} namespace={namespace} inspectionRequest={inspectionRequest} name={personalName} projects={host?.current.projects ?? []} context={personalScope} compact={compact} beforeSend={beforePersonalSend} onMemoryIntent={reviewMemory} onOpenProject={openPersonalProject} onSettings={() => { setPersonalSettings(true); setPersonalOpen(true); }} onClose={compact ? () => setExpanded(false) : () => setPersonalOpen(false)} draft={personalDraft} onDraftChange={setPersonalDraft} inputDraft={personalInputDraft} onDraftAccepted={personalInputDraft.clearAfterAccepted} onExpand={() => openPersonal()} />;
  const panel = context.posterEditor ? localPanel : <section className="xiaopai-panel personal-agent-compact" aria-label="小拍页面助手">{workspaceView(true)}</section>;
  const activity=w?.summary;
  const serverWorking = personalRuntime.working || Boolean(personalRuntime.detail?.turns.some(personalTurnActive));

@@ -3,6 +3,7 @@ package httpapi
 import (
 	"archive/zip"
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"github.com/go-chi/chi/v5"
@@ -76,6 +77,63 @@ func decodeArchiveJSON(b []byte, v any) error {
 		return domain.E("invalid_archive", "项目包 JSON 存在多余内容")
 	}
 	return nil
+}
+
+// Review checks and ImportProject must consume the same caption anchor. Legacy
+// SQL-style aliases are accepted only when they cannot hide a different value.
+func canonicalizeArchiveCaptionAnchors(snapshot *domain.Snapshot) error {
+	isAnchor := func(value any) bool {
+		switch value.(type) {
+		case nil, domain.Row, map[string]any:
+			return true
+		default:
+			return false
+		}
+	}
+	for _, caption := range snapshot.Captions {
+		canonical, hasCanonical := caption["sourceAnchor"]
+		alias, hasAlias := caption["source_anchor"]
+		if !hasCanonical && !hasAlias {
+			continue
+		}
+		if hasCanonical && !isAnchor(canonical) || hasAlias && !isAnchor(alias) {
+			return domain.E("invalid_archive", "字幕来源锚点必须为对象或 null")
+		}
+		if hasCanonical && hasAlias {
+			left, leftErr := json.Marshal(canonical)
+			right, rightErr := json.Marshal(alias)
+			if leftErr != nil || rightErr != nil || !bytes.Equal(left, right) {
+				return domain.E("invalid_archive", "字幕来源锚点别名冲突")
+			}
+		}
+		if !hasCanonical {
+			caption["sourceAnchor"] = alias
+		}
+		delete(caption, "source_anchor")
+	}
+	return nil
+}
+
+func archiveCaptionMirrors(manifest archiveManifest, snapshot domain.Snapshot) (map[string]bool, error) {
+	reviewIDs := data.CaptionReviewIDs(snapshot)
+	if manifest.CaptionReviewRequired != (len(reviewIDs) > 0) || len(manifest.CaptionReviewIDs) != len(reviewIDs) {
+		return nil, domain.E("invalid_archive", "字幕复核标记与项目快照不一致")
+	}
+	expected := map[string]bool{}
+	for _, id := range reviewIDs {
+		expected[id] = true
+	}
+	for _, id := range manifest.CaptionReviewIDs {
+		if !expected[id] {
+			return nil, domain.E("invalid_archive", "字幕复核编号缺失、重复或与项目快照不一致")
+		}
+		delete(expected, id)
+	}
+	name := "captions"
+	if manifest.CaptionReviewRequired {
+		name = "captions-unreviewed"
+	}
+	return map[string]bool{name + ".srt": true, name + ".vtt": true}, nil
 }
 
 func (s *Server) importProject(w http.ResponseWriter, r *http.Request) {
@@ -166,11 +224,20 @@ func (s *Server) importProject(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, e)
 		return
 	}
+	if e = canonicalizeArchiveCaptionAnchors(&v); e != nil {
+		fail(w, r, e)
+		return
+	}
 	if manifest.ProjectID != v.Project.ID || manifest.BranchID != v.Project.BranchID || manifest.Revision != v.Project.Revision || len(manifest.Assets) != len(v.Assets) {
 		fail(w, r, domain.E("invalid_archive", "项目包清单与项目快照不一致"))
 		return
 	}
 	if _, e = data.ValidateArchiveGraph(v); e != nil {
+		fail(w, r, e)
+		return
+	}
+	captionMirrors, e := archiveCaptionMirrors(manifest, v)
+	if e != nil {
 		fail(w, r, e)
 		return
 	}
@@ -213,7 +280,7 @@ func (s *Server) importProject(w http.ResponseWriter, r *http.Request) {
 		if used[name] {
 			continue
 		}
-		if name != "captions.srt" && name != "captions.vtt" && !strings.HasPrefix(name, "documents/") {
+		if !captionMirrors[name] && !strings.HasPrefix(name, "documents/") {
 			fail(w, r, domain.E("invalid_archive", "项目包包含未登记条目："+name))
 			return
 		}
@@ -225,18 +292,26 @@ func (s *Server) importProject(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	prepared := map[string]domain.Row{}
+	stages := make([]*assets.StagedArchive, 0, len(manifest.Assets))
+	defer func() {
+		for _, stage := range stages {
+			stage.Discard()
+		}
+	}()
 	for _, a := range manifest.Assets {
 		stream, err := entries[a.Path].Open()
 		if err != nil {
 			fail(w, r, domain.E("invalid_archive", "素材压缩条目无法打开"))
 			return
 		}
-		row, err := s.Assets.PrepareArchive(r.Context(), p, domain.String(byID[a.ID], "name"), a.SHA256, a.Size, stream)
+		stage, err := s.Assets.StageArchive(r.Context(), p, domain.String(byID[a.ID], "name"), a.SHA256, a.Size, stream)
 		stream.Close()
 		if err != nil {
 			fail(w, r, err)
 			return
 		}
+		stages = append(stages, stage)
+		row := stage.Metadata()
 		if domain.String(row, "mime_type") != a.MimeType || domain.Number(row, "width") != domain.Number(byID[a.ID], "width") || domain.Number(row, "height") != domain.Number(byID[a.ID], "height") || domain.Number(row, "duration_ms") != domain.Number(byID[a.ID], "durationMs") {
 			fail(w, r, domain.E("invalid_archive", "素材真实类型、尺寸或时长与登记不一致"))
 			return
@@ -251,7 +326,14 @@ func (s *Server) importProject(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, domain.E("invalid_argument", "Idempotency-Key 过长"))
 		return
 	}
-	result, e := s.Store.ImportProject(r.Context(), p, operation, hash, r.FormValue("name"), v, prepared, audit)
+	result, e := s.Store.ImportProjectWithMediaPublisher(r.Context(), p, operation, hash, r.FormValue("name"), v, prepared, audit, func(ctx context.Context) error {
+		for _, stage := range stages {
+			if err := stage.Publish(ctx); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
 	if e != nil {
 		fail(w, r, e)
 		return

@@ -118,6 +118,27 @@ func TestDocumentCatalogCoversMigrations(t *testing.T) {
 	}
 }
 
+func TestPrivateDraftAndConversationTablesStayOutsideProjectDocuments(t *testing.T) {
+	for _, name := range []string{"user_drafts", "user_draft_requests", "node_conversations", "node_conversation_turns", "node_conversation_snapshots", "node_conversation_snapshot_items", "node_conversation_cursors", "node_conversation_scope_versions"} {
+		if plane, ok := tablePlane(name); !ok || plane != planePersonal {
+			t.Fatalf("private conversation table %s classified as %q", name, plane)
+		}
+		for _, spec := range snapshotDocumentTables {
+			if spec.Name == name {
+				t.Fatalf("private table %s entered project snapshot", name)
+			}
+		}
+		for _, table := range branchResourceTables {
+			if table == name {
+				t.Fatalf("private table %s entered branch copy", name)
+			}
+		}
+	}
+	if plane, ok := tablePlane("cache_authority"); !ok || plane != planeSystem {
+		t.Fatalf("cache authority classified as %q", plane)
+	}
+}
+
 func TestMigrationLedgerPostgres(t *testing.T) {
 	url := os.Getenv("ORAFO_LEDGER_DATABASE_URL")
 	if url == "" {

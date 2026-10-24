@@ -22,6 +22,8 @@ import (
 
 type Service struct {
 	SandboxClient              sandbox.Client
+	PythonSandboxClient        sandbox.Client
+	PythonSandboxProfileDigest string
 	Repo                       *Repository
 	Temporal                   client.Client
 	Gateway                    *gateway.Gateway

@@ -9,12 +9,13 @@ export const ACTION_STATES = ['proposed', 'accepted', 'in_progress', 'verified',
 export type ActionStatus = typeof ACTION_STATES[number];
 export const actionLabels: Record<ActionStatus, string> = { proposed: '待决策', accepted: '已接受', in_progress: '实施中', verified: '已验证', rejected: '不采用', deferred: '暂缓' };
 
-export type CouncilConfig = { enabled: boolean; aiEnabled: boolean; dailyHour: number; timezone: string; maxModelCalls: number; maxOutputTokens: number; revision: number; observationVersion?: 1 | 2 | 3; productTeamTier?: 'duty' | 'full' | '' };
+export type CouncilConfig = { enabled: boolean; aiEnabled: boolean; dailyHour: number; timezone: string; maxModelCalls: number; maxOutputTokens: number; revision: number; observationVersion?: 1 | 2 | 3; productTeamTier?: 'duty' | 'full' | ''; executionEnabled?: boolean; productTeamTools?: boolean };
 export type CouncilMember = { id: string; name: string; perspective: string; challenge: string; may?: string; mustNot?: string; deliver?: string };
 export type CouncilSignal = { id: string; kind: SignalKind; title: string; body: string; evidenceType: EvidenceType; sourceLabel: string; sourceUrl?: string; observedAt: string; createdAt?: string };
 export type CouncilEvidence = { id: string; type: EvidenceType; label: string; detail: string; source: string; observedAt: string };
 export type CouncilHealth = { projects: number; activeRuns: number; failedRuns: number; unknownRuns: number; observedAt: string; evidence: CouncilEvidence[]; gaps: string[] };
-export type CouncilAction = { id: string; title: string; rationale: string; priority: string; status: ActionStatus; verification: string; revision: number };
+export type CouncilExecution = { id: string; state: 'queued' | 'running' | 'succeeded' | 'failed' | 'blocked' | 'unknown'; changedFiles: string[]; checks: { name: string; exitCode: number; output: string }[]; error?: string; updatedAt?: string; runId?: string; runIds?: string[]; schedulerReportId?: string; step?: number; planHash?: string; diff?: string; worktreeRef?: string };
+export type CouncilAction = { id: string; title: string; rationale: string; priority: string; status: ActionStatus; verification: string; revision: number; execution?: CouncilExecution; executionAttempts?: CouncilExecution[] };
 export type CouncilObservationTool = { id: string; title: string; version: 2; effectClass: 'read'; availability: 'available' | 'unavailable'; scope: string; description: string; gaps: string[] };
 export type CouncilExternalSource = { id: string; title: string; url: string; sourceType: string; format: string; enabled: boolean; coverage: string };
 export type CouncilObservationLimits = { maxIndependentSteps: number; maxToolsPerTurn: number; baseModelCalls: number; maxRepairs: number; minimumModelCalls: number; maxReceiptBytes: number };
@@ -30,9 +31,36 @@ export type CouncilReport = {
   repairEligibility?: { allowed: boolean; reason: string; remaining: number; requiresBudgetApproval: boolean };
   repairAuthorization?: { requestId: string; actorId: string; approvedAt: string; configRevision: number; originalMaxModelCalls: number; maxRepairs: number; maxOutputTokens: number; reviewNotes?: string[] };
   repairReviews?: { requestId: string; targetRunId: string; actorId: string; reviewedAt: string; reviewNotes: string[]; previousActions?: CouncilAction[] }[];
-  observationVersion?: 1 | 2; observations?: CouncilObservationReceipt[];
+  observationVersion?: 1 | 2 | 3; observations?: CouncilObservationReceipt[];
+  carryoverActions?: { reportId: string; day: string; action: CouncilAction }[]; carryoverCaptured?: boolean; developmentAction?: { reportId: string; actionId: string; executionId: string };
   actions: CouncilAction[]; gaps: string[]; signals?: CouncilSignal[];
 };
+
+export function councilConfigCallRange(config: Pick<CouncilConfig, 'observationVersion' | 'productTeamTier' | 'executionEnabled'>) {
+  if (config.observationVersion === 3) return { min: (config.productTeamTier === 'full' ? 44 : 21) + (config.executionEnabled ? 6 : 0), max: 64 };
+  return { min: config.observationVersion === 2 ? 23 : 14, max: 24 };
+}
+
+export function chooseCouncilProfile(config: CouncilConfig, version: 1 | 2 | 3, tier?: 'duty' | 'full'): CouncilConfig {
+  const next = { ...config, observationVersion: version, productTeamTier: version === 3 ? (tier ?? 'duty') : '', ...(version !== 3 ? { executionEnabled: false } : {}) } as CouncilConfig;
+  const range = councilConfigCallRange(next);
+  const previous = Number.isSafeInteger(config.maxModelCalls) ? config.maxModelCalls : range.min;
+  return { ...next, maxModelCalls: Math.max(range.min, Math.min(range.max, previous)) };
+}
+
+export function validateCouncilConfig(config: CouncilConfig) {
+  if (config.observationVersion === 3 && config.productTeamTier !== 'duty' && config.productTeamTier !== 'full') return '请选择产品团队值日档或全员档';
+  const range = councilConfigCallRange(config);
+  if (!Number.isSafeInteger(config.maxModelCalls) || config.maxModelCalls < range.min || config.maxModelCalls > range.max) return '当前档位需保存 ' + range.min + ' 至 ' + range.max + ' 次模型调用上限';
+  if (!Number.isSafeInteger(config.maxOutputTokens) || config.maxOutputTokens < 256 || config.maxOutputTokens > 4000) return '单次输出上限需为 256 至 4000 token';
+  return '';
+}
+
+export function councilActionExecutionLabel(action: CouncilAction) {
+  if (!action.execution?.id) return action.status === 'in_progress' ? '实施已登记 · 无执行回执' : actionLabels[action.status];
+  if (action.status === 'deferred' && ['queued', 'running'].includes(action.execution.state)) return '已暂缓 · 保留原执行';
+  return ({ queued: '等待执行', running: '正在执行', succeeded: '执行完成 · 待评阅', failed: '执行未通过', blocked: '执行受阻', unknown: '执行结果待核对' } as const)[action.execution.state] ?? '执行状态待核对';
+}
 
 export function isCouncilRepairPhase(phase: string) {
   return /^synthesis_repair_[12]$/.test(phase);
@@ -172,6 +200,17 @@ export function councilWriteUncertain(error: unknown) {
 
 export function availableActionStates(current: ActionStatus) {
   return ACTION_STATES.filter(state => state === current || ((state !== 'in_progress' || current === 'accepted') && (state !== 'verified' || current === 'in_progress')));
+}
+
+export function councilActionStates(report: CouncilReport | null, action: CouncilAction, repairPending = false): ActionStatus[] {
+  if (!report || repairPending) return [];
+  if (councilActionsEditable(report)) return availableActionStates(action.status);
+  if (report.state !== 'running' || (report.observationVersion ?? report.config?.observationVersion) !== 3) return [];
+  if ((report.discussion ?? []).some(turn => isCouncilRepairPhase(turn.phase) && !['succeeded', 'failed', 'cancelled'].includes(turn.state ?? ''))) return [];
+  const current = report.developmentAction;
+  if (!current || current.reportId !== report.id || current.actionId !== action.id || !action.execution?.id || current.executionId !== action.execution.id) return [];
+  if (action.status === 'rejected' || action.status === 'verified') return [];
+  return action.status === 'deferred' ? ['accepted', 'rejected'] : ['deferred', 'rejected'];
 }
 
 export function validateCouncilSignal(signal: Omit<CouncilSignal, 'id' | 'createdAt'>) {

@@ -70,6 +70,8 @@ func main() {
 	act.SandboxClient = harness.SandboxClientFromEnv()
 	act.SandboxLoadAsset = harness.SandboxAssetLoader(store, assetStore)
 	act.SandboxProfileDigest = os.Getenv("ORAFO_SANDBOX_PROFILE_DIGEST")
+	act.PythonSandboxClient = harness.PythonSandboxClientFromEnv()
+	act.PythonSandboxProfileDigest = os.Getenv("ORAFO_PYTHON_SANDBOX_PROFILE_DIGEST")
 	if e = act.ConfigureProductVisualRuntime(ctx, store, assetStore, os.Getenv("ORAFO_PRODUCT_VISUAL_RENDERER_DIR"), os.Getenv("ORAFO_PRODUCT_VISUAL_RENDERER_PROFILE_DIGEST")); e != nil {
 		log.Fatal("fixed product visual renderer configuration is unavailable or does not match its declared digest")
 	}

@@ -19,12 +19,26 @@ type Driver interface {
 	ProfileDigest() string
 }
 type DriverConfig struct {
+	Profile       string `json:"profile,omitempty"`
 	RootFS        string `json:"rootFS"`
 	Runsc         string `json:"runsc"`
 	Root          string `json:"root"`
 	RootFSDigest  string `json:"rootFSDigest"`
 	RuntimeDigest string `json:"runtimeDigest"`
 	ProfileDigest string `json:"profileDigest"`
+}
+
+// MakePythonProfile is deliberately separate: MakeProfile and its legacy
+// digest remain byte-compatible for existing media inspection deployments.
+func MakePythonProfile(rootfs, runsc, root string) (DriverConfig, error) {
+	c, err := MakeProfile(rootfs, runsc, root)
+	if err != nil {
+		return c, err
+	}
+	c.Profile = PythonProfile
+	b, _ := json.Marshal([]string{PythonProfile, c.RootFSDigest, c.RuntimeDigest, "systrap", "network-none", "gofer-network-new", "trusted-init-drop-65532", "stdlib-isolated-v1", "python-limits-v1"})
+	c.ProfileDigest = Sum(b)
+	return c, nil
 }
 
 func TreeDigest(root string) (string, error) {

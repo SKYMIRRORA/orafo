@@ -16,7 +16,15 @@ func CouncilV2Limits() CouncilObservationLimits {
 }
 func CouncilBaseModelCalls(c CouncilConfig) int {
 	if c.ObservationVersion == 3 {
-		return ProductTeamBaseCalls(c)
+		n := ProductTeamBaseCalls(c)
+		if c.ProductTeamTools {
+			if c.ProductTeamTier == "full" {
+				n += 14
+			} else {
+				n += 6
+			}
+		}
+		return n
 	}
 	if c.ObservationVersion == 2 {
 		return 21

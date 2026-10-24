@@ -33,6 +33,9 @@ func (s *Service) Start(ctx context.Context, r Request) (Operation, error) {
 	if e != nil {
 		return Operation{}, e
 	}
+	if named, ok := s.driver.(interface{ ProfileName() string }); ok && named.ProfileName() != RequestProfile(r) {
+		return Operation{}, failure("profile_unsupported")
+	}
 	s.journal.mu.Lock()
 	defer s.journal.mu.Unlock()
 	o, e := s.journal.load(r.OperationID)
@@ -111,6 +114,7 @@ func (s *Service) execute(ctx context.Context, r Request) {
 		out.ContactSheet = nil
 		out.ReportSHA256 = ""
 		out.ContactSheetSHA256 = ""
+		out.Outputs = nil
 		if !out.TerminationProven {
 			out.State = "unknown"
 			out.ErrorCode = "termination_unknown"
@@ -167,6 +171,7 @@ func (s *Service) Cancel(ctx context.Context, id string) (Operation, error) {
 		current.ContactSheet = nil
 		current.ReportSHA256 = ""
 		current.ContactSheetSHA256 = ""
+		current.Outputs = nil
 		if e = s.journal.save(current); e != nil {
 			return current, e
 		}
@@ -208,7 +213,11 @@ func (s *Service) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var o Operation
 	var e error
 	if r.URL.Path == "/v1/capabilities" && r.Method == "GET" {
-		_ = json.NewEncoder(w).Encode(map[string]any{"profile": Profile, "profileDigest": s.driver.ProfileDigest(), "network": "none", "maxFiles": 16, "maxInputBytes": MaxInputBytes})
+		profile := Profile
+		if named, ok := s.driver.(interface{ ProfileName() string }); ok {
+			profile = named.ProfileName()
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{"profile": profile, "profileDigest": s.driver.ProfileDigest(), "network": "none", "maxFiles": 16, "maxInputBytes": MaxInputBytes})
 		return
 	}
 	if r.URL.Path == "/v1/operations" && r.Method == "POST" {

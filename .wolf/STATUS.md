@@ -1,8 +1,92 @@
+**2026-10-22 GitHub 主仓切换（R-1021-09）。** 用户已授权默认主仓迁移：origin=https://github.com/SKYMIRRORA/orafo.git，gitee保留原SSH地址及10条旧跟踪引用；repo-local remote.pushDefault=origin、push.default=simple，master上游origin/master。共享10工作树生效，旧任务上游保留gitee并在交接注明pull例外；没有自动双推或迁移全部任务分支。部署目录master384的HEAD/索引/脏改及API/Web身份前后保持，没有合并、重置、重启或数据库操作。canonical先快进吸收两笔已发布文档，随后正常合入同期9e1ea7f9主仓记录；保留R-1023-02及其独立副本身份/旧UU时点，不把它当本共享树现状，再完成本轮协作规范/工具入口/四交接及进度投影；新机、双机与运行数据迁移未验。实际提交/推送SHA以本轮最后GitHub回读为准，详见docs/handoffs/R-1021-09-development-collaboration.md。
+
+历史并发交接（该任务独立副本的配置与旧原目录时点，非当前共享部署目录）：
+
+# 当前交接 — 2026-10-23
+
+R-1023-03已完成本轮源码整理和同步：GitHub交付0e4f118a回读一致，原master由85e4d38f快进同版本，memory UU解除、tracked/暂存清洁；38源文件/index/三阶段经SHA守卫保全，288日志无丢失。备份 .local/local-consolidation-2026-10-23T04-29-46-779Z 保留原件及7份新增源，5个独立仓库与数据/证据/测试产物未动。网页类型/构建/2285测试、CLI166及生成/数据边界通过；Go目录15表归属专项已修过，5项固定包基线失败保留、Go广测工具收尾未全；真实PG初始化/启动被自动审批拒绝，DB专项未验。源码未部署，下一任务从当前master/交接接续；下方旧UU/未提交/源副本状态为历史时点，不能套作当前状态。记录 docs/handoffs/R-1023-03-local-consolidation.md。
+
+R-1023-03：用户已授权检查全部本地改动、解决冲突并推GitHub。集成树 codex/local-consolidation-20261023 从9e1ea7f9开始，原85e4主目录/index/31tracked+6新文件快照在 .local/local-consolidation-2026-10-23T04-15-13-215Z；保留远程新增及全部实质日志。R22会话/可选邀请码、可见范围、R39图标11/英文提案与系统规则纳入，系统任务本地编号校正为R04。下方“不改原Git/未提交/UU”为各原任务历史时点，以本轮交接为准。Go build及类型已通过；真实PG初始化/启动被自动审批拒绝，命令未执行，数据库专项不能称通过。最终验证、主目录同步与GitHub回读见 docs/handoffs/R-1023-03-local-consolidation.md，不动共享服务或原Run/费用/采用门禁。
+
+R-1023-02（2026-10-23）：用户改为以后只用 GitHub，Gitee 停用。主仓库已将 origin fetch/push 设为 https://github.com/SKYMIRRORA/orafo.git，remote.pushDefault=origin，master 仍跟踪 origin/master；用户统一身份已设本仓库 user.name=skymirrora、user.email=hrqqianye@163.com，全局未改。GitHub e6907aa4 基线已 fetch；本轮独立树 codex/github-default-20261023 更新现行规则/台账与交接，旧首次上传/Gitee容量回执保留。原共享目录 UU/未提交源码仍在，未合并或覆盖。其他独立克隆未代改，部署与运行数据未操作。交接 docs/handoffs/R-1023-02-github-default.md，本轮实际提交/推送以 Git 历史及远端回读为准。
+
+现行共同规则为 GitHub 日常同步、Gitee 保留且停止日常推送；当前副本迁移与保护状态以上方 R09 为准。
+
+
+**2026-10-22 GitHub 完整交付接续。** 已按用户追加地址向私有 https://github.com/SKYMIRRORA/orafo 普通推送源提交c2033ebb（完整61次历史）并回读master/HEAD一致；本次只追加交付文档，不改已验证业务源码。原origin/Gitee9分支、本地代码/工作树与部署保持，所有引用bundle备份verify通过；未GC/强推/清空或改权限，Gitee容量尚未解决不当同步成功。运行数据、私有验收及凭据留本机；Git不替代数据库/媒体迁移。实际当轮主384dirty/113及API14444、Web40304前后不变，不沿旧e247部署身份。见docs/handoffs/R-1021-04-message-main.md末尾和本聊天work/github-push回执。
 ---
+
+2026-10-21 PDT（2026-10-22 UTC）：e247主台API/worker/冻结Web上线及R12实体文字四项/390/320/134新增归因完成；R12收窗时539行/domain42（原20+22），不是消息验收后全库恒定计数。R04有界主API44/211、同冻结源码独立origin生产UI原key/ID未知恢复/跨人已读/确认归档/390与320长文完成，18测试消息全部归档、helper5231/5227已收，主组保持。原额度14逐key及Run/attempt/hold/slice/usage/原余额保持，新增仅同一测试工作室daily25/trial3000既有allowance；原comparison=false保留、新归因收据单列。无新收费/重派/采用，unknown32held45settled及Temporal38保持。最小6前端路径已纳canonical，workspace:user journal真宿主连接、消息独用8行手机壳，39专项/类型/2498构建通过；根未主SQL/启停，冻结e247源clean、本聊天未动原共享Git，末次只读已外部推进384/无MERGE_HEAD，不归因/不暗纳。原5173既有登录、实体手机/窄屏编辑器、专用ScriptDocument多块/rawCRLF与语义/观众效果未因此升档。集中源码与交接内容、进度生成及显式暂存检查已完成；最终本地提交/一次普通push按随后实际Git回读，Gitee既有配额拒绝不当成功同步。94维护重启/开机恢复尚未实现、旧pin/91升级plan不能复用。交接 docs/handoffs/R-1021-04-12-main-upgrade.md；专项 docs/handoffs/R-1021-12-emotion-main.md 和 docs/handoffs/R-1021-04-message-main.md。
+
+
+历史检查点（2026-10-21 PDT，已由上方e247升级接续）：原229/91迁移/现行主台已按独立v3恢复，API、worker、Web逐段保护通过；root独立ready/version229/096/dirtyfalse与5173 HTML200，R12 IAB既有会话首页实看。原unknown529、32held45settled、4Run6attempt6hold5usage/domain20/Temporal38保持。v2 Windows TCP数值枚举误判的真实失败已收全组，v3显式ToString、Councilbinding与43纯用例/9编排及实际metadata核验分别留证。
+
+历史升级前检查点：e247源码已push任务分支，canonical树仅快进e247以继续集中收尾，冻结源码树另留clean。独立PG94迁移/重放预演298表405行，仅4空表3ledger且旧行不变；新升级合同68与runner13纯测试、5046artifact/94LF/662Web完整闭包通过，等待R12精确停自己229组、fresh全backup/新plan后才执行升级和四项/消息验收。主库新DDL尚未由本聊天执行，不当新功能已上。旧devpin未改、已94不可重跑旧91升级plan；原shared308/MERGE保持。R06本地e73恢复交接已按两文件增量消费，推送被Gitee配额实际拒绝，不能报远端有；不自动GC/删历史/搬数据。当前交接 docs/handoffs/R-1021-04-12-main-upgrade.md。
+
+
+R-1021-04/R-1021-12兼容集成：固定9920基线上接消息后端，预约接上、原创建ID回读、CAS与未来置顶边界沿事务处理；113前向修草稿归档，原098不改。独立PG定向43顶层/44子例零失败零跳过、API/worker构建、完整CLI166通过/4条件跳过、全类型与2497模块Vite、684操作/626路径/1822schema合同已核。消息新增后端仍库里有，普通主台升级与验收待做，R12四项有边界/后八项规则不变。主机重启后R12单人先恢复原229/91迁移与现行共享UI；原529未知/held32不取消、不结算、不换ID。本批Git尚待最终执行；详见docs/handoffs/R-1021-04-12-compatible-release.md。旧45/667准备与原03:33保护记录只代表各自时点。R12 v2停服保护包已独立复核、29纯guard全过；真实只读备份294表402行133媒体complete及dump散列已核，最终恢复控制器/负例仍待审；R04候选曾连同PG实例的独立验收库orafo_messages_candidate_20261021，已由owner收口；不凭服务端口推断业务库，也不凭5173/8790空闲判断全局静默。
+
 description: session handoff, regenerate with /handoff when a quest finishes
 budget_tokens: 1000
 ---
 # STATUS — orafo
+
+**R-1021-16缓存核心实施（2026-10-22 America/Los_Angeles，接线中）。** 用户明确按方案开发并先完成个人/Node主线整合、账号隔离、草稿保存与原任务恢复/完整验证。7c任务树已普通merge主线2041f1a5，原主线业务保留；后端114/bootstrap/私有CAS草稿、cache核心与前端session/Store/两助手分工开发，根管OpenAPI/集中账/隔离PGHTTP浏览器。初步PersonalHistory/Node真实PG50.181s过，最终源与页面未验；无真实付费/采用/共享部署。实施docs/design/2026-10-22-cache-architecture/implementation-core.md，交接docs/handoffs/R-1021-16-cache-core.md。第一批草稿为个人和节点/剧本未发送输入，不当全工程编辑稿均已跨端。
+
+R-1023-01（2026-10-23，有边界）：用户指定的 GitHub SKYMIRRORA/orafo 已首次收到基线 f0ef10d1b41a3d9cdfa454ef432552464f3fb06e 的完整已提交历史，master SHA 已用 ls-remote 核对。用户已明确 Git 提交身份统一为 `skymirrora <hrqqianye@163.com>`，原作者身份阻断已解除；168996c2 仅为本地保留检查点。发现同期 GitHub 已推进 e5cd3f1fd5c430eedf882cd72190dc4b0ba51fe8 后，本轮从其建立 codex/github-publish-final-20261023，只追加集中记录并保留六个已有提交；文档交付 3c58dedce396ffd271a306baa45c3ef5381f33c6 已推 GitHub 并回读一致，作者/提交者均为用户指定身份。Gitee 普通推送被 1037.230MB 超 1024MB 配额拒绝，回读仍为 f0ef10d1，已停止该远端重试。此回执随后仅追加 GitHub，实际 SHA 见 Git 历史。原目录 master=85e4d38f，落后当时 origin/master 17 提交，.wolf/memory.md 残留 UU 且无 MERGE_HEAD；登录/邀请码等未提交改动仍保留原地，不能把原目录整体覆盖进新版本。本轮独立树现用 codex/github-publish-final-20261023；Gitee origin 保留，无自动双推或网站部署。完整交接 docs/handoffs/R-1023-01-github-publish.md。
+
+R06兼容固定源准备（2026-10-22 UTC）：2026-10-22 UTC首轮受控启用因外部WorkBuddy并行起共享服务抢8790而失败，本轮监督器fail-closed全停；外部已执行095sandbox/096support，旧094 guard失效。现从308基线、ce85准备版和shared真实差异冻结兼容源码，根已apply45路径，保R06最终29保护路径及price等master；667合同/CLI29和web类型已过，最终SHA、Go/PG及stamp程序/再次部署待根，仍准备中、未启用。 43真实shared差异+server两注册/openapi三方两处共45写、0删；shared仍原样。root已生成四合同并通过667路由/CLI29/web类型，固定SHA后Go八组PG与stamp仍待执行，verify_delivery仅本轮文档；旧task21补记继续未提交。新库启用授权保持，旧恢复/商业质量未验，AI日程未由本轮开启。见docs/handoffs/R-1021-06-main-activation.md后段，以下旧“未部署/094/旧PID”仅历史时点。
+
+R-1021-06当前新库启用准备：用户已明确授权使用当前新库启用产品团队主台，旧任务恢复单列未验。实施先采用最低值日开发档（v3、execution=true、27次、每次1500输出token），模型讨论与每日调度均关闭；部署和主台保存回读准备中，尚未部署；operator绑定文件已写，服务能力回读待重启后核对。新收费须先核实际模型、价目与本轮范围并获批准，不能因27次或输出token上限推断货币硬预算。 本runtime独立树基于f979a2e2；本轮六账与交接由verify_delivery维护，代码/主台由根串行操作，master仍归集中集成人。live只读version仍3084228cec43.dirty，不拿旧release当已部署。旧工作室/昨天任务恢复另列未验，详见docs/handoffs/R-1021-06-main-activation.md。
+本轮实际收口：完整包回开和三组集中补修已普通merge并push master **5d0b5f40d0c96ab121b1a01eb5509103dbaa7ff4**，父3dfcab92/3749c873，远端回读同。44显式路径、普通hook/数据留家/无冲突与空白检查通过；37顶层39子例零失败零跳过、API/worker构建、自有PG清理通过，web2276过/3原条件skip及类型/2497模块构建通过，676合同目录核对通过。当前只追加本条实际回执，不再扩接活动WIP；原source UI证据与root补修边界分层，准入后部分发布/Commit故障孤儿回收仍待完善，未部署共享主台或做物理跨机。实际Git和最终功能检查见R13交接末尾；下面“Git另核”保早先时点，不覆盖本条。
+
+完整ZIP回开冻结f3cbaed2fff1383952c6da1f872482606f89f7e0及纯回执3749c873d684971e2679ce5c25d9a958ed0162c3按历史普通合入；前一R12主提交3dfcab92c3979195874788c3e60080090c3cf9a5已实际push/master回读同。只消费archive-reopen-integration.json，旧793实施载荷不重放。中央仅CPROC005/CEDIT007补最新依据/边界/来源，原17项仍15有边界2规则，R12仍4有边界8规则，R06/R07/R16/R17及原排期保留。
+
+集中预审另外修三组真实缺口，均在整合树补修，不改f3/3749历史：字幕source_anchor在decode后、所有图/镜像/素材校验之前统一为sourceAnchor，同值双字段可兼容，冲突/非法类型/foreign transcript或usage拒，真实导入保needsReview且SRT/VTT正式导出仍拦；重开先fresh核权限、实际用户/工作室和路由epoch，读取后复用最新同ID/branch sync与Production，保存POST未决时保当前UI稿，不自动flush/重导，普通load语义不变；完整ZIP/Copy在实际导入事务中复用当前会员有效空间及上传同锁，按workspace已用asset行＋未过期uploading/checking预留＋新增asset行字节准入，同SHA不去重，原合法幂等回放先行、满额不重复计入。HTTP素材拆为临时Stage校验/显式Publish；全部SQL语句与receipt写入成功后、Commit前且仍持quota锁才发布正式CAS/remote，配额/图/权限及Publish前SQL失败、原合法重放均不调用Publish。最终Commit失败仍可能发生在发布之后。
+
+最后源码针对集成树的独立PostgreSQL与本机ffprobe8.1.2专项37顶层/39子例0失败0跳过，API/worker构建通过，自有测试PG已停止；含R12/R14导入交叉及新quota并发/重放/拒绝原子性回归。最终assets/data/HTTP及双构建由R14任务另一聊天在根冻结集成树只读执行，本聊天逐项核回执及2022份backend Go/SQL/OpenAPI当前hash，两阶段只改一个HTTP夹具；此前根data14/8子例与alias修补版data5/2子例+HTTP11/21子例另保其时点，不叠加充数。最终前端153文件通过/2条件skip，2276通过/3原条件skip，Store+入口69专项、studio、全tsc和2497模块Vite全部通过；前端源码/合同hash冻结不变，本次未重跑浏览器。676操作/620路径/1809schema、双TS同hash和CLI目录check保持通过，没有新增接口合同需再生。features108/87/656/256及data-home/显式路径暂存检查以实际命令为准。
+
+原f3/3749的2218前端/7顶层11子例PG-HTTP与真实双画布/640×360/四段16秒UI是源任务对应证据，不冒充根新三修已做实页；本次结构/HTTP/Store回归不当创意质量或用户认可。物理跨机、公网、公开方法复制、智能模型剪辑、R16删除水位、全体积预检和普通Runtime交付仍待接或待验。Stage仍需临时磁盘校验，返回时仅清本次临时文件；配额拒绝保证无部分project/import/asset/Run及无新正式本地/远端对象，不能承诺过程零临时占用。准入后部分素材已发布而后续远端发布或最终Commit失败时，数据库可回滚但正式CAS/远端可能留孤儿对象，物理占用不等于数据库记账用量；本批没有完整发布预留/回收协议，不能宣称该故障边界已闭合。不能擅删可能被旧资产共享的同hash文件，Commit结果未知沿原operationId核结果，不假称跨数据库/对象存储原子事务。本机S3协议回环和远端零请求trap只证明受测路径，不当生产云存储或跨物理机验收。
+
+本聊天不改共享服务/部署/生产数据库。R06另一聊天已获当前新库启用授权，随后报告外部WorkBuddy dev.mjs同时起主台导致其受控f979 API端口冲突并整组退出；该部署不能报成功。其报告现主库另有095_sandbox_python.sql/096_support_feedback.sql，与已推R14的095_creation_process出现数字前缀预约碰撞。根只读核store.go/migration_ledger.go：账以完整basename（含.sql）为key而非数字，文本去BOM/统一换行后校checksum，三份DDL对象/约束未见覆盖；不据同095推断数据损坏。096最高号不证明creation已执行，已执行文件不能改名/改账/倒迁，否则当新迁移重跑。保三原名与内容，095/096不再分配；Python与support业务/原迁移/合同测试待各自冻结后整批接，不只拷SQL或接shared活动片段。两种旧账集合升级路径与实际主库filename/checksum全量另待部署负责者验证，本轮未连共享库。最新运行源不假定仍094/f979；原shared308/MERGE保留，源码集成不当这些批次已在主台。
+
+本批最终Git回执另核；下文较早记录保时点，不覆盖本条。
+
+R12固定首批78d25660及导航追加195807cbae6b3b54422d7f597f3c7ce1e5d6ecf7已按历史普通合并进入本集成树；追加9文件raw manifest SHA05c6b9461bcd96049de4e04e8522cd0a27dbca3d52026a71dfacce18be1d283e、147742字节逐份核对，同命令级人类身份实际commit/push 195807并回读任务远端一致。原P2导航丢稿及独立卸载监听/回baseline不复活经静态复核关闭，无新确认P1/P2。根独立PG隔离环境执行domain/data/httpapi/harness共45顶层/107子例0失败0跳过，含R12保留附件与Unicode/锁/CAS/删除撤销/重绑和R14安全导入/复制/分享/时间线交叉回归；API/worker构建过。自有PG已stop，不改任何共享库。
+
+集中全web2236项通过/3原条件skip（149文件通过/2文件skip）、studio/全tsc与2492模块Vite通过，规范与双TS前后hash稳定。Go规范/双TS/CLI已顺序再生，676注册/676文档、620路径/1809schema，CLI29/29和目录check通过。规范SHA256 7414ce7e5b56936989198a09130a0821a0dff2456ab48fba8c36991f52317f6e；两份TS同hash4b95866b（完整值在本机验证汇总）。features与data-home以本批实际命令确认，源资料、测试程序、媒体和日志不提交。
+
+R12现行模块有边界；D-EMO001至004有边界、005至012规则不变。只支持文字/canonical节拍及确定性结构审校，图像/音视频/人物完整知情/真实情绪和观众效果不冒充已接。按实际身份和工程/分支/原稿暂留页面RAM，刷新确认不是持久或跨机恢复；旧CAS基线不随fresh前移。保留独立作者4条Edge52.8秒、134专项和旧失败的原证据时点，本次未重新跑浏览器/真实模型/媒体。原协作fixture会员容量失败与三条件skip仍不记通过。费用、正文、采用、首帧、unknown与普通交付门禁不扩。
+
+R14/R15上批合并9b5fbd8965f49348849b8677619b3dac2885cd8c已实际推master并远程回读同值（父f979及793）。R14新完整ZIP普通入口冻结f3cbaed2（纯回执3749c873）排后续串行合入，当前不能把上一批不含ZIP UI的边界抹成已纳。R06新库主台启用在其独立runtime任务按人类另行授权推进，根已读其真实userMessage；本聊天无共享服务/收费/部署操作，源码合并不当主台更新，旧任务恢复另记未验。原shared308/MERGE保留。
+
+本批最终提交推送另核，以下较早记录不覆盖本条。
+
+R14/R15本批集中合并：固定793e4b277b949d86c2a10f52c9a20698a9e8f977按历史普通合入，不采后续活动ZIP UI。六账和原17细项已消费，15有边界/2只定规则；原R06/R07/R16/R17完整保留，非目标细项不变。根独立PG迁移至095，data17顶层/10子例、HTTP16顶层/79子例、harness原Run恢复3顶层/8子例均0失败0跳过，含并发保存/完整分页/固定版本/CAS/分享媒体Range与ZIP/撤回/两别名多画布安全导入及时间线九组/原300秒期限。PG仅本批自有容器，结束已stop，不改共享库。全web149文件2212通过/3原条件skip、studio/tsc与2488模块Vite通过；双TS再生后77项定向及全类型再过。API/worker编译通过，676注册/676文档、620路径/1809schema，规范/双TS/CLI再生且目录check与29项CLI通过。
+
+源分支101/2194专项及15c690e3媒体/页面旧证据按原时点保留，不冒充本批浏览器或媒体链重跑。三个Web跳过为两份本机历史证据缺失及NOVEL_LOCAL_CONTRACT未启，未记通过。固定793不含后续普通ZIP导入UI；公开方法复制、模型剪辑、R16派生删除水位、新固定导出协议、跨机实操和共享部署仍待接/待验；不扩费用、采用、首帧、unknown或普通成片。原shared308/MERGE未改，原Run不重派。
+
+R06已push f979a2e2。R14本批最终Git回执待实际执行；R12导航保稿跟进尚在独立树，R16实施与R14下一批ZIP UI未纳。以下较早时点不覆盖本条。
+
+R06集中合并验证：固定任务902ee4fb（源码64018676）已按历史普通合并至本集成树，集中六账按字段保留R07/R16/R17，14细项为8库里有/4有边界/2只定规则，锚点按实际正文更新。全web类型检查及2481模块Vite、59/59专项0失败0跳过通过，原council229类型错已消除；首轮生成未完成导致2项失败保留，再生后同范围通过。根HTTP13组/79子例、API/worker构建、CLI29项通过，接口实际注册660/文档660，605路径/1800schema，双TS及CLI重新生成。features108模块/87需求/656细项/256关系及数据留家/暂存检查另以实际命令确认。无数据库/模型/媒体制作、共享服务或部署操作；主工作室当前运行目标差异由R06所有者另查，不能将源码合并当原线上运行接续。R12保稿补丁、R14/R15固定793随后串行处理，原shared308/MERGE保留。
+
+以下是较早检查点，旧“类型仍失败/任务尚未合入”只记其时点；本批实际commit/push以R13交接随后回执为准。
+
+最新检查点：R07发现合同修复d7ef8307230c725f32b6bf668a2b9180f3ecaff6已实际push master；12Go/79子例、29CLI、660/660、features及data-home通过。全web仍原council229类型错误，本批不报全站绿。R06最终任务分支902ee4fb（源码64018676）已推，R14/R15固定793e4b27已推，R12已由根按20路径SHA代提交推78d25660；三批均尚未合master。R12又发现导航未存稿丢失待补，R14后续ZIP普通UI另批；当前根准备先串行合R06与793。源/运行边界详见R13交接，shared308/MERGE保持。
+
+继续集成：R07八条既有路由发现合同补齐，根Go12组/79子例和CLI29项通过，660/660实际路由闭合，规范/双TS/CLI已再生；本批Git回执见R13主交接。仍库里有，无新执行/费用/部署。R06已补300秒暂停期限并交最终冻结index tree，根核准后代提交；R14先前冻结后又发现保草稿重试与旧ZIP启动/画布ID问题，正补新提交，不采尚未收口头；R12/R16仍独立补测。原shared现场保持。
+
+R-1023-04现有系统核查（2026-10-23，仍只定规则）：用户进一步要求按机制认真梳理现有模块/设计，找零散/重复/未接线，给具体整合方案。主文 docs/design/2026-10-23-system-integration-review.md 已完成109条目录处置、24项设计归属、16组重点源码发现、具体工作卡与完整任务验收；三组只读核查及独立复核完成，非656操作逐项运行审计。复核后G3a文字返工与G3b道具引用解耦，旁白可从冻结稿件开始，WorkUnit保原Production或既有方法/profile状态；会话迁移防旧短数组覆盖、草稿隔离、过程分享来源删除/撤权epoch与输入/输出资产身份已补。先G0名称权限，优先G1/G2防丢/素材同源，再分别接原创作闭环；不重写已有Timeline/正文/订单/成员。本轮只方案，无业务接线/迁移/模型/部署，原费用/采用/unknown保持；六账必要落点/D-SYS-002/设计入口已同步，最终features build/check通过109模块/91需求/657细项/261关系，109覆盖/24设计/16发现/10工作卡/9链接/2锚点已核。固定交接 docs/handoffs/R-1023-04-system-design.md 第二阶段。HEAD仍85e4d38f、origin本机9e1ea7f9/behind26，memory UU且SHA核对未变，无fetch/merge/暂存/提交/推送，尚未跨机交付。
+
+R-1020-39英文名再修订（2026-10-23，只定规则、Elvo候选未选）：用户明确“英文名不够简洁 两个音是最好的”，当前更短易读、两音优先，双词组合不再当硬要求，约4–5字母仅代理落实方式。本轮只主推Elvo（设计读法EL-vo，4字母两音节，中文音译提案艾沃），组合“星绘创界｜Elvo”；不编英文词源或声称中文直译，未获用户选择。SkyEtch/StarEtch未获选且不够简洁的历史保留，有限查询不当名称空闲/商标域名通过。必要源记录、D-BASE-143、偏好与原固定交接已窄同步，features build/check各一次通过109模块/91需求/656细项/259关系；本轮未再出现下条无关缺文件阻断，未调查或修改该任务。不再扩候选、不生图，11及全部旧稿不改，不更名产品，不查或操作Git、不触memory原冲突；详细回执docs/handoffs/R-1020-39-brand-icon.md。
+
+R-1020-39英文命名补充（2026-10-23，只定规则、候选待用户选择）：用户说“星绘创界 起个类似deepseek的英文名”，同目标继续不新编号。代理主推SkyEtch（Sky本义天空、承接星空/想象空间＋Etch刻绘/镌刻，7字母两音节），备选StarEtch（8字母两音节，更直接保留星意）；中文/英文组合与sketch字形联想仅代理提案，均未获用户选择。有限公开筛查不当SkyEtch未占用或商标/域名通过；本轮未生图或改11/产品品牌，旧名旧稿保留。六账必要落点、D-BASE-143、设计说明、偏好与固定交接docs/handoffs/R-1020-39-brand-icon.md已窄同步。features:build一轮因缺docs/handoffs/R-1023-01-system-design.md而ENOENT，features:check报告预览过期；真实中间态已去重记buglog，不补无关任务、不等或重跑，不作业务bug。未查询或操作Git，memory冲突未动，本轮要点记固定交接；命名源与提案可本地交付，不沿用下条11阶段历史通过作本轮结果。
+
+R-1023-04（2026-10-23，只定规则）：用户要求牢记功能设计的系统关联机制，从系统架构把控位置、能力、用处、关联和集成度，避免散落方案不入系统。共同CONTRIBUTING、设计阅读入口与任务模板已接 docs/design/需求与进度规范.md 的六项必答；长期偏好/台账/模块/README/CLAUDE/AGENTS及D-SYS-001同步，写入原任务而不另造重复设计。后续设计和接续旧方案先查真实模块/源码，明确用途、归属/能力/复用、上下游、实际接线及同一任务结果使用；不硬造依赖、不以接口/文档数证明有用。本轮未全量审计或业务接线/重构，不新增审批或扩原门禁。features build/check通过109模块/91需求/656细项/259关系，18细项未核保留。交接 docs/handoffs/R-1023-04-system-design.md 保存原话/范围/验证与Git边界。起始HEAD85e4d38f、本机origin9e1ea7f9显示behind26，memory仍UU且SHA核对未变；保留其他任务修改，未fetch/merge/暂存/commit/push，规则目前仅本地保存。
+
+R-1020-39（2026-10-23，只定规则，11候选待用户评阅）：用户说“图标还不错 不过得继续改下”，仅局部肯定10，不当整案定稿。本轮11保持紫色折窗/现字标，精修折面比例、开口与转角；主代理及独立目视确认顶部背景折缝明确、左下略减重/右上稍加强、窗口较开阔，名称及完整口号正确，百分比未量测。PNG与v5完整提示词已保存，所有旧稿保留，不改产品品牌/正文/UI或业务权限。固定交接docs/handoffs/R-1020-39-brand-icon.md记录完整路径/SHA、六账窄更新和本轮记忆要点；最终features build/check通过109模块/90需求/655细项/257关系，data-home仅当时暂存范围通过，未运行业务测试。Git HEAD仍85e4d38f，起始behind17、结束只读观察behind25且来源未确证；memory仍UU，本轮未fetch/merge/commit/push，也未改或追加该冲突文件。11可本地交付，不等Git解除，不当另一台已同步。
+
+R-1022-02（2026-10-22，只定规则）：现有功能按登录创作者、工作室所有者、开发者三档归类，正文 docs/design/2026-10-22-功能可见范围.md。侧栏未改。参数台仍对每个登录成员可见，「开发人员」仍是本机查看深度；审计仍只给所有者。未改生成、费用、采用和部署。
 
 **R-1021-16全工程缓存架构深化（2026-10-22 America/Los_Angeles，只定规则、待评阅）。** 用户要求缓存架构重设计及配合其他模块。本树c527候选与GitHub主线9e双基线核查，主线尚无个人/Node历史候选；不自动并分叉或动共享dirty。新包docs/design/2026-10-22-cache-architecture含20adapter/6政策/9批无环依赖/30未运行场景/8新操作，读副本/未发稿/原journal/业务pending分离、authority/dataEpoch与audience通知、原领域写门禁/清理/来源合同齐；独立终审修正feed私有洞/raw DTO/draft来源/旧HTTP残余后通过，结构验证不是业务通过。未改业务/迁移/模型/部署；GitHub唯一远程/统一身份按9e规范，Git与集中检查回执见docs/handoffs/R-1021-16-cache-architecture.md。
 
@@ -15,6 +99,7 @@ budget_tokens: 1000
 R-1021-17套餐恢复版已在a2独立集成树通过专项类型/Vite/2价格单测/1综合UI25秒及1440/390代理目视；五卡/逐卡确认有边界、待用户视觉评阅。全web类型仍原council.tsx229协议错误，留R06任务核对，不能报全站通过。六账/旧视觉改口/权限承接、D-BILL-001与依赖已并；本批暂存/推送实际回执见docs/handoffs/R-1021-17-membership-cards.md。无真实建单、付费、模型或部署。
 
 R-1021-16集中集成：冻结两设计与交接的SHA已核对，六处记录/10操作/1模块/依赖已接入；独立复核后补5组合同及7交错反例，R14派生删除同步修订。新增仍只定规则、待评阅，无业务/模型/迁移/部署。源shared308失败是历史时点；本批在8d隔离树完成检查与提交，实际回执见docs/handoffs/R-1021-16-conversation-cache.md。R17曾发现旧源码与旧通过证据不一致，后续恢复复验和交付见本页首条；R06/R12/R14/R15业务另批。
+R-1021-06真实开发接线（2026-10-21）：任务源码64018676939dc3541373999f81f90de689b7a15f已实际推origin/codex/product-team-execution，远程回读同SHA，内容精确同冻结tree60ab3bc。用户继续后本聊天告知接回分支提交，沿已核人类命令级身份，不改config；master合入/并账仍唯一集成人负责。源码/隔离补丁与检查、差异回执、原行动跨日、原300秒内同Run恢复、暂缓/继续和21/44或27/50、最大64设置已接。六组后端/超期与并发补验、API/worker、59前端/tsc/2481构建、features/数据留家通过。树C:/Users/qianye/.codex/worktrees/product-team-execution/orafo，实施docs/design/2026-10-21-product-team-execution.md，交接docs/handoffs/R-1021-06-product-team-execution.md。零真实模型/共享部署，主额度/商业质量/实页未验；原shared早期片段不是交付版。
 
 最终回执：设计/核查集成f9d3f2d1已推送origin/master并回读一致；原b28/ee与308均为祖先。464合同案例/5 Node测试/文档与任务映射/features build+check/data-home与暂存检查全部通过，业务/真实模型/媒体/部署未运行。回执跟进提交见Git历史，完整记录docs/handoffs/R-1021-13-general-creation.md；继续使用已挂隔离工作树，原共享现场保留。
 
@@ -430,3 +515,5 @@ ownedAPI8796 PID19332/worker53652/supervisor57312 launcher11151（以processes.j
 <!-- film-continuity-10m-current:end -->
 
 R-1021-02电影语言补充：见docs/design/2026-10-21-全能创作电影语言补充.md与docs/handoffs/R-1021-02-cinematic-language.md。新增设计只定规则、待评阅，无源码或制作。
+
+R-1023-03原目录额外复查：36c34de3交付回执后，cli:catalog:check的Go路由探针120秒超时，未通过；临时探针已自动清理，不重跑或改合同。集成树685目录check通过保其范围，原目录额外未完成如实见交接；主分支同步/无冲突/配置已独立核对。

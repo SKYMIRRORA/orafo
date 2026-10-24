@@ -68,6 +68,49 @@ export type MessageDraft = {
   publish: boolean;
 };
 
+export type MessagePendingWrite = {
+  kind: "create" | "update" | "publish" | "archive";
+  draft: MessageDraft;
+  id?: string;
+  expectedRevision: number;
+  clientRequestId?: string;
+};
+
+export function messageWriteUncertain(error: unknown) {
+  return !(error instanceof OrafoApiError) || error.status === 0 || error.status >= 500 || error.code === "bad_response";
+}
+
+export function messageWriteRecoveryRequired(error: unknown) {
+  return messageWriteUncertain(error) || error instanceof OrafoApiError && error.code === "revision_conflict";
+}
+
+export function parseMessagePendingWrite(value: string | null): MessagePendingWrite | null {
+  if (!value) return null;
+  try {
+    const parsed = JSON.parse(value) as MessagePendingWrite;
+    if (!["create", "update", "publish", "archive"].includes(parsed.kind) || !Number.isSafeInteger(parsed.expectedRevision)) return null;
+    const draft = parsed.draft;
+    if (!draft || typeof draft !== "object" || !MESSAGE_KINDS.includes(draft.kind) || !MESSAGE_ACTIONS.includes(draft.action) || !MESSAGE_SUBJECTS.includes(draft.subject)) return null;
+    if (![draft.title, draft.summary, draft.body, draft.modelId, draft.replacementModelId, draft.startsAt, draft.endsAt].every(item => typeof item === "string") || typeof draft.pinned !== "boolean" || typeof draft.publish !== "boolean") return null;
+    if (validateMessageDraft({ ...draft, publish: false })) return null;
+    if (parsed.kind === "create") {
+      if (!/^[0-9a-f-]{36}$/i.test(parsed.clientRequestId || "") || draft.publish || parsed.expectedRevision !== 0) return null;
+    } else if (!/^[0-9a-f-]{36}$/i.test(parsed.id || "") || parsed.expectedRevision < 1) return null;
+    return parsed;
+  } catch { return null; }
+}
+
+export function sameMessageDraft(item: ManagedMessage, draft: MessageDraft) {
+  const line = (value: string) => value.trim();
+  const body = (value: string) => value.replace(/\r\n/g, "\n").trim();
+  const sameClock = (a: string | undefined, b: string) => !a && !b || Boolean(a && b && Date.parse(a) === Date.parse(b));
+  return item.kind === draft.kind && item.title === line(draft.title) && item.summary === line(draft.summary) && item.body === body(draft.body)
+    && item.subject === draft.subject && item.action === draft.action && item.pinned === draft.pinned
+    && item.modelId === (draft.subject === "membership" ? "" : line(draft.modelId))
+    && item.replacementModelId === (draft.kind === "model_retire" ? line(draft.replacementModelId) : "")
+    && (!draft.startsAt && item.status === "published" || sameClock(item.startsAt, draft.startsAt) || item.status === "published" && Boolean(item.startsAt && draft.startsAt && toMessageInputValue(item.startsAt) === toMessageInputValue(draft.startsAt))) && sameClock(item.endsAt, draft.endsAt);
+}
+
 export type MessageFilter = "all" | "unread" | MessageKind;
 
 const kindSet = new Set<string>(MESSAGE_KINDS);
@@ -242,7 +285,8 @@ export const platformMessages = {
     const data = await api.request<{ items?: unknown; readers?: unknown; truncated?: unknown }>("GET", "/messages/manage");
     return { items: list(data, readManagedMessage), readers: typeof data.readers === "number" ? data.readers : 0, truncated: data.truncated === true };
   },
-  create: async (draft: MessageDraft) => readManagedMessage(await api.request("POST", "/messages", wireDraft(draft))),
+  get: async (id: string) => readManagedMessage(await api.request("GET", `/messages/${id}`)),
+  create: async (draft: MessageDraft, clientRequestId?: string) => readManagedMessage(await api.request("POST", "/messages", { ...wireDraft(draft), ...(clientRequestId ? { clientRequestId } : {}) })),
   update: async (id: string, expectedRevision: number, draft: MessageDraft) => {
     const body = wireDraft(draft);
     return readManagedMessage(await api.request("PATCH", `/messages/${id}`, { kind: body.kind, title: body.title, summary: body.summary, body: body.body, modelId: body.modelId, replacementModelId: body.replacementModelId, subject: body.subject, action: body.action, pinned: body.pinned, startsAt: body.startsAt, endsAt: body.endsAt, expectedRevision }));

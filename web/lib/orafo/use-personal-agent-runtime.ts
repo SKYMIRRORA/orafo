@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { PersonalAgentRuntimeClient } from './personal-agent-runtime';
+import { getSessionScope, onSessionScope } from './session-scope';
+const subscribeSession = (listener: () => void) => onSessionScope(() => listener());
 
 export function usePersonalAgentRuntime(namespace: string | null) {
-  const client = useMemo(() => new PersonalAgentRuntimeClient(namespace ?? 'signed-out'), [namespace]);
+  const session = useSyncExternalStore(subscribeSession, getSessionScope, getSessionScope);
+  const client = useMemo(() => { const value = new PersonalAgentRuntimeClient(namespace ?? 'unverified', undefined, {requireDurableStorage:true,...(!namespace?{storage:null}:{})}); if (!namespace) value.dispose(); return value; }, [namespace, session.generation]);
   const snapshot = useSyncExternalStore(client.subscribe, client.getSnapshot, client.getSnapshot);
   useEffect(() => {
-    client.activate();
-    if (namespace) void client.initialize();
+    if (namespace) { client.activate(); void client.initialize(); }
     return client.dispose;
   }, [client, namespace]);
   return { ...snapshot, initialize: client.initialize, openConversation: client.openConversation, newConversation: client.newConversation, send: client.send,

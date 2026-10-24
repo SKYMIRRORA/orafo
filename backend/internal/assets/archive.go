@@ -15,8 +15,103 @@ import (
 	"sync"
 )
 
-// PrepareArchive verifies bytes and stages immutable content without creating any
-// domain rows. The archive service commits all project facts in one transaction.
+// StagedArchive owns only its verified temporary file until Publish. Discard
+// never removes a content-addressed object, including an older identical file.
+type StagedArchive struct {
+	mu                    sync.Mutex
+	service               *Service
+	workspaceID           string
+	temp, key, hash, mime string
+	name                  string
+	size                  int64
+	row                   domain.Row
+	published, discarded  bool
+}
+
+func (a *StagedArchive) Metadata() domain.Row {
+	row := make(domain.Row, len(a.row))
+	for key, value := range a.row {
+		row[key] = value
+	}
+	return row
+}
+
+func (a *StagedArchive) Discard() error {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.discarded = true
+	err := os.Remove(a.temp)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	return err
+}
+
+// Publish is called only after the importer admits the complete SQL graph and
+// its workspace quota. It is idempotent for this stage, and keeps old CAS bytes.
+func (a *StagedArchive) Publish(ctx context.Context) error {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.published {
+		return nil
+	}
+	if a.discarded {
+		return domain.E("invalid_argument", "项目包临时素材已清理")
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	s := a.service
+	dest, e := s.Path(a.key)
+	if e != nil {
+		return e
+	}
+	remote, e := s.remote()
+	if e != nil {
+		return e
+	}
+	lock, _ := s.cacheLocks.LoadOrStore(a.key, &sync.Mutex{})
+	mu := lock.(*sync.Mutex)
+	mu.Lock()
+	defer mu.Unlock()
+	if e = os.MkdirAll(filepath.Dir(dest), 0700); e != nil {
+		return e
+	}
+	existing, size, err := objectstore.HashFile(dest)
+	if err == nil && (existing != a.hash || size != a.size) {
+		return domain.E("checksum_mismatch", "已有缓存损坏，导入停止以保留故障现场")
+	}
+	if errors.Is(err, os.ErrNotExist) {
+		stagedHash, stagedSize, verifyErr := objectstore.HashFile(a.temp)
+		if verifyErr != nil {
+			return verifyErr
+		}
+		if stagedHash != a.hash || stagedSize != a.size {
+			return domain.E("checksum_mismatch", "项目包临时素材在发布前发生变化")
+		}
+		if e = os.Rename(a.temp, dest); e != nil {
+			return e
+		}
+	} else if err != nil {
+		return err
+	}
+	if remote != nil {
+		if e = remote.PutFile(ctx, objectstore.Key(a.workspaceID, a.key), dest, a.mime, a.name, a.hash); e != nil {
+			return e
+		}
+	}
+	a.published = true
+	return nil
+}
+
+// StageArchive verifies bytes and metadata without publishing local CAS or S3
+// objects. Callers must defer Discard even when a later validation rejects it.
+func (s *Service) StageArchive(ctx context.Context, p data.Principal, name, expectedHash string, expectedSize int64, reader io.Reader) (*StagedArchive, error) {
+	return s.stageArchive(ctx, p, name, expectedHash, expectedSize, reader, MaxUpload)
+}
+
+// PrepareArchive keeps the original immediate-publication contract for callers
+// whose admission already happened. ZIP project imports use StageArchive.
 func (s *Service) PrepareArchive(ctx context.Context, p data.Principal, name, expectedHash string, expectedSize int64, reader io.Reader) (domain.Row, error) {
 	return s.prepareArchive(ctx, p, name, expectedHash, expectedSize, reader, MaxUpload)
 }
@@ -30,8 +125,23 @@ func (s *Service) PrepareDeliverySource(ctx context.Context, p data.Principal, n
 	return s.prepareArchive(ctx, p, name, expectedHash, expectedSize, reader, MaxUpload)
 }
 func (s *Service) prepareArchive(ctx context.Context, p data.Principal, name, expectedHash string, expectedSize int64, reader io.Reader, limit int64) (domain.Row, error) {
+	stage, err := s.stageArchive(ctx, p, name, expectedHash, expectedSize, reader, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer stage.Discard()
+	if err = stage.Publish(ctx); err != nil {
+		return nil, err
+	}
+	return stage.Metadata(), nil
+}
+
+func (s *Service) stageArchive(ctx context.Context, p data.Principal, name, expectedHash string, expectedSize int64, reader io.Reader, limit int64) (*StagedArchive, error) {
 	if !data.CanEdit(p) {
 		return nil, domain.E("forbidden", "需要编辑权限")
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
 	}
 	if expectedSize <= 0 || expectedSize > limit {
 		return nil, domain.E("file_too_large", "项目包中的单个素材需要为 1 字节至 100 MB")
@@ -44,7 +154,12 @@ func (s *Service) prepareArchive(ctx context.Context, p data.Principal, name, ex
 		return nil, e
 	}
 	temp := f.Name()
-	defer os.Remove(temp)
+	staged := false
+	defer func() {
+		if !staged {
+			os.Remove(temp)
+		}
+	}()
 	n, e := io.Copy(f, io.LimitReader(reader, expectedSize+1))
 	closeErr := f.Close()
 	if e != nil {
@@ -110,36 +225,7 @@ func (s *Service) prepareArchive(ctx context.Context, p data.Principal, name, ex
 	}
 	f.Close()
 	key := filepath.Join(actual[:2], actual)
-	dest, e := s.Path(key)
-	if e != nil {
-		return nil, e
-	}
-	lock, _ := s.cacheLocks.LoadOrStore(key, &sync.Mutex{})
-	mu := lock.(*sync.Mutex)
-	mu.Lock()
-	defer mu.Unlock()
-	if e = os.MkdirAll(filepath.Dir(dest), 0700); e != nil {
-		return nil, e
-	}
-	existing, size, err := objectstore.HashFile(dest)
-	if err == nil && (existing != actual || size != n) {
-		return nil, domain.E("checksum_mismatch", "已有缓存损坏，导入停止以保留故障现场")
-	}
-	if errors.Is(err, os.ErrNotExist) {
-		if e = os.Rename(temp, dest); e != nil {
-			return nil, e
-		}
-	} else if err != nil {
-		return nil, err
-	}
-	remote, e := s.remote()
-	if e != nil {
-		return nil, e
-	}
-	if remote != nil {
-		if e = remote.PutFile(ctx, objectstore.Key(p.WorkspaceID, key), dest, mime, name, actual); e != nil {
-			return nil, e
-		}
-	}
-	return domain.Row{"name": name, "mime_type": mime, "size": n, "sha256": actual, "storage_key": key, "width": width, "height": height, "duration_ms": duration, "metadata": meta}, nil
+	row := domain.Row{"name": name, "mime_type": mime, "size": n, "sha256": actual, "storage_key": key, "width": width, "height": height, "duration_ms": duration, "metadata": meta}
+	staged = true
+	return &StagedArchive{service: s, workspaceID: p.WorkspaceID, temp: temp, key: key, hash: actual, mime: mime, name: name, size: n, row: row}, nil
 }
