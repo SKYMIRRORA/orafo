@@ -52,6 +52,9 @@ func validReference(spec domain.ReferenceSpec) error {
 	return nil
 }
 func referenceSource(ctx context.Context, q querier, projectID, branchID string, spec domain.ReferenceSpec) (domain.Row, error) {
+	return resolveReferenceSource(ctx, q, projectID, branchID, spec, false)
+}
+func resolveReferenceSource(ctx context.Context, q querier, projectID, branchID string, spec domain.ReferenceSpec, lockOrigin bool) (domain.Row, error) {
 	rr, e := rows(ctx, q, `SELECT to_jsonb(e) FROM creative_entities e WHERE id=$1 AND project_id=$2 AND branch_id=$3`, spec.SourceEntityID, projectID, branchID)
 	if e != nil {
 		return nil, e
@@ -78,7 +81,26 @@ func referenceSource(ctx context.Context, q querier, projectID, branchID string,
 			return nil, e
 		}
 		if len(assets) == 0 {
-			return nil, domain.E("source_unavailable", "参考素材不存在")
+			if domain.String(entity, "type") != "prop" {
+				return nil, domain.E("source_unavailable", "参考素材不存在")
+			}
+			if spec.TargetEntityID == "" || spec.Role != "object" || spec.VersionPolicy != "fixed" || spec.Range.Kind != "whole" || spec.Polarity != "include" || spec.TakeID == "" {
+				return nil, domain.E("control_unsupported", "原著道具仅支持固定到当前镜头的完整对象参考")
+			}
+			targets, err := rows(ctx, q, `SELECT to_jsonb(e) FROM creative_entities e WHERE id=$1 AND project_id=$2 AND branch_id=$3 AND type='shot'`, spec.TargetEntityID, projectID, branchID)
+			if err != nil {
+				return nil, err
+			}
+			if len(targets) != 1 {
+				return nil, domain.E("control_unsupported", "原著道具参考需要当前分支的真实镜头")
+			}
+			verified, err := VerifyPropAssetOrigin(ctx, q, Principal{WorkspaceID: domain.String(entity, "workspace_id")}, projectID, branchID, spec.SourceEntityID, domain.String(take, "id"), domain.String(take, "asset_id"), lockOrigin)
+			if err != nil || verified.Origin == nil {
+				return nil, domain.E("source_unavailable", "原著道具来源不可用，请核对原工程与固定引用")
+			}
+			assets = []domain.Row{verified.Asset}
+			source["propAssetOrigin"] = domain.DecodeRow(verified.Origin)
+			source["propSourceDigest"] = verified.SourceDigest
 		}
 		asset := API(assets[0])
 		asset["url"] = "/api/v1/assets/" + domain.String(assets[0], "id") + "/file"
@@ -162,7 +184,7 @@ func (x *commandTx) bindReference(update bool) error {
 			return e
 		}
 	}
-	source, e := referenceSource(x.ctx, x.tx, x.c.ProjectID, x.c.BranchID, spec)
+	source, e := resolveReferenceSource(x.ctx, x.tx, x.c.ProjectID, x.c.BranchID, spec, true)
 	if e != nil {
 		return e
 	}
@@ -219,7 +241,7 @@ func (x *commandTx) referenceDecision(remove bool) error {
 	spec.Status = decision
 	patch := domain.Row{"spec": asRow(spec)}
 	if decision == "confirmed" {
-		source, e := referenceSource(x.ctx, x.tx, x.c.ProjectID, x.c.BranchID, spec)
+		source, e := resolveReferenceSource(x.ctx, x.tx, x.c.ProjectID, x.c.BranchID, spec, true)
 		if e != nil {
 			return e
 		}

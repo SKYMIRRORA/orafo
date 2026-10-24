@@ -292,3 +292,11 @@ abc9510d24e8bb0541a99c31f119b3835fb1d2b4 已普通push到GitHub origin/master，
 本机发布：当前已部署help-content/plugin-detail-r4加本轮新套餐视觉冻结来源，生产标识仍8c1b8a15-plugin-detail-r4.dirty，新增独立frontendHelpEntryUpdate记录；套餐新视觉两源保持；不是完整f0dc或G3b/118部署。Web 224、原221旧资源/2441非Web、六份原前端provenance、程序/配置和四PID保持。index 2e6fe4aa4f66、manifest a4adde8ff9a3，HTTP入口/资源hash与ready200回读通过，原主目录WIP/head/index不动；没有DB命令或服务启停。真实主站另开交付页检视入口与返回，原用户标签不刷新；截图C:/Users/qianye/.codex/worktrees/help-apifox/orafo/.local/help-links-20261024/main-help-entry.png，新开主站标签，填写仅本页未发构想，经帮助正文创作工具链接到tools，实际筛选动画，再返回同篇帮助并返回原创作；原文本完整且焦点回原输入，无源返回条。清理仅本标签验收文字并重开工具说明作为交付；原用户标签未刷新。未创建工程、生成、提交设置或支付。。
 
 证据均留本机.local/help-links-20261024，Git只收明确源码/文档/测试。当前页面RAM往返保证不扩为持久化草稿、刷新或跨机恢复。视觉仍待用户评阅，Apifox无项目/真实URL、未创建上传发布；原费用、采用、首帧与unknown门禁保持。最终Git合并、普通推送与远端回读随后记录真实SHA，不拿源码同步当服务部署。
+
+### 远程双方保全与合并后验证
+
+本轮入口源码先提交61724b71，再正常合并GitHub 0ab4f3208cb8e5613cd3b044c8c15f27e6447372；没有改原主目录master/index/WIP。远程94路径、本轮69路径共有18路径，远程独有76路径逐件保留；集中日志按原ID三方合并，原736/本地749/远程753合为766条，原字段语义全部保全。新增套餐视觉与本轮纯打开桥自动合并，组合后的billing源码与已验R7冻结版本LF逐字一致。小说cleanup同时保navigationEpoch失效与Activity隐藏条件abort，远程原著/分集交接、子稿只读/失联身份和本地RAM/owner信号均保留；不整块选任一方。其余冲突均保双方文字，派生投影先恢复有效JSON再由合并后的权威资料生成。
+
+合后完整188文件lib 2810通过/原3条件skip，类型、基础检查、2566模块构建均退出0，输入hash前后相同。Novel navigation/document/props/workflow四组61/61和实际React合并稿生命周期3/3另核，隐藏等待不断、真退出/换scope不再派下一步；隔离两阶段替代不当真实模型调用。features757细项、113模块结构检查通过。私有audit初次以JSON字串比较把远程仅字段顺序变化误报失项，逐字段核对后改深度语义比较，门禁仍逐条核两方全部原记录；原失败留证。
+
+以上是Git合并源码验证；主站继续使用R7已验875输入/旧运行后台，未整包部署远程119或跨分集功能。实际主站最新静态source为.local/help-links-20261024/candidate-r7/source，由frontendHelpEntryUpdate记录，此前六份provenance保持各自历史事实；不能据旧R17段落回退到subscription旧源。普通merge提交/推送和ls-remote回读随后记实际SHA。

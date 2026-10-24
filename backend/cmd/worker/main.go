@@ -114,7 +114,13 @@ func main() {
 			return nil, err
 		}
 		if domain.String(asset, "project_id") != scope.ProjectID {
-			return nil, &harness.RuntimeError{Code: "EDIT_ASSET_SCOPE", Message: "Asset is outside the authorized project"}
+			origin, err := harness.AuthorizeShotPropAsset(c, store.Pool, scope, assetID)
+			if err != nil || origin != domain.String(asset, "project_id") {
+				return nil, &harness.RuntimeError{Code: "EDIT_ASSET_SCOPE", Message: "Asset has no current verified shot prop source"}
+			}
+			if err := store.CheckProject(c, p, origin); err != nil {
+				return nil, err
+			}
 		}
 		filePath, err := assetStore.Resolve(c, p, assetID)
 		if err != nil {

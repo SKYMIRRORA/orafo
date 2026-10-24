@@ -1377,3 +1377,35 @@
 - `web/lib/orafo/help-actions.ts` / `help-actions.test.ts` — Strict action ID parsing and href whitelist; no arbitrary route or execution (~600 tok)
 - `e2e/help-entry-navigation.spec.ts` — Real full-app fixture acceptance for entry destinations, source DOM/drafts/caret, history, late reads and no business writes (~6500 tok)
 - `web/components/ui/dialog.tsx` — Dialog and WorkspacePortalScope; Activity frame host retains form DOM while hiding scoped overlays (~2000 tok)
+
+## R-1023-04 跨制作子工程续接（2026-10-24）
+
+- `backend/internal/data/novel_episode_commands.go` — Original handoff/create/initialize proof, ordered project locks and exact candidate reuse commands; fixed R04 handoff records actual verification.
+- `backend/internal/data/novel_episode_origin.go` — Current membership/source/Take/Asset/note verification and NOWAIT origin locks; fixed R04 handoff records actual verification.
+- `backend/internal/data/novel_episode_read.go` — Bounded source discovery and stale exact origin projections without private storage keys; fixed R04 handoff records actual verification.
+- `backend/internal/data/novel_episode_snapshot.go` — Original owner Asset and source/use-record projections in episode snapshots; fixed R04 handoff records actual verification.
+- `backend/internal/data/novel_episode_sources.go` — Shared public data contracts and current-authority recheck; fixed R04 handoff records actual verification.
+- `backend/internal/data/novel_episode_sources_test.go` — Real PG source identity, permissions, CAS/receipt/impact and guard tests; fixed R04 handoff records actual verification.
+- `backend/internal/domain/novel_episode_sources.go` — Strict two original source command payload contracts; fixed R04 handoff records actual verification.
+- `backend/internal/domain/novel_episode_sources_test.go` — Strict payload malformed/duplicate/unknown-field regression tests; fixed R04 handoff records actual verification.
+- `backend/internal/harness/cross_project_prop_assets.go` — Narrow exact current shot-origin byte loader authorization; fixed R04 handoff records actual verification.
+- `backend/internal/harness/cross_project_prop_assets_test.go` — Pure foreign original source audit and evidence guards; fixed R04 handoff records actual verification.
+- `backend/internal/harness/cross_project_prop_assets_pg_test.go` — Real PG/HTTP two/three original image dispatch, staleness and unknown tests; fixed R04 handoff records actual verification.
+- `backend/internal/httpapi/novel_episode_props.go` — Authenticated strict branch-scoped readonly source discovery; fixed R04 handoff records actual verification.
+- `backend/internal/httpapi/novel_episode_props_openapi.go` — Discoverable source view/origin/Snapshot schemas; fixed R04 handoff records actual verification.
+- `backend/internal/httpapi/novel_episode_props_test.go` — Real HTTP permissions, readonly discovery and original command contracts; fixed R04 handoff records actual verification.
+- `backend/migrations/119_novel_episode_prop_sources.sql` — Server-only episode identity and exact original Asset authorization facts; fixed R04 handoff records actual verification.
+- `web/lib/orafo/novel-episode-props.ts` — Original command journal, source linking/reuse and parent identity helpers; fixed R04 handoff records actual verification.
+- `web/lib/orafo/novel-episode-props.test.ts` — Client source/identity/unknown recovery and preserved local decisions tests; fixed R04 handoff records actual verification.
+- `web/lib/orafo/novel-episode-props-render.test.ts` — Ordinary source picker and explicit candidate/adoption UI tests; fixed R04 handoff records actual verification.
+- `web/components/canvas/novel-episode-props.tsx` — Episode source discovery/candidate association in existing creation references; fixed R04 handoff records actual verification.
+- `e2e/novel-episode-prop.integration.config.ts` — Dedicated loopback native browser fixture configuration; fixed R04 handoff records actual verification.
+- `e2e/novel-episode-prop.integration.spec.ts` — Real original handoff to two child projects/candidate/adoption/shot/Runtime/recovery checks; fixed R04 handoff records actual verification.
+
+## R-1023-04 跨分集邻接修复与真实验收
+
+- `backend/internal/data/novel_episode_archive.go` — 仅便携深拷贝的外来源/许可历史、scope分区、无授权继承与分支边界。
+- `backend/internal/data/novel_episode_archive_test.go` — 真实PG回开/重放/许可/本地选择/分支/缺源与纯确定性反例。
+- `web/lib/orafo/novel-episode-navigation.ts` — 原交接await前后mounted/scope/route/epoch导航守卫。
+- `web/lib/orafo/novel-episode-navigation.test.ts` — 延迟link/refresh期间关闭或换项目不回跳。
+- `web/lib/orafo/foreign-asset-controls-render.test.ts` — foreign预览可用、child全局引用与父许可编辑受限。

@@ -9,14 +9,19 @@ import { isDefinitiveCreationRefusal } from '@/lib/orafo/creation-process';
 import { assetUseCommand, assetUseInstant, assetUseIntentKey, assetUseScope, displayAssetUseInstant, readAssetUse, readAssetUseIntent, readAssetUseReceipt, saveAssetUse, type AssetUseIntent, type AssetUseRecord, type AssetUseScope, type AssetUseValues } from '@/lib/orafo/asset-use';
 import './asset-use-editor.css';
 
-type Props = { projectId: string; branchId: string; asset: { id: string; name: string }; onClose: () => void; onSaved: () => void };
+type Props = { projectId: string; branchId: string; asset: { id: string; name: string; projectId?: string }; onClose: () => void; onSaved: () => void };
 const choices = [{ value: 'unspecified', label: '尚未明确' }, { value: 'allowed', label: '明确允许' }, { value: 'forbidden', label: '明确禁止' }] as const;
 const purposeChoices = [{ value: 'internal_review', label: '内部评审' }, { value: 'client_delivery', label: '客户交付' }, { value: 'public_distribution', label: '公开分发' }] as const;
 
 export function AssetUseEditor(props: Props) {
   const { session } = useSession();
+  if (props.asset.projectId && props.asset.projectId !== props.projectId) return <ForeignAssetUseNotice asset={props.asset} onClose={props.onClose} />;
   const scope = assetUseScope(session, props.projectId, props.branchId, props.asset.id);
   return <EditorScope key={assetUseIntentKey(scope)} {...props} scope={scope} />;
+}
+
+export function ForeignAssetUseNotice({ asset, onClose }: { asset: Props['asset']; onClose: () => void }) {
+  return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent className="asset-use-editor canvas-surface"><DialogHeader><DialogTitle>原著原件的使用条件</DialogTitle><DialogDescription>{asset.name || '所选素材'} · 原件属于原著工程，本集只引用同一原件。</DialogDescription></DialogHeader><p>本集不能修改原著原件的许可。请打开原著项目，在原入口核对实际来源和使用条件；查看或导航不会授予许可。</p><p style={{ overflowWrap: 'anywhere' }}>原件所属工程 {asset.projectId}</p><a href={`#editor/${asset.projectId}`} onClick={onClose}>打开原著项目核对使用条件</a><button type="button" onClick={onClose}>关闭</button></DialogContent></Dialog>;
 }
 
 function EditorScope({ asset, onClose, onSaved, scope }: Props & { scope: AssetUseScope }) {

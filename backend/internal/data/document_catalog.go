@@ -59,6 +59,8 @@ var explicitPlanes = map[string]string{
 	"paper_edits":                      planeDocument,
 	"project_brand_kit_pins":           planeDocument,
 	"project_imports":                  planeHistory,
+	"novel_episode_links":              planeRuntime,
+	"project_asset_references":         planeRuntime,
 	"project_lifecycle_events":         planeHistory,
 	"projects":                         planeDocument,
 	"pronunciation_dictionaries":       planeDocument,

@@ -104,4 +104,64 @@ describe('original shot-specific prop binding projection', () => {
     (prop.properties.novelCanonSources as unknown[]).push({ scope: { projectId: ids.project, branchId: ids.branch, scriptId: ids.story }, basisRevisions: { [id(21)]: 1, [id(22)]: 2, [id(23)]: 1 } });
     expect(shotPropReferences(s, ids.shot1).references).toHaveLength(1);
   });
+
+  function episodeFixture(): Snapshot {
+    const s = fixture(), parentProject = id(101), parentBranch = id(102), parentScript = id(103);
+    const pins = { [id(111)]: 2, [id(112)]: 3, [id(113)]: 4 };
+    s.assets.find(asset => asset.id === id(3))!.projectId = parentProject;
+    s.entities.find(entity => entity.id === id(1))!.properties = { novelCanonSources: [{ scope: { projectId: parentProject, branchId: parentBranch, scriptId: parentScript }, basisRevisions: pins }] };
+    s.propAssetReferences = [{ id: id(121), entityId: id(1), takeId: id(2), assetId: id(3), linkId: id(122), fresh: true,
+      origin: { linkId: id(122), linkRevision: 1, sourceProjectId: parentProject, sourceBranchId: parentBranch, sourceScriptId: parentScript, sourceEntityId: id(123), sourceEntityRevision: 3, sourceTakeId: id(124), sourceTakeRevision: 1, sourceTakeStatus: 'candidate', assetId: id(3), sha256: sha, commandId: id(125), basisRevisions: pins },
+      current: { linkRevision: 1, linkActive: true, parentStatus: 'active', sourceEntityRevision: 3, sourceTakeRevision: 1, sourceTakeStatus: 'candidate', basis: Object.entries(pins).map(([id, pinned]) => ({ id, pinned, revision: pinned, type: 'note' })) }, currentDigest: 'd'.repeat(64) }];
+    return s;
+  }
+
+  it('uses the original parent Asset only with the exact server-projected child Take origin, without copying parent notes', () => {
+    const s = episodeFixture();
+    expect(s.entities.some(entity => entity.id === id(111))).toBe(false);
+    expect(shotPropReferences(s, ids.shot1).references[0].assetId).toBe(id(3));
+    expect(buildReferenceFence(s, [id(3)], shotPropReferences(s, ids.shot1).references, ids.shot1).target?.entityId).toBe(ids.shot1);
+    expect(conversationReferenceManifest(s, ids.shot1).attachments.find(row => row.entityId === id(1))?.assetId).toBe(id(3));
+  });
+
+  it.each(['missing grant', 'wrong child Take', 'wrong Asset', 'stale', 'missing server source pin', 'changed source pin', 'wrong origin project', 'changed original bytes', 'duplicate grant'] as const)('keeps foreign originals blocked for %s', change => {
+    const s = episodeFixture(), grant = s.propAssetReferences![0];
+    if (change === 'missing grant') s.propAssetReferences = [];
+    if (change === 'wrong child Take') grant.takeId = id(199);
+    if (change === 'wrong Asset') grant.assetId = id(199);
+    if (change === 'stale') grant.fresh = false;
+    if (change === 'missing server source pin') delete ((grant.origin as Record<string, unknown>).basisRevisions as Record<string, number>)[id(111)];
+    if (change === 'changed source pin') ((grant.current as Record<string, unknown>).basis as { revision: number }[])[0].revision++;
+    if (change === 'wrong origin project') (grant.origin as Record<string, unknown>).sourceProjectId = id(199);
+    if (change === 'changed original bytes') s.assets.find(row => row.id === id(3))!.sha256 = 'e'.repeat(64);
+    if (change === 'duplicate grant') s.propAssetReferences!.push(structuredClone(grant));
+    expect(() => shotPropReferences(s, ids.shot1)).toThrow('道具引用已变化');
+  });
+
+  it('uses the server origin rather than mutable copied metadata and keeps manual parent props independent of canon', () => {
+    const s = episodeFixture();
+    s.entities.find(row => row.id === id(1))!.properties = {};
+    expect(shotPropReferences(s, ids.shot1).references).toHaveLength(1);
+    const grant = s.propAssetReferences![0];
+    (grant.origin as Record<string, unknown>).basisRevisions = {};
+    (grant.current as Record<string, unknown>).basis = [];
+    expect(shotPropReferences(s, ids.shot1).references).toHaveLength(1);
+    grant.fresh = false;
+    expect(() => shotPropReferences(s, ids.shot1)).toThrow('道具引用已变化');
+  });
+
+  it('invalidates only the using shot when original parent facts change, while preserving its readable local draft', () => {
+    const s = episodeFixture(), a = conversationReferenceManifest(s, ids.shot1), b = conversationReferenceManifest(s, ids.shot2);
+    const before = creationSkillFingerprint(snapshotToProject(s).project);
+    s.propAssetReferences![0].fresh = false;
+    s.propAssetReferences![0].reason = '原著资料已更新';
+    s.propAssetReferences![0].currentDigest = 'f'.repeat(64);
+    expect(conversationReferenceManifest(s, ids.shot1)).not.toEqual(a);
+    expect(conversationReferenceManifest(s, ids.shot2)).toEqual(b);
+    expect(creationSkillFingerprint(snapshotToProject(s).project)).not.toBe(before);
+    expect(() => shotPropReferences(s, ids.shot1)).toThrow('道具引用已变化');
+    const onceStale = shotPropReferenceFingerprint(s, ids.shot1);
+    s.propAssetReferences![0].currentDigest = 'a'.repeat(64);
+    expect(shotPropReferenceFingerprint(s, ids.shot1)).not.toBe(onceStale);
+  });
 });

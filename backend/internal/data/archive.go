@@ -332,6 +332,9 @@ func ValidateArchiveGraph(v domain.Snapshot) (*ArchivePlan, error) {
 	if e := validateAssetUseArchive(v, plan.Kinds); e != nil {
 		return nil, e
 	}
+	if e := validateForeignArchiveRecords(v); e != nil {
+		return nil, e
+	}
 	if e := domain.ValidateComicGraph(v.Entities, v.Assets, v.Takes); e != nil {
 		return nil, e
 	}
@@ -362,6 +365,10 @@ func remapArchive(v any, ids map[string]string) any {
 		}
 		o := map[string]any{}
 		for k, v := range r {
+			if k == foreignArchiveKey {
+				o[k] = v
+				continue
+			}
 			if k == "filmContinuity" {
 				o[k] = domain.RemapFilmContinuity(v, ids)
 				continue
@@ -493,6 +500,12 @@ func (s *Store) ImportProjectWithMediaPublisher(ctx context.Context, p Principal
 	if e != nil {
 		return out, e
 	}
+	for _, asset := range v.Assets {
+		if origin, _ := archiveForeignOrigin(asset); origin != nil {
+			out.Warnings = append(out.Warnings, "外来源原件已作为独立便携副本保存，原许可和出处保留为历史；相关候选未采用、引用待人工重新核对，未继承原工程授权或运行。")
+			break
+		}
+	}
 	if name == "" {
 		name = v.Project.Name + "（导入）"
 	}
@@ -610,6 +623,20 @@ func (s *Store) ImportProjectWithMediaPublisher(ctx context.Context, p Principal
 		r = archivePick(r, "name", "mime_type", "size", "sha256", "storage_key", "width", "height", "duration_ms", "metadata")
 		r["id"] = plan.IDs[old]
 		originalMeta := domain.DecodeRow(a["metadata"])
+		if origin, err := archiveForeignOrigin(a); err != nil {
+			return out, err
+		} else if origin != nil {
+			origin.Imported = true
+			origin.ImportedWorkspaceID = p.WorkspaceID
+			origin.ImportedProjectID = id
+			origin.ImportedAssetID = plan.IDs[old]
+			meta := domain.DecodeRow(r["metadata"])
+			if meta == nil {
+				meta = domain.Row{}
+			}
+			meta[foreignArchiveKey] = domain.DecodeRow(origin)
+			r["metadata"] = meta
+		}
 		if originalMeta["purpose"] == "mask" {
 			meta := domain.DecodeRow(r["metadata"])
 			meta["purpose"], meta["sourceAssetId"] = "mask", plan.IDs[domain.String(originalMeta, "sourceAssetId")]
@@ -628,6 +655,17 @@ func (s *Store) ImportProjectWithMediaPublisher(ctx context.Context, p Principal
 	for _, take := range v.Takes {
 		r := mapped(take, "id", "entityId", "assetId", "label", "status", "selected")
 		r["provenance"] = archiveFilmTakeProvenance(take, v.Project.ID, archiveHash, plan.IDs)
+		for _, asset := range v.Assets {
+			if domain.String(asset, "id") == domain.String(take, "assetId") {
+				if origin, _ := archiveForeignOrigin(asset); origin != nil {
+					r["selected"] = false
+					if domain.String(r, "status") != "rejected" {
+						r["status"] = "candidate"
+					}
+					r["provenance"] = domain.Row{"source": "project_archive", "sourceProjectId": v.Project.ID, "sourceTakeId": take["id"], "sourceRevision": take["revision"], "archiveSha256": archiveHash, "requiresManualReview": true, "original": take["provenance"]}
+				}
+			}
+		}
 		if e = x.insert("take", archiveSQL(r)); e != nil {
 			return out, e
 		}
@@ -861,6 +899,14 @@ func archiveSnapshotTx(ctx context.Context, tx pgx.Tx, id string, branchIDs ...s
 			aa = append(aa, API(r))
 		}
 		audit[q.key] = aa
+	}
+	if len(v.PropAssetReferences) > 0 || len(v.NovelEpisodeLinks) > 0 {
+		audit["novelEpisodeLinks"] = v.NovelEpisodeLinks
+		audit["propAssetReferences"] = v.PropAssetReferences
+	}
+	v, e = PortableArchiveSnapshot(v)
+	if e != nil {
+		return domain.Snapshot{}, nil, e
 	}
 	return v, audit, nil
 }

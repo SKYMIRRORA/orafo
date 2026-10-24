@@ -49,6 +49,11 @@ func (x *commandTx) importAssetUseRecords(v domain.Snapshot, ids map[string]stri
 	for _, a := range v.Assets {
 		oldID := domain.String(a, "id")
 		r, has := byAsset[oldID]
+		if origin, err := archiveForeignOrigin(a); err != nil {
+			return err
+		} else if origin != nil && !origin.Imported {
+			r = origin.AssetUseRecord
+		}
 		row := domain.Row{"asset_id": ids[oldID], "sha256": a["sha256"], "size": a["size"]}
 		if has {
 			if len(r.SourceAudit) >= 50 {

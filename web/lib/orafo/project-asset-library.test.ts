@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { boardId, ids, snapshotFixture } from "./fixtures";
 import type { Session, Snapshot } from "./types";
 import type { WorkspaceAsset } from "./workspace-assets";
-import { loadLibrarySnapshot } from "./media-library";
+import { libraryAssetSourceProject, loadLibrarySnapshot } from "./media-library";
 import { snapshotReferences } from "./mapping";
 import { PROJECT_REFERENCE_NAME, projectAssetBindings } from "./project-asset-references";
 import { assertCurrentProjectReferences, loadProjectAssetLibrary, openProjectAssetCanvas, projectAssetReferenceId, projectLibraryHash, projectLibraryHashId, recoverProjectAssetOperations, removeProjectAssetReference, setProjectAssetReference } from "./project-asset-library";
@@ -74,6 +74,25 @@ describe("project-scoped original material library", () => {
 });
 
 describe("same original asset to explicit fixed project reference", () => {
+  it("keeps the actual owning project visible and refuses a new global binding for a foreign original", async () => {
+    Object.assign(snapshot.assets.find(row => row.id === ids.assetUpload)!, { projectId: ids.hidden });
+    expect(libraryAssetSourceProject(snapshot, ids.assetUpload)).toBe(ids.hidden);
+    const loaded = await loadProjectAssetLibrary(ids.project, [ids.project]);
+    expect(loaded.candidates[ids.shot1].some(row => row.assetId === ids.assetUpload)).toBe(true);
+    await expect(setProjectAssetReference(input())).rejects.toThrow("不能设为子工程全局参考");
+    expect(submitAnchorCommand).not.toHaveBeenCalled();
+    expect(snapshot.assets.find(row => row.id === ids.assetUpload)).toBeTruthy();
+  });
+
+  it("still allows explicit removal of an old foreign global binding without changing its original", async () => {
+    Object.assign(snapshot.assets.find(row => row.id === ids.assetUpload)!, { projectId: ids.hidden });
+    snapshot.referenceBindings = [binding()];
+    const asset = structuredClone(snapshot.assets.find(row => row.id === ids.assetUpload));
+    await setProjectAssetReference({ ...input(), enabled: false });
+    expect(vi.mocked(submitAnchorCommand).mock.calls.map(([, command]) => command.type)).toContain("reference.delete");
+    expect(vi.mocked(submitAnchorCommand).mock.calls.map(([, command]) => command.type)).not.toContain("reference.bind");
+    expect(snapshot.assets.find(row => row.id === ids.assetUpload)).toEqual(asset);
+  });
   it("binds the native Asset/Take without selecting, uploading again, or creating a Run", async () => {
     const before = JSON.stringify(snapshot);
     await setProjectAssetReference(input());

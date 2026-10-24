@@ -116,6 +116,7 @@ type usageImpactScan struct {
 	digest           hash.Hash
 	assets           map[string]domain.AssetUsageImpactAsset
 	projects         map[string]domain.AssetUsageImpactProject
+	foreignAssets    map[string]bool
 	branches         map[string]domain.AssetUsageImpactBranch
 	branchProjects   map[string]string
 	remainingRecords int
@@ -246,7 +247,7 @@ func (s *usageImpactScan) base(kind, category string, r usageImpactRecord, asset
 	}
 	project, ok := s.projects[r.Project]
 	branch, bok := s.branches[r.Branch]
-	if !ok || !bok || s.branchProjects[r.Branch] != r.Project || r.Workspace != s.p.WorkspaceID || a.ProjectID != r.Project || !domain.ValidID(r.ID) || r.Revision < 1 {
+	if !ok || !bok || s.branchProjects[r.Branch] != r.Project || r.Workspace != s.p.WorkspaceID || a.ProjectID != r.Project && !s.foreignAssets[r.Project+":"+a.ID] || !domain.ValidID(r.ID) || r.Revision < 1 {
 		return domain.AssetUsageImpactItem{}, false, errUsageImpactInvalid
 	}
 	item := domain.AssetUsageImpactItem{Key: kind + ":" + r.ID, Kind: kind, Category: category, ResourceID: r.ID, Revision: r.Revision, Asset: a, Project: project, Branch: &branch, VersionPolicy: "fixed", Status: "saved"}
@@ -608,6 +609,44 @@ func (s *Store) AssetUsageImpact(ctx context.Context, p Principal, anchorID stri
 		}
 		scan.assets[row.ID] = row.AssetUsageImpactAsset
 		scan.projects[row.ProjectID] = row.Project
+		return nil
+	})
+	if err != nil {
+		return out, err
+	}
+	// The same original Asset can be consumed by a registered episode Take.
+	// Include actual Take projects in impact coverage, without inventing a new
+	// Asset owner or treating a provenance string as a sharing grant.
+	originAssetIDs := []string{}
+	for id := range scan.assets {
+		originAssetIDs = append(originAssetIDs, id)
+	}
+	sort.Strings(originAssetIDs)
+	scan.foreignAssets = map[string]bool{}
+	err = scan.records("take-project", `SELECT to_jsonb(p) r FROM projects p WHERE p.workspace_id=$1 AND EXISTS(SELECT 1 FROM takes t WHERE t.workspace_id=p.workspace_id AND t.project_id=p.id AND t.asset_id=ANY($2::uuid[])) ORDER BY p.id`, []any{p.WorkspaceID, originAssetIDs}, limits.Projects, func(raw json.RawMessage) error {
+		var project domain.AssetUsageImpactProject
+		if json.Unmarshal(raw, &project) != nil || !domain.ValidID(project.ID) || project.Revision < 1 {
+			return errUsageImpactInvalid
+		}
+		if _, ok := scan.projects[project.ID]; !ok && len(scan.projects) >= limits.Projects {
+			scan.partial("project_limit")
+			return nil
+		}
+		scan.projects[project.ID] = project
+		return nil
+	})
+	if err != nil {
+		return out, err
+	}
+	err = scan.records("registered-original", `SELECT DISTINCT jsonb_build_object('project',g.project_id,'asset',g.asset_id) r FROM project_asset_references g JOIN takes t ON t.id=g.take_id AND t.workspace_id=g.workspace_id AND t.project_id=g.project_id AND t.branch_id=g.branch_id AND t.entity_id=g.entity_id AND t.asset_id=g.asset_id WHERE g.workspace_id=$1 AND g.asset_id=ANY($2::uuid[]) ORDER BY r`, []any{p.WorkspaceID, originAssetIDs}, limits.Records, func(raw json.RawMessage) error {
+		var row struct {
+			Project string
+			Asset   string
+		}
+		if json.Unmarshal(raw, &row) != nil {
+			return errUsageImpactInvalid
+		}
+		scan.foreignAssets[row.Project+":"+row.Asset] = true
 		return nil
 	})
 	if err != nil {

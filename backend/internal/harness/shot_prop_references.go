@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/jackc/pgx/v5"
+	"orafo/internal/data"
 	"orafo/internal/domain"
 )
 
@@ -23,17 +24,19 @@ type ShotPropBindingFence struct {
 }
 
 type shotPropReference struct {
-	BindingID       string `json:"bindingId"`
-	BindingRevision int64  `json:"bindingRevision"`
-	EntityID        string `json:"entityId"`
-	EntityRevision  int64  `json:"entityRevision"`
-	TakeID          string `json:"takeId"`
-	TakeRevision    int64  `json:"takeRevision"`
-	AssetID         string `json:"assetId"`
-	SHA256          string `json:"sha256"`
-	Title           string `json:"title"`
-	Content         string `json:"content"`
-	SourceDigest    string `json:"sourceDigest,omitempty"`
+	BindingID       string                `json:"bindingId"`
+	BindingRevision int64                 `json:"bindingRevision"`
+	EntityID        string                `json:"entityId"`
+	EntityRevision  int64                 `json:"entityRevision"`
+	TakeID          string                `json:"takeId"`
+	TakeRevision    int64                 `json:"takeRevision"`
+	AssetID         string                `json:"assetId"`
+	SHA256          string                `json:"sha256"`
+	Title           string                `json:"title"`
+	Content         string                `json:"content"`
+	SourceDigest    string                `json:"sourceDigest,omitempty"`
+	AssetOrigin     *data.PropAssetOrigin `json:"assetOrigin,omitempty"`
+	assetProjectID  string
 }
 
 func validateShotReferenceTarget(target *ShotReferenceTargetFence) error {
@@ -168,17 +171,37 @@ func shotPropReferencesTx(ctx context.Context, tx pgx.Tx, run Run) ([]shotPropRe
 		}
 		p := shotPropReference{BindingID: b.id, BindingRevision: b.revision, EntityID: b.source, TakeID: spec.TakeID}
 		var selected bool
-		var status, mime string
+		var status, mime, assetProject string
 		var size int64
 		var width, height int
 		var properties []byte
-		err = tx.QueryRow(ctx, `SELECT e.revision,e.title,e.content,t.revision,t.asset_id::text,t.selected,t.status,a.sha256,a.mime_type,a.size,a.width,a.height,e.properties FROM creative_entities e JOIN takes t ON t.entity_id=e.id AND t.workspace_id=e.workspace_id AND t.project_id=e.project_id AND t.branch_id=e.branch_id JOIN assets a ON a.id=t.asset_id AND a.workspace_id=e.workspace_id AND a.project_id=e.project_id WHERE e.id=$1 AND e.type='prop' AND e.workspace_id=$2 AND e.project_id=$3 AND e.branch_id=$4 AND t.id=$5 FOR SHARE OF e,t,a`, p.EntityID, run.Scope.WorkspaceID, run.Scope.ProjectID, run.Scope.BranchID, p.TakeID).Scan(&p.EntityRevision, &p.Title, &p.Content, &p.TakeRevision, &p.AssetID, &selected, &status, &p.SHA256, &mime, &size, &width, &height, &properties)
-		if err != nil || !selected || status != "accepted" || spec.SourceRevision != p.EntityRevision || domain.String(frozen, "entityId") != p.EntityID || domain.String(frozen, "type") != "prop" || int64(domain.Number(frozen, "entityRevision")) != p.EntityRevision || domain.String(frozen, "takeId") != p.TakeID || int64(domain.Number(frozen, "takeRevision")) != p.TakeRevision || domain.String(asset, "id") != p.AssetID || !domain.ValidSHA256(p.SHA256) || !strings.EqualFold(domain.String(asset, "sha256"), p.SHA256) || domain.String(asset, "mimeType") != mime || int64(domain.Number(asset, "size")) != size || int(domain.Number(asset, "width")) != width || int(domain.Number(asset, "height")) != height || mime != "image/png" && mime != "image/jpeg" || size < 1 || size > 10_000_000 || width <= 14 || height <= 14 || int64(width)*int64(height) > 36_000_000 || assets[p.AssetID] {
+		// The child aggregate is already locked. Do not wait on a foreign
+		// original before the verifier takes its parent/source NOWAIT locks.
+		err = tx.QueryRow(ctx, `SELECT e.revision,e.title,e.content,t.revision,t.asset_id::text,t.selected,t.status,a.sha256,a.mime_type,a.size,a.width,a.height,e.properties,a.project_id::text FROM creative_entities e JOIN takes t ON t.entity_id=e.id AND t.workspace_id=e.workspace_id AND t.project_id=e.project_id AND t.branch_id=e.branch_id JOIN assets a ON a.id=t.asset_id AND a.workspace_id=e.workspace_id WHERE e.id=$1 AND e.type='prop' AND e.workspace_id=$2 AND e.project_id=$3 AND e.branch_id=$4 AND t.id=$5 FOR SHARE OF e,t`, p.EntityID, run.Scope.WorkspaceID, run.Scope.ProjectID, run.Scope.BranchID, p.TakeID).Scan(&p.EntityRevision, &p.Title, &p.Content, &p.TakeRevision, &p.AssetID, &selected, &status, &p.SHA256, &mime, &size, &width, &height, &properties, &assetProject)
+		if err != nil {
 			return nil, referenceFenceError()
 		}
-		p.SourceDigest, err = lockShotPropNovelSources(ctx, tx, run.Scope, properties)
+		if assetProject == run.Scope.ProjectID {
+			err = tx.QueryRow(ctx, `SELECT sha256,mime_type,size,width,height FROM assets WHERE id=$1 AND workspace_id=$2 AND project_id=$3 FOR SHARE`, p.AssetID, run.Scope.WorkspaceID, run.Scope.ProjectID).Scan(&p.SHA256, &mime, &size, &width, &height)
+			if err != nil {
+				return nil, referenceFenceError()
+			}
+			p.SourceDigest, err = lockShotPropNovelSources(ctx, tx, run.Scope, properties)
+		} else {
+			var verified data.VerifiedPropAsset
+			verified, err = data.VerifyPropAssetOrigin(ctx, tx, data.Principal{WorkspaceID: run.Scope.WorkspaceID, UserID: run.Scope.ActorID}, run.Scope.ProjectID, run.Scope.BranchID, p.EntityID, p.TakeID, p.AssetID, true)
+			if err == nil && (verified.Origin == nil || !domain.ValidSHA256(verified.SourceDigest) || domain.String(verified.Asset, "project_id") != assetProject || domain.String(verified.Asset, "id") != p.AssetID || !strings.EqualFold(domain.String(verified.Asset, "sha256"), p.SHA256) || domain.String(verified.Asset, "mime_type") != mime || int64(domain.Number(verified.Asset, "size")) != size || int(domain.Number(verified.Asset, "width")) != width || int(domain.Number(verified.Asset, "height")) != height) {
+				err = referenceFenceError()
+			}
+			p.SourceDigest = verified.SourceDigest
+			p.AssetOrigin = verified.Origin
+			p.assetProjectID = assetProject
+		}
 		if err != nil {
-			return nil, err
+			return nil, referenceFenceError()
+		}
+		if !selected || status != "accepted" || spec.SourceRevision != p.EntityRevision || domain.String(frozen, "entityId") != p.EntityID || domain.String(frozen, "type") != "prop" || int64(domain.Number(frozen, "entityRevision")) != p.EntityRevision || domain.String(frozen, "takeId") != p.TakeID || int64(domain.Number(frozen, "takeRevision")) != p.TakeRevision || domain.String(asset, "id") != p.AssetID || !domain.ValidSHA256(p.SHA256) || !strings.EqualFold(domain.String(asset, "sha256"), p.SHA256) || domain.String(asset, "mimeType") != mime || int64(domain.Number(asset, "size")) != size || int(domain.Number(asset, "width")) != width || int(domain.Number(asset, "height")) != height || mime != "image/png" && mime != "image/jpeg" || size < 1 || size > 10_000_000 || width <= 14 || height <= 14 || int64(width)*int64(height) > 36_000_000 || assets[p.AssetID] {
+			return nil, referenceFenceError()
 		}
 		if run.Modality == "image" {
 			found := false

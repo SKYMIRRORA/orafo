@@ -7,7 +7,7 @@ import { WorkspaceAssets } from "@/components/canvas/workspace-assets";
 import { loadProjectAssetLibrary, recoverProjectAssetOperations, setProjectAssetReference } from "@/lib/orafo/project-asset-library";
 import { projectAssetBindings, projectReferenceRemovalPlan } from "@/lib/orafo/project-asset-references";
 import { snapshotReferences } from "@/lib/orafo/mapping";
-import { libraryError } from "@/lib/orafo/media-library";
+import { libraryAssetSourceProject, libraryError } from "@/lib/orafo/media-library";
 import type { Project } from "@/lib/studio";
 import type { WorkspaceAsset } from "@/lib/orafo/workspace-assets";
 import "./project-asset-library.css";
@@ -117,7 +117,7 @@ export function ProjectAssetLibrary({ projects, projectId, loadingProjects, onSe
     {error && <p className="project-asset-error" role="alert">{error}</p>}
     {notice && <p className="project-asset-notice" role="status">{notice}</p>}
     {loaded && <div className="project-asset-recovery"><button type="button" disabled={pending} onClick={() => { void recover(); }}>查询待核对的参考操作</button></div>}
-    {!projects.length ? <div className="empty-state"><FolderOpen size={30}/><h2>{loadingProjects ? "正在读取项目" : "先选择一个作品项目"}</h2>{!loadingProjects && <><p>素材保存在所属项目中，上传后可在该项目画布继续使用。</p><button type="button" className="primary-button" onClick={onCreateProject}>创建项目</button></>}</div> : !selected ? <div className="empty-state"><h2>请选择当前工作室中的项目</h2><p>不会读取其他工作室或未获授权项目的素材。</p></div> : !loaded ? <div className="empty-state"><h2>{loading ? "正在读取项目原件" : "素材暂时无法读取"}</h2>{!loading && <button type="button" className="secondary-button" onClick={() => { void refresh().catch(() => undefined); }}><RefreshCw size={14}/>重新读取</button>}</div> : <WorkspaceAssets key={scopeKey} project={loaded.project} candidates={loaded.candidates} selectedId="" onFocus={() => { void openProject(); }} onOpenScript={() => { void openProject(); }} onOpenPoster={() => { void openProject(); }} onRefresh={() => refresh(true)} onToggleProjectReference={toggleReference} projectReferenceAssetIds={snapshotReferences(loaded.snapshot).map(row => row.assetId)} projectReferenceSourceCounts={bindingCounts} referenceBusy={pending}/>
+    {!projects.length ? <div className="empty-state"><FolderOpen size={30}/><h2>{loadingProjects ? "正在读取项目" : "先选择一个作品项目"}</h2>{!loadingProjects && <><p>素材保存在所属项目中，上传后可在该项目画布继续使用。</p><button type="button" className="primary-button" onClick={onCreateProject}>创建项目</button></>}</div> : !selected ? <div className="empty-state"><h2>请选择当前工作室中的项目</h2><p>不会读取其他工作室或未获授权项目的素材。</p></div> : !loaded ? <div className="empty-state"><h2>{loading ? "正在读取项目原件" : "素材暂时无法读取"}</h2>{!loading && <button type="button" className="secondary-button" onClick={() => { void refresh().catch(() => undefined); }}><RefreshCw size={14}/>重新读取</button>}</div> : <WorkspaceAssets key={scopeKey} project={loaded.project} candidates={loaded.candidates} selectedId="" onFocus={() => { void openProject(); }} onOpenScript={() => { void openProject(); }} onOpenPoster={() => { void openProject(); }} onRefresh={() => refresh(true)} onToggleProjectReference={toggleReference} projectReferenceAssetIds={snapshotReferences(loaded.snapshot).map(row => row.assetId)} projectReferenceSourceCounts={bindingCounts} projectReferenceSourceProjects={Object.fromEntries(loaded.snapshot.assets.flatMap(asset => { const owner = libraryAssetSourceProject(loaded.snapshot, asset.id); return owner ? [[asset.id, owner]] : []; }))} referenceBusy={pending}/>
     }
   </section>;
 }

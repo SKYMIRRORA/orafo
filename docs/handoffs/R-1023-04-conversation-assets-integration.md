@@ -1,5 +1,73 @@
 # R-1023-04 会话防丢与素材同源实施交接
 
+## G4跨制作子工程道具与素材引用（2026-10-24 Asia/Singapore，已完成隔离验收）
+
+用户原话：“继续推进跨制作子工程的道具和素材引用整合，沿用原著来源、原素材和现有引用关系，把道具真正接到分集镜头与创作流程里，接通真实流程并认真验证，完成后提交推送，不要只停在页面、接口和文档上。”沿R-1023-04/R-1020-09/R-1020-10同目标进度前进，接续G3b明确未完成的父子工程链，不造新需求编号。
+
+起点8c1b8a15，原任务独立树codex/conversation-assets-integration清洁，fetch/ff核GitHub主线一致。原目录、共享服务/数据库和其他任务不接管。数据代理负责data/domain/必要迁移及事务测试，Runtime代理负责harness跨来源准入/冻结/派发和测试，前端代理负责原小说交接/参考入口与客户端测试；根负责合同、Snapshot集成/创作失效、集中记录/投影、隔离真实流程与Git。DDL/公共合同/生成与Git串行协调。
+
+系统关联六项：用处是原著已确认道具在各集独立制作工程无需重新上传或按名字重建，且原件和来源可追溯；位置归既有小说分集交接、原生prop/Asset/Take、reference_bindings和Production/Runtime，不新造全局素材库；上游是原著真实source/canon/review记录、原道具/原Take/Asset及已完成分集交接与原创建回执；下游是分集本地道具候选、独立人工采用与本镜固定引用、原报价/明确执行/原Run/未采用结果；接入以服务器真实核对父子身份和当前双工程权限/来源鲜度为界，原Asset不下载再上传，原著资料不复制第二canon，原采用/批准不复制；验收沿原著→真实建立分集子工程→本地道具候选/采用/镜头引用→供应商收到原件字节→原候选回读，并验证改版/撤权/归档/缺源/丢响应/另一集隔离。
+
+已核断点：父子身份目前只在原著handoff/episode note和原project创建回执中，子工程description仅文本，不能据其授权；现G3b来源与素材读取严格同project；子稿合法结构化或继续人工编辑后，不能为关联道具强求仍等于初始raw正文或覆盖回旧稿。以上为起点核查断点，实际桥与最终验证见下文，不将历史核查状态当当前边界。
+
+本轮不调用收费模型、不部署共享服务、不复制Run/费用/批准，不将未知结果改为新ID重派。原费用/采用/首帧/交付门禁保持。最终实际实现、失败和验收/Git回执在本节接续。
+
+### G4权威合同与实际使用
+
+本交接G4指G3b跨子工程续接；原核查方案的G4领域方法切片仍单独待做，不据相同阶段简称提前升档。
+
+- 119仅新增服务端父子来源桥和原件引用证明，复用已有prop、Asset、Take和reference_bindings。原著完整handoff、原project.create与script.initialize成功回执/事件共同证明原子工程身份；description、同名、复制的JSON和客户端provenance均不授予权限。只接原著直接建立的原分集分支，导入/分叉不继承此证明。
+- 原著点“建立本集制作并关联原著”，沿原创建/初始化及同一文稿建立来源链接；旧子工程点明确关联才写链接，普通打开只读取。已编辑或结构化的子稿继续是原ScriptDocument，父入口以制作稿只读查看，既有生产元数据不扁平覆盖。交接成功但父索引未保存时，先核原初始化证明，再补原documentRef，不重建子工程。
+- 分集“创作参考→本集原著道具来源”读取真实父链接，只列该来源可用的原道具/Take/Asset及当前版本；“关联为本集道具候选”建立本地prop及未采用Take，保留同一原Asset ID、storage_key、SHA和字节。已有本地道具的人工作者说明/属性/已采用Take不被覆盖；新候选仍需单独人工采用，再明确本镜object/fixed/whole/include/confirmed绑定。
+- 原道具可来自人工原上传，也可沿原canon三note来源。候选原Take无需先在父工程采用，不能复制父采用/Run/filmReview/批准；原canon不复制为第二正文。原件仍归父工程，快照保实际projectId；使用影响追踪到实际子镜头，普通删除仍受保护。
+- novel.episode.link和novel.episode.prop.reuse沿原命令回执协议，完整scope/actor/intent/CAS及原ID恢复。双工程按ID顺序锁定，派发读取父来源采用NOWAIT避免反向锁；当前权限、父链接/原稿/原道具/Take/Asset及当前来源note在准入、Prepare及Meter后的首次发送前复核，失效显式拒绝。已发送unknown仍只查原Run/attempt/provider，不以撤源重派。
+- API/worker实际原件读取复用同一窄授权器：只有当前明确shot的完整已确认固定道具绑定通过服务端证明才能读取父原件。不能凭裸asset、未采用候选、另一镜头、global或current绑定获得跨工程派发。人物/场景/道具仍合计最多3图，原收费、首帧、人工采用和交付门禁保持。
+- 当前父来源摘要进入使用镜头、创作技能/小拍/画布助手的只读基准，来源变化使旧准备失效且不改另一镜头实体/引用。来源列表累计最多5000行/8MiB，超限显式source_unavailable，不默默截断或扫描全工作室。
+
+### G4验证与交付
+
+以下是实际分批回执，邻接修复、合后浏览器、清理与最终整合另在收口节登记。所有文件保留在本树忽略目录`.local/integration-verification`，不提交运行数据。
+
+| 验证 | 实际结果与范围 |
+| --- | --- |
+| 新Runtime矩阵 | `cross-project-props/runtime-pg-final.jsonl`6顶层/43子例共49 PASS、0fail/0skip，116.515秒，SHA256 `8145ad9b197cdaff4c890a7e5d8c2b324b712a53ad934dd5e3c3ddf784ebd63a`。真实两图原著候选/已采用两种、三图typed、当前来源三时点变化、撤权/归档/解绑、NOWAIT、原unknown恢复；typed首帧review/video GET只核门禁，未发送视频供应商 |
+| 原Runtime兼容 | `cross-project-props/runtime-compatibility-final.jsonl`去重34顶层/81子例共115 PASS、0skip，226.702秒，SHA256 `65e6a022e2d57abf426064eda3d3b2e13eae9ae0b1268d796904aa318119f827`。仅供应商为本地确定性HTTP，不把115都称纯PG |
+| 使用局部性 | `g4/runtime-locality-final.jsonl`1顶层PASS/0skip，父来源陈旧阻使用A而普通B仍可制作；该新增例不在旧49报告中，不重复累计 |
+| 数据专项/兼容 | `g4/episode-data-pg-final.jsonl`19顶层/31子例共50 PASS/0skip，66.228秒，SHA256 `c928cb2626fec899654f32f2b6f930991742d6e94cb8d62822870774d3b73dbc`。G4新4顶层/11子例，其余35为旧数据/纯例；原证明、已有目标说明/属性/采用保全、新候选、原ID冲突、六种不支持用途、当前成员/许可/使用影响及公开JSON无storageKey已核 |
+| HTTP | `g4/http-pg-complete-final.jsonl`4顶层/3子例共7 PASS/0skip，6.647秒；真实权限/严格scope/未关联GET不写/无隐式来源、两旧fence/Snapshot和新OpenAPI合同。新来源GET与普通读不建命令、Take或Asset |
+| Domain与前端基线 | `g4/domain-complete-final.jsonl`243顶层/493子例共736 PASS/0skip；`g4/frontend-integrated-final.json`22文件595 PASS/0pending，全类型及Vite页面构建通过。这些是邻接导航/素材控件/归档修复前的基线，后续实际增补和最终构建另列 |
+| 合同/CLI | Go OpenAPI、两份同SHA TS及CLI目录实际再生并check：700操作/641路径/1869schema、0未注册。CLI169 PASS、4既有条件skip（Windows权限/符号链接及未选普通CLI/MCP live profile），不声称零skip。API/worker实际编译；后续若改Go仍复编最终树 |
+
+data原ID前置锁窄修在新Runtime49/原115之后：已记录ID交既有child/member/command互斥核canonical，避免换不存在的parent/link先报scope错误；首次新ID仍按双project顺序锁。该变化由上述最终data50、HTTP和后续合后页面覆盖，不倒称旧报告是在晚一版源码上重跑。
+
+尚未准入的校验、权限或找不到parent/link可能没有完整拒绝票据，GET not_found仍是未知，不能据此新ID重发。跨来源直接物理删除父prop/Take/source note的三个故障注入未由49报告验证，不与已跑的改版/撤权/归档/解绑混称。
+
+### G4邻接流程复核
+
+独立只读审阅发现两项实际邻接回归，不能用“跨scope未开放”盖过：第一，handoff/associate等待link或refresh时用户返回画布/切项目，旧Promise仍可能导航旧child；前端现已在真实两处调用的等待前后核mounted、原scope/route和epoch，关闭/停止等待立即使旧导航失效。第二，child Snapshot含真实parent Asset及父许可，而完整导出原样携带parent projectId，现有严格ValidateArchiveGraph使完整ZIP回开和普通复制失败。归档现采用深拷贝的便携投影，保真实出处/许可，将强父canon移为历史、只对这些外来源副本降候选/待核，119服务端证明不继承；原活工程、父Asset和其他local导入行为保持。实际专用PG、原HTTP兼容与浏览器ZIP回开均通过，见下节；缺原件/原SHA改版显式拒绝导出残缺包。原生Snapshot的JSON导出与ZIP共用图，但没有对应普通JSON导入路由；旧Workbench studio JSON为另一合同，本批不新增入口，也不把JSON GET断言称实际回开。
+
+同时核实普通素材库不能对foreign原件新增child全局参考，子工程不能误用父许可编辑入口；保预览、真实原著导航及原解除。原第一次空闲fixture已在业务浏览器执行前正常停止以给归档专项让出PG，32.338秒PASS、schema清理；它不算真实页面整链通过。
+
+### G4实际验收收口与最终整合
+
+| 最终新增验证 | 实际结果 |
+| --- | --- |
+| 邻接前端 | 8文件76 PASS/0skip，含原著交接两等待窗口、foreign预览/原著导航、禁新增child global与父许可编辑；合后集中33文件698 PASS/0pending，全Web类型和Vite生产页面构建1分3秒通过。页面代码及Go源码在最终浏览器后保持冻结 |
+| 归档/分支触点 | `g4/episode-archive-pg-final.jsonl`6顶层PASS/0skip，19.147秒，SHA256 `a4d02115b4ed52a41b5cbc60a5c875b43cfc3a8f35ba46657e272ffdabf6b0bb`。原许可/强来源scope分区、本地已选保全、重复回开、原ID重放、复制容量/publisher、本地fork兼容、foreign分支原子拒绝及SHA改后不导残包已核 |
+| 原HTTP ZIP兼容 | `g4/episode-archive-http-final.jsonl`2顶层/3子例共5 PASS/0skip，12.116秒，SHA256 `6fcbbee51ad7e4bca382a4b4aff0093b717fadd955455338d2e51c37fd11b718`。此组原普通HTTP兼容与下一组实际跨源浏览器分开，不凑独立用例 |
+| 合后真实页面 | `g4/browser/results-final.json`两条PASS、0skip/0retry/0flaky，18.455447秒，SHA256 `2452b016625c20b90330ce4b6e44c6a4c3629f3597991932dbc68bfd60cfa484`。1440×900真实PG/HTTP/Runtime/Store Meter/候选持久化，仅供应商为本地确定性HTTP；根已目视原著来源/本镜引用、foreign素材库、父端结构稿只读与陈旧来源保稿四场，不当手机或收费视觉质量验收 |
+| 原件与原身份 | 原Asset `5dca65e1-1905-5760-a6e9-10357b8c5d66`原字节SHA `3d8466d2e1ef1cac3f9c74462c5e9b575ec62e5d02fb36b711b4f6e0aa080819`与最终`wire-3`解码一致。reuse命令`0d21dc01-8117-41f3-9791-524137e26ee8`、image Run`a934eec0-b2f7-42ed-b45c-c3318a946de3`均只POST一次，丢成功响应后GET原完整身份；结果仍未采用，另一集和B不改。旧wire1/2保留、最终轮只新增wire3；第二条Runtime0且供应商计数不增，不能把累计3误写成全任务仅1次 |
+| ZIP普通复制/回开 | 真实GET完整ZIP→原multipart import及同operation重放；包SHA `cf7addf229998c2028ae5cd835700570cc210f4991cb548ea0d4b496149fb1a3`，新本地Asset`aeaf77f2-8764-50ee-ac52-a2338e9868b8`同原SHA。原许可values/digest/history保留、登记来源导入pending、外来源Take未采用/binding proposed，本地已选哨兵及原未采用结果保持，119来源GET为空，零新Run/供应商。该HTTP合同即duplicateProjectRemote实际链；JSON仅真实GET便携图，不冒称新JSON导入 |
+| 构建与清理 | 当前最终API/worker均实际复编；合后CLI700/641/1869目录check、4项帮助导出兼容通过。native fixture正常PASS/367.716秒，http_f69b5028与早先http_106d5d20均已清理；核准确data_directory后只停自有PG，preview精确CIM命令核对后停止，8876/5276/55631无监听，数据/证据/产物保留本机 |
+
+便携只是副本：仅登记foreign原件在深拷贝包中归包scope，真实父workspace/project/Asset/SHA/Take及原许可/父canon保历史，不递归改写历史ID。父/外scope强来源转历史、本地scope保留；只降foreign Take/对应binding，原活工程和无关local采用不改。再次导入沿原新Asset/容量/许可pending规则；未知原许可仍未知，不能硬当已批准。含跨源原件直接branch.create明确失败且无副作用，先导出/导入便携副本后再分支；本批未做通用跨项目媒体授权或自动继承。
+
+失败证据完整保留：数据初轮UUID未包JSON、作用域变量和夹具revision读取错误；Runtime初轮handoff描述不符真实格式、typed sink/loader不同storage根；前端初轮重复ID。归档初轮旧metadata为null导致nil-map panic，未进入PG就终止，修空map后才计最终通过。真实页面round1 accessible name空格、round2外部API种镜头后同hash未刷新、round3用完全相同note内容/标题造修订被原no_change400正确拒绝，均只修夹具/显式读取并保原守卫；round4两条已过，最终轮仅补结构稿/陈旧草稿截图并全过。每轮JSON、完整输出目录、原wire1–3和最终manifest全部保留，不让报告指向已清掉的截图。
+
+本地业务检查点`fdeb2a80`，正常合已包含`f0dcf732`帮助/插件与R-1021-17套餐改进的最新主线`5cc28173`为`df1bffb0`，再正常合独立审阅`49bb6f06`为`3f904882`；没有Go/TS业务冲突。两次仅追加上下文/4生成投影冲突，逐ID三方并集最终747原bug记录全保，无同ID不兼容；Markdown独立追加并列保留，共用base不重复，4投影从合后权威源重建。最后归档窄修、原始失败和收口记录随最终正常提交，不推数据或产物；最终投送SHA以本任务Git与远端回读为准，不在本文制造自指提交号。共享主站未部署、无收费模型调用，真实视频供应商/整季/商业质量与通用跨工程授权未验或未开。
+
+2026-10-24 Git实际交付回读：最终业务/验收提交`d76415c9a8896bf2ef68fa0490eb5be889bb53c5`已正常atomic推至GitHub `master`与`codex/conversation-assets-integration`，两远端逐一回读同SHA、工作树清洁。随后只补本段收据及更正合并父节点：`df1bffb0`实际第二父节点为`5cc28173`，不是先前观察的`f0dcf732`。R17的billing-center.tsx/billing-membership.css也在最终合后构建与source-manifest中，源码未改变；不将其远端既有套餐专项验收冒称本轮重跑。本收据不改业务或测试结果，最后收据提交号沿Git历史读取。
+
 ## G3b道具引用继续实施（2026-10-24 Asia/Singapore）
 
 用户原话：“继续按方案推进道具引用整合，复用现有素材和引用关系，把道具真正接入镜头和创作流程，接通后认真验证，完成后提交推送，不要只停在页面、接口和文档上。”同一R-1023-04目标进度前进，不新造需求编号，原R-1020-09小说道具目标一并接续。

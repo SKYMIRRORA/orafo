@@ -65,6 +65,9 @@ func (s *Store) execute(ctx context.Context, p Principal, c domain.Command, prof
 		return result, e
 	}
 	defer tx.Rollback(ctx)
+	if e = lockNovelEpisodeParent(ctx, tx, p, c); e != nil {
+		return result, e
+	}
 	// This opt-in bridge obtains the original parent lock before the project.
 	// The public Execute entry cannot construct it or borrow a reserved ID.
 	if profile != nil {
@@ -100,6 +103,12 @@ func (s *Store) execute(ctx context.Context, p Principal, c domain.Command, prof
 		}
 	}
 	semantic := c
+	if isNovelEpisodeCommand(c.Type) {
+		semantic.Payload, e = domain.DecodeNovelEpisodeCommand(c.Type, c.Payload)
+		if e != nil {
+			return result, e
+		}
+	}
 	if c.Type == "take.reuse" {
 		semantic.Payload, e = canonicalTakeReusePayload(c.Payload)
 		if e != nil {
@@ -748,6 +757,12 @@ func (x *commandTx) record(kind string, before, after domain.Row, fields []strin
 	return e
 }
 func (x *commandTx) apply() error {
+	if x.c.Type == domain.NovelEpisodeLinkCommand {
+		return x.linkNovelEpisode()
+	}
+	if x.c.Type == domain.NovelEpisodePropReuseCommand {
+		return x.reuseNovelEpisodeProp()
+	}
 	if x.c.Type == domain.EmotionDesignSave {
 		return x.saveEmotionDesign()
 	}
@@ -1147,6 +1162,15 @@ func (x *commandTx) apply() error {
 		entity, e := x.load("entity", domain.String(b, "entity_id"), true)
 		if e != nil {
 			return e
+		}
+		var assetProject string
+		if e = x.tx.QueryRow(x.ctx, `SELECT project_id::text FROM assets WHERE id=$1 AND workspace_id=$2`, b["asset_id"], x.p.WorkspaceID).Scan(&assetProject); e != nil {
+			return e
+		}
+		if assetProject != x.c.ProjectID {
+			if _, e = VerifyPropAssetOrigin(x.ctx, x.tx, x.p, x.c.ProjectID, x.c.BranchID, domain.String(b, "entity_id"), domain.String(b, "id"), domain.String(b, "asset_id"), true); e != nil {
+				return e
+			}
 		}
 		old, e := rows(x.ctx, x.tx, `SELECT to_jsonb(t) FROM takes t WHERE entity_id=$1 AND branch_id=$2 AND selected AND id<>$3`, b["entity_id"], x.c.BranchID, b["id"])
 		if e != nil {
@@ -1580,6 +1604,9 @@ func (x *commandTx) undoCommand() error {
 	}
 	if isPaperExistingCommand(kind) {
 		return domain.E("paper_existing_undo_required", "请在已有节目纸剪中核对本组撤销计划")
+	}
+	if isNovelEpisodeCommand(kind) {
+		return domain.E("not_undoable", "原著来源保留审计事实；解除本镜引用或另选候选，不回滚原工程或来源记录")
 	}
 	if undone != nil || strings.HasPrefix(kind, "content.revision.") || strings.HasPrefix(kind, "brandKit.") || strings.HasPrefix(kind, "project.lifecycle.") || strings.HasPrefix(kind, "speech.") || strings.HasPrefix(kind, "pronunciation.") || strings.HasPrefix(kind, "script.") || strings.HasPrefix(kind, "coverage.") || kind == "delivery.freeze" || kind == "delivery.seal" || kind == "transcript.start" || kind == "command.undo" || kind == "project.create" || kind == "project.import" || kind == "branch.create" || kind == "branch.merge" || strings.HasPrefix(kind, "asset.") || kind == "checkpoint.create" || kind == "review.openRound" || kind == "review.decide" {
 		return domain.E("not_undoable", "该操作不能撤销或已经撤销")

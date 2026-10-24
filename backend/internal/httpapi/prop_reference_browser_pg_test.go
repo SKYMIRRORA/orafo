@@ -145,7 +145,13 @@ func TestPropReferenceBrowserFixturePG(t *testing.T) {
 			return nil, err
 		}
 		if domain.String(asset, "project_id") != scope.ProjectID {
-			return nil, domain.E("not_found", "original asset scope differs")
+			origin, err := harness.AuthorizeShotPropAsset(c, store.Pool, scope, id)
+			if err != nil || origin != domain.String(asset, "project_id") {
+				return nil, domain.E("not_found", "original asset has no current verified shot prop source")
+			}
+			if err := store.CheckProject(c, p, origin); err != nil {
+				return nil, err
+			}
 		}
 		path, err := api.Assets.Resolve(c, p, id)
 		if err != nil {

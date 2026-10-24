@@ -183,3 +183,123 @@
 整合后全web类型及final-dist生产构建exit0；既有完整billing e2e 1 passed、0 failed、0 skipped、0 flaky，测试23.5秒/总27.5秒（27522.455ms），原测试不改。覆盖原选档/周期清除、确认/返回、模拟订单及有效会员/非所有者权限；最终1440×1200与390×844及对照默认精修桌面月付冒烟同样5卡、无横溢出、pageerror0。此前三稿8场和final10场证据仍对应同一会员源码，不把旧32.5秒套新版本。价格2项在本轮任务树已过，相关业务源码无变。
 
 最终交付图为本机shots/review-studies.png（实际board顶部1440×584，标题/三完整缩略图/标题说明）、final-integrated-desktop.png、final-integrated-mobile.png及review-board-overview.png；根已实看正式1440、年付320、全宽用量表与双列FAQ，且IAB真实打开5327可操作对照。5327仅监听127.0.0.1、PID82400/session34091保留供用户评阅；e2e5297已自动结束且无监听。所有截图/构建/QA留.local未暂存，最终features/data-home及正常主分支推送以根当轮检查与Git历史回读为准，不因源码交付称已部署或用户已认可。
+
+
+## 2026-10-24 参考网页研究接续（Asia/Singapore）
+
+用户最新原话「没有看到多少设计感 你找找有没可以参考的网页」，并上传2400×1800深灰dashboard截图。本条为当前可见消息与研究安排的摘要，不是全文导出。前轮三稿及B精修未获视觉认可；前轮根采用B只是代理取舍，不能据旧27.5秒等功能检查、旧实图QA或源码交付声称用户接受。沿R-1021-17同目标继续，不新编号、不标用户改口。
+
+### 当前范围与素材边界
+
+本轮只找和分析可参考的真实网页，不改UI、不部署、不运行真实支付或模型。工作树C:/Users/qianye/.codex/worktrees/subscription-refinement/orafo已安全快进origin/master 8c1b8a15，当前分支codex/subscription-reference-research，开始工作树清洁；原共享目录保持。根负责官方网页实际浏览和最终取舍，文档子任务只维护原8文档，.wolf、UI、生成投影与Git由根处理。
+
+用户截图可帮助观察深灰不同层级、白字对比、模块密度和节奏；红黄accent、仪表盘结构与图表不是用户已选的产品方向，不据此把订阅页改成dashboard。参考研究输出直接服务同一订阅页后续设计，不扩成新功能或另一套品牌。
+
+### 实际参考研究（已完成）
+
+根于2026-10-24用CUA逐页实看以下6个官方可见页面。观察是当前页面实见范围，不冒充设计资产源文件、完整交互审计或已确认的新方案。
+
+| 官方参考 | 实见特点 | 本任务可借鉴 | 不照搬与主次 |
+| --- | --- | --- | --- |
+| [Raycast pricing](https://www.raycast.com/pricing) | 深灰主卡略抬高且更亮，大白价格、唯一白色主按钮形成焦点 | 用深灰层差、价格字级及唯一主按钮建立套餐主次，作为主要视觉参考 | 不搬红色斜面背景、蓝光徽章和嵌套套餐；不抄其品牌/价格/权益 |
+| [Screen Studio](https://screen.studio/) | 首页大白标题、紫色品牌图标与主按钮、产品演示形成创作工具识别 | 补充创作工具气质，借一个有识别度的品牌细节和明确内容焦点 | 这是首页而非套餐比较页；不搬大留白和整页紫色，不据此改产品品牌 |
+| [Rive pricing](https://rive.app/pricing) | 当前黑底、硬朗科技标题，左齐标题配右侧说明，卡内适用场景与核心权益分区 | 借标题/说明的位置关系、卡内信息分区和适用对象说明 | 不搬全大写与英文科技字体，中文正文继续按可读性设计 |
+| [Resend pricing](https://resend.com/pricing) | 黑底细边框、衬线Pricing大标题，额度滑杆配同节奏套餐卡 | 借价格、额度和权益的比较对齐，作为结构参考 | 非主要视觉参考；不照搬衬线品牌气质或把额度滑杆未经设计移入产品 |
+| [Spline pricing](https://spline.design/pricing) | 黑灰四卡、紫色推荐档，常规SaaS结构；当前可见价格存在换行 | 仅供反查卡片节奏和窄列价格的阅读风险 | 不主推，辨识度不足以回应本轮反馈，不照抄价格换行 |
+| [Bitwig buy](https://www.bitwig.com/buy/) | 紫底与蓝/橙/黄阶梯卡，档位区别鲜明 | 了解强色彩怎样区分不同档位 | 当前过艳，不主推；不把强配色当用户截图已选方向 |
+
+最终给用户的4个精选为Raycast、Screen Studio、Rive、Resend。根建议以Raycast为主要视觉基底，Screen Studio补创作工具识别，Rive校准字体与分区，Resend负责比较结构；这是一组代理建议，用户尚未选定参考方向，不等于用户接受前轮B或本轮已批准新视觉。
+
+用户上传的深灰dashboard仅作为灰阶层次、白字对比和模块节奏的观察素材；红黄accent、图表与仪表盘布局没有成为用户指定要求。后续若继续设计，仍应服务五档真实价格/积分/容量比较及逐卡确认，不搬参考网站的价格、权益、品牌字形或整页配色。本轮只研究，没有据上述建议改UI、部署、发模型或真实支付。旧1f20bdfa源码与原验收成果保留，未获视觉认可。
+
+### 系统位置与验证边界
+
+仍属现有会员档位模块的视觉研究，直接使用者为比较套餐的创作者及购买所有者。上游为用户当前反馈、用户提供截图和官方网页的实际可见页面；下游是原R17后续设计取舍，未产生新的订阅状态或批准。现有BillingCenter/MembershipPlan、plans/capacities、storageBytesEffective及Selection/buyBilling接线保持，最终明确确认才建单，原角色与会员门禁不变。
+
+本轮研究已完成6个官方页面实际查看、4个精选、具体借鉴理由和不照搬边界；旧版类型/构建/UI通过不能升级为本轮设计认可，不新增业务测试或新功能验收。本轮文档投影/数据边界和Git结果由根实际回填，当前不报已提交推送或部署。
+
+本轮收口仅16份文档/上下文及生成投影，web/backend/e2e业务源码没有差异。features:build/check实际通过113模块、100需求、755细项、308关系，显式路径暂存后data:home:check通过，截图与用户临时附件未入库。没有因只读参考研究重跑或冒用旧业务验收，Git任务/整合提交及正常推送以当前历史和远端回读为准。
+
+任务提交a625aae6已推origin/codex/subscription-reference-research。fresh主分支已推进2d51562d插件详情，本轮正常整合，保其业务源码与全部记录；仅文本追加和派生投影冲突逐段/按ID保全后重建。本轮早期工具编排未在merge失败后停check/commit，Git拒绝提交且push只是up-to-date，不能当已发布；已记账并改后续严格exit_code顺序。最终合并与正常推送以Git回读为准，不部署或更动主站。
+
+以上六页研究为历史备选与代理建议，不是用户选择；d0f9da2a研究分支保留，但上轮向主分支的推送被拒，不能将其当已在origin/master。本轮从fresh的f0dcf732继续，只保全此研究记录，不据旧分支记录改写当前主仓状态。
+
+## 2026-10-24 按Codex风格实施接续（Asia/Singapore）
+
+用户先说「参考codex的」，随后明确「直接按 Codex 的风格改订阅页面，保留原来的五档套餐，改好给我看」。这已经授权实际实现，沿R-1021-17同目标继续，不新编号、不标用户改口。Codex现为用户指定主参考；Raycast等六页及前轮B仅保留历史，未被用户选定。
+
+### 基线、真实参考与范围
+
+本轮fresh origin/master为f0dcf732，当前同一隔离工作树分支codex/subscription-codex-style；原研究d0f9da2a分支保留，上轮主分支push被拒不当已main。原共享目录和主服务保持。本轮根负责TSX纯呈现与data-tab、检查/实图/.wolf/生成/Git，CSS代理仅认领会员CSS，文档代理仅认领原8文档。
+
+根用CUA实际查看[官方中文Codex pricing](https://chatgpt.com/zh-Hans-CN/codex/pricing/)，实见白底黑字、黑色胶囊CTA、轻边框、灰白周期切换与勾选权益。实施借其阅读主次和克制层次，仍用ORAFO原五档名称、小徽记、文案、真实金额/积分及生效容量，不移入OpenAI品牌、套餐、权益或价格。
+
+浅色只用于会员tab是代理依照实际参考页的落实，不是用户硬性指定全站浅色；充值/管理继续原base。不得把主题切换造成的原入口、确认、禁购和恢复状态遗漏当成视觉选择。
+
+### 系统关联与原业务约束
+
+| 必答项 | 本轮实际位置与边界 |
+| --- | --- |
+| 用处 | 按用户指定参考重新建立套餐页的设计主次，让创作者比较五档并看清所选方案，交付实际页面与桌面/手机实图供评阅 |
+| 位置与能力 | 现有会员档位的BillingCenter/MembershipPlan呈现，复用原五卡、价格/积分/容量公式与确认，不新增套餐、接口或账本 |
+| 上游 | 原plans/capacities、订阅与owner角色回执，storageBytesEffective保持真实空间权威，未读容量不补造；参考为根实看的官方Codex定价页 |
+| 下游 | 原Selection与requestKey交给确认订单区域，最终明确确认才buyBilling；只看/只选择不写订单 |
+| 接入 | 根TSX仅调整呈现及data-tab，会员CSS按tab作用；充值/管理保base，原会员禁换档、非owner禁购、切周期清确认、lock及订单恢复不变 |
+| 验收 | 本轮类型/构建/价格检查、六态9.5秒实图与原完整billing用例1项23.0秒均通过；五档月年→选择→原确认/清除和权限已核，桌面/手机/年付/选中实图已在最终预览交付，用户视觉仍待评阅 |
+
+### 当前实现和验证（本轮源码与QA完成）
+
+| 项目 | 当前状态 | 还停着什么 |
+| --- | --- | --- |
+| 会员tab Codex风格 | CSS/TSX本轮实现完成，仅会员tab浅色，充值/管理原暗色 | 原五档名称/徽记/文案/真价/积分/生效容量和原确认权限保持，不搬OpenAI品牌或权益 |
+| 原数据/权限/确认 | 本轮五价、原copy、生效容量、选择/清确认与禁购边界核对通过 | 原完整billing.spec.ts未改，1项通过；确认订单为原页面路由模拟，无真实API建单/支付 |
+| 类型/生产构建/价格检查 | npm run typecheck退出0；billing.test.ts 2项通过（2.26秒）；Vite生产构建退出0 | 仅包大小/插件耗时提示，旧模块数量和旧27.5秒不套本轮 |
+| 六态实图与主题切换 | 本轮QA 9.5秒通过：1440×1100、390×844、320年付、1180年付、1280×720选中确认、真实Tab焦点 | 五价/原copy/生效容量、44px触控、页面/modal/卡片无横滚、会员浅色↔充值/管理暗色及只选择零应用POST均核，零浏览器错误 |
+| 原完整billing.spec.ts | 未改原测试，1 passed，测试19.5秒/总23.0秒 | 订单及取消/恢复、权限等沿原模拟流程核对，不冒充真实工作室交易 |
+| 根目视与最终预览 | 根已实看上述六态及底部/手机展开表，1440×1100五卡底部模型说明可见，未见需继续修订 | 用户视觉仍待评阅，已在IAB打开最终直达http://127.0.0.1:5327/__app?design=final |
+| features/数据边界/Git | features:build/check本轮通过113模块、100需求、755细项、308关系；明确18路径暂存后data:home:check通过，cached diff --check无误 | Git按正常提交/整合/远端回读收口，Gitee不操作；实图、构建、证据和测试产物未暂存 |
+
+实图记录会员dialog背景为255、active为242、文字为23，充值/管理dialog仍为21，桌面/手机切回正确；这些是本轮受测页面的实测值，不升级成用户对全站配色的硬要求。截图留.local/subscription-codex-style/shots，包含final-desktop.png、final-mobile.png、final-annual-320.png、final-annual-1180.png、final-short-confirm.png、final-keyboard-desktop.png、final-bottom-desktop.png、final-comparison-mobile.png，均留本机、不入源码提交。
+
+本轮本地预览保持5327，viewer PID72664/session77999；旧自有82400已精确换下，没有共享主台动作。六态只读QA零应用POST与零浏览器错误，原完整用例的订单行为由路由模拟；两类证据范围分别保留。IAB最终页已打开并标记可交付，本轮只交付源码和本地预览，未共享部署、不启停共享服务，无真实建单/充值/支付或收费模型。用户视觉仍待评阅，整体有边界；features:build/check本轮通过113模块、100需求、755细项、308关系；18条明确路径暂存后的data:home:check通过，运行数据/图/测试产物未入暂存；Git任务/整合及远端交付以实际历史回读为准，不为把SHA写进自身提交而反复提交。
+
+整合接续：任务20f3b262已推origin/codex/subscription-codex-style，fresh origin/master仍f0dcf732，独立codex/subscription-codex-style-main正常no-ff整合。整合树先逐字节比对任务索引及工作区一致；随后features:check因Windows检出CRLF与原始来源hash投影过期而按护栏停住，未继续提交/推送。保失败回执后，从实际检出树重新生成四投影并check通过113/100/755/308，本机before/after只有generatedAt/sources变更（snapshot检出34876处CRLF→生成0）；业务源码不变，非UI回归失败。最终正常合并提交及master推送结果以Git和远端实际回读为准，失败不得报已主仓；不强推，不改共享主台。
+
+
+## 2026-10-24 主页面静态更新接续（本机已生效）
+
+用户最新原话「把这个版本更新到主页面，我直接看实际效果」。按本机5173真实静态更新授权，根已于2026-10-24 12:21:30 SGT实际发布，并打开真实会员主页面。沿R-1021-17同目标进度推进，不新编号、不标用户改口；旧“仅本地预览、未共享部署”只代表前轮时点，不再当当前运行状态。
+
+### 基线、兼容范围与保全
+
+本轮源码分支为codex/subscription-main-live，从fresh origin/master 86ca7248开始。实际运行更新未整包采用Git最新源码，而是沿live help-content-r4/source872按hash复制，仅叠billing-center.tsx和membership.css两源；870项其余输入及baseCSS原bytes保持。真实运行候选、备份与回执留.local/subscription-main-20261024，不入源码提交。
+
+原主目录HEAD2041、46条tracked WIP、24项untracked源及status/index保持。现有帮助/插件、后端程序/配置和数据保持；controller/API/worker/Web四PID及程序/配置保持，无DB命令、迁移、服务停止或重启。
+
+### 本轮候选与发布验证
+
+| 检查/操作 | 实际结果 | 证据边界 |
+| --- | --- | --- |
+| 候选类型 | 退出0，15.062秒 | 对应实际冻结兼容候选，不套前轮源码 |
+| 原价格单测 | 2项通过，0.604秒 | 无真实订单或支付 |
+| Vite生产构建 | 退出0，1.988秒 | 199产物、101引用均无缺失 |
+| 六态与主题切换 | 7.06秒通过 | 使用本轮候选与隔离夹具，不当真实购买验收 |
+| 原billing完整e2e | 1项通过，测试16.7秒/总19.558秒，0失败0跳过 | 原订单模拟/取消恢复/权限回归；不创建真实主站订单 |
+| 独立发布审阅 | study_a已独立核发布工具、身份与备份通过 | 审阅不取代实际publish/HTTP回读 |
+| fresh preflight及publish | fresh preflight后--publish成功，12:21:30 SGT | 只更新静态Web，未停止或重启服务 |
+| 文件/旧记录保全 | live为222 Web与2441 nonWeb；旧219资源及原5份provenance全保，仅新增frontendSubscriptionVisualUpdate | 旧帮助/插件与后端配置数据保持，不把新静态字段当业务授权 |
+| HTTP/就绪 | 入口及2个引用资源hash对应发布文件，ready为200 | 不只以本地构建产物判断运行生效 |
+| 主目录/进程守卫 | 四PID/程序配置、HEAD2041/WIP46+untracked24/status/index保持 | 无DB命令、服务启停或源码覆盖 |
+| 最终独立发布后审计 | study_a于04:22:30Z核对PASS：2663项manifest/磁盘hash为222Web+2441nonWeb，旧219assets/5份旧provenance/其余全部metadata、4个精确CIM进程/2程序/4配置、原2041 HEAD/status/index/46+24源完整保留；HTTP5173入口200逐字同cc5084fa | 独立审计补足最终发布后保护回读，不扩为真实购买或用户视觉认可 |
+
+本次发布index SHA256为cc5084faa4c26278a1850e6d622b3c756591209a4f4233b555d45d5b7b77feac，manifest SHA256为a970f820b3f888666ab8a4a094d1807636508b417bab5f8ed323d91f9036bd02。以上是实际文件/HTTP对应及保护回读，不因Git记录完成与否改变已发生的本机发布事实。
+
+### 真实主站页面与用户评阅
+
+根用CUA新tab16打开http://127.0.0.1:5173/，从会员中心真实入口进入。既有羽化年付会员的当前方案与禁换档状态正常；切到年付后回读五档价格，再恢复月付。真实截图main-subscription-live.png和main-subscription-annual.png留上述本机证据目录；tab16已markDeliverable并保持打开，供用户直接看当前效果。
+
+原五档名称/徽记/文案/真实价目积分、plans/capacities、storageBytesEffective和逐卡原确认保持；仅会员tab浅色、充值/管理暗色及原会员/owner限制保持。这里只读查看真实已有会员和价格，未真实买单、充值或生成。候选mock核对与真实主站页面证据分层，不把它们冒充真实购买验收。
+
+当前Codex订阅界面已在本机主站生效，整体仍有边界，用户视觉待评阅；不把部署成功写成用户已经认可。根随后串行更新.wolf、features投影、数据边界及Git实际回执，文档子任务已一次收口原8文档与D-BILL源锚，不编造交付SHA。
+
+本轮根收口：features:build/check通过113模块、100现行需求、756操作细项、310关系；明确15路径暂存后的data:home:check通过，图/构建/备份/运行资料与测试产物未入Git。本轮Git只提交部署交接与派生投影，生产两视觉文件已在前次5cc28173交付；源码、候选和已核真实主站身份分别保留，后续任务应从manifest.frontendSubscriptionVisualUpdate所指当前872输入继续，不能回取旧帮助源回退订阅。普通任务/整合/主仓推送及最终SHA以实际Git历史和远端回读为准。
