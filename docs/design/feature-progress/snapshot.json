@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-24T02:52:00.286Z",
+  "generatedAt": "2026-10-24T02:52:58.339Z",
   "version": "0.4.0",
   "sources": [
     {
@@ -195,7 +195,7 @@
     {
       "path": "docs/handoffs/R-1023-11-help-apifox.md",
       "label": "操作细项引用依据",
-      "sha256": "771f11a27599218ea7ab3f38fb985617e89300aa0ebc15b4d6cb9a1c36faa106"
+      "sha256": "fdddc4d5c94ac85d7069727fb34445d9def431996f00666dc6c7c8b4ded6e818"
     },
     {
       "path": "docs/design/2026-10-21-通用创作平台/spec/04-操作与页面状态.md",
