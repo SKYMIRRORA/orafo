@@ -14222,6 +14222,21 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T14:31:56.885Z"
+    },
+    {
+      "id": "r16-core-validation-delivery-tools-20261024",
+      "timestamp": "2026-10-24T14:38:39.392Z",
+      "error_message": "In-flight Vite/HMR imports/root warnings and initial GitHub API request failure during isolated validation/delivery",
+      "file": "docs/handoffs/R-1021-16-cache-core.md",
+      "root_cause": "Source and dependency integration was still changing; API trust configuration initially differed from the validated Node24 installation process",
+      "fix": "Preserved in-flight diagnostics; final frozen source reload and build passed. Used standard system CA validation, reconciled exact PR head by GET before creating unique PR5. Cleaned only exact owned resources.",
+      "tags": [
+        "R-1021-16",
+        "verification",
+        "delivery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T14:38:39.392Z"
     }
   ]
 }

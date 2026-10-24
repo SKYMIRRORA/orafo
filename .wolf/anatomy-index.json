@@ -6,7 +6,7 @@
     "hits": 0,
     "misses": 0,
     "renderedHash": "792b0ff85504d61c683af211e58d4f7d7b01d1a3175b9165d9de35b0ed98866a",
-    "storeUpdatedAt": "2026-10-24T13:58:30.039318+00:00",
+    "storeUpdatedAt": "2026-10-24T14:38:39.392Z",
     "rootHash": "1438211a9d051e80"
   },
   "files": {
@@ -37573,11 +37573,11 @@
     },
     "docs/handoffs/R-1021-16-cache-core.md": {
       "description": "Cache core implementation, current validation receipts and delivery boundaries",
-      "tokens": 1789,
-      "hash": "d6a4a4f1d9b03add",
-      "size": 7154,
-      "mtimeMs": 1792852250465.7002,
-      "updatedAt": "2026-10-24T14:31:56.885Z",
+      "tokens": 2142,
+      "hash": "57ec82c1d71795b5",
+      "size": 8566,
+      "mtimeMs": 1792852719393.3972,
+      "updatedAt": "2026-10-24T14:38:39.392Z",
       "source": "manual"
     }
   },

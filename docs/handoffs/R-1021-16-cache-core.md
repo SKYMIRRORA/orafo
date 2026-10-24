@@ -51,3 +51,11 @@ UI合成种入112 Run（55个人+55 Node完成轮及2 waiting_external），只�
 ### Git与协调
 
 R12独立集成人仍在处理主台部署与Git整合，本批只在自己的工作树普通合并和验证，不接管其原checkout/服务。最新远端89f49163相对ecc只改R13设计文档，无backend/web变更；后续按实际Git回读补交付。不得把本地checkpoint20150c01、工作树merge或任务分支push当作master已发布/共享已部署。统一身份按现行CONTRIBUTING授权，仅本进程使用，无配置更改。
+
+## GitHub交付与本机环境收口
+
+代码实现提交abf201ad，吸收最新文档主线89f49163后的交付9178e815f4919219eb37e92ab78a29352ad303bd，已普通推至origin/codex/conversation-history-wave1，git ls-remote逐字一致；本收据属于后续文档提交，以Git日志为准。已创建并附到当前任务的草稿PR：https://github.com/SKYMIRRORA/orafo/pull/5 。PR目标master，主分支仍为89f49163；R12现有集成/部署窗口尚在，本批未抢占其master或共享服务，不能称master已发布。
+
+所有本批独立资源已按原完整ID核验：Go30b0a1bc…、PGd5d203f5…、networkb130ef7e…；已停止并移除本批两个容器/网络，5396/8916无监听，三个本批浏览器标签已关闭、viewport已恢复。保留原Go缓存卷及本机.local证据/合成账号凭据，不清其他资源或共享运行数据。截图与测试收据留本机，不随Git推送。
+
+依赖补齐只在本任务.local安装main精确版本并局部链接，原共享node_modules目标保持；初次npm命令的证书验证失败后恢复原junction，最终采用Node24系统可信CA严格验证，无TLS绕过、无锁文件变化。GitHub API初次请求失败后先按同head只读核对，再创建唯一PR，无凭据持久化。Vite合并/HMR在途的import与重复root诊断保留，最终冻结源码冷刷新及构建通过，不把在途报错当未发生。
