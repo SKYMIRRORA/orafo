@@ -1,3 +1,5 @@
+R11入口与保稿交付已推GitHub并回读1b2b6e19e2e6466fb29bdeda2fd091b95668f2f7一致：保远程套餐/跨分集和双方记录，合后2810+3原skip/类型/2566构建、Novel61+3React通过，原主目录不动。本机5173实际帮助已打开，R7静态更新与数据/WIP/4进程保全；回执按普通提交另收，非最新后台部署。
+
 R-1023-11可点击入口已更新本机5173：14篇41处/32固定纯打开动作，返回帮助续原文、返回原创作保源实例/RAM草稿及光标。候选19UI/零业务写、85helper/类型/构建，canonical 2753过+3原条件skip，真实主站已开。Web224/旧221/2441nonWeb、原WIP/head/index/六metadata及4进程配置保持；index2e6fe4aa4f66/manifesta4adde8ff9a3。源patch保私有扩展和已部署套餐视觉，不含G3b/118整包部署；无DB/启停/生成，草稿限本页RAM，视觉待评阅、Apifox未发布。最终Git普通合并/推送回读随后留固定R11交接。
 
 2026-10-24 R17已按用户明确授权上线本机主页面并打开：在现行help-content-r4 872份冻结前端输入上仅叠billing-center.tsx与membership.css，870份及baseCSS原bytes保留，非整包最新Git部署。candidate类型/价格2项/安全Vite、六态7.06s及原billing.spec1项19.558s通过；独立发布脚本/基线review通过，freshpreflight后仅新hash assets+index最后rename与Web清单/新增frontendSubscriptionVisualUpdate。222Web/2441nonWeb逐hash、219旧assets与5旧provenance、4PID程序配置和原2041主目录46tracked/24untracked源/status/index保持；无DB命令/服务启停/真实建单或生成。主站HTTP index cc5084fa与manifest a970f820，ready200。根已在实际127.0.0.1:5173 tab16点会员中心，真实羽化当前方案/禁换档及月年5价实见，月付已恢复并markDeliverable留开，main-subscription-live.png/annual.png和备份回执留.local/subscription-main-20261024。整体有边界、视觉待用户评阅；旧未部署是历史，Git交付按原R17交接与最终远端回读。

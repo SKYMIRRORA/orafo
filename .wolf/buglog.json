@@ -12197,6 +12197,21 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T05:01:51.184Z"
+    },
+    {
+      "id": "help-delivery-record-patch-anchor-r11-20261024",
+      "timestamp": "2026-10-24T05:03:08.653Z",
+      "error_message": "交付回执多文件补丁试图用一段短句匹配STATUS整行，验证失败，未写入",
+      "file": ".wolf/STATUS.md;docs/handoffs/R-1023-11-help-apifox.md",
+      "root_cause": "把段落前缀当成完整匹配行",
+      "fix": "先核git diff为空及交接未被部分改动，再以受SHA/远端/清洁门禁保护的本地脚本追加回执和STATUS前言，不改旧文字。",
+      "tags": [
+        "R-1023-11",
+        "local-tooling",
+        "git-receipt"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T05:03:08.653Z"
     }
   ]
 }

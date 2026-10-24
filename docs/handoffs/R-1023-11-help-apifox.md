@@ -300,3 +300,7 @@ abc9510d24e8bb0541a99c31f119b3835fb1d2b4 已普通push到GitHub origin/master，
 合后完整188文件lib 2810通过/原3条件skip，类型、基础检查、2566模块构建均退出0，输入hash前后相同。Novel navigation/document/props/workflow四组61/61和实际React合并稿生命周期3/3另核，隐藏等待不断、真退出/换scope不再派下一步；隔离两阶段替代不当真实模型调用。features757细项、113模块结构检查通过。私有audit初次以JSON字串比较把远程仅字段顺序变化误报失项，逐字段核对后改深度语义比较，门禁仍逐条核两方全部原记录；原失败留证。
 
 以上是Git合并源码验证；主站继续使用R7已验875输入/旧运行后台，未整包部署远程119或跨分集功能。实际主站最新静态source为.local/help-links-20261024/candidate-r7/source，由frontendHelpEntryUpdate记录，此前六份provenance保持各自历史事实；不能据旧R17段落回退到subscription旧源。普通merge提交/推送和ls-remote回读随后记实际SHA。
+
+### 本轮GitHub实际交付回读
+
+入口源码提交61724b71ebf4b2008b0033695e57591c9e262c3b，正常双亲合并提交1b2b6e19e2e6466fb29bdeda2fd091b95668f2f7（另一父0ab4f3208cb8e5613cd3b044c8c15f27e6447372）已用git push origin HEAD:master成功推GitHub；随后独立ls-remote origin refs/heads/master与本地HEAD均回读1b2b6e19e2e6466fb29bdeda2fd091b95668f2f7，tracked/暂存差异为空。原web/.local缓存按原拒绝边界保留未收，不含运行数据/证据。没有修改原主目录master/index/WIP或强推。此段为实际交付回执，随后普通提交本记录，不改写已推历史。
