@@ -264,3 +264,42 @@
 本轮本地预览保持5327，viewer PID72664/session77999；旧自有82400已精确换下，没有共享主台动作。六态只读QA零应用POST与零浏览器错误，原完整用例的订单行为由路由模拟；两类证据范围分别保留。IAB最终页已打开并标记可交付，本轮只交付源码和本地预览，未共享部署、不启停共享服务，无真实建单/充值/支付或收费模型。用户视觉仍待评阅，整体有边界；features:build/check本轮通过113模块、100需求、755细项、308关系；18条明确路径暂存后的data:home:check通过，运行数据/图/测试产物未入暂存；Git任务/整合及远端交付以实际历史回读为准，不为把SHA写进自身提交而反复提交。
 
 整合接续：任务20f3b262已推origin/codex/subscription-codex-style，fresh origin/master仍f0dcf732，独立codex/subscription-codex-style-main正常no-ff整合。整合树先逐字节比对任务索引及工作区一致；随后features:check因Windows检出CRLF与原始来源hash投影过期而按护栏停住，未继续提交/推送。保失败回执后，从实际检出树重新生成四投影并check通过113/100/755/308，本机before/after只有generatedAt/sources变更（snapshot检出34876处CRLF→生成0）；业务源码不变，非UI回归失败。最终正常合并提交及master推送结果以Git和远端实际回读为准，失败不得报已主仓；不强推，不改共享主台。
+
+
+## 2026-10-24 主页面静态更新接续（本机已生效）
+
+用户最新原话「把这个版本更新到主页面，我直接看实际效果」。按本机5173真实静态更新授权，根已于2026-10-24 12:21:30 SGT实际发布，并打开真实会员主页面。沿R-1021-17同目标进度推进，不新编号、不标用户改口；旧“仅本地预览、未共享部署”只代表前轮时点，不再当当前运行状态。
+
+### 基线、兼容范围与保全
+
+本轮源码分支为codex/subscription-main-live，从fresh origin/master 86ca7248开始。实际运行更新未整包采用Git最新源码，而是沿live help-content-r4/source872按hash复制，仅叠billing-center.tsx和membership.css两源；870项其余输入及baseCSS原bytes保持。真实运行候选、备份与回执留.local/subscription-main-20261024，不入源码提交。
+
+原主目录HEAD2041、46条tracked WIP、24项untracked源及status/index保持。现有帮助/插件、后端程序/配置和数据保持；controller/API/worker/Web四PID及程序/配置保持，无DB命令、迁移、服务停止或重启。
+
+### 本轮候选与发布验证
+
+| 检查/操作 | 实际结果 | 证据边界 |
+| --- | --- | --- |
+| 候选类型 | 退出0，15.062秒 | 对应实际冻结兼容候选，不套前轮源码 |
+| 原价格单测 | 2项通过，0.604秒 | 无真实订单或支付 |
+| Vite生产构建 | 退出0，1.988秒 | 199产物、101引用均无缺失 |
+| 六态与主题切换 | 7.06秒通过 | 使用本轮候选与隔离夹具，不当真实购买验收 |
+| 原billing完整e2e | 1项通过，测试16.7秒/总19.558秒，0失败0跳过 | 原订单模拟/取消恢复/权限回归；不创建真实主站订单 |
+| 独立发布审阅 | study_a已独立核发布工具、身份与备份通过 | 审阅不取代实际publish/HTTP回读 |
+| fresh preflight及publish | fresh preflight后--publish成功，12:21:30 SGT | 只更新静态Web，未停止或重启服务 |
+| 文件/旧记录保全 | live为222 Web与2441 nonWeb；旧219资源及原5份provenance全保，仅新增frontendSubscriptionVisualUpdate | 旧帮助/插件与后端配置数据保持，不把新静态字段当业务授权 |
+| HTTP/就绪 | 入口及2个引用资源hash对应发布文件，ready为200 | 不只以本地构建产物判断运行生效 |
+| 主目录/进程守卫 | 四PID/程序配置、HEAD2041/WIP46+untracked24/status/index保持 | 无DB命令、服务启停或源码覆盖 |
+| 最终独立发布后审计 | study_a于04:22:30Z核对PASS：2663项manifest/磁盘hash为222Web+2441nonWeb，旧219assets/5份旧provenance/其余全部metadata、4个精确CIM进程/2程序/4配置、原2041 HEAD/status/index/46+24源完整保留；HTTP5173入口200逐字同cc5084fa | 独立审计补足最终发布后保护回读，不扩为真实购买或用户视觉认可 |
+
+本次发布index SHA256为cc5084faa4c26278a1850e6d622b3c756591209a4f4233b555d45d5b7b77feac，manifest SHA256为a970f820b3f888666ab8a4a094d1807636508b417bab5f8ed323d91f9036bd02。以上是实际文件/HTTP对应及保护回读，不因Git记录完成与否改变已发生的本机发布事实。
+
+### 真实主站页面与用户评阅
+
+根用CUA新tab16打开http://127.0.0.1:5173/，从会员中心真实入口进入。既有羽化年付会员的当前方案与禁换档状态正常；切到年付后回读五档价格，再恢复月付。真实截图main-subscription-live.png和main-subscription-annual.png留上述本机证据目录；tab16已markDeliverable并保持打开，供用户直接看当前效果。
+
+原五档名称/徽记/文案/真实价目积分、plans/capacities、storageBytesEffective和逐卡原确认保持；仅会员tab浅色、充值/管理暗色及原会员/owner限制保持。这里只读查看真实已有会员和价格，未真实买单、充值或生成。候选mock核对与真实主站页面证据分层，不把它们冒充真实购买验收。
+
+当前Codex订阅界面已在本机主站生效，整体仍有边界，用户视觉待评阅；不把部署成功写成用户已经认可。根随后串行更新.wolf、features投影、数据边界及Git实际回执，文档子任务已一次收口原8文档与D-BILL源锚，不编造交付SHA。
+
+本轮根收口：features:build/check通过113模块、100现行需求、756操作细项、310关系；明确15路径暂存后的data:home:check通过，图/构建/备份/运行资料与测试产物未入Git。本轮Git只提交部署交接与派生投影，生产两视觉文件已在前次5cc28173交付；源码、候选和已核真实主站身份分别保留，后续任务应从manifest.frontendSubscriptionVisualUpdate所指当前872输入继续，不能回取旧帮助源回退订阅。普通任务/整合/主仓推送及最终SHA以实际Git历史和远端回读为准。
