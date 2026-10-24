@@ -303,3 +303,44 @@
 当前Codex订阅界面已在本机主站生效，整体仍有边界，用户视觉待评阅；不把部署成功写成用户已经认可。根随后串行更新.wolf、features投影、数据边界及Git实际回执，文档子任务已一次收口原8文档与D-BILL源锚，不编造交付SHA。
 
 本轮根收口：features:build/check通过113模块、100现行需求、756操作细项、310关系；明确15路径暂存后的data:home:check通过，图/构建/备份/运行资料与测试产物未入Git。本轮Git只提交部署交接与派生投影，生产两视觉文件已在前次5cc28173交付；源码、候选和已核真实主站身份分别保留，后续任务应从manifest.frontendSubscriptionVisualUpdate所指当前872输入继续，不能回取旧帮助源回退订阅。普通任务/整合/主仓推送及最终SHA以实际Git历史和远端回读为准。
+
+
+## 2026-10-24 边框与权益配色接续（资源已发布，主站浏览器实拍未完成）
+
+用户在主站继续反馈「边框需要颜色还有其他东西点缀 权益也是」。沿R-1021-17同目标修订，不新编号、不标用户改口；已上线纯灰版未获最终认可。本轮保Codex简洁白底和原五档，完成可见主题色边框、顶短线、轻底徽记、积分色块、语义权益icon与strong数值；强调文字实测最小对比4.77，false权益保持中性灰，当前金色羽化disabled仍禁购，不以颜色暗示新权益或授权。
+
+### fresh运行基线与窄补范围
+
+源码分支codex/subscription-color-refinement从fresh2f70c24b开始。运行现场已并行前进，本轮最终不沿旧source872，而以manifest02bec67769f4fa321879bce08787525f6f68cd75da096c59b9d9d11a1e6d4aae、230Web/2441nonWeb及原根.local/dify-tools-r5-20261024/candidate/source的883项verified输入为fresh基线。旧sourceChecks两项hash依已发布DifyToolsDownloadFix的显式hash校准，不借此忽略其他差异。
+
+candidate仍为883项，881项原输入保持，仅billing TSX的import/benefits两hunk及membership CSS窄补两源；canonical及live均有的navigationRequest等导航新功能保留，不为配色替回旧TSX，也不整包吞canonical新增。现行HelpEntryUpdate、DifyToolsUpdate、DifyToolsDownloadFix等9份既有provenance须全保。
+
+上一轮本机5173部署授权持续，不重复请求确认。原主目录2041/WIP46+untracked24/status/index、帮助/插件、后端程序配置数据和四进程保持；本轮无DB命令、服务启停/重启、真实订单/充值/模型调用。候选、shots和receipt留原根.local/subscription-color-20261024，不进源码提交。
+
+### 本轮候选与静态发布证据
+
+| 检查/操作 | 实际结果 | 边界 |
+| --- | --- | --- |
+| 候选类型/价格/Vite | 类型53.787秒、价格2项2.626秒、Vite4.288秒均退出0；201产物 | 对应本轮fresh R5兼容候选，不套旧灰版或旧三稿 |
+| 8态实图QA | 全部通过，包含current羽化desktop/mobile；根实看desktop/mobile/1180/320/current图合适 | 是候选实图，不是本轮真实5173浏览器实拍 |
+| 原完整billing e2e | 1项通过，27.5秒/suite33.192秒，零失败零跳过 | 本轮订单模拟与权限回归，不当真实主站购买验收 |
+| publisher独立审阅 | PASS | provenance prep字段漏替换在0 live写入前修正，未将错误prep写到live |
+| fresh preflight/publish | 真实成功，2026-10-24 15:53:38 SGT | 只更新静态Web，不重启服务 |
+| 发布后资源/metadata | 232Web/2441nonWeb，旧229assets及9份旧provenance全保，仅新增frontendSubscriptionColorUpdate | 现有帮助/插件/下载修复及其他metadata保持，不把新视觉字段当权限 |
+| HTTP/ready | 入口及2资源hash对应发布文件，ready200 | 证明主站资源已发布，不等于真实浏览器已刷新 |
+| 进程/主目录 | 四PID程序配置、原2041 WIP46+untracked24/status/index保持 | 无DB、启停或源码现场覆盖 |
+| 最终独立发布后审计 | study_a于07:54:47Z核PASS：2673项真实输入全hash对应232Web实盘+2441nonWeb；旧229assets/9份旧provenance/其余root metadata、新color版本字段、4个精确CIM进程/2程序4配置、原2041 HEAD/status/index/46+24源全保；HTTP入口及index-COMKBd0u.js/index-DkNAUVcG.css全200且hash同、ready200 | 未尝试浏览器；终审只证资源已上主站，不抹掉本轮CUA未刷新/无新主站实拍限制 |
+
+新index SHA256为f1bb5952212d791fe2f027ddb30e0675944f9d5ca524ed49f94649c41d86b94f，manifest SHA256为8de1d2d20bcdfed292d8982bf8f66b722be42d72922d9507b60d8301e2e1bad4。
+
+### 本轮真实主站浏览器边界
+
+真实主站CUA本轮两次报failed to write kernel assets（OS error 3），reset后未恢复；open_in_codex打开主站URL只返回queued。因此没有本轮实际主站刷新或新主站截图，不能说已经在浏览器打开彩色会员中心，也不能把上表候选截图冒充5173实拍。
+
+主站静态资源已经实际发布，用户刷新原http://127.0.0.1:5173/可看新配色；当前仍有边界、视觉待用户评阅。原五档名称/小徽记/文案/真实价目积分、plans/capacities、storageBytesEffective、会员/owner准入、切周期清确认及最终明确确认才建单保持，充值/管理仍原base。
+
+根随后补.wolf、features投影、数据边界和Git实际回执；文档子任务已按本轮资源发布与浏览器限制一次收口8文档及D-BILL源锚，不编SHA，不把发布成功写成用户认可或真实交易验收。
+
+配色任务收口：本任务树features:build/check通过114模块、101现行需求、761细项、312关系；明确18路径暂存后的data:home:check通过，构建/截图/备份/运行及测试产物没有入暂存。canonical当前导航等新功能已原样保留，TSX仅imports/权益展示两hunk，实际发布另以fresh R5 883源/881保全证明为准；新旧源码与运行身份不混报。后续Git任务/整合提交及主仓交付以最终实际历史与远端回读为准，不编自身SHA，不重部署已核资源。
+
+最终整合接续：任务1d54025a已推；fresh248af1f0上的正常no-ff合并保远端工具/下载/导演/资源标签与本地配色。11处记录/生成冲突均已保双方解除，buglog远端813对象与本地3新增及1合并说明共817、无重复ID，D-BILL唯一锚348精确；两个billing生产文件与任务及实际部署candidate逐byte相等。派生重建/check通过115模块、102需求、767细项、312关系，明确18路径数据检查通过。合后另以当前Git合并源码943份明确tracked编译输入私有冻结，借已核R5完整依赖junction，完整Web类型42.523秒和安全Vite6.768秒均退出0，未改共享依赖或将构建部署；与既有883已部署复合源分开留证。最终普通合并/推送以Git及远端实际回读为准，主站资源不因源码整合而重部署，CUA刷新限制仍保持。
