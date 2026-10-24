@@ -322,3 +322,17 @@ abc9510d24e8bb0541a99c31f119b3835fb1d2b4 已普通push到GitHub origin/master，
 本机随后上线系统智能体目录，891份实际输入与13份旧前端来源记录必须保留。R4按其原始字节精确叠加40项帮助差异为896份输入，新增43号上下文主题developer-agents，对应账号说明中的「查看系统智能体」真实H3；开发者页签帮助与侧栏/头像帮助均按当前工具映射。主站未有的drama-rework-panel仍不带入。DeveloperCenter仅该已固定原SHA的两处CRLF锚精确插入，保原两个LF行、全部锚外字节及新目录分支，正逆字节核对和反例检查通过；不规范化整个运行文件。
 
 R4完整类型35.452秒、10文件165专项零失败/skip、2601模块构建通过；开发者smoke最终1项7.8秒通过，含智能体header/侧栏两种帮助专属H3、搜索/用途/详情原DOM和光标保留及非开发者旧链接拦截。首轮smoke误从宽搜索结果取首个岗位用途、随后寻找另一个岗位；只修测试为取真实目标行的标签，原产品筛选与全部断言保持。R2/R3失败和光标诊断证据保留，当前完整25项仍待最终回执；至此本轮主站写入为零，原服务和用户页不动。
+
+### 上下文帮助最终验收与本机发布
+
+43个固定功能主题统一帮助入口，自动打开同源文章并聚焦真实章节；返回帮助续原文，返回创作保来源身份、DOM与本页RAM草稿。
+
+R4沿主站最新实际创作团队目录复合源891项，仅40项帮助叠加（35既存修改、5新增）准备896项输入，134个唯一可逆替换；856原输入字节保持。新增为topics目录、FunctionHelp组件与样式、help-context模块及测试，不是5个业务模块。13份原前端来源对象完整保留，只新增frontendContextHelpUpdate；创作团队目录专用主题定位其真实H3，开发者父页与目录子页各按当前功能打开说明。主站尚无的drama-rework-panel未带入，原release定义保持，不当最新Git/后台迁移整包部署。实际来源、增量与产物计数读取candidate-r4/source-proof.json、preparation-receipt.json及verified-candidate.json，不沿用旧候选或旧基线。
+
+43主题新增前、R3修复阶段的canonical完整检查为历史该阶段证据，见此前原始回执，不当新增主题后的全lib验收；当前R4完整类型35.452秒、10文件165专项零失败/skip、2601模块构建通过。最终25项实页零失败/skip/flaky通过，覆盖自动H1/H2/H3、真实焦点/视口、同篇新请求、返回续读、来源DOM/内容/光标/滚动、新建设置与Workbench面板、工具筛选/详情、本机真实正则Worker输入结果及开发者授权旧链接。来源实际React四组五case、面板八项、utility四项专项另核；隔离内存夹具不当真实导入/签发/收费制作。14篇同源说明与导出校验另留专项回执。此处只在本轮完整候选、实际主站和最终独立审计全部通过后记录，不把待跑或旧轮通过拼成当前验收。
+
+R2首轮两旧菜单helper仍找“帮助与反馈”，已按实际菜单“帮助”修；第二轮真实13过12失败均为章节焦点/滚动，证据原样保留。修复HelpCenter等待真实portal reader、同次打开幂等重复目的地，关闭清目标且保阅读记录。R3完整25项为24过1失败，失败为陈旧光标oracle：最初诊断selection为3–9，经过普通script/novel操作后、再次开帮助前已为20–20，帮助返回后仍为20–20。用例改为每次进入帮助前只读快照当前selection，同时继续断言最初DOM/value及每次往返的光标；未放宽产品焦点、视口或保稿断言。R2、R3原失败完整保留，最终R4完整25项独立重新跑，未拼接旧通过结果。发布脚本独立审阅并以6个真实AST内存交错例核回滚所有权，两个rename各自原子、不宣称两文件事务；第三方值绝不覆盖。
+
+已fresh preflight并静态发布，Web 242项，旧239件资源及2441非Web对象逐hash保持，13旧metadata、原46tracked/24untracked源、原master HEAD/index/status、4进程/2程序/4配置全保。HTTP入口及入口资产hash、/health/ready 200通过，最终独立只读保全审计通过。index SHA256 daafae11eb660fb77b9f9b5466ec3df7c67da078b45eeb11d15f2783a82db45b；manifest SHA256 47e56cf15d3c959aaf6d7861501aceea442b55b0ed60161e904baf0dd5129a26。本轮baseline-r4.json、deployment-receipt-r4.json及final-preservation-r4.json相互核对，未引用旧baseline或fa7轮回执。备份、全部原始检查及最终receipt留本机.local/help-context-20261024，不入Git。未执行DB命令或服务启停，不能据此声称活动数据库全局零写。
+
+真实5173以新标签页打开并核对本机工具输入→帮助自动直达对应H2→返回仍保输入/结果，再留帮助页面供查看。实拍C:/Users/qianye/.codex/worktrees/help-apifox/orafo/.local/help-context-20261024/main-context-help-r4.png；原用户标签未刷新，原内容不动。主站只读页面验证不当收费制作/支付验收。草稿仅本页RAM，刷新/重启/跨机恢复不保证；视觉待用户评阅，Apifox仍无项目/URL且未上传发布。Git按随后正常合并与实际push回读收口。

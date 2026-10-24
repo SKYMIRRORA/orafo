@@ -13179,6 +13179,50 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T08:52:31.479Z"
+    },
+    {
+      "id": "context-help-hidden-diagnostic-role-20261024",
+      "timestamp": "2026-10-24T09:05:34.678Z",
+      "error_message": "R4初次完整验收的新增observeCaret在script弹窗中找不到原助手",
+      "file": "e2e/help-context-navigation.spec.ts",
+      "root_cause": "原助手DOM被保留但底层被aria-hidden，默认getByRole不能读取隐藏来源；辅助诊断错误跨可访问树找它",
+      "fix": "读取最初捕获的真实ElementHandle，强验isConnected并拒绝空selection；保原DOM/value及逐旅程caret/scroll全部断言。先Workbench smoke1项过，再完整25零失败/skip/flaky；旧partial不删",
+      "tags": [
+        "R-1023-11",
+        "help",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T09:05:34.678Z"
+    },
+    {
+      "id": "context-help-stale-guide-copy-20261024",
+      "timestamp": "2026-10-24T09:05:34.678Z",
+      "error_message": "主站实际帮助仍有一句点使用指南，但工具页已统一帮助",
+      "file": "docs/help/articles/tools-and-plugins.md",
+      "root_cause": "统一工具帮助按钮后，查找流程末尾的旧标签一句漏同步",
+      "fix": "仅将使用指南改帮助，TS/CSS/topics与标题不动；在R4已验代码基础上准备R5单文章字节增量与定向实页检查，最终发布回执另记",
+      "tags": [
+        "R-1023-11",
+        "help",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T09:05:34.678Z"
+    },
+    {
+      "id": "context-help-readme-eof-20261024",
+      "timestamp": "2026-10-24T09:06:09.995Z",
+      "error_message": "git diff --cached --check: README.md:312 new blank line at EOF",
+      "file": "README.md",
+      "root_cause": "移除临时实施中行后保留了多余空末行",
+      "fix": "仅将文件末尾换行收为一个，再生投影、重新暂存并核差异；失败期间未提交",
+      "tags": [
+        "R-1023-11",
+        "documentation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T09:06:09.995Z"
     }
   ]
 }

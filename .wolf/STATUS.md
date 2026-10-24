@@ -1,3 +1,5 @@
+2026-10-24 R11上下文帮助已静态更新5173并实际查看：43固定主题直达真实章节，统一页面/面板帮助；返回续读、返回创作保原身份/DOM/RAM及本机处理。R4完整25UI/165专项/类型/构建通过，源891→896/40帮助叠加，13旧meta/2441非Web/239旧资源/原46+24源码HEAD/index/status和4进程程序配置保全。indexdaafae11/manifest47e56cf1，新主站标签实拍并留帮助。原失败证据保留，无DB/启停/生成，当前页RAM与视觉待评阅/Apifox未发布边界保持；Git普通整合和实际push回读见固定R11交接后续。
+
 2026-10-24 R17五色边框与权益精修已上线本机5173资源：fresh R5/download-fix 883输入窄补2视觉文件保881；青灰/蓝/青绿/紫/金彩边、短线、徽记底、积分带与语义权益icon/strong数值，禁购和真数据保持。canonical全类型/价格2项通过，真实兼容候选类型53.787s/2价格2.626s/Vite4.288s、8态及原e2e1项33.192s均过，根实看桌面/手机/1180/320/current图。独立publisher/source/身份review通过；freshpreflight后15:53:38 SGT静态发布成功，232Web+2441nonWeb/旧229资源/9旧provenance和4PID程序配置/原2041 WIP46+untracked24/status/index保持，HTTP入口两资源hash/ready200。indexf1bb5952、manifest8de1d2d2；最新实际源为本任务.local/subscription-color-20261024/candidate/source（883），manifest.frontendSubscriptionColorUpdate指向它，后续不得回用旧872源。重要限制：本轮CUA两次kernel assets路径缺失/reset未恢复，open_in_codex仅queued，没有新主站浏览器刷新或实拍，不能将候选图当实拍；用户刷新既有主站会员中心可看。无DB/重启/真实建单或生成，视觉待用户评阅，Git按原R17交接和最终远端回读。
 
 以下R08/R02为其收口时点的源码与运行记录，当前实际Web以上方R17彩色订阅232Web记录为准，不能按旧230记录回退当前已发布资源。

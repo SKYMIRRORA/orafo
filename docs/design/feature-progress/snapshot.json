@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-10-24T08:52:11.872Z",
+  "generatedAt": "2026-10-24T09:06:11.515Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "7c71e8ea4b0ebd0a15a65317a65f4962358119ef3684582042d0a1660127e03f"
+      "sha256": "a06b11fc526cc7d04b168000c75be4ba4017a131fa18fab14e0017fb971e9e5b"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "bc0a14c19f99e59d421f42b7d3a05ad0e74a80fe7b9411abdfdccfa2d8b61b8b"
+      "sha256": "f32e4ba463538eea5d75d1e4520285c68fc33bf7cce643ba3e70eb6f9948bf16"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
       "label": "对象、记录与闸门",
-      "sha256": "a112a26ca739ef6117c035b19a4b2d6b19474eb974126cb15481cc992fa32704"
+      "sha256": "280d4ce251991035f01f2191534be37cd223ea639b81a64919175c85e49cd713"
     },
     {
       "path": "docs/design/需求与进度规范.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "69b83333dedd9ed2e2ad7c5ab86623e7a64d1d2617d4a009a97a377086198477"
+      "sha256": "d0dfc98f06f94527cdd5558be3a1bc33df8ac6e4cd3b7184edfb2cfd1f7606b1"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "96e29ab79079880fbdd71dbbc58d60977670a9f9ee00214c89bc6488b3097708"
+      "sha256": "26ede6d96d8caa339027b218775dac2a87a25a49d931bfcac1f2b61897b73dc4"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "7ebda1cbffd0d8fe702dc37436200078379c3af2c2aae5a9a4ab9092108edbeb"
+      "sha256": "07a4ee7fd3fad682c8902ab4504efef63f77fe00254ed62b3f1f760ebac545ea"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -60,7 +60,7 @@
     {
       "path": "docs/design/feature-details-foundation.json",
       "label": "基础、生成、助手与运营操作细项",
-      "sha256": "c5af09656dd8e95f0b52758b3fbeaac0dca5399c2f55cba4f740cc59588e12f6"
+      "sha256": "4e29c191984cdc2c97eb29e912c854699d2538e99a35fcf544ba081626d13db3"
     },
     {
       "path": "docs/design/feature-details-production.json",
@@ -195,7 +195,7 @@
     {
       "path": "docs/handoffs/R-1023-11-help-apifox.md",
       "label": "操作细项引用依据",
-      "sha256": "f4e9c39a0921e326187a74fce313c40298c42afad9d7dc371a9781293140c633"
+      "sha256": "c12a4687f055437bc1aad93d7fc7b8f7f1bd5906bfdbe57860baa881021fca75"
     },
     {
       "path": "docs/handoffs/R-1024-01-resource-tags.md",
@@ -385,8 +385,8 @@
       "group": "账号、项目、版本",
       "name": "帮助中心 R-1023-11",
       "progress": "有边界",
-      "now": "侧栏/头像或创作/剧本/设置/新建页帮助打开14篇，点击文档入口直开原功能，返回帮助续原文、返回原创作续未提交输入",
-      "boundary": "14篇提供41处可点击入口、32项固定纯打开动作；缺当前工程或权限不足明确提示，返回帮助续原文，返回原创作保原页面实例及RAM草稿。候选类型、85项helper、构建及19组页面通过，已最小更新本机5173并查看实页。仅Web静态更新，原数据/WIP/index/4进程及2441非Web保留；不扩生成/保存/采用/支付权限。草稿保留限当前页面会话，不承诺刷新、重启或跨机恢复；视觉待评阅、Apifox未创建发布。见交接",
+      "now": "各功能页点帮助直达当前操作说明，文档入口可打开原功能，返回续原内容与草稿",
+      "boundary": "各功能页及面板统一帮助入口，43个固定主题直达14篇同源说明的对应章节；返回帮助续原文，返回原创作保来源实例、原内容、DOM与本页RAM草稿。原文档链接/32项受控打开动作保持，权限复核、费用、保存及采用门禁不变。最终25组候选页面、类型、专项及构建通过，已最小更新本机5173并实际核对工具帮助往返。保原数据边界、源码修改、服务与非Web对象；草稿不承诺刷新、重启或跨机恢复，视觉待评阅、Apifox未创建发布。见交接",
       "requirementIds": [
         "R-1023-11"
       ],
@@ -2126,7 +2126,7 @@
       "requirement": "帮助使用Apifox并做好交互与文档，尚无项目；保双方修改合远程并验证推GitHub；认真对比Apifox，更新本机主站保数据/修改并打开；继续逐项对照本机功能补操作步骤、常见问题和对应入口；入口可点击打开功能并在返回时保原创作及草稿；各功能页帮助统一，直达当前功能操作说明并保原内容/草稿",
       "progress": "有边界",
       "review": null,
-      "boundary": "14篇提供41处可点击入口、32项固定纯打开动作；缺当前工程或权限不足明确提示，返回帮助续原文，返回原创作保原页面实例及RAM草稿。候选类型、85项helper、构建及19组页面通过，已最小更新本机5173并查看实页。仅Web静态更新，原数据/WIP/index/4进程及2441非Web保留；不扩生成/保存/采用/支付权限。草稿保留限当前页面会话，不承诺刷新、重启或跨机恢复；视觉待评阅、Apifox未创建发布。见固定交接",
+      "boundary": "各功能页及面板统一帮助入口，43个固定主题直达14篇同源说明的对应章节；返回帮助续原文，返回原创作保来源实例、原内容、DOM与本页RAM草稿。原文档链接/32项受控打开动作保持，权限复核、费用、保存及采用门禁不变。最终25组候选页面、类型、专项及构建通过，已最小更新本机5173并实际核对工具帮助往返。保原数据边界、源码修改、服务与非Web对象；草稿不承诺刷新、重启或跨机恢复，视觉待评阅、Apifox未创建发布。见固定交接",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 24
@@ -15011,6 +15011,58 @@
       ],
       "parentKey": "d5813b809a5e8bf5",
       "sourceExcerpt": "文档中的32项固定入口只打开原功能；有限帮助往返保留来源实例、身份、输入和草稿，返回帮助续原文，返回原创作续原稿。",
+      "catalogPath": "docs/design/feature-details-foundation.json"
+    },
+    {
+      "id": "D-HELP-005",
+      "parentName": "帮助中心 R-1023-11",
+      "title": "从当前功能打开对应帮助",
+      "progress": "有边界",
+      "intent": "在当前页面或面板直接找到操作说明，返回继续原内容和草稿",
+      "inputs": [
+        "当前功能固定topic",
+        "同源文章与真实章节映射",
+        "来源实例、身份与未提交内容"
+      ],
+      "outputs": [
+        "自动打开对应文章并定位和聚焦真实章节",
+        "来源DOM、RAM草稿及操作身份保持",
+        "返回帮助继续原文和阅读位置"
+      ],
+      "preconditions": [
+        "当前页面或面板已接统一帮助入口",
+        "topic对应唯一真实文章章节",
+        "原身份、权限和业务门禁有效"
+      ],
+      "acceptance": [
+        "43个固定topic指向唯一真实H2/H3",
+        "主要页面及面板统一CircleHelp帮助入口，技能方法指南和快捷键速查保功能",
+        "首次及重复打开直达当前功能，返回帮助才续读",
+        "原文字、文件、预览、DOM及光标往返保持",
+        "隐藏不取消原本机Worker或重发报价，真实来源销毁仍停止后续操作",
+        "权限复核失败仍遮挡失效内容，帮助不创建、保存、生成、采用或支付"
+      ],
+      "boundary": "各功能页及面板统一帮助入口，43个固定主题直达14篇同源说明的对应章节；返回帮助续原文，返回原创作保来源实例、原内容、DOM与本页RAM草稿。原文档链接/32项受控打开动作保持，权限复核、费用、保存及采用门禁不变。最终25组候选页面、类型、专项及构建通过，已最小更新本机5173并实际核对工具帮助往返。保原数据边界、源码修改、服务与非Web对象；草稿不承诺刷新、重启或跨机恢复，视觉待评阅、Apifox未创建发布。",
+      "basis": "最终R4完整25项零失败/skip/flaky，10文件165专项、全类型及构建通过；主站本机工具帮助往返和独立保全审计通过。来源React/面板/utility专项使用隔离内存夹具，非真实业务提交验收。",
+      "source": {
+        "path": "docs/handoffs/R-1023-11-help-apifox.md",
+        "line": 328,
+        "anchor": "43个固定功能主题统一帮助入口，自动打开同源文章并聚焦真实章节；返回帮助续原文，返回创作保来源身份、DOM与本页RAM草稿。"
+      },
+      "relations": [
+        {
+          "targetId": "D-HELP-001",
+          "type": "sequence",
+          "reason": "功能入口定位同源阅读能力，不是业务执行前置。"
+        },
+        {
+          "targetId": "D-HELP-004",
+          "type": "sequence",
+          "reason": "阅读后按需打开受控功能往返，两种导航保持各自语义。"
+        }
+      ],
+      "parentKey": "d5813b809a5e8bf5",
+      "sourceExcerpt": "43个固定功能主题统一帮助入口，自动打开同源文章并聚焦真实章节；返回帮助续原文，返回创作保来源身份、DOM与本页RAM草稿。",
       "catalogPath": "docs/design/feature-details-foundation.json"
     },
     {
@@ -33196,6 +33248,28 @@
       }
     },
     {
+      "fromId": "D-HELP-005",
+      "toId": "D-HELP-001",
+      "type": "sequence",
+      "reason": "功能入口定位同源阅读能力，不是业务执行前置。",
+      "source": {
+        "path": "docs/handoffs/R-1023-11-help-apifox.md",
+        "line": 328,
+        "anchor": "43个固定功能主题统一帮助入口，自动打开同源文章并聚焦真实章节；返回帮助续原文，返回创作保来源身份、DOM与本页RAM草稿。"
+      }
+    },
+    {
+      "fromId": "D-HELP-005",
+      "toId": "D-HELP-004",
+      "type": "sequence",
+      "reason": "阅读后按需打开受控功能往返，两种导航保持各自语义。",
+      "source": {
+        "path": "docs/handoffs/R-1023-11-help-apifox.md",
+        "line": 328,
+        "anchor": "43个固定功能主题统一帮助入口，自动打开同源文章并聚焦真实章节；返回帮助续原文，返回创作保来源身份、DOM与本页RAM草稿。"
+      }
+    },
+    {
       "fromId": "D-CREUI-024",
       "toId": "D-CREUI-057",
       "type": "sequence",
@@ -35386,7 +35460,7 @@
     }
   ],
   "detailStats": {
-    "total": 767,
+    "total": 768,
     "moduleCount": 115,
     "coveredModules": 115,
     "unrated": 14

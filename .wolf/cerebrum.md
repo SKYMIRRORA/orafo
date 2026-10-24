@@ -1219,3 +1219,5 @@ budget_tokens: 2000
 - [2026-10-24 R17配色已发布] 最新实际Web源现为subscription-refinement/.local/subscription-color-20261024/candidate/source（883），对应frontendSubscriptionColorUpdate；保原9份provenance、R5工具下载与帮助跳转，不能回用旧Subscription872或R5旧源回退彩色订阅。CUA出现kernel assets路径缺失时reset仍失败，不能把open_in_codex queued当已开页或把候选图当主站实拍；HTTP/产物身份可证实已发布，明确用户需刷新现有页。
 
 - [2026-10-24 R02并行整合] 研发期间新需求编号仍可能被并行提交占用；fresh fetch核实资源标签已占R-1024-01后，仅未提交本机工具校正R-1024-02并注明别名，不当用户改口或回写已发布私有回执。合源码保远程标签语义并给6新增工具补标签；不把源码merge当远程导演/新迁移已部署。
+
+- [2026-10-24] R11章节直达：Dialog portal可能晚于父open effect挂载。定位请求须等真实reader/title，并在同次打开供effect与onOpenAutoFocus幂等定位；不能先清目标再由autofocus恢复文章顶部。明确换文/点目录或关闭才清直达状态，阅读位置另保；两种导航不能共用一个被提前消费的标记。Activity隐藏与真实owner销毁分开，Worker/报价/导入锁等按原身份保留，权限复核不跳过。最终R4 25UI与主站工具往返已核，原失败证据保留；光标验证在每次实际帮助入口前只读快照，同时保最初DOM/value与各次光标断言，不拿普通编辑器操作前的陈旧selection当后续帮助基线。

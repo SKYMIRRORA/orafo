@@ -114,7 +114,12 @@ test('Workbench script, novel, timeline, records and progress help land on their
   const assistantDraft = await capture(assistant, '工程中的未发送要求保持原来的内容与光标。');
   const caretObservations: Record<string, unknown>[] = [];
   const observeCaret = async (phase: string) => {
-    const state = await assistant.evaluate(element => ({ value: (element as HTMLTextAreaElement).value, start: (element as HTMLTextAreaElement).selectionStart, end: (element as HTMLTextAreaElement).selectionEnd, scroll: element.scrollTop }));
+    const state = await assistantDraft.handle.evaluate(element => {
+      const start = element.selectionStart, end = element.selectionEnd;
+      if (start === null || end === null) throw new Error('The original assistant must support text selection');
+      return { connected: element.isConnected, value: element.value, start, end, scroll: element.scrollTop };
+    });
+    expect(state.connected, 'The original assistant remains mounted behind source dialogs').toBe(true);
     caretObservations.push({ phase, ...state });
     await writeFile(`${evidence}/context-workbench-caret-observations.json`, JSON.stringify(caretObservations, null, 2));
     return state;
