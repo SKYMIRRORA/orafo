@@ -3,10 +3,67 @@
   "date": "2026-10-24",
   "purpose": "帮助正文与本机冻结前端功能对照，供内容维护时核入口、效果、成功回读和停止边界。",
   "baseline": {
-    "name": "plugins-dify-20261024-r3",
-    "manifestSha256": "29903dae368abe45397b45777210a87421fe602afbd967e069b535e00c90a27d",
+    "name": "plugin-detail-dify-20261024-r4",
+    "manifestSha256": "1f218701970d2e98053cc2450d025ff17c9df689734239d702c106f652d22879",
     "kind": "本机兼容冻结前端来源",
-    "scope": "仅此本机组合前端基线，不代表全部Git提交均已上线；不由源码核对推断API、供应商、支付或渲染已就绪。"
+    "scope": "仅此本机组合前端基线，不代表全部Git提交均已上线；不由源码核对推断API、供应商、支付或渲染已就绪。",
+    "previous": {
+      "name": "plugins-dify-20261024-r3",
+      "manifestSha256": "29903dae368abe45397b45777210a87421fe602afbd967e069b535e00c90a27d"
+    },
+    "transition": {
+      "frozenInputsVerified": 866,
+      "unchangedFrozenInputs": 864,
+      "changedInputs": [
+        {
+          "path": "web/components/creative-tool-directory.css",
+          "previousSha256": "cb1cbcb5669fe80b2cf8dddffd45774955bd559250d61f833078713e2e2631b3",
+          "sha256": "ef3f7afb768d42d64496f58cb8d7a0c464d729859a2d16e9786c9bf4a3bddee5",
+          "anchors": [
+            57,
+            82,
+            83,
+            84
+          ]
+        },
+        {
+          "path": "web/components/creative-tool-directory.tsx",
+          "previousSha256": "b09647313bb999a354bf0a58a23cbab99decaa93f10d8422e616c0ea2f7dc33e",
+          "sha256": "9230a25de466b2bd5afb4af09d3942b7892861a51340dc92cf7cfca1b37ca717",
+          "anchors": [
+            56,
+            84,
+            88,
+            176,
+            177
+          ]
+        }
+      ],
+      "originalMappedSourceFiles": 60,
+      "unchangedMappedSourceFiles": 59,
+      "remappedLineReferences": [
+        {
+          "feature": "connections.catalog",
+          "path": "web/components/creative-tool-directory.tsx",
+          "previousLine": 112,
+          "line": 148
+        },
+        {
+          "feature": "tools.detail",
+          "path": "web/components/creative-tool-directory.tsx",
+          "previousLine": 141,
+          "line": 177
+        },
+        {
+          "feature": "tools.filter",
+          "path": "web/components/creative-tool-directory.tsx",
+          "previousLine": 85,
+          "line": 121
+        }
+      ],
+      "supplementalStyleSource": "web/components/creative-tool-directory.css",
+      "uiScope": "主站检查者重载r4，只读打开文字生成服务详情核新标签并关闭；未点刷新或准备。原131功能和18项部分只读证据计数保持，其他详情与窄屏未核。"
+    }
   },
   "evidenceDefinitions": {
     "sourceVerified": "已按归档源码定位并检查路径、行号与冻结输入文件hash；证明接线和可见提示，不证明真实业务成功。",
@@ -36,14 +93,19 @@
     "businessWritesRun": 0,
     "modelsRun": 0,
     "paymentsRun": 0,
-    "rendersRun": 0
+    "rendersRun": 0,
+    "r4TransitionVerified": true
   },
   "readOnlyObservations": [
     {
       "id": "main-tools-connections",
       "area": "tools-and-plugins",
-      "observed": "本机工具插件页面、六项连接、模型服务/视频引擎分类数量6/4/2与状态标签。",
-      "limits": "只读目视；未创建工程、修改配置、验证供应商连通或运行工具。"
+      "observed": "本机工具插件页面、六项连接、模型服务/视频引擎分类数量6/4/2与状态标签；r4主站重载后只读打开文字生成服务详情，看到当前配置、连接信息、刷新连接状态、准备创作工程，再关闭。",
+      "limits": "未创建工程、修改配置、验证供应商连通或运行工具；r4未点击刷新连接状态或准备创作工程。只核文字生成服务这一项详情的可见控件，其他连接详情、手机和短屏布局未核。",
+      "baselineObserved": [
+        "plugins-dify-20261024-r3",
+        "plugin-detail-dify-20261024-r4"
+      ]
     },
     {
       "id": "main-knowledge-list",
@@ -355,7 +417,7 @@
     },
     {
       "path": "web/components/creative-tool-directory.tsx",
-      "sha256": "b09647313bb999a354bf0a58a23cbab99decaa93f10d8422e616c0ea2f7dc33e",
+      "sha256": "9230a25de466b2bd5afb4af09d3942b7892861a51340dc92cf7cfca1b37ca717",
       "hashMatchesFrozenManifest": true
     },
     {
@@ -5869,7 +5931,7 @@
       "sources": [
         {
           "path": "web/components/creative-tool-directory.tsx",
-          "line": 112
+          "line": 148
         }
       ],
       "evidence": {
@@ -5891,8 +5953,8 @@
     {
       "id": "connections.refresh",
       "articleId": "tools-and-plugins",
-      "entry": "插件与连接→刷新状态/重新检查连接",
-      "capability": "重新读取当前服务能力回执",
+      "entry": "插件与连接→刷新状态；插件详情→刷新连接状态",
+      "capability": "从列表刷新状态或详情当前配置中的刷新连接状态，重新读取当前服务能力回执",
       "successReadback": [],
       "boundaries": [
         "纯GET，不安装插件或调用模型"
@@ -5904,6 +5966,14 @@
         {
           "path": "web/components/local-tools.tsx",
           "line": 28
+        },
+        {
+          "path": "web/components/creative-tool-directory.tsx",
+          "line": 84
+        },
+        {
+          "path": "web/components/creative-tool-directory.tsx",
+          "line": 153
         }
       ],
       "evidence": {
@@ -5916,18 +5986,20 @@
         "uiObservationIds": [],
         "businessWriteTested": false,
         "unverified": [
-          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。",
+          "r4详情新按钮标签仅源码核对，未在本轮点击或目视新详情。"
         ]
       }
     },
     {
       "id": "connections.states",
       "articleId": "tools-and-plugins",
-      "entry": "连接卡→连接状态",
-      "capability": "ready/未就绪/待核对配置状态映射",
+      "entry": "连接卡→当前配置/连接信息；可用连接→准备创作工程",
+      "capability": "保留ready/未就绪/待核对状态映射；新版插件详情展示准备材料、预期结果、使用流程和使用条件，当前配置与连接信息单独列出；准备创作工程只进入原材料准备页",
       "successReadback": [],
       "boundaries": [
-        "配置不当供应商连通、模型质量或实际调用成功"
+        "配置不当供应商连通、模型质量或实际调用成功",
+        "准备创作工程不直接调用模型；disabledReason存在时仍为本机暂未接入并禁用；后续提交仍走原手动工程准备链。"
       ],
       "effects": [
         "只读"
@@ -5936,6 +6008,18 @@
         {
           "path": "web/lib/orafo/tool-directory.ts",
           "line": 42
+        },
+        {
+          "path": "web/components/creative-tool-directory.tsx",
+          "line": 84
+        },
+        {
+          "path": "web/components/creative-tool-directory.tsx",
+          "line": 88
+        },
+        {
+          "path": "web/components/creative-tool-directory.tsx",
+          "line": 176
         }
       ],
       "evidence": {
@@ -5950,7 +6034,8 @@
         ],
         "businessWriteTested": false,
         "unverified": [
-          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。",
+          "r4仅在主站文字生成服务详情看见当前配置、连接信息和两个新按钮；未点刷新或准备，其他连接、手机和短屏布局未核。"
         ]
       }
     },
@@ -5969,7 +6054,7 @@
       "sources": [
         {
           "path": "web/components/creative-tool-directory.tsx",
-          "line": 141
+          "line": 177
         }
       ],
       "evidence": {
@@ -6033,7 +6118,7 @@
       "sources": [
         {
           "path": "web/components/creative-tool-directory.tsx",
-          "line": 85
+          "line": 121
         }
       ],
       "evidence": {

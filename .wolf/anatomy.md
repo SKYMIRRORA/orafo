@@ -1148,7 +1148,7 @@
  (~1989 tok)
 
 ## e2e/
-- `help-center.spec.ts` / `help-center.config.ts` — Isolated full-app help UI acceptance using only mocked API reads (~2800 tok)
+- `help-center.spec.ts` / `help-center.config.ts` / `help-center.server.mjs` — Isolated full-app help UI acceptance using only mocked API reads (~2800 tok)
 
 - `emotion-design.spec.ts` — Task source or contract for integrated creation workflow (~6621 tok)
 
@@ -1340,8 +1340,9 @@
 ## docs/help/
 
 - catalog.json / apifox.json — Article metadata, related IDs, and explicit published document URLs (~600 tok)
-- articles/*.md — Eight creator help articles shared by the app and Apifox export (~4000 tok)
+- articles/*.md — Fourteen creator help articles with actual entries, numbered steps, results and FAQs shared by app/export (~15000 tok)
 - README.md — Apifox import, visibility, publication, actual link mapping and maintenance instructions (~1700 tok)
+- coverage.md / function-map.json — Source-based per-feature help audit with read-only UI evidence and explicit unexecuted business actions (~9000 tok)
 
 - `backend/cmd/worker/creation_skill_sink.go` — 通用worker保留三技能原协议/单一原operation与Markdown输出边界。
 - `backend/cmd/worker/creation_skill_sink_test.go` — 三技能Sink拒绝和普通Run原行为纯测试。

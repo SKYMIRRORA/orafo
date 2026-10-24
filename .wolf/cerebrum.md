@@ -1166,3 +1166,7 @@ budget_tokens: 2000
 
 - [2026-10-24] R11内容：用户要求认真逐项对照本机实际功能，补可执行步骤/FAQ/真实入口，不能只给泛泛安全提醒。以运行manifest最新provenance的冻结Web为准（当前plugins-dify-r3），源码/页面核对与真实收费执行证据分开；知识库灵感建短剧会生成文字方案，工具配方只准备工程，不能混写。
 - [2026-10-24] G3b审阅：prop在064已原生存在，不沿旧I06描述重造类型或第二shot关系；readonly propReferenceBasis需要进入canvasAssistantFingerprint和xiaopaiFingerprint，不能只接creationSkillFingerprint/草稿。原始TS函数单改basis可稳定复现，修后同脚本核变化；只读WIP发现须与冻结最终缺陷分开。
+
+- [2026-10-24] 帮助内容以实际冻结provenance核功能：当前plugin-detail-r4 release是8c1b8a15-plugin-detail-r4.dirty，不沿旧tools-r2定义重建。空白画布建工程、普通新建可能文字生成、工具manual准备、知识灵感automatic生成须分别写；新稿H1改名同步交叉称呼。素材/灵感共享explore view，要以filter=mine区分帮助推荐。新增文章测真实长文/FAQ/目录和检索，维护审计与普通导出分开；不为文档审查执行业务写。
+
+- [2026-10-24] 依赖检查失败必须阻止后续Git mutation：PowerShell分号链不会自动因外部命令非零退出而停；逐个工具结果核exit或显式exit。feature-progress生成器要读旧snapshot，冲突时先恢复有效的派生文件，再从已合权威资料重生，不能直接让它解析冲突标记。并发Web推进先fresh守卫零写停，再沿最新冻结输入重建，不覆外部r4。响应式grid→flex时重核align-items跨布局语义，长文宽度实测，不用隐藏横滚遮错。

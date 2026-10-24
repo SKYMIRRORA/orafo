@@ -2,6 +2,82 @@
   "version": 1,
   "bugs": [
     {
+      "id": "help-content-ui-evidence-distinct-output-20261024",
+      "file": "e2e/help-center.spec.ts",
+      "error_message": "The14-article visit details would be overwritten by a same-name generic proof; a body search query also appeared in catalog keywords.",
+      "root_cause": "Detailed article evidence and zero-write proof both used article-coverage.json, and the initial query did not distinguish full-text matching from metadata.",
+      "fix": "Write article-coverage-detail.json separately, require14 visited entries and6 new topics, and use body-only queries explicitly excluded by the same metadata token rule. Final verify separately checks detail and7 zero-write/unhandled/hash proofs. Vitest-generated two cache files are recorded by exact paths/hashes as artifacts rather than deleted or admitted as source.",
+      "timestamp": "2026-10-24T03:26:28.345Z",
+      "tags": [
+        "R-1023-11",
+        "help-content",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:26:28.345Z"
+    },
+    {
+      "id": "help-content-r4-concurrent-live-advance-20261024",
+      "file": ".local/help-content-20261024/candidate/verify-candidate.mjs",
+      "error_message": "Candidate final guard stopped at manifest change29903dae→1f218701 after another task published plugin detail r4; prior candidate was not published.",
+      "root_cause": "The shared site advanced from r3 to r4 while help content was being audited. New verified input changes were exactly two plugin visual source files.",
+      "fix": "Retain prior candidate and passed r3 UI as superseded evidence; fresh backup218 Web/2441 nonWeb, preserve all four prior provenance objects, base candidate-r4 on the actual866 r4 inputs and same19 help paths, update actual detail labels/maintenance anchors, rerun types/51helpers/build/7UI and final guard. Preserve all217 old assets and four runtime process/program/config identities.",
+      "timestamp": "2026-10-24T03:26:28.345Z",
+      "tags": [
+        "R-1023-11",
+        "help-content",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:26:28.345Z"
+    },
+    {
+      "id": "help-content-merge-projection-stop-20261024",
+      "file": "docs/design/feature-progress/snapshot.json",
+      "error_message": "features:build and features:check failed parsing a conflicted generated snapshot; a PowerShell command chain continued and created an unpublished merge draft with conflict markers.",
+      "root_cause": "The generator reads its existing snapshot before rewriting it, so it cannot consume conflict markers. The shell chain did not stop after nonzero validation or diff-check exit codes.",
+      "fix": "Stop push. Restore only four derived projection files from the valid remote source, regenerate from all merged authority records, check755 details/308 relations and clean diffs, and amend the unpublished merge draft to17e978f9 retaining both parents. Subsequent dependent operations inspect each exit code and stop on failure. No invalid merge was pushed; original main Git/index/live stayed untouched.",
+      "timestamp": "2026-10-24T03:26:28.345Z",
+      "tags": [
+        "R-1023-11",
+        "help-content",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:26:28.345Z"
+    },
+    {
+      "id": "help-content-responsive-column-width-20261024",
+      "file": "web/components/help-center.css",
+      "error_message": "Final long help article at320x480 produced reader.scrollWidth322 against clientWidth320; original overflow<=1 assertion failed.",
+      "root_cause": "At max-width1200 the article layout switches from grid to column flex but retains align-items:start, so new long content sizes the article to300px rather than available276px. Pagination changes and title wrapping did not fix measured overflow.",
+      "fix": "Set align-items:stretch only on the responsive column layout. Actual DOM changed article width300→276 and overflow2→0; preserve threshold, no overflow clipping. Final7 UI groups passed on both r3 and fresh r4 compatible candidates. Keep original failed trace/screenshot and geometry comparisons in local evidence.",
+      "timestamp": "2026-10-24T03:26:28.345Z",
+      "tags": [
+        "R-1023-11",
+        "help-content",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:26:28.345Z"
+    },
+    {
+      "id": "help-content-audit-tool-assumptions-20261024",
+      "timestamp": "2026-10-24T03:26:12.829Z",
+      "error_message": "Content audit used literal Windows *.md rg paths, an invalid git diff -uno flag, stale AX checkbox assumption, and two unmatched patch contexts; these stopped only local inspection/patch attempts.",
+      "file": "docs/help/articles/canvas.md",
+      "root_cause": "Read-only/tooling assumptions were made before checking exact CLI grammar, current AX role and current line content. A same-path delete/add patch and prose-checker invocation mistakes also occurred in child preparation.",
+      "fix": "Use rg directory -g filters, git diff --stat without status-only flags, fresh AX control labels, exact current lines and update patches. Retain attempt evidence. Re-run final 14-article contract/export, source snapshot guards, types/build and 7 UI groups. Corrected one stale cross-article title. No failed attempt wrote live or ran a business operation.",
+      "tags": [
+        "R-1023-11",
+        "help-content",
+        "audit",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:26:12.829Z"
+    },
+    {
       "id": "g3b-progress-helper-anchors-and-edge-schema-20261024",
       "timestamp": "2026-10-24T03:02:20.187Z",
       "error_message": "Local progress helper stopped on a missing final Chinese period, then feature build rejected complement/note edges.",
