@@ -114,3 +114,31 @@ Git实际回执：任务提交84997c69e4b0d44c66f3cb580b77fae344e2ff05已推任�
 合并后再次完整TypeScript通过，115/102/767/312投影build/check通过，825项bug唯一且双方记录保留；主站HTTP200与本轮index hash仍一致。订阅框和智能体目录源码同时保留，实际运行未再改动。
 
 Git最终回执：任务73044e6e867a02f71deffadb38c4ada33ff41d5e已推任务分支；正常合并dea1eb6cdfe438480917df7d38cb24841c995494已推GitHub master并ls-remote回读一致。当前自有树干净；本段为随后文档回执，不改已验业务或实际静态资源。
+
+## 真实配置修改与启停上线接续
+
+2026-10-24 SGT，用户原话“把配置修改和启停也接上，让开发者能真正管理智能体，做好后更新到主页面给我看”。沿R01发现入口接R07真实管理链，不新造需求或把此前实施边界标为用户改口。本轮已获必要本机API/worker、精确新增管理表及前端升级授权，无新增模型/媒体调用授权。基线cb33c604，干净自有树新分支codex/agent-management-live-20261024，原脏master不动。
+
+系统关联：开发者从现有#developer/agents按标签选岗位进入管理；复用R07完整不可变修订/CAS、原commandID可靠journal、validate/stage/activate/disable与固定Runtime引用，输出仅作用未来新派发。现行backend116无控制接口，按首批83785兼容移植保旧二岗/Thinking/费用末门，不借本轮上未部署的新导演/道具/采用路由；必要117原空表与120管理DDL保持原字节，缺口与升级后迁移文件集合明确。主站源沿最新上下文帮助/标签/订阅框冻结，不整包回退。先全备份、独立PG恢复/迁移及旧行摘要核对，匹配原PID/程序/配置后受控串行换组，保会话、unknown、账本和Temporal；实际状态未核不报部署成功。
+
+分工：根统筹集中记录、实际升级与Git；audit代理只在ignored后端candidate准备首批兼容源/编译和审查，不动live；skill代理只改目录/团队中心四UI文件，复用原client；tool代理只新增真实PG/HTTP门禁与生命周期测试，独占55641容器，其rehearsal数据库供根做备份预演，与测试schema分开。
+
+### 真实管理已发布回执（2026-10-24 14:59:13Z / 22:59 SGT）
+
+本机主站已完成受控串行换组，当前 \#developer/agents 提供职责目录和配置管理；选岗位后“管理此岗位”固定同一personaId，不退到别岗。复用原R07 client/命令journal、不可变修订/CAS、校验、零模型试装配、明确启用/停止/退役。保存不启用；停用保active_revision且enabled=false，新准备和Meter后发送都拒绝，不回退legacy，不取消旧Run、不重派unknown。首次未覆盖仍明确显示“内置原定义”。当前只旧编剧/审校2岗4任务可执行；36目录/8配方可维护，其余未接适配器岗位可存草案但前后端禁启用。
+
+兼容后端以实际116冻结2336文件为基线，首批83785ea5控制链窄移植，2363原生产/测试源加2份目录合同和1个HTTP测试支持共2366封表；2327旧文件原样、9旧文件窄改/27新增。使用窄creativeTeamQuerier避免借119道具合同，保旧Thinking、DefaultLimits和原鉴权/会话；发送末门补团队启停复核。API SHA256 5bcd67215821e499ca3758c6a7ef07dc53c2dbad1181dd73a0c72f49425440c5；worker9905a90c13870eadc10e7d0660fb6a4d38aa36b0fddf57cb262b7f2618afea74。实际health commit e1a94a6d49d3/dirty、migrationHead120；不能将兼容程序冒作完整cb33c604或最新canonical。迁移严格原97文件加原字节117/120共99，非连续最新版本；118/119/121与新导演/道具/采用路由未部署，117仅原空出处表供trace复用。
+
+前端沿主站最新help-r5的896输入冻结，只6路径叠加为899输入，893旧源逐hash保持，全部15旧provenance保留，新增管理两份provenance。新Web245文件，旧242非index资源同路径同hash；不整包部署Git较新功能。release manifest SHA256 a020cd687baa97584fed828bed7e8e341735424e3180b6c0cb90f8444da4f655，3611封表文件。
+
+部署/保护：全备份→独立命名卷PG恢复原308表逐摘要一致→精确迁移和真实HTTP预演→fresh全备份/0running/Temporal8原ID零pending→v7精确停原Web触原controller退出→stopped全表锚→新API/worker/Web依次ready。主机原脏master2041f1a5未切分支/合并；HEAD/index字节、全tracked status、46modified+26untracked业务源共72及全部旧冻结源/配置保持。先前33281全tracked逐hash只属早一版capture，最终按本轮实际写入风险范围保护，不称最终全树逐字节。系统PG/Temporal未启停。原5进程全部退出，新controller63524，常驻子进程api 74580 / worker 82304 / web 11200；原backgroundJobs与12条general worker队列保持，无新增模型密钥/费用授权。
+
+实际运行根在本任务工作树.local/agent-management-live/release，冻结source在backend-candidate/source及frontend-candidate/source；ops-v7保存计划/预检/停组/启动证据。**本工作树和旧116 release/source/scripts/env解析器仍为运行依赖，不可归档、清理或套旧wx launcher重启。** 原central active-deployment/background-current已备份后原子指向本release/ops-v7，旧116目录补successor；不改旧manifest/running。兼容回退脚本rollback-prepared已审/语法与模块检查但未运行，只能新目录旧116程序+当前99迁移，不DBrestore/删配置/自动retry；不是再次启动方案。
+
+验证分列：canonical隔离PG43身份/29顶层、兼容24顶层均0fail/skip；兼容纯4包17顶层/30含子项与两程序构建、canonical和899源完整类型/Vite通过。隔离真实UI一项6.3秒，7维护命令/2定义2修订、0Run/attempt：保存/CAS/原回执、validate/stage/activate/disable/re-enable/刷新回读、目录返回保草稿、未接岗禁启用、撤权403保草稿；1440/390/320无横溢。真实主站独立headless读取6.2秒，136真实GET/0客户端mutation/0pageerror；同岗位documents200且编辑器可用后实拍三宽，根目视1440和320，截图main-ui/main-agents-management-*.png，不是离线mock。CUA kernel仍缺路径；open_in_codex真实链接请求queued，不能称当前用户tab已显示，视觉待用户评阅。
+
+数据后验：313表（原308+5新增）逐表/明确派生投影核对，Run113、attempt141、held3、providerUsage130及8原workflow身份保持，5新增管理/出处表无此次配置写，零新模型调用。原auth_session只有本批准Cookie expires_at续期，其他session投影不动。固定原日报仅5心跳路径和旧lease过期后的合法token换手，4ID/原正文/状态/Run和另外3报告全hash守住，非整表豁免。既有GET /runtime/personal/conversations会清空派生缓存：精确18旧cache=14逐row原样+4本owner过期>1day且无items/cursors的空cache删除，再加1本owner空15min快照；源history/conversation/turn/Run等表全不动，不能称全库零写或append-only。证明audit/personal-history-cache-proof-1792854261388.json与main-ui-after.json。
+
+最终只读运行证明final-runtime-proof.json：新程序hash/120 health/完整worker ready+原12队列/HTTP index及3个JS/CSS含utility worker逐hash/旧242资源/原Git及配置/Temporal8全部通过。running启动采样含瞬时CIM observer51460，原raw深等为false；仅精确排除此已退出采样进程后5常驻进程+2监听全等，保原running不改。主站当前指针正确，root shadow8896和独立PG55643均已精确关闭，卷/失败现场/备份保留，原主库/Temporal无启停。
+
+失败与修正留原证据：Windows bind PG WAL PANIC改独立Linux命名卷；隔离schema并发锁不足只在测试PG调512/串行重跑并清自有schema；helper ESM/PowerShell/测试searchbox与缺UUID分别修；初pack额外3支持文件经显式封表。长暂停后原日报租约合法换手经2536叶业务三方核同重锚；知识30min失败刷新仅调度时间变化，选择本轮结束后fresh全表备份，未加知识表豁免。停组脚本full-file读取耗尽60s则未停服务，改初始receipt资格+最近DB/Temporal60s单调截止，实际held handle Kill前Windows Stopwatch亦核截止；Node/Windows同单调时钟域已实测。Windows脚本执行策略拒.ps1启动后，沿同一授权直接Start-Process -WindowStyle Hidden启动，不改策略。Git交付随后记录；私有运行证据/凭据/数据库/媒体/二进制不入Git。

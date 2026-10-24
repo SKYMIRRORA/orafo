@@ -2,6 +2,21 @@
   "version": 1,
   "bugs": [
     {
+      "id": "agent-management-snapshot-hold-status-20261024",
+      "timestamp": "2026-10-24T09:31:01.420Z",
+      "error_message": "Private read-only baseline summary queried billing_holds.state, but the real column is status.",
+      "file": ".local/agent-management-live/database-snapshot.mjs",
+      "root_cause": "The helper assumed the runtime state field name also applied to billing holds; its PostgreSQL error stopped before backup or any write.",
+      "fix": "Use the existing billing_holds.status column, retain the first failure, rerun the repeatable-read hash baseline and full backup. No data mutation occurred.",
+      "tags": [
+        "R-1024-01",
+        "local-tooling",
+        "backup"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T09:31:01.420Z"
+    },
+    {
       "id": "g4-context-merge-helper-repo-root-20261024",
       "timestamp": "2026-10-24T04:00:49.045Z",
       "error_message": "The local six-path context resolution helper initially computed the repository root one parent too high; its Git guard stopped before any tracked write. An optional final checker also defaulted to Windows cp1252 for UTF-8 JSON; its retry found the next root-owned merge already in progress.",
@@ -13358,6 +13373,339 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T09:18:12.127Z"
+    },
+    {
+      "id": "agent-management-validation-20261024-runner-esm",
+      "timestamp": "2026-10-24T09:38:28.423Z",
+      "error_message": "ReferenceError: require is not defined in ES module scope",
+      "file": ".local/agent-management-live/validation/run-tests.mjs",
+      "root_cause": "The local validation runner had a .mjs extension but used CommonJS require, so it exited before starting any product test.",
+      "fix": "Retained the original runner and failure record, then used native ES module imports before starting the real isolated regression.",
+      "tags": [
+        "validation-harness",
+        "node",
+        "esm",
+        "agent-management"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T09:38:28.423Z"
+    },
+    {
+      "id": "agent-management-validation-20261024-postgres-wal-panic",
+      "timestamp": "2026-10-24T09:34:57.275Z",
+      "error_message": "PANIC: could not write to file pg_wal/xlogtemp.146: Interrupted system call; unexpected EOF and SQLSTATE 57P03 during isolated tests",
+      "file": ".local/agent-management-live/validation/pgdata",
+      "root_cause": "The isolated PostgreSQL 18.6 server aborted while writing WAL on its Windows host bind mount; recovery then rejected connections. The observed failure is an environment/storage interruption, not ten independent product assertion failures.",
+      "fix": "Preserved all first-run events, server logs, state and mount identity. Stopped only the owned old container after all owners stopped using it; retained that container and bind data. Created a fresh PostgreSQL 18.6 cluster in a Linux Docker named volume on 55643 with default fsync settings and reran the entire four-package scope; final results are recorded separately in validation/v2.",
+      "tags": [
+        "postgres",
+        "wal",
+        "docker",
+        "windows-bind",
+        "isolated-validation",
+        "agent-management"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T09:34:57.275Z"
+    },
+    {
+      "id": "agent-management-validation-20261024-schema-lock-cleanup",
+      "timestamp": "2026-10-24T09:39:20.778Z",
+      "error_message": "ERROR: out of shared memory; HINT: increase max_locks_per_transaction; DROP SCHEMA CASCADE failed for two isolated test schemas",
+      "file": ".local/agent-management-live/validation/v2",
+      "root_cause": "Concurrent large isolated schema migration/drop and rehearsal restore exceeded PostgreSQL default shared lock capacity. Go test cleanup helpers ignore DROP errors, so product assertions passed but two schemas remained. This is an isolated validation environment/cleanup failure, not a product lifecycle assertion failure.",
+      "fix": "Preserved v2 test events and server logs, coordinated all consumers to stop DDL/API, set max_locks_per_transaction=512 only on the owned 55643 PostgreSQL and restarted the same named-volume container. Checked fsync=on and all databases preserved, dumped and serially removed only the two owned validation schemas, then started the same full four-package scope with -p 1. Final result is recorded separately in v3-lock512-serial.",
+      "tags": [
+        "postgres",
+        "max-locks",
+        "schema-cleanup",
+        "validation-harness",
+        "isolated-validation",
+        "agent-management"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-24T09:39:20.778Z"
+    },
+    {
+      "id": "agent-management-validation-20261024-final-check-shell-quoting",
+      "timestamp": "2026-10-24T09:51:06.186Z",
+      "error_message": "PowerShell ParserError: Missing file specification after redirection operator",
+      "file": ".local/agent-management-live/validation/final-check-v3.mjs",
+      "root_cause": "An inline node -e final-check wrapper embedded SQL in double quotes with POSIX-style escaping; PowerShell parsed the SQL comparison operator before Node ran. The four-package regression had already completed successfully; this failed wrapper did not execute a database command.",
+      "fix": "Saved the final-check code as an ignored ES module and executed the file directly. Final validation then confirmed 43 PASS, zero FAIL or SKIP, zero remaining schemas, and zero new PostgreSQL environment errors.",
+      "tags": [
+        "powershell",
+        "quoting",
+        "validation-harness",
+        "agent-management"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T09:51:06.186Z"
+    },
+    {
+      "id": "agent-management-20261024-shadow-unref",
+      "timestamp": "2026-10-24T10:15:47.958Z",
+      "error_message": "Unref shadow API exited after owning tool helper returned",
+      "file": ".local/agent-management-live/start-shadow-api.mjs",
+      "root_cause": "The tool process lifecycle ended the unowned detached helper before HTTP smoke.",
+      "fix": "Used a persistent owned execution session, recorded PID/executable, and ran the complete smoke against the isolated restored database.",
+      "tags": [
+        "R-1024-01",
+        "validation-harness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T10:15:47.958Z"
+    },
+    {
+      "id": "agent-management-20261024-pack-support-files",
+      "timestamp": "2026-10-24T10:15:47.958Z",
+      "error_message": "Release pack rejected three extra candidate source support files",
+      "file": ".local/agent-management-live/pack-release.mjs",
+      "root_cause": "Candidate parity tests needed two catalog documentation inputs and one test-only HTTP file beyond the initially sealed 2363 production files.",
+      "fix": "Preserved the rejection; explicitly reviewed exactly those three files and their hashes, verified the original2363 unchanged, then included all2366 in the complete final manifest.",
+      "tags": [
+        "R-1024-01",
+        "validation-harness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T10:15:47.958Z"
+    },
+    {
+      "id": "agent-management-20261024-council-heartbeat",
+      "timestamp": "2026-10-24T10:15:47.958Z",
+      "error_message": "Read-only cutover preflight rejected council_reports full-row digest drift",
+      "file": ".local/agent-management-live/ops/preflight.mjs",
+      "root_cause": "An existing running report checkpoints every3seconds without prose/Run changes, refreshing exactly revision/updated time/lease fields.",
+      "fix": "Kept the failed preflight and main running. Independently compared all2542 leaf fields and retained all2537 unchanged fields, then prepared a fixed-report, phase-bound five-field heartbeat guard with separately checked lease transfer; other original tables and all business fields remain exact.",
+      "tags": [
+        "R-1024-01",
+        "validation-harness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T10:15:47.958Z"
+    },
+    {
+      "id": "agent-management-20261024-ui-search-role",
+      "timestamp": "2026-10-24T10:15:47.958Z",
+      "error_message": "Playwright could not locate search input as textbox",
+      "file": "e2e/agent-management.spec.ts",
+      "root_cause": "The product input is type=search and exposes searchbox semantics.",
+      "fix": "Changed the isolated test to the correct searchbox role; complete real API lifecycle and responsive UI passed, product semantics unchanged.",
+      "tags": [
+        "R-1024-01",
+        "validation-harness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T10:15:47.958Z"
+    },
+    {
+      "id": "agent-management-20261024-candidate-test-helper",
+      "timestamp": "2026-10-24T10:15:47.958Z",
+      "error_message": "undefined testUUID in compatible test source",
+      "file": ".local/agent-management-live/backend-candidate/source/backend/internal/dramaagents",
+      "root_cause": "First-wave test sources referenced a helper absent from the older frozen runtime baseline.",
+      "fix": "Added a test-only local UUID helper and reran all compatible package checks; production entrypoints and original role catalog were preserved.",
+      "tags": [
+        "R-1024-01",
+        "validation-harness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T10:15:47.958Z"
+    },
+    {
+      "id": "agent-management-20261024-private-config-output",
+      "timestamp": "2026-10-24T10:15:47.958Z",
+      "error_message": "A whole private isolated database config was accidentally returned by a read helper",
+      "file": ".local/agent-management-live/rehearsal-db-v2.json",
+      "root_cause": "Read-only inspection used Get-Content on an ignored secret-bearing helper file.",
+      "fix": "Subsequent code reads the config privately and returns only nonsecret evidence fields; no configuration values were written to tracked docs or sent to a service. Do not print complete local credential files.",
+      "tags": [
+        "R-1024-01",
+        "secret-hygiene",
+        "private-helper"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T10:15:47.958Z"
+    },
+    {
+      "id": "agent-management-20261024-buglog-root-shape",
+      "timestamp": "2026-10-24T10:15:47.958Z",
+      "error_message": "Private bug recorder expected entries but authority uses bugs",
+      "file": ".local/agent-management-live/record-bugs.cjs",
+      "root_cause": "The helper assumed an unverified JSON root shape and failed before writing.",
+      "fix": "Read the authority schema, selected bugs, and merged only missing IDs.",
+      "tags": [
+        "R-1024-01",
+        "validation-harness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T10:15:47.958Z"
+    },
+    {
+      "id": "agent-management-20261024-json-aggregate-lines",
+      "timestamp": "2026-10-24T14:32:22.811Z",
+      "error_message": "Heartbeat sampler failed to parse composite json_agg multiline output",
+      "file": ".local/agent-management-live/ops-v2/council-heartbeat.mjs",
+      "root_cause": "PostgreSQL json_agg of composite rows inserted line breaks inside the JSON value, while the local psql sampler selected one JSON object per line.",
+      "fix": "Retained the failed read-only sample, cast only the outer result to jsonb for a single line, then tested pure guards and real read-only sampling.",
+      "tags": [
+        "R-1024-01",
+        "private-ops",
+        "cutover-guard"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T14:32:22.811Z"
+    },
+    {
+      "id": "agent-management-20261024-process-time-precision",
+      "timestamp": "2026-10-24T14:32:22.811Z",
+      "error_message": "Held process StartTime differed from CIM CreationDate by sub-microsecond ticks",
+      "file": ".local/agent-management-live/ops-v2/stop-old.mjs",
+      "root_cause": "Windows Process exposes100ns ticks while CIM creation time was truncated to microseconds; byte equality would safely reject the correct old Web.",
+      "fix": "Compared the held handle time at CIM precision while still holding the original process handle and checking exact CIM path/command/parent/listener identity. Preserved the superseded plan and recaptured in a new version.",
+      "tags": [
+        "R-1024-01",
+        "private-ops",
+        "cutover-guard"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T14:32:22.811Z"
+    },
+    {
+      "id": "agent-management-20261024-docker-read-timeout",
+      "timestamp": "2026-10-24T14:32:22.811Z",
+      "error_message": "spawnSync docker ETIMEDOUT during read-only cutover heartbeat capture",
+      "file": ".local/agent-management-live/ops-v3/capture-plan.mjs",
+      "root_cause": "The Docker exec read did not return before its timeout; the tool wait also spanned a long pause. No service stop or SQL write had been issued.",
+      "fix": "Kept the failure, rechecked original116 API and Docker health, took a new full backup in a new directory, and reran the preflight without changing any timeout or integrity check.",
+      "tags": [
+        "R-1024-01",
+        "private-ops",
+        "cutover-guard"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T14:32:22.811Z"
+    },
+    {
+      "id": "agent-management-20261024-readonly-proof-review",
+      "timestamp": "2026-10-24T14:32:22.811Z",
+      "error_message": "Independent review found premature UI success, omitted new tables and numeric-PID stop race in private helpers",
+      "file": ".local/agent-management-live/main-readonly-ui.mjs; main-readonly-data-proof.mjs; ops-v2/stop-old.mjs",
+      "root_cause": "Early proof waited only visible controls and catalog; before/after snapshots covered only308 old tables. Initial stop followed long DB checks with a bare numeric PID.",
+      "fix": "Before any execution, required successful same-role documents response and enabled editor, protected all5 added tables too, and held/revalidated the original process handle immediately before the precise stop.",
+      "tags": [
+        "R-1024-01",
+        "private-ops",
+        "cutover-guard"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T14:32:22.811Z"
+    },
+    {
+      "id": "agent-management-20261024-lease-anchor-expired",
+      "timestamp": "2026-10-24T15:22:37.957Z",
+      "error_message": "Pre-cutover original report lease legitimately rotated after a long pause",
+      "file": ".local/agent-management-live/ops-v3/capture-plan.mjs",
+      "root_cause": "The original API reclaimed its expired report lease before cutover; a five-field baseline intentionally pinned the old token and safely rejected.",
+      "fix": "Verified only the sixth lease_token path changed, all2536 other leaves and original5process identities matched, proved old lease expiry, then versioned a fixed exact new five-field anchor without allowing arbitrary preStop token changes.",
+      "tags": [
+        "R-1024-01",
+        "live-management",
+        "private-harness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T15:22:37.957Z"
+    },
+    {
+      "id": "agent-management-20261024-knowledge-periodic-refresh",
+      "timestamp": "2026-10-24T15:22:37.957Z",
+      "error_message": "Stop precheck rejected knowledge_meme_refresh scheduler timestamp drift",
+      "file": ".local/agent-management-live/ops-v4/stop-old.mjs",
+      "root_cause": "The original30min public feed refresh failed and updated five schedule timestamps; all27 other leaves and117knowledge rows remained identical.",
+      "fix": "Preserved the rejected no-stop attempt, sampled next_due26min away, and took a full fresh backup after that round. Kept full-table strict comparison; abandoned the unneeded knowledge whitelist draft.",
+      "tags": [
+        "R-1024-01",
+        "live-management",
+        "private-harness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T15:22:37.957Z"
+    },
+    {
+      "id": "agent-management-20261024-observation-budget",
+      "timestamp": "2026-10-24T15:22:37.957Z",
+      "error_message": "Preflight expired during exact checks before any stop",
+      "file": ".local/agent-management-live/ops-v6/stop-old.mjs",
+      "root_cause": "The local script included lengthy full frozen-file rehashing in the same60s deadline as recent DB/Temporal observations.",
+      "fix": "Kept initial receipt freshness and all full hashes; started a separate60s monotonic deadline for DB/Temporal, checked it immediately before final identity capture and at held-handle Kill with same Windows monotonic clock domain. No timeout or data check was removed.",
+      "tags": [
+        "R-1024-01",
+        "live-management",
+        "private-harness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T15:22:37.957Z"
+    },
+    {
+      "id": "agent-management-20261024-start-file-policy",
+      "timestamp": "2026-10-24T15:22:37.957Z",
+      "error_message": "Windows PowerShell blocked launching a local ps1 file under execution policy",
+      "file": ".local/agent-management-live/start-new-v7.ps1",
+      "root_cause": "The shell permits interactive authorized commands but local script-file execution is disabled. The old group had already stopped; no new controller was spawned by this rejected file invocation.",
+      "fix": "Executed the same reviewed Start-Process -WindowStyle Hidden commands through the existing tool shell, preserving all launcher/stopped guards. Did not change execution policy or load a bypass flag.",
+      "tags": [
+        "R-1024-01",
+        "live-management",
+        "private-harness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T15:22:37.957Z"
+    },
+    {
+      "id": "agent-management-20261024-get-cache-side-effects",
+      "timestamp": "2026-10-24T15:22:37.957Z",
+      "error_message": "Post-UI strict data proof found personal_history_snapshots18→15 despite zero client mutations",
+      "file": ".local/agent-management-live/main-readonly-data-proof.mjs",
+      "root_cause": "The byte-identical old GET implementation garbage-collects expired owned empty snapshots and creates a15min derived personal history snapshot. Client GET-only does not imply zero database writes.",
+      "fix": "Reconstructed exact preUI18-row digest, proved14row hashes retained,4approved-owner expired empty caches deleted and1empty same-owner cache added within UI window. Fixed this exact attribution in proof, kept all source history/Run/fee/new management tables strict; no broad exclusion.",
+      "tags": [
+        "R-1024-01",
+        "live-management",
+        "private-harness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T15:22:37.957Z"
+    },
+    {
+      "id": "agent-management-20261024-runtime-observer-receipt",
+      "timestamp": "2026-10-24T15:22:37.957Z",
+      "error_message": "Raw running process identity comparison included an exited CIM observer",
+      "file": ".local/agent-management-live/ops-v7/guard.mjs",
+      "root_cause": "runtimeSnapshot(controllerPid) was called by that controller, so its own child PowerShell query appeared in the launch-time process list.",
+      "fix": "Preserved raw deep-equal failure and immutable running receipt; only excluded the one exact transient observer identity in derived final proof, then5resident processes and2listeners matched. Future samplers should exclude their own observer PID.",
+      "tags": [
+        "R-1024-01",
+        "live-management",
+        "private-harness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T15:22:37.957Z"
+    },
+    {
+      "id": "agent-management-20261024-generated-index-transient-open",
+      "timestamp": "2026-10-24T15:25:19.672Z",
+      "error_message": "features:build transient UNKNOWN open on generated feature-progress/index.html",
+      "file": "docs/design/feature-progress/index.html",
+      "root_cause": "The Windows write failed during a projection regeneration while a concurrent diff was reading generated outputs; the precise OS sharing cause was not established.",
+      "fix": "Stopped concurrent reading of changing outputs and reran build then check sequentially. Both passed without changing or bypassing generation rules.",
+      "tags": [
+        "R-1024-01",
+        "windows",
+        "projection",
+        "private-harness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T15:25:19.672Z"
     }
   ]
 }

@@ -7,7 +7,8 @@ import { resourceTagOptions } from '@/lib/orafo/resource-tags';
 import { ResourceTagFilter, ResourceTags } from './resource-tags';
 import './creative-team-center.css';
 
-type Props = { onOpenProject: (id: string) => void };
+export type TeamConfigurationNavigation = { id: string; personaId: string };
+type Props = { onOpenProject: (id: string) => void; selectionRequest?: TeamConfigurationNavigation; embedded?: boolean };
 type Selection = { kind: TeamDocumentKind; key: string };
 const json = (value: unknown) => JSON.stringify(value, null, 2);
 const short = (value?: string) => value ? `${value.slice(0, 10)}…` : '未记录';
@@ -23,7 +24,7 @@ export default function CreativeTeamCenter(props: Props) {
   return <TeamWorkspace key={`${session.workspace.id}:${session.user.id}`} {...props} identity={current.current} current={() => current.current} recheck={refreshDeveloperAccess} />;
 }
 
-function TeamWorkspace({ identity, current, recheck, onOpenProject }: Props & { identity: TeamIdentity; current: () => TeamIdentity | null; recheck: () => Promise<boolean> }) {
+function TeamWorkspace({ identity, current, recheck, onOpenProject, selectionRequest, embedded = false }: Props & { identity: TeamIdentity; current: () => TeamIdentity | null; recheck: () => Promise<boolean> }) {
   const alive = useRef(true), selectionEpoch = useRef(0), busyRef = useRef(false);
   const [denied, setDenied] = useState(false);
   const deniedRef = useRef(false);
@@ -46,6 +47,8 @@ function TeamWorkspace({ identity, current, recheck, onOpenProject }: Props & { 
   const [kind, setKind] = useState<TeamDocumentKind>('definition');
   const [tab, setTab] = useState<'definitions' | 'traces' | 'comparison'>('definitions');
   const [confirmVersion, setConfirmVersion] = useState(false);
+  const requested = useRef(selectionRequest); requested.current = selectionRequest;
+  const handledNavigation = useRef('');
   const client = useMemo(() => new CreativeTeamClient(identity, { current: () => alive.current && !deniedRef.current ? current() : null, onDenied: () => { deniedRef.current = true; setDenied(true); } }), [identity.userId, identity.workspaceId]); // identity is fixed by the keyed workspace.
   useEffect(() => { alive.current = true; return () => { alive.current = false; selectionEpoch.current++; }; }, []);
   const liveSelection = useRef(selection); liveSelection.current = selection;
@@ -63,10 +66,19 @@ function TeamWorkspace({ identity, current, recheck, onOpenProject }: Props & { 
     let active = true;
     void client.read<unknown>('/catalog').then(raw => {
       if (!active) return; const next = parseTeamCatalog(raw); setCatalog(next);
-      setSelection({ kind: 'definition', key: next.personas.find(row => row.available)?.personaId ?? next.personas[0]?.personaId ?? '' }); showOperations();
+      const requestedPersona = requested.current?.personaId;
+      const initial = requestedPersona ? next.personas.find(row => row.personaId === requestedPersona) : next.personas.find(row => row.available) ?? next.personas[0];
+      setSelection(initial ? { kind: 'definition', key: initial.personaId } : null); showOperations();
     }).catch(caught => { if (active) setError(teamError(caught)); });
     return () => { active = false; };
   }, [client]);
+  useEffect(() => {
+    if (!catalog || !selectionRequest || handledNavigation.current === selectionRequest.id) return;
+    handledNavigation.current = selectionRequest.id;
+    if (!catalog.personas.some(row => row.personaId === selectionRequest.personaId)) { setSelection(null); setError('所选岗位不在当前服务目录中，请先核对目录版本。'); return; }
+    setTab('definitions'); setKind('definition'); setQuery(''); setTag('');
+    setSelection({ kind: 'definition', key: selectionRequest.personaId });
+  }, [catalog, selectionRequest?.id, selectionRequest?.personaId]);
   async function readDocument(selected: Selection, cursor?: string) {
     return parseTeamDocument(await client.read<unknown>(`/documents?${teamQuery({ ...selected, limit: 20, cursor })}`), identity, selected.kind, selected.key);
   }
@@ -122,8 +134,8 @@ function TeamWorkspace({ identity, current, recheck, onOpenProject }: Props & { 
   const switchKind = (next: TeamDocumentKind) => { setKind(next); setTag(''); };
   function choose(next: Selection) { setSelection(next); if (kind !== next.kind) switchKind(next.kind); }
   if (denied) return <section className="creative-team-center ct-denied" role="alert"><ShieldCheck size={22} /><h1>开发者权限已失效</h1><p>原维护草稿与操作身份保留在原账号下。重新取得权限后可回到原修订继续核对。</p></section>;
-  return <section className="creative-team-center" aria-label="创作团队中心">
-    <header className="ct-head"><div><h1>创作团队</h1><p>为每个职责配置专业方法，沿原任务核对它怎样参与作品。</p></div><span className="ct-access"><ShieldCheck size={15} />开发者维护</span></header>
+  return <section className={`creative-team-center${embedded ? ' is-embedded' : ''}`} aria-label="创作团队中心">
+    <header className="ct-head"><div>{embedded ? <h2>岗位与团队配置</h2> : <h1>创作团队</h1>}<p>保存独立修订，核对已保存版本，再明确启用或停止新派发。</p></div><span className="ct-access"><ShieldCheck size={15} />开发者维护</span></header>
     <nav className="ct-tabs" aria-label="创作团队分区">{([{ id: 'definitions', name: '岗位与配方', Icon: SlidersHorizontal }, { id: 'traces', name: '运行与评价', Icon: Layers3 }, { id: 'comparison', name: '版本比较', Icon: ArrowLeftRight }] as const).map(item => <button key={item.id} type="button" aria-current={tab === item.id ? 'page' : undefined} onClick={() => setTab(item.id)}><item.Icon size={16} />{item.name}</button>)}</nav>
     {busy && <p className="ct-feedback" role="status"><LoaderCircle size={15} />{busy}</p>}{error && <p className="ct-feedback ct-error" role="alert">{error}</p>}{notice && <p className="ct-feedback" role="status"><Check size={15} />{notice}</p>}
     {!catalog ? <p className="ct-empty" role="status">{error ? '目录未读出。可重新打开此工具核对服务与权限。' : '正在读取真实岗位与执行目录…'}</p> : <>
@@ -146,7 +158,7 @@ function TeamWorkspace({ identity, current, recheck, onOpenProject }: Props & { 
           </>}
         </main>
         <aside className="ct-versions" aria-label="版本与原操作"><h2>版本活动</h2>{view && <><dl className="ct-version-meta"><div><dt>配置修订</dt><dd>v{view.headRevision}</dd></div><div><dt>启用指针修订</dt><dd>{view.activationRevision}</dd></div><div><dt>旧岗位合同修订</dt><dd>{persona?.definition.roleId ? catalog.runtime.roles.find(row => row.roleId === persona.definition.roleId)?.roleRevision ?? '未注册' : selection?.kind === 'recipe' ? '由各槽位固定' : '未注册'}</dd></div><div><dt>Gateway配置ID</dt><dd>在原运行中查看</dd></div></dl><ol className="ct-version-list">{view.versions.map(row => <li key={row.revision}><button type="button" aria-pressed={version === row.revision} onClick={() => { setVersion(row.revision); setConfirmVersion(false); setReceipt(null); }}><strong>v{row.revision}<span>{states[row.state] ?? row.state}</span></strong><small>{time(row.createdAt)}</small><small>{short(row.digest)}</small></button></li>)}</ol>{view.nextCursor && <button type="button" disabled={!!busy} onClick={() => selection && void perform('正在读取更多版本', async () => { const next = await readDocument(selection, view.nextCursor); if (selectionCurrent(selection)) setView(old => old ? { ...next, versions: [...old.versions, ...next.versions.filter(row => !old.versions.some(prior => prior.revision === row.revision))] } : next); })}>继续读取版本</button>}<p className="ct-muted">{view.coverage}</p></>}
-          {selectedRevision && <><p className="ct-note">以下动作针对已保存 v{selectedRevision.revision}，不包含本机未保存修改。</p><button type="button" disabled={!!busy} onClick={() => { change(selectedRevision.document); setDraft(client.saveDraft(selection!.kind, selection!.key, view!.headRevision, json(selectedRevision.document))); setPersisted(true); }}>以此版本起草</button><label className="ct-check"><input type="checkbox" checked={confirmVersion} onChange={event => setConfirmVersion(event.target.checked)} />已核对此修订与生效范围</label><div className="ct-version-actions">{actions.map(item => <button type="button" key={item.id} disabled={!!busy || pending || (['activate', 'disable', 'retire'].includes(item.id) && !confirmVersion)} onClick={() => action(item.id)}>{item.id === 'activate' && view?.activeRef && selectedRevision.revision < view.activeRef.revision ? '回滚到此修订' : item.label}</button>)}</div></>}
+          {selectedRevision && <><p className="ct-note">以下动作针对已保存 v{selectedRevision.revision}，不包含本机未保存修改。</p><button type="button" disabled={!!busy} onClick={() => { change(selectedRevision.document); setDraft(client.saveDraft(selection!.kind, selection!.key, view!.headRevision, json(selectedRevision.document))); setPersisted(true); }}>以此版本起草</button><label className="ct-check"><input type="checkbox" checked={confirmVersion} onChange={event => setConfirmVersion(event.target.checked)} />已核对此修订与生效范围</label>{selection?.kind === 'definition' && !persona?.available && <p className="ct-muted">此岗位可保存草案并核对合同；执行适配器尚未接入，不能启用为可执行岗位。</p>}<div className="ct-version-actions">{actions.map(item => <button type="button" key={item.id} disabled={!!busy || pending || (item.id === 'activate' && selection?.kind === 'definition' && !persona?.available) || (['activate', 'disable', 'retire'].includes(item.id) && !confirmVersion)} onClick={() => action(item.id)}>{item.id === 'activate' && view?.activeRef && selectedRevision.revision < view.activeRef.revision ? '回滚到此修订' : item.label}</button>)}</div></>}
           {receipt && <section className="ct-receipt" aria-label="原维护回执"><h3><FileCheck2 size={16} />原维护回执</h3><p>动作 {String(receipt.action ?? receipt.kind)} · {states[String(receipt.state)] ?? String(receipt.status ?? receipt.state)}</p><small>{String(receipt.commandId)}</small>{!!receipt.report && <ValidationReport report={receipt.report as TeamPreview['report']} />}</section>}
           <details className="ct-command-list" open={pending}><summary><Clock3 size={15} />原操作记录 ({operations.length})</summary>{operations.length ? operations.map(row => <article key={row.commandId}><strong>{row.key}</strong><span>{String(row.request.action ?? (row.kind === 'evaluation' ? '人工评价' : '保存修订'))} · {states[row.state]}</span><small>{row.commandId}</small><button type="button" disabled={!!busy} onClick={() => void perform('正在查询原操作', async () => { const value = await client.recover(row); setReceipt(value as Record<string, unknown>); if (selection && row.kind === selection.kind && row.key === selection.key) await reload(selection); setNotice('只读核对原操作，没有重新提交。'); })}>查询原操作</button></article>) : <p className="ct-muted">尚无本机维护操作。</p>}</details>
         </aside>
