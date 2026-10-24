@@ -16,6 +16,7 @@
   "team": { "label": "工作室成员", "article": "account-and-billing", "heading": "确认当前工作室与成员权限" },
   "access-keys": { "label": "访问密钥", "article": "account-and-billing", "heading": "管理访问密钥" },
   "developer": { "label": "开发者中心", "article": "account-and-billing", "heading": "使用开发者中心" },
+  "developer-agents": { "label": "系统智能体", "article": "account-and-billing", "heading": "查看系统智能体" },
   "membership": { "label": "会员", "article": "account-and-billing", "heading": "选择套餐或积分加油包" },
   "topup": { "label": "积分加油包", "article": "account-and-billing", "heading": "选择套餐或积分加油包" },
   "orders": { "label": "订单", "article": "account-and-billing", "heading": "核对订单状态" },

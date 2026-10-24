@@ -12969,6 +12969,216 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T07:57:46.166Z"
+    },
+    {
+      "id": "context-help-stale-article-20261024",
+      "timestamp": "2026-10-24T08:20:21.682Z",
+      "error_message": "功能页帮助打开上一篇文章，工具另开独立三步指南",
+      "file": "web/components/help-center.tsx;web/app/page.tsx",
+      "root_cause": "context只算首页推荐，selected和阅读位置总是恢复；无固定章节请求",
+      "fix": "42固定topic与单调请求轮次定位真实文章/章节，返回帮助不发新请求；统一FunctionHelp，原方法指南/快捷键功能保留",
+      "tags": [
+        "R-1023-11",
+        "contextual-help",
+        "draft-preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:20:21.682Z"
+    },
+    {
+      "id": "context-help-panel-replay-20261024",
+      "timestamp": "2026-10-24T08:20:21.682Z",
+      "error_message": "新增帮助来源的Activity回显重置制作准备/素材/角色/返工/创作意图/音频稿，导入restore重读覆盖RAM",
+      "file": "web/components/canvas;web/components/project-archive-import.tsx;web/components/project-asset-library.tsx",
+      "root_cause": "初始化effect与真实身份/源变更未区分；隐藏cleanup当真正销毁",
+      "fix": "同owner/源初始化守卫，frame外owner lifetime，403与fresh/CAS门禁保持；来源4组5case/面板8专项通过",
+      "tags": [
+        "R-1023-11",
+        "contextual-help",
+        "draft-preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:20:21.682Z"
+    },
+    {
+      "id": "context-help-utility-worker-lifetime-20261024",
+      "timestamp": "2026-10-24T08:20:21.682Z",
+      "error_message": "帮助隐藏时本机正则Worker终止且busy可能保true，无法继续",
+      "file": "web/components/local-utility-workbench.tsx;web/components/function-help.tsx",
+      "root_cause": "Activity cleanup清alive/generation并终止Worker，而晚finally因current=false不清busy",
+      "fix": "useHelpPreservedOperation保隐藏操作，真owner结束仍销毁；实际React慢Worker/销毁/PNG/SVG四项通过，原下载代码不改",
+      "tags": [
+        "R-1023-11",
+        "contextual-help",
+        "draft-preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:20:21.682Z"
+    },
+    {
+      "id": "context-help-stale-verification-view-20261024",
+      "timestamp": "2026-10-24T08:20:21.682Z",
+      "error_message": "首轮完整lib只1项失败，developer仍被新单测当未知路由",
+      "file": "web/lib/orafo/help-context.test.ts",
+      "root_cause": "单测先于本轮新增开发者独立topic，旧未知列表未跟新合同",
+      "fix": "将已接入developer列真实view映射，未知/URL样输入仍回安全home；55项及合后2956项全过",
+      "tags": [
+        "R-1023-11",
+        "contextual-help",
+        "draft-preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:20:21.682Z"
+    },
+    {
+      "id": "context-help-private-fixture-resolution-20261024",
+      "timestamp": "2026-10-24T08:20:21.682Z",
+      "error_message": "专项夹具曾漏Vite绝对alias/mock、缺CSS、重复abort观察器或重复React导致useState错误",
+      "file": "private Activity preservation fixtures",
+      "root_cause": "测试宿主模块解析/观察器不等实际React单实例与正确源路径",
+      "fix": "只修私有resolver/dedupe/一次观察，保原失败证据与生产断言；来源/面板/utility最终专项均过，未访问主站或真实业务",
+      "tags": [
+        "R-1023-11",
+        "contextual-help",
+        "draft-preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:20:21.682Z"
+    },
+    {
+      "id": "context-help-private-record-tools-20261024",
+      "timestamp": "2026-10-24T08:20:21.682Z",
+      "error_message": "私有page patch不匹配条件DialogTitle、检查错找web/package-lock、审计把已批准utility增量当远程覆盖，Windows rg字面通配报错",
+      "file": "private help-context patch/check scripts",
+      "root_cause": "假定静态短标题或锁文件位置，审计未计补充utility补丁；PowerShell不展开该rg glob",
+      "fix": "匹配真实条件标题且只在全部锚唯一时一次写；用根workspace lock及真实版本；utility严格对比已验规范化SHA，不跳过其它远程路径；精确路径/--glob检索",
+      "tags": [
+        "R-1023-11",
+        "contextual-help",
+        "draft-preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:20:21.682Z"
+    },
+    {
+      "id": "context-help-concurrent-baseline-guards-20261024",
+      "timestamp": "2026-10-24T08:20:21.682Z",
+      "error_message": "候选准备时主站多次新增Dify下载修复/套餐配色/用途标签/框线，旧pin检查被拒",
+      "file": "private source-patch and candidate preparation",
+      "root_cause": "并行任务已更新主站，旧冻结来源不再代表现状",
+      "fix": "各次零写停止并保失败；每次核完整源闭包、已声明增量、全部旧metadata和非Web/进程后重基线，禁止整包覆盖；最终以实际验收回执为准；R3实际验收期间新系统智能体目录891源/13旧metadata上线，再次零写停止，R4按完整新闭包与真实字节叠加，新增对应43rd帮助主题。",
+      "tags": [
+        "R-1023-11",
+        "contextual-help",
+        "draft-preservation"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-24T08:46:38.683Z"
+    },
+    {
+      "id": "context-help-direct-portal-focus-20261024",
+      "timestamp": "2026-10-24T08:34:55.367Z",
+      "error_message": "R2完整页面验收13过12失败，当前功能H2已渲染却不聚焦，页面回文章顶部",
+      "file": "web/components/help-center.tsx",
+      "root_cause": "open effect早于portal挂载即消费directEntry，或effect先定位后onOpenAutoFocus走普通title恢复，导致同一打开轮次目的地丢失",
+      "fix": "真实reader/title就绪才恢复，同次打开保留direct目标供effect与autofocus幂等使用，显式换文/点目录或关闭清除；R2失败证据保留，R3严格复验另记",
+      "tags": [
+        "R-1023-11",
+        "contextual-help",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:34:55.367Z"
+    },
+    {
+      "id": "context-help-legacy-menu-label-20261024",
+      "timestamp": "2026-10-24T08:34:55.367Z",
+      "error_message": "R2首轮旧helper仍定位帮助与反馈，菜单实页已统一为帮助",
+      "file": "e2e/help-center.spec.ts;e2e/help-test-fixtures.ts",
+      "root_cause": "统一入口文案后两处旧测试菜单选择器滞后",
+      "fix": "按实际个人中心菜单及帮助精确定位；原章节焦点/视口、草稿、网络写断言不变，旧partial及attempt2失败证据保留",
+      "tags": [
+        "R-1023-11",
+        "contextual-help",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:34:55.367Z"
+    },
+    {
+      "id": "context-help-projection-refresh-20261024",
+      "timestamp": "2026-10-24T08:34:55.367Z",
+      "error_message": "追加R11交接后features:check提示功能预览已过期",
+      "file": "docs/design/feature-progress",
+      "root_cause": "投影源摘要含交接内容，进度追加后需顺序再生检查",
+      "fix": "实际先features:build再features:check通过；最终中央记录及远程合并后仍须重建再查",
+      "tags": [
+        "R-1023-11",
+        "contextual-help",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:34:55.367Z"
+    },
+    {
+      "id": "context-help-caret-baseline-20261024",
+      "timestamp": "2026-10-24T08:46:38.683Z",
+      "error_message": "R3完整25中24过1失败：Workbench初始3–9与回程20–20不符",
+      "file": "e2e/help-context-navigation.spec.ts",
+      "root_cause": "只读诊断证明普通script/novel返回后、进入帮助之前已为20–20，帮助回来仍20–20；测试错误跨正常编辑导航套用旧选区",
+      "fix": "每次帮助旅程前只读快照实际caret/scroll，保初始同DOM/值及本次before/after严格断言；不重设光标、不改生产或放宽到只验value；R3原失败及阶段证据保留",
+      "tags": [
+        "R-1023-11",
+        "verification",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:46:38.683Z"
+    },
+    {
+      "id": "context-help-agent-directory-mixed-eol-20261024",
+      "timestamp": "2026-10-24T08:46:38.683Z",
+      "error_message": "R4 exporter拒绝实际新DeveloperCenter的64CRLF和2LF混合换行",
+      "file": "private exact runtime overlay exporter",
+      "root_cause": "新并行目录保留两个LF新增行；整文件normalize会丢实际原字节，不能强当统一EOL",
+      "fix": "仅已pin原SHA这一路的两个CRLF锚使用raw唯一正逆替换，保原两个LF及锚外字节，逆向hash须等原件；其它runtime混合EOL仍拒绝，首轮零写证据保持",
+      "tags": [
+        "R-1023-11",
+        "verification",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:46:38.683Z"
+    },
+    {
+      "id": "context-help-agent-baseline-index-buffer-20261024",
+      "timestamp": "2026-10-24T08:46:38.683Z",
+      "error_message": "新目录baseline只读Git索引清单超Node默认1MiB缓冲ENOBUFS",
+      "file": "private agent-directory-baseline-audit",
+      "root_cause": "扩大后的实际索引输出超过默认maxBuffer，之前对象/源/进程核对已过但完整审计未完",
+      "fix": "改为原审计既有16MiB明确上限重新读取完整原数据再核，不截断、不跳过清单；保初次失败输出",
+      "tags": [
+        "R-1023-11",
+        "verification",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:46:38.683Z"
+    },
+    {
+      "id": "context-help-agent-filter-oracle-20261024",
+      "timestamp": "2026-10-24T08:52:31.479Z",
+      "error_message": "R4开发者smoke首轮选择创作统筹后误找主导演岗位超时",
+      "file": "e2e/help-context-navigation.spec.ts",
+      "root_cause": "主导演宽搜索也命中总制片purpose的“不替主导演”，测试取全部结果第一tag而非目标岗位tag；实际筛选正确",
+      "fix": "按真实主导演行读取可见用途tag再选择；原H3/focus/viewport、DOM/value/caret/详情及零写断言不改，最终smoke1/1 7.8秒通过，失败证据保留",
+      "tags": [
+        "R-1023-11",
+        "fixture",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:52:31.479Z"
     }
   ]
 }

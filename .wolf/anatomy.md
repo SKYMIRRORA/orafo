@@ -1455,3 +1455,8 @@
 - `web/components/creative-tool-directory.tsx`, `creative-tool-directory.css` — 工具/连接两pane共用标签和交集筛选，保原连接状态与禁用。
 - `docs/handoffs/R-1024-01-resource-tags.md` — 本轮需求、真实入口/系统关联、独立验证和交付边界。
 - `web/dev/resource-tags-review.html`, `resource-tags-review.tsx` — 真实技能选择器/创作模式离线预览，回调不请求API；三宽及短屏验收。
+
+- `docs/help/topics.json` — Fixed function-to-article/real-heading map, no executable URL or dynamic project data (~1500 tok)
+- `web/components/function-help.tsx` / `.css` — Unified help control/provider and frame-owned local-operation lifetime (~1100 tok)
+- `web/lib/orafo/help-context.ts` / `help-context.test.ts` — Typed direct-open requests, route mapping and all real target validation (~1000 tok)
+- `e2e/help-context-navigation.spec.ts` / `help-test-fixtures.ts` — Actual app direct chapters, origin draft/DOM/caret, utility and developer access/no-write validation (~6000 tok)

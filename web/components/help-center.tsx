@@ -83,6 +83,9 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', reque
     if (id === selected) { reader.current?.scrollTo(0, 0); title.current?.focus({ preventScroll: true }); }
   };
   const restoreReading = () => {
+    // The portal can mount after the open effect. Keep the request until its
+    // real reader exists, and let mount autofocus repeat the same destination.
+    if (!reader.current || !title.current) return;
     const direct = directEntry.current;
     if (direct) {
       if (selected !== direct.article) return;
@@ -92,7 +95,6 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', reque
         target.scrollIntoView({ block: 'start' }); target.focus({ preventScroll: true }); setActiveHeading(heading!.id);
       } else { reader.current?.scrollTo(0, 0); title.current?.focus({ preventScroll: true }); }
       if (reader.current) positions.current[pageKey] = reader.current.scrollTop;
-      directEntry.current = null;
       return;
     }
     if (reader.current) reader.current.scrollTop = positions.current[pageKey] ?? 0;
@@ -129,6 +131,7 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', reque
   const followHeading = (id: string) => {
     const target = reader.current?.ownerDocument.getElementById(id);
     if (!target || !reader.current?.contains(target)) return;
+    directEntry.current = null;
     target.scrollIntoView({ block: 'start' });
     target.focus({ preventScroll: true });
     setActiveHeading(id);
@@ -168,6 +171,7 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', reque
   useEffect(() => { if (open) restoreReading(); }, [open, selected, request?.id]);
   useEffect(() => {
     if (open) return;
+    directEntry.current = null;
     navigationAttempt.current++;
     navigationPending.current = false;
     setNavigationNotice(null);

@@ -51,7 +51,7 @@ export default function DeveloperCenter(props: Props) {
 
 function ToolNavigation({ tool, onSelect }: Pick<Props, 'tool' | 'onSelect'>) {
   return <nav className="developer-tools" aria-label="开发者工具">
-      <FunctionHelp topic="developer"/>
+      <FunctionHelp topic={String(tool) === 'agents' ? 'developer-agents' : 'developer'}/>
       {DEVELOPER_TOOLS.map(item => {
         const Icon = icons[item.id];
         return <button key={item.id} type="button" aria-current={tool === item.id ? 'page' : undefined} onClick={() => onSelect(item.id)}><Icon size={16}/>{item.name}</button>;

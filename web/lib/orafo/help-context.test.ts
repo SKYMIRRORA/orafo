@@ -33,4 +33,12 @@ describe('actual function help targets', () => {
     }
     for (const filter of ['', 'Mine', 'mine/private', '__proto__']) expect(helpTopicForView('explore', filter)).toBe('examples');
   });
+
+  it('uses the system-agent chapter only for the actual developer agent tool', () => {
+    expect(helpTopicForView('developer', '', 'agents')).toBe('developer-agents');
+    for (const tool of ['transfers', 'council', 'creative-team', 'console', '#agents', 'agents/private']) {
+      expect(helpTopicForView('developer', '', tool)).toBe('developer');
+    }
+    expect(helpTopicForView('home', '', 'agents')).toBe('home');
+  });
 });
