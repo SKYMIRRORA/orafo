@@ -1186,3 +1186,7 @@ budget_tokens: 2000
 - [2026-10-24] 独立验收不能只看Playwright spec.ok：静态list可ok却skipped/results=[]；须逐条actual results passed且0skip/0retry。billing/quote是逻辑读取POST，与新command/Run/供应商调用分开锁。复用data两报告16+9含同一TestPropCommandReceipt...，去重24，不把25事件称独立项。模型只本地替代时仍须真实worker式fresh membership/Sink/Meter与candidate默认状态，fixture PASS不等于页面已通过。
 
 - [2026-10-24 G4收口] Snapshot加foreign原件必须连查导出→严格图验证→普通复制/回开及branch.create，不能只测loader。便携仅深拷贝改包scope，保父出处/许可历史，外scope强canon转历史但保local scope/采用，119不继承；历史UUID必须跳过通用IDMap。原生JSON导出不等于有JSON导入接口。legacy metadata/sourceSnapshot可为null，写历史前初始化；登记Asset缺失/改SHA必须拒残包。真实browser测试外部种数据后同hash不触发刷新，需明确GET；同content/title更新no_change是正确守卫，不为夹具降校验。
+
+- [2026-10-24 R17主站授权] 用户明确“把这个版本更新到主页面，我直接看实际效果”，本机5173部署与实际开页无需再确认。主站是带R09/R10运行扩展及R08/R11页面的冻结preview，必须从live manifest最新frontendHelpContentUpdate的872份source取基线，不能整包部署当前Git或改原2041脏目录；本轮仅2视觉文件叠加、保870，baseCSS raw hash差异仅53个CRLF，保持原字节。新assets+index/manifest联动守卫更新无须重启任何服务。真实账号已有羽化，禁换档灰按钮是原业务规则，不应为模仿黑色CTA而解锁。
+
+- [2026-10-24 R17发布后来源] 主站最新冻结source已由frontendSubscriptionVisualUpdate指向subscription-refinement任务.local/subscription-main-20261024/candidate/source（872输入）；frontendHelpContentUpdate等5旧provenance故意保留，后续任务不能只按固定旧key取help-content source，否则会回退订阅。以fresh manifest、最新实际index和完整source-after/verified-candidate共同校验最新复合源，保此前6类元数据。
