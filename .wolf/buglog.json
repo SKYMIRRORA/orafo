@@ -2,6 +2,21 @@
   "version": 1,
   "bugs": [
     {
+      "id": "help-redesign-merge-generated-snapshot-r11-20261024",
+      "timestamp": "2026-10-24T02:29:00Z",
+      "error_message": "feature-progress generator rejected the merged snapshot containing unresolved Git conflict markers: Expected property name.",
+      "file": "docs/design/feature-progress/snapshot.json",
+      "root_cause": "The generator validates the existing generated JSON before writing a new projection; merged authoritative sources were valid, but the old generated output still contained conflict markers.",
+      "fix": "Preserve both source records and changed JSON objects; stream valid parent generated outputs to files as seeds, then regenerate all four projections from the merged authorities. features:check passed at113/100/751/305; changed remote and local objects/additions retained.",
+      "tags": [
+        "R-1023-11",
+        "git-merge",
+        "generated-projection"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:29:00Z"
+    },
+    {
       "id": "help-redesign-apifox-visual-r11-20261024",
       "timestamp": "2026-10-24T02:24:31Z",
       "error_message": "User explicitly rejected the previous dark help modal as ugly and requested a careful Apifox design comparison.",
@@ -11289,6 +11304,24 @@
       "tags": ["R-1023-05", "private-helper", "evidence-schema"],
       "occurrences": 2,
       "last_seen": "2026-10-23"
+    },
+    {
+      "id": "creation-skill-fifth-audit-contract-and-concurrent-rows-20261024",
+      "timestamp": "2026-10-24T02:23:18.574Z",
+      "error_message": "Independent fifth-call audit initially expected six total shot rows, UI.duration, reverse shot references and only two new entities in the entire database.",
+      "file": ".local/creation-skill-fifth-incremental-reconcile.mjs; docs/handoffs/R-1023-10-creation-skills.md",
+      "root_cause": "The authoritative copied project also has four existing template shots; duration/movement are stored in properties and references point from character/location to shot. Two concurrently created entities belong to independent projects and commands, so global-only-E5 counts correctly fail.",
+      "fix": "Keep original false receipts. Match exact original eighteen entity/twelve relation IDs and hashes, six numbered empty shots plus four template shots, properties.durationSeconds/movement and exact six new reference edges. Final scope confirms only the approved fifth M3 call, reported3073/441, settle10 and original unknown held94 unchanged. Independently attribute the other two project/entity/create-command/event correlations; retain globalOnlyE5AuthoringAdditions=false and report E5 scoped success separately. No product, billing or main-DB changes were made to satisfy the audit.",
+      "tags": [
+        "creation-skills",
+        "audit-fixture",
+        "copied-project",
+        "concurrent-writes",
+        "unknown",
+        "billing"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:23:18.574Z"
     }
   ]
 }
