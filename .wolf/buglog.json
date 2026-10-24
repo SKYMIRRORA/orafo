@@ -11608,6 +11608,51 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T02:45:40.477Z"
+    },
+    {
+      "id": "plugin-detail-market-layout-20261024",
+      "error_message": "用户认为插件详情仍太单调，要求参考Dify插件市场详情认真重做",
+      "file": "web/components/creative-tool-directory.tsx; web/components/creative-tool-directory.css",
+      "root_cause": "沿用了控制台式420px窄抽屉和连续小节，未体现市场详情的大身份头、主体说明与独立元信息层次。",
+      "fix": "同R08继续，仅连接详情拆为宽版身份头、原材料/结果/流程/边界正文、真实配置侧栏及原准备动作；原12工具仍420抽屉。不造版本/供应商/安装/评分，代码经多次设计和独立审阅精修；实际UI与发布结果另记。 最终宽详情/原420工具抽屉已实际目视，状态刷新和原准备表单/关闭回焦均通过，218Web发布及独立回读通过；视觉仍待用户评阅。",
+      "timestamp": "2026-10-24T03:20:27.220Z",
+      "tags": [
+        "R-1023-08",
+        "plugin-detail",
+        "visual"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:20:27.220Z"
+    },
+    {
+      "id": "plugin-detail-short-height-fixed-regions-20261024",
+      "error_message": "独立源码审阅指出短屏下固定顶栏/身份头/footer可能压满窗口，正文可用高度接近0",
+      "file": "web/components/creative-tool-directory.tsx; web/components/creative-tool-directory.css",
+      "root_cause": "首轮仅cpd-body可滚，身份头和操作均flex:none，未为手机横屏等低视口处理固定高度之和。该项先由CSS推导发现，非已完成浏览器失败重现。",
+      "fix": "将身份头和正文放入cpd-content；max-height540时外层统一滚动，关闭顶栏/footer继续固定在弹窗内，正文与侧栏恢复自然流，手机保持状态先于说明。短屏真实尺寸/正文末尾/按钮边界由后续UI核对。 最终320×320实际内容高142/scroll1123且可滚到末尾；条件底180<内容底198.4、关闭底48.8/动作底295.2在304高窗口内，真实UI通过。",
+      "timestamp": "2026-10-24T03:20:27.220Z",
+      "tags": [
+        "R-1023-08",
+        "plugin-detail",
+        "visual"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:20:27.220Z"
+    },
+    {
+      "id": "plugin-detail-record-feature-schema-20261024",
+      "timestamp": "2026-10-24T03:25:45.217Z",
+      "error_message": "Private final-record helper stopped with Unexpected feature schema before feature authority write",
+      "file": ".local/plugin-detail-r4-record-final.mjs",
+      "root_cause": "Guessed details instead of inspecting the established items key in feature-details-foundation.json.",
+      "fix": "Read top-level keys, corrected to items and guarded already-written handoff/STATUS/memory/anatomy prefix against duplicate appends; no business source or live runtime changed. Reran helper and projection checks.",
+      "tags": [
+        "R-1023-08",
+        "local-tooling",
+        "documentation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:25:45.217Z"
     }
   ]
 }

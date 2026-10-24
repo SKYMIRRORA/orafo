@@ -255,3 +255,36 @@ fresh只读live核验：5173 Web3948、8790 API77556、worker21796/controller144
 最终index SHA256 f38d868737472e0402541b55d79978a4cede37c34fcf30def79d732162e78a91，prepared manifest SHA256 29903dae368abe45397b45777210a87421fe602afbd967e069b535e00c90a27d。实际回执frontend-deployment.json、独立final-readback.json、候选candidate-compatible/verified-candidate.json与browser-visual-checks.json、旧原件和早轮失败现场均留原目录.local/plugins-dify-20261024。截图plugins-desktop.png为1440×1000；plugins-390.png、plugins-320.png和detail-320.png为各实际视口。tab10停在新版插件与连接，viewport已reset并回读1280×720；关闭本聊天创建的旧tab9，不动原有用户编辑器/其它聊天页。Git普通提交、推送和远端回读以随后真实历史为准，不为把自身SHA写进自身提交反复改写。
 
 本轮目录源码提交594d763d后，fresh fetch仅新增帮助发布记录953dfbe4/b89141cb，无业务源码差异。沿用户保双方合并授权普通merge，集中上下文逐段保留双方，四投影从合后权威源再生；本轮目录两文件与594d763d逐字节不变，不为纯记录整合重启或重部署主站。实际合并提交/推送及GitHub回读以随后历史为准。
+
+## 2026-10-24 插件详情视觉继续
+
+用户原话「插件详情页也参考 Dify 的插件详情好好设计一下，现在这个还是太单调了」。沿R-1023-08同目标继续，不新号、不标被改口，也不推断用户已认可工具/卡片旧稿。任务树已从6afe525d安全ff GitHub最新8c1b8a15；新增G3b/118仅为Git整合，本轮不将其全量部署。原root WIP保持。根独占目录TSX/CSS和固定交接/细项/OpenWolf，记录代理独占六说明；运行代理仅fresh审与冻结候选准备。
+
+系统关联六项：创作者从#tools的6连接卡进入详情时需看清这项能力、当前配置和下一步。复用原DirectoryTool/LOCAL_CONNECTION_TOOLS、connectionProfiles、connectionState/GET capabilities、Dialog与onOpen原手动准备回调；上游仍当前工作室真实配置和固定定义，下游仍同一准备表单/画布，详情浏览不创建工程或Run。仅connections详情改宽窗口，12工具原抽屉、搜索分类和关闭回原卡/筛选保持；无新供应商、安装、版本认证、评分或调用。验收按真实文字详情→刷新→关闭保筛选/焦点→原准备表单→返回，再核未接补帧禁用与390/320滚动/边界/长文，旧费用/采用/unknown门禁保持。
+
+设计计划：延续白#fff、浅灰#f2f4f7、主文#101828、次文#667085、轻边#e4e7ec和交互蓝#155eef，能力图形保现有六色SVG。沿现有无衬线，身份名24/32/600、正文13/22、节标题14/22/600、英文12/18。布局ASCII为「返回目录/关闭 → 56px标识+中英身份+类型/范围+简介 → 左：材料与结果/原流程/使用条件 ｜ 右：真实状态/当前模型或引擎/只读刷新 → 底部原准备操作」。窗口拟1040宽、最高820、两栏gap32、侧栏250；手机单列状态先于说明，关闭和footer常见、正文独立滚动。复核brief后不为丰富而加假插件版本/发布者/评分/安装数，不把所有小节继续装同样灰盒；视觉主变化是宽版身份头、文档正文和独立状态栏。
+
+主代理已目视Dify公开OpenAI详情，官方市场frame为min1200/100vw-48、min800/100dvh-48，文档max1000/gap32/sidebar240；上述本机尺寸为适配方案，不冒充官方精确复制。参考 https://marketplace.dify.ai/plugin/langgenius/openai 、https://github.com/langgenius/dify/blob/main/web/app/components/plugins/marketplace/detail-dialog/frame.tsx 与plugin-detail-panel/detail-header/index.tsx。此处不使用其供应商能力、品牌、版本或费用内容。
+
+fresh运行仍216Web、manifest29903dae368abe45397b45777210a87421fe602afbd967e069b535e00c90a27d、indexf38d868737472e0402541b55d79978a4cede37c34fcf30def79d732162e78a91，2441nonWeb、14436/77556/21796/3948及程序配置保持。候选从实际上线plugins-dify/candidate-compatible/source按866明确输入逐byte冻拷，私有根.local/plugin-detail-dify-20261024；只叠本轮目录两路径，不加载最新Git整包。检查/发布/UI结果随后按实际回执补记。
+
+### 详情新版实际交付与页面核对
+
+最终只改creative-tool-directory.tsx/css两业务源。connections详情为1040宽、最高820的身份头/说明正文/250配置侧栏/原准备动作；12工具保持原420抽屉。56px能力图形、中英身份、材料与结果取原定义，流程和条件仍原steps/boundaries，状态取原connectionState；未知且有旧模型时明确「上次读取的配置」，配置不当供应商连通。不造厂商/版本/评分/安装量，不改onOpen和disabledReason守卫。
+
+主仓最新8c1b8a15与最终冻结候选TypeScript均通过，既有工具目录/本机配方/帮助导航三套27项通过；权威helper逻辑未变。独立源码审阅在实页前发现低视口的固定身份头可能挤满正文，已将身份和正文统一进cpd-content，max-height540时整体滚动，关闭/footer仍固定；此为静态推导修复，未编造先前浏览器失败。修后最终Vite2549模块/9.77秒通过，866冻结输入仅2源改变、其余864逐hash保持，199候选产物闭合。
+
+| 实际浏览器检查 | 结果 |
+| --- | --- |
+| 桌面详情 | 1280×720实际x120/y24/1040×672；1440×1000实际x200/y90/1040×820，身份头、材料结果、流程与配置侧栏已目视；短桌面正文可滚到条件和模型末尾 |
+| 状态刷新 | 文字仍已配置，实际MiniMax-M3配置显示；仅只读刷新，不调用模型，不把已配置当连通 |
+| 关闭与原状态 | 返回/Escape均回原卡；文字查询仅1卡，开关后查询和下一paint原卡焦点保持 |
+| 原准备动作 | 准备创作工程进入同一#tools/service-text；标题/材料为空、准备工程并打开画布按钮disabled，未填写或提交。返回全部工具正常，未创建工程或Run |
+| 390/320手机 | 未接补帧详情x8/y8，宽374.4/304；状态先于正文，正文可到末尾、关闭与footer在窗内，本机暂未接入按钮disabled，无横滚 |
+| 320×320短屏 | 详情304×304，cpd-content高142/scroll1123，实际滚到末尾981.6；条件底180小于内容底198.4，关闭底48.8、动作底295.2小于窗底312，正文末尾和固定操作可达 |
+| 相邻原工具 | 12工具和原420宽抽屉实核，未转宽版；原创建、pending/unknown/费用/采用守卫保持 |
+| 错误与评阅 | 最终控制台error为空；仅视口检查，不当真实手机/全站/生成质量验收。新版视觉仍待用户评阅 |
+
+本机只增hashed资源并最后原子换index，保全部旧assets；218Web逐bytes/hash、独立HTTP200/入口635bytes及稳定manifest均核对一致。2441nonWeb完整对象不变，既有frontendHelpUpdate/frontendVisualUpdate/frontendPluginVisualUpdate和其余顶层元数据保留，仅增frontendPluginDetailVisualUpdate及Web清单。14436/77556/21796/3948及程序hash/running/launch/preview配置全保；无服务启停、DB命令或迁移、模型/收费/采用/unknown重派。当前后台由R09保持已启用，不沿旧背景关闭记录；此次不是全量8c1b8a15/G3b/118部署。
+
+最终index SHA256 93980de1226e7fbf71b8602e182d67403e53bb535b2cdccf50c246adcbc11dbe，prepared manifest SHA256 1f218701970d2e98053cc2450d025ff17c9df689734239d702c106f652d22879。冻结/部署/独立final-readback/browser-visual-checks、旧入口和manifest备份均留原目录.local/plugin-detail-dify-20261024；截图detail-desktop.png、detail-390.png、detail-320-end.png、detail-short-320.png不入Git。最终可见tab12留文字宽详情，viewport已reset且1280×720实读；关闭本聊天旧tab10和参考tab11，原用户home/editor/help不动。最终普通Git提交/合并/推送与远端回读按随后实际历史，不为写自身SHA重复改本记录。
