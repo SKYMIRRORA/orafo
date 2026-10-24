@@ -39,6 +39,13 @@ describe("tool directory search", () => {
     expect(directoryMatches({ ...film, id: "private-engine-42" }, "private-engine-42")).toBe(false);
     expect(directoryMatches(film, "marketing")).toBe(false);
   });
+
+  it("finds purpose tags together with names without interpreting them as connection state", () => {
+    const tagged = { ...film, tags: ["国风", "视频创作"] };
+    expect(directoryMatches(tagged, "国风 ＦＩＬＭ")).toBe(true);
+    expect(directoryMatches(tagged, "视频创作 超分")).toBe(false);
+    expect(connectionState()).toMatchObject({ kind: "unknown" });
+  });
 });
 
 describe("tool directory connection state", () => {

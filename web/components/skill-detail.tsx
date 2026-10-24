@@ -3,7 +3,8 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowUpRight, ChevronDown, Heart, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { skillFilters, type Skill } from '@/lib/studio';
+import { skillFilters, skillTags, type Skill } from '@/lib/studio';
+import { ResourceTags } from './resource-tags';
 import { isCreationSkillId } from '@/lib/orafo/creation-skills';
 import { compileSkillDocument, getSkillGuide, skillAuthoringRules, skillAuthoringTemplate, skillUseNotice, type SkillGuide } from '@/lib/orafo/skill-content';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog';
@@ -97,6 +98,7 @@ export default function SkillDetail(props: SkillDetailProps) {
     <h1>{props.skill.name}</h1>
     <p className="skill-outcome">{guide.outcome}</p>
     <p className="skill-byline"><span>{category}</span><span>{props.skill.ratio}</span><span>{guide.source.label}</span></p>
+    <ResourceTags tags={skillTags(props.skill)} />
    </div>
    <div className="skill-head-actions"><div className="skill-detail-utilities">
     <button type="button" className="skill-utility" aria-label="分享技能" title="分享技能" onClick={share}><Share2 size={16} /></button>
