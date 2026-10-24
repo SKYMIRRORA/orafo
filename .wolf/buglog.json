@@ -11871,15 +11871,15 @@
       "error_message": "features:check reported 功能预览已过期 after the clean normal integration checkout materialized task files.",
       "file": "docs/design/feature-progress/*",
       "root_cause": "Windows Git materialized snapshot as34876CRLF lines and source text changed raw byte hashes during switch/merge; tree comparison against tested task source passed, but byte-exact derived preview guard correctly rejected it.",
-      "fix": "Stopped before data check/commit, preserved the failed receipt, regenerated the four derived projections from this actual checkout, then features:check passed113modules/100requirements/755details/308relations. Local before/after inspection changed only generatedAt/sources; beforeCRLF34876 versus after0. No UI/business source or guard changed.",
+      "fix": "Stopped before data check/commit, preserved the failed receipt, regenerated the four derived projections from this actual checkout, then features:check passed113modules/100requirements/755details/308relations. Local before/after inspection changed only generatedAt/sources; beforeCRLF34876 versus after0. No UI/business source or guard changed. R17 frame release recurrence: the initial integration guard stopped before commit after materialization. Retained pushed task7bf33e31, safely aborted the identical-tree uncommitted merge, fast-forwarded the own integration checkout to fresh8bcd9a71 resource-tags receipt, preserved both sides of six append-only text conflicts and all authority objects, then regenerated four projections from the merged authorities. UI sources and live release are unchanged by this repair.",
       "tags": [
         "R-1021-17",
         "feature-progress",
         "windows",
         "expected-guard"
       ],
-      "occurrences": 1,
-      "last_seen": "2026-10-24T03:52:43.580Z"
+      "occurrences": 2,
+      "last_seen": "2026-10-24T08:21:55.822Z"
     },
     {
       "id": "g3b-independent-evidence-overlap-and-tool-compiler-root-20261024",
@@ -12945,15 +12945,15 @@
       "error_message": "cua_repl createBrowserTab failed twice: failed to write kernel assets, 系统找不到指定的路径 (os error3); js_reset did not restore it.",
       "file": "browser verification tooling",
       "root_cause": "Browser tool kernel asset initialization could not find a required path; exact missing asset was not supplied, so no application/cache cause is inferred.",
-      "fix": "Did not modify Codex runtime or user browser by another automation method. Main static publication verified by exact HTTP/index/assets and preserved runtime guard; open_in_codex URL returned queued only. Report actual browser refresh/screenshot as unverified and ask no extra permission; existing main page can be refreshed by user. Tool issue remains unresolved.",
+      "fix": "Did not modify Codex runtime or user browser by another automation method. Main static publication verified by exact HTTP/index/assets and preserved runtime guard; open_in_codex URL returned queued only. Report actual browser refresh/screenshot as unverified and ask no extra permission; existing main page can be refreshed by user. Tool issue remains unresolved. 2026-10-24 root getState reproduced the same asset-path failure. Research subagent successfully inspected official frame images through its own documented Chrome CUA session; root main-page refresh remains unverified and the tool issue is unresolved. Later this turn the research agent refreshed the actual 5173 main tab in its Chrome CUA session, verified the new JS/CSS plus 5 frames/20 corners/5 crests and real screenshot visibility. This supersedes the earlier main-browser-unverified boundary for this frame release; root kernel remains unavailable and user IAB automatic refresh is not claimed.",
       "tags": [
         "R-1021-17",
         "local-tooling",
         "browser",
         "unresolved"
       ],
-      "occurrences": 2,
-      "last_seen": "2026-10-24T07:54:58.029Z"
+      "occurrences": 3,
+      "last_seen": "2026-10-24T08:11:01.786Z"
     },
     {
       "id": "r17-color-normal-merge-records-20261024",
@@ -13223,6 +13223,141 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T09:06:09.995Z"
+    },
+    {
+      "id": "developer-agent-private-helper-errors-20261024",
+      "timestamp": "2026-10-24T08:36:33.259Z",
+      "error_message": "Private registration helper reassigned a const after registering the first documents; a later PowerShell inline JavaScript escaped-quote command had a parse error.",
+      "file": ".local/developer-agent-tags/register.cjs; local shell command",
+      "root_cause": "A reused path binding was const; JavaScript double-quote escaping was not PowerShell escaping.",
+      "fix": "Resume only the remaining registration statements without duplicate records. Write exact JavaScript via a single-quoted here-string and run a saved helper. No runtime or product writes occurred in these failed commands.",
+      "tags": [
+        "R-1024-01",
+        "local-tooling"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-24T08:36:33.259Z"
+    },
+    {
+      "id": "developer-agent-preview-dependency-layout-20261024",
+      "timestamp": "2026-10-24T08:36:33.259Z",
+      "error_message": "Candidate typecheck/build initially missed TypeScript and qrcode under the upstream candidate root node_modules.",
+      "file": ".local/developer-agent-tags/source/node_modules",
+      "root_cause": "Latest subscription candidate root contains only generated vitest cache; its compiler and QR dependency resolution came from another tree. Copying that root junction was insufficient.",
+      "fix": "Use this task installed compiler and ignored source/web/node_modules junctions for locked qrcode1.5.4/types1.5.6; build in a new output directory. Complete typecheck and 13.79s build passed; failed outputs retained and never published.",
+      "tags": [
+        "R-1024-01",
+        "local-tooling"
+      ],
+      "occurrences": 3,
+      "last_seen": "2026-10-24T08:36:33.259Z"
+    },
+    {
+      "id": "developer-agent-page-absent-20261024",
+      "timestamp": "2026-10-24T08:36:33.259Z",
+      "error_message": "User could not find system agent tags in the live developer center.",
+      "file": "web/components/developer-center.tsx; web/lib/orafo/developer-navigation.ts",
+      "root_cause": "Prior label rollout only covered original mode/personal surfaces; the full team control plane remained source-only and backend116 had no management API.",
+      "fix": "Add a dedicated developer-gated definition directory route with reviewed static metadata and tags; label management as unavailable instead of shipping a failing control UI. Three-width isolated verification and live assets passed.",
+      "tags": [
+        "R-1024-01",
+        "local-tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:36:33.259Z"
+    },
+    {
+      "id": "resource-tags-integration-local-qr-dependency-20261024",
+      "timestamp": "2026-10-24T08:19:00.573Z",
+      "error_message": "After merging upstream local utilities, canonical typecheck and build could not resolve the newly added qrcode dependency in this worktree shared older dependency tree.",
+      "file": "web/node_modules; web/components/local-utility-workbench.tsx",
+      "root_cause": "The current task used a junction to the original older node_modules. Upstream lockfile correctly declares qrcode 1.5.4 and @types/qrcode 1.5.6; its isolated utility worktree already has those exact packages.",
+      "fix": "Add only ignored worktree-local dependency junctions to those existing exact versions; leave shared node_modules, manifests, locks and live deployment unchanged. Canonical complete typecheck, Vite build and seven test files/62 tests then passed.",
+      "tags": [
+        "R-1024-01",
+        "local-tooling",
+        "dependency"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:19:00.573Z"
+    },
+    {
+      "id": "resource-tags-integration-projection-buffer-20261024",
+      "timestamp": "2026-10-24T08:16:23.766Z",
+      "error_message": "The private merge helper hit Node default execFileSync output ENOBUFS while reading the large generated progress HTML, leaving generated conflict markers until repair.",
+      "file": ".local/resource-tags-live/resolve-integration.cjs",
+      "root_cause": "The generated HTML exceeds the Node default 1 MiB child output buffer. Authoritative text and bug union had already been safely resolved before the failed projection read.",
+      "fix": "Resume only the unresolved generated-output restoration with an explicit 32 MiB bound, retain all source records, then regenerate projections and check them. No live files or shared Git were affected.",
+      "tags": [
+        "R-1024-01",
+        "local-tooling",
+        "merge"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:16:23.766Z"
+    },
+    {
+      "id": "browser-kernel-assets-missing-20261024",
+      "timestamp": "2026-10-24T08:11:39.369Z",
+      "error_message": "CUA navigation timed out, then CUA and computer-use node_repl could not write kernel assets because a local path was missing.",
+      "file": "browser/computer-use runtime (outside repository)",
+      "root_cause": "The automation runtime reported a missing kernel asset path. Its internals were not diagnosed or modified in this frontend task.",
+      "fix": "Do not claim DOM or screenshot verification. Keep existing user tabs, verify live HTTP/index/assets and deployment guards, request the actual page through open_in_codex (queued), and provide direct localhost links. No raw CDP fallback or app/security configuration change.",
+      "tags": [
+        "R-1024-01",
+        "tool-unavailable",
+        "ui-verification"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-24T08:36:33.259Z"
+    },
+    {
+      "id": "resource-tags-live-guard-harness-20261024",
+      "timestamp": "2026-10-24T08:11:39.369Z",
+      "error_message": "Initial private preparation guards missed the existing conhost, enumerated untracked evidence beyond the buffer, and counted a generated tsbuildinfo as source. A later preflight correctly stopped on a new subscription color manifest.",
+      "file": ".local/resource-tags-live/freeze.mjs; certify.mjs; publish.mjs",
+      "root_cause": "The first harness encoded four functional PIDs rather than all five actual children, scoped untracked inventory too broadly, and allowed incremental compiler output inside the frozen source. Another authorized task published two color files during preparation; old manifest expectations correctly rejected it.",
+      "fix": "Verify the exact existing conhost and all five process identities, protect tracked Git plus explicit untracked source extensions without traversing evidence, preserve generated buildinfo outside source, and re-freeze the incoming two-file color update against the complete 883-input closure. Preserve all failures. Final 887 inputs/15 changes and all hash/program/config/Git guards passed before and after publication.",
+      "tags": [
+        "R-1024-01",
+        "local-tooling",
+        "deployment-guard"
+      ],
+      "occurrences": 4,
+      "last_seen": "2026-10-24T08:11:39.369Z"
+    },
+    {
+      "id": "r17-tier-frame-depth-20261024",
+      "timestamp": "2026-10-24T08:17:31.011Z",
+      "error_message": "User requested reviewing Honor of Kings frames after subscription color accents; prior tier outlines lacked structural hierarchy.",
+      "file": "web/components/billing-center.tsx; web/components/billing-membership.css",
+      "root_cause": "The color refinement differentiated palette and benefits, while every card retained essentially the same single outline silhouette.",
+      "fix": "Researched three official historical circular avatar frames in Chrome; implemented original rectangular layered edges, corner inlays and central crest progression with aria-hidden noninteractive SVG, keeping all business expressions exactly unchanged. Actual 887-input candidate checks, 8 scenarios and original UI passed; local static publication verified. User visual acceptance remains pending.",
+      "tags": [
+        "R-1021-17",
+        "membership",
+        "visual-refinement",
+        "original-frame"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:17:31.013Z"
+    },
+    {
+      "id": "r11-three-way-base-occurrence-audit-20261024",
+      "timestamp": "2026-10-24T09:18:12.127Z",
+      "error_message": "Strict merge preservation audit initially classified two unchanged-base buglog rows superseded by legitimate remote occurrence updates as lost local variants.",
+      "file": ".wolf/buglog.json; .local/help-context-20261024/final-source-merge-audit.json",
+      "root_cause": "The initial comparison required both complete same-ID variants to remain in the authority even when our row was exactly the merge base and the remote row legitimately appended recurrence details. It did not distinguish an unchanged base from divergent updates.",
+      "fix": "Corrected to exact three-way comparison per ID: an unchanged-base side yields to the other side update; divergent updates still reject. Preserved all 842 IDs, retained both complete versions in the private merge receipt and Git parents, and independently verified 11 remote-only and 44 local-only paths. No entry was silently discarded and no divergent-update guard was weakened.",
+      "tags": [
+        "R-1023-11",
+        "merge",
+        "buglog",
+        "three-way",
+        "audit"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T09:18:12.127Z"
     }
   ]
 }

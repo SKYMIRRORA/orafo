@@ -1305,7 +1305,7 @@
 - `web/components/billing-center.css` — 原黑灰薄荷订阅页字号/间距/分区/状态细修与320px宿主适配。
 - `e2e/billing.spec.ts` — 原选购/权限/模拟订单全流程，补短桌面与选中语义核对。
 
-- `web/components/billing-membership.css` — 会员五卡独立视觉规范，价→选择→额度、响应式/状态与全宽表/双列FAQ。
+- `web/components/billing-membership.css` — 会员五卡独立视觉规范，Codex白底/五色原创分层框体与角饰、价→选择→额度、响应式/状态与全宽表/双列FAQ。
 - `web/dev/subscription-review/` — A/B/C完整设计研究、冻结原版与正式精修的本机只读对照，源码含合成fixture，无真实API代理。
 
 ## R-1023-04 G3a 文字返工接线（2026-10-23任务增量）
@@ -1460,3 +1460,6 @@
 - `web/components/function-help.tsx` / `.css` — Unified help control/provider and frame-owned local-operation lifetime (~1100 tok)
 - `web/lib/orafo/help-context.ts` / `help-context.test.ts` — Typed direct-open requests, route mapping and all real target validation (~1000 tok)
 - `e2e/help-context-navigation.spec.ts` / `help-test-fixtures.ts` — Actual app direct chapters, origin draft/DOM/caret, utility and developer access/no-write validation (~6000 tok)
+
+- `web/components/developer-agent-directory.tsx`, `.css` — 开发者只读系统智能体目录；用途交集、岗位规则、窄屏定位。
+- `web/lib/orafo/developer-agent-catalog.ts`, `.test.ts` — 36权威岗位/3专项静态定义及LF源版本；防漂移与搜索标签检查。

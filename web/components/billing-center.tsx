@@ -35,11 +35,33 @@ const planCopy: Record<string, { title: string; description: string }> = {
  yuhua: { title: '放开创作的尺度', description: '为高频创作准备，支持更多任务与更完整的团队。' },
 };
 
+function MembershipFrame() {
+ return <div className="plan-frame" aria-hidden="true">
+  {(['nw','ne','se','sw'] as const).map(corner=><svg key={corner} className={`plan-frame-corner is-${corner}`} viewBox="0 0 44 44" fill="none" focusable="false">
+   <path className="frame-corner-edge" d="M3 38V16L16 3h22"/>
+   <path className="frame-corner-light" d="M5 36V17L17 5h19"/>
+   <path className="frame-corner-inlay" d="M10 30V20L20 10h10"/>
+   <path className="frame-corner-step" d="m3 28 8-8v-9h9l8-8"/>
+   <path className="frame-corner-wing" d="M3 17V5h12l-7 7v13Z"/>
+   <path className="frame-corner-tip" d="M3 10V3h7Z"/>
+  </svg>)}
+  <svg className="plan-frame-crest" viewBox="0 0 80 40" fill="none" focusable="false">
+   <path className="frame-crest-seat" d="m22 20 10-9h16l10 9-10 9H32Z"/>
+   <path className="frame-crest-wings" d="M5 20h14l10 10h22l10-10h14M17 24h7m32 0h7"/>
+   <path className="frame-crest-spires" d="m11 20 3-12 13 10M69 20 66 8 53 18"/>
+   <path className="frame-crest-inlay" d="m23 13 5-5h24l5 5M30 33h20"/>
+   <path className="frame-crest-core" d="m40 5 10 14-10 12-10-12Z"/>
+   <path className="frame-crest-facet" d="m40 9 6 10-6 7-6-7Z"/>
+  </svg>
+ </div>;
+}
+
 function MembershipPlan({plan,cycle,subscribed,capacity,selected,busy,owner,onChoose}:{plan:BillingPlan;cycle:'month'|'year';subscribed:BillingAccount['subscription'];capacity?:MembershipCapacity;selected:boolean;busy:boolean;owner:boolean;onChoose:(plan:BillingPlan)=>void}) {
  const amount=cycle==='month'?plan.monthFen:plan.yearFen,active=subscribed?.tier===plan.id,recommended=plan.id==='yufeng';
  const copy=planCopy[plan.id]??{title:'为创作留出空间',description:'按需要选择适合自己的创作方案。'};
  const unavailable=busy||!owner||!!subscribed;
  return <article className={`membership-plan tier-${plan.id}${active?' is-current':''}`} aria-labelledby={`plan-${plan.id}`} data-tier={plan.id} data-cycle={cycle} data-recommended={recommended} data-selected={selected}>
+  <MembershipFrame/>
   <div className="plan-heading"><PlanMark id={plan.id} size={24}/><h3 id={`plan-${plan.id}`}>{plan.name}</h3>{active?<span className="plan-badge plan-status">当前方案</span>:recommended&&<span className="plan-badge">推荐</span>}</div>
   <div className="plan-intro"><p className="plan-purpose">{copy.title}</p><p className="plan-description">{copy.description}</p></div>
   <div className="plan-pricing"><div className="billing-price"><span>¥</span>{money(amount)}<small>{cycle==='month'?'/31 天':'/年付'}</small></div><small className="tier-equiv">{cycle==='year'?`折合 ¥${money(plan.yearFen/12)} / 31 天`:'单次购买，到期手动续费'}</small></div>

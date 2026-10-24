@@ -336,3 +336,13 @@ R2首轮两旧菜单helper仍找“帮助与反馈”，已按实际菜单“帮
 已fresh preflight并静态发布，Web 242项，旧239件资源及2441非Web对象逐hash保持，13旧metadata、原46tracked/24untracked源、原master HEAD/index/status、4进程/2程序/4配置全保。HTTP入口及入口资产hash、/health/ready 200通过，最终独立只读保全审计通过。index SHA256 daafae11eb660fb77b9f9b5466ec3df7c67da078b45eeb11d15f2783a82db45b；manifest SHA256 47e56cf15d3c959aaf6d7861501aceea442b55b0ed60161e904baf0dd5129a26。本轮baseline-r4.json、deployment-receipt-r4.json及final-preservation-r4.json相互核对，未引用旧baseline或fa7轮回执。备份、全部原始检查及最终receipt留本机.local/help-context-20261024，不入Git。未执行DB命令或服务启停，不能据此声称活动数据库全局零写。
 
 真实5173以新标签页打开并核对本机工具输入→帮助自动直达对应H2→返回仍保输入/结果，再留帮助页面供查看。实拍C:/Users/qianye/.codex/worktrees/help-apifox/orafo/.local/help-context-20261024/main-context-help-r4.png；原用户标签未刷新，原内容不动。主站只读页面验证不当收费制作/支付验收。草稿仅本页RAM，刷新/重启/跨机恢复不保证；视觉待用户评阅，Apifox仍无项目/URL且未上传发布。Git按随后正常合并与实际push回读收口。
+
+### R5文案末修、本机发布与远程合后验证
+
+R5仅把工具说明一处「使用指南」改为真实按钮「帮助」；896项复合输入中其余895项逐hash保持，原14份前端来源对象保留。实际57项主题检查、4项导出检查、2601模块生产构建及2组定向页面通过，verified SHA256 3059ded279a87c45408ca86ea905c72fcbe986c39c5c8a0dac472b9170a2104d。R4完整25组帮助往返、全类型及165专项为此前版本历史，不冒称R5重新跑过完整25组。两组本轮页面核对新版按钮说明/工具帮助往返与新建表单保稿；隔离只读导航仍不当真实生成、导入签发或支付验收。
+
+R5已fresh preflight、静态发布并独立终核：Web 243项、241件旧资源/2441非Web对象及14旧metadata保持；46tracked WIP/24untracked源、原master HEAD/index/status与4进程/2程序/4启动配置保持。index SHA256 604ea2b02479a6744d20cd8310dd37af22968ba1a0c22d4cb3099aba4bad07a4；manifest SHA256 ac3470878daca81353691fb02dd9aadfdb989c5f35de19fdf451ae9e155e5038。实际主站新测试标签核对旧句已无、新句正确、帮助直达真实H2并聚焦，返回保原输入和Worker结果；截图C:/Users/qianye/.codex/worktrees/help-apifox/orafo/.local/help-context-20261024/main-context-help-r5.png，原用户标签不动。发布、保全与主站证据分别为deployment-receipt-r5.json、final-preservation-r5.json和main-ui-r5.json；无DB命令或启停，不声称活动后台数据库全局零变化。旧R4发布状态以下均是其历史时点，最新主站以本段R5为准。
+
+Git源码阶段：本地b30c0ea16be4cc9dfa3efdfa79ed660a2ecef54f正常合远程f7929f95f61bb6d3d1c67f602edde13178e4b30c，九处冲突保双方；final-source-merge-audit.json通过，11份remote-only/44份ours-only路径完整，842条既存日志ID union保全。初始严格审计误把两条未变base旧值与远端合法occurrence追加视作覆盖，随后按逐ID三方比较纠正：未变base让位另一方更新，真正divergent更新仍拒绝；两个完整版本保于私有receipt和Git父提交，不把旧base重新覆盖较新记录。此次为审计规则修正，不是放宽日志合并。
+
+合后实际源码检查.local/help-context-20261024/integration-checks/run-2026-10-24T09-07-36-619Z/results.json：196文件2965通过/3原条件skip、全类型66.165秒、Vite 2613模块构建，allPassed/sourceUnchanged均true；输入前后hash保持。此为合后canonical源码验证，产物deploymentAllowed:false，不替换R5已验兼容来源。最终合并提交、正常push及远端SHA回读另由root按实际追加；本段不预报Git已提交或推送。当前页RAM保稿、视觉待评阅及Apifox未创建发布边界保持。
