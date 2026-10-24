@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, ChevronDown, Database, FolderOpen, KeyRound, Layers3, RefreshCw, Sparkles, Users, Zap } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, Layers3, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -38,14 +38,14 @@ function MembershipPlan({plan,cycle,subscribed,capacity,selected,busy,owner,onCh
  const copy=planCopy[plan.id]??{title:'为创作留出空间',description:'按需要选择适合自己的创作方案。'};
  const unavailable=busy||!owner||!!subscribed;
  return <article className={`membership-plan tier-${plan.id}${active?' is-current':''}`} aria-labelledby={`plan-${plan.id}`} data-tier={plan.id} data-cycle={cycle} data-recommended={recommended} data-selected={selected}>
-  <div className="plan-heading"><PlanMark id={plan.id} size={24}/><h3 id={`plan-${plan.id}`}>{plan.name}</h3>{active?<span className="plan-badge plan-status">当前方案</span>:recommended&&<span className="plan-badge"><Sparkles size={11}/>推荐</span>}</div>
+  <div className="plan-heading"><PlanMark id={plan.id} size={24}/><h3 id={`plan-${plan.id}`}>{plan.name}</h3>{active?<span className="plan-badge plan-status">当前方案</span>:recommended&&<span className="plan-badge">推荐</span>}</div>
   <div className="plan-intro"><p className="plan-purpose">{copy.title}</p><p className="plan-description">{copy.description}</p></div>
   <div className="plan-pricing"><div className="billing-price"><span>¥</span>{money(amount)}<small>{cycle==='month'?'/31 天':'/年付'}</small></div><small className="tier-equiv">{cycle==='year'?`折合 ¥${money(plan.yearFen/12)} / 31 天`:'单次购买，到期手动续费'}</small></div>
-  <button className="billing-buy plan-cta" disabled={unavailable} aria-pressed={selected} onClick={()=>onChoose(plan)}>{subscribed?(active?'当前方案':'暂不可换档'):!owner?'由所有者购买':<>{selected?<Check size={15}/>:recommended&&<Sparkles size={15}/>}选择{plan.name}</>}</button>
+  <button className="billing-buy plan-cta" disabled={unavailable} aria-pressed={selected} onClick={()=>onChoose(plan)}>{subscribed?(active?'当前方案':'暂不可换档'):!owner?'由所有者购买':<>{selected&&<Check size={15}/>}选择{plan.name}</>}</button>
   <div className="plan-allowance">
    <div className="plan-credit" role="group" aria-label={`每期 ${count(plan.credits)} 积分，每 31 天发放`}><Layers3 size={17}/><div><strong>{plan.credits/10000}<small> 万积分</small></strong><span>每 31 天发放</span></div></div>
    <div className="plan-includes"><div className="plan-image" role="group" aria-label={`image-01 图片约 ${count(plan.credits/25)} 张`}><PictureMark/><span>约 {count(plan.credits/25)} 张图片</span></div><div className="plan-video" role="group" aria-label={`480P 五秒视频约 ${count(Math.floor(plan.credits/2310))} 段`}><FilmMark/><span>或 {count(Math.floor(plan.credits/2310))} 段视频</span></div></div>
-   {capacity&&<ul className="plan-benefits"><li><Zap/><span>同时生成 {capacity.generationConcurrent} 项</span></li><li><Database/><span>{formatStorage(capacity.storageBytesEffective)} 工作室空间</span></li><li><Users/><span>{capacity.members===1?'个人工作室':`${capacity.members} 人工作室，含所有者`}</span></li><li><FolderOpen/><span>{capacity.editors===0?'不能邀请编辑':`最多 ${capacity.editors} 名编辑`}</span></li><li><KeyRound/><span>{capacity.tokens===0?'不能签发密钥':`${capacity.tokenWrite?'可写':'只读'}密钥 ${capacity.tokens} 把`}</span></li></ul>}
+   {capacity&&<ul className="plan-benefits"><li><Check/><span>同时生成 {capacity.generationConcurrent} 项</span></li><li><Check/><span>{formatStorage(capacity.storageBytesEffective)} 工作室空间</span></li><li><Check/><span>{capacity.members===1?'个人工作室':`${capacity.members} 人工作室，含所有者`}</span></li><li><Check/><span>{capacity.editors===0?'不能邀请编辑':`最多 ${capacity.editors} 名编辑`}</span></li><li><Check/><span>{capacity.tokens===0?'不能签发密钥':`${capacity.tokenWrite?'可写':'只读'}密钥 ${capacity.tokens} 把`}</span></li></ul>}
   </div>
   <p className="plan-footer"><Check size={13}/>已标价且已接入的模型均可用</p>
  </article>;
@@ -66,7 +66,7 @@ export default function BillingCenter({owner,profile}:{owner:boolean;profile?:Pe
  const sub=account?.subscription, tier=account?.plans.find(p=>p.id===sub?.tier),priceCycle=sub?.cycle;
  return <><div className="billing-entry"><button className="entry-topup" aria-label="积分加油包" onClick={()=>show('topup')}><PouchMark size={15}/><span>积分加油包</span></button><button className={`entry-membership${sub?.tier?` is-${sub.tier}`:''}`} aria-label="会员中心" onClick={()=>show('membership')}>{sub?.tier?<TierMark id={sub.tier} size={15}/>:<RealmsMark size={15}/>}<span>会员中心</span></button><Popover><PopoverTrigger asChild><button className="entry-balance" aria-label="查看积分余额"><LedgerMark size={15}/><span className="entry-balance-value">{account?count(account.balance):'—'}</span></button></PopoverTrigger><PopoverContent className="billing-wallet" align="end"><div className={`wallet-membership${sub?.tier?` is-${sub.tier}`:''}`}>{sub?.tier?<TierMark id={sub.tier} size={22}/>:<RealmsMark size={22}/>}<strong>{tier?`${tier.name}会员`:'尚未开通会员'}</strong><button onClick={()=>show('membership')}>{tier?'查看':'开通'}</button>{sub&&<small>{new Date(sub.endsAt).toLocaleDateString()} 到期 · 到期后手动续费</small>}</div><h3>积分余额 <b>{account?count(account.balance):'—'}</b></h3><p>会员积分 <span>{count(account?.subscriptionCredits??0)}</span></p><p>加油包积分 <span>{count(account?.topupCredits??0)}</span></p><button className="wallet-link" onClick={()=>show('manage')}>订阅与订单管理<ArrowRight size={16}/></button><button className="wallet-link" onClick={()=>show('topup')}>购买积分加油包<ArrowRight size={16}/></button><small>生成时先冻结积分，确认失败按这一项原数退回。</small></PopoverContent></Popover>{profile&&<PersonalCenter {...profile} account={account} error={error} onRefresh={()=>void refresh()} onMembership={()=>show('membership')} onTopup={()=>show('topup')} onManage={()=>show('manage')}/>}</div>
  <Dialog open={open} onOpenChange={v=>{setOpen(v);if(!v)setSelection(null)}}>
-  <DialogContent className="billing-dialog">
+  <DialogContent className="billing-dialog" data-billing-tab={tab}>
    <DialogHeader><DialogTitle className="sr-only">会员与积分中心</DialogTitle><DialogDescription className="sr-only">选择订阅方案、购买加油包或管理订单</DialogDescription></DialogHeader>
    <div className="billing-topbar">
     <div className="billing-brand" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 28 28" fill="none"><path d="m14 2 11 12-11 12L3 14 14 2Z" stroke="currentColor" strokeWidth="1.4"/><path d="m14 7 6 7-6 7-6-7 6-7Z" stroke="currentColor" strokeWidth="1.4"/></svg><strong>ORAFO</strong><span>会员与积分</span></div>
