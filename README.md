@@ -62,7 +62,7 @@ R-1023-04 G3a已有边界：在剧本编辑器点「文字返工」，沿原计�
 
 R-1023-11远程整合接续：帮助与远程套餐三稿/生产精修源码已共同保留，六记录冲突合并、四投影再生；合后类型/构建、2622前端与套餐1项/帮助6组页面验收通过，原3条件跳过保留。整合源码57d3f9dc已普通推GitHub master并回读一致，见[任务回执](docs/handoffs/R-1023-11-help-apifox.md)。源码整合不代表共享部署或Apifox发布。
 
-[R-1023-11](docs/design/2026-10-需求台账.md)：侧栏和头像菜单的「帮助」打开可检索、分类、关联阅读的帮助中心，关闭返回原创作现场。8篇说明复用同一Markdown；运行 `npm run help:apifox:export` 准备Apifox导入，`npm run help:apifox:check` 校验目录。用户尚无Apifox项目，线上站点与逐篇真实链接待配置，源码尚未部署、视觉待评阅。见[维护说明](docs/help/README.md)及[交接](docs/handoffs/R-1023-11-help-apifox.md)。
+[R-1023-11](docs/design/2026-10-需求台账.md)：侧栏和头像菜单的「帮助」打开全屏浅色文档页，可从分组目录、首页主题或独立搜索找说明；文章有页内目录、复制、前后篇和相关阅读，关闭后继续原草稿。用户已否定首版视觉，本轮实看Apifox后重做，新版仍待评阅且未部署。8篇说明仍复用同一Markdown；`npm run help:apifox:export` 准备导入，`npm run help:apifox:check` 校验。尚无Apifox项目，真实站点和逐篇链接待配置，见[维护说明](docs/help/README.md)与[交接](docs/handoffs/R-1023-11-help-apifox.md)。
 
 2026-10-23，R-1023-04/R-1021-16实施收口：G1会话存档/分页、草稿及G2原件上传/固定引用已由真实后端接通；本聊天再补计费预留等待后的最后派发准入。已提交在该检查之前的解绑/撤权/Take变化拒绝供应商发送，原Run/attempt以not_dispatched收尾；已派发unknown仍按原身份恢复。新7项与邻近32项真实隔离PG测试全过、0跳过，API/worker编译；首批合并3f16的158 PG/930前端/6浏览器证据独立回读同源，不能冒充本次末补重跑整页。整体有边界，未部署共享服务或调用收费模型，不扩大后续G3、全文搜索、分支和跨设备草稿。 [实施与独立验收](docs/handoffs/R-1023-01-creative-team-design.md)。
 

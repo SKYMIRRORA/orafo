@@ -1057,7 +1057,7 @@
 - `check-product-sources.mjs` — This trusted operator script parses changed source in the current isolated (~954 tok)
 
 ## web/components/
-- `help-center.tsx` / `help-center.css` — Searchable help Dialog with categories, article reading, related docs and safe Apifox links (~3600 tok)
+- `help-center.tsx` / `help-center.css` — Fullscreen light help docs with persistent grouped tree, keyboard search, real heading outline, safe Apifox links and preserved host draft (~4700 tok)
 
 - `council-observation.tsx` — SourceLink (~2119 tok)
 - `council.tsx` — panes (~12349 tok)
@@ -1070,7 +1070,7 @@
 
 
 ## web/lib/orafo/
-- `help-content.ts`, `help-navigation.ts`, `help-url.mjs` — Shared Markdown loading, search/context suggestions and public document URL validation (~800 tok)
+- `help-content.ts`, `help-navigation.ts`, `help-url.mjs` — Shared Markdown loading, full-text search/excerpts, context suggestions and public document URL validation (~1000 tok)
 
 - `council-generated.test.ts` — The pre-existing generated file trails other API modules. Verify the exact (~813 tok)
 - `council-observation.ts` — Exports councilObservationWhen, councilExternalFailureLabel, councilReceiptRecorded, councilExternal (~1339 tok)

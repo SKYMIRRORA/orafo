@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { resolveHelpUrl, searchHelp, suggestedHelpId } from './help-navigation';
+import { helpSearchExcerpt, resolveHelpUrl, searchHelp, suggestedHelpId } from './help-navigation';
 
 describe('help navigation', () => {
+  it('shows the actual matching body context without duplicating a full article', () => {
+    const article = { summary: '导入工程', body: '# 工程\n\n' + '前面的说明。'.repeat(50) + '\n当前入口支持 1 GB 的完整工程 ZIP。\n' + '后面的说明。'.repeat(50) };
+    expect(helpSearchExcerpt(article, '1 GB')).toContain('1 GB');
+    expect(helpSearchExcerpt(article, '1 GB').length).toBeLessThan(150);
+    expect(helpSearchExcerpt(article, '')).toBe(article.summary);
+    expect(helpSearchExcerpt(article, '不存在')).toBe(article.summary);
+  });
   it('only opens configured HTTPS links without credentials or secret query parameters', () => {
     for (const input of ['', null, '/guessed-link', 'javascript:alert(1)', 'http://docs.example.test', 'https://user:password@docs.example.test', 'https://docs.example.test?access_token=private', 'https://docs.example.test?apiKey=private', ' https://docs.example.test', 'https://docs.example.test?auth=private', 'https://docs.example.test?session=private', 'https://docs.example.test?access-key=private']) expect(resolveHelpUrl(input)).toBeNull();
     expect(resolveHelpUrl('https://docs.example.test/read/42#save')).toBe('https://docs.example.test/read/42#save');

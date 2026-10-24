@@ -1,81 +1,190 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, BookOpen, ChevronRight, ExternalLink, Search, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, ChevronRight, CircleHelp, Clapperboard, Copy, ExternalLink, FileText, FolderOpen, Home, List, Menu, Search, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog';
 import { MarkdownContent } from './markdown-content';
 import { helpArticles, helpCategories } from '../lib/orafo/help-content';
-import { resolveHelpUrl, searchHelp, suggestedHelpId } from '../lib/orafo/help-navigation';
+import { helpSearchExcerpt, resolveHelpUrl, searchHelp, suggestedHelpId } from '../lib/orafo/help-navigation';
+import { extractMarkdownHeadings } from '../lib/orafo/markdown';
 import apifox from '../../docs/help/apifox.json';
 import './help-center.css';
 
+const orderedArticles = helpCategories.flatMap(category => helpArticles.filter(article => article.category === category));
+const starts = [
+  { title: '第一次使用', description: '认识创作空间，从一句想法开始。', icon: BookOpen, tone: 'violet', links: ['getting-started', 'canvas'] },
+  { title: '把想法做成作品', description: '写剧本、用技能，为画面设置参考。', icon: Clapperboard, tone: 'blue', links: ['scripts-and-skills', 'assets-and-references'] },
+  { title: '管理与继续创作', description: '保存工程、回看记录，接着上次的工作。', icon: FolderOpen, tone: 'green', links: ['projects-and-reopen', 'history-and-sharing'] },
+];
+const questions = [
+  ['recovery', '生成失败或一直等待，怎么办？'],
+  ['projects-and-reopen', '怎样保存和重新打开工程？'],
+  ['assets-and-references', '怎样把素材用作参考？'],
+  ['account-and-billing', '账号、工作室和积分怎么看？'],
+];
+
 export default function HelpCenter({ open, onOpenChange, context = 'home', fallbackFocusSelector }: { open: boolean; onOpenChange: (open: boolean) => void; context?: string; fallbackFocusSelector?: string }) {
-  const [query, setQuery] = useState('');
-  const [category, setCategory] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
-  const search = useRef<HTMLInputElement>(null);
-  const reader = useRef<HTMLDivElement>(null);
-  const articleTitle = useRef<HTMLHeadingElement>(null);
+  const [query, setQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [outlineOpen, setOutlineOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const [activeResult, setActiveResult] = useState(0);
+  const [activeHeading, setActiveHeading] = useState('');
+  const [copyNotice, setCopyNotice] = useState({ id: '', message: '' });
+  const reader = useRef<HTMLElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const searchTrigger = useRef<HTMLButtonElement>(null);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
-  const listScroll = useRef(0);
-  const list = useRef<HTMLDivElement>(null);
-  const results = useMemo(() => searchHelp(helpArticles, query, category), [query, category]);
+  const searchChoice = useRef(false);
+  const menuChoice = useRef(false);
+  const positions = useRef<Record<string, number>>({});
+  const copyAttempt = useRef(0);
+  const currentPage = useRef({ open, selected });
+  currentPage.current = { open, selected };
   const article = helpArticles.find(item => item.id === selected);
+  const pageKey = article?.id ?? 'home';
+  const articleText = article?.body.replace(/^#\s+[^\n]+\r?\n/, '') ?? '';
+  const prefix = `help-${article?.id ?? 'home'}`;
+  const headings = useMemo(() => extractMarkdownHeadings(articleText, prefix).filter(heading => heading.depth <= 3), [articleText, prefix]);
+  const results = useMemo(() => searchHelp(orderedArticles, query), [query]);
   const suggestion = helpArticles.find(item => item.id === suggestedHelpId(context));
   const siteUrl = resolveHelpUrl(apifox.siteUrl);
   const articleUrl = article ? resolveHelpUrl((apifox.articles as Record<string, string>)[article.id]) : null;
-  const showArticle = (id: string) => { listScroll.current = list.current?.scrollTop ?? listScroll.current; setSelected(id); };
-  const back = () => setSelected(null);
-  useEffect(() => { if (list.current) list.current.scrollTop = 0; }, [query, category]);
+  const articleIndex = orderedArticles.findIndex(item => item.id === selected);
+  const previous = orderedArticles[articleIndex - 1];
+  const next = orderedArticles[articleIndex + 1];
+
+  const openDocument = (id: string | null) => {
+    copyAttempt.current++;
+    setCopyNotice({ id: '', message: '' });
+    if (reader.current) positions.current[pageKey] = reader.current.scrollTop;
+    positions.current[id ?? 'home'] = 0;
+    const destination = helpArticles.find(item => item.id === id);
+    if (destination) setCollapsed(old => { const value = new Set(old); value.delete(destination.category); return value; });
+    setSelected(id);
+    setOutlineOpen(false);
+    setMenuOpen(false);
+    if (id === selected) { reader.current?.scrollTo(0, 0); title.current?.focus({ preventScroll: true }); }
+  };
+  const restoreReading = () => {
+    if (reader.current) reader.current.scrollTop = positions.current[pageKey] ?? 0;
+    title.current?.focus({ preventScroll: true });
+  };
+  const changeOpen = (value: boolean) => {
+    if (!value) { copyAttempt.current++; setCopyNotice({ id: '', message: '' }); setSearchOpen(false); setMenuOpen(false); }
+    onOpenChange(value);
+  };
+  const followHeading = (id: string) => {
+    const target = reader.current?.ownerDocument.getElementById(id);
+    if (!target || !reader.current?.contains(target)) return;
+    target.scrollIntoView({ block: 'start' });
+    target.focus({ preventScroll: true });
+    setActiveHeading(id);
+  };
+  const scrollReader = () => {
+    const element = reader.current;
+    if (!element) return;
+    positions.current[pageKey] = element.scrollTop;
+    const edge = element.getBoundingClientRect().top + 100;
+    const active = headings.filter(heading => {
+      const target = element.ownerDocument.getElementById(heading.id);
+      return target && element.contains(target) && target.getBoundingClientRect().top <= edge;
+    }).at(-1);
+    setActiveHeading(active?.id ?? headings[0]?.id ?? '');
+  };
+  const copyArticle = async () => {
+    if (!article) return;
+    const { id, body } = article;
+    const attempt = ++copyAttempt.current;
+    try {
+      await navigator.clipboard.writeText(body);
+      if (attempt === copyAttempt.current && currentPage.current.open && currentPage.current.selected === id) setCopyNotice({ id, message: '已复制' });
+    } catch {
+      if (attempt === copyAttempt.current && currentPage.current.open && currentPage.current.selected === id) setCopyNotice({ id, message: '复制失败，请选中文本复制' });
+    }
+  };
+
+  useEffect(() => { if (open) restoreReading(); }, [open, selected]);
+  useEffect(() => () => { copyAttempt.current++; }, []);
+  useEffect(() => { setActiveHeading(headings[0]?.id ?? ''); }, [headings]);
+  useEffect(() => { setActiveResult(0); }, [query, searchOpen]);
+  useEffect(() => {
+    if (!searchOpen) return;
+    document.getElementById(`help-search-option-${results[activeResult]?.id}`)?.scrollIntoView({ block: 'nearest' });
+  }, [activeResult, searchOpen, results]);
   useEffect(() => {
     if (!open) return;
-    if (article) { reader.current?.scrollTo(0, 0); articleTitle.current?.focus({ preventScroll: true }); }
-    else { if (list.current) list.current.scrollTop = listScroll.current; search.current?.focus({ preventScroll: true }); }
-  }, [open, article]);
+    const shortcut = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); setMenuOpen(false); setSearchOpen(true); }
+    };
+    document.addEventListener('keydown', shortcut);
+    return () => document.removeEventListener('keydown', shortcut);
+  }, [open]);
 
-  return <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="help-center" showCloseButton={false}
-      onOpenAutoFocus={event => {
-        event.preventDefault();
-        returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-        // Dialog's portal may mount after the parent's open effect has run.
-        if (list.current) list.current.scrollTop = listScroll.current;
-        (article ? articleTitle.current : search.current)?.focus({ preventScroll: true });
-      }}
-      onCloseAutoFocus={event => {
-        event.preventDefault();
-        // A profile-menu item is removed when that menu closes to open help.
-        const target = returnFocus.current?.isConnected ? returnFocus.current : fallbackFocusSelector ? document.querySelector<HTMLElement>(fallbackFocusSelector) : null;
-        target?.focus();
-      }}>
-      <header className="help-header">
-        <div className="help-heading"><BookOpen size={21}/><div><DialogTitle>帮助中心</DialogTitle><DialogDescription>找到方法，继续创作。</DialogDescription></div></div>
-        <button type="button" className="help-icon-button" aria-label="关闭帮助" onClick={() => onOpenChange(false)}><X size={20}/></button>
+  const tree = (instance: string) => <>
+    <button type="button" className="help-tree-home" aria-label="帮助首页" aria-current={!article ? 'page' : undefined} onClick={() => { menuChoice.current = true; openDocument(null); }}><Home size={16}/>帮助中心</button>
+    {helpCategories.map((category, index) => <section className="help-tree-section" key={category}>
+      <button type="button" className="help-tree-group" aria-expanded={!collapsed.has(category)} aria-controls={`help-${instance}-group-${index}`} onClick={() => setCollapsed(old => { const value = new Set(old); if (value.has(category)) value.delete(category); else value.add(category); return value; })}>{category}<ChevronDown size={14}/></button>
+      <div id={`help-${instance}-group-${index}`} hidden={collapsed.has(category)}>{helpArticles.filter(item => item.category === category).map(item => <button type="button" className="help-tree-article" key={item.id} aria-current={selected === item.id ? 'page' : undefined} onClick={() => { menuChoice.current = true; openDocument(item.id); }}>{item.title}</button>)}</div>
+    </section>)}
+  </>;
+
+  return <Dialog open={open} onOpenChange={changeOpen}>
+    <DialogContent className="help-center help-docs" overlayClassName="help-docs-backdrop" showCloseButton={false} style={{ inset: 0, top: 0, left: 0, translate: 'none', transform: 'none', width: '100vw', height: '100dvh' }}
+      onOpenAutoFocus={event => { event.preventDefault(); returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; restoreReading(); }}
+      onCloseAutoFocus={event => { event.preventDefault(); const target = returnFocus.current?.isConnected ? returnFocus.current : fallbackFocusSelector ? document.querySelector<HTMLElement>(fallbackFocusSelector) : null; target?.focus(); }}>
+      <DialogTitle className="sr-only">帮助中心</DialogTitle>
+      <DialogDescription className="sr-only">阅读操作说明、搜索问题，随时返回当前创作。</DialogDescription>
+      <header className="help-docs-header">
+        <button type="button" ref={menuTrigger} className="help-icon-button help-menu-trigger" aria-label="打开文档目录" onClick={() => { menuChoice.current = false; setMenuOpen(true); }}><Menu size={21}/></button>
+        <button type="button" className="help-brand" aria-label="返回帮助首页" onClick={() => openDocument(null)}><BookOpen size={25}/><strong>ORAFO</strong><span className="help-brand-divider"/><span>帮助文档</span></button>
+        <button type="button" ref={searchTrigger} className="help-search-trigger" aria-label="搜索帮助" onClick={() => setSearchOpen(true)}><Search size={17}/><span>搜索文档、功能或问题</span><kbd>Ctrl K</kbd></button>
+        <button type="button" className="help-return" aria-label="关闭帮助" onClick={() => changeOpen(false)}><ArrowLeft size={16}/><span>返回创作</span></button>
       </header>
-      {article ? <>
-        <div className="help-reader-toolbar"><button type="button" className="help-back" onClick={back}><ArrowLeft size={16}/>返回文档列表</button>{articleUrl && <a href={articleUrl} target="_blank" rel="noopener noreferrer" className="help-external">在 Apifox 阅读<ExternalLink size={14}/></a>}</div>
-        <div className="help-reader" ref={reader}>
-          <article className="help-article font-document">
-            <p className="help-category-label">{article.category}</p>
-            <h2 ref={articleTitle} tabIndex={-1}>{article.title}</h2>
-            <p className="help-article-summary">{article.summary}</p>
-            <MarkdownContent text={article.body.replace(/^#\s+[^\n]+\n/, '')} idPrefix={`help-${article.id}`} className="markdown-embedded"/>
-            {!!article.related.length && <nav className="help-related" aria-label="相关阅读"><h3>接着看</h3>{article.related.map(id => {
-              const related = helpArticles.find(item => item.id === id);
-              return related && <button type="button" key={id} onClick={() => showArticle(id)}>{related.title}<ChevronRight size={16}/></button>;
-            })}</nav>}
-          </article>
-        </div>
-      </> : <>
-        <div className="help-search"><Search size={18}/><input ref={search} aria-label="搜索帮助" placeholder="搜索问题、功能或操作" value={query} maxLength={200} onChange={event => { setQuery(event.target.value); listScroll.current = 0; }}/>{query && <button type="button" className="help-icon-button" aria-label="清除帮助搜索" onClick={() => { setQuery(''); search.current?.focus(); }}><X size={16}/></button>}</div>
-        <div className="help-body">
-          <nav className="help-categories" aria-label="帮助分类">{['', ...helpCategories].map(name => <button type="button" key={name} aria-pressed={category === name} onClick={() => { setCategory(name); listScroll.current = 0; }}>{name || '全部文档'}<span>{name ? helpArticles.filter(item => item.category === name).length : helpArticles.length}</span></button>)}</nav>
-          <div className="help-results" ref={list} onScroll={event => { listScroll.current = event.currentTarget.scrollTop; }}>
-            {!query.trim() && !category && suggestion && <button type="button" className="help-suggestion" onClick={() => showArticle(suggestion.id)}><span>从这里开始</span><strong>{suggestion.title}</strong><p>{suggestion.summary}</p><ChevronRight size={20}/></button>}
-            <p className="help-result-count" role="status" aria-live="polite">{query.trim() ? `找到 ${results.length} 篇相关文档` : `${category || '全部文档'} · ${results.length} 篇`}</p>
-            {results.length ? <ul className="help-result-list">{results.map(item => <li key={item.id}><button type="button" onClick={() => showArticle(item.id)}><div><span>{item.category}</span><h3>{item.title}</h3><p>{item.summary}</p></div><ChevronRight size={17}/></button></li>)}</ul> : <div className="help-empty"><h3>还没找到对应文档</h3><p>试试“保存”“引用”或“生成失败”，也可以查看全部文档。</p><button type="button" onClick={() => { setQuery(''); setCategory(''); }}>查看全部文档</button></div>}
-          </div>
-        </div>
-      </>}
-      <footer className="help-footer"><span>阅读帮助不会开始生成或扣除积分</span>{siteUrl ? <a href={siteUrl} target="_blank" rel="noopener noreferrer">Apifox 文档站<ExternalLink size={13}/></a> : <span className="help-local-status">站内帮助可用 · Apifox 文档站待发布</span>}</footer>
+      <div className="help-docs-tabs"><button type="button" className="is-active" onClick={() => openDocument(null)}>帮助文档</button><button type="button" onClick={() => openDocument('recovery')}>常见问题</button>{siteUrl && <a href={siteUrl} target="_blank" rel="noopener noreferrer">在线文档<ExternalLink size={12}/></a>}</div>
+      <div className="help-docs-layout">
+        <aside className="help-sidebar"><nav aria-label="帮助文档目录">{tree('desktop')}</nav><div className="help-sidebar-note"><BookOpen size={14}/><span>一步一步，把想法做出来。</span></div></aside>
+        <main ref={reader} className="help-reader" aria-label="帮助正文" tabIndex={-1} onScroll={scrollReader}>
+          {article ? <div className="help-article-layout">
+            <article className="help-article font-document">
+              <div className="help-article-tools"><div className="help-breadcrumb"><button type="button" onClick={() => openDocument(null)}>帮助文档</button><ChevronRight size={12}/><span>{article.category}</span></div><button type="button" className="help-copy" aria-label="复制页面" onClick={() => void copyArticle()}>{copyNotice.id === article.id && copyNotice.message === '已复制' ? <Check size={14}/> : <Copy size={14}/>}<span>{copyNotice.id === article.id && copyNotice.message === '已复制' ? '已复制' : '复制页面'}</span></button></div>
+              <h1 ref={title} tabIndex={-1}>{article.title}</h1>
+              <p className="help-article-summary">{article.summary}</p>
+              <span className="help-copy-status" role="status">{copyNotice.id === article.id && copyNotice.message !== '已复制' ? copyNotice.message : ''}</span>
+              {articleUrl && <a href={articleUrl} target="_blank" rel="noopener noreferrer" className="help-online-link">在 Apifox 阅读<ExternalLink size={13}/></a>}
+              <MarkdownContent text={articleText} idPrefix={prefix} headings={headings}/>
+              <nav className="help-related" aria-label="相关阅读"><h2>相关阅读</h2>{article.related.map(id => { const related = helpArticles.find(item => item.id === id); return related && <button type="button" key={id} onClick={() => openDocument(id)}><FileText size={15}/>{related.title}<ChevronRight size={14}/></button>; })}</nav>
+              <nav className="help-pagination" aria-label="前后文档">{previous ? <button type="button" aria-label={`上一页：${previous.title}`} onClick={() => openDocument(previous.id)}><span><ArrowLeft size={13}/>上一页</span><strong>{previous.title}</strong></button> : <span/>}{next && <button type="button" aria-label={`下一页：${next.title}`} onClick={() => openDocument(next.id)}><span>下一页<ArrowRight size={13}/></span><strong>{next.title}</strong></button>}</nav>
+              <footer className="help-page-footer">阅读帮助不会修改工程或开始生成</footer>
+            </article>
+            {!!headings.length && <aside className={`help-outline${outlineOpen ? ' is-open' : ''}`}><button type="button" className="help-outline-toggle" aria-expanded={outlineOpen} onClick={() => setOutlineOpen(value => !value)}><List size={16}/>本文目录<ChevronDown size={14}/></button><nav aria-label="本文目录"><p>本文目录</p>{headings.map(heading => <button type="button" key={heading.id} className={heading.depth === 3 ? 'is-subheading' : ''} data-heading-id={heading.id} aria-current={activeHeading === heading.id ? 'location' : undefined} onClick={() => followHeading(heading.id)}>{heading.text}</button>)}</nav></aside>}
+          </div> : <div className="help-home">
+            <p className="help-home-breadcrumb">使用指南</p><h1 ref={title} tabIndex={-1}>帮助中心</h1><p className="help-home-intro">从第一句想法到整理工程，在这里找到每一步的操作方法。</p>
+            {suggestion && suggestion.id !== 'getting-started' && <button type="button" className="help-context-link" onClick={() => openDocument(suggestion.id)}>与你当前页面相关：{suggestion.title}<ArrowRight size={14}/></button>}
+            <section className="help-start-section"><h2>快速开始</h2><div className="help-start-grid">{starts.map(start => <section key={start.title} className={`help-start-card tone-${start.tone}`}><span className="help-start-icon"><start.icon size={25} strokeWidth={1.7}/></span><h3>{start.title}</h3><p>{start.description}</p><div>{start.links.map(id => { const item = helpArticles.find(item => item.id === id); return item && <button type="button" key={id} onClick={() => openDocument(id)}>{item.title}<ChevronRight size={14}/></button>; })}</div></section>)}</div></section>
+            <section className="help-questions"><h2>常见问题</h2><div>{questions.map(([id, question]) => <button type="button" key={question} onClick={() => openDocument(id)}><CircleHelp size={17}/><span>{question}</span><ChevronRight size={15}/></button>)}</div></section>
+            <div className="help-home-search-note"><Search size={17}/><span>想找具体的操作？</span><button type="button" onClick={() => setSearchOpen(true)}>搜索帮助文档</button></div>
+            <footer className="help-page-footer">阅读帮助不会修改工程或开始生成</footer>
+          </div>}
+        </main>
+      </div>
+      <Dialog open={searchOpen && open} onOpenChange={setSearchOpen}>
+        <DialogContent className="help-search-dialog" overlayClassName="help-search-overlay" showCloseButton={false} style={{ translate: 'none', transform: 'translateX(-50%)' }} onOpenAutoFocus={event => { event.preventDefault(); searchInput.current?.focus(); }} onCloseAutoFocus={event => { event.preventDefault(); const target = searchChoice.current ? title.current : searchTrigger.current; if (target?.isConnected) target.focus({ preventScroll: true }); searchChoice.current = false; }}>
+          <DialogTitle className="sr-only">搜索帮助</DialogTitle><DialogDescription className="sr-only">搜索标题、关键词和完整帮助正文。</DialogDescription>
+          <div className="help-search-field"><Search size={21}/><input ref={searchInput} role="combobox" aria-label="搜索帮助" aria-controls="help-search-results" aria-expanded="true" aria-activedescendant={results[activeResult] ? `help-search-option-${results[activeResult].id}` : undefined} placeholder="搜索文档、功能或问题" value={query} maxLength={200} onChange={event => setQuery(event.target.value)} onKeyDown={event => {
+            if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+            if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && results.length) { event.preventDefault(); setActiveResult(value => (value + (event.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length); }
+            else if (event.key === 'Enter' && results[activeResult]) { event.preventDefault(); searchChoice.current = true; openDocument(results[activeResult].id); setSearchOpen(false); }
+          }}/>{query && <button type="button" className="help-icon-button" aria-label="清除帮助搜索" onClick={() => { setQuery(''); searchInput.current?.focus(); }}><X size={15}/></button>}<button type="button" className="help-icon-button" aria-label="关闭搜索" onClick={() => setSearchOpen(false)}><X size={19}/></button></div>
+          <div className="help-search-results" id="help-search-results" role="listbox" aria-label="搜索结果"><p role="status">{query.trim() ? `${results.length} 篇相关文档` : '浏览帮助文档'}</p>{results.map((item, index) => <button type="button" role="option" id={`help-search-option-${item.id}`} aria-selected={activeResult === index} tabIndex={-1} key={item.id} onClick={() => { searchChoice.current = true; openDocument(item.id); setSearchOpen(false); }}><FileText size={19}/><span><small>{item.category}</small><strong>{item.title}</strong><span>{helpSearchExcerpt(item, query)}</span></span><ArrowRight size={16}/></button>)}{!results.length && <div className="help-search-empty"><CircleHelp size={28}/><h2>没有找到相关文档</h2><p>换个关键词试试，例如“保存”“引用”或“积分”。</p><button type="button" onClick={() => { setQuery(''); searchInput.current?.focus(); }}>查看全部文档</button></div>}</div>
+          <footer className="help-search-footer"><span><kbd>↑</kbd><kbd>↓</kbd>选择</span><span><kbd>Enter</kbd>打开</span><button type="button" onClick={() => setSearchOpen(false)}><kbd>Esc</kbd>关闭</button></footer>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={menuOpen && open} onOpenChange={setMenuOpen}>
+        <DialogContent className="help-nav-sheet" overlayClassName="help-search-overlay" showCloseButton={false} style={{ inset: '0 auto 0 0', top: 0, left: 0, translate: 'none', transform: 'none' }} onCloseAutoFocus={event => { event.preventDefault(); const target = menuChoice.current ? title.current : menuTrigger.current; if (target?.isConnected) target.focus({ preventScroll: true }); menuChoice.current = false; }}><header><DialogTitle>文档目录</DialogTitle><button type="button" className="help-icon-button" aria-label="关闭文档目录" onClick={() => setMenuOpen(false)}><X size={20}/></button></header><DialogDescription className="sr-only">选择要阅读的帮助文章。</DialogDescription><nav aria-label="帮助文档目录">{tree('mobile')}</nav></DialogContent>
+      </Dialog>
     </DialogContent>
   </Dialog>;
 }
