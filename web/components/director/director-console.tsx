@@ -74,8 +74,6 @@ export default function DirectorConsole({ initialPreset, onConsumePreset, onClos
  const canvasRef = useRef<HTMLCanvasElement>(null);
  const drag = useRef<Drag | null>(null);
  const fileRef = useRef<File | null>(null);
- const shotsRef = useRef<string[]>([]);
- shotsRef.current = shots;
  const stage = boxes.find(item => item.id === activeId) ?? null;
  const selectedActors = stage ? stage.actors.filter(item => selected.includes(item.id)) : [];
  const one = selectedActors.length === 1 ? selectedActors[0] : null;
@@ -86,7 +84,6 @@ export default function DirectorConsole({ initialPreset, onConsumePreset, onClos
   try { localStorage.setItem(DIRECTOR_BOXES_KEY, dumpBoxes(boxes)); } catch { /* 空间不够时仍留在当前页面 */ }
  }, [boxes]);
 
- useEffect(() => () => { shotsRef.current.forEach(url => URL.revokeObjectURL(url)); }, []);
 
  const replace = (next: Stage) => setBoxes(prev => prev.map(item => item.id === next.id ? next : item));
 
@@ -256,12 +253,10 @@ export default function DirectorConsole({ initialPreset, onConsumePreset, onClos
   if (!blob) return;
   const file = new File([blob], '素模站位参考.png', { type: 'image/png' });
   fileRef.current = file;
-  const url = URL.createObjectURL(blob);
-  setShots(prev => {
-   const next = [url, ...prev].slice(0, 6);
-   prev.filter(item => !next.includes(item)).forEach(item => URL.revokeObjectURL(item));
-   return next;
-  });
+  // Keep the six previews in component state; hiding a retained workspace must
+  // not revoke the screenshot that the creator is about to use as a reference.
+  const url = board.toDataURL('image/png');
+  setShots(prev => [url, ...prev].slice(0, 6));
   const link = document.createElement('a');
   link.href = url;
   link.download = file.name;

@@ -1174,3 +1174,7 @@ budget_tokens: 2000
 - [2026-10-24] 依赖检查失败必须阻止后续Git mutation：PowerShell分号链不会自动因外部命令非零退出而停；逐个工具结果核exit或显式exit。feature-progress生成器要读旧snapshot，冲突时先恢复有效的派生文件，再从已合权威资料重生，不能直接让它解析冲突标记。并发Web推进先fresh守卫零写停，再沿最新冻结输入重建，不覆外部r4。响应式grid→flex时重核align-items跨布局语义，长文宽度实测，不用隐藏横滚遮错。
 
 - [2026-10-24 R08详情] 用户说市场详情时先分辨公开market宽详情与控制台400px管理抽屉。仅换图标不改变长说明/状态/动作层次会继续单调。固定顶栏+身份头+footer的弹窗须核短高度；max-height540让身份与正文同滚、关闭/footer仍有界，不只测窄宽。原promptHint/material/result来自同定义，状态未知时具体型号须标上次读取，不包装为当前已验证。
+
+- [2026-10-24] R11用户要求文档对应入口可点击、直开功能且返回保原创作与草稿；不是只记返回URL。共享Markdown只能在帮助显式白名单下响应动作，普通reader仍安全/只读；所有入口只打开，不替用户生成保存采用或支付。保活需核Activity effect重放及Portal/键盘，字幕选择、小说RAM、未保存偏好和工具参考都不能被初始化覆盖。
+
+- [2026-10-24 R11] Activity保DOM但隐藏会清effects，回显重跑初始化；脚本/小说/字幕/偏好/工具日记必须按用户/工作室/工程/分支只初始化一次，不拿默认值覆盖RAM。原GET loading禁用可导致焦点恢复失败，须守帧/轮次等待原节点可聚焦，不能取消revision门禁。history pop时location已是目的hash，outgoing必须用上一帧commit hash；普通明确操作清纯导航标记与旧面板request。异步timeline/创建回执同时核frame/epoch/hash身份，父控帮助关闭要失效旧回执。

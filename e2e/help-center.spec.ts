@@ -1,9 +1,10 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-const evidence = fileURLToPath(new URL('../.local/help-content-20261024/browser-evidence/', import.meta.url));
+const evidence = process.env.ORAFO_HELP_EVIDENCE ? resolve(process.env.ORAFO_HELP_EVIDENCE) : fileURLToPath(new URL('../.local/help-links-20261024/browser-evidence/', import.meta.url));
 const draft = '保留这份尚未发送的创作想法，阅读帮助后继续。';
 type HelpArticle = { id: string; title: string; category: string; summary: string; keywords: string[]; file: string; related: string[] };
 const catalog = JSON.parse(readFileSync(new URL('../docs/help/catalog.json', import.meta.url), 'utf8')) as HelpArticle[];
@@ -22,22 +23,7 @@ const titles = {
   recovery: articleById('recovery').title,
 };
 const newTopics = ['editing-and-delivery', 'messages-and-notifications', 'preferences-and-shortcuts', 'tools-and-plugins', 'director-3d', 'knowledge-and-inspiration'];
-const entryPhrases: Record<string, string> = {
-  'getting-started': '侧栏「画布工作台」',
-  canvas: '点击画布底部的加号「添加节点」',
-  'scripts-and-skills': '在画布「添加节点」中选择「脚本」',
-  'assets-and-references': '侧栏「素材」',
-  'projects-and-reopen': '打开工程，进入工作区的「创作记录」',
-  'history-and-sharing': '点击工作区切换处的「创作记录」图标',
-  'account-and-billing': '点击右上角头像，再点「个人中心」',
-  recovery: '展开「文字创作记录」',
-  'editing-and-delivery': '进入工程画布，点工具栏的“+”',
-  'messages-and-notifications': '点击顶栏信封图标、侧栏「消息」',
-  'preferences-and-shortcuts': '点击右上角头像，再点「个人中心」',
-  'tools-and-plugins': '侧栏「工具与插件」',
-  'director-3d': '侧栏「3D导演台」',
-  'knowledge-and-inspiration': '侧栏「创作知识库」',
-};
+const entryDefinitions = JSON.parse(readFileSync(new URL('../docs/help/actions.json', import.meta.url), 'utf8')) as Record<string, { label: string; project: boolean }>;
 const newTopicBodyQueries: Record<string, string> = {
   'editing-and-delivery': '预览精确移动',
   'messages-and-notifications': '核对原消息状态',
@@ -345,12 +331,11 @@ test('every catalog article exposes a usable entry, FAQ, stable outline and sear
     await openArticle(page, article.title);
     const body = reader(page);
     await expect(body.getByRole('heading', { level: 1 })).toHaveCount(1);
-    const entryPhrase = entryPhrases[article.id];
-    expect(entryPhrase, `A concrete entry is documented for ${article.id}`).toBeTruthy();
-    expect(articleBody(article)).toContain(entryPhrase);
-    // An entry can be a table cell or a numbered step, without forcing the
-    // document to use a particular section title.
-    const entry = body.locator('p, li, td').filter({ hasText: entryPhrase }).first();
+    const entry = body.locator('[data-help-action]').first();
+    await expect(entry).toHaveRole('link');
+    const action = await entry.getAttribute('data-help-action');
+    expect(action && entryDefinitions[action], `${article.id} exposes a registered application entry`).toBeTruthy();
+    expect(articleBody(article)).toContain(`](#orafo-open/${action})`);
     const faq = body.getByRole('heading', { level: 2, name: /常见问题/ }).first();
     await entry.scrollIntoViewIfNeeded();
     await expect(entry).toBeInViewport();

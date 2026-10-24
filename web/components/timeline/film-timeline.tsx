@@ -25,6 +25,7 @@ type TimelineApi = { toggle: () => void; seek: (delta: number) => void };
 
 function SyncedMedia({ clip, source, tick, playing, muted, onBlocked }: { clip: TimelineClip; source: { url: string; mimeType: string }; tick: number; playing: boolean; muted?: boolean; onBlocked: () => void }) {
   const element = useRef<HTMLVideoElement & HTMLAudioElement>(null);
+  useEffect(() => { const media = element.current; return () => { media?.pause(); }; }, []);
   useEffect(() => {
     const media = element.current;
     if (!media) return;
@@ -140,7 +141,10 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
     if (!pool.some((item) => item.id === selected.id)) setSelected(null);
   }, [view, selected]);
 
+  const editedSelection = useRef<{ clip: typeof clip; caption: typeof caption } | null>(null);
   useEffect(() => {
+    if (editedSelection.current?.clip === clip && editedSelection.current?.caption === caption) return;
+    editedSelection.current = { clip, caption };
     if (clip) {
       setStartSeconds(clip.startTick / 1000);
       setEndSeconds((clip.startTick + clip.durationTick) / 1000);

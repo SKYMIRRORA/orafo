@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { helpSearchExcerpt, resolveHelpUrl, searchHelp, suggestedHelpId } from './help-navigation';
 
 describe('help navigation', () => {
+  it('shows entry labels in search excerpts without implementation fragments', () => {
+    const article = { summary: '素材', body: '去 [打开素材](#orafo-open/nav.assets)，先选当前工程。' };
+    expect(helpSearchExcerpt(article, '素材')).toContain('打开素材');
+    expect(helpSearchExcerpt(article, '素材')).not.toContain('orafo-open');
+  });
   it('shows the actual matching body context without duplicating a full article', () => {
     const article = { summary: '导入工程', body: '# 工程\n\n' + '前面的说明。'.repeat(50) + '\n当前入口支持 1 GB 的完整工程 ZIP。\n' + '后面的说明。'.repeat(50) };
     expect(helpSearchExcerpt(article, '1 GB')).toContain('1 GB');

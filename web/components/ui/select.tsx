@@ -5,6 +5,7 @@ import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react"
 import { Select as SelectPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
+import { useWorkspacePortalContainer } from "@/components/ui/dialog"
 
 function Select({
   ...props
@@ -57,8 +58,9 @@ function SelectContent({
   align = "center",
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content>) {
+  const workspaceContainer = useWorkspacePortalContainer()
   return (
-    <SelectPrimitive.Portal>
+    <SelectPrimitive.Portal container={workspaceContainer}>
       <SelectPrimitive.Content
         data-slot="select-content"
         className={cn(

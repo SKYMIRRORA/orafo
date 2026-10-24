@@ -11729,6 +11729,201 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T03:25:45.217Z"
+    },
+    {
+      "id": "help-final-ui-port-collision-r11-20261024",
+      "timestamp": "2026-10-24T04:58:12.199Z",
+      "error_message": "最终R7页面验收启动时5287被另一验证任务占用，0测试启动失败",
+      "file": "e2e/help-center.config.ts;e2e/help-center.server.mjs",
+      "root_cause": "原测试服务端口固定，另一任务已使用且不属于本任务",
+      "fix": "保留原失败并核PID父进程归属，不kill/reuse；显式ORAFO_HELP_PORT全串整数校验、host固定127.0.0.1，以空闲5291完成原19组严格验收并正常关闭自有服务",
+      "tags": [
+        "R-1023-11",
+        "help-navigation",
+        "draft-preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T04:58:12.199Z"
+    },
+    {
+      "id": "help-node-conversation-mock-export-r11-20261024",
+      "timestamp": "2026-10-24T04:58:12.199Z",
+      "error_message": "完整lib测试2项失败，dialog mock缺少useWorkspacePortalContainer导出",
+      "file": "web/lib/orafo/node-conversation-ui.test.ts",
+      "root_cause": "新增frame Portal消费同模块hook，旧全模块mock未声明该公开hook",
+      "fix": "仅补无scope时返回null的hook模拟，原草稿可编辑/发送门禁断言不改；184文件2753通过、原3条件skip，完整类型/构建另通过",
+      "tags": [
+        "R-1023-11",
+        "help-navigation",
+        "draft-preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T04:58:12.199Z"
+    },
+    {
+      "id": "help-controlled-late-result-r11-20261024",
+      "timestamp": "2026-10-24T04:58:12.199Z",
+      "error_message": "父控帮助关开后迟到成功关闭新帮助或保留pending锁",
+      "file": "web/components/help-center.tsx",
+      "root_cause": "只在内部changeOpen清导航轮次，未覆盖父prop关闭",
+      "fix": "open=false effect失效导航/复制轮次并清锁；真实React受控fixture1项零业务写通过",
+      "tags": [
+        "R-1023-11",
+        "help-navigation",
+        "draft-preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T04:58:12.199Z"
+    },
+    {
+      "id": "help-activity-draft-reset-r11-20261024",
+      "timestamp": "2026-10-24T04:58:12.199Z",
+      "error_message": "Activity隐藏回显的effect重放清空局部草稿或恢复媒体错误",
+      "file": "web/components/workbench.tsx;web/components/canvas/script-editor.tsx;web/components/canvas/novel-workspace.tsx;web/components/timeline/film-timeline.tsx;web/components/director/director-console.tsx;web/components/assistant/personal-agent-settings.tsx",
+      "root_cause": "保DOM不代表初始化effect不重跑；图像objectURL cleanup亦会失效",
+      "fix": "同身份初始化守卫、原mutation回执门禁及最多6张dataURL截图；媒体隐藏pause。实际可达来源保稿与独立Activity9组通过",
+      "tags": [
+        "R-1023-11",
+        "help-navigation",
+        "draft-preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T04:58:12.199Z"
+    },
+    {
+      "id": "help-source-focus-loading-r11-20261024",
+      "timestamp": "2026-10-24T04:58:12.199Z",
+      "error_message": "设置来源DOM和值已保留，返回协作偏好没有恢复焦点",
+      "file": "web/app/page.tsx",
+      "root_cause": "回显时原资料GET暂时disabled，固定双rAF聚焦早于恢复",
+      "fix": "保留原loading/revision门禁，按原帧/身份/轮次观察disabled解除再恢复focus/caret/scroll；最终真实UI复验",
+      "tags": [
+        "R-1023-11",
+        "help-navigation",
+        "draft-preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T04:58:12.199Z"
+    },
+    {
+      "id": "help-journey-history-and-late-navigation-r11-20261024",
+      "timestamp": "2026-10-24T04:58:12.199Z",
+      "error_message": "历史返回污染保存hash，慢时间线或创建回执跨帧夺取页面，纯导航标记影响后续明确创作",
+      "file": "web/app/page.tsx;web/components/workbench.tsx",
+      "root_cause": "pop后读location记outgoing、异步守卫缺frame/epoch/hash、导航标记寿命过长",
+      "fix": "frameHashRef记提交hash；回执锁frame/epoch/hash/工程分支；普通明确操作清标记及旧request。BackForward/慢film真实用例通过",
+      "tags": [
+        "R-1023-11",
+        "help-navigation",
+        "draft-preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T04:58:12.199Z"
+    },
+    {
+      "id": "help-entry-fixture-visible-ui-r11-20261024",
+      "timestamp": "2026-10-24T04:58:12.199Z",
+      "error_message": "开发用例缺GET messages/manage并定位旧隐藏输入；设置焦点断言失败",
+      "file": "e2e/help-entry-navigation.spec.ts",
+      "root_cause": "夹具漏真实owner只读API及沿用了不可见legacy输入名称；未预先发现loading聚焦时序",
+      "fix": "补准确空GET合同、用可见创作/剧本指令和真实帮助按钮；保留原失败证据、不force/不放宽断言，最终候选完整通过",
+      "tags": [
+        "R-1023-11",
+        "help-navigation",
+        "draft-preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T04:58:12.199Z"
+    },
+    {
+      "id": "help-hidden-owner-lifetime-r11-20261024",
+      "timestamp": "2026-10-24T04:58:12.199Z",
+      "error_message": "隐藏来源真正卸载后Novel多步循环仍可能继续下一次请求；首轮实际React又发现hide读取旧suspended误abort",
+      "file": "web/app/page.tsx;web/components/workbench.tsx;web/components/canvas/novel-workspace.tsx",
+      "root_cause": "Activity隐藏与真正卸载共用effect cleanup，单凭suspended跳过abort也跳过真正身份/工程销毁取消；隐藏子树新props可能延后render",
+      "fix": "区分可保留的隐藏帧和真实owner生命周期，以Activity外最新可见性和owner信号守边界，真正退出/换身份使后续步骤失效；实际React生命周期验证，不执行收费请求或重发原Run",
+      "tags": [
+        "R-1023-11",
+        "help-navigation",
+        "draft-preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T04:58:12.199Z"
+    },
+    {
+      "id": "help-passive-quote-replay-r11-20261024",
+      "timestamp": "2026-10-24T04:58:12.199Z",
+      "error_message": "隔离工程入口捕获POST billing/quote；时间线另因夹具缺video轨返回null",
+      "file": "web/components/workbench.tsx;e2e/help-entry-navigation.spec.ts",
+      "root_cause": "图片自动报价effect在Activity恢复时重放、未区分纯help目标与能力未读；无video轨的fixture不满足已存时间线读取条件",
+      "fix": "保同输入key原inflight/settled Promise并重新订阅，纯打开不自动报价；明确确认原fresh quote不改。只补合法已存video轨GET夹具，不给POST补假成功；最终无写网络断言通过",
+      "tags": [
+        "R-1023-11",
+        "help-navigation",
+        "draft-preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T04:58:12.199Z"
+    },
+    {
+      "id": "help-frame-portal-return-r11-20261024",
+      "timestamp": "2026-10-24T04:58:12.199Z",
+      "error_message": "返回条被aria-hidden隐藏；目标settings/script与Sheet回源仍显示；跨action保留旧billing/member modal",
+      "file": "web/app/page.tsx;web/components/ui/dialog.tsx;web/components/ui/alert-dialog.tsx;web/components/ui/sheet.tsx",
+      "root_cause": "返回条假定aria-modal属性；Activity隐藏未约束body portal；临时target ID跨不同action复用残留内部open状态",
+      "fix": "按实际可交互Dialog挂载返回控件，排除closed/hidden/inert候选；Dialog/Alert/Sheet随每帧host隐藏，原来源DOM草稿保留，不同帮助action重建临时target以清旧modal。目标搜索可输入，回源无目标modal，最终19组实页验过",
+      "tags": [
+        "R-1023-11",
+        "help-navigation",
+        "draft-preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T04:58:12.199Z"
+    },
+    {
+      "id": "help-return-bar-cta-overlap-r11-20261024",
+      "timestamp": "2026-10-24T04:58:12.199Z",
+      "error_message": "r5功能19组虽通过，目视返回条覆盖源新建CTA且回源后冗余显示",
+      "file": "web/app/page.tsx",
+      "root_cause": "返回条fixed在modal右下且不区分origin/target，几何断言此前没覆盖CTA交叠",
+      "fix": "根目视后未发布r5，保其证据；只在目标显示并占独立布局空间沿原主题。r6保原19组并加CTA零交叠/返回条在modal内、回源无条断言；源草稿DOM/caret要求保持",
+      "tags": [
+        "R-1023-11",
+        "help-navigation",
+        "draft-preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T04:58:12.199Z"
+    },
+    {
+      "id": "help-closed-popup-and-modal-close-slot-r11-20261024",
+      "timestamp": "2026-10-24T04:58:12.199Z",
+      "error_message": "r6稳定截图捕获closed个人菜单在BODY持续显示；会员返回按钮被右上X拦截",
+      "file": "web/components/ui/popover.tsx;web/components/ui/dropdown-menu.tsx;web/components/ui/select.tsx;web/components/ui/tooltip.tsx;web/components/ui/dialog.tsx;web/app/page.tsx",
+      "root_cause": "标准popup还未进frame context，Activity hide打断退出动画；modal返回行右对齐未给绝对关闭按钮留空间",
+      "fix": "四类标准Portal使用frame host，局部closed浮层隐藏不改scope外动画；返回行左对齐并留48px关闭槽。真实个人菜单三轮、四浮层以及Billing/new双尺寸几何/hit-test/实际点击通过；r7完整19保全部稳定与点击断言，旧失败候选不发布",
+      "tags": [
+        "R-1023-11",
+        "help-navigation",
+        "draft-preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T04:58:12.199Z"
+    },
+    {
+      "id": "help-final-record-shell-quoting-r11-20261024",
+      "timestamp": "2026-10-24T04:58:12.199Z",
+      "error_message": "PowerShell解析临时记录脚本补丁命令失败，Missing closing bracket",
+      "file": "private record-final.mjs preparation command",
+      "root_cause": "在node -e中混入反斜线双引号，误按通用shell转义构造PowerShell代码",
+      "fix": "解析阶段零写停止，改为apply_patch精确文件补丁，再做node --check；无业务/部署影响",
+      "tags": [
+        "R-1023-11",
+        "help-navigation",
+        "draft-preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T04:58:12.199Z"
     }
   ]
 }

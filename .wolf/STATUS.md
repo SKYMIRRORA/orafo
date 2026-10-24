@@ -1,3 +1,5 @@
+R-1023-11可点击入口已更新本机5173：14篇41处/32固定纯打开动作，返回帮助续原文、返回原创作保源实例/RAM草稿及光标。候选19UI/零业务写、85helper/类型/构建，canonical 2753过+3原条件skip，真实主站已开。Web224/旧221/2441nonWeb、原WIP/head/index/六metadata及4进程配置保持；index2e6fe4aa4f66/manifesta4adde8ff9a3。源patch保私有扩展和已部署套餐视觉，不含G3b/118整包部署；无DB/启停/生成，草稿限本页RAM，视觉待评阅、Apifox未发布。最终Git普通合并/推送回读随后留固定R11交接。
+
 R-1023-11帮助内容已交付GitHub：abc9510d普通push master并ls-remote回读同SHA；14篇/131功能对照已在本机5173实际打开，index2d212626/manifest7f411c6d，220Web/217旧资源/2441nonWeb及原数据/WIP/index/4进程保全。最终源类型/完整lib/基础检查/构建与7候选UI均过，3原条件skip保持。保远程道具链与插件详情；Apifox无项目/未上传发布，内容视觉待评阅。回执随后同常规流程提交推送，旧未部署/旧218记录为历史。
 
 R-1023-11内容完善（2026-10-24）已更新本机5173：14篇按当前plugin-detail-r4冻结功能补入口/编号步骤/结果/FAQ，功能对照见docs/help/coverage.md及function-map.json。类型/专项/构建/7UI/14篇导出通过，真实主站帮助已看并留main-help-content.png；19路径最小overlay866→872，220Web、217旧资源/2441非Web、46+24源/head/index与4进程程序配置保持。只静态更新，无DB/服务启停/业务制作调用。新道具远程更新要普通合并保双方，不当已部署；视觉待评阅，Apifox仍未建未发。Git最终回读随后补。

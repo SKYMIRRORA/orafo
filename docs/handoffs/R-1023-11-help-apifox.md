@@ -260,3 +260,35 @@ GitHub插件详情源码2d51562d随后到达，已在4619812c正常合入，帮�
 ### GitHub实际交付回读
 
 abc9510d24e8bb0541a99c31f119b3835fb1d2b4 已普通push到GitHub origin/master，ls-remote回读同SHA；含帮助正文首交102664e3、8c1b8a15道具链整合、2d51562d插件详情以及本机发布/保留记录，双方修改与历史保留，无force。最终全源码检查和实际部署证据分别见上节；合并后的普通Git source不替换当前已验r4兼容运行目录。原主目录2041f1a5和46tracked/24untracked源、索引保留；本任务仅遗留既存web/.local未跟踪缓存，不清理或提交。此交付回执再单独提交推送，最终记录SHA见Git历史。
+
+## 2026-10-24 对应入口可点击与保稿往返
+
+用户原话「把帮助文档里的对应入口做成可点击跳转，直接打开相关功能，返回时保留原来的创作内容和草稿。」沿R-1023-11同目标进度前进，不新编号或标被改口。复用现有14篇Markdown、帮助搜索/目录和页面/面板；入口只打开，不把保存、创建、生成、采用、分享发布或支付变成帮助执行动作。
+
+本轮先从GitHub安全快进核到f0dcf732，复用已附help-apifox工作树，保原主目录master2041f1a5及WIP/index/数据。当前主站Web220/index2d212626/manifest7f411c6d，最新实际来源是上一轮candidate-r4/source的872输入，仍同四进程/2441nonWeb；部署前须fresh核最新provenance，不整包替换成Git。
+
+系统关联：用途是读到步骤后可直接到真实入口试用，并回到原稿。上游是已校对正文与32项固定action ID、当前账号/工作室/工程身份；Markdown只在HelpCenter显式action映射内响应，不放宽全局URL安全、不接受任意URL/hash/项目ID。下游是原页面/面板的幂等纯打开入口，执行仍由原功能明确确认。缺当前工程显示原因和选择已有工程入口，不自动新建或选首项。读取失败/换身份/晚到响应不得越过原权限、CAS、费用和unknown规则。
+
+普通navigate会卸载Workbench，不能只用返回hash宣称保稿。实施保留来源实例与有限帮助会话，路由只存描述、不另存权威正文；复用React19.2已有Activity并核effect重放/Portal/全局键盘隔离，修必要identity初始化以保局部RAM。原Store仍在宿主。返回帮助恢复文章/阅读位置，返回原创作恢复来源路由/筛选/滚动/焦点/输入；Back返回来源并重开帮助，Forward仅恢复目标不重执行。
+
+分工：根负责action注册、Markdown/HelpCenter作用域处理、集中记录/Git/最小部署；宿主代理拥有page、Workbench及必要子组件纯打开/保活修复，桥接代理只相应局部状态；正文代理改14篇与维护说明；验证代理保原7组并加保稿/历史/目标/权限和无新业务写场景。公共台账/生成投影由根串行。真实主站只读核入口与截图，用户已有数据/模型/订单不作测试材料。
+
+## 2026-10-24 可点击入口与保稿往返验收
+
+文档中的32项固定入口只打开原功能；有限帮助往返保留来源实例、身份、输入和草稿，返回帮助续原文，返回原创作续原稿。
+
+14篇正文共41处功能链接，注册表docs/help/actions.json含23个全局/面板/技能入口和9个当前工程入口。仅HelpCenter显式映射渲染可点击按钮，普通Markdown reader、未知ID、编码参数和任意URL均不能执行导航；全文摘要剥离内部动作标记。导出仍复用同源Markdown，Apifox外站没有ORAFO宿主，保文字路径说明、不声称外站可执行。
+
+宿主保来源和一个目标实例，Store仍是权威。首页/画布/剧本、新建和设置增加可达帮助按钮，保原DOM、未发送输入、光标与阅读位置；Activity隐藏时撤销键盘/Portal/effects，必要的同身份初始化不再覆盖RAM。工具/连接、个人中心页签和工程9面板复用原纯打开桥，工程请求绑定project/branch；不自动建工程、ensure、保存、生成或提交。纯导航标记在后续明确普通操作时清除，不压掉正常创作流程。
+
+历史与失败处理：Back回来源并重开原文，Forward恢复目标而不重执行；返回原创作直接恢复源路由和输入，已在源时不套旧快照。timeline读取锁frame/epoch/hash/branch，迟到GET不能夺回导航；帮助被父层关开后旧成功回执不能关闭新一轮。个人偏好恢复等待原GET结束后重新聚焦，原loading/revision/Mutation重试门禁保持。没有当前工程时保帮助并提供选择已有工程，不暗选首项；403/404保现场。
+
+验证分层：最终候选872→875输入、44路径精确overlay；私有运行扩展以SHA和唯一锚补丁保留，不整覆page/Workbench。候选类型、8文件85项helper、2557模块构建；最终19组UI零跳过/零重试，网络proof无业务写与未处理API，17张桌面/手机图。真实React受控关开回归另1项通过；Novel生命周期3项、Workbench绑定5项、Portal隔离5项专项均通过，原独立证据在.local/help-links-20261024及.local/help-content-20261024/bridge-check。canonical完整lib 2753过/原3条件skip、类型/基础与2562模块构建通过，输入hash前后同。隔离fixture不当真实制作/支付/供应商质量验收。
+
+早期失败完整留证：首次dev夹具缺GET消息管理/定位旧隐藏输入，按真实API及可见输入修正；设置草稿初期被effect重放重置、随后焦点被loading禁用阻断均修并复验。独立审阅发现的history hash污染、迟到创建/时间线回执、纯导航标记残留及受控帮助旧回执均已补守卫，未降校验或放宽断言。未提供帮助按钮的海报重绘/剧本准备专用嵌套弹窗不当已可从其中打开帮助或全编辑器已验。
+
+并发发布守卫：候选源尚未复制时live从7f411c6d更新到a970f820，守卫零写停止。根逐件核新已验872冻结源与旧源仅billing-center/billing-membership.css两项套餐视觉不同，再显式改以subscription-main冻结源为基线，保六份前端provenance；旧计划和失败不删除。
+
+本机发布：当前已部署help-content/plugin-detail-r4加本轮新套餐视觉冻结来源，生产标识仍8c1b8a15-plugin-detail-r4.dirty，新增独立frontendHelpEntryUpdate记录；套餐新视觉两源保持；不是完整f0dc或G3b/118部署。Web 224、原221旧资源/2441非Web、六份原前端provenance、程序/配置和四PID保持。index 2e6fe4aa4f66、manifest a4adde8ff9a3，HTTP入口/资源hash与ready200回读通过，原主目录WIP/head/index不动；没有DB命令或服务启停。真实主站另开交付页检视入口与返回，原用户标签不刷新；截图C:/Users/qianye/.codex/worktrees/help-apifox/orafo/.local/help-links-20261024/main-help-entry.png，新开主站标签，填写仅本页未发构想，经帮助正文创作工具链接到tools，实际筛选动画，再返回同篇帮助并返回原创作；原文本完整且焦点回原输入，无源返回条。清理仅本标签验收文字并重开工具说明作为交付；原用户标签未刷新。未创建工程、生成、提交设置或支付。。
+
+证据均留本机.local/help-links-20261024，Git只收明确源码/文档/测试。当前页面RAM往返保证不扩为持久化草稿、刷新或跨机恢复。视觉仍待用户评阅，Apifox无项目/真实URL、未创建上传发布；原费用、采用、首帧与unknown门禁保持。最终Git合并、普通推送与远端回读随后记录真实SHA，不拿源码同步当服务部署。

@@ -7,6 +7,18 @@ import { extractMarkdownHeadings, resolveMarkdownAnchor, safeMarkdownUrl } from 
 const render = (text: string, options: { idPrefix?: string; linkMode?: 'safe' | 'inert' } = {}) => renderToStaticMarkup(createElement(MarkdownContent, { text, idPrefix: 'test-doc', ...options }));
 
 describe('Markdown document structure', () => {
+  it('keeps application actions inert unless the reader explicitly supplies that exact action', () => {
+    const text = '[打开素材](#orafo-open/nav.assets) [未知](#orafo-open/open.generate)';
+    expect(render(text)).not.toContain('data-help-action');
+    const options = { text, actionLinks: { '#orafo-open/nav.assets': { id: 'nav.assets', onClick: () => {} } } };
+    const html = renderToStaticMarkup(createElement(MarkdownContent, options));
+    expect(html).toContain('role="link" class="markdown-anchor markdown-action" data-help-action="nav.assets"');
+    expect(html).not.toContain('data-help-action="open.generate"');
+    expect(html).not.toContain('href="#orafo-open/');
+    expect(renderToStaticMarkup(createElement(MarkdownContent, { ...options, linkMode: 'inert' }))).not.toContain('data-help-action');
+    expect(safeMarkdownUrl('#editor/private-project')).toBe('#editor/private-project');
+    expect(render('[旧路由](#editor/private-project)')).not.toContain('href=');
+  });
   it('uses actual CommonMark headings for the outline, including Setext and nested inline labels', () => {
     const text = '# 中文 **粗体**与 [链接](https://example.com) `代码`\n\n二级标题\n---\n\n> # 引用里的示例\n\n- # 列表里的示例\n\n```md\n# 代码里的示例\n```\n\n###### 六级';
     const headings = extractMarkdownHeadings(text, 'reader');

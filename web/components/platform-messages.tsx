@@ -263,11 +263,14 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
   const request = useRef(0);
   const initialDraft = useRef("");
   const detailRef = useRef<HTMLDivElement>(null);
+  const restoredJournal = useRef<string | null>(null);
   const journalKey = namespace ? `orafo.messages.pending.${namespace}` : "";
   const dirty = Boolean(unresolved || compose && JSON.stringify(compose.draft) !== initialDraft.current);
 
   useEffect(() => {
     if (!owner || !journalKey) return;
+    if (restoredJournal.current === journalKey) return;
+    restoredJournal.current = journalKey;
     let previous: MessagePendingWrite | null = null;
     try { previous = parseMessagePendingWrite(sessionStorage.getItem(journalKey)); } catch { /* A new submission checks storage before sending. */ }
     if (!previous) return;

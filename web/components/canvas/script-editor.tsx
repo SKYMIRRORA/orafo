@@ -1,7 +1,7 @@
 "use client";
 
 import { createElement, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { ArrowLeft, ArrowUp, Bold, BookOpen, ChevronDown, Clapperboard, Image, Italic, List, LoaderCircle, MessageCirclePlus, Minus, PanelRightClose, Pencil, Plus, Redo2, Sparkles, Square, Undo2, Video } from 'lucide-react';
+import { CircleHelp, ArrowLeft, ArrowUp, Bold, BookOpen, ChevronDown, Clapperboard, Image, Italic, List, LoaderCircle, MessageCirclePlus, Minus, PanelRightClose, Pencil, Plus, Redo2, Sparkles, Square, Undo2, Video } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { ComposerMic } from '@/components/canvas/composer-mic';
@@ -57,6 +57,7 @@ type ScriptEditorProps = {
  onSend: (text?: string, mode?: CreativeMode) => void;
  onCancel: () => void;
  onClose: () => void;
+ onHelp?: () => void;
  onDocument: (text: string) => void;
  onTitle: (text: string) => void;
  onUndo: () => void;
@@ -188,7 +189,8 @@ export function ScriptEditor(props: ScriptEditorProps) {
  const subheadings = nextSectionIndex < 0 ? followingHeadings : followingHeadings.slice(0, nextSectionIndex);
 
  useEffect(() => { if (!titleFocused) setTitle(project.script.title); }, [project.script.title, titleFocused]);
- useEffect(() => { setEditing(false); setChatCollapsed(false); setZoom(100); }, [project.id]);
+ const editingProject = useRef<string | null>(null);
+ useEffect(() => { if (editingProject.current === project.id) return; editingProject.current = project.id; setEditing(false); setChatCollapsed(false); setZoom(100); }, [project.id]);
  // Switching tabs preserves the writer's scroll position, including while its
  // running request finishes behind the assistant panel.
  useEffect(() => { followLatest.current = true; }, [props.activeConversationId]);
@@ -309,7 +311,7 @@ export function ScriptEditor(props: ScriptEditorProps) {
      <button type="button" aria-label="斜体" title="倾斜所选文字" disabled={!editing} onMouseDown={event => event.preventDefault()} onClick={() => format('italic')}><Italic size={16} /></button>
      <button type="button" aria-label="项目列表" title="切换所选段落为列表" disabled={!editing} onMouseDown={event => event.preventDefault()} onClick={() => format('list')}><List size={17} /></button>
     </div>
-    <div className="script-editor-toolbar-end">{props.onDramaRework && <button type="button" className="script-preparation-trigger" onClick={props.onDramaRework}>文字返工</button>}{props.onEmotion && <button type="button" className="script-preparation-trigger" onClick={props.onEmotion} disabled={props.emotionOpening}>{props.emotionOpening ? '正在保存…' : '创作意图'}</button>}{props.onNovel && <button type="button" className="script-preparation-trigger" onClick={props.onNovel}><BookOpen size={14} />小说改编</button>}{props.onPreparation && <button type="button" className="script-preparation-trigger" onClick={props.onPreparation}><Clapperboard size={14} />制作准备</button>}<button type="button" className={`script-edit-toggle${editing ? ' is-active' : ''}`} aria-pressed={editing} onClick={() => { setEditing(value => !value); if (!editing) requestAnimationFrame(() => editor.current?.focus()); }}><Pencil size={14} />{editing ? '阅读文稿' : '编辑文稿'}</button><button type="button" className="script-editor-back" onClick={props.onClose}><ArrowLeft size={15} />返回画布</button></div>
+    <div className="script-editor-toolbar-end">{props.onHelp&&<button type="button" aria-label="查看剧本帮助" title="查看剧本帮助，保留当前文稿" onClick={props.onHelp}><CircleHelp size={16}/></button>}{props.onDramaRework && <button type="button" className="script-preparation-trigger" onClick={props.onDramaRework}>文字返工</button>}{props.onEmotion && <button type="button" className="script-preparation-trigger" onClick={props.onEmotion} disabled={props.emotionOpening}>{props.emotionOpening ? '正在保存…' : '创作意图'}</button>}{props.onNovel && <button type="button" className="script-preparation-trigger" onClick={props.onNovel}><BookOpen size={14} />小说改编</button>}{props.onPreparation && <button type="button" className="script-preparation-trigger" onClick={props.onPreparation}><Clapperboard size={14} />制作准备</button>}<button type="button" className={`script-edit-toggle${editing ? ' is-active' : ''}`} aria-pressed={editing} onClick={() => { setEditing(value => !value); if (!editing) requestAnimationFrame(() => editor.current?.focus()); }}><Pencil size={14} />{editing ? '阅读文稿' : '编辑文稿'}</button><button type="button" className="script-editor-back" onClick={props.onClose}><ArrowLeft size={15} />返回画布</button></div>
    </header>
    <div className={`script-editor-workspace${sideCollapsed ? ' is-chat-collapsed' : ''}`}>
     <nav className="script-editor-toc" aria-label="剧本目录">

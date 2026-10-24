@@ -25,6 +25,17 @@ test('all help articles have actual source bodies, unique IDs and resolvable rel
     assert.equal(article.body.match(/^# /gm)?.length, 1);
     assert.equal(article.body.split(/\r?\n/)[0], `# ${article.title}`, `Title differs: ${article.id}`);
   }
+  const actions = JSON.parse(await readFile(path.join(projectRoot, 'docs/help/actions.json'), 'utf8'));
+  const linkedActions = new Set();
+  for (const article of articles) {
+    const links = [...article.body.matchAll(/\]\(#orafo-open\/([^)]*)\)/g)];
+    assert.ok(links.length > 0, `No actual entry: ${article.id}`);
+    for (const match of links) {
+      assert.ok(Object.prototype.hasOwnProperty.call(actions, match[1]), `Unknown action in ${article.id}`);
+      linkedActions.add(match[1]);
+    }
+  }
+  assert.deepEqual([...linkedActions].sort(), Object.keys(actions).sort());
 });
 
 test('only public HTTPS URLs without credentials or secret query parameters can be configured', () => {

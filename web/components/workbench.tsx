@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from 'react';
-import { Clapperboard, History, Image as ImageIcon, Images, Keyboard, Layers3, Package, PanelsTopLeft, Pause, Play, Sparkles, UserRound, Workflow } from 'lucide-react';
+import { CircleHelp, Clapperboard, History, Image as ImageIcon, Images, Keyboard, Layers3, Package, PanelsTopLeft, Pause, Play, Sparkles, UserRound, Workflow } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
@@ -113,7 +113,21 @@ export function Choice({ value, onChange, options, label }: { value: string; onC
  return <Select value={value} onValueChange={onChange}><SelectTrigger aria-label={label} className="studio-select"><SelectValue /></SelectTrigger><SelectContent className="canvas-menu">{options.map(item => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectContent></Select>;
 }
 
-export default function Workbench({ project, onUseCreationSkill, onUpdate, onBack, onHome, onCreateProject, onDeleteProject, assets, onSkills, onImport, production, capabilities, onNewWork, onUpload, onUploadMask, onAddReference, onRemoveReference, onEnsureCard, onSave, onStillFrame, onAdoptSpeech, onEditCaption, onRefresh, onRecoverFilmPlan, onRetryFilmPlan, onContinueFilmPlan, onRepairFilmPlan, onRebuildFilmPlan, onReviewFilmImage, branchId, onAssembleFilm, onEditFilm, onReadFilm, onSaveCreationBasis, onOpenCreationProject, onImportArchive }: { project: Project; onUseCreationSkill?: (id:CreationSkillId)=>void; onUpdate: (p: Project) => void; onBack: () => void; onHome?: () => void; onCreateProject?: () => void; onDeleteProject?: () => void; assets: Asset[]; onAddAsset?: (asset: Asset) => void; onSkills?: () => void; onImport?: (project: Project) => void; production?: ProjectProduction; capabilities?: Capability[]; onNewWork?: (brief: CreationStart) => void; onUpload?: (cardId: string, file: File) => Promise<{ takeId: string; url: string }>; onUploadMask?: (sourceAssetId: string, file: File) => Promise<{ assetId: string }>; onAddReference?: (file: File) => Promise<void>; onRemoveReference?: (entityId: string) => Promise<void>; onEnsureCard?: (cardId: string) => Promise<void>; onSave?: () => Promise<Project>; onStillFrame?: (shotId: string, capabilities?: Capability[]) => Promise<boolean>; onAdoptSpeech?: (shotId: string, takeId: string) => Promise<"caption" | "written" | "no-duration" | "unwritten" | "missing" | "unsent" | "caption-failed">; onEditCaption?: (shotId: string, next: { text: string; startTick: number; endTick: number }) => Promise<boolean>; onRefresh?: () => Promise<void>; onRecoverFilmPlan?: () => Promise<string>; onRetryFilmPlan?: () => Promise<string>; onContinueFilmPlan?: () => Promise<string>; onRepairFilmPlan?: () => Promise<string>; onRebuildFilmPlan?: () => Promise<string>; onReviewFilmImage?: (takeId: string, decision: "approved" | "rejected", issues: string[]) => Promise<void>; branchId?: string; onAssembleFilm?: () => Promise<FilmTimelineView | null>; onEditFilm?: (commands: PlannedCommand[]) => Promise<FilmTimelineView | null>; onReadFilm?: () => Promise<FilmTimelineView | null>; onSaveCreationBasis?: (options?: { retryRefusedEdits?: boolean }) => Promise<Snapshot>; onOpenCreationProject?: (id: string) => void; onImportArchive?: () => void }) {
+export function bindWorkbenchLifetime(controller:AbortController,lifetimeSignal?:AbortSignal,onAbort?:()=>void){
+ const abort=()=>{controller.abort();onAbort?.()};
+ if(lifetimeSignal?.aborted)abort();else lifetimeSignal?.addEventListener('abort',abort,{once:true});
+ return ()=>lifetimeSignal?.removeEventListener('abort',abort);
+}
+
+export function retainedWorkbenchQuote<K>(cache:{current:{key:K;promise:Promise<GenerationQuote>}|null},key:K,create:()=>Promise<GenerationQuote>){
+ if(cache.current?.key!==key)cache.current={key,promise:create()};
+ return cache.current!.promise;
+}
+
+export type WorkbenchHelpRequest = { id: string; projectId: string; branchId: string; target: 'workflow'|'storyboard'|'script'|'assets'|'records'|'timeline'|'history'|'progress'|'shortcuts'; timeline?: FilmTimelineView };
+
+export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly = false, suspended = false, helpNavigationRequest, project, onHelp, onUseCreationSkill, onUpdate, onBack, onHome, onCreateProject, onDeleteProject, assets, onSkills, onImport, production, capabilities, onNewWork, onUpload, onUploadMask, onAddReference, onRemoveReference, onEnsureCard, onSave, onStillFrame, onAdoptSpeech, onEditCaption, onRefresh, onRecoverFilmPlan, onRetryFilmPlan, onContinueFilmPlan, onRepairFilmPlan, onRebuildFilmPlan, onReviewFilmImage, branchId, onAssembleFilm, onEditFilm, onReadFilm, onSaveCreationBasis, onOpenCreationProject, onImportArchive }: { isSuspended?: () => boolean; lifetimeSignal?: AbortSignal; navigationOnly?: boolean; suspended?: boolean; helpNavigationRequest?: WorkbenchHelpRequest; onHelp?: () => void; project: Project; onUseCreationSkill?: (id:CreationSkillId)=>void; onUpdate: (p: Project) => void; onBack: () => void; onHome?: () => void; onCreateProject?: () => void; onDeleteProject?: () => void; assets: Asset[]; onAddAsset?: (asset: Asset) => void; onSkills?: () => void; onImport?: (project: Project) => void; production?: ProjectProduction; capabilities?: Capability[]; onNewWork?: (brief: CreationStart) => void; onUpload?: (cardId: string, file: File) => Promise<{ takeId: string; url: string }>; onUploadMask?: (sourceAssetId: string, file: File) => Promise<{ assetId: string }>; onAddReference?: (file: File) => Promise<void>; onRemoveReference?: (entityId: string) => Promise<void>; onEnsureCard?: (cardId: string) => Promise<void>; onSave?: () => Promise<Project>; onStillFrame?: (shotId: string, capabilities?: Capability[]) => Promise<boolean>; onAdoptSpeech?: (shotId: string, takeId: string) => Promise<"caption" | "written" | "no-duration" | "unwritten" | "missing" | "unsent" | "caption-failed">; onEditCaption?: (shotId: string, next: { text: string; startTick: number; endTick: number }) => Promise<boolean>; onRefresh?: () => Promise<void>; onRecoverFilmPlan?: () => Promise<string>; onRetryFilmPlan?: () => Promise<string>; onContinueFilmPlan?: () => Promise<string>; onRepairFilmPlan?: () => Promise<string>; onRebuildFilmPlan?: () => Promise<string>; onReviewFilmImage?: (takeId: string, decision: "approved" | "rejected", issues: string[]) => Promise<void>; branchId?: string; onAssembleFilm?: () => Promise<FilmTimelineView | null>; onEditFilm?: (commands: PlannedCommand[]) => Promise<FilmTimelineView | null>; onReadFilm?: () => Promise<FilmTimelineView | null>; onSaveCreationBasis?: (options?: { retryRefusedEdits?: boolean }) => Promise<Snapshot>; onOpenCreationProject?: (id: string) => void; onImportArchive?: () => void }) {
+ const suspendedRef = useRef(suspended); suspendedRef.current = suspended;
  const draft = normalizeProject(project);
  const { session } = useSession();
  const [filmProductionOpen, setFilmProductionOpen] = useState(false);
@@ -175,7 +189,8 @@ export default function Workbench({ project, onUseCreationSkill, onUpdate, onBac
  const emotionOpeningRef = useRef(false);
  const emotionScopeRef = useRef('');
  emotionScopeRef.current = `${project.id}:${branchId ?? ''}:${project.script.id}`;
- useEffect(() => { emotionOpeningRef.current = false; setEmotionOpen(false); setEmotionOpening(false); }, [project.id, branchId, project.script.id]);
+ const initializedEmotionScope = useRef('');
+ useEffect(() => { if (initializedEmotionScope.current === emotionScopeRef.current) return; initializedEmotionScope.current = emotionScopeRef.current; emotionOpeningRef.current = false; setEmotionOpen(false); setEmotionOpening(false); }, [project.id, branchId, project.script.id]);
  const [auxiliaryNodes, setAuxiliaryNodes] = useState<AuxiliaryNode[]>([]);
  const auxiliaryNodesRef = useRef<AuxiliaryNode[]>([]);
  const saveRef = useRef(onSave);
@@ -232,7 +247,10 @@ export default function Workbench({ project, onUseCreationSkill, onUpdate, onBac
  const [textTaskVersion, setTextTaskVersion] = useState(0);
  const [textReview, setTextReview] = useState<{ task: TextTaskRecord; reply: string; eligible: boolean } | null>(null);
  useEffect(() => textTaskHistory.subscribe(() => setTextTaskVersion(value => value + 1)), []);
+ const initializedWorkspace = useRef('');
  useEffect(() => {
+  if (initializedWorkspace.current === project.id) return;
+  initializedWorkspace.current = project.id;
   const view = storedWorkspaceView(project.id);
   workspaceViewRef.current = view;
   setWorkspaceViewState(view);
@@ -298,7 +316,7 @@ export default function Workbench({ project, onUseCreationSkill, onUpdate, onBac
  const [scriptBusy, setScriptBusy] = useState(false);
  const [scriptError, setScriptError] = useState('');
  const scriptTask = useRef<AbortController | null>(null);
- useEffect(() => () => { scriptTask.current?.abort(); }, []);
+ useEffect(() => () => { if (!(isSuspended?.() ?? suspendedRef.current)) scriptTask.current?.abort(); }, []);
  const [repaintId, setRepaintId] = useState<string | null>(null);
  const [repaintBusy, setRepaintBusy] = useState(false);
  const [repaintError, setRepaintError] = useState('');
@@ -430,6 +448,7 @@ export default function Workbench({ project, onUseCreationSkill, onUpdate, onBac
  productionRef.current = production;
  const creationGuard = useRef(new Set<string>());
  useEffect(() => {
+  if (navigationOnly) return;
   const studio = project.script.scriptStudio;
   if (!studio) return;
   const pending = studio.pendingInstruction?.trim() ?? '';
@@ -461,7 +480,7 @@ export default function Workbench({ project, onUseCreationSkill, onUpdate, onBac
    }
   }, 0);
   return () => { cancelled = true; window.clearTimeout(timer); };
- }, [project.id, project.script.scriptStudio?.pendingInstruction, project.script.scriptStudio?.paintFirst, project.script.scriptStudio?.reveal]);
+ }, [navigationOnly, project.id, project.script.scriptStudio?.pendingInstruction, project.script.scriptStudio?.paintFirst, project.script.scriptStudio?.reveal]);
  const countRef = useRef(count);
  countRef.current = count;
  const pendingRef = useRef<PendingImageGeneration | null>(null);
@@ -495,20 +514,22 @@ export default function Workbench({ project, onUseCreationSkill, onUpdate, onBac
   return [{ ...node, id }];
  });
  const directPlans = (() => { try { return { plans: imageReferencePlans(directImageCards.map(card => card.id), true, draft), error: '' }; } catch (error) { return { plans: {} as Record<string, ImageReferencePlan>, error: quoteError(error) }; } })();
- const directQuoteKey = hasFilmContinuity(draft) || generateBlocked || !directImageCards.length ? '' : JSON.stringify({ ratio: draft.ratio, count, plans: directPlans, kinds: directImageCards.map(node => node.kind), model: quotedImageModel ?? '' });
+ const directQuoteKey = navigationOnly || !capabilities || hasFilmContinuity(draft) || generateBlocked || !directImageCards.length ? '' : JSON.stringify({ ratio: draft.ratio, count, plans: directPlans, kinds: directImageCards.map(node => node.kind), model: quotedImageModel ?? '' });
+ const directQuoteCache=useRef<{key:string;promise:Promise<GenerationQuote>}|null>(null);
+ const pendingQuoteCache=useRef<{key:PendingImageGeneration;promise:Promise<GenerationQuote>}|null>(null);
  useEffect(() => {
-  if (!directQuoteKey) { setImageQuote(null); setImageQuoteError(null); setImageQuoteLoading(false); return; }
+  if (!directQuoteKey) { directQuoteCache.current=null;setImageQuote(null); setImageQuoteError(null); setImageQuoteLoading(false); return; }
   let cancelled = false;
   setImageQuoteLoading(true);
   setImageQuoteError(null);
   let items;
   try { if (directPlans.error) throw new Error(directPlans.error); items = imageReferencePlanQuoteItems({ ratio: draft.ratio, count, plans: directPlans.plans, cards: directImageCards, ...(quotedImageModel ? { model: quotedImageModel } : {}) }); }
   catch (error) { setImageQuote(null); setImageQuoteError(quoteError(error)); setImageQuoteLoading(false); return; }
-  void quoteGeneration(items).then(quote => { if (!cancelled) { setImageQuote(quote); setImageQuoteLoading(false); } }, error => { if (!cancelled) { setImageQuote(null); setImageQuoteError(quoteError(error)); setImageQuoteLoading(false); } });
+  void retainedWorkbenchQuote(directQuoteCache,directQuoteKey,()=>quoteGeneration(items)).then(quote => { if (!cancelled) { setImageQuote(quote); setImageQuoteLoading(false); } }, error => { if (!cancelled) { setImageQuote(null); setImageQuoteError(quoteError(error)); setImageQuoteLoading(false); } });
   return () => { cancelled = true; };
  }, [directQuoteKey]);
  useEffect(() => {
-  if (!pendingGenerate) { setPendingQuote(null); setPendingQuoteError(null); setPendingQuoteLoading(false); return; }
+  if (!pendingGenerate) { pendingQuoteCache.current=null;setPendingQuote(null); setPendingQuoteError(null); setPendingQuoteLoading(false); return; }
   let cancelled = false;
   setPendingQuote(null);
   setPendingQuoteLoading(true);
@@ -517,7 +538,7 @@ export default function Workbench({ project, onUseCreationSkill, onUpdate, onBac
   let items;
   try { items = imageReferencePlanQuoteItems({ ratio: projectRef.current.ratio, count: pendingGenerate.count, plans: pendingGenerate.referencePlans, cards, ...(pendingGenerate.imageProvider ? { model: pendingGenerate.imageProvider } : {}) }); }
   catch (error) { setPendingQuoteError(quoteError(error)); setPendingQuoteLoading(false); return; }
-  void quoteGeneration(items).then(quote => { if (!cancelled) { setPendingQuote(quote); setPendingQuoteLoading(false); } }, error => { if (!cancelled) { setPendingQuoteError(quoteError(error)); setPendingQuoteLoading(false); } });
+  void retainedWorkbenchQuote(pendingQuoteCache,pendingGenerate,()=>quoteGeneration(items)).then(quote => { if (!cancelled) { setPendingQuote(quote); setPendingQuoteLoading(false); } }, error => { if (!cancelled) { setPendingQuoteError(quoteError(error)); setPendingQuoteLoading(false); } });
   return () => { cancelled = true; };
  }, [pendingGenerate]);
  const hoverIds = marquee ? nodesInBox(shown, marquee.from, marquee.to) : [];
@@ -552,7 +573,10 @@ export default function Workbench({ project, onUseCreationSkill, onUpdate, onBac
   assistantDraftStores.current.clear(); draftThreadSelections.current.clear(); assistantDrafts.current = {};
  }
  const conversationScopeCurrent = () => conversationIdentityRef.current === conversationIdentity;
+ const initializedConversation = useRef('');
  useEffect(() => {
+  if (initializedConversation.current === conversationIdentity) return;
+  initializedConversation.current = conversationIdentity;
   setCanvasAgentDetails({}); setCanvasToolProgress({}); setCanvasActionReceipts({}); setTextReview(null);
  }, [conversationIdentity]);
  const [legacySelection, setLegacySelection] = useState<string | null>(null);
@@ -778,32 +802,34 @@ export default function Workbench({ project, onUseCreationSkill, onUpdate, onBac
   observer.observe(surface);
   return () => observer.disconnect();
  }, []);
+ const initializedCanvas = useRef(false);
  useEffect(() => {
+  if (initializedCanvas.current) return;
+  initializedCanvas.current = true;
   const current = normalizeProject(project);
-  if (!current.script.position || current.characters.some(card => !card.position) || current.scenes.some(card => !card.position) || current.shots.some(item => !item.position)) publish(fillMissingPositions(current));
+  if (!navigationOnly && (!current.script.position || current.characters.some(card => !card.position) || current.scenes.some(card => !card.position) || current.shots.some(item => !item.position))) publish(fillMissingPositions(current));
   fitCanvas();
   try {
    const saved = JSON.parse(sessionStorage.getItem('orafo.ai.pending') || 'null');
-   if (saved?.projectId === projectRef.current.id && typeof saved.nodeId === 'string' && findNode(projectRef.current, saved.nodeId) && typeof saved.instruction === 'string') {
+   if (!navigationOnly && saved?.projectId === projectRef.current.id && typeof saved.nodeId === 'string' && findNode(projectRef.current, saved.nodeId) && typeof saved.instruction === 'string') {
     setAssistantForNode(saved.nodeId, saved.instruction.slice(0, 2000)); setSelectedIds([saved.nodeId]); setComposeTab('agent');
     sessionStorage.removeItem('orafo.ai.pending');
    }
   } catch { /* A blocked session store must not prevent canvas use. */ }
-  const registry = tasks.current;
-  return () => { registry.clear(); };
  }, []);
+ useEffect(() => { const registry = tasks.current; return () => { if (!(isSuspended?.() ?? suspendedRef.current)) registry.clear(); }; }, []);
  useEffect(() => {
   const value = assistantDrafts.current[primaryId] ?? '';
   assistantRef.current = value;
   setAssistantState(value);
  }, [primaryId]);
  useEffect(() => {
-  if (!production) return;
+  if (!production || navigationOnly) return;
   void production.start();
- }, [production]);
+ }, [production, navigationOnly]);
  useEffect(() => {
-  if (primaryId) production?.markSeen(primaryId);
- }, [production, primaryId]);
+  if (primaryId && !navigationOnly) production?.markSeen(primaryId);
+ }, [production, primaryId, navigationOnly]);
  useEffect(() => {
   try {
    const saved = Number(localStorage.getItem('orafo:count'));
@@ -1687,13 +1713,14 @@ export default function Workbench({ project, onUseCreationSkill, onUpdate, onBac
   setJob(projectRef.current.script.id);
  }
  async function sendScriptInstruction(instruction: string, requestedMode?: CreativeMode, resumedTask?: TextTaskRecord, ignoreShotChanges = false) {
-  if (!instruction.trim() || scriptTask.current) return;
+  if (!instruction.trim() || scriptTask.current || lifetimeSignal?.aborted) return;
   if (selectedLegacy && !resumedTask) { setScriptError('请先保存并读取旧版记录，再继续这段对话。'); return; }
   const current = projectRef.current;
   const sentScriptDraft = scriptDraftStore.current;
   const sentCanvasDraft = assistantDraftStores.current.get(current.script.id);
   if (!resumedTask && textTaskHistory.list(current.id).some(task => task.cardId === current.script.id && isTextTaskActive(task))) { toast.info('这个节点已有文字任务，请先在文字创作记录核对状态'); return; }
   const controller = new AbortController();
+  const releaseLifetime = bindWorkbenchLifetime(controller,lifetimeSignal);
   scriptTask.current = controller;
   setScriptBusy(true);
   setScriptError('');
@@ -1730,7 +1757,7 @@ export default function Workbench({ project, onUseCreationSkill, onUpdate, onBac
    const sourceHash = await workspaceContextHash(original);
    if (controller.signal.aborted) return;
    if (resumedTask && sourceHash !== resumedTask.sourceHash) { setScriptError('相关内容已修改，原回复保留在文字创作记录中'); setJob(current.script.id); return; }
-   const result = await requestScriptReply({ project: contextual, branchId, nodeConversation: binding, stillCurrent: () => conversationScopeCurrent() && (!binding || nodeHistory.client.isActiveThread(binding.threadId, current.script.id)), instruction, mode, section, task: current.script.scriptStudio?.task, signal: controller.signal, resumeId: resumedTask?.runId, onRunPrepared: id => {
+   const result = await requestScriptReply({ project: contextual, branchId, nodeConversation: binding, stillCurrent: () => !lifetimeSignal?.aborted && conversationScopeCurrent() && (!binding || nodeHistory.client.isActiveThread(binding.threadId, current.script.id)), instruction, mode, section, task: current.script.scriptStudio?.task, signal: controller.signal, resumeId: resumedTask?.runId, onRunPrepared: id => {
     runId = id;
     if (scriptSubmission) scriptDraftStore.current?.assertSubmissionSources(scriptSubmission);
     if (canvasSubmission) assistantDraftStores.current.get(current.script.id)?.assertSubmissionSources(canvasSubmission);
@@ -1772,12 +1799,14 @@ export default function Workbench({ project, onUseCreationSkill, onUpdate, onBac
    setScriptError(message);
    setJob(current.script.id, { status: 'failed', message, instruction, action: 'node' });
   } finally {
+   releaseLifetime();
    if (scriptTask.current === controller) { scriptTask.current = null; setScriptBusy(false); }
    void textTaskHistory.refresh(current.id);
    if (binding && conversationScopeCurrent() && nodeHistory.client.isActiveThread(binding.threadId, current.script.id)) void nodeHistory.client.refresh().catch(() => undefined);
   }
  }
  async function runAi(id: string, instruction: string, action: AiAction, resumedTask?: TextTaskRecord) {
+  if(lifetimeSignal?.aborted)return;
   const current = projectRef.current;
   const sentDraft = assistantDraftStores.current.get(id);
   const node = findNode(current, id);
@@ -1791,6 +1820,7 @@ export default function Workbench({ project, onUseCreationSkill, onUpdate, onBac
   try {
    if (!resumedTask) submission = sentDraft?.captureSubmission(instruction);
    await onEnsureCard?.(id);
+   if(lifetimeSignal?.aborted)return;
    if (!resumedTask) binding = await nodeHistory.client.prepare(id);
    else {
     const original = await getRun(resumedTask.runId);
@@ -1799,11 +1829,13 @@ export default function Workbench({ project, onUseCreationSkill, onUpdate, onBac
     if (thread) { if (!originalContext || !await nodeHistory.client.open(thread.threadId, id)) throw new Error('history'); binding = { threadId: thread.threadId, baseHead: nodeHistory.client.getSnapshot().detail!.conversation.headOrder }; }
    }
   } catch { toast.error('原对话尚未核实，请重新读取后发送。'); return; }
-  if (!conversationScopeCurrent()) return;
+  if (!conversationScopeCurrent() || lifetimeSignal?.aborted) return;
   const contextMessages = originalContext ?? nodeConversationContext(nodeHistory.client.getSnapshot().detail);
   const context = conversationContext(current, id, contextMessages);
   const task = { requestId: crypto.randomUUID(), projectId: current.id, nodeId: id, instruction, action, fingerprint: canvasAssistantFingerprint(context, id), controller: new AbortController() };
-  if (!tasks.current.begin(task)) { toast.info('请等待当前生成完成，或先取消生成'); return; }
+  const releaseLifetime=bindWorkbenchLifetime(task.controller,lifetimeSignal,()=>tasks.current.finish(task));
+  if(task.controller.signal.aborted){releaseLifetime();return}
+  if (!tasks.current.begin(task)) { releaseLifetime();toast.info('请等待当前生成完成，或先取消生成'); return; }
   if (binding) frozenConversationMessages.current.set(id, { threadId: binding.threadId, messages: contextMessages });
   setJob(id, { status: 'running', instruction, action });
   setCanvasToolProgress(previous => ({ ...previous, [`${current.id}:${id}`]: { calls: [], completedSteps: 0, visionAvailable: false } }));
@@ -1824,7 +1856,7 @@ export default function Workbench({ project, onUseCreationSkill, onUpdate, onBac
    if (!tasks.current.isCurrent(task)) return;
    if (resumedTask && sourceHash !== resumedTask.sourceHash) { setJob(id, { status: 'failed', instruction, action, message: '相关内容已修改，原回复保留在文字创作记录中' }); return; }
    const mode = resumedTask?.mode ?? current.script.scriptStudio?.mode ?? 'general';
-   const result = await requestCanvasReply({ project: context, branchId, nodeConversation: binding, stillCurrent: () => conversationScopeCurrent() && (!binding || nodeHistory.client.isActiveThread(binding.threadId, id)), cardId: id, instruction, mode, task: mode === 'screenwriter' ? current.script.scriptStudio?.task : undefined, signal: task.controller.signal, resumeId: resumedTask?.runId, onToolProgress: progress => {
+   const result = await requestCanvasReply({ project: context, branchId, nodeConversation: binding, stillCurrent: () => !lifetimeSignal?.aborted && conversationScopeCurrent() && (!binding || nodeHistory.client.isActiveThread(binding.threadId, id)), cardId: id, instruction, mode, task: mode === 'screenwriter' ? current.script.scriptStudio?.task : undefined, signal: task.controller.signal, resumeId: resumedTask?.runId, onToolProgress: progress => {
     if (conversationScopeCurrent() && tasks.current.isCurrent(task)) setCanvasToolProgress(previous => ({ ...previous, [`${current.id}:${id}`]: progress }));
    }, onActionProposals: actions => {
     receivedActions = actions;
@@ -1882,7 +1914,7 @@ export default function Workbench({ project, onUseCreationSkill, onUpdate, onBac
    const message = error instanceof Error && error.name === 'CanvasAssistantError' ? error.message : '创作没有完成，可以再试一次';
    setJob(id, { status: 'failed', message, instruction, action });
    toast.error(message);
-  } finally { tasks.current.finish(task); if (conversationScopeCurrent()) frozenConversationMessages.current.delete(id); void textTaskHistory.refresh(current.id); if (binding && conversationScopeCurrent() && nodeHistory.client.isActiveThread(binding.threadId, id)) void nodeHistory.client.refresh().catch(() => undefined); }
+  } finally { releaseLifetime();tasks.current.finish(task); if (conversationScopeCurrent()) frozenConversationMessages.current.delete(id); void textTaskHistory.refresh(current.id); if (binding && conversationScopeCurrent() && nodeHistory.client.isActiveThread(binding.threadId, id)) void nodeHistory.client.refresh().catch(() => undefined); }
  }
  async function cancelTextTask(task: TextTaskRecord) {
   if (tasks.current.pending.has(task.cardId) || task.kind === 'script' && scriptTask.current) { cancelJob(task.cardId); return; }
@@ -2859,6 +2891,30 @@ export default function Workbench({ project, onUseCreationSkill, onUpdate, onBac
    return {message:`${accepted.length} 张图已提交，完成后会进入这张卡的候选。`,runIds:accepted.map(row=>row.id)};
   },
  });
+ const handledHelpNavigation = useRef('');
+ useEffect(() => {
+  const request = helpNavigationRequest;
+  if (!request || request.projectId !== project.id || request.branchId !== branchId || handledHelpNavigation.current === request.id) return;
+  handledHelpNavigation.current = request.id;
+  if (request.target !== 'script') { scriptOpenRef.current = false; setScriptOpen(false); }
+  if (request.target !== 'history') setGenerationOpen(false);
+  if (request.target !== 'progress') setProgressOpen(false);
+  if (request.target !== 'shortcuts') setHelp(false);
+  if (request.target !== 'timeline' && timelineRef.current) closeTimeline();
+  if (request.target === 'workflow') setWorkspaceView('workflow');
+  else if (request.target === 'storyboard') setWorkspaceView('dialogue');
+  else if (request.target === 'assets') setWorkspaceView('assets');
+  else if (request.target === 'records') setWorkspaceView('activity');
+  else if (request.target === 'script') { scriptOpenRef.current = true; setScriptOpen(true); }
+  else if (request.target === 'history') setGenerationOpen(true);
+  else if (request.target === 'progress') setProgressOpen(true);
+  else if (request.target === 'shortcuts') setHelp(true);
+  else if (request.target === 'timeline' && request.timeline) {
+   timelineRequest.current += 1; timelineRef.current = true;
+   setTimelineView(request.timeline); setTimelineBusy(false); setTimelineOpen(true);
+   setPreview(false); setPlaying(false);
+  }
+ }, [helpNavigationRequest]);
  function closeTimeline() {
   timelineRequest.current += 1;
   timelineRef.current = false;
@@ -3100,7 +3156,7 @@ export default function Workbench({ project, onUseCreationSkill, onUpdate, onBac
    onArchiveImport={onImportArchive}
    onExport={exportProject}
   />
-  <CanvasTopActions progress={<>{onUseCreationSkill&&<Select value="" onValueChange={id=>{if(isCreationSkillId(id))onUseCreationSkill(id)}}><SelectTrigger aria-label="运行创作技能" className="secondary-button" style={{width:'auto',fontSize:12}}><SelectValue placeholder="创作技能"/></SelectTrigger><SelectContent className="canvas-menu">{creationSkillIds.map(id=><SelectItem key={id} value={id}>{creationSkillName(id)}</SelectItem>)}</SelectContent></Select>}{(draft.kind === 'agent' || draft.kind === 'video') && <button type="button" className="personal-agent-canvas-entry" aria-label="制作短剧" title="制作短剧 · 首帧、视频、配音与交付" onClick={() => { setFilmProductionSelection(undefined); setFilmProductionOpen(true); }}><Clapperboard size={17} /></button>}<button type="button" className="personal-agent-canvas-entry" aria-label="打开个人智能体工作区" title="小拍 · 当前项目与选中对象" onClick={() => xiaopai.openPersonal()}><Sparkles size={17} /></button><ProgressPill summary={summary} onOpen={() => setProgressOpen(true)} /></>} onPreview={() => { if (draft.kind === 'video' || draft.kind === 'agent') { void openTimeline(); return; } setPreview(true); setPlaying(false); setElapsed(0); }} onExport={() => { if (draft.kind === 'video' || draft.kind === 'agent') { void openTimeline(); return; } exportProject(); }} />
+  <CanvasTopActions progress={<>{onHelp&&<button type="button" className="personal-agent-canvas-entry" aria-label="查看创作帮助" title="查看创作帮助，保留当前工程" onClick={onHelp}><CircleHelp size={17}/></button>}{onUseCreationSkill&&<Select value="" onValueChange={id=>{if(isCreationSkillId(id))onUseCreationSkill(id)}}><SelectTrigger aria-label="运行创作技能" className="secondary-button" style={{width:'auto',fontSize:12}}><SelectValue placeholder="创作技能"/></SelectTrigger><SelectContent className="canvas-menu">{creationSkillIds.map(id=><SelectItem key={id} value={id}>{creationSkillName(id)}</SelectItem>)}</SelectContent></Select>}{(draft.kind === 'agent' || draft.kind === 'video') && <button type="button" className="personal-agent-canvas-entry" aria-label="制作短剧" title="制作短剧 · 首帧、视频、配音与交付" onClick={() => { setFilmProductionSelection(undefined); setFilmProductionOpen(true); }}><Clapperboard size={17} /></button>}<button type="button" className="personal-agent-canvas-entry" aria-label="打开个人智能体工作区" title="小拍 · 当前项目与选中对象" onClick={() => xiaopai.openPersonal()}><Sparkles size={17} /></button><ProgressPill summary={summary} onOpen={() => setProgressOpen(true)} /></>} onPreview={() => { if (draft.kind === 'video' || draft.kind === 'agent') { void openTimeline(); return; } setPreview(true); setPlaying(false); setElapsed(0); }} onExport={() => { if (draft.kind === 'video' || draft.kind === 'agent') { void openTimeline(); return; } exportProject(); }} />
   </div>
   {audioRefFor && <AudioReferenceBanner onAssets={() => setAssetDrawer(true)} onBack={() => { const id = audioRefFor; setAudioRefFor(null); setAssetDrawer(false); focusNode(id); }} onClose={() => { setAudioRefFor(null); setAssetDrawer(false); }} />}
   {filmProductionOpen && branchId && onSave && onRefresh && onAdoptSpeech && <FilmProduction initialSelection={filmProductionSelection} project={draft} branchId={branchId} capabilities={capabilities ?? []} production={production} onClose={() => setFilmProductionOpen(false)} onRecoverFilmPlan={onRecoverFilmPlan} onRetryFilmPlan={onRetryFilmPlan} onContinueFilmPlan={onContinueFilmPlan} onRepairFilmPlan={onRepairFilmPlan} onRebuildFilmPlan={onRebuildFilmPlan} onReviewFilmImage={onReviewFilmImage} onSave={onSave} onRefresh={onRefresh} onAdopt={adoptCandidate} onAdoptSpeech={onAdoptSpeech} onProgress={() => { setFilmProductionOpen(false); setProgressOpen(true); }} onTimeline={() => { setFilmProductionOpen(false); void openTimeline(); }} onFocus={id => { setFilmProductionOpen(false); focusNode(id); }} />}
@@ -3267,10 +3323,11 @@ export default function Workbench({ project, onUseCreationSkill, onUpdate, onBac
   <input className="sr-only" ref={fileRef} type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" tabIndex={-1} onChange={event => { const file = event.target.files?.[0]; const target = assetTarget.current; event.target.value = ''; void uploadPicture(file, target); }} />
   <input className="sr-only" ref={importRef} type="file" accept="application/json,.json" tabIndex={-1} onChange={event => { void importProject(event.target.files?.[0]); event.target.value = ''; }} />
   <Dialog open={preparationOpen} onOpenChange={setPreparationOpen}><DialogContent className="workspace-preparation-dialog canvas-surface" style={{ translate: 'none', transform: 'none' }}><DialogHeader><DialogTitle>剧本制作准备</DialogTitle><DialogDescription>先读当前章节，整理人物、场景和道具。核对后再写入已有分镜，这一步不出图。</DialogDescription></DialogHeader><ScriptPreparation project={draft} branchId={branchId ?? ''} section={draft.script.scriptStudio?.section ?? 'outline'} onBeforeMutation={async () => { await onSave?.(); }} onRefresh={onRefresh} onFocus={id => { setPreparationOpen(false); setScriptOpen(false); focusNode(id); }} onApplyShots={applyPreparedShots} /></DialogContent></Dialog>
-  <Dialog open={novelOpen} onOpenChange={open => { setNovelOpen(open); if (!open) setScriptOpen(true); }}><DialogContent className="novel-workspace-dialog canvas-surface" showCloseButton={false} style={{ translate: 'none', transform: 'none' }}><DialogTitle className="sr-only">小说改编工作区</DialogTitle><DialogDescription className="sr-only">核对原著章节、梳理全书资料、设置改编目标、编排并编辑全部分集，逐集交给制作。</DialogDescription>{novelOpen && <NovelWorkspace project={draft} branchId={branchId ?? ''} onBeforeMutation={async () => { await onSave?.(); }} onRefresh={onRefresh} onOpenPropReference={id => { setNovelOpen(false); setScriptOpen(false); setAnchorSelectionId(id); setAnchorTargetId(selectedMeta.kind === 'shot' && !selectedIsPoster ? selectedNode.id : ''); setWorkspaceView('anchors'); }} onClose={() => { setNovelOpen(false); setScriptOpen(true); }} />}</DialogContent></Dialog>
+  <Dialog open={novelOpen} onOpenChange={open => { setNovelOpen(open); if (!open) setScriptOpen(true); }}><DialogContent className="novel-workspace-dialog canvas-surface" showCloseButton={false} style={{ translate: 'none', transform: 'none' }}><DialogTitle className="sr-only">小说改编工作区</DialogTitle><DialogDescription className="sr-only">核对原著章节、梳理全书资料、设置改编目标、编排并编辑全部分集，逐集交给制作。</DialogDescription>{novelOpen && <NovelWorkspace isSuspended={isSuspended} lifetimeSignal={lifetimeSignal} suspended={suspended} project={draft} branchId={branchId ?? ''} onBeforeMutation={async () => { await onSave?.(); }} onRefresh={onRefresh} onOpenPropReference={id => { setNovelOpen(false); setScriptOpen(false); setAnchorSelectionId(id); setAnchorTargetId(selectedMeta.kind === 'shot' && !selectedIsPoster ? selectedNode.id : ''); setWorkspaceView('anchors'); }} onClose={() => { setNovelOpen(false); setScriptOpen(true); }} />}</DialogContent></Dialog>
   <Dialog open={emotionOpen} onOpenChange={open => { setEmotionOpen(open); if (!open) setScriptOpen(true); }}><DialogContent className="emotion-workspace-dialog canvas-surface" showCloseButton={false} onEscapeKeyDown={event => event.preventDefault()} onPointerDownOutside={event => event.preventDefault()} style={{ translate: 'none', transform: 'none' }}><DialogTitle className="sr-only">创作意图与关键节拍</DialogTitle><DialogDescription className="sr-only">保存情绪意图，引用原文标记关键节拍，安排信息揭示，并对选中节拍做结构审校。</DialogDescription>{emotionOpen && <EmotionWorkspace project={draft} branchId={branchId ?? ''} onBeforeMutation={async () => { const scope = emotionScopeRef.current; const subjectId = projectRef.current.script.id; if (!onSave || !branchId) return false; const saved = await onSave(); return emotionScopeRef.current === scope && saved.id === projectRef.current.id && saved.script.id === subjectId; }} onRefresh={onRefresh} onClose={() => { setEmotionOpen(false); setScriptOpen(true); }} />}</DialogContent></Dialog>
   <Dialog open={dramaReworkOpen} onOpenChange={open => { setDramaReworkOpen(open); if (!open) setScriptOpen(true); }}><DialogContent className="drama-rework-dialog canvas-surface" showCloseButton={false} style={{ translate: 'none', transform: 'none' }}><DialogTitle className="sr-only">文字返工与审校</DialogTitle><DialogDescription className="sr-only">沿原计划和任务核对文字差异、独立复验，并明确采用到当前原稿。</DialogDescription>{dramaReworkOpen && branchId && onSaveCreationBasis && onRefresh && <DramaReworkPanel key={`${session.workspace.id}:${session.user.id}:${draft.id}:${branchId}:${draft.script.id}`} project={draft} branchId={branchId} session={session} onBeforeMutation={onSaveCreationBasis} onRefresh={onRefresh} onClose={() => { setDramaReworkOpen(false); setScriptOpen(true); }} />}</DialogContent></Dialog>
   <ScriptEditor
+   onHelp={onHelp}
    onDramaRework={branchId && onSaveCreationBasis && onRefresh ? () => { setScriptOpen(false); setDramaReworkOpen(true); } : undefined}
    onCreationSkill={onUseCreationSkill ? id=>{setScriptOpen(false);onUseCreationSkill(id)} : undefined}
    onEmotion={() => {
