@@ -1163,3 +1163,4 @@ budget_tokens: 2000
 - [2026-10-24] R11用户已明确要求新版帮助上线本机主站、保数据和修改并打开；本轮Web静态更新无需再问部署批准。当前基线须fresh核R08 tools-dify-r2（不能用旧846ba6a或纯Git整包），保运行兼容源与全部旧assets；不单停Web，R09控制器子进程退出会停全组。
 
 - [2026-10-24] R11 Web-only发布核验：主站ready实际是/health/ready，先从server/launcher认端点，不猜/health。文件/进程审计后HTTP回读避免复用久闲fetch连接，各GET独立连接且错误带URL；失败只在index/manifest仍同时属本轮时联动回自己入口。保旧资源，重做preflight可接受精确本轮候选hash残留，未知资源仍拒。WIP盘点只扫源根，不递归evidence/媒体/独立仓库；原46+24源、索引、2441非Web与4进程可独立核保留，不宣称活跃DB恒定。
+- [2026-10-24] G3b审阅：prop在064已原生存在，不沿旧I06描述重造类型或第二shot关系；readonly propReferenceBasis需要进入canvasAssistantFingerprint和xiaopaiFingerprint，不能只接creationSkillFingerprint/草稿。原始TS函数单改basis可稳定复现，修后同脚本核变化；只读WIP发现须与冻结最终缺陷分开。
