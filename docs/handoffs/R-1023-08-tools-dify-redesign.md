@@ -168,3 +168,90 @@ Git实际回执：整合提交b477d52db42e7988d4d2eba43edd1adc6093cc63已普通�
 最终frontendSourceBase为c870447f，backendSourceBase仍e1a94a6d加16运行扩展；307件产物逐hash与HTTP首页一致，index SHA256 dd2355c6150679ad547ad897675d0801114a1fe2247372231ba05ba4fe6db959，manifest SHA256 ce85c3e4dc425a8ce6a5c09fb535e87555b1239738122acd6c68582b630a0cae。实际回执frontend-c870-receipt.json，上一Web清单/index保存在before-web-c870。工具tab5已再次刷新核12工具与6连接，文字已配置/其它未就绪，两个截图均更新并保留在工具目录页；原编辑器未刷新，本轮无生成。
 
 后续DB只读归因已独立收口于web-only-database-delta-audit.json：10:01:26Z→10:09:44Z差量对应新增文字技能Run/attempt/budget/outbox/usage/hold/slice/admit/asset/take各1、events5。新Run创建于10:05:25Z，当前回读成功/settled25；这只是当前行状态，不冒充旧快照逐行证据。排除新增关联键后当前19/20原表投影精确匹配，creative_entities在latest-after仍同基线而更后读又变化，不继续追查或推断操作者。首轮切换equal:true有效；后续comparison:false及当前并发边界保留，不以恢复/取消外部任务让hash回绿，不将外部活动当本轮模型质量验收。
+
+## 2026-10-24 视觉否定后重做
+
+本段为本聊天原话节选与实施摘要，不冒充全文。用户说「页面太难看 一点都没dify的样子」，明确旧版视觉未获认可；沿R-1023-08同目标修订，不新增号、不把原实现/检查当视觉已认可。本轮任务树从a6fa8e03快进已取origin/master 4e532f05，原共享master2041的WIP保持；源代码认领仅creative-tool-directory.tsx/css和local-tools.css，集中记录由根及指定记录代理串行处理。
+
+### 系统关联与设计计划
+
+| 项目 | 本轮落实 |
+| --- | --- |
+| 用处 | 创作者在工具页看不清层次且认为不贴Dify；本轮改善查找、比较与详情阅读，不添加新执行能力 |
+| 位置和复用 | 原#tools目录/连接/详情与#tools/{id}准备表单，继续复用LOCAL_TOOLS、capabilities、搜索helper和manual创建 |
+| 上游 | 原12工具、6配置/引擎定义与当前会话读取；状态来源、只读刷新和pending身份不改 |
+| 下游 | 用户按用途查找，打开原详情，再明确进入原准备表单和画布；4缺能力仍禁用 |
+| 接入 | 仅现有React结构和局部CSS，宿主以:has(.ctd-host)限定浅色主区和顶部；全站品牌与其它路由保持。无DB、后端启停、供应商或模型调用 |
+| 验收 | 按当前已部署Web快照仅叠3文件，类型/原helper/构建后更新本机前端；实际核桌面/390/320、分类搜索、连接刷新、详情开关和表单返回，视觉交用户评阅 |
+
+配色按官方Dify light tokens采用浅灰#f2f4f7、白#fff、主文#101828、次文#676f83、轻边框rgba(16,24,40,.08)与蓝#155eef。沿现有无衬线字体，标题24/32、卡标题14/20/600、辅助12/16、中文简介12/20。取消第二层左侧分类栏，页签后以32px横向分类和搜索组织；卡40px彩色图标与标题横排、p16/r12、约172px高，三列为主、宽屏四列、手机单列；详情为距边8px的白色圆角浮层，标题横排。此为代理依据用户参考做出的局部方案，不记为用户已选定浅色或全站改主题。
+
+技能计划复核：通用卡片本可能继续变成原黑色大卡；本轮改用Dify实际40px横排身份、12px网格间距、紧凑辅助文字和白浮层的具体比例，不增加营销hero/统计/假安装按钮。主代理已目视Dify官网真实目录插图与官方Marketplace，源码参考如下；不使用Dify品牌标志、虚构插件安装或复制其服务能力。
+
+- 官方目录 https://marketplace.dify.ai/plugins
+- 官网实际插图 https://www.dify.ai/_astro/plugins.V_z1ZaI8_Z1JQHGi.webp
+- 卡片 https://github.com/langgenius/dify/blob/main/web/app/components/plugins/card/index.tsx
+- light tokens https://github.com/langgenius/dify/blob/main/packages/dify-ui/src/themes/light.css
+- 分类 https://github.com/langgenius/dify/blob/main/web/app/components/plugins/marketplace/plugin-type-switch.tsx
+- 详情 https://github.com/langgenius/dify/blob/main/web/app/components/plugins/plugin-detail-panel/index.tsx
+
+当前5173已由别的任务更新至background-116-final，Web3948/API77556/worker21796/controller14436，不能沿旧84384组或旧背景关闭假定切换。当前208件Web逐hash与HTTP index一致；只从已上线的merged-latest-live/source快照创建私有兼容候选，保源码与运行差异，不将4e新增返工/117迁移全量部署。候选与证据留原目录.local/tools-dify-20261024；实际构建、资源更新与实页结果在随后回执补记。
+
+### 10月24日本机实页与验证回执
+
+实际仅叠加3份visual文件，私有构建输入866份其余逐hash保持；候选完整类型38.3秒、原两helper23/23、首轮Vite1.52秒通过，主仓最新4e532f05类型另已通过。首轮实页发现宿主通用Dialog的important深色背景覆盖局部白底，且压缩器将translate:none合并成transform，Tailwind独立translate仍为-50%，详情被移出屏幕。此失败当场保留并修复，使用--tw-translate-x/y归零与明确left/top/right、白底important；只改CSS后终轮Vite2.92秒通过，类型/helper结果沿逻辑未变的首轮，不重复相加。
+
+| 实际浏览器检查 | 结果 |
+| --- | --- |
+| 桌面目录 | 1154×900实际3列、单卡172高；最终默认窗口1280×720，目录12卡、40px图标与标题横排、浅灰白卡/蓝选中已目视 |
+| 搜索与分类 | 全角animation得到2项，视频增强为2项；分类/搜索不启动业务 |
+| 手机目录 | 实际390宽/正文386，320宽/正文315，无横滚；移动页签/分类换行/搜索与单列卡片已目视并截图。曾在非当前页设置viewport未生效，未将那次1154读数当390证据；改在可见当前tab设置并实际回读后核验，最终已reset |
+| 详情与指南 | 390详情x8/y8/w374.4/h828、320补帧x8/y8/w304/h724均白底，正文可滚和footer有界；补帧按钮实际disabled，Escape关闭/原卡焦点与指南开关已核。默认桌面指南480×344.6居中白底 |
+| 插件与连接 | 6连接实际显示文字已配置、3模型/2引擎未就绪；仅看可用1项，刷新只读，取消筛选恢复6项，不当供应商连通或安装 |
+| 原准备表单 | 从AI动画详情打开同一#tools/ai-animation，浅色表单/比例风格/空材料按钮禁用正常；未填写或提交，返回目录正常，本轮不重做真实建工程/上传/生成验收 |
+| 页面错误 | 最终tab9捕获console error为空；不是全站UI或真实手机设备验收 |
+
+最终资源只复制新增hashed assets并最后原子换index，保原13件旧hash资源；212件Web逐hash与HTTP一致，2441件nonWeb manifest对象保持原样。API77556/worker21796/Web3948/controller14436及程序hash保持，未重启服务、启停DB或改变现行后台/供应商配置，未做生成、收费、采用或unknown重派。最终index SHA256 5234b419ec0d2f6e5772d2cb21bb646c9fbfd904ff586554946f0c3c0c0f5868，prepared manifest SHA256 525734a59613be69a4eec141b0a93eb4d850a45d9733cf91f33443a0da2d9e44；新frontendVisualUpdate记录私有来源和3源hash，原后端sourceBase/patches/程序/迁移元数据不改。
+
+发布回执与备份在原目录.local/tools-dify-20261024/frontend-deployment.json及web-before-*；候选verified-candidate.json记录866输入/199新包、阶段检查和13旧资源保留。实际截图tools-desktop.png、plugins-desktop.png、tools-390.png、tools-320.png、drawer320.png、preparation-desktop.png均只留本机。当前可见tab9停在工具目录并保留，viewport恢复默认；新视觉仍待用户评阅，旧稿明确未获认可，不能把类型/构建或代理目视改称用户认可。最终Git普通提交/推送与回读沿Git历史核，不为填写自身SHA反复改本交接。
+
+## 2026-10-24 插件市场视觉继续
+
+用户原话「插件页面也参考 Dify 的插件市场好好设计一下，现在这些图标和卡片太单调了」。是R-1023-08同目标继续；上一轮工具页不因此当已认可，当前插件页明确需改。任务分支codex/tools-dify-20261023，起点bf4d8bec，fresh fetch无新增。原共享目录WIP保持。根独占creative-tool-directory.tsx/css及任务交接/OpenWolf/细项，记录代理独占六说明，审计代理仅准备独立冻结候选。
+
+系统关联六项：创作者在#tools的插件与连接页比较本机4模型服务/2视频引擎；复用原LOCAL_CONNECTION_TOOLS、capabilities/connectionState、搜索与详情/打开原手动准备回调，输出交给用户作入口选择。上游仍本机会话和真实能力回执；下游仍同一工具准备与画布。仅新增展示分类和能力标识，不加安装、厂商、认证、热度、调用或状态写入；配置不当连通，缺能力保持禁用。验收沿6卡→模型/引擎分类→搜索→状态刷新→详情→原准备返回，并查12工具未受影响，真实生成/第三方安装不在本轮范围。
+
+设计计划：底色#f2f4f7、白卡#fff、主文#101828、次文#676f83和交互蓝#155eef沿R2。图标使用原生SVG独立轮廓与靛蓝/玫红/紫/青绿/天蓝/橙六种能力色，沿现有无衬线字体，卡名14/20/600、英文能力名12/16、简介12/20。连接页以紧凑浅蓝介绍和搜索、真实数量分类、44px能力标识与中英名称、两行用途和分离状态构成，左齐3列卡、手机单列。ASCII布局为「介绍+搜索 / 全部6 模型4 视频2 / 3列×2行卡 / 现行能力边界」。与brief复核后不复制热门推荐和安装量，主差异落在六枚独立图形及卡片身份层次，不再四张Box只换底色，也不加空泛统计hero。Dify官方参考为Marketplace实页、card/index.tsx、card/base/card-icon.tsx与marketplace/home/home-hero.tsx。
+
+fresh只读live核验：5173 Web3948、8790 API77556、worker21796/controller14436及程序hash等上一轮；prepared525734a5、HTTP index5234b419、212Web/2441nonWeb保持。候选从已部署R2的tools-dify-20261024/candidate/source新建，仅叠本轮目录TSX/CSS，不把最新Git帮助/G3/117迁移当全量部署。检查/实际发布/页面结果待随后补记。
+
+本轮参考补充：https://github.com/langgenius/dify/blob/main/web/app/components/plugins/marketplace/home/home-hero.tsx 与 home-hero.module.css；https://github.com/langgenius/dify/blob/main/web/app/components/plugins/card/base/card-icon.tsx 。Dify采用各插件独立标识，本项目实际为能力连接，因此采用自绘能力SVG，不冒充供应商品牌。独立源码审阅找出可见engineName未纳完整搜索、旧footer hover压过状态文字两项，均在最终构建前修正。连接查询覆盖实际显示标题/类型/说明/用途标签，原工具搜索helper不改；旧hover仅限非连接卡。
+
+本轮源码验证：主仓TypeScript通过，冻结候选最终TypeScript通过；原两helper共23项通过，未改其权威逻辑。首轮Vite16.41秒后修静态审阅两项，终轮2549模块/9.02秒通过。866输入仅目录TSX/CSS两路径预期变化，实际部署及UI结果随后按真实回执补记，不把打包完成当已上线或用户认可。
+
+### 与并行帮助主站更新的兼容
+
+本轮最初发布守卫两次在任何live写入前停止：一次HTTP入口瞬时与冻结原index不等（该次响应hash未捕获，不臆断缓存）；fresh复读相等后再试，发现2份未登记Web资源，继续拒绝。只读核实并行帮助线程正按其用户授权发布，02:48:54写入index-Cjc_nEir.js/index-pNCz7RHR.css，02:49:02因ECONNRESET自动回滚入口和manifest而保旧/新assets。本聊天未改、删、回滚其资源，也未发送未获授权的跨聊天消息。
+
+帮助线程随后02:50:09发布成功，fresh交付为214Web、index3946a82041f58e737dbefad0638c973453d180b9a4107a03a54c5ac4602cad51、manifest ea213777340531a0e7516f9bf907cf2816d4c10df0592cddabcac4dda87303dd，新增frontendHelpUpdate且程序/进程/2441nonWeb保持。本轮保原候选和失败记录，改从其已部署candidate/source建立candidate-compatible，仅叠本轮目录TSX/CSS，保全部帮助修改；兼容候选再次检查后再发布，不以放宽旧守卫或删未登记资产强行通过。
+
+
+### 插件新版实际交付与页面核对
+
+以已发布帮助新版为基线的兼容候选866输入中，仅本轮目录TSX/CSS两份改变，其余864保持；四份帮助输入逐hash保留。最终候选TypeScript与主仓TypeScript通过，工具目录/本机配方/帮助导航三套27项通过，Vite2549模块/14.45秒通过。原R2基线候选的23项、9.02秒属于此前阶段，不将多轮次数相加。
+
+| 实页检查 | 结果 |
+| --- | --- |
+| 桌面1280/1440 | 6卡、三列、每卡211高；6枚44px独立SVG，中英身份/用途标签/模型引擎角标/状态和浅蓝介绍搜索已目视 |
+| 分类和搜索 | 全部6、模型4、视频引擎2；完整标题「视频补帧引擎」1项，「配音」用途1项；无结果明确显示连接空态，重置回6 |
+| 状态与只读刷新 | 文字已配置，其余3模型/2引擎未就绪；仅看可用+刷新1项，取消回6。鼠标实际悬停时已配置文字仍rgb(7,134,80)；不当供应商连通或安装 |
+| 详情和焦点 | 文字详情白底420宽；390补帧详情x8/y8/w374.4，320为x8/y8/w304，均白底且本机暂未接入按钮disabled。Escape关闭后的即时读数曾为body，下一paint/rAF原文字卡focus已实际回读，不据即时读数误报失焦 |
+| 手机390/320 | 实际innerWidth390/320，正文386/315、单列卡353.6/283.2，无横滚；介绍/搜索/分类/状态控件和详情可读。首次390截图仍为切换前缩放帧，下一次实际截图已替换，不把旧帧当手机证据 |
+| 相邻工具目录 | 原12卡保持，全角animation搜索2项；未在本轮填写、提交表单或新建工程，旧8准备/4禁用与原manual/pending/unknown/费用/采用守卫保持 |
+| 控制台与评阅 | 本轮最终tab10 error日志为空；仅viewport检查，不冒充真实手机设备/全站/生成质量验收，新视觉待用户评阅 |
+
+仅复制新增hashed资源、保全部旧assets、最后原子切换index并只更Web清单；发布后216Web逐hash/bytes与HTTP入口一致。2441非Web完整对象相对帮助新基线与旧R2基线均原样，frontendHelpUpdate、frontendVisualUpdate及其它既有顶层元数据全保，只新增frontendPluginVisualUpdate。API77556/worker21796/Web3948/controller14436、两程序hash和running/launch/preview配置保持；无服务启停、DB维护、模型/收费/采用/unknown重派。不是全量bf4d/G3/117部署。
+
+最终index SHA256 f38d868737472e0402541b55d79978a4cede37c34fcf30def79d732162e78a91，prepared manifest SHA256 29903dae368abe45397b45777210a87421fe602afbd967e069b535e00c90a27d。实际回执frontend-deployment.json、独立final-readback.json、候选candidate-compatible/verified-candidate.json与browser-visual-checks.json、旧原件和早轮失败现场均留原目录.local/plugins-dify-20261024。截图plugins-desktop.png为1440×1000；plugins-390.png、plugins-320.png和detail-320.png为各实际视口。tab10停在新版插件与连接，viewport已reset并回读1280×720；关闭本聊天创建的旧tab9，不动原有用户编辑器/其它聊天页。Git普通提交、推送和远端回读以随后真实历史为准，不为把自身SHA写进自身提交反复改写。
+
+本轮目录源码提交594d763d后，fresh fetch仅新增帮助发布记录953dfbe4/b89141cb，无业务源码差异。沿用户保双方合并授权普通merge，集中上下文逐段保留双方，四投影从合后权威源再生；本轮目录两文件与594d763d逐字节不变，不为纯记录整合重启或重部署主站。实际合并提交/推送及GitHub回读以随后历史为准。

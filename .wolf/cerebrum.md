@@ -14,6 +14,14 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- [2026-10-24 R08插件反馈] 用户要求插件页也认真参考Dify市场，明确现有图标和卡片单调。四个service-*未配专属标识导致同Box，副标题/底部重复模型服务；本轮每能力独立SVG轮廓和颜色、中英身份、用途标签和真实分类计数，不用假厂商/评分/安装量填充市场。只是同目标继续，非用户已认可工具页或全站主题。
+
+- [2026-10-24 R08用户反馈] 用户明确否定工具插件旧稿「页面太难看 一点都没dify的样子」。不能用“参考了目录结构”代替视觉贴近；须目视官方实页，具体核40px横排图标标题、紧凑文字、轻卡片、横向分类/搜索及浮动详情。浅色局部方案是代理实施选择，不能当全站品牌改口或用户已认可。
+
+- [2026-10-24] R-1023-11用户明确否定现帮助视觉，要求认真对比Apifox设计。前版功能验收不等于外观认可；本轮先实看官方帮助首页/文章/搜索，再重做全页浅色文档布局、持续目录和阅读层次，同一目标不造新编号，不动生成/费用/采用或真实发布边界。
+
+- [2026-10-24] R10创作技能：用户明确批准1次独立导演复测，沿前M3价目、一步8192，保旧unknown不自动重试。现5次授权已用完，新增两镜6+9秒真实采用保存/刷新回开通过，原held94保持；不能继续按旧“第5次待答”重复问，也不能推断第6次批准。
+
 - [2026-10-23] R05继续：用户要求因环境跳过的测试逐项核对、补齐缺环境后补跑，有问题修好再验证提交推GitHub。新增授权包含必要的专用隔离测试环境；不能沿旧“本轮不启动DB”限定而停在盘点，也不能改skip、伪造fixture或借共享生产库。用户随后明确批准本轮四次供应商调用合计≤¥0.40：两张指定图、Cherry12字配音一次、同候选≤60秒ASR一次；每POST先持久保存意向，失败/未知不补发，不自动采用，不与旧R35授权混用。
 
 - [2026-10-23] R-1021-17最新明确「在原来基础上雕琢」。以实际origin/master a145五卡为基线，保原布局、小徽记、原文案、黑灰薄荷、居中周期、御风推荐及CTA在价格前。只细调字号灰阶、内边距/行距/对齐、圆角边框、积分分区与选中/焦点；不搬回已否定细线场景，不加游戏宝石/翅膀/发光徽章，也不把局部认可当整案定稿。真实价目/容量/权限与明确确认才建单保持。
@@ -410,6 +418,8 @@ budget_tokens: 2000
 - [2026-10-20] 续做原连续性作品沿R-1018-09、R-1018-10记同目标进度前进。旧tmpfs验收库丢失，残存18份匹配媒体/22成功spool但缺一份最终文字响应，不能伪称完整工程恢复。用户明确授权新持久化项目重跑并接受新增模型费用，旧三个未知请求仍待核账，不把新任务冒充旧单重试。新环境真实停启/备份还原通过也不等于完整备份产品，专项与普通按钮、收费确认、审阅/采用/固定首帧/入片/文件各关继续分开。
 
 ## Key Learnings
+
+- [2026-10-24] 创作技能独立验收优先项目卡“创建副本”，会flush已有待存稿、ZIP回开为新ID，不继承Run/批准；点击回执未知先查列表不重复复制。图形UI有6编号空镜，权威实体另含4既存模板shot，审计按精确ID而非总数6；运镜落properties.movement，引用边为character/location→shot，不能按反向边或UI.duration误判。复制候选归生成前基线，全库其他工程新行不能笼统豁免或猜操作者。
 
 - [2026-10-23] R05渲染字节：actual builtin profile <nil>可实际是ResolveSkill成功但digest不等，不能据报错文字称nil。五份受信renderer源码CRLF可精确重现整个错误摘要；用Git原LF字节与精确eol属性保原发布pin，旧副本先SHA备份再真实刷新，不重算builtin摘要或在active环境补文件。
 
@@ -1138,3 +1148,18 @@ budget_tokens: 2000
 - [2026-10-24 G3b来源/恢复] 当前project/branch每script取最后显式canon关联，三真note的ID/rev在保存与制作分别核；外scope旧历史不授fresh，新scope明确重联可恢复。JSONB对象键序不等于引文语义，按start/end/quote及pin map内容比；改note也要使使用镜头草稿/提案失效。已派发unknown保原Run/attempt，角色/场景/道具合计3图；真正wire和reviewed首帧消费须接Brief，Meter等待后再核。
 - [2026-10-24 G3b验收] 普通shot底栏为video，画面沿原右键“生成”，原图片卡是design；不能改目标类型迁就测试。刷新选镜头会POST只读billing/quote，须区分与命令/Run/供应商写入。Native fixture Sink必须像真实worker读取当前membership Role并接Store Meter，缺Role会真拒发布；恢复状态不能都封Failed。文件故障IPC先写临时文件再原子rename，保存失败报告和旧wire，不覆盖证据。
 - [2026-10-24 G3b提交屏障] capability或explicit target（含空集）的图像请求需完整原ID journal，含provider。首次submitting必须核原prepared行/原intent/owner scope并写后回读，原行丢失不能容错放行；后续纯GET历史更新可保持缺行容错。旧nil-target provider合同与新保护边界分清。
+
+
+- [2026-10-24 R08实页] 不能只看源码translate:none!important；本机Vite压缩后该独立属性被并入transform:none，Tailwind translate类仍读-50%。实际CSSOM确认后在右抽屉设--tw-translate-x/y:0!important并固定left:auto/top/right，白背景要压过全局Dialog background重要规则；指南也需白底important。
+- [2026-10-24 R08视口] IAB viewport capability作用于实际当前可见页，绑定另一个tab不等于选中。设置后要读目标innerWidth；本次最初1154/1280不是390，只有visible tab9再set的390/320才算。最后reset并实际核默认1280×720，不能用调用参数当实测。
+
+- [2026-10-24] R11帮助全屏仍会被生产CSS压缩和全局Dialog important装饰影响：仅CSS translate:none可能在压缩中合并失效，根与独立搜索/手机drawer需inline translate/transform，并局部覆盖背景/边框/圆角/阴影；用生产dist测x/y和浅色样式，不能只看dev。复制Promise在切文/关层/卸载同步失效；手机隐藏按钮文本必须保稳定accessible name；搜索Enter先跳过isComposing/229。
+
+- [2026-10-24] features生成器会先解析已有snapshot；Git合并后不能让带冲突标记的生成JSON留给生成器。只用有效父版生成输出作种子，然后从保双方的权威源重生全部投影；大blob用fd流式落盘，最终check并核两方源对象/新增正文。
+
+- [2026-10-24 R08插件实现] 可见标题若经engineName派生，搜索要同时纳实际标题/用途标签，而不只原name；连接状态footer须避开通用hover末子颜色，已配置/未就绪不能悬停全变蓝。六模型/引擎标识是本机能力图形，不是厂商或安装认证。
+
+- [2026-10-24 R08/帮助并行发布] 同一冻结preview的独立前端任务可能在manifest尚未登记时保留新hash资源；守卫拒绝不应删外部assets或把旧manifest当永远基线。等对方真实发布回执，再从其已部署冻结source叠自己的明确路径；用新manifest和HTTP身份守卫，保双方元数据，连接回读用Connection:close避免复用失效socket。首个HTTP瞬时不等未捕获hash，不编缓存或操作者归因。
+- [2026-10-24] R11用户已明确要求新版帮助上线本机主站、保数据和修改并打开；本轮Web静态更新无需再问部署批准。当前基线须fresh核R08 tools-dify-r2（不能用旧846ba6a或纯Git整包），保运行兼容源与全部旧assets；不单停Web，R09控制器子进程退出会停全组。
+
+- [2026-10-24] R11 Web-only发布核验：主站ready实际是/health/ready，先从server/launcher认端点，不猜/health。文件/进程审计后HTTP回读避免复用久闲fetch连接，各GET独立连接且错误带URL；失败只在index/manifest仍同时属本轮时联动回自己入口。保旧资源，重做preflight可接受精确本轮候选hash残留，未知资源仍拒。WIP盘点只扫源根，不递归evidence/媒体/独立仓库；原46+24源、索引、2441非Web与4进程可独立核保留，不宣称活跃DB恒定。

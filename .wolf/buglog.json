@@ -131,6 +131,103 @@
       "last_seen": "2026-10-24T03:00:56.426Z"
     },
     {
+      "id": "help-main-http-readback-reset-ready-path-20261024",
+      "timestamp": "2026-10-24T02:51:57.258Z",
+      "error_message": "First Web-only publication readback failed with Node fetch ECONNRESET; later dry read found the temporary health oracle used nonexistent /health (404).",
+      "file": ".local/help-main-20261024/publish.mjs",
+      "root_cause": "The initial pooled-fetch failure was not localized to a specific GET, so no service-failure conclusion was drawn. The readiness URL was an avoidable verification-script assumption; actual server and launcher use /health/ready.",
+      "fix": "Retain first attempt evidence and verify paired index/manifest rollback to original hashes. Use an independent close connection for every idempotent verification GET with failing URL in errors, check actual /health/ready, and allow only exact already-copied candidate hashes when retrying publication. Second attempt verified214 Web/2441 nonWeb/old211 resources, original WIP/index and4 process/program/config identities; real main help opened and search/heading navigation observed. No service restart, database command or changed validation anchors.",
+      "tags": [
+        "R-1023-11",
+        "local-deploy",
+        "http-readback",
+        "rollback"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:51:57.258Z"
+    },
+    {
+      "id": "help-main-untracked-evidence-scan-20261024",
+      "timestamp": "2026-10-24T02:51:55.815Z",
+      "error_message": "Task-local baseline inventory used unbounded git ls-files --others and hit ENOBUFS plus long-path warnings in old evidence.",
+      "file": ".local/help-main-20261024/baseline.mjs",
+      "root_cause": "Enumerating all untracked runtime evidence was unnecessary for a Web-only source preservation audit and exceeded a16MiB child-process buffer.",
+      "fix": "Preserve the failed backup and restrict source hashes to web/backend internal+cmd/packages/scripts/docs roots, with coarse original Git status for untouched data and independent repos. Fresh baseline backed212 Web files,46 tracked modifications and24 untracked source files; verified again before/after static publication. No live writes occurred on the failed preparation. Candidate preview quoting failure was separately fixed by a standalone server script before final6 UI cases; temporary deployment rollback was independently reviewed and narrowed to jointly owned entries.",
+      "tags": [
+        "R-1023-11",
+        "local-deploy",
+        "preservation",
+        "evidence",
+        "ENOBUFS"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:51:55.815Z"
+    },
+    {
+      "id": "help-redesign-merge-generated-snapshot-r11-20261024",
+      "timestamp": "2026-10-24T02:29:00Z",
+      "error_message": "feature-progress generator rejected the merged snapshot containing unresolved Git conflict markers: Expected property name.",
+      "file": "docs/design/feature-progress/snapshot.json",
+      "root_cause": "The generator validates the existing generated JSON before writing a new projection; merged authoritative sources were valid, but the old generated output still contained conflict markers.",
+      "fix": "Preserve both source records and changed JSON objects; stream valid parent generated outputs to files as seeds, then regenerate all four projections from the merged authorities. features:check passed at113/100/751/305; changed remote and local objects/additions retained. A subsequent hunk-count wording correction made the projection stale as expected; regenerate after the final authority edit and restage before checking/committing.",
+      "tags": [
+        "R-1023-11",
+        "git-merge",
+        "generated-projection"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:29:00Z"
+    },
+    {
+      "id": "help-redesign-apifox-visual-r11-20261024",
+      "timestamp": "2026-10-24T02:24:31Z",
+      "error_message": "User explicitly rejected the previous dark help modal as ugly and requested a careful Apifox design comparison.",
+      "file": "web/components/help-center.tsx;web/components/help-center.css",
+      "root_cause": "Prior help was designed as a compact dark filter modal, without observing the actual light documentation homepage, persistent article tree and independent search palette.",
+      "fix": "Viewed actual official Apifox homepage/article/search and rebuilt the reading layout with a light fullscreen shell, persistent grouped tree, three functional entry cards, local search palette, real heading navigation, previous/next and responsive mobile drawers. Scoped shared Markdown light colors; viewed production screenshots and operated isolated full App preview. Final six UI cases passed; visual acceptance remains with the user. Multiple refinement edits are documented in the fixed handoff.",
+      "tags": [
+        "R-1023-11",
+        "design",
+        "apifox",
+        "visual-review"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:24:31Z"
+    },
+    {
+      "id": "help-redesign-dialog-geometry-r11-20261024",
+      "timestamp": "2026-10-24T02:24:31Z",
+      "error_message": "First production fullscreen smoke measured help root at x=-720,y=-450 with translate -50% -50%, radius16 and dark global shadow.",
+      "file": "web/components/help-center.tsx;web/components/help-center.css",
+      "root_cause": "Known independent translate minification interaction and global important dialog decorations still affected the new fullscreen help layer.",
+      "fix": "Use inline translate and transform placement for root/search/drawer plus local important light decorations. Rebuilt dist and measured root x0/y0/1440x900, white background, radius0 and shadow none; mobile and final six browser cases passed. Global Dialog and main theme remain unchanged.",
+      "tags": [
+        "R-1023-11",
+        "css",
+        "fullscreen",
+        "production-build"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:24:31Z"
+    },
+    {
+      "id": "help-redesign-input-copy-accessibility-r11-20261024",
+      "timestamp": "2026-10-24T02:24:31Z",
+      "error_message": "Read-only review found late clipboard feedback could cross A→B→A, mobile copy lost its name, and IME Enter could prematurely select a search result.",
+      "file": "web/components/help-center.tsx;e2e/help-center.spec.ts",
+      "root_cause": "Copy attempt changed only on copy, mobile display:none removed the sole text name, and search Enter did not guard composition events. A test expected the success-state button name after a stable aria-label was introduced.",
+      "fix": "Invalidate copy attempts synchronously on navigation/close/unmount, give stable copy aria-label, ignore isComposing/keyCode229 in search navigation, and test delayed local clipboard promises/IME/mobile accessible naming. Update the test to inspect feedback text under the stable button name. Final six cases passed with no business writes and host draft/hash intact.",
+      "tags": [
+        "R-1023-11",
+        "clipboard",
+        "ime",
+        "accessibility",
+        "test-fixture"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:24:31Z"
+    },
+    {
       "id": "g3-local-summary-no-test-package-20261023",
       "timestamp": "2026-10-23T10:41:31.667Z",
       "error_message": "Local verification summary rejected an otherwise passing multi-package Go report ending in a package-level no-test-files skip.",
@@ -10359,7 +10456,7 @@
       "error_message": "工具目录卡片虽然text-align:left，图标和正文仍在卡片内居中；右侧详情清除transform后仍受Tailwind 4独立translate偏移。",
       "file": "web/components/creative-tool-directory.css",
       "root_cause": "目录button继承全局align-items:center与justify-content:center，text-align不能改变flex项目对齐；通用Dialog的Tailwind 4 translate是独立CSS属性，transform:none不能清除它。",
-      "fix": "浏览器computed核对后，在目录卡片显式设置align-items:stretch和justify-content:flex-start；右侧详情同时设置translate:none!important与transform:none!important。视觉修正不改工具表单、业务调用或收费门禁。",
+      "fix": "浏览器computed核对后，在目录卡片显式设置align-items:stretch和justify-content:flex-start；右侧详情同时设置translate:none!important与transform:none!important。视觉修正不改工具表单、业务调用或收费门禁。 2026-10-24浅色重做再次实核：压缩器删独立translate:none，改固定Tailwind --tw-translate-x/y为0，left/top/right及白底important；guide主规则与mobile重复selector先零写拒绝后按含background主规则缩定，终测390/320浮层x8/y8白底有界。",
       "tags": [
         "R-1023-08",
         "tools-directory",
@@ -10368,8 +10465,8 @@
         "tailwind4",
         "dialog"
       ],
-      "occurrences": 1,
-      "last_seen": "2026-10-23T06:51:32Z"
+      "occurrences": 2,
+      "last_seen": "2026-10-24T02:26:23.344Z"
     },
     {
       "id": "tools-worktree-vite-fs-deny-r08-20261023",
@@ -11373,6 +11470,127 @@
       ],
       "occurrences": 2,
       "last_seen": "2026-10-23"
+    },
+    {
+      "id": "tools-dify-visual-rejected-20261024",
+      "timestamp": "2026-10-24T02:17:19.341Z",
+      "error_message": "用户反馈工具插件页面太难看且没有Dify的样子",
+      "file": "web/components/creative-tool-directory.tsx;web/components/creative-tool-directory.css",
+      "root_cause": "旧稿仅借目录结构，却保留深黑卡墙、172px第二导航、大块mint图标和242px高卡，缺少Dify实际信息层次。",
+      "fix": "按官方实页/源码重做浅灰白卡、40px横排身份、紧凑分类搜索与白浮层，保原业务；实际视觉仍交用户评阅，不用编译绿替代。",
+      "tags": [
+        "R-1023-08",
+        "visual-design"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:17:19.341Z"
+    },
+    {
+      "id": "tools-r2-patch-same-path-20261024",
+      "timestamp": "2026-10-24T02:17:19.341Z",
+      "error_message": "apply_patch rejected multiple operations targeting the same CSS path",
+      "file": "web/components/creative-tool-directory.tsx;web/components/creative-tool-directory.css",
+      "root_cause": "一次补丁同时Delete和Add相同路径，工具整批零写拒绝。",
+      "fix": "TSX独立补丁，CSS用单一完整UTF-8字面文本写回，未叠加旧规则；随后匹配构建和浏览器验证。",
+      "tags": [
+        "R-1023-08",
+        "visual-design"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:17:19.341Z"
+    },
+    {
+      "id": "tools-r2-audit-helper-inputs-20261024",
+      "timestamp": "2026-10-24T02:26:23.344Z",
+      "error_message": "Read-only audit helpers encountered ESM require/top-level-await and git ls-tree maxBuffer errors; browser target binding and viewport did not initially select the test tab",
+      "file": ".local/tools-dify-20261024",
+      "root_cause": "辅助脚本混CJS/ESM、Git枚举沿默认1MiB缓冲；浏览器多个同URL tab和可见当前页不同，首次匹配歧义导致变量未绑定。",
+      "fix": "审计脚本用ESM/限定Git路径并增buffer，零写失败不当产品问题；明确var绑定tab5，响应式在可见tab9设置并回读实际390/320，未把先前默认宽度计为手机验收，最后reset。",
+      "tags": [
+        "R-1023-08",
+        "audit",
+        "browser"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:26:23.344Z"
+    },
+    {
+      "id": "creation-skill-fifth-audit-contract-and-concurrent-rows-20261024",
+      "timestamp": "2026-10-24T02:23:18.574Z",
+      "error_message": "Independent fifth-call audit initially expected six total shot rows, UI.duration, reverse shot references and only two new entities in the entire database.",
+      "file": ".local/creation-skill-fifth-incremental-reconcile.mjs; docs/handoffs/R-1023-10-creation-skills.md",
+      "root_cause": "The authoritative copied project also has four existing template shots; duration/movement are stored in properties and references point from character/location to shot. Two concurrently created entities belong to independent projects and commands, so global-only-E5 counts correctly fail.",
+      "fix": "Keep original false receipts. Match exact original eighteen entity/twelve relation IDs and hashes, six numbered empty shots plus four template shots, properties.durationSeconds/movement and exact six new reference edges. Final scope confirms only the approved fifth M3 call, reported3073/441, settle10 and original unknown held94 unchanged. Independently attribute the other two project/entity/create-command/event correlations; retain globalOnlyE5AuthoringAdditions=false and report E5 scoped success separately. No product, billing or main-DB changes were made to satisfy the audit.",
+      "tags": [
+        "creation-skills",
+        "audit-fixture",
+        "copied-project",
+        "concurrent-writes",
+        "unknown",
+        "billing"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:23:18.574Z"
+    },
+    {
+      "id": "plugins-dify-missing-identity-20261024",
+      "error_message": "用户认为插件页图标与卡片太单调，要求认真参考 Dify 插件市场",
+      "file": "web/components/creative-tool-directory.tsx; web/components/creative-tool-directory.css",
+      "root_cause": "四个 service-* 未注册能力标识，全部回退同一个 Box 和蓝色底；副标题与底部重复模型服务，没有可用分类。",
+      "fix": "同R08继续；六能力各用独立原生SVG轮廓与配色，卡片和详情共用，中英身份/用途标签/状态分层；按真实4模型与2引擎加入分类，复用真实回执且不加假厂商/安装/评分。源码多次精修及匹配类型/构建已过，实际UI在本轮交接另记。",
+      "timestamp": "2026-10-24T02:47:39.012Z",
+      "tags": [
+        "R-1023-08",
+        "plugins",
+        "visual"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:47:39.012Z"
+    },
+    {
+      "id": "plugins-visible-name-search-and-status-hover-20261024",
+      "error_message": "独立源码审阅发现可见视频补帧引擎全名搜索漏项，以及旧hover使连接状态文字变蓝",
+      "file": "web/components/creative-tool-directory.tsx; web/components/creative-tool-directory.css",
+      "root_cause": "连接名称由engineName呈现，原搜索仅收定义name和说明；旧footer hover选择器比状态颜色更具体。",
+      "fix": "连接搜索显式纳入实际engineName、类型、可见用途与标签，工具搜索保持原helper；旧footer hover限定非连接卡，让真实状态颜色保持。先静态审阅发现并修正，实际搜索/hover按本轮浏览器结果另记。 最终实页：视频补帧引擎完整查询1、配音1、鼠标hover:true时配置状态仍绿；27helper/类型/构建和四视口通过。",
+      "timestamp": "2026-10-24T02:47:39.012Z",
+      "tags": [
+        "R-1023-08",
+        "plugins",
+        "visual"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:47:39.012Z"
+    },
+    {
+      "id": "plugins-r3-handoff-patch-anchor-20261024",
+      "error_message": "任务交接追加前 apply_patch 全行锚未命中，零写失败",
+      "file": "docs/handoffs/R-1023-08-tools-dify-redesign.md",
+      "root_cause": "把原段落中间的句子当整行锚，文件中完整段落还有前文。",
+      "fix": "保留原文件不覆盖，使用明确UTF8追加新小节；没有反复尝试模糊替换或改早期D-TDIR来源锚。",
+      "timestamp": "2026-10-24T02:47:39.012Z",
+      "tags": [
+        "R-1023-08",
+        "plugins",
+        "visual"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:47:39.012Z"
+    },
+    {
+      "id": "plugins-concurrent-help-publish-guard-20261024",
+      "timestamp": "2026-10-24T02:51:58.858Z",
+      "error_message": "R3 Web-only publication guards rejected a transient HTTP index difference, then two unmanifested assets",
+      "file": ".local/plugins-dify-20261024/deploy-frontend.mjs",
+      "root_cause": "A separately authorized help-main deployment was publishing to the same physical preview. Its initial post-publish ECONNRESET rolled index/manifest back but preserved its two hashed assets. The first mismatch response was not captured, so that individual response remains unassigned; the later unlisted hashes exactly match the help candidate.",
+      "fix": "Both root attempts stopped before live writes. Preserve all external assets and failed candidate, wait for the successful help deployment, seed a separate compatible candidate from its frozen source, overlay only our two visual files, and run matching checks again. Re-pin exact fresh manifest/index/214 Web and use independent Connection:close HTTP reads with hashes on failure; do not delete external assets or relax equality checks. 最终兼容包866仅2源差异/27helper/类型/Vite14.45秒过，已成功Web-only发布216资源并独立复核，帮助/旧工具元数据与2441nonWeb保持。",
+      "tags": [
+        "R-1023-08",
+        "concurrent-deployment",
+        "guard"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:51:58.858Z"
     }
   ]
 }
