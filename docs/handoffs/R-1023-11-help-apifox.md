@@ -131,7 +131,7 @@ UI证据单独保存在.local/help-merge-evidence，上一轮帮助证据未覆�
 | node --test scripts/export-help-apifox.test.mjs / npm run help:apifox:check | 4通过，8篇同源正文/目录/地址配置校验通过；8篇正文、catalog、配置和导出代码相对4e532f05均未改 |
 | npx playwright test -c e2e/help-center.config.ts | 最终6/6通过，30.3秒，零跳过/重试；全文正文摘要/上下/Enter、组合输入Enter和229不误开、空结果清除/取消、持续树/真实heading目录焦点/前后篇/相关、复制旧回执失效、关闭重开与草稿/hash保留，320复制按钮名称均实核 |
 | 实际布局 | 1440×900、390×844、320×480各首页/文章/搜索/末尾共12张；根逐图实看桌面/手机关键图，并用CUA在独立5286预览从原帮助入口打开、选工程回开、点实际章节再回首页。fullscreen根x0/y0、白底/radius0/无shadow，三尺寸无横溢或控件遮挡 |
-| 隔离边界 | Playwright仅5278冻结preview+明确GET夹具，六份proof均writes=[]、unhandled=[]、hash=#home；5278已退出。根5286预览是同构建静态文件+合成只读会话，8次已知GET、无未知读/业务写，无后端代理，不是实际工作室 |
+| 隔离边界 | Playwright仅5278冻结preview+明确GET夹具，六份proof均writes=[]、unhandled=[]、hash=#home；5278已退出。根5286预览是同构建静态文件+合成只读会话，仅已知GET（含消息只读轮询）、无未知读/业务写，无后端代理，不是实际工作室 |
 
 最终证据保存在.local/help-redesign-20261024，results.json、geometry与六组proof及12张图均只留本机；旧证据不覆盖。根可见预览 http://127.0.0.1:5286/ 已停在帮助首页供评阅，纯静态只读合成会话，不能当本机主站升级。本轮未启停共享API/worker/数据库、无模型/支付/收费调用，前版仍可按Git追溯。
 
@@ -150,3 +150,10 @@ UI证据单独保存在.local/help-merge-evidence，上一轮帮助证据未覆�
 保留检查实际通过：本地六个帮助源码/测试路径与0148c114逐字一致；远程R10固定交接与21bd7bfa完整一致；两端memory所有非空行及九份中央说明远程新增正文全在；buglog本地3/远程1新增完整对象、细项本地3个D-HELP/远程5个完整变更对象均保留，JSON唯一ID不撞。无业务代码冲突，先前最终类型/2552构建、2684前端/原3skip及新版6UI的源码未变，无需将相同代码重复测试冒作新结果。
 
 投影生成器首次读到带Git冲突标记的旧snapshot，报Expected property name。已仅用有效父版生成输出作种子（Git blob直接流文件），保合后权威源，重建四投影后features:check通过，113模块/100现行需求/751操作/305关系。生成投影不二选一，合后输出同时含R10现行验收与R11重做。随后数据留家/无冲突标记/未合并条目检查与普通Git提交推送以实际回执为准。
+
+### 2026-10-24 新版实际Git交付
+
+- 帮助源码0148c1140cf8b1d4b3f344f5ce747a61a34cdb3e已正常提交；合并788cf98d76fefef9f33a8805bba09de9e838ef0e的两父为该帮助提交与远程21bd7bfa53759c2138c57002ed1af98902d25037，双方历史和正文完整保留。
+- 普通push origin HEAD:master成功，GitHub refs/heads/master实际回读同788cf98d76fefef9f33a8805bba09de9e838ef0e；没有强推、改写历史或操作Gitee。合后features113/100/751/305、数据留家和diff检查通过，无unmerged或tracked/暂存差异，只有旧web/.local继续原地保留不提交。
+- 本回执仅改交接/上下文和生成投影，不改已验帮助代码。回执提交号以随后Git历史/远端回读为准，不为写自身SHA反复提交。
+- 新版实页和三尺寸证据已核，2684前端/原3skip与6UI的实际源码在普通合并后保持不变。仍待用户评阅；5286是纯静态合成会话预览，本轮无共享主站部署，Apifox仍未创建或发布。

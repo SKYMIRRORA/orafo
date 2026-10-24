@@ -7,7 +7,7 @@
       "error_message": "feature-progress generator rejected the merged snapshot containing unresolved Git conflict markers: Expected property name.",
       "file": "docs/design/feature-progress/snapshot.json",
       "root_cause": "The generator validates the existing generated JSON before writing a new projection; merged authoritative sources were valid, but the old generated output still contained conflict markers.",
-      "fix": "Preserve both source records and changed JSON objects; stream valid parent generated outputs to files as seeds, then regenerate all four projections from the merged authorities. features:check passed at113/100/751/305; changed remote and local objects/additions retained.",
+      "fix": "Preserve both source records and changed JSON objects; stream valid parent generated outputs to files as seeds, then regenerate all four projections from the merged authorities. features:check passed at113/100/751/305; changed remote and local objects/additions retained. A subsequent hunk-count wording correction made the projection stale as expected; regenerate after the final authority edit and restage before checking/committing.",
       "tags": [
         "R-1023-11",
         "git-merge",
