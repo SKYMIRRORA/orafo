@@ -1150,3 +1150,7 @@ budget_tokens: 2000
 - [2026-10-24] R11帮助全屏仍会被生产CSS压缩和全局Dialog important装饰影响：仅CSS translate:none可能在压缩中合并失效，根与独立搜索/手机drawer需inline translate/transform，并局部覆盖背景/边框/圆角/阴影；用生产dist测x/y和浅色样式，不能只看dev。复制Promise在切文/关层/卸载同步失效；手机隐藏按钮文本必须保稳定accessible name；搜索Enter先跳过isComposing/229。
 
 - [2026-10-24] features生成器会先解析已有snapshot；Git合并后不能让带冲突标记的生成JSON留给生成器。只用有效父版生成输出作种子，然后从保双方的权威源重生全部投影；大blob用fd流式落盘，最终check并核两方源对象/新增正文。
+
+- [2026-10-24] R11用户已明确要求新版帮助上线本机主站、保数据和修改并打开；本轮Web静态更新无需再问部署批准。当前基线须fresh核R08 tools-dify-r2（不能用旧846ba6a或纯Git整包），保运行兼容源与全部旧assets；不单停Web，R09控制器子进程退出会停全组。
+
+- [2026-10-24] R11 Web-only发布核验：主站ready实际是/health/ready，先从server/launcher认端点，不猜/health。文件/进程审计后HTTP回读避免复用久闲fetch连接，各GET独立连接且错误带URL；失败只在index/manifest仍同时属本轮时联动回自己入口。保旧资源，重做preflight可接受精确本轮候选hash残留，未知资源仍拒。WIP盘点只扫源根，不递归evidence/媒体/独立仓库；原46+24源、索引、2441非Web与4进程可独立核保留，不宣称活跃DB恒定。

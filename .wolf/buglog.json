@@ -2,6 +2,39 @@
   "version": 1,
   "bugs": [
     {
+      "id": "help-main-http-readback-reset-ready-path-20261024",
+      "timestamp": "2026-10-24T02:51:57.258Z",
+      "error_message": "First Web-only publication readback failed with Node fetch ECONNRESET; later dry read found the temporary health oracle used nonexistent /health (404).",
+      "file": ".local/help-main-20261024/publish.mjs",
+      "root_cause": "The initial pooled-fetch failure was not localized to a specific GET, so no service-failure conclusion was drawn. The readiness URL was an avoidable verification-script assumption; actual server and launcher use /health/ready.",
+      "fix": "Retain first attempt evidence and verify paired index/manifest rollback to original hashes. Use an independent close connection for every idempotent verification GET with failing URL in errors, check actual /health/ready, and allow only exact already-copied candidate hashes when retrying publication. Second attempt verified214 Web/2441 nonWeb/old211 resources, original WIP/index and4 process/program/config identities; real main help opened and search/heading navigation observed. No service restart, database command or changed validation anchors.",
+      "tags": [
+        "R-1023-11",
+        "local-deploy",
+        "http-readback",
+        "rollback"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:51:57.258Z"
+    },
+    {
+      "id": "help-main-untracked-evidence-scan-20261024",
+      "timestamp": "2026-10-24T02:51:55.815Z",
+      "error_message": "Task-local baseline inventory used unbounded git ls-files --others and hit ENOBUFS plus long-path warnings in old evidence.",
+      "file": ".local/help-main-20261024/baseline.mjs",
+      "root_cause": "Enumerating all untracked runtime evidence was unnecessary for a Web-only source preservation audit and exceeded a16MiB child-process buffer.",
+      "fix": "Preserve the failed backup and restrict source hashes to web/backend internal+cmd/packages/scripts/docs roots, with coarse original Git status for untouched data and independent repos. Fresh baseline backed212 Web files,46 tracked modifications and24 untracked source files; verified again before/after static publication. No live writes occurred on the failed preparation. Candidate preview quoting failure was separately fixed by a standalone server script before final6 UI cases; temporary deployment rollback was independently reviewed and narrowed to jointly owned entries.",
+      "tags": [
+        "R-1023-11",
+        "local-deploy",
+        "preservation",
+        "evidence",
+        "ENOBUFS"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:51:55.815Z"
+    },
+    {
       "id": "help-redesign-merge-generated-snapshot-r11-20261024",
       "timestamp": "2026-10-24T02:29:00Z",
       "error_message": "feature-progress generator rejected the merged snapshot containing unresolved Git conflict markers: Expected property name.",
