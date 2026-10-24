@@ -208,7 +208,7 @@ test('local utility help preserves the original input and completed worker resul
   await output.focus();
   await output.evaluate(element => (element as HTMLTextAreaElement).setSelectionRange(2, 7));
   const outputScroll = await output.evaluate(element => element.scrollTop);
-  const visited = [await openTopic(page, 'local-utility')];
+  const visited = [await openTopic(page, 'local-utility', page.locator('.lu-input-panel'))];
   await page.screenshot({ path: `${evidence}/context-local-utility-section.png` });
   await closeHelp(page);
   await expectDraft(input, draft, false);

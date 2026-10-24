@@ -2,83 +2,6 @@
   "version": 1,
   "bugs": [
     {
-      "id": "resource-tags-offline-qa-harness-20261024",
-      "timestamp": "2026-10-24T07:12:08.346Z",
-      "error_message": "Initial offline UI verification stalled in Vite dependency scanning; subsequent exact implicit-label and detail-copy expectations did not match the real controls/content.",
-      "file": ".local/resource-tags/qa-composer.mjs",
-      "root_cause": "Unscoped dev optimization scanned more than the single fixture. The implicit label accessible name includes option content; the true detail prose says original sentences without repeating the resource name.",
-      "fix": "Stop only the verified own processes, build/preview only the fixture, locate the actual select and assert meaningful original-sentence content. Keep first failure records. Final three-width fixture run passed with zero API requests.",
-      "tags": [
-        "R-1024-01",
-        "local-tooling",
-        "test-expectation"
-      ],
-      "occurrences": 3,
-      "last_seen": "2026-10-24T07:12:08.346Z"
-    },
-    {
-      "id": "creation-mode-submenu-clipped-20261024",
-      "timestamp": "2026-10-24T07:12:08.346Z",
-      "error_message": "Desktop original/adaptation submenu was clipped by the scrollable parent menu; Playwright click could auto-scroll and conceal the visual defect.",
-      "file": "web/components/canvas/creation-mode-menu.css",
-      "root_cause": "The desktop child used absolute positioning outside a parent with overflow:auto. Added labels made the menu audit expose this pre-existing clipping; visibility/clickability checks alone did not establish unclipped presentation.",
-      "fix": "Place the submenu in normal document flow at all widths, retain the parent viewport scroll and existing callbacks. In all three widths assert each child rectangle is within the menu and elementFromPoint hits it, then verify screenshots and actual callback. Preserve original screenshots.",
-      "tags": [
-        "R-1024-01",
-        "menu",
-        "overflow",
-        "visual-qa"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-24T07:12:08.346Z"
-    },
-    {
-      "id": "openwolf-scan-narrow-managed-tree-20261024",
-      "timestamp": "2026-10-24T07:07:40.049Z",
-      "error_message": "openwolf scan reported 514 files and replaced the prior broader task/Web index with a narrower scan in this managed worktree.",
-      "file": ".wolf/anatomy.md; .wolf/anatomy-index.json",
-      "root_cause": "Scanner coverage in the managed checkout did not include the prior index additions or new Web tag files. The scanner internals were not investigated in this UI task.",
-      "fix": "Preserve both scan outputs in ignored task evidence, restore the exact starting index files, and append only the new task navigation entries. No prior index/context content was discarded.",
-      "tags": [
-        "R-1024-01",
-        "local-tooling",
-        "openwolf"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-24T07:07:40.049Z"
-    },
-    {
-      "id": "resource-tag-filter-zero-focus-mobile-20261024",
-      "timestamp": "2026-10-24T07:07:40.049Z",
-      "error_message": "A selected tag could disappear from narrowed options while still filtering; removing its clear button lost keyboard focus; the team select clipped its selected tag at 320px.",
-      "file": "web/components/resource-tags.tsx; web/components/creative-team-center.css",
-      "root_cause": "Native select falls back visually when the controlled value has no option; the focused clear button unmounts; flex shared one narrow row between label/select/clear with min-width:0.",
-      "fix": "Keep a selected zero-count option, focus the select before clearing, and give the team label a full row and select a 120px minimum. Original screenshots preserved; 320x640 and two wider team views passed and show the full selected label.",
-      "tags": [
-        "R-1024-01",
-        "filter",
-        "focus",
-        "mobile"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-24T07:07:40.049Z"
-    },
-    {
-      "id": "resource-tags-search-test-expectation-20261024",
-      "timestamp": "2026-10-24T06:58:08.090Z",
-      "error_message": "Two initial discovery tests expected narrower results although the existing full text and newly searchable purpose contained the same terms.",
-      "file": "web/lib/orafo/skill-tags.test.ts; web/lib/orafo/creative-team-tags.test.ts",
-      "root_cause": "The initial expectations treated purpose keywords as exclusive labels. Skill search already includes description/example, and team search intentionally includes the authoritative purpose; valid resources can share those words.",
-      "fix": "Preserve broader all-term discovery, assert the required skill is included and nonexistent terms return none, and expect both valid team purpose matches. Product matching was not narrowed to satisfy the tests. Final eight-file run passed all 58 tests.",
-      "tags": [
-        "R-1024-01",
-        "search",
-        "test-expectation"
-      ],
-      "occurrences": 2,
-      "last_seen": "2026-10-24T06:58:08.091Z"
-    },
-    {
       "id": "g4-context-merge-helper-repo-root-20261024",
       "timestamp": "2026-10-24T04:00:49.045Z",
       "error_message": "The local six-path context resolution helper initially computed the repository root one parent too high; its Git guard stopped before any tracked write. An optional final checker also defaulted to Windows cp1252 for UTF-8 JSON; its retry found the next root-owned merge already in progress.",
@@ -12474,6 +12397,181 @@
       "last_seen": "2026-10-24T05:17:08.876Z"
     },
     {
+      "id": "dify-detail-r5-hierarchy-20261024",
+      "error_message": "用户仍认为插件详情不像Dify，要求再优化排版与视觉层次",
+      "file": "web/components/creative-tool-directory.tsx; web/components/creative-tool-directory.css",
+      "root_cause": "前轮小字号灰正文、装饰时间线/能力灰盒与固定头尾挤阅读面，只有宽度相近而未贴市场详情文档层次。",
+      "fix": "实看Tavily官方页后改顶部身份/主操作、统一阅读滚动、较深正文、输入输出表及轻信息栏；桌面/手机实页随后核对，旧稿未认可。",
+      "timestamp": "2026-10-24T07:17:03.173Z",
+      "tags": [
+        "R-1023-08",
+        "R-1024-02"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:17:03.173Z"
+    },
+    {
+      "id": "dify-r5-private-crlf-anchor-20261024",
+      "error_message": "Private layout helper stopped Detail function not found before any write",
+      "file": ".local/dify-r5-layout.mjs",
+      "root_cause": "fresh fast-forward restored CRLF, private helper used LF-only closing anchor.",
+      "fix": "Normalize in-memory source line endings before exact replacement; rerun successful, unrelated source preserved.",
+      "timestamp": "2026-10-24T07:17:03.173Z",
+      "tags": [
+        "R-1023-08",
+        "R-1024-02"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:17:03.173Z"
+    },
+    {
+      "id": "local-utility-svg-safety-test-20261024",
+      "error_message": "First helper suite 22/23: SVG security assertion matched an escaped onload= text",
+      "file": "web/lib/orafo/local-utility-engine.test.ts",
+      "root_cause": "Test incorrectly treated text node content as an executable SVG tag attribute.",
+      "fix": "Narrow assertion to actual executable tags/attributes; actual generated output remained escaped. Final new helper23/23 and combined51/51 passed.",
+      "timestamp": "2026-10-24T07:17:03.173Z",
+      "tags": [
+        "R-1023-08",
+        "R-1024-02"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:17:03.173Z"
+    },
+    {
+      "id": "local-utility-clipboard-stale-receipt-20261024",
+      "error_message": "Independent review found delayed clipboard receipt could mark edited/new result copied",
+      "file": "web/components/local-utility-workbench.tsx",
+      "root_cause": "copyResult awaited browser clipboard without checking alive/generation before UI state updates.",
+      "fix": "Capture execution generation and guard both success/error state after await; final canonical/candidate typecheck passed, UI copy flow to verify.",
+      "timestamp": "2026-10-24T07:17:03.173Z",
+      "tags": [
+        "R-1023-08",
+        "R-1024-02"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:17:03.173Z"
+    },
+    {
+      "id": "local-utility-png-data-url-download-20261024",
+      "error_message": "Actual IAB QR data URL anchor produced no download event/file although preview was generated",
+      "file": "web/components/local-utility-workbench.tsx",
+      "root_cause": "PNG used direct data URL while the proven JSON/SVG path used Blob URLs; actual IAB did not initiate data URL download.",
+      "fix": "Decode own generated base64 PNG locally with atob, create Blob URL with image/png, use same download path; final live actual PNG8647B/512² downloaded and jsQR decoded exact input. Original no-download attempt and CUA timeout retained separately.",
+      "timestamp": "2026-10-24T07:41:45.810Z",
+      "last_seen": "2026-10-24T07:41:45.810Z",
+      "occurrences": 1,
+      "tags": [
+        "R-1023-08",
+        "R-1024-02"
+      ]
+    },
+    {
+      "id": "plugin-detail-list-reset-20261024",
+      "error_message": "Actual R5 detail workflow/condition markers absent under global CSS reset",
+      "file": "web/components/creative-tool-directory.css",
+      "root_cause": "Plain ol/ul styling relied on browser defaults removed by Tailwind preflight.",
+      "fix": "Explicit decimal and disc list styles; final actual AX list markers, computed style and screenshot verified. Final minimal two-source patch type/build and static readback passed.",
+      "timestamp": "2026-10-24T07:41:45.810Z",
+      "last_seen": "2026-10-24T07:41:45.810Z",
+      "occurrences": 1,
+      "tags": [
+        "R-1023-08",
+        "R-1024-02"
+      ]
+    },
+    {
+      "id": "dify-r5-ui-automation-transient-state-20261024",
+      "error_message": "Some chained browser actions hit old React view or viewport transition; clipboard session read API empty",
+      "file": "Browser verification only",
+      "root_cause": "UI automation crossed view changes without a fresh observation; resize transient geometry and clipboard abstraction were not authoritative product results.",
+      "fix": "Observed fresh UI before retry; rejected one309.3px transition measurement, rechecked stable304px x8/y8 at320; JSON example then executed, nativeCtrlV verified real copy, JSON/SVG downloaded exactly. No product behavior weakened for automation.",
+      "timestamp": "2026-10-24T07:41:45.810Z",
+      "last_seen": "2026-10-24T07:41:45.810Z",
+      "occurrences": 1,
+      "tags": [
+        "R-1023-08",
+        "R-1024-02"
+      ]
+    },
+    {
+      "id": "resource-tags-offline-qa-harness-20261024",
+      "timestamp": "2026-10-24T07:12:08.346Z",
+      "error_message": "Initial offline UI verification stalled in Vite dependency scanning; subsequent exact implicit-label and detail-copy expectations did not match the real controls/content.",
+      "file": ".local/resource-tags/qa-composer.mjs",
+      "root_cause": "Unscoped dev optimization scanned more than the single fixture. The implicit label accessible name includes option content; the true detail prose says original sentences without repeating the resource name.",
+      "fix": "Stop only the verified own processes, build/preview only the fixture, locate the actual select and assert meaningful original-sentence content. Keep first failure records. Final three-width fixture run passed with zero API requests.",
+      "tags": [
+        "R-1024-01",
+        "local-tooling",
+        "test-expectation"
+      ],
+      "occurrences": 3,
+      "last_seen": "2026-10-24T07:12:08.346Z"
+    },
+    {
+      "id": "creation-mode-submenu-clipped-20261024",
+      "timestamp": "2026-10-24T07:12:08.346Z",
+      "error_message": "Desktop original/adaptation submenu was clipped by the scrollable parent menu; Playwright click could auto-scroll and conceal the visual defect.",
+      "file": "web/components/canvas/creation-mode-menu.css",
+      "root_cause": "The desktop child used absolute positioning outside a parent with overflow:auto. Added labels made the menu audit expose this pre-existing clipping; visibility/clickability checks alone did not establish unclipped presentation.",
+      "fix": "Place the submenu in normal document flow at all widths, retain the parent viewport scroll and existing callbacks. In all three widths assert each child rectangle is within the menu and elementFromPoint hits it, then verify screenshots and actual callback. Preserve original screenshots.",
+      "tags": [
+        "R-1024-01",
+        "menu",
+        "overflow",
+        "visual-qa"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:12:08.346Z"
+    },
+    {
+      "id": "openwolf-scan-narrow-managed-tree-20261024",
+      "timestamp": "2026-10-24T07:07:40.049Z",
+      "error_message": "openwolf scan reported 514 files and replaced the prior broader task/Web index with a narrower scan in this managed worktree.",
+      "file": ".wolf/anatomy.md; .wolf/anatomy-index.json",
+      "root_cause": "Scanner coverage in the managed checkout did not include the prior index additions or new Web tag files. The scanner internals were not investigated in this UI task.",
+      "fix": "Preserve both scan outputs in ignored task evidence, restore the exact starting index files, and append only the new task navigation entries. No prior index/context content was discarded.",
+      "tags": [
+        "R-1024-01",
+        "local-tooling",
+        "openwolf"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:07:40.049Z"
+    },
+    {
+      "id": "resource-tag-filter-zero-focus-mobile-20261024",
+      "timestamp": "2026-10-24T07:07:40.049Z",
+      "error_message": "A selected tag could disappear from narrowed options while still filtering; removing its clear button lost keyboard focus; the team select clipped its selected tag at 320px.",
+      "file": "web/components/resource-tags.tsx; web/components/creative-team-center.css",
+      "root_cause": "Native select falls back visually when the controlled value has no option; the focused clear button unmounts; flex shared one narrow row between label/select/clear with min-width:0.",
+      "fix": "Keep a selected zero-count option, focus the select before clearing, and give the team label a full row and select a 120px minimum. Original screenshots preserved; 320x640 and two wider team views passed and show the full selected label.",
+      "tags": [
+        "R-1024-01",
+        "filter",
+        "focus",
+        "mobile"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:07:40.049Z"
+    },
+    {
+      "id": "resource-tags-search-test-expectation-20261024",
+      "timestamp": "2026-10-24T06:58:08.090Z",
+      "error_message": "Two initial discovery tests expected narrower results although the existing full text and newly searchable purpose contained the same terms.",
+      "file": "web/lib/orafo/skill-tags.test.ts; web/lib/orafo/creative-team-tags.test.ts",
+      "root_cause": "The initial expectations treated purpose keywords as exclusive labels. Skill search already includes description/example, and team search intentionally includes the authoritative purpose; valid resources can share those words.",
+      "fix": "Preserve broader all-term discovery, assert the required skill is included and nonexistent terms return none, and expect both valid team purpose matches. Product matching was not narrowed to satisfy the tests. Final eight-file run passed all 58 tests.",
+      "tags": [
+        "R-1024-01",
+        "search",
+        "test-expectation"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-24T06:58:08.091Z"
+    },
+    {
       "id": "r1023-07-wave2-default-limits-20261024",
       "timestamp": "2026-10-24T06:52:53.991Z",
       "error_message": "Default active definition rejects ordinary creator fixed 4096/900s/1000000-byte preparation",
@@ -12791,6 +12889,86 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T07:22:11.440Z"
+    },
+    {
+      "id": "dify-r5-merge-authority-gitshow-maxbuffer-20261024",
+      "timestamp": "2026-10-24T07:50:10.195Z",
+      "error_message": "spawnSync git ENOBUFS while execFileSync captured a large parent projection blob for the R5 merge",
+      "file": ".local/dify-r5-merge-authorities.mjs",
+      "root_cause": "The private merge helper used Node execFileSync default maxBuffer (1 MiB); git show output for the generated projection exceeded it. The read-only capture failed before any truncated content was written.",
+      "fix": "Set explicit maxBuffer: 8e6 (about 8 MB), rerun the same capture successfully, and leave the authoritative source merge and final projection regeneration to the root agent. No business code or runtime changed.",
+      "tags": [
+        "git",
+        "merge",
+        "openwolf",
+        "node",
+        "max-buffer",
+        "private-script",
+        "projection"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:50:10.195Z"
+    },
+    {
+      "id": "r17-color-palette-small-text-contrast-20261024",
+      "error_message": "Draft warm-gold accent on its light quota wash had calculated contrast4.25 below4.5.",
+      "file": "web/components/billing-membership.css",
+      "root_cause": "Initial decorative palette accent was reused for small entitlement text without first checking the actual tinted surfaces.",
+      "fix": "Darkened accent palette before candidate build (gold#85612d); independent review measured all five accents >=4.77 on tint and >=5.11 on wash. Badge text >=5.68. Keep decorative edge separate from readable accent; no failing draft was published.",
+      "tags": [
+        "R-1021-17",
+        "visual-review",
+        "contrast"
+      ],
+      "timestamp": "2026-10-24T07:50:18.554Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:50:18.554Z"
+    },
+    {
+      "id": "r17-color-publisher-provenance-field-20261024",
+      "error_message": "Independent review found copied publisher read prep.canonicalSubscriptionOverlay, while new receipt exposes canonicalSubscriptionColorOverlay.",
+      "file": ".local/subscription-color-20261024/publish.mjs",
+      "root_cause": "Copied previous task publisher without first comparing the new preparation receipt metadata keys; undefined would be omitted from JSON.",
+      "fix": "Before any publication, changed both target field and read to canonicalSubscriptionColorOverlay and asserted its nonempty actual value semantic-benefits-and-five-tier-color-refinement. Keep two-file/source/runtime guards; no live write occurred before correction.",
+      "tags": [
+        "R-1021-17",
+        "local-tooling",
+        "publication"
+      ],
+      "timestamp": "2026-10-24T07:50:18.554Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:50:18.554Z"
+    },
+    {
+      "id": "r17-cua-kernel-assets-unavailable-20261024",
+      "timestamp": "2026-10-24T07:54:58.029Z",
+      "error_message": "cua_repl createBrowserTab failed twice: failed to write kernel assets, 系统找不到指定的路径 (os error3); js_reset did not restore it.",
+      "file": "browser verification tooling",
+      "root_cause": "Browser tool kernel asset initialization could not find a required path; exact missing asset was not supplied, so no application/cache cause is inferred.",
+      "fix": "Did not modify Codex runtime or user browser by another automation method. Main static publication verified by exact HTTP/index/assets and preserved runtime guard; open_in_codex URL returned queued only. Report actual browser refresh/screenshot as unverified and ask no extra permission; existing main page can be refreshed by user. Tool issue remains unresolved.",
+      "tags": [
+        "R-1021-17",
+        "local-tooling",
+        "browser",
+        "unresolved"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-24T07:54:58.029Z"
+    },
+    {
+      "id": "r17-color-normal-merge-records-20261024",
+      "timestamp": "2026-10-24T07:57:46.166Z",
+      "error_message": "Normal merge of color task onto fresh248af1f0 stopped on11 record/derived-file conflicts; no billing source conflict.",
+      "file": ".wolf and requirement/feature records",
+      "root_cause": "Both tasks appended shared records and regenerated the same documentation projections while working independently.",
+      "fix": "Stopped dependent checks/commit; preserved remote813 log objects and local3 new entries by three-way ID comparison with no duplicate or changed-both IDs. Text conflicts are merged preserving both task records; four projections restored from latest valid base then regenerated after merged source anchors are verified. No forced push or main-site redeployment.",
+      "tags": [
+        "R-1021-17",
+        "git",
+        "documentation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:57:46.166Z"
     }
   ]
 }

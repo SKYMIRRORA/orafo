@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, ChevronDown, Layers3, RefreshCw } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, Database, FolderOpen, KeyRound, Layers3, RefreshCw, Users, Zap } from 'lucide-react';
 import { toast } from 'sonner';
 import { FunctionHelp } from './function-help';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -47,7 +47,7 @@ function MembershipPlan({plan,cycle,subscribed,capacity,selected,busy,owner,onCh
   <div className="plan-allowance">
    <div className="plan-credit" role="group" aria-label={`每期 ${count(plan.credits)} 积分，每 31 天发放`}><Layers3 size={17}/><div><strong>{plan.credits/10000}<small> 万积分</small></strong><span>每 31 天发放</span></div></div>
    <div className="plan-includes"><div className="plan-image" role="group" aria-label={`image-01 图片约 ${count(plan.credits/25)} 张`}><PictureMark/><span>约 {count(plan.credits/25)} 张图片</span></div><div className="plan-video" role="group" aria-label={`480P 五秒视频约 ${count(Math.floor(plan.credits/2310))} 段`}><FilmMark/><span>或 {count(Math.floor(plan.credits/2310))} 段视频</span></div></div>
-   {capacity&&<ul className="plan-benefits"><li><Check/><span>同时生成 {capacity.generationConcurrent} 项</span></li><li><Check/><span>{formatStorage(capacity.storageBytesEffective)} 工作室空间</span></li><li><Check/><span>{capacity.members===1?'个人工作室':`${capacity.members} 人工作室，含所有者`}</span></li><li><Check/><span>{capacity.editors===0?'不能邀请编辑':`最多 ${capacity.editors} 名编辑`}</span></li><li><Check/><span>{capacity.tokens===0?'不能签发密钥':`${capacity.tokenWrite?'可写':'只读'}密钥 ${capacity.tokens} 把`}</span></li></ul>}
+   {capacity&&<ul className="plan-benefits"><li><Zap/><span>同时生成 <strong>{capacity.generationConcurrent}</strong> 项</span></li><li><Database/><span><strong>{formatStorage(capacity.storageBytesEffective)}</strong> 工作室空间</span></li><li><Users/><span>{capacity.members===1?'个人工作室':`${capacity.members} 人工作室，含所有者`}</span></li><li data-available={capacity.editors>0}><FolderOpen/><span>{capacity.editors===0?'不能邀请编辑':`最多 ${capacity.editors} 名编辑`}</span></li><li data-available={capacity.tokens>0}><KeyRound/><span>{capacity.tokens===0?'不能签发密钥':`${capacity.tokenWrite?'可写':'只读'}密钥 ${capacity.tokens} 把`}</span></li></ul>}
   </div>
   <p className="plan-footer"><Check size={13}/>已标价且已接入的模型均可用</p>
  </article>;

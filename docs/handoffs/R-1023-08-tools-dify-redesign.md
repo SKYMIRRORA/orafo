@@ -288,3 +288,21 @@ fresh运行仍216Web、manifest29903dae368abe45397b45777210a87421fe602afbd967e06
 本机只增hashed资源并最后原子换index，保全部旧assets；218Web逐bytes/hash、独立HTTP200/入口635bytes及稳定manifest均核对一致。2441nonWeb完整对象不变，既有frontendHelpUpdate/frontendVisualUpdate/frontendPluginVisualUpdate和其余顶层元数据保留，仅增frontendPluginDetailVisualUpdate及Web清单。14436/77556/21796/3948及程序hash/running/launch/preview配置全保；无服务启停、DB命令或迁移、模型/收费/采用/unknown重派。当前后台由R09保持已启用，不沿旧背景关闭记录；此次不是全量8c1b8a15/G3b/118部署。
 
 最终index SHA256 93980de1226e7fbf71b8602e182d67403e53bb535b2cdccf50c246adcbc11dbe，prepared manifest SHA256 1f218701970d2e98053cc2450d025ff17c9df689734239d702c106f652d22879。冻结/部署/独立final-readback/browser-visual-checks、旧入口和manifest备份均留原目录.local/plugin-detail-dify-20261024；截图detail-desktop.png、detail-390.png、detail-320-end.png、detail-short-320.png不入Git。最终可见tab12留文字宽详情，viewport已reset且1280×720实读；关闭本聊天旧tab10和参考tab11，原用户home/editor/help不动。最终普通Git提交/合并/推送与远端回读按随后实际历史，不为写自身SHA重复改本记录。
+
+## 2026-10-24 详情排版再次修订
+
+用户仍认为「还是不太像 Dify，插件详情页的排版和视觉层次再好好优化一下」；沿R08继续，前轮详情明确未获认可。另收集重写工具的新要求记R-1024-02，不把新增工具当原12配方已具备。任务树clean从2d51562d正常FF90d52ccf，保远程帮助入口/订阅/团队/跨分集源码，不整包部署。
+
+实看官方Tavily详情https://marketplace.dify.ai/plugin/langgenius/tavily后，对比发现前轮字体偏小且灰、固定头与footer挤正文、能力块及步骤装饰过重。新计划沿白#fff、浅灰#f9fafb、主文#101828、正文#344054、边界#eaecf0和蓝#155eef；沿当前无衬线，身份24/32、正文14/24及节标题16/24。结构改为「返回/关闭；64图标+标题身份 ｜ 顶部主动作；简介与能力标签；分隔；左文档概览/输入输出表/使用步骤/条件 ｜ 右真实配置/范围/模型」。整个正文与身份统一滚动，减少固定区和小灰卡；桌面主动作放身份右侧，手机底部保主动作可见，关闭固定。先按真实内容排版，去掉无意义O字工作室徽记、时间线装饰、重复介绍和同质卡片；不复制官方虚假版本/安装量/供应商认证。根负责目录TSX/CSS和本机工具宿主，验证需覆盖旧12配方、6连接、原准备动作和新工具，状态/权限不扩。
+
+### R5实际详情与工具交付
+
+最终详情1120宽、64px能力图标、身份与顶部主动作、14px深色正文、输入输出表及普通有序步骤、224px轻配置栏，整个身份/文档统一滚动，手机仅底部操作固定。删前轮灰能力盒/装饰时间线和工作室O徽记。实际Tailwind reset让列表无标记，已显式decimal/disc并最终AX/计算样式/截图核对，四步骤和条件bullet真实出现。
+
+1280×720实际x80/y24/1120×672，正文14px/rgb52,64,84；文字刷新仍已配置/MiniMax-M3。文字查询1卡，Escape后下一paint原卡focus保持；原顶部准备动作进#tools/service-text空表单/创建禁用，未填提交。原12工具420抽屉实核保持，新增6本机工具分流记R-1024-02，目录18/连接6。
+
+390×844未接补帧详情374.4×828；320×740为304×724；320×320为304×304、内容191高/scroll1234且实际滚到1042.4，末注底216<内容底243.8、关闭底46.8/固定禁用操作底311.2<窗底312。320/740正常末注底636<内容底663.8。一次viewport切换中间动画读到309.3宽/y4.1且后续点击失败，已排除该瞬时数据，稳定后重新实测304/x8/y8，不将其当最终证据。正文和metadata末尾均可达，未接引擎仍禁用。
+
+最终主仓/候选类型和4文件51helper通过；PNG下载实页发现data URL未下载后修Blob，再核真实文件解码，详情列表reset修复合并最终Vite2589/7.91秒通过。883冻结输入/13overlay保870原输入，最终Web230/HTTP/2441nonWeb/旧8meta/4PID程序配置全保，无服务/DB/模型/费用/采用/unknown操作，不是90d/119/120整包部署。完整两阶段原件/发布与独立审计见原目录.local/dify-tools-r5-20261024及download-fix；最终index1e702038.../manifest02bec677...；截图detail-desktop-final.png及390/320/短屏、tools目录/图表留本机。tab15默认1280×720已visible并留文字详情，console error[]。旧详情明确未认可，本轮新视觉待用户评阅，Git交付随后沿实际历史。
+
+本轮业务aee591a0后fresh GitHub前进到2f70c24b，正常merge保资源用途标签R-1024-01和导演流程。未提交本机工具号已校正R-1024-02，非用户改口；六文档逐hunk并集，5份OpenWolf保双方，buglog812原对象/字段全保并追加私有buffer错误为813。foundation保全部远端条目及本轮2变6增，plan保R02专项，4投影从合后权威再生并检查115模块/102需求/767细项/312关系。70份未触及远程变动路径严格byte或LF归一全等。目录R5布局与aee逐字符串核对，仅适配共用ResourceTags；远程标签搜索/交集/计数/reset/工具和连接详情标签保持，新6工具也补真实用途标签及目录语义测试，不改原engine/workbench/host执行。合后8文件66专项、完整前端类型与Vite2.94秒通过；仅源码整合，不为Git合并重部署主站，已验本机230Web R5/后台116和原数据/程序配置保持，远程标签/导演/121未据本轮宣称已部署。当前Git正常合并提交、推送与远端回读随后按实际历史留证。

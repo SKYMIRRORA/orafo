@@ -1259,7 +1259,7 @@
 
 ## R-1023-08 工具目录新增文件
 - `web/components/creative-tool-directory.tsx` — 工具目录与Dify式连接市场；6能力SVG/真实分类搜索，连接宽详情身份正文配置栏与原准备回调，12工具仍原抽屉/回焦
-- `web/components/creative-tool-directory.css` — 浅灰白工具卡及连接市场/1040宽详情/56px身份/250配置栏；手机单列与540以下统一内容滚动，原工具420抽屉
+- `web/components/creative-tool-directory.css` — 浅灰白工具卡及连接市场/1120文档详情/64身份/224轻栏/顶部动作；统一滚动和手机底部动作，原工具420抽屉
 - `web/lib/orafo/tool-directory.ts` — 目录结构类型、Unicode多词检索与真实连接状态映射 (~500 tok)
 - `web/lib/orafo/tool-directory.test.ts` — 10项搜索和连接边界检查 (~800 tok)
 - `docs/handoffs/R-1023-08-tools-dify-redesign.md` — 任务、主仓宿主缺口、独立预览与目标休眠阻断交接
@@ -1420,6 +1420,17 @@
 - `web/components/creative-team-center.tsx`, `.css` and `web/lib/orafo/creative-team-center.ts` — Configuration/editor, original-operation journal, generation trace/evaluation/comparison.
 - `e2e/creative-team.*.ts` — Real isolated API/PG/browser activation/recovery and zero-Run management checks.
 - `docs/handoffs/R-1023-07-creative-team-center.md` — Current evidence, exact scope and remaining deployment/adapters.
+
+## 2026-10-24 R08 / R-1024-02 Dify详情与本机工具
+- `web/components/local-utility-workbench.tsx` — 6本机工具明确输入/执行/复制下载；正则Worker限时、QRCode本地PNG/Blob输出，代次防晚回执
+- `web/components/local-utility-workbench.css` — 输入结果双栏与手机单列、真实SVG/QR预览、错误和复制下载局部样式
+- `web/lib/orafo/local-utility-catalog.ts` — 6本机工具元数据/字段/默认示例与明确算法范围
+- `web/lib/orafo/local-utility-engine.ts` — Unicode分块/受限JSON路径/Worker正则/有限数学解析/转义SVG柱图执行器
+- `web/lib/orafo/local-utility-engine.test.ts` — 23项工具成功与范围/原型/代码/正则线程/SVG安全和极端值检查
+- `web/lib/orafo/local-utility.worker.ts` — 正则独立Worker输入协议与错误/结果回执，宿主管超时terminate
+- `web/lib/orafo/THIRD_PARTY_LOCAL_UTILITIES.md` — 独立参考Dify合同与QRCode/Dijkstra MIT来源许可
+- `web/public/licenses/local-utilities.txt` — 随实际Web分发的QRCode与Dijkstra MIT原许可
+- `docs/handoffs/R-1024-02-dify-local-utilities.md` — 官方10工具来源/许可与首批6独立重写、系统接线/真实结果/两轮静态更新与下载修复交接
 
 ## R-1023-07 second implementation wave
 - `backend/internal/harness/drama_prepare_policy.go` — Scoped current caps/ref digest; allowlisted public prepare receipts and original-version recovery. Tests in `drama_prepare_policy_test.go`.
