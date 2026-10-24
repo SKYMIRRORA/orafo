@@ -56,3 +56,11 @@ web/dev/resource-tags-review.html/.tsx只用于离线组件预览，导入真实
 首次专用dev扫描卡住已只停止本任务核实的Node/Edge，改用只构建fixture的独立preview；随后工具定位label/详情文案断言错误也已保留并修正。目视发现既存桌面绝对定位子菜单被overflow:auto裁切，已把子项统一放进菜单正常流；三宽新证据独立保存在.local/resource-tags/composer-final-evidence，旧证据不覆。自有5295确认关闭。
 
 生产最终完整类型/2574模块构建再过（5.95秒），资产index-BP_8QAsb.js / index-h0qj4zZP.css。目录9组和团队下拉复验属于此前冻结资产，后续仅变菜单子项布局；最终离线菜单三组单列，不混成同一次主站全页运行。个人面板静态标签未单独实页目视，原组件相邻检查已过。
+
+## GitHub 交付回执
+
+- 功能提交 `a6e348829172feca23075d8913021d2b2181fd2d` 已推 `origin/codex/catalog-tags-20261024`，远端回读一致。
+- 主代理从fresh `origin/master=90d52ccf` 建立 `codex/catalog-tags-integration-20261024`，正常非快进合入任务。集成提交 `7465d8dfd27fd35109bf0f0469de4c655f5f49a9` 已推 GitHub `master`，`ls-remote` 回读一致；未直接将任务分支HEAD推master。
+- 集成时任务与合后完整源码树同为 `561bd5423add1b9da00866498d396b433ef7b81b`，已验来源保持；本段及全局交接为随后独立文档回执，不改业务源码。
+- 本轮42路径均显式暂存，差异和数据留家检查通过，无运行数据/证据/媒体/依赖进提交。Gitee未操作，原脏master目录未切分支、未合并或清空；共享主页面未更新。
+- 当前工作树分支为 `codex/catalog-tags-integration-20261024`，上游 `origin/master`。接手者从GitHub master拉取并读本文件；运行中页面仍需单独部署和验收，标签不放开权限、安装、生成、费用或采用。

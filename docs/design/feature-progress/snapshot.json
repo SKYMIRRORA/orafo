@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-10-24T07:12:09.311Z",
+  "generatedAt": "2026-10-24T07:13:42.497Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "9fcd630a8d7a79bd6d965e81658a179a7b2ce8491fb4a89822b9c3434d816e4a"
+      "sha256": "acb068ab116a5131dcd850e3de69ac302294136f5ee2724e2b203c882a382c71"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
@@ -45,7 +45,7 @@
     {
       "path": "docs/design/feature-progress-plan.json",
       "label": "脑图层级、建议优先级与依赖设计",
-      "sha256": "d1560b0047fa0027db5030aa0192d168516c18b91f7f281afbce261978b65724"
+      "sha256": "7416d71a26d3d26dcc21e42e15f73384ae96319cb8b96329539bcd7ce8766540"
     },
     {
       "path": "docs/superpowers/specs/2026-10-13-orafo-v1-design.md",
@@ -60,7 +60,7 @@
     {
       "path": "docs/design/feature-details-foundation.json",
       "label": "基础、生成、助手与运营操作细项",
-      "sha256": "6d3974d9700a8f1dd3791c3fe93c62b78488b75e678a1bfe71ad2181c0908858"
+      "sha256": "2cc0206e5416afa19fe62498c614fcac049d28d5c066fe6fd5ff0414d14069ec"
     },
     {
       "path": "docs/design/feature-details-production.json",
@@ -200,7 +200,7 @@
     {
       "path": "docs/handoffs/R-1024-01-resource-tags.md",
       "label": "操作细项引用依据",
-      "sha256": "50e16621c8fd18f11b81125f30f8b9d8ba9111a624c73e4fba25303665001709"
+      "sha256": "9fb87b93dfa12ce557d9007221de3241d8c9542a1caeda6fa39d0bb3e4b4ad8c"
     },
     {
       "path": "docs/design/2026-10-21-通用创作平台/spec/04-操作与页面状态.md",
