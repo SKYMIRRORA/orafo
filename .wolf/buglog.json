@@ -11258,6 +11258,23 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T02:23:18.574Z"
+    },
+    {
+      "id": "creation-skill-unknown-audit-shell-and-doc-eof-20261024",
+      "timestamp": "2026-10-24T02:31:49.240Z",
+      "error_message": "Read-only audit count supplement failed PowerShell inline quoting before execution; git diff --check also found one extra blank line at handoff EOF.",
+      "file": ".local/inspect-original-unknown.mjs; docs/handoffs/R-1023-10-creation-skills.md",
+      "root_cause": "Nested JavaScript/SQL quoting was passed through a PowerShell command string, and a documentation append helper added a second trailing newline. Initial evidence selected zero usage rows but did not explicitly materialize count=0 in the JSON receipt.",
+      "fix": "Preserve initial script/evidence; add explicit count SELECT to a standalone ignored script, run only READ ONLY transactions, verify one attempt/zero usage/zero candidate and the five original row hashes. Trim only handoff trailing whitespace and retain all prior records. No application, task, supplier or billing mutation occurred.",
+      "tags": [
+        "creation-skills",
+        "unknown",
+        "read-only-audit",
+        "shell-quoting",
+        "documentation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:31:49.240Z"
     }
   ]
 }

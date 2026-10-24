@@ -1292,3 +1292,5 @@ description: chronological action log per session, consolidated weekly
 | 19:24 | R05补齐隔离环境并按唯一身份补跑原1443 Go/4 CLI；4c53失败闭环，S3与双SIGKILL通过，整合c5后52/256通过 | docs/handoffs/R-1023-05-go-validation.md | 四次已批调用用完未采用，专用环境收口，实际Git交付见本次历史 | ~240 |
 
 | 10:24 | R10单次独立分镜已真实生成/审阅/采用保存/刷新回开，6+9秒、实际运镜/引用保持；5次结算95、原unknown94保持 | docs/handoffs/R-1023-10-creation-skills.md | 三项有边界，未重试或第6调用 | ~150 |
+
+| 10:28 | R10只读核原81677：原行hash保持、Temporal仅等signal，94仍held未结算；供应商账单未确认前不释放/结算，未生成或重试 | docs/handoffs/R-1023-10-creation-skills.md | 查询完成；费用对账仍缺供应商证据 | ~120 |

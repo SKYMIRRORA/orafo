@@ -232,3 +232,30 @@ thinking-source-receipt精确记录activities c22f6636→c5ed220f，仅新增6�
 
 
 本轮实际Git回执：验收记录提交495c4682a86d42dfb290351870f4d754d811fce5已普通推送origin/codex/creation-skill-integration-20261023；已创建并附着PR #4 https://github.com/SKYMIRRORA/orafo/pull/4，基线4e532f057cf3ffcf13fbcdc20fc42b3a0eabbfab。仅16份本任务记录/投影，产品源码无差异，全部秘密/备份/模型证据/截图留本机.local。features build/check为113模块/100需求/751细项/305关系，git diff与data:home暂存检查通过；正常合入与最终远端以PR #4实际状态及Git回读为准。
+
+### 2026-10-24 原未知导演任务只读核查与94积分处理依据
+
+用户原话“查一下原来那个未知任务的实际状态，确认94积分占用该怎么处理，保留原任务，不要重新生成或自动重试”。这是R10同目标状态核查，不新增模型调用或费用处置授权，不新编号、不改变五档。系统关联检查不适用新设计：本轮复用原Run/attempt、Temporal历史及Meter账本作只读诊断，直接供用户决定后续对账；没有新增功能、接口或对账实施。
+
+任务树基线21bd7bfa53759c2138c57002ed1af98902d25037，与fresh origin/master一致、clean；原共享WIP保持。本机health/version200仍e1a94a6d49d3 dirty、head116，仅记实际HTTP标识，不把最新源码当已部署；本轮不启停服务、不执行迁移。
+
+10月24日10:28 SGT（02:28 UTC）主库READ ONLY REPEATABLE READ事务确认：原Run 81677c43-80c9-4890-bdf5-b476d2cb24e5仍waiting_external，唯一operation 81677c43-80c9-4890-bdf5-b476d2cb24e5-step-0001的attempt仍unknown_outcome，PROVIDER_OUTCOME_UNKNOWN/retryable=false。最后更新时间为10月23日17:59:15 SGT，约180.100秒前开始该次HTTP调用；请求连接结束前未收到确认响应，不能仅据该时长证明底层超时根因或供应商已停止。execution只有attempted/MiniMax-M3，未保存provider request/job ID、HTTP状态、完整响应或reported usage。0输入/输出token为未知占位，不能作零收费证据。无provider_usage行、文字候选Take或可采用正文；start outbox只派发1次。原Run、attempt、budget、hold及slice整行hash均匹配上轮after-fifth-final冻结快照。
+
+10:28:33 SGT Temporal只读describe/show：原workflow orafo-run-81677c43-80c9-4890-bdf5-b476d2cb24e5、execution 01a16830-8f35-7675-b756-e2bc02586cff仍RUNNING，pendingActivities为空，historyLength38。唯一RuntimeExecuteStep为attempt1，17:59:15已完成；最后事件38仍为原同秒WorkflowTaskCompleted，之后等待control signal。RUNNING仅指编排未关闭，不表示此刻还有供应商请求或模型生成活动；本轮没有发送signal、resume/cancel、重新POST或修改原任务。
+
+费用：原hold ce48e99c-aaef-4e63-b0a4-2db557c10be0仍held、reserved_credits94、settled_credits=null；原budget仍pending_reconciliation/price_certaintyunknown。94是当前可用额度的预占，尚未结算，不代表实际已扣94；也不能据usage0或无正文判定供应商未计费。本任务5次中的4笔已结95与原C未知94分开，本轮两者均不变。
+
+现行处理依据与边界：
+
+- 当前unknown继续held；超时、经过900秒budget期限、取消本地Run、清并发槽及后来独立分镜成功都不足以释放。Gateway确认not_dispatched或confirmed_failed才走原释放分支；确认成功则沿原operation按可信用量/现有计价规则结算，不能造0用量、额外扣款或新请求。
+- 下一步必须取得可与该原operation匹配的供应商最终回执/请求日志/账单或完整原始响应。若只确认收费而无正文，只能处理费用事实，不能将Run冒充成功或造候选；如果确认未受理/失败，再按原Meter边界处置94。没有可信证据时继续保持原未知和占用。
+- X-Client-Request-Id发送原operation，仅是关联标识，不保证供应商幂等。页面“查询原任务”只GET本地Runtime，不查供应商；现有ResumeProvider只恢复已实现音视频job票据，同步MiniMax-M3文字没有GET恢复适配器，也没有公开unknown费用对账/释放/结算API或CLI。底层FinishProvider信任内部调用者，不能当无证据人工退款入口；本轮不直接UPDATE账本刷状态。
+- 以上关键计费/Gateway/Repository/恢复逻辑已由独立只读审查与冻结live源码比对；current checkout的billing_meter时间修正和activities岗位工具分支差异不改变该unknown路径。本轮只读主库/Temporal和旧日志，没有调用供应商、余额API、模型或任何mutation；GET /billing有ensureAllowances副作用，未调用。
+
+本机证据（不入Git）：original-unknown-inspection-20261024022804883.json SHA256 8cec1465d0dc539a51c95edecd8536ba8df5785c2a40c0630011aa0f8182954c；original-unknown-temporal-20261024022833086.json SHA256 0e6721b50e83ea8bb8a17f8f53a078c4c441022076fcf4edd526a9cee586720d。二者位于原仓.local/creation-skill-live-20261024；原验收、unknown失败/缺口证据保留。新增严格只读脚本仅留任务.local，不入库。
+
+本轮仅更新状态与处理依据文档，不改产品代码；未重跑历史Web/PG产品测试，不把此前2636/71专项当本轮新执行。文档投影、显式差异与数据留家验证及Git回执随本轮实际结果补核。
+
+补充只读复核：10:31:34 SGT以相同READ ONLY查询额外存下显式count断言，attempts=1、provider_usage=0、candidateTakes=0，五项原行hash继续匹配02:18冻结证据；新增original-unknown-inspection-20261024023134254.json，SHA256 a0b9cdfe7f1eb94ffbf2febddf8a0188391a9b208402eff16c7cc7e51e347a73，首份02:28证据与脚本原件均保留。文字配置与原启动器确认直连api.minimaxi.com/v1/chat/completions、MiniMax-M3，不经本地new-api；该独立源码存在日志查询不代表该原请求有本机代理日志。未登录/读取供应商控制台或调用上游API，因此官方账号侧最终状态与扣费仍待其记录。
+
+文档投影features:build/check通过：113模块、100现行需求、751细项、305关系；本轮无产品代码变更。首次git diff --check发现记录末尾多余空行，已修正；本机审计补充脚本最初PowerShell内联引号解析失败，未执行查询，改回独立脚本后只读查询成功，原证据不覆写。显式暂存数据留家检查与Git提交推送以随后真实回执核对。

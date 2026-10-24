@@ -1,3 +1,5 @@
+2026-10-24 R10原unknown只读核查：10:28 SGT主库仍81677 waiting_external/唯一attempt unknown_outcome、budget pending_reconciliation、hold94 held未结算；无usage/候选。Temporal原workflow RUNNING仅等signal、pendingActivities0、38原历史无重派，原Run/attempt/budget/hold/slice逐hash与上轮验收相同。94继续预占，须关联原请求的供应商最终回执/账单才可核费用；无同步M3 GET或公开费用处置入口。未调用供应商/生成/重试/取消/改账/启停。固定R10交接记录证据及处理条件；普通Git交付见本轮历史。
+
 2026-10-24 R10三技能本机真实闭环已核：用户另批唯一独立导演Run7c4fe915，副本1850e846新增2镜6+9秒，审阅→采用保存→刷新回开，同原ID已采用、实际运镜和引用保持。原18实体12关系/正文不改，本次reported3073/441结算10，共5次、4笔已结95；原C81677unknown/held94不变，无重试/第6次。运行846ba6a8组由R09保持，本聊天不启停；全库并发新行与当前专项分开，最终证据/Git见固定R10交接。
 
 2026-10-23 R-1023-05环境补测完成：原1443个Go及4个CLI条件跳过逐项actual PASS；旧Linux全量4661/53/16保留，53失败在source4c逐名闭环（含10子项）。4c专项82顶层/201 PASS、S3 14 PASS及原Run两代真实SIGKILL/Wait均零失败零跳过。正常保双方整合c5aab04c后，最终冻结401818bb，52顶层/204子项共256 PASS、5包通过（worker仅编译）、0 FAIL/0 SKIP；前端44专项及类型/构建、CLI169/0/4默认skip和699路由目录/离线包验证通过。4次已批POST用完、候选未采用，估算¥0.3277未核账单；本轮无共享部署。新旧专用容器已分别由正式helper清理，源/原件/缓存归档及逐SHA证据留本机；ready时manifest已原字节封存，未动原目录WIP。集中台账与交接已更新，投影及数据留家检查通过；Git提交/远端以本次真实历史回读为准。固定交接docs/handoffs/R-1023-05-go-validation.md。
