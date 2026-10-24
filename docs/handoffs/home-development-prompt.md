@@ -1,39 +1,143 @@
 # 给家里电脑开发工具的接手指令
 
-R-1021-09 / R-1023-02，更新于 2026-10-22（America/Los_Angeles）。下面整段可直接复制给任意具有本机文件与 Git 操作能力的开发工具。GitHub 已由用户指定为唯一日常主仓；新电脑执行、权限、环境和跨工具接手仍未实测。R-1023-02 在另一工具按 Asia/Singapore 记为 2026-10-23，其独立副本回执不直接套用当前共享仓库。
+R-1021-09 / R-1023-02，更新于 2026-10-24（America/Los_Angeles）。这是家里电脑开发工具的长期最新接手入口。以后先从 [GitHub 主分支读取本文件](https://github.com/SKYMIRRORA/orafo/blob/master/docs/handoffs/home-development-prompt.md)，再按下列指令检查现场、`git fetch origin`，以当时的 `origin/master` 和最新交接为基线，不把旧聊天或历史交付 SHA 当成永久最新版本。
+
+下面整段可以直接复制。新克隆无需新增 Gitee 远程；原副本保留已有 Gitee 远程、旧引用和任务上游，不删除历史。仓库中的执行回执仅说明对应机器和时点的结果，不代表家里电脑已完成配置或验证。
 
 ```text
-请在这台电脑实际接手 ORAFO 项目，完成拉取、阅读交接、继续开发、验证、提交和推送，不要只给方案。
+请在这台电脑实际接手 ORAFO 项目，完成切换 GitHub、取得最新代码、读取交接、继续开发、验证、提交和推送，不要只给操作建议。
 
-唯一日常主仓是 https://github.com/SKYMIRRORA/orafo.git，origin 的 fetch/push 指向 GitHub，主分支 master。Gitee 仓库和 gitee 远程保留，地址 git@gitee.com:SKYMIRRORA/orafo.git，仅供历史识别及明确恢复旧任务；停止Gitee推送，不自动回退、双推、同步或清理历史。
+一、仓库与保护要求
 
-没有本地副本就执行 git clone https://github.com/SKYMIRRORA/orafo.git，然后进入 orafo；Gitee已停用，普通新克隆无需新增Gitee远程；已有旧引用按下段保留。不要在已存在的目录重新初始化或覆盖文件。
+唯一日常主仓：
+https://github.com/SKYMIRRORA/orafo.git
+默认远程 origin，主分支 master。
 
-已有副本先核对 git remote -v、git status --short --branch、git branch -vv，以及各分支的 remote / merge / pushRemote、remote.pushDefault 和 push.default；还要核是否有工作树级覆盖。保留未提交改动与当前分支，不切换或重置正在部署的工作区。若 origin 还是上述 Gitee 地址且没有 gitee 远程，先 git remote rename origin gitee，再 git remote add origin https://github.com/SKYMIRRORA/orafo.git；这会保留旧引用与分支上游。若 origin 已是 GitHub，不重复 rename / add。若 origin 仍是 Gitee 且 gitee 已存在，或发现别的地址、冲突名称，先核清并按 CONTRIBUTING 保留每个旧分支上游后迁移，不能直接覆盖远程或批量重绑分支；独立嵌套仓库各自管理。用户已明确授权这次仓库远程迁移，可在本仓库设置 git config remote.pushDefault origin 和 git config push.default simple；身份按下段用户已确认的统一姓名邮箱处理，不改凭据、全局配置或业务设置。
+原 Gitee 仓库及已有历史、分支、引用保留，停止日常拉取和推送，不自动双推或回退。已有旧任务上游仅用于明确恢复旧任务；普通新克隆无需新增 Gitee 远程。
 
-随后 git fetch origin，只读取 GitHub 新提交，不把 fetch 当作已合并。确认 master 存在并核清上游后，仅将 master 跟踪改为 origin/master；不批量改旧任务分支。原任务分支可仍跟踪 gitee，其无参数 git pull 仍会读旧仓，日常不要直接执行；保旧上游只作为明确恢复旧任务的例外。新的日常流程显式 fetch GitHub，只有默认 master、工作区可安全同步且本地 master 可快进到 origin/master 时才 git merge --ff-only origin/master；已有任务分支按已确认分工处理。当前分支分叉、未提交改动或任务归属不明时保留现场，说明差量与下一步，不自动 merge、stash、reset、丢弃改动或强推。
+保留本机已有源码修改、本地提交、未跟踪文件、数据库、媒体、凭据和运行环境。不要执行 reset --hard、git clean、自动 stash、强推、删除历史或整目录覆盖；不要重新初始化已有仓库，不要改全局 Git 配置。正在运行的部署目录不得为同步代码而切分支、合并或重启。
 
-用户另已确认统一提交身份 skymirrora / hrqqianye@163.com。先核本机实际身份；R-1023-03已在当前主仓设置仓库级user.name/email，其他电脑或独立克隆按用户授权用 git config --local user.name skymirrora 和 git config --local user.email hrqqianye@163.com 后回读。旧来源副本仅命令级使用的回执保留为历史，不改全局配置或凭据。
+二、先检查本机现场，再切换远程
 
-同步后先读 CONTRIBUTING.md、AGENTS.md、README.md、.wolf/OPENWOLF.md、.wolf/STATUS.md，以及 docs/handoffs/ 中最新相关任务记录；再查需求台账、设计和 cerebrum 的相关规则，按 OpenWolf 查索引，别通读大文件。无论使用哪种开发工具，都遵守这些共同约定，不假定聊天、技能、凭据或数据库已同步。
+找到实际项目目录，检查：
+git status --short --branch
+git diff --stat
+git diff --cached --stat
+git remote -v
+git branch -vv
+git worktree list
 
-另外读取 docs/handoffs/R-1021-09-conversation-context.md，了解这次协作讨论的关键原话、决定和未确认事项。这是可见对话摘要，不是完整聊天导出。之后每轮把新增决定、改口、实际结果和下一步写回对应任务的对话上下文，并随代码提交推送，供另一端读取接续。
+同时核对 origin 的 fetch/push 地址、分支上游、pushRemote、remote.pushDefault、push.default，以及工作树级覆盖。记录本地未提交修改、未推送提交和其他正在进行的任务，不能直接收走或覆盖它们。
 
-检查本机依赖和运行环境，按协作规范准备并优先验证隔离测试档。依据最新交接与现行需求，继续已经明确授权的未完成开发；先简要说明所接任务和修改范围再动手，不把代理建议当用户授权。目标无法确定时把需我拍板的问题一次问清，其余不依赖答复的准备继续做。
+没有本地副本，就在新的空目录克隆 GitHub：
+git clone https://github.com/SKYMIRRORA/orafo.git
 
-完成后运行与修改有关的检查，更新需求台账、模块进度、README、CLAUDE、AGENTS、操作细项及任务交接，执行 features:build 和 features:check，真实记录结果与未验项。原费用确认、采用、unknown 原 ID、共享服务与部署门禁继续遵守。
+已有副本且 origin 确认指向原 ORAFO Gitee 仓库、同时没有 gitee 远程时，执行：
+git remote rename origin gitee
+git remote add origin https://github.com/SKYMIRRORA/orafo.git
 
-我授权你检查并提交本项目所有应入库的修改，包括接手时已有的相关未提交源码和文档，以及本轮新增修改。先逐项检查差异、按明确路径暂存并检查暂存内容；排除密钥、.env、运行数据库和媒体、缓存、测试产物及独立嵌套仓库，不直接 git add .。提交前运行 npm run data:home:check。运行数据、证据、媒体和测试产物留在家里电脑的数据目录，不暂存、不提交。
+若 origin 已指向正确的 GitHub，只核对，不重复添加。若 gitee 名称已存在、地址不同或配置复杂，先保留引用并查清，不盲目 set-url 覆盖旧引用；可以先另建 GitHub 开发副本继续工作。
 
-检查完成后实际 git commit 并推送到 GitHub；默认 master 流程推送 git push origin master，已明确采用的任务分支只推 origin 的对应同名任务分支，并核对远端实际提交。remote.pushDefault=origin 配合 push.default=simple 会把旧任务的推送送往 GitHub 同名分支，不会自动推 master；若分支 pushRemote 另有覆盖须先审计。不要因旧任务分支仍跟踪 gitee 就把它直接推到 master，也不向 Gitee 推送或自动回退。不要等我再提醒提交。权限、提交身份或远程拒绝阻碍操作时保留修改并说明，不冒用其他作者身份、按前述授权核查仓库级远程、默认推送和统一身份；不改全局配置，不绕过检查。
+我授权本次仓库级远程迁移及默认推送设置：
+git config --local remote.pushDefault origin
+git config --local push.default simple
+git fetch origin
+git remote set-head origin master
 
-最后报告完成了什么、验证结果、剩余事项、提交号、推送结果，以及哪些文件因项目规则未提交。
+确认本地 master 存在后，仅将它的上游设为 origin/master：
+git branch --set-upstream-to=origin/master master
+
+不要批量把任务分支绑定到 master。旧任务若仍跟踪 gitee，无参数 git pull 会读取旧仓，日常同步请明确使用 GitHub。共享 Git 工作树可能共用远程配置，其他电脑、独立克隆和嵌套仓库须各自核对，不能把一个副本的配置回执套用到另一个副本。
+
+三、取得最新代码，同时保留本地修改
+
+以本次 fetch 后的 origin/master 为最新基线，不固定使用旧交接中的提交号。
+
+只有当前是默认 master、工作区可安全同步、没有正在进行的合并且能够快进时，才执行：
+git merge --ff-only origin/master
+
+如果原目录有未提交修改、冲突、分叉或正在部署，不要为了更新代码清理它，也不要停在“无法拉取”就结束。保留原目录，在新的相邻空目录独立克隆 GitHub，读取最新交接后继续开发；已有明确工作树安排时也可按项目规范使用独立工作树。
+
+新副本不会自动包含原目录的修改。逐项审阅原目录的相关差异和本地提交，将本任务需要的源码与文档按路径整合到最新基线，解决差异并验证；不整目录覆盖，不复制 .git、.env、数据库、媒体、node_modules 或缓存。无关修改继续留在原处，未整合的内容明确列出，不能声称已经全部合入。
+
+四、读取交接并继续已授权工作
+
+先读取最新版本中的：
+- CONTRIBUTING.md
+- AGENTS.md、CLAUDE.md 及当前工具适用的项目规则
+- README.md
+- .wolf/OPENWOLF.md、.wolf/STATUS.md
+- docs/handoffs/home-development-prompt.md
+- docs/handoffs/R-1021-09-development-collaboration.md
+- docs/handoffs/R-1021-09-conversation-context.md
+- docs/handoffs/R-1023-03-local-consolidation.md
+- docs/design/2026-10-需求台账.md
+- 与实际接续任务有关的最新设计、交接和验证记录
+
+按 OpenWolf 要求查索引和相关 cerebrum 规则，不通读无关大文件。旧聊天、旧日期、旧端口和其他副本的配置只作历史依据，现场状态必须重新核对。对话上下文是可见讨论摘要，不是完整聊天导出；不假定聊天、技能、凭据或数据库已经同步。
+
+先简要说明实际接手的任务、代码基线、已有修改、未完成事项和本轮文件范围，然后继续最新交接中已经明确授权的开发。区分“已完成”“待验收”“仅设计”“尚未授权”，不要重复开发已完成事项，也不要把设计建议当成实施授权。确需我决定的问题集中询问，其余不依赖答复的工作继续做。
+
+五、验证与数据保护
+
+按仓库锁定版本和协作规范准备依赖，运行与实际修改相匹配的检查；需要启动验证环境时优先使用隔离测试档，先核对端口和数据库，不占用或重启现有服务。
+
+不要覆盖 .env、重建现有数据库、移动或删除媒体和运行数据。Git 同步不代表数据库、聊天、凭据或媒体已经迁移。
+
+保留原有费用确认、候选采用和部署门禁。结果未知的任务沿原 Run ID / operation ID 查询，不自动重新派发或重复收费。
+
+如实记录测试通过、失败、跳过和未执行项。最新交接中的已知失败及超时需要核对，不能把部分检查通过写成完整通过。
+
+六、更新文档并提交
+
+更新本任务交接、需求进度及相关项目入口，记录新增决定、改口、实际修改、验证结果、已知问题和下一步，方便下一台电脑继续。对应任务的对话上下文随代码一起提交推送。
+
+运行：
+npm run features:build
+npm run features:check
+
+我授权你检查并提交本任务应入库的源码和文档，包括经审阅整合的已有相关修改。逐项检查差异，使用明确路径 git add，不使用 git add .。
+
+排除密钥、.env、数据库、运行数据、媒体、证据产物、缓存、测试产物和独立嵌套仓库。保留这些文件，不为通过检查而删除它们。
+
+提交前执行：
+npm run data:home:check
+git diff --cached --check
+git diff --cached
+
+统一提交身份使用：
+skymirrora <hrqqianye@163.com>
+
+先核对实际身份；需要时使用命令级参数：
+git -c user.name=skymirrora -c user.email=hrqqianye@163.com commit -m "准确说明本次修改"
+
+R-1023-03 已有的统一仓库级身份授权继续有效；不能据此假定家里电脑已经配置。独立副本需要配置时，可按该授权设置 git config --local user.name skymirrora 和 git config --local user.email hrqqianye@163.com，并回读核对。不要修改全局身份、凭据或绕过提交检查。
+
+七、实际推送并核对结果
+
+完成后主动提交并推送 GitHub，不要等我再次提醒。
+
+沿用默认 master 开发流程时，正常推送：
+git push origin master
+
+若接续的是已明确安排的任务分支，只推 GitHub 对应任务分支，不能直接照抄 HEAD:master；合入主分支按项目集成安排执行。
+
+remote.pushDefault=origin 配合 push.default=simple，会将旧任务的默认推送送往 GitHub 同名分支，不会自动推送 master；分支 pushRemote 等覆盖须先审计。不要因为旧任务仍跟踪 gitee，就向旧仓推送或把任务分支直接推到 master。
+
+推送前再核对远端变化。遇到远端更新或拒绝时，保留全部工作，检查并正常整合，不强推、不回退到 Gitee。推送后用 git ls-remote 对照实际交付 SHA，区分提交成功和推送成功。
+
+最后报告：
+1. 实际工作目录、分支和开始基线；
+2. 完成的功能与文档；
+3. 本地原有修改如何保留或整合；
+4. 验证结果、已知失败和未验项；
+5. 提交号、GitHub 推送结果和远端回读 SHA；
+6. 未提交、未整合及仍留在本机的数据与文件；
+7. 下一步。
+
+源码推送不代表已经部署。本次不要因同步代码而改动现有部署或运行数据。
 ```
 
-“所有应入库的修改”包含经检查的已有相关源码与文档，遵守项目对秘密、运行数据、产物和独立仓库的排除规则。本指令的批量提交授权针对接手工作，不把未明确的产品建议或收费/部署操作一并授权。
+本指令的提交授权覆盖接手任务中经审阅的相关源码和文档，不把尚未明确的产品建议、收费或部署操作一并授权。Gitee 停止日常使用不等于删除仓库、分支、备份或本地数据；远程迁移也不迁移数据库、媒体、凭据或现有部署。
 
-2026-10-22 已核的 GitHub 交付为 `e5cd3f1fd5c430eedf882cd72190dc4b0ba51fe8`，包含代码提交 `c2033ebb` 及 62 次历史提交；本次主仓配置与文档更新的后续提交另按实际远端回读。接手端以当时 GitHub `origin/master` 和最新交接为准，不把这条历史交付号当作永久最新版本。Git 远程迁移不迁移数据库、媒体、凭据或正在运行的部署。
-
-本次由集中集成方在独立集成分支审阅后显式 `git push origin HEAD:master`，属于已指定的集中收口；普通任务分支不能据此照抄推主。当前部署目录若有分叉或未提交改动，不因主仓切换替它拉齐或重启。
-
-R-1023-02 的原话与独立副本执行范围见 [GitHub 唯一默认远程交接](R-1023-02-github-default.md)；保留该记录及旧上传历史，不把“停止Gitee日常使用”解释成删除Gitee仓库、分支、备份或本地数据。
+相关入口：[共同协作规范](../../CONTRIBUTING.md)、[多电脑开发协作](R-1021-09-development-collaboration.md)、[对话上下文](R-1021-09-conversation-context.md)、[GitHub 默认远程交接](R-1023-02-github-default.md)、[本地修改集中收口](R-1023-03-local-consolidation.md)。实际接续任务以 GitHub 最新交接为准。
