@@ -1258,8 +1258,8 @@
 - `packages/cli/test/catalog-generator.test.mjs` — Git换行等价与真实内容变化拒绝 (~400 tok)
 
 ## R-1023-08 工具目录新增文件
-- `web/components/creative-tool-directory.tsx` — Dify浅色目录、横向分类搜索、横排卡片身份和只读详情，宿主提供定义与打开回调
-- `web/components/creative-tool-directory.css` — Dify浅灰白卡/蓝选中、40px彩色图标、白色Portal浮层与390/320局部样式
+- `web/components/creative-tool-directory.tsx` — 工具目录与Dify式连接市场；6独立能力SVG、真实模型/引擎分类计数、名称用途搜索、配置状态与原详情回焦/打开回调
+- `web/components/creative-tool-directory.css` — 浅灰白工具卡及插件市场浅蓝介绍/44px能力标识/身份标签状态、白浮层与390/320单列局部样式
 - `web/lib/orafo/tool-directory.ts` — 目录结构类型、Unicode多词检索与真实连接状态映射 (~500 tok)
 - `web/lib/orafo/tool-directory.test.ts` — 10项搜索和连接边界检查 (~800 tok)
 - `docs/handoffs/R-1023-08-tools-dify-redesign.md` — 任务、主仓宿主缺口、独立预览与目标休眠阻断交接

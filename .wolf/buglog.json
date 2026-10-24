@@ -11369,6 +11369,66 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T02:23:18.574Z"
+    },
+    {
+      "id": "plugins-dify-missing-identity-20261024",
+      "error_message": "用户认为插件页图标与卡片太单调，要求认真参考 Dify 插件市场",
+      "file": "web/components/creative-tool-directory.tsx; web/components/creative-tool-directory.css",
+      "root_cause": "四个 service-* 未注册能力标识，全部回退同一个 Box 和蓝色底；副标题与底部重复模型服务，没有可用分类。",
+      "fix": "同R08继续；六能力各用独立原生SVG轮廓与配色，卡片和详情共用，中英身份/用途标签/状态分层；按真实4模型与2引擎加入分类，复用真实回执且不加假厂商/安装/评分。源码多次精修及匹配类型/构建已过，实际UI在本轮交接另记。",
+      "timestamp": "2026-10-24T02:47:39.012Z",
+      "tags": [
+        "R-1023-08",
+        "plugins",
+        "visual"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:47:39.012Z"
+    },
+    {
+      "id": "plugins-visible-name-search-and-status-hover-20261024",
+      "error_message": "独立源码审阅发现可见视频补帧引擎全名搜索漏项，以及旧hover使连接状态文字变蓝",
+      "file": "web/components/creative-tool-directory.tsx; web/components/creative-tool-directory.css",
+      "root_cause": "连接名称由engineName呈现，原搜索仅收定义name和说明；旧footer hover选择器比状态颜色更具体。",
+      "fix": "连接搜索显式纳入实际engineName、类型、可见用途与标签，工具搜索保持原helper；旧footer hover限定非连接卡，让真实状态颜色保持。先静态审阅发现并修正，实际搜索/hover按本轮浏览器结果另记。 最终实页：视频补帧引擎完整查询1、配音1、鼠标hover:true时配置状态仍绿；27helper/类型/构建和四视口通过。",
+      "timestamp": "2026-10-24T02:47:39.012Z",
+      "tags": [
+        "R-1023-08",
+        "plugins",
+        "visual"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:47:39.012Z"
+    },
+    {
+      "id": "plugins-r3-handoff-patch-anchor-20261024",
+      "error_message": "任务交接追加前 apply_patch 全行锚未命中，零写失败",
+      "file": "docs/handoffs/R-1023-08-tools-dify-redesign.md",
+      "root_cause": "把原段落中间的句子当整行锚，文件中完整段落还有前文。",
+      "fix": "保留原文件不覆盖，使用明确UTF8追加新小节；没有反复尝试模糊替换或改早期D-TDIR来源锚。",
+      "timestamp": "2026-10-24T02:47:39.012Z",
+      "tags": [
+        "R-1023-08",
+        "plugins",
+        "visual"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:47:39.012Z"
+    },
+    {
+      "id": "plugins-concurrent-help-publish-guard-20261024",
+      "timestamp": "2026-10-24T02:51:58.858Z",
+      "error_message": "R3 Web-only publication guards rejected a transient HTTP index difference, then two unmanifested assets",
+      "file": ".local/plugins-dify-20261024/deploy-frontend.mjs",
+      "root_cause": "A separately authorized help-main deployment was publishing to the same physical preview. Its initial post-publish ECONNRESET rolled index/manifest back but preserved its two hashed assets. The first mismatch response was not captured, so that individual response remains unassigned; the later unlisted hashes exactly match the help candidate.",
+      "fix": "Both root attempts stopped before live writes. Preserve all external assets and failed candidate, wait for the successful help deployment, seed a separate compatible candidate from its frozen source, overlay only our two visual files, and run matching checks again. Re-pin exact fresh manifest/index/214 Web and use independent Connection:close HTTP reads with hashes on failure; do not delete external assets or relax equality checks. 最终兼容包866仅2源差异/27helper/类型/Vite14.45秒过，已成功Web-only发布216资源并独立复核，帮助/旧工具元数据与2441nonWeb保持。",
+      "tags": [
+        "R-1023-08",
+        "concurrent-deployment",
+        "guard"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:51:58.858Z"
     }
   ]
 }
