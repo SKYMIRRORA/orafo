@@ -1402,3 +1402,14 @@
 - `web/lib/orafo/novel-episode-navigation.ts` — 原交接await前后mounted/scope/route/epoch导航守卫。
 - `web/lib/orafo/novel-episode-navigation.test.ts` — 延迟link/refresh期间关闭或换项目不回跳。
 - `web/lib/orafo/foreign-asset-controls-render.test.ts` — foreign预览可用、child全局引用与父许可编辑受限。
+
+## R-1023-07 创作团队开发者控制面
+
+- `backend/internal/creativeteam/` — Reviewed personas/profiles/templates, immutable config and insight DTOs, validation and deterministic preview.
+- `backend/internal/data/creative_team_*.go` — Workspace config CAS/activation/receipts, original-author generation traces, human evaluations and bounded comparisons; runtime frozen-ref access checks.
+- `backend/internal/httpapi/creative_team_*.go` — Allowlisted developer APIs, discoverable public contract, actual isolated browser fixture.
+- `backend/internal/harness/creative_team_runtime*.go` — Frozen professional configuration, registered operation/limit restriction and real PG/unknown/Meter tests; integrated admission/store/compiler/activities.
+- `backend/migrations/120_creative_team_center.sql` — Immutable revisions and separate head/active CAS, original command receipts and human evaluations.
+- `web/components/creative-team-center.tsx`, `.css` and `web/lib/orafo/creative-team-center.ts` — Configuration/editor, original-operation journal, generation trace/evaluation/comparison.
+- `e2e/creative-team.*.ts` — Real isolated API/PG/browser activation/recovery and zero-Run management checks.
+- `docs/handoffs/R-1023-07-creative-team-center.md` — Current evidence, exact scope and remaining deployment/adapters.

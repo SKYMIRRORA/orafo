@@ -11,6 +11,8 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"orafo/internal/creativeteam"
+	"orafo/internal/data"
 	"orafo/internal/domain"
 	"orafo/internal/drama"
 	"orafo/internal/gateway"
@@ -34,15 +36,17 @@ type DramaPrepareRequest struct {
 	Limits                 map[string]int `json:"limits"`
 }
 type DramaPrepared struct {
-	CommandID        string                `json:"commandId"`
-	Request          DramaPrepareRequest   `json:"request"`
-	RoleID           string                `json:"roleId"`
-	InputDigest      string                `json:"inputDigest"`
-	ConfigurationID  string                `json:"configurationId"`
-	Resources        []DramaFrozenResource `json:"resources"`
-	Frozen           ProductionFrozen      `json:"frozen"`
-	InputVector      map[string]any        `json:"inputVector"`
-	ApprovalRequired string                `json:"approvalRequired"`
+	CommandID              string                       `json:"commandId"`
+	Request                DramaPrepareRequest          `json:"request"`
+	RoleID                 string                       `json:"roleId"`
+	InputDigest            string                       `json:"inputDigest"`
+	ConfigurationID        string                       `json:"configurationId"`
+	Resources              []DramaFrozenResource        `json:"resources"`
+	Frozen                 ProductionFrozen             `json:"frozen"`
+	InputVector            map[string]any               `json:"inputVector"`
+	ApprovalRequired       string                       `json:"approvalRequired"`
+	CreativeTeam           *creativeteam.RuntimeBinding `json:"creativeTeam,omitempty"`
+	DefinitionSourceDigest string                       `json:"definitionSourceDigest,omitempty"`
 }
 type DramaAdmitRequest struct {
 	CommandID                  string `json:"commandId"`
@@ -341,9 +345,21 @@ func (r *Repository) PrepareDrama(ctx context.Context, scope Scope, in DramaPrep
 	out.Request = in
 	out.RoleID = task.RoleID
 	out.ConfigurationID = configuration
+	team, err := data.ResolveCreativeTeamRuntimeTx(ctx, tx, scope.WorkspaceID, task.RoleID, in.TaskType)
+	if err != nil {
+		return out, err
+	}
+	out.CreativeTeam = &team
+	if err = checkCreativeTeamLimits(team, in.TaskType, in.Limits); err != nil {
+		return out, err
+	}
+	// This digest deliberately excludes the preparation command and team version.
+	// It identifies comparable source/goal/route inputs without claiming causality.
+	out.DefinitionSourceDigest = dramaHash(map[string]any{"resources": out.Resources, "taskType": in.TaskType, "goal": in.Goal, "configuration": configuration, "scope": invocationIdentity(scope), "constraints": out.Frozen.Constraints, "limits": in.Limits, "budget": in.Budget})
 	cat := drama.Catalog()
 	catHash := textRevisionHash(cat)
 	out.InputVector = map[string]any{"profile": drama.Profile, "catalogRef": map[string]any{"kind": "catalog", "id": drama.Profile, "revision": 1, "digest": catHash}, "definitionRef": map[string]any{"kind": "task_definition", "id": in.TaskType, "revision": 1, "digest": dramaHash(task)}, "qualityPolicyRef": map[string]any{"kind": "quality_policy", "id": "drama-text-v1", "revision": 1, "digest": dramaHash(task.ValidatorIDs)}, "roleId": task.RoleID, "roleRevision": 1, "taskType": in.TaskType, "operationCatalogDigest": dramaHash(ops), "limits": in.Limits, "lockedRequirementRefs": []any{}, "slots": slots}
+	addCreativeTeamRefs(out.InputVector, out.CreativeTeam)
 	// Goal, provider route and protections are explicit required vector inputs.
 	slots = append(slots, map[string]any{"inputRefId": "task-instruction", "sourceRef": map[string]any{"kind": "instruction", "id": in.CommandID, "revision": 1, "digest": textRevisionHash(map[string]any{"goal": in.Goal, "configuration": configuration, "constraints": out.Frozen.Constraints, "scope": invocationIdentity(scope)})}, "trust": "authoritative", "purpose": "instruction", "required": true, "requestedRange": map[string]any{"itemIds": []string{"task-instruction"}}})
 	sort.Slice(slots, func(i, j int) bool { return slots[i]["inputRefId"].(string) < slots[j]["inputRefId"].(string) })
@@ -370,7 +386,10 @@ func dramaPlanOwner(p ProductionPlan, scope Scope) error {
 }
 
 func dramaBindingFor(p ProductionPlan, t ProductionTask, prepared DramaPrepared) DramaTaskBinding {
-	binding := DramaTaskBinding{TaskID: t.ID, Generation: t.Generation, RoleID: prepared.RoleID, RoleRevision: 1, TaskType: prepared.Request.TaskType, InputDigest: prepared.InputDigest, ConfigurationID: prepared.ConfigurationID, TaskRevision: t.Revision, PlanRevision: p.Revision, Resources: prepared.Resources, Limits: prepared.Request.Limits}
+	binding := DramaTaskBinding{TaskID: t.ID, Generation: t.Generation, RoleID: prepared.RoleID, RoleRevision: 1, TaskType: prepared.Request.TaskType, InputDigest: prepared.InputDigest, ConfigurationID: prepared.ConfigurationID, TaskRevision: t.Revision, PlanRevision: p.Revision, Resources: prepared.Resources, Limits: prepared.Request.Limits, CreativeTeam: prepared.CreativeTeam, DefinitionSourceDigest: prepared.DefinitionSourceDigest}
+	if binding.CreativeTeam != nil && !binding.CreativeTeam.Legacy {
+		binding.MemberID = dramaStoreID(p.ID, t.ID, fmt.Sprint(t.Generation), binding.CreativeTeam.SlotID, binding.CreativeTeam.DefinitionRef.ID)
+	}
 	task, _ := drama.Task(binding.TaskType)
 	ops, _ := drama.OperationsForTask(binding.TaskType)
 	opIDs := []string{}
@@ -387,6 +406,10 @@ func dramaBindingFor(p ProductionPlan, t ProductionTask, prepared DramaPrepared)
 		}
 	}
 	manifest := map[string]any{"schemaVersion": 1, "binding": map[string]any{"profile": drama.Profile, "planId": p.ID, "planRevision": p.Revision, "taskId": t.ID, "taskRevision": t.Revision, "generation": t.Generation, "runId": t.RunID, "roleId": binding.RoleID, "roleRevision": 1, "taskType": binding.TaskType, "inputDigest": binding.InputDigest}, "scope": map[string]any{"workspaceId": p.Scope.WorkspaceID, "projectId": p.Scope.ProjectID, "branchId": p.Scope.BranchID, "actorId": p.Scope.ActorID}, "items": items, "limits": binding.Limits, "operationIds": opIDs, "requiredValidatorIds": task.ValidatorIDs, "createdAt": time.Now().UTC().Format(time.RFC3339Nano), "anchors": []any{}, "evidence": []any{}, "readReceipts": []any{}}
+	addCreativeTeamRefs(manifest, binding.CreativeTeam)
+	if binding.MemberID != "" {
+		manifest["memberId"] = binding.MemberID
+	}
 	manifest["digest"] = dramaHash(manifest)
 	binding.Manifest = marshal(manifest)
 	return binding
@@ -399,7 +422,9 @@ func dramaChildRun(p ProductionPlan, t ProductionTask, b DramaTaskBinding) Run {
 	scope.AllowedTools = []string{}
 	ops, _ := drama.OperationsForTask(b.TaskType)
 	for _, o := range ops {
-		scope.AllowedTools = append(scope.AllowedTools, o.OperationID)
+		if creativeTeamAllows(b.CreativeTeam, o.OperationID) {
+			scope.AllowedTools = append(scope.AllowedTools, o.OperationID)
+		}
 	}
 	return Run{ID: t.RunID, SessionID: dramaStoreID(t.RunID, "session"), Scope: scope, Goal: t.Spec.Goal, Modality: "text", Mode: "discuss", State: Queued, Revision: 1, PlanRevision: p.Revision, Budget: t.Spec.Budget, ProductionTaskID: t.ID, ProductionGeneration: t.Generation, ProductionDomain: &ProductionDomainRunV1{SchemaVersion: 1, Kind: drama.Profile, InvocationID: p.ID, OperationID: dramaStoreID(t.RunID, "admission"), ItemID: t.ID, Generation: t.Generation, SourceDigest: b.InputDigest}}
 }
@@ -463,6 +488,13 @@ func (r *Repository) AdmitDrama(ctx context.Context, scope Scope, in DramaAdmitR
 	}
 	if in.ExpectedInputDigest != prepared.InputDigest || configuration != prepared.ConfigurationID || in.ApproveTextCalls != request.Budget.MaxSteps || in.ApproveOutputTokensPerCall != request.Budget.MaxOutputTokens {
 		return out, invocationError("DRAMA_APPROVAL_MISMATCH", "批准必须对应原固定输入、文字配置、调用次数与每步输出额度")
+	}
+	if prepared.CreativeTeam != nil {
+		if e = data.VerifyCreativeTeamRuntimeTx(ctx, tx, scope.WorkspaceID, prepared.RoleID, request.TaskType, *prepared.CreativeTeam); e != nil {
+			return out, e
+		}
+	} else if e = data.CheckCreativeTeamRuntimeEnabledTx(ctx, tx, scope.WorkspaceID, prepared.RoleID, creativeteam.RuntimeBinding{Legacy: true}); e != nil {
+		return out, e
 	}
 	fresh, resources, e := dramaSourceResourcesTx(ctx, tx, scope, request.TargetObjectID, request.ExpectedObjectRevision)
 	if e != nil {

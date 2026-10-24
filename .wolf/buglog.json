@@ -12005,6 +12005,126 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T04:16:51.363Z"
+    },
+    {
+      "id": "creative-team-fixture-route-version-20261024",
+      "timestamp": "2026-10-24T05:06:33.325Z",
+      "error_message": "Browser fixture first admission returned 404 before supplier dispatch.",
+      "file": "backend/internal/httpapi/creative_team_browser_pg_test.go",
+      "root_cause": "The fixture omitted /v1 from the dedicated Runtime route.",
+      "fix": "Use the registered /runtime/drama-agents/v1 paths; the real fixture consumed v1/v1/v2/v2 in four loopback requests.",
+      "tags": [
+        "R-1023-07",
+        "integration",
+        "actual-verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T05:06:33.325Z"
+    },
+    {
+      "id": "creative-team-pg-fixture-uuid-text-20261024",
+      "timestamp": "2026-10-24T05:06:33.325Z",
+      "error_message": "Revocation fixture failed PostgreSQL 42P08 uuid/text parameter inference.",
+      "file": "backend/internal/data/creative_team_definitions_test.go",
+      "root_cause": "The fixture reused one positional parameter for UUID identity and display text.",
+      "fix": "Bind a separate name argument and rerun revocation plus cross-workspace original-reference cases; both passed.",
+      "tags": [
+        "R-1023-07",
+        "integration",
+        "actual-verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T05:06:33.325Z"
+    },
+    {
+      "id": "creative-team-client-types-20261024",
+      "timestamp": "2026-10-24T05:06:33.325Z",
+      "error_message": "Initial TypeScript ReactNode unknown rendering failed during integration.",
+      "file": "web/components/creative-team-center.tsx",
+      "root_cause": "Unvalidated optional DTO content was rendered directly.",
+      "fix": "Narrow DTO fields before rendering. Final complete tsc and 33 adjacent tests passed.",
+      "tags": [
+        "R-1023-07",
+        "integration",
+        "actual-verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T05:06:33.325Z"
+    },
+    {
+      "id": "creative-team-developer-refresh-epoch-20261024",
+      "timestamp": "2026-10-24T05:06:33.325Z",
+      "error_message": "First real UI opening remained at developer verification failed despite a valid current developer session.",
+      "file": "web/components/developer-center.tsx",
+      "root_cause": "A concurrent fresh auth session with unchanged IDs can invalidate the pending grant epoch; the center effect only observed stable identity keys and kept the stale false result.",
+      "fix": "Reverify on the fresh session object as well as tool/identity changes. Preserve fail-closed unmounting and drafts. Two real UI flows then passed with zero browser errors and no extra Runs.",
+      "tags": [
+        "R-1023-07",
+        "integration",
+        "actual-verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T05:06:33.325Z"
+    },
+    {
+      "id": "creative-team-cli-local-dependencies-20261024",
+      "timestamp": "2026-10-24T05:06:33.325Z",
+      "error_message": "Initial CLI test execution could not import ajv-formats.",
+      "file": "packages/cli/node_modules",
+      "root_cause": "Root dependency junction did not include the existing workspace-specific CLI dependencies.",
+      "fix": "Create an ignored CLI-local junction to the already installed matching dependencies; change no lockfile or shared dependency tree. Actual CLI 169 pass, 4 original conditional skips.",
+      "tags": [
+        "R-1023-07",
+        "integration",
+        "actual-verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T05:06:33.325Z"
+    },
+    {
+      "id": "snapshot-optional-binding-fixture-20261024",
+      "timestamp": "2026-10-24T05:06:33.325Z",
+      "error_message": "TestSnapshotOpenAPIMatchesEmptyOptionalCollections: populated optional collection missing from wire: referenceBindings.",
+      "file": "backend/internal/httpapi/snapshot_openapi_test.go",
+      "root_cause": "b5cf37a88 intentionally removed ReferenceBindings omitempty and added an explicit empty-array contract, while the old fixture populated only omitempty fields. OpenAPI kept optional for legacy import.",
+      "fix": "Initialize real ReferenceBindings=[] and assert the explicit empty array, preserving all optional collection/schema assertions. Two precise tests passed without production filter changes.",
+      "tags": [
+        "R-1023-07",
+        "integration",
+        "actual-verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T05:06:33.325Z"
+    },
+    {
+      "id": "creative-team-runtime-integration-types-20261024",
+      "timestamp": "2026-10-24T05:06:33.325Z",
+      "error_message": "Parallel first compile saw pending helper definitions and an int/int64 PromptRender.Version mismatch.",
+      "file": "backend/internal/harness/creative_team_runtime.go",
+      "root_cause": "Shared integration files were still being assembled and the config revision was unnecessarily cast to int.",
+      "fix": "Land the shared restriction/ref helpers, assign int64 revision directly, preserve original legacy prompt hash, then run actual Runtime/PG and all-package compilation.",
+      "tags": [
+        "R-1023-07",
+        "integration",
+        "actual-verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T05:06:33.325Z"
+    },
+    {
+      "id": "creative-team-openapi-incremental-integration-20261024",
+      "timestamp": "2026-10-24T05:06:33.325Z",
+      "error_message": "New OpenAPI registration required more than two editing passes before freezing.",
+      "file": "backend/internal/httpapi/creative_team_openapi.go",
+      "root_cause": "The first draft used briefTypeSchema, which does not accurately encode time/RawMessage/embedded DTOs; the shared rwfResponse returns component refs.",
+      "fix": "Use rwfResponse with explicit dereference for top-level shapes, concrete definition/recipe JSON union and exact path parameter types. Regenerate and verify all 711 route operations and both TS outputs.",
+      "tags": [
+        "R-1023-07",
+        "integration",
+        "actual-verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T05:06:33.325Z"
     }
   ]
 }

@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Activity, ArrowDownUp, BrainCircuit } from 'lucide-react';
+import { Activity, ArrowDownUp, BrainCircuit, Users } from 'lucide-react';
 import { useSession } from './auth-gate';
 import Council from './council';
 import PlatformConsole from './platform-console';
 import TransferCenter from './transfer-center';
+import CreativeTeamCenter from './creative-team-center';
 import { DEVELOPER_TOOLS, isDeveloper, type DeveloperTool } from '@/lib/orafo/developer-navigation';
 import './developer-center.css';
 
-const icons = { transfers: ArrowDownUp, council: BrainCircuit, console: Activity };
+const icons = { transfers: ArrowDownUp, council: BrainCircuit, 'creative-team': Users, console: Activity };
 
 type Props = {
   tool: DeveloperTool;
@@ -36,7 +37,10 @@ export default function DeveloperCenter(props: Props) {
     window.addEventListener('focus', verify);
     document.addEventListener('visibilitychange', visible);
     return () => { current = false; window.removeEventListener('focus', verify); document.removeEventListener('visibilitychange', visible); };
-  }, [key, developer, refreshDeveloperAccess]);
+  // A fresh session can have the same actor/workspace IDs after concurrent
+  // initial auth recovery. Its epoch invalidates the previous check, so verify
+  // again instead of leaving the center on that stale request's false result.
+  }, [key, developer, refreshDeveloperAccess, session]);
   if (!developer) return null;
   return <section className="developer-center" aria-label="开发者中心">
     <ToolNavigation tool={props.tool} onSelect={props.onSelect}/>
@@ -59,6 +63,7 @@ export function DeveloperTools({ tool, onOpenProject, onOpenAssets }: Props) {
   return <div className="developer-tool-content">
     {tool === 'transfers' && <TransferCenter onOpenProject={onOpenProject} onOpenAssets={onOpenAssets}/>}
     {tool === 'council' && <Council key={`${session.workspace.id}:${session.user.id}`} owner={session.role === 'owner'} namespace={`${session.workspace.id}:${session.user.id}`}/>}
+    {tool === 'creative-team' && <CreativeTeamCenter onOpenProject={onOpenProject}/>}
     {tool === 'console' && <PlatformConsole onOpenProject={onOpenProject}/>}
   </div>;
 }

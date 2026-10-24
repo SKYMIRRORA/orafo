@@ -825,6 +825,17 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 			return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
 		}
 	}
+	if isDramaAgentRun(run) {
+		// Meter admission can wait while a developer explicitly stops a role.
+		// Revalidate the original frozen contract at the final local send gate,
+		// without holding database locks across provider I/O or replacing it.
+		if e = a.guard(ctx, run); e == nil {
+			e = a.Repo.checkDramaRun(ctx, run)
+		}
+		if e != nil {
+			return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
+		}
+	}
 	callCtx, finish := a.providerContext(ctx, run.ID, op)
 	defer finish()
 	callCtx, endRunWait := imageRunContext(callCtx, run)

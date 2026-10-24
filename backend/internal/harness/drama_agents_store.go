@@ -10,24 +10,28 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"orafo/internal/creativeteam"
 	"orafo/internal/drama"
 )
 
 // DramaTaskBinding is immutable admission metadata, not a second task state.
 // Revision fields are snapshots; current control commands use Production CAS.
 type DramaTaskBinding struct {
-	TaskID          string                `json:"taskId"`
-	Generation      int                   `json:"generation"`
-	RoleID          string                `json:"roleId"`
-	RoleRevision    int                   `json:"roleRevision"`
-	TaskType        string                `json:"taskType"`
-	InputDigest     string                `json:"inputDigest"`
-	ConfigurationID string                `json:"configurationId"`
-	TaskRevision    int64                 `json:"taskRevision"`
-	PlanRevision    int64                 `json:"planRevision"`
-	Manifest        json.RawMessage       `json:"manifest"`
-	Resources       []DramaFrozenResource `json:"resources"`
-	Limits          map[string]int        `json:"limits"`
+	TaskID                 string                       `json:"taskId"`
+	Generation             int                          `json:"generation"`
+	RoleID                 string                       `json:"roleId"`
+	RoleRevision           int                          `json:"roleRevision"`
+	TaskType               string                       `json:"taskType"`
+	InputDigest            string                       `json:"inputDigest"`
+	ConfigurationID        string                       `json:"configurationId"`
+	TaskRevision           int64                        `json:"taskRevision"`
+	PlanRevision           int64                        `json:"planRevision"`
+	Manifest               json.RawMessage              `json:"manifest"`
+	Resources              []DramaFrozenResource        `json:"resources"`
+	Limits                 map[string]int               `json:"limits"`
+	CreativeTeam           *creativeteam.RuntimeBinding `json:"creativeTeam,omitempty"`
+	DefinitionSourceDigest string                       `json:"definitionSourceDigest,omitempty"`
+	MemberID               string                       `json:"memberId,omitempty"`
 }
 type DramaFrozenResource struct {
 	InputRefID string          `json:"inputRefId"`
@@ -126,6 +130,9 @@ func (r *Repository) dramaContextTx(ctx context.Context, tx pgx.Tx, run Run) (Dr
 	}
 	if p.Control != "" || control != "" || runID != run.ID || generation != d.Generation || b.InputDigest != d.SourceDigest || b.TaskID != d.ItemID || b.Generation != d.Generation {
 		return b, dramaStoreError("DRAMA_CONTEXT_STALE", "原代次、控制状态或输入向量已变化，未继续执行")
+	}
+	if e = checkCreativeTeamBindingTx(ctx, tx, run.Scope.WorkspaceID, b); e != nil {
+		return b, e
 	}
 	return b, nil
 }

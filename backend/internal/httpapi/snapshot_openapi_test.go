@@ -39,7 +39,13 @@ func TestSnapshotOpenAPIMatchesEmptyOptionalCollections(t *testing.T) {
 	if !required["clips"] || !required["project"] {
 		t.Fatal("mandatory project and timeline data must remain required")
 	}
-	filled := domain.Snapshot{}
+	// referenceBindings is optional in the schema only for legacy imports. New
+	// snapshots deliberately serialize its complete set, including [] when empty,
+	// without omitempty; reflection below therefore cannot initialize this field.
+	filled := domain.Snapshot{ReferenceBindings: []domain.Row{}}
+	if bindings, ok := decode(filled)["referenceBindings"].([]any); !ok || len(bindings) != 0 {
+		t.Fatal("new Snapshot.referenceBindings must preserve the explicit empty array")
+	}
 	value := reflect.ValueOf(&filled).Elem()
 	typ := value.Type()
 	checked := 0

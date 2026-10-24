@@ -66605,6 +66605,854 @@
         ],
         "type": "object"
       },
+      "CreativeTeamActionInput": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "commandId": {
+            "type": "string"
+          },
+          "digest": {
+            "type": "string"
+          },
+          "expectedActivationRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "commandId",
+          "action",
+          "revision",
+          "digest",
+          "expectedActivationRevision"
+        ],
+        "type": "object"
+      },
+      "CreativeTeamAnyCommandReceipt": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/CreativeTeamCommandReceipt"
+          },
+          {
+            "$ref": "#/components/schemas/CreativeTeamEvaluationReceipt"
+          }
+        ]
+      },
+      "CreativeTeamCatalog": {
+        "additionalProperties": false,
+        "properties": {
+          "personas": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Persona"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "type": "string"
+          },
+          "recipeTemplates": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Recipe"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "runtime": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_drama_CatalogSnapshot"
+          },
+          "specialtyProfiles": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_SpecialtyProfile"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "personas",
+          "specialtyProfiles",
+          "recipeTemplates",
+          "runtime",
+          "policy"
+        ],
+        "type": "object"
+      },
+      "CreativeTeamCommandReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "activationRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "commandId": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "headRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"
+          },
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ValidationReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "kind",
+          "key",
+          "action",
+          "ref",
+          "state",
+          "headRevision",
+          "activationRevision",
+          "enabled"
+        ],
+        "type": "object"
+      },
+      "CreativeTeamComparison": {
+        "additionalProperties": false,
+        "properties": {
+          "causalComparisonAllowed": {
+            "type": "boolean"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_InsightCoverage"
+          },
+          "differences": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ConfigurationDifference"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "left": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ComparisonSide"
+          },
+          "notice": {
+            "type": "string"
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "right": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ComparisonSide"
+          },
+          "sameObservedInputs": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "left",
+          "right",
+          "differences",
+          "coverage",
+          "sameObservedInputs",
+          "causalComparisonAllowed",
+          "notice",
+          "observedAt"
+        ],
+        "type": "object"
+      },
+      "CreativeTeamDocuments": {
+        "additionalProperties": false,
+        "properties": {
+          "activationRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "activeRef": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverage": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "headRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "nextCursor": {
+            "type": "string"
+          },
+          "versions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_DocumentRevision"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workspaceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "key",
+          "workspaceId",
+          "headRevision",
+          "activationRevision",
+          "activeRef",
+          "enabled",
+          "versions",
+          "coverage"
+        ],
+        "type": "object"
+      },
+      "CreativeTeamEvaluationReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "type": "string"
+          },
+          "evaluation": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Evaluation"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "kind",
+          "status",
+          "evaluation"
+        ],
+        "type": "object"
+      },
+      "CreativeTeamEvaluationRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "artifactId": {
+            "type": "string"
+          },
+          "branchId": {
+            "type": "string"
+          },
+          "commandId": {
+            "type": "string"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "definitionRef": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_InsightRef"
+          },
+          "generation": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "format": "int64",
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "taskId": {
+            "type": "string"
+          },
+          "verdict": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "projectId",
+          "branchId",
+          "taskId",
+          "generation",
+          "definitionRef",
+          "score",
+          "verdict",
+          "comment"
+        ],
+        "type": "object"
+      },
+      "CreativeTeamEvaluations": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_InsightCoverage"
+          },
+          "evaluations": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Evaluation"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evaluations",
+          "coverage",
+          "observedAt"
+        ],
+        "type": "object"
+      },
+      "CreativeTeamPreview": {
+        "additionalProperties": false,
+        "properties": {
+          "contextPolicy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "digest": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "modelCalled": {
+            "type": "boolean"
+          },
+          "operationIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "professionalPrompt": {
+            "type": "string"
+          },
+          "publicPolicy": {
+            "type": "string"
+          },
+          "report": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ValidationReport"
+          },
+          "slots": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Slot"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "taskTypes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "key",
+          "digest",
+          "report",
+          "publicPolicy",
+          "taskTypes",
+          "operationIds",
+          "modelCalled",
+          "evidence"
+        ],
+        "type": "object"
+      },
+      "CreativeTeamPreviewInput": {
+        "additionalProperties": false,
+        "properties": {
+          "document": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "contextPolicy": {
+                    "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"
+                  },
+                  "displayName": {
+                    "type": "string"
+                  },
+                  "knowledgePolicy": {
+                    "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"
+                  },
+                  "limits": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": {
+                          "format": "int64",
+                          "type": "integer"
+                        },
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "memoryPolicy": {
+                    "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"
+                  },
+                  "modelPolicy": {
+                    "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ModelPolicy"
+                  },
+                  "operationIds": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "personaId": {
+                    "type": "string"
+                  },
+                  "professionalPrompt": {
+                    "type": "string"
+                  },
+                  "purpose": {
+                    "type": "string"
+                  },
+                  "qualityChecklist": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "roleId": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "personaId",
+                  "roleId",
+                  "displayName",
+                  "purpose",
+                  "professionalPrompt",
+                  "operationIds",
+                  "limits",
+                  "modelPolicy",
+                  "contextPolicy",
+                  "knowledgePolicy",
+                  "memoryPolicy",
+                  "qualityChecklist"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "description": {
+                    "type": "string"
+                  },
+                  "displayName": {
+                    "type": "string"
+                  },
+                  "slots": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Slot"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "workType": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "workType",
+                  "displayName",
+                  "description",
+                  "slots"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "taskType": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "key",
+          "document"
+        ],
+        "type": "object"
+      },
+      "CreativeTeamSaveInput": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "type": "string"
+          },
+          "document": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "contextPolicy": {
+                    "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"
+                  },
+                  "displayName": {
+                    "type": "string"
+                  },
+                  "knowledgePolicy": {
+                    "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"
+                  },
+                  "limits": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": {
+                          "format": "int64",
+                          "type": "integer"
+                        },
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "memoryPolicy": {
+                    "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"
+                  },
+                  "modelPolicy": {
+                    "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ModelPolicy"
+                  },
+                  "operationIds": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "personaId": {
+                    "type": "string"
+                  },
+                  "professionalPrompt": {
+                    "type": "string"
+                  },
+                  "purpose": {
+                    "type": "string"
+                  },
+                  "qualityChecklist": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "roleId": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "personaId",
+                  "roleId",
+                  "displayName",
+                  "purpose",
+                  "professionalPrompt",
+                  "operationIds",
+                  "limits",
+                  "modelPolicy",
+                  "contextPolicy",
+                  "knowledgePolicy",
+                  "memoryPolicy",
+                  "qualityChecklist"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "description": {
+                    "type": "string"
+                  },
+                  "displayName": {
+                    "type": "string"
+                  },
+                  "slots": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Slot"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "workType": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "workType",
+                  "displayName",
+                  "description",
+                  "slots"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "expectedRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "kind",
+          "key",
+          "expectedRevision",
+          "document"
+        ],
+        "type": "object"
+      },
+      "CreativeTeamTraceDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_InsightCoverage"
+          },
+          "entries": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_TraceEntry"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "trace": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_TraceSummary"
+          }
+        },
+        "required": [
+          "trace",
+          "entries",
+          "coverage",
+          "observedAt"
+        ],
+        "type": "object"
+      },
+      "CreativeTeamTraceList": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_InsightCoverage"
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "traces": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_TraceSummary"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "traces",
+          "coverage",
+          "observedAt"
+        ],
+        "type": "object"
+      },
       "DeletePersonalMemory": {
         "additionalProperties": false,
         "properties": {
@@ -69688,6 +70536,19 @@
             "type": "string"
           },
           "configurationId": {
+            "type": "string"
+          },
+          "creativeTeam": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_RuntimeBinding"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "definitionSourceDigest": {
             "type": "string"
           },
           "frozen": {
@@ -255076,6 +255937,1864 @@
         ],
         "type": "object"
       },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_ActionInput": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "commandId": {
+            "type": "string"
+          },
+          "digest": {
+            "type": "string"
+          },
+          "expectedActivationRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "commandId",
+          "action",
+          "revision",
+          "digest",
+          "expectedActivationRevision"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_CatalogSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "personas": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Persona"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "type": "string"
+          },
+          "recipeTemplates": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Recipe"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "runtime": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_drama_CatalogSnapshot"
+          },
+          "specialtyProfiles": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_SpecialtyProfile"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "personas",
+          "specialtyProfiles",
+          "recipeTemplates",
+          "runtime",
+          "policy"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_CommandReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "activationRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "commandId": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "headRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"
+          },
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ValidationReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "kind",
+          "key",
+          "action",
+          "ref",
+          "state",
+          "headRevision",
+          "activationRevision",
+          "enabled"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_ComparisonSide": {
+        "additionalProperties": false,
+        "properties": {
+          "evaluations": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "failed": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "observedGenerations": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_InsightRef"
+          },
+          "scoreTotal": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sourceDigests": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "succeeded": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "unknownAttempts": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_TraceUsage"
+          }
+        },
+        "required": [
+          "ref",
+          "observedGenerations",
+          "succeeded",
+          "failed",
+          "unknownAttempts",
+          "evaluations",
+          "scoreTotal",
+          "sourceDigests",
+          "usage"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_ConfigurationComparison": {
+        "additionalProperties": false,
+        "properties": {
+          "causalComparisonAllowed": {
+            "type": "boolean"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_InsightCoverage"
+          },
+          "differences": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ConfigurationDifference"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "left": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ComparisonSide"
+          },
+          "notice": {
+            "type": "string"
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "right": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ComparisonSide"
+          },
+          "sameObservedInputs": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "left",
+          "right",
+          "differences",
+          "coverage",
+          "sameObservedInputs",
+          "causalComparisonAllowed",
+          "notice",
+          "observedAt"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_ConfigurationDifference": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "left": {
+            "description": "Arbitrary JSON value persisted by the runtime, not an executable schema."
+          },
+          "right": {
+            "description": "Arbitrary JSON value persisted by the runtime, not an executable schema."
+          }
+        },
+        "required": [
+          "field",
+          "left",
+          "right"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy": {
+        "additionalProperties": false,
+        "properties": {
+          "includeAcceptedHandoffs": {
+            "type": "boolean"
+          },
+          "includeRequiredInputs": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "includeRequiredInputs",
+          "includeAcceptedHandoffs"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_Definition": {
+        "additionalProperties": false,
+        "properties": {
+          "contextPolicy": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "knowledgePolicy": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"
+          },
+          "limits": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "memoryPolicy": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"
+          },
+          "modelPolicy": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ModelPolicy"
+          },
+          "operationIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "personaId": {
+            "type": "string"
+          },
+          "professionalPrompt": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "qualityChecklist": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "roleId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "personaId",
+          "roleId",
+          "displayName",
+          "purpose",
+          "professionalPrompt",
+          "operationIds",
+          "limits",
+          "modelPolicy",
+          "contextPolicy",
+          "knowledgePolicy",
+          "memoryPolicy",
+          "qualityChecklist"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_DocumentRevision": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "digest": {
+            "type": "string"
+          },
+          "document": {
+            "description": "Arbitrary JSON value persisted by the runtime, not an executable schema."
+          },
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "key",
+          "revision",
+          "digest",
+          "document",
+          "state",
+          "createdBy",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_DocumentView": {
+        "additionalProperties": false,
+        "properties": {
+          "activationRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "activeRef": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverage": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "headRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "nextCursor": {
+            "type": "string"
+          },
+          "versions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_DocumentRevision"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workspaceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "key",
+          "workspaceId",
+          "headRevision",
+          "activationRevision",
+          "activeRef",
+          "enabled",
+          "versions",
+          "coverage"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_Evaluation": {
+        "additionalProperties": false,
+        "properties": {
+          "artifactId": {
+            "type": "string"
+          },
+          "branchId": {
+            "type": "string"
+          },
+          "commandId": {
+            "type": "string"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "definitionRef": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_InsightRef"
+          },
+          "generation": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "inputDigest": {
+            "type": "string"
+          },
+          "planId": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "runId": {
+            "type": "string"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "format": "int64",
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceDigest": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": "string"
+          },
+          "verdict": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "projectId",
+          "branchId",
+          "taskId",
+          "generation",
+          "definitionRef",
+          "score",
+          "verdict",
+          "comment",
+          "runId",
+          "planId",
+          "sourceDigest",
+          "inputDigest",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_EvaluationList": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_InsightCoverage"
+          },
+          "evaluations": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Evaluation"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evaluations",
+          "coverage",
+          "observedAt"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_EvaluationReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "type": "string"
+          },
+          "evaluation": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Evaluation"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "kind",
+          "status",
+          "evaluation"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_EvaluationRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "artifactId": {
+            "type": "string"
+          },
+          "branchId": {
+            "type": "string"
+          },
+          "commandId": {
+            "type": "string"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "definitionRef": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_InsightRef"
+          },
+          "generation": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "format": "int64",
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "taskId": {
+            "type": "string"
+          },
+          "verdict": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "projectId",
+          "branchId",
+          "taskId",
+          "generation",
+          "definitionRef",
+          "score",
+          "verdict",
+          "comment"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_InsightCoverage": {
+        "additionalProperties": false,
+        "properties": {
+          "completeForQuery": {
+            "type": "boolean"
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "limit": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "nextCursor": {
+            "type": "string"
+          },
+          "returned": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "scope": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "returned",
+          "limit",
+          "hasMore",
+          "scope",
+          "completeForQuery"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_InsightRef": {
+        "additionalProperties": false,
+        "properties": {
+          "digest": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "revision",
+          "digest"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_Issue": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "path",
+          "message"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_ModelPolicy": {
+        "additionalProperties": false,
+        "properties": {
+          "method": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "method"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_Persona": {
+        "additionalProperties": false,
+        "properties": {
+          "availabilityReason": {
+            "type": "string"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Definition"
+          },
+          "name": {
+            "type": "string"
+          },
+          "personaId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "personaId",
+          "name",
+          "title",
+          "available",
+          "definition"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_Preview": {
+        "additionalProperties": false,
+        "properties": {
+          "contextPolicy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "digest": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "modelCalled": {
+            "type": "boolean"
+          },
+          "operationIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "professionalPrompt": {
+            "type": "string"
+          },
+          "publicPolicy": {
+            "type": "string"
+          },
+          "report": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ValidationReport"
+          },
+          "slots": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Slot"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "taskTypes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "key",
+          "digest",
+          "report",
+          "publicPolicy",
+          "taskTypes",
+          "operationIds",
+          "modelCalled",
+          "evidence"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_PreviewInput": {
+        "additionalProperties": false,
+        "properties": {
+          "document": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "contextPolicy": {
+                    "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"
+                  },
+                  "displayName": {
+                    "type": "string"
+                  },
+                  "knowledgePolicy": {
+                    "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"
+                  },
+                  "limits": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": {
+                          "format": "int64",
+                          "type": "integer"
+                        },
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "memoryPolicy": {
+                    "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"
+                  },
+                  "modelPolicy": {
+                    "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ModelPolicy"
+                  },
+                  "operationIds": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "personaId": {
+                    "type": "string"
+                  },
+                  "professionalPrompt": {
+                    "type": "string"
+                  },
+                  "purpose": {
+                    "type": "string"
+                  },
+                  "qualityChecklist": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "roleId": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "personaId",
+                  "roleId",
+                  "displayName",
+                  "purpose",
+                  "professionalPrompt",
+                  "operationIds",
+                  "limits",
+                  "modelPolicy",
+                  "contextPolicy",
+                  "knowledgePolicy",
+                  "memoryPolicy",
+                  "qualityChecklist"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "description": {
+                    "type": "string"
+                  },
+                  "displayName": {
+                    "type": "string"
+                  },
+                  "slots": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Slot"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "workType": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "workType",
+                  "displayName",
+                  "description",
+                  "slots"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "taskType": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "key",
+          "document"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_Recipe": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "slots": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Slot"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workType": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "workType",
+          "displayName",
+          "description",
+          "slots"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_Ref": {
+        "additionalProperties": false,
+        "properties": {
+          "digest": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "revision",
+          "digest"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy": {
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_RuntimeBinding": {
+        "additionalProperties": false,
+        "properties": {
+          "definition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Definition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "definitionRef": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "legacy": {
+            "type": "boolean"
+          },
+          "memberName": {
+            "type": "string"
+          },
+          "recipe": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Recipe"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recipeRef": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "slotId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "legacy"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_SaveInput": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "type": "string"
+          },
+          "document": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "contextPolicy": {
+                    "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"
+                  },
+                  "displayName": {
+                    "type": "string"
+                  },
+                  "knowledgePolicy": {
+                    "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"
+                  },
+                  "limits": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": {
+                          "format": "int64",
+                          "type": "integer"
+                        },
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "memoryPolicy": {
+                    "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"
+                  },
+                  "modelPolicy": {
+                    "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ModelPolicy"
+                  },
+                  "operationIds": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "personaId": {
+                    "type": "string"
+                  },
+                  "professionalPrompt": {
+                    "type": "string"
+                  },
+                  "purpose": {
+                    "type": "string"
+                  },
+                  "qualityChecklist": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "roleId": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "personaId",
+                  "roleId",
+                  "displayName",
+                  "purpose",
+                  "professionalPrompt",
+                  "operationIds",
+                  "limits",
+                  "modelPolicy",
+                  "contextPolicy",
+                  "knowledgePolicy",
+                  "memoryPolicy",
+                  "qualityChecklist"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "description": {
+                    "type": "string"
+                  },
+                  "displayName": {
+                    "type": "string"
+                  },
+                  "slots": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Slot"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "workType": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "workType",
+                  "displayName",
+                  "description",
+                  "slots"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "expectedRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "kind",
+          "key",
+          "expectedRevision",
+          "document"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_Slot": {
+        "additionalProperties": false,
+        "properties": {
+          "definitionRef": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"
+          },
+          "handoffStrategy": {
+            "type": "string"
+          },
+          "memberName": {
+            "type": "string"
+          },
+          "personaId": {
+            "type": "string"
+          },
+          "slotId": {
+            "type": "string"
+          },
+          "taskTypes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "slotId",
+          "personaId",
+          "memberName",
+          "definitionRef",
+          "taskTypes",
+          "handoffStrategy"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_SpecialtyProfile": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "personaId": {
+            "type": "string"
+          },
+          "professionalPrompt": {
+            "type": "string"
+          },
+          "qualityChecklist": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "personaId",
+          "title",
+          "professionalPrompt",
+          "qualityChecklist"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_TraceCounts": {
+        "additionalProperties": false,
+        "properties": {
+          "adoptions": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "artifacts": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "attempts": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "findings": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "handoffs": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "reads": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "reworks": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "tools": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "attempts",
+          "tools",
+          "reads",
+          "handoffs",
+          "findings",
+          "reworks",
+          "artifacts",
+          "adoptions"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_TraceDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_InsightCoverage"
+          },
+          "entries": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_TraceEntry"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "trace": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_TraceSummary"
+          }
+        },
+        "required": [
+          "trace",
+          "entries",
+          "coverage",
+          "observedAt"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_TraceEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "artifactId": {
+            "type": "string"
+          },
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "complete": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contractPassed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coveredCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "findingId": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "inputDigest": {
+            "type": "string"
+          },
+          "inputTokens": {
+            "anyOf": [
+              {
+                "format": "int64",
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "offerId": {
+            "type": "string"
+          },
+          "omittedCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "operationId": {
+            "type": "string"
+          },
+          "operationType": {
+            "type": "string"
+          },
+          "outputTokens": {
+            "anyOf": [
+              {
+                "format": "int64",
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "producerTaskId": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "readReceiptId": {
+            "type": "string"
+          },
+          "recipientTaskId": {
+            "type": "string"
+          },
+          "sequence": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "state": {
+            "type": "string"
+          },
+          "step": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "usageCertainty": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "at"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_TraceList": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_InsightCoverage"
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "traces": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_TraceSummary"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "traces",
+          "coverage",
+          "observedAt"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_TraceSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "control": {
+            "type": "string"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_TraceCounts"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "currentGeneration": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "definitionRef": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_InsightRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "definitionSource": {
+            "type": "string"
+          },
+          "gatewayConfigurationId": {
+            "type": "string"
+          },
+          "generation": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "inputDigest": {
+            "type": "string"
+          },
+          "memberId": {
+            "type": "string"
+          },
+          "memberName": {
+            "type": "string"
+          },
+          "planId": {
+            "type": "string"
+          },
+          "planRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "recipeRef": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_InsightRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "roleId": {
+            "type": "string"
+          },
+          "roleRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "runId": {
+            "type": "string"
+          },
+          "sourceDigest": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": "string"
+          },
+          "taskRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "taskType": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_TraceUsage"
+          }
+        },
+        "required": [
+          "planId",
+          "taskId",
+          "generation",
+          "currentGeneration",
+          "planRevision",
+          "taskRevision",
+          "runId",
+          "taskType",
+          "roleId",
+          "roleRevision",
+          "gatewayConfigurationId",
+          "definitionSource",
+          "sourceDigest",
+          "inputDigest",
+          "state",
+          "createdAt",
+          "updatedAt",
+          "counts",
+          "usage"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_TraceUsage": {
+        "additionalProperties": false,
+        "properties": {
+          "costStatus": {
+            "type": "string"
+          },
+          "heldCredits": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "heldOperations": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "inputTokens": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "outputTokens": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "releasedOperations": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "reportedAttempts": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "settledCredits": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "settledOperations": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "unknownAttempts": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "inputTokens",
+          "outputTokens",
+          "reportedAttempts",
+          "unknownAttempts",
+          "costStatus",
+          "heldCredits",
+          "settledCredits",
+          "heldOperations",
+          "settledOperations",
+          "releasedOperations"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_ValidationReport": {
+        "additionalProperties": false,
+        "properties": {
+          "executable": {
+            "type": "boolean"
+          },
+          "issues": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Issue"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid",
+          "executable",
+          "issues"
+        ],
+        "type": "object"
+      },
       "RuntimeWorkflowSource_orafo_internal_data_CharacterMethodMediaSourceV1": {
         "additionalProperties": false,
         "properties": {
@@ -267767,6 +270486,19 @@
             "type": "string"
           },
           "configurationId": {
+            "type": "string"
+          },
+          "creativeTeam": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_RuntimeBinding"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "definitionSourceDigest": {
             "type": "string"
           },
           "frozen": {
@@ -321112,6 +323844,1242 @@
           }
         }
       ]
+    },
+    "/developer/creative-team/catalog": {
+      "get": {
+        "description": "Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreativeTeamCatalog"
+                }
+              }
+            },
+            "description": "Original scoped result. No model call or automatic adoption."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Read reviewed personas, specialties, recipe templates and actual tool availability"
+      }
+    },
+    "/developer/creative-team/commands/{commandID}": {
+      "get": {
+        "description": "Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "commandID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreativeTeamAnyCommandReceipt"
+                }
+              }
+            },
+            "description": "Original scoped result. No model call or automatic adoption."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Recover the original developer maintenance receipt"
+      },
+      "parameters": []
+    },
+    "/developer/creative-team/comparison": {
+      "get": {
+        "description": "Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "maximum": 50,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "definition",
+                "recipe"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "leftRevision",
+            "required": true,
+            "schema": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "rightRevision",
+            "required": true,
+            "schema": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreativeTeamComparison"
+                }
+              }
+            },
+            "description": "Original scoped result. No model call or automatic adoption."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Compare fixed configuration fields and observed original-author outcomes without causal claims"
+      }
+    },
+    "/developer/creative-team/documents": {
+      "get": {
+        "description": "Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "definition",
+                "recipe"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreativeTeamDocuments"
+                }
+              }
+            },
+            "description": "Original scoped result. No model call or automatic adoption."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Read immutable versions and separate active pointer"
+      },
+      "post": {
+        "description": "Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreativeTeamSaveInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreativeTeamCommandReceipt"
+                }
+              }
+            },
+            "description": "Original scoped result. No model call or automatic adoption."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Save a new immutable configuration revision using head CAS"
+      }
+    },
+    "/developer/creative-team/documents/{kind}/{key}/actions": {
+      "parameters": [],
+      "post": {
+        "description": "Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "definition",
+                "recipe"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreativeTeamActionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreativeTeamCommandReceipt"
+                }
+              }
+            },
+            "description": "Original scoped result. No model call or automatic adoption."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Validate, stage, explicitly activate, disable or retire a fixed version"
+      }
+    },
+    "/developer/creative-team/evaluations": {
+      "get": {
+        "description": "Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "maximum": 50,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreativeTeamEvaluations"
+                }
+              }
+            },
+            "description": "Original scoped result. No model call or automatic adoption."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Read original-author human evaluations"
+      },
+      "post": {
+        "description": "Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreativeTeamEvaluationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreativeTeamEvaluationReceipt"
+                }
+              }
+            },
+            "description": "Original scoped result. No model call or automatic adoption."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Record a human evaluation for the exact task generation and actual definition"
+      }
+    },
+    "/developer/creative-team/preview": {
+      "post": {
+        "description": "Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreativeTeamPreviewInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreativeTeamPreview"
+                }
+              }
+            },
+            "description": "Original scoped result. No model call or automatic adoption."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Preview deterministic contract assembly without a model or Run"
+      }
+    },
+    "/developer/creative-team/traces": {
+      "get": {
+        "description": "Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "maximum": 50,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreativeTeamTraceList"
+                }
+              }
+            },
+            "description": "Original scoped result. No model call or automatic adoption."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Read bounded original-author generation traces"
+      }
+    },
+    "/developer/creative-team/traces/{taskId}/generations/{generation}": {
+      "get": {
+        "description": "Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "maximum": 50,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "taskId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "generation",
+            "required": true,
+            "schema": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreativeTeamTraceDetail"
+                }
+              }
+            },
+            "description": "Original scoped result. No model call or automatic adoption."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Read original generation metadata and bounded event coverage"
+      },
+      "parameters": []
     },
     "/dictation": {
       "post": {

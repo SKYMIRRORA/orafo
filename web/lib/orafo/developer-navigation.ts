@@ -1,6 +1,7 @@
 export const DEVELOPER_TOOLS = [
   { id: 'transfers', name: '传输台' },
   { id: 'council', name: '智囊团' },
+  { id: 'creative-team', name: '创作团队' },
   { id: 'console', name: '参数台' },
 ] as const;
 

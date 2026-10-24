@@ -94,6 +94,9 @@ func (s dramaProductionAdapter) finishRun(ctx context.Context, in ProductionDisp
 }
 
 func (r *Repository) checkDramaSourcesTx(ctx context.Context, tx pgx.Tx, run Run, b DramaTaskBinding) error {
+	if e := checkCreativeTeamBindingTx(ctx, tx, run.Scope.WorkspaceID, b); e != nil {
+		return e
+	}
 	task, e := scanProductionTask(tx.QueryRow(ctx, `SELECT `+taskColumns+` FROM production_tasks WHERE id=$1`, b.TaskID))
 	if e != nil {
 		return e

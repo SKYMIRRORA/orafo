@@ -1188,3 +1188,7 @@ budget_tokens: 2000
 - [2026-10-24 G4收口] Snapshot加foreign原件必须连查导出→严格图验证→普通复制/回开及branch.create，不能只测loader。便携仅深拷贝改包scope，保父出处/许可历史，外scope强canon转历史但保local scope/采用，119不继承；历史UUID必须跳过通用IDMap。原生JSON导出不等于有JSON导入接口。legacy metadata/sourceSnapshot可为null，写历史前初始化；登记Asset缺失/改SHA必须拒残包。真实browser测试外部种数据后同hash不触发刷新，需明确GET；同content/title更新no_change是正确守卫，不为夹具降校验。
 
 - [2026-10-24 G4独立收口] 不能把native Snapshot JSON导出当已有JSON导入；ZIP/普通复制才是本轮真实回开合同。跨scope原Asset便携必须同时处理Asset/许可scope、外canon历史namespace、候选/绑定和119不继承，不能只过Validate或只改owner。读活JSONL需标partial/active package，终态报告才计通过；浏览器累计wire与最终轮调用数分开。独立核81源码不冒充全仓逐项运行，实际供方仅loopback时也不得称收费视觉/视频供应商已验。
+
+- [2026-10-24 R07] 用户要求按现行文档把创作团队实际做完，开发者能配置/跟踪/优化；配置必须进入新任务冻结输入/真实专业提示词，旧roleRevision=1及Gateway配置ID不当岗位配置修订。目录与可执行/已验分列，专业判断不自动采用或收费。
+
+2026-10-24 R-1023-07实证：岗位配置revision、旧roleRevision=1和Gateway route ConfigurationID必须分开；不可变定义进入真实任务编译，sourceDigest排除团队版本和命令身份，inputDigest仍含配置。配置启停要在Meter等待后的最后本地发送门复核，原unknown分支须在新派发门前回读。零模型stage/人评观察不当语义提升或灰度。Snapshot legacy optional的反射夹具不得漏现行显式[]字段；开发者页面fresh session同ID换epoch也须重核。

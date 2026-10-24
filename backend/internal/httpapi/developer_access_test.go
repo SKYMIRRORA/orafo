@@ -71,6 +71,9 @@ func TestDeveloperAccessCouncilHTTPBoundary(t *testing.T) {
 		"/api/v1/council/signals", "/api/v1/council/reports", "/api/v1/council/reports/report-id",
 		"/api/v1/council/reports/report-id/actions/action-id", "/api/v1/council/reports/report-id/repair",
 		"/api/v1/council/future-subroute", "/api/v1/%63ouncil?developer=true",
+		"/api/v1/developer/creative-team", "/api/v1/developer/creative-team/catalog",
+		"/api/v1/developer/creative-team/documents/definition/episode_writer/actions",
+		"/api/v1/developer/creative-team/traces", "/api/v1/developer/creative-team/evaluations",
 	}
 	for _, path := range paths {
 		for _, method := range []string{http.MethodGet, http.MethodPost, http.MethodPatch, http.MethodDelete} {

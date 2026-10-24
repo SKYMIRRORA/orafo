@@ -4932,6 +4932,1050 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/developer/creative-team/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read reviewed personas, specialties, recipe templates and actual tool availability
+         * @description Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original scoped result. No model call or automatic adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreativeTeamCatalog"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/developer/creative-team/commands/{commandID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recover the original developer maintenance receipt
+         * @description Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    commandID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original scoped result. No model call or automatic adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreativeTeamAnyCommandReceipt"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/developer/creative-team/comparison": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Compare fixed configuration fields and observed original-author outcomes without causal claims
+         * @description Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.
+         */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                    branchId: string;
+                    limit?: number;
+                    cursor?: string;
+                    kind: "definition" | "recipe";
+                    key: string;
+                    leftRevision: number;
+                    rightRevision: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original scoped result. No model call or automatic adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreativeTeamComparison"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/developer/creative-team/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read immutable versions and separate active pointer
+         * @description Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.
+         */
+        get: {
+            parameters: {
+                query: {
+                    kind: "definition" | "recipe";
+                    key: string;
+                    cursor?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original scoped result. No model call or automatic adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreativeTeamDocuments"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Save a new immutable configuration revision using head CAS
+         * @description Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreativeTeamSaveInput"];
+                };
+            };
+            responses: {
+                /** @description Original scoped result. No model call or automatic adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreativeTeamCommandReceipt"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/developer/creative-team/documents/{kind}/{key}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Validate, stage, explicitly activate, disable or retire a fixed version
+         * @description Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    kind: "definition" | "recipe";
+                    key: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreativeTeamActionInput"];
+                };
+            };
+            responses: {
+                /** @description Original scoped result. No model call or automatic adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreativeTeamCommandReceipt"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/developer/creative-team/evaluations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read original-author human evaluations
+         * @description Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.
+         */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                    branchId: string;
+                    limit?: number;
+                    cursor?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original scoped result. No model call or automatic adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreativeTeamEvaluations"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Record a human evaluation for the exact task generation and actual definition
+         * @description Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreativeTeamEvaluationRequest"];
+                };
+            };
+            responses: {
+                /** @description Original scoped result. No model call or automatic adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreativeTeamEvaluationReceipt"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/developer/creative-team/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview deterministic contract assembly without a model or Run
+         * @description Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreativeTeamPreviewInput"];
+                };
+            };
+            responses: {
+                /** @description Original scoped result. No model call or automatic adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreativeTeamPreview"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/developer/creative-team/traces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read bounded original-author generation traces
+         * @description Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.
+         */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                    branchId: string;
+                    limit?: number;
+                    cursor?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original scoped result. No model call or automatic adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreativeTeamTraceList"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/developer/creative-team/traces/{taskId}/generations/{generation}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read original generation metadata and bounded event coverage
+         * @description Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.
+         */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                    branchId: string;
+                    limit?: number;
+                    cursor?: string;
+                };
+                header?: never;
+                path: {
+                    taskId: string;
+                    generation: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original scoped result. No model call or automatic adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreativeTeamTraceDetail"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid request, current access denied, missing original identity or CAS conflict. Preserve the original command and local draft. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/dictation": {
         parameters: {
             query?: never;
@@ -68387,6 +69431,168 @@ export interface components {
             nextAfterEvent: number | null;
             supportedTypes: string[];
         };
+        CreativeTeamActionInput: {
+            action: string;
+            commandId: string;
+            digest: string;
+            /** Format: int64 */
+            expectedActivationRevision: number;
+            /** Format: int64 */
+            revision: number;
+        };
+        CreativeTeamAnyCommandReceipt: components["schemas"]["CreativeTeamCommandReceipt"] | components["schemas"]["CreativeTeamEvaluationReceipt"];
+        CreativeTeamCatalog: {
+            personas: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Persona"][] | null;
+            policy: string;
+            recipeTemplates: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Recipe"][] | null;
+            runtime: components["schemas"]["RuntimeWorkflowSource_orafo_internal_drama_CatalogSnapshot"];
+            specialtyProfiles: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_SpecialtyProfile"][] | null;
+        };
+        CreativeTeamCommandReceipt: {
+            action: string;
+            /** Format: int64 */
+            activationRevision: number;
+            commandId: string;
+            enabled: boolean;
+            /** Format: int64 */
+            headRevision: number;
+            key: string;
+            kind: string;
+            ref: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"];
+            report?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ValidationReport"] | null;
+            state: string;
+        };
+        CreativeTeamComparison: {
+            causalComparisonAllowed: boolean;
+            coverage: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_InsightCoverage"];
+            differences: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ConfigurationDifference"][] | null;
+            left: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ComparisonSide"];
+            notice: string;
+            /** Format: date-time */
+            observedAt: string;
+            right: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ComparisonSide"];
+            sameObservedInputs: boolean;
+        };
+        CreativeTeamDocuments: {
+            /** Format: int64 */
+            activationRevision: number;
+            activeRef: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"] | null;
+            coverage: string;
+            enabled: boolean;
+            /** Format: int64 */
+            headRevision: number;
+            key: string;
+            kind: string;
+            nextCursor?: string;
+            versions: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_DocumentRevision"][] | null;
+            workspaceId: string;
+        };
+        CreativeTeamEvaluationReceipt: {
+            commandId: string;
+            evaluation: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Evaluation"];
+            kind: string;
+            status: string;
+        };
+        CreativeTeamEvaluationRequest: {
+            artifactId?: string;
+            branchId: string;
+            commandId: string;
+            comment: string;
+            definitionRef: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_InsightRef"];
+            /** Format: int64 */
+            generation: number;
+            projectId: string;
+            score: number | null;
+            taskId: string;
+            verdict: string;
+        };
+        CreativeTeamEvaluations: {
+            coverage: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_InsightCoverage"];
+            evaluations: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Evaluation"][] | null;
+            /** Format: date-time */
+            observedAt: string;
+        };
+        CreativeTeamPreview: {
+            contextPolicy?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"] | null;
+            digest: string;
+            evidence: string;
+            key: string;
+            kind: string;
+            modelCalled: boolean;
+            operationIds: string[] | null;
+            professionalPrompt?: string;
+            publicPolicy: string;
+            report: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ValidationReport"];
+            slots?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Slot"][] | null;
+            taskTypes: string[] | null;
+        };
+        CreativeTeamPreviewInput: {
+            document: {
+                contextPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"];
+                displayName: string;
+                knowledgePolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
+                limits: {
+                    [key: string]: number;
+                } | null;
+                memoryPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
+                modelPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ModelPolicy"];
+                operationIds: string[] | null;
+                personaId: string;
+                professionalPrompt: string;
+                purpose: string;
+                qualityChecklist: string[] | null;
+                roleId: string | null;
+            } | {
+                description: string;
+                displayName: string;
+                slots: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Slot"][] | null;
+                workType: string;
+            };
+            key: string;
+            kind: string;
+            taskType?: string;
+        };
+        CreativeTeamSaveInput: {
+            commandId: string;
+            document: {
+                contextPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"];
+                displayName: string;
+                knowledgePolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
+                limits: {
+                    [key: string]: number;
+                } | null;
+                memoryPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
+                modelPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ModelPolicy"];
+                operationIds: string[] | null;
+                personaId: string;
+                professionalPrompt: string;
+                purpose: string;
+                qualityChecklist: string[] | null;
+                roleId: string | null;
+            } | {
+                description: string;
+                displayName: string;
+                slots: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Slot"][] | null;
+                workType: string;
+            };
+            /** Format: int64 */
+            expectedRevision: number;
+            key: string;
+            kind: string;
+        };
+        CreativeTeamTraceDetail: {
+            coverage: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_InsightCoverage"];
+            entries: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_TraceEntry"][] | null;
+            /** Format: date-time */
+            observedAt: string;
+            trace: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_TraceSummary"];
+        };
+        CreativeTeamTraceList: {
+            coverage: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_InsightCoverage"];
+            /** Format: date-time */
+            observedAt: string;
+            traces: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_TraceSummary"][] | null;
+        };
         DeletePersonalMemory: {
             expectedRevision: number;
             /** Format: uuid */
@@ -69098,6 +70304,8 @@ export interface components {
             approvalRequired: string;
             commandId: string;
             configurationId: string;
+            creativeTeam?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RuntimeBinding"] | null;
+            definitionSourceDigest?: string;
             frozen: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ProductionFrozen"];
             inputDigest: string;
             inputVector: {
@@ -115272,6 +116480,426 @@ export interface components {
             type: string;
             unit?: string;
         };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_ActionInput: {
+            action: string;
+            commandId: string;
+            digest: string;
+            /** Format: int64 */
+            expectedActivationRevision: number;
+            /** Format: int64 */
+            revision: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_CatalogSnapshot: {
+            personas: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Persona"][] | null;
+            policy: string;
+            recipeTemplates: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Recipe"][] | null;
+            runtime: components["schemas"]["RuntimeWorkflowSource_orafo_internal_drama_CatalogSnapshot"];
+            specialtyProfiles: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_SpecialtyProfile"][] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_CommandReceipt: {
+            action: string;
+            /** Format: int64 */
+            activationRevision: number;
+            commandId: string;
+            enabled: boolean;
+            /** Format: int64 */
+            headRevision: number;
+            key: string;
+            kind: string;
+            ref: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"];
+            report?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ValidationReport"] | null;
+            state: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_ComparisonSide: {
+            /** Format: int64 */
+            evaluations: number;
+            /** Format: int64 */
+            failed: number;
+            /** Format: int64 */
+            observedGenerations: number;
+            ref: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_InsightRef"];
+            /** Format: int64 */
+            scoreTotal: number;
+            sourceDigests: string[] | null;
+            /** Format: int64 */
+            succeeded: number;
+            /** Format: int64 */
+            unknownAttempts: number;
+            usage: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_TraceUsage"];
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_ConfigurationComparison: {
+            causalComparisonAllowed: boolean;
+            coverage: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_InsightCoverage"];
+            differences: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ConfigurationDifference"][] | null;
+            left: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ComparisonSide"];
+            notice: string;
+            /** Format: date-time */
+            observedAt: string;
+            right: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ComparisonSide"];
+            sameObservedInputs: boolean;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_ConfigurationDifference: {
+            field: string;
+            /** @description Arbitrary JSON value persisted by the runtime, not an executable schema. */
+            left: unknown;
+            /** @description Arbitrary JSON value persisted by the runtime, not an executable schema. */
+            right: unknown;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy: {
+            includeAcceptedHandoffs: boolean;
+            includeRequiredInputs: boolean;
+            mode: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_Definition: {
+            contextPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"];
+            displayName: string;
+            knowledgePolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
+            limits: {
+                [key: string]: number;
+            } | null;
+            memoryPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
+            modelPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ModelPolicy"];
+            operationIds: string[] | null;
+            personaId: string;
+            professionalPrompt: string;
+            purpose: string;
+            qualityChecklist: string[] | null;
+            roleId: string | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_DocumentRevision: {
+            /** Format: date-time */
+            createdAt: string;
+            createdBy: string;
+            digest: string;
+            /** @description Arbitrary JSON value persisted by the runtime, not an executable schema. */
+            document: unknown;
+            key: string;
+            kind: string;
+            /** Format: int64 */
+            revision: number;
+            state: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_DocumentView: {
+            /** Format: int64 */
+            activationRevision: number;
+            activeRef: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"] | null;
+            coverage: string;
+            enabled: boolean;
+            /** Format: int64 */
+            headRevision: number;
+            key: string;
+            kind: string;
+            nextCursor?: string;
+            versions: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_DocumentRevision"][] | null;
+            workspaceId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_Evaluation: {
+            artifactId?: string;
+            branchId: string;
+            commandId: string;
+            comment: string;
+            /** Format: date-time */
+            createdAt: string;
+            definitionRef: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_InsightRef"];
+            /** Format: int64 */
+            generation: number;
+            inputDigest: string;
+            planId: string;
+            projectId: string;
+            runId: string;
+            score: number | null;
+            sourceDigest: string;
+            taskId: string;
+            verdict: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_EvaluationList: {
+            coverage: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_InsightCoverage"];
+            evaluations: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Evaluation"][] | null;
+            /** Format: date-time */
+            observedAt: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_EvaluationReceipt: {
+            commandId: string;
+            evaluation: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Evaluation"];
+            kind: string;
+            status: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_EvaluationRequest: {
+            artifactId?: string;
+            branchId: string;
+            commandId: string;
+            comment: string;
+            definitionRef: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_InsightRef"];
+            /** Format: int64 */
+            generation: number;
+            projectId: string;
+            score: number | null;
+            taskId: string;
+            verdict: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_InsightCoverage: {
+            completeForQuery: boolean;
+            hasMore: boolean;
+            /** Format: int64 */
+            limit: number;
+            nextCursor?: string;
+            /** Format: int64 */
+            returned: number;
+            scope: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_InsightRef: {
+            digest: string;
+            id: string;
+            kind: string;
+            /** Format: int64 */
+            revision: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_Issue: {
+            code: string;
+            message: string;
+            path: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_ModelPolicy: {
+            method: string;
+            mode: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_Persona: {
+            availabilityReason?: string;
+            available: boolean;
+            definition: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Definition"];
+            name: string;
+            personaId: string;
+            title: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_Preview: {
+            contextPolicy?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"] | null;
+            digest: string;
+            evidence: string;
+            key: string;
+            kind: string;
+            modelCalled: boolean;
+            operationIds: string[] | null;
+            professionalPrompt?: string;
+            publicPolicy: string;
+            report: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ValidationReport"];
+            slots?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Slot"][] | null;
+            taskTypes: string[] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_PreviewInput: {
+            document: {
+                contextPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"];
+                displayName: string;
+                knowledgePolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
+                limits: {
+                    [key: string]: number;
+                } | null;
+                memoryPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
+                modelPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ModelPolicy"];
+                operationIds: string[] | null;
+                personaId: string;
+                professionalPrompt: string;
+                purpose: string;
+                qualityChecklist: string[] | null;
+                roleId: string | null;
+            } | {
+                description: string;
+                displayName: string;
+                slots: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Slot"][] | null;
+                workType: string;
+            };
+            key: string;
+            kind: string;
+            taskType?: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_Recipe: {
+            description: string;
+            displayName: string;
+            slots: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Slot"][] | null;
+            workType: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_Ref: {
+            digest: string;
+            id: string;
+            kind: string;
+            /** Format: int64 */
+            revision: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy: {
+            mode: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_RuntimeBinding: {
+            definition?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Definition"] | null;
+            definitionRef?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"] | null;
+            legacy: boolean;
+            memberName?: string;
+            recipe?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Recipe"] | null;
+            recipeRef?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"] | null;
+            slotId?: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_SaveInput: {
+            commandId: string;
+            document: {
+                contextPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"];
+                displayName: string;
+                knowledgePolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
+                limits: {
+                    [key: string]: number;
+                } | null;
+                memoryPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
+                modelPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ModelPolicy"];
+                operationIds: string[] | null;
+                personaId: string;
+                professionalPrompt: string;
+                purpose: string;
+                qualityChecklist: string[] | null;
+                roleId: string | null;
+            } | {
+                description: string;
+                displayName: string;
+                slots: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Slot"][] | null;
+                workType: string;
+            };
+            /** Format: int64 */
+            expectedRevision: number;
+            key: string;
+            kind: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_Slot: {
+            definitionRef: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"];
+            handoffStrategy: string;
+            memberName: string;
+            personaId: string;
+            slotId: string;
+            taskTypes: string[] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_SpecialtyProfile: {
+            id: string;
+            personaId: string;
+            professionalPrompt: string;
+            qualityChecklist: string[] | null;
+            title: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_TraceCounts: {
+            /** Format: int64 */
+            adoptions: number;
+            /** Format: int64 */
+            artifacts: number;
+            /** Format: int64 */
+            attempts: number;
+            /** Format: int64 */
+            findings: number;
+            /** Format: int64 */
+            handoffs: number;
+            /** Format: int64 */
+            reads: number;
+            /** Format: int64 */
+            reworks: number;
+            /** Format: int64 */
+            tools: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_TraceDetail: {
+            coverage: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_InsightCoverage"];
+            entries: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_TraceEntry"][] | null;
+            /** Format: date-time */
+            observedAt: string;
+            trace: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_TraceSummary"];
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_TraceEntry: {
+            artifactId?: string;
+            /** Format: date-time */
+            at: string;
+            complete?: boolean | null;
+            contractPassed?: boolean | null;
+            /** Format: int64 */
+            coveredCount?: number;
+            eventType?: string;
+            findingId?: string;
+            id: string;
+            inputDigest?: string;
+            inputTokens?: number | null;
+            kind: string;
+            offerId?: string;
+            /** Format: int64 */
+            omittedCount?: number;
+            operationId?: string;
+            operationType?: string;
+            outputTokens?: number | null;
+            producerTaskId?: string;
+            purpose?: string;
+            readReceiptId?: string;
+            recipientTaskId?: string;
+            /** Format: int64 */
+            sequence?: number;
+            state?: string;
+            /** Format: int64 */
+            step?: number;
+            usageCertainty?: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_TraceList: {
+            coverage: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_InsightCoverage"];
+            /** Format: date-time */
+            observedAt: string;
+            traces: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_TraceSummary"][] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_TraceSummary: {
+            control?: string;
+            counts: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_TraceCounts"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int64 */
+            currentGeneration: number;
+            definitionRef?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_InsightRef"] | null;
+            definitionSource: string;
+            gatewayConfigurationId: string;
+            /** Format: int64 */
+            generation: number;
+            inputDigest: string;
+            memberId?: string;
+            memberName?: string;
+            planId: string;
+            /** Format: int64 */
+            planRevision: number;
+            recipeRef?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_InsightRef"] | null;
+            roleId: string;
+            /** Format: int64 */
+            roleRevision: number;
+            runId: string;
+            sourceDigest: string;
+            state: string;
+            taskId: string;
+            /** Format: int64 */
+            taskRevision: number;
+            taskType: string;
+            /** Format: date-time */
+            updatedAt: string;
+            usage: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_TraceUsage"];
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_TraceUsage: {
+            costStatus: string;
+            /** Format: int64 */
+            heldCredits: number;
+            /** Format: int64 */
+            heldOperations: number;
+            /** Format: int64 */
+            inputTokens: number;
+            /** Format: int64 */
+            outputTokens: number;
+            /** Format: int64 */
+            releasedOperations: number;
+            /** Format: int64 */
+            reportedAttempts: number;
+            /** Format: int64 */
+            settledCredits: number;
+            /** Format: int64 */
+            settledOperations: number;
+            /** Format: int64 */
+            unknownAttempts: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_ValidationReport: {
+            executable: boolean;
+            issues: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Issue"][] | null;
+            valid: boolean;
+        };
         RuntimeWorkflowSource_orafo_internal_data_CharacterMethodMediaSourceV1: {
             digest: string;
             direction?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_CharacterMethodDirectionV1"] | null;
@@ -118250,6 +119878,8 @@ export interface components {
             approvalRequired: string;
             commandId: string;
             configurationId: string;
+            creativeTeam?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RuntimeBinding"] | null;
+            definitionSourceDigest?: string;
             frozen: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ProductionFrozen"];
             inputDigest: string;
             inputVector: {

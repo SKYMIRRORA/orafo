@@ -609,6 +609,16 @@
           "items": {
             "$ref": "#/$defs/ReadReceiptEntry"
           }
+        },
+        "agentDefinitionRef": {
+          "$ref": "#/$defs/Ref"
+        },
+        "teamRecipeRef": {
+          "$ref": "#/$defs/Ref"
+        },
+        "memberId": {
+          "format": "uuid",
+          "type": "string"
         }
       },
       "required": [
@@ -1232,6 +1242,12 @@
             "$ref": "#/$defs/InputSlot"
           },
           "minItems": 1
+        },
+        "agentDefinitionRef": {
+          "$ref": "#/$defs/Ref"
+        },
+        "teamRecipeRef": {
+          "$ref": "#/$defs/Ref"
         }
       },
       "required": [
