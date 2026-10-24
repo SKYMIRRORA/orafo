@@ -1184,3 +1184,5 @@ budget_tokens: 2000
 - 2026-10-24 R17实图：Codex参考用于会员tab局部白底/黑pill/轻边框与统一勾选，未改ORAFO五档数据或全站主题。实际1440五卡对齐、320年付、1180五位金额、短屏确认及手机表/FAQ可读；topup/manage仍暗色。截图与流程通过只证明当前实现，用户仍待评阅；用户要求“改好给我看”应直接打开/__app?design=final并给实图，别只展示研究板或继续询问。
 
 - [2026-10-24] 独立验收不能只看Playwright spec.ok：静态list可ok却skipped/results=[]；须逐条actual results passed且0skip/0retry。billing/quote是逻辑读取POST，与新command/Run/供应商调用分开锁。复用data两报告16+9含同一TestPropCommandReceipt...，去重24，不把25事件称独立项。模型只本地替代时仍须真实worker式fresh membership/Sink/Meter与candidate默认状态，fixture PASS不等于页面已通过。
+
+- [2026-10-24 G4收口] Snapshot加foreign原件必须连查导出→严格图验证→普通复制/回开及branch.create，不能只测loader。便携仅深拷贝改包scope，保父出处/许可历史，外scope强canon转历史但保local scope/采用，119不继承；历史UUID必须跳过通用IDMap。原生JSON导出不等于有JSON导入接口。legacy metadata/sourceSnapshot可为null，写历史前初始化；登记Asset缺失/改SHA必须拒残包。真实browser测试外部种数据后同hash不触发刷新，需明确GET；同content/title更新no_change是正确守卫，不为夹具降校验。

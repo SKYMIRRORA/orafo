@@ -213,4 +213,10 @@ func TestNovelEpisodeArchivePGMixedCandidateReopenAndBranchGuard(t *testing.T) {
 	if grants != 1 || runs != 0 {
 		t.Fatal("portable copy created new authority or Run", grants, runs)
 	}
+	if _, err = f.s.Pool.Exec(ctx, `UPDATE assets SET sha256=$2 WHERE id=$1`, f.asset, strings.Repeat("e", 64)); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err = f.s.ArchiveSnapshot(ctx, f.p, f.child.ID, f.child.BranchID); errorCode(err) != "source_unavailable" {
+		t.Fatal("changed original SHA exported a residual graph", err)
+	}
 }

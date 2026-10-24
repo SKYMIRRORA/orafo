@@ -1,6 +1,6 @@
 # R-1023-04 会话防丢与素材同源实施交接
 
-## G4跨制作子工程道具与素材引用（2026-10-24 Asia/Singapore，实施中）
+## G4跨制作子工程道具与素材引用（2026-10-24 Asia/Singapore，已完成隔离验收）
 
 用户原话：“继续推进跨制作子工程的道具和素材引用整合，沿用原著来源、原素材和现有引用关系，把道具真正接到分集镜头与创作流程里，接通真实流程并认真验证，完成后提交推送，不要只停在页面、接口和文档上。”沿R-1023-04/R-1020-09/R-1020-10同目标进度前进，接续G3b明确未完成的父子工程链，不造新需求编号。
 
@@ -8,7 +8,7 @@
 
 系统关联六项：用处是原著已确认道具在各集独立制作工程无需重新上传或按名字重建，且原件和来源可追溯；位置归既有小说分集交接、原生prop/Asset/Take、reference_bindings和Production/Runtime，不新造全局素材库；上游是原著真实source/canon/review记录、原道具/原Take/Asset及已完成分集交接与原创建回执；下游是分集本地道具候选、独立人工采用与本镜固定引用、原报价/明确执行/原Run/未采用结果；接入以服务器真实核对父子身份和当前双工程权限/来源鲜度为界，原Asset不下载再上传，原著资料不复制第二canon，原采用/批准不复制；验收沿原著→真实建立分集子工程→本地道具候选/采用/镜头引用→供应商收到原件字节→原候选回读，并验证改版/撤权/归档/缺源/丢响应/另一集隔离。
 
-已核断点：父子身份目前只在原著handoff/episode note和原project创建回执中，子工程description仅文本，不能据其授权；现G3b来源与素材读取严格同project；子稿合法结构化或继续人工编辑后，不能为关联道具强求仍等于初始raw正文或覆盖回旧稿。当前在核实最小服务端桥，不把本段计划当已接通或已验。
+已核断点：父子身份目前只在原著handoff/episode note和原project创建回执中，子工程description仅文本，不能据其授权；现G3b来源与素材读取严格同project；子稿合法结构化或继续人工编辑后，不能为关联道具强求仍等于初始raw正文或覆盖回旧稿。以上为起点核查断点，实际桥与最终验证见下文，不将历史核查状态当当前边界。
 
 本轮不调用收费模型、不部署共享服务、不复制Run/费用/批准，不将未知结果改为新ID重派。原费用/采用/首帧/交付门禁保持。最终实际实现、失败和验收/Git回执在本节接续。
 
@@ -24,9 +24,9 @@
 - API/worker实际原件读取复用同一窄授权器：只有当前明确shot的完整已确认固定道具绑定通过服务端证明才能读取父原件。不能凭裸asset、未采用候选、另一镜头、global或current绑定获得跨工程派发。人物/场景/道具仍合计最多3图，原收费、首帧、人工采用和交付门禁保持。
 - 当前父来源摘要进入使用镜头、创作技能/小拍/画布助手的只读基准，来源变化使旧准备失效且不改另一镜头实体/引用。来源列表累计最多5000行/8MiB，超限显式source_unavailable，不默默截断或扫描全工作室。
 
-### G4验证与交付（接续填写实际回执）
+### G4验证与交付
 
-已完成的实际回执如下，最终邻接修复、合后浏览器和Git仍待接续。所有文件保留在本树忽略目录`.local/integration-verification`，不提交运行数据。
+以下是实际分批回执，邻接修复、合后浏览器、清理与最终整合另在收口节登记。所有文件保留在本树忽略目录`.local/integration-verification`，不提交运行数据。
 
 | 验证 | 实际结果与范围 |
 | --- | --- |
@@ -42,11 +42,29 @@ data原ID前置锁窄修在新Runtime49/原115之后：已记录ID交既有child
 
 尚未准入的校验、权限或找不到parent/link可能没有完整拒绝票据，GET not_found仍是未知，不能据此新ID重发。跨来源直接物理删除父prop/Take/source note的三个故障注入未由49报告验证，不与已跑的改版/撤权/归档/解绑混称。
 
-### G4邻接流程复核（实施接续）
+### G4邻接流程复核
 
-独立只读审阅发现两项实际邻接回归，不能用“跨scope未开放”盖过：第一，handoff/associate等待link或refresh时用户返回画布/切项目，旧Promise仍可能导航旧child；前端需在真实两处调用的等待前后核mounted、原scope/route和epoch。第二，child Snapshot含真实parent Asset及父许可，而完整导出原样携带parent projectId，现有严格ValidateArchiveGraph使完整ZIP回开和普通复制失败。归档将采用深拷贝的便携投影，保真实出处/许可，将强父canon移为历史、只对这些外来源副本降候选/待核，119服务端证明不继承；原活工程、父Asset和其他local导入行为保持。实际修复/回归结果随后补，未据计划称已过。原生Snapshot的JSON导出与ZIP共用图，但没有对应普通JSON导入路由；旧Workbench studio JSON为另一合同，本批不新增入口，也不把JSON GET断言称实际回开。
+独立只读审阅发现两项实际邻接回归，不能用“跨scope未开放”盖过：第一，handoff/associate等待link或refresh时用户返回画布/切项目，旧Promise仍可能导航旧child；前端现已在真实两处调用的等待前后核mounted、原scope/route和epoch，关闭/停止等待立即使旧导航失效。第二，child Snapshot含真实parent Asset及父许可，而完整导出原样携带parent projectId，现有严格ValidateArchiveGraph使完整ZIP回开和普通复制失败。归档现采用深拷贝的便携投影，保真实出处/许可，将强父canon移为历史、只对这些外来源副本降候选/待核，119服务端证明不继承；原活工程、父Asset和其他local导入行为保持。实际专用PG、原HTTP兼容与浏览器ZIP回开均通过，见下节；缺原件/原SHA改版显式拒绝导出残缺包。原生Snapshot的JSON导出与ZIP共用图，但没有对应普通JSON导入路由；旧Workbench studio JSON为另一合同，本批不新增入口，也不把JSON GET断言称实际回开。
 
 同时核实普通素材库不能对foreign原件新增child全局参考，子工程不能误用父许可编辑入口；保预览、真实原著导航及原解除。原第一次空闲fixture已在业务浏览器执行前正常停止以给归档专项让出PG，32.338秒PASS、schema清理；它不算真实页面整链通过。
+
+### G4实际验收收口与最终整合
+
+| 最终新增验证 | 实际结果 |
+| --- | --- |
+| 邻接前端 | 8文件76 PASS/0skip，含原著交接两等待窗口、foreign预览/原著导航、禁新增child global与父许可编辑；合后集中33文件698 PASS/0pending，全Web类型和Vite生产页面构建1分3秒通过。页面代码及Go源码在最终浏览器后保持冻结 |
+| 归档/分支触点 | `g4/episode-archive-pg-final.jsonl`6顶层PASS/0skip，19.147秒，SHA256 `a4d02115b4ed52a41b5cbc60a5c875b43cfc3a8f35ba46657e272ffdabf6b0bb`。原许可/强来源scope分区、本地已选保全、重复回开、原ID重放、复制容量/publisher、本地fork兼容、foreign分支原子拒绝及SHA改后不导残包已核 |
+| 原HTTP ZIP兼容 | `g4/episode-archive-http-final.jsonl`2顶层/3子例共5 PASS/0skip，12.116秒，SHA256 `6fcbbee51ad7e4bca382a4b4aff0093b717fadd955455338d2e51c37fd11b718`。此组原普通HTTP兼容与下一组实际跨源浏览器分开，不凑独立用例 |
+| 合后真实页面 | `g4/browser/results-final.json`两条PASS、0skip/0retry/0flaky，18.455447秒，SHA256 `2452b016625c20b90330ce4b6e44c6a4c3629f3597991932dbc68bfd60cfa484`。1440×900真实PG/HTTP/Runtime/Store Meter/候选持久化，仅供应商为本地确定性HTTP；根已目视原著来源/本镜引用、foreign素材库、父端结构稿只读与陈旧来源保稿四场，不当手机或收费视觉质量验收 |
+| 原件与原身份 | 原Asset `5dca65e1-1905-5760-a6e9-10357b8c5d66`原字节SHA `3d8466d2e1ef1cac3f9c74462c5e9b575ec62e5d02fb36b711b4f6e0aa080819`与最终`wire-3`解码一致。reuse命令`0d21dc01-8117-41f3-9791-524137e26ee8`、image Run`a934eec0-b2f7-42ed-b45c-c3318a946de3`均只POST一次，丢成功响应后GET原完整身份；结果仍未采用，另一集和B不改。旧wire1/2保留、最终轮只新增wire3；第二条Runtime0且供应商计数不增，不能把累计3误写成全任务仅1次 |
+| ZIP普通复制/回开 | 真实GET完整ZIP→原multipart import及同operation重放；包SHA `cf7addf229998c2028ae5cd835700570cc210f4991cb548ea0d4b496149fb1a3`，新本地Asset`aeaf77f2-8764-50ee-ac52-a2338e9868b8`同原SHA。原许可values/digest/history保留、登记来源导入pending、外来源Take未采用/binding proposed，本地已选哨兵及原未采用结果保持，119来源GET为空，零新Run/供应商。该HTTP合同即duplicateProjectRemote实际链；JSON仅真实GET便携图，不冒称新JSON导入 |
+| 构建与清理 | 当前最终API/worker均实际复编；合后CLI700/641/1869目录check、4项帮助导出兼容通过。native fixture正常PASS/367.716秒，http_f69b5028与早先http_106d5d20均已清理；核准确data_directory后只停自有PG，preview精确CIM命令核对后停止，8876/5276/55631无监听，数据/证据/产物保留本机 |
+
+便携只是副本：仅登记foreign原件在深拷贝包中归包scope，真实父workspace/project/Asset/SHA/Take及原许可/父canon保历史，不递归改写历史ID。父/外scope强来源转历史、本地scope保留；只降foreign Take/对应binding，原活工程和无关local采用不改。再次导入沿原新Asset/容量/许可pending规则；未知原许可仍未知，不能硬当已批准。含跨源原件直接branch.create明确失败且无副作用，先导出/导入便携副本后再分支；本批未做通用跨项目媒体授权或自动继承。
+
+失败证据完整保留：数据初轮UUID未包JSON、作用域变量和夹具revision读取错误；Runtime初轮handoff描述不符真实格式、typed sink/loader不同storage根；前端初轮重复ID。归档初轮旧metadata为null导致nil-map panic，未进入PG就终止，修空map后才计最终通过。真实页面round1 accessible name空格、round2外部API种镜头后同hash未刷新、round3用完全相同note内容/标题造修订被原no_change400正确拒绝，均只修夹具/显式读取并保原守卫；round4两条已过，最终轮仅补结构稿/陈旧草稿截图并全过。每轮JSON、完整输出目录、原wire1–3和最终manifest全部保留，不让报告指向已清掉的截图。
+
+本地业务检查点`fdeb2a80`，正常合最新GitHub主线`f0dcf732`为`df1bffb0`，再正常合独立审阅`49bb6f06`为`3f904882`；没有Go/TS业务冲突。两次仅追加上下文/4生成投影冲突，逐ID三方并集最终747原bug记录全保，无同ID不兼容；Markdown独立追加并列保留，共用base不重复，4投影从合后权威源重建。最后归档窄修、原始失败和收口记录随最终正常提交，不推数据或产物；最终投送SHA以本任务Git与远端回读为准，不在本文制造自指提交号。共享主站未部署、无收费模型调用，真实视频供应商/整季/商业质量与通用跨工程授权未验或未开。
 
 ## G3b道具引用继续实施（2026-10-24 Asia/Singapore）
 

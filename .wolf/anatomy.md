@@ -1394,3 +1394,11 @@
 - `web/components/canvas/novel-episode-props.tsx` — Episode source discovery/candidate association in existing creation references; fixed R04 handoff records actual verification.
 - `e2e/novel-episode-prop.integration.config.ts` — Dedicated loopback native browser fixture configuration; fixed R04 handoff records actual verification.
 - `e2e/novel-episode-prop.integration.spec.ts` — Real original handoff to two child projects/candidate/adoption/shot/Runtime/recovery checks; fixed R04 handoff records actual verification.
+
+## R-1023-04 跨分集邻接修复与真实验收
+
+- `backend/internal/data/novel_episode_archive.go` — 仅便携深拷贝的外来源/许可历史、scope分区、无授权继承与分支边界。
+- `backend/internal/data/novel_episode_archive_test.go` — 真实PG回开/重放/许可/本地选择/分支/缺源与纯确定性反例。
+- `web/lib/orafo/novel-episode-navigation.ts` — 原交接await前后mounted/scope/route/epoch导航守卫。
+- `web/lib/orafo/novel-episode-navigation.test.ts` — 延迟link/refresh期间关闭或换项目不回跳。
+- `web/lib/orafo/foreign-asset-controls-render.test.ts` — foreign预览可用、child全局引用与父许可编辑受限。

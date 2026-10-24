@@ -63,10 +63,13 @@ func (s *Server) export(w http.ResponseWriter, r *http.Request) {
 	var v domain.Snapshot
 	var audit domain.Row
 	var e error
-	if format == "zip" || format == "json" {
+	if format == "zip" {
 		v, audit, e = s.Store.ArchiveSnapshot(r.Context(), p, chi.URLParam(r, "projectID"), r.URL.Query().Get("branchId"))
 	} else {
 		v, e = s.Store.SnapshotBranch(r.Context(), p, chi.URLParam(r, "projectID"), r.URL.Query().Get("branchId"))
+	}
+	if e == nil && format == "json" {
+		v, e = data.PortableArchiveSnapshot(v)
 	}
 	if e != nil {
 		fail(w, r, e)
@@ -176,6 +179,9 @@ func (s *Server) buildArchiveFileWithPrivateSources(ctx context.Context, p data.
 		return e
 	}
 	b, _ := json.MarshalIndent(v, "", "  ")
+	if len(b) > int(maxArchiveJSON) {
+		return nil, domain.E("archive_limit", "项目快照含完整来源历史超过当前32 MB项目包JSON上限；未导出不可回开的残包")
+	}
 	if e = write("project.orafo.json", b); e != nil {
 		return nil, e
 	}

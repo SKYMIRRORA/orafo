@@ -11897,6 +11897,81 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T03:15:11.306Z"
+    },
+    {
+      "id": "g4-archive-foreign-owner-portable-roundtrip-20261024",
+      "timestamp": "2026-10-24T04:11:24.236Z",
+      "error_message": "Child archive exported original parent-owned Assets but strict import rejected the successful ZIP.",
+      "file": "backend/internal/data/novel_episode_archive.go",
+      "root_cause": "Live foreign Asset owner and license rows entered child Snapshot; ordinary export/import and branch copy assumed one project graph.",
+      "fix": "Use deep-copy portable projection, retain original source/permission and historical canon IDs, reset only foreign candidate/binding adoption, preserve local decisions, prohibit inheriting119 proof. Actual PG/HTTP/browser ZIP and original-ID replay pass; foreign direct branch rejects atomically and missing registered bytes/SHA refuse broken packages.",
+      "tags": [
+        "R-1023-04",
+        "G4",
+        "integration-verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T04:11:24.236Z"
+    },
+    {
+      "id": "g4-archive-legacy-null-metadata-20261024",
+      "timestamp": "2026-10-24T04:11:24.236Z",
+      "error_message": "Initial portable pure test panicked assigning archiveForeignOrigin into a nil metadata map.",
+      "file": "backend/internal/data/novel_episode_archive.go",
+      "root_cause": "Legacy Asset metadata and frozen sourceSnapshot may decode as JSON null; staged HTTP metadata can also be nil. The test binary stopped before PG execution.",
+      "fix": "Initialize maps before writes, preserve initial report, rerun final6-top PG and5 HTTP cases and real browser copy. No scope weakening, silent truncation or fabricated old permission.",
+      "tags": [
+        "R-1023-04",
+        "G4",
+        "integration-verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T04:11:24.236Z"
+    },
+    {
+      "id": "g4-handoff-navigation-after-leave-20261024",
+      "timestamp": "2026-10-24T04:11:24.236Z",
+      "error_message": "Completed link/refresh could navigate a user back to an old episode after they left its workspace.",
+      "file": "web/components/canvas/novel-workspace.tsx",
+      "root_cause": "Only scope was checked after link; no mounted/route/epoch check or post-refresh guard.",
+      "fix": "Both real entry points now share mounted/signal/scope/route/epoch guards before and after awaits, close/abort invalidates epoch; deferred tests execute actual navigation coordinator and UI source integration is reviewed.",
+      "tags": [
+        "R-1023-04",
+        "G4",
+        "integration-verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T04:11:24.236Z"
+    },
+    {
+      "id": "g4-original-replay-prelock-conflict-20261024",
+      "timestamp": "2026-10-24T04:11:24.236Z",
+      "error_message": "Reusing a recorded command ID with a nonexistent changed parent/link returned source scope failure before canonical idempotency conflict.",
+      "file": "backend/internal/data/novel_episode_commands.go",
+      "root_cause": "The new source-parent lock lookup ran before immutable recorded receipt resolution.",
+      "fix": "Only recorded new-two-command identities bypass source prelock and reach existing member/child/command mutex plus canonical replay checks; fresh commands retain ordered project locks. Final data PG covers accepted changed-link/parent and original rejection replay. Fresh unadmitted failures may have no rejected receipt; not_found never authorizes redispatch.",
+      "tags": [
+        "R-1023-04",
+        "G4",
+        "integration-verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T04:11:24.236Z"
+    },
+    {
+      "id": "g4-browser-fixture-locators-refresh-and-nochange-20261024",
+      "timestamp": "2026-10-24T04:11:24.236Z",
+      "error_message": "Real browser rounds1–3 failed on accessible-name spaces, external seed snapshot refresh, and no_change400.",
+      "file": "e2e/novel-episode-prop.integration.spec.ts",
+      "root_cause": "The fixture assumed no spaces in object navigation, same hash navigation reloaded API-seeded shots, and identical note content/title still incremented revision.",
+      "fix": "Use actual accessible names and explicit readonly refresh; mutate a real note title with body unchanged for version change. Preserve each complete report/output directory and original wires; round4 and final2 cases pass with no product or supplier guard relaxation.",
+      "tags": [
+        "R-1023-04",
+        "G4",
+        "integration-verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T04:11:24.236Z"
     }
   ]
 }

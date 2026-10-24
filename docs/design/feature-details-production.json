@@ -5021,7 +5021,8 @@
         "原reference_bindings固定本镜引用、原报价/冻结请求和原未采用候选"
       ],
       "preconditions": [
-        "同工程可写、confirmed/fixed/whole/include、实体/Take/原件及当前三来源note版本有效，人物场景道具合计最多3图"
+        "目标与本地道具同工程可写；foreign原件须119原交接来源证明、当前双工程/来源有效",
+        "confirmed/fixed/whole/include及本地人工采用Take，人物场景道具合计最多3图"
       ],
       "acceptance": [
         "普通及typed制作实际供应商输入包含同原件SHA，A使用/B不变",
@@ -5033,7 +5034,7 @@
         "line": 141,
         "anchor": "制作准备文本采用仍只写镜头描述及人物、场地关联。R-1023-04 G3b另接“本镜道具参考”：原生prop复用同工程原Asset/Take；直接分集子工程通过原交接服务端证明后沿同一父原件创建未采用候选，人工采用后明确确认target固定引用，沿原镜头准备、报价与实际发送消费同一原件。旧文本采用不自动创建道具关系；站位和声线仍不计入已经能控制生成。"
       },
-      "basis": "R-1023-04跨分集子工程接线；原交接/原件/本镜引用和最终验证见docs/handoffs/R-1023-04-conversation-assets-integration.md；共享部署、收费质量和导入/分叉授权未开放",
+      "basis": "R-1023-04跨分集真实PG/HTTP/浏览器已验，见docs/handoffs/R-1023-04-conversation-assets-integration.md；共享部署与收费质量未验",
       "relations": [
         {
           "targetId": "D-PROD-186",
@@ -12175,7 +12176,7 @@
       "title": "从已核对正史明确关联制作道具",
       "intent": "让已有引文和资料成为同工程制作来源",
       "progress": "有边界",
-      "basis": "R-1023-04跨分集子工程接线；原交接/原件/本镜引用和最终验证见docs/handoffs/R-1023-04-conversation-assets-integration.md；共享部署、收费质量和导入/分叉授权未开放",
+      "basis": "R-1023-04跨分集真实PG/HTTP/浏览器已验，见docs/handoffs/R-1023-04-conversation-assets-integration.md；共享部署与收费质量未验",
       "inputs": [
         "原canon ID/sourceHash/章界与三真实来源note修订"
       ],
@@ -12199,7 +12200,7 @@
       ],
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 61,
+        "line": 79,
         "anchor": "### G3b权威合同与实际使用"
       }
     },
@@ -12209,7 +12210,7 @@
       "title": "将原素材关联为道具未采用候选",
       "intent": "复用原件而不重复上传和复制批准",
       "progress": "有边界",
-      "basis": "R-1023-04跨分集子工程接线；原交接/原件/本镜引用和最终验证见docs/handoffs/R-1023-04-conversation-assets-integration.md；共享部署、收费质量和导入/分叉授权未开放",
+      "basis": "R-1023-04跨分集真实PG/HTTP/浏览器已验，见docs/handoffs/R-1023-04-conversation-assets-integration.md；共享部署与收费质量未验",
       "inputs": [
         "同工程原Take/Asset，或经服务端原分集来源证明的父原Take/Asset/SHA及版本"
       ],
@@ -12233,7 +12234,7 @@
       ],
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 61,
+        "line": 79,
         "anchor": "### G3b权威合同与实际使用"
       }
     },
@@ -12243,7 +12244,7 @@
       "title": "冻结并复核本镜完整道具引用集合",
       "intent": "防旧方案在等待后偷偷使用改版参考",
       "progress": "有边界",
-      "basis": "R-1023-04跨分集子工程接线；原交接/原件/本镜引用和最终验证见docs/handoffs/R-1023-04-conversation-assets-integration.md；共享部署、收费质量和导入/分叉授权未开放",
+      "basis": "R-1023-04跨分集真实PG/HTTP/浏览器已验，见docs/handoffs/R-1023-04-conversation-assets-integration.md；共享部署与收费质量未验",
       "inputs": [
         "原target修订、完整propBindings含空集、原Take/Asset/SHA和当前来源note版本",
         "跨分集服务端来源证明、原父道具/Take/原件及当前父来源摘要"
@@ -12262,7 +12263,7 @@
       "relations": [],
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 61,
+        "line": 79,
         "anchor": "### G3b权威合同与实际使用"
       }
     },
@@ -12272,7 +12273,7 @@
       "title": "按原命令和原Run恢复道具操作",
       "intent": "丢响应后保留真实身份和原稿",
       "progress": "有边界",
-      "basis": "R-1023-04跨分集子工程接线；原交接/原件/本镜引用和最终验证见docs/handoffs/R-1023-04-conversation-assets-integration.md；共享部署、收费质量和导入/分叉授权未开放",
+      "basis": "R-1023-04跨分集真实PG/HTTP/浏览器已验，见docs/handoffs/R-1023-04-conversation-assets-integration.md；共享部署与收费质量未验",
       "inputs": [
         "原命令完整request/hash/scope/actor或新target图片请求journal"
       ],
@@ -12287,11 +12288,11 @@
         "imageProvider和capability新target请求网络未知、retry、reload都不二次POST/新ID或取消原Run",
         "分集来源关联与候选引用丢响应只GET原完整命令，不按同名/当前对象猜成功或新建身份"
       ],
-      "boundary": "旧无完整回执不伪造，普通删除仍受使用保护；缺源UI用明确隔离存储故障验证。",
+      "boundary": "未准入的校验/找不到来源不保证拒绝票据；GET not_found仍未知、不得新ID重派。旧无完整回执不伪造，原删除保护保持。",
       "relations": [],
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 61,
+        "line": 79,
         "anchor": "### G3b权威合同与实际使用"
       }
     },
@@ -12301,7 +12302,7 @@
       "title": "沿原交接把原著道具接入分集制作",
       "intent": "让各集实际使用原来源和原素材，并保留各自人工创作决定",
       "progress": "有边界",
-      "basis": "R-1023-04跨分集子工程接线；原交接/原件/本镜引用和最终验证见docs/handoffs/R-1023-04-conversation-assets-integration.md；共享部署、收费质量和导入/分叉授权未开放",
+      "basis": "R-1023-04跨分集真实PG/HTTP/浏览器已验，见docs/handoffs/R-1023-04-conversation-assets-integration.md；共享部署与收费质量未验",
       "inputs": [
         "原handoff、project.create与script.initialize真实成功回执/事件",
         "父prop/原Take/Asset/来源note与本地原ScriptDocument"
@@ -12317,9 +12318,10 @@
       "acceptance": [
         "原著创建两集、普通入口关联/采用/镜头发送实际同Asset/SHA；另一集和镜头不改",
         "结构化/人工续改子稿不扁平覆盖，丢响应沿原ID，来源改版在准入和首派阻断",
-        "只读刷新不新增命令/Run；旧候选/本地说明和草稿保留，无自动采用或重派"
+        "只读刷新不新增命令/Run；旧候选/本地说明和草稿保留，无自动采用或重派",
+        "完整ZIP实际导入/原ID重放：同SHA新本地副本、原许可历史/pending，外来源候选/绑定待核，local采用保留、119不继承；JSON只验证导出图"
       ],
-      "boundary": "未完成共享部署、收费生成/整季质量、道具状态账和导入/分叉通用跨工程授权。",
+      "boundary": "共享主站/收费与整季质量未验；只原直接分集/PNG-JPEG道具。含foreign直接分支先转便携副本，不开放通用跨项目授权或新原生JSON导入。",
       "relations": [
         {
           "targetId": "D-PROD-185",

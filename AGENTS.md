@@ -279,3 +279,5 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 - 2026-10-21，R-1021-14集中收尾：完整包Import/Copy复用上传同锁和会员有效空间；原合法同号回放先行，满额拒绝不发布新正式素材。三组补修真实回归37顶层/39子例、前端2276通过/3原条件跳过；准入后发布或Commit失败仍可能留孤儿对象，主服务部署、跨机及新补修视觉未验，不当跨存储原子。
 
 - 2026-10-24，R-1023-04 G3b收口：同工程canon道具沿原native prop、Asset/Take和target固定reference_bindings进入镜头报价/发送/原候选，reuse不复制Asset且先候选后人工采用；全部当前绑定/三来源note/原件在准入和首次派发核对，proposal与草稿基准含本道具。新target请求含provider通道的unknown也只查原ID。普通删除受使用保护，缺源由隔离故障验收；小说跨项目共享/复制来源重新核对、收费质量和共享部署未放开。证据与Git见固定R04交接。
+
+- 2026-10-24，R-1023-04跨分集收口：仅原著真实handoff/create/initialize核验的直接原分集沿同Asset/原SHA进本地候选、独立人工采用和本镜固定引用；119证明不复制。便携ZIP/普通复制保原出处/许可，外来源Take/绑定待核，强父canon转历史且保本地来源/采用。含外来源直接分支明确原子拒绝、先便携再分支；JSON原生导出不当已有JSON导入。离页旧handoff不回跳，foreign不开放child全局参考/父许可编辑。真实PG/HTTP/两条页面已核，自有服务已清理；共享部署、收费质量和通用跨工程授权未放开。

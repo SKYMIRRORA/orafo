@@ -84,6 +84,15 @@ func PortableArchiveSnapshot(source domain.Snapshot) (domain.Snapshot, error) {
 		}
 	}
 	if len(foreign) == 0 {
+		if len(source.NovelEpisodeLinks) > 0 || len(source.PropAssetReferences) > 0 {
+			var copy domain.Snapshot
+			if err := json.Unmarshal(marshalJSON(source), &copy); err != nil {
+				return domain.Snapshot{}, err
+			}
+			copy.NovelEpisodeLinks = nil
+			copy.PropAssetReferences = nil
+			return copy, nil
+		}
 		return source, nil
 	}
 	var v domain.Snapshot

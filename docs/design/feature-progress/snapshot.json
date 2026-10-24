@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-10-24T04:01:32.119Z",
+  "generatedAt": "2026-10-24T04:11:59.794Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "23dc51973a7cc779d291bf26656a061d7b5a0c140ce4bdb7a9a843636622f7e1"
+      "sha256": "ab57b31d0b66be6d4aceb6a89a00c4cb457234f0d2997a6c2f1c553ce78d7f39"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "50d3b4c32c159d6ff6cfcacfc0df5ad48cdf0b76c7b85d4e37c7773ce17ac581"
+      "sha256": "79c5a6fc9bd8cb0337be801ceec492914a1f81590b3264880d1a974b997d51d6"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
       "label": "对象、记录与闸门",
-      "sha256": "987e2a75be34890e93c16907fa43ec3c441d261e20c2836b15651cb24f050c55"
+      "sha256": "9044d43fb31fb4a02f2e6b170e6e40ffcdc81f60045102524bbd17629bcc2a9b"
     },
     {
       "path": "docs/design/需求与进度规范.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "5a96fa0bb5d3c1ab88eacc10092a69923ae9659e231c0aa0526b32d3b31cddb0"
+      "sha256": "e0f8199c5f7a5174e5901414b1fe4bddd761db51c0379ce25d2a7645520baf7f"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "45304d839db51005c6baa6fc1facbc2f875afbb0820b15251b6d4b96363b9eee"
+      "sha256": "a1be6505ed4c3a2ff5ef7a80c2348cae4cf269a09ada30255d40a9ded516e5ff"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "9e3be472853c9ca5a0820e68ccd7d57ebfe4df51d931a5ace71ffb4757428d23"
+      "sha256": "3aabe5e93b1e5f27c7f7460b7194a35c83ead1bd6f544595a9c87ad9f27635d4"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -65,7 +65,7 @@
     {
       "path": "docs/design/feature-details-production.json",
       "label": "图文、短剧、画布与素材操作细项",
-      "sha256": "760552eabc3f418cfc8d4484b92ccad825ed3b2006cd3117eec23311428c135e"
+      "sha256": "b04f6d95c6d0f0b8758944a536da8d463571bc40f68bbb9165acaa16940e7e3e"
     },
     {
       "path": "docs/design/feature-details-future.json",
@@ -365,7 +365,7 @@
     {
       "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
       "label": "操作细项引用依据",
-      "sha256": "915c12036e020f756e1f2c0fed0acf831974d401da58595643a284b6c16efc75"
+      "sha256": "022af9cb6be77b209b9b0232442ec401f00e222f23d38353332405340f810266"
     }
   ],
   "templateSha256": "53f94d16245d3ac9eb67d66b5ae11292f6f0ff64d644ec90e540732c5fea39f2",
@@ -795,7 +795,7 @@
       "name": "小说到分集短剧 R-1020-10",
       "progress": "有边界",
       "now": "按 R-1020-21 LibTV细查工序接改编目标、全部集数总纲/正文、唯一ScriptDocument与独立制作交接；父子编辑同稿，未知原身份恢复",
-      "boundary": "mock验内容合同，真实HTTP验保存/编辑/交接；未跑真实模型或媒体、连续三集/整季质量。G3b已接同原著工程道具到镜头实际参考；经原创建/初始化与handoff证明的直接分集子工程已接同源候选与本镜引用，原结构化/续改文稿保留；导入/分叉不继承跨工程授权，不复制采用。原确认/采用/首帧/渲染门禁不变",
+      "boundary": "mock验内容合同，真实HTTP验保存/编辑/交接；未跑真实模型或媒体、连续三集/整季质量。G3b已接同原著工程道具到镜头实际参考；经原创建/初始化与handoff证明的直接分集子工程已接同源候选与本镜引用，原结构化/续改文稿保留；便携ZIP/普通复制保历史/许可且外来源候选待核；直接分支须先便携，不继承跨工程授权或复制采用。原确认/采用/首帧/渲染门禁不变",
       "requirementIds": [
         "R-1020-10",
         "R-1020-21"
@@ -2136,7 +2136,7 @@
       "requirement": "牢记系统关联机制并梳理整合现有模块；先实施会话防丢和素材同源，继续把文字差异回套沿原稿、原任务接回真实审校与人工采用，并继续整合道具引用及跨制作子工程的原著来源、原素材与分集镜头创作流程，真实验证后提交推送",
       "progress": "有边界",
       "review": null,
-      "boundary": "G1/G2原历史/分页/草稿和真实素材/固定参考保持；G3a已接普通剧本入口、同编剧任务新代次、原差异完整回套、全部原问题独立复验和原ScriptDocument明确人工采用。真实PG/HTTP/浏览器已核完整链、故障回滚、同ID并发/丢响应恢复、陈旧稿拒绝与权限收口，最终范围/Git回执见固定交接。采用限已有结构稿patch且一次完整复验，纯实体/create采用未开；G3b复用原reference_bindings/Asset/Take接入指定镜头、报价/发送/原候选，当前与三来源note版本在准入/首派复核，未知保持原ID，实际验证见同交接。共享服务未升级、无收费模型调用，小说跨子工程素材共享及检索/分支/跨设备仍未完成，原费用/unknown/首帧/交付边界保持",
+      "boundary": "G1/G2原历史/分页/草稿和真实素材/固定参考保持；G3a已接普通剧本入口、同编剧任务新代次、原差异完整回套、全部原问题独立复验和原ScriptDocument明确人工采用。真实PG/HTTP/浏览器已核完整链、故障回滚、同ID并发/丢响应恢复、陈旧稿拒绝与权限收口，最终范围/Git回执见固定交接。采用限已有结构稿patch且一次完整复验，纯实体/create采用未开；G3b复用原reference_bindings/Asset/Take接入指定镜头、报价/发送/原候选，当前与三来源note版本在准入/首派复核，未知保持原ID，实际验证见同交接。共享服务未升级、无收费模型调用，直接原分集道具同原件已接，普通ZIP回开/复制保历史许可且外来源候选重新人工核对；通用跨工程媒体授权、检索/分支管理/跨设备仍未完成，原费用/unknown/首帧/交付边界保持",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 28
@@ -2955,7 +2955,7 @@
       "requirement": "在全书梳理基础上按LibTV设计实际建设短剧创作；全部目标集正文、单集制作与整季交付分别报进度",
       "progress": "有边界",
       "review": null,
-      "boundary": "已接改编设定、全部集数总纲/正文编排、唯一ScriptDocument、可编辑分集和独立制作项目交接，未知只查原任务。真实HTTP保存/编辑/重复交接通过，文字内容用mock验合同；未跑真实模型、媒体、连续三集或整季质量，道具真实参考旧断点未解；原付费、采用、首帧和渲染门禁不变",
+      "boundary": "已接改编设定、全部集数总纲/正文编排、唯一ScriptDocument、可编辑分集和独立制作项目交接，未知只查原任务。真实HTTP保存/编辑/重复交接通过，文字内容用mock验合同；未跑真实模型、媒体、连续三集或整季质量，同原著与经真实交接证明的直接分集道具参考已接原件/人工采用/本镜制作，完整ZIP回开和复制已核；含跨源原件的直接分支须先转便携副本；原付费、采用、首帧和渲染门禁不变",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 111
@@ -20376,7 +20376,8 @@
         "原reference_bindings固定本镜引用、原报价/冻结请求和原未采用候选"
       ],
       "preconditions": [
-        "同工程可写、confirmed/fixed/whole/include、实体/Take/原件及当前三来源note版本有效，人物场景道具合计最多3图"
+        "目标与本地道具同工程可写；foreign原件须119原交接来源证明、当前双工程/来源有效",
+        "confirmed/fixed/whole/include及本地人工采用Take，人物场景道具合计最多3图"
       ],
       "acceptance": [
         "普通及typed制作实际供应商输入包含同原件SHA，A使用/B不变",
@@ -20388,7 +20389,7 @@
         "line": 141,
         "anchor": "制作准备文本采用仍只写镜头描述及人物、场地关联。R-1023-04 G3b另接“本镜道具参考”：原生prop复用同工程原Asset/Take；直接分集子工程通过原交接服务端证明后沿同一父原件创建未采用候选，人工采用后明确确认target固定引用，沿原镜头准备、报价与实际发送消费同一原件。旧文本采用不自动创建道具关系；站位和声线仍不计入已经能控制生成。"
       },
-      "basis": "R-1023-04跨分集子工程接线；原交接/原件/本镜引用和最终验证见docs/handoffs/R-1023-04-conversation-assets-integration.md；共享部署、收费质量和导入/分叉授权未开放",
+      "basis": "R-1023-04跨分集真实PG/HTTP/浏览器已验，见docs/handoffs/R-1023-04-conversation-assets-integration.md；共享部署与收费质量未验",
       "relations": [
         {
           "targetId": "D-PROD-186",
@@ -28277,7 +28278,7 @@
       "title": "从已核对正史明确关联制作道具",
       "intent": "让已有引文和资料成为同工程制作来源",
       "progress": "有边界",
-      "basis": "R-1023-04跨分集子工程接线；原交接/原件/本镜引用和最终验证见docs/handoffs/R-1023-04-conversation-assets-integration.md；共享部署、收费质量和导入/分叉授权未开放",
+      "basis": "R-1023-04跨分集真实PG/HTTP/浏览器已验，见docs/handoffs/R-1023-04-conversation-assets-integration.md；共享部署与收费质量未验",
       "inputs": [
         "原canon ID/sourceHash/章界与三真实来源note修订"
       ],
@@ -28301,7 +28302,7 @@
       ],
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 61,
+        "line": 79,
         "anchor": "### G3b权威合同与实际使用"
       },
       "parentKey": "25b56191be2f0c5e",
@@ -28314,7 +28315,7 @@
       "title": "将原素材关联为道具未采用候选",
       "intent": "复用原件而不重复上传和复制批准",
       "progress": "有边界",
-      "basis": "R-1023-04跨分集子工程接线；原交接/原件/本镜引用和最终验证见docs/handoffs/R-1023-04-conversation-assets-integration.md；共享部署、收费质量和导入/分叉授权未开放",
+      "basis": "R-1023-04跨分集真实PG/HTTP/浏览器已验，见docs/handoffs/R-1023-04-conversation-assets-integration.md；共享部署与收费质量未验",
       "inputs": [
         "同工程原Take/Asset，或经服务端原分集来源证明的父原Take/Asset/SHA及版本"
       ],
@@ -28338,7 +28339,7 @@
       ],
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 61,
+        "line": 79,
         "anchor": "### G3b权威合同与实际使用"
       },
       "parentKey": "671a5096cb1a2516",
@@ -28351,7 +28352,7 @@
       "title": "冻结并复核本镜完整道具引用集合",
       "intent": "防旧方案在等待后偷偷使用改版参考",
       "progress": "有边界",
-      "basis": "R-1023-04跨分集子工程接线；原交接/原件/本镜引用和最终验证见docs/handoffs/R-1023-04-conversation-assets-integration.md；共享部署、收费质量和导入/分叉授权未开放",
+      "basis": "R-1023-04跨分集真实PG/HTTP/浏览器已验，见docs/handoffs/R-1023-04-conversation-assets-integration.md；共享部署与收费质量未验",
       "inputs": [
         "原target修订、完整propBindings含空集、原Take/Asset/SHA和当前来源note版本",
         "跨分集服务端来源证明、原父道具/Take/原件及当前父来源摘要"
@@ -28370,7 +28371,7 @@
       "relations": [],
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 61,
+        "line": 79,
         "anchor": "### G3b权威合同与实际使用"
       },
       "parentKey": "411b0e1383bd795a",
@@ -28383,7 +28384,7 @@
       "title": "按原命令和原Run恢复道具操作",
       "intent": "丢响应后保留真实身份和原稿",
       "progress": "有边界",
-      "basis": "R-1023-04跨分集子工程接线；原交接/原件/本镜引用和最终验证见docs/handoffs/R-1023-04-conversation-assets-integration.md；共享部署、收费质量和导入/分叉授权未开放",
+      "basis": "R-1023-04跨分集真实PG/HTTP/浏览器已验，见docs/handoffs/R-1023-04-conversation-assets-integration.md；共享部署与收费质量未验",
       "inputs": [
         "原命令完整request/hash/scope/actor或新target图片请求journal"
       ],
@@ -28398,11 +28399,11 @@
         "imageProvider和capability新target请求网络未知、retry、reload都不二次POST/新ID或取消原Run",
         "分集来源关联与候选引用丢响应只GET原完整命令，不按同名/当前对象猜成功或新建身份"
       ],
-      "boundary": "旧无完整回执不伪造，普通删除仍受使用保护；缺源UI用明确隔离存储故障验证。",
+      "boundary": "未准入的校验/找不到来源不保证拒绝票据；GET not_found仍未知、不得新ID重派。旧无完整回执不伪造，原删除保护保持。",
       "relations": [],
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 61,
+        "line": 79,
         "anchor": "### G3b权威合同与实际使用"
       },
       "parentKey": "411b0e1383bd795a",
@@ -28415,7 +28416,7 @@
       "title": "沿原交接把原著道具接入分集制作",
       "intent": "让各集实际使用原来源和原素材，并保留各自人工创作决定",
       "progress": "有边界",
-      "basis": "R-1023-04跨分集子工程接线；原交接/原件/本镜引用和最终验证见docs/handoffs/R-1023-04-conversation-assets-integration.md；共享部署、收费质量和导入/分叉授权未开放",
+      "basis": "R-1023-04跨分集真实PG/HTTP/浏览器已验，见docs/handoffs/R-1023-04-conversation-assets-integration.md；共享部署与收费质量未验",
       "inputs": [
         "原handoff、project.create与script.initialize真实成功回执/事件",
         "父prop/原Take/Asset/来源note与本地原ScriptDocument"
@@ -28431,9 +28432,10 @@
       "acceptance": [
         "原著创建两集、普通入口关联/采用/镜头发送实际同Asset/SHA；另一集和镜头不改",
         "结构化/人工续改子稿不扁平覆盖，丢响应沿原ID，来源改版在准入和首派阻断",
-        "只读刷新不新增命令/Run；旧候选/本地说明和草稿保留，无自动采用或重派"
+        "只读刷新不新增命令/Run；旧候选/本地说明和草稿保留，无自动采用或重派",
+        "完整ZIP实际导入/原ID重放：同SHA新本地副本、原许可历史/pending，外来源候选/绑定待核，local采用保留、119不继承；JSON只验证导出图"
       ],
-      "boundary": "未完成共享部署、收费生成/整季质量、道具状态账和导入/分叉通用跨工程授权。",
+      "boundary": "共享主站/收费与整季质量未验；只原直接分集/PNG-JPEG道具。含foreign直接分支先转便携副本，不开放通用跨项目授权或新原生JSON导入。",
       "relations": [
         {
           "targetId": "D-PROD-185",
@@ -34260,7 +34262,7 @@
       "reason": "当前道具可经人工采用及固定引用进入指定镜头",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 61,
+        "line": 79,
         "anchor": "### G3b权威合同与实际使用"
       }
     },
@@ -34271,7 +34273,7 @@
       "reason": "单独人工采用后供本镜绑定",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 61,
+        "line": 79,
         "anchor": "### G3b权威合同与实际使用"
       }
     },

@@ -130,7 +130,14 @@ async function createChild(page: Page, api: APIRequestContext, f: ParentFixture,
   return { project: saved.project, scriptId: view.links[0].childScriptId, link: view.links[0], handoff: handoff[0] };
 }
 type Child = Awaited<ReturnType<typeof createChild>>;
-async function openSources(page: Page, child: Child) { await page.goto(`/#editor/${child.project.id}`); await page.getByRole("tab", { name: "创作锚点", exact: true }).click(); await expect(origins(page)).toContainText("原著棕色信封"); }
+async function openSources(page: Page, child: Child) {
+  await page.goto(`/#editor/${child.project.id}`); await page.getByRole("tab", { name: "创作锚点", exact: true }).click();
+  // API setup may add entities while this exact hash is already mounted.
+  // Use the ordinary refresh action to read them into both canvas and references.
+  await anchors(page).getByRole("button", { name: "刷新资料", exact: true }).click();
+  await expect(anchors(page).getByRole("status")).toContainText("资料已刷新");
+  await expect(origins(page)).toContainText("原著棕色信封");
+}
 
 async function reuseChild(page: Page, api: APIRequestContext, f: ParentFixture, child: Child, lost = false) {
   await openSources(page, child);
@@ -157,7 +164,7 @@ async function reuseChild(page: Page, api: APIRequestContext, f: ParentFixture, 
   expect(saved.assets.filter((asset: any) => asset.id === f.asset.id)).toHaveLength(1);
   expect(saved.assets.find((asset: any) => asset.id === f.asset.id).projectId).toBe(f.project.id);
   expect(await imageRuns(api, child.project)).toEqual([]);
-  await anchors(page).getByRole("navigation", { name: "参考对象", exact: true }).getByRole("button", { name: /道具原著棕色信封/ }).click();
+  await anchors(page).getByRole("navigation", { name: "参考对象", exact: true }).getByRole("button", { name: /道具\s+原著棕色信封/ }).click();
   // The old same-project reuse menu must not accidentally offer a parent Asset.
   await expect(editor(page).getByLabel("选择已有参考素材", { exact: true }).locator(`option[value="${candidate.id}"]`)).toHaveCount(0);
   await editor(page).getByRole("button", { name: "采用为参考素材", exact: true }).click();
@@ -172,7 +179,7 @@ async function seedChildShots(api: APIRequestContext, child: Child) {
 }
 async function bindShot(page: Page, api: APIRequestContext, f: ParentFixture, child: Child, childProp: any, shots: Awaited<ReturnType<typeof seedChildShots>>) {
   await openSources(page, child);
-  await anchors(page).getByRole("navigation", { name: "参考对象", exact: true }).getByRole("button", { name: /道具原著棕色信封/ }).click();
+  await anchors(page).getByRole("navigation", { name: "参考对象", exact: true }).getByRole("button", { name: /道具\s+原著棕色信封/ }).click();
   const form = anchors(page).getByRole("region", { name: "版本引用", exact: true });
   await expect(form).toContainText("原著跨工程原件仅用于本集具体镜头");
   await form.getByLabel("参考目标节点", { exact: true }).selectOption(shots.shotA);
@@ -348,21 +355,23 @@ test("continued structured child stays read-only in parent; changed original sou
   await openBook(page, parent, "全剧分集");
   await expect(book(page)).toContainText("本集制作稿已结构化"); await expect(book(page).getByRole("textbox", { name: "改编正文", exact: true })).toHaveAttribute("readonly", "");
   await expect(book(page).getByRole("textbox", { name: "改编正文", exact: true })).toContainText("子工程合法续改"); await expect(book(page).getByRole("button", { name: "保存本集正文", exact: true })).toHaveCount(0);
+  await page.screenshot({ path: test.info().outputPath("structured-child-read-only-parent.png"), fullPage: true });
   await book(page).getByRole("button", { name: /^进入制作/ }).click();
   const row = book(page).locator("article").filter({ has: page.getByRole("heading", { name: "第 1 集 · 信封第1集", exact: true }) });
   await row.getByRole("button", { name: "关联本集原著道具来源", exact: true }).click(); await expect(page).toHaveURL(new RegExp(child.project.id));
   expect((await snapshot(api, child.project.id)).scripts.find((value: any) => value.id === doc.id)).toEqual(structured);
   expect((await sourceView(api, child.project)).links[0].id).toBe(child.link.id);
-  await openSources(page, child); await anchors(page).getByRole("navigation", { name: "参考对象", exact: true }).getByRole("button", { name: /道具原著棕色信封/ }).click();
+  await openSources(page, child); await anchors(page).getByRole("navigation", { name: "参考对象", exact: true }).getByRole("button", { name: /道具\s+原著棕色信封/ }).click();
   await editor(page).getByRole("textbox", { name: "参考说明", exact: true }).fill("子工程未保存的私有草稿，源改版后仍保留。");
   const sourceNote = (await snapshot(api, parent.project.id)).entities.find((entity: any) => entity.id === parent.novel.sourceNoteId);
-  await command(api, parent.project, "entity.update", { id: sourceNote.id, content: sourceNote.content }, [sourceNote.id], { [sourceNote.id]: sourceNote.revision });
+  await command(api, parent.project, "entity.update", { id: sourceNote.id, title: `${sourceNote.title} · 原文复核`, content: sourceNote.content }, [sourceNote.id], { [sourceNote.id]: sourceNote.revision });
   const wireCount = wires().length; let runtimePosts = 0;
   page.on("request", request => { if (request.method() === "POST" && /\/runtime\/runs$/.test(new URL(request.url()).pathname)) runtimePosts++; });
   await anchors(page).getByRole("button", { name: "刷新资料", exact: true }).click();
   await expect(origins(page)).toContainText("来源需重新核对");
   await expect(editor(page).getByRole("textbox", { name: "参考说明", exact: true })).toHaveValue("子工程未保存的私有草稿，源改版后仍保留。");
   await expect(origins(page).getByRole("button", { name: "关联为本集道具候选", exact: true })).toBeDisabled();
+  await page.screenshot({ path: test.info().outputPath("stale-source-keeps-child-draft.png"), fullPage: true });
   await selectShot(page, shots.shotA); await activateContextItem(page, shots.shotA, "生成");
   await expect(page.getByRole("region", { name: "Notifications alt+T" })).toContainText(/道具|来源|原著|核对/);
   expect(await imageRuns(api, child.project)).toEqual([]); expect(runtimePosts).toBe(0); expect(wires()).toHaveLength(wireCount);

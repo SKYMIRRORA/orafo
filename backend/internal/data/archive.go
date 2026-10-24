@@ -900,7 +900,7 @@ func archiveSnapshotTx(ctx context.Context, tx pgx.Tx, id string, branchIDs ...s
 		}
 		audit[q.key] = aa
 	}
-	if len(v.PropAssetReferences) > 0 {
+	if len(v.PropAssetReferences) > 0 || len(v.NovelEpisodeLinks) > 0 {
 		audit["novelEpisodeLinks"] = v.NovelEpisodeLinks
 		audit["propAssetReferences"] = v.PropAssetReferences
 	}
