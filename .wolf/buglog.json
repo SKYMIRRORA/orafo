@@ -11931,15 +11931,15 @@
       "error_message": "features:check reported 功能预览已过期 after the clean normal integration checkout materialized task files.",
       "file": "docs/design/feature-progress/*",
       "root_cause": "Windows Git materialized snapshot as34876CRLF lines and source text changed raw byte hashes during switch/merge; tree comparison against tested task source passed, but byte-exact derived preview guard correctly rejected it.",
-      "fix": "Stopped before data check/commit, preserved the failed receipt, regenerated the four derived projections from this actual checkout, then features:check passed113modules/100requirements/755details/308relations. Local before/after inspection changed only generatedAt/sources; beforeCRLF34876 versus after0. No UI/business source or guard changed.",
+      "fix": "Stopped before data check/commit, preserved the failed receipt, regenerated the four derived projections from this actual checkout, then features:check passed113modules/100requirements/755details/308relations. Local before/after inspection changed only generatedAt/sources; beforeCRLF34876 versus after0. No UI/business source or guard changed. R17 frame release recurrence: the initial integration guard stopped before commit after materialization. Retained pushed task7bf33e31, safely aborted the identical-tree uncommitted merge, fast-forwarded the own integration checkout to fresh8bcd9a71 resource-tags receipt, preserved both sides of six append-only text conflicts and all authority objects, then regenerated four projections from the merged authorities. UI sources and live release are unchanged by this repair.",
       "tags": [
         "R-1021-17",
         "feature-progress",
         "windows",
         "expected-guard"
       ],
-      "occurrences": 1,
-      "last_seen": "2026-10-24T03:52:43.580Z"
+      "occurrences": 2,
+      "last_seen": "2026-10-24T08:21:55.822Z"
     },
     {
       "id": "g3b-independent-evidence-overlap-and-tool-compiler-root-20261024",
@@ -13005,15 +13005,15 @@
       "error_message": "cua_repl createBrowserTab failed twice: failed to write kernel assets, 系统找不到指定的路径 (os error3); js_reset did not restore it.",
       "file": "browser verification tooling",
       "root_cause": "Browser tool kernel asset initialization could not find a required path; exact missing asset was not supplied, so no application/cache cause is inferred.",
-      "fix": "Did not modify Codex runtime or user browser by another automation method. Main static publication verified by exact HTTP/index/assets and preserved runtime guard; open_in_codex URL returned queued only. Report actual browser refresh/screenshot as unverified and ask no extra permission; existing main page can be refreshed by user. Tool issue remains unresolved.",
+      "fix": "Did not modify Codex runtime or user browser by another automation method. Main static publication verified by exact HTTP/index/assets and preserved runtime guard; open_in_codex URL returned queued only. Report actual browser refresh/screenshot as unverified and ask no extra permission; existing main page can be refreshed by user. Tool issue remains unresolved. 2026-10-24 root getState reproduced the same asset-path failure. Research subagent successfully inspected official frame images through its own documented Chrome CUA session; root main-page refresh remains unverified and the tool issue is unresolved. Later this turn the research agent refreshed the actual 5173 main tab in its Chrome CUA session, verified the new JS/CSS plus 5 frames/20 corners/5 crests and real screenshot visibility. This supersedes the earlier main-browser-unverified boundary for this frame release; root kernel remains unavailable and user IAB automatic refresh is not claimed.",
       "tags": [
         "R-1021-17",
         "local-tooling",
         "browser",
         "unresolved"
       ],
-      "occurrences": 2,
-      "last_seen": "2026-10-24T07:54:58.029Z"
+      "occurrences": 3,
+      "last_seen": "2026-10-24T08:11:01.786Z"
     },
     {
       "id": "r17-color-normal-merge-records-20261024",
@@ -13029,6 +13029,22 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T07:57:46.166Z"
+    },
+    {
+      "id": "r17-tier-frame-depth-20261024",
+      "timestamp": "2026-10-24T08:17:31.011Z",
+      "error_message": "User requested reviewing Honor of Kings frames after subscription color accents; prior tier outlines lacked structural hierarchy.",
+      "file": "web/components/billing-center.tsx; web/components/billing-membership.css",
+      "root_cause": "The color refinement differentiated palette and benefits, while every card retained essentially the same single outline silhouette.",
+      "fix": "Researched three official historical circular avatar frames in Chrome; implemented original rectangular layered edges, corner inlays and central crest progression with aria-hidden noninteractive SVG, keeping all business expressions exactly unchanged. Actual 887-input candidate checks, 8 scenarios and original UI passed; local static publication verified. User visual acceptance remains pending.",
+      "tags": [
+        "R-1021-17",
+        "membership",
+        "visual-refinement",
+        "original-frame"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:17:31.013Z"
     }
   ]
 }

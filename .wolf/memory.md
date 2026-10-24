@@ -1384,3 +1384,11 @@ description: chronological action log per session, consolidated weekly
 | 16:11 SGT 2026-10-24 | R-1024-01已实际更新5173，保R5/下载/新套餐颜色；887输入15标签源、原数据/服务/脏Git保持，HTTP资源已核；kernel路径故障令实页目视未验，打开请求queued | docs/handoffs/R-1024-01-resource-tags.md | 有边界、视觉待评阅，Git回读随后 | ~18000 |
 | 16:19 SGT | R01合并fresh4bf9主仓，保R5+配色；完整类型/构建/7文件62项通过，投影115/102/767/312。又只读核最新订阅框2源叠加，15标签源全保/885源同hash、HTTP新入口一致 | 固定R01交接 | 主页面标签持续生效、视觉待用户；无再次部署 | ~4500 |
 | 16:21 SGT | R01任务84997c69正常合远端4bf9为a1c9bbcc并推GitHub master、ls-remote回读同SHA | 固定R01交接 | 功能源码与真实静态发布分开留证；本行为随后文档回执 | ~1000 |
+
+| 2026-10-24 | R-1021-17研究接续：核4bf9a399 clean，fresh origin后建codex/subscription-hok-reference；用户要求看王者荣耀框，官方历史公告原图研究与原8记录更新，当前线上版不变。 | docs/handoffs/R-1021-17-membership-cards.md | research only |
+
+| 2026-10-24 16:16 SGT | R-1021-17实际完成原创分层框体；887实际源窄补2保885，候选类型/价格/构建/8态/原UI通过，235旧assets/2441nonWeb/11provenance保全。静态发布fa7b85dae0c2，主站实际Chrome刷新和Git回读随后。 | .local/subscription-frames-20261024/deployment-receipt.json；原R17交接 | published |
+
+| 2026-10-24 16:18 SGT | R17真实主站Chrome tab386372909刷新核新JS DLUYT7Sv/CSS6tHzK9HB，5框/20角/5嵌饰与羽化禁购正常，顶部/底角实际截图已核并回顶部展示。自有只读预览60984按命令身份精确停止，原四进程不动；本轮后续Git以正常历史回读为准。 | docs/handoffs/R-1021-17-membership-cards.md | live browser verified |
+
+| 2026-10-24 | R17源7bf33e31已推；保fresh8bcd9a71正常整合，六正文/四派生/822日志保全，943源类型27.448s和Vite2.429s通过；最终主站fa7b85da及原Git/四进程保持，未再次部署。 | 原R17交接；本段所在集成历史 | merge verified |
