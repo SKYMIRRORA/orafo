@@ -64,7 +64,9 @@ data原ID前置锁窄修在新Runtime49/原115之后：已记录ID交既有child
 
 失败证据完整保留：数据初轮UUID未包JSON、作用域变量和夹具revision读取错误；Runtime初轮handoff描述不符真实格式、typed sink/loader不同storage根；前端初轮重复ID。归档初轮旧metadata为null导致nil-map panic，未进入PG就终止，修空map后才计最终通过。真实页面round1 accessible name空格、round2外部API种镜头后同hash未刷新、round3用完全相同note内容/标题造修订被原no_change400正确拒绝，均只修夹具/显式读取并保原守卫；round4两条已过，最终轮仅补结构稿/陈旧草稿截图并全过。每轮JSON、完整输出目录、原wire1–3和最终manifest全部保留，不让报告指向已清掉的截图。
 
-本地业务检查点`fdeb2a80`，正常合最新GitHub主线`f0dcf732`为`df1bffb0`，再正常合独立审阅`49bb6f06`为`3f904882`；没有Go/TS业务冲突。两次仅追加上下文/4生成投影冲突，逐ID三方并集最终747原bug记录全保，无同ID不兼容；Markdown独立追加并列保留，共用base不重复，4投影从合后权威源重建。最后归档窄修、原始失败和收口记录随最终正常提交，不推数据或产物；最终投送SHA以本任务Git与远端回读为准，不在本文制造自指提交号。共享主站未部署、无收费模型调用，真实视频供应商/整季/商业质量与通用跨工程授权未验或未开。
+本地业务检查点`fdeb2a80`，正常合已包含`f0dcf732`帮助/插件与R-1021-17套餐改进的最新主线`5cc28173`为`df1bffb0`，再正常合独立审阅`49bb6f06`为`3f904882`；没有Go/TS业务冲突。两次仅追加上下文/4生成投影冲突，逐ID三方并集最终747原bug记录全保，无同ID不兼容；Markdown独立追加并列保留，共用base不重复，4投影从合后权威源重建。最后归档窄修、原始失败和收口记录随最终正常提交，不推数据或产物；最终投送SHA以本任务Git与远端回读为准，不在本文制造自指提交号。共享主站未部署、无收费模型调用，真实视频供应商/整季/商业质量与通用跨工程授权未验或未开。
+
+2026-10-24 Git实际交付回读：最终业务/验收提交`d76415c9a8896bf2ef68fa0490eb5be889bb53c5`已正常atomic推至GitHub `master`与`codex/conversation-assets-integration`，两远端逐一回读同SHA、工作树清洁。随后只补本段收据及更正合并父节点：`df1bffb0`实际第二父节点为`5cc28173`，不是先前观察的`f0dcf732`。R17的billing-center.tsx/billing-membership.css也在最终合后构建与source-manifest中，源码未改变；不将其远端既有套餐专项验收冒称本轮重跑。本收据不改业务或测试结果，最后收据提交号沿Git历史读取。
 
 ## G3b道具引用继续实施（2026-10-24 Asia/Singapore）
 

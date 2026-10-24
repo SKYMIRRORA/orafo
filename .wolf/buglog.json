@@ -11972,6 +11972,21 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T04:11:24.236Z"
+    },
+    {
+      "id": "g4-receipt-use-actual-merge-parent-20261024",
+      "timestamp": "2026-10-24T04:13:15.068Z",
+      "error_message": "The handoff named an earlier observed f0dcf732 tip, while the actual normal merge parent was newer5cc28173.",
+      "file": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
+      "root_cause": "A fetch before merge advanced main to include the verified R17 subscription refinement. The cached prose tip was not rechecked against df1bffb0 parent objects.",
+      "fix": "Verified actual Git parents and source manifest; corrected the receipt to5cc28173, retained R17 production source and its original validation scope. Full merged type/build/G4 browser already used that exact source. Added actual two-ref d76415c9 delivery readback; this receipt changes no business code.",
+      "tags": [
+        "R-1023-04",
+        "G4",
+        "git-receipt"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T04:13:15.068Z"
     }
   ]
 }

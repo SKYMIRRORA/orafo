@@ -631,3 +631,5 @@ ownedAPI8796 PID19332/worker53652/supervisor57312 launcher11151（以processes.j
 R-1021-02电影语言补充：见docs/design/2026-10-21-全能创作电影语言补充.md与docs/handoffs/R-1021-02-cinematic-language.md。新增设计只定规则、待评阅，无源码或制作。
 
 R-1023-03原目录额外复查：36c34de3交付回执后，cli:catalog:check的Go路由探针120秒超时，未通过；临时探针已自动清理，不重跑或改合同。集成树685目录check通过保其范围，原目录额外未完成如实见交接；主分支同步/无冲突/配置已独立核对。
+
+2026-10-24 R04 Git投送回执：d76415c9已正常atomic推GitHub master/任务分支并逐一回读，清洁；复核df1bffb0真实主线父为5cc28173（含f0与R17），保R17套餐源码，最终全类型/构建/G4页面用的正是该组合。随后仅更正交接父节点并收据提交，无业务变更/服务重开，最终SHA沿Git回读。

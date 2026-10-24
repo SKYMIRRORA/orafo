@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-24T04:11:59.794Z",
+  "generatedAt": "2026-10-24T04:13:16.589Z",
   "version": "0.4.0",
   "sources": [
     {
@@ -65,7 +65,7 @@
     {
       "path": "docs/design/feature-details-production.json",
       "label": "图文、短剧、画布与素材操作细项",
-      "sha256": "b04f6d95c6d0f0b8758944a536da8d463571bc40f68bbb9165acaa16940e7e3e"
+      "sha256": "271ee1fd373bc465c0e3f739179894bcb094b675d949648c7463d23b91720fe8"
     },
     {
       "path": "docs/design/feature-details-future.json",
@@ -365,7 +365,7 @@
     {
       "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
       "label": "操作细项引用依据",
-      "sha256": "022af9cb6be77b209b9b0232442ec401f00e222f23d38353332405340f810266"
+      "sha256": "bd3f5973e03cfabaad84c0d61f3a5e13610111116f20181f4d13650bfc118b72"
     }
   ],
   "templateSha256": "53f94d16245d3ac9eb67d66b5ae11292f6f0ff64d644ec90e540732c5fea39f2",
@@ -28302,7 +28302,7 @@
       ],
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 79,
+        "line": 81,
         "anchor": "### G3b权威合同与实际使用"
       },
       "parentKey": "25b56191be2f0c5e",
@@ -28339,7 +28339,7 @@
       ],
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 79,
+        "line": 81,
         "anchor": "### G3b权威合同与实际使用"
       },
       "parentKey": "671a5096cb1a2516",
@@ -28371,7 +28371,7 @@
       "relations": [],
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 79,
+        "line": 81,
         "anchor": "### G3b权威合同与实际使用"
       },
       "parentKey": "411b0e1383bd795a",
@@ -28403,7 +28403,7 @@
       "relations": [],
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 79,
+        "line": 81,
         "anchor": "### G3b权威合同与实际使用"
       },
       "parentKey": "411b0e1383bd795a",
@@ -34262,7 +34262,7 @@
       "reason": "当前道具可经人工采用及固定引用进入指定镜头",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 79,
+        "line": 81,
         "anchor": "### G3b权威合同与实际使用"
       }
     },
@@ -34273,7 +34273,7 @@
       "reason": "单独人工采用后供本镜绑定",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 79,
+        "line": 81,
         "anchor": "### G3b权威合同与实际使用"
       }
     },

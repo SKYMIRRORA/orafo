@@ -1338,3 +1338,5 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-24 | G3b实际交付8c本树FF，独立核60源码/原件SHA、115Runtime/data去重24/467前端/合后2UI12.55秒，wire5同原图、原Run恢复、缺源保稿/解除；同8c纯例10 PASS，专属服务清理已核 | R01/R04固定交接、STATUS | 有边界/未共享部署或收费；最后只推审阅分支 | ~6000 |
 
 | 2026-10-24 12:10 SGT | R04跨分集同源道具真实闭合并保原著/子稿；补handoff导航与便携归档邻接回归 | 119/data/Runtime/原创作参考/归档/固定R04交接 | 49+115+局部1/data50/归档6/HTTP5+7/前端698/2真实UI通过，原ID/字节/许可均核；准确清理自有服务，正常整合主线/49bb，最终源码提交推送由Git回读 | ~18000 |
+
+| 2026-10-24 Git回读 | d76415c9真实atomic推master/任务分支、同SHA与清洁均核；补交接实际main父5cc28173（含R17），保远端套餐代码 | 固定R04交接/STATUS/投影 | 仅记录更正，业务源manifest仍逐字匹配最终2UI通过版本；自有服务保持关闭 | ~220 |
