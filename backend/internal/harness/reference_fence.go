@@ -98,6 +98,12 @@ func lockReferenceFence(ctx context.Context, tx pgx.Tx, run Run) error {
 	}
 	for _, ref := range run.ReferenceFence.References {
 		v := ref.SourceVersion
+		// The complete shot set already checked the exact child entity/Take,
+		// fixed snapshot and (when foreign) its server-verified original. Other
+		// references retain the original same-project contract below.
+		if propBindings[v.BindingID] {
+			continue
+		}
 		var entityRevision, takeRevision int64
 		var selected bool
 		var status, sha, mime, kind string
@@ -125,11 +131,6 @@ func lockReferenceFence(ctx context.Context, tx pgx.Tx, run Run) error {
 					return referenceFenceError()
 				}
 			}
-			continue
-		}
-		// Target-specific prop edges were checked as the complete target set,
-		// including current adoption and the immutable fixed source snapshot.
-		if propBindings[v.BindingID] {
 			continue
 		}
 		var revision int64

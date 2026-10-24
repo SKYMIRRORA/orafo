@@ -29,28 +29,30 @@ func CommandPayloadSchemas() map[string]domain.Row {
 	rat := obj(domain.Row{"numerator": integer, "denominator": integer}, "numerator", "denominator")
 	position := obj(domain.Row{"id": id, "x": num, "y": num, "width": num, "height": num}, "id", "x", "y")
 	m := map[string]domain.Row{
-		"branch.create":     obj(domain.Row{"id": id, "name": str}, "name"),
-		"branch.merge":      obj(domain.Row{"sourceBranchId": id, "selections": arr(obj(domain.Row{"resourceType": domain.Row{"type": "string", "enum": []string{"board", "brief", "entity", "timeline", "track", "take", "boardItem", "relation", "caption", "clip", "constraint"}}, "logicalId": id, "fields": arr(str)}, "resourceType", "logicalId", "fields"))}, "sourceBranchId", "selections"),
-		"entity.create":     obj(domain.Row{"id": id, "type": domain.Row{"type": "string", "enum": []string{"note", "text", "script", "character", "location", "shot", "design", "audio", "video", "image", "reference", "sequence", "panel", "product", "prop"}}, "title": str, "content": str, "properties": entityProperties, "x": num, "y": num}, "type", "title"),
-		"entity.update":     obj(domain.Row{"id": id, "title": str, "content": str, "properties": entityProperties}, "id"),
-		"board.item.create": obj(domain.Row{"id": id, "entityId": id, "x": num, "y": num, "width": num, "height": num}, "entityId"),
-		"board.move":        obj(domain.Row{"items": arr(position)}, "items"),
-		"relation.create":   obj(domain.Row{"id": id, "sourceId": id, "targetId": id, "type": str, "role": str, "order": integer, "versionPolicy": str, "sourceRevision": integer}, "sourceId", "targetId", "type"),
-		"brief.revise":      obj(domain.Row{"id": id, "goal": str, "audience": str, "channel": str, "aspectRatio": str, "durationSeconds": integer, "style": str, "deliverables": arr(str)}, "id"),
-		"take.select":       obj(domain.Row{"id": id}, "id"),
-		"take.reuse":        obj(domain.Row{"id": id, "entityId": id, "sourceEntityId": id, "sourceTakeId": id, "assetId": id, "sha256": domain.Row{"type": "string", "pattern": "^[a-f0-9]{64}$"}, "label": domain.Row{"type": "string", "maxLength": 300}}, "id", "entityId", "sourceEntityId", "sourceTakeId", "assetId", "sha256"),
-		"take.clear":        obj(domain.Row{"entityId": id}, "entityId"),
-		"clip.upsert":       obj(domain.Row{"id": id, "timelineId": id, "entityId": id, "takeId": nullable(id), "kind": domain.Row{"type": "string", "enum": []string{"media", "placeholder"}}, "trackId": id, "startTick": integer, "sourceInTick": integer, "durationTick": integer, "sourceTimebase": domain.Row{"type": "integer", "const": 1000}, "timebase": domain.Row{"type": "integer", "const": 1000}, "playbackRate": rat, "volume": num}, "entityId", "kind", "trackId", "startTick", "durationTick"),
-		"caption.upsert":    obj(domain.Row{"id": id, "startTick": integer, "endTick": integer, "timebase": integer, "text": str, "style": domain.Row{"anyOf": []domain.Row{ref("CaptionStyle"), {"type": "null"}}}}, "startTick", "endTick", "text"),
-		"constraint.set":    obj(domain.Row{"id": id, "entityId": id, "field": domain.Row{"type": "string", "enum": []string{"title", "content", "properties"}}, "reason": str, "enabled": boolSchema()}, "entityId", "field"),
-		"comment.create":    obj(domain.Row{"id": id, "entityId": id, "roundId": id, "reviewedRevision": integer, "text": str, "anchor": object}, "text"),
-		"comment.resolve":   obj(domain.Row{"id": id, "resolved": boolSchema()}, "id", "resolved"),
-		"checkpoint.create": obj(domain.Row{"name": str}, "name"),
-		"review.openRound":  obj(domain.Row{"title": str, "reviewerIds": arr(id)}, "title"),
-		"review.decide":     obj(domain.Row{"roundId": id, "note": domain.Row{"type": "string", "maxLength": 500}, "decision": domain.Row{"type": "string", "enum": []string{"approved", "changes_requested"}}}, "roundId", "decision"),
-		"project.update":    obj(domain.Row{"name": str, "description": str, "tags": arr(str)}),
-		"project.archive":   obj(domain.Row{"archived": boolSchema()}, "archived"),
-		"command.undo":      obj(domain.Row{"commandId": id}, "commandId"),
+		"branch.create":            obj(domain.Row{"id": id, "name": str}, "name"),
+		"branch.merge":             obj(domain.Row{"sourceBranchId": id, "selections": arr(obj(domain.Row{"resourceType": domain.Row{"type": "string", "enum": []string{"board", "brief", "entity", "timeline", "track", "take", "boardItem", "relation", "caption", "clip", "constraint"}}, "logicalId": id, "fields": arr(str)}, "resourceType", "logicalId", "fields"))}, "sourceBranchId", "selections"),
+		"entity.create":            obj(domain.Row{"id": id, "type": domain.Row{"type": "string", "enum": []string{"note", "text", "script", "character", "location", "shot", "design", "audio", "video", "image", "reference", "sequence", "panel", "product", "prop"}}, "title": str, "content": str, "properties": entityProperties, "x": num, "y": num}, "type", "title"),
+		"entity.update":            obj(domain.Row{"id": id, "title": str, "content": str, "properties": entityProperties}, "id"),
+		"board.item.create":        obj(domain.Row{"id": id, "entityId": id, "x": num, "y": num, "width": num, "height": num}, "entityId"),
+		"board.move":               obj(domain.Row{"items": arr(position)}, "items"),
+		"relation.create":          obj(domain.Row{"id": id, "sourceId": id, "targetId": id, "type": str, "role": str, "order": integer, "versionPolicy": str, "sourceRevision": integer}, "sourceId", "targetId", "type"),
+		"brief.revise":             obj(domain.Row{"id": id, "goal": str, "audience": str, "channel": str, "aspectRatio": str, "durationSeconds": integer, "style": str, "deliverables": arr(str)}, "id"),
+		"take.select":              obj(domain.Row{"id": id}, "id"),
+		"take.reuse":               obj(domain.Row{"id": id, "entityId": id, "sourceEntityId": id, "sourceTakeId": id, "assetId": id, "sha256": domain.Row{"type": "string", "pattern": "^[a-f0-9]{64}$"}, "label": domain.Row{"type": "string", "maxLength": 300}}, "id", "entityId", "sourceEntityId", "sourceTakeId", "assetId", "sha256"),
+		"novel.episode.link":       obj(domain.Row{"id": id, "parentProjectId": id, "parentBranchId": id, "parentScriptId": id, "handoffNoteId": id}, "id", "parentProjectId", "parentBranchId", "parentScriptId", "handoffNoteId"),
+		"novel.episode.prop.reuse": obj(domain.Row{"id": id, "entityId": id, "linkId": id, "sourceEntityId": id, "sourceTakeId": id, "assetId": id, "sha256": domain.Row{"type": "string", "pattern": "^[a-f0-9]{64}$"}, "label": domain.Row{"type": "string", "maxLength": 300}, "x": num, "y": num}, "id", "entityId", "linkId", "sourceEntityId", "sourceTakeId", "assetId", "sha256"),
+		"take.clear":               obj(domain.Row{"entityId": id}, "entityId"),
+		"clip.upsert":              obj(domain.Row{"id": id, "timelineId": id, "entityId": id, "takeId": nullable(id), "kind": domain.Row{"type": "string", "enum": []string{"media", "placeholder"}}, "trackId": id, "startTick": integer, "sourceInTick": integer, "durationTick": integer, "sourceTimebase": domain.Row{"type": "integer", "const": 1000}, "timebase": domain.Row{"type": "integer", "const": 1000}, "playbackRate": rat, "volume": num}, "entityId", "kind", "trackId", "startTick", "durationTick"),
+		"caption.upsert":           obj(domain.Row{"id": id, "startTick": integer, "endTick": integer, "timebase": integer, "text": str, "style": domain.Row{"anyOf": []domain.Row{ref("CaptionStyle"), {"type": "null"}}}}, "startTick", "endTick", "text"),
+		"constraint.set":           obj(domain.Row{"id": id, "entityId": id, "field": domain.Row{"type": "string", "enum": []string{"title", "content", "properties"}}, "reason": str, "enabled": boolSchema()}, "entityId", "field"),
+		"comment.create":           obj(domain.Row{"id": id, "entityId": id, "roundId": id, "reviewedRevision": integer, "text": str, "anchor": object}, "text"),
+		"comment.resolve":          obj(domain.Row{"id": id, "resolved": boolSchema()}, "id", "resolved"),
+		"checkpoint.create":        obj(domain.Row{"name": str}, "name"),
+		"review.openRound":         obj(domain.Row{"title": str, "reviewerIds": arr(id)}, "title"),
+		"review.decide":            obj(domain.Row{"roundId": id, "note": domain.Row{"type": "string", "maxLength": 500}, "decision": domain.Row{"type": "string", "enum": []string{"approved", "changes_requested"}}}, "roundId", "decision"),
+		"project.update":           obj(domain.Row{"name": str, "description": str, "tags": arr(str)}),
+		"project.archive":          obj(domain.Row{"archived": boolSchema()}, "archived"),
+		"command.undo":             obj(domain.Row{"commandId": id}, "commandId"),
 	}
 	for _, name := range []string{"entity.delete", "board.item.delete", "relation.delete", "clip.delete", "caption.delete"} {
 		m[name] = obj(domain.Row{"id": id}, "id")
@@ -397,6 +399,7 @@ func OpenAPI() domain.Row {
 	registerRuntimePersonalOpenAPI(paths, schemas)
 	registerRuntimeSandboxOpenAPI(paths, schemas)
 	registerRuntimeRequestDefaultsOpenAPI(schemas)
+	registerNovelEpisodePropsOpenAPI(paths, schemas)
 	completeOpenAPIPathParameters(paths)
 	return domain.Row{"openapi": "3.1.0", "info": domain.Row{"title": "ORAFO Command API", "version": "0.1.0", "description": "Implemented creative API contract. Cookie writes require X-CSRF-Token. API tokens are hashed, expiring, and scoped to read or write. Runtime/media have additional module contracts."}, "servers": []domain.Row{{"url": "/api/v1"}}, "security": []domain.Row{{"sessionCookie": []string{}}, {"bearerAuth": []string{}}}, "paths": paths, "components": domain.Row{"securitySchemes": domain.Row{"sessionCookie": domain.Row{"type": "apiKey", "in": "cookie", "name": "orafo_session"}, "bearerAuth": domain.Row{"type": "http", "scheme": "bearer"}}, "schemas": schemas}}
 }

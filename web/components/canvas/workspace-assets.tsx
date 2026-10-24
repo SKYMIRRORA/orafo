@@ -9,7 +9,7 @@ import type { Candidate } from "@/lib/orafo/mapping";
 import { filterWorkspaceAssets, snapshotWorkspaceMedia, workspaceAssetReferences, workspaceAssetWarnings, type WorkspaceAsset, type WorkspaceAssetReference } from "@/lib/orafo/workspace-assets";
 import type { MediaComposeRequest } from "@/lib/orafo/model-catalog";
 import { MediaStudio } from "@/components/canvas/media-studio";
-import { cancelLibraryUpload, finishLibraryUpload, libraryError, listLibraryUploads, loadLibrarySnapshot, loadLibraryUsage, readLibraryText, setLibraryPurpose, uploadLibraryFile, type LibraryMedia, type LibraryPurpose, type LibrarySnapshot, type LibraryUpload, type LibraryUploadProgress, type LibraryUsage } from "@/lib/orafo/media-library";
+import { cancelLibraryUpload, finishLibraryUpload, libraryAssetSourceProject, libraryError, listLibraryUploads, loadLibrarySnapshot, loadLibraryUsage, readLibraryText, setLibraryPurpose, uploadLibraryFile, type LibraryMedia, type LibraryPurpose, type LibrarySnapshot, type LibraryUpload, type LibraryUploadProgress, type LibraryUsage } from "@/lib/orafo/media-library";
 import "./workspace-assets.css";
 
 type AssetKind = WorkspaceAsset["kind"];
@@ -48,8 +48,17 @@ export type WorkspaceAssetsProps = {
   onToggleProjectReference?: (asset: WorkspaceAsset) => Promise<void>;
   projectReferenceSourceCounts?: Record<string, number>;
   projectReferenceAssetIds?: string[];
+  projectReferenceSourceProjects?: Record<string, string>;
   referenceBusy?: boolean;
 };
+
+export function ProjectAssetReferenceAction({ asset, projectId, sourceProjectId, count = 0, referenced, busy, onToggle }: {
+  asset: WorkspaceAsset; projectId: string; sourceProjectId?: string; count?: number; referenced: boolean; busy?: boolean; onToggle: (asset: WorkspaceAsset) => Promise<void>;
+}) {
+  const removing = count > 1 || referenced;
+  const allowed = !sourceProjectId || sourceProjectId === projectId || removing;
+  return <div className="workspace-asset-preview-actions"><button type="button" disabled={busy || !allowed} onClick={() => { if (allowed) void onToggle(asset); }}>{count > 1 ? `解除此原件的${count}处项目参考` : referenced ? "解除此原件的项目参考" : "设为项目参考"}</button></div>;
+}
 
 function RailChips<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { id: T; name: string }[]; onChange: (id: T) => void }) {
   return <div className="workspace-rail-chips" role="group" aria-label={label}>{options.map(option => <button type="button" key={option.id} aria-pressed={value === option.id} onClick={() => onChange(option.id)}>{option.name}</button>)}</div>;
@@ -193,7 +202,7 @@ function RailPreview({ asset, text, mediaError, references, size, versions, vers
   </aside>;
 }
 
-export function WorkspaceAssets({variant="page",railCollapsed,onToggleRail,project,candidates,cancelledRunIds,selectedId,locatedId,onFocus,onAdopt,onOpenScript,onOpenPoster,onRefresh,onPreviewChange,ratio,onRatio,onCompose,canDictate,onToggleProjectReference,projectReferenceAssetIds,projectReferenceSourceCounts,referenceBusy}:WorkspaceAssetsProps) {
+export function WorkspaceAssets({variant="page",railCollapsed,onToggleRail,project,candidates,cancelledRunIds,selectedId,locatedId,onFocus,onAdopt,onOpenScript,onOpenPoster,onRefresh,onPreviewChange,ratio,onRatio,onCompose,canDictate,onToggleProjectReference,projectReferenceAssetIds,projectReferenceSourceCounts,projectReferenceSourceProjects,referenceBusy}:WorkspaceAssetsProps) {
   const {session} = useSession();
   const [snapshot,setSnapshot] = useState<LibrarySnapshot|null>(null);
   const [loading,setLoading] = useState(true);
@@ -228,6 +237,8 @@ export function WorkspaceAssets({variant="page",railCollapsed,onToggleRail,proje
   const available=useMemo(()=>filterWorkspaceAssets(statusFiltered,{media}),[statusFiltered,media]);
   const shown=useMemo(()=>filterWorkspaceAssets(available,{kind}),[available,kind]);
   const preview=assets.find(asset=>asset.id===previewId);
+  const previewOwner=preview?.assetId?(projectReferenceSourceProjects?.[preview.assetId]??libraryAssetSourceProject(snapshot,preview.assetId)):undefined;
+  const foreignPreview=!!previewOwner&&previewOwner!==project.id;
   const previewCandidate=preview?.media==="image" && preview.canFocus!==false && preview.takeId ? (candidates[preview.cardId]??[]).find(candidate=>candidate.entityId===preview.cardId&&candidate.takeId===preview.takeId):undefined;
   const versions=preview ? assets.filter(asset=>asset.cardId===preview.cardId&&asset.media===preview.media&&asset.takeId):[];
   const versionIndex=versions.findIndex(asset=>asset.id===previewId);
@@ -332,7 +343,8 @@ export function WorkspaceAssets({variant="page",railCollapsed,onToggleRail,proje
     {uploads.some(task=>["failed","cancelled","expired"].includes(task.state))&&<details className="workspace-upload-history"><summary>已停止的上传记录</summary>{uploads.filter(task=>["failed","cancelled","expired"].includes(task.state)).map(task=><p key={task.id}>{task.name}<span>{uploadStateNames[task.state]}{task.errorCode?` · ${task.errorCode}`:""}</span></p>)}</details>}
     {variant !== "rail" && <Dialog open={!!preview} onOpenChange={open=>{if(!open)openPreview(null);}}>{preview&&<DialogContent className={`canvas-surface workspace-asset-preview${preview.media==="text"?"":" is-studio"}`} data-studio={preview.media}><DialogHeader><div className="workspace-asset-preview-kind"><span>{kindNames[preview.kind]}</span><span className={preview.adopted?"is-adopted":""}>{preview.adopted?"已采用":preview.takeId?"候选 · 尚未采用":"原件 · 未关联当前方案"}</span>{warnings.map(mark=><span className="is-old" key={mark}>{mark}</span>)}</div><DialogTitle>{preview.title}</DialogTitle><DialogDescription>{preview.media==="text"&&!preview.assetId?"当前剧本文稿":`${sourceName(preview)} · ${formatTime(preview.createdAt)}`}{previewSize?` · ${previewSize.width} × ${previewSize.height} 像素`:""}{preview.media==="audio"||preview.media==="video"?` · ${duration(preview.durationMs)}`:""}</DialogDescription></DialogHeader>
       <div className="workspace-asset-preview-body">
-      {onToggleProjectReference && preview.media === "image" && preview.assetId && preview.takeId && (preview.mimeType === "image/png" || preview.mimeType === "image/jpeg") && <div className="workspace-asset-preview-actions"><button type="button" disabled={referenceBusy} onClick={() => { void onToggleProjectReference(preview); }}>{(projectReferenceSourceCounts?.[preview.cardId] ?? 0) > 1 ? `解除此原件的${projectReferenceSourceCounts![preview.cardId]}处项目参考` : projectReferenceAssetIds?.includes(preview.assetId) ? "解除此原件的项目参考" : "设为项目参考"}</button></div>}
+      {foreignPreview&&<p className="workspace-asset-source-note">原件所属工程 {previewOwner}。原著原件仅支持本集具体镜头的固定道具引用，不新增子工程全局参考。<a href={`#editor/${previewOwner}`}>打开原著项目</a></p>}
+      {onToggleProjectReference && preview.media === "image" && preview.assetId && preview.takeId && (preview.mimeType === "image/png" || preview.mimeType === "image/jpeg") && <ProjectAssetReferenceAction asset={preview} projectId={project.id} sourceProjectId={previewOwner} count={projectReferenceSourceCounts?.[preview.cardId]} referenced={!!projectReferenceAssetIds?.includes(preview.assetId)} busy={referenceBusy} onToggle={onToggleProjectReference} />}
       {versions.length>1&&<div className="workspace-asset-version-nav" aria-label="候选切换"><button type="button" aria-label="上一个候选" disabled={versionIndex<=0} onClick={()=>openPreview(versions[versionIndex-1].id)}><ChevronLeft size={15}/></button><span>候选 {versionIndex+1} / {versions.length}</span><button type="button" aria-label="下一个候选" disabled={versionIndex>=versions.length-1} onClick={()=>openPreview(versions[versionIndex+1].id)}><ChevronRight size={15}/></button></div>}
       {preview.media==="text"?<div className="workspace-asset-preview-text">{preview.assetId?texts[preview.id]?.text??"正在读取文字原件…":preview.prompt}{texts[preview.id]?.truncated&&<p className="workspace-asset-source-note">这里只预览前 256 KB，原件保持完整。</p>}</div>:<MediaStudio readOnly={!onCompose} kind={preview.media} title={preview.title} url={preview.url} prompt={preview.sourcePrompt||preview.prompt||""} mediaError={mediaErrors[preview.id]} references={references} ratio={preview.media==="image"?ratio:undefined} onRatio={onRatio} canDictate={canDictate} onSubmit={request=>onCompose?.({...request,cardId:preview.cardId,canFocus:preview.canFocus!==false})} onPlay={play} onMeasure={image=>measure(preview.id,image)} onBroken={()=>setMediaErrors(old=>({...old,[preview.id]:true}))}/>}
       {mediaErrors[preview.id]&&<p className="workspace-asset-source-note">浏览器暂时无法读取或播放此格式，可以打开原件检查。</p>}

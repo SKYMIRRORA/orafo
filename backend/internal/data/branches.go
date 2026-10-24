@@ -407,6 +407,9 @@ func (x *commandTx) createBranch() error {
 	if e != nil {
 		return e
 	}
+	if e = rejectForeignAssetBranchCopy(x.ctx, x.tx, x.p.WorkspaceID, x.c.ProjectID, x.c.BranchID); e != nil {
+		return e
+	}
 	state, e := branchState(x.ctx, x.tx, x.c.ProjectID, x.c.BranchID)
 	if e != nil {
 		return e

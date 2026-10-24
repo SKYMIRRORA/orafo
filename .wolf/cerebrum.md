@@ -1164,3 +1164,7 @@ budget_tokens: 2000
 
 - [2026-10-24] R11 Web-only发布核验：主站ready实际是/health/ready，先从server/launcher认端点，不猜/health。文件/进程审计后HTTP回读避免复用久闲fetch连接，各GET独立连接且错误带URL；失败只在index/manifest仍同时属本轮时联动回自己入口。保旧资源，重做preflight可接受精确本轮候选hash残留，未知资源仍拒。WIP盘点只扫源根，不递归evidence/媒体/独立仓库；原46+24源、索引、2441非Web与4进程可独立核保留，不宣称活跃DB恒定。
 - [2026-10-24] G3b审阅：prop在064已原生存在，不沿旧I06描述重造类型或第二shot关系；readonly propReferenceBasis需要进入canvasAssistantFingerprint和xiaopaiFingerprint，不能只接creationSkillFingerprint/草稿。原始TS函数单改basis可稳定复现，修后同脚本核变化；只读WIP发现须与冻结最终缺陷分开。
+
+- [2026-10-24 R-1023-04 G4] 跨制作子工程继续沿真实原著交接/原project.create和script.initialize提交证据，不凭description或名字授权。子稿合法结构化/续改不能被旧raw hash拦回或覆盖。子工程native prop和same-Asset未采用Take、服务器窄来源事实与原reference_bindings分工，源canon/Run/采用不复制；必须贯通Snapshot/许可原归属/Brief/loader/Runtime末门/usage impact和实页。
+
+- [2026-10-24 G4验收] 跨父子project写锁按UUID顺序、派发外来源锁NOWAIT；不能只设每父500条而漏累计响应5000行/8MiB预算。异工程引用必须UI与data同时收窄为已实现的明确shot固定object。真实测试的handoff原请求、storage sink/loader目录、当前Role及产物provenance必须对齐生产；原件字节成功并不代表候选回读/首帧链已过。统计以Package/Test唯一名去重，G3b data16+9为25执行/24唯一，不称25独立项。

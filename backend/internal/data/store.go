@@ -395,6 +395,9 @@ func snapshotWithUseRecords(ctx context.Context, q querier, id string, includeUs
 	if includeUseRecords {
 		v.AssetUseRecords, e = LoadAssetUseRecords(ctx, q, Principal{WorkspaceID: v.Project.WorkspaceID}, id, assetUseIdentities(v.Assets), false)
 	}
+	if e == nil {
+		e = appendNovelEpisodeSnapshot(ctx, q, &v, branchID, includeUseRecords)
+	}
 	return v, e
 }
 func (s *Store) CreateProject(ctx context.Context, p Principal, name, kind, description string) (domain.Project, error) {

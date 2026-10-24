@@ -7,7 +7,8 @@ import { writeNovelEpisodeDocument, readNovelEpisodeDocument, resolveNovelEpisod
 import { DEFAULT_NOVEL_SETTINGS, buildNovelCanon, validateNovelCanon, novelSettings, novelAnalysisGoal, parseNovelAnalysis, novelSummaryGoal, parseNovelSummary, novelOutlineGoal, parseNovelOutline, novelEpisodeGoal, parseNovelEpisode, type NovelAnalysis, type NovelCanon, type NovelSettings, type NovelOutline, type NovelEpisode, type NovelSummary } from "./novel-adaptation";
 
 export type NovelJobView = { key: string; runId: string; state: string; stage: string };
-export type NovelWorkspaceState = { source: NovelSource | null; settings: NovelSettings; analyses: NovelAnalysis[]; canon: NovelCanon | null; canonReviewed: boolean; canonBasisRevisions?: Record<string, number>; outline: NovelOutline | null; episodes: NovelEpisode[]; jobs: NovelJobView[] };
+export type NovelEpisodeView = NovelEpisode & { documentStatus?: "read-only" | "unavailable" };
+export type NovelWorkspaceState = { source: NovelSource | null; settings: NovelSettings; analyses: NovelAnalysis[]; canon: NovelCanon | null; canonReviewed: boolean; canonBasisRevisions?: Record<string, number>; outline: NovelOutline | null; episodes: NovelEpisodeView[]; jobs: NovelJobView[] };
 type Progress = (text: string) => void;
 const encoder = new TextEncoder();
 const chunkBudget = { maxScalars: 1800, maxUtf8Bytes: 7500 };
@@ -71,15 +72,23 @@ async function requireCurrentSource(scope: NovelScope, source: NovelSource) {
 }
 function summaries(analyses: NovelAnalysis[]): NovelSummary[] { return analyses.map(x => ({ summary: x.summary, coveredChunkIds: [x.chunkId] })); }
 type StoredEpisode = Omit<NovelEpisode, "body">;
-const episodeMetadata = (value: NovelEpisode): StoredEpisode => { const { body: _body, ...metadata } = value; return metadata; };
-async function matchingEpisodes(records: NovelRecord[], outline: NovelOutline | null, outlineHash?: string): Promise<NovelEpisode[]> {
+const episodeMetadata = (value: NovelEpisodeView): StoredEpisode => { const { body: _body, documentStatus: _status, ...metadata } = value; return metadata; };
+async function matchingEpisodes(records: NovelRecord[], outline: NovelOutline | null, outlineHash?: string): Promise<NovelEpisodeView[]> {
   if (!outline || !outlineHash) return [];
   const entries = records.filter(x => x.kind === "episode").map(x => x.value as StoredEpisode).filter(x => x.sourceHash === outline.sourceHash && x.outlineHash === outlineHash && Number.isInteger(x.number) && x.number > 0 && x.number <= outline.episodes.length && x.title === outline.episodes[x.number - 1].title && x.documentRef);
-  const hydrated = await Promise.all(entries.map(async entry => {
-    const actual = await readNovelEpisodeDocument(entry.documentRef!);
-    return { ...entry, body: actual.body, documentRef: actual.ref };
+  const hydrated = await Promise.all(entries.map(async (entry): Promise<NovelEpisodeView> => {
+    const child = !!entry.projectId && !!entry.scriptId && entry.documentRef!.projectId === entry.projectId && entry.documentRef!.scriptId === entry.scriptId;
+    try {
+      const actual = await readNovelEpisodeDocument(entry.documentRef!, child);
+      return { ...entry, body: actual.body, documentRef: actual.ref, ...(actual.readOnly ? { documentStatus: "read-only" } : {}) };
+    } catch (error) {
+      if (!child) throw error;
+      // Keep the original child identity, including when access or its source is lost.
+      // A failed read must never turn an existing child into another create action.
+      return { ...entry, body: "", documentStatus: "unavailable" };
+    }
   }));
-  return hydrated.filter(x => typeof x.body === "string" && x.body.length <= 24_000 && x.body.replace(/[\s\p{P}\p{S}]/gu, "").length >= 100).sort((a, b) => a.number - b.number);
+  return hydrated.filter(x => !!x.projectId || typeof x.body === "string" && x.body.length <= 24_000 && x.body.replace(/[\s\p{P}\p{S}]/gu, "").length >= 100).sort((a, b) => a.number - b.number);
 }
 export async function loadNovelWorkspace(scope: NovelScope): Promise<NovelWorkspaceState> {
   const records = await loadNovelRecords(scope), source = await sourceFrom(records);
@@ -222,6 +231,7 @@ export async function writeNovelEpisodes(scope: NovelScope, source: NovelSource,
 }
 export async function saveNovelEpisode(scope: NovelScope, episode: NovelEpisode, body: string): Promise<void> {
   const state = await loadNovelWorkspace(scope), current = state.episodes.find(x => x.number === episode.number);
+  if (current?.documentStatus) throw new Error("本集制作稿已结构化或暂不可读取，请在原制作项目继续编辑；不会把只读投影保存为原文块。");
   if (!current || !current.documentRef || current.outlineHash !== episode.outlineHash || current.body !== episode.body || current.documentRef.contentRevision !== episode.documentRef?.contentRevision || current.documentRef.bodyHash !== episode.documentRef?.bodyHash) throw new Error("这一集已被其他操作更新，请重新读取后编辑。");
   if (body.length > 24_000 || body.replace(/[\s\p{P}\p{S}]/gu, "").length < 100) throw new Error("本集正文需包含至少100个有效字符，且不超过24000字符。");
   const documentRef = await writeNovelEpisodeDocument(scope, { ...current, body }, current.documentRef);

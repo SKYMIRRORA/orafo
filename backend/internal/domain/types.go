@@ -119,6 +119,8 @@ type Take struct {
 	Provenance Row    `json:"provenance"`
 }
 type Snapshot struct {
+	NovelEpisodeLinks         []Row            `json:"novelEpisodeLinks,omitempty"`
+	PropAssetReferences       []Row            `json:"propAssetReferences,omitempty"`
 	AssetUseRecords           []AssetUseRecord `json:"assetUseRecords,omitempty"`
 	AssetMetadata             []Row            `json:"assetMetadata,omitempty"`
 	EntityDetailDocuments     []Row            `json:"entityDetailDocuments,omitempty"`

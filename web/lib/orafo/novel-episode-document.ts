@@ -30,11 +30,14 @@ async function snapshot(projectId: string, branchId?: string): Promise<DocumentS
   if (value.project.id !== projectId || branchId && value.project.branchId !== branchId) throw new NovelStoreError("分集正文来源身份已变化。", "episode_document_scope");
   return value;
 }
+function plainRaw(row: DocumentRow) {
+  return row.document.blocks?.length === 1 && row.document.blocks[0].kind === "raw" && row.document.scenes?.length === 0 && !Object.entries(row.document).some(([key, value]) => !["schemaVersion", "blocks", "scenes"].includes(key) && value != null && (!Array.isArray(value) || value.length > 0));
+}
 function document(snap: DocumentSnapshot, scriptId: string, documentId?: string): DocumentRow {
   const entity = snap.entities.find((entry) => entry.id === scriptId && entry.type === "script");
   const rows = snap.scripts?.filter((entry) => entry.entityId === scriptId) ?? [];
   const row = rows[0];
-  if (!entity || rows.length !== 1 || !row || documentId && row.id !== documentId || !Number.isSafeInteger(row.revision) || row.revision < 1 || row.document?.schemaVersion !== 1 || row.document.blocks?.length !== 1 || row.document.blocks[0].kind !== "raw" || row.document.scenes?.length !== 0 || typeof row.document.blocks[0].text !== "string" || !Number.isSafeInteger(row.document.blocks[0].contentRevision) || row.document.blocks[0].contentRevision < 1 || entity.content !== row.document.blocks[0].text) throw new NovelStoreError("分集的唯一原文块或ScriptDocument无法核对，请从原工程检查。", "episode_document_invalid");
+  if (!entity || rows.length !== 1 || !row || documentId && row.id !== documentId || !Number.isSafeInteger(row.revision) || row.revision < 1 || row.document?.schemaVersion !== 1 || !plainRaw(row) || typeof row.document.blocks[0].text !== "string" || !Number.isSafeInteger(row.document.blocks[0].contentRevision) || row.document.blocks[0].contentRevision < 1 || entity.content !== row.document.blocks[0].text) throw new NovelStoreError("分集的唯一原文块或ScriptDocument无法核对，请从原工程检查。", "episode_document_invalid");
   return row;
 }
 async function current(snap: DocumentSnapshot, scriptId: string, documentId?: string): Promise<{ body: string; ref: EpisodeDocRef }> {
@@ -42,9 +45,20 @@ async function current(snap: DocumentSnapshot, scriptId: string, documentId?: st
   const body = row.document.blocks[0].text;
   return { body, ref: { projectId: snap.project.id, branchId: snap.project.branchId, scriptId, documentId: row.id, contentRevision: row.revision, bodyHash: await novelStoreHash(body) } };
 }
-export async function readNovelEpisodeDocument(ref: EpisodeDocRef): Promise<{ body: string; ref: EpisodeDocRef }> {
+/** The production view is read-only. Its joined text must never be saved as a raw block. */
+export async function readNovelEpisodeDocument(ref: EpisodeDocRef, productionView = false): Promise<{ body: string; ref: EpisodeDocRef; readOnly?: true }> {
   refSchema.parse(ref);
-  return current(await snapshot(ref.projectId, ref.branchId), ref.scriptId, ref.documentId);
+  const snap = await snapshot(ref.projectId, ref.branchId);
+  if (!productionView) return current(snap, ref.scriptId, ref.documentId);
+  const entity = snap.entities.find(entry => entry.id === ref.scriptId && entry.type === "script");
+  const rows = snap.scripts?.filter(entry => entry.entityId === ref.scriptId) ?? [];
+  const row = rows[0];
+  const kinds = new Set(["scene", "action", "character", "dialogue", "parenthetical", "transition", "raw"]);
+  if (!entity || rows.length !== 1 || !row || row.id !== ref.documentId || !Number.isSafeInteger(row.revision) || row.revision < 1 || row.document?.schemaVersion !== 1 || !Array.isArray(row.document.blocks) || row.document.blocks.length > 5000 || !Array.isArray(row.document.scenes) || row.document.scenes.length > 1000 || row.document.blocks.some(block => !z.string().uuid().safeParse(block.id).success || !kinds.has(block.kind) || typeof block.text !== "string" || !Number.isSafeInteger(block.contentRevision) || block.contentRevision < 1) || new Set(row.document.blocks.map(block => block.id)).size !== row.document.blocks.length) throw new NovelStoreError("制作稿的原文档身份或结构无法核对，请从本集工程检查。", "episode_document_invalid");
+  const body = row.document.blocks.map(block => block.text).join("\n\n");
+  if (entity.content !== body) throw new NovelStoreError("制作稿与原文档的正文投影不一致，请从本集工程检查。", "episode_document_invalid");
+  const raw = plainRaw(row);
+  return { body, ref: { ...ref, contentRevision: row.revision, bodyHash: await novelStoreHash(body) }, ...(raw ? {} : { readOnly: true as const }) };
 }
 export async function resolveNovelEpisodeDocument(projectId: string, scriptId: string): Promise<EpisodeDocRef> {
   z.string().uuid().parse(projectId); z.string().uuid().parse(scriptId);

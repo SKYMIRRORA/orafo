@@ -63,7 +63,7 @@ func (s *Server) export(w http.ResponseWriter, r *http.Request) {
 	var v domain.Snapshot
 	var audit domain.Row
 	var e error
-	if format == "zip" {
+	if format == "zip" || format == "json" {
 		v, audit, e = s.Store.ArchiveSnapshot(r.Context(), p, chi.URLParam(r, "projectID"), r.URL.Query().Get("branchId"))
 	} else {
 		v, e = s.Store.SnapshotBranch(r.Context(), p, chi.URLParam(r, "projectID"), r.URL.Query().Get("branchId"))
@@ -121,6 +121,11 @@ func (s *Server) buildArchiveFile(ctx context.Context, p data.Principal, v domai
 // Private service callers may supply real derived files for a new editable
 // graph. Public project export always passes nil and resolves original Assets.
 func (s *Server) buildArchiveFileWithPrivateSources(ctx context.Context, p data.Principal, v domain.Snapshot, audit domain.Row, createdAt any, supplied map[string]string) (*os.File, error) {
+	var portableErr error
+	v, portableErr = data.PortableArchiveSnapshot(v)
+	if portableErr != nil {
+		return nil, portableErr
+	}
 	// Check actual files before writing headers so missing files produce a recoverable JSON error.
 	files := map[string]string{}
 	usedSupplied := 0

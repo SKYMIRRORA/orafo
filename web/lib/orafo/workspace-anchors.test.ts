@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ids, snapshotFixture } from "./fixtures";
 import { api, OrafoApiError } from "./http";
 import { getSnapshot } from "./projects";
-import { ANCHOR_TAG, ANCHOR_TAGS, adoptWorkspaceAnchorTake, collectWorkspaceAnchors, createWorkspaceAnchor, inspectAnchorOperation, listAnchorOperations, prepareAnchorOperation, readAnchorSnapshot, resolveWorkspaceAnchorSelection, reuseWorkspaceAnchorMedia, settleAnchorOperation, submitAnchorCommand, updateWorkspaceAnchor, uploadWorkspaceAnchor, type AnchorContext, type AnchorSnapshot } from "./workspace-anchors";
+import { ANCHOR_TAG, ANCHOR_TAGS, adoptWorkspaceAnchorTake, anchorReferenceScopeAllowed, collectWorkspaceAnchors, createWorkspaceAnchor, inspectAnchorOperation, listAnchorOperations, prepareAnchorOperation, readAnchorSnapshot, resolveWorkspaceAnchorSelection, reuseWorkspaceAnchorMedia, settleAnchorOperation, submitAnchorCommand, updateWorkspaceAnchor, uploadWorkspaceAnchor, type AnchorContext, type AnchorSnapshot } from "./workspace-anchors";
 vi.mock("./projects", () => ({ getSnapshot: vi.fn() }));
 vi.mock("./http", async original => ({ ...await original<typeof import("./http")>(), api: { request: vi.fn(), requestBlob: vi.fn() } }));
 const ctx: AnchorContext = { session: { role: "owner", csrfToken: "test", user: { id: ids.char1, name: "测试", role: "owner" }, workspace: { id: ids.char2, name: "测试", role: "owner" } }, projectId: ids.project, branchId: ids.branch };
@@ -21,6 +21,12 @@ beforeEach(() => {
 });
 
 describe("immutable original command receipt recovery", () => {
+  it("limits foreign originals to an explicit shot fixed object edge while preserving local reference roles", () => {
+    expect(anchorReferenceScopeAllowed(ids.project, ids.hidden, "shot", "object", "fixed")).toBe(true);
+    for (const [target, role, policy] of [[undefined, "object", "fixed"], ["script", "object", "fixed"], ["shot", "text", "fixed"], ["shot", "object", "current"]]) expect(anchorReferenceScopeAllowed(ids.project, ids.hidden, target, role!, policy!)).toBe(false);
+    expect(anchorReferenceScopeAllowed(ids.project, ids.project, "script", "text", "current")).toBe(true);
+    expect(anchorReferenceScopeAllowed(ids.project, undefined, "script", "text", "current")).toBe(true);
+  });
   async function lostCommand(type = "reference.bind") {
     request.mockRejectedValueOnce(new OrafoApiError(0, { code: "network", message: "lost POST response" }));
     await expect(submitAnchorCommand(ctx, { type, targetId: ids.note, entityIds: [ids.note], expected: { [ids.note]: 3 }, payload: type === "take.select" ? { id: ids.run } : { id: ids.reference, ...(["reference.delete", "board.item.delete"].includes(type) ? {} : { spec: { sourceEntityId: ids.note, takeId: ids.run, name: "原件", status: "confirmed", versionPolicy: "fixed" } }) } })).rejects.toThrow("提交结果待核对");
@@ -28,7 +34,7 @@ describe("immutable original command receipt recovery", () => {
   }
   const receiptFor = (operation: Awaited<ReturnType<typeof lostCommand>>) => ({ kind: "command-receipt", schemaVersion: 1, state: "accepted", identity: { workspaceId: ctx.session.workspace.id, projectId: ids.project, branchId: ids.branch, commandId: operation.id }, request: structuredClone(operation.request), result: { commandId: operation.id, branchId: ids.branch }, code: "COMMAND_ACCEPTED" });
 
-  it.each(["reference.bind", "reference.update", "reference.delete", "board.item.delete", "take.select", "take.reuse"])("recovers %s through one GET of the exact original receipt after later edits", async type => {
+  it.each(["reference.bind", "reference.update", "reference.delete", "board.item.delete", "take.select", "take.reuse", "novel.episode.link", "novel.episode.prop.reuse"])("recovers %s through one GET of the exact original receipt after later edits", async type => {
     const operation = await lostCommand(type);
     snapshot.referenceBindings = [];
     snapshot.entities.find(row => row.id === ids.note)!.revision = 99;

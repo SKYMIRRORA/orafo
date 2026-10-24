@@ -54,6 +54,8 @@ export function prepareAnchorOperation(ctx: AnchorContext, operation: Omit<Ancho
   const payload = value.request.payload as Record<string, unknown> | undefined;
   if (value.type === "entity.create" && payload && listAnchorOperations(ctx).some(entry => entry.type === "entity.create" && ["submitting", "unknown"].includes(entry.state) && (entry.request.payload as Record<string, unknown> | undefined)?.title === payload.title && (entry.request.payload as Record<string, unknown>)?.type === payload.type)) throw new AnchorError("同名参考的创建结果仍待核对，请先查询原操作，不要再次建立。");
   saveOperation(ctx, value, true);
+  const stored = listAnchorOperations(ctx).find(operation => operation.id === value.id);
+  if (!stored || JSON.stringify(canonical(stored)) !== JSON.stringify(canonical(value))) throw new AnchorError("本机操作身份未完整保存，本次没有提交。请检查浏览器存储后再试。");
   return value;
 }
 export function settleAnchorOperation(ctx: AnchorContext, operation: AnchorOperation, state: AnchorOperation["state"], message?: string) {
@@ -89,6 +91,9 @@ export function collectWorkspaceAnchors(snapshot: AnchorSnapshot): WorkspaceAnch
 }
 export function anchorAcceptsAsset(kind: AnchorKind, asset: Pick<AnchorAsset, "mimeType">): boolean {
   return kind === "voice" ? !!asset.mimeType?.startsWith("audio/") : asset.mimeType === "image/png" || asset.mimeType === "image/jpeg";
+}
+export function anchorReferenceScopeAllowed(projectId: string, sourceProjectId: unknown, targetType: string | undefined, role: string, policy: string): boolean {
+  return typeof sourceProjectId !== "string" || sourceProjectId === projectId || targetType === "shot" && role === "object" && policy === "fixed";
 }
 export function requireAnchor(snapshot: AnchorSnapshot, id: string): WorkspaceAnchor {
   const anchor = collectWorkspaceAnchors(snapshot).find(anchor => anchor.id === id);
@@ -272,7 +277,7 @@ export async function inspectAnchorOperation(ctx: AnchorContext, operation: Anch
     }
     const originalPayload = operation.request.payload as Record<string, unknown> | undefined;
     const propSourceCommand = ["entity.create", "entity.update"].includes(operation.type) && (operation.nativeTargetType === "prop" || originalPayload?.type === "prop" || !!originalPayload?.properties && Object.hasOwn(originalPayload.properties as object, "novelCanonSources"));
-    if (["reference.bind", "reference.update", "reference.delete", "board.item.delete", "take.select", "take.reuse"].includes(operation.type) || propSourceCommand) {
+    if (["reference.bind", "reference.update", "reference.delete", "board.item.delete", "take.select", "take.reuse", "novel.episode.link", "novel.episode.prop.reuse"].includes(operation.type) || propSourceCommand) {
       const original = operation.request;
       const actor = original.actor as { kind?: unknown; id?: unknown } | undefined;
       const scope = original.scope as { entityIds?: unknown } | undefined;

@@ -50095,6 +50095,400 @@
               "payload": {
                 "additionalProperties": false,
                 "properties": {
+                  "handoffNoteId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "parentBranchId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "parentProjectId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "parentScriptId": {
+                    "format": "uuid",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "parentProjectId",
+                  "parentBranchId",
+                  "parentScriptId",
+                  "handoffNoteId"
+                ],
+                "type": "object"
+              },
+              "projectId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "schemaVersion": {
+                "const": 1,
+                "type": "integer"
+              },
+              "scope": {
+                "additionalProperties": false,
+                "properties": {
+                  "assetIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "boardItemIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "entityIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "usageIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "entityIds"
+                ],
+                "type": "object"
+              },
+              "type": {
+                "const": "novel.episode.link",
+                "type": "string"
+              },
+              "workspaceId": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "commandId",
+              "type",
+              "schemaVersion",
+              "workspaceId",
+              "projectId",
+              "branchId",
+              "actor",
+              "scope",
+              "expectedRevisions",
+              "payload",
+              "correlationId"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "actor": {
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "kind": {
+                    "const": "user",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ],
+                "type": "object"
+              },
+              "branchId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "causationId": {
+                "type": "string"
+              },
+              "commandId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "correlationId": {
+                "type": "string"
+              },
+              "editLeases": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "clientId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "generation": {
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "resourceId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "resourceKind": {
+                      "enum": [
+                        "timeline",
+                        "mask",
+                        "document"
+                      ],
+                      "type": "string"
+                    },
+                    "token": {
+                      "description": "Credential for this authenticated window only; omitted from shared snapshots and audit.",
+                      "maxLength": 128,
+                      "minLength": 32,
+                      "pattern": "^[A-Za-z0-9_-]+$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "resourceKind",
+                    "resourceId",
+                    "clientId",
+                    "token",
+                    "generation"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "expectedRevisions": {
+                "additionalProperties": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              "payload": {
+                "additionalProperties": false,
+                "properties": {
+                  "assetId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "entityId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "label": {
+                    "maxLength": 300,
+                    "type": "string"
+                  },
+                  "linkId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "sha256": {
+                    "pattern": "^[a-f0-9]{64}$",
+                    "type": "string"
+                  },
+                  "sourceEntityId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "sourceTakeId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "id",
+                  "entityId",
+                  "linkId",
+                  "sourceEntityId",
+                  "sourceTakeId",
+                  "assetId",
+                  "sha256"
+                ],
+                "type": "object"
+              },
+              "projectId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "schemaVersion": {
+                "const": 1,
+                "type": "integer"
+              },
+              "scope": {
+                "additionalProperties": false,
+                "properties": {
+                  "assetIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "boardItemIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "entityIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "usageIds": {
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "entityIds"
+                ],
+                "type": "object"
+              },
+              "type": {
+                "const": "novel.episode.prop.reuse",
+                "type": "string"
+              },
+              "workspaceId": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "commandId",
+              "type",
+              "schemaVersion",
+              "workspaceId",
+              "projectId",
+              "branchId",
+              "actor",
+              "scope",
+              "expectedRevisions",
+              "payload",
+              "correlationId"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "actor": {
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "kind": {
+                    "const": "user",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ],
+                "type": "object"
+              },
+              "branchId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "causationId": {
+                "type": "string"
+              },
+              "commandId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "correlationId": {
+                "type": "string"
+              },
+              "editLeases": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "clientId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "generation": {
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "resourceId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "resourceKind": {
+                      "enum": [
+                        "timeline",
+                        "mask",
+                        "document"
+                      ],
+                      "type": "string"
+                    },
+                    "token": {
+                      "description": "Credential for this authenticated window only; omitted from shared snapshots and audit.",
+                      "maxLength": 128,
+                      "minLength": 32,
+                      "pattern": "^[A-Za-z0-9_-]+$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "resourceKind",
+                    "resourceId",
+                    "clientId",
+                    "token",
+                    "generation"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "expectedRevisions": {
+                "additionalProperties": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              "payload": {
+                "additionalProperties": false,
+                "properties": {
                   "acknowledgedDiagnosticIds": {
                     "items": {
                       "type": "string"
@@ -114902,6 +115296,78 @@
         ],
         "type": "object"
       },
+      "NovelEpisodePropsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "links": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "props": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "assets": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "childEntityIds": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "entity": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "fresh": {
+                  "type": "boolean"
+                },
+                "linkId": {
+                  "type": "string"
+                },
+                "linkRevision": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "takes": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "linkId",
+                "linkRevision",
+                "entity",
+                "takes",
+                "assets",
+                "fresh",
+                "childEntityIds"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "links",
+          "props"
+        ],
+        "type": "object"
+      },
       "OpenAPIDocument": {
         "additionalProperties": false,
         "properties": {
@@ -144050,6 +144516,74 @@
         ],
         "type": "object"
       },
+      "PropAssetOriginV1": {
+        "additionalProperties": false,
+        "properties": {
+          "assetId": {
+            "type": "string"
+          },
+          "basisRevisions": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "commandId": {
+            "type": "string"
+          },
+          "linkId": {
+            "type": "string"
+          },
+          "linkRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "sourceBranchId": {
+            "type": "string"
+          },
+          "sourceEntityId": {
+            "type": "string"
+          },
+          "sourceEntityRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sourceProjectId": {
+            "type": "string"
+          },
+          "sourceScriptId": {
+            "type": "string"
+          },
+          "sourceTakeId": {
+            "type": "string"
+          },
+          "sourceTakeRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sourceTakeStatus": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "linkId",
+          "linkRevision",
+          "sourceProjectId",
+          "sourceBranchId",
+          "sourceScriptId",
+          "sourceEntityId",
+          "sourceEntityRevision",
+          "sourceTakeId",
+          "sourceTakeRevision",
+          "sourceTakeStatus",
+          "assetId",
+          "sha256",
+          "commandId",
+          "basisRevisions"
+        ],
+        "type": "object"
+      },
       "ProtectedImageRun": {
         "additionalProperties": false,
         "properties": {
@@ -155378,6 +155912,91 @@
                                 "assetId": {
                                   "type": "string"
                                 },
+                                "assetOrigin": {
+                                  "anyOf": [
+                                    {
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "assetId": {
+                                          "type": "string"
+                                        },
+                                        "basisRevisions": {
+                                          "anyOf": [
+                                            {
+                                              "additionalProperties": {
+                                                "format": "int64",
+                                                "type": "integer"
+                                              },
+                                              "type": "object"
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "commandId": {
+                                          "type": "string"
+                                        },
+                                        "linkId": {
+                                          "type": "string"
+                                        },
+                                        "linkRevision": {
+                                          "format": "int64",
+                                          "type": "integer"
+                                        },
+                                        "sha256": {
+                                          "type": "string"
+                                        },
+                                        "sourceBranchId": {
+                                          "type": "string"
+                                        },
+                                        "sourceEntityId": {
+                                          "type": "string"
+                                        },
+                                        "sourceEntityRevision": {
+                                          "format": "int64",
+                                          "type": "integer"
+                                        },
+                                        "sourceProjectId": {
+                                          "type": "string"
+                                        },
+                                        "sourceScriptId": {
+                                          "type": "string"
+                                        },
+                                        "sourceTakeId": {
+                                          "type": "string"
+                                        },
+                                        "sourceTakeRevision": {
+                                          "format": "int64",
+                                          "type": "integer"
+                                        },
+                                        "sourceTakeStatus": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "linkId",
+                                        "linkRevision",
+                                        "sourceProjectId",
+                                        "sourceBranchId",
+                                        "sourceScriptId",
+                                        "sourceEntityId",
+                                        "sourceEntityRevision",
+                                        "sourceTakeId",
+                                        "sourceTakeRevision",
+                                        "sourceTakeStatus",
+                                        "assetId",
+                                        "sha256",
+                                        "commandId",
+                                        "basisRevisions"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
                                 "bindingId": {
                                   "type": "string"
                                 },
@@ -165552,6 +166171,27 @@
                                           }
                                         ]
                                       },
+                                      "novelEpisodeLinks": {
+                                        "anyOf": [
+                                          {
+                                            "items": {
+                                              "anyOf": [
+                                                {
+                                                  "additionalProperties": {},
+                                                  "type": "object"
+                                                },
+                                                {
+                                                  "type": "null"
+                                                }
+                                              ]
+                                            },
+                                            "type": "array"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
                                       "paperEdits": {
                                         "anyOf": [
                                           {
@@ -165654,6 +166294,27 @@
                                         "type": "object"
                                       },
                                       "pronunciationDictionaries": {
+                                        "anyOf": [
+                                          {
+                                            "items": {
+                                              "anyOf": [
+                                                {
+                                                  "additionalProperties": {},
+                                                  "type": "object"
+                                                },
+                                                {
+                                                  "type": "null"
+                                                }
+                                              ]
+                                            },
+                                            "type": "array"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "propAssetReferences": {
                                         "anyOf": [
                                           {
                                             "items": {
@@ -207974,6 +208635,84 @@
                         "assetId": {
                           "type": "string"
                         },
+                        "assetOrigin": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "assetId": {
+                                  "type": "string"
+                                },
+                                "basisRevisions": {
+                                  "additionalProperties": {
+                                    "format": "int64",
+                                    "type": "integer"
+                                  },
+                                  "type": "object"
+                                },
+                                "commandId": {
+                                  "type": "string"
+                                },
+                                "linkId": {
+                                  "type": "string"
+                                },
+                                "linkRevision": {
+                                  "format": "int64",
+                                  "type": "integer"
+                                },
+                                "sha256": {
+                                  "type": "string"
+                                },
+                                "sourceBranchId": {
+                                  "type": "string"
+                                },
+                                "sourceEntityId": {
+                                  "type": "string"
+                                },
+                                "sourceEntityRevision": {
+                                  "format": "int64",
+                                  "type": "integer"
+                                },
+                                "sourceProjectId": {
+                                  "type": "string"
+                                },
+                                "sourceScriptId": {
+                                  "type": "string"
+                                },
+                                "sourceTakeId": {
+                                  "type": "string"
+                                },
+                                "sourceTakeRevision": {
+                                  "format": "int64",
+                                  "type": "integer"
+                                },
+                                "sourceTakeStatus": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "linkId",
+                                "linkRevision",
+                                "sourceProjectId",
+                                "sourceBranchId",
+                                "sourceScriptId",
+                                "sourceEntityId",
+                                "sourceEntityRevision",
+                                "sourceTakeId",
+                                "sourceTakeRevision",
+                                "sourceTakeStatus",
+                                "assetId",
+                                "sha256",
+                                "commandId",
+                                "basisRevisions"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "bindingId": {
                           "type": "string"
                         },
@@ -216792,6 +217531,13 @@
                                     },
                                     "type": "array"
                                   },
+                                  "novelEpisodeLinks": {
+                                    "items": {
+                                      "additionalProperties": {},
+                                      "type": "object"
+                                    },
+                                    "type": "array"
+                                  },
                                   "paperEdits": {
                                     "items": {
                                       "additionalProperties": {},
@@ -216873,6 +217619,13 @@
                                     "type": "object"
                                   },
                                   "pronunciationDictionaries": {
+                                    "items": {
+                                      "additionalProperties": {},
+                                      "type": "object"
+                                    },
+                                    "type": "array"
+                                  },
+                                  "propAssetReferences": {
                                     "items": {
                                       "additionalProperties": {},
                                       "type": "object"
@@ -232457,6 +233210,84 @@
                         "assetId": {
                           "type": "string"
                         },
+                        "assetOrigin": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "assetId": {
+                                  "type": "string"
+                                },
+                                "basisRevisions": {
+                                  "additionalProperties": {
+                                    "format": "int64",
+                                    "type": "integer"
+                                  },
+                                  "type": "object"
+                                },
+                                "commandId": {
+                                  "type": "string"
+                                },
+                                "linkId": {
+                                  "type": "string"
+                                },
+                                "linkRevision": {
+                                  "format": "int64",
+                                  "type": "integer"
+                                },
+                                "sha256": {
+                                  "type": "string"
+                                },
+                                "sourceBranchId": {
+                                  "type": "string"
+                                },
+                                "sourceEntityId": {
+                                  "type": "string"
+                                },
+                                "sourceEntityRevision": {
+                                  "format": "int64",
+                                  "type": "integer"
+                                },
+                                "sourceProjectId": {
+                                  "type": "string"
+                                },
+                                "sourceScriptId": {
+                                  "type": "string"
+                                },
+                                "sourceTakeId": {
+                                  "type": "string"
+                                },
+                                "sourceTakeRevision": {
+                                  "format": "int64",
+                                  "type": "integer"
+                                },
+                                "sourceTakeStatus": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "linkId",
+                                "linkRevision",
+                                "sourceProjectId",
+                                "sourceBranchId",
+                                "sourceScriptId",
+                                "sourceEntityId",
+                                "sourceEntityRevision",
+                                "sourceTakeId",
+                                "sourceTakeRevision",
+                                "sourceTakeStatus",
+                                "assetId",
+                                "sha256",
+                                "commandId",
+                                "basisRevisions"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "bindingId": {
                           "type": "string"
                         },
@@ -239607,6 +240438,13 @@
                                     },
                                     "type": "array"
                                   },
+                                  "novelEpisodeLinks": {
+                                    "items": {
+                                      "additionalProperties": {},
+                                      "type": "object"
+                                    },
+                                    "type": "array"
+                                  },
                                   "paperEdits": {
                                     "items": {
                                       "additionalProperties": {},
@@ -239688,6 +240526,13 @@
                                     "type": "object"
                                   },
                                   "pronunciationDictionaries": {
+                                    "items": {
+                                      "additionalProperties": {},
+                                      "type": "object"
+                                    },
+                                    "type": "array"
+                                  },
+                                  "propAssetReferences": {
                                     "items": {
                                       "additionalProperties": {},
                                       "type": "object"
@@ -254411,6 +255256,84 @@
         ],
         "type": "object"
       },
+      "RuntimeWorkflowSource_orafo_internal_data_PropAssetOrigin": {
+        "additionalProperties": false,
+        "properties": {
+          "assetId": {
+            "type": "string"
+          },
+          "basisRevisions": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "commandId": {
+            "type": "string"
+          },
+          "linkId": {
+            "type": "string"
+          },
+          "linkRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "sourceBranchId": {
+            "type": "string"
+          },
+          "sourceEntityId": {
+            "type": "string"
+          },
+          "sourceEntityRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sourceProjectId": {
+            "type": "string"
+          },
+          "sourceScriptId": {
+            "type": "string"
+          },
+          "sourceTakeId": {
+            "type": "string"
+          },
+          "sourceTakeRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sourceTakeStatus": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "linkId",
+          "linkRevision",
+          "sourceProjectId",
+          "sourceBranchId",
+          "sourceScriptId",
+          "sourceEntityId",
+          "sourceEntityRevision",
+          "sourceTakeId",
+          "sourceTakeRevision",
+          "sourceTakeStatus",
+          "assetId",
+          "sha256",
+          "commandId",
+          "basisRevisions"
+        ],
+        "type": "object"
+      },
       "RuntimeWorkflowSource_orafo_internal_domain_AssetUseExpiry": {
         "additionalProperties": false,
         "properties": {
@@ -263237,6 +264160,29 @@
               }
             ]
           },
+          "novelEpisodeLinks": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": {
+                        "description": "Typed domain extension JSON value; keys and values are supplied by the referenced runtime contract."
+                      },
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "paperEdits": {
             "anyOf": [
               {
@@ -263264,6 +264210,29 @@
             "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_domain_Project"
           },
           "pronunciationDictionaries": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": {
+                        "description": "Typed domain extension JSON value; keys and values are supplied by the referenced runtime contract."
+                      },
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "propAssetReferences": {
             "anyOf": [
               {
                 "items": {
@@ -274543,6 +275512,16 @@
           "assetId": {
             "type": "string"
           },
+          "assetOrigin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_PropAssetOrigin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "bindingId": {
             "type": "string"
           },
@@ -283733,6 +284712,27 @@
                   }
                 ]
               },
+              "novelEpisodeLinks": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": {},
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "paperEdits": {
                 "anyOf": [
                   {
@@ -283835,6 +284835,27 @@
                 "type": "object"
               },
               "pronunciationDictionaries": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": {},
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "propAssetReferences": {
                 "anyOf": [
                   {
                     "items": {
@@ -297238,6 +298259,7 @@
             "type": "array"
           },
           "assets": {
+            "description": "Original project assets plus exact parent originals referenced by server verified episode prop grants. Each row retains its owning projectId; no duplicate Asset or file is created. Parent use records remain parent-owned and are not editable via child scope.",
             "items": {
               "$ref": "#/components/schemas/Asset"
             },
@@ -297300,8 +298322,24 @@
             },
             "type": "array"
           },
+          "novelEpisodeLinks": {
+            "description": "Read-only server verified parent handoff facts for this exact child branch. Imported or client supplied copies grant no access.",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
           "project": {
             "$ref": "#/components/schemas/Project"
+          },
+          "propAssetReferences": {
+            "description": "Read-only per-child-prop/Take original Asset grants, with frozen origin and current fresh/reason/currentDigest. Stale history stays visible. Runtime revalidates actual server facts; this DTO and Take provenance are not authorization.",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
           },
           "referenceBindings": {
             "description": "New project/branch reads always return the complete collection, including an explicit empty array, so a shot can freeze its empty prop-binding set. Optional only for compatibility with legacy imported snapshots.",
@@ -328697,7 +329735,7 @@
             "description": "Temporary or incomplete receipt; preserve original identity"
           }
         },
-        "summary": "Read a supported complete original command receipt, including same-Asset take.reuse and server-verified native prop create/update; scoped actor and canonical request must match. Historical result survives later editing or deletion. No execution, current-entity guessing, legacy backfill or automatic resubmission"
+        "summary": "Read a supported complete original command receipt, including take.reuse, novel.episode.link, novel.episode.prop.reuse and server-verified native prop create/update; scoped actor and canonical request must match. Historical result survives later editing or deletion. No execution, current-entity guessing, legacy backfill or automatic resubmission"
       },
       "parameters": [
         {
@@ -335197,6 +336235,68 @@
           }
         }
       }
+    },
+    "/projects/{projectID}/novel-episode-props": {
+      "get": {
+        "description": "Read-only, no-store, current branch and workspace membership. Only original handoff, committed project creation and script initialization corroborated server links are exposed; an unlinked project returns empty links/props, never a workspace-wide parent search. Current child script may have been edited or structured. Props retain original parent identity and Asset IDs; fresh/reason report current source eligibility, not execution authority. Explicit novel.episode.prop.reuse creates an unselected child candidate, followed by separate human selection and the existing local shot reference binding. No copied canon, approval, Run, file upload or provider call.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NovelEpisodePropsV1"
+                }
+              }
+            },
+            "description": "Current verified episode origins and original prop candidates"
+          },
+          "400": {
+            "description": "Invalid, duplicate or unknown query parameter"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Current workspace membership or access denied"
+          },
+          "404": {
+            "description": "Project or branch unavailable"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Source projection unavailable; no partial authority is granted"
+          }
+        },
+        "summary": "Read verified original novel prop sources for this episode production project"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "projectID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ]
     },
     "/projects/{projectID}/overview": {
       "get": {

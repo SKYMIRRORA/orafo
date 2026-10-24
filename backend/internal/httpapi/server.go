@@ -209,6 +209,7 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 			s.registerStoryMethodExecution(r)
 			s.registerNarrationMethod(r)
 			s.registerCommandReceipts(r)
+			s.registerNovelEpisodeProps(r)
 			r.Post("/projects/{projectID}/commands", s.command)
 			r.Get("/projects/{projectID}/clips/{usageID}/picture-motion/commands/{commandID}", s.clipPictureMotionCommandReceipt)
 			r.Get("/projects/{projectID}/clips/{usageID}/audio-detach", s.clipAudioDetachCheck)

@@ -12648,7 +12648,7 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** Read a supported complete original command receipt, including same-Asset take.reuse and server-verified native prop create/update; scoped actor and canonical request must match. Historical result survives later editing or deletion. No execution, current-entity guessing, legacy backfill or automatic resubmission */
+        /** Read a supported complete original command receipt, including take.reuse, novel.episode.link, novel.episode.prop.reuse and server-verified native prop create/update; scoped actor and canonical request must match. Historical result survives later editing or deletion. No execution, current-entity guessing, legacy backfill or automatic resubmission */
         get: {
             parameters: {
                 query: {
@@ -19360,6 +19360,88 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/novel-episode-props": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectID: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * Read verified original novel prop sources for this episode production project
+         * @description Read-only, no-store, current branch and workspace membership. Only original handoff, committed project creation and script initialization corroborated server links are exposed; an unlinked project returns empty links/props, never a workspace-wide parent search. Current child script may have been edited or structured. Props retain original parent identity and Asset IDs; fresh/reason report current source eligibility, not execution authority. Explicit novel.episode.prop.reuse creates an unselected child candidate, followed by separate human selection and the existing local shot reference binding. No copied canon, approval, Run, file upload or provider call.
+         */
+        get: {
+            parameters: {
+                query: {
+                    branchId: string;
+                };
+                header?: never;
+                path: {
+                    projectID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current verified episode origins and original prop candidates */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NovelEpisodePropsV1"];
+                    };
+                };
+                /** @description Invalid, duplicate or unknown query parameter */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current workspace membership or access denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Project or branch unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Source projection unavailable; no partial authority is granted */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -63900,6 +63982,118 @@ export interface components {
                 [key: string]: number;
             };
             payload: {
+                /** Format: uuid */
+                handoffNoteId: string;
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                parentBranchId: string;
+                /** Format: uuid */
+                parentProjectId: string;
+                /** Format: uuid */
+                parentScriptId: string;
+            };
+            /** Format: uuid */
+            projectId: string;
+            /** @constant */
+            schemaVersion: 1;
+            scope: {
+                assetIds?: string[];
+                boardItemIds?: string[];
+                entityIds: string[];
+                usageIds?: string[];
+            };
+            /** @constant */
+            type: "novel.episode.link";
+            /** Format: uuid */
+            workspaceId: string;
+        } | {
+            actor: {
+                /** Format: uuid */
+                id: string;
+                /** @constant */
+                kind: "user";
+            };
+            /** Format: uuid */
+            branchId: string;
+            causationId?: string;
+            /** Format: uuid */
+            commandId: string;
+            correlationId: string;
+            editLeases?: {
+                /** Format: uuid */
+                clientId: string;
+                generation: number;
+                /** Format: uuid */
+                resourceId: string;
+                /** @enum {string} */
+                resourceKind: "timeline" | "mask" | "document";
+                /** @description Credential for this authenticated window only; omitted from shared snapshots and audit. */
+                token: string;
+            }[];
+            expectedRevisions: {
+                [key: string]: number;
+            };
+            payload: {
+                /** Format: uuid */
+                assetId: string;
+                /** Format: uuid */
+                entityId: string;
+                /** Format: uuid */
+                id: string;
+                label?: string;
+                /** Format: uuid */
+                linkId: string;
+                sha256: string;
+                /** Format: uuid */
+                sourceEntityId: string;
+                /** Format: uuid */
+                sourceTakeId: string;
+                x?: number;
+                y?: number;
+            };
+            /** Format: uuid */
+            projectId: string;
+            /** @constant */
+            schemaVersion: 1;
+            scope: {
+                assetIds?: string[];
+                boardItemIds?: string[];
+                entityIds: string[];
+                usageIds?: string[];
+            };
+            /** @constant */
+            type: "novel.episode.prop.reuse";
+            /** Format: uuid */
+            workspaceId: string;
+        } | {
+            actor: {
+                /** Format: uuid */
+                id: string;
+                /** @constant */
+                kind: "user";
+            };
+            /** Format: uuid */
+            branchId: string;
+            causationId?: string;
+            /** Format: uuid */
+            commandId: string;
+            correlationId: string;
+            editLeases?: {
+                /** Format: uuid */
+                clientId: string;
+                generation: number;
+                /** Format: uuid */
+                resourceId: string;
+                /** @enum {string} */
+                resourceKind: "timeline" | "mask" | "document";
+                /** @description Credential for this authenticated window only; omitted from shared snapshots and audit. */
+                token: string;
+            }[];
+            expectedRevisions: {
+                [key: string]: number;
+            };
+            payload: {
                 acknowledgedDiagnosticIds: string[];
                 /** Format: uuid */
                 id: string;
@@ -80461,6 +80655,28 @@ export interface components {
             /** Format: int64 */
             revision: number;
         };
+        NovelEpisodePropsV1: {
+            links: {
+                [key: string]: unknown;
+            }[];
+            props: {
+                assets: {
+                    [key: string]: unknown;
+                }[];
+                childEntityIds: string[];
+                entity: {
+                    [key: string]: unknown;
+                };
+                fresh: boolean;
+                linkId: string;
+                /** Format: int64 */
+                linkRevision: number;
+                reason?: string;
+                takes: {
+                    [key: string]: unknown;
+                }[];
+            }[];
+        };
         OpenAPIDocument: {
             components: {
                 schemas: {
@@ -87501,6 +87717,27 @@ export interface components {
             /** Format: int64 */
             width: number;
         };
+        PropAssetOriginV1: {
+            assetId: string;
+            basisRevisions: {
+                [key: string]: unknown;
+            };
+            commandId: string;
+            linkId: string;
+            /** Format: int64 */
+            linkRevision: number;
+            sha256: string;
+            sourceBranchId: string;
+            sourceEntityId: string;
+            /** Format: int64 */
+            sourceEntityRevision: number;
+            sourceProjectId: string;
+            sourceScriptId: string;
+            sourceTakeId: string;
+            /** Format: int64 */
+            sourceTakeRevision: number;
+            sourceTakeStatus: string;
+        };
         ProtectedImageRun: {
             budget: {
                 /** Format: int64 */
@@ -90243,6 +90480,27 @@ export interface components {
                     prompt: string;
                     propReferences?: {
                         assetId: string;
+                        assetOrigin?: {
+                            assetId: string;
+                            basisRevisions: {
+                                [key: string]: number;
+                            } | null;
+                            commandId: string;
+                            linkId: string;
+                            /** Format: int64 */
+                            linkRevision: number;
+                            sha256: string;
+                            sourceBranchId: string;
+                            sourceEntityId: string;
+                            /** Format: int64 */
+                            sourceEntityRevision: number;
+                            sourceProjectId: string;
+                            sourceScriptId: string;
+                            sourceTakeId: string;
+                            /** Format: int64 */
+                            sourceTakeRevision: number;
+                            sourceTakeStatus: string;
+                        } | null;
                         bindingId: string;
                         /** Format: int64 */
                         bindingRevision: number;
@@ -92502,6 +92760,9 @@ export interface components {
                                 history: ({
                                     [key: string]: unknown;
                                 } | null)[] | null;
+                                novelEpisodeLinks?: ({
+                                    [key: string]: unknown;
+                                } | null)[] | null;
                                 paperEdits?: ({
                                     [key: string]: unknown;
                                 } | null)[] | null;
@@ -92525,6 +92786,9 @@ export interface components {
                                     workspaceId: string;
                                 };
                                 pronunciationDictionaries?: ({
+                                    [key: string]: unknown;
+                                } | null)[] | null;
+                                propAssetReferences?: ({
                                     [key: string]: unknown;
                                 } | null)[] | null;
                                 referenceBindings: ({
@@ -103048,6 +103312,27 @@ export interface components {
                 prompt: string;
                 propReferences?: {
                     assetId: string;
+                    assetOrigin?: {
+                        assetId: string;
+                        basisRevisions: {
+                            [key: string]: number;
+                        };
+                        commandId: string;
+                        linkId: string;
+                        /** Format: int64 */
+                        linkRevision: number;
+                        sha256: string;
+                        sourceBranchId: string;
+                        sourceEntityId: string;
+                        /** Format: int64 */
+                        sourceEntityRevision: number;
+                        sourceProjectId: string;
+                        sourceScriptId: string;
+                        sourceTakeId: string;
+                        /** Format: int64 */
+                        sourceTakeRevision: number;
+                        sourceTakeStatus: string;
+                    } | null;
                     bindingId: string;
                     /** Format: int64 */
                     bindingRevision: number;
@@ -105310,6 +105595,9 @@ export interface components {
                             history: {
                                 [key: string]: unknown;
                             }[];
+                            novelEpisodeLinks?: {
+                                [key: string]: unknown;
+                            }[];
                             paperEdits?: {
                                 [key: string]: unknown;
                             }[];
@@ -105333,6 +105621,9 @@ export interface components {
                                 workspaceId: string;
                             };
                             pronunciationDictionaries?: {
+                                [key: string]: unknown;
+                            }[];
+                            propAssetReferences?: {
                                 [key: string]: unknown;
                             }[];
                             referenceBindings: {
@@ -109401,6 +109692,27 @@ export interface components {
                 prompt: string;
                 propReferences?: {
                     assetId: string;
+                    assetOrigin?: {
+                        assetId: string;
+                        basisRevisions: {
+                            [key: string]: number;
+                        };
+                        commandId: string;
+                        linkId: string;
+                        /** Format: int64 */
+                        linkRevision: number;
+                        sha256: string;
+                        sourceBranchId: string;
+                        sourceEntityId: string;
+                        /** Format: int64 */
+                        sourceEntityRevision: number;
+                        sourceProjectId: string;
+                        sourceScriptId: string;
+                        sourceTakeId: string;
+                        /** Format: int64 */
+                        sourceTakeRevision: number;
+                        sourceTakeStatus: string;
+                    } | null;
                     bindingId: string;
                     /** Format: int64 */
                     bindingRevision: number;
@@ -111239,6 +111551,9 @@ export interface components {
                             history: {
                                 [key: string]: unknown;
                             }[];
+                            novelEpisodeLinks?: {
+                                [key: string]: unknown;
+                            }[];
                             paperEdits?: {
                                 [key: string]: unknown;
                             }[];
@@ -111262,6 +111577,9 @@ export interface components {
                                 workspaceId: string;
                             };
                             pronunciationDictionaries?: {
+                                [key: string]: unknown;
+                            }[];
+                            propAssetReferences?: {
                                 [key: string]: unknown;
                             }[];
                             referenceBindings: {
@@ -114997,6 +115315,27 @@ export interface components {
             /** Format: int64 */
             toolVersion: number;
         };
+        RuntimeWorkflowSource_orafo_internal_data_PropAssetOrigin: {
+            assetId: string;
+            basisRevisions: {
+                [key: string]: number;
+            } | null;
+            commandId: string;
+            linkId: string;
+            /** Format: int64 */
+            linkRevision: number;
+            sha256: string;
+            sourceBranchId: string;
+            sourceEntityId: string;
+            /** Format: int64 */
+            sourceEntityRevision: number;
+            sourceProjectId: string;
+            sourceScriptId: string;
+            sourceTakeId: string;
+            /** Format: int64 */
+            sourceTakeRevision: number;
+            sourceTakeStatus: string;
+        };
         RuntimeWorkflowSource_orafo_internal_domain_AssetUseExpiry: {
             at: string;
             mode: string;
@@ -117072,11 +117411,17 @@ export interface components {
             history: ({
                 [key: string]: unknown;
             } | null)[] | null;
+            novelEpisodeLinks?: ({
+                [key: string]: unknown;
+            } | null)[] | null;
             paperEdits?: ({
                 [key: string]: unknown;
             } | null)[] | null;
             project: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_Project"];
             pronunciationDictionaries?: ({
+                [key: string]: unknown;
+            } | null)[] | null;
+            propAssetReferences?: ({
                 [key: string]: unknown;
             } | null)[] | null;
             referenceBindings: ({
@@ -119479,6 +119824,7 @@ export interface components {
         };
         RuntimeWorkflowSource_orafo_internal_harness_shotPropReference: {
             assetId: string;
+            assetOrigin?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_PropAssetOrigin"] | null;
             bindingId: string;
             /** Format: int64 */
             bindingRevision: number;
@@ -121670,6 +122016,9 @@ export interface components {
                 history: ({
                     [key: string]: unknown;
                 } | null)[] | null;
+                novelEpisodeLinks?: ({
+                    [key: string]: unknown;
+                } | null)[] | null;
                 paperEdits?: ({
                     [key: string]: unknown;
                 } | null)[] | null;
@@ -121693,6 +122042,9 @@ export interface components {
                     workspaceId: string;
                 };
                 pronunciationDictionaries?: ({
+                    [key: string]: unknown;
+                } | null)[] | null;
+                propAssetReferences?: ({
                     [key: string]: unknown;
                 } | null)[] | null;
                 referenceBindings: ({
@@ -124851,6 +125203,7 @@ export interface components {
                 [key: string]: unknown;
             }[];
             assetUseRecords?: components["schemas"]["AssetUseRecord"][];
+            /** @description Original project assets plus exact parent originals referenced by server verified episode prop grants. Each row retains its owning projectId; no duplicate Asset or file is created. Parent use records remain parent-owned and are not editable via child scope. */
             assets: components["schemas"]["Asset"][];
             boardItems: components["schemas"]["BoardItem"][];
             brief: {
@@ -124873,7 +125226,15 @@ export interface components {
             history: {
                 [key: string]: unknown;
             }[];
+            /** @description Read-only server verified parent handoff facts for this exact child branch. Imported or client supplied copies grant no access. */
+            novelEpisodeLinks?: {
+                [key: string]: unknown;
+            }[];
             project: components["schemas"]["Project"];
+            /** @description Read-only per-child-prop/Take original Asset grants, with frozen origin and current fresh/reason/currentDigest. Stale history stays visible. Runtime revalidates actual server facts; this DTO and Take provenance are not authorization. */
+            propAssetReferences?: {
+                [key: string]: unknown;
+            }[];
             /** @description New project/branch reads always return the complete collection, including an explicit empty array, so a shot can freeze its empty prop-binding set. Optional only for compatibility with legacy imported snapshots. */
             referenceBindings?: {
                 [key: string]: unknown;

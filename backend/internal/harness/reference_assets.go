@@ -55,7 +55,11 @@ func (s *Service) admitReferenceAssets(ctx context.Context, workspace, actor str
 	if _, err := s.Gateway.ImageReferenceConfiguration(); err != nil {
 		return &RuntimeError{"CAPABILITY_UNAVAILABLE", "参考图出图还没有配置"}
 	}
-	_, err := loadProjectReferenceImages(ctx, s.Repo.Pool, s.loadAsset, Scope{WorkspaceID: workspace, ProjectID: in.ProjectID, BranchID: in.BranchID, ActorID: actor}, in.ReferenceAssetIDs)
+	scope := Scope{WorkspaceID: workspace, ProjectID: in.ProjectID, BranchID: in.BranchID, ActorID: actor}
+	if in.TargetObjectID != "" {
+		scope.ObjectIDs = []string{in.TargetObjectID}
+	}
+	_, err := loadProjectReferenceImages(ctx, s.Repo.Pool, s.loadAsset, scope, in.ReferenceAssetIDs)
 	return err
 }
 
@@ -65,11 +69,17 @@ func loadProjectReferenceImages(ctx context.Context, pool *pgxpool.Pool, load As
 	}
 	out := &gateway.ImageReferenceInputV1{Images: make([]gateway.ImageReferenceBytesV1, 0, len(ids))}
 	for i, id := range ids {
-		var mime, sum string
+		var mime, sum, project string
 		var width, height int
-		err := pool.QueryRow(ctx, `SELECT mime_type, sha256, width, height FROM assets WHERE id=$1 AND project_id=$2 AND workspace_id=$3`, id, scope.ProjectID, scope.WorkspaceID).Scan(&mime, &sum, &width, &height)
+		err := pool.QueryRow(ctx, `SELECT mime_type,sha256,width,height,project_id::text FROM assets WHERE id=$1 AND workspace_id=$2`, id, scope.WorkspaceID).Scan(&mime, &sum, &width, &height, &project)
 		if err != nil || (mime != "image/png" && mime != "image/jpeg") {
 			return nil, &RuntimeError{"IMAGE_REFERENCE_INPUT_INVALID", "参考图不可用：参考图必须是本项目的 PNG 或 JPEG 图片"}
+		}
+		if project != scope.ProjectID {
+			origin, err := AuthorizeShotPropAsset(ctx, pool, scope, id)
+			if err != nil || origin != project {
+				return nil, &RuntimeError{"IMAGE_REFERENCE_INPUT_INVALID", "参考图不可用：跨工程原件需要本镜已采用道具及有效的原著交接"}
+			}
 		}
 		raw, err := load(ctx, scope, id)
 		if err != nil || fmt.Sprintf("%x", sha256.Sum256(raw)) != sum {

@@ -11608,6 +11608,96 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T02:45:40.477Z"
+    },
+    {
+      "id": "g4-source-bridge-and-original-identity-20261024",
+      "timestamp": "2026-10-24T03:40:24.516Z",
+      "error_message": "Existing novel handoff descriptions and foreign Asset IDs alone cannot safely authorize episode production.",
+      "file": "backend/internal/data/novel_episode_commands.go",
+      "root_cause": "Episode source identity previously lived in editable handoff metadata, while existing source/loader joins required same-project assets.",
+      "fix": "Added server-only119 links backed by committed original create/initialize receipts/events and exact Take/Asset grants; same original bytes enter only explicitly adopted fixed shot bindings through one shared verifier. Current source versions checked before first dispatch, unknown original identities retained.",
+      "tags": [
+        "R-1023-04",
+        "G4",
+        "cross-project-source"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:40:24.516Z"
+    },
+    {
+      "id": "g4-structured-child-document-preservation-20261024",
+      "timestamp": "2026-10-24T03:40:24.516Z",
+      "error_message": "Original episode opening assumed one raw block and could flatten continued production metadata.",
+      "file": "web/lib/orafo/novel-episode-document.ts",
+      "root_cause": "The novel raw editor did not distinguish a pure raw initialization from a structured/continued ScriptDocument, including one raw block with production metadata.",
+      "fix": "Keep original child document identity; production documents are read-only in parent raw editor, normal child editing remains. Lost parent documentRef can be repaired only after verifying original initializer, without rewriting child body.",
+      "tags": [
+        "R-1023-04",
+        "G4",
+        "cross-project-source"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:40:24.516Z"
+    },
+    {
+      "id": "g4-pg-fixture-json-and-variable-errors-20261024",
+      "timestamp": "2026-10-24T03:40:24.516Z",
+      "error_message": "Initial data PG listing failed scanning a bare UUID as JSON; concurrent compile saw duplicate :=.",
+      "file": "backend/internal/data/novel_episode_read.go",
+      "root_cause": "The shared rows helper expects JSON objects, and a new impact local collided with the existing assetIDs name during implementation. A fixture Scan(new(int64)) also failed to update expected revisions.",
+      "fix": "Return jsonb_build_object for source child IDs; use originAssetIDs; scan actual revision into fixture map. Preserve initial failures and rerun final PG suite, never hardcode revisions or weaken scope guards.",
+      "tags": [
+        "R-1023-04",
+        "G4",
+        "cross-project-source"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:40:24.516Z"
+    },
+    {
+      "id": "g4-provider-fixture-proof-and-storage-root-20261024",
+      "timestamp": "2026-10-24T03:40:24.516Z",
+      "error_message": "Initial Runtime fixtures failed strict source proof, then typed output recovery read a different storage directory.",
+      "file": "backend/internal/harness/cross_project_prop_assets_pg_test.go",
+      "root_cause": "Fixture description differed from actual novel handoff; candidate sink and loader had separate temp roots, and typed candidate provenance/currentRole needed the real worker pattern.",
+      "fix": "Correct fixtures to original handoff receipt format and one storage root; mirror actual worker role/provenance, rerun two/three-image actual byte flow and firstframe/video guard. Production proof and permissions remain strict; all initial reports retained.",
+      "tags": [
+        "R-1023-04",
+        "G4",
+        "cross-project-source"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:40:24.516Z"
+    },
+    {
+      "id": "g4-source-budget-and-unsupported-global-20261024",
+      "timestamp": "2026-10-24T03:40:24.516Z",
+      "error_message": "Nested per-link source limits could accumulate excessive data and foreign global binding could save an unusable plan.",
+      "file": "backend/internal/data/novel_episode_read.go",
+      "root_cause": "Independent nested limits do not bound the total response; foreign byte loader intentionally authorizes only exact shot object bindings.",
+      "fix": "Enforce cumulative5000 rows/8MiB and DTO budget with explicit source_unavailable; UI and server both restrict only foreign references to explicit shot object/fixed/whole/include. Ordinary same-project global behavior preserved.",
+      "tags": [
+        "R-1023-04",
+        "G4",
+        "cross-project-source"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:40:24.516Z"
+    },
+    {
+      "id": "g4-tooling-source-anchors-and-fixtures-20261024",
+      "timestamp": "2026-10-24T03:40:24.516Z",
+      "error_message": "Initial frontend fixture reused an ID; metadata helper missed CRLF insertion and features build rejected D-PROD-031 anchor.",
+      "file": "docs/design/feature-details-production.json",
+      "root_cause": "Fixture identity collision and local wrapper assumptions (newline form, cwd, full anchor versus substring) caused verification failures without proving business failure.",
+      "fix": "Use unique actual IDs, normalize exact markdown insertion and repair authoritative source anchors/one-based lines, then rebuild/check projections. Use root cwd plus go -C backend and absolute evidence paths; preserve failed reports.",
+      "tags": [
+        "R-1023-04",
+        "G4",
+        "cross-project-source"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:40:24.516Z"
     }
   ]
 }

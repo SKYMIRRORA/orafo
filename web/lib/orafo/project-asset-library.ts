@@ -1,5 +1,5 @@
 import type { Session } from "./types";
-import { loadLibrarySnapshot } from "./media-library";
+import { libraryAssetSourceProject, loadLibrarySnapshot } from "./media-library";
 import { snapshotCandidates, snapshotReferences, snapshotToProject } from "./mapping";
 import { PROJECT_REFERENCE_NAME, projectAssetBindings, projectReferenceRemovalPlan } from "./project-asset-references";
 import { inspectAnchorOperation, listAnchorOperations, submitAnchorCommand, type AnchorContext } from "./workspace-anchors";
@@ -68,6 +68,8 @@ export async function setProjectAssetReference(input: { session: Session; projec
   const entity = snapshot.entities.find(row => row.id === input.asset.cardId);
   const asset = snapshot.assets.find(row => row.id === take?.assetId && (row.mimeType === "image/png" || row.mimeType === "image/jpeg"));
   if (!take || !entity || !asset) throw new Error("请选择当前项目中可核对原件和版本的 PNG 或 JPEG 图片。");
+  const owner = libraryAssetSourceProject(snapshot, asset.id);
+  if (input.enabled && owner && owner !== input.projectId) throw new Error("原著跨工程原件仅支持本集具体镜头的固定道具引用，不能设为子工程全局参考。请在创作参考中核对原著来源。");
   const ctx: AnchorContext = { session: input.session, projectId: input.projectId, branchId: input.branchId };
   const bindings = projectAssetBindings(snapshot);
   const sameSource = bindings.filter(row => row.sourceId === entity.id);
