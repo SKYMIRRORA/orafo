@@ -11275,6 +11275,24 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T02:31:49.240Z"
+    },
+    {
+      "id": "minimax-support-hourly-export-and-heartbeat-context-20261024",
+      "timestamp": "2026-10-24T02:49:31.640Z",
+      "error_message": "Official quota export remained loading without a download receipt; initial heartbeat creation lacked destination=thread; a local inline diagnostic had an unmatched parenthesis.",
+      "file": ".local/minimax-receipt-local-context.mjs; docs/handoffs/R-1023-10-creation-skills.md",
+      "root_cause": "The provider UI did not deliver a file within the browser wait; heartbeat tool requires an explicit thread destination; complex inline diagnostic code was not parsed.",
+      "fix": "Do not claim export success or resubmit it. Seal the visible hourly DOM and support conversation as local evidence; preserve lack of per-request proof and held94. Create the heartbeat only after the validation rejection with destination=thread and confirm its single ACTIVE instance. Use a standalone ignored diagnostic script. No generation, retry or billing mutation was performed.",
+      "tags": [
+        "minimax",
+        "billing-evidence",
+        "hourly-aggregation",
+        "support",
+        "heartbeat",
+        "read-only"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:49:31.640Z"
     }
   ]
 }

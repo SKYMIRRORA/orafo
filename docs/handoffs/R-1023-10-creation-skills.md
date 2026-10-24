@@ -259,3 +259,39 @@ thinking-source-receipt精确记录activities c22f6636→c5ed220f，仅新增6�
 补充只读复核：10:31:34 SGT以相同READ ONLY查询额外存下显式count断言，attempts=1、provider_usage=0、candidateTakes=0，五项原行hash继续匹配02:18冻结证据；新增original-unknown-inspection-20261024023134254.json，SHA256 a0b9cdfe7f1eb94ffbf2febddf8a0188391a9b208402eff16c7cc7e51e347a73，首份02:28证据与脚本原件均保留。文字配置与原启动器确认直连api.minimaxi.com/v1/chat/completions、MiniMax-M3，不经本地new-api；该独立源码存在日志查询不代表该原请求有本机代理日志。未登录/读取供应商控制台或调用上游API，因此官方账号侧最终状态与扣费仍待其记录。
 
 文档投影features:build/check通过：113模块、100现行需求、751细项、305关系；本轮无产品代码变更。首次git diff --check发现记录末尾多余空行，已修正；本机审计补充脚本最初PowerShell内联引号解析失败，未执行查询，改回独立脚本后只读查询成功，原证据不覆写。显式暂存数据留家检查与Git提交推送以随后真实回执核对。
+
+### 2026-10-24 MiniMax官方账单与客服接续（单次回执仍待取得）
+
+用户本轮原话“继续查 MiniMax 的原请求回执和账单，确认后把这94积分该结算的结算、该释放的释放，保留原任务，不要重新生成或重试”；在看过将发送的完整文字后明确回复“允许发送并跟进核查”。授权已包含确认后的原费用处置、对官方客服发送该核查与跟进，不再沿上轮“只读”边界重复问相同许可；没有新生成/重试或无证据改账授权。仍R10同目标进度前进，不新编号、五档有边界。
+
+本轮沿原任务树9f3244dc继续，fresh fetch显示origin/master另有6个并行提交、任务树有前次1个独立文档提交；没有强行同步、重写、自动收他任务或动原共享WIP。本轮只更新核查/交接记录并推任务分支，不把Git交付当已处理费用或共享服务更新。
+
+官方控制台实际已登录；从旧platform.minimaxi.com导航会跳转platform.minimax.cn。原backend配置安全核对为MiniMax-M3直连api.minimaxi.com/v1/chat/completions、订阅Key，仅输出类别，不暴露Key、手机号/账号个人资料或创作正文。按量API页只有旧视频账单，不是该订阅文字调用的证明。官方M Plan说明区分订阅Key的套餐/积分包与按量Key余额：https://platform.minimax.cn/subscribe/coding-plan 。该文档一般规则不直接证明2026-10-23原调用的结果或费用。
+
+套餐用量页https://platform.minimax.cn/console/usage按UTC+8筛选2026-10-23完整一天，表中MiniMax-M3-512k在17:00～18:00输入7401、输出14077、缓存读取546；18:00～19:00输入116217、输出9337、缓存读取2881。表为小时汇总、来源“-”，没有原operation、供应商trace/request ID、单次状态或单次扣积分。不能仅将扣除A/B后的残差归给C，也不能将余额差分当真实用量或释放依据。输入/缓存口径及其他工具/账号调用不能从该表排除。导出只点击一次，等待下载20秒超时，之后页面持续loading，未拿到文件；没有重复导出或当作成功。当前可用积分/明细只说明现时额度，不外推原单次消费。
+
+按官方公开文档用现行原订阅Key仅GET一次https://www.minimax.cn/v1/token_plan/remains（非生成、redirect error、不重试），HTTP200而base_resp.status_code2062，status_msg为no active token plan subscription，model_remains为空。它是当前quota接口的业务状态，不是原请求回执，更不能证明10-23未受理/未扣积分；不据此释放94。授权头未输出或保存。
+
+官方在线客服10:45提示人工工作日10:00—19:00。10:46:08在用户明确批准后一次发送以下消息，无密钥、手机号、正文或附件：
+
+> 请核查当前登录账号下，2026-10-23 17:56:15至17:59:15（UTC+8）的 MiniMax-M3 同步文字请求。地址为 api.minimaxi.com/v1/chat/completions，使用订阅密钥；X-Client-Request-Id 为 81677c43-80c9-4890-bdf5-b476d2cb24e5-step-0001。客户端连接中断，未收到确认响应。请提供可对应此次调用的最终状态、服务端请求编号、输入/输出用量、扣除的套餐额度或积分及退款情况。请勿重新执行请求。
+
+10:46:09客服机器人尝试转人工，随后系统显示“客服不在线,系统将自动断开会话”和“会话已被系统终结”。没有人工费用结论、单次原请求回执、工单号或已排队确认。不得把这次成功发送当已建工单或供应商已确认收费；没有重复新开客服会话。
+
+已按用户“发送并跟进”创建同线程heartbeat，automationId minimax，名称“跟进MiniMax原请求对账”，ACTIVE；工作日10:10（本机UTC+8）检查和接续官方核查。原会话因离线已结束，首个工作日可按同一已批准文本联系一次，拿到工单后只跟原工单。状态未变静默，仅实质新回执/完成/失败/需要用户操作通知，完成后停止；不准派模型、重试原调用、发送密钥/手机号/正文、付款充值、启停服务或绕审计改账。首次创建缺destination=thread被工具校验拒绝，未建实例；补全后实际创建并view成功，未建立重复automation。Chrome tab386372811已markHandoff留控制台和原会话，可供后续接续。
+
+10:47:23主库严格READ ONLY复核，原Run81677、唯一attempt、budget、holdce48及slice整行hash仍与02:18验收封存相同，原held94、settled null、usage0、candidate0。本轮未调用生成、重试、resume/cancel、Runtime mutation或费用mutation，服务不启停，原任务仍unknown。本次尚无结算或释放，具体阻断是供应商仅有汇总、人工离线且没有单次可信证据，不是缺费用授权。
+
+后续有可信证据后才做最小费用处置：固定原Run/operation/hold/workspace/价目SKU与证据SHA、准确匹配依据；按现有QuoteCall原舍入/上限规则而非自行ceil或汇总金额反推token。复用Meter严格幂等事务并与workspace_audit同事务留原/后状态和证据；仅此hold/切片及精确可信usage允许变化，其他费用/原grant行保持。相反决定、身份/旧状态或证据冲突零写入；任何最小专用工具须先在隔离PG验证事务回滚、并发、丢回执、相反决定和原任务保持。不要调用Repository.Settle去伪造运行成功，也不因只核清费用造正文/候选；没有完整结果时原Run/attempt/unknown执行状态保持，费用结论另记。
+
+本机证据均在原仓.local/creation-skill-live-20261024，不入Git：
+
+- minimax-official-hourly-usage-20261023.json SHA256 06f22a0d90ac46677e9129c7c0cb869041d94a8dc840eb71181ac1b3190113d8
+- minimax-support-conversation-20261024.json SHA256 9e2553d1abc891f5f72730bef0862c25fb19c7c0d961136c7cb6be0973844872
+- minimax-support-offline.jpg SHA256 68fcd2f371280e2a34f9c1c87043b22b91e63275d7c479157eb6569e0078ca1b
+- minimax-quota-read-only-20261024024811494.json SHA256 27dec975b19eb2093aba3579c73f8a88780909c8b8e9e9b05944dc14ed8839bd
+- original-unknown-inspection-20261024024723857.json SHA256 d637c3c16f7c430704bf369dfc39e45e88e3889a72bb59efbc1c09a3d463d0df
+
+只有文档/投影与核查证据，没有产品代码/部署变化。历史Web/PG产品测试未重跑；本轮实际只读主库、官方UI/单次quota GET、客服一次发送和automation创建分别留证。后续投影、显式暂存/data-home与Git结果以实际执行回读为准。
+
+独立源码/冻结版复核补充：原QuoteCall把输入与输出分别按floor((tokens×rate+500000)/1000000)四舍五入后相加，非分别向上取整；实际A（2586/809）为12、B（2303/5076）为48、D（2987/2299）为25、E5（3073/441）为10，合95与账本一致。此前审查建议中的ceil说法已明确撤回，未用于任何主库操作。小时残差即便8192恰等预算也缺逐请求身份/状态、缓存口径和其他调用排除证明，不是C的可结费用证据。
