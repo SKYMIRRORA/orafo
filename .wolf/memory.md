@@ -1326,3 +1326,9 @@ description: chronological action log per session, consolidated weekly
 | 11:30 SGT | 用户否定单调详情后按Dify市场重做宽版身份/文档/真实配置栏，保原工具抽屉与准备动作 | 目录TSX/CSS、固定R08交接与集中账 | 类型/27helper/Vite9.77秒及桌面/390/320/320短高实核；218Web/2441nonWeb和服务配置保持，tab12详情待评阅，无生成或DB操作，最终Git沿实际回读 | ~19000 |
 
 | 11:29 | R11帮助14篇及双方远程改动已普通推GitHub并回读abc9510d一致 | R11交接 | 本机已开，数据/WIP/运行保留；回执按常规另提交 | ~700 |
+
+| 2026-10-24 11:47 SGT | R17用户指定Codex并授权直接实现，实看官方白底套餐页，开始仅会员tab浅色/黑pill与统一勾选权益 | billing-center.tsx; billing-membership.css; 原R17交接 | 实施中，保五档与原业务，非全站换色/部署 | ~700 |
+
+| 2026-10-24 11:52 SGT | R17 Codex白版已实施并实看，保五档；类型/价格2项/构建/六态9.5s/原完整UI1项23.0s均过 | billing-center.tsx; billing-membership.css; R17交接 | 最终直达5327已开，视觉待用户评阅；features/data/Git随后，未共享部署 | ~800 |
+
+| 2026-10-24 11:55 SGT | R17集中8文档和D-BILL锚收口，features:build/check 113模块/100需求/755细项/308关系通过 | 原R17交接; feature-progress派生 | 明确路径暂存及Git串行收尾，实图留.local、最终预览保留 | ~300 |

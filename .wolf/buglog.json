@@ -11729,6 +11729,51 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T03:25:45.217Z"
+    },
+    {
+      "id": "codex-reference-cua-stale-ax-scroll-20261024",
+      "timestamp": "2026-10-24T03:46:28.788Z",
+      "error_message": "Codex参考页截图后，AX root scroll报Cannot hit-test a detached accessibility element。",
+      "file": "local browser reference inspection",
+      "root_cause": "截图后旧AX根不再可hit-test，非产品页面缺陷。",
+      "fix": "用文档允许的Page_Down键查看卡片并截图核白底/黑pill/轻边框；未猜测或读取账户设置，未把工具导航失败当产品测试。",
+      "tags": [
+        "local-tooling",
+        "browser"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:46:28.789Z"
+    },
+    {
+      "id": "r17-windows-rg-json-glob-20261024",
+      "timestamp": "2026-10-24T03:50:18.475Z",
+      "error_message": "Windows rg .local/.../qa/*.json failed with OS error123 while reading local QA output.",
+      "file": "local QA result inspection",
+      "root_cause": "Passed a wildcard in the filename argument instead of a directory plus rg --glob; existing project gotcha was missed.",
+      "fix": "Read the exact billing-results.json path and received expected1/unexpected0. No product or test source changed; use exact paths or --glob on Windows.",
+      "tags": [
+        "R-1021-17",
+        "local-tooling",
+        "windows"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:50:18.475Z"
+    },
+    {
+      "id": "r17-integration-projection-crlf-20261024",
+      "timestamp": "2026-10-24T03:52:43.580Z",
+      "error_message": "features:check reported 功能预览已过期 after the clean normal integration checkout materialized task files.",
+      "file": "docs/design/feature-progress/*",
+      "root_cause": "Windows Git materialized snapshot as34876CRLF lines and source text changed raw byte hashes during switch/merge; tree comparison against tested task source passed, but byte-exact derived preview guard correctly rejected it.",
+      "fix": "Stopped before data check/commit, preserved the failed receipt, regenerated the four derived projections from this actual checkout, then features:check passed113modules/100requirements/755details/308relations. Local before/after inspection changed only generatedAt/sources; beforeCRLF34876 versus after0. No UI/business source or guard changed.",
+      "tags": [
+        "R-1021-17",
+        "feature-progress",
+        "windows",
+        "expected-guard"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T03:52:43.580Z"
     }
   ]
 }
