@@ -129,6 +129,8 @@ func (s *Service) dramaAgentRoutes(r chi.Router) {
 		r.Get("/prepare-policy", s.dramaPreparePolicyHTTP)
 		s.dramaCandidateRoutes(r)
 		s.dramaDirectorRoutes(r)
+		s.dramaMemoryRoutes(r)
+		s.dramaMemoryCommandRoutes(r)
 		r.Post("/plans/prepare", func(w http.ResponseWriter, r *http.Request) {
 			var input dramaPrepareHTTP
 			if err := decodeDramaHTTP(w, r, &input); err != nil {

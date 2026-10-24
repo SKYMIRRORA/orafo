@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"orafo/internal/creativeteam"
 	"strings"
 	"testing"
 
@@ -51,6 +52,7 @@ func TestCreativeTeamPreparePolicyOpenAPIPublicCapsAndClosedReferences(t *testin
 	}
 	value := harness.DramaPreparePolicy{ProjectID: "11111111-1111-4111-8111-111111111111", BranchID: "22222222-2222-4222-8222-222222222222", TargetObjectID: "33333333-3333-4333-8333-333333333333", TaskType: "episode.draft", RoleID: "episode_writer", RoleRevision: 1, Available: true, PolicyDigest: strings.Repeat("a", 64), DefinitionSource: "legacy_builtin", Limits: map[string]int{"inputTokenLimit": 200000, "outputTokenLimit": 16384, "maxModelSteps": 8, "maxToolCalls": 64, "maxContextBytes": 2097152, "maxContextItems": 16, "maxObservationFrames": 0, "maxAudioSeconds": 0, "deadlineMs": 86400000, "maxSchemaRepairRounds": 0, "maxSemanticReworkRounds": 4}}
 	validator := dramaProductionValidator(t, schemas, ref("DramaPreparePolicy"))
+	value.MemoryPolicy = creativeteam.RetrievalPolicy{Mode: "disabled"}
 	if err := validator.Validate(dramaProductionJSON(t, value)); err != nil {
 		t.Fatal("actual DTO rejected", err)
 	}

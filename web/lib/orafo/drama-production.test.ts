@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { DramaProductionClient, dramaAdoptionProblem, dramaAdoptionReadbackMatches, dramaArtifactCurrent, dramaExecutionForPolicy, dramaLimits, dramaScope, dramaShotAdoptionProblem, type DramaArtifact, type DramaCandidateRead, type DramaFinding, type DramaPlan, type DramaPrepared, type DramaPreparePolicy, type DramaScope, type DramaShotCandidate } from "./drama-production";
+import { DramaProductionClient, dramaAdoptionProblem, dramaAdoptionReadbackMatches, dramaArtifactCurrent, dramaExecutionForPolicy, dramaLimits, dramaPurgedCandidateRoute, dramaScope, dramaShotAdoptionProblem, type DramaArtifact, type DramaCandidateRead, type DramaFinding, type DramaPlan, type DramaPrepared, type DramaPreparePolicy, type DramaScope, type DramaShotCandidate } from "./drama-production";
 import { OrafoApiError } from "./http";
 import { ids, snapshotFixture } from "./fixtures";
 import type { Snapshot } from "./types";
+import { projectMemoryGoalKey } from "./drama-project-memory";
 
 const id = (n: number) => `91000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const sha = (letter: string) => letter.repeat(64);
@@ -49,7 +50,7 @@ function harness() {
       if (unknown === "before") throw new OrafoApiError(0, { code: "network", message: "原请求未知" });
       let result: unknown;
       if (path.endsWith("/plans/prepare")) {
-        result = { commandId: body.commandId, inputDigest: sha("a"), configurationId: "text-config", roleId: currentPolicy(String(body.taskType)).roleId, request: { ...body }, preparationPolicy: currentPolicy(String(body.taskType)), resources: [], frozen: { objectId: ids.story, objectRevision: body.expectedObjectRevision }, inputVector: {}, approvalRequired: "text" };
+        result = { commandId: body.commandId, inputDigest: sha("a"), configurationId: "text-config", roleId: currentPolicy(String(body.taskType)).roleId, request: { ...body }, preparationPolicy: currentPolicy(String(body.taskType)), resources: [], frozen: { objectId: ids.story, objectRevision: body.expectedObjectRevision }, inputVector: {}, approvalRequired: "text", ...(body.memoryRetrieval ? { memorySelections: [{ schemaVersion: 1, pin: body.memoryRetrieval, scopeDigest: sha("e"), entries: [], inherited: false }] } : {}) };
         prepares.set(String(body.commandId), result as DramaPrepared);
       } else if (path.endsWith("/plans")) {
         const prepare = prepares.get(String(body.prepareCommandId))!;
@@ -75,6 +76,64 @@ function harness() {
 }
 
 describe("original drama Production client", () => {
+  it("prepares only a confirmed current goal/task memory pin and preserves actual body-free references", async () => {
+    const h = harness(); h.policy.memoryPolicy = { mode: "confirmed_project", maxEntries: 20, maxCharacters: 8000 };
+    const selection = { schemaVersion: 1 as const, pin: { id: id(70), digest: sha("a") }, scopeDigest: sha("e"), entries: [], inherited: false }, goal = "明确要求";
+    const originalRequest = h.request.getMockImplementation()!;
+    h.request.mockImplementation(async (method, path, input) => { const result = await originalRequest(method, path, input) as Record<string, unknown>; if (method === "POST" && path.endsWith("/plans/prepare")) { const returnedRequest = result.request as Record<string, unknown>, pin = returnedRequest.memoryRetrieval as { id: string; digest: string }; returnedRequest.memoryRetrieval = { digest: pin.digest, id: pin.id }; } return result; });
+    const prepared = await h.client().prepare({ taskType: "episode.revise", goal, basis: h.basis, memory: { key: projectMemoryGoalKey("episode.revise", goal), selection } });
+    expect(prepared.request.memoryRetrieval).toEqual(selection.pin); expect(prepared.memorySelections).toEqual([selection]);
+    expect(h.calls.find(value => value.method === "POST")?.body).not.toHaveProperty("memorySelections");
+    const stale = harness(); stale.policy.memoryPolicy = { mode: "confirmed_project" };
+    await expect(stale.client().prepare({ taskType: "shot.plan", goal, basis: stale.basis, memory: { key: projectMemoryGoalKey("episode.revise", goal), selection } })).rejects.toMatchObject({ code: "stale" }); expect(stale.calls.filter(value => value.method === "POST")).toEqual([]);
+    const disabled = harness(); disabled.policy.memoryPolicy = { mode: "disabled" };
+    await expect(disabled.client().prepare({ taskType: "episode.revise", goal, basis: disabled.basis, memory: { key: projectMemoryGoalKey("episode.revise", goal), selection } })).rejects.toMatchObject({ code: "stale" });
+  });
+  it("normalizes public nil memory-reference arrays while retaining strict pin and entry validation", async () => {
+    const h = harness(); h.policy.memoryPolicy = { mode: "confirmed_project" };
+    const request = h.request.getMockImplementation()!;
+    h.request.mockImplementation(async (method, path, input) => { const raw = await request(method, path, input) as Record<string, unknown>; if (method === "POST" && path.endsWith("/plans/prepare")) raw.memorySelections = [{ schemaVersion: 1, pin: { id: id(70), digest: sha("a") }, scopeDigest: sha("e"), entries: null, inherited: false }]; return raw; });
+    const prepared = await h.client().prepare({ taskType: "episode.revise", goal: "空组旧回执", basis: h.basis });
+    expect(prepared.memorySelections?.[0].entries).toEqual([]);
+    const bad = harness(), original = bad.request.getMockImplementation()!;
+    bad.request.mockImplementation(async (method, path, input) => { const raw = await original(method, path, input) as Record<string, unknown>; if (method === "POST" && path.endsWith("/plans/prepare")) raw.memorySelections = [{ schemaVersion: 1, pin: { id: id(70), digest: sha("a") }, scopeDigest: sha("e"), entries: [{ memoryId: id(71), revision: 1, valueSHA256: "tampered" }], inherited: false }]; return raw; });
+    await expect(bad.client().prepare({ taskType: "episode.revise", goal: "坏引用", basis: bad.basis })).rejects.toMatchObject({ code: "pending" });
+  });
+  it.each(["writer", "director"])("recognizes purged %s candidate metadata without reconstituting missing bodies or posting", async kind => {
+    const h = harness(); h.artifact.report!.taskType = kind === "writer" ? "episode.revise" : "shot.plan";
+    const metadata = { artifactId: h.artifact.id, taskId: h.artifact.taskId, generation: h.artifact.generation, runId: h.artifact.runId, sourceEntityId: scope.targetId, memoryInvalidated: true, memoryPayloadDeleted: true };
+    h.request.mockResolvedValueOnce({ candidate: metadata, memoryPayloadDeleted: true, reviews: [], findingIds: [], adoption: null });
+    await expect(kind === "writer" ? h.client().readCandidate(h.plan, h.artifact) : h.client().readShotCandidate(h.plan, h.artifact)).rejects.toMatchObject({ name: "DramaPayloadDeletedError", metadata: { ...metadata, planId: h.plan.id } });
+    expect(h.calls).toEqual([]); expect(h.request).toHaveBeenCalledTimes(1); expect(h.request.mock.calls[0][0]).toBe("GET");
+  });
+  it.each(["episode_writer", "director"])("maps a purged %s artifact with no taskType only to its original read-only identity route", async role => {
+    const h = harness(); h.task.spec.roleId = role; h.artifact.report = { memoryPayloadDeleted: true, payloadDeleted: true };
+    const route = role === "director" ? "shot-candidates" : "candidates";
+    expect(dramaPurgedCandidateRoute(scope, h.plan, h.artifact)).toBe(route);
+    const metadata = { artifactId: h.artifact.id, taskId: h.artifact.taskId, generation: h.artifact.generation, runId: h.artifact.runId, sourceEntityId: scope.targetId, memoryInvalidated: true, memoryPayloadDeleted: true };
+    h.request.mockResolvedValueOnce({ candidate: metadata });
+    expect(await h.client().readPurgedCandidate(h.plan, h.artifact)).toMatchObject(metadata); expect(h.request.mock.calls[0][0]).toBe("GET"); expect(h.request.mock.calls[0][1]).toContain(`/${route}/${h.artifact.id}?`); expect(h.request).toHaveBeenCalledTimes(1);
+    expect(dramaPurgedCandidateRoute(scope, h.plan, { ...h.artifact, runId: id(96) })).toBeNull();
+    expect(dramaPurgedCandidateRoute({ ...scope, targetId: id(97) }, h.plan, h.artifact)).toBeNull();
+    expect(dramaPurgedCandidateRoute(scope, h.plan, { ...h.artifact, kind: "image" })).toBeNull();
+    h.task.spec.roleId = "script_reviewer"; expect(dramaPurgedCandidateRoute(scope, h.plan, h.artifact)).toBeNull();
+  });
+  it("refuses to turn a purged identity response into restored full body or borrow another source", async () => {
+    const h = harness(); h.task.spec.roleId = "episode_writer"; h.artifact.report = { memoryPayloadDeleted: true };
+    h.request.mockResolvedValueOnce({ candidate: h.read.candidate }); await expect(h.client().readPurgedCandidate(h.plan, h.artifact)).rejects.toMatchObject({ code: "invalid" });
+    h.request.mockResolvedValueOnce({ candidate: { artifactId: h.artifact.id, taskId: h.artifact.taskId, generation: h.artifact.generation, runId: h.artifact.runId, sourceEntityId: id(98), memoryInvalidated: true, memoryPayloadDeleted: true } }); await expect(h.client().readPurgedCandidate(h.plan, h.artifact)).rejects.toMatchObject({ code: "scope" });
+    expect(h.request.mock.calls.every(call => call[0] === "GET")).toBe(true);
+  });
+  it("cleans historical adoption changes from the browser journal and never uses that copy as current canonical content", async () => {
+    const h = harness(); await h.client().prepare({ taskType: "episode.revise", goal: "原要求", basis: h.basis });
+    const [slot, saved] = [...h.values.entries()][0], data = JSON.parse(saved); data.operations.push({ id: id(95), kind: "adopt", state: "accepted", createdAt: "2026-10-24T00:00:00Z", request: { commandId: id(95) }, receipt: { commandId: id(95), projectRevision: 2, revisions: { [ids.story]: 2 }, changes: [{ content: "应移除的派生正文" }] } }); h.values.set(slot, JSON.stringify(data));
+    expect(h.client().operations().at(-1)?.receipt).not.toHaveProperty("changes"); expect(h.values.get(slot)).not.toContain("应移除的派生正文");
+  });
+  it("blocks adoption and subsequent dispatch after original memory invalidation", async () => {
+    const h = harness(); h.read.candidate.memoryInvalidated = true; h.shotRead.memoryInvalidated = true;
+    expect(dramaAdoptionProblem(scope, h.basis, h.read.candidate, h.read.reviews[0])).toContain("失效"); expect(dramaShotAdoptionProblem(scope, h.basis, h.shotRead, id(50))).toContain("失效");
+    await expect(h.client().prepare({ taskType: "script.recheck", goal: "复验", basis: h.basis, plan: h.plan, candidate: h.read.candidate })).rejects.toMatchObject({ code: "stale" }); expect(h.calls).toHaveLength(0);
+  });
   it("shows an actionable explicit source precondition failure without creating a command or changing its identity journal", async () => {
     const h = harness(); h.request.mockRejectedValueOnce(new OrafoApiError(409, { code: "drama_script_document_required", message: "请先开启完整结构化剧本，并把非空正文分配到真实场景。" }));
     await expect(h.client().prepare({ taskType: "shot.plan", goal: "规划", basis: h.basis })).rejects.toMatchObject({ code: "rejected", message: "请先开启完整结构化剧本，并把非空正文分配到真实场景。" });

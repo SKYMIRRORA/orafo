@@ -43,6 +43,7 @@ func registerDramaProductionOpenAPI(paths, schemas domain.Row) {
 		"taskType": rwfEnum("episode.draft", "episode.revise", "script.audit", "script.recheck", "shot.plan", "shot.revise"),
 		"goal":     rwfNonblank(8000), "candidateArtifactId": bodyOptionalID, "replaceTaskId": bodyOptionalID,
 		"expectedPolicyDigest": nullable(domain.Row{"anyOf": []domain.Row{hash, {"type": "string", "const": ""}}}),
+		"memoryRetrieval":      nullable(obj(domain.Row{"id": id, "digest": hash}, "id", "digest")),
 		"recheckFindingIds":    nullable(domain.Row{"type": "array", "items": id, "maxItems": 16, "uniqueItems": true}),
 		"expectedTaskRevision": optionalRevision, "reworkReceiptId": bodyOptionalID,
 		"budget": budget, "limits": limits,
@@ -201,4 +202,5 @@ func registerDramaProductionOpenAPI(paths, schemas domain.Row) {
 	set("/plans/{planID}/shot-candidates/{artifactID}/adopt", "post", operation("Explicitly create initial ordinary shots from the director candidate", "Requires confirmed:true, mode:initial_only, a current source ScriptRequirement, exact source document/entity CAS and native edit leases. Atomically creates one to six ordinary shots through original script.shots propose/apply guards. Existing shot links are not overwritten. Unknown responses recover only the original command identity; no model call or media approval.", "200", "AdoptionResult", "DirectorAdoptRequest", candidatePath, domain.Row{"commandId": a, "mode": "initial_only", "confirmed": true, "requirementId": b, "expectedEntityRevision": 1, "expectedDocumentRevision": 1, "expectedDocumentDigest": digest}))
 	set("/plans/{planID}/shot-candidates/{artifactID}/adoptions/{commandID}", "get", operation("Recover the original director adoption receipt", "Returns the original domain result for the same actor, plan, artifact and command even if the source later changes. It never creates another shot, Run or request.", "200", "AdoptionResult", "", []domain.Row{parameter("planID", "path", true), parameter("artifactID", "path", true), parameter("commandID", "path", true)}, nil))
 	registerCreativeTeamPreparePolicyOpenAPI(paths, schemas)
+	registerDramaMemoryOpenAPI(paths, schemas)
 }

@@ -193,6 +193,25 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 		return out, e
 	}
 	if deleted {
+		if isDramaAgentRun(run) {
+			original, err := a.Repo.Attempt(ctx, op)
+			if err == nil && original.Status == "unknown_outcome" {
+				// Forgetting prose cannot resolve a sent request or authorize its
+				// replacement. Return only the durable original outcome metadata.
+				return attemptStep(original), nil
+			}
+			if err == nil && original.Status == "dispatching" {
+				original.Status = "unknown_outcome"
+				original.Error = &gateway.Error{Code: "WORKER_OUTCOME_UNKNOWN", Message: "Original request outcome remains unknown after its prose was forgotten", Certainty: "unknown_outcome"}
+				if err = a.Repo.Settle(ctx, original); err != nil {
+					return out, err
+				}
+				return attemptStep(original), nil
+			}
+			if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+				return out, err
+			}
+		}
 		out.Outcome = "requires_input"
 		out.Reason = "SOURCE_DELETED: historical payload cannot be reconstructed; create a follow-up run with permitted input"
 		return out, nil
@@ -832,6 +851,9 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 		if e = a.guard(ctx, run); e == nil {
 			e = a.Repo.checkDramaRun(ctx, run)
 		}
+		if e == nil {
+			e = a.Repo.CheckDramaMemoryAttempt(ctx, run, op)
+		}
 		if e != nil {
 			return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
 		}
@@ -850,6 +872,18 @@ func (a *Activities) finalize(ctx context.Context, run Run, attempt Attempt) (St
 		return StepResult{}, err
 	}
 	if deleted {
+		if isDramaAgentRun(run) {
+			// A received response still settles its original usage. Forgetting
+			// prevents publication, not receipt/accounting of a sent request.
+			if err = a.recordReportedTextUsage(ctx, run, attempt); err != nil {
+				return StepResult{}, err
+			}
+			attempt.Status = "succeeded"
+			attempt.Error = nil
+			if err = a.Repo.Settle(ctx, attempt); err != nil {
+				return StepResult{}, err
+			}
+		}
 		_, _ = a.Repo.Pool.Exec(ctx, `UPDATE runtime_payload_purge SET completed_at=NULL WHERE operation_id=$1`, attempt.OperationID)
 		_ = a.PurgeOnce(ctx)
 		return StepResult{Outcome: "requires_input", Reason: "SOURCE_DELETED: returned output is isolated; deleted context is not restored", Step: attempt.Step}, nil

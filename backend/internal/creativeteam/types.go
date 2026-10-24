@@ -33,7 +33,9 @@ type ContextPolicy struct {
 	IncludeAcceptedHandoffs bool   `json:"includeAcceptedHandoffs"`
 }
 type RetrievalPolicy struct {
-	Mode string `json:"mode"`
+	Mode          string `json:"mode"`
+	MaxEntries    int    `json:"maxEntries,omitempty"`
+	MaxCharacters int    `json:"maxCharacters,omitempty"`
 }
 
 type Definition struct {

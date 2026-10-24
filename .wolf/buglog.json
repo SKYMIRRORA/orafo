@@ -12791,6 +12791,245 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T07:22:11.440Z"
+    },
+    {
+      "id": "creative-team-memory-policy-compat-20261024",
+      "timestamp": "2026-10-24T08:40:35.900Z",
+      "error_message": "RetrievalPolicy expanded fields broke old positional literals and an old OpenAPI fixture used an empty mode.",
+      "file": "backend/internal/creativeteam/catalog.go",
+      "root_cause": "The shared policy gained optional caps while old constructors and fixtures remained positional/zero-valued.",
+      "fix": "Use keyed disabled policies; keep caps omitempty and explicitly set the old fixture mode.",
+      "tags": [
+        "R-1023-07",
+        "memory",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:40:35.901Z"
+    },
+    {
+      "id": "creative-team-memory-admit-memory-preflight-20261024",
+      "timestamp": "2026-10-24T08:40:35.901Z",
+      "error_message": "Real PG admission rejected a valid selected batch because compile preflight omitted direct material.",
+      "file": "backend/internal/harness/drama_agents_admission.go",
+      "root_cause": "Both existing full-context preflights compiled the fixed refs without loading their memory bodies.",
+      "fix": "Read the original frozen batch in the same transaction into RAM and pass it to both preflights; never store another body copy.",
+      "tags": [
+        "R-1023-07",
+        "memory",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:40:35.901Z"
+    },
+    {
+      "id": "creative-team-memory-forgotten-late-receipt-20261024",
+      "timestamp": "2026-10-24T08:40:35.901Z",
+      "error_message": "A late provider response could restore forgotten text or leave a received result dispatching/reserved.",
+      "file": "backend/internal/harness/repository.go",
+      "root_cause": "Settle did not check durable purge metadata and deleted finalize returned before settling received usage.",
+      "fix": "Gate Settle under the original Run lock, retain safe metadata and actual usage only, settle received responses, keep original unknown IDs and tombstone final artifacts.",
+      "tags": [
+        "R-1023-07",
+        "memory",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:40:35.901Z"
+    },
+    {
+      "id": "creative-team-memory-forgotten-lock-order-20261024",
+      "timestamp": "2026-10-24T08:40:35.901Z",
+      "error_message": "Memory purge and Settle acquired attempt/Run locks in opposite order.",
+      "file": "backend/internal/harness/memory_scope_write.go",
+      "root_cause": "Deletion touched original attempts before locking their Runs.",
+      "fix": "Lock all affected original Runs in stable ID order before mutating attempts; Settle retains Run then attempt.",
+      "tags": [
+        "R-1023-07",
+        "memory",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:40:35.901Z"
+    },
+    {
+      "id": "creative-team-memory-generated-null-array-20261024",
+      "timestamp": "2026-10-24T08:40:35.901Z",
+      "error_message": "Generated API types exposed entries:null in a valid old empty retrieval group.",
+      "file": "web/components/canvas/drama-rework-panel.tsx",
+      "root_cause": "The manually refined Prepared intersection retained generated nullable arrays.",
+      "fix": "Explicitly normalize null selections/entries to empty arrays, retaining exact identity/hash validation.",
+      "tags": [
+        "R-1023-07",
+        "memory",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:40:35.901Z"
+    },
+    {
+      "id": "creative-team-memory-api-memory-discovery-20261024",
+      "timestamp": "2026-10-24T08:40:35.901Z",
+      "error_message": "New memory routes lacked original strict request bounds/examples and forgotten candidate schema branches.",
+      "file": "backend/internal/httpapi/drama_memory_openapi.go",
+      "root_cause": "A new operation family was registered without extending the full existing publication assertions and tombstone projections.",
+      "fix": "Publish exact real route names, examples and bounded DTOs; add original authenticated discovery and body-free historical response contracts.",
+      "tags": [
+        "R-1023-07",
+        "memory",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:40:35.901Z"
+    },
+    {
+      "id": "creative-team-memory-mutable-build-window-20261024",
+      "timestamp": "2026-10-24T08:40:35.901Z",
+      "error_message": "A preliminary Go run passed its tests but ended with a dependency build-fail while backend files were still changing.",
+      "file": ".local/creative-team-verification/wave3-go-memory-final.jsonl",
+      "root_cause": "Shared runtime sources changed while downstream test packages were being built.",
+      "fix": "Retain the preliminary log, freeze all backend ownership and rerun into a new complete JSONL; only the final terminal result counts.",
+      "tags": [
+        "R-1023-07",
+        "memory",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:40:35.901Z"
+    },
+    {
+      "id": "creative-team-memory-public-pin-key-order-20261024",
+      "timestamp": "2026-10-24T08:58:45.523Z",
+      "error_message": "Actual public prepare was misclassified as an unknown receipt when JSONB returned the same pin keys in digest,id order.",
+      "file": "web/lib/orafo/drama-production.ts",
+      "root_cause": "The client compared JSON.stringify(pin), which treats object property order as identity.",
+      "fix": "Validate the exact pin schema then compare id/digest fields; replay the real public GET fixture and retain an inverse-key-order regression.",
+      "tags": [
+        "R-1023-07",
+        "memory",
+        "real-receipt"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:58:45.524Z"
+    },
+    {
+      "id": "creative-team-memory-browser-relevance-fixture-20261024",
+      "timestamp": "2026-10-24T08:58:45.524Z",
+      "error_message": "First real browser batch correctly excluded the note as NOT_RELEVANT.",
+      "file": "backend/internal/httpapi/drama_memory_browser_pg_test.go",
+      "root_cause": "The synthetic English predicate tone was concatenated with Chinese text without the tokenizer punctuation boundary.",
+      "fix": "Separate the intended keyword in the fixture goal; retain R1 zero-wire failure and rerun a fresh project without changing production retrieval.",
+      "tags": [
+        "R-1023-07",
+        "memory",
+        "real-receipt"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:58:45.524Z"
+    },
+    {
+      "id": "creative-team-memory-browser-fixed-dialog-capture-20261024",
+      "timestamp": "2026-10-24T08:58:45.524Z",
+      "error_message": "R3 completed the two actual Runtime steps but full-page capture timed out after switching to a narrow viewport.",
+      "file": "e2e/drama-memory.spec.ts",
+      "root_cause": "The fixed production Dialog is a viewport surface; full-page capture was unnecessary and exceeded the default screenshot action timeout.",
+      "fix": "Capture the actual viewport with animations disabled and a bounded capture timeout; keep all business and width assertions and the original R3 partial-flow evidence.",
+      "tags": [
+        "R-1023-07",
+        "memory",
+        "real-receipt"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:58:45.524Z"
+    },
+    {
+      "id": "creative-team-memory-forgotten-history-entry-20261024",
+      "timestamp": "2026-10-24T09:32:34.920Z",
+      "error_message": "A forgotten artifact lost taskType and its metadata history button disappeared after refresh.",
+      "file": "web/components/canvas/drama-rework-panel.tsx",
+      "root_cause": "The old history action required executable candidate task metadata that purge intentionally removes.",
+      "fix": "Expose a dedicated read-only forgotten identity action based on original task role, target, artifact ID and tombstone; never infer an executable task type. Final R5 UI and 122 related unit tests pass.",
+      "tags": [
+        "R-1023-07",
+        "memory",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T09:32:34.921Z"
+    },
+    {
+      "id": "creative-team-memory-fixed-checkout-eol-20261024",
+      "timestamp": "2026-10-24T09:32:34.921Z",
+      "error_message": "Fixed story/series packages failed their unchanged trust anchors despite a clean semantic Git diff.",
+      "file": "backend/skills",
+      "root_cause": "The old worktree retained physical CRLF in fixed published resources after LF attributes were added; Git stat/content normalization hid the raw-byte drift.",
+      "fix": "Prove each of exactly 45 raw files against the current HEAD blob and original fixed manifest/trust anchor; restore only the exact LF bytes. All 45 now equal HEAD/index. Nine fixed packages and 18 tampering cases pass without changing published hashes.",
+      "tags": [
+        "R-1023-07",
+        "memory",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T09:32:34.921Z"
+    },
+    {
+      "id": "creative-team-memory-go-native-argument-20261024",
+      "timestamp": "2026-10-24T09:32:34.921Z",
+      "error_message": "flag provided but not defined: -p1",
+      "file": ".local/creative-team-verification/wave3-go-domain-lf-final.jsonl",
+      "root_cause": "The compacted handoff abbreviated Go flags and the resumed command passed -p1/-parallel1 as unsupported test arguments. No business tests ran in this attempt.",
+      "fix": "Retain this invocation failure; use actual -p 1 -parallel 1 with separate values in the final rerun.",
+      "tags": [
+        "R-1023-07",
+        "memory",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T09:32:34.921Z"
+    },
+    {
+      "id": "creative-team-memory-scope-wait-invalidation-20261024",
+      "timestamp": "2026-10-24T09:32:34.921Z",
+      "error_message": "A project-wide invalidation from another target could pass an older in-memory prepare or binding after waiting for the memory lock.",
+      "file": "backend/internal/harness/drama_agents_store.go",
+      "root_cause": "The old flags were checked before validation acquired memory-scope; another target candidate leaves this retrieval digest unchanged while invalidating the project preparation/binding.",
+      "fix": "After validation holds the original memory lock, re-read the current original prepare/binding invalidation flags in the same transaction. Controlled PG tests wait for the exact advisory blocker, create a different target candidate and require both admission/context to reject with no extra Run. Zero-direct inheritance acquires the original project memory lock before reading the actual producer binding; a real three-step producer plus downstream preparation wait verifies current producer invalidation.",
+      "tags": [
+        "R-1023-07",
+        "memory",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T09:32:34.921Z"
+    },
+    {
+      "id": "creative-team-memory-published-list-limit-20261024",
+      "timestamp": "2026-10-24T09:32:34.921Z",
+      "error_message": "OpenAPI advertised a memory list limit of 100 while the actual repository rejects limits above 50.",
+      "file": "backend/internal/httpapi/drama_memory_openapi.go",
+      "root_cause": "The new discovery helper used a generic page cap instead of the real repository bound.",
+      "fix": "Publish 1..50, assert the public parameter contract and regenerate OpenAPI, both TS outputs and CLI catalog; frontend still requests 30.",
+      "tags": [
+        "R-1023-07",
+        "memory",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T09:32:34.921Z"
+    },
+    {
+      "id": "creative-team-memory-scope-race-fixture-20261024",
+      "timestamp": "2026-10-24T09:41:58.675Z",
+      "error_message": "First controlled race fixture was rejected before waiting: DRAMA_CONFIGURATION_REQUIRED.",
+      "file": "backend/internal/harness/drama_memory_scope_race_test.go",
+      "root_cause": "The new test supplied a label instead of the required original 64-hex configuration digest.",
+      "fix": "Use the existing strict digest contract in the fixture; final two PG wait cases and the independent actual-producer inheritance case pass without relaxing business validation.",
+      "tags": [
+        "R-1023-07",
+        "test-fixture"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T09:41:58.676Z"
     }
   ]
 }

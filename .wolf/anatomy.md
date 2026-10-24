@@ -1444,3 +1444,23 @@
 - `web/components/creative-tool-directory.tsx`, `creative-tool-directory.css` — 工具/连接两pane共用标签和交集筛选，保原连接状态与禁用。
 - `docs/handoffs/R-1024-01-resource-tags.md` — 本轮需求、真实入口/系统关联、独立验证和交付边界。
 - `web/dev/resource-tags-review.html`, `resource-tags-review.tsx` — 真实技能选择器/创作模式离线预览，回调不请求API；三宽及短屏验收。
+
+- `backend/internal/harness/drama_memory_types.go` — Body-free immutable direct/inherited retrieval provenance for original drama preparation and bindings.
+- `backend/internal/harness/drama_memory.go` — Original full-batch soft-memory validation, purgeable prompt rendering, exact manual-pin admission and final send guard.
+- `backend/internal/harness/drama_memory_lineage.go` — Server-derived provenance from same-plan real artifact/finding/rework producer bindings.
+- `backend/internal/harness/drama_memory_http.go` — Scoped original retrieval preview/recovery and actual attempt metadata usage routes.
+- `backend/internal/harness/drama_memory_commands.go` — Original project note command IDs, CAS, same-transaction wrappers and scoped keyset reads.
+- `backend/internal/harness/drama_memory_commands_http.go` — Authenticated creator management routes over the original project memory store.
+- `backend/internal/harness/drama_memory_purge.go` — Invalidation and direct/inherited derivative erasure with original identity/accounting retained; late artifact tombstones.
+- `backend/internal/harness/drama_memory_projection.go` — Forgotten candidate and adoption HTTP metadata projections without original body changes.
+- `backend/internal/harness/forgotten_provider_metadata.go` — Late provider result/error metadata allowlist used inside original Settle under Run lock.
+- `backend/internal/data/drama_memory_guard.go` — Canonical adoption transaction checks of original soft-memory selection and forgotten history projection.
+- `backend/internal/httpapi/drama_memory_openapi.go` — Six actual memory operations and private/body-free historical response contracts.
+- `backend/internal/httpapi/drama_memory_browser_pg_test.go` — Opt-in ordinary-creator browser fixture; seeds source/config only, actual original writer Runtime with loopback provider.
+- `backend/migrations/122_drama_memory_commands.sql` — Body-free original project memory command metadata and request hashes; no second memory body.
+- `web/lib/orafo/drama-project-memory.ts` — Strict scoped project memory APIs, original-ID journals and whole-batch confirmation.
+- `web/components/canvas/drama-project-memory.tsx` — Author project-note management, preview confirmation, original retrieval and actual usage inside the existing text production dialog.
+- `e2e/drama-memory.spec.ts` — Real author create/confirm/whole-preview/prepare/admit/use/forget and original-ID recovery; viewport evidence.
+
+- ackend/internal/harness/drama_memory_scope_race_test.go — Controlled actual-PG lock waits proving project-wide invalidation blocks admission and bound contexts.
+- ackend/internal/harness/drama_memory_lineage_race_test.go — Real producer tools/artifact and zero-direct inherited preparation race; no replacement prepare or Run.

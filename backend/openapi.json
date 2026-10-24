@@ -69072,6 +69072,439 @@
         ],
         "type": "object"
       },
+      "DramaMemoryCommandReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "branchId": {
+            "type": "string"
+          },
+          "commandId": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "memoryId": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "targetObjectId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "projectId",
+          "branchId",
+          "targetObjectId",
+          "action",
+          "memoryId",
+          "revision",
+          "status",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "DramaMemoryCommandRequest": {
+        "additionalProperties": false,
+        "description": "Create requires expectedRevision=0 and one entry. Other actions require the original memoryId/current positive CAS revision and forbid entry. Receipt stores metadata and request hash only; the original runtime memory is the sole body store. Every project memory mutation conservatively invalidates existing selected drama preparations and bindings. Forget purges direct and inherited derivative bodies, retaining accounting, original identities and explicitly adopted canonical documents.",
+        "properties": {
+          "action": {
+            "enum": [
+              "create",
+              "confirm",
+              "disable",
+              "contested",
+              "forget"
+            ],
+            "type": "string"
+          },
+          "branchId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "commandId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "entry": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "preference",
+                  "lesson"
+                ],
+                "type": "string"
+              },
+              "predicate": {
+                "description": "The handler also enforces the bound in UTF-8 bytes.",
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "source": {
+                "description": "The handler also enforces the bound in UTF-8 bytes.",
+                "maxLength": 500,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "candidate",
+                  "confirmed"
+                ],
+                "type": "string"
+              },
+              "validUntil": {
+                "anyOf": [
+                  {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "value": {
+                "description": "The handler also enforces the bound in UTF-8 bytes.",
+                "maxLength": 4000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "predicate",
+              "value",
+              "source",
+              "status"
+            ],
+            "type": "object"
+          },
+          "expectedRevision": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "memoryId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "targetObjectId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId",
+          "branchId",
+          "targetObjectId",
+          "commandId",
+          "memoryId",
+          "expectedRevision",
+          "action"
+        ],
+        "type": "object"
+      },
+      "DramaMemoryForgottenCandidateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "adoption": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DramaProductionCandidateAdoption"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "candidate": {
+            "additionalProperties": false,
+            "properties": {
+              "artifactId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "generation": {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "memoryInvalidated": {
+                "type": "boolean"
+              },
+              "memoryPayloadDeleted": {
+                "const": true,
+                "type": "boolean"
+              },
+              "runId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "sourceEntityId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "taskId": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "artifactId",
+              "taskId",
+              "generation",
+              "runId",
+              "sourceEntityId",
+              "memoryInvalidated",
+              "memoryPayloadDeleted"
+            ],
+            "type": "object"
+          },
+          "findingIds": {
+            "maxItems": 0,
+            "type": "array"
+          },
+          "memoryPayloadDeleted": {
+            "const": true,
+            "type": "boolean"
+          },
+          "reviews": {
+            "maxItems": 0,
+            "type": "array"
+          }
+        },
+        "required": [
+          "candidate",
+          "reviews",
+          "findingIds",
+          "adoption",
+          "memoryPayloadDeleted"
+        ],
+        "type": "object"
+      },
+      "DramaMemoryPage": {
+        "additionalProperties": false,
+        "properties": {
+          "hasMore": {
+            "type": "boolean"
+          },
+          "items": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_MemoryEntry"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor",
+          "hasMore"
+        ],
+        "type": "object"
+      },
+      "DramaMemoryPreview": {
+        "additionalProperties": false,
+        "properties": {
+          "blockingCodes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "branchId": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "queryDigest": {
+            "type": "string"
+          },
+          "retrieval": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_MemoryRetrievalV1"
+          },
+          "selection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_DramaMemorySelection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "targetObjectId": {
+            "type": "string"
+          },
+          "taskType": {
+            "type": "string"
+          },
+          "usable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "projectId",
+          "branchId",
+          "targetObjectId",
+          "taskType",
+          "queryDigest",
+          "usable",
+          "retrieval",
+          "blockingCodes"
+        ],
+        "type": "object"
+      },
+      "DramaMemoryPreviewRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "branchId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "goal": {
+            "description": "The handler also enforces the bound in UTF-8 bytes.",
+            "maxLength": 8000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "targetObjectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "taskType": {
+            "enum": [
+              "episode.draft",
+              "episode.revise",
+              "script.audit",
+              "script.recheck",
+              "shot.plan",
+              "shot.revise"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "branchId",
+          "targetObjectId",
+          "taskType",
+          "goal"
+        ],
+        "type": "object"
+      },
+      "DramaMemoryUsage": {
+        "additionalProperties": false,
+        "properties": {
+          "generation": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "memoryInvalidated": {
+            "type": "boolean"
+          },
+          "memoryPayloadDeleted": {
+            "type": "boolean"
+          },
+          "memorySelections": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_DramaMemorySelection"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "planId": {
+            "type": "string"
+          },
+          "runId": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": "string"
+          },
+          "usages": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_DramaMemoryAttemptUsage"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "planId",
+          "taskId",
+          "generation",
+          "runId",
+          "memorySelections",
+          "memoryInvalidated",
+          "memoryPayloadDeleted",
+          "usages"
+        ],
+        "type": "object"
+      },
       "DramaPreparePolicy": {
         "additionalProperties": false,
         "properties": {
@@ -69196,6 +69629,32 @@
           },
           "memberName": {
             "type": "string"
+          },
+          "memoryPolicy": {
+            "additionalProperties": false,
+            "properties": {
+              "maxCharacters": {
+                "maximum": 8000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxEntries": {
+                "maximum": 20,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "mode": {
+                "enum": [
+                  "disabled",
+                  "confirmed_project"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "mode"
+            ],
+            "type": "object"
           },
           "policyDigest": {
             "pattern": "^[a-f0-9]{64}$",
@@ -69476,6 +69935,9 @@
             "format": "int64",
             "type": "integer"
           },
+          "memoryPayloadDeleted": {
+            "type": "boolean"
+          },
           "projectRevision": {
             "format": "int64",
             "type": "integer"
@@ -69507,36 +69969,7 @@
         ],
         "type": "object"
       },
-      "DramaProductionCandidateAdoption": {
-        "additionalProperties": false,
-        "properties": {
-          "appliedAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "artifactId": {
-            "type": "string"
-          },
-          "commandId": {
-            "type": "string"
-          },
-          "result": {
-            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_domain_Result"
-          },
-          "reviewArtifactId": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "artifactId",
-          "commandId",
-          "reviewArtifactId",
-          "result",
-          "appliedAt"
-        ],
-        "type": "object"
-      },
-      "DramaProductionCandidateResponse": {
+      "DramaProductionAvailableCandidateResponse": {
         "additionalProperties": false,
         "properties": {
           "adoption": {
@@ -69572,6 +70005,45 @@
           "findingIds"
         ],
         "type": "object"
+      },
+      "DramaProductionCandidateAdoption": {
+        "additionalProperties": false,
+        "properties": {
+          "appliedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "artifactId": {
+            "type": "string"
+          },
+          "commandId": {
+            "type": "string"
+          },
+          "result": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_domain_Result"
+          },
+          "reviewArtifactId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "artifactId",
+          "commandId",
+          "reviewArtifactId",
+          "result",
+          "appliedAt"
+        ],
+        "type": "object"
+      },
+      "DramaProductionCandidateResponse": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/DramaProductionAvailableCandidateResponse"
+          },
+          {
+            "$ref": "#/components/schemas/DramaMemoryForgottenCandidateResponse"
+          }
+        ]
       },
       "DramaProductionCandidateReview": {
         "additionalProperties": false,
@@ -69913,6 +70385,12 @@
           "generation": {
             "format": "int64",
             "type": "integer"
+          },
+          "memoryInvalidated": {
+            "type": "boolean"
+          },
+          "memoryPayloadDeleted": {
+            "type": "boolean"
           },
           "payload": {
             "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_DramaDirectorShotPlan"
@@ -70320,6 +70798,9 @@
           },
           "inputDigest": {
             "type": "string"
+          },
+          "memoryInvalidated": {
+            "type": "boolean"
           },
           "mode": {
             "type": "string"
@@ -70859,6 +71340,31 @@
             ],
             "type": "object"
           },
+          "memoryRetrieval": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "digest": {
+                    "pattern": "^[a-f0-9]{64}$",
+                    "type": "string"
+                  },
+                  "id": {
+                    "format": "uuid",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "digest"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "planId": {
             "anyOf": [
               {
@@ -70992,6 +71498,25 @@
                   "description": "Typed domain extension JSON value; keys and values are supplied by the referenced runtime contract."
                 },
                 "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "memoryInvalidated": {
+            "type": "boolean"
+          },
+          "memoryPayloadDeleted": {
+            "type": "boolean"
+          },
+          "memorySelections": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_DramaMemorySelection"
+                },
+                "type": "array"
               },
               {
                 "type": "null"
@@ -257482,6 +258007,14 @@
       "RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy": {
         "additionalProperties": false,
         "properties": {
+          "maxCharacters": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "maxEntries": {
+            "format": "int64",
+            "type": "integer"
+          },
           "mode": {
             "type": "string"
           }
@@ -257872,6 +258405,25 @@
           "kind": {
             "type": "string"
           },
+          "memoryIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "memoryInvalidated": {
+            "type": "boolean"
+          },
+          "memoryPayloadDeleted": {
+            "type": "boolean"
+          },
           "offerId": {
             "type": "string"
           },
@@ -257907,6 +258459,19 @@
           },
           "recipientTaskId": {
             "type": "string"
+          },
+          "retrievalIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "sequence": {
             "format": "int64",
@@ -258410,6 +258975,12 @@
           "generation": {
             "format": "int64",
             "type": "integer"
+          },
+          "memoryInvalidated": {
+            "type": "boolean"
+          },
+          "memoryPayloadDeleted": {
+            "type": "boolean"
           },
           "payload": {
             "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_DramaDirectorShotPlan"
@@ -266652,6 +267223,9 @@
             "format": "int64",
             "type": "integer"
           },
+          "memoryPayloadDeleted": {
+            "type": "boolean"
+          },
           "projectRevision": {
             "format": "int64",
             "type": "integer"
@@ -271166,6 +271740,9 @@
           "inputDigest": {
             "type": "string"
           },
+          "memoryInvalidated": {
+            "type": "boolean"
+          },
           "mode": {
             "type": "string"
           },
@@ -271215,6 +271792,336 @@
         ],
         "type": "object"
       },
+      "RuntimeWorkflowSource_orafo_internal_harness_DramaMemoryAttemptUsage": {
+        "additionalProperties": false,
+        "properties": {
+          "attemptStatus": {
+            "type": "string"
+          },
+          "memoryIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "operationId": {
+            "type": "string"
+          },
+          "pins": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_DramaMemoryUsagePin"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "step": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "usageCertainty": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operationId",
+          "step",
+          "attemptStatus",
+          "usageCertainty",
+          "pins",
+          "memoryIds"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_harness_DramaMemoryCommandReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "branchId": {
+            "type": "string"
+          },
+          "commandId": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "memoryId": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "targetObjectId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "projectId",
+          "branchId",
+          "targetObjectId",
+          "action",
+          "memoryId",
+          "revision",
+          "status",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_harness_DramaMemoryEntryRef": {
+        "additionalProperties": false,
+        "properties": {
+          "memoryId": {
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "valueSHA256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "memoryId",
+          "revision",
+          "valueSHA256"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_harness_DramaMemoryPage": {
+        "additionalProperties": false,
+        "properties": {
+          "hasMore": {
+            "type": "boolean"
+          },
+          "items": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_MemoryEntry"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor",
+          "hasMore"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_harness_DramaMemoryPreview": {
+        "additionalProperties": false,
+        "properties": {
+          "blockingCodes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "branchId": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "queryDigest": {
+            "type": "string"
+          },
+          "retrieval": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_MemoryRetrievalV1"
+          },
+          "selection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_DramaMemorySelection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "targetObjectId": {
+            "type": "string"
+          },
+          "taskType": {
+            "type": "string"
+          },
+          "usable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "projectId",
+          "branchId",
+          "targetObjectId",
+          "taskType",
+          "queryDigest",
+          "usable",
+          "retrieval",
+          "blockingCodes"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_harness_DramaMemorySelection": {
+        "additionalProperties": false,
+        "properties": {
+          "entries": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_DramaMemoryEntryRef"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inherited": {
+            "type": "boolean"
+          },
+          "pin": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_MemoryRetrievalPinV1"
+          },
+          "schemaVersion": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "scopeDigest": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "pin",
+          "scopeDigest",
+          "entries",
+          "inherited"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_harness_DramaMemoryUsage": {
+        "additionalProperties": false,
+        "properties": {
+          "generation": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "memoryInvalidated": {
+            "type": "boolean"
+          },
+          "memoryPayloadDeleted": {
+            "type": "boolean"
+          },
+          "memorySelections": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_DramaMemorySelection"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "planId": {
+            "type": "string"
+          },
+          "runId": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": "string"
+          },
+          "usages": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_DramaMemoryAttemptUsage"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "planId",
+          "taskId",
+          "generation",
+          "runId",
+          "memorySelections",
+          "memoryInvalidated",
+          "memoryPayloadDeleted",
+          "usages"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_harness_DramaMemoryUsagePin": {
+        "additionalProperties": false,
+        "properties": {
+          "digest": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "inherited": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "digest",
+          "inherited"
+        ],
+        "type": "object"
+      },
       "RuntimeWorkflowSource_orafo_internal_harness_DramaPreparePolicy": {
         "additionalProperties": false,
         "properties": {
@@ -271253,6 +272160,9 @@
           },
           "memberName": {
             "type": "string"
+          },
+          "memoryPolicy": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"
           },
           "policyDigest": {
             "type": "string"
@@ -271294,7 +272204,8 @@
           "available",
           "policyDigest",
           "definitionSource",
-          "limits"
+          "limits",
+          "memoryPolicy"
         ],
         "type": "object"
       },
@@ -271336,6 +272247,16 @@
                   "type": "integer"
                 },
                 "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "memoryRetrieval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_MemoryRetrievalPinV1"
               },
               {
                 "type": "null"
@@ -271410,6 +272331,25 @@
                   "description": "Typed domain extension JSON value; keys and values are supplied by the referenced runtime contract."
                 },
                 "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "memoryInvalidated": {
+            "type": "boolean"
+          },
+          "memoryPayloadDeleted": {
+            "type": "boolean"
+          },
+          "memorySelections": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_DramaMemorySelection"
+                },
+                "type": "array"
               },
               {
                 "type": "null"
@@ -274019,6 +274959,69 @@
         ],
         "type": "object"
       },
+      "RuntimeWorkflowSource_orafo_internal_harness_MemoryDecisionV1": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "decision": {
+            "type": "string"
+          },
+          "memoryId": {
+            "type": "string"
+          },
+          "overriddenBy": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "role": {
+            "type": "string"
+          },
+          "score": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sourcePins": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_MemorySourcePinV1"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "valueSHA256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "memoryId",
+          "revision",
+          "decision",
+          "code",
+          "role",
+          "score"
+        ],
+        "type": "object"
+      },
       "RuntimeWorkflowSource_orafo_internal_harness_MemoryEntry": {
         "additionalProperties": false,
         "properties": {
@@ -274130,6 +275133,278 @@
         ],
         "type": "object"
       },
+      "RuntimeWorkflowSource_orafo_internal_harness_MemoryRetrievalRequestV1": {
+        "additionalProperties": false,
+        "properties": {
+          "branchId": {
+            "type": "string"
+          },
+          "entityIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "kinds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxCharacters": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "maxEntries": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "predicates": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "runId": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "step": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "storyPoint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_MemoryStoryPointV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "id",
+          "projectId",
+          "branchId",
+          "entityIds",
+          "storyPoint",
+          "query",
+          "predicates",
+          "kinds",
+          "maxEntries",
+          "maxCharacters",
+          "runId",
+          "step"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_harness_MemoryRetrievalScopeV1": {
+        "additionalProperties": false,
+        "properties": {
+          "actorId": {
+            "type": "string"
+          },
+          "branchId": {
+            "type": "string"
+          },
+          "entityIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "storyPoint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_MemoryStoryPointV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workspaceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspaceId",
+          "projectId",
+          "branchId",
+          "actorId",
+          "entityIds",
+          "storyPoint"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_harness_MemoryRetrievalV1": {
+        "additionalProperties": false,
+        "properties": {
+          "algorithm": {
+            "type": "string"
+          },
+          "blockingCodes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "decisions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_MemoryDecisionV1"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "digest": {
+            "type": "string"
+          },
+          "filteredCounts": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "payloadDeleted": {
+            "type": "boolean"
+          },
+          "request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_MemoryRetrievalRequestV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "requestHash": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_MemoryRetrievalScopeV1"
+          },
+          "scopeDigest": {
+            "type": "string"
+          },
+          "selected": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_MemoryEntry"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "kind",
+          "id",
+          "scope",
+          "request",
+          "requestHash",
+          "algorithm",
+          "state",
+          "decisions",
+          "selected",
+          "blockingCodes",
+          "filteredCounts",
+          "digest",
+          "createdAt",
+          "scopeDigest",
+          "payloadDeleted"
+        ],
+        "type": "object"
+      },
       "RuntimeWorkflowSource_orafo_internal_harness_MemorySourcePinV1": {
         "additionalProperties": false,
         "properties": {
@@ -274156,6 +275431,27 @@
           "revision",
           "partId",
           "sha256"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_harness_MemoryStoryPointV1": {
+        "additionalProperties": false,
+        "properties": {
+          "sceneId": {
+            "type": "string"
+          },
+          "scriptDocumentId": {
+            "type": "string"
+          },
+          "scriptRevision": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scriptDocumentId",
+          "scriptRevision",
+          "sceneId"
         ],
         "type": "object"
       },
@@ -358950,6 +360246,625 @@
       },
       "parameters": []
     },
+    "/runtime/drama-agents/v1/memories": {
+      "get": {
+        "description": "Author-private project memory under current project/branch/target authority. Project notes are shared project data, not personal-agent memory. Preview uses the original complete immutable retrieval group, never per-item filtering; mandatory or source-pinned entries block this soft-memory adapter. A selection is not actual model usage. Only direct confirmed preference/lesson bodies enter purgeable renders; inherited references mark producer provenance. Usage exposes original attempt metadata only.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "targetObjectId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "maximum": 50,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaMemoryPage"
+                }
+              }
+            },
+            "description": "Original scoped result; no Run, model dispatch, fee approval or adoption."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "424": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Read a scoped keyset page of project production notes"
+      }
+    },
+    "/runtime/drama-agents/v1/memory-commands": {
+      "post": {
+        "description": "Author-private project memory under current project/branch/target authority. Project notes are shared project data, not personal-agent memory. Preview uses the original complete immutable retrieval group, never per-item filtering; mandatory or source-pinned entries block this soft-memory adapter. A selection is not actual model usage. Only direct confirmed preference/lesson bodies enter purgeable renders; inherited references mark producer provenance. Usage exposes original attempt metadata only.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "action": "create",
+                "branchId": "22222222-2222-4222-8222-222222222222",
+                "commandId": "11111111-1111-4111-8111-111111111111",
+                "entry": {
+                  "kind": "preference",
+                  "predicate": "tone",
+                  "source": "author note",
+                  "status": "candidate",
+                  "value": "quiet dialogue"
+                },
+                "expectedRevision": 0,
+                "memoryId": "22222222-2222-4222-8222-222222222222",
+                "projectId": "11111111-1111-4111-8111-111111111111",
+                "targetObjectId": "33333333-3333-4333-8333-333333333333"
+              },
+              "schema": {
+                "$ref": "#/components/schemas/DramaMemoryCommandRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaMemoryCommandReceipt"
+                }
+              }
+            },
+            "description": "Original scoped result; no Run, model dispatch, fee approval or adoption."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "424": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Explicitly create, confirm, disable, contest or forget a project note",
+        "x-orafo-request-body-max-bytes": 262144
+      }
+    },
+    "/runtime/drama-agents/v1/memory-commands/{commandID}": {
+      "get": {
+        "description": "Author-private project memory under current project/branch/target authority. Project notes are shared project data, not personal-agent memory. Preview uses the original complete immutable retrieval group, never per-item filtering; mandatory or source-pinned entries block this soft-memory adapter. A selection is not actual model usage. Only direct confirmed preference/lesson bodies enter purgeable renders; inherited references mark producer provenance. Usage exposes original attempt metadata only.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "targetObjectId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "commandID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaMemoryCommandReceipt"
+                }
+              }
+            },
+            "description": "Original scoped result; no Run, model dispatch, fee approval or adoption."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "424": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Recover only the original memory command metadata"
+      },
+      "parameters": []
+    },
+    "/runtime/drama-agents/v1/memory-preview": {
+      "post": {
+        "description": "Author-private project memory under current project/branch/target authority. Project notes are shared project data, not personal-agent memory. Preview uses the original complete immutable retrieval group, never per-item filtering; mandatory or source-pinned entries block this soft-memory adapter. A selection is not actual model usage. Only direct confirmed preference/lesson bodies enter purgeable renders; inherited references mark producer provenance. Usage exposes original attempt metadata only.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "branchId": "22222222-2222-4222-8222-222222222222",
+                "goal": "tone",
+                "id": "11111111-1111-4111-8111-111111111111",
+                "projectId": "11111111-1111-4111-8111-111111111111",
+                "targetObjectId": "33333333-3333-4333-8333-333333333333",
+                "taskType": "episode.draft"
+              },
+              "schema": {
+                "$ref": "#/components/schemas/DramaMemoryPreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaMemoryPreview"
+                }
+              }
+            },
+            "description": "Original scoped result; no Run, model dispatch, fee approval or adoption."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "424": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Persist and preview the complete original retrieval group",
+        "x-orafo-request-body-max-bytes": 262144
+      }
+    },
+    "/runtime/drama-agents/v1/memory-previews/{retrievalID}": {
+      "get": {
+        "description": "Author-private project memory under current project/branch/target authority. Project notes are shared project data, not personal-agent memory. Preview uses the original complete immutable retrieval group, never per-item filtering; mandatory or source-pinned entries block this soft-memory adapter. A selection is not actual model usage. Only direct confirmed preference/lesson bodies enter purgeable renders; inherited references mark producer provenance. Usage exposes original attempt metadata only.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "targetObjectId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "taskType",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "queryDigest",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "retrievalID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaMemoryPreview"
+                }
+              }
+            },
+            "description": "Original scoped result; no Run, model dispatch, fee approval or adoption."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "424": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Recover the original retrieval with exact scope and query digest"
+      },
+      "parameters": []
+    },
     "/runtime/drama-agents/v1/plans": {
       "post": {
         "description": "prepareCommandId/input digest, original text configuration, approved call count/output tokens and target source must match the stored preparation. A stable commandId atomically creates or appends the original task; same-ID replay returns its original receipt. No media generation or adoption is approved. The catalog requires identity only; all other operations recheck project authoring/production authority and original actor scope, including reads. Cookie writes require CSRF; scoped bearer access follows platform middleware. Unknown execution outcomes are queried under the original identity, never replaced.",
@@ -360562,6 +362477,141 @@
           }
         ],
         "summary": "Recover the original director adoption receipt"
+      },
+      "parameters": []
+    },
+    "/runtime/drama-agents/v1/plans/{planID}/tasks/{taskID}/generations/{generation}/memory-usage": {
+      "get": {
+        "description": "Author-private project memory under current project/branch/target authority. Project notes are shared project data, not personal-agent memory. Preview uses the original complete immutable retrieval group, never per-item filtering; mandatory or source-pinned entries block this soft-memory adapter. A selection is not actual model usage. Only direct confirmed preference/lesson bodies enter purgeable renders; inherited references mark producer provenance. Usage exposes original attempt metadata only.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "planID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "taskID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "generation",
+            "required": true,
+            "schema": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaMemoryUsage"
+                }
+              }
+            },
+            "description": "Original scoped result; no Run, model dispatch, fee approval or adoption."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          },
+          "424": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid original identity, scope, current permission, caps, stale/forgotten retrieval or unsupported memory. Recover the original command/retrieval; never replace an unknown operation."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Read original attempt memory usage and invalidation metadata"
       },
       "parameters": []
     },

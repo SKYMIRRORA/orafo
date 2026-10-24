@@ -1025,6 +1025,13 @@ func (r *Repository) Settle(ctx context.Context, a Attempt) error {
 	if e != nil {
 		return e
 	}
+	var payloadDeleted bool
+	if e = tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM runtime_payload_purge WHERE operation_id=$1)`, a.OperationID).Scan(&payloadDeleted); e != nil {
+		return e
+	}
+	if payloadDeleted {
+		a.Result, a.Error = forgottenProviderMetadata(a.Result, a.Error)
+	}
 	var old string
 	e = tx.QueryRow(ctx, `SELECT status FROM runtime_attempts WHERE operation_id=$1 FOR UPDATE`, a.OperationID).Scan(&old)
 	if e != nil {

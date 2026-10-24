@@ -17,7 +17,7 @@ func isDramaAgentRun(run Run) bool {
 // No generic session, memory or live object context is used by this profile.
 // The only prose source is an admitted, immutable resource or an original tool
 // reply from this Run. A frozen reference is not evidence that it was read.
-func compileDramaAgentPrompt(run Run, binding DramaTaskBinding, history []gateway.Message) (PromptRender, error) {
+func compileDramaAgentPrompt(run Run, binding DramaTaskBinding, history []gateway.Message, memory ...[]MemoryEntry) (PromptRender, error) {
 	out := PromptRender{Compiler: drama.Profile, DefinitionID: binding.TaskType, Version: 1, Messages: []gateway.Message{}, Sources: []SourceMap{}, MemoryIDs: []string{}, Excluded: []string{"live project objects", "session discussion", "memory retrieval", "audio/video observation", "automatic adoption"}}
 	task, err := drama.Task(binding.TaskType)
 	if err != nil || !isDramaAgentRun(run) || task.RoleID != binding.RoleID || binding.InputDigest != run.ProductionDomain.SourceDigest || run.Modality != "text" || run.Scope.AllowGeneration || run.ContextPolicy != nil || run.Budget.MaxImages != 0 || run.Budget.MaxAudio != 0 || run.Budget.MaxVideos != 0 {
@@ -105,6 +105,15 @@ func compileDramaAgentPrompt(run Run, binding DramaTaskBinding, history []gatewa
 		out.Sources = append(out.Sources, SourceMap{MessageIndex: len(out.Messages), Source: "drama.persisted-runtime-receipt", Revision: 1})
 		out.Messages = append(out.Messages, message)
 	}
+	if len(binding.MemorySelections) > 0 {
+		var material []MemoryEntry
+		if len(memory) > 0 {
+			material = memory[0]
+		}
+		if err = AppendDramaMemories(&out, binding.MemorySelections, material); err != nil {
+			return out, err
+		}
+	}
 	tools, err := dramaAgentSchemas(binding.TaskType, run.Scope)
 	if err != nil {
 		return out, err
@@ -139,7 +148,11 @@ func (a *Activities) compileDramaAgent(ctx context.Context, run Run, step int) (
 	if step < 1 || step > binding.Limits["maxModelSteps"] || step > run.Budget.MaxSteps {
 		return PromptRender{}, invocationError("DRAMA_LIMIT_EXCEEDED", "岗位步骤超出已保存限额")
 	}
-	return compileDramaAgentPrompt(run, binding, history)
+	memories, err := a.Repo.LoadDramaMemories(ctx, run, binding)
+	if err != nil {
+		return PromptRender{}, err
+	}
+	return compileDramaAgentPrompt(run, binding, history, memories)
 }
 
 func dramaAgentSchemas(taskType string, scope Scope) ([]any, error) {

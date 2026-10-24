@@ -20,21 +20,22 @@ import (
 
 // Admission is private, author-initiated text work. No tool can call it.
 type DramaPrepareRequest struct {
-	CommandID              string         `json:"commandId"`
-	PlanID                 string         `json:"planId,omitempty"`
-	ExpectedPlanRevision   int64          `json:"expectedPlanRevision,omitempty"`
-	TargetObjectID         string         `json:"targetObjectId"`
-	ExpectedObjectRevision int64          `json:"expectedObjectRevision"`
-	TaskType               string         `json:"taskType"`
-	ExpectedPolicyDigest   string         `json:"expectedPolicyDigest,omitempty"`
-	Goal                   string         `json:"goal"`
-	CandidateArtifactID    string         `json:"candidateArtifactId,omitempty"`
-	RecheckFindingIDs      []string       `json:"recheckFindingIds,omitempty"`
-	ReplaceTaskID          string         `json:"replaceTaskId,omitempty"`
-	ExpectedTaskRevision   int64          `json:"expectedTaskRevision,omitempty"`
-	ReworkReceiptID        string         `json:"reworkReceiptId,omitempty"`
-	Budget                 Budget         `json:"budget"`
-	Limits                 map[string]int `json:"limits"`
+	CommandID              string                `json:"commandId"`
+	PlanID                 string                `json:"planId,omitempty"`
+	ExpectedPlanRevision   int64                 `json:"expectedPlanRevision,omitempty"`
+	TargetObjectID         string                `json:"targetObjectId"`
+	ExpectedObjectRevision int64                 `json:"expectedObjectRevision"`
+	TaskType               string                `json:"taskType"`
+	ExpectedPolicyDigest   string                `json:"expectedPolicyDigest,omitempty"`
+	Goal                   string                `json:"goal"`
+	MemoryRetrieval        *MemoryRetrievalPinV1 `json:"memoryRetrieval,omitempty"`
+	CandidateArtifactID    string                `json:"candidateArtifactId,omitempty"`
+	RecheckFindingIDs      []string              `json:"recheckFindingIds,omitempty"`
+	ReplaceTaskID          string                `json:"replaceTaskId,omitempty"`
+	ExpectedTaskRevision   int64                 `json:"expectedTaskRevision,omitempty"`
+	ReworkReceiptID        string                `json:"reworkReceiptId,omitempty"`
+	Budget                 Budget                `json:"budget"`
+	Limits                 map[string]int        `json:"limits"`
 }
 type DramaPrepared struct {
 	CommandID              string                       `json:"commandId"`
@@ -49,6 +50,9 @@ type DramaPrepared struct {
 	CreativeTeam           *creativeteam.RuntimeBinding `json:"creativeTeam,omitempty"`
 	PreparationPolicy      *DramaPreparePolicy          `json:"preparationPolicy,omitempty"`
 	DefinitionSourceDigest string                       `json:"definitionSourceDigest,omitempty"`
+	MemorySelections       []DramaMemorySelection       `json:"memorySelections,omitempty"`
+	MemoryInvalidated      bool                         `json:"memoryInvalidated,omitempty"`
+	MemoryPayloadDeleted   bool                         `json:"memoryPayloadDeleted,omitempty"`
 }
 type DramaAdmitRequest struct {
 	CommandID                  string `json:"commandId"`
@@ -374,15 +378,30 @@ func (r *Repository) PrepareDrama(ctx context.Context, scope Scope, in DramaPrep
 	if err = checkCreativeTeamLimits(team, in.TaskType, in.Limits); err != nil {
 		return out, err
 	}
+	out.MemorySelections, err = PrepareDramaMemorySelectionTx(ctx, tx, scope, in.TargetObjectID, in.Goal, in.MemoryRetrieval, out.CreativeTeam)
+	if err != nil {
+		return out, err
+	}
+	out.MemorySelections, err = inheritDramaMemorySelectionsTx(ctx, tx, scope, in.PlanID, in.TargetObjectID, in.Goal, out.Resources, out.MemorySelections, out.CreativeTeam)
+	if err != nil {
+		return out, err
+	}
 	// This digest deliberately excludes the preparation command and team version.
 	// It identifies comparable source/goal/route inputs without claiming causality.
 	out.DefinitionSourceDigest = dramaHash(map[string]any{"resources": out.Resources, "taskType": in.TaskType, "goal": in.Goal, "configuration": configuration, "scope": invocationIdentity(scope), "constraints": out.Frozen.Constraints, "limits": in.Limits, "budget": in.Budget})
+	if len(out.MemorySelections) > 0 {
+		out.DefinitionSourceDigest = dramaHash(map[string]any{"sourceDigest": out.DefinitionSourceDigest, "memorySelections": out.MemorySelections})
+	}
 	cat := drama.Catalog()
 	catHash := textRevisionHash(cat)
 	out.InputVector = map[string]any{"profile": drama.Profile, "catalogRef": map[string]any{"kind": "catalog", "id": drama.Profile, "revision": 1, "digest": catHash}, "definitionRef": map[string]any{"kind": "task_definition", "id": in.TaskType, "revision": 1, "digest": dramaHash(task)}, "qualityPolicyRef": map[string]any{"kind": "quality_policy", "id": "drama-text-v1", "revision": 1, "digest": dramaHash(task.ValidatorIDs)}, "roleId": task.RoleID, "roleRevision": 1, "taskType": in.TaskType, "operationCatalogDigest": dramaHash(ops), "limits": in.Limits, "lockedRequirementRefs": []any{}, "slots": slots}
 	addCreativeTeamRefs(out.InputVector, out.CreativeTeam)
 	// Goal, provider route and protections are explicit required vector inputs.
 	slots = append(slots, map[string]any{"inputRefId": "task-instruction", "sourceRef": map[string]any{"kind": "instruction", "id": in.CommandID, "revision": 1, "digest": textRevisionHash(map[string]any{"goal": in.Goal, "configuration": configuration, "constraints": out.Frozen.Constraints, "scope": invocationIdentity(scope)})}, "trust": "authoritative", "purpose": "instruction", "required": true, "requestedRange": map[string]any{"itemIds": []string{"task-instruction"}}})
+	if len(out.MemorySelections) > 0 {
+		ref := slots[len(slots)-1]["sourceRef"].(map[string]any)
+		ref["digest"] = dramaHash(map[string]any{"instructionDigest": ref["digest"], "memorySelections": out.MemorySelections})
+	}
 	sort.Slice(slots, func(i, j int) bool { return slots[i]["inputRefId"].(string) < slots[j]["inputRefId"].(string) })
 	out.InputVector["slots"] = slots
 	if e = drama.ValidateCommon("InputVectorV1", marshal(out.InputVector)); e != nil {
@@ -408,6 +427,7 @@ func dramaPlanOwner(p ProductionPlan, scope Scope) error {
 
 func dramaBindingFor(p ProductionPlan, t ProductionTask, prepared DramaPrepared) DramaTaskBinding {
 	binding := DramaTaskBinding{TaskID: t.ID, Generation: t.Generation, RoleID: prepared.RoleID, RoleRevision: 1, TaskType: prepared.Request.TaskType, InputDigest: prepared.InputDigest, ConfigurationID: prepared.ConfigurationID, TaskRevision: t.Revision, PlanRevision: p.Revision, Resources: prepared.Resources, Limits: prepared.Request.Limits, CreativeTeam: prepared.CreativeTeam, DefinitionSourceDigest: prepared.DefinitionSourceDigest}
+	binding.MemorySelections = prepared.MemorySelections
 	if binding.CreativeTeam != nil && !binding.CreativeTeam.Legacy {
 		binding.MemberID = dramaStoreID(p.ID, t.ID, fmt.Sprint(t.Generation), binding.CreativeTeam.SlotID, binding.CreativeTeam.DefinitionRef.ID)
 	}
@@ -498,6 +518,23 @@ func (r *Repository) AdmitDrama(ctx context.Context, scope Scope, in DramaAdmitR
 		return out, e
 	}
 	request := prepared.Request
+	if prepared.MemoryInvalidated || prepared.MemoryPayloadDeleted {
+		return out, invocationError("DRAMA_MEMORY_STALE", "原准备所用记忆已失效或被遗忘；沿原命令读取结果，重新预览后另行准备")
+	}
+	if e = ValidateDramaMemorySelectionsTx(ctx, tx, scope, request.TargetObjectID, request.Goal, prepared.MemorySelections, prepared.CreativeTeam); e != nil {
+		return out, e
+	}
+	// Do not replace the immutable prepared body. Re-read only the current
+	// flags after waiting for the original memory-scope lock: another target's
+	// new memory invalidates this project preparation without changing the
+	// narrower retrieval digest.
+	var memoryInvalidated, memoryPayloadDeleted bool
+	if e = tx.QueryRow(ctx, `SELECT COALESCE((snapshot->>'memoryInvalidated')::boolean,false),COALESCE((snapshot->>'memoryPayloadDeleted')::boolean,false) FROM drama_agent_prepares WHERE command_id=$1 AND actor_id=$2 AND workspace_id=$3 AND project_id=$4 AND branch_id=$5`, prepared.CommandID, scope.ActorID, scope.WorkspaceID, scope.ProjectID, scope.BranchID).Scan(&memoryInvalidated, &memoryPayloadDeleted); e != nil {
+		return out, e
+	}
+	if memoryInvalidated || memoryPayloadDeleted {
+		return out, invocationError("DRAMA_MEMORY_STALE", "等待记忆校验期间原准备已失效或被遗忘；保留原身份，明确重新预览后再准备")
+	}
 	if request.PlanID != "" {
 		locked, err := lockProduction(ctx, tx, request.PlanID)
 		if err != nil {
@@ -676,7 +713,11 @@ func (r *Repository) AdmitDrama(ctx context.Context, scope Scope, in DramaAdmitR
 	}
 	child := dramaChildRun(p, task, binding)
 	// Preflight the full instructions/tool schemas and output reservation before enqueue.
-	if _, e = compileDramaAgentPrompt(child, binding, nil); e != nil {
+	memoryMaterial, e := loadDramaMemoryTextsTx(ctx, tx, scope, request.TargetObjectID, request.Goal, binding.MemorySelections, binding.CreativeTeam)
+	if e != nil {
+		return out, e
+	}
+	if _, e = compileDramaAgentPrompt(child, binding, nil, memoryMaterial); e != nil {
 		return out, e
 	}
 	// This batch requires complete source reads before submission. Reject a
@@ -689,7 +730,7 @@ func (r *Repository) AdmitDrama(ctx context.Context, scope Scope, in DramaAdmitR
 		}
 		mandatoryReads = append(mandatoryReads, gateway.Message{Role: "tool", ToolCallID: "preflight-only", Content: string(resource.Data)})
 	}
-	if _, e = compileDramaAgentPrompt(child, binding, mandatoryReads); e != nil {
+	if _, e = compileDramaAgentPrompt(child, binding, mandatoryReads, memoryMaterial); e != nil {
 		return out, e
 	}
 	if e = insertProductionRun(ctx, tx, child); e != nil {

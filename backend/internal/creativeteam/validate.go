@@ -95,8 +95,20 @@ func ValidateDefinition(d Definition) ValidationReport {
 	if d.ContextPolicy.Mode != "frozen_inputs" || !d.ContextPolicy.IncludeRequiredInputs || !d.ContextPolicy.IncludeAcceptedHandoffs {
 		r.Add("context_policy_fixed", "contextPolicy", "上下文仅原必需输入和已签收交接，不可关闭或扩充为live读取", true)
 	}
-	if d.KnowledgePolicy.Mode != "disabled" || d.MemoryPolicy.Mode != "disabled" {
-		r.Add("retrieval_unavailable", "knowledgePolicy", "知识与记忆检索尚未接线，必须显式disabled", true)
+	if d.KnowledgePolicy.Mode != "disabled" || d.KnowledgePolicy.MaxEntries != 0 || d.KnowledgePolicy.MaxCharacters != 0 {
+		r.Add("retrieval_unavailable", "knowledgePolicy", "知识检索尚未接线，必须显式disabled", true)
+	}
+	switch d.MemoryPolicy.Mode {
+	case "disabled":
+		if d.MemoryPolicy.MaxEntries != 0 || d.MemoryPolicy.MaxCharacters != 0 {
+			r.Add("memory_policy_invalid", "memoryPolicy", "关闭记忆时不接受隐藏检索上限", true)
+		}
+	case "confirmed_project":
+		if d.MemoryPolicy.MaxEntries < 0 || d.MemoryPolicy.MaxEntries > 20 || d.MemoryPolicy.MaxCharacters < 0 || d.MemoryPolicy.MaxCharacters > 8000 {
+			r.Add("memory_policy_invalid", "memoryPolicy", "项目记忆上限不得超过20条、8000字符；省略时使用该上限", true)
+		}
+	default:
+		r.Add("memory_policy_invalid", "memoryPolicy", "只支持关闭或显式确认的项目记忆", true)
 	}
 	if d.OperationIDs == nil || len(d.OperationIDs) > 64 {
 		r.Add("operations_required", "operationIds", "操作清单须为有限数组", true)

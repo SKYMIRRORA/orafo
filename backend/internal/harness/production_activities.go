@@ -453,6 +453,20 @@ func (a *Activities) settleProduction(ctx context.Context, t ProductionTask, art
 	if current.Generation != t.Generation || current.RunID != t.RunID || current.Control != "" || e != nil || !sameProductionSource(fresh, t.Frozen) {
 		artifact.Disposition = "retained_previous_direction"
 	}
+	if p.DomainProfile != nil && p.DomainProfile.Kind == "drama-agents-v1" {
+		metadata, deleted, err := DramaMemoryTombstoneReportTx(ctx, tx, t.ID, t.Generation)
+		if err != nil {
+			return out, err
+		}
+		if deleted {
+			artifact.Report = metadata
+			artifact.Refs = nil
+			artifact.Checks = []string{"MEMORY_FORGOTTEN"}
+			artifact.ContractPassed = false
+			artifact.Disposition = "retained_previous_direction"
+			reason = "MEMORY_FORGOTTEN: 原制作记忆已遗忘，仅保留操作身份与费用回执"
+		}
+	}
 	if e = insertProductionArtifact(ctx, tx, t, artifact); e != nil {
 		return out, e
 	}

@@ -32,6 +32,9 @@ type DramaTaskBinding struct {
 	CreativeTeam           *creativeteam.RuntimeBinding `json:"creativeTeam,omitempty"`
 	DefinitionSourceDigest string                       `json:"definitionSourceDigest,omitempty"`
 	MemberID               string                       `json:"memberId,omitempty"`
+	MemorySelections       []DramaMemorySelection       `json:"memorySelections,omitempty"`
+	MemoryInvalidated      bool                         `json:"memoryInvalidated,omitempty"`
+	MemoryPayloadDeleted   bool                         `json:"memoryPayloadDeleted,omitempty"`
 }
 type DramaFrozenResource struct {
 	InputRefID string          `json:"inputRefId"`
@@ -132,6 +135,22 @@ func (r *Repository) dramaContextTx(ctx context.Context, tx pgx.Tx, run Run) (Dr
 		return b, dramaStoreError("DRAMA_CONTEXT_STALE", "原代次、控制状态或输入向量已变化，未继续执行")
 	}
 	if e = checkCreativeTeamBindingTx(ctx, tx, run.Scope.WorkspaceID, b); e != nil {
+		return b, e
+	}
+	if e = CheckDramaMemoryStateTx(ctx, tx, b.TaskID, b.Generation); e != nil {
+		return b, e
+	}
+	if len(run.Scope.ObjectIDs) != 1 {
+		return b, invocationError("DRAMA_SCOPE_DENIED", "项目记忆只适用于单一原任务目标")
+	}
+	if e = ValidateDramaMemorySelectionsTx(ctx, tx, run.Scope, run.Scope.ObjectIDs[0], run.Goal, b.MemorySelections, b.CreativeTeam); e != nil {
+		return b, e
+	}
+	// Validation holds the original project memory lock until this transaction
+	// ends. A mutation may have committed while we waited for that lock; its
+	// conservative project-wide invalidation can include another target whose
+	// addition does not change this retrieval's narrower scope digest.
+	if e = CheckDramaMemoryStateTx(ctx, tx, b.TaskID, b.Generation); e != nil {
 		return b, e
 	}
 	return b, nil
@@ -238,6 +257,9 @@ func (r *Repository) ExecuteDramaTool(ctx context.Context, run Run, step int, ca
 }
 
 func (r *Repository) SaveDramaProposalTx(ctx context.Context, tx pgx.Tx, b DramaTaskBinding, callID, operation string, payload json.RawMessage) (string, error) {
+	if err := CheckDramaMemoryStateTx(ctx, tx, b.TaskID, b.Generation); err != nil {
+		return "", err
+	}
 	if !json.Valid(payload) {
 		return "", dramaStoreError("DRAMA_PROPOSAL_INVALID", "提案不是完整JSON")
 	}

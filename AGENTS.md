@@ -293,3 +293,6 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 - 2026-10-24，R-1023-04跨分集收口：仅原著真实handoff/create/initialize核验的直接原分集沿同Asset/原SHA进本地候选、独立人工采用和本镜固定引用；119证明不复制。便携ZIP/普通复制保原出处/许可，外来源Take/绑定待核，强父canon转历史且保本地来源/采用。含外来源直接分支明确原子拒绝、先便携再分支；JSON原生导出不当已有JSON导入。离页旧handoff不回跳，foreign不开放child全局参考/父许可编辑。真实PG/HTTP/两条页面已核，自有服务已清理；共享部署、收费质量和通用跨工程授权未放开。
 
 - 2026-10-24，R-1023-07进度前进：普通准备读取/确认真实岗位限额并固定policy摘要，公开准备剥private prompt/full recipe；导演真实场面→覆盖→分镜提案接原script.shots首次1–6镜同事务人工采用，原稿后改保完整历史/原ID，结构化来源在policy/prepare/admit早拒。三岗六任务八工具仅文字，知识记忆/视听/共享部署仍待接；不扩大unknown、费用、采用或首帧权限。
+
+
+- 2026-10-24，R-1023-07第三批：项目制作记忆只存原runtime库，准备/绑定只refs；整批显式选用，原attempt记录实际读取。变更保守失效，遗忘清直接/继承派生正文，保原操作/费用与已采用canonical。末发送核原pin，未知沿原ID；在途迟到响应只结算元数据，禁止正文复活。开发者仅配置范围/限额及查看允许的引用，不通读私有正文；知识/硬事实/私人便笺/媒体/共享部署不因此开放。

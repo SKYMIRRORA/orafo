@@ -225,6 +225,13 @@ func (s *Store) ReadDramaCandidateAdoption(ctx context.Context, p Principal, pro
 		return domain.Result{}, dramaAdoptionError("drama_adoption_pending", "原采用尚未确认，请保留原commandId继续查询")
 	}
 	result := *r.Result
+	deleted, err := dramaMemoryReceiptDeletedTx(ctx, tx, plan, artifact)
+	if err != nil {
+		return domain.Result{}, err
+	}
+	if deleted {
+		result.Changes = []domain.Change{}
+	}
 	result.Replayed = true
 	return result, tx.Commit(ctx)
 }
@@ -260,6 +267,13 @@ func (s *Store) AdoptDramaCandidate(ctx context.Context, p Principal, project, p
 		}
 		if r.Result != nil {
 			result := *r.Result
+			deleted, readErr := dramaMemoryReceiptDeletedTx(ctx, tx, plan, artifact)
+			if readErr != nil {
+				return domain.Result{}, readErr
+			}
+			if deleted {
+				result.Changes = []domain.Change{}
+			}
 			result.Replayed = true
 			return result, tx.Commit(ctx)
 		}
@@ -457,11 +471,17 @@ func compileDramaAdoptionTx(ctx context.Context, tx pgx.Tx, p Principal, project
 	if err != nil {
 		return command, err
 	}
+	if err = validateDramaAdoptionMemoryTx(ctx, tx, p, project, branch, writer.Target, writer.TaskID, writer.Generation); err != nil {
+		return command, err
+	}
 	if writer.Binding.RoleID != "episode_writer" || writer.Binding.TaskType != "episode.revise" {
 		return command, dramaAdoptionError("drama_patch_required", "此采用入口只接受固定原稿上的文字返工候选")
 	}
 	reviewer, err := loadDramaAdoptionArtifactTx(ctx, tx, plan, in.ReviewArtifactID)
 	if err != nil {
+		return command, err
+	}
+	if err = validateDramaAdoptionMemoryTx(ctx, tx, p, project, branch, reviewer.Target, reviewer.TaskID, reviewer.Generation); err != nil {
 		return command, err
 	}
 	if reviewer.Binding.RoleID != "script_reviewer" || reviewer.Binding.TaskType != "script.recheck" || reviewer.TaskID == writer.TaskID || reviewer.Target != writer.Target {

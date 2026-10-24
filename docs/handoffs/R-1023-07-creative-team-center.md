@@ -1,5 +1,13 @@
 # R-1023-07 开发者创作团队中心
 
+## 第三批：明确选用的制作记忆
+
+2026-10-24，用户继续同一实施目标。沿2f70c24b独立任务树接原runtime_memories/runtime_memory_retrievals，122只记录正文之外的原命令hash/元回执，不另建记忆库。根接共享合同/准备/准入/编译/计费后末门/结案/追踪，A接完整原检索与实际使用，B接同事务管理/失效/遗忘/采用门，C接普通页面与开发者配置和浏览器验收。独立PG55633由根准确启动，仅授权专用测试schema；共享原目录/服务不动。本批业务链已通过下文独立实证；旧轮次与尚未接入部分分别保留，不将代码交付当共享部署。
+
+用途与接线：开发者对岗位固定memoryPolicy=confirmed_project及最多20条/8000字符；创作者在原剧本“文字返工”管理项目软偏好/经验，查看并确认整批原检索后才准备，保存refs到原Prepared/Binding。实际原Run编译时正文只入可清的PromptRender，原attempt pin/MemoryIDs记录实际输入。候选/诊断的下一岗只继承来源引用，不再次注入原记忆正文；不把选择当模型已用。定义和追踪只看允许的元信息，不通读创作者私有正文。
+
+所有项目记忆变更保守失效已有selected snapshots，不自动检索替换；遗忘沿直接及继承entryID清原检索/准备/绑定/提案/产物/问题/交接/Runtime/待清spool中的正文。保留账本、原命令/Run/attempt与明确采用的canonical原稿和原采用收据存储；遗忘候选GET/采用回执投影只返元信息。未知请求仍查原ID，最后本地发送前复核，不自动重派。知识检索、硬事实SourcePins/强制记忆、岗位私人便笺、其余媒体岗位和共享部署仍未开放。
+
 2026-10-24 Asia/Singapore。用户原话“跟着文档把创作团队系统搞完 开发者可以好好的配置跟踪优化创作团队”。沿原R-1023-07实施进度前进，关联R-1021-07/R-1021-13，不是新的需求编号或改口。
 
 基线为本聊天任务分支ecf4faba（包含主线86ca7248），已fetch核对、正常ff检查主线上游为祖先；旧共享目录及运行服务不接管。本树`codex/creative-team-design`唯一实施。与已获人类授权的“强化功能设计的系统集成”聊天协调确认，其G4已收口且只占用119，本任务认领120。
@@ -86,3 +94,26 @@ R3浏览器后立即stop，fixture正常PASS（138.48秒/package147.006秒）并
 
 
 第二批GitHub交付已实核：业务c3b0bcb1正常合入资源用途标签daa245ba，形成9ddbe63a79917c3909dc5589bd893865bb0ad865。任务分支先普通推送，独立delivery-master从原90d52ccf先快进GitHub主线、再快进已验任务分支，普通push master成功；ls-remote同时回读master与codex/creative-team-design均为该SHA。原共享主目录/脏现场和服务未接管，运行数据与证据未入库。此回执随之后的独立文档提交追加，最终回执提交以Git历史为准。
+
+
+## 第三批真实实证与失败归因（2026-10-24）
+
+从2f70c24b接续，迁移122只存原命令范围、hash与元回执。原runtime_memories/runtime_memory_retrievals仍是唯一记忆正文/批次；没有第二套记忆数据库。默认disabled保持旧编译字节与摘要；开发者明确confirmed_project后，创作者仍须看完整原批次、明确选用并确认原任务。三岗六文字任务可消费该协议；不开放知识、硬事实、私人便笺或媒体执行。
+
+| 证据 | 实际范围 |
+| --- | --- |
+| 核心Memory回归 | wave3-go-memory-r2.jsonl：98个通过事件（含子例），两个opt-in页面fixture在普通命令条件skip，页面最终另实跑。真实PG含原ID/CAS/权限/完整原pin、状态与值变化、直接与继承派生清理、Meter等待disable/forget零wire、原unknown一wire、旧dispatch intent零新wire且保原unknown、在途stop/length各一wire且按实际7/3token结算元信息。初轮源码未冻结引起build-fail原件保留，不计最终通过。 |
+| 最终普通页面R5 | results.json原SHA256=6f48655d0d17eea4973ef0da9c6df8718bbefff12c3378409f844710809393f8，1例12.619099秒，0fail/skip/retry、浏览器错误0。普通creator自行新建/确认→检索原完整批次→明确准备/准入→原Runtime两步→候选交付→遗忘→刷新回看原身份。6次明确POST，create和preview各丢一次ack，仅GET原ID恢复，不重复POST。两条loopback wire实际均包含同一固定记忆；逐attempt实际usage为reported/succeeded，不把选择当实际使用。journal无正文canary，遗忘后candidate/检索派生正文不复活。 |
+| R5视觉与源对应 | frontend-final.json SHA256=6ecb0470f40d580a4a33bfac7e6d65b13dfdded3099c7432f286916fa6c2fdf0，记录8份冻结源及1440/390/320三张viewport图hash。前端代理逐张目视，根实看320：按钮/来源/长pin换行及正文可读，严格横向几何全过；视觉仍待用户评阅。 |
+| Web冻结树 | wave3-web-frozen.json完整2900通过/3原条件skip/0fail，122相关专项通过，全类型通过，生产构建2577模块/4.68秒。合入后续主线页面变动将再核对应完整检查与真实页面，以下继续留证。 |
+| 固定资源 | 原宽Go首轮419通过后在既存TestNarrationControlPG...触发固定包manifest不匹配。证据证明旧检出物理CRLF，45个文件逐一LF候选=HEAD blob=原manifest/信任锚；仅恢复这45个精确文件，Git内容/索引无差异，不提交包或降低hash。A-fixed-packages-final.jsonl中9包、18篡改拒绝共45通过事件/0fail/skip。另一次复跑因命令误用-p1被测试binary拒绝，零业务执行，原日志保留，最终用-p 1 -parallel 1另跑。 |
+
+全部日志、截图、数据库/会话/fixture原身份与备份只在本树忽略目录.local/creative-team-verification，未进Git。仅供应商为确定性本地loopback，真实API/Runtime/数据库与浏览器不是替身；不声称商业模型创作质量、视频生成或共享主站已验。
+
+失败范围逐轮保留：R1英文tone与中文粘连，原分词正确NOT_RELEVANT，修测试goal的分隔，不改相关性算法；R2真实public prepare的JSONB pin键序变化误判，修为严格id/digest字段比较，精确真实回执复验过；R3业务两wire通过但固定Dialog fullPage截图超时，改viewport并保业务deadline；R4业务/遗忘/三宽通过但刷新后taskType已被正确purge，补独立只读墓碑身份入口；R5才是完整页面最终通过。fixture stop之后正常PASS并自动移除API/专用schema，Vite仅核身份后停自有PID。宽Go最终结果、并发等待反例、合后复验与Git回读在下节接续。
+
+## 第三批冻结树最终回归
+
+正确Go参数串行运行原五包范围：152顶层/441含子例PASS，0fail，4项opt-in浏览器fixture仅在普通命令skip；本批记忆fixture另R5实跑。wave3-go-domain-frozen-final.jsonl及summary保留每包终态，包含修复后的原Narration固定包路径，不skip或降hash。并发admission/context两子例6.51秒和独立实际三步producer继承12.50秒通过，另目标新增且scopeDigest不变时均拒继续、不新建Run/prepare。
+
+API/worker构建、最终OpenAPI三族合同5.806秒、721操作/660路径/1948schema和真实路由一致；两TS/CLI已重生并check，最终CLI169通过/4原条件skip。未部署共享主站。Git合后与实页复验继续接续。

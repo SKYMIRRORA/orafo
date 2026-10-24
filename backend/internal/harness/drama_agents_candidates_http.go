@@ -270,6 +270,23 @@ func (s *Service) dramaCandidateRoutes(r chi.Router) {
 			writeDramaError(w, err)
 			return
 		}
+		meta, memoryInvalidated, memoryDeleted, err := dramaMemoryArtifactMetadata(r.Context(), tx, p.ID, chi.URLParam(r, "artifactID"))
+		if err != nil {
+			writeDramaError(w, err)
+			return
+		}
+		if memoryDeleted {
+			adoption, err := dramaCandidateAdoptionTx(r.Context(), tx, p, chi.URLParam(r, "artifactID"))
+			if err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			if adoption != nil {
+				adoption.Result.Changes = []domain.Change{}
+			}
+			writeJSON(w, 200, map[string]any{"candidate": meta, "reviews": []any{}, "findingIds": []string{}, "adoption": adoption, "memoryPayloadDeleted": true})
+			return
+		}
 		candidate, err := s.Repo.MaterializeDramaCandidateTx(r.Context(), tx, p, chi.URLParam(r, "artifactID"))
 		if err != nil {
 			writeDramaError(w, err)
@@ -286,7 +303,16 @@ func (s *Service) dramaCandidateRoutes(r chi.Router) {
 			writeDramaError(w, err)
 			return
 		}
-		writeJSON(w, 200, map[string]any{"candidate": candidate, "reviews": reviews, "findingIds": findings, "adoption": adoption})
+		var candidateProjection map[string]any
+		_ = json.Unmarshal(marshal(candidate), &candidateProjection)
+		candidateProjection["memoryInvalidated"] = memoryInvalidated
+		if memoryInvalidated {
+			for i := range reviews {
+				reviews[i].Eligible = false
+				reviews[i].Reason = "制作记忆已变化，旧检索失效"
+			}
+		}
+		writeJSON(w, 200, map[string]any{"candidate": candidateProjection, "reviews": reviews, "findingIds": findings, "adoption": adoption})
 	})
 	r.Post("/plans/{planID}/candidates/{artifactID}/adopt", func(w http.ResponseWriter, r *http.Request) {
 		p, _, err := s.dramaHTTPPlan(r)
@@ -308,7 +334,12 @@ func (s *Service) dramaCandidateRoutes(r chi.Router) {
 			writeDramaAdoptionError(w, err)
 			return
 		}
-		writeJSON(w, 200, result)
+		_, _, deleted, readErr := dramaMemoryArtifactMetadata(r.Context(), s.Repo.Pool, p.ID, chi.URLParam(r, "artifactID"))
+		if readErr != nil {
+			writeDramaError(w, readErr)
+			return
+		}
+		writeJSON(w, 200, dramaMemoryResultProjection(result, deleted))
 	})
 	r.Get("/plans/{planID}/candidates/{artifactID}/adoptions/{commandID}", func(w http.ResponseWriter, r *http.Request) {
 		p, _, err := s.dramaHTTPPlan(r)
@@ -325,7 +356,12 @@ func (s *Service) dramaCandidateRoutes(r chi.Router) {
 			writeDramaAdoptionError(w, err)
 			return
 		}
-		writeJSON(w, 200, result)
+		_, _, deleted, readErr := dramaMemoryArtifactMetadata(r.Context(), s.Repo.Pool, p.ID, chi.URLParam(r, "artifactID"))
+		if readErr != nil {
+			writeDramaError(w, readErr)
+			return
+		}
+		writeJSON(w, 200, dramaMemoryResultProjection(result, deleted))
 	})
 }
 

@@ -40,7 +40,7 @@ func Catalog() CatalogSnapshot {
 	runtime := drama.Catalog()
 	out := CatalogSnapshot{Personas: []Persona{}, SpecialtyProfiles: source.SpecialtyProfiles, RecipeTemplates: []Recipe{}, Runtime: runtime, Policy: PublicPolicy}
 	for _, p := range source.Personas {
-		d := Definition{PersonaID: p.PersonaID, DisplayName: p.Name, Purpose: p.Purpose, ProfessionalPrompt: p.ProfessionalPrompt, OperationIDs: []string{}, Limits: DefaultLimits(), ModelPolicy: ModelPolicy{"workspace_default", "text.generate"}, ContextPolicy: ContextPolicy{"frozen_inputs", true, true}, KnowledgePolicy: RetrievalPolicy{"disabled"}, MemoryPolicy: RetrievalPolicy{"disabled"}, QualityChecklist: []string{"逐项核对权威输入、目标范围和来源锚点", "保留可审阅产物、具体问题和最小返工范围", "缺失证据明确未验，专业提案不替用户批准或采用"}}
+		d := Definition{PersonaID: p.PersonaID, DisplayName: p.Name, Purpose: p.Purpose, ProfessionalPrompt: p.ProfessionalPrompt, OperationIDs: []string{}, Limits: DefaultLimits(), ModelPolicy: ModelPolicy{"workspace_default", "text.generate"}, ContextPolicy: ContextPolicy{"frozen_inputs", true, true}, KnowledgePolicy: RetrievalPolicy{Mode: "disabled"}, MemoryPolicy: RetrievalPolicy{Mode: "disabled"}, QualityChecklist: []string{"逐项核对权威输入、目标范围和来源锚点", "保留可审阅产物、具体问题和最小返工范围", "缺失证据明确未验，专业提案不替用户批准或采用"}}
 		available := false
 		reason := "runtime_role_not_registered"
 		for _, role := range runtime.Roles {

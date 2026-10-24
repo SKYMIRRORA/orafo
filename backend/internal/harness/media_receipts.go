@@ -231,6 +231,19 @@ func (a *Activities) finishProviderResponse(ctx context.Context, run Run, attemp
 		if e := a.Repo.Settle(ctx, attempt); e != nil {
 			return StepResult{}, e
 		}
+		if isDramaAgentRun(run) {
+			deleted, e := a.Repo.PayloadDeleted(ctx, attempt.OperationID)
+			if e != nil {
+				return StepResult{}, e
+			}
+			if deleted {
+				original, e := a.Repo.Attempt(ctx, attempt.OperationID)
+				if e != nil {
+					return StepResult{}, e
+				}
+				return attemptStep(original), nil
+			}
+		}
 		return attemptStep(attempt), nil
 	}
 	if e := a.saveSpool(attempt.OperationID, result); e != nil {

@@ -1206,3 +1206,12 @@ budget_tokens: 2000
 - [2026-10-24 R17发布后来源] 主站最新冻结source已由frontendSubscriptionVisualUpdate指向subscription-refinement任务.local/subscription-main-20261024/candidate/source（872输入）；frontendHelpContentUpdate等5旧provenance故意保留，后续任务不能只按固定旧key取help-content source，否则会回退订阅。以fresh manifest、最新实际index和完整source-after/verified-candidate共同校验最新复合源，保此前6类元数据。
 
 - [2026-10-24 R07导演] 普通准备须先读当前实际限额并固定policy摘要；private冻结定义和public准备回执分开。导演必须准备前核真实结构化script及场次，不能沿writer raw占位等计费后才拒。scene→coverage→shot refs全部来自同task/gen/input原提案；cap工具只声明本适配器文字规划，最终精确已提交shot plan。首次采用复用原script.shots双原语同事务，回执查原doc修订而非虚构entity写入，已采用史从原artifact/reservation读，不依赖后改source。StrictMode可撤销初读不得先占perform锁后令重放跳过；实页reload测计划列表与原ID恢复。
+
+
+- [2026-10-24 R07制作记忆] 新检索不是角色私有记忆，Context.Role是软记忆语义。Prepared/Binding只存原pin/条目修订和值摘要；继承候选只保来源、不重注Value。直接实际输入和继承溯源不能混称模型重新读取。
+- [2026-10-24 R07遗忘] purge与Settle都按Run→attempt排序锁。已发响应在正文遗忘后仍结算原真实用量，锁内只落安全元信息；旧dispatching必须保守归原unknown，不能因payloadgone旁路原身份。已采用canonical及原收据存储保留，相关历史投影去正文Changes。
+- [2026-10-24 R07真实回执] JSON对象键序不构成pin身份；只按严格schema后的id/digest逐字段比较。检索相关性测试要用实际分词边界，不把NOT_RELEVANT伪改成selected；固定Dialog截图按viewport核几何，完整报告不能被--list覆盖。
+
+
+- [2026-10-24 R07锁等待] 原scopeDigest只反映检索目标；项目其他目标新增也会保守失效。Validate等到memory-scope锁后须在同Tx再读原prepare/binding flags，不能只信等锁前的内存对象。并发反例按pg_stat_activity与精确blocking_pid定位，不靠随机sleep。
+- [2026-10-24 R07固定字节] Git clean或零diff不保证固定包物理换行正确。逐文件raw/HEAD/index/信任锚核同，只恢复精确已证明的45文件；保原常量/manifest，刷新stat不纳入无内容变更。Go真实参数为-p 1 -parallel 1，压缩摘要的缩写不能直接复制执行。

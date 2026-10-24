@@ -209,6 +209,10 @@ func TestDramaProductionOpenAPIRequestExamplesAndAuthorityBoundary(t *testing.T)
 			}
 			var dest any
 			switch {
+			case strings.HasSuffix(path, "/memory-commands"):
+				dest = &harness.DramaMemoryCommandRequest{}
+			case strings.HasSuffix(path, "/memory-preview"):
+				dest = &harness.DramaMemoryPreviewRequest{}
 			case strings.HasSuffix(path, "/plans/prepare"):
 				dest = &struct {
 					ProjectID string `json:"projectId"`
@@ -259,6 +263,7 @@ func TestDramaProductionOpenAPIRequestExamplesAndAuthorityBoundary(t *testing.T)
 			missing := dramaProductionJSON(t, value).(map[string]any)
 			delete(missing, "commandId")
 			delete(missing, "messageId")
+			delete(missing, "id")
 			if validator.Validate(missing) == nil {
 				t.Fatal("stable original command identity must be required")
 			}

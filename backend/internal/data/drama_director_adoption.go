@@ -385,6 +385,8 @@ type DramaDirectorAdoption struct {
 	Result    domain.Result `json:"result"`
 }
 type DramaDirectorCandidate struct {
+	MemoryInvalidated        bool                        `json:"memoryInvalidated,omitempty"`
+	MemoryPayloadDeleted     bool                        `json:"memoryPayloadDeleted,omitempty"`
 	PlanID                   string                      `json:"planId"`
 	ArtifactID               string                      `json:"artifactId"`
 	TaskID                   string                      `json:"taskId"`
@@ -667,6 +669,33 @@ func (s *Store) ReadDramaDirectorCandidate(ctx context.Context, p Principal, pro
 	if err != nil {
 		return out, err
 	}
+	var taskID, runID, target string
+	var generation int
+	var bindingRaw json.RawMessage
+	if err = tx.QueryRow(ctx, `SELECT a.task_id,a.generation,a.run_id,t.spec->>'targetObjectId',b.binding FROM production_artifacts a JOIN production_tasks t ON t.id=a.task_id JOIN drama_agent_task_bindings b ON b.task_id=a.task_id AND b.generation=a.generation WHERE a.id=$1 AND t.plan_id=$2`, artifact, plan).Scan(&taskID, &generation, &runID, &target, &bindingRaw); err != nil {
+		return out, err
+	}
+	var memoryState dramaMemoryGuardBinding
+	if json.Unmarshal(bindingRaw, &memoryState) != nil {
+		return out, directorInvalid("原任务绑定无法读取")
+	}
+	if memoryState.MemoryPayloadDeleted {
+		out = DramaDirectorCandidate{PlanID: plan, ArtifactID: artifact, TaskID: taskID, Generation: generation, RunID: runID, SourceEntityID: target, MemoryInvalidated: true, MemoryPayloadDeleted: true, RequirementChoices: []domain.ScriptRequirement{}, Shots: []DramaDirectorCompiledShot{}, Blockers: []string{"制作记忆已遗忘，仅保留原任务元信息"}}
+		var cmd string
+		e := tx.QueryRow(ctx, `SELECT command_id::text FROM drama_director_adoptions WHERE plan_id=$1 AND artifact_id=$2 AND result IS NOT NULL`, plan, artifact).Scan(&cmd)
+		if e == nil {
+			r, e := readDirectorAdoptionTx(ctx, tx, cmd)
+			if e != nil {
+				return out, e
+			}
+			result := *r.Result
+			result.Changes = []domain.Change{}
+			out.Adoption = &DramaDirectorAdoption{CommandID: cmd, Result: result}
+		} else if !errors.Is(e, pgx.ErrNoRows) {
+			return out, e
+		}
+		return out, tx.Commit(ctx)
+	}
 	// A completed receipt is historical even when the original source later
 	// changes. It is read before current adoptability and never recompiled.
 	var adoptionCommand string
@@ -679,7 +708,7 @@ func (s *Store) ReadDramaDirectorCandidate(ctx context.Context, p Principal, pro
 		if e != nil {
 			return out, e
 		}
-		out = DramaDirectorCandidate{PlanID: plan, ArtifactID: artifact, Shots: []DramaDirectorCompiledShot{}, RequirementChoices: []domain.ScriptRequirement{}, Blockers: []string{"此候选已按原命令采用"}, Adoption: &DramaDirectorAdoption{CommandID: adoptionCommand, Result: *r.Result}}
+		out = DramaDirectorCandidate{PlanID: plan, ArtifactID: artifact, MemoryInvalidated: memoryState.MemoryInvalidated, Shots: []DramaDirectorCompiledShot{}, RequirementChoices: []domain.ScriptRequirement{}, Blockers: []string{"此候选已按原命令采用"}, Adoption: &DramaDirectorAdoption{CommandID: adoptionCommand, Result: *r.Result}}
 		var payload dramaDirectorPayload
 		if json.Unmarshal(r.Command.Payload, &payload) == nil {
 			out.SourceDocumentID = payload.DocumentID
@@ -713,6 +742,10 @@ func (s *Store) ReadDramaDirectorCandidate(ctx context.Context, p Principal, pro
 	out.PlanID = plan
 	out.ArtifactID = artifact
 	out.Payload = shotPlan
+	out.MemoryInvalidated = memoryState.MemoryInvalidated
+	if out.MemoryInvalidated {
+		out.Blockers = append(out.Blockers, "制作记忆已变化，旧检索失效，不自动替换")
+	}
 	if sourceErr != nil {
 		var de *domain.Error
 		if !errors.As(sourceErr, &de) {
@@ -741,6 +774,9 @@ func compileDirectorAdoptionTx(ctx context.Context, tx pgx.Tx, p Principal, proj
 	var out domain.Command
 	a, err := loadDramaAdoptionArtifactTx(ctx, tx, plan, artifact)
 	if err != nil {
+		return out, err
+	}
+	if err = validateDramaAdoptionMemoryTx(ctx, tx, p, project, branch, a.Target, a.TaskID, a.Generation); err != nil {
 		return out, err
 	}
 	scene, coverage, shotPlan, err := directorEvidenceTx(ctx, tx, a)
@@ -818,6 +854,13 @@ func (s *Store) AdoptDramaDirectorCandidate(ctx context.Context, p Principal, pr
 		}
 		if r.Result != nil {
 			out := *r.Result
+			deleted, readErr := dramaMemoryReceiptDeletedTx(ctx, tx, plan, artifact)
+			if readErr != nil {
+				return domain.Result{}, readErr
+			}
+			if deleted {
+				out.Changes = []domain.Change{}
+			}
 			out.Replayed = true
 			return out, tx.Commit(ctx)
 		}
@@ -870,6 +913,13 @@ func (s *Store) ReadDramaDirectorAdoption(ctx context.Context, p Principal, proj
 		return domain.Result{}, domain.E("drama_adoption_pending", "原采用尚无终态；保留原commandId只读恢复")
 	}
 	out := *r.Result
+	deleted, err := dramaMemoryReceiptDeletedTx(ctx, tx, plan, artifact)
+	if err != nil {
+		return domain.Result{}, err
+	}
+	if deleted {
+		out.Changes = []domain.Change{}
+	}
 	out.Replayed = true
 	return out, tx.Commit(ctx)
 }
