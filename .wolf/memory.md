@@ -1316,3 +1316,21 @@ description: chronological action log per session, consolidated weekly
 2026-10-24 R-1023-04 G3b最终交付：b5cf37a8业务经20ca6d3c/51c193d9正常保全主线/审阅，原件→prop未采用候选→人工采用→本镜引用→真实字节→原Run/候选可恢复；合后两条实页零跳过、类型/构建/同源检查通过。fixture/schema/preview/自有PG已准确清理，原数据保留；无共享部署/收费模型。最终SHA沿Git回读。
 
 | 继续G4 | 用户要求跨制作子工程同源道具，8c1b8a15基线，三代理分工与root集中真实接线/验收；已核无服务器父子来源事实和多处同project读取守卫，自有PG55631串行 | 固定R04交接 | 实施中，未称已验/部署 | ~220 |
+
+| 11:26 | R11帮助逐项对照本机，8→14篇补步骤/FAQ/入口并最小静态更新 | docs/help/、R11交接 | 类型/专项/构建/7UI/导出与主站只读通过，保数据/WIP/插件/进程，Apifox待配置 | ~2500 |
+
+| 11:26 | R11源码正常合8c并复验：2749 passed/3原条件skip、完整类型/基础检查/2560构建 | R11交接/integration-checks本机证据 | 原道具更新与帮助保双方；实际仅部署r4兼容帮助，整合包未部署 | ~1000 |
+
+## Session: 2026-10-24 R-1023-08 插件详情继续
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+| --- | --- | --- | --- | --- |
+| 11:30 SGT | 用户否定单调详情后按Dify市场重做宽版身份/文档/真实配置栏，保原工具抽屉与准备动作 | 目录TSX/CSS、固定R08交接与集中账 | 类型/27helper/Vite9.77秒及桌面/390/320/320短高实核；218Web/2441nonWeb和服务配置保持，tab12详情待评阅，无生成或DB操作，最终Git沿实际回读 | ~19000 |
+
+| 11:29 | R11帮助14篇及双方远程改动已普通推GitHub并回读abc9510d一致 | R11交接 | 本机已开，数据/WIP/运行保留；回执按常规另提交 | ~700 |
+
+| 2026-10-24 11:47 SGT | R17用户指定Codex并授权直接实现，实看官方白底套餐页，开始仅会员tab浅色/黑pill与统一勾选权益 | billing-center.tsx; billing-membership.css; 原R17交接 | 实施中，保五档与原业务，非全站换色/部署 | ~700 |
+
+| 2026-10-24 11:52 SGT | R17 Codex白版已实施并实看，保五档；类型/价格2项/构建/六态9.5s/原完整UI1项23.0s均过 | billing-center.tsx; billing-membership.css; R17交接 | 最终直达5327已开，视觉待用户评阅；features/data/Git随后，未共享部署 | ~800 |
+
+| 2026-10-24 11:55 SGT | R17集中8文档和D-BILL锚收口，features:build/check 113模块/100需求/755细项/308关系通过 | 原R17交接; feature-progress派生 | 明确路径暂存及Git串行收尾，实图留.local、最终预览保留 | ~300 |
