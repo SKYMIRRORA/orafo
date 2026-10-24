@@ -3,6 +3,7 @@
 > Auto-maintained by OpenWolf. Last scanned: 2026-10-21T22:22:37.085Z
 > Task delta indexed: 2026-10-24T13:58:30.039318+00:00; preserved existing records; not a full scan.
 > Files: 959 tracked | Anatomy hits: 0 | Misses: 0
+> R-1024-01 merge delta: four management test paths and the directory configuration entry; remote memory/design entries preserved, not a full scan.
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -1475,16 +1476,20 @@
 - `web/components/canvas/drama-project-memory.tsx` — Author project-note management, preview confirmation, original retrieval and actual usage inside the existing text production dialog.
 - `e2e/drama-memory.spec.ts` — Real author create/confirm/whole-preview/prepare/admit/use/forget and original-ID recovery; viewport evidence.
 
-- ackend/internal/harness/drama_memory_scope_race_test.go — Controlled actual-PG lock waits proving project-wide invalidation blocks admission and bound contexts.
-- ackend/internal/harness/drama_memory_lineage_race_test.go — Real producer tools/artifact and zero-direct inherited preparation race; no replacement prepare or Run.
+- `backend/internal/harness/drama_memory_scope_race_test.go` — Controlled actual-PG lock waits proving project-wide invalidation blocks admission and bound contexts.
+- `backend/internal/harness/drama_memory_lineage_race_test.go` — Real producer tools/artifact and zero-direct inherited preparation race; no replacement prepare or Run.
 
 - `docs/help/topics.json` — Fixed function-to-article/real-heading map, no executable URL or dynamic project data (~1500 tok)
 - `web/components/function-help.tsx` / `.css` — Unified help control/provider and frame-owned local-operation lifetime (~1100 tok)
 - `web/lib/orafo/help-context.ts` / `help-context.test.ts` — Typed direct-open requests, route mapping and all real target validation (~1000 tok)
 - `e2e/help-context-navigation.spec.ts` / `help-test-fixtures.ts` — Actual app direct chapters, origin draft/DOM/caret, utility and developer access/no-write validation (~6000 tok)
 
-- `web/components/developer-agent-directory.tsx`, `.css` — 开发者只读系统智能体目录；用途交集、岗位规则、窄屏定位。
+- `web/components/developer-agent-directory.tsx`, `.css` — 开发者系统智能体目录与同岗位真实配置管理入口；用途交集、规则、窄屏定位、草稿保留。
 - `web/lib/orafo/developer-agent-catalog.ts`, `.test.ts` — 36权威岗位/3专项静态定义及LF源版本；防漂移与搜索标签检查。
+
+- `backend/internal/httpapi/creative_team_management_pg_test.go` — real Cookie developer management lifecycle/CAS/ordinary denial/unavailable activation tests (~3000 tok)
+- `backend/internal/httpapi/agent_management_browser_pg_test.go` — opt-in isolated real-server browser fixture, no provider/runtime execution (~1900 tok)
+- `e2e/agent-management.spec.ts`, `e2e/agent-management.config.ts` — actual PG/HTTP UI lifecycle, fixed-role navigation, responsive layout and revoked grant draft protection (~3200 tok)
 
 ## docs/design/2026-10-21-通用创作平台/
 

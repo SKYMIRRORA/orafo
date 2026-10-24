@@ -14,6 +14,8 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- 2026-10-24，R-1024-01/R-1023-07管理上线继续：用户明确要求配置修改与启停真实接上并更新主页面，已授权必要的本机兼容API/worker及新增管理表升级；沿R07原不可变修订/CAS/原ID回执、校验/零模型试装配/明确启用和停止新派发，不另建静态开关。先备份及隔离预演，保旧任务/unknown/账本/会话和现行前端，不能据配置扩大实际适配器或模型费用授权。
+
 - 2026-10-24，R-1021-13：用户本轮明确继续细化通用创作方案；以固定源码校准权威与适配缺口，再写计划编译、字段/区间返工和五类实际交付，不能将继续设计视为实施/部署/收费或旧方案认可。
 
 - [2026-10-24 R-1021-09] 用户要把已给出的完整接手指令存入仓库并推GitHub，家里开发工具以后读固定home-development-prompt.md最新版本。不要再只给聊天话术或锁定旧SHA；保本地修改/数据/部署，脏树分叉用隔离副本继续取最新并逐项整合，文档入仓不等于另一台已执行。
@@ -1248,3 +1250,6 @@ budget_tokens: 2000
 - [2026-10-24 R07帮助状态] Activity可重放effect cleanup，preserved-operation只管原异步生命周期；不能在child cleanup向parent清selection却保child checkbox。真实scope/task/goal/source基线负责撤销，当前父子同完整scope key且child始终挂载；帮助回归必须核实际prepare携原pin，不能只看复选框。
 
 - [2026-10-24 R07字体依赖] 共享node_modules junction会令woff2落到另一个checkout的物理路径。保Vite默认searchForWorkspaceRoot，仅额外allow resolve出来的单字体包，不放开整个同级主目录；真实字体200与.local/backend/另一checkout403均实核。零consoleerror不能为通过功能断言而排除资源403。
+
+- [2026-10-24 R01管理上线] 活主站不能整包覆盖canonical较新导演/道具链；按实际冻结后端移植首批控制面，旧97+117+120明确非连续集合，本机兼容集不含远端第三批122制作记忆链。full-file核验耗时与DB/Temporal新鲜窗口分开，初始receipt仍60s；最终持有精确Web句柄，Node hrtime与Windows Stopwatch同单调时钟域实测后把截止约束核到Kill前，不靠放大超时。
+- [2026-10-24 R01真实读取归因] client全部GET不等于全库零写：原会话期限续期、3秒日报心跳/过期租约claim、既有personal conversations GET的15min派生cache生成与过期>1day空cache清理均须精确归因，源历史/Run/费用保持。后台榜单30min失败尝试只动水位时，优先该轮后fresh全表备份而不是新增整表豁免。CUA kernel故障/open queued可与独立主站真实headless读页截图并列，不能冒称当前用户tab已开。

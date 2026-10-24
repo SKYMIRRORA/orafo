@@ -66,7 +66,7 @@ export function DeveloperTools({ tool, onOpenProject, onOpenAssets }: Props) {
   return <div className="developer-tool-content">
     {tool === 'transfers' && <TransferCenter onOpenProject={onOpenProject} onOpenAssets={onOpenAssets}/>}
     {tool === 'council' && <Council key={`${session.workspace.id}:${session.user.id}`} owner={session.role === 'owner'} namespace={`${session.workspace.id}:${session.user.id}`}/>}
-    {tool === 'agents' && <DeveloperAgentDirectory key={`${session.workspace.id}:${session.user.id}`}/>}
+    {tool === 'agents' && <DeveloperAgentDirectory key={`${session.workspace.id}:${session.user.id}`} onOpenProject={onOpenProject}/>}
     {tool === 'creative-team' && <CreativeTeamCenter onOpenProject={onOpenProject}/>}
     {tool === 'console' && <PlatformConsole onOpenProject={onOpenProject}/>}
   </div>;
