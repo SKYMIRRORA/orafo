@@ -157,3 +157,54 @@ UI证据单独保存在.local/help-merge-evidence，上一轮帮助证据未覆�
 - 普通push origin HEAD:master成功，GitHub refs/heads/master实际回读同788cf98d76fefef9f33a8805bba09de9e838ef0e；没有强推、改写历史或操作Gitee。合后features113/100/751/305、数据留家和diff检查通过，无unmerged或tracked/暂存差异，只有旧web/.local继续原地保留不提交。
 - 本回执仅改交接/上下文和生成投影，不改已验帮助代码。回执提交号以随后Git历史/远端回读为准，不为写自身SHA反复提交。
 - 新版实页和三尺寸证据已核，2684前端/原3skip与6UI的实际源码在普通合并后保持不变。仍待用户评阅；5286是纯静态合成会话预览，本轮无共享主站部署，Apifox仍未创建或发布。
+
+## 2026-10-24 本机主站更新授权与准备
+
+用户原话「把新版更新到本机主站，保留现有数据和修改，打开帮助页面让我看看。」同一R-1023-11继续，是明确的本机Web更新及查看授权，不新增编号。前文未部署为当时时点；本节记实际实施准备，尚未以准备冒充上线。
+
+开始从GitHub安全快进至bf4d8bec，包含R08最新工具浅色页，原共享目录master2041f1a5与已有WIP不拉取、不改写。实际5173/8790归R09当前组：controller14436/API77556/worker21796/Web3948，background-116-final，97迁移/head116继续保持。Web刚由R08更新至tools-dify-20261024-r2，当前manifest525734a5/index5234b419，212件Web、2441件nonWeb；不能拿旧846ba6a或纯fc3源码包覆盖。
+
+本轮系统接线是现行前端静态包内的帮助阅读组件，复用原帮助入口与同源Markdown。以R08当前candidate/source的866份固定输入为底，只叠help-center.tsx/css、help-navigation.ts和对应测试四路径，保最新工具页、原16运行扩展及后端服务。候选在本任务.local/help-main-20261024独立准备，完整类型、定向单测、生产构建及真实复合候选六组帮助UI通过后，根核fresh manifest/源hash/PID创建时间/程序，再备份并保旧assets，最后原子换index及Web清单。原launcher任一子进程退出会收全组，故本轮不单停Web或重启组。
+
+保护范围：只写本轮私有候选/备份、live web-dist及prepared-manifest的Web与新增provenance；不改原主目录源码/WIP、env、媒体、数据库/Temporal、API/worker及启动配置。发布前后核原Git状态/index和修改文件hash、程序/PID/创建时间、2441非Web清单及启动配置。后台与其他创作继续正常运行，不能据此声称全库或费用恒定；浏览器GET可能触发既有会话维护，不把只读查看说成数据库绝对零写。主站页面仅开帮助，不发生成/采用/导入/上传等业务动作。
+
+准备、验证、真实发布与主站页面结果将在本节后追加；程序和数据不因文档写下计划就算保全通过。Apifox仍无项目/URL，本轮是站内帮助上线，不创建或发布外部Apifox站。
+
+### 本机主站实际发布与保留回执
+
+已按用户明确授权完成Web-only发布。实际来源是R08 tools-dify-r2现行复合Web的866份固定输入，只叠help-center.tsx/css、help-navigation.ts及测试四路径（3生产+1测试），其余862输入逐hash完整；3工具视觉、6个Web运行扩展、8篇正文/配置与Markdown依赖保持，10个后端运行扩展未动。保原release/display构建值，真实新版身份以本节frontendHelpUpdate、四源hash和产物摘要认定，不称完整bf4d8bec或最新后端部署。
+
+| 本轮实际验证 | 结果 |
+| --- | --- |
+| 复合候选完整类型 | tsc exit0，48.6秒 |
+| 复合候选单测 | 4文件51 passed、0fail/0skip，含帮助检索摘要、Markdown及工具helper |
+| 复合候选生产构建 | Vite exit0，3.0秒；199件候选产物逐hash冻结 |
+| 复合候选真实App帮助UI | 隔离5287的6组全部通过；真实源目录/全文检索/输入法/复制晚到/页内锚/原稿/hash/焦点/重开与1440/390/320，12图与零业务写proof留本机；专项服务由测试代理退出 |
+| 发布前基线与备份 | 原Web212件、manifest/index及原主目录46份tracked WIP/index/status、24份未跟踪源hash已备份/核对；独立repo/证据/媒体目录不遍历、不移动 |
+| 实际发布 | 只复制新hash资源，211件旧非index资源全保；同目录rename最后切index，再保非Web对象与旧R08 metadata更新Web清单并新增frontendHelpUpdate |
+| 发布回读 | 214件Web逐hash匹配，HTTP index及入口引用2件资源原字节匹配；API health 200 |
+| 程序与数据边界 | API77556/worker21796/Web3948/controller14436、创建时间/程序hash/启动与preview配置保持；2441非Web清单对象逐字节对象保持，原主目录46tracked/24untracked源、Git head/status/index保持。本轮无DB命令/迁移、服务启停或人为制作业务写操作；后台/其他创作仍可正常产生变化 |
+
+最终index SHA256 3946a82041f58e737dbefad0638c973453d180b9a4107a03a54c5ac4602cad51；prepared-manifest SHA256 ea213777340531a0e7516f9bf907cf2816d4c10df0592cddabcac4dda87303dd。原始manifest 525734a59613be69a4eec141b0a93eb4d850a45d9733cf91f33443a0da2d9e44与index 5234b419ec0d2f6e5772d2cb21bb646c9fbfd904ff586554946f0c3c0c0f5868另存本任务私有before-*备份；旧R09和R08 provenance保持原值，当前frontendHelpUpdate单列帮助来源。发布脚本经独立只读review并先preflight再执行，rollback只在index/manifest仍同时属本轮或原基线时恢复自己的入口，不覆盖外部并发升级。
+
+私有证据位于本任务.local/help-main-20261024，含baseline.json、preflight.json、deployment-receipt.json、candidate的source-before/after、verified-candidate与UI结果/截图。运行数据/证据/媒体/构建物都未入Git。主站实际浏览器查看与最终截图在随后主站页面段记录；单测与隔离UI不能代替真实主站已打开。
+
+准备失败如实保留：初版WIP盘点误用全仓untracked枚举，扫入旧evidence长路径导致git ENOBUFS，未写live；改限定源目录并保粗粒度Git状态、原失败备份，最终46/24核对通过。隔离preview首个Windows嵌套eval引号丢失造成启动语法失败、没有跑产品UI，改独立server.mjs后最终6组通过；没有改源码/断言掩盖失败。
+
+仍有边界：本轮站内帮助已上线本机，视觉待用户评阅；Apifox仍无项目/真实URL、未登录/导入/发布，不扩大生成、费用、采用及unknown门禁。Git记录与实际运行区分，后续普通提交推送回读以本轮最终历史为准。
+
+### 实际主站页面与独立终核
+
+根仅刷新本任务新开的127.0.0.1:5173页，沿原真实登录会话从侧栏「帮助」打开新版；没有mock/替换主站API会话。实际可见浅色全屏首页、持续文档树与三主题入口，选择「保存、归档与完整工程回开」，展开本文目录并点「导入ZIP继续编辑」后实际heading获得焦点，URL仍为原主站；搜索1 GB准确得到1篇原正文命中，Enter打开同篇，取消/清除检索再回帮助首页。最终tab3停在帮助首页并保留，当前页console error为空，主站实拍main-help-home.png/main-help-final.png留本机，未用隔离截图冒充主站。
+
+实际候选5287六UI最终为6/6、24.5秒、0skip/0flaky，199产物及101个HTML/CSS资源引用都核过，5287已退出；根另外目视该候选桌面首页。主站手机设备未另实机测试，三尺寸仍是同一实际候选的隔离浏览器几何证据。
+
+独立只读代理终核2655清单文件全部hash/bytes吻合，214 Web=实际214；2441 nonWeb对象/digest、211旧资源与R08 metadata保持。4PID/创建时间/父进程/路径/命令行、2程序hash、4启动配置hash、原目录46tracked WIP/24untracked源及HEAD/status/index全部相同，失败数组为空。此终核仅FS/进程，不查DB，不外推活跃后台下全库或费用零变化。
+
+首发时回读曾发生Node fetch ECONNRESET，未精确定位首次失败是哪条GET，不猜成服务故障；保护已自动联动恢复原index5234b419与manifest525734a5，双hash和4PID实核，旧新资源保留。随后独立连接回读入口200，并发现临时脚本误用了不存在的/health（404），源码和现行launcher明确实际为/health/ready。验证改为各GET独立连接/Connection:close并在错误记具体URL，健康改真实ready端点；二次fresh guard只允许已知候选hash资源，最终发布/入口两资源/ready200与全部保护检查通过。未为回读故障重启服务或放宽原资源校验，两次实际日志/首发rollback回执保留。
+
+本轮已完成用户要求的“更新主站并打开帮助”；视觉是否认可仍由用户决定。集中台账、README、模块/对象/细项和工具清单及OpenWolf均同步本机已上线状态，随后重生进度投影、数据留家检查并正常提交推GitHub。此Git记录不改变已核运行产物。
+
+### 本机更新记录Git回读
+
+本轮实际部署与保护验收记录953dfbe452642b6d2adc1ecaf933190f4127ad6d已正常推送GitHub master，远端实际回读同SHA。数据留家、生成投影113/100/751/305与暂存差异检查通过，只有旧web/.local继续原样保留不提交；本回执仅记录与生成投影，不改已核主站资源或进程。回执自身提交号按后续Git历史认定，不重写提交。

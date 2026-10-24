@@ -1156,3 +1156,6 @@ budget_tokens: 2000
 - [2026-10-24 R08插件实现] 可见标题若经engineName派生，搜索要同时纳实际标题/用途标签，而不只原name；连接状态footer须避开通用hover末子颜色，已配置/未就绪不能悬停全变蓝。六模型/引擎标识是本机能力图形，不是厂商或安装认证。
 
 - [2026-10-24 R08/帮助并行发布] 同一冻结preview的独立前端任务可能在manifest尚未登记时保留新hash资源；守卫拒绝不应删外部assets或把旧manifest当永远基线。等对方真实发布回执，再从其已部署冻结source叠自己的明确路径；用新manifest和HTTP身份守卫，保双方元数据，连接回读用Connection:close避免复用失效socket。首个HTTP瞬时不等未捕获hash，不编缓存或操作者归因。
+- [2026-10-24] R11用户已明确要求新版帮助上线本机主站、保数据和修改并打开；本轮Web静态更新无需再问部署批准。当前基线须fresh核R08 tools-dify-r2（不能用旧846ba6a或纯Git整包），保运行兼容源与全部旧assets；不单停Web，R09控制器子进程退出会停全组。
+
+- [2026-10-24] R11 Web-only发布核验：主站ready实际是/health/ready，先从server/launcher认端点，不猜/health。文件/进程审计后HTTP回读避免复用久闲fetch连接，各GET独立连接且错误带URL；失败只在index/manifest仍同时属本轮时联动回自己入口。保旧资源，重做preflight可接受精确本轮候选hash残留，未知资源仍拒。WIP盘点只扫源根，不递归evidence/媒体/独立仓库；原46+24源、索引、2441非Web与4进程可独立核保留，不宣称活跃DB恒定。

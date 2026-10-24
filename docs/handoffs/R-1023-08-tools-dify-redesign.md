@@ -253,3 +253,5 @@ fresh只读live核验：5173 Web3948、8790 API77556、worker21796/controller144
 仅复制新增hashed资源、保全部旧assets、最后原子切换index并只更Web清单；发布后216Web逐hash/bytes与HTTP入口一致。2441非Web完整对象相对帮助新基线与旧R2基线均原样，frontendHelpUpdate、frontendVisualUpdate及其它既有顶层元数据全保，只新增frontendPluginVisualUpdate。API77556/worker21796/Web3948/controller14436、两程序hash和running/launch/preview配置保持；无服务启停、DB维护、模型/收费/采用/unknown重派。不是全量bf4d/G3/117部署。
 
 最终index SHA256 f38d868737472e0402541b55d79978a4cede37c34fcf30def79d732162e78a91，prepared manifest SHA256 29903dae368abe45397b45777210a87421fe602afbd967e069b535e00c90a27d。实际回执frontend-deployment.json、独立final-readback.json、候选candidate-compatible/verified-candidate.json与browser-visual-checks.json、旧原件和早轮失败现场均留原目录.local/plugins-dify-20261024。截图plugins-desktop.png为1440×1000；plugins-390.png、plugins-320.png和detail-320.png为各实际视口。tab10停在新版插件与连接，viewport已reset并回读1280×720；关闭本聊天创建的旧tab9，不动原有用户编辑器/其它聊天页。Git普通提交、推送和远端回读以随后真实历史为准，不为把自身SHA写进自身提交反复改写。
+
+本轮目录源码提交594d763d后，fresh fetch仅新增帮助发布记录953dfbe4/b89141cb，无业务源码差异。沿用户保双方合并授权普通merge，集中上下文逐段保留双方，四投影从合后权威源再生；本轮目录两文件与594d763d逐字节不变，不为纯记录整合重启或重部署主站。实际合并提交/推送及GitHub回读以随后历史为准。
