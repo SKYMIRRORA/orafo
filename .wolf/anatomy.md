@@ -1420,3 +1420,15 @@
 - `web/components/creative-team-center.tsx`, `.css` and `web/lib/orafo/creative-team-center.ts` — Configuration/editor, original-operation journal, generation trace/evaluation/comparison.
 - `e2e/creative-team.*.ts` — Real isolated API/PG/browser activation/recovery and zero-Run management checks.
 - `docs/handoffs/R-1023-07-creative-team-center.md` — Current evidence, exact scope and remaining deployment/adapters.
+
+## 2026-10-24 R-1024-01 资源用途标签
+- `web/lib/orafo/resource-tags.ts` — 共用NFKC多词检索与每资源一次的用途计数。
+- `web/components/resource-tags.tsx`, `resource-tags.css` — 统一用途标签与原生筛选器；保留0结果值，清除回焦。
+- `web/lib/studio.ts` — skillTags派生已有技能用途，filterSkills与分类/搜索/收藏取交集，不改变指令。
+- `web/components/skill-library.tsx`, `skill-library.css`, `skill-detail.tsx`, `canvas/composer-picks.tsx` — 技能目录、详情、输入条共用用途展示与筛选。
+- `web/lib/orafo/creative-team-tags.ts` — 36岗位/8配方的只读中文用途映射和匹配；不改变available。
+- `web/components/creative-team-center.tsx`, `creative-team-center.css` — 原开发者目录接用途筛选、结果数、空结果重置及窄屏下拉。
+- `web/lib/orafo/local-tool-catalog.ts`, `tool-directory.ts` — 12工具和6连接的明确用途元数据与搜索。
+- `web/components/creative-tool-directory.tsx`, `creative-tool-directory.css` — 工具/连接两pane共用标签和交集筛选，保原连接状态与禁用。
+- `docs/handoffs/R-1024-01-resource-tags.md` — 本轮需求、真实入口/系统关联、独立验证和交付边界。
+- `web/dev/resource-tags-review.html`, `resource-tags-review.tsx` — 真实技能选择器/创作模式离线预览，回调不请求API；三宽及短屏验收。

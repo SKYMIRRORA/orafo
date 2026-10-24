@@ -2,6 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeftRight, BookOpen, Check, ChevronRight, Clock3, FileCheck2, Layers3, LoaderCircle, RefreshCw, Search, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 import { useSession } from './auth-gate';
 import { CreativeTeamClient, parseTeamCatalog, parseTeamComparison, parseTeamDocument, parseTeamEvaluations, parseTeamPreview, parseTeamTrace, parseTeamTraces, teamDefinitionSchema, teamError, teamJSON, teamQuery, teamRecipeSchema, type TeamAction, type TeamCatalog, type TeamComparison, type TeamDefinition, type TeamDocumentKind, type TeamDocumentView, type TeamDraft, type TeamEvaluations, type TeamIdentity, type TeamOperation, type TeamPreview, type TeamRecipe, type TeamRevision, type TeamTraceDetail, type TeamTraceList } from '@/lib/orafo/creative-team-center';
+import { filterTeamPersonas, filterTeamRecipes, teamPersonaTags, teamRecipeTags } from '@/lib/orafo/creative-team-tags';
+import { resourceTagOptions } from '@/lib/orafo/resource-tags';
+import { ResourceTagFilter, ResourceTags } from './resource-tags';
 import './creative-team-center.css';
 
 type Props = { onOpenProject: (id: string) => void };
@@ -39,6 +42,7 @@ function TeamWorkspace({ identity, current, recheck, onOpenProject }: Props & { 
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [query, setQuery] = useState('');
+  const [tag, setTag] = useState('');
   const [kind, setKind] = useState<TeamDocumentKind>('definition');
   const [tab, setTab] = useState<'definitions' | 'traces' | 'comparison'>('definitions');
   const [confirmVersion, setConfirmVersion] = useState(false);
@@ -111,7 +115,12 @@ function TeamWorkspace({ identity, current, recheck, onOpenProject }: Props & { 
   const previewDraft = () => { if (!selection || parsed === null) return; const selected = { ...selection }, before = text;
     void perform('正在预览零模型装配', async () => { const result = parseTeamPreview(await client.preview({ ...selected, document: JSON.parse(before) })); if (selectionCurrent(selected) && text === before) setPreview(result); });
   };
-  function choose(next: Selection) { setSelection(next); setKind(next.kind); }
+  const matchingPersonas = filterTeamPersonas(catalog?.personas ?? [], query, tag);
+  const matchingRecipes = filterTeamRecipes(catalog?.recipeTemplates ?? [], query, tag);
+  const tagOptions = resourceTagOptions(kind === 'definition' ? (catalog?.personas ?? []).map(row => ({ tags: teamPersonaTags(row.personaId) })) : (catalog?.recipeTemplates ?? []).map(row => ({ tags: teamRecipeTags(row.workType) })));
+  const visibleCount = kind === 'definition' ? matchingPersonas.length : matchingRecipes.length;
+  const switchKind = (next: TeamDocumentKind) => { setKind(next); setTag(''); };
+  function choose(next: Selection) { setSelection(next); if (kind !== next.kind) switchKind(next.kind); }
   if (denied) return <section className="creative-team-center ct-denied" role="alert"><ShieldCheck size={22} /><h1>开发者权限已失效</h1><p>原维护草稿与操作身份保留在原账号下。重新取得权限后可回到原修订继续核对。</p></section>;
   return <section className="creative-team-center" aria-label="创作团队中心">
     <header className="ct-head"><div><h1>创作团队</h1><p>为每个职责配置专业方法，沿原任务核对它怎样参与作品。</p></div><span className="ct-access"><ShieldCheck size={15} />开发者维护</span></header>
@@ -119,9 +128,10 @@ function TeamWorkspace({ identity, current, recheck, onOpenProject }: Props & { 
     {busy && <p className="ct-feedback" role="status"><LoaderCircle size={15} />{busy}</p>}{error && <p className="ct-feedback ct-error" role="alert">{error}</p>}{notice && <p className="ct-feedback" role="status"><Check size={15} />{notice}</p>}
     {!catalog ? <p className="ct-empty" role="status">{error ? '目录未读出。可重新打开此工具核对服务与权限。' : '正在读取真实岗位与执行目录…'}</p> : <>
       {tab === 'definitions' && <div className="ct-layout">
-        <aside className="ct-directory"><div className="ct-directory-head"><div className="ct-kind" aria-label="配置类别"><button type="button" aria-pressed={kind === 'definition'} onClick={() => setKind('definition')}>岗位 {catalog.personas.length}</button><button type="button" aria-pressed={kind === 'recipe'} onClick={() => setKind('recipe')}>配方 {catalog.recipeTemplates.length}</button></div><label className="ct-search"><Search size={15} /><input aria-label="搜索岗位与配方" value={query} placeholder="姓名、职责或稳定标识" onChange={event => setQuery(event.target.value)} /></label></div>
-          <table className="ct-directory-table"><caption className="ct-sr-only">职责目录，执行状态来自真实注册目录</caption><thead><tr><th scope="col">{kind === 'definition' ? '成员与职责' : '作品配方'}</th><th scope="col">执行</th></tr></thead><tbody>{kind === 'definition' ? catalog.personas.filter(row => `${row.name} ${row.title} ${row.personaId}`.toLowerCase().includes(query.toLowerCase())).map(row => <tr key={row.personaId} data-selected={selection?.kind === 'definition' && selection.key === row.personaId}><td><button type="button" onClick={() => choose({ kind: 'definition', key: row.personaId })} aria-current={selection?.key === row.personaId ? 'true' : undefined}><strong>{row.name}<span>{row.title}</span></strong><small>{row.personaId}</small></button></td><td><span className={`ct-dot ${row.available ? 'is-ready' : ''}`}>{row.available ? '已接入' : '待接入'}</span></td></tr>) : catalog.recipeTemplates.filter(row => `${row.displayName} ${row.workType}`.toLowerCase().includes(query.toLowerCase())).map(row => <tr key={row.workType} data-selected={selection?.kind === 'recipe' && selection.key === row.workType}><td><button type="button" onClick={() => choose({ kind: 'recipe', key: row.workType })}><strong>{row.displayName}</strong><small>{row.workType}</small></button></td><td>{row.slots.length} 槽</td></tr>)}</tbody></table>
-          <p className="ct-directory-note">目录用于选职责；没有任务时不显示成员正在工作。名字与专业档不授予工具权限。</p>
+        <aside className="ct-directory"><div className="ct-directory-head"><div className="ct-kind" aria-label="配置类别"><button type="button" aria-pressed={kind === 'definition'} onClick={() => switchKind('definition')}>岗位 {catalog.personas.length}</button><button type="button" aria-pressed={kind === 'recipe'} onClick={() => switchKind('recipe')}>配方 {catalog.recipeTemplates.length}</button></div><label className="ct-search"><Search size={15} /><input aria-label="搜索岗位与配方" value={query} placeholder="姓名、职责、用途或标签" onChange={event => setQuery(event.target.value)} /></label><div className="ct-directory-tag-filter"><ResourceTagFilter options={tagOptions} selected={tag} onSelect={setTag} label={kind === 'definition' ? '按岗位用途筛选' : '按配方用途筛选'} /></div><p className="ct-directory-count" role="status" aria-live="polite">{visibleCount} {kind === 'definition' ? '个岗位' : '份配方'}</p></div>
+          <table className="ct-directory-table"><caption className="ct-sr-only">职责目录，执行状态来自真实注册目录</caption><thead><tr><th scope="col">{kind === 'definition' ? '成员与职责' : '作品配方'}</th><th scope="col">执行</th></tr></thead><tbody>{kind === 'definition' ? matchingPersonas.map(row => <tr key={row.personaId} data-selected={selection?.kind === 'definition' && selection.key === row.personaId}><td><button type="button" onClick={() => choose({ kind: 'definition', key: row.personaId })} aria-current={selection?.key === row.personaId ? 'true' : undefined}><strong>{row.name}<span>{row.title}</span></strong><span className="ct-row-tags"><ResourceTags tags={teamPersonaTags(row.personaId)} /></span><small>{row.personaId}</small></button></td><td><span className={`ct-dot ${row.available ? 'is-ready' : ''}`}>{row.available ? '已接入' : '待接入'}</span></td></tr>) : matchingRecipes.map(row => <tr key={row.workType} data-selected={selection?.kind === 'recipe' && selection.key === row.workType}><td><button type="button" onClick={() => choose({ kind: 'recipe', key: row.workType })}><strong>{row.displayName}</strong><span className="ct-row-tags"><ResourceTags tags={teamRecipeTags(row.workType)} /></span><small>{row.workType}</small></button></td><td>{row.slots.length} 槽</td></tr>)}</tbody></table>
+          {!visibleCount && <div className="ct-directory-empty"><p>没有找到匹配的{kind === 'definition' ? '岗位' : '配方'}，试试其他用途或关键词。</p><button type="button" onClick={() => { setQuery(''); setTag(''); }}>重置筛选</button></div>}
+          <p className="ct-directory-note">标签帮助查找职责；执行状态以当前注册目录为准。名字与专业档不授予工具权限。</p>
         </aside>
         <main className="ct-editor" aria-label="专业配置编辑区">
           {selection && <><header className="ct-editor-head"><div><p>{selection.kind === 'definition' ? '岗位定义' : '团队配方'}</p><h2>{selection.kind === 'definition' ? `${persona?.name ?? ''} ${persona?.title ?? selection.key}` : catalog.recipeTemplates.find(row => row.workType === selection.key)?.displayName ?? selection.key}</h2></div><span className="ct-mono">{selection.key}</span></header>
