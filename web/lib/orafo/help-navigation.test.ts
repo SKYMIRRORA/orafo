@@ -23,7 +23,12 @@ describe('help navigation', () => {
   it('suggests help for the current workflow without navigating away', () => {
     expect(suggestedHelpId('editor')).toBe('canvas');
     expect(suggestedHelpId('projects')).toBe('projects-and-reopen');
+    expect(suggestedHelpId('assets')).toBe('assets-and-references');
     expect(suggestedHelpId('skills')).toBe('scripts-and-skills');
+    expect(suggestedHelpId('director')).toBe('director-3d');
+    expect(suggestedHelpId('tools')).toBe('tools-and-plugins');
+    expect(suggestedHelpId('knowledge')).toBe('knowledge-and-inspiration');
+    expect(suggestedHelpId('messages')).toBe('messages-and-notifications');
     expect(suggestedHelpId('home')).toBe('getting-started');
   });
 });

@@ -1,0 +1,6600 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-24",
+  "purpose": "帮助正文与本机冻结前端功能对照，供内容维护时核入口、效果、成功回读和停止边界。",
+  "baseline": {
+    "name": "plugins-dify-20261024-r3",
+    "manifestSha256": "29903dae368abe45397b45777210a87421fe602afbd967e069b535e00c90a27d",
+    "kind": "本机兼容冻结前端来源",
+    "scope": "仅此本机组合前端基线，不代表全部Git提交均已上线；不由源码核对推断API、供应商、支付或渲染已就绪。"
+  },
+  "evidenceDefinitions": {
+    "sourceVerified": "已按归档源码定位并检查路径、行号与冻结输入文件hash；证明接线和可见提示，不证明真实业务成功。",
+    "uiReadOnlyObserved": "根代理在真实本机主站仅看见部分入口、控件或列表；每项严格受uiObservationIds对应的observed/limits限制。",
+    "businessWriteTested": "本轮所有功能均为false；没有借内容核查运行创建、上传、模型、采用、支付、分享发布或渲染。"
+  },
+  "auditSources": [
+    "creation",
+    "delivery",
+    "management",
+    "navigation",
+    "independent-review"
+  ],
+  "merge": {
+    "inputFeatureRecords": 141,
+    "duplicateDeliveryRecordsMerged": 16,
+    "introductoryRecordsAdded": 6,
+    "uniqueFeatures": 131
+  },
+  "validation": {
+    "sourceFiles": 60,
+    "allSourceFileHashesMatchFrozenInput": true,
+    "allRelativeLineReferencesValid": true,
+    "allArticlesHaveFunctionMappings": true,
+    "articles": 14,
+    "privateValuesRemoved": true,
+    "businessWritesRun": 0,
+    "modelsRun": 0,
+    "paymentsRun": 0,
+    "rendersRun": 0
+  },
+  "readOnlyObservations": [
+    {
+      "id": "main-tools-connections",
+      "area": "tools-and-plugins",
+      "observed": "本机工具插件页面、六项连接、模型服务/视频引擎分类数量6/4/2与状态标签。",
+      "limits": "只读目视；未创建工程、修改配置、验证供应商连通或运行工具。"
+    },
+    {
+      "id": "main-knowledge-list",
+      "area": "knowledge-and-inspiration",
+      "observed": "创作知识库列表和管理/创建相关按钮可见。",
+      "limits": "未检查新梗、导入、核验、归档或创建短剧；列表可见不证明各写入操作成功。"
+    },
+    {
+      "id": "main-director-shelf",
+      "area": "director-3d",
+      "observed": "3D导演台片场入口。",
+      "limits": "未新建或编辑片场、截图或放入工程参考。"
+    },
+    {
+      "id": "main-message-empty-inbox",
+      "area": "messages-and-notifications",
+      "observed": "消息中心空收件箱；搜索消息、全部/上新/下架/折扣/活动/公告、只看未读、发布管理与写消息入口可见。",
+      "limits": "未执行发布、归档、知道了或本页已读；空箱不提供实际正文与多用户已读证据。"
+    },
+    {
+      "id": "main-settings-tabs",
+      "area": "preferences-and-shortcuts",
+      "observed": "工作室/个人智能体/Hooks三个设置页签；称呼、怎么配合、保存偏好、记住与适用范围可见；Hooks总开关与可触发/未触发分组可见。",
+      "limits": "未保存偏好、记忆或修改开关；未核实际通知投递。"
+    },
+    {
+      "id": "main-skill-cards",
+      "area": "scripts-and-skills",
+      "observed": "20项创作技能卡片，含对白打磨、角色与视觉设定、导演分镜。",
+      "limits": "未使用技能、生成、采用或保存。"
+    },
+    {
+      "id": "main-project-menu",
+      "area": "projects-and-reopen",
+      "observed": "项目七类筛选和卡片收藏、重命名、创建副本、归档菜单。",
+      "limits": "未收藏、重命名、创建、归档、恢复或版本操作。"
+    },
+    {
+      "id": "main-asset-controls",
+      "area": "assets-and-references",
+      "observed": "素材页来源项目、上传、类型/候选筛选、搜索与进入画布入口。",
+      "limits": "未上传、设置参考、采用或核原件；这里只确认控件存在。"
+    },
+    {
+      "id": "main-new-form",
+      "area": "getting-started",
+      "observed": "新建表单故事/图片/视频/声音四类，名称、要求、风格、比例与禁用状态的进入按钮，随后关闭。",
+      "limits": "未提交创建，未运行任何文字或媒体模型。"
+    }
+  ],
+  "articles": [
+    {
+      "id": "account-and-billing",
+      "title": "账号、工作室与积分",
+      "file": "docs/help/articles/account-and-billing.md",
+      "featureCount": 6,
+      "sourceVerified": true,
+      "uiReadOnlyObservedFeatureCount": 0,
+      "businessWriteTested": false
+    },
+    {
+      "id": "assets-and-references",
+      "title": "上传素材、查找原件与设置参考",
+      "file": "docs/help/articles/assets-and-references.md",
+      "featureCount": 7,
+      "sourceVerified": true,
+      "uiReadOnlyObservedFeatureCount": 3,
+      "businessWriteTested": false
+    },
+    {
+      "id": "canvas",
+      "title": "在画布里制作图片、声音和视频",
+      "file": "docs/help/articles/canvas.md",
+      "featureCount": 9,
+      "sourceVerified": true,
+      "uiReadOnlyObservedFeatureCount": 0,
+      "businessWriteTested": false
+    },
+    {
+      "id": "director-3d",
+      "title": "用 3D 导演台安排站位与机位",
+      "file": "docs/help/articles/director-3d.md",
+      "featureCount": 9,
+      "sourceVerified": true,
+      "uiReadOnlyObservedFeatureCount": 1,
+      "businessWriteTested": false
+    },
+    {
+      "id": "editing-and-delivery",
+      "title": "时间线剪辑、字幕与成片导出",
+      "file": "docs/help/articles/editing-and-delivery.md",
+      "featureCount": 16,
+      "sourceVerified": true,
+      "uiReadOnlyObservedFeatureCount": 0,
+      "businessWriteTested": false
+    },
+    {
+      "id": "getting-started",
+      "title": "开始你的第一次创作",
+      "file": "docs/help/articles/getting-started.md",
+      "featureCount": 6,
+      "sourceVerified": true,
+      "uiReadOnlyObservedFeatureCount": 1,
+      "businessWriteTested": false
+    },
+    {
+      "id": "history-and-sharing",
+      "title": "查看创作记录与分享作品",
+      "file": "docs/help/articles/history-and-sharing.md",
+      "featureCount": 6,
+      "sourceVerified": true,
+      "uiReadOnlyObservedFeatureCount": 0,
+      "businessWriteTested": false
+    },
+    {
+      "id": "knowledge-and-inspiration",
+      "title": "使用创作知识库与灵感广场",
+      "file": "docs/help/articles/knowledge-and-inspiration.md",
+      "featureCount": 16,
+      "sourceVerified": true,
+      "uiReadOnlyObservedFeatureCount": 2,
+      "businessWriteTested": false
+    },
+    {
+      "id": "messages-and-notifications",
+      "title": "查看消息与创作通知",
+      "file": "docs/help/articles/messages-and-notifications.md",
+      "featureCount": 5,
+      "sourceVerified": true,
+      "uiReadOnlyObservedFeatureCount": 2,
+      "businessWriteTested": false
+    },
+    {
+      "id": "preferences-and-shortcuts",
+      "title": "设置偏好与使用快捷键",
+      "file": "docs/help/articles/preferences-and-shortcuts.md",
+      "featureCount": 7,
+      "sourceVerified": true,
+      "uiReadOnlyObservedFeatureCount": 4,
+      "businessWriteTested": false
+    },
+    {
+      "id": "projects-and-reopen",
+      "title": "保存、归档与完整工程回开",
+      "file": "docs/help/articles/projects-and-reopen.md",
+      "featureCount": 7,
+      "sourceVerified": true,
+      "uiReadOnlyObservedFeatureCount": 1,
+      "businessWriteTested": false
+    },
+    {
+      "id": "recovery",
+      "title": "失败、断线和结果待核对怎么办",
+      "file": "docs/help/articles/recovery.md",
+      "featureCount": 4,
+      "sourceVerified": true,
+      "uiReadOnlyObservedFeatureCount": 0,
+      "businessWriteTested": false
+    },
+    {
+      "id": "scripts-and-skills",
+      "title": "写剧本、改编小说与使用创作技能",
+      "file": "docs/help/articles/scripts-and-skills.md",
+      "featureCount": 10,
+      "sourceVerified": true,
+      "uiReadOnlyObservedFeatureCount": 1,
+      "businessWriteTested": false
+    },
+    {
+      "id": "tools-and-plugins",
+      "title": "使用工具与查看插件连接",
+      "file": "docs/help/articles/tools-and-plugins.md",
+      "featureCount": 23,
+      "sourceVerified": true,
+      "uiReadOnlyObservedFeatureCount": 3,
+      "businessWriteTested": false
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "web/app/page.tsx",
+      "sha256": "1a7b28a4fc7fdb74f55d7bdefcf52aebca6a0f505b69782e2b550fe221bffe0c",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/account-access.tsx",
+      "sha256": "d5463086f788a063974b5283be31c8a25f400fbbaa71d27df591fce44592322b",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/activity-notices.tsx",
+      "sha256": "f69b34c388b0033142b1b091ad53e00f3a668da2c2955dd87e3e04af1b108a20",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/assistant/personal-agent-settings.tsx",
+      "sha256": "c062dc01d3c2ae57db56ac0179b2f8c84ef6b2b4ee6747c29d18be3fb8a92c07",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/assistant/personal-agent-workspace.tsx",
+      "sha256": "c7e49cbbf5ca61a7ac61ba11f9b2271d8aa6b6cee5f991af37f8001373fef020",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/assistant/xiaopai.tsx",
+      "sha256": "c1829af487ad6c4edefcdeaa97e8901bf8e3657c4d806c3425e6736c20679d87",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/auth-gate.tsx",
+      "sha256": "b4dcd18bfb163146a3c81db4728f8ac888bbaeb1a50105f12e1e8e18e35f7683",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/billing-center.tsx",
+      "sha256": "5bd8eef68fb4aa899644f628ae0d1a1d9585d25c7e02d5cc374733d1d1b4c922",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/canvas/canvas-chrome.tsx",
+      "sha256": "55a94a5578c8b0c2248b121a32efdf7b5e3ee3001aa44c0e35aee61425de02b6",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/canvas/canvas-composer.tsx",
+      "sha256": "c9f732a913e9579b484dae9e7e846f5bca7b7ee75848fcef72b2a31ed738579b",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/canvas/canvas-progress.tsx",
+      "sha256": "f7c283fa456055172099d56f69810d45a09601b17e6079ed4b52d7b82823d16a",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/canvas/canvas-start.tsx",
+      "sha256": "0a2d22d53d765b54f4fb88d52676d8ba1af9558e8941c8ac60c776b851356120",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/canvas/conversation-draft-status.tsx",
+      "sha256": "86ea1574977ba1617682ec62aad29929c8b99db94f62a3c05cf4dbeca14ad8e9",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/canvas/conversation-history.tsx",
+      "sha256": "66a988bb22a6ebdaf82e09574f1944c72ca139a13f0e9c005fb697a6ceefd3d5",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/canvas/creation-skill-panel.tsx",
+      "sha256": "10d564b7f0ae1728b78b1ec76cb1550bbe9f3f9fa24140450cb36867b62c6b58",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/canvas/emotion-workspace.tsx",
+      "sha256": "281a927f5e8117c80cf957418aeebbe82d06c5b1b476801f18d382fb750fa6f3",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/canvas/film-production.tsx",
+      "sha256": "830730ef06eb660d4e740fc1fcef786867103a683c2537873a16fe747437ac47",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/canvas/generation-history.tsx",
+      "sha256": "b2fdee911deb31c04fe2b29ca4628fba1d31b5b89ea2ee6f45100845e93c3ca4",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/canvas/node-prompt.tsx",
+      "sha256": "46e5446dbb85a00efcf963341285d14625398efaf61667fda5470af94bc4edae",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/canvas/novel-workspace.tsx",
+      "sha256": "b29fa457bd49e8f2c573ba017507fc30e5a5ca39f08756d4c59b28eb946694dc",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/canvas/script-editor.tsx",
+      "sha256": "7a5a11b61e7f53d749c71dc6634312137ab74a5908be58d7ad92602dcce631f1",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/canvas/script-preparation.tsx",
+      "sha256": "692c5710f6180df929e2392702a78dde852c862099e20fb03c4be6b615f0f157",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/canvas/smart-edit.tsx",
+      "sha256": "e9ea019830f47409938f4a524daf34501343ee3130dbd846b4d66b3ad67a07d8",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/canvas/workspace-activity.tsx",
+      "sha256": "29957ac45aa9c462674de1d84fe05a66a3d6c5022c9ec9337233f7a12e08622b",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/canvas/workspace-assets.tsx",
+      "sha256": "1339fee1d53195e6471f71f908b7a30263839f93134d33836bb92447eda32e27",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/canvas/workspace-text-tasks.tsx",
+      "sha256": "06ff95f9b3ca3c37244287a2735318ecbdd5f12b3c576c677f882b9d07f90ea0",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/creative-tool-directory.tsx",
+      "sha256": "b09647313bb999a354bf0a58a23cbab99decaa93f10d8422e616c0ea2f7dc33e",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/director/director-console.tsx",
+      "sha256": "d619b1317e1f6c48c48a24ee9f8a85459fcfa51a6c4d8824b1dade72faccd803",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/help-center.tsx",
+      "sha256": "963b343154a7ed78a150a1cb87611893207e8c2cde180425fe08a9a56b33b51f",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/hooks-settings.tsx",
+      "sha256": "be9ba4cc158922338e07b6ad43a751531ef53574dcd0024613637b7d02b77b4f",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/knowledge-library.tsx",
+      "sha256": "673200872707d798938675301f8b6343e539a016017916345814f805b78eb5c5",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/local-tools.tsx",
+      "sha256": "cc8c146e3ebd6a3e39e5715aca187d4f37ae0d40fd0da08d09b0314ccba71bcd",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/personal-center.tsx",
+      "sha256": "4995ddbc0cd0d0ce794f24e717595477b3addf4989a7b7e0f9b72d6da66ea8c6",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/platform-messages.tsx",
+      "sha256": "158784847f49fb15b4d62f3336c864a29127b43a05a5dafee27d2a142a821e72",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/project-archive-import.tsx",
+      "sha256": "75e267a5f269b3fa73acfd5c9792e4289b4bd80804bf389626625850c76062c4",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/project-asset-library.tsx",
+      "sha256": "0bc50bb8fdb8e5d8785e20ca8e90c9cc4a4f42439913105ab0621891e8487d6b",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/skill-detail.tsx",
+      "sha256": "fa6a0e40ffb903b1613a79235fe6dd3ab7aa70002f00a6cd732d7ddbfb8f3891",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/studio-home.tsx",
+      "sha256": "587bd136ec0c5440c6c06d07cf77d47f670989e4b3d0389454d83ea1c9288da6",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/studio-sidebar.tsx",
+      "sha256": "88e60a7e5c5383d22bb922be2e3fa32b5b101458ab944f8fe3327c5a8a3bdce3",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/timeline/film-export-dialog.tsx",
+      "sha256": "cd6bcab037a3c01abc08c697f8125f5f77731537bb4c58f2d3d0a66d7adc6041",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/timeline/film-timeline.tsx",
+      "sha256": "47e7049b890636024a79a8b30cfa7c6eb699a9aae37077a513fe56ee3b5ed2f3",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/timeline/timeline-edit-tools.tsx",
+      "sha256": "edb8f6344f80a9d505e604d32095bd525e54b9e93aa85847701dc7fc33c898d7",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/components/workbench.tsx",
+      "sha256": "8991810d0ea7d7f03e8fe888cf3cfffec25a3e0ac13c78c5c729e6eb803dcbb6",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/lib/orafo/canvas-shortcuts.ts",
+      "sha256": "f412b3c3ff021cb1716be496246fea3bd75739894c20ab870306064f6941ba64",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/lib/orafo/creation-skill-methods.ts",
+      "sha256": "7a4d311c9c892c26bcfa54d15f185eaa389e6eea53986ff8bd3ae740e4fafdcf",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/lib/orafo/creation-version-save-entry.ts",
+      "sha256": "a17db919590a73bd2e36f7ee45b4a82a4bc319e1640482bce62298df2d6ac8c8",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/lib/orafo/film-export.ts",
+      "sha256": "7f66d0553a150cf7cd5cd7b97efa6dc352e51a0f5ac754d6ea53b889b6c72ad4",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/lib/orafo/local-tool-catalog.ts",
+      "sha256": "acd099894f374a626acb8568207cae3002b5e76a2285ce9bd41cbe1100c689ff",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/lib/orafo/node-studio.ts",
+      "sha256": "f8d87322450d4710ddc77098aeca5411711e146b3f27a6c313d04a6e281aaa47",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/lib/orafo/platform-console.ts",
+      "sha256": "740fc2ad2a533235e73cd45bbf3ac0b49bbec5261abb52180eab1482c66110b3",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/lib/orafo/project-archive-import.ts",
+      "sha256": "a9311e1249548ec27637647dd0dbb34c70b2ec3862ee08855b8b5ae62fba556f",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/lib/orafo/project-import-safety.ts",
+      "sha256": "59c850a9ea6b47566bd7ee67b86709f81778f5509025b56662c298158c69cf41",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/lib/orafo/project-session-exit.ts",
+      "sha256": "9428c18ca3a16c1f141c0f72c9175b106843850e42218becdeef906dc3df12d0",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/lib/orafo/smart-edit.ts",
+      "sha256": "f8d24700824c743a455969c668588334d6111ab9ff7374412ecff31697f23afc",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/lib/orafo/store.ts",
+      "sha256": "b3c4a673300236ad0338182ec4e8b101fab7fc768d39028077dcccf30cfe34c3",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/lib/orafo/sync.ts",
+      "sha256": "0019a01dee0e50ba7cd555344226b50563b5c48856c068801b5fcdecd98b762e",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/lib/orafo/timeline-edit-plan.ts",
+      "sha256": "042611cdf7b32e86b39c940936b5f32cc2449189803bcbda9b814b070d11d42c",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/lib/orafo/timeline.ts",
+      "sha256": "80f6f16098cd489b39a22350699c6c38fe8b90a2b06822cbada90bddffb1f085",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/lib/orafo/tool-directory.ts",
+      "sha256": "8c21bf7dbb1040ac4d94ea2c44f67f1bed3830a5b3f3ec015ae71cc000b3ba32",
+      "hashMatchesFrozenManifest": true
+    },
+    {
+      "path": "web/lib/studio.ts",
+      "sha256": "6b613bc7c3c45ae14a5e2fcd9b12a213b269c5f2ca73a981b1d4c138b6efa64f",
+      "hashMatchesFrozenManifest": true
+    }
+  ],
+  "features": [
+    {
+      "id": "credit-freeze-and-unavailable-settings",
+      "articleId": "account-and-billing",
+      "entry": "头像 → 设置消耗顺序 / 模式切换 / 权益兑换 / AI 水印设置 / ORAFO Plugin",
+      "capability": "即将到期先扣顺序固定；深色固定；兑换未开放/水印与Plugin未接入；按原任务冻结结算",
+      "successReadback": [
+        "禁用/暂未开放/暂未接入/固定深色文案"
+      ],
+      "boundaries": [
+        "不把展示当可用设置；unknown先保留冻结不是明确失败退款；套餐不替代许可采用"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/personal-center.tsx",
+          "line": 46
+        },
+        {
+          "path": "web/components/personal-center.tsx",
+          "line": 48
+        },
+        {
+          "path": "web/components/billing-center.tsx",
+          "line": 97
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "父代理可只读核禁用项；不触发任何费用或权限变动"
+        ]
+      }
+    },
+    {
+      "id": "credits-and-membership-read",
+      "articleId": "account-and-billing",
+      "entry": "头像 → 积分余额 / 订阅与订单 → 刷新到账状态",
+      "capability": "当前订阅到期、总积分/会员/加油包/今日体验、空间并发容量显示",
+      "successReadback": [
+        "刷新后真实当前值；未读出为空值/未读取或重试提示"
+      ],
+      "boundaries": [
+        "不固化当前余额价格空间；读取失败不能当零；数量估算不同模型参数不能相加"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/personal-center.tsx",
+          "line": 45
+        },
+        {
+          "path": "web/components/personal-center.tsx",
+          "line": 46
+        },
+        {
+          "path": "web/components/billing-center.tsx",
+          "line": 67
+        },
+        {
+          "path": "web/components/billing-center.tsx",
+          "line": 95
+        },
+        {
+          "path": "web/components/billing-center.tsx",
+          "line": 96
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "本轮只源码核数据展示，真实余额/配额由父代理只读查看；不复述私有数值"
+        ]
+      }
+    },
+    {
+      "id": "explicit-purchase",
+      "articleId": "account-and-billing",
+      "entry": "会员中心 → 会员订阅 / 积分加油包 → 确认订单 → 保存待支付订单 / 创建订单并前往支付",
+      "capability": "逐方案/周期选择，最后确认才建单，paymentReady决定最终按钮与跳转",
+      "successReadback": [
+        "无通道时订单已保存、积分尚未到账；有通道按实际支付"
+      ],
+      "boundaries": [
+        "仅所有者购买；不承诺支付通道已配、付款完成、真实价格或余量；未点击真实建单"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/billing-center.tsx",
+          "line": 61
+        },
+        {
+          "path": "web/components/billing-center.tsx",
+          "line": 63
+        },
+        {
+          "path": "web/components/billing-center.tsx",
+          "line": 82
+        },
+        {
+          "path": "web/components/billing-center.tsx",
+          "line": 101
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未建单付款充值；支付可用性以主站显示为准"
+        ]
+      }
+    },
+    {
+      "id": "order-status-and-cancellation",
+      "articleId": "account-and-billing",
+      "entry": "订阅与订单 → 最近订单 → 刷新到账状态 / 前往支付 / 取消订单",
+      "capability": "三状态待支付/已到账/已取消；仅有有效checkout时显示前往支付；所有者可取消待支付",
+      "successReadback": [
+        "刷新核原订单，取消成功提示订单已取消"
+      ],
+      "boundaries": [
+        "保存不等于到账；不连续建多单；无自动续费；未支付不发积分"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/billing-center.tsx",
+          "line": 65
+        },
+        {
+          "path": "web/components/billing-center.tsx",
+          "line": 95
+        },
+        {
+          "path": "web/components/billing-center.tsx",
+          "line": 97
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未真实建单/取消/支付；状态映射与按钮条件源核"
+        ]
+      }
+    },
+    {
+      "id": "registration-invitation-and-reauth",
+      "articleId": "account-and-billing",
+      "entry": "登录页 → 注册新账号 → 邀请码（选填） / 重新登录",
+      "capability": "留空邀请码创建自有工作室，完整有效邀请加入对应工作室；失效会话用当前页重登",
+      "successReadback": [
+        "邀请码校验与创建按钮状态；重登后核原工程"
+      ],
+      "boundaries": [
+        "不承诺本轮登录/注册端到端或30日时长；不完整码不加入；勿清浏览器绕过"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/auth-gate.tsx",
+          "line": 178
+        },
+        {
+          "path": "web/components/auth-gate.tsx",
+          "line": 184
+        },
+        {
+          "path": "web/components/auth-gate.tsx",
+          "line": 236
+        },
+        {
+          "path": "web/components/auth-gate.tsx",
+          "line": 266
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "本轮不注册/重登；未跨账号/跨机验"
+        ]
+      }
+    },
+    {
+      "id": "workspace-members",
+      "articleId": "account-and-billing",
+      "entry": "头像 → 个人中心 / ＋ 工作室成员 → 邀请角色 / 发出邀请 / 停用 / 恢复",
+      "capability": "当前工作室成员角色、启停、邀请状态；邀请链接只显示一次",
+      "successReadback": [
+        "邀请链接/角色列表/停用恢复状态回读"
+      ],
+      "boundaries": [
+        "所有者授权受服务端与容量限制；不是创建新工作室入口；owner/套餐不授予developer"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/personal-center.tsx",
+          "line": 44
+        },
+        {
+          "path": "web/components/account-access.tsx",
+          "line": 211
+        },
+        {
+          "path": "web/components/account-access.tsx",
+          "line": 215
+        },
+        {
+          "path": "web/components/account-access.tsx",
+          "line": 216
+        },
+        {
+          "path": "web/components/account-access.tsx",
+          "line": 220
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "不邀请或变更真实成员；父代理可只读核头像工作室名称和成员弹窗"
+        ]
+      }
+    },
+    {
+      "id": "library-search-preview-and-focus",
+      "articleId": "assets-and-references",
+      "entry": "项目素材 → 搜索/媒体类型/采用状态/预览/定位画布/打开原件",
+      "capability": "媒体/种类/采用筛选、版本切换，已映射才能定位；文本预览256KB，格式播放失败可打开原件。",
+      "successReadback": [],
+      "boundaries": [
+        "未映射不当已在画布；截断只预览，不改原件。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 95
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 100
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 103
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 104
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 152
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 159
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 161
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 173
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 325
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 326
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 327
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 331
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 335
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 336
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 338
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 345
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": true,
+        "uiObservationIds": [
+          "main-asset-controls"
+        ],
+        "businessWriteTested": false,
+        "unverified": [
+          "未播放、下载或定位真实原件。"
+        ]
+      }
+    },
+    {
+      "id": "library-upload",
+      "articleId": "assets-and-references",
+      "entry": "素材/项目素材 → 上传素材 → 文件选择/传输/校验",
+      "capability": "上传实际文件后登记原件；检查类型/大小/空间/权限，完成提示尚未自动采用或加入成片。",
+      "successReadback": [],
+      "boundaries": [
+        "仅文件选择器接受范围，最终由校验判断；不默认所有媒体格式可读。",
+        "上传不建对应画布节点或时间线片段。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 272
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 273
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 284
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 287
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 289
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 319
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 320
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": true,
+        "uiObservationIds": [
+          "main-asset-controls"
+        ],
+        "businessWriteTested": false,
+        "unverified": [
+          "未选择或上传文件，未调用上传API。"
+        ]
+      }
+    },
+    {
+      "id": "library-upload-resume",
+      "articleId": "assets-and-references",
+      "entry": "原件上传 → 暂停传输/继续上传/继续校验/取消",
+      "capability": "分片确认可保留；暂停刷新后选同原件继续，checking继续校验；取消保已有素材并保停止记录。",
+      "successReadback": [],
+      "boundaries": [
+        "过期/取消/失败按原记录处理；不能用另一同名文件冒充原件。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 289
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 292
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 294
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 296
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 324
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 332
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未实际暂停/恢复/取消上传。"
+        ]
+      }
+    },
+    {
+      "id": "project-image-reference",
+      "articleId": "assets-and-references",
+      "entry": "侧栏素材 → 选项目 → PNG/JPEG固定版本预览 → 设为项目参考/解除",
+      "capability": "只有有assetId/takeId的PNG或JPEG预览在提供回调的侧栏库显示项目参考按钮；设置/解除不生成采用、不删原件；原操作可查询。",
+      "successReadback": [],
+      "boundaries": [
+        "工程内普通WorkspaceAssets未传onToggleProjectReference，不能宣传任意预览都有按钮。",
+        "生成需实际支持参考的模型与确认；旧版本、权限和unknown保持原规则。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/project-asset-library.tsx",
+          "line": 69
+        },
+        {
+          "path": "web/components/project-asset-library.tsx",
+          "line": 73
+        },
+        {
+          "path": "web/components/project-asset-library.tsx",
+          "line": 88
+        },
+        {
+          "path": "web/components/project-asset-library.tsx",
+          "line": 119
+        },
+        {
+          "path": "web/components/project-asset-library.tsx",
+          "line": 122
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 335
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未设置/解除任何参考；根可只读确认按钮条件。"
+        ]
+      }
+    },
+    {
+      "id": "project-library-scope",
+      "articleId": "assets-and-references",
+      "entry": "主界面侧栏 → 素材 → 来源项目/进入项目画布",
+      "capability": "按当前账号/工作室允许工程加载同一原件库，未选工程可创建；读取失败提供重新读取，进入对应工程画布。",
+      "successReadback": [],
+      "boundaries": [
+        "只显示当前可读取工程；未加载列表不等于原件丢失。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/project-asset-library.tsx",
+          "line": 69
+        },
+        {
+          "path": "web/components/project-asset-library.tsx",
+          "line": 88
+        },
+        {
+          "path": "web/components/project-asset-library.tsx",
+          "line": 111
+        },
+        {
+          "path": "web/components/project-asset-library.tsx",
+          "line": 112
+        },
+        {
+          "path": "web/components/project-asset-library.tsx",
+          "line": 119
+        },
+        {
+          "path": "web/components/project-asset-library.tsx",
+          "line": 120
+        },
+        {
+          "path": "web/components/project-asset-library.tsx",
+          "line": 121
+        },
+        {
+          "path": "web/components/project-asset-library.tsx",
+          "line": 122
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": true,
+        "uiObservationIds": [
+          "main-asset-controls"
+        ],
+        "businessWriteTested": false,
+        "unverified": [
+          "未目视真实项目选择与权限降级。"
+        ]
+      }
+    },
+    {
+      "id": "provenance-and-usage-coverage",
+      "articleId": "assets-and-references",
+      "entry": "素材预览 → 查看来源记录/查看实际使用位置",
+      "capability": "读取来源元数据及可访问使用位置，coverage/counts/cursor缺口明确提示。",
+      "successReadback": [],
+      "boundaries": [
+        "读取失败或空列表不能认定全工程无引用；不据此鼓励删除。",
+        "同名文件不等于同原件或固定版本。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 298
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 300
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 342
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 343
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未读取真实使用位置API；跨工程原件权限及覆盖由根只读界面核。"
+        ]
+      }
+    },
+    {
+      "id": "purpose-and-copy-reference",
+      "articleId": "assets-and-references",
+      "entry": "素材预览 → 素材用途/复制素材引用",
+      "capability": "用途按media限定普通/音色/道具/站位，保存不改生成或剪辑引用；复制仅复制原件与take信息。",
+      "successReadback": [],
+      "boundaries": [
+        "音色标签不把音频自动送声音生成；@文字也非实际二进制输入证明。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 23
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 305
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 307
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 340
+        },
+        {
+          "path": "web/components/canvas/workspace-assets.tsx",
+          "line": 345
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未写用途/剪贴板或任何业务引用。"
+        ]
+      }
+    },
+    {
+      "id": "add-node",
+      "articleId": "canvas",
+      "entry": "工作流画布底部 → 添加节点（+）",
+      "capability": "菜单含文本、图片、视频、音频、脚本、素材库与添加资源；点击按对应类型建立/打开对象。",
+      "successReadback": [],
+      "boundaries": [
+        "创建节点不等于媒体生成；当前目标/工程必须核对。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/canvas/canvas-chrome.tsx",
+          "line": 110
+        },
+        {
+          "path": "web/components/canvas/canvas-chrome.tsx",
+          "line": 116
+        },
+        {
+          "path": "web/components/canvas/canvas-chrome.tsx",
+          "line": 117
+        },
+        {
+          "path": "web/components/canvas/canvas-chrome.tsx",
+          "line": 118
+        },
+        {
+          "path": "web/components/canvas/canvas-chrome.tsx",
+          "line": 123
+        },
+        {
+          "path": "web/components/canvas/canvas-chrome.tsx",
+          "line": 124
+        },
+        {
+          "path": "web/components/canvas/canvas-chrome.tsx",
+          "line": 125
+        },
+        {
+          "path": "web/components/canvas/canvas-chrome.tsx",
+          "line": 160
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未点击创建任何节点，以免修改原工程。"
+        ]
+      }
+    },
+    {
+      "id": "audio-node",
+      "articleId": "canvas",
+      "entry": "添加节点 → 音频 → 声音要求/音频模型/发送",
+      "capability": "已接通ready音频模型会走独立配音链；未接通通道只保存描述和设置。音频不能直接成为视频声音输入。",
+      "successReadback": [],
+      "boundaries": [
+        "当前模型必须配置；字数、报价与输出支持受实际通道限制。",
+        "@引用或用途标签不保证声音原件进入模型。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2209
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2215
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2216
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2257
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2264
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2270
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2768
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2773
+        },
+        {
+          "path": "web/components/canvas/node-prompt.tsx",
+          "line": 135
+        },
+        {
+          "path": "web/components/canvas/node-prompt.tsx",
+          "line": 149
+        },
+        {
+          "path": "web/components/canvas/node-prompt.tsx",
+          "line": 469
+        },
+        {
+          "path": "web/components/canvas/node-prompt.tsx",
+          "line": 471
+        },
+        {
+          "path": "web/components/canvas/node-prompt.tsx",
+          "line": 474
+        },
+        {
+          "path": "web/components/canvas/node-prompt.tsx",
+          "line": 477
+        },
+        {
+          "path": "web/components/canvas/node-prompt.tsx",
+          "line": 549
+        },
+        {
+          "path": "web/components/canvas/node-prompt.tsx",
+          "line": 550
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未做音频生成、真实听感或输出格式验收。"
+        ]
+      }
+    },
+    {
+      "id": "director-entry-boundary",
+      "articleId": "canvas",
+      "entry": "添加节点 → 导演台",
+      "capability": "普通工程打开导演台overlay并绑定onAddReference；具体3D操作由director-3d文章覆盖。",
+      "successReadback": [],
+      "boundaries": [
+        "预演/截图不等于正式生成或成片；不将开发者工具暴露为普通入口。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/canvas/canvas-chrome.tsx",
+          "line": 121
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2620
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 3414
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "导演台真实入口由根/导航代理另核，本文只交叉引用。"
+        ]
+      }
+    },
+    {
+      "id": "film-video-and-speech",
+      "articleId": "canvas",
+      "entry": "故事/视频工程 → 制作短剧 → 四阶段 → 确认本批制作",
+      "capability": "普通agent/video工程提供制作短剧，人物场景/首帧/视频/逐句配音分批明确确认；节点视频发送先打开制作面板，不直接跳过本批确认。",
+      "successReadback": [],
+      "boundaries": [
+        "每批最多4项；视频用有效且已审阅采用首帧。",
+        "需可保存分支、实际可用能力、价目、容量和权限；来源变化后重新确认。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2057
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2062
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2068
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 3099
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 3102
+        },
+        {
+          "path": "web/components/canvas/film-production.tsx",
+          "line": 28
+        },
+        {
+          "path": "web/components/canvas/film-production.tsx",
+          "line": 283
+        },
+        {
+          "path": "web/components/canvas/film-production.tsx",
+          "line": 286
+        },
+        {
+          "path": "web/components/canvas/film-production.tsx",
+          "line": 288
+        },
+        {
+          "path": "web/components/canvas/film-production.tsx",
+          "line": 322
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未执行媒体调用；真实本机能力状态和首帧缺项提示未在本子任务UI核对。"
+        ]
+      }
+    },
+    {
+      "id": "generation-history",
+      "articleId": "canvas",
+      "entry": "画布底部 → 生成历史",
+      "capability": "可按媒体类型、关键词和仅已采用查看当前工程素材并按可定位性返回节点。",
+      "successReadback": [],
+      "boundaries": [
+        "可读素材和当前权限决定覆盖；生成历史不等于长期全量创作存档。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/canvas/generation-history.tsx",
+          "line": 135
+        },
+        {
+          "path": "web/components/canvas/generation-history.tsx",
+          "line": 147
+        },
+        {
+          "path": "web/components/canvas/generation-history.tsx",
+          "line": 156
+        },
+        {
+          "path": "web/components/canvas/generation-history.tsx",
+          "line": 172
+        },
+        {
+          "path": "web/components/canvas/generation-history.tsx",
+          "line": 179
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未目视真实素材筛选及手机布局。"
+        ]
+      }
+    },
+    {
+      "id": "image-and-video-candidate-adoption",
+      "articleId": "canvas",
+      "entry": "候选预览 → 采用；短剧制作 → 画面审阅 → 选择候选 → 采用所选候选",
+      "capability": "普通候选采用更新目标take并保存回读；短剧图片要求审阅当前来源后再选择采用，审阅不自动选图。",
+      "successReadback": [],
+      "boundaries": [
+        "当前目标、来源指纹和审阅状态必须有效；旧设计候选不直接采用。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2385
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2390
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2392
+        },
+        {
+          "path": "web/components/canvas/film-production.tsx",
+          "line": 251
+        },
+        {
+          "path": "web/components/canvas/film-production.tsx",
+          "line": 255
+        },
+        {
+          "path": "web/components/canvas/film-production.tsx",
+          "line": 264
+        },
+        {
+          "path": "web/components/canvas/film-production.tsx",
+          "line": 311
+        },
+        {
+          "path": "web/components/canvas/film-production.tsx",
+          "line": 314
+        },
+        {
+          "path": "web/components/canvas/film-production.tsx",
+          "line": 318
+        },
+        {
+          "path": "web/components/canvas/film-production.tsx",
+          "line": 331
+        },
+        {
+          "path": "web/components/canvas/film-production.tsx",
+          "line": 345
+        },
+        {
+          "path": "web/components/canvas/film-production.tsx",
+          "line": 347
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未真实采用、保存或审阅任何候选。"
+        ]
+      }
+    },
+    {
+      "id": "image-generation-and-quote",
+      "articleId": "canvas",
+      "entry": "选中可出图节点 → 模型/生成参数/发送 → 确认生成数量",
+      "capability": "图片发送按实际ready/capability分派，参考与源版本变化阻止旧确认；张数对话显示卡片数、每卡数、积分再显式开始。",
+      "successReadback": [],
+      "boundaries": [
+        "模型配置、权限、积分、有效目标、参考支持范围必须满足。",
+        "请求已受理也只产生候选，不自动采用。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2000
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2013
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2036
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2170
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2227
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2233
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2247
+        },
+        {
+          "path": "web/components/canvas/canvas-composer.tsx",
+          "line": 76
+        },
+        {
+          "path": "web/components/canvas/canvas-composer.tsx",
+          "line": 82
+        },
+        {
+          "path": "web/components/canvas/canvas-composer.tsx",
+          "line": 83
+        },
+        {
+          "path": "web/components/canvas/canvas-composer.tsx",
+          "line": 88
+        },
+        {
+          "path": "web/components/canvas/node-prompt.tsx",
+          "line": 500
+        },
+        {
+          "path": "web/components/canvas/node-prompt.tsx",
+          "line": 501
+        },
+        {
+          "path": "web/components/canvas/node-prompt.tsx",
+          "line": 503
+        },
+        {
+          "path": "web/components/canvas/node-prompt.tsx",
+          "line": 518
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未提交生成；当前真实模型可用性、价目和结果质量由根在普通UI只读核对。"
+        ]
+      }
+    },
+    {
+      "id": "speech-adoption-and-subtitle-boundary",
+      "articleId": "canvas",
+      "entry": "制作短剧 → 逐句配音 → 选择候选 → 采用所选候选",
+      "capability": "配音超镜长会拒绝；其他采用入口可回报no-duration，声音可能采用而字幕未写，不能把采用声音当字幕一定存在。",
+      "successReadback": [],
+      "boundaries": [
+        "先试听并核对本镜时长；字幕结果以回执与实际字幕为准。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2097
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2101
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2103
+        },
+        {
+          "path": "web/components/canvas/film-production.tsx",
+          "line": 259
+        },
+        {
+          "path": "web/components/canvas/film-production.tsx",
+          "line": 260
+        },
+        {
+          "path": "web/components/canvas/film-production.tsx",
+          "line": 261
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未试听、采用声音或写字幕。"
+        ]
+      }
+    },
+    {
+      "id": "workspace-views-and-navigation",
+      "articleId": "canvas",
+      "entry": "工程 → 工作流/故事板/项目素材；适应全部画面",
+      "capability": "工作流与故事板使用同工程；素材与历史用于读取；选择/拖动/适应画面与V/H/F快捷键已接。",
+      "successReadback": [],
+      "boundaries": [
+        "输入框和弹窗内的按键处理受作用域限制，正文仅建议退出输入后用画布快捷键。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 903
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 904
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 905
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 3066
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 3067
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 3073
+        },
+        {
+          "path": "web/components/canvas/canvas-chrome.tsx",
+          "line": 157
+        },
+        {
+          "path": "web/components/canvas/canvas-chrome.tsx",
+          "line": 158
+        },
+        {
+          "path": "web/components/canvas/canvas-chrome.tsx",
+          "line": 210
+        },
+        {
+          "path": "web/components/canvas/canvas-chrome.tsx",
+          "line": 213
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未在真实桌面和手机逐个目视入口及定位。"
+        ]
+      }
+    },
+    {
+      "id": "director.camera",
+      "articleId": "director-3d",
+      "entry": "新建机位/用这台机位预览/机位视角",
+      "capability": "当前导演眼位可新建机位，支持视野与画面比例",
+      "successReadback": [],
+      "boundaries": [
+        "必须有真实机位才可取景；只预演素模"
+      ],
+      "effects": [
+        "本机片场修改"
+      ],
+      "sources": [
+        {
+          "path": "web/components/director/director-console.tsx",
+          "line": 408
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "director.embedded",
+      "articleId": "director-3d",
+      "entry": "工程画布→添加节点→导演台",
+      "capability": "从画布菜单打开工程内导演台",
+      "successReadback": [],
+      "boundaries": [
+        "工程引用接口可用才有放入项目参考"
+      ],
+      "effects": [
+        "只读"
+      ],
+      "sources": [
+        {
+          "path": "web/components/canvas/canvas-chrome.tsx",
+          "line": 121
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "director.objects",
+      "articleId": "director-3d",
+      "entry": "编辑片场→清单→素模/方块/圆柱/群众/机位",
+      "capability": "添加对象、选中、隐藏、打组、删除和对象属性",
+      "successReadback": [],
+      "boundaries": [
+        "删除立即改当前片场，先复制保原布局"
+      ],
+      "effects": [
+        "本机片场修改"
+      ],
+      "sources": [
+        {
+          "path": "web/components/director/director-console.tsx",
+          "line": 306
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "director.path",
+      "articleId": "director-3d",
+      "entry": "轨迹→地面空白点→沿轨迹预览→进度",
+      "capability": "在地面点路径、机位高度与进度检查",
+      "successReadback": [],
+      "boundaries": [
+        "不导出运镜视频或自动派发生成"
+      ],
+      "effects": [
+        "本机片场修改"
+      ],
+      "sources": [
+        {
+          "path": "web/components/director/director-console.tsx",
+          "line": 188
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "director.persistence",
+      "articleId": "director-3d",
+      "entry": "我的片场→已有片场/新建空白片场",
+      "capability": "片场尝试存当前浏览器网站数据，列表可复制/删除",
+      "successReadback": [],
+      "boundaries": [
+        "无云端工程备份/跨机同步保证，清网站数据可丢失"
+      ],
+      "effects": [
+        "本机浏览器存储"
+      ],
+      "sources": [
+        {
+          "path": "web/components/director/director-console.tsx",
+          "line": 86
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "director.reference",
+      "articleId": "director-3d",
+      "entry": "工程内导演台→截图→放入项目参考",
+      "capability": "上传最近一次截图到绑定当前工程",
+      "successReadback": [],
+      "boundaries": [
+        "侧栏独立入口无此按钮；先截图、成功后回工程核引用"
+      ],
+      "effects": [
+        "工程参考上传"
+      ],
+      "sources": [
+        {
+          "path": "web/components/director/director-console.tsx",
+          "line": 272
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "director.screenshot",
+      "articleId": "director-3d",
+      "entry": "截图",
+      "capability": "按比例下载素模站位参考PNG并保本轮预览",
+      "successReadback": [],
+      "boundaries": [
+        "不是正式画面或成片；需检查实际下载"
+      ],
+      "effects": [
+        "下载PNG"
+      ],
+      "sources": [
+        {
+          "path": "web/components/director/director-console.tsx",
+          "line": 244
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "director.shelf",
+      "articleId": "director-3d",
+      "entry": "侧栏 3D导演台",
+      "capability": "普通导演片场架子/热门站位入口",
+      "successReadback": [],
+      "boundaries": [
+        "独立页没有onAddReference，不绑定工程"
+      ],
+      "effects": [
+        "只读"
+      ],
+      "sources": [
+        {
+          "path": "web/app/page.tsx",
+          "line": 404
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": true,
+        "uiObservationIds": [
+          "main-director-shelf"
+        ],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "director.transform",
+      "articleId": "director-3d",
+      "entry": "画面→移动/旋转/缩放；属性→XYZ",
+      "capability": "导演视角拖动并支持精确坐标/朝向/姿势/颜色",
+      "successReadback": [],
+      "boundaries": [
+        "不同对象属性不同；机位视角不直接拖物体"
+      ],
+      "effects": [
+        "本机片场修改"
+      ],
+      "sources": [
+        {
+          "path": "web/components/director/director-console.tsx",
+          "line": 300
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "assemble-existing-storyboard",
+      "articleId": "editing-and-delivery",
+      "entry": "时间线 → 按分镜补齐",
+      "capability": "显式 flush、刷新、按分镜生成缺少片段命令并回读；已有片段保原开始位置/时长，可将已有占位提升为真实采用素材。",
+      "successReadback": [],
+      "boundaries": [
+        "需有可用轨道和有效分镜时长。",
+        "缺画面仍可保留占位，不产生素材。",
+        "失败提示未写上或未补齐；不能把点击当完成。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/timeline/film-timeline.tsx",
+          "line": 240
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2867
+        },
+        {
+          "path": "web/lib/orafo/store.ts",
+          "line": 638
+        },
+        {
+          "path": "web/lib/orafo/timeline.ts",
+          "line": 111
+        },
+        {
+          "path": "web/lib/orafo/timeline.ts",
+          "line": 189
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation",
+          "delivery"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "真实工程中补齐、保留手工裁剪与占位提升未执行。"
+        ]
+      }
+    },
+    {
+      "id": "audio-fades-track-settings",
+      "articleId": "editing-and-delivery",
+      "entry": "时间线 → 音量、设置淡入淡出；轨道设置 → 锁定/解锁、静音/取消静音",
+      "capability": "片段音量、音轨真实媒体的淡入淡出、轨道锁定和静音均有提交接线。淡入淡出总和不超过片段时长。",
+      "successReadback": [],
+      "boundaries": [
+        "片段/轨道修订与真实媒体条件须满足。",
+        "浏览器源预览将音量限制到原生媒体范围，不能把预览响度当渲染混合已核。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/timeline/film-timeline.tsx",
+          "line": 327
+        },
+        {
+          "path": "web/components/timeline/film-timeline.tsx",
+          "line": 330
+        },
+        {
+          "path": "web/components/timeline/timeline-edit-tools.tsx",
+          "line": 82
+        },
+        {
+          "path": "web/lib/orafo/timeline.ts",
+          "line": 292
+        },
+        {
+          "path": "web/lib/orafo/timeline.ts",
+          "line": 315
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation",
+          "delivery"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "真实音轨操作持久化、淡入淡出成片效果与最终音量未实听。"
+        ]
+      }
+    },
+    {
+      "id": "blank-smart-edit-node-entry-gap",
+      "articleId": "editing-and-delivery",
+      "entry": "空白画布 → 智能剪辑 → 智能剪辑节点上的打开时间线",
+      "capability": "空白画布入口创建 kind=poster 的智能剪辑节点；NodePrompt 显示打开时间线按钮，但 Workbench 只给非 poster 传 onOpenTimeline，故这条按钮未接动作。正文明确此边界并提供添加菜单逐帧拉片/默认模式作为已接通替代入口。",
+      "successReadback": [],
+      "boundaries": [
+        "不能把新节点上的按钮当成可用剪辑入口。",
+        "新增节点不生成视频。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/canvas/canvas-start.tsx",
+          "line": 20
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 1459
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2583
+        },
+        {
+          "path": "web/lib/orafo/node-studio.ts",
+          "line": 20
+        },
+        {
+          "path": "web/components/canvas/node-prompt.tsx",
+          "line": 358
+        },
+        {
+          "path": "web/components/canvas/node-prompt.tsx",
+          "line": 362
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 3008
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation",
+          "delivery"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "空白画布新建节点及按钮无动作尚未在真实页面复现；父代理已获源码断点。"
+        ]
+      }
+    },
+    {
+      "id": "clip-trim-split-delete",
+      "articleId": "editing-and-delivery",
+      "entry": "时间线 → 点中片段 → 开始/结束、裁剪、拆分、删除",
+      "capability": "当前片段可直接提交裁剪、播放头内部拆分、删除；这三个旧按钮没有范围预览。删除仅移除当前使用位置，留空隙，不删媒体原件。",
+      "successReadback": [],
+      "boundaries": [
+        "片段和轨道版本须完整，轨道不可锁定。",
+        "拆分点必须在片段内部，非边界。",
+        "服务端校验与回读才确定结果；失败保当前输入。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/timeline/film-timeline.tsx",
+          "line": 308
+        },
+        {
+          "path": "web/components/timeline/film-timeline.tsx",
+          "line": 313
+        },
+        {
+          "path": "web/components/timeline/film-timeline.tsx",
+          "line": 163
+        },
+        {
+          "path": "web/lib/orafo/timeline.ts",
+          "line": 278
+        },
+        {
+          "path": "web/lib/orafo/timeline.ts",
+          "line": 283
+        },
+        {
+          "path": "web/lib/orafo/timeline.ts",
+          "line": 288
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation",
+          "delivery"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "真实媒体裁剪/拆分/删除及失败保输入未执行。"
+        ]
+      }
+    },
+    {
+      "id": "fixed-and-current-srt",
+      "articleId": "editing-and-delivery",
+      "entry": "成片导出 → 下载本版字幕SRT；下载当前字幕SRT",
+      "capability": "本版 SRT 仅已成功固定导出可下，并核句数与固定计划；当前 SRT 读当前已保存快照，服务端生成并核句数，和旧固定成片可能不同。FilmTimeline 的 onSubtitles 虽有传参，组件未呈现独立 SRT 按钮，正文只写导出弹窗真实按钮。",
+      "successReadback": [],
+      "boundaries": [
+        "字幕句数不一致拒绝交付。",
+        "未保存的字幕输入不当当前导出内容。",
+        "当前字幕按钮仍需通过时间线导出入口打开弹窗。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/timeline/film-export-dialog.tsx",
+          "line": 73
+        },
+        {
+          "path": "web/components/timeline/film-export-dialog.tsx",
+          "line": 74
+        },
+        {
+          "path": "web/lib/orafo/film-export.ts",
+          "line": 233
+        },
+        {
+          "path": "web/lib/orafo/film-export.ts",
+          "line": 261
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation",
+          "delivery"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未生成或下载 SRT；内容、句数、编码与文件落地未实核。"
+        ]
+      }
+    },
+    {
+      "id": "fixed-version-mp4-export",
+      "articleId": "editing-and-delivery",
+      "entry": "时间线 → 导出 → 成片导出 → 开始导出MP4 / 下载MP4 / 导出当前剪辑的新版本",
+      "capability": "普通入口已接；先保存再读当前快照、准备冻结计划后提交，使用 MP4/H.264/AAC、当前画幅1080p；成功回执与文件字节/摘要匹配后才交付下载。当前剪辑后续改变不改早先固定导出。",
+      "successReadback": [],
+      "boundaries": [
+        "渲染服务实际配置和本轮真实渲染未验证，不写成一定可出片。",
+        "拒绝包装图层，要求匹配计划版本/来源/输出、无占位、画面连续覆盖。",
+        "回执身份、计划、媒体尺寸/时长/编码不符时拒绝交付；接单/渲染中不当完成。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 3046
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 3103
+        },
+        {
+          "path": "web/components/timeline/film-export-dialog.tsx",
+          "line": 47
+        },
+        {
+          "path": "web/components/timeline/film-export-dialog.tsx",
+          "line": 62
+        },
+        {
+          "path": "web/components/timeline/film-export-dialog.tsx",
+          "line": 68
+        },
+        {
+          "path": "web/components/timeline/film-export-dialog.tsx",
+          "line": 72
+        },
+        {
+          "path": "web/lib/orafo/film-export.ts",
+          "line": 117
+        },
+        {
+          "path": "web/lib/orafo/film-export.ts",
+          "line": 125
+        },
+        {
+          "path": "web/lib/orafo/film-export.ts",
+          "line": 175
+        },
+        {
+          "path": "web/lib/orafo/film-export.ts",
+          "line": 212
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation",
+          "delivery"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未打开真实导出弹窗，未点击开始导出、取消或下载。",
+          "服务端渲染器配置、实际成功成片和下载不在本次只读源码核对范围。"
+        ]
+      }
+    },
+    {
+      "id": "material-insert-overwrite",
+      "articleId": "editing-and-delivery",
+      "entry": "时间线 → 选段组接 → 预览插入/预览覆盖 → 确认修改",
+      "capability": "以工程真实素材选择源区间、轨道和摆放位置；先给修改范围预览，再由确认提交。插入后推本轨后续片段，覆盖保留区间外部分，字幕与其他轨道不随动。",
+      "successReadback": [],
+      "boundaries": [
+        "图片源入点为零；声音/视频需要真实时长。",
+        "轨道类型、锁定状态、版本、毫秒时间基、原速和源区间均受校验。",
+        "预览过期需重做；预览不改工程。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/timeline/timeline-edit-tools.tsx",
+          "line": 58
+        },
+        {
+          "path": "web/components/timeline/timeline-edit-tools.tsx",
+          "line": 61
+        },
+        {
+          "path": "web/components/timeline/timeline-edit-tools.tsx",
+          "line": 67
+        },
+        {
+          "path": "web/components/timeline/timeline-edit-tools.tsx",
+          "line": 84
+        },
+        {
+          "path": "web/lib/orafo/timeline-edit-plan.ts",
+          "line": 144
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation",
+          "delivery"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "真实素材下拉、插入/覆盖预览与持久化结果未执行。"
+        ]
+      }
+    },
+    {
+      "id": "open-timeline",
+      "articleId": "editing-and-delivery",
+      "entry": "工程画布 → 添加节点（+）→ 逐帧拉片；或添加节点 → 智能剪辑 → 默认模式",
+      "capability": "普通页面已向 Workbench 提供 readFilm/assembleFilm/editFilm/onSave/branchId；逐帧拉片和默认模式直接打开时间线，读取已有工程快照，不执行装配或恢复已删使用位置。",
+      "successReadback": [],
+      "boundaries": [
+        "工程和分支须可读取，且有画面轨道。",
+        "打开失败会提示时间线没有读到；不当作已有内容读全或保存完成。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/canvas/canvas-chrome.tsx",
+          "line": 120
+        },
+        {
+          "path": "web/components/canvas/canvas-chrome.tsx",
+          "line": 122
+        },
+        {
+          "path": "web/components/canvas/canvas-chrome.tsx",
+          "line": 160
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2621
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2649
+        },
+        {
+          "path": "web/lib/orafo/smart-edit.ts",
+          "line": 4
+        },
+        {
+          "path": "web/app/page.tsx",
+          "line": 407
+        },
+        {
+          "path": "web/lib/orafo/store.ts",
+          "line": 630
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation",
+          "delivery"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "当前真实登录会话下菜单、默认模式与时间线读取未目视。",
+          "手机布局、真实工程轨道与原件可读性未核。"
+        ]
+      }
+    },
+    {
+      "id": "precision-move-slip-ripple",
+      "articleId": "editing-and-delivery",
+      "entry": "时间线 → 预览精确移动、预览滑移、波纹删除本轨 → 确认修改",
+      "capability": "精确移动保源入点/时长，滑移保时间线位置/时长；波纹删除使用当前片段区间且只选当前轨。均先预览后确认。",
+      "successReadback": [],
+      "boundaries": [
+        "只支持毫秒时间基与原速；不可碰锁轨、缺失版本和非法范围。",
+        "移动重叠会拒绝，需改用插入或覆盖。",
+        "滑移不得超出真实源时长。",
+        "字幕及其他轨道需另调。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/timeline/timeline-edit-tools.tsx",
+          "line": 75
+        },
+        {
+          "path": "web/components/timeline/timeline-edit-tools.tsx",
+          "line": 77
+        },
+        {
+          "path": "web/components/timeline/timeline-edit-tools.tsx",
+          "line": 78
+        },
+        {
+          "path": "web/components/timeline/timeline-edit-tools.tsx",
+          "line": 79
+        },
+        {
+          "path": "web/lib/orafo/timeline-edit-plan.ts",
+          "line": 44
+        },
+        {
+          "path": "web/lib/orafo/timeline-edit-plan.ts",
+          "line": 76
+        },
+        {
+          "path": "web/lib/orafo/timeline-edit-plan.ts",
+          "line": 129
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation",
+          "delivery"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "真实工程精确操作、跨轨不同步与过期预览阻断未操作。"
+        ]
+      }
+    },
+    {
+      "id": "project-export-and-history-boundary",
+      "articleId": "editing-and-delivery",
+      "entry": "画布顶部导出（按工程类型）；工程菜单导出 JSON 草稿；历史时间线组件边界",
+      "capability": "CanvasTopActions 顶部导出按 draft.kind 分流：video/agent（视频/故事）调用 openTimeline，随后从时间线进入 MP4 弹窗；其他工程调用 exportProject 下载 JSON。CanvasProjectBar 工程菜单导出 JSON 草稿始终接 exportProject。FilmTimeline 组件虽有 readOnly 模式，但全 web/components 只查到 Workbench 普通调用，未查到历史页传 readOnly 的接线，故正文不将历史时间线写成普通已接入口。",
+      "successReadback": [],
+      "boundaries": [
+        "工程保存、工程备份、固定成片交付分别说明，不混用成功状态。",
+        "回看不得触发装配/采用/新生成。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/canvas/canvas-chrome.tsx",
+          "line": 55
+        },
+        {
+          "path": "web/components/canvas/canvas-chrome.tsx",
+          "line": 90
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2366
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 3097
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 3099
+        },
+        {
+          "path": "web/components/timeline/film-timeline.tsx",
+          "line": 240
+        },
+        {
+          "path": "web/components/timeline/film-timeline.tsx",
+          "line": 308
+        },
+        {
+          "path": "web/components/timeline/film-timeline.tsx",
+          "line": 362
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation",
+          "delivery"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未下载工程备份；历史只读时间线未发现普通接线，不作已开入口。"
+        ]
+      }
+    },
+    {
+      "id": "replace-one-usage",
+      "articleId": "editing-and-delivery",
+      "entry": "时间线 → 选中画面片段 → 候选预览 → 换成这条候选",
+      "capability": "提供符合替换条件的候选并按 usageId 仅替换当前画面使用位置；节点已采用版本和旧时间线使用位置可以不同。未调用 take.select 全局采用。",
+      "successReadback": [],
+      "boundaries": [
+        "只在选中真实画面片段且有合格候选时显示。",
+        "按钮禁用/服务端校验可能拒绝不满足替换条件的素材。",
+        "不承诺节点采用会自动替换所有已剪片段。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/timeline/film-timeline.tsx",
+          "line": 316
+        },
+        {
+          "path": "web/components/timeline/film-timeline.tsx",
+          "line": 319
+        },
+        {
+          "path": "web/components/timeline/film-timeline.tsx",
+          "line": 324
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation",
+          "delivery"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "实际候选呈现与局部替换其他使用位置不变未实操。"
+        ]
+      }
+    },
+    {
+      "id": "same-export-recovery",
+      "articleId": "editing-and-delivery",
+      "entry": "成片导出 → 核对原导出、继续原身份、取消本次导出",
+      "capability": "导出请求身份先存当前浏览器 localStorage 并按用户/工作室/工程/分支隔离；重新打开核对同一请求，无回执时可继续原身份；原任务未终结或未核明前阻止新导出，关闭弹窗不取消。",
+      "successReadback": [],
+      "boundaries": [
+        "不保证换浏览器或清站点数据后恢复。",
+        "状态取不到不当失败，也不创建另一份任务。",
+        "取消须查看原回执，失败保留源片段和剪辑。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/timeline/film-export-dialog.tsx",
+          "line": 20
+        },
+        {
+          "path": "web/components/timeline/film-export-dialog.tsx",
+          "line": 36
+        },
+        {
+          "path": "web/components/timeline/film-export-dialog.tsx",
+          "line": 49
+        },
+        {
+          "path": "web/components/timeline/film-export-dialog.tsx",
+          "line": 56
+        },
+        {
+          "path": "web/components/timeline/film-export-dialog.tsx",
+          "line": 69
+        },
+        {
+          "path": "web/components/timeline/film-export-dialog.tsx",
+          "line": 70
+        },
+        {
+          "path": "web/components/timeline/film-export-dialog.tsx",
+          "line": 71
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation",
+          "delivery"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "断网、关弹窗重开、同请求恢复和取消未实操。"
+        ]
+      }
+    },
+    {
+      "id": "smart-edit-mode-scope",
+      "articleId": "editing-and-delivery",
+      "entry": "添加节点 → 智能剪辑 → 默认模式/讲解视频/批量广告/口播视频/素材混剪；写入空镜",
+      "capability": "默认/讲解/混剪转到原时间线，口播转台词和声音创作；批量广告选项本身不执行，写入空镜仅把当前描述加开口标记填到其他空镜描述，不生成成片或素材。",
+      "successReadback": [],
+      "boundaries": [
+        "写入空镜需要当前有效描述和可填的空镜。",
+        "已有描述不覆盖；poster 不列作普通镜头。",
+        "不能将智能剪辑名称当模型自动剪辑能力。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/canvas/smart-edit.tsx",
+          "line": 22
+        },
+        {
+          "path": "web/components/canvas/smart-edit.tsx",
+          "line": 27
+        },
+        {
+          "path": "web/components/canvas/smart-edit.tsx",
+          "line": 34
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2649
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2663
+        },
+        {
+          "path": "web/lib/orafo/smart-edit.ts",
+          "line": 3
+        },
+        {
+          "path": "web/lib/orafo/smart-edit.ts",
+          "line": 13
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation",
+          "delivery"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "各模式在真实工程中的入口呈现与写入空镜未操作。"
+        ]
+      }
+    },
+    {
+      "id": "structural-film-check",
+      "articleId": "editing-and-delivery",
+      "entry": "时间线 → 校验；点击问题项定位镜头",
+      "capability": "确定性检查非 poster 分镜缺首帧、有台词缺配音、所归属字幕超过该镜范围，问题可定位；不评对白语义、节奏、画面质量或观众效果。",
+      "successReadback": [],
+      "boundaries": [
+        "有任一问题时不会打开 MP4 导出弹窗。",
+        "通过前端结构检查后仍须满足服务端完整计划、无占位和画面连续覆盖检查。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/timeline/film-timeline.tsx",
+          "line": 174
+        },
+        {
+          "path": "web/components/timeline/film-timeline.tsx",
+          "line": 197
+        },
+        {
+          "path": "web/components/timeline/film-timeline.tsx",
+          "line": 254
+        },
+        {
+          "path": "web/lib/orafo/film-export.ts",
+          "line": 67
+        },
+        {
+          "path": "web/lib/orafo/film-export.ts",
+          "line": 78
+        },
+        {
+          "path": "web/lib/orafo/film-export.ts",
+          "line": 88
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation",
+          "delivery"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "真实工程问题项和定位效果未目视，未将结构通过写作内容验收。"
+        ]
+      }
+    },
+    {
+      "id": "subtitle-create-edit-delete",
+      "articleId": "editing-and-delivery",
+      "entry": "镜头台词/配音区域 → 采用这句配音或写上字幕；时间线字幕轨 → 保存字幕/删除字幕",
+      "capability": "镜头配音入口利用台词、真实配音时长和镜头位置写声音片段及字幕；时间线仅编辑/删除已有字幕，不提供任意视频自动转录。",
+      "successReadback": [],
+      "boundaries": [
+        "配音必须为当前镜头可读音频且时长正数，音轨存在并落在镜头范围内。",
+        "配音服务未配置不当已可制作。",
+        "字幕结束须晚于开始，服务端还校验版本和范围。",
+        "媒体编辑后字幕不会自动随动。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/canvas/canvas-composer.tsx",
+          "line": 245
+        },
+        {
+          "path": "web/components/canvas/canvas-composer.tsx",
+          "line": 255
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2096
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 3236
+        },
+        {
+          "path": "web/lib/orafo/store.ts",
+          "line": 560
+        },
+        {
+          "path": "web/components/timeline/film-timeline.tsx",
+          "line": 345
+        },
+        {
+          "path": "web/components/timeline/film-timeline.tsx",
+          "line": 356
+        },
+        {
+          "path": "web/components/timeline/film-timeline.tsx",
+          "line": 357
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation",
+          "delivery"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "当前镜头配音区域真实呈现、字幕创建失败和编辑保存未实操。",
+          "没有执行配音或转录请求。"
+        ]
+      }
+    },
+    {
+      "id": "timeline-source-preview",
+      "articleId": "editing-and-delivery",
+      "entry": "时间线 → 播放/暂停、播放头、预览画面",
+      "capability": "播放头定位源画面、声音与字幕；明确标注源素材预览，合成结果以固定导出为准。",
+      "successReadback": [],
+      "boundaries": [
+        "源 URL 和媒体格式需浏览器可读。",
+        "时间基和播放速率不满足预览条件时不会照常播放。",
+        "原件暂不能播放会停止并提示，不能推断最终成片有效。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/timeline/film-timeline.tsx",
+          "line": 26
+        },
+        {
+          "path": "web/components/timeline/film-timeline.tsx",
+          "line": 101
+        },
+        {
+          "path": "web/components/timeline/film-timeline.tsx",
+          "line": 236
+        },
+        {
+          "path": "web/components/timeline/film-timeline.tsx",
+          "line": 249
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation",
+          "delivery"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "真实音视频播放、音量听感、源预览与合成差异未实听实看。"
+        ]
+      }
+    },
+    {
+      "id": "blank-canvas-creates-project",
+      "articleId": "getting-started",
+      "entry": "侧栏 → 画布工作台",
+      "capability": "创建新的空白图像工程，不是打开上次工程，也不是纯浏览；没有自动生成媒体。",
+      "successReadback": [],
+      "boundaries": [
+        "要回原工程应从项目列表打开；创建需要对应工作室权限。"
+      ],
+      "effects": [
+        "创建工程写入"
+      ],
+      "sources": [
+        {
+          "path": "web/components/studio-sidebar.tsx",
+          "line": 150
+        },
+        {
+          "path": "web/app/page.tsx",
+          "line": 405
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "independent-review"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "只读入口观察不能代替实际创建、文字生成、保存、费用或成功回读。"
+        ]
+      }
+    },
+    {
+      "id": "creation-entry-effects-differ",
+      "articleId": "getting-started",
+      "entry": "工具准备 / 普通技能创建 / 知识库短剧",
+      "capability": "工具和普通技能详情使用手动准备；知识库明确创建短剧通过首页自动规划链；三项集成技能单独选择已有工程生成待审方案。",
+      "successReadback": [],
+      "boundaries": [
+        "不能把全部创建入口归为仅保存草稿，也不能把准备工程当媒体已生成。"
+      ],
+      "effects": [
+        "不同入口具有不同写入与生成效果"
+      ],
+      "sources": [
+        {
+          "path": "web/app/page.tsx",
+          "line": 345
+        },
+        {
+          "path": "web/app/page.tsx",
+          "line": 413
+        },
+        {
+          "path": "web/app/page.tsx",
+          "line": 409
+        },
+        {
+          "path": "web/components/knowledge-library.tsx",
+          "line": 144
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "independent-review"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "只读入口观察不能代替实际创建、文字生成、保存、费用或成功回读。"
+        ]
+      }
+    },
+    {
+      "id": "help-reading-and-host-draft",
+      "articleId": "getting-started",
+      "entry": "侧栏帮助 / 头像帮助与反馈 → 搜索帮助 → 返回创作",
+      "capability": "站内正文、全文搜索、目录定位与关闭返回原创作页面。",
+      "successReadback": [],
+      "boundaries": [
+        "阅读位置与宿主未发送输入保持不等于工程持久保存；未配置Apifox外链不当已发布线上站。"
+      ],
+      "effects": [
+        "只读帮助"
+      ],
+      "sources": [
+        {
+          "path": "web/components/help-center.tsx",
+          "line": 120
+        },
+        {
+          "path": "web/components/help-center.tsx",
+          "line": 144
+        },
+        {
+          "path": "web/components/help-center.tsx",
+          "line": 176
+        },
+        {
+          "path": "web/app/page.tsx",
+          "line": 435
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "independent-review"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "只读入口观察不能代替实际创建、文字生成、保存、费用或成功回读。"
+        ]
+      }
+    },
+    {
+      "id": "home-automatic-text-plan",
+      "articleId": "getting-started",
+      "entry": "首页 → 你的创作想法 → 开始创作",
+      "capability": "按创作要求解析、建立工程，并按类型和要求继续海报或故事视频文字方案流程。",
+      "successReadback": [],
+      "boundaries": [
+        "故事、视频、多画面等可能调用文字模型；文字方案不是画面、配音或成片；待核对原任务不重发。"
+      ],
+      "effects": [
+        "创建工程，可能文字模型调用"
+      ],
+      "sources": [
+        {
+          "path": "web/components/studio-home.tsx",
+          "line": 58
+        },
+        {
+          "path": "web/components/studio-home.tsx",
+          "line": 63
+        },
+        {
+          "path": "web/app/page.tsx",
+          "line": 198
+        },
+        {
+          "path": "web/app/page.tsx",
+          "line": 223
+        },
+        {
+          "path": "web/app/page.tsx",
+          "line": 328
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "independent-review"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "只读入口观察不能代替实际创建、文字生成、保存、费用或成功回读。"
+        ]
+      }
+    },
+    {
+      "id": "home-empty-input-dictation-can-start",
+      "articleId": "getting-started",
+      "entry": "首页空输入 → 麦克风完成语音",
+      "capability": "语音写入要求；原输入为空时会继续调用首页开始流程。",
+      "successReadback": [],
+      "boundaries": [
+        "不是仅写草稿的通用保证；需要实际可用的语音能力；不将菜单中的麦克风当只读按钮。"
+      ],
+      "effects": [
+        "语音识别，可能创建和文字生成"
+      ],
+      "sources": [
+        {
+          "path": "web/components/studio-home.tsx",
+          "line": 65
+        },
+        {
+          "path": "web/components/studio-home.tsx",
+          "line": 69
+        },
+        {
+          "path": "web/components/studio-home.tsx",
+          "line": 95
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "independent-review"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "只读入口观察不能代替实际创建、文字生成、保存、费用或成功回读。"
+        ]
+      }
+    },
+    {
+      "id": "new-form-automatic-plan",
+      "articleId": "getting-started",
+      "entry": "侧栏新建创作 / 项目新建 → 进入创作工作台",
+      "capability": "四类新建表单保存工程；使用默认自动规划，故事视频等可能继续文字生成。",
+      "successReadback": [],
+      "boundaries": [
+        "表单的先创建草稿提示不能当作完全不调用模型；本轮只读观察字段并关闭，没有创建。"
+      ],
+      "effects": [
+        "创建工程，可能文字模型调用"
+      ],
+      "sources": [
+        {
+          "path": "web/components/studio-sidebar.tsx",
+          "line": 130
+        },
+        {
+          "path": "web/app/page.tsx",
+          "line": 424
+        },
+        {
+          "path": "web/app/page.tsx",
+          "line": 198
+        },
+        {
+          "path": "web/app/page.tsx",
+          "line": 235
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "independent-review"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": true,
+        "uiObservationIds": [
+          "main-new-form"
+        ],
+        "businessWriteTested": false,
+        "unverified": [
+          "只读入口观察不能代替实际创建、文字生成、保存、费用或成功回读。"
+        ]
+      }
+    },
+    {
+      "id": "download-and-revoke-share",
+      "articleId": "history-and-sharing",
+      "entry": "分享记录 → 查看公开内容 / 下载这份只读分享包 / 撤回链接 → 确认撤回",
+      "capability": "已核公开内容后下载只读包；沿原分享撤回/核原发布",
+      "successReadback": [
+        "分享链接已撤回；列表反映状态；复制链接成功提示"
+      ],
+      "boundaries": [
+        "只读包不能工程回开；到期撤回停止链接但不能回收下载；原unknown不新建替代"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/canvas/workspace-activity.tsx",
+          "line": 134
+        },
+        {
+          "path": "web/components/canvas/workspace-activity.tsx",
+          "line": 137
+        },
+        {
+          "path": "web/components/canvas/workspace-activity.tsx",
+          "line": 164
+        },
+        {
+          "path": "web/components/canvas/workspace-activity.tsx",
+          "line": 168
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未发布撤回下载；父代理可只读核分享页签与现有记录"
+        ]
+      }
+    },
+    {
+      "id": "node-conversation-history",
+      "articleId": "history-and-sharing",
+      "entry": "节点对话 → 历史对话 → 加载更多对话 / 查看更早记录",
+      "capability": "按已加载对话标题筛选并逐页读取；旧版保存读取；源节点移除可独立只读",
+      "successReadback": [
+        "打开原话题原记录，保留legacy缺口/只读原因/加载错误提示"
+      ],
+      "boundaries": [
+        "标题过滤不是全文索引；旧缺失无法还原；发送新消息才续聊；原节点不在不能借当前节点动作"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/canvas/conversation-history.tsx",
+          "line": 92
+        },
+        {
+          "path": "web/components/canvas/conversation-history.tsx",
+          "line": 95
+        },
+        {
+          "path": "web/components/canvas/conversation-history.tsx",
+          "line": 106
+        },
+        {
+          "path": "web/components/canvas/conversation-history.tsx",
+          "line": 30
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 585
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "父代理可只读核时钟历史入口；本轮未导入旧记录、未发送"
+        ]
+      }
+    },
+    {
+      "id": "personal-conversation-history",
+      "articleId": "history-and-sharing",
+      "entry": "小拍工作区 → 打开对话历史 → 加载更多对话 / 查看更早记录",
+      "capability": "个人对话历史独立于节点记录；加载更多与更早轮次；保留待核对原请求",
+      "successReadback": [
+        "选择原会话后读取原对话；加载错误就原范围提示"
+      ],
+      "boundaries": [
+        "只筛选已载入标题；读取不重发；不承诺旧历史全部存在或跨机本机草稿同步"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/assistant/personal-agent-workspace.tsx",
+          "line": 231
+        },
+        {
+          "path": "web/components/assistant/personal-agent-workspace.tsx",
+          "line": 235
+        },
+        {
+          "path": "web/components/assistant/personal-agent-workspace.tsx",
+          "line": 241
+        },
+        {
+          "path": "web/components/assistant/personal-agent-workspace.tsx",
+          "line": 248
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未核真实个人历史完整性；本轮未发送新个人请求"
+        ]
+      }
+    },
+    {
+      "id": "prepare-and-publish-share",
+      "articleId": "history-and-sharing",
+      "entry": "创作记录 → 分享 → 保存版本 → 生成公开内容预览 → 创建只读分享链接",
+      "capability": "选择固定版本/模式/有效期，逐项媒体默认不公开，检查许可并预览确认再发布",
+      "successReadback": [
+        "只读分享链接已发布；分享记录复制链接/打开只读页"
+      ],
+      "boundaries": [
+        "私有会话凭据原请求内部思考不入公开预览；仍需用户核许可；来源/选项改变须重准备"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/canvas/workspace-activity.tsx",
+          "line": 159
+        },
+        {
+          "path": "web/components/canvas/workspace-activity.tsx",
+          "line": 160
+        },
+        {
+          "path": "web/components/canvas/workspace-activity.tsx",
+          "line": 161
+        },
+        {
+          "path": "web/components/canvas/workspace-activity.tsx",
+          "line": 162
+        },
+        {
+          "path": "web/components/canvas/workspace-activity.tsx",
+          "line": 163
+        },
+        {
+          "path": "web/components/canvas/workspace-activity.tsx",
+          "line": 58
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "本轮不预览/发布真实分享；只读页真实访问与许可拒绝未UI核"
+        ]
+      }
+    },
+    {
+      "id": "process-reader",
+      "articleId": "history-and-sharing",
+      "entry": "工程 → 创作记录 → 创作过程 → 读取更多步骤",
+      "capability": "原回执按顺序分页只读，显示当前范围、遗漏和本次末尾",
+      "successReadback": [
+        "已读取数量；已读到本次范围末尾"
+      ],
+      "boundaries": [
+        "覆盖不完整提示仍须保留；当前已载入不当全历史；打开不执行或采用"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 3010
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 3075
+        },
+        {
+          "path": "web/components/canvas/workspace-activity.tsx",
+          "line": 148
+        },
+        {
+          "path": "web/components/canvas/workspace-activity.tsx",
+          "line": 150
+        },
+        {
+          "path": "web/components/canvas/workspace-activity.tsx",
+          "line": 153
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未核真实历史覆盖；父代理需只读进入已有工程观察"
+        ]
+      }
+    },
+    {
+      "id": "save-and-compare-versions",
+      "articleId": "history-and-sharing",
+      "entry": "创作记录 → 保存版本 → 保存当前版本 / 比较所选 2/2",
+      "capability": "显式保存命名冻结版本；勾两版本只读比较新增移除改变与过程增量",
+      "successReadback": [
+        "已保存所命名版本并入列表；比较结果显示对象变化"
+      ],
+      "boundaries": [
+        "未知保存沿pending原操作；前置明确拒绝后才重新保存；比较不回写旧稿"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/canvas/workspace-activity.tsx",
+          "line": 99
+        },
+        {
+          "path": "web/components/canvas/workspace-activity.tsx",
+          "line": 154
+        },
+        {
+          "path": "web/components/canvas/workspace-activity.tsx",
+          "line": 156
+        },
+        {
+          "path": "web/components/canvas/workspace-activity.tsx",
+          "line": 157
+        },
+        {
+          "path": "web/lib/orafo/creation-version-save-entry.ts",
+          "line": 24
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "本轮不创建版本；已有版本比较只读可验但尚未核"
+        ]
+      }
+    },
+    {
+      "id": "inspiration.copy",
+      "articleId": "knowledge-and-inspiration",
+      "entry": "创作配方→复制创作描述",
+      "capability": "写浏览器剪贴板，可手动复制回退",
+      "successReadback": [],
+      "boundaries": [
+        "不调用模型/不建工程"
+      ],
+      "effects": [
+        "只读"
+      ],
+      "sources": [
+        {
+          "path": "web/app/page.tsx",
+          "line": 431
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "inspiration.create",
+      "articleId": "knowledge-and-inspiration",
+      "entry": "以此开始创作→新建→进入创作工作台",
+      "capability": "带图与描述到新建表单，确认后进入工程流程",
+      "successReadback": [],
+      "boundaries": [
+        "不自动采用参考成品；进入后仍核模型/费用/结果"
+      ],
+      "effects": [
+        "新建工程及后续原创作流程"
+      ],
+      "sources": [
+        {
+          "path": "web/app/page.tsx",
+          "line": 431
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "inspiration.detail",
+      "articleId": "knowledge-and-inspiration",
+      "entry": "灵感卡片→创作配方→继续探索",
+      "capability": "阅读参考图/提示与其他示例",
+      "successReadback": [],
+      "boundaries": [
+        "查看不建立工程"
+      ],
+      "effects": [
+        "只读"
+      ],
+      "sources": [
+        {
+          "path": "web/app/page.tsx",
+          "line": 427
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "inspiration.filter",
+      "articleId": "knowledge-and-inspiration",
+      "entry": "侧栏 灵感广场→顶部分类/搜索灵感",
+      "capability": "筛内置创意示例，不是用户发布内容",
+      "successReadback": [],
+      "boundaries": [
+        "无关注/点赞/收藏/发布控件"
+      ],
+      "effects": [
+        "只读"
+      ],
+      "sources": [
+        {
+          "path": "web/app/page.tsx",
+          "line": 392
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "knowledge.archive",
+      "articleId": "knowledge-and-inspiration",
+      "entry": "归档这条记录→归档筛选",
+      "capability": "归档保记录、移除已选灵感",
+      "successReadback": [],
+      "boundaries": [
+        "当前页面未提供恢复控件，归档不是删除"
+      ],
+      "effects": [
+        "知识库记录写"
+      ],
+      "sources": [
+        {
+          "path": "web/components/knowledge-library.tsx",
+          "line": 169
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "knowledge.automatic",
+      "articleId": "knowledge-and-inspiration",
+      "entry": "知识库onCreate→beginCreation→commitNew",
+      "capability": "知识库非hold走默认automatic工程路径",
+      "successReadback": [],
+      "boundaries": [
+        "fillFilmPlan/原Run身份与费用门禁沿当前实际流程"
+      ],
+      "effects": [
+        "工程与文字方案"
+      ],
+      "sources": [
+        {
+          "path": "web/app/page.tsx",
+          "line": 325
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "knowledge.brief",
+      "articleId": "knowledge-and-inspiration",
+      "entry": "编写短剧→故事想法/时长/受众/风格/比例",
+      "capability": "完整预览并可复制要求",
+      "successReadback": [],
+      "boundaries": [
+        "复制只读不建工程；失效项阻止继续"
+      ],
+      "effects": [
+        "只读"
+      ],
+      "sources": [
+        {
+          "path": "web/components/knowledge-library.tsx",
+          "line": 106
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "knowledge.create",
+      "articleId": "knowledge-and-inspiration",
+      "entry": "用这些灵感编写短剧",
+      "capability": "提交前fresh读取所选状态，创建agent项目进入文字方案",
+      "successReadback": [],
+      "boundaries": [
+        "与工具manual准备不同；有模型/费用门禁、不是成片"
+      ],
+      "effects": [
+        "创建工程及文字模型流程"
+      ],
+      "sources": [
+        {
+          "path": "web/components/knowledge-library.tsx",
+          "line": 126
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "knowledge.discovery",
+      "articleId": "knowledge-and-inspiration",
+      "entry": "检查新梗/自动发现",
+      "capability": "管理员可请求检查或更改自动发现开关",
+      "successReadback": [],
+      "boundaries": [
+        "服务运行期间执行；不保证有新条目或自动核验"
+      ],
+      "effects": [
+        "来源检查/管理写"
+      ],
+      "sources": [
+        {
+          "path": "web/components/knowledge-library.tsx",
+          "line": 154
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "knowledge.import",
+      "articleId": "knowledge-and-inspiration",
+      "entry": "带来源导入→保存为待核验",
+      "capability": "收录名称/出处1至8/时间/机制/用法/避坑/人物标签",
+      "successReadback": [],
+      "boundaries": [
+        "最多真实观察后7天有效；新记录先待核验"
+      ],
+      "effects": [
+        "知识库记录写"
+      ],
+      "sources": [
+        {
+          "path": "web/components/knowledge-library.tsx",
+          "line": 221
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "knowledge.navigation",
+      "articleId": "knowledge-and-inspiration",
+      "entry": "侧栏 创作知识库",
+      "capability": "热梗知识库入口，canManage=owner/editor",
+      "successReadback": [],
+      "boundaries": [
+        "普通浏览不等于知识库修改权限"
+      ],
+      "effects": [
+        "只读"
+      ],
+      "sources": [
+        {
+          "path": "web/app/page.tsx",
+          "line": 409
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": true,
+        "uiObservationIds": [
+          "main-knowledge-list"
+        ],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "knowledge.recovery",
+      "articleId": "knowledge-and-inspiration",
+      "entry": "核对保存记录/重试同一次保存",
+      "capability": "未知保存保冻结内容与原记录id供GET核对/同次重试",
+      "successReadback": [],
+      "boundaries": [
+        "不新建表单重复导入，409需重新读原最新记录"
+      ],
+      "effects": [
+        "原保存身份恢复"
+      ],
+      "sources": [
+        {
+          "path": "web/components/knowledge-library.tsx",
+          "line": 189
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "knowledge.review",
+      "articleId": "knowledge-and-inspiration",
+      "entry": "完善拆解与核验→勾核对→保存并标为已核验",
+      "capability": "编辑拆解可退回candidate，勾完整核对才verified",
+      "successReadback": [],
+      "boundaries": [
+        "先核全部出处/发布时间/机制/用法/避坑及有效期"
+      ],
+      "effects": [
+        "知识库记录写"
+      ],
+      "sources": [
+        {
+          "path": "web/components/knowledge-library.tsx",
+          "line": 201
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "knowledge.search",
+      "articleId": "knowledge-and-inspiration",
+      "entry": "搜索热梗/状态筛选/列表详情",
+      "capability": "搜索标题人物机制等并按全部/已核验/待核验/已过期/归档筛选",
+      "successReadback": [],
+      "boundaries": [
+        "最多显示匹配最近500条；详情核出处与日期"
+      ],
+      "effects": [
+        "只读"
+      ],
+      "sources": [
+        {
+          "path": "web/components/knowledge-library.tsx",
+          "line": 158
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": true,
+        "uiObservationIds": [
+          "main-knowledge-list"
+        ],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "knowledge.selection",
+      "articleId": "knowledge-and-inspiration",
+      "entry": "详情加入短剧灵感/常青创作机制",
+      "capability": "最多3项，可移除，可只写原创",
+      "successReadback": [],
+      "boundaries": [
+        "过期/归档不可选，candidate保待核验状态"
+      ],
+      "effects": [
+        "页面选择"
+      ],
+      "sources": [
+        {
+          "path": "web/components/knowledge-library.tsx",
+          "line": 111
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "knowledge.sources",
+      "articleId": "knowledge-and-inspiration",
+      "entry": "热梗观察→来源与更新记录",
+      "capability": "展示来源检查时间/错误/新鲜度/启用/下次计划",
+      "successReadback": [],
+      "boundaries": [
+        "observed_only不是整体榜单更新时间；检查不等于核验"
+      ],
+      "effects": [
+        "只读"
+      ],
+      "sources": [
+        {
+          "path": "web/components/knowledge-library.tsx",
+          "line": 156
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "explicit-personal-read-state",
+      "articleId": "messages-and-notifications",
+      "entry": "收件箱 → 原消息详情 → 知道了 / 本页已读",
+      "capability": "显式知道了单条或本页已加载批量标为当前用户已读；开正文不自动标读",
+      "successReadback": [
+        "已标为已读 / 本页消息已标为已读，刷新剩余未读"
+      ],
+      "boundaries": [
+        "不处理未加载历史，不改其他成员阅读状态；部分未确认需核剩余"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/platform-messages.tsx",
+          "line": 470
+        },
+        {
+          "path": "web/components/platform-messages.tsx",
+          "line": 483
+        },
+        {
+          "path": "web/components/platform-messages.tsx",
+          "line": 533
+        },
+        {
+          "path": "web/components/platform-messages.tsx",
+          "line": 553
+        },
+        {
+          "path": "web/components/platform-messages.tsx",
+          "line": 567
+        },
+        {
+          "path": "web/components/platform-messages.tsx",
+          "line": 570
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "不点击真实知道了/本页已读；多用户隔离与真实写回本轮未验"
+        ]
+      }
+    },
+    {
+      "id": "inbox-entries-and-filters",
+      "articleId": "messages-and-notifications",
+      "entry": "顶栏信封 / 侧栏消息 / 头像消息 → 收件箱 → 搜索消息 / 只看未读 / 查看全部消息",
+      "capability": "当前工作室有效已发布消息，标题正文模型搜索/类型筛选/未读与每分钟刷新",
+      "successReadback": [
+        "列表正文与未读总数；刷新消息/范围提示"
+      ],
+      "boundaries": [
+        "最近列表不当全部存档；消息可结束、归档、被接替；不自动调用或购买"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/app/page.tsx",
+          "line": 406
+        },
+        {
+          "path": "web/components/studio-sidebar.tsx",
+          "line": 161
+        },
+        {
+          "path": "web/components/personal-center.tsx",
+          "line": 48
+        },
+        {
+          "path": "web/components/platform-messages.tsx",
+          "line": 504
+        },
+        {
+          "path": "web/components/platform-messages.tsx",
+          "line": 526
+        },
+        {
+          "path": "web/components/platform-messages.tsx",
+          "line": 532
+        },
+        {
+          "path": "web/components/platform-messages.tsx",
+          "line": 547
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": true,
+        "uiObservationIds": [
+          "main-message-empty-inbox"
+        ],
+        "businessWriteTested": false,
+        "unverified": [
+          "父代理统一实看入口；本轮不改消息筛选外的真实业务数据"
+        ]
+      }
+    },
+    {
+      "id": "notification-activity",
+      "articleId": "messages-and-notifications",
+      "entry": "头像 → 通知 → 创作动态 → 项目动态",
+      "capability": "真实近期项目运行摘要，未结束/unknown优先且有范围缺失说明，点入工程",
+      "successReadback": [
+        "状态和项目入口；读错关重开；最近无制作时空态"
+      ],
+      "boundaries": [
+        "近期摘要不等于全历史；无短信邮件系统推送设置；不是公告收件箱"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/personal-center.tsx",
+          "line": 48
+        },
+        {
+          "path": "web/app/page.tsx",
+          "line": 445
+        },
+        {
+          "path": "web/components/activity-notices.tsx",
+          "line": 12
+        },
+        {
+          "path": "web/components/activity-notices.tsx",
+          "line": 21
+        },
+        {
+          "path": "web/lib/orafo/platform-console.ts",
+          "line": 242
+        },
+        {
+          "path": "web/lib/orafo/platform-console.ts",
+          "line": 251
+        },
+        {
+          "path": "web/lib/orafo/platform-console.ts",
+          "line": 543
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "父代理可只读观察通知数据，未产生新制作或推送"
+        ]
+      }
+    },
+    {
+      "id": "owner-message-archive-and-uncertain",
+      "articleId": "messages-and-notifications",
+      "entry": "发布管理 → 原消息 → 归档 → 确认归档 / 已归档 / 核对原消息状态",
+      "capability": "归档移出成员收件箱，发布管理保原文与记录；unknown核原提交",
+      "successReadback": [
+        "消息已归档，可在已归档查看；找回草稿或核原状态"
+      ],
+      "boundaries": [
+        "非个人收件箱归档；归档后当前UI无恢复/重新发布动作；不重建替代unknown"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/platform-messages.tsx",
+          "line": 465
+        },
+        {
+          "path": "web/components/platform-messages.tsx",
+          "line": 522
+        },
+        {
+          "path": "web/components/platform-messages.tsx",
+          "line": 530
+        },
+        {
+          "path": "web/components/platform-messages.tsx",
+          "line": 573
+        },
+        {
+          "path": "web/components/platform-messages.tsx",
+          "line": 587
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "不归档真实公告；已归档按钮缺失为源码条件确认"
+        ]
+      }
+    },
+    {
+      "id": "owner-message-compose-publish",
+      "articleId": "messages-and-notifications",
+      "entry": "消息中心 → 写消息 → 预览效果 / 保存草稿 / 发布设置 → 发布消息 / 定时发布 / 确认发布",
+      "capability": "owner可写消息草稿/编辑预览/设置开始结束与跳转置顶/显式确认发布",
+      "successReadback": [
+        "草稿已保存 / 消息已发布 / 已安排定时发布；回收件箱核"
+      ],
+      "boundaries": [
+        "仅owner管理；未来开始未到不进箱；发布保存不自动派收费任务；本轮不写"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/platform-messages.tsx",
+          "line": 134
+        },
+        {
+          "path": "web/components/platform-messages.tsx",
+          "line": 143
+        },
+        {
+          "path": "web/components/platform-messages.tsx",
+          "line": 182
+        },
+        {
+          "path": "web/components/platform-messages.tsx",
+          "line": 196
+        },
+        {
+          "path": "web/components/platform-messages.tsx",
+          "line": 377
+        },
+        {
+          "path": "web/components/platform-messages.tsx",
+          "line": 509
+        },
+        {
+          "path": "web/components/platform-messages.tsx",
+          "line": 588
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": true,
+        "uiObservationIds": [
+          "main-message-empty-inbox"
+        ],
+        "businessWriteTested": false,
+        "unverified": [
+          "父代理仅观察owner写消息/发布管理入口，不提交草稿或公告"
+        ]
+      }
+    },
+    {
+      "id": "canvas-keyboard-and-scope",
+      "articleId": "preferences-and-shortcuts",
+      "entry": "工程工作流画布 → 画布快捷键 / 项目更多操作 → 快捷键 / ?",
+      "capability": "真实列表与按键处理保存撤销复制搜索平移缩放，Ctrl与meta支持",
+      "successReadback": [
+        "快捷键列表打开；保存仍需已保存toast"
+      ],
+      "boundaries": [
+        "仅workflow且输入/模态条件拦截；不承诺自定义；G/CtrlEnter可发起生成发送仍按当前门禁"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/canvas/canvas-chrome.tsx",
+          "line": 46
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 850
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 938
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 963
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 3015
+        },
+        {
+          "path": "web/lib/orafo/canvas-shortcuts.ts",
+          "line": 25
+        },
+        {
+          "path": "web/lib/orafo/canvas-shortcuts.ts",
+          "line": 66
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "本轮未发送生成/键盘改稿；列表和处理代码双源确认"
+        ]
+      }
+    },
+    {
+      "id": "drafts-distinct-from-saved-project",
+      "articleId": "preferences-and-shortcuts",
+      "entry": "工程保存 / 对话输入 / 首页未创建想法 → 已保存 / 草稿已保存在本机 / 恢复这份草稿",
+      "capability": "工程保存、命名版本、本机未发送文字、首页临时输入分开；退出先保存工程",
+      "successReadback": [
+        "明确保存成功；本机草稿提示与替代稿恢复；退出失败保留页面"
+      ],
+      "boundaries": [
+        "未发送文字不含附件且无跨机同步；首页想法不保证持久；恢复不发送；原引用变化先核"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/app/page.tsx",
+          "line": 77
+        },
+        {
+          "path": "web/app/page.tsx",
+          "line": 85
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 219
+        },
+        {
+          "path": "web/components/canvas/conversation-draft-status.tsx",
+          "line": 7
+        },
+        {
+          "path": "web/components/canvas/conversation-draft-status.tsx",
+          "line": 9
+        },
+        {
+          "path": "web/components/canvas/conversation-draft-status.tsx",
+          "line": 10
+        },
+        {
+          "path": "web/lib/orafo/project-session-exit.ts",
+          "line": 3
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "本轮不破坏页面或存储测试丢稿；不承诺附件/跨机/任意浏览器关闭恢复"
+        ]
+      }
+    },
+    {
+      "id": "help-search-keyboard-mobile",
+      "articleId": "preferences-and-shortcuts",
+      "entry": "帮助中心 → 搜索帮助 / Ctrl/Command K → 方向键 + Enter / Esc / 返回创作",
+      "capability": "局部帮助全文搜索、键盘选择、手机目录和本文目录，关闭回原宿主",
+      "successReadback": [
+        "打开具体文章/目录heading定位；返回创作"
+      ],
+      "boundaries": [
+        "中文输入合成不误Enter；不发送首页输入或聊天；不把外链未配置说已发布Apifox"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/help-center.tsx",
+          "line": 120
+        },
+        {
+          "path": "web/components/help-center.tsx",
+          "line": 141
+        },
+        {
+          "path": "web/components/help-center.tsx",
+          "line": 144
+        },
+        {
+          "path": "web/components/help-center.tsx",
+          "line": 162
+        },
+        {
+          "path": "web/components/help-center.tsx",
+          "line": 177
+        },
+        {
+          "path": "web/components/help-center.tsx",
+          "line": 182
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "之前同源测试曾通过但本轮正文更新尚未build；父代理负责最终新目录校验"
+        ]
+      }
+    },
+    {
+      "id": "hooks-switches-and-boundaries",
+      "articleId": "preferences-and-shortcuts",
+      "entry": "个人中心 → Hooks → 启用 Hooks / 各项开关",
+      "capability": "本页面通知时机总开关与分项，关闭保配置，原删除确认出图保持",
+      "successReadback": [
+        "开关状态、Hooks已关闭提示与最近事件记录"
+      ],
+      "boundaries": [
+        "外部command/http/MCP/prompt/agent处理未执行，休眠时机不可启用；不当短信或插件接通"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/hooks-settings.tsx",
+          "line": 21
+        },
+        {
+          "path": "web/components/hooks-settings.tsx",
+          "line": 24
+        },
+        {
+          "path": "web/components/hooks-settings.tsx",
+          "line": 26
+        },
+        {
+          "path": "web/components/hooks-settings.tsx",
+          "line": 42
+        },
+        {
+          "path": "web/components/hooks-settings.tsx",
+          "line": 49
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": true,
+        "uiObservationIds": [
+          "main-settings-tabs"
+        ],
+        "businessWriteTested": false,
+        "unverified": [
+          "本轮未切真实Hooks开关；仅源码状态及说明"
+        ]
+      }
+    },
+    {
+      "id": "personal-memory-management",
+      "articleId": "preferences-and-shortcuts",
+      "entry": "个人中心 → 个人智能体 → 个人记忆 → 记住 / 编辑 / 更正并替代 / 停用 / 遗忘",
+      "capability": "当前可用scope选择个人/项目长期偏好；可停用/遗忘；每轮是否使用个人记忆独立",
+      "successReadback": [
+        "列表更新、检索可达说明；个人记忆已更新/已遗忘"
+      ],
+      "boundaries": [
+        "当前项目scope依当前上下文；聊天历史不等于长期记忆；关闭使用不删除；不自动扩大权限"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/assistant/personal-agent-settings.tsx",
+          "line": 129
+        },
+        {
+          "path": "web/components/assistant/personal-agent-settings.tsx",
+          "line": 132
+        },
+        {
+          "path": "web/components/assistant/personal-agent-settings.tsx",
+          "line": 136
+        },
+        {
+          "path": "web/components/assistant/personal-agent-workspace.tsx",
+          "line": 255
+        },
+        {
+          "path": "web/components/assistant/personal-agent-workspace.tsx",
+          "line": 258
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": true,
+        "uiObservationIds": [
+          "main-settings-tabs"
+        ],
+        "businessWriteTested": false,
+        "unverified": [
+          "未新增编辑遗忘真实记忆；scope存在条件从wrapper和表单确认"
+        ]
+      }
+    },
+    {
+      "id": "save-personal-preferences",
+      "articleId": "preferences-and-shortcuts",
+      "entry": "个人中心 → 个人智能体 → 协作方式 → 保存偏好",
+      "capability": "称呼/协作偏好保存回读；版本冲突保输入核新版本；结果未知重试原保存",
+      "successReadback": [
+        "协作偏好已保存"
+      ],
+      "boundaries": [
+        "偏好只影响交流建议，不扩大操作费用权限；不声称已实际保存"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/assistant/xiaopai.tsx",
+          "line": 73
+        },
+        {
+          "path": "web/components/assistant/personal-agent-settings.tsx",
+          "line": 60
+        },
+        {
+          "path": "web/components/assistant/personal-agent-settings.tsx",
+          "line": 63
+        },
+        {
+          "path": "web/components/assistant/personal-agent-settings.tsx",
+          "line": 122
+        },
+        {
+          "path": "web/components/assistant/personal-agent-settings.tsx",
+          "line": 124
+        },
+        {
+          "path": "web/components/assistant/personal-agent-settings.tsx",
+          "line": 127
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": true,
+        "uiObservationIds": [
+          "main-settings-tabs"
+        ],
+        "businessWriteTested": false,
+        "unverified": [
+          "本轮不保存个人资料；入口字段和回读仅源核"
+        ]
+      }
+    },
+    {
+      "id": "settings-available-panes",
+      "articleId": "preferences-and-shortcuts",
+      "entry": "头像 → 个人中心 → 工作室 / 个人智能体 / Hooks",
+      "capability": "工作室身份项目/素材/用量、个人助手、Hooks三个分区",
+      "successReadback": [
+        "当前身份和可读数据；素材按项目查看"
+      ],
+      "boundaries": [
+        "固定深色外观不承诺主题编辑；用量读取失败需重开；本轮不改设置"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/personal-center.tsx",
+          "line": 48
+        },
+        {
+          "path": "web/app/page.tsx",
+          "line": 436
+        },
+        {
+          "path": "web/app/page.tsx",
+          "line": 438
+        },
+        {
+          "path": "web/app/page.tsx",
+          "line": 442
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": true,
+        "uiObservationIds": [
+          "main-settings-tabs"
+        ],
+        "businessWriteTested": false,
+        "unverified": [
+          "父代理统一只读核三页签；本轮未保存偏好"
+        ]
+      }
+    },
+    {
+      "id": "archive-and-restore-project",
+      "articleId": "projects-and-reopen",
+      "entry": "项目 → 项目卡片三点菜单 → 归档项目 → 已归档 → 恢复项目",
+      "capability": "归档移出普通列表且保留镜头素材生成结果；已归档列表可恢复",
+      "successReadback": [
+        "项目已移到已归档，可随时恢复 / 项目已恢复"
+      ],
+      "boundaries": [
+        "搜索/工作室/筛选先检查；本轮不执行真实归档或恢复"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/app/page.tsx",
+          "line": 249
+        },
+        {
+          "path": "web/app/page.tsx",
+          "line": 400
+        },
+        {
+          "path": "web/app/page.tsx",
+          "line": 406
+        },
+        {
+          "path": "web/app/page.tsx",
+          "line": 434
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": true,
+        "uiObservationIds": [
+          "main-project-menu"
+        ],
+        "businessWriteTested": false,
+        "unverified": [
+          "父代理已报告只读实看项目三点四项及七类筛选；动作与成功回读未UI核"
+        ]
+      }
+    },
+    {
+      "id": "archive-import-recovery",
+      "articleId": "projects-and-reopen",
+      "entry": "导入完整工程 → 原导入结果待核对 → 重新选择原 ZIP → 核对原导入",
+      "capability": "同名同大小原ZIP和固定名称沿同一次导入核对；服务器继续校验真实内容；导入成功后打开失败只再次打开",
+      "successReadback": [
+        "工程已导入；打开工程可再次尝试"
+      ],
+      "boundaries": [
+        "不改名制造另一次导入；文件字节关闭后释放，需重选原文件"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/project-archive-import.tsx",
+          "line": 42
+        },
+        {
+          "path": "web/components/project-archive-import.tsx",
+          "line": 59
+        },
+        {
+          "path": "web/components/project-archive-import.tsx",
+          "line": 75
+        },
+        {
+          "path": "web/components/project-archive-import.tsx",
+          "line": 85
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未注入真实unknown或打开失败；边界来自冻结状态机与可见提示"
+        ]
+      }
+    },
+    {
+      "id": "confirmed-project-save",
+      "articleId": "projects-and-reopen",
+      "entry": "工程 → 工作流画布空白 → Ctrl/Command + S",
+      "capability": "明确保存先处理编辑队列并取得当前工程的服务端快照，成功后提示已保存",
+      "successReadback": [
+        "已保存；重新打开同一工程核对文稿"
+      ],
+      "boundaries": [
+        "输入框/其他工作区/模态框会阻止画布快捷键；未确认保存不当已持久"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 938
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 949
+        },
+        {
+          "path": "web/lib/orafo/store.ts",
+          "line": 308
+        },
+        {
+          "path": "web/app/page.tsx",
+          "line": 407
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未触发真实编辑保存，尚未实测成功toast与回开内容"
+        ]
+      }
+    },
+    {
+      "id": "fork-version-and-branch-boundary",
+      "articleId": "projects-and-reopen",
+      "entry": "创作记录 → 保存版本 → 只读回看 → 从此版本另开方案 → 打开新方案",
+      "capability": "从固定版本另建工程；项目卡片创建副本；添加画布属于同一工程",
+      "successReadback": [
+        "已从这个保存版本另建工程，没有启动创作任务；打开新方案"
+      ],
+      "boundaries": [
+        "普通UI无创建/切换/合并分支面板；不把branch字段或添加画布说成分支入口"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/canvas/workspace-activity.tsx",
+          "line": 139
+        },
+        {
+          "path": "web/components/canvas/workspace-activity.tsx",
+          "line": 166
+        },
+        {
+          "path": "web/components/canvas/canvas-chrome.tsx",
+          "line": 62
+        },
+        {
+          "path": "web/app/page.tsx",
+          "line": 248
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未另建工程；分支入口缺失来自全web文字搜索与实际组件源码，父代理可再对照"
+        ]
+      }
+    },
+    {
+      "id": "full-archive-download",
+      "articleId": "projects-and-reopen",
+      "entry": "工程 → 创作记录 → 保存版本 → 只读回看 → 下载完整工程",
+      "capability": "固定保存版本的原文稿、画布与原媒体完整工程ZIP下载",
+      "successReadback": [
+        "下载文件名为所选版本名称-完整工程.zip；本机下载完成后自行核对"
+      ],
+      "boundaries": [
+        "下载不会追随之后编辑；下载失败不改原项目；不承诺每台设备媒体都已真实验收"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 3075
+        },
+        {
+          "path": "web/components/canvas/canvas-chrome.tsx",
+          "line": 80
+        },
+        {
+          "path": "web/components/canvas/workspace-activity.tsx",
+          "line": 154
+        },
+        {
+          "path": "web/components/canvas/workspace-activity.tsx",
+          "line": 166
+        },
+        {
+          "path": "web/components/canvas/workspace-activity.tsx",
+          "line": 138
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "父代理需只读确认创作记录、三个页签与已有版本回看按钮；本轮不新建版本或下载私有原件"
+        ]
+      }
+    },
+    {
+      "id": "full-archive-import",
+      "articleId": "projects-and-reopen",
+      "entry": "首页/项目 → 导入工程 → 导入完整工程 → 选择完整工程 ZIP → 确认导入 → 打开工程",
+      "capability": "大于0且不超过1GB的完整工程ZIP导入为新工程",
+      "successReadback": [
+        "工程已导入；再打开工程核对文稿画布素材"
+      ],
+      "boundaries": [
+        "只读分享ZIP不能编辑导入；不覆盖旧工程、不启动生成或自动采用"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/app/page.tsx",
+          "line": 406
+        },
+        {
+          "path": "web/app/page.tsx",
+          "line": 422
+        },
+        {
+          "path": "web/components/canvas/canvas-chrome.tsx",
+          "line": 54
+        },
+        {
+          "path": "web/components/project-archive-import.tsx",
+          "line": 65
+        },
+        {
+          "path": "web/components/project-archive-import.tsx",
+          "line": 72
+        },
+        {
+          "path": "web/lib/orafo/project-archive-import.ts",
+          "line": 3
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "本轮不上传/导入或真实创建工程；只核界面和冻结代码"
+        ]
+      }
+    },
+    {
+      "id": "legacy-json-draft",
+      "articleId": "projects-and-reopen",
+      "entry": "工程 → 项目更多操作 → 导出 JSON 草稿 / 导入 JSON 草稿",
+      "capability": "本地JSON序列化项目结构和文字；导入为副本并清除识别的旧启动意图",
+      "successReadback": [
+        "项目文件已导出；导入时已导入项目并打开新项目"
+      ],
+      "boundaries": [
+        "JSON不打包二进制原媒体；旧地址跨机可用性不保证；不继承旧执行批准"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/canvas/canvas-chrome.tsx",
+          "line": 54
+        },
+        {
+          "path": "web/components/canvas/canvas-chrome.tsx",
+          "line": 55
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2358
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2368
+        },
+        {
+          "path": "web/lib/studio.ts",
+          "line": 1267
+        },
+        {
+          "path": "web/lib/orafo/store.ts",
+          "line": 393
+        },
+        {
+          "path": "web/lib/orafo/project-import-safety.ts",
+          "line": 5
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未导出或导入真实JSON；待主代理只读核菜单"
+        ]
+      }
+    },
+    {
+      "id": "non-generation-unknown",
+      "articleId": "recovery",
+      "entry": "原导入/分享/消息/订单记录 → 核对原导入 / 核对原发布 / 核对原消息状态 / 刷新到账状态",
+      "capability": "逐操作沿原身份核对，导入已成功但打开失败只再次打开",
+      "successReadback": [
+        "查到原记录当前状态后再操作"
+      ],
+      "boundaries": [
+        "改名称重建不能代替恢复；本轮没有实际重试业务写"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/project-archive-import.tsx",
+          "line": 75
+        },
+        {
+          "path": "web/components/canvas/workspace-activity.tsx",
+          "line": 132
+        },
+        {
+          "path": "web/components/platform-messages.tsx",
+          "line": 522
+        },
+        {
+          "path": "web/components/billing-center.tsx",
+          "line": 95
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "各真实故障路径尚未UI注入"
+        ]
+      }
+    },
+    {
+      "id": "original-task-recovery",
+      "articleId": "recovery",
+      "entry": "原工程/原节点 → 核对原请求 / 核对状态 / 查询原任务 / 制作进度",
+      "capability": "逐模块明确核原状态和原任务；继续原运行与新候选分开",
+      "successReadback": [
+        "原记录状态/原回复回读，不创建另一任务"
+      ],
+      "boundaries": [
+        "unknown不能当失败重发；cancel也须回读；重试新候选可能单独计费"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/assistant/personal-agent-workspace.tsx",
+          "line": 250
+        },
+        {
+          "path": "web/components/assistant/personal-agent-workspace.tsx",
+          "line": 251
+        },
+        {
+          "path": "web/components/canvas/workspace-text-tasks.tsx",
+          "line": 49
+        },
+        {
+          "path": "web/components/canvas/workspace-text-tasks.tsx",
+          "line": 52
+        },
+        {
+          "path": "web/components/canvas/creation-skill-panel.tsx",
+          "line": 211
+        },
+        {
+          "path": "web/components/canvas/canvas-progress.tsx",
+          "line": 117
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未注入真实unknown或取消；仅源核入口与条件"
+        ]
+      }
+    },
+    {
+      "id": "privacy-and-draft-recovery",
+      "articleId": "recovery",
+      "entry": "原页面 → 保存重要文字 / 恢复这份草稿 / 重新登录",
+      "capability": "本机文字草稿、来源变化、多份替代稿和同页重登提示",
+      "successReadback": [
+        "草稿保留文字可明确恢复；来源核对后才发送"
+      ],
+      "boundaries": [
+        "不恢复附件/跨机同步；支持材料遮私稿凭据；本轮无消息发送"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/canvas/conversation-draft-status.tsx",
+          "line": 7
+        },
+        {
+          "path": "web/components/canvas/conversation-draft-status.tsx",
+          "line": 9
+        },
+        {
+          "path": "web/components/canvas/conversation-draft-status.tsx",
+          "line": 10
+        },
+        {
+          "path": "web/components/auth-gate.tsx",
+          "line": 266
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未清存储或恢复真实私有草稿；无跨机恢复实测"
+        ]
+      }
+    },
+    {
+      "id": "save-offline-refusal-conflict",
+      "articleId": "recovery",
+      "entry": "原工程 → 保存提示 → Ctrl/Command + S / 核对原保存 / 重新读取",
+      "capability": "断线待连接续存；401/明确拒绝保待存；版本冲突可载入最新稿；显式保存确认快照",
+      "successReadback": [
+        "已保存或保留具体错误；命名版本核原操作"
+      ],
+      "boundaries": [
+        "不能笼统承诺所有冲突都保全部本机旧稿；先复制重要文字再核最新；不以刷新清缓存修复"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/lib/orafo/sync.ts",
+          "line": 358
+        },
+        {
+          "path": "web/lib/orafo/sync.ts",
+          "line": 364
+        },
+        {
+          "path": "web/lib/orafo/sync.ts",
+          "line": 371
+        },
+        {
+          "path": "web/lib/orafo/sync.ts",
+          "line": 377
+        },
+        {
+          "path": "web/lib/orafo/sync.ts",
+          "line": 382
+        },
+        {
+          "path": "web/lib/orafo/store.ts",
+          "line": 330
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "management"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未制造连接/401/403/409；此处不同错误分型按真实实现写"
+        ]
+      }
+    },
+    {
+      "id": "chapter-preparation",
+      "articleId": "scripts-and-skills",
+      "entry": "剧本顶栏 → 制作准备 → 整理制作提案/开始独立复核",
+      "capability": "原文切片的提案和独立模型复核分别执行；用户保存审阅后逐项建/引用对象，再采用描述关联到已有镜头。",
+      "successReadback": [],
+      "boundaries": [
+        "当前章节需正文且已有分镜；陈旧方案/未解决问题不能采用。",
+        "不新镜、不改时长、不进时间线、不出图；未知复核范围必须知悉。",
+        "站位声音只方向建议，不冒充资产。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 1623
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 3296
+        },
+        {
+          "path": "web/components/canvas/script-preparation.tsx",
+          "line": 84
+        },
+        {
+          "path": "web/components/canvas/script-preparation.tsx",
+          "line": 92
+        },
+        {
+          "path": "web/components/canvas/script-preparation.tsx",
+          "line": 104
+        },
+        {
+          "path": "web/components/canvas/script-preparation.tsx",
+          "line": 110
+        },
+        {
+          "path": "web/components/canvas/script-preparation.tsx",
+          "line": 118
+        },
+        {
+          "path": "web/components/canvas/script-preparation.tsx",
+          "line": 123
+        },
+        {
+          "path": "web/components/canvas/script-preparation.tsx",
+          "line": 129
+        },
+        {
+          "path": "web/components/canvas/script-preparation.tsx",
+          "line": 132
+        },
+        {
+          "path": "web/components/canvas/script-preparation.tsx",
+          "line": 140
+        },
+        {
+          "path": "web/components/canvas/script-preparation.tsx",
+          "line": 143
+        },
+        {
+          "path": "web/components/canvas/script-preparation.tsx",
+          "line": 144
+        },
+        {
+          "path": "web/components/canvas/script-preparation.tsx",
+          "line": 146
+        },
+        {
+          "path": "web/components/canvas/script-preparation.tsx",
+          "line": 148
+        },
+        {
+          "path": "web/components/canvas/script-preparation.tsx",
+          "line": 150
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未提案/复核/建对象/采用或业务保存。"
+        ]
+      }
+    },
+    {
+      "id": "creation-intent-and-deterministic-review",
+      "articleId": "scripts-and-skills",
+      "entry": "剧本顶栏 → 创作意图 → 关键节拍/信息揭示/保存/审校",
+      "capability": "保存当前稿后打开；原文选择形成节拍与信息记录，可保存并局部确定性结构审校，回读保存结果。",
+      "successReadback": [],
+      "boundaries": [
+        "原文变更/foreign来源需核对重绑；草稿与CAS基线保持。",
+        "不改正文、不调模型、不预测观众反应或质量。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 3267
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 3270
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 3282
+        },
+        {
+          "path": "web/components/canvas/emotion-workspace.tsx",
+          "line": 133
+        },
+        {
+          "path": "web/components/canvas/emotion-workspace.tsx",
+          "line": 139
+        },
+        {
+          "path": "web/components/canvas/emotion-workspace.tsx",
+          "line": 143
+        },
+        {
+          "path": "web/components/canvas/emotion-workspace.tsx",
+          "line": 145
+        },
+        {
+          "path": "web/components/canvas/emotion-workspace.tsx",
+          "line": 148
+        },
+        {
+          "path": "web/components/canvas/emotion-workspace.tsx",
+          "line": 151
+        },
+        {
+          "path": "web/components/canvas/emotion-workspace.tsx",
+          "line": 157
+        },
+        {
+          "path": "web/components/canvas/emotion-workspace.tsx",
+          "line": 158
+        },
+        {
+          "path": "web/components/canvas/emotion-workspace.tsx",
+          "line": 162
+        },
+        {
+          "path": "web/components/canvas/emotion-workspace.tsx",
+          "line": 164
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未选择原文、保存设计或运行局部审校。"
+        ]
+      }
+    },
+    {
+      "id": "integrated-skill-entry",
+      "articleId": "scripts-and-skills",
+      "entry": "技能详情 → 选择工程并使用；画布 → 创作技能；剧本 → 继续打磨当前作品",
+      "capability": "三项稳定技能为对白打磨、角色与视觉设定、导演分镜；已有工程打开不生成。其他技能manual带要求建工程，不当成同样执行链。",
+      "successReadback": [],
+      "boundaries": [
+        "需已有剧本与已保存分支；技能方法说明不当每项已独立执行。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/app/page.tsx",
+          "line": 345
+        },
+        {
+          "path": "web/app/page.tsx",
+          "line": 420
+        },
+        {
+          "path": "web/app/page.tsx",
+          "line": 421
+        },
+        {
+          "path": "web/components/skill-detail.tsx",
+          "line": 136
+        },
+        {
+          "path": "web/components/skill-detail.tsx",
+          "line": 137
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 3099
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 3269
+        },
+        {
+          "path": "web/components/canvas/script-editor.tsx",
+          "line": 352
+        },
+        {
+          "path": "web/lib/orafo/creation-skill-methods.ts",
+          "line": 2
+        },
+        {
+          "path": "web/lib/orafo/creation-skill-methods.ts",
+          "line": 4
+        },
+        {
+          "path": "web/lib/orafo/creation-skill-methods.ts",
+          "line": 11
+        },
+        {
+          "path": "web/lib/orafo/creation-skill-methods.ts",
+          "line": 12
+        },
+        {
+          "path": "web/lib/orafo/creation-skill-methods.ts",
+          "line": 13
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": true,
+        "uiObservationIds": [
+          "main-skill-cards"
+        ],
+        "businessWriteTested": false,
+        "unverified": [
+          "未在真实会话逐项打开技能选择器；未调用模型。"
+        ]
+      }
+    },
+    {
+      "id": "integrated-skill-proposal-adoption-and-recovery",
+      "articleId": "scripts-and-skills",
+      "entry": "创作技能面板 → 生成待审方案/采用并保存/重试保存/查询原任务",
+      "capability": "生成、审阅、采用保存分离；原任务未知沿原记录恢复；陈旧方案不可采用；保存失败缓存同一候选可重试而非重生成。",
+      "successReadback": [],
+      "boundaries": [
+        "缺正文/分支、proposal issues、来源变化均拦采用。",
+        "分场结构对白要求回编辑器逐段修改，不臆称全文自动支持。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/app/page.tsx",
+          "line": 376
+        },
+        {
+          "path": "web/app/page.tsx",
+          "line": 388
+        },
+        {
+          "path": "web/components/canvas/creation-skill-panel.tsx",
+          "line": 104
+        },
+        {
+          "path": "web/components/canvas/creation-skill-panel.tsx",
+          "line": 108
+        },
+        {
+          "path": "web/components/canvas/creation-skill-panel.tsx",
+          "line": 128
+        },
+        {
+          "path": "web/components/canvas/creation-skill-panel.tsx",
+          "line": 155
+        },
+        {
+          "path": "web/components/canvas/creation-skill-panel.tsx",
+          "line": 164
+        },
+        {
+          "path": "web/components/canvas/creation-skill-panel.tsx",
+          "line": 187
+        },
+        {
+          "path": "web/components/canvas/creation-skill-panel.tsx",
+          "line": 199
+        },
+        {
+          "path": "web/components/canvas/creation-skill-panel.tsx",
+          "line": 201
+        },
+        {
+          "path": "web/components/canvas/creation-skill-panel.tsx",
+          "line": 203
+        },
+        {
+          "path": "web/components/canvas/creation-skill-panel.tsx",
+          "line": 208
+        },
+        {
+          "path": "web/components/canvas/creation-skill-panel.tsx",
+          "line": 209
+        },
+        {
+          "path": "web/components/canvas/creation-skill-panel.tsx",
+          "line": 210
+        },
+        {
+          "path": "web/components/canvas/creation-skill-panel.tsx",
+          "line": 211
+        },
+        {
+          "path": "web/components/canvas/creation-skill-panel.tsx",
+          "line": 212
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未真实生成或采用；重试失败保护未业务运行。"
+        ]
+      }
+    },
+    {
+      "id": "novel-analysis-review",
+      "articleId": "scripts-and-skills",
+      "entry": "小说改编 → 全书资料 → 开始/继续全书分析 → 保存资料修改/本版核对决定",
+      "capability": "逐块模型分析后归并资料，有证据引用、别名同名合并、问题处理，保存并显式确认当前版本。",
+      "successReadback": [],
+      "boundaries": [
+        "分析会多次用文字模型；资料dirty/待确认问题阻止本版确认。",
+        "未发现问题不保证人物事实或改编质量。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 151
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 154
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 157
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 205
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 206
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 207
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 210
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 212
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 214
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 215
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未调用整书分析、合并或保存资料。"
+        ]
+      }
+    },
+    {
+      "id": "novel-handoff-and-original-job-recovery",
+      "articleId": "scripts-and-skills",
+      "entry": "小说改编 → 进入制作；文字任务记录 → 查询原任务/取消任务",
+      "capability": "分集正文建立独立制作项目或打开既有项目；查询原任务不重新提交；取消后需查终态。",
+      "successReadback": [],
+      "boundaries": [
+        "需保存有效分集正文；建项目不生成图片视频声音。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 236
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 237
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 238
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 241
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未建立/打开单集项目或取消任务。"
+        ]
+      }
+    },
+    {
+      "id": "novel-outline-and-episodes",
+      "articleId": "scripts-and-skills",
+      "entry": "小说改编 → 改编设定/全剧分集",
+      "capability": "保存全部设定再生成总纲；2–100整数目标集，逐集写完且完成即保存；有效集/手工改稿保留。",
+      "successReadback": [],
+      "boundaries": [
+        "资料本版已核对、settings不dirty、总纲无阻断项；当前集dirty先保存才切换。",
+        "各阶段分别产生模型任务，不承诺一次总调用。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 160
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 163
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 168
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 169
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 220
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 221
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 224
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 229
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 230
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 232
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未生成总纲/分集或编辑分集。"
+        ]
+      }
+    },
+    {
+      "id": "novel-source-import-and-chapters",
+      "articleId": "scripts-and-skills",
+      "entry": "剧本顶栏 → 小说改编 → 原著与章节",
+      "capability": "支持UTF-8 TXT/Markdown/Fountain，本机解析预览与保存分开；章名、拆分、合并及原文范围可核对。",
+      "successReadback": [],
+      "boundaries": [
+        "PDF/Word/EPUB需先转文本；有效工程分支保存才能写。",
+        "原著导入不等于分析、不当成媒体生成。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 3295
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 15
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 136
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 139
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 191
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 192
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 193
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 194
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 199
+        },
+        {
+          "path": "web/components/canvas/novel-workspace.tsx",
+          "line": 200
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未选择、粘贴或保存真实原著。"
+        ]
+      }
+    },
+    {
+      "id": "script-manual-editing",
+      "articleId": "scripts-and-skills",
+      "entry": "添加节点 → 脚本 → 打开剧本 → 编辑文稿/阅读文稿",
+      "capability": "剧本按目录阅读，手动编辑Markdown正文/标题，提供格式工具、阅读切换与返回原画布。",
+      "successReadback": [],
+      "boundaries": [
+        "正文长度受现有编辑器限制；进入编辑和手动改稿不制作媒体。",
+        "离开前核对工程保存状态，不把RAM或编辑画面当持久保存。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 1615
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2616
+        },
+        {
+          "path": "web/components/canvas/script-editor.tsx",
+          "line": 258
+        },
+        {
+          "path": "web/components/canvas/script-editor.tsx",
+          "line": 259
+        },
+        {
+          "path": "web/components/canvas/script-editor.tsx",
+          "line": 294
+        },
+        {
+          "path": "web/components/canvas/script-editor.tsx",
+          "line": 297
+        },
+        {
+          "path": "web/components/canvas/script-editor.tsx",
+          "line": 306
+        },
+        {
+          "path": "web/components/canvas/script-editor.tsx",
+          "line": 307
+        },
+        {
+          "path": "web/components/canvas/script-editor.tsx",
+          "line": 308
+        },
+        {
+          "path": "web/components/canvas/script-editor.tsx",
+          "line": 309
+        },
+        {
+          "path": "web/components/canvas/script-editor.tsx",
+          "line": 311
+        },
+        {
+          "path": "web/components/canvas/script-editor.tsx",
+          "line": 323
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未改原文或标题；真实保存/回开由根负责业务边界核对。"
+        ]
+      }
+    },
+    {
+      "id": "script-model-instruction",
+      "articleId": "scripts-and-skills",
+      "entry": "剧本编辑器右栏 → 创作模式/剧本创作指令/发送",
+      "capability": "原创/改编入口选择工作方式；右栏明确发送才调用文字链，Enter发送、Shift+Enter换行且IME组合受保护。",
+      "successReadback": [],
+      "boundaries": [
+        "文字模型、工程上下文与原任务恢复规则有效。",
+        "停止等待不等于服务端已取消；媒体仍单独制作。"
+      ],
+      "effects": [],
+      "sources": [
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 1426
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2617
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 2618
+        },
+        {
+          "path": "web/components/workbench.tsx",
+          "line": 3315
+        },
+        {
+          "path": "web/components/canvas/script-editor.tsx",
+          "line": 356
+        },
+        {
+          "path": "web/components/canvas/script-editor.tsx",
+          "line": 357
+        },
+        {
+          "path": "web/components/canvas/script-editor.tsx",
+          "line": 359
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "creation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未发送文字任务；实际文稿结果与终态未运行。"
+        ]
+      }
+    },
+    {
+      "id": "connections.catalog",
+      "articleId": "tools-and-plugins",
+      "entry": "插件与连接→全部/模型服务/视频引擎",
+      "capability": "6个连接按4模型/2引擎分类，能力名称用途检索",
+      "successReadback": [],
+      "boundaries": [
+        "不是第三方插件安装市场"
+      ],
+      "effects": [
+        "只读"
+      ],
+      "sources": [
+        {
+          "path": "web/components/creative-tool-directory.tsx",
+          "line": 112
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": true,
+        "uiObservationIds": [
+          "main-tools-connections"
+        ],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "connections.refresh",
+      "articleId": "tools-and-plugins",
+      "entry": "插件与连接→刷新状态/重新检查连接",
+      "capability": "重新读取当前服务能力回执",
+      "successReadback": [],
+      "boundaries": [
+        "纯GET，不安装插件或调用模型"
+      ],
+      "effects": [
+        "只读"
+      ],
+      "sources": [
+        {
+          "path": "web/components/local-tools.tsx",
+          "line": 28
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "connections.states",
+      "articleId": "tools-and-plugins",
+      "entry": "连接卡→连接状态",
+      "capability": "ready/未就绪/待核对配置状态映射",
+      "successReadback": [],
+      "boundaries": [
+        "配置不当供应商连通、模型质量或实际调用成功"
+      ],
+      "effects": [
+        "只读"
+      ],
+      "sources": [
+        {
+          "path": "web/lib/orafo/tool-directory.ts",
+          "line": 42
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": true,
+        "uiObservationIds": [
+          "main-tools-connections"
+        ],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "tools.detail",
+      "articleId": "tools-and-plugins",
+      "entry": "工具卡片→查看详情",
+      "capability": "展示结果/流程/边界，允许关闭与返回卡片焦点",
+      "successReadback": [],
+      "boundaries": [
+        "不因点开而执行工具"
+      ],
+      "effects": [
+        "只读"
+      ],
+      "sources": [
+        {
+          "path": "web/components/creative-tool-directory.tsx",
+          "line": 141
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "tools.draft",
+      "articleId": "tools-and-plugins",
+      "entry": "工具材料页草稿",
+      "capability": "按工作室/用户/工具写当前浏览器草稿",
+      "successReadback": [],
+      "boundaries": [
+        "图片cover非持久草稿；存储失败提示保文字"
+      ],
+      "effects": [
+        "本机浏览器存储"
+      ],
+      "sources": [
+        {
+          "path": "web/components/local-tools.tsx",
+          "line": 39
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "tools.filter",
+      "articleId": "tools-and-plugins",
+      "entry": "创作工具→分类/搜索",
+      "capability": "全部/动画与人物/内容与营销/视频增强，中文英文名称用途多词共同筛选",
+      "successReadback": [],
+      "boundaries": [
+        "未找到时清空或重置，不代表能力未部署"
+      ],
+      "effects": [
+        "只读"
+      ],
+      "sources": [
+        {
+          "path": "web/components/creative-tool-directory.tsx",
+          "line": 85
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "tools.form",
+      "articleId": "tools-and-plugins",
+      "entry": "作品名称/创作要求/画面比例/视觉风格/参考图片",
+      "capability": "名称60/要求4000、真实图片预览与当前类型比例选项",
+      "successReadback": [],
+      "boundaries": [
+        "编辑权限；缺材料/读图中/在途不可提交"
+      ],
+      "effects": [
+        "只读"
+      ],
+      "sources": [
+        {
+          "path": "web/components/local-tools.tsx",
+          "line": 87
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "tools.manual",
+      "articleId": "tools-and-plugins",
+      "entry": "工具材料提交",
+      "capability": "明确走manual建工程路径",
+      "successReadback": [],
+      "boundaries": [
+        "不调用文字/图/音/视频模型；不清首页原稿"
+      ],
+      "effects": [
+        "创建工程"
+      ],
+      "sources": [
+        {
+          "path": "web/app/page.tsx",
+          "line": 413
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "tools.navigation",
+      "articleId": "tools-and-plugins",
+      "entry": "侧栏 工具与插件→创作工具",
+      "capability": "普通侧栏可打开工具与插件页",
+      "successReadback": [],
+      "boundaries": [
+        "浏览不创建工程"
+      ],
+      "effects": [
+        "只读"
+      ],
+      "sources": [
+        {
+          "path": "web/components/studio-sidebar.tsx",
+          "line": 152
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": true,
+        "uiObservationIds": [
+          "main-tools-connections"
+        ],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "tools.pending",
+      "articleId": "tools-and-plugins",
+      "entry": "材料页→到项目列表查看",
+      "capability": "未确认创建时保标记并只引导核项目",
+      "successReadback": [],
+      "boundaries": [
+        "不清本机标记重建或换名绕过"
+      ],
+      "effects": [
+        "只读"
+      ],
+      "sources": [
+        {
+          "path": "web/components/local-tools.tsx",
+          "line": 93
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "tools.prepare",
+      "articleId": "tools-and-plugins",
+      "entry": "工具详情→打开工具→准备工程并打开画布",
+      "capability": "验证材料、角色、真实参考；保存工程并打开画布",
+      "successReadback": [],
+      "boundaries": [
+        "owner/editor；结果未确认保pending不重复提交"
+      ],
+      "effects": [
+        "创建工程/可上传参考"
+      ],
+      "sources": [
+        {
+          "path": "web/components/local-tools.tsx",
+          "line": 70
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "tools.recipe.ai-ads",
+      "articleId": "tools-and-plugins",
+      "entry": "创作工具→AI 广告",
+      "capability": "准备对应创作要求的工程",
+      "successReadback": [],
+      "boundaries": [
+        "仅准备，不自动生成/采用/完成媒体；图片动漫化需真实原图"
+      ],
+      "effects": [
+        "创建工程"
+      ],
+      "sources": [
+        {
+          "path": "web/lib/orafo/local-tool-catalog.ts",
+          "line": 33
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "tools.recipe.ai-animation",
+      "articleId": "tools-and-plugins",
+      "entry": "创作工具→AI 动画",
+      "capability": "准备对应创作要求的工程",
+      "successReadback": [],
+      "boundaries": [
+        "仅准备，不自动生成/采用/完成媒体；图片动漫化需真实原图"
+      ],
+      "effects": [
+        "创建工程"
+      ],
+      "sources": [
+        {
+          "path": "web/lib/orafo/local-tool-catalog.ts",
+          "line": 28
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "tools.recipe.ai-film-maker",
+      "articleId": "tools-and-plugins",
+      "entry": "创作工具→AI 电影短片",
+      "capability": "准备对应创作要求的工程",
+      "successReadback": [],
+      "boundaries": [
+        "仅准备，不自动生成/采用/完成媒体；图片动漫化需真实原图"
+      ],
+      "effects": [
+        "创建工程"
+      ],
+      "sources": [
+        {
+          "path": "web/lib/orafo/local-tool-catalog.ts",
+          "line": 34
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "tools.recipe.ai-influencer",
+      "articleId": "tools-and-plugins",
+      "entry": "创作工具→虚拟网红",
+      "capability": "准备对应创作要求的工程",
+      "successReadback": [],
+      "boundaries": [
+        "仅准备，不自动生成/采用/完成媒体；图片动漫化需真实原图"
+      ],
+      "effects": [
+        "创建工程"
+      ],
+      "sources": [
+        {
+          "path": "web/lib/orafo/local-tool-catalog.ts",
+          "line": 35
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "tools.recipe.chibi-maker",
+      "articleId": "tools-and-plugins",
+      "entry": "创作工具→Q 版人物",
+      "capability": "准备对应创作要求的工程",
+      "successReadback": [],
+      "boundaries": [
+        "仅准备，不自动生成/采用/完成媒体；图片动漫化需真实原图"
+      ],
+      "effects": [
+        "创建工程"
+      ],
+      "sources": [
+        {
+          "path": "web/lib/orafo/local-tool-catalog.ts",
+          "line": 31
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "tools.recipe.image-to-anime",
+      "articleId": "tools-and-plugins",
+      "entry": "创作工具→图片动漫化",
+      "capability": "准备对应创作要求的工程",
+      "successReadback": [],
+      "boundaries": [
+        "仅准备，不自动生成/采用/完成媒体；图片动漫化需真实原图"
+      ],
+      "effects": [
+        "创建工程"
+      ],
+      "sources": [
+        {
+          "path": "web/lib/orafo/local-tool-catalog.ts",
+          "line": 30
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "tools.recipe.script-to-animation",
+      "articleId": "tools-and-plugins",
+      "entry": "创作工具→剧本转动画",
+      "capability": "准备对应创作要求的工程",
+      "successReadback": [],
+      "boundaries": [
+        "仅准备，不自动生成/采用/完成媒体；图片动漫化需真实原图"
+      ],
+      "effects": [
+        "创建工程"
+      ],
+      "sources": [
+        {
+          "path": "web/lib/orafo/local-tool-catalog.ts",
+          "line": 29
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "tools.recipe.ugc-video",
+      "articleId": "tools-and-plugins",
+      "entry": "创作工具→种草口播视频",
+      "capability": "准备对应创作要求的工程",
+      "successReadback": [],
+      "boundaries": [
+        "仅准备，不自动生成/采用/完成媒体；图片动漫化需真实原图"
+      ],
+      "effects": [
+        "创建工程"
+      ],
+      "sources": [
+        {
+          "path": "web/lib/orafo/local-tool-catalog.ts",
+          "line": 32
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "tools.unavailable.characters",
+      "articleId": "tools-and-plugins",
+      "entry": "创作工具→长期人物",
+      "capability": "可以看说明，实际主按钮本机暂未接入",
+      "successReadback": [],
+      "boundaries": [
+        "disabledReason守卫，不用普通生成冒充专用能力"
+      ],
+      "effects": [
+        "只读"
+      ],
+      "sources": [
+        {
+          "path": "web/lib/orafo/local-tool-catalog.ts",
+          "line": 38
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "tools.unavailable.ugc-lipsync",
+      "articleId": "tools-and-plugins",
+      "entry": "创作工具→UGC 口型同步",
+      "capability": "可以看说明，实际主按钮本机暂未接入",
+      "successReadback": [],
+      "boundaries": [
+        "disabledReason守卫，不用普通生成冒充专用能力"
+      ],
+      "effects": [
+        "只读"
+      ],
+      "sources": [
+        {
+          "path": "web/lib/orafo/local-tool-catalog.ts",
+          "line": 39
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "tools.unavailable.video-smoothing",
+      "articleId": "tools-and-plugins",
+      "entry": "创作工具→视频补帧",
+      "capability": "可以看说明，实际主按钮本机暂未接入",
+      "successReadback": [],
+      "boundaries": [
+        "disabledReason守卫，不用普通生成冒充专用能力"
+      ],
+      "effects": [
+        "只读"
+      ],
+      "sources": [
+        {
+          "path": "web/lib/orafo/local-tool-catalog.ts",
+          "line": 36
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    },
+    {
+      "id": "tools.unavailable.video-upscaler",
+      "articleId": "tools-and-plugins",
+      "entry": "创作工具→视频超分",
+      "capability": "可以看说明，实际主按钮本机暂未接入",
+      "successReadback": [],
+      "boundaries": [
+        "disabledReason守卫，不用普通生成冒充专用能力"
+      ],
+      "effects": [
+        "只读"
+      ],
+      "sources": [
+        {
+          "path": "web/lib/orafo/local-tool-catalog.ts",
+          "line": 37
+        }
+      ],
+      "evidence": {
+        "auditSources": [
+          "navigation"
+        ],
+        "sourceVerified": true,
+        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
+        "uiReadOnlyObserved": false,
+        "uiObservationIds": [],
+        "businessWriteTested": false,
+        "unverified": [
+          "未运行本功能的业务写、真实模型、费用、采用或交付成功流程；只读控件观察范围见关联记录。"
+        ]
+      }
+    }
+  ]
+}

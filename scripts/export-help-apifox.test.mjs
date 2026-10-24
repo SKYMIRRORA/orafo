@@ -15,10 +15,16 @@ async function removeTestDirectory(directory) {
 
 test('all help articles have actual source bodies, unique IDs and resolvable related articles', async () => {
   const { articles, config } = await validateHelpProject();
-  assert.equal(articles.length, 8);
+  const catalog = JSON.parse(await readFile(path.join(projectRoot, 'docs/help/catalog.json'), 'utf8'));
+  assert.equal(articles.length, catalog.length);
   assert.equal(new Set(articles.map(article => article.id)).size, articles.length);
   assert.equal(typeof config.siteUrl, 'string');
-  for (const article of articles) assert.ok(article.body.includes('## '));
+  for (const article of articles) {
+    assert.match(article.body, /## 常见问题/);
+    assert.match(article.body, /^1\. /m);
+    assert.equal(article.body.match(/^# /gm)?.length, 1);
+    assert.equal(article.body.split(/\r?\n/)[0], `# ${article.title}`, `Title differs: ${article.id}`);
+  }
 });
 
 test('only public HTTPS URLs without credentials or secret query parameters can be configured', () => {
@@ -30,7 +36,8 @@ test('exported Markdown is byte-identical to its single source and internal API 
   const temp = await mkdtemp(path.join(os.tmpdir(), 'orafo-help-export-'));
   try {
     const { manifest, outDir } = await exportHelp({ outDir: temp });
-    assert.equal(manifest.articles.length, 8);
+    const { articles } = await validateHelpProject();
+    assert.equal(manifest.articles.length, articles.length);
     assert.equal('internalApi' in manifest, false);
     assert.equal((await readdir(temp)).includes('internal-api'), false);
     for (const article of manifest.articles) {

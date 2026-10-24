@@ -1,23 +1,29 @@
 # 帮助正文与 Apifox 维护
 
-对应需求 R-1023-11。站内帮助与 Apifox 共用 `articles/` 中的八篇 Markdown。`catalog.json` 负责标题、分类、摘要、搜索词与相关文章，`apifox.json` 只保存已经发布的实际公开链接。
+对应需求 R-1023-11。站内帮助与 Apifox 共用 `articles/` 中的十四篇 Markdown。`catalog.json` 负责标题、分类、摘要、搜索词与相关文章，`apifox.json` 只保存已经发布的实际公开链接。
 
 用户已确认目前没有 Apifox 项目。默认配置为空，站内正文可以阅读；没有创建项目、上传文章、发布文档站或启用后台同步。
 
 ## 内容目录
 
-| ID | 帮助文章 | 主要源码核对点 |
+| ID | 帮助文章 | 分类 |
 | --- | --- | --- |
-| getting-started | [开始你的第一次创作](articles/getting-started.md) | `web/app/page.tsx`、`web/components/studio-sidebar.tsx` |
-| canvas | [在画布里制作图片、声音和视频](articles/canvas.md) | `web/components/workbench.tsx`、`web/components/canvas/canvas-chrome.tsx` |
-| scripts-and-skills | [写剧本与使用创作技能](articles/scripts-and-skills.md) | `web/components/canvas/creation-skill-panel.tsx`、`web/lib/orafo/creation-skills.ts` |
-| assets-and-references | [上传素材与设置参考](articles/assets-and-references.md) | `web/components/project-asset-library.tsx` |
-| projects-and-reopen | [保存、归档与完整工程回开](articles/projects-and-reopen.md) | `web/components/project-archive-import.tsx`、`web/components/workbench.tsx` |
-| history-and-sharing | [查看创作记录与分享作品](articles/history-and-sharing.md) | `web/components/workbench.tsx`、`web/lib/orafo/creation-process.ts` |
-| account-and-billing | [账号、工作室与积分](articles/account-and-billing.md) | `web/components/auth-gate.tsx`、`web/components/billing-center.tsx` |
-| recovery | [失败、断线和结果待核对怎么办](articles/recovery.md) | `web/components/workbench.tsx`、`web/components/project-archive-import.tsx` |
+| getting-started | [开始你的第一次创作](articles/getting-started.md) | 开始创作 |
+| canvas | [在画布里制作图片、声音和视频](articles/canvas.md) | 画布与素材 |
+| scripts-and-skills | [写剧本、改编小说与使用创作技能](articles/scripts-and-skills.md) | 剧本与技能 |
+| assets-and-references | [上传素材、查找原件与设置参考](articles/assets-and-references.md) | 画布与素材 |
+| projects-and-reopen | [保存、归档与完整工程回开](articles/projects-and-reopen.md) | 工程与记录 |
+| history-and-sharing | [查看创作记录与分享作品](articles/history-and-sharing.md) | 工程与记录 |
+| account-and-billing | [账号、工作室与积分](articles/account-and-billing.md) | 账号与恢复 |
+| recovery | [失败、断线和结果待核对怎么办](articles/recovery.md) | 账号与恢复 |
+| editing-and-delivery | [时间线剪辑、字幕与成片导出](articles/editing-and-delivery.md) | 导演与剪辑 |
+| messages-and-notifications | [查看消息与创作通知](articles/messages-and-notifications.md) | 账号与恢复 |
+| preferences-and-shortcuts | [设置偏好与使用快捷键](articles/preferences-and-shortcuts.md) | 账号与恢复 |
+| tools-and-plugins | [使用工具与查看插件连接](articles/tools-and-plugins.md) | 工具与探索 |
+| director-3d | [用 3D 导演台安排站位与机位](articles/director-3d.md) | 导演与剪辑 |
+| knowledge-and-inspiration | [使用创作知识库与灵感广场](articles/knowledge-and-inspiration.md) | 工具与探索 |
 
-正文说明基于源码提供的操作与边界，不把当前源码版本视为已经部署到用户正在使用的主台。没有固定记录价格、模型可用性或账号额度；这些值以运行页面为准。普通帮助不包含开发者专用工具、私有接口参数、真实工程正文或凭据。
+2026-10-24 内容修订对照本机已部署的复合前端冻结源码，并抽查本机可见入口；逐项功能、源码行号和验证范围见 [功能对照](coverage.md) 与 [机器可读对照表](function-map.json)。每篇覆盖对应入口、准备条件、操作步骤、结果和常见问题。维护对照不属于普通帮助导出。源码核对、只读页面核对和真实业务执行分别记录，不以文章数量代替生成、采用、支付或恢复专项通过。没有固定记录价格、模型可用性或账号额度；这些值以运行页面为准。普通帮助不包含开发者专用工具、私有接口参数、真实工程正文或凭据。
 
 ## 生成可导入包
 

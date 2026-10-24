@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-10-24T02:59:33.227Z",
+  "generatedAt": "2026-10-24T03:20:22.702Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "94b67ade34aa4bb00a370efed1130efc1609512dea4cfa0ca41c3b540f51d01c"
+      "sha256": "7b779010adc08520b36cff630aef94989f20b25bc7ca5e22186bb0338eb0cf80"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
@@ -35,12 +35,12 @@
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "fe0eca5f76b3bf23f092e212c3b2afd4751f6b0d720a5684792533ff9611995b"
+      "sha256": "8c4f6edd28491f3c797c00b16056993ee1c1a943e8bf69985c5780aca106c50f"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "4b0041f775ac8e78c11b34376667c8868968c9a015192302b8d23be7f7de4575"
+      "sha256": "ad205e8963d3dfcea89b1ac9b31fd9a64ac9fa169f645f91ab0df006c7fe7639"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -190,12 +190,12 @@
     {
       "path": "docs/handoffs/R-1023-08-tools-dify-redesign.md",
       "label": "操作细项引用依据",
-      "sha256": "59c48ec84996f6b654bf17d4d971ff6c5d1421e281074b746cbacba1a68441b1"
+      "sha256": "5c1b8d2bd18345b35c106c9823198b17149a8cae63b5041fd690e97fc215169f"
     },
     {
       "path": "docs/handoffs/R-1023-11-help-apifox.md",
       "label": "操作细项引用依据",
-      "sha256": "fdddc4d5c94ac85d7069727fb34445d9def431996f00666dc6c7c8b4ded6e818"
+      "sha256": "ea9a9b11545cad2c5b3ef6f0bd1ce50ab3aa1d67a9d3be66d53a90248843c352"
     },
     {
       "path": "docs/design/2026-10-21-通用创作平台/spec/04-操作与页面状态.md",
@@ -2062,10 +2062,10 @@
       "id": "R-1023-11",
       "date": "10-23",
       "group": "范围、文档和交付",
-      "requirement": "帮助使用Apifox并做好交互和文档，尚无项目；合远程保双方并验证推GitHub；10-24否定前版要求认真对比Apifox，随后明确新版更新本机主站、保现有数据和修改并打开帮助",
+      "requirement": "帮助使用Apifox并做好交互和文档，尚无项目；合远程保双方并验证推GitHub；10-24否定前版要求认真对比Apifox，随后明确新版更新本机主站、保现有数据和修改并打开帮助；继续要求逐项对照本机功能完善步骤、FAQ和入口",
       "progress": "有边界",
       "review": null,
-      "boundary": "新版已按明确授权更新本机localhost:5173；沿R08最新工具页复合Web仅叠3生产文件+1测试，866输入其余保留。完整候选类型、51项帮助/Markdown/工具单测、生产构建及6组候选UI通过；实际主站帮助已打开查看。旧资源、46份tracked WIP/24份未跟踪源及Git/index、程序/进程/配置、2441非Web清单保持，无服务重启或DB迁移；后台正常变化不称全库零写。视觉待用户评阅，Apifox尚无项目/URL且未创建发布。见固定交接",
+      "boundary": "新版已按明确授权更新本机localhost:5173；沿R08最新工具页复合Web仅叠3生产文件+1测试，866输入其余保留。完整候选类型、51项帮助/Markdown/工具单测、生产构建及6组候选UI通过；实际主站帮助已打开查看。旧资源、46份tracked WIP/24份未跟踪源及Git/index、程序/进程/配置、2441非Web清单保持，无服务重启或DB迁移；后台正常变化不称全库零写。视觉待用户评阅；现正沿实际冻结主站逐项完善内容/入口/FAQ，Apifox尚无项目/URL且未创建发布。见固定交接",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 19

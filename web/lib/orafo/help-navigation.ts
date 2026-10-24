@@ -18,10 +18,14 @@ export function searchHelp<T extends { title: string; summary: string; keywords:
 }
 
 export function suggestedHelpId(context: string): string {
-  if (context === 'editor' || context === 'director') return 'canvas';
+  if (context === 'editor') return 'canvas';
+  if (context === 'director') return 'director-3d';
   if (context === 'projects') return 'projects-and-reopen';
+  if (context === 'assets') return 'assets-and-references';
   if (context === 'skills' || context === 'skill') return 'scripts-and-skills';
-  if (context === 'explore' || context === 'knowledge') return 'assets-and-references';
-  if (context === 'messages') return 'history-and-sharing';
+  if (context === 'explore' || context === 'knowledge') return 'knowledge-and-inspiration';
+  if (context === 'tools') return 'tools-and-plugins';
+  if (context === 'messages') return 'messages-and-notifications';
+  if (context === 'developer') return 'account-and-billing';
   return 'getting-started';
 }
