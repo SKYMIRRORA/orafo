@@ -11987,6 +11987,24 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T04:13:15.068Z"
+    },
+    {
+      "id": "g4-independent-active-jsonl-and-explicit-owner-path-20261024",
+      "timestamp": "2026-10-24T04:16:51.363Z",
+      "error_message": "Independent G4 verifier parsed a still-growing JSONL trailing partial line as final JSON and raised Unterminated string; two local rg lookups also used a Windows literal glob or the review checkout for an owner-relative evidence path.",
+      "file": ".local/review-g4-evidence.cjs; local readonly commands",
+      "root_cause": "The data report was actively being appended and report filenames evolved by verification phase; physical checkout roots and Windows glob expansion were assumed incorrectly. These were review-tool failures, not product test failures.",
+      "fix": "Parse complete JSONL records with explicit partial/pending/active-package status; require package terminal evidence before completion, select exact report names and explicit owner paths, and use rg -g for Windows. Preserve initial failures. Review collector was edited multiple times to separate report groups, files versus describe suites, and final browser evidence; actual final81-source/2-browser/18-pure checks pass without weakening product assertions.",
+      "tags": [
+        "G4",
+        "independent-review",
+        "local-tooling",
+        "partial-jsonl",
+        "evidence",
+        "windows-paths"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T04:16:51.363Z"
     }
   ]
 }

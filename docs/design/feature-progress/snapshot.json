@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-24T04:13:16.589Z",
+  "generatedAt": "2026-10-24T04:16:51.933Z",
   "version": "0.4.0",
   "sources": [
     {
@@ -35,12 +35,12 @@
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "a1be6505ed4c3a2ff5ef7a80c2348cae4cf269a09ada30255d40a9ded516e5ff"
+      "sha256": "c605fab9d98f9f981f2b3219a19de32617704c45f5e6f34e45506a12080a766b"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "3aabe5e93b1e5f27c7f7460b7194a35c83ead1bd6f544595a9c87ad9f27635d4"
+      "sha256": "ca2b33d4230290cbf5f901e4e90ee10b0e90bcdecfdc525f10a5134b3046a446"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -60,17 +60,17 @@
     {
       "path": "docs/design/feature-details-foundation.json",
       "label": "基础、生成、助手与运营操作细项",
-      "sha256": "9815e4cdf7d3f304ed88ff4fca8cf5e480df01b9b18cf6c4df4eb84f32544df4"
+      "sha256": "1e4e3debc00143cf9296b6ec5e794dfc1349fcf859bc84bca2f43384aaeedbd0"
     },
     {
       "path": "docs/design/feature-details-production.json",
       "label": "图文、短剧、画布与素材操作细项",
-      "sha256": "271ee1fd373bc465c0e3f739179894bcb094b675d949648c7463d23b91720fe8"
+      "sha256": "386bd8caef34127f6fcbf83219274499e0651eeebdf3896e366f8b3d6ae6e3e3"
     },
     {
       "path": "docs/design/feature-details-future.json",
       "label": "后续专业能力与范围细项",
-      "sha256": "819827adb26395865910dc8565bba3efd963794cc1408ea0ce3b0c5dea81d207"
+      "sha256": "811e14058a9d97182865299b2a73925f2875b5a84a851f3e188db7e3ff3d2dbc"
     },
     {
       "path": "docs/design/2026-10-20-markdown-viewer.md",
@@ -110,7 +110,7 @@
     {
       "path": "backend/internal/data/auth.go",
       "label": "操作细项引用依据",
-      "sha256": "6f3dc99ea5909924a4a3d8c632729906e323a513db102e075c5afd5b91f498e6"
+      "sha256": "4a75e7572d97a7c6a0113413d755525846fc6e12b0b25d44215ea8a6d1d7d91b"
     },
     {
       "path": "backend/internal/data/members.go",
@@ -125,7 +125,7 @@
     {
       "path": "docs/design/2026-10-23-system-integration-review.md",
       "label": "操作细项引用依据",
-      "sha256": "707edcd110c51674af24edb334620f117f156db81124ce1cebcf6ab868e65dab"
+      "sha256": "f98ab0e96d7cb7385feccbecfdc1a3d4bd9f7c58fd280a33cadb50f0d159a70c"
     },
     {
       "path": "docs/design/2026-10-20-project-council.md",
@@ -170,22 +170,22 @@
     {
       "path": "docs/design/2026-10-23-创作团队系统/05-关系画布与开发者总览.md",
       "label": "操作细项引用依据",
-      "sha256": "f04bd2f5e5a2a36fb3e7b81b1b2537d05241b7bf112ab2f771a3d9bd3ad0df5d"
+      "sha256": "1fe6e80308e626048421df7067bc49b07389fdbc88f2f9ee8fc323d3d9e8446b"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/06-数据合同与实施验收.md",
       "label": "操作细项引用依据",
-      "sha256": "4041ceed852c91721e4be52a52b7b6d2230816b481c3e2ed815dbdaeac1cef2a"
+      "sha256": "ea60d2cbcf8f8bd2553047e87c41bb3e012edf12ab4257fe4ee3e6f9db856d9d"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/03-语料知识库与创作机制.md",
       "label": "操作细项引用依据",
-      "sha256": "f7443090acbd3a6696539a412b05d8460f02cd7561a0028e31be5c9bde6b4b63"
+      "sha256": "09ab57db2e1735c9d630cf6484af3756dd84627cf68c72ab702744d961e70bf9"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/09-创作工作台与团队运营.md",
       "label": "操作细项引用依据",
-      "sha256": "379a12503671fb1d26d222d8e45047a781d2d1e96384170bb6a7aeb2b645bcbc"
+      "sha256": "28957ff7f3c8c0db07b333dcddcd2325f4bd91c019a1caa94b5563575b586b9d"
     },
     {
       "path": "docs/handoffs/R-1023-08-tools-dify-redesign.md",
@@ -320,52 +320,52 @@
     {
       "path": "docs/design/2026-10-23-创作团队系统/01-创作团队与岗位提示词.md",
       "label": "操作细项引用依据",
-      "sha256": "5a98d4e9b9c88acc6bdd83f03a234a170ab164e1ad16a2f9fbe5d6cd7273478f"
+      "sha256": "def6d725c996a196f99581afb122cf6fe45ac81cb66f892f5b8a6909b708b7b5"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/02-制作流程与三十秒示例.md",
       "label": "操作细项引用依据",
-      "sha256": "f5617d4b0fb6a74305e78f8cacd68d2bba6a7d303b4d28cf75163a736b56a1d6"
+      "sha256": "cac334cabf787c51078dfe8a50d631502f72d11d8c7a54bbaf1c30a794ff664a"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/07-创作决策与系列叙事.md",
       "label": "操作细项引用依据",
-      "sha256": "8fb01b7eaeeb83a6890f596a9946b8a8c0f67959adea86d5126f00e0ced73c89"
+      "sha256": "08ef38585304636953423107850a5dc668a1b2eb87887ddaaaa29df6595de6df"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/08-视听生产与交付体系.md",
       "label": "操作细项引用依据",
-      "sha256": "011f10750f4cc94c927ae6400e92a8cd53c3591277504ca28be07867de4b3e75"
+      "sha256": "a14d710a7bc29ccb5c16c2203569eebee093ec96c19815788c2f71a15910e3ef"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/10-体系架构与功能闭环.md",
       "label": "操作细项引用依据",
-      "sha256": "8624834b0a09eefff74b0d330795fd94037eeb1bc0182b6373294e09074b426b"
+      "sha256": "1baef9936440f368c5ab1753ea98016dac511ad03ebea0684cb2c11dcc11a323"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/11-板块职责与系统接入.md",
       "label": "操作细项引用依据",
-      "sha256": "5c6d90b400edab132b93d9c9d97baaac2c04455af2e0a2fb36cba6ff3a69e971"
+      "sha256": "760a04ddcd9c5929451f0c3d85c8efa8025c9a71ac1ff896ca03f3f085ddca5c"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/13-团队编排与协作协议.md",
       "label": "操作细项引用依据",
-      "sha256": "fb054391e23a7982242a49d89a442c2d0aa816d1f2863fd8a7190d42e5164886"
+      "sha256": "8ce97e0386c8cd4bae95ae9633bf4543a0d34733fee9c41807f6b8df8a576093"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/14-角色智能体合同与管理.md",
       "label": "操作细项引用依据",
-      "sha256": "b45505dc22b0c534c95e6c060765b960c8a8ef9fff0fa8393d023679f31758b2"
+      "sha256": "b7e752ad9081fa02417331948dd77e455d6898cc7e14253fd0edd10d0d789d39"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/12-岗位目录与专业能力.md",
       "label": "操作细项引用依据",
-      "sha256": "f850449dfd26fd298479f685f5017198026249e582e6280a474c907db3c1931b"
+      "sha256": "5e239ef26e6fbe95284868c80f6b6a0c85fb5309d33caf0c5e4f5992d38c975b"
     },
     {
       "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
       "label": "操作细项引用依据",
-      "sha256": "bd3f5973e03cfabaad84c0d61f3a5e13610111116f20181f4d13650bfc118b72"
+      "sha256": "7b7d984b3cf6b3888e0fee988dfbb2d8506a8b8d430ff1e195be30d2d8e3df62"
     }
   ],
   "templateSha256": "53f94d16245d3ac9eb67d66b5ae11292f6f0ff64d644ec90e540732c5fea39f2",

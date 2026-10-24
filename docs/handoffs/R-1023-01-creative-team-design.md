@@ -235,3 +235,26 @@ Runtime/Film两报告按Package/Test去重115（34顶层81子例）PASS/0skip；
 当前闭环为同原著工程canon→原生prop→同Asset未采用候选→人工采用→指定shot唯一固定引用→原制作/候选/恢复。跨项目分集制作自动搬素材/采用、道具持有人状态账、音视频全链/商业视觉质量及后续岗位仍未完成。take.reuse不继承采用；既有整图fork/duplicate保自己的采用语义，不能统称所有fork都重置采用。小说新scope仍须显式重关联。
 
 本聊天最后仅追加自己的审阅回执与必要本树生成投影，普通提交/推送到原任务分支，不代推owner业务或重新启停。主线功能交付以8c回读为准，最后回执提交号由任务分支Git历史核对。
+
+
+### 10月24日G4跨制作子工程独立收口
+
+本聊天用户再次原话“继续”，沿R-1023-04同目标推进。此前人类已明确授权向“强化功能设计的系统集成”协调并整合；本轮该聊天唯一实施业务、中央台账、数据库/服务及主线Git，本聊天三代理与根只读审阅、反例执行和独立核证，不并行写业务。原共享目录和运行数据保持；“G4跨制作子工程”不等于原核查方案G4领域方法已完成。
+
+独立审阅确认并交实施方修复两项WIP问题。原著交接/关联在link或refresh等待中退出后仍可能导航旧child，现两入口统一mounted/scope/route/epoch/停止信号校验，beforeMutation及link/refresh各等待后复查，关闭/停止/卸载均实际接线；6个deferred是helper级、非真实UI，8文件76 PASS不与合后698相加。另一项是foreign父Asset进入child快照后，原ZIP导出成功却被导入严格scope拒绝，普通复制同链失败；现JSON/ZIP共用只改副本的便携投影，外scope强canon变历史、保原许可和namespace，foreign Take未采用/binding proposed，119不继承。本地已选/无关采用保持；含foreign原件直接branch.create显式原子拒绝，先便携回开再分支。native JSON仅导出，无普通native JSON导入；此前静态审阅中的“JSON导出再导入”假设据实际路由纠正，不当既有入口回归或本轮已提供新入口。
+
+本聊天根直接内存执行真实TS模块及AST函数：4项提案指纹、6项正史note/重关联、8项foreign原件/三note/错Take/缺grant/仅使用镜头/未选候选反例共18 PASS，最后按本树86ca检出源码重跑，编译器只显式借用已安装依赖，不安装或改锁。最后一例证明只改Asset owner而保外scope强canon会拒准备；最终便携代码已按历史出处处理，不能把该反例称最终缺陷。三代理仅审阅，根也未代跑PG/HTTP/浏览器或调用模型。
+
+业务检查点fdeb2a80，正常合主线为df1bffb0（真实主线父5cc28173，含此前f0dcf732及R17套餐），再合本聊天49bb6f06为3f904882，业务/验收d76415c9，最终仅收据86ca72489e212075a7b64caf8ecf4e1bde2bd3cd已实际推送GitHub master和业务分支。本聊天清洁49bb正常FF到86ca，不覆盖或代推主线。根独立核source-manifest 81源码物理SHA全等，逐文件与86ca Git blob匹配（56原字节、25仅换行、零缺失差异）；manifest SHA608c3c4d6c52c5e3681102006cb9739e68c350389ef960e16977dc46437706a9，覆盖其明确列出的81文件，不冒充全仓逐文件运行验收。
+
+根读取原始报告按Package/Test核数：新Runtime49、原兼容115、局部性另1；data50、归档PG6、原HTTP ZIP兼容5、新HTTP7、Domain736均实际PASS且这些专项零skip，按各实际源码版本列示，晚一版data前置锁由data/HTTP/页面覆盖，不倒称旧Runtime在晚一版重跑。合后33文件698 PASS/0pending，全类型与Vite1分3秒、API/worker构建通过；CLI169过/4既有条件skip，合同700操作/641路径/1869schema及4帮助导出检查来自owner实际回执。旧595、76等组与合后698重叠，不相加充独立项。
+
+最终两条真实页面18.455447秒、0skip/0retry/0flaky，report SHA2452b016625c20b90330ce4b6e44c6a4c3629f3597991932dbc68bfd60cfa484。根独立解内联附件和wire-3：原Asset 5dca65e1-1905-5760-a6e9-10357b8c5d66原图SHA3d8466d2e1ef1cac3f9c74462c5e9b575ec62e5d02fb36b711b4f6e0aa080819与实际发送字节相同，child新Take用原Asset且需人工采用/指定镜头引用；原Run a934eec0-b2f7-42ed-b45c-c3318a946de3和reuse各仅一次POST，丢成功响应后GET原身份。旧wire1/2保留，不把最终轮1次写成所有轮累计1次；刷新billing/quote是逻辑读POST，不能笼统说零POST。第二流程结构稿只读/来源失效保草稿且0Runtime，重新明确关联只加新候选、不覆盖旧采用/说明/固定binding。
+
+完整ZIP实际导入及同operation重放，包SHA cf7addf229998c2028ae5cd835700570cc210f4991cb548ea0d4b496149fb1a3；回执新本地Asset aeaf77f2-8764-50ee-ac52-a2338e9868b8与原图同SHA，许可history和pending、外来源候选/提议、本地已选保全、119空与零新Run/供应商由真实HTTP/页面断言。根独立核包字节hash、便携图及ID映射，未另查临时库；HTTP合同即duplicateProjectRemote实际链，不称实点复制按钮。根目视1440×900原著来源与本镜引用截图，不当手机或人类视觉认可。
+
+cleanup SHAada58715c413669d577bdcb200ae1d8f1fb10b33c7ad4a99ebfef0b9d46ca048与manifest一致：两临时schema http_f69b5028/http_106d5d20已清，专属PG/HTTP/preview 55631/8876/5276已停止；根只读端口检查无监听。PG目录、旧失败/所有轮报告/媒体留本机，不能说被清schema仍在线可查原Run。实际PG/HTTP/Runtime/Store Meter与落库真实，只有模型供应商是本地确定性HTTP；无商业调用、共享部署或服务接管。
+
+本机核证工具初读正在写入的JSONL时遇半行导致Unterminated string，已改为只将完整记录纳入并显式pending/activePackage，不把在写日志当最终通过；Windows rg字面glob及一次在审阅树查owner相对目录也失败，均为本机路径/读取问题而非产品失败，后续用-g与明确owner路径。核证脚本按实际报告名多次扩展，原失败不删、不削弱业务断言。
+
+当前范围为同工作室、原著直接建立的原分集原分支、PNG/JPEG道具的服务端来源桥、独立采用与本镜实际制作；未准入not_found仍未知不得新ID重派，三种直接物理删除父prop/Take/note未专项故障注入。通用跨项目授权、视频供应商实际发送、整季质量、状态账及后续岗位仍未完成，主站未部署。最终独立回执仅提交推送本聊天原分支，交付功能以主线86ca为准。
