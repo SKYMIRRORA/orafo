@@ -12395,6 +12395,104 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T05:17:08.876Z"
+    },
+    {
+      "id": "dify-detail-r5-hierarchy-20261024",
+      "error_message": "用户仍认为插件详情不像Dify，要求再优化排版与视觉层次",
+      "file": "web/components/creative-tool-directory.tsx; web/components/creative-tool-directory.css",
+      "root_cause": "前轮小字号灰正文、装饰时间线/能力灰盒与固定头尾挤阅读面，只有宽度相近而未贴市场详情文档层次。",
+      "fix": "实看Tavily官方页后改顶部身份/主操作、统一阅读滚动、较深正文、输入输出表及轻信息栏；桌面/手机实页随后核对，旧稿未认可。",
+      "timestamp": "2026-10-24T07:17:03.173Z",
+      "tags": [
+        "R-1023-08",
+        "R-1024-02"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:17:03.173Z"
+    },
+    {
+      "id": "dify-r5-private-crlf-anchor-20261024",
+      "error_message": "Private layout helper stopped Detail function not found before any write",
+      "file": ".local/dify-r5-layout.mjs",
+      "root_cause": "fresh fast-forward restored CRLF, private helper used LF-only closing anchor.",
+      "fix": "Normalize in-memory source line endings before exact replacement; rerun successful, unrelated source preserved.",
+      "timestamp": "2026-10-24T07:17:03.173Z",
+      "tags": [
+        "R-1023-08",
+        "R-1024-02"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:17:03.173Z"
+    },
+    {
+      "id": "local-utility-svg-safety-test-20261024",
+      "error_message": "First helper suite 22/23: SVG security assertion matched an escaped onload= text",
+      "file": "web/lib/orafo/local-utility-engine.test.ts",
+      "root_cause": "Test incorrectly treated text node content as an executable SVG tag attribute.",
+      "fix": "Narrow assertion to actual executable tags/attributes; actual generated output remained escaped. Final new helper23/23 and combined51/51 passed.",
+      "timestamp": "2026-10-24T07:17:03.173Z",
+      "tags": [
+        "R-1023-08",
+        "R-1024-02"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:17:03.173Z"
+    },
+    {
+      "id": "local-utility-clipboard-stale-receipt-20261024",
+      "error_message": "Independent review found delayed clipboard receipt could mark edited/new result copied",
+      "file": "web/components/local-utility-workbench.tsx",
+      "root_cause": "copyResult awaited browser clipboard without checking alive/generation before UI state updates.",
+      "fix": "Capture execution generation and guard both success/error state after await; final canonical/candidate typecheck passed, UI copy flow to verify.",
+      "timestamp": "2026-10-24T07:17:03.173Z",
+      "tags": [
+        "R-1023-08",
+        "R-1024-02"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T07:17:03.173Z"
+    },
+    {
+      "id": "local-utility-png-data-url-download-20261024",
+      "error_message": "Actual IAB QR data URL anchor produced no download event/file although preview was generated",
+      "file": "web/components/local-utility-workbench.tsx",
+      "root_cause": "PNG used direct data URL while the proven JSON/SVG path used Blob URLs; actual IAB did not initiate data URL download.",
+      "fix": "Decode own generated base64 PNG locally with atob, create Blob URL with image/png, use same download path; final live actual PNG8647B/512² downloaded and jsQR decoded exact input. Original no-download attempt and CUA timeout retained separately.",
+      "timestamp": "2026-10-24T07:41:45.810Z",
+      "last_seen": "2026-10-24T07:41:45.810Z",
+      "occurrences": 1,
+      "tags": [
+        "R-1023-08",
+        "R-1024-02"
+      ]
+    },
+    {
+      "id": "plugin-detail-list-reset-20261024",
+      "error_message": "Actual R5 detail workflow/condition markers absent under global CSS reset",
+      "file": "web/components/creative-tool-directory.css",
+      "root_cause": "Plain ol/ul styling relied on browser defaults removed by Tailwind preflight.",
+      "fix": "Explicit decimal and disc list styles; final actual AX list markers, computed style and screenshot verified. Final minimal two-source patch type/build and static readback passed.",
+      "timestamp": "2026-10-24T07:41:45.810Z",
+      "last_seen": "2026-10-24T07:41:45.810Z",
+      "occurrences": 1,
+      "tags": [
+        "R-1023-08",
+        "R-1024-02"
+      ]
+    },
+    {
+      "id": "dify-r5-ui-automation-transient-state-20261024",
+      "error_message": "Some chained browser actions hit old React view or viewport transition; clipboard session read API empty",
+      "file": "Browser verification only",
+      "root_cause": "UI automation crossed view changes without a fresh observation; resize transient geometry and clipboard abstraction were not authoritative product results.",
+      "fix": "Observed fresh UI before retry; rejected one309.3px transition measurement, rechecked stable304px x8/y8 at320; JSON example then executed, nativeCtrlV verified real copy, JSON/SVG downloaded exactly. No product behavior weakened for automation.",
+      "timestamp": "2026-10-24T07:41:45.810Z",
+      "last_seen": "2026-10-24T07:41:45.810Z",
+      "occurrences": 1,
+      "tags": [
+        "R-1023-08",
+        "R-1024-02"
+      ]
     }
   ]
 }

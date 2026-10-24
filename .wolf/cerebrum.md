@@ -14,6 +14,8 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- [2026-10-24 R08/R1024-02] 用户仍认为详情不像Dify，明确继续优化排版和视觉层次；前版不当认可。本轮实看Tavily官方页后采用顶部身份/动作、统一文档滚动、较深14px正文、输入输出表与轻配置栏，减少小灰盒/装饰时间线和固定头尾。用户另要求收集官方GitHub好用工具并重写：应核源码I/O与许可，独立接真实执行和复制下载，不能只做卡片；首批6项由代理筛选，外部服务缺配置明确。
+
 - [2026-10-24] R-1021-17用户明确「参考codex的」，并继续授权「直接按 Codex 的风格改订阅页面，保留原来的五档套餐，改好给我看」。Codex现为指定主参考，Raycast等仅历史代理候选；本轮真实实施不再停研究。依据实看公开Codex套餐页，代理选择仅会员tab浅色、黑胶囊CTA/轻边框/灰白周期/勾选权益，非用户指定全站浅色。原五档、徽记、文案、真价格/积分/有效容量和逐卡原确认保持，新视觉仍须用户评阅。
 
 - [2026-10-24 R08详情反馈] 用户明确插件详情仍太单调，要求参考Dify插件详情认真重做。市场详情应参考大身份头、正文与独立信息栏的宽版层次，不能只给控制台式窄抽屉加装饰；仍仅能力连接，不虚构发布者/版本/评分/安装。当前卡片或旧详情未据此当用户认可。
@@ -1200,3 +1202,5 @@ budget_tokens: 2000
 - [2026-10-24 R17主站授权] 用户明确“把这个版本更新到主页面，我直接看实际效果”，本机5173部署与实际开页无需再确认。主站是带R09/R10运行扩展及R08/R11页面的冻结preview，必须从live manifest最新frontendHelpContentUpdate的872份source取基线，不能整包部署当前Git或改原2041脏目录；本轮仅2视觉文件叠加、保870，baseCSS raw hash差异仅53个CRLF，保持原字节。新assets+index/manifest联动守卫更新无须重启任何服务。真实账号已有羽化，禁换档灰按钮是原业务规则，不应为模仿黑色CTA而解锁。
 
 - [2026-10-24 R17发布后来源] 主站最新冻结source已由frontendSubscriptionVisualUpdate指向subscription-refinement任务.local/subscription-main-20261024/candidate/source（872输入）；frontendHelpContentUpdate等5旧provenance故意保留，后续任务不能只按固定旧key取help-content source，否则会回退订阅。以fresh manifest、最新实际index和完整source-after/verified-candidate共同校验最新复合源，保此前6类元数据。
+
+- [2026-10-24 R1024-02实页] IAB下载生成二维码时data URL anchor未触发下载；自己的PNG先atob转Blob URL后真实下载/解码通过。浏览器session clipboard API为空不能判复制失败，原生CtrlV回粘到自有输入核同。Tailwind reset移除ol/ul默认marker须显式声明；跨React/viewport动画后的瞬时读数不当最终几何，稳定后再核。
