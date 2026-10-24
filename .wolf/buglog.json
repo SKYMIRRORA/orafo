@@ -2,6 +2,55 @@
   "version": 1,
   "bugs": [
     {
+      "id": "help-redesign-apifox-visual-r11-20261024",
+      "timestamp": "2026-10-24T02:24:31Z",
+      "error_message": "User explicitly rejected the previous dark help modal as ugly and requested a careful Apifox design comparison.",
+      "file": "web/components/help-center.tsx;web/components/help-center.css",
+      "root_cause": "Prior help was designed as a compact dark filter modal, without observing the actual light documentation homepage, persistent article tree and independent search palette.",
+      "fix": "Viewed actual official Apifox homepage/article/search and rebuilt the reading layout with a light fullscreen shell, persistent grouped tree, three functional entry cards, local search palette, real heading navigation, previous/next and responsive mobile drawers. Scoped shared Markdown light colors; viewed production screenshots and operated isolated full App preview. Final six UI cases passed; visual acceptance remains with the user. Multiple refinement edits are documented in the fixed handoff.",
+      "tags": [
+        "R-1023-11",
+        "design",
+        "apifox",
+        "visual-review"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:24:31Z"
+    },
+    {
+      "id": "help-redesign-dialog-geometry-r11-20261024",
+      "timestamp": "2026-10-24T02:24:31Z",
+      "error_message": "First production fullscreen smoke measured help root at x=-720,y=-450 with translate -50% -50%, radius16 and dark global shadow.",
+      "file": "web/components/help-center.tsx;web/components/help-center.css",
+      "root_cause": "Known independent translate minification interaction and global important dialog decorations still affected the new fullscreen help layer.",
+      "fix": "Use inline translate and transform placement for root/search/drawer plus local important light decorations. Rebuilt dist and measured root x0/y0/1440x900, white background, radius0 and shadow none; mobile and final six browser cases passed. Global Dialog and main theme remain unchanged.",
+      "tags": [
+        "R-1023-11",
+        "css",
+        "fullscreen",
+        "production-build"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:24:31Z"
+    },
+    {
+      "id": "help-redesign-input-copy-accessibility-r11-20261024",
+      "timestamp": "2026-10-24T02:24:31Z",
+      "error_message": "Read-only review found late clipboard feedback could cross A→B→A, mobile copy lost its name, and IME Enter could prematurely select a search result.",
+      "file": "web/components/help-center.tsx;e2e/help-center.spec.ts",
+      "root_cause": "Copy attempt changed only on copy, mobile display:none removed the sole text name, and search Enter did not guard composition events. A test expected the success-state button name after a stable aria-label was introduced.",
+      "fix": "Invalidate copy attempts synchronously on navigation/close/unmount, give stable copy aria-label, ignore isComposing/keyCode229 in search navigation, and test delayed local clipboard promises/IME/mobile accessible naming. Update the test to inspect feedback text under the stable button name. Final six cases passed with no business writes and host draft/hash intact.",
+      "tags": [
+        "R-1023-11",
+        "clipboard",
+        "ime",
+        "accessibility",
+        "test-fixture"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:24:31Z"
+    },
+    {
       "id": "g3-local-summary-no-test-package-20261023",
       "timestamp": "2026-10-23T10:41:31.667Z",
       "error_message": "Local verification summary rejected an otherwise passing multi-package Go report ending in a package-level no-test-files skip.",

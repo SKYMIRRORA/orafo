@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from '@playwright/test';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const evidence = fileURLToPath(new URL('../.local/help-apifox-evidence/', import.meta.url));
+const evidence = fileURLToPath(new URL('../.local/help-redesign-20261024/', import.meta.url));
 // This server has no working API target or dev login. Every tested API read is
 // handled by the browser fixture; unexpected requests are rejected there.
 export default defineConfig({
