@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-24T14:33:41.442Z",
+  "generatedAt": "2026-10-24T14:39:10.560Z",
   "version": "0.4.0",
   "sources": [
     {
@@ -35,12 +35,12 @@
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "16d31e9f015521b0668dda02047afdeee00e43ffb31f0419062fb068d48eec9a"
+      "sha256": "be0a45a7e6728a965ebcb2875d3a70e91b75d61186b62336cbcf6613f67af5c7"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "45d56c97944b9954ac274e60d6a5665c723ca325f37359d15a7f1d16686ed601"
+      "sha256": "5dcc6948d910a82320eba5a17815e0b8f4355083af2bf7f5a956d1276a4f0281"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
