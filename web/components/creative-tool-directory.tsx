@@ -23,7 +23,7 @@ const engineName = (tool: DirectoryTool) => tool.connectionName || (tool.id === 
 
 function ToolIcon({ tool, large = false }: { tool: DirectoryTool; large?: boolean }) {
   const Icon = icons[tool.id] ?? Box;
-  return <span className={`ctd-icon${large ? ' is-large' : ''}`} data-group={tool.group}><Icon size={large ? 27 : 23} strokeWidth={1.6} aria-hidden="true" /></span>;
+  return <span className={`ctd-icon${large ? ' is-large' : ''}`} data-tool={tool.id} data-group={tool.group}><Icon size={large ? 24 : 21} strokeWidth={1.8} aria-hidden="true" /></span>;
 }
 
 /** The host supplies authoritative definitions and capability receipts. Browsing never starts work. */
@@ -63,26 +63,22 @@ export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines,
 
   return <div className="ctd">
     <header className="ctd-heading">
-      <div><h1>工具与插件</h1><p>为故事、人物和画面，找到合适的创作工具。</p></div>
+      <div><h1>工具与插件</h1><p>探索创作工具，管理工作室的服务与连接。</p></div>
       <button ref={guideTrigger} type="button" className="ctd-guide-button" onClick={() => setGuide(true)}><BookOpen size={15} aria-hidden="true" />使用指南</button>
     </header>
     <div className="ctd-tabs" role="group" aria-label="资源类型">
       <button type="button" aria-pressed={pane === 'tools'} onClick={() => switchPane('tools')}><Grid2X2 size={16} aria-hidden="true" />创作工具<span>{tools.length}</span></button>
-      <button type="button" aria-pressed={pane === 'connections'} onClick={() => switchPane('connections')}><Plug size={16} aria-hidden="true" />插件与连接</button>
+      <button type="button" aria-pressed={pane === 'connections'} onClick={() => switchPane('connections')}><Plug size={16} aria-hidden="true" />插件与连接<span>{connections.length}</span></button>
     </div>
     <div className="ctd-layout">
-      <aside className="ctd-sidebar">
-        <span className="ctd-nav-label">{pane === 'tools' ? '按用途浏览' : '连接类型'}</span>
-        <nav aria-label={pane === 'tools' ? '工具分类' : '连接分类'}>
-          {pane === 'tools' ? categories.map(({ id, name, Icon }) => <button type="button" key={id} aria-pressed={category === id} onClick={() => setCategory(id)}><Icon size={16} aria-hidden="true" /><span>{name}</span><small>{id === 'all' ? tools.length : tools.filter(tool => tool.group === id).length}</small></button>) : <button type="button" aria-pressed="true"><Plug size={16} aria-hidden="true" /><span>{connectionCategory}</span><small>{connections.length}</small></button>}
-        </nav>
-        <div className="ctd-sidebar-note"><Box size={17} strokeWidth={1.5} aria-hidden="true" /><p>{pane === 'tools' ? '从一个工具开始，\n在工程里继续创作。' : '连接状态来自\n当前工作室服务。'}</p></div>
-      </aside>
       <section className="ctd-results" aria-labelledby="ctd-results-title">
         <div className="ctd-toolbar">
-          <div className="ctd-results-heading"><h2 id="ctd-results-title">{pane === 'connections' ? connectionCategory : groupName(category) === '创作工具' ? '全部工具' : groupName(category)}</h2><span role="status" aria-live="polite">{matching.length} {pane === 'connections' ? '项连接' : '个工具'}</span></div>
+          <nav className="ctd-categories" aria-label={pane === 'tools' ? '工具分类' : '连接分类'}>
+            {pane === 'tools' ? categories.map(({ id, name, Icon }) => <button type="button" key={id} aria-pressed={category === id} onClick={() => setCategory(id)}><Icon size={15} aria-hidden="true" /><span>{name}</span></button>) : <button type="button" aria-pressed="true"><Plug size={15} aria-hidden="true" /><span>{connectionCategory}</span></button>}
+          </nav>
           <label className="ctd-search"><Search size={16} aria-hidden="true" /><input ref={search} type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={pane === 'tools' ? '搜索工具名称或用途' : '搜索相关工具或用途'} aria-label={pane === 'tools' ? '搜索创作工具' : '搜索插件与连接'} />{query && <button type="button" aria-label="清空搜索" onClick={() => { setQuery(''); search.current?.focus(); }}><X size={14} /></button>}</label>
         </div>
+        <div className="ctd-results-heading"><h2 id="ctd-results-title">{pane === 'connections' ? connectionCategory : groupName(category) === '创作工具' ? '全部工具' : groupName(category)}</h2><span role="status" aria-live="polite">{matching.length} {pane === 'connections' ? '项连接' : '个工具'}</span></div>
         {pane === 'connections' && <div className="ctd-connection-bar"><p>{connectionIntro}</p><label><input type="checkbox" checked={readyOnly} onChange={event => setReadyOnly(event.target.checked)} />仅看可用</label>{onRefresh && <button type="button" onClick={onRefresh}><RefreshCw size={14} aria-hidden="true" />刷新状态</button>}</div>}
         {engineError && pane === 'connections' && <p className="ctd-fetch-error" role="alert">暂时无法读取连接状态。{onRefresh && <button type="button" onClick={onRefresh}>重新读取</button>}</p>}
         <div className="ctd-grid">
@@ -90,11 +86,9 @@ export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines,
             const isEngine = pane === 'connections';
             const state = connectionState(engines?.find(engine => engine.id === tool.id), engineError);
             return <button type="button" className="ctd-card" key={tool.id} aria-label={`查看${isEngine ? engineName(tool) : tool.name}详情`} onClick={event => { lastCard.current = event.currentTarget; setDetail(tool); }}>
-              <div className="ctd-card-top"><ToolIcon tool={tool} /><span className={isEngine || tool.group === 'video' || tool.disabledReason ? 'ctd-status' : 'ctd-builtin'} data-state={tool.disabledReason ? 'unavailable' : state.kind}>{!isEngine && tool.disabledReason ? '待接入' : isEngine || tool.group === 'video' ? state.label : '内置'}</span></div>
-              <h3>{isEngine ? engineName(tool) : tool.name}</h3>
-              <span className="ctd-card-publisher">{isEngine ? tool.connectionKind || '本地视频处理' : tool.englishName}</span>
+              <div className="ctd-card-top"><ToolIcon tool={tool} /><div className="ctd-card-identity"><h3>{isEngine ? engineName(tool) : tool.name}</h3><span className="ctd-card-publisher">{isEngine ? tool.connectionKind || '本地视频处理' : tool.englishName}</span></div><span className="ctd-card-kind" title={isEngine ? '工作室连接' : 'ORAFO 内置工具'}>{isEngine ? <Plug size={15} aria-hidden="true" /> : <Box size={15} aria-hidden="true" />}</span></div>
               <p>{tool.summary}</p>
-              <div className="ctd-card-footer"><span>{isEngine ? tool.connectionKind || '本地引擎' : groupName(tool.group)}</span><span>{isEngine ? '查看连接' : '查看详情'}<ChevronRight size={13} aria-hidden="true" /></span></div>
+              <div className="ctd-card-footer"><div className="ctd-card-tags"><span className="ctd-tag">{isEngine ? tool.connectionKind || '本地引擎' : groupName(tool.group)}</span><span className={isEngine || tool.group === 'video' || tool.disabledReason ? 'ctd-status' : 'ctd-builtin'} data-state={tool.disabledReason ? 'unavailable' : state.kind}>{!isEngine && tool.disabledReason ? '待接入' : isEngine || tool.group === 'video' ? state.label : '内置'}</span></div><span>{isEngine ? '查看连接' : '查看详情'}<ChevronRight size={13} aria-hidden="true" /></span></div>
             </button>;
           })}
         </div>
@@ -107,9 +101,7 @@ export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines,
         {detail && <>
           <div className="ctd-detail-top"><span>{pane === 'connections' ? '连接详情' : '工具详情'}</span><DialogClose className="ctd-close" aria-label="关闭详情"><X size={19} /></DialogClose></div>
           <div className="ctd-detail-scroll">
-            <ToolIcon tool={detail} large />
-            <DialogTitle className="ctd-detail-title">{pane === 'connections' ? engineName(detail) : detail.name}</DialogTitle>
-            <span className="ctd-detail-subtitle">{detail.englishName}</span>
+            <div className="ctd-detail-identity"><ToolIcon tool={detail} large /><div><DialogTitle className="ctd-detail-title">{pane === 'connections' ? engineName(detail) : detail.name}</DialogTitle><span className="ctd-detail-subtitle">{detail.englishName}</span></div></div>
             <div className="ctd-detail-tags"><span>{pane === 'connections' ? detail.connectionKind || '本地引擎' : groupName(detail.group)}</span><span>{pane === 'connections' ? '当前工作室' : detail.group === 'video' ? '本地处理' : 'ORAFO 内置工具'}</span></div>
             <DialogDescription className="ctd-detail-description">{detail.summary}</DialogDescription>
             {(pane === 'connections' || detail.group === 'video') && <section className="ctd-detail-section"><h3>连接状态</h3><div className="ctd-connection-detail"><span className="ctd-status" data-state={detailState.kind}>{detailState.label}</span><p>{detailState.description}</p>{detailEngine?.engine && <dl><dt>处理引擎</dt><dd>{detailEngine.engine}</dd></dl>}{onRefresh && <button type="button" className="ctd-inline-button" onClick={onRefresh}><RefreshCw size={14} />重新检查连接</button>}</div></section>}

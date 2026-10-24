@@ -648,3 +648,12 @@ R14完整包配额门禁：实际ImportProject在原合法同号重放之后、�
 2026-10-23，R-1023-09后台已启用：本机API后台三循环与通用worker已运行，97迁移/head116保持；通用worker独占接管三技能队列，保持1/2并发、原协议/operation/文字Sink边界，并纳入R10仅新三技能MiniMax-M3请求Thinking控制。原任务/attempt/unknown状态与ID保留，按用户独立批准的原23×4000输出配置补今天日报；普通owner专用API仍403，原费用/采用/未知回执门禁保持。实际进程、冻结源码/程序与运行审计见docs/handoffs/R-1023-09-developer-center.md，不用旧113启动器。 进度仍有边界，不把后台运行当三个工具的全部制作/模型质量验收。
 
 2026-10-23，R-1023-09运行终核：今日日报已完成，14个固定讨论Run均成功，21个唯一attempt/operation/usage/hold，实际结算305积分、今日hold0，按原23×4000配置范围执行。启动后超过6分钟原恢复库80Run/94attempt/94budget/81outbox整行不变；切前84Run/98attempt身份状态与19表原行保持，仅旧10/21日报的revision/updatedAt/lease刷新，summary、原语义和turnID不变。原held340/167/94及不确定attempt保持，24个队列类型只见新通用worker21796；97迁移checksum全符，未重复派发原任务。详情见R09交接。 仍有边界，不把日报任务成功当模型意见质量或三技能导演真实交付通过。
+
+
+### R-1023-08 工具与插件视觉修订（2026-10-24）
+
+用户原话「页面太难看 一点都没dify的样子」，旧版未获认可；沿R-1023-08同目标修订，不新增编号、不标被改口。本机tools局部现已更新为浅灰工作区、紧凑白卡、横向分类/搜索、40px彩色图标与标题横排、白色详情浮层和准备表单；不改全站品牌，本轮新视觉仍待用户评阅。前轮真实工程和运行证据保留，不能因检查通过认定用户审美已认可。
+
+本轮从866文件本机冻结快照只叠3个视觉文件，非纯净4e全站部署。候选TypeScript38.3秒、原helper23项及首轮构建1.52秒通过；发现宿主CSS冲突后仅修局部CSS，最终Vite2.92秒通过，canonical TypeScript也通过。桌面1280×720、实际读取1154×900及390/320目录无横滚；320详情为x8/y8/w304/h724白色浮层，390详情w374.4/h828。全角animation搜索得2、视频分类2；6连接中文字已配置，其余3模型及2引擎未就绪，配置不当供应商连通/输出质量；仅看可用1项、只读刷新、Escape、指南及准备表单返回均实核，console error0。
+
+更新保留13个旧hash，最终212件Web产物逐hash/HTTP相同；2441项非Web清单对象、API/worker/Web/controller进程和程序hash保持，未启停服务或数据库。原12项定义、8项manual工程准备和4项缺能力禁用、真实项目/原画布交接、pending/unknown身份与费用/权限保持。本次准备表单只读查看，不填写、不建工程、不发生成或新模型Run。最新截图在原目录 `.local/tools-dify-20261024/`，包含tools-desktop.png、plugins-desktop.png、tools-390.png、tools-320.png、drawer320.png及preparation-desktop.png；已在可见工具页保留展示，viewport恢复。实施与分版本回执沿[固定交接](../handoffs/R-1023-08-tools-dify-redesign.md)接续，Git提交/推送以根随后实际回读为准。

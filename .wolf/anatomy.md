@@ -1258,8 +1258,8 @@
 - `packages/cli/test/catalog-generator.test.mjs` — Git换行等价与真实内容变化拒绝 (~400 tok)
 
 ## R-1023-08 工具目录新增文件
-- `web/components/creative-tool-directory.tsx` — Dify参考目录、搜索、连接与只读详情，宿主提供定义和打开回调 (~4000 tok)
-- `web/components/creative-tool-directory.css` — 黑灰薄荷工具卡片、分类侧栏与手机/右抽屉局部样式 (~5000 tok)
+- `web/components/creative-tool-directory.tsx` — Dify浅色目录、横向分类搜索、横排卡片身份和只读详情，宿主提供定义与打开回调
+- `web/components/creative-tool-directory.css` — Dify浅灰白卡/蓝选中、40px彩色图标、白色Portal浮层与390/320局部样式
 - `web/lib/orafo/tool-directory.ts` — 目录结构类型、Unicode多词检索与真实连接状态映射 (~500 tok)
 - `web/lib/orafo/tool-directory.test.ts` — 10项搜索和连接边界检查 (~800 tok)
 - `docs/handoffs/R-1023-08-tools-dify-redesign.md` — 任务、主仓宿主缺口、独立预览与目标休眠阻断交接
@@ -1295,7 +1295,7 @@
 - `web/lib/orafo/THIRD_PARTY_CREATION_SKILLS.md` — 固定上游commit与MIT许可保留 (~612 tok)
 
 - `web/components/local-tools.tsx` — 本机工具hash路由、namespace草稿、真实参考图、手动工程准备和待核对防重 (~3300 tok)
-- `web/components/local-tools.css` — 工具准备表单、参考图预览及窄屏宿主局部样式 (~2000 tok)
+- `web/components/local-tools.css` — 原手动准备表单的浅色输入/参考图预览与窄屏局部样式
 - `web/lib/orafo/local-tool-catalog.ts` — 本机12工具/6连接定义、能力配置回执与建工程材料/比例校验 (~4000 tok)
 - `web/lib/orafo/local-tool-catalog.test.ts` — 13项准备配方、真实studio比例合同和模型/引擎边界检查 (~1700 tok)
 
