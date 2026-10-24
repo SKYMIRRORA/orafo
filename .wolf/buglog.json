@@ -2,6 +2,48 @@
   "version": 1,
   "bugs": [
     {
+      "id": "developer-agent-private-helper-errors-20261024",
+      "timestamp": "2026-10-24T08:36:33.259Z",
+      "error_message": "Private registration helper reassigned a const after registering the first documents; a later PowerShell inline JavaScript escaped-quote command had a parse error.",
+      "file": ".local/developer-agent-tags/register.cjs; local shell command",
+      "root_cause": "A reused path binding was const; JavaScript double-quote escaping was not PowerShell escaping.",
+      "fix": "Resume only the remaining registration statements without duplicate records. Write exact JavaScript via a single-quoted here-string and run a saved helper. No runtime or product writes occurred in these failed commands.",
+      "tags": [
+        "R-1024-01",
+        "local-tooling"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-24T08:36:33.259Z"
+    },
+    {
+      "id": "developer-agent-preview-dependency-layout-20261024",
+      "timestamp": "2026-10-24T08:36:33.259Z",
+      "error_message": "Candidate typecheck/build initially missed TypeScript and qrcode under the upstream candidate root node_modules.",
+      "file": ".local/developer-agent-tags/source/node_modules",
+      "root_cause": "Latest subscription candidate root contains only generated vitest cache; its compiler and QR dependency resolution came from another tree. Copying that root junction was insufficient.",
+      "fix": "Use this task installed compiler and ignored source/web/node_modules junctions for locked qrcode1.5.4/types1.5.6; build in a new output directory. Complete typecheck and 13.79s build passed; failed outputs retained and never published.",
+      "tags": [
+        "R-1024-01",
+        "local-tooling"
+      ],
+      "occurrences": 3,
+      "last_seen": "2026-10-24T08:36:33.259Z"
+    },
+    {
+      "id": "developer-agent-page-absent-20261024",
+      "timestamp": "2026-10-24T08:36:33.259Z",
+      "error_message": "User could not find system agent tags in the live developer center.",
+      "file": "web/components/developer-center.tsx; web/lib/orafo/developer-navigation.ts",
+      "root_cause": "Prior label rollout only covered original mode/personal surfaces; the full team control plane remained source-only and backend116 had no management API.",
+      "fix": "Add a dedicated developer-gated definition directory route with reviewed static metadata and tags; label management as unavailable instead of shipping a failing control UI. Three-width isolated verification and live assets passed.",
+      "tags": [
+        "R-1024-01",
+        "local-tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T08:36:33.259Z"
+    },
+    {
       "id": "resource-tags-integration-local-qr-dependency-20261024",
       "timestamp": "2026-10-24T08:19:00.573Z",
       "error_message": "After merging upstream local utilities, canonical typecheck and build could not resolve the newly added qrcode dependency in this worktree shared older dependency tree.",
@@ -43,8 +85,8 @@
         "tool-unavailable",
         "ui-verification"
       ],
-      "occurrences": 1,
-      "last_seen": "2026-10-24T08:11:39.369Z"
+      "occurrences": 2,
+      "last_seen": "2026-10-24T08:36:33.259Z"
     },
     {
       "id": "resource-tags-live-guard-harness-20261024",

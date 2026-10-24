@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Activity, ArrowDownUp, BrainCircuit, Users } from 'lucide-react';
+import { Activity, ArrowDownUp, BrainCircuit, Bot, Users } from 'lucide-react';
 import { useSession } from './auth-gate';
 import Council from './council';
 import PlatformConsole from './platform-console';
 import TransferCenter from './transfer-center';
 import CreativeTeamCenter from './creative-team-center';
+import DeveloperAgentDirectory from './developer-agent-directory';
 import { DEVELOPER_TOOLS, isDeveloper, type DeveloperTool } from '@/lib/orafo/developer-navigation';
 import './developer-center.css';
 
-const icons = { transfers: ArrowDownUp, council: BrainCircuit, 'creative-team': Users, console: Activity };
+const icons = { transfers: ArrowDownUp, council: BrainCircuit, agents: Bot, 'creative-team': Users, console: Activity };
 
 type Props = {
   tool: DeveloperTool;
@@ -63,6 +64,7 @@ export function DeveloperTools({ tool, onOpenProject, onOpenAssets }: Props) {
   return <div className="developer-tool-content">
     {tool === 'transfers' && <TransferCenter onOpenProject={onOpenProject} onOpenAssets={onOpenAssets}/>}
     {tool === 'council' && <Council key={`${session.workspace.id}:${session.user.id}`} owner={session.role === 'owner'} namespace={`${session.workspace.id}:${session.user.id}`}/>}
+    {tool === 'agents' && <DeveloperAgentDirectory key={`${session.workspace.id}:${session.user.id}`}/>}
     {tool === 'creative-team' && <CreativeTeamCenter onOpenProject={onOpenProject}/>}
     {tool === 'console' && <PlatformConsole onOpenProject={onOpenProject}/>}
   </div>;

@@ -1455,3 +1455,6 @@
 - `web/components/creative-tool-directory.tsx`, `creative-tool-directory.css` — 工具/连接两pane共用标签和交集筛选，保原连接状态与禁用。
 - `docs/handoffs/R-1024-01-resource-tags.md` — 本轮需求、真实入口/系统关联、独立验证和交付边界。
 - `web/dev/resource-tags-review.html`, `resource-tags-review.tsx` — 真实技能选择器/创作模式离线预览，回调不请求API；三宽及短屏验收。
+
+- `web/components/developer-agent-directory.tsx`, `.css` — 开发者只读系统智能体目录；用途交集、岗位规则、窄屏定位。
+- `web/lib/orafo/developer-agent-catalog.ts`, `.test.ts` — 36权威岗位/3专项静态定义及LF源版本；防漂移与搜索标签检查。

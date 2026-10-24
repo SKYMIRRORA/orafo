@@ -23,6 +23,8 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ### 清单
 
+- 2026-10-24，R-1024-01智能体入口继续：用户明确系统智能体由开发者控制，要有对应标签页面并打开查看。独立#developer/agents复用真实开发者fresh权限门禁，owner/套餐/本机深度不给身份；36岗位定义仅供查找/读规则，不冒充配置已启用。当前116无团队管理接口，保存/启停仍未上线；不更改原个人助手设置或生产费用/采用/unknown门禁。
+
 - 2026-10-24，R-1024-01主页面已于16:06 SGT更新：沿实际Dify R5/下载修复并保新套餐配色，887输入仅15标签源、872保持；18工具/6连接与原模式/个人入口有标签，原程序配置/Git/2441nonWeb保持。新团队后台不随标签上线；主站HTTP/资源hash已核，kernel缺路径导致实页目视未完成，视觉待用户评阅。
 
 - 2026-10-24，R-1021-17王者边框结构完成：历史三圆框提炼的亮暗线/内沿/四角折阶/中轴菱嵌逐档递进已实施，角饰和权益徽章是代理适配、非用户指定图样。仅两视觉源，MembershipFrame定义与调用移除可normLF还原旧TSX，原13处navigationRequest与业务保留；本轮887输入候选保885仅窄补两源，类型34.700秒/原价格2项3.515秒/Vite1.971秒退出0，201产物，8态零errors/writes、原billing UI1项21.8秒/suite24.514秒且0skip/0retry通过。16:16:41 SGT已真实发布本机主站资源，新238Web/2441nonWeb，旧235assets与11份provenance全保，仅新增frontendSubscriptionFrameUpdate；独立代理Chrome已刷新核实真实5173新框结构/五色与当前禁购，根CUA仍失败、不称用户IAB已刷新；无可导出本地主站实拍路径，候选图仍只作候选；原五档/价目/有效容量/权限/确认和四PID/程序配置/原2041现场保持，无DB/启停/真单/模型，视觉待评阅，最新后续运行源为subscription-frames candidate/source887，不回退旧883源。
