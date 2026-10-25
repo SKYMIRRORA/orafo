@@ -6218,6 +6218,72 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/developer/console/observations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read bounded original Run queue, attempt ledger and worker observations
+         * @description Current allowlisted developer browser session only; bearer and ordinary owner/editor do not grant access. Current actor and workspace membership are rechecked. A three-second Store deadline bounds lock waits and all observation queries; source failure returns 503, never an empty success. At most 100 own Runs and 1000 original attempts; no request/render/content/provider ticket or credentials. Queue wait is the first running state event, never provider latency; missing events remain unknown. Credits are exact integer strings from original billing holds, not final supplier invoices. Worker freshness is compared with serverObservedAt and the declared stale threshold; stale is not death. Backup remains uncollected until a completed, verified backup receipt is integrated. This GET does not reserve, settle, retry, dispatch or restore anything.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current bounded observations */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: int64 */
+                            attemptLimit: number;
+                            backupStatus: string;
+                            coverage: string;
+                            /** Format: int64 */
+                            heartbeatStaleSeconds: number;
+                            /** Format: int64 */
+                            runLimit: number;
+                            runs: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_ConsoleRunObservation"][] | null;
+                            /** Format: date-time */
+                            serverObservedAt: string;
+                            workers: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_ConsoleWorkerObservation"][] | null;
+                        };
+                    };
+                };
+                /** @description Current developer browser authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Observation source unavailable; no stale success response is substituted */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/developer/creative-team/catalog": {
         parameters: {
             query?: never;
@@ -126282,6 +126348,56 @@ export interface components {
             slot?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_CharacterMethodPlannedSlotV1"] | null;
             source: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_CharacterMethodSourceV1"];
             sourceDigest: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_data_ConsoleAttemptObservation: {
+            feeStatus: string;
+            operationId: string;
+            priceVersion: string | null;
+            /** Format: date-time */
+            recordedAt: string;
+            reservedCredits: string | null;
+            settledCredits: string | null;
+            sku: string | null;
+            status: string;
+            /** Format: int64 */
+            step: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_data_ConsoleObservations: {
+            /** Format: int64 */
+            attemptLimit: number;
+            backupStatus: string;
+            coverage: string;
+            /** Format: int64 */
+            heartbeatStaleSeconds: number;
+            /** Format: int64 */
+            runLimit: number;
+            runs: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_ConsoleRunObservation"][] | null;
+            /** Format: date-time */
+            serverObservedAt: string;
+            workers: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_ConsoleWorkerObservation"][] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_data_ConsoleRunObservation: {
+            attempts: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_ConsoleAttemptObservation"][] | null;
+            /** Format: date-time */
+            createdAt: string;
+            firstRunningAt: string | null;
+            queueKind: string;
+            queueWaitMillis: number | null;
+            runId: string;
+            state: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_data_ConsoleWorkerObservation: {
+            freshness: string;
+            instanceId: string;
+            kind: string;
+            /** Format: date-time */
+            lastObservedAt: string;
+            queues: string[] | null;
+            /** Format: date-time */
+            startedAt: string;
+            state: string;
         };
         RuntimeWorkflowSource_orafo_internal_data_CouncilObservationReceipt: {
             callId: string;

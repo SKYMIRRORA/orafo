@@ -268742,6 +268742,260 @@
         ],
         "type": "object"
       },
+      "RuntimeWorkflowSource_orafo_internal_data_ConsoleAttemptObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "feeStatus": {
+            "type": "string"
+          },
+          "operationId": {
+            "type": "string"
+          },
+          "priceVersion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recordedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "reservedCredits": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "settledCredits": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sku": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "step": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operationId",
+          "step",
+          "status",
+          "recordedAt",
+          "updatedAt",
+          "feeStatus",
+          "reservedCredits",
+          "settledCredits",
+          "priceVersion",
+          "sku"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_data_ConsoleObservations": {
+        "additionalProperties": false,
+        "properties": {
+          "attemptLimit": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "backupStatus": {
+            "type": "string"
+          },
+          "coverage": {
+            "type": "string"
+          },
+          "heartbeatStaleSeconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "runLimit": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "runs": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_ConsoleRunObservation"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "serverObservedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "workers": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_ConsoleWorkerObservation"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "coverage",
+          "serverObservedAt",
+          "heartbeatStaleSeconds",
+          "runLimit",
+          "attemptLimit",
+          "runs",
+          "workers",
+          "backupStatus"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_data_ConsoleRunObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "attempts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_ConsoleAttemptObservation"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "firstRunningAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "queueKind": {
+            "type": "string"
+          },
+          "queueWaitMillis": {
+            "anyOf": [
+              {
+                "format": "int64",
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "runId": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "runId",
+          "state",
+          "createdAt",
+          "firstRunningAt",
+          "queueWaitMillis",
+          "queueKind",
+          "attempts"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_data_ConsoleWorkerObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "freshness": {
+            "type": "string"
+          },
+          "instanceId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "lastObservedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "queues": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "instanceId",
+          "kind",
+          "queues",
+          "state",
+          "startedAt",
+          "lastObservedAt",
+          "freshness"
+        ],
+        "type": "object"
+      },
       "RuntimeWorkflowSource_orafo_internal_data_CouncilObservationReceipt": {
         "additionalProperties": false,
         "properties": {
@@ -339065,6 +339319,96 @@
           }
         },
         "summary": "Read authenticated local AI interpolation and super-resolution engine availability; missing engine is unavailable"
+      }
+    },
+    "/developer/console/observations": {
+      "get": {
+        "description": "Current allowlisted developer browser session only; bearer and ordinary owner/editor do not grant access. Current actor and workspace membership are rechecked. A three-second Store deadline bounds lock waits and all observation queries; source failure returns 503, never an empty success. At most 100 own Runs and 1000 original attempts; no request/render/content/provider ticket or credentials. Queue wait is the first running state event, never provider latency; missing events remain unknown. Credits are exact integer strings from original billing holds, not final supplier invoices. Worker freshness is compared with serverObservedAt and the declared stale threshold; stale is not death. Backup remains uncollected until a completed, verified backup receipt is integrated. This GET does not reserve, settle, retry, dispatch or restore anything.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "attemptLimit": {
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "backupStatus": {
+                      "type": "string"
+                    },
+                    "coverage": {
+                      "type": "string"
+                    },
+                    "heartbeatStaleSeconds": {
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "runLimit": {
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "runs": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_ConsoleRunObservation"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "serverObservedAt": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "workers": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_ConsoleWorkerObservation"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "coverage",
+                    "serverObservedAt",
+                    "heartbeatStaleSeconds",
+                    "runLimit",
+                    "attemptLimit",
+                    "runs",
+                    "workers",
+                    "backupStatus"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Current bounded observations"
+          },
+          "403": {
+            "description": "Current developer browser authority required"
+          },
+          "503": {
+            "description": "Observation source unavailable; no stale success response is substituted"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Read bounded original Run queue, attempt ledger and worker observations"
       }
     },
     "/developer/creative-team/catalog": {
