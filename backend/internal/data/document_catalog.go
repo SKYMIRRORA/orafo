@@ -19,6 +19,9 @@ const (
 var explicitPlanes = map[string]string{
 	"access_tokens":                    planeAccount,
 	"asset_metadata":                   planeDocument,
+	"asset_reuse_receipts":             planeRuntime,
+	"asset_trash":                      planeRuntime,
+	"asset_trash_requests":             planeRuntime,
 	"asset_use_record_events":          planeHistory,
 	"asset_use_records":                planeHistory,
 	"assets":                           planeDocument,
@@ -82,6 +85,7 @@ var explicitPlanes = map[string]string{
 	"tracks":                           planeDocument,
 	"transcript_revisions":             planeHistory,
 	"transcripts":                      planeDocument,
+	"user_profiles":                    planeAccount,
 	"users":                            planeAccount,
 	"user_drafts":                      planePersonal,
 	"user_draft_requests":              planePersonal,
@@ -188,7 +192,7 @@ func automaticPlane(name string) (string, bool) {
 		"render_plan_", "creative_decision_", "edit_lease", "edit_takeover",
 		"upload_", "import_batch", "asset_organization", "text_revision_",
 		"audio_delivery_", "clip_replacement_", "drama_agent_", "drama_script_",
-		"creative_team_", "drama_director_", "drama_memory_",
+		"collaboration_", "creative_team_", "drama_director_", "drama_memory_",
 	} {
 		if strings.HasPrefix(name, prefix) {
 			return planeRuntime, true

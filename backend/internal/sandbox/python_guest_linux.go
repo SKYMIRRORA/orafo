@@ -53,6 +53,22 @@ func RunGuestPython() error {
 		}
 		report.Inputs = append(report.Inputs, PythonInputReport{AssetID: f.AssetID, SHA256: f.SHA256, MediaType: f.MediaType, Bytes: f.Bytes})
 	}
+	if len(m.ContextFiles) > 3 {
+		return failure("input_invalid")
+	}
+	seen := map[string]bool{}
+	for _, f := range m.ContextFiles {
+		name, ok := PythonOutputFilename(PythonOutputSpec{Slot: f.Slot, MediaType: f.MediaType})
+		if !ok || seen[f.Slot] || f.Path != "/input/workspace/"+name {
+			return failure("input_invalid")
+		}
+		seen[f.Slot] = true
+		data, err := readRegular(f.Path, MaxPythonFileBytes)
+		if err != nil || len(data) != f.Bytes || Sum(data) != f.SHA256 || ValidatePythonFile(PythonOutputSpec{Slot: f.Slot, MediaType: f.MediaType}, data) != nil {
+			return failure("input_invalid")
+		}
+		report.ContextInputs = append(report.ContextInputs, PythonContextReport{Slot: f.Slot, MediaType: f.MediaType, Bytes: f.Bytes, SHA256: f.SHA256})
+	}
 	reserved, e := os.OpenFile("/output/report.json", os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
 	if e != nil {
 		return e

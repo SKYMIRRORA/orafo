@@ -3,7 +3,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { SandboxInspection } from '@/components/assistant/sandbox-inspection';
 import { api, OrafoApiError, type Http } from './http';
-import { cancelInspection, getInspectionDetail, getInspectionReport, getInspectionRun, inspectionActive, inspectionAssets, inspectionEventLabel, inspectionJournal, inspectionNeedsEnvironmentCheck, inspectionResultsReadable, inspectionStatus, latchInspectionDetail, listInspections, mergeInspectionDetails, observeInspectionDetails, readInspectionControl, readInspectionRun, resumeInspection, submitInspection, type InspectionDetail, type InspectionIntent, type InspectionRun } from './sandbox-inspection';
+import { cancelInspection, getInspectionDetail, getInspectionReport, getInspectionRun, inspectionActive, inspectionAssets, inspectionEventLabel, inspectionJournal, inspectionNeedsEnvironmentCheck, inspectionResultAvailable, inspectionResultsReadable, inspectionStatus, latchInspectionDetail, listInspections, mergeInspectionDetails, observeInspectionDetails, readInspectionControl, readInspectionRun, resumeInspection, submitInspection, type InspectionDetail, type InspectionIntent, type InspectionRun } from './sandbox-inspection';
 import type { Snapshot } from './types';
 
 const uuid = (value: number) => `a0000000-0000-4000-8000-${String(value).padStart(12, '0')}`;
@@ -17,10 +17,20 @@ const storage = () => { const values = new Map<string, string>(); return { getIt
 describe('sandbox inspection client and durable request pointers', () => {
   afterEach(() => vi.restoreAllMocks());
 
+  it('offers a first GET for a restored successful Run before details are cached and never revives a withdrawn result', () => {
+    expect(inspectionResultAvailable(run({ state: 'succeeded' }))).toBe(true);
+    expect(inspectionResultAvailable(run({ state: 'running' }))).toBe(false);
+    expect(inspectionResultAvailable(run({ state: 'succeeded' }), detail(), true)).toBe(false);
+    expect(inspectionResultAvailable(run({ state: 'succeeded' }), { ...detail(), inspection: { ...detail().inspection, errorCode: 'SANDBOX_SOURCE_REVOKED', sources: [], resources: [] }, resources: [] })).toBe(false);
+    expect(inspectionResultAvailable(run({ state: 'cancelled' }), detail())).toBe(true);
+  });
+
   it('keeps independent inspection stop guidance visible with the asset picker closed without dispatching a request', () => {
     const request = vi.spyOn(api, 'request');
     const html = renderToStaticMarkup(createElement(SandboxInspection, { namespace: 'workspace:user', scope, open: false, onToggle: () => undefined }));
     expect(html).toContain('已提交的检查需在对应任务中单独停止。');
+    expect(html).toContain('有限技术测量与视频首帧，不能代表全片理解');
+    expect(html).toContain('离线 Python');
     expect(html).toContain('aria-expanded="false"');
     expect(request).not.toHaveBeenCalled();
   });
@@ -123,7 +133,7 @@ describe('sandbox inspection client and durable request pointers', () => {
     await expect(submitInspection(intent, transport(request))).rejects.toThrow('素材范围');
   });
   it('recovers sandbox history from the existing project Run list using GET only', async () => {
-    const request = vi.spyOn(api, 'request').mockResolvedValue({ runs: [run({ state: 'succeeded' }), { ...run(), id: uuid(90), sandboxInspection: undefined } ] });
+    const request = vi.spyOn(api, 'request').mockResolvedValue({ runs: [run({ state: 'succeeded' }), { ...run(), id: uuid(90), sandboxInspection: undefined }, { ...run(), id: uuid(91), sandboxInspection: { ...run().sandboxInspection, purpose: 'python-offline' } } ] });
     await expect(listInspections(scope)).resolves.toEqual([run({ state: 'succeeded' })]);
     expect(request).toHaveBeenCalledWith('GET', `/runtime/runs?projectId=${scope.projectId}&branchId=${scope.branchId}`);
   });

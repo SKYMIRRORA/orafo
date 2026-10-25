@@ -198,6 +198,9 @@ func (r *Repository) sandboxFenceTx(ctx context.Context, tx pgx.Tx, run Run) (Ru
 	if current.PlanRevision != run.PlanRevision || !reflect.DeepEqual(current.SandboxInspection, run.SandboxInspection) {
 		return run, sandboxError("PLAN_SUPERSEDED", "检查材料不允许替换")
 	}
+	if e = r.workspaceReadFenceTx(ctx, tx, current); e != nil {
+		return run, e
+	}
 	return current, nil
 }
 func (r *Repository) SandboxInspection(ctx context.Context, run Run) (SandboxInspection, error) {

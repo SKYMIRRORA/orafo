@@ -1,0 +1,7 @@
+FROM mcr.microsoft.com/playwright:v1.64.0-noble@sha256:06a9939e57531807f8d5fd76ce44b53165ffb7d7501d87ab10e285c20b1e971f
+WORKDIR /runner
+RUN npm install --omit=dev --ignore-scripts --no-audit --no-fund playwright-core@1.64.0
+COPY deploy/webread/render.mjs /runner/render.mjs
+USER 1000:1000
+LABEL orafo.owner="sandbox-webread-20261021" orafo.role="offline-chromium-renderer"
+ENTRYPOINT ["node","/runner/render.mjs"]

@@ -39,7 +39,7 @@ func TestKnownMigrationAliasesPGPreserveLegacyData(t *testing.T) {
 	s, p, project := fixture(t)
 	ctx := context.Background()
 	var freshCanonical, freshLegacy int
-	if err := s.Pool.QueryRow(ctx, `SELECT (SELECT count(*) FROM schema_migrations WHERE version IN ('114_personal_history.sql','115_node_conversations.sql','126_cache_drafts.sql','128_character_identities.sql')),(SELECT count(*) FROM schema_migrations WHERE version IN ('095_personal_history.sql','096_node_conversations.sql','114_cache_drafts.sql','123_cache_drafts.sql','124_character_identities.sql'))`).Scan(&freshCanonical, &freshLegacy); err != nil || freshCanonical != 4 || freshLegacy != 0 {
+	if err := s.Pool.QueryRow(ctx, `SELECT (SELECT count(*) FROM schema_migrations WHERE version IN ('114_personal_history.sql','115_node_conversations.sql','126_cache_drafts.sql','128_character_identities.sql','129_sandbox_workspaces.sql','130_sandbox_web_reads.sql','131_agent_collaboration.sql')),(SELECT count(*) FROM schema_migrations WHERE version IN ('095_personal_history.sql','096_node_conversations.sql','114_cache_drafts.sql','123_cache_drafts.sql','124_character_identities.sql','097_sandbox_workspaces.sql','098_sandbox_web_reads.sql','099_agent_collaboration.sql'))`).Scan(&freshCanonical, &freshLegacy); err != nil || freshCanonical != 7 || freshLegacy != 0 {
 		t.Fatal("fresh migration did not use only canonical names", freshCanonical, freshLegacy, err)
 	}
 	boot, err := s.CacheBootstrap(ctx, p)

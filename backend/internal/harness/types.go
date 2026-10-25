@@ -108,6 +108,7 @@ type Run struct {
 	CanvasMediaObservations        []CanvasMediaObservationV1            `json:"canvasMediaObservations,omitempty"`
 	CanvasGeneration               *CanvasGenerationBindingV1            `json:"canvasGeneration,omitempty"`
 	SandboxInspection              *SandboxBinding                       `json:"sandboxInspection,omitempty"`
+	WebRead                        *WebReadBindingV1                     `json:"webRead,omitempty"`
 	PersonalAgent                  *PersonalAgentBindingV1               `json:"personalAgent,omitempty"`
 	PersonalImageProposalID        string                                `json:"personalImageProposalId,omitempty"`
 	InterviewMethodProgram         *InterviewMethodSelectionV1           `json:"interviewMethodProgram,omitempty"`

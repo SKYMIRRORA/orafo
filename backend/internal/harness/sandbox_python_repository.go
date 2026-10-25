@@ -27,6 +27,9 @@ func (r *Repository) CreateSandboxPythonExecution(ctx context.Context, scope Sco
 		return Run{}, false, e
 	}
 	defer tx.Rollback(ctx)
+	if e = r.CheckCollaborationChildAdmissionTx(ctx, tx, scope, in.ID); e != nil {
+		return Run{}, false, e
+	}
 	if e = projectAuthoringAuthority(ctx, tx, scope); e != nil {
 		return Run{}, false, e
 	}
@@ -57,6 +60,10 @@ func (r *Repository) CreateSandboxPythonExecution(ctx context.Context, scope Sco
 	if e != nil {
 		return Run{}, false, e
 	}
+	workspaceBinding, e := r.freezeWorkspaceContextTx(ctx, tx, scope, in, sources, profileDigest)
+	if e != nil {
+		return Run{}, false, e
+	}
 	if _, e = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,0))`, "membership-inspect:"+scope.WorkspaceID); e != nil {
 		return Run{}, false, e
 	}
@@ -69,6 +76,7 @@ func (r *Repository) CreateSandboxPythonExecution(ctx context.Context, scope Sco
 	}
 	binding := &SandboxBinding{SchemaVersion: 1, Purpose: SandboxPythonPurpose, AssetIDs: append([]string{}, in.AssetIDs...), OperationID: uuid.NewSHA1(uuid.NameSpaceOID, []byte("orafo-sandbox-python-operation-v1:"+in.ID)).String(), Sources: sources, Python: &SandboxPythonBinding{Profile: sandbox.PythonProfile, ProfileDigest: profileDigest, CodeSHA256: sandbox.Sum([]byte(in.Code)), Outputs: append([]sandbox.PythonOutputSpec{}, in.Outputs...)}}
 	run := Run{ID: in.ID, SessionID: in.SessionID, Scope: scope, Goal: "按明确提交的Python代码处理固定素材，保存只读结果；不修改或采用作品", Modality: "inspection", Mode: "discuss", State: Queued, Revision: 1, PlanRevision: 1, Budget: Budget{MaxSteps: 1, MaxDurationSeconds: 900, MaxOutputTokens: 1}, SandboxInspection: binding}
+	binding.Python.Workspace = workspaceBinding
 	if e = r.insertRun(ctx, tx, run); e != nil {
 		return Run{}, false, e
 	}
@@ -96,7 +104,7 @@ func (r *Repository) sandboxPythonProgram(ctx context.Context, run Run) (*sandbo
 		return nil, e
 	}
 	var in SandboxPythonRequest
-	if domain.StrictFilmJSON(raw, &in, []string{"id", "sessionId", "projectId", "branchId", "assetIds", "code", "outputs"}) != nil || validSandboxPythonRequest(in) != nil || in.ID != run.ID || in.SessionID != run.SessionID || in.ProjectID != run.Scope.ProjectID || in.BranchID != run.Scope.BranchID || !reflect.DeepEqual(in.AssetIDs, run.SandboxInspection.AssetIDs) || !reflect.DeepEqual(in.Outputs, run.SandboxInspection.Python.Outputs) || sandbox.Sum([]byte(in.Code)) != run.SandboxInspection.Python.CodeSHA256 {
+	if domain.StrictFilmJSON(raw, &in, []string{"id", "sessionId", "projectId", "branchId", "assetIds", "code", "outputs"}) != nil || validSandboxPythonRequest(in) != nil || in.ID != run.ID || in.SessionID != run.SessionID || in.ProjectID != run.Scope.ProjectID || in.BranchID != run.Scope.BranchID || !reflect.DeepEqual(in.AssetIDs, run.SandboxInspection.AssetIDs) || !reflect.DeepEqual(in.Outputs, run.SandboxInspection.Python.Outputs) || sandbox.Sum([]byte(in.Code)) != run.SandboxInspection.Python.CodeSHA256 || !workspaceRequestMatchesBinding(in.Workspace, run.SandboxInspection.Python.Workspace) {
 		return nil, sandboxError("SANDBOX_PYTHON_INPUT_INVALID", "原程序或输出合同摘要不一致")
 	}
 	return &sandbox.PythonProgram{Code: in.Code, SHA256: run.SandboxInspection.Python.CodeSHA256}, nil

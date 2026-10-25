@@ -82,6 +82,11 @@ func main() {
 	act.SandboxProfileDigest = os.Getenv("ORAFO_SANDBOX_PROFILE_DIGEST")
 	act.PythonSandboxClient = harness.PythonSandboxClientFromEnv()
 	act.PythonSandboxProfileDigest = os.Getenv("ORAFO_PYTHON_SANDBOX_PROFILE_DIGEST")
+	webReadRuntime, e := harness.NewWebReadRuntimeFromEnv(act.Repo)
+	if e != nil {
+		log.Fatal("public web reader configuration is unavailable or incomplete")
+	}
+	act.CollaborationTools = harness.NewExecutionCollaborationTools(act.Repo, webReadRuntime, act.PythonSandboxProfileDigest)
 	if e = act.ConfigureProductVisualRuntime(ctx, store, assetStore, os.Getenv("ORAFO_PRODUCT_VISUAL_RENDERER_DIR"), os.Getenv("ORAFO_PRODUCT_VISUAL_RENDERER_PROFILE_DIGEST")); e != nil {
 		log.Fatal("fixed product visual renderer configuration is unavailable or does not match its declared digest")
 	}
@@ -217,6 +222,16 @@ func main() {
 	sandboxExecute := worker.New(tc, workflows.SandboxExecuteQueue, worker.Options{MaxConcurrentActivityExecutionSize: 2, MaxConcurrentWorkflowTaskExecutionSize: 2, WorkerStopTimeout: 10 * time.Second})
 	sandboxExecute.RegisterActivityWithOptions(act.SandboxStep, activity.RegisterOptions{Name: "SandboxStep"})
 	sandboxExecute.RegisterActivityWithOptions(act.SandboxStop, activity.RegisterOptions{Name: "SandboxStop"})
+	var webReadControl, webReadExecute worker.Worker
+	if webReadRuntime != nil && webReadRuntime.Available() {
+		webReadControl = worker.New(tc, harness.WebReadTaskQueue, worker.Options{MaxConcurrentActivityExecutionSize: 4, MaxConcurrentWorkflowTaskExecutionSize: 4, WorkerStopTimeout: 10 * time.Second})
+		webReadControl.RegisterWorkflowWithOptions(harness.WebReadWorkflow, workflow.RegisterOptions{Name: harness.WebReadWorkflowName})
+		webReadControl.RegisterActivityWithOptions(act.Inspect, activity.RegisterOptions{Name: "RuntimeInspect"})
+		webReadControl.RegisterActivityWithOptions(act.SetState, activity.RegisterOptions{Name: "RuntimeSetState"})
+		webReadExecute = worker.New(tc, harness.WebReadExecuteQueue, worker.Options{MaxConcurrentActivityExecutionSize: 2, MaxConcurrentWorkflowTaskExecutionSize: 2, WorkerStopTimeout: 10 * time.Second})
+		webReadExecute.RegisterActivityWithOptions(webReadRuntime.Step, activity.RegisterOptions{Name: "WebReadStep"})
+		webReadExecute.RegisterActivityWithOptions(webReadRuntime.Stop, activity.RegisterOptions{Name: "WebReadStop"})
+	}
 	mediaWorker := worker.New(tc, media.TaskQueue, worker.Options{MaxConcurrentActivityExecutionSize: 2, MaxConcurrentWorkflowTaskExecutionSize: 4, WorkerStopTimeout: 20 * time.Second})
 	media.Register(mediaWorker, store, assetStore)
 	planWorker := worker.New(tc, media.PlanTaskQueue, worker.Options{MaxConcurrentActivityExecutionSize: 2, MaxConcurrentWorkflowTaskExecutionSize: 4, WorkerStopTimeout: 20 * time.Second})
@@ -250,6 +265,17 @@ func main() {
 		log.Fatal("sandbox execution worker startup failed")
 	}
 	defer sandboxExecute.Stop()
+	if webReadControl != nil {
+		if e = webReadControl.Start(); e != nil {
+			log.Fatal("public web reader control worker startup failed")
+		}
+		defer webReadControl.Stop()
+		if e = webReadExecute.Start(); e != nil {
+			log.Fatal("public web reader execution worker startup failed")
+		}
+		defer webReadExecute.Stop()
+		go webReadRuntime.StopRecoveryLoop(ctx)
+	}
 	if e = mediaWorker.Start(); e != nil {
 		log.Fatal("media worker startup failed")
 	}

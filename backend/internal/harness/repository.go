@@ -191,6 +191,7 @@ func scanRun(row rowScanner) (Run, error) {
 	r.NodeConversation = saved.NodeConversation
 	r.CanvasGeneration = saved.CanvasGeneration
 	r.SandboxInspection = saved.SandboxInspection
+	r.WebRead = saved.WebRead
 	r.PersonalAgent = saved.PersonalAgent
 	r.PersonalImageProposalID = saved.PersonalImageProposalID
 	r.ProductionDomain = saved.ProductionDomain
@@ -899,7 +900,11 @@ func (r *Repository) PrepareAttempt(ctx context.Context, run Run, a Attempt) (bo
 			return false, e
 		}
 	}
-	if isDramaAgentRun(current) {
+	if isCollaborationRun(current) {
+		if e = r.reserveCollaborationAttemptTx(ctx, tx, current, a); e != nil {
+			return false, e
+		}
+	} else if isDramaAgentRun(current) {
 		// PrepareAttempt already owns the Production lock. Re-enter the gate
 		// using this transaction instead of waiting on ourselves via the pool.
 		if e = r.checkDramaRunTx(ctx, tx, current); e != nil {

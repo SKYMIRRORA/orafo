@@ -17,10 +17,13 @@ type migrationAlias struct {
 	checksum  string
 }
 
-// These exact SQL files were published on the R16 task branch before mainline
+// These exact SQL files were published on task branches before mainline
 // assigned its canonical migration names. Numbers alone are never aliases.
 // Keep the old ledger entries as evidence; never re-run or rewrite their SQL.
 var knownMigrationAliases = []migrationAlias{
+	{"129_sandbox_workspaces.sql", "097_sandbox_workspaces.sql", "f97919d6cb377e4013a3449d7f7b2df4005482b6b3e4542477994cd1a2d20712"},
+	{"130_sandbox_web_reads.sql", "098_sandbox_web_reads.sql", "083394cfc4cafbee3c066b6712074ebb4c3aec106b8e77d25e5a2bb61db87bf6"},
+	{"131_agent_collaboration.sql", "099_agent_collaboration.sql", "54daf648843defa308ebcae0081188d00f946cdc3da65355c32896da7401e464"},
 	{"126_cache_drafts.sql", "123_cache_drafts.sql", "98ff085d8cc59d0197f68b730b2cda333b44b76867fd0e88defbbbc06e405b3d"},
 	{"128_character_identities.sql", "124_character_identities.sql", "2463e323aea576366b11191997e2e9f2b79b46f7cdebc564ed12528fb8bd44ae"},
 	{"114_personal_history.sql", "095_personal_history.sql", "5096e11bdd29082319f42b08d58bdac2a9103d1cc237d10787ae63508c6e38f4"},

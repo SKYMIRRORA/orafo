@@ -1,0 +1,1099 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-10-25T10:29:58.098Z",
+  "baseline": "e531a05b5bba75c05061eeaa247a96afedcb1104",
+  "source": "C:/Users/qianye/.codex/worktrees/r12-main-integration/orafo",
+  "sourceBase": "e9dcc2e2682598ed202024515681363bf9c27181",
+  "originalGitBefore": {
+    "head": "e9dcc2e2682598ed202024515681363bf9c27181",
+    "mergeHead": "384f300dd7c32ea09f0e4b4ce9301e146d8e797d",
+    "indexSHA256": "b9b4084c968c6362ef68986143fea35b0c62b9ecef7bebe36aae275ee51b5b0c",
+    "statusSHA256": "218b6b19c3d86f76723c8cb18281e3a715250e25a331023b6faf39acb2f738cc"
+  },
+  "originalGitAfter": {
+    "head": "e9dcc2e2682598ed202024515681363bf9c27181",
+    "mergeHead": "384f300dd7c32ea09f0e4b4ce9301e146d8e797d",
+    "indexSHA256": "b9b4084c968c6362ef68986143fea35b0c62b9ecef7bebe36aae275ee51b5b0c",
+    "statusSHA256": "218b6b19c3d86f76723c8cb18281e3a715250e25a331023b6faf39acb2f738cc"
+  },
+  "originalGitUnchanged": true,
+  "originalAuditedSourcesUnchanged": 117,
+  "publishedRelease": {
+    "receiptSHA256": "f342673555ee2d916d31ee8cf053fb75c66c0e3a769f444d760e2747040d75d4",
+    "resources": 187,
+    "allMaterializeExact": true,
+    "modified": false
+  },
+  "migrationAliases": [
+    [
+      "097_sandbox_workspaces.sql",
+      "129_sandbox_workspaces.sql",
+      "f97919d6cb377e4013a3449d7f7b2df4005482b6b3e4542477994cd1a2d20712"
+    ],
+    [
+      "098_sandbox_web_reads.sql",
+      "130_sandbox_web_reads.sql",
+      "083394cfc4cafbee3c066b6712074ebb4c3aec106b8e77d25e5a2bb61db87bf6"
+    ],
+    [
+      "099_agent_collaboration.sql",
+      "131_agent_collaboration.sql",
+      "54daf648843defa308ebcae0081188d00f946cdc3da65355c32896da7401e464"
+    ]
+  ],
+  "paths": [
+    {
+      "source": "backend/cmd/api/runtime.go",
+      "target": "backend/cmd/api/runtime.go",
+      "sourceSHA256": "224d506008120af6f63d93551f4072e68d2e5afeebd5d7ebee027c76104c5082",
+      "sourceSHA256LF": "6949bc8e28bc0f113747f5608ed0bd3d3678c991daa00ec2de60b9dbc424e1e9",
+      "strategy": "three-way-clean",
+      "originalTargetSHA256LF": "8c94c695b19024ad8c2797de48acb956f785bf3b0216cfb4854c388eea27bf50",
+      "finalSHA256LF": "b2979f843107188f34d1f10142d63f98969ab41a57c41a222dee8acd902bd003"
+    },
+    {
+      "source": "backend/cmd/webreadd/main.go",
+      "target": "backend/cmd/webreadd/main.go",
+      "sourceSHA256": "7bb9433d7865ea34796e36323923d94bd34ed417fa076b8fad0e38a440d973d0",
+      "sourceSHA256LF": "486ff203530529a7ba0b87c52e011617ec8bbac5ff84adbee5be6867fb238f38",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "486ff203530529a7ba0b87c52e011617ec8bbac5ff84adbee5be6867fb238f38"
+    },
+    {
+      "source": "backend/cmd/worker/main.go",
+      "target": "backend/cmd/worker/main.go",
+      "sourceSHA256": "b49ac885c52940aef3b3da36789507686d19ae57f74175cc7b76f2e0c2f4842b",
+      "sourceSHA256LF": "5bf6c42d6b13de832ebe0bf1931914e4d3694dfcbf1458e95bfaef22daed9c2f",
+      "strategy": "three-way-clean",
+      "originalTargetSHA256LF": "c6b92e1a79ad03d62d31c619f53c75547022d70888a27d8a5ff4db62db89ad87",
+      "finalSHA256LF": "6cbcf77dd6ffc499a2f993daed96216923c8fd9d287c1df1f62fc86d370a8879"
+    },
+    {
+      "source": "backend/internal/assets/service.go",
+      "target": "backend/internal/assets/service.go",
+      "sourceSHA256": "26dbf8dc3049d16a9b060ec68bf21e094a6e5b14494679df84242c3a18df858f",
+      "sourceSHA256LF": "26dbf8dc3049d16a9b060ec68bf21e094a6e5b14494679df84242c3a18df858f",
+      "strategy": "apply-r12-only",
+      "originalTargetSHA256LF": "0fb025df081acc0fe1a5b30ba1c5b9770ee2465f252b6458b8b7006327f03d95",
+      "finalSHA256LF": "26dbf8dc3049d16a9b060ec68bf21e094a6e5b14494679df84242c3a18df858f"
+    },
+    {
+      "source": "backend/internal/assets/storage_key_path_test.go",
+      "target": "backend/internal/assets/storage_key_path_test.go",
+      "sourceSHA256": "4d7227daf11f127c650d192c21ede50a3a8ed61a211af8b98d4d1672cd48cfab",
+      "sourceSHA256LF": "4d7227daf11f127c650d192c21ede50a3a8ed61a211af8b98d4d1672cd48cfab",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "4d7227daf11f127c650d192c21ede50a3a8ed61a211af8b98d4d1672cd48cfab"
+    },
+    {
+      "source": "backend/internal/data/document_catalog.go",
+      "target": "backend/internal/data/document_catalog.go",
+      "sourceSHA256": "f4b632115609faa72735c2c2ebccb4da02d9ffe238aee997744493eb4669682a",
+      "sourceSHA256LF": "f4b632115609faa72735c2c2ebccb4da02d9ffe238aee997744493eb4669682a",
+      "strategy": "three-way-conflict",
+      "originalTargetSHA256LF": "4dbe13fb2ac5d3a5ea173f490c031d6c542c65f1e3c1942a9cd0b64f6211a2dd",
+      "finalSHA256LF": "27344e7d43d8deebfce51545a06af90962ba0abfd54fa435fe6109dca3790756"
+    },
+    {
+      "source": "backend/internal/data/membership_capacity.go",
+      "target": "backend/internal/data/membership_capacity.go",
+      "sourceSHA256": "3a21ddb1053381fc131655f3e6af71bd36d5ac74b6bc23db47b8069473740961",
+      "sourceSHA256LF": "881922269e6dc72f8713e36db7fa585bc2abda20cdb61500c7de17fa6c307863",
+      "strategy": "apply-r12-only",
+      "originalTargetSHA256LF": "0ec767186f63b1a7958d63986a12d1790f8c4f5d89a16dfca2c454c61bb9a037",
+      "finalSHA256LF": "881922269e6dc72f8713e36db7fa585bc2abda20cdb61500c7de17fa6c307863"
+    },
+    {
+      "source": "backend/internal/data/membership_capacity_test.go",
+      "target": "backend/internal/data/membership_capacity_test.go",
+      "sourceSHA256": "5c756da5a4301139bc1c5df89096264a42d4742b66095559a7edc4e93ba9be99",
+      "sourceSHA256LF": "5c756da5a4301139bc1c5df89096264a42d4742b66095559a7edc4e93ba9be99",
+      "strategy": "apply-r12-only",
+      "originalTargetSHA256LF": "17f31d0c8121654e6d96f64d688ce7d985fbaafdd03442736b5a7a5d87fc5c8e",
+      "finalSHA256LF": "5c756da5a4301139bc1c5df89096264a42d4742b66095559a7edc4e93ba9be99"
+    },
+    {
+      "source": "backend/internal/harness/activities.go",
+      "target": "backend/internal/harness/activities.go",
+      "sourceSHA256": "5c27a59a09b93a4124a2da0ef5bb7963b99ab5341d1dbf4a117e753e5a2f1c5f",
+      "sourceSHA256LF": "5c27a59a09b93a4124a2da0ef5bb7963b99ab5341d1dbf4a117e753e5a2f1c5f",
+      "strategy": "three-way-conflict",
+      "originalTargetSHA256LF": "fdfcdc8906dbd5a29703597d1e3b837439719d43c3afd80bd25900dcc74d55a1",
+      "finalSHA256LF": "41666dfec2c32e6a169d204206229eb0e7156a35fd84186d4b8b04e30346dfb4"
+    },
+    {
+      "source": "backend/internal/harness/collaboration_children.go",
+      "target": "backend/internal/harness/collaboration_children.go",
+      "sourceSHA256": "723607f3ec7495fd400c09d32bee636943624b3075dbd55fedb13e87f2e59bda",
+      "sourceSHA256LF": "f5afce87e04c0c8eeaf1269563e52856733f841d13742bf05d3525886d19ee51",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "f5afce87e04c0c8eeaf1269563e52856733f841d13742bf05d3525886d19ee51"
+    },
+    {
+      "source": "backend/internal/harness/collaboration_controls_test.go",
+      "target": "backend/internal/harness/collaboration_controls_test.go",
+      "sourceSHA256": "28851d34c4ca377a6c185350a795747bd818b51a54933d8602d06dd8925771c3",
+      "sourceSHA256LF": "28851d34c4ca377a6c185350a795747bd818b51a54933d8602d06dd8925771c3",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "28851d34c4ca377a6c185350a795747bd818b51a54933d8602d06dd8925771c3"
+    },
+    {
+      "source": "backend/internal/harness/collaboration_http.go",
+      "target": "backend/internal/harness/collaboration_http.go",
+      "sourceSHA256": "03f5f743334d0d0fa4aa13ac125fbdfa99b34c3bd285358e749e4630b4222883",
+      "sourceSHA256LF": "03f5f743334d0d0fa4aa13ac125fbdfa99b34c3bd285358e749e4630b4222883",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "03f5f743334d0d0fa4aa13ac125fbdfa99b34c3bd285358e749e4630b4222883"
+    },
+    {
+      "source": "backend/internal/harness/collaboration_production.go",
+      "target": "backend/internal/harness/collaboration_production.go",
+      "sourceSHA256": "41060dadbee3a1dd101db21b6aef9d925cac6581413a89a23c395641fcff7605",
+      "sourceSHA256LF": "94ed8ab254f0f3fa33c703eeff766cbde3094ce60b56747637434155d9813b2e",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "94ed8ab254f0f3fa33c703eeff766cbde3094ce60b56747637434155d9813b2e"
+    },
+    {
+      "source": "backend/internal/harness/collaboration_repository.go",
+      "target": "backend/internal/harness/collaboration_repository.go",
+      "sourceSHA256": "5da8cc3286f1af4dacf97af03936a8e78dbbac6a8345789a379a729a95ec3cb4",
+      "sourceSHA256LF": "f7f592183ea5967760f5026d30c636149896c89d508a92a9bb7452383c10f82a",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "f7f592183ea5967760f5026d30c636149896c89d508a92a9bb7452383c10f82a"
+    },
+    {
+      "source": "backend/internal/harness/collaboration_runtime.go",
+      "target": "backend/internal/harness/collaboration_runtime.go",
+      "sourceSHA256": "58db13950c63923861c63354cae601c214f75b3c34683a4ed051bea918e0d06f",
+      "sourceSHA256LF": "58db13950c63923861c63354cae601c214f75b3c34683a4ed051bea918e0d06f",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "58db13950c63923861c63354cae601c214f75b3c34683a4ed051bea918e0d06f"
+    },
+    {
+      "source": "backend/internal/harness/collaboration_test.go",
+      "target": "backend/internal/harness/collaboration_test.go",
+      "sourceSHA256": "a7cf27e364238ab686a1328a8d26160d3180d940783885e13bd917535c6b92cc",
+      "sourceSHA256LF": "a7cf27e364238ab686a1328a8d26160d3180d940783885e13bd917535c6b92cc",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "a7cf27e364238ab686a1328a8d26160d3180d940783885e13bd917535c6b92cc"
+    },
+    {
+      "source": "backend/internal/harness/collaboration_types.go",
+      "target": "backend/internal/harness/collaboration_types.go",
+      "sourceSHA256": "3d405e8f789c8363d49e5753a9931e8e7368092178ac7e761b5cc274a6878552",
+      "sourceSHA256LF": "af19e367db3309e7789ad752733b4bdb40c7bbfe15695bb0ead7c987b654dd98",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "af19e367db3309e7789ad752733b4bdb40c7bbfe15695bb0ead7c987b654dd98"
+    },
+    {
+      "source": "backend/internal/harness/drama_agents_http.go",
+      "target": "backend/internal/harness/drama_agents_http.go",
+      "sourceSHA256": "2fe9cbd8b1b3db74aa652c21bcd834f1b87c6795acfab08ba9991520d512d28a",
+      "sourceSHA256LF": "2fe9cbd8b1b3db74aa652c21bcd834f1b87c6795acfab08ba9991520d512d28a",
+      "strategy": "three-way-conflict",
+      "originalTargetSHA256LF": "38761660dcea6c12c409f159b55c532971bd3b848a9464059b8b5363e5c418ab",
+      "finalSHA256LF": "c7bb638302de3a6d8a8f75b816bc7e5c09fad088ba75cd296325e908d79c34cd"
+    },
+    {
+      "source": "backend/internal/harness/execution_tool_bridge.go",
+      "target": "backend/internal/harness/execution_tool_bridge.go",
+      "sourceSHA256": "d69a1ced8524b1d0bc199ecdc7fe9e9d308c8eeb7c9f9a4eb7a176df614cd6a1",
+      "sourceSHA256LF": "d69a1ced8524b1d0bc199ecdc7fe9e9d308c8eeb7c9f9a4eb7a176df614cd6a1",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "d69a1ced8524b1d0bc199ecdc7fe9e9d308c8eeb7c9f9a4eb7a176df614cd6a1"
+    },
+    {
+      "source": "backend/internal/harness/execution_tool_bridge_test.go",
+      "target": "backend/internal/harness/execution_tool_bridge_test.go",
+      "sourceSHA256": "327b1899b29f86da642dd4a195b84497c29f80de48dace4f1184d11270e9053e",
+      "sourceSHA256LF": "327b1899b29f86da642dd4a195b84497c29f80de48dace4f1184d11270e9053e",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "327b1899b29f86da642dd4a195b84497c29f80de48dace4f1184d11270e9053e"
+    },
+    {
+      "source": "backend/internal/harness/http.go",
+      "target": "backend/internal/harness/http.go",
+      "sourceSHA256": "cbde10ea7ceefe8edeed0c1c7abbc33159c7c32ae456c2c8eb13e04416fd207c",
+      "sourceSHA256LF": "cbde10ea7ceefe8edeed0c1c7abbc33159c7c32ae456c2c8eb13e04416fd207c",
+      "strategy": "three-way-clean",
+      "originalTargetSHA256LF": "eff941066dfb5fb25419746949487cba754926d758139932f14393cb7ccafd38",
+      "finalSHA256LF": "fdcd539bb40203926b5f32c4af2f1769893bac5f823f614318d40a6ecf184ae7"
+    },
+    {
+      "source": "backend/internal/harness/privacy.go",
+      "target": "backend/internal/harness/privacy.go",
+      "sourceSHA256": "6a7702a9ffb913a083059458bd83d31a1c978e27fdd99e34648afe944201d472",
+      "sourceSHA256LF": "b5f6bed65ea4ebcb885884a27c77357723b44feb9ab9057de3d03daa785d76ce",
+      "strategy": "apply-r12-only",
+      "originalTargetSHA256LF": "92490f4f400f7a8c50033e048c2af6438d6d5624fa76190bad9cc65c623df41b",
+      "finalSHA256LF": "b5f6bed65ea4ebcb885884a27c77357723b44feb9ab9057de3d03daa785d76ce"
+    },
+    {
+      "source": "backend/internal/harness/production_activities.go",
+      "target": "backend/internal/harness/production_activities.go",
+      "sourceSHA256": "fd0f200a20fdef7bed9a43db9dff4266f5481b9e35871fae474c1e89cfd28c53",
+      "sourceSHA256LF": "b6ccd9bb29aa545b1718d391260d2e16b4dc1dcdf6485056417186ce5513eede",
+      "strategy": "three-way-clean",
+      "originalTargetSHA256LF": "ff48a9b64bf52a85be3c854fd5af0b00d29e6ebf0e764000672081223bbae470",
+      "finalSHA256LF": "1cb21e4d95b1391029e331ef4f17e7d97e431cf77063d5bfb55690f87990688a"
+    },
+    {
+      "source": "backend/internal/harness/production_domain_attempt.go",
+      "target": "backend/internal/harness/production_domain_attempt.go",
+      "sourceSHA256": "aa1db2b4e28c1865732d34ff12aed65521ffad8268d218c59818cb19d99fc2b5",
+      "sourceSHA256LF": "5dca09941389e35d5e119fedd79f8554640b37a071d901d9f2e43e61fe823cc4",
+      "strategy": "apply-r12-only",
+      "originalTargetSHA256LF": "3f55ab85d5f82390065bc422ae70d67f610a471578cd679bde77779214fbbe4e",
+      "finalSHA256LF": "5dca09941389e35d5e119fedd79f8554640b37a071d901d9f2e43e61fe823cc4"
+    },
+    {
+      "source": "backend/internal/harness/production_domain_bridge.go",
+      "target": "backend/internal/harness/production_domain_bridge.go",
+      "sourceSHA256": "0288c4b25a754916d455e741135e046701107dd129dc992df9a3c53c126f52b6",
+      "sourceSHA256LF": "0f805d413a6e4959d66150e86ef1256ef86d6798dbfe19cadc597c18e637e975",
+      "strategy": "apply-r12-only",
+      "originalTargetSHA256LF": "f40e03e3005742b07cec85f880ce630117b1a1e2bb5741495e409bde99aee143",
+      "finalSHA256LF": "0f805d413a6e4959d66150e86ef1256ef86d6798dbfe19cadc597c18e637e975"
+    },
+    {
+      "source": "backend/internal/harness/production_http.go",
+      "target": "backend/internal/harness/production_http.go",
+      "sourceSHA256": "da528da548fbaa87aa24406f5f742704ca4de32094cbcba5880aba36790cc19d",
+      "sourceSHA256LF": "e4f6d95801750cf37573a6668b054eb103dbd18c319ebdf46119be2fa1f61565",
+      "strategy": "apply-r12-only",
+      "originalTargetSHA256LF": "b7bd7c24f4414998499dba07c2769344bd9013b2643e7c6200cb32a087a6594e",
+      "finalSHA256LF": "e4f6d95801750cf37573a6668b054eb103dbd18c319ebdf46119be2fa1f61565"
+    },
+    {
+      "source": "backend/internal/harness/production_inputs.go",
+      "target": "backend/internal/harness/production_inputs.go",
+      "sourceSHA256": "5297efe816ba40ad540a6ed1efebbbc716467604f2ea86fd07a44537133cb489",
+      "sourceSHA256LF": "4df4de5540398544f6f109c7f1ccf6632c1f4ee189e4aa68921372f21a5c6cdd",
+      "strategy": "three-way-clean",
+      "originalTargetSHA256LF": "c147c8d637a1d6b939aad8233aa5c896a30b00e70f3c31b17c9af323b8fe26b2",
+      "finalSHA256LF": "7e0785d185682c77d7cc014b340bab209b062572169ce8a70a65e63c2f981a06"
+    },
+    {
+      "source": "backend/internal/harness/production_repository.go",
+      "target": "backend/internal/harness/production_repository.go",
+      "sourceSHA256": "542f27c3c580e568ef090f1fc21bc281a18b7671efabbbfe9f96d84a58ff7158",
+      "sourceSHA256LF": "7c65e50c617cf5de74d1c701fe8dc478f275e1d6b9e638acb13d7d6d5158c409",
+      "strategy": "apply-r12-only",
+      "originalTargetSHA256LF": "7d581ae647de0e1f48087aab538c1fafe35e97bce972212d075e636302531a46",
+      "finalSHA256LF": "7c65e50c617cf5de74d1c701fe8dc478f275e1d6b9e638acb13d7d6d5158c409"
+    },
+    {
+      "source": "backend/internal/harness/reference_fence.go",
+      "target": "backend/internal/harness/reference_fence.go",
+      "sourceSHA256": "c9ad28f0445461de899549ac29dc622b9e9224d19556729431342706f6b9ae6d",
+      "sourceSHA256LF": "c9ad28f0445461de899549ac29dc622b9e9224d19556729431342706f6b9ae6d",
+      "strategy": "apply-r12-only",
+      "originalTargetSHA256LF": "0105d97980a853d125e20ffd23ba43dd9bfc340298f6b49d8ba00bc6fa0b5279",
+      "finalSHA256LF": "c9ad28f0445461de899549ac29dc622b9e9224d19556729431342706f6b9ae6d"
+    },
+    {
+      "source": "backend/internal/harness/repository.go",
+      "target": "backend/internal/harness/repository.go",
+      "sourceSHA256": "b36fe9c52556325fe6b4c3231baea6b4ba62e1bcd8a49c29040e56e72e78eb34",
+      "sourceSHA256LF": "867177c36c44c602f4ede4a40e13b9dffd9b312f763b61b19a7c995a6d183959",
+      "strategy": "three-way-clean",
+      "originalTargetSHA256LF": "96fa42b70b18c4532f213cc298fc6e9667d740753115e8cc0af00cebfac649ae",
+      "finalSHA256LF": "dc427923057ded1e47eec9eca16159487b774efe01ff468bc8d87d0bc346af28"
+    },
+    {
+      "source": "backend/internal/harness/sandbox_activities.go",
+      "target": "backend/internal/harness/sandbox_activities.go",
+      "sourceSHA256": "687cd26dd303b404da8622a00a0cbf2f557274588b00118a7b71c1758044bec6",
+      "sourceSHA256LF": "687cd26dd303b404da8622a00a0cbf2f557274588b00118a7b71c1758044bec6",
+      "strategy": "apply-r12-only",
+      "originalTargetSHA256LF": "4fa5be19f8be50c5eef8883c782ed09789109150f7ba80da67987cbf59b6fa23",
+      "finalSHA256LF": "687cd26dd303b404da8622a00a0cbf2f557274588b00118a7b71c1758044bec6"
+    },
+    {
+      "source": "backend/internal/harness/sandbox_python_repository.go",
+      "target": "backend/internal/harness/sandbox_python_repository.go",
+      "sourceSHA256": "50899af51c29658b91b624b0bbdd31b9f81d23d2c0e45527820003ba20fd88e0",
+      "sourceSHA256LF": "11d1826c28be81e030d6c8b71e28b3fe7e15cc51fa42986274fdc9699647a079",
+      "strategy": "apply-r12-only",
+      "originalTargetSHA256LF": "7f38d540bbc78400fef28033c4d727180c12012a9942b27367080e3d1768b074",
+      "finalSHA256LF": "11d1826c28be81e030d6c8b71e28b3fe7e15cc51fa42986274fdc9699647a079"
+    },
+    {
+      "source": "backend/internal/harness/sandbox_python_types.go",
+      "target": "backend/internal/harness/sandbox_python_types.go",
+      "sourceSHA256": "a9a10a8a812f54c35623ad21c1b5669107c895ac9da7a5cb0d375f07621440b5",
+      "sourceSHA256LF": "148784241eb9b561eea9da75987f8f959cf09dc84153af85aa39b6f47c3f9744",
+      "strategy": "apply-r12-only",
+      "originalTargetSHA256LF": "df9799cdd3206858007291c729862ce3a08a9df349745427ae3c7bb104c89fc5",
+      "finalSHA256LF": "148784241eb9b561eea9da75987f8f959cf09dc84153af85aa39b6f47c3f9744"
+    },
+    {
+      "source": "backend/internal/harness/sandbox_python_verify.go",
+      "target": "backend/internal/harness/sandbox_python_verify.go",
+      "sourceSHA256": "76cbad86dfad771559dbe7b4b89e0e4aa46c3992a3716f3410213673abf59fc9",
+      "sourceSHA256LF": "b2a90abcd4d7908cbc9f69c0eb33379c67e7d64e5af171cd7eaecb377bc89b82",
+      "strategy": "apply-r12-only",
+      "originalTargetSHA256LF": "b24f58d7060cbdfadb152b384bae18264a1bcceeda7f42e86508a7730953902a",
+      "finalSHA256LF": "b2a90abcd4d7908cbc9f69c0eb33379c67e7d64e5af171cd7eaecb377bc89b82"
+    },
+    {
+      "source": "backend/internal/harness/sandbox_repository.go",
+      "target": "backend/internal/harness/sandbox_repository.go",
+      "sourceSHA256": "bd5f06a00a383f2658d3c9b0f7ab9b414575710ca28b4fc524da82a8bc00a38f",
+      "sourceSHA256LF": "3b319f6c41c65e1dc6e263a9546876ffdafc7a1234b3eef2e6a1cec46297eab9",
+      "strategy": "apply-r12-only",
+      "originalTargetSHA256LF": "5ee64a238500e7e6e373cc3fbaa64169d97990174c39315d78d2324e5c752be9",
+      "finalSHA256LF": "3b319f6c41c65e1dc6e263a9546876ffdafc7a1234b3eef2e6a1cec46297eab9"
+    },
+    {
+      "source": "backend/internal/harness/sandbox_send_suppressed_test.go",
+      "target": "backend/internal/harness/sandbox_send_suppressed_test.go",
+      "sourceSHA256": "46ef02276e04e2bf589d4b66db338a5a02ba7f6304111b0cccb2f81c1964a5e2",
+      "sourceSHA256LF": "46ef02276e04e2bf589d4b66db338a5a02ba7f6304111b0cccb2f81c1964a5e2",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "46ef02276e04e2bf589d4b66db338a5a02ba7f6304111b0cccb2f81c1964a5e2"
+    },
+    {
+      "source": "backend/internal/harness/shot_prop_references.go",
+      "target": "backend/internal/harness/shot_prop_references.go",
+      "sourceSHA256": "567dc4e33b561cb4c1c9d5485caac781f839bb2ac880da65ecc57e3ce8a114e4",
+      "sourceSHA256LF": "567dc4e33b561cb4c1c9d5485caac781f839bb2ac880da65ecc57e3ce8a114e4",
+      "strategy": "apply-r12-only",
+      "originalTargetSHA256LF": "6819a2b4f6b1cf474b09ff033cf68230b4b7d721dcb4de9e00a6eba1b25c37ff",
+      "finalSHA256LF": "567dc4e33b561cb4c1c9d5485caac781f839bb2ac880da65ecc57e3ce8a114e4"
+    },
+    {
+      "source": "backend/internal/harness/story_reference_prop_fence_test.go",
+      "target": "backend/internal/harness/story_reference_prop_fence_test.go",
+      "sourceSHA256": "02cd708332cb899645f547f8401d3a618834d5aed12f046dca5ec3dc9bf1129f",
+      "sourceSHA256LF": "02cd708332cb899645f547f8401d3a618834d5aed12f046dca5ec3dc9bf1129f",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "02cd708332cb899645f547f8401d3a618834d5aed12f046dca5ec3dc9bf1129f"
+    },
+    {
+      "source": "backend/internal/harness/story_reference_test.go",
+      "target": "backend/internal/harness/story_reference_test.go",
+      "sourceSHA256": "b951cc6ad569c1d49dd34d24eb0b3a8faa9b4b273ecb103a82bf9e108ce5ff40",
+      "sourceSHA256LF": "b951cc6ad569c1d49dd34d24eb0b3a8faa9b4b273ecb103a82bf9e108ce5ff40",
+      "strategy": "apply-r12-only",
+      "originalTargetSHA256LF": "0a838634f1ee85c0a3ddedfcf8894cd34509cfe71cfca9a182cb3ea28db1f951",
+      "finalSHA256LF": "b951cc6ad569c1d49dd34d24eb0b3a8faa9b4b273ecb103a82bf9e108ce5ff40"
+    },
+    {
+      "source": "backend/internal/harness/types.go",
+      "target": "backend/internal/harness/types.go",
+      "sourceSHA256": "e1b9bf321e1edfaecddd302d43974515936bfca90b00b8449df825b0947b75da",
+      "sourceSHA256LF": "056812c2b01c2e8e117f4a5caf08689af72cec548e22573053df61dbfafbdf8e",
+      "strategy": "three-way-clean",
+      "originalTargetSHA256LF": "af7970be237a748944be71d5a7d14e6de732f50b74bdc60d4fb5c22fb90aa5fd",
+      "finalSHA256LF": "38ec658d215df6952c50ab59eea9f36a1a0e6a2e646b13e9e3856a146edea4ba"
+    },
+    {
+      "source": "backend/internal/harness/web_read_http.go",
+      "target": "backend/internal/harness/web_read_http.go",
+      "sourceSHA256": "49699f8bdbd448f04ca90c0fa6c6cf713b7d5a32500673fe829e407b33a4ef0f",
+      "sourceSHA256LF": "8ad5ee7950fa5310d43b82d592ea75aaeab69ada705796e6002e18eb57b9855b",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "8ad5ee7950fa5310d43b82d592ea75aaeab69ada705796e6002e18eb57b9855b"
+    },
+    {
+      "source": "backend/internal/harness/web_read_repository.go",
+      "target": "backend/internal/harness/web_read_repository.go",
+      "sourceSHA256": "99aa33bf8bb11e400a0647fd7f0846c8b84b6d4bd901c62b2de2d3354064db0a",
+      "sourceSHA256LF": "99aa33bf8bb11e400a0647fd7f0846c8b84b6d4bd901c62b2de2d3354064db0a",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "99aa33bf8bb11e400a0647fd7f0846c8b84b6d4bd901c62b2de2d3354064db0a"
+    },
+    {
+      "source": "backend/internal/harness/web_read_runtime.go",
+      "target": "backend/internal/harness/web_read_runtime.go",
+      "sourceSHA256": "8f3b16c48d6394750a6c4bf6231cc5126106fc7592e21a0b5d54a8d7638c4032",
+      "sourceSHA256LF": "8f3b16c48d6394750a6c4bf6231cc5126106fc7592e21a0b5d54a8d7638c4032",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "8f3b16c48d6394750a6c4bf6231cc5126106fc7592e21a0b5d54a8d7638c4032"
+    },
+    {
+      "source": "backend/internal/harness/web_read_test.go",
+      "target": "backend/internal/harness/web_read_test.go",
+      "sourceSHA256": "0ad9e8fe8bba57d2e5b846a1ca46e82f32257e1d2a0cfb667190ca8ba5a0c914",
+      "sourceSHA256LF": "0ad9e8fe8bba57d2e5b846a1ca46e82f32257e1d2a0cfb667190ca8ba5a0c914",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "0ad9e8fe8bba57d2e5b846a1ca46e82f32257e1d2a0cfb667190ca8ba5a0c914"
+    },
+    {
+      "source": "backend/internal/harness/web_read_types.go",
+      "target": "backend/internal/harness/web_read_types.go",
+      "sourceSHA256": "f253aa7feeabf38e6dd0aef8aff55baf2cdfe20a41a4ceba6718cf4df707b9b9",
+      "sourceSHA256LF": "7b09ee13759fffbeae09ad9dfc0267540397594f5da5bf0ddd878a0111d51731",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "7b09ee13759fffbeae09ad9dfc0267540397594f5da5bf0ddd878a0111d51731"
+    },
+    {
+      "source": "backend/internal/harness/web_read_workflow.go",
+      "target": "backend/internal/harness/web_read_workflow.go",
+      "sourceSHA256": "2a45d70b8e2620ff364b2a15dbaa37eb2dbe105aff5e7d738c816e5568455332",
+      "sourceSHA256LF": "d8a38e2952105f2a96612e5e5d337e0c3d2e8a2e5c023fd64ea4977450103f3f",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "d8a38e2952105f2a96612e5e5d337e0c3d2e8a2e5c023fd64ea4977450103f3f"
+    },
+    {
+      "source": "backend/internal/harness/workspace_http.go",
+      "target": "backend/internal/harness/workspace_http.go",
+      "sourceSHA256": "0a7427f25f9c492544ccb8ca0598f9dae6cb08f0dd7fa54e7edc76d1d7fff8bd",
+      "sourceSHA256LF": "2d1ca47096bcdd97c83abafae4d57bd091a4ce4f3b7013e2f3dfab612c67eb5a",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "2d1ca47096bcdd97c83abafae4d57bd091a4ce4f3b7013e2f3dfab612c67eb5a"
+    },
+    {
+      "source": "backend/internal/harness/workspace_repository.go",
+      "target": "backend/internal/harness/workspace_repository.go",
+      "sourceSHA256": "320dfa575169338eb3e63ea3dd64a8e8c313f7ac05406185e09e7202414d5523",
+      "sourceSHA256LF": "ea5070cd6415e07ddfef5fb235c65680a30db64f3097b2e35b409508f31d7f5c",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "ea5070cd6415e07ddfef5fb235c65680a30db64f3097b2e35b409508f31d7f5c"
+    },
+    {
+      "source": "backend/internal/harness/workspace_runtime.go",
+      "target": "backend/internal/harness/workspace_runtime.go",
+      "sourceSHA256": "7a7980645c2b84cf45e5669a03b497cd9461b623451537bdafd4b8ff4060fdde",
+      "sourceSHA256LF": "9459c7452b61da3bd642a9ace6a73e5e14183fb24311037e54109883bb9b2f0d",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "9459c7452b61da3bd642a9ace6a73e5e14183fb24311037e54109883bb9b2f0d"
+    },
+    {
+      "source": "backend/internal/harness/workspace_test.go",
+      "target": "backend/internal/harness/workspace_test.go",
+      "sourceSHA256": "177973325507a273494f7ca26503c6eb5a9a416e29d122b9737bba2fa9517e11",
+      "sourceSHA256LF": "585d5bae792a08a57a38f7b7617b67ec7fad80592a098d0209797d2a7e432ac1",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "585d5bae792a08a57a38f7b7617b67ec7fad80592a098d0209797d2a7e432ac1"
+    },
+    {
+      "source": "backend/internal/harness/workspace_types.go",
+      "target": "backend/internal/harness/workspace_types.go",
+      "sourceSHA256": "785974ced3dac5a454a775ad627ab3e405d4cba1d215328d64c52ad72bdaa8dd",
+      "sourceSHA256LF": "4199834a183f1d95b547137d11fe6935761a0bc0ecdf8c74bc74803ea8b56adc",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "4199834a183f1d95b547137d11fe6935761a0bc0ecdf8c74bc74803ea8b56adc"
+    },
+    {
+      "source": "backend/internal/httpapi/openapi.go",
+      "target": "backend/internal/httpapi/openapi.go",
+      "sourceSHA256": "43b8f7a0ba94a27a2a4a9a098a733bfff5ae0286bca2e46542f7d0225f59efd4",
+      "sourceSHA256LF": "ddf0d39db0adf2df7a89999b7ecda1e82c9618c48c7533c64ff07b145e3b730c",
+      "strategy": "three-way-conflict",
+      "originalTargetSHA256LF": "5c5d141077348bbe6fe259bd9b9183e8dd348f67ca33fff3eeb12401e5b7c2ba",
+      "finalSHA256LF": "5c5d141077348bbe6fe259bd9b9183e8dd348f67ca33fff3eeb12401e5b7c2ba"
+    },
+    {
+      "source": "backend/internal/httpapi/runtime_execution_workbench_openapi.go",
+      "target": "backend/internal/httpapi/runtime_execution_workbench_openapi.go",
+      "sourceSHA256": "8d2e8488b4b839a5082ab7cb347d42f56a552865567cdd7d51ec519a2fccd1ef",
+      "sourceSHA256LF": "8d2e8488b4b839a5082ab7cb347d42f56a552865567cdd7d51ec519a2fccd1ef",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "8d2e8488b4b839a5082ab7cb347d42f56a552865567cdd7d51ec519a2fccd1ef"
+    },
+    {
+      "source": "backend/internal/httpapi/runtime_execution_workbench_openapi_test.go",
+      "target": "backend/internal/httpapi/runtime_execution_workbench_openapi_test.go",
+      "sourceSHA256": "275c3e6e7d39a443cc78e7fae17b6bd386102d5dfcd9ef948a611704db3141b2",
+      "sourceSHA256LF": "275c3e6e7d39a443cc78e7fae17b6bd386102d5dfcd9ef948a611704db3141b2",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "275c3e6e7d39a443cc78e7fae17b6bd386102d5dfcd9ef948a611704db3141b2"
+    },
+    {
+      "source": "backend/internal/httpapi/runtime_sandbox_openapi.go",
+      "target": "backend/internal/httpapi/runtime_sandbox_openapi.go",
+      "sourceSHA256": "905a95c60064219a0c357f2adb23c2b1f572785248a6ad336be877e001e3afd3",
+      "sourceSHA256LF": "134e0bf8d072e71af35deb59c7acdb786967898995b3a4128175861c89cc81eb",
+      "strategy": "apply-r12-only",
+      "originalTargetSHA256LF": "5b9714db9fc2acfa2d9b3f44bd1e42bd0b2301766c115050234dfbbc25c485c7",
+      "finalSHA256LF": "134e0bf8d072e71af35deb59c7acdb786967898995b3a4128175861c89cc81eb"
+    },
+    {
+      "source": "backend/internal/httpapi/server.go",
+      "target": "backend/internal/httpapi/server.go",
+      "sourceSHA256": "a78d25e8b9302286731af740cfd840f61e661d67f78ee8c312fbe3d39ea1048e",
+      "sourceSHA256LF": "a78d25e8b9302286731af740cfd840f61e661d67f78ee8c312fbe3d39ea1048e",
+      "strategy": "three-way-conflict",
+      "originalTargetSHA256LF": "14239ca013758c5e316c7035bada20df8dabf341cfb8ca5d9130711c73603025",
+      "finalSHA256LF": "14239ca013758c5e316c7035bada20df8dabf341cfb8ca5d9130711c73603025"
+    },
+    {
+      "source": "backend/internal/sandbox/guest.go",
+      "target": "backend/internal/sandbox/guest.go",
+      "sourceSHA256": "c683e3c66497ddfa593f1521638112ede8fd9410ab1003789743e5f28914d8e4",
+      "sourceSHA256LF": "79ec40c7e0c4095283b9a09a83ddf0fd998329bc79c698954d3d41d974f106cd",
+      "strategy": "apply-r12-only",
+      "originalTargetSHA256LF": "05d245cb0320dace7d2ed3ddc4fad2b830b7b0402af4b387c2048708bd1cbed5",
+      "finalSHA256LF": "79ec40c7e0c4095283b9a09a83ddf0fd998329bc79c698954d3d41d974f106cd"
+    },
+    {
+      "source": "backend/internal/sandbox/input_permissions_linux_test.go",
+      "target": "backend/internal/sandbox/input_permissions_linux_test.go",
+      "sourceSHA256": "d194c62830772950be25cb15df84d5751d7cce8779acc0bc3aba5ead3d4575c8",
+      "sourceSHA256LF": "d194c62830772950be25cb15df84d5751d7cce8779acc0bc3aba5ead3d4575c8",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "d194c62830772950be25cb15df84d5751d7cce8779acc0bc3aba5ead3d4575c8"
+    },
+    {
+      "source": "backend/internal/sandbox/python.go",
+      "target": "backend/internal/sandbox/python.go",
+      "sourceSHA256": "dd3f3a705452e47881c5652a8cc9cd7b492c9858ef40ef10d50e1b6c4a9f428a",
+      "sourceSHA256LF": "c8f7a0cf93cdf050d046dae3e481a79eee14584289942f36c2cf5945fa641950",
+      "strategy": "apply-r12-only",
+      "originalTargetSHA256LF": "20564fc70cff63b3b8b3d25671ee19a868257335d662b31bada4182c6af965c9",
+      "finalSHA256LF": "c8f7a0cf93cdf050d046dae3e481a79eee14584289942f36c2cf5945fa641950"
+    },
+    {
+      "source": "backend/internal/sandbox/python_guest_linux.go",
+      "target": "backend/internal/sandbox/python_guest_linux.go",
+      "sourceSHA256": "f407f611d0a7d783ffff357e33cfb29e69d2108761b53880297525b41b966d42",
+      "sourceSHA256LF": "9d622fdd9d283e48a647360ab7d1b6739670928c712f72f64b79944ba850dd2c",
+      "strategy": "apply-r12-only",
+      "originalTargetSHA256LF": "87a7c78cb6412dcdea3fbee7a23d6aa43a65cb000f3b1c5916d5597325c7fbe0",
+      "finalSHA256LF": "9d622fdd9d283e48a647360ab7d1b6739670928c712f72f64b79944ba850dd2c"
+    },
+    {
+      "source": "backend/internal/sandbox/runsc_linux.go",
+      "target": "backend/internal/sandbox/runsc_linux.go",
+      "sourceSHA256": "6a5b90f62d69f342b0b348c90e53b7e161ca332921ca704703c74c46c800bff1",
+      "sourceSHA256LF": "6a5b90f62d69f342b0b348c90e53b7e161ca332921ca704703c74c46c800bff1",
+      "strategy": "apply-r12-only",
+      "originalTargetSHA256LF": "e3ef023d68c53f9d0832bee2726283fbeaa55be1ac432bcbdb020fa34550072c",
+      "finalSHA256LF": "6a5b90f62d69f342b0b348c90e53b7e161ca332921ca704703c74c46c800bff1"
+    },
+    {
+      "source": "backend/internal/sandbox/types.go",
+      "target": "backend/internal/sandbox/types.go",
+      "sourceSHA256": "a8ce8cfdac05441494fba76c53fdc2f7fcb7b6da6a6d09368c5ffbe386be6f47",
+      "sourceSHA256LF": "d91c16300ffa7a40a6feb8b34fa60b6ad51c88d1ecd4ff25ce2b5ec275db4ff1",
+      "strategy": "apply-r12-only",
+      "originalTargetSHA256LF": "4b7a123783b86d3999e08feadafcbd0f67456f9d60d8736c2943a8ccd691212b",
+      "finalSHA256LF": "d91c16300ffa7a40a6feb8b34fa60b6ad51c88d1ecd4ff25ce2b5ec275db4ff1"
+    },
+    {
+      "source": "backend/internal/sandbox/workspace_real_linux_test.go",
+      "target": "backend/internal/sandbox/workspace_real_linux_test.go",
+      "sourceSHA256": "af6a6999bcfda5b033dfb7b484a8189c06c747aa6dbba4b871463c08161f9d4d",
+      "sourceSHA256LF": "40bd9dbf88e96c562e7e68be4fb6fa25f7b71a0c781868ee169890e20b48e1c1",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "40bd9dbf88e96c562e7e68be4fb6fa25f7b71a0c781868ee169890e20b48e1c1"
+    },
+    {
+      "source": "backend/internal/sandbox/workspace_test.go",
+      "target": "backend/internal/sandbox/workspace_test.go",
+      "sourceSHA256": "c499a7db90da638e64edc0f7151217e9728ca51bd8abe39518b99b9486faf3e7",
+      "sourceSHA256LF": "c60fa442c26f93888f3b5f88269a9ee0b5ed96e6125e27c252a1182f8b00227a",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "c60fa442c26f93888f3b5f88269a9ee0b5ed96e6125e27c252a1182f8b00227a"
+    },
+    {
+      "source": "backend/internal/webread/dns.go",
+      "target": "backend/internal/webread/dns.go",
+      "sourceSHA256": "4c7affb95e7a13a5e6ab05ef194287fe38c39fad2ce02e49e60ae29b1b52a0c6",
+      "sourceSHA256LF": "ed258e887327700f32943a4ac3e9393c18823e7e08c411294edbfe7eda926b8f",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "ed258e887327700f32943a4ac3e9393c18823e7e08c411294edbfe7eda926b8f"
+    },
+    {
+      "source": "backend/internal/webread/docker.go",
+      "target": "backend/internal/webread/docker.go",
+      "sourceSHA256": "5c4fef6e863955e24876f9fb92e155183d1905654943a673b67e7a4992b7f4ab",
+      "sourceSHA256LF": "304e89dbc03595edc6e7eadc6c0975130e1c5a05d15d8f180c7a29bcfaca96b9",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "304e89dbc03595edc6e7eadc6c0975130e1c5a05d15d8f180c7a29bcfaca96b9"
+    },
+    {
+      "source": "backend/internal/webread/http.go",
+      "target": "backend/internal/webread/http.go",
+      "sourceSHA256": "529fba9b3d437f9d016036cdd9ae08a4f59945dc9284478f697a37e62679ef45",
+      "sourceSHA256LF": "2071f85f528899044a57d61603497500046778c87e22076639915ef638adc7c5",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "2071f85f528899044a57d61603497500046778c87e22076639915ef638adc7c5"
+    },
+    {
+      "source": "backend/internal/webread/manager.go",
+      "target": "backend/internal/webread/manager.go",
+      "sourceSHA256": "87ebc18f86151086cfcff6460e77f41b56c1f278f5045c94fbf73a578f2ef469",
+      "sourceSHA256LF": "994eb088184e5d9b9869c04d0ccc184c461df5e116a4752d25072a27003f3a23",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "994eb088184e5d9b9869c04d0ccc184c461df5e116a4752d25072a27003f3a23"
+    },
+    {
+      "source": "backend/internal/webread/policy.go",
+      "target": "backend/internal/webread/policy.go",
+      "sourceSHA256": "165c544ebcd358f238ada82e406ad25d999050e40fed3e979b2c9651bd484118",
+      "sourceSHA256LF": "7d6b4039a58f699c0fad5584240028bb5b66a63dc73b9ba587c9d388a9799841",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "7d6b4039a58f699c0fad5584240028bb5b66a63dc73b9ba587c9d388a9799841"
+    },
+    {
+      "source": "backend/internal/webread/types.go",
+      "target": "backend/internal/webread/types.go",
+      "sourceSHA256": "3b9280075a6dba1321f5cc39a85dd9cae000adaa917091c52d1e3d9aae8fa0bc",
+      "sourceSHA256LF": "7463e9478270514fd46dfb60bbfcdba16c41f0203080adf51c5e5d8dbf90c72e",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "7463e9478270514fd46dfb60bbfcdba16c41f0203080adf51c5e5d8dbf90c72e"
+    },
+    {
+      "source": "backend/internal/webread/webread_test.go",
+      "target": "backend/internal/webread/webread_test.go",
+      "sourceSHA256": "34e995e4f69a26611c890bf49442cf71ce7f4ee3847de552c2b7f8e1bdb5e6ff",
+      "sourceSHA256LF": "d14a4ee3792e8e5a6ef4bf573680f2090251012b1545d7c0eb0213b2a739fe41",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "d14a4ee3792e8e5a6ef4bf573680f2090251012b1545d7c0eb0213b2a739fe41"
+    },
+    {
+      "source": "backend/migrations/097_sandbox_workspaces.sql",
+      "target": "backend/migrations/129_sandbox_workspaces.sql",
+      "sourceSHA256": "a26dc050f1c2623771848df543da9f74febe2c98b983942fd312579feba57be4",
+      "sourceSHA256LF": "f97919d6cb377e4013a3449d7f7b2df4005482b6b3e4542477994cd1a2d20712",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "f97919d6cb377e4013a3449d7f7b2df4005482b6b3e4542477994cd1a2d20712"
+    },
+    {
+      "source": "backend/migrations/098_sandbox_web_reads.sql",
+      "target": "backend/migrations/130_sandbox_web_reads.sql",
+      "sourceSHA256": "ad8fb74ea8b8985a10b56c424eadc838560edda7d964ffd4d08904d30821b4be",
+      "sourceSHA256LF": "083394cfc4cafbee3c066b6712074ebb4c3aec106b8e77d25e5a2bb61db87bf6",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "083394cfc4cafbee3c066b6712074ebb4c3aec106b8e77d25e5a2bb61db87bf6"
+    },
+    {
+      "source": "backend/migrations/099_agent_collaboration.sql",
+      "target": "backend/migrations/131_agent_collaboration.sql",
+      "sourceSHA256": "6d0f4aa7f800ecfda265d47fe542d732a0b10996d5ce4699cad2e483eb8bb6f7",
+      "sourceSHA256LF": "54daf648843defa308ebcae0081188d00f946cdc3da65355c32896da7401e464",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "54daf648843defa308ebcae0081188d00f946cdc3da65355c32896da7401e464"
+    },
+    {
+      "source": "deploy/sandbox/Dockerfile.python-runner",
+      "target": "deploy/sandbox/Dockerfile.python-runner",
+      "sourceSHA256": "6b4cfee341123ecbff2ab52f316d75b9cd0d85cbb105cde0bb763fa5f2d58760",
+      "sourceSHA256LF": "e24e180542ecb7b4ec325bdf78ca481b7782d080a9dc467e7b80b2b114ca8c25",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "e24e180542ecb7b4ec325bdf78ca481b7782d080a9dc467e7b80b2b114ca8c25"
+    },
+    {
+      "source": "deploy/sandbox/PYTHON.md",
+      "target": "deploy/sandbox/PYTHON.md",
+      "sourceSHA256": "66ad8073be82513614428b60563c3335a810bfd905e2dceb099aa394f33e5534",
+      "sourceSHA256LF": "7960b59ff59cd1bd27f21e18fc218ba2e5bcc54323ce00e78cf8f3cea889a162",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "7960b59ff59cd1bd27f21e18fc218ba2e5bcc54323ce00e78cf8f3cea889a162"
+    },
+    {
+      "source": "deploy/sandbox/README.md",
+      "target": "deploy/sandbox/README.md",
+      "sourceSHA256": "559ea7c196142d9e39c97b6f0cb746d98b6cd966fb1ade515c5f660bb8b6db7e",
+      "sourceSHA256LF": "1c811ed7553f932021c77c595f3b04997f3b6f18e388b7e2c8e33753ba00d569",
+      "strategy": "apply-r12-only",
+      "originalTargetSHA256LF": "f3a7446a9e5392cb5d6f4c81cf46962b6a136adee0d575cf8d574ff22624abc6",
+      "finalSHA256LF": "1c811ed7553f932021c77c595f3b04997f3b6f18e388b7e2c8e33753ba00d569"
+    },
+    {
+      "source": "deploy/sandbox/WORKSPACE.md",
+      "target": "deploy/sandbox/WORKSPACE.md",
+      "sourceSHA256": "d6b4afba55d2b5bed943ab5975759707cd7e86b9dad4688a7fccc669c162a366",
+      "sourceSHA256LF": "3b98efb5f480a7168e4a152e22c08a9d7e526f38262a8417b28539717fc120a7",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "89be70b827586e267e2625fa0143e109d8f45a59cd14262902b5c065b8d6806b"
+    },
+    {
+      "source": "deploy/sandbox/extract_runsc.go",
+      "target": "deploy/sandbox/extract_runsc.go",
+      "sourceSHA256": "15c3427ce308580e516b69ecce2cf85fb672141b0b63637cfd09774e7181a64b",
+      "sourceSHA256LF": "855ed9acc1d3c7a73eb9a31371ba7d2a348348787a0113f9e4e252edf1104f7a",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "3182e56ffd0b534f4d98adb4e11343f6eb199482314b0dc0626f3f76a9d2643c"
+    },
+    {
+      "source": "deploy/sandbox/prepare_python_container.mjs",
+      "target": "deploy/sandbox/prepare_python_container.mjs",
+      "sourceSHA256": "b5e8452a59ae9a7a803c7ff0e280e0789bb90ec4516df2905b21175670d0170c",
+      "sourceSHA256LF": "cec42c1817af8f5d2e8650adbb738ade612f1b5acbdffb2d3060e699241d2d94",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "cec42c1817af8f5d2e8650adbb738ade612f1b5acbdffb2d3060e699241d2d94"
+    },
+    {
+      "source": "deploy/sandbox/prepare_python_rootfs.py",
+      "target": "deploy/sandbox/prepare_python_rootfs.py",
+      "sourceSHA256": "ddf271c6f8ade62dcb34a535d0c4489c3f0713a5b19242c15cd8ecf88dfd6f3d",
+      "sourceSHA256LF": "6fb888e78a6a73e74f6311dbb43d653c59e001a37b42dd953d1859a13804164c",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "6fb888e78a6a73e74f6311dbb43d653c59e001a37b42dd953d1859a13804164c"
+    },
+    {
+      "source": "deploy/sandbox/setup_python_cgroup.sh",
+      "target": "deploy/sandbox/setup_python_cgroup.sh",
+      "sourceSHA256": "2556dc5ac535ec244b276ed974470db7e9293f01d677de347e772b340ac490f5",
+      "sourceSHA256LF": "2556dc5ac535ec244b276ed974470db7e9293f01d677de347e772b340ac490f5",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "2556dc5ac535ec244b276ed974470db7e9293f01d677de347e772b340ac490f5"
+    },
+    {
+      "source": "deploy/sandbox/setup_python_test_tls.sh",
+      "target": "deploy/sandbox/setup_python_test_tls.sh",
+      "sourceSHA256": "39858636acd60f2d27a3119e1a289eeaaab1bc798c0c55790bf884f7251184a6",
+      "sourceSHA256LF": "39858636acd60f2d27a3119e1a289eeaaab1bc798c0c55790bf884f7251184a6",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "39858636acd60f2d27a3119e1a289eeaaab1bc798c0c55790bf884f7251184a6"
+    },
+    {
+      "source": "deploy/sandbox/verify_python_container.mjs",
+      "target": "deploy/sandbox/verify_python_container.mjs",
+      "sourceSHA256": "a856df2215960a961f005225815dee74cdd539c0ec0a3dfa99eee0b0c4a2e7fa",
+      "sourceSHA256LF": "e9c33208f5e07cbdb6beb2159bcd2554a6cd799047f7dbee07adc617fc788753",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "e9c33208f5e07cbdb6beb2159bcd2554a6cd799047f7dbee07adc617fc788753"
+    },
+    {
+      "source": "deploy/sandbox/verify_python_mtls.py",
+      "target": "deploy/sandbox/verify_python_mtls.py",
+      "sourceSHA256": "2fb1a27d669cec60e14cc7858f33c9ca973c5b885e6920ed3c6685277765a006",
+      "sourceSHA256LF": "b0a65496f0a477b8f4826ce7258d20c6a2e4181c982a09f6b23ec98414fdf069",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "b0a65496f0a477b8f4826ce7258d20c6a2e4181c982a09f6b23ec98414fdf069"
+    },
+    {
+      "source": "deploy/webread/Dockerfile.renderer",
+      "target": "deploy/webread/Dockerfile.renderer",
+      "sourceSHA256": "9226a73abb377c43a61a174317699a93663785268ade8987a2285dbc1b5f9aef",
+      "sourceSHA256LF": "5b7f2382f05602dbe0ce2921ade532c0953e09727c15a5a10a5ef4e4f5d47436",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "5b7f2382f05602dbe0ce2921ade532c0953e09727c15a5a10a5ef4e4f5d47436"
+    },
+    {
+      "source": "deploy/webread/README.md",
+      "target": "deploy/webread/README.md",
+      "sourceSHA256": "568be4ec6dbf6ea99115457ec041456fa8a40b577def88dc6de2c610818d0f4c",
+      "sourceSHA256LF": "f51d3f84cc6e80783660eaed810a347eb8bddfeb97753697bb538d998dd2ad51",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "f51d3f84cc6e80783660eaed810a347eb8bddfeb97753697bb538d998dd2ad51"
+    },
+    {
+      "source": "deploy/webread/local-pki.go",
+      "target": "deploy/webread/local-pki.go",
+      "sourceSHA256": "9aae59b9b71877996da72ad3e4eaddc8dd0b265e9bb7742c387434d086163ba6",
+      "sourceSHA256LF": "8eecdf2369891c2449c64ccce35e2bf03735b1e7b6ed9533e92e038e1e4c5de1",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "d499ed8c1d13d487648d73ff99b91856fe64ed98e029b934006712cc34ebd33a"
+    },
+    {
+      "source": "deploy/webread/render.mjs",
+      "target": "deploy/webread/render.mjs",
+      "sourceSHA256": "0275bc93e353af01c5f6919f78cb1fff22734c1b0057e7f272190684ec1f9e19",
+      "sourceSHA256LF": "c8539be3cd5708c86ae673e991bbb77e269759f7de0e26bb50d27514bb08b479",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "c8539be3cd5708c86ae673e991bbb77e269759f7de0e26bb50d27514bb08b479"
+    },
+    {
+      "source": "scripts/dev-runtime-controller.mjs",
+      "target": "scripts/dev-runtime-controller.mjs",
+      "sourceSHA256": "1db1e5c5f0a9bb1a8bb31b7bb688998dddff11bed8d58d0f7de6dbfa1cf53bbe",
+      "sourceSHA256LF": "1db1e5c5f0a9bb1a8bb31b7bb688998dddff11bed8d58d0f7de6dbfa1cf53bbe",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "1db1e5c5f0a9bb1a8bb31b7bb688998dddff11bed8d58d0f7de6dbfa1cf53bbe"
+    },
+    {
+      "source": "scripts/dev-runtime-controller.test.mjs",
+      "target": "scripts/dev-runtime-controller.test.mjs",
+      "sourceSHA256": "990eb31f7509a6d7de057f05ac0bffa66092cc56f6001a16046055268e52a4bf",
+      "sourceSHA256LF": "990eb31f7509a6d7de057f05ac0bffa66092cc56f6001a16046055268e52a4bf",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "990eb31f7509a6d7de057f05ac0bffa66092cc56f6001a16046055268e52a4bf"
+    },
+    {
+      "source": "scripts/dev.mjs",
+      "target": "scripts/dev.mjs",
+      "sourceSHA256": "f6a6f2f51ec24c5ee76c5f5c8c7dfb1ef413b8e6b9c00a06584add9df4f71262",
+      "sourceSHA256LF": "f6a6f2f51ec24c5ee76c5f5c8c7dfb1ef413b8e6b9c00a06584add9df4f71262",
+      "strategy": "apply-r12-only",
+      "originalTargetSHA256LF": "53164f509799e05d6bf3097ccf241f8d5083682c0445a701672bef71499c979a",
+      "finalSHA256LF": "f6a6f2f51ec24c5ee76c5f5c8c7dfb1ef413b8e6b9c00a06584add9df4f71262"
+    },
+    {
+      "source": "scripts/execution-workbench-test-env.mjs",
+      "target": "scripts/execution-workbench-test-env.mjs",
+      "sourceSHA256": "8dc37df2066ce8ff6bd1eca16010c2495b4f1f01e63775197f0574f7527f9816",
+      "sourceSHA256LF": "21e019971be8c4aac9a04c202c9c294e2d53b74762a5de7ed4bc6b1660476929",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "f598754d1b3fb8a6afe5cdb17d12c80135dd2f3410cef89a146ccd5e19ee2586"
+    },
+    {
+      "source": "scripts/lib/docker-runtime-validation.mjs",
+      "target": "scripts/lib/docker-runtime-validation.mjs",
+      "sourceSHA256": "76c6b777b0ee9760ebecf36c3ff63cb9d5ad93baf3c098c74848b782c1a4697d",
+      "sourceSHA256LF": "76c6b777b0ee9760ebecf36c3ff63cb9d5ad93baf3c098c74848b782c1a4697d",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "76c6b777b0ee9760ebecf36c3ff63cb9d5ad93baf3c098c74848b782c1a4697d"
+    },
+    {
+      "source": "scripts/lib/docker-runtime-validation.test.mjs",
+      "target": "scripts/lib/docker-runtime-validation.test.mjs",
+      "sourceSHA256": "04d636f77397b26a3aef88c9ad30938b5ec7f8da4b2eca75dc846a55056f9e66",
+      "sourceSHA256LF": "04d636f77397b26a3aef88c9ad30938b5ec7f8da4b2eca75dc846a55056f9e66",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "04d636f77397b26a3aef88c9ad30938b5ec7f8da4b2eca75dc846a55056f9e66"
+    },
+    {
+      "source": "scripts/lib/execution-model-fixture.go",
+      "target": "scripts/lib/execution-model-fixture.go",
+      "sourceSHA256": "6238d697901205b9d824b10ed972951c3361af2eadae9fd5f9831c1483ed25eb",
+      "sourceSHA256LF": "a0a5b523a4bfa61d9de063583d9913e07c40aa2c84c4ba759c77944c40cfdf01",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "c4257e80b722b7caffbe7f2044d1de9b32712515a865dfc2de48df245c9c409a"
+    },
+    {
+      "source": "scripts/lib/sandbox-python-operation-probe.go",
+      "target": "scripts/lib/sandbox-python-operation-probe.go",
+      "sourceSHA256": "b03f5052d7bd428c1eccdf76259d7b88c95233ac810c7df6d985f3b6d4a87a60",
+      "sourceSHA256LF": "44c81437c192743de9925054f9af1fb6fba25b21b6a11ca79a6718bc8099b7d0",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "44c81437c192743de9925054f9af1fb6fba25b21b6a11ca79a6718bc8099b7d0"
+    },
+    {
+      "source": "scripts/sandbox-python-test-env.mjs",
+      "target": "scripts/sandbox-python-test-env.mjs",
+      "sourceSHA256": "af6c245265221127823156e22df34a8d85f514bf8d8e8290b6d5fb58ca365f5a",
+      "sourceSHA256LF": "23389826a010e6455431c201b2a81c233f7cba4e10be5a647b3c0d8296f19255",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "23389826a010e6455431c201b2a81c233f7cba4e10be5a647b3c0d8296f19255"
+    },
+    {
+      "source": "scripts/verify-execution-collaboration-controls.mjs",
+      "target": "scripts/verify-execution-collaboration-controls.mjs",
+      "sourceSHA256": "5dc8a98f20aa5e6aa5021fd2d1d4ae21bfc485a4aee2fd2fbb1d0206d9bc57da",
+      "sourceSHA256LF": "5dc8a98f20aa5e6aa5021fd2d1d4ae21bfc485a4aee2fd2fbb1d0206d9bc57da",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "5dc8a98f20aa5e6aa5021fd2d1d4ae21bfc485a4aee2fd2fbb1d0206d9bc57da"
+    },
+    {
+      "source": "scripts/verify-execution-collaboration-recovery.mjs",
+      "target": "scripts/verify-execution-collaboration-recovery.mjs",
+      "sourceSHA256": "a8f8f94758a18e5e76c0c557328ccce62c9912f46c254ddaa1b85c3a907a78f0",
+      "sourceSHA256LF": "a8f8f94758a18e5e76c0c557328ccce62c9912f46c254ddaa1b85c3a907a78f0",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "a8f8f94758a18e5e76c0c557328ccce62c9912f46c254ddaa1b85c3a907a78f0"
+    },
+    {
+      "source": "scripts/verify-execution-workbench-chain.mjs",
+      "target": "scripts/verify-execution-workbench-chain.mjs",
+      "sourceSHA256": "a181e6e922a0e06b17dbc6b8ba5420f3313127691144deb259802bff9c9562f4",
+      "sourceSHA256LF": "a181e6e922a0e06b17dbc6b8ba5420f3313127691144deb259802bff9c9562f4",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "a181e6e922a0e06b17dbc6b8ba5420f3313127691144deb259802bff9c9562f4"
+    },
+    {
+      "source": "scripts/verify-sandbox-python-chain.mjs",
+      "target": "scripts/verify-sandbox-python-chain.mjs",
+      "sourceSHA256": "b0386a02d62766c51fb5058116eb4a7f530975ab91afe4dcf875dd4517963ff8",
+      "sourceSHA256LF": "97c7861415e19452ca4a1f9d5a6efab6182bb9b687a7dc9597fe9fec8ee18b56",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "97c7861415e19452ca4a1f9d5a6efab6182bb9b687a7dc9597fe9fec8ee18b56"
+    },
+    {
+      "source": "web/components/assistant/collaboration-execution.tsx",
+      "target": "web/components/assistant/collaboration-execution.tsx",
+      "sourceSHA256": "df0093108c16288d8a1de5d3780515281a5ef9d8fbe079e0874ad0ba5449034e",
+      "sourceSHA256LF": "df0093108c16288d8a1de5d3780515281a5ef9d8fbe079e0874ad0ba5449034e",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "df0093108c16288d8a1de5d3780515281a5ef9d8fbe079e0874ad0ba5449034e"
+    },
+    {
+      "source": "web/components/assistant/execution-workbench.css",
+      "target": "web/components/assistant/execution-workbench.css",
+      "sourceSHA256": "d18f6128a7a5d28da66c627b076772ee8da6b745c7acbdc8b05c09a108aae271",
+      "sourceSHA256LF": "3fc225207c69ce7b44c4090af78c1c7a37b5299deb6a0b1bf422f50b64e53a29",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "3fc225207c69ce7b44c4090af78c1c7a37b5299deb6a0b1bf422f50b64e53a29"
+    },
+    {
+      "source": "web/components/assistant/execution-workbench.tsx",
+      "target": "web/components/assistant/execution-workbench.tsx",
+      "sourceSHA256": "76a35f8ce992ab3f94819278c0c2bcbf7d10d03818537d6977ae4cc486a63099",
+      "sourceSHA256LF": "76a35f8ce992ab3f94819278c0c2bcbf7d10d03818537d6977ae4cc486a63099",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "76a35f8ce992ab3f94819278c0c2bcbf7d10d03818537d6977ae4cc486a63099"
+    },
+    {
+      "source": "web/components/assistant/personal-agent-workspace.css",
+      "target": "web/components/assistant/personal-agent-workspace.css",
+      "sourceSHA256": "63461c120171870084c852051555a69663e8ece682a04d1e2d89fece6e4a46e6",
+      "sourceSHA256LF": "d814b8ecaf2b68a0431a408c9259979070fc21433c6786eb9650d94981782c9f",
+      "strategy": "apply-r12-only",
+      "originalTargetSHA256LF": "127c7d483185dec4f0f282d6f70d092e088bcbc2eb1966527dc138be6e3c3038",
+      "finalSHA256LF": "d814b8ecaf2b68a0431a408c9259979070fc21433c6786eb9650d94981782c9f"
+    },
+    {
+      "source": "web/components/assistant/personal-agent-workspace.tsx",
+      "target": "web/components/assistant/personal-agent-workspace.tsx",
+      "sourceSHA256": "7f89414feb04effb3469b98e5b69d5de8b14a7e944981673b342c4d08a7c0592",
+      "sourceSHA256LF": "303cec78ec90a4b57ae83551345fe20ba219ed18ef1223be398d78cc3b51386c",
+      "strategy": "three-way-conflict",
+      "originalTargetSHA256LF": "c029596fa7cc1c226d11e1ada0de0a4e94a26a63e08e789b77172d709b6f62ef",
+      "finalSHA256LF": "b96913bb5eb05b3ab5e4d5a07b4ddbed9dfe4bc703d3d1e979ddb74725911350"
+    },
+    {
+      "source": "web/components/assistant/python-execution.css",
+      "target": "web/components/assistant/python-execution.css",
+      "sourceSHA256": "4d9a3f8d7e3a0364c42d571367ccb7e38db5c04390e3212b1d14e7096ee85c96",
+      "sourceSHA256LF": "48f2a1ac03cc845bff88fb91cafb64ee7a80a0821f4c29e6cdd3d03d0eb62eed",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "48f2a1ac03cc845bff88fb91cafb64ee7a80a0821f4c29e6cdd3d03d0eb62eed"
+    },
+    {
+      "source": "web/components/assistant/python-execution.tsx",
+      "target": "web/components/assistant/python-execution.tsx",
+      "sourceSHA256": "bde013410090723f31d79daaa26b9ddd1c398c48f2edf2f8aee2b7edf2765faa",
+      "sourceSHA256LF": "4f03441f88840937a11b53637597f45a7de57d4633b0b62a2a8383783ae46126",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "4f03441f88840937a11b53637597f45a7de57d4633b0b62a2a8383783ae46126"
+    },
+    {
+      "source": "web/components/assistant/sandbox-inspection.tsx",
+      "target": "web/components/assistant/sandbox-inspection.tsx",
+      "sourceSHA256": "747685583d3e9aa680af7db647c9f09f405bdfc91580ae046c2b75de09fde234",
+      "sourceSHA256LF": "c2b88e29ecde21506cd98dd263bc5a3bcf245d8b361df136df40aadaff5074b5",
+      "strategy": "apply-r12-only",
+      "originalTargetSHA256LF": "2f2388639b91aa9a6f09d00de064ec289475dc6d34830f207d1464b460951187",
+      "finalSHA256LF": "c2b88e29ecde21506cd98dd263bc5a3bcf245d8b361df136df40aadaff5074b5"
+    },
+    {
+      "source": "web/components/assistant/workspace-execution.tsx",
+      "target": "web/components/assistant/workspace-execution.tsx",
+      "sourceSHA256": "bf70a0dfd5623a95d9f93434c77cd03f5f4e4e1330f1c8f134c0e2eff21c862a",
+      "sourceSHA256LF": "bf70a0dfd5623a95d9f93434c77cd03f5f4e4e1330f1c8f134c0e2eff21c862a",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "bf70a0dfd5623a95d9f93434c77cd03f5f4e4e1330f1c8f134c0e2eff21c862a"
+    },
+    {
+      "source": "web/lib/orafo/execution-workbench.test.ts",
+      "target": "web/lib/orafo/execution-workbench.test.ts",
+      "sourceSHA256": "c32772fa0d1231e8b65e022c0cd9646687f08f5b0b3e19e12ef67e45f6ff9722",
+      "sourceSHA256LF": "c32772fa0d1231e8b65e022c0cd9646687f08f5b0b3e19e12ef67e45f6ff9722",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "c32772fa0d1231e8b65e022c0cd9646687f08f5b0b3e19e12ef67e45f6ff9722"
+    },
+    {
+      "source": "web/lib/orafo/execution-workbench.ts",
+      "target": "web/lib/orafo/execution-workbench.ts",
+      "sourceSHA256": "24158b9fce2093b9c43c343a07494ee50efe850f3bd25e2570e482695cf04a5d",
+      "sourceSHA256LF": "24158b9fce2093b9c43c343a07494ee50efe850f3bd25e2570e482695cf04a5d",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "24158b9fce2093b9c43c343a07494ee50efe850f3bd25e2570e482695cf04a5d"
+    },
+    {
+      "source": "web/lib/orafo/python-execution.test.ts",
+      "target": "web/lib/orafo/python-execution.test.ts",
+      "sourceSHA256": "001adaa56045912788bd2978627cb98975394399f25b0ea978115ad7272271f0",
+      "sourceSHA256LF": "5937879073b17fe8e4929e1c0c48618881828d3597553a64f4815e5e51a6594e",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "5937879073b17fe8e4929e1c0c48618881828d3597553a64f4815e5e51a6594e"
+    },
+    {
+      "source": "web/lib/orafo/python-execution.ts",
+      "target": "web/lib/orafo/python-execution.ts",
+      "sourceSHA256": "f5d10a1702389deb6171589bcc66a5b2e6d189c35cbdd0372251a2c513de342a",
+      "sourceSHA256LF": "d9946636aa9c279ee2533d0d7bd2b0cc1354bcdd24aaeb5bcda4aac1eaf9b219",
+      "strategy": "add-missing",
+      "originalTargetSHA256LF": null,
+      "finalSHA256LF": "d9946636aa9c279ee2533d0d7bd2b0cc1354bcdd24aaeb5bcda4aac1eaf9b219"
+    },
+    {
+      "source": "web/lib/orafo/sandbox-inspection.test.ts",
+      "target": "web/lib/orafo/sandbox-inspection.test.ts",
+      "sourceSHA256": "d107a1d4dc8e08414e7866f8d42a0a20529b5ba9581d399f23840c41f5b6e852",
+      "sourceSHA256LF": "b1c38ff45630c856b5e37d0b5c442c26f0c3eba3414d4dc0e567a8f517bd4a69",
+      "strategy": "apply-r12-only",
+      "originalTargetSHA256LF": "ddb3cbff6a929982564bf4f95264197d43094a582b37b9cf34dc6a1eb526da05",
+      "finalSHA256LF": "b1c38ff45630c856b5e37d0b5c442c26f0c3eba3414d4dc0e567a8f517bd4a69"
+    },
+    {
+      "source": "web/lib/orafo/sandbox-inspection.ts",
+      "target": "web/lib/orafo/sandbox-inspection.ts",
+      "sourceSHA256": "4bd343138f17e619a3e1e332e5f21c7edeb7c13f223b87225477a0294dedc383",
+      "sourceSHA256LF": "91688888ad35edd3ab8e26eac127343668925d693f47ecfa2aa3e9c25853af6e",
+      "strategy": "apply-r12-only",
+      "originalTargetSHA256LF": "78ce4b502dd043f1ee09e12a6d3b241bb2a27a1069c5b9e40817dc50a119bc71",
+      "finalSHA256LF": "91688888ad35edd3ab8e26eac127343668925d693f47ecfa2aa3e9c25853af6e"
+    }
+  ]
+}

@@ -313,16 +313,16 @@ func (s *Service) dramaAgentRoutes(r chi.Router) {
 	})
 }
 
-// A parent coordination Run has no task binding. Resolve its original private
+// A private parent coordination Run has no task binding. Resolve its original
 // plan association from authoritative Production rows instead of trusting a
 // model-visible marker or exposing the parent's private goal to teammates.
 func (s *Service) dramaRunAccess(r *http.Request, run Run) error {
 	if s.Repo == nil || s.Repo.Pool == nil {
-		return invocationError("DRAMA_CAPABILITY_UNAVAILABLE", "运行权限存储暂不可用")
+		return invocationError("DRAMA_CAPABILITY_UNAVAILABLE", "??????????")
 	}
-	private := isDramaAgentRun(run)
+	private := isDramaAgentRun(run) || isCollaborationRun(run)
 	if !private {
-		if err := s.Repo.Pool.QueryRow(r.Context(), `SELECT EXISTS(SELECT 1 FROM production_plans p WHERE p.run_id=$1 AND p.spec->'domainProfile'->>'kind'='drama-agents-v1')`, run.ID).Scan(&private); err != nil {
+		if err := s.Repo.Pool.QueryRow(r.Context(), `SELECT EXISTS(SELECT 1 FROM production_plans p WHERE p.run_id=$1 AND p.spec->'domainProfile'->>'kind' IN ('drama-agents-v1',$2))`, run.ID, CollaborationProfile).Scan(&private); err != nil {
 			return err
 		}
 	}

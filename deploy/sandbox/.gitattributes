@@ -1,0 +1,2 @@
+# Launcher helpers run in Linux even when prepared on Windows.
+*.sh text eol=lf

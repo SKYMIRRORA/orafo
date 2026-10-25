@@ -49,7 +49,7 @@ func (s *Service) productionRoutes(r chi.Router) {
 				writeError(w, err)
 				return
 			}
-			if p.DomainProfile != nil && p.DomainProfile.Kind == "drama-agents-v1" && p.Scope.ActorID != actor {
+			if p.DomainProfile != nil && (p.DomainProfile.Kind == "drama-agents-v1" || p.DomainProfile.Kind == CollaborationProfile) && p.Scope.ActorID != actor {
 				continue
 			}
 			plans = append(plans, p)
@@ -103,7 +103,7 @@ func (s *Service) productionRoutes(r chi.Router) {
 			writeError(w, e)
 			return p, "", false
 		}
-		if p.DomainProfile != nil && p.DomainProfile.Kind == "drama-agents-v1" && p.Scope.ActorID != actor {
+		if p.DomainProfile != nil && (p.DomainProfile.Kind == "drama-agents-v1" || p.DomainProfile.Kind == CollaborationProfile) && p.Scope.ActorID != actor {
 			writeError(w, pgx.ErrNoRows)
 			return p, "", false
 		}
