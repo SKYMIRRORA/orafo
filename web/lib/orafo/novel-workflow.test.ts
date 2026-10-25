@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { parseNovelSource, reviseNovelChapters, type NovelSource } from "./novel-source";
 import { preparationHash } from "./script-source";
+import type { NovelImportOrigin } from './novel-import-origin';
 import { DEFAULT_NOVEL_SETTINGS } from "./novel-adaptation";
 import { loadNovelRecords, saveNovelRecord, type NovelRecord, type NovelScope } from "./novel-store";
 import { loadNovelJobs, runNovelText, type NovelTextInput } from "./novel-runtime";
@@ -88,6 +89,36 @@ async function prepare(source?: NovelSource) {
 }
 async function reviewed(source: NovelSource) { await analyzeNovelBook(scope, source, () => {}, signal()); await reviewCanon(scope); }
 async function outlined(source: NovelSource) { await reviewed(source); await outlineNovelBook(scope, source, settings, () => {}, signal()); }
+
+async function wordSource() {
+  const source = await parseNovelSource('第一章 雨🎬\n\n原句与空白。', { fileName: '原书.txt' });
+  const start = Array.from('第一章 雨🎬').length + 2;
+  const origin: NovelImportOrigin = { schemaVersion: 1, format: 'docx_main_text', originalName: '原书.docx', originalByteLength: 1230, binarySHA256: 'f'.repeat(64), textSHA256: source.rawHash, extractorVersion: 'docx-main-text-v1', part: 'word/document.xml', originalStored: false, paragraphs: [{ ordinal: 1, start: 0, end: start - 2 }, { ordinal: 2, start, end: source.rawScalarLength }] };
+  return { ...source, importOrigin: origin };
+}
+it('saves and reloads DOCX provenance in the one immutable source manifest, preserving rawHash and pins', async () => {
+  const source = await wordSource(); await importNovelSource(scope, source, { revision: null });
+  const loaded = await loadNovelWorkspace(scope); expect(loaded.source).toEqual(source); expect(loaded.source?.rawHash).not.toBe(source.importOrigin.binarySHA256);
+  const revised = await reviseNovelChapters(loaded.source!, [{ type: 'rename', chapterId: loaded.source!.chapters[0].id, title: '重新命名' }]);
+  expect(revised.chapters[0].title).toBe('重新命名'); expect(revised.chapterRevision).toBeGreaterThan(source.chapterRevision);
+  await updateNovelSource(scope, revised, { revision: loaded.editBaseline!.sourceRevision });
+  expect((await loadNovelWorkspace(scope)).source?.importOrigin).toEqual(source.importOrigin); expect(run).not.toHaveBeenCalled(); expect(ensureNovelEpisodeProject).not.toHaveBeenCalled();
+  expect(JSON.stringify([...saved.values()])).not.toMatch(/base64|storageKey|assetId/);
+});
+it('rejects corrupt DOCX provenance before any source write and preserves an existing source on CAS failure', async () => {
+  const source = await wordSource(); await importNovelSource(scope, source, { revision: null }); const before = structuredClone([...saved.values()]);
+  await expect(importNovelSource(scope, { ...source, importOrigin: { ...source.importOrigin, textSHA256: 'a'.repeat(64) } }, { revision: 1 })).rejects.toThrow('指纹'); expect([...saved.values()]).toEqual(before);
+  await expect(importNovelSource(scope, { ...source, importOrigin: { ...source.importOrigin, originalStored: true as false } }, { revision: 1 })).rejects.toThrow('范围'); expect([...saved.values()]).toEqual(before);
+  await expect(importNovelSource(scope, source, { revision: null })).rejects.toThrow('原著已由其他操作更新'); expect([...saved.values()]).toEqual(before);
+});
+it('rejects a persisted DOCX origin with invalid scalar coverage even if its outer manifest digest was updated', async () => {
+  const source = await wordSource(); await importNovelSource(scope, source);
+  const part = [...saved.values()].find(record => record.kind === 'blob-part')!, value = part.value as { text: string; digest: string };
+  const corrupt = JSON.parse(value.text); corrupt.importOrigin.paragraphs[1].start++;
+  value.text = JSON.stringify(corrupt); value.digest = await preparationHash(value.text);
+  const manifest = get('source')!.value as { digest: string; parts: { key: string; digest: string }[] }; manifest.digest = value.digest; manifest.parts[0].digest = value.digest;
+  await expect(loadNovelWorkspace(scope)).rejects.toThrow('出处'); expect(run).not.toHaveBeenCalled();
+});
 
 describe("novel workflow uses confirmed persistence and current source versions", () => {
   it("keeps a reopened settings draft on its originally read revision", async () => {

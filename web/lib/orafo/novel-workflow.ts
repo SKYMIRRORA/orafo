@@ -1,4 +1,5 @@
 import { preparationHash } from "./script-source";
+import { validateNovelImportOrigin } from './novel-import-origin';
 import { buildNovelChunks, parseNovelSource, verifyNovelCoverage, type NovelSource } from "./novel-source";
 import { loadNovelRecords, saveNovelRecord, type NovelScope, type NovelRecord } from "./novel-store";
 import { runNovelText, resumeNovelText, cancelNovelText, loadNovelJobs, type NovelTextJob } from "./novel-runtime";
@@ -71,6 +72,7 @@ async function sourceFrom(records: NovelRecord[]): Promise<NovelSource | null> {
   if (!source) return null;
   if (source.schemaVersion !== 1 || source.offsetUnit !== "unicode_scalar" || typeof source.rawText !== "string" || typeof source.normalizedText !== "string" || await preparationHash(source.rawText) !== source.rawHash || await preparationHash(source.normalizedText) !== source.normalizedHash) throw new Error("原著版本无法核对，请重新读取来源。");
   verifyNovelCoverage(source);
+  validateNovelImportOrigin(source.importOrigin, source.rawText, source.rawHash);
   return source;
 }
 async function requireCurrentSource(scope: NovelScope, source: NovelSource) {
@@ -123,6 +125,7 @@ export async function importNovelSource(scope: NovelScope, source: NovelSource, 
   const parsed = await parseNovelSource(source.rawText, { fileName: source.fileName });
   if (parsed.rawHash !== source.rawHash || parsed.normalizedHash !== source.normalizedHash || source.normalizedText !== parsed.normalizedText || source.scalarLength !== parsed.scalarLength || source.rawByteLength !== parsed.rawByteLength || source.rawScalarLength !== parsed.rawScalarLength || source.normalizedByteLength !== parsed.normalizedByteLength || JSON.stringify(source.normalization) !== JSON.stringify(parsed.normalization)) throw new Error("来源与原始文件或规范化映射不一致，没有保存。");
   verifyNovelCoverage(source);
+  validateNovelImportOrigin(source.importOrigin, source.rawText, source.rawHash);
   await saveBlob(scope, "source", source, expected);
 }
 export const updateNovelSource = importNovelSource;

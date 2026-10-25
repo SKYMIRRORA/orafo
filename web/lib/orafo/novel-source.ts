@@ -1,3 +1,4 @@
+import type { NovelImportOrigin } from './novel-import-origin';
 /** Local, deterministic source preparation. No model, storage, or media execution. */
 export const NOVEL_SOURCE_MAX_BYTES = 8 * 1024 * 1024;
 export const NOVEL_SOURCE_MAX_SCALARS = 1_000_000;
@@ -21,6 +22,7 @@ export type NovelSourceIssue = {
   message: string; chapterIds: string[];
 };
 export type NovelSource = {
+  importOrigin?: NovelImportOrigin;
   schemaVersion: 1; id: string; fileName: string; revision: number; chapterRevision: number;
   offsetUnit: typeof NOVEL_OFFSET_UNIT;
   rawText: string; rawHash: string; rawByteLength: number; rawScalarLength: number;
