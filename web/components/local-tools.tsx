@@ -1,7 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from 'react';
-import { FunctionHelp } from './function-help';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEditorDraft } from '@/lib/orafo/use-editor-draft';
+import { useDraftPosition } from '@/lib/orafo/use-draft-position';
+import { draftObject, draftString } from '@/lib/orafo/editor-draft';
+import { parseDraftImageLink, type DraftImageLink } from '@/lib/orafo/home-creation-draft';
+import { readDraftImage, saveDraftImage } from '@/lib/orafo/draft-images';
+import { EditorDraftStatus } from './editor-draft-status';
+import { FunctionHelp, useHelpPreservedOperation } from './function-help';
 import { ArrowLeft, ArrowRight, Check, ImagePlus, LoaderCircle, X } from 'lucide-react';
 import { CreativeToolDirectory, type ToolDirectoryNavigationRequest } from './creative-tool-directory';
 import { LocalUtilityWorkbench } from './local-utility-workbench';
@@ -58,15 +64,26 @@ export default function LocalTools({ onCreate, onProjects, navigationRequest, em
 }
 
 function ToolPreparation({ tool, namespace, writable, onCreate, onProjects }: { tool: LocalTool; namespace: string; writable: boolean; onCreate: (input: NewProjectInput, isCurrent: () => boolean) => Promise<Project | undefined>; onProjects: () => void }) {
+  type PreparationDraft = { title: string; prompt: string; ratio: string; style: string; cover: DraftImageLink | null; filename: string };
+  const persistent = useEditorDraft<PreparationDraft>([namespace, 'tool-preparation', tool.id], value => {
+    if (!draftObject(value) || !draftString(value.title, 60) || !draftString(value.prompt, 4000) || !localToolRatios(tool).includes(String(value.ratio)) || !draftString(value.style, 80) || !draftString(value.filename, 255)) return null;
+    const cover = value.cover === null ? null : parseDraftImageLink(value.cover); if (value.cover !== null && !cover) return null;
+    return { title: value.title, prompt: value.prompt, ratio: value.ratio as string, style: value.style, cover, filename: value.filename };
+  });
+  const initialPersistent = persistent.snapshot.value;
+  const root = useRef<HTMLElement>(null);
+  const positionError = useDraftPosition([namespace, 'tool-preparation', tool.id], root);
   const draftKey = `orafo:tool-preparation-draft:v1:${namespace}:${tool.id}`;
   const pendingKey = `orafo:tool-preparation-pending:v1:${namespace}:${tool.id}`;
   const [draft, setDraft] = useState(() => {
+    if (initialPersistent) return { title: initialPersistent.title, prompt: initialPersistent.prompt, ratio: initialPersistent.ratio, style: initialPersistent.style };
     const initial = { title: '', prompt: '', ratio: tool.ratio, style: tool.style };
     try { const raw = localStorage.getItem(draftKey); if (raw && raw.length < 50000) { const value = JSON.parse(raw); if (typeof value.title === 'string' && value.title.length <= 60) initial.title = value.title; if (typeof value.prompt === 'string' && value.prompt.length <= 4000) initial.prompt = value.prompt; if (localToolRatios(tool).includes(value.ratio)) initial.ratio = value.ratio; if ([tool.style, '电影写实', '手绘动画', '3D 动画', '赛璐璐', '商业广告'].includes(value.style)) initial.style = value.style; } } catch { /* A damaged draft never authorizes a create request. */ }
     return initial;
   });
-  const [cover, setCover] = useState('');
-  const [filename, setFilename] = useState('');
+  const [cover, setCover] = useState(initialPersistent?.cover && 'path' in initialPersistent.cover ? initialPersistent.cover.path : '');
+  const [coverLink, setCoverLink] = useState<DraftImageLink | null>(initialPersistent?.cover ?? null);
+  const [filename, setFilename] = useState(initialPersistent?.filename ?? '');
   const [preparingImage, setPreparingImage] = useState(false);
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState(() => { try { return !!localStorage.getItem(pendingKey); } catch { return true; } });
@@ -76,8 +93,17 @@ function ToolPreparation({ tool, namespace, writable, onCreate, onProjects }: { 
   const imageVersion = useRef(0);
   const alive = useRef(true);
   const upload = useRef<HTMLInputElement>(null);
-  useEffect(() => { alive.current = true; setPreparingImage(false); setBusy(false); return () => { alive.current = false; imageVersion.current += 1; }; }, []);
-  useEffect(() => { if (!writable) return; try { localStorage.setItem(draftKey, JSON.stringify(draft)); setDraftWarning(''); } catch { setDraftWarning('浏览器暂时无法保存草稿，离开前请保留当前文字。'); } }, [draft, draftKey, writable]);
+  useEffect(() => { alive.current = true; }, []);
+  useHelpPreservedOperation(() => { alive.current = false; imageVersion.current += 1; });
+  const firstSave = useRef(true);
+  useLayoutEffect(() => { if (firstSave.current) { firstSave.current = false; if (initialPersistent || !draft.title && !draft.prompt) return; } if (writable) persistent.client.setValue({ ...draft, cover: coverLink, filename }); }, [draft, coverLink, filename, writable, persistent.client]);
+  useEffect(() => { let active = true; const turn = imageVersion.current, current = () => active && turn === imageVersion.current; const link = initialPersistent?.cover; if (link && 'id' in link) void readDraftImage(namespace, link.id).then(image => { if (current()) { if (image) setCover(image); else setDraftWarning('参考图片未找到，请重新选择；文字草稿已保留。'); } }).catch(() => { if (current()) setDraftWarning('参考图片暂时无法读取，请重新选择原文件。'); }); else if (link && 'missing' in link) setDraftWarning('参考图片尚未保存，请重新选择原文件。'); return () => { active = false; }; }, []);
+  const restoreDraft = async (id: string) => {
+    persistent.client.restore(id); const value = persistent.client.getSnapshot().value; if (!value) return; const turn = ++imageVersion.current;
+    setDraft({ title: value.title, prompt: value.prompt, ratio: value.ratio, style: value.style }); setCoverLink(value.cover); setFilename(value.filename); setCover('');
+    if (value.cover && 'id' in value.cover) try { const image = await readDraftImage(namespace, value.cover.id); if (alive.current && turn === imageVersion.current) { setCover(image ?? ''); if (!image) setDraftWarning('参考图片未找到，请重新选择原文件。'); } } catch { if (alive.current && turn === imageVersion.current) setDraftWarning('参考图片暂时无法读取，请重新选择原文件。'); }
+    else if (value.cover && 'path' in value.cover) setCover(value.cover.path);
+  };
   const update = (key: keyof typeof draft, value: string) => setDraft(previous => ({ ...previous, [key]: value }));
   async function chooseImage(file?: File) {
     if (!file) return;
@@ -85,7 +111,9 @@ function ToolPreparation({ tool, namespace, writable, onCreate, onProjects }: { 
     try {
       const prepared = await prepareReferenceImage(file);
       const data = await new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('图片暂时无法读取')); reader.onerror = () => reject(new Error('图片暂时无法读取')); reader.readAsDataURL(prepared); });
-      if (alive.current && turn === imageVersion.current) { setCover(data); setFilename(file.name); }
+      let id: string | undefined;
+      try { id = await saveDraftImage(namespace, data); } catch { if (alive.current && turn === imageVersion.current) setDraftWarning('参考图片尚未保存到本机，请保留原文件。'); }
+      if (alive.current && turn === imageVersion.current) { setCover(data); setCoverLink(id ? { id } : { missing: true }); setFilename(file.name); if (id) setDraftWarning(''); }
     } catch (cause) { if (alive.current && turn === imageVersion.current) setError(shownError(cause, '请选择支持的参考图片')); }
     finally { if (alive.current && turn === imageVersion.current) setPreparingImage(false); }
   }
@@ -104,11 +132,13 @@ function ToolPreparation({ tool, namespace, writable, onCreate, onProjects }: { 
     } catch (cause) { if (alive.current) setError(shownError(cause, marker ? '创建结果尚未确认，请到项目列表核对。' : '请检查材料后继续')); }
     finally { if (alive.current) { setBusy(false); if (!marker) locked.current = false; } }
   }
-  return <section className="lt-preparation" aria-label={`${tool.name}创作材料`}>
+  return <section ref={root} data-draft-scroll="preparation-panel" className="lt-preparation" aria-label={`${tool.name}创作材料`}>
+    <EditorDraftStatus snapshot={persistent.snapshot} onRestore={id => { void restoreDraft(id); }} />
+    {positionError && <p role="alert">{positionError}</p>}
     <form onSubmit={event => { event.preventDefault(); void prepare(); }}><fieldset disabled={busy || pending || !writable || !!tool.disabledReason}>
-      <label>作品名称<input autoFocus value={draft.title} onChange={event => update('title', event.target.value)} required maxLength={60} placeholder={`给${tool.name}作品取个名字`} /></label>
-      <label>创作要求<textarea value={draft.prompt} onChange={event => update('prompt', event.target.value)} required maxLength={4000} rows={7} placeholder={tool.promptHint} /><span className="lt-field-hint">{draft.prompt.length} / 4000</span></label>
-      {tool.needsReference && <div className="lt-reference"><span>参考图片</span><input ref={upload} type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden onChange={event => { void chooseImage(event.target.files?.[0]); event.target.value = ''; }} />{cover ? <div className="lt-reference-preview"><img src={cover} alt="准备上传到工程的参考图" /><span>{filename}</span><button type="button" aria-label="移除参考图片" onClick={() => { imageVersion.current += 1; setCover(''); setFilename(''); setPreparingImage(false); }}><X size={15} /></button></div> : <button type="button" className="lt-upload" disabled={preparingImage} onClick={() => upload.current?.click()}>{preparingImage ? <LoaderCircle size={23} className="lt-spin" /> : <ImagePlus size={25} />}<strong>{preparingImage ? '正在读取图片' : '选择参考图片'}</strong><span>上传到工程后，可在画布核对参考图。</span></button>}</div>}
+      <label>作品名称<input data-draft-field="preparation-title" autoFocus value={draft.title} onChange={event => update('title', event.target.value)} required maxLength={60} placeholder={`给${tool.name}作品取个名字`} /></label>
+      <label>创作要求<textarea data-draft-field="preparation-prompt" value={draft.prompt} onChange={event => update('prompt', event.target.value)} required maxLength={4000} rows={7} placeholder={tool.promptHint} /><span className="lt-field-hint">{draft.prompt.length} / 4000</span></label>
+      {tool.needsReference && <div className="lt-reference"><span>参考图片</span><input ref={upload} type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden onChange={event => { void chooseImage(event.target.files?.[0]); event.target.value = ''; }} />{cover ? <div className="lt-reference-preview"><img src={cover} alt="准备上传到工程的参考图" /><span>{filename}</span><button type="button" aria-label="移除参考图片" onClick={() => { imageVersion.current += 1; setCover('');setCoverLink(null); setFilename(''); setPreparingImage(false); }}><X size={15} /></button></div> : <button type="button" className="lt-upload" disabled={preparingImage} onClick={() => upload.current?.click()}>{preparingImage ? <LoaderCircle size={23} className="lt-spin" /> : <ImagePlus size={25} />}<strong>{preparingImage ? '正在读取图片' : '选择参考图片'}</strong><span>上传到工程后，可在画布核对参考图。</span></button>}</div>}
       <div className="lt-options"><label>画面比例<select value={draft.ratio} onChange={event => update('ratio', event.target.value)}>{localToolRatios(tool).map(ratio => <option key={ratio}>{ratio}</option>)}</select></label><label>视觉风格<select value={draft.style} onChange={event => update('style', event.target.value)}>{[...new Set([tool.style, '电影写实', '手绘动画', '3D 动画', '赛璐璐', '商业广告'])].map(style => <option key={style}>{style}</option>)}</select></label></div>
     </fieldset>
     {tool.disabledReason && <p className="lt-notice">{tool.disabledReason}</p>}{!writable && <p className="lt-notice">当前账号可以浏览工具，创建工程需要工作室编辑权限。</p>}
