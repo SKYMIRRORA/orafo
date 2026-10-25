@@ -8,10 +8,12 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"go.temporal.io/api/serviceerror"
 	"go.temporal.io/sdk/client"
 	"io"
+	"net"
 	"net/http"
 	"orafo/internal/data"
 	"orafo/internal/gateway"
@@ -19,6 +21,9 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"google.golang.org/grpc/codes"
+	grpcstatus "google.golang.org/grpc/status"
 )
 
 type Service struct {
@@ -62,6 +67,12 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 	_ = json.NewEncoder(w).Encode(publicRuntimeValue(v))
 }
 func writeError(w http.ResponseWriter, e error) {
+	if runtimeDependencyFailure(e) {
+		// A timeout or broken COMMIT response does not establish that the
+		// original write was refused. Existing clients retain IDs on 5xx.
+		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"error": map[string]any{"code": "RUNTIME_UNAVAILABLE", "message": "服务暂不可用，原操作结果尚未核对；请保留编号并查询原记录，不要重新提交。"}})
+		return
+	}
 	status := http.StatusBadRequest
 	code := "RUNTIME_ERROR"
 	var re *RuntimeError
@@ -98,6 +109,33 @@ func writeError(w http.ResponseWriter, e error) {
 		status = http.StatusForbidden
 	}
 	writeJSON(w, status, map[string]any{"error": map[string]any{"code": code, "message": e.Error()}})
+}
+
+func runtimeDependencyFailure(err error) bool {
+	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) || errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) || errors.Is(err, pgx.ErrTxClosed) || errors.Is(err, pgx.ErrTxCommitRollback) || errors.Is(err, pgconn.ErrConnClosed) {
+		return true
+	}
+	var database *pgconn.PgError
+	var connection *pgconn.ConnectError
+	var network net.Error
+	if errors.As(err, &database) || errors.As(err, &connection) || errors.As(err, &network) {
+		return true
+	}
+	st, ok := grpcstatus.FromError(err)
+	if !ok {
+		var temporal interface{ Status() *grpcstatus.Status }
+		if errors.As(err, &temporal) {
+			st = temporal.Status()
+			ok = st != nil
+		}
+	}
+	if ok {
+		switch st.Code() {
+		case codes.Unavailable, codes.DeadlineExceeded, codes.Canceled, codes.Unknown, codes.Internal, codes.ResourceExhausted, codes.Aborted, codes.DataLoss:
+			return true
+		}
+	}
+	return false
 }
 func decodeJSON(w http.ResponseWriter, r *http.Request, v any) error {
 	r.Body = http.MaxBytesReader(w, r.Body, 256<<10)
