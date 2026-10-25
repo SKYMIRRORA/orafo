@@ -1,5 +1,13 @@
 # R-1021-06 产品团队开发执行交接
 
+## 2026-10-25 PDT：同身份多Council实例的人工输入并发补验
+
+根集成后只读复核发现 `web/app/page.tsx` 的帮助journey可保留origin/target两个developer frame：其Activity保持visible，以display/inert隐藏，不能假设只有一个Council活实例。独立修复树 `council-draft-concurrency/orafo`，分支 `codex/council-draft-concurrency-20261025`，基线根 `03632ac7`；不改社区、DeveloperCenter fresh核权、旧Council权限、后端/迁移或中央六账/生成物。
+
+补了两个先红后绿的双Session反例：B已订阅时收不到A编辑通知；A旧edit/cancel/ACK可覆盖或删除B明确恢复后继续输入的新版本。现同完整verified scope共享journal的稳定元数据snapshot与通知，正文仍只有人工输入。每实例仅在本人成功编辑或原授权GET之后显式read取得当前version；收到元数据通知不获得覆盖/取消权。edit、取消和ACK清理都核本人持有的version，保存仅捕获本人ownedVersion；旧指针不能覆/删其它实例的新输入，也不能在其它实例取消后自动复活旧记录。用户明确重新打开无待恢复输入的行动后，才重置本实例旧指针。旧框出现本页输入版本冲突时保留当前文本、明确提示并禁存，不吞错或恢复旧权限。
+
+本窄修相关6文件74项PASS（其中草稿7项）；完整tsc及标准Vite构建2728模块PASS，home-data和暂存diff检查通过。红例/最终专项与构建原日志留本树 `.local/council-draft-concurrency/`。本补验未运行浏览器、未启动静态/API/worker或使用PG，不把前批9项App回执冒称本delta新UI验收。只改草稿实现、Council接线、专项与本固定交接；根可合后串行复跑原9项App（尤其focus恢复）。
+
 ## 2026-10-25 PDT：总交接第22项只读历史与未发送输入收口
 
 来源为用户对总交接的「所有任务完成、优化到最好、全权处理」及「继续」，本段只记录本批Council零费用闭环，不冒充总交接全部完成。独立树 `C:/Users/qianye/.codex/worktrees/unfinished-council-history/orafo`，分支 `codex/unfinished-council-history-20261025`，冻结基线 `e3bf9c9d`。全局六账、Wolf与生成合同由根集成人统一，本树不改。以下新增进度不改写下文历史时点。

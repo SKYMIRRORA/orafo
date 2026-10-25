@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CouncilActionDraftSession } from './council-action-draft';
 import { activateSessionScope, clearSessionScope } from './session-scope';
 import type { CacheScope } from './cache/scope';
@@ -10,6 +10,36 @@ afterEach(clearSessionScope);
 const store = () => new CouncilActionDraftSession(`${id(1)}:${id(2)}`, realm, () => realm);
 
 describe('pure user action drafts across developer rechecks', () => {
+ it('shares metadata notifications across two already-live sessions without granting draft ownership', () => {
+  const a = store(), b = store(), listener = vi.fn(), stop = b.subscribe(listener);
+  a.edit(id(51), id(52), 3, { verification: 'A已经保存的人工输入' });
+  expect(listener).toHaveBeenCalledTimes(1);
+  expect(b.getSnapshot()).toEqual(a.getSnapshot());
+  expect(b.getSnapshot()[0]).not.toHaveProperty('verification');
+  b.edit(id(51), id(52), 3, { verification: 'B尚未明确恢复的旧框输入' });
+  b.clear(id(51), id(52));
+  expect(a.read(id(51), id(52))?.verification).toBe('A已经保存的人工输入');
+  stop(); a.clear(id(51), id(52)); expect(listener).toHaveBeenCalledTimes(1);
+ });
+ it('requires an explicit current read before another session edits, and protects its new input from old edit/cancel/ACK', () => {
+  const a = store(), b = store();
+  a.edit(id(61), id(62), 3, { verification: 'A原输入' });
+  const old = a.getSnapshot()[0];
+  // The UI calls read only after a fresh authorized original-report GET.
+  b.read(id(61), id(62)); b.edit(id(61), id(62), 3, { verification: 'B明确恢复后继续输入' });
+  const latest = b.getSnapshot()[0];
+  a.edit(id(61), id(62), 3, { verification: 'A晚到旧框修改' });
+  a.clear(id(61), id(62)); a.clear(id(61), id(62), old.version);
+  a.clear(id(61), id(62), latest.version); // Merely seeing metadata is no ownership grant.
+  expect(b.read(id(61), id(62))?.verification).toBe('B明确恢复后继续输入');
+  b.clear(id(61), id(62)); expect(a.getSnapshot()).toEqual([]);
+  expect(a.canEdit(id(61), id(62))).toBe(false);
+  a.edit(id(61), id(62), 3, { verification: '旧回调不得复活已取消输入' });
+  expect(b.getSnapshot()).toEqual([]);
+  expect(a.begin(id(61), id(62))).toBe(true);
+  expect(a.edit(id(61), id(62), 3, { verification: '明确重新打开后另写' })).toBe(true);
+  a.clear(id(61), id(62));
+ });
  it('keeps only explicit input fields and original baseline in document RAM, with metadata-only discovery', () => {
   const a = store(); a.edit(id(11), id(12), 3, { verification: '人工输入🙂' });
   const original = a.read(id(11), id(12))!;
