@@ -64,3 +64,11 @@
 首UI轮4失败/1通过也保留：3例用了不匹配的getByLabel简介精确DOM标签，实际读屏树名称仍正确，已用真实textbox角色名；1例猜错空态文字，改等待真正feed GET与旧表单退出。没有为此修改产品数据或放宽超时，原`.local/community-account/results`及首日志保留。一次旧client单元的HTTP两参数断言因显式undefined第三参失败，修调用保持原形后才记最终19通过。
 
 此批补当前账号读取闭环，不当真实共享API运营/推荐作品质量/真实发布新回归；原多账号PG/HTTP发布到推荐等证据仍为前节独立原件。community原未决mutation sessionStorage仍按全局user组织，数据realm/epoch恢复未在本小批另作改造或验收，不能用本次账号guard推定其已按R33同口径证明；原ID、明确原回执与人工重试规则保持。根负责最终合包、中央进度、合同及主线交付。
+
+## 2026-10-25 社区写入前原身份落存
+
+根继续补同一恢复链。8个实际红例均失败：存储不存在/配额不足/回读不一致仍发写、旧原记录损坏仍被新写覆盖、未决原操作在storage失效后仍重试、局部auth_scope_changed被误当已证实拒绝而删除原ID。新准入要求会话存储setItem后逐字回读原操作列表成功，才把新操作交给HTTP；媒体上传也在发送文件前保存原ID/原摘要，原文件字节不变。旧JSON/行损坏、重复ID或重复对象键整批保留不覆盖，未发送时保用户输入并显示确切提示；重试仍须明确原404/原身份/原内容且重新确保原ID可保存。局部账号变化不证明原远端操作未执行，保原unknown ID供原账号查询。后台状态写或确认后清除失败也不重新派发，原发送前记录仍可查询。
+
+最终community相关5文件28单元PASS；原无storage的旧纯fixture改用其声称需要的真实测试storage，另加不可用storage明确0HTTP反例，未削旧原ID/原回执/不重发断言。原4红与8红日志分别`.local/community-account-red.log`/`.local/community-storage-red-complete.log`；最终`.local/community-storage-unit-complete.log`，整仓类型及新App静态构建通过。普通App7项PASS、actual exit0、0skip/retry/flaky/errors、7.122秒，新增真实QuotaExceededError下保存公开资料前0写且人工新名字仍在表单；旧6项账号/匿名/503/三宽一起保。`.local/community-account/storage-final/results.json` SHA256 `b27866a7775c087b1c0a55122b34160d54fc0b26e6c8bc473c52f48ee387a205`。此前r2/r3/初轮失败原件不覆盖。
+
+会话存储的范围保持原浏览器会话，不把它称跨设备、关浏览器后或全realm的durable journal。原community mutation按user-global组织，跨authority/dataEpoch恢复仍单列未验，不能把本次quota准入与账号guard冒称已重构该边界。未共享部署或发新模型、费用、采用。

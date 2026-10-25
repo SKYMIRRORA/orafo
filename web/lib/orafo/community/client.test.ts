@@ -47,7 +47,7 @@ describe('community client identity and receipt recovery', () => {
   });
   it('clears a confirmed rejection without marking it unknown or replaying it', async () => {
     const f = fixture(); f.request.mockRejectedValueOnce(new OrafoApiError(409, { code: 'revision_conflict', message: 'conflict' }));
-    const queue = new CommunityMutationQueue(f.client, 'a'); await queue.run('p', 'PUT', '/posts/p/like', { expectedStateRevision: 0 }).catch(() => undefined);
+    const queue = new CommunityMutationQueue(f.client, 'a', storage()); await queue.run('p', 'PUT', '/posts/p/like', { expectedStateRevision: 0 }).catch(() => undefined);
     expect(queue.snapshot()).toEqual([]); expect(f.request).toHaveBeenCalledTimes(1);
   });
   it('restores unresolved operations only within their original account namespace', async () => {
@@ -58,7 +58,7 @@ describe('community client identity and receipt recovery', () => {
   });
   it('treats a mismatching receipt as unknown and never clears the pending operation', async () => {
     const f = fixture(); f.request.mockResolvedValueOnce({ mutationId: 'wrong', objectId: 'post', revision: 1 });
-    const queue = new CommunityMutationQueue(f.client, 'a'); await queue.run('p', 'PUT', '/posts/p/like', {}).catch(() => undefined);
+    const queue = new CommunityMutationQueue(f.client, 'a', storage()); await queue.run('p', 'PUT', '/posts/p/like', {}).catch(() => undefined);
     expect(queue.snapshot()[0].phase).toBe('unknown');
     f.receipt.mockResolvedValueOnce({ mutationId: 'also-wrong', objectId: 'post', revision: 1 });
     await expect(queue.check(queue.snapshot()[0].id)).rejects.toThrow(); expect(queue.snapshot()).toHaveLength(1);
@@ -66,12 +66,12 @@ describe('community client identity and receipt recovery', () => {
   it('does not deliver an old account response after the queue is disposed', async () => {
     const f = fixture(); let finish!: (result: CommunityMutation) => void;
     f.request.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
-    const queue = new CommunityMutationQueue(f.client, 'a'); const request = queue.run('p', 'PUT', '/posts/p/like', {}); const id = queue.snapshot()[0].id;
+    const queue = new CommunityMutationQueue(f.client, 'a', storage()); const request = queue.run('p', 'PUT', '/posts/p/like', {}); const id = queue.snapshot()[0].id;
     queue.dispose(); finish({ mutationId: id, objectId: 'post', revision: 1 });
     await expect(request).rejects.toThrow('community_session_changed'); expect(queue.snapshot()).toHaveLength(1);
   });
   it('recovers the exact confirmed receipt without sending another write', async () => {
-    const f = fixture(); f.request.mockRejectedValueOnce(new Error('unknown')); const queue = new CommunityMutationQueue(f.client, 'a');
+    const f = fixture(); f.request.mockRejectedValueOnce(new Error('unknown')); const queue = new CommunityMutationQueue(f.client, 'a', storage());
     await queue.run('p', 'POST', '/posts', { title: '作品' }).catch(() => undefined); const id = queue.snapshot()[0].id;
     f.receipt.mockResolvedValueOnce({ mutationId: id, objectId: 'p', revision: 1 });
     expect((await queue.check(id))?.objectId).toBe('p'); expect(queue.snapshot()).toEqual([]); expect(f.request).toHaveBeenCalledTimes(1);

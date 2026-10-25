@@ -114,3 +114,28 @@ test('a failed session recheck keeps old personal records hidden until explicit 
  await expect(page.getByLabel('公开昵称', { exact: true })).toHaveValue('A公开昵称');
  expect(f.ledger.writes).toEqual([]); expect(f.ledger.unhandled).toEqual([]); expect(f.ledger.pageErrors).toEqual([]);
 });
+
+test('quota failure before a community write retains the user input and sends no operation', async ({ page }) => {
+ const f = await prepare(page, { savedDraft: '' });
+ await page.evaluate(() => {
+  const original = Storage.prototype.setItem;
+  Storage.prototype.setItem = function(key: string, value: string) {
+   if (this === sessionStorage && key.startsWith('orafo:community:pending:v1:')) throw new DOMException('fixture storage quota', 'QuotaExceededError');
+   return original.call(this, key, value);
+  };
+ });
+ await page.route('**/api/v1/community/**', route => {
+  const req = route.request(), path = new URL(req.url()).pathname;
+  if (req.method() !== 'GET') { f.ledger.writes.push(`${req.method()} ${path}`); return route.abort('blockedbyclient'); }
+  f.ledger.reads.push(path);
+  if (path === '/api/v1/community/me/capabilities') return route.fulfill({ json: { moderator: false } });
+  if (path === '/api/v1/community/me/profile') return route.fulfill({ json: profile(f.session.user.id, 'A公开昵称') });
+  f.ledger.unhandled.push(path); return route.abort('blockedbyclient');
+ });
+ await navigate(page, '#community-profile'); await expect(page.getByLabel('公开昵称', { exact: true })).toHaveValue('A公开昵称');
+ await page.getByLabel('公开昵称', { exact: true }).fill('尚未发送的新名字');
+ await page.getByRole('button', { name: '保存公开资料', exact: true }).click();
+ await expect(page.getByText('原操作编号尚未安全保存或核对。输入已保留，没有发送新的操作。', { exact: true })).toBeVisible();
+ await expect(page.getByLabel('公开昵称', { exact: true })).toHaveValue('尚未发送的新名字');
+ expect(f.ledger.writes).toEqual([]); expect(f.ledger.unhandled).toEqual([]); expect(f.ledger.pageErrors).toEqual([]);
+});

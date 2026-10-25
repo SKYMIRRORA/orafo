@@ -55,6 +55,7 @@ export type CommunityClient = ReturnType<typeof createCommunityClient>;
 
 export function communityError(error: unknown) {
   if (!(error instanceof OrafoApiError)) return '暂时连不上社区，请保留输入后重试。';
+  if (error.code === 'community_operation_not_stored') return '原操作编号尚未安全保存或核对。输入已保留，没有发送新的操作。';
   if (error.status === 401) return '登录已失效，请重新登录后核对原操作。';
   if (error.status === 403) return error.message.startsWith('请先建立公开资料') ? '请先建立公开资料，再发布或参与评论。输入已保留。' : '当前账号没有这项权限，内容和输入已保留。';
   if (error.status === 404) return '内容暂不可用，可能已撤回或无法访问。';
@@ -66,7 +67,13 @@ export function communityError(error: unknown) {
 
 export type PendingCommunityMutation = { key: string; id: string; method: Method; path: string; body: Record<string, unknown>; phase: 'sending' | 'unknown' | 'missing'; message: string };
 export type MutationStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
-const unknownError = (error: unknown) => !(error instanceof OrafoApiError) || error.status === 0 || error.status === 408 || error.status >= 500 || error.code === 'bad_response';
+const unknownError = (error: unknown) => !(error instanceof OrafoApiError) || error.status === 0 || error.status === 408 || error.status >= 500 || error.code === 'bad_response' || error.code === 'auth_scope_changed';
+const validPendingMutation = (item: unknown): item is PendingCommunityMutation => {
+  if (!item || typeof item !== 'object') return false;
+  const value = item as PendingCommunityMutation;
+  return typeof value.id === 'string' && /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(value.id) && typeof value.key === 'string' && typeof value.path === 'string' && value.path.startsWith('/') && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(value.method) && !!value.body && typeof value.body === 'object' && !Array.isArray(value.body) && value.body.clientMutationId === value.id;
+};
+const notStored = () => new OrafoApiError(0, { code: 'community_operation_not_stored', message: '原操作编号尚未安全保存或核对，没有发送新的操作。' });
 
 /** One unresolved write per object; only explicit retries reuse the original ID and bytes. */
 export class CommunityMutationQueue {
@@ -74,13 +81,15 @@ export class CommunityMutationQueue {
   private listeners = new Set<() => void>();
   private disposed = false;
   private storageKey: string;
+  private storageReadable = true;
   private files = new Map<string, File>();
   constructor(private client: CommunityClient, actor: string, private storage?: MutationStorage) {
     this.storageKey = `orafo:community:pending:v1:${actor}`;
     try {
       const raw: unknown = JSON.parse(storage?.getItem(this.storageKey) ?? '[]');
-      if (Array.isArray(raw)) this.items = raw.filter((item): item is PendingCommunityMutation => !!item && typeof item === 'object' && typeof item.id === 'string' && /^[a-f\d-]{36}$/i.test(item.id) && typeof item.key === 'string' && typeof item.path === 'string' && item.path.startsWith('/') && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(item.method) && !!item.body && typeof item.body === 'object' && item.body.clientMutationId === item.id).map(item => ({ ...item, phase: 'unknown', message: '上次操作的结果尚未核实，请查询原回执。' }));
-    } catch { /* Storage may be unavailable; current writes still retain their identity. */ }
+      if (!Array.isArray(raw) || !raw.every(validPendingMutation) || new Set(raw.map(item => item.id)).size !== raw.length || new Set(raw.map(item => item.key)).size !== raw.length) throw notStored();
+      this.items = raw.map(item => ({ ...item, phase: 'unknown', message: '上次操作的结果尚未核实，请查询原回执。' }));
+    } catch { this.storageReadable = false; /* Preserve unreadable original records; never overwrite them with a new operation. */ }
   }
   snapshot = () => this.items;
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
@@ -88,6 +97,12 @@ export class CommunityMutationQueue {
   dispose() { this.disposed = true; this.listeners.clear(); }
   private emit() { if (this.disposed) return; try { if (this.items.length) this.storage?.setItem(this.storageKey, JSON.stringify(this.items)); else this.storage?.removeItem(this.storageKey); } catch {} this.listeners.forEach(listener => listener()); }
   private remove(id: string) { this.items = this.items.filter(item => item.id !== id); this.emit(); }
+  private storeBeforeSend(items: PendingCommunityMutation[]) {
+    if (!this.storage || !this.storageReadable) throw notStored();
+    const raw = JSON.stringify(items);
+    try { this.storage.setItem(this.storageKey, raw); if (this.storage.getItem(this.storageKey) !== raw) throw notStored(); }
+    catch { throw notStored(); }
+  }
   private async send(item: PendingCommunityMutation): Promise<CommunityMutation> {
     this.items = this.items.map(old => old.id === item.id ? { ...old, phase: 'sending', message: '正在保存…' } : old); this.emit();
     try {
@@ -110,6 +125,7 @@ export class CommunityMutationQueue {
     if (this.items.some(item => item.key === key)) throw new Error('community_mutation_pending');
     const id = globalThis.crypto.randomUUID();
     const item: PendingCommunityMutation = { key, id, method, path, body: structuredClone({ ...body, clientMutationId: id }), phase: 'sending', message: '正在保存…' };
+    this.storeBeforeSend([...this.items, item]);
     this.items = [...this.items, item]; this.emit(); return this.send(item);
   }
   async upload(key: string, file: File) {
@@ -118,6 +134,7 @@ export class CommunityMutationQueue {
     if (this.disposed) throw new Error('community_session_changed');
     const id = crypto.randomUUID();
     const item: PendingCommunityMutation = { key, id, method: 'POST', path: '/media', body: { clientMutationId: id, uploadDigest: digest, uploadName: file.name }, phase: 'sending', message: '正在上传…' };
+    this.storeBeforeSend([...this.items, item]);
     this.files.set(id, file); this.items = [...this.items, item]; this.emit(); return this.send(item);
   }
   async attachFile(id: string, file: File) {
@@ -131,5 +148,5 @@ export class CommunityMutationQueue {
     try { const result = await this.client.receipt(id); if (this.disposed) return null; if (!result || result.mutationId !== id) throw new OrafoApiError(200, { code: 'bad_response', message: '操作回执身份不一致' }); this.remove(id); return result; }
     catch (error) { if (this.disposed) return null; if (error instanceof OrafoApiError && error.status === 404) { this.items = this.items.map(old => old.id === id ? { ...old, phase: 'missing', message: '暂未找到原回执，可以用原身份和原内容重试。' } : old); this.emit(); return null; } throw error; }
   }
-  retry(id: string) { const item = this.items.find(value => value.id === id); if (!item || item.phase !== 'missing' || this.disposed) throw new Error('community_retry_not_ready'); return this.send(item); }
+  retry(id: string) { const item = this.items.find(value => value.id === id); if (!item || item.phase !== 'missing' || this.disposed) throw new Error('community_retry_not_ready'); try { this.storeBeforeSend(this.items); } catch (error) { return Promise.reject(error); } return this.send(item); }
 }

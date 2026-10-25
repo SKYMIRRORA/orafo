@@ -16868,6 +16868,22 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-25T12:44:48.962Z"
+    },
+    {
+      "id": "unfinished-community-write-identity-storage-20261025",
+      "timestamp": "2026-10-25T12:51:15.008Z",
+      "error_message": "Eight community red cases dispatched without original ID storage or erased an unresolved ID on local auth_scope_changed.",
+      "file": "web/lib/orafo/community/client.ts",
+      "root_cause": "emit swallowed storage errors before sending and malformed journals were filtered/overwritten; local scope refusal was classified as an authoritative401 rejection.",
+      "fix": "Require exact pre-dispatch storage/readback for new JSON writes, uploads and original-ID retries; preserve unreadable/duplicate original journals, retain unknown IDs on local scope changes. Keep user input and0HTTP on quota/unavailable storage. Community28unit and7App static HTTP cases pass; realm/session-lifetime limits stay explicit.",
+      "tags": [
+        "R-1024-03",
+        "community",
+        "original-identities",
+        "actual-red-control"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:51:15.008Z"
     }
   ]
 }
