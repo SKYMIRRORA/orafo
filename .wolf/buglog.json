@@ -14845,6 +14845,17 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-25T06:08:50.949Z"
+    },
+    {
+      "id": "unfinished-handoff-doc-scope-20261024",
+      "timestamp": "2026-10-25T06:39:58Z",
+      "error_message": "统一交接草稿经多轮事实校准；套餐段原写真实建单待验，可能误读为既有建单尚未实现。",
+      "file": "docs/handoffs/2026-10-24-unfinished-tasks.md",
+      "root_cause": "原目录落后主线且旧交接保留历史阶段，汇总时容易把未验完整支付与已有待支付建单混为一项。",
+      "fix": "按冻结GitHub c5a4e889及独立成果校准32组，明确现有建单/待支付已在，真实支付入账、退款和适配器另列；补会话后续与知识作品已完成/原unknown边界。独立校阅通过，生成校验与18个本地链接通过。",
+      "tags": ["R-1021-09", "documentation", "handoff", "scope"],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T06:39:58Z"
     }
   ]
 }
