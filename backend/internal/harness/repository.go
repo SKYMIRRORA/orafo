@@ -956,6 +956,9 @@ func (r *Repository) PrepareAttempt(ctx context.Context, run Run, a Attempt) (bo
 	if e = validateAttemptMemoryRetrievalTx(ctx, tx, current, a); e != nil {
 		return false, e
 	}
+	if e = validateDramaKnowledgeAttemptPinsTx(ctx, tx, current, a.Render); e != nil {
+		return false, e
+	}
 	if e = validateCreativeAttempt(ctx, tx, current, a); e != nil {
 		return false, e
 	}

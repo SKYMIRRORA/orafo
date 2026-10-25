@@ -854,6 +854,9 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 		if e == nil {
 			e = a.Repo.CheckDramaMemoryAttempt(ctx, run, op)
 		}
+		if e == nil {
+			e = a.Repo.CheckDramaKnowledgeAttempt(ctx, run, op)
+		}
 		if e != nil {
 			return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
 		}

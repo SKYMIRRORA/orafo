@@ -58,26 +58,28 @@ type SourceMap struct {
 	Variable     string `json:"variable,omitempty"`
 }
 type PromptRender struct {
-	PersonalProfileRevision int64                  `json:"personalProfileRevision,omitempty"`
-	PersonalMemorySources   map[string]int64       `json:"personalMemorySources,omitempty"`
-	PersonalSandboxReports  map[string]string      `json:"personalSandboxReports,omitempty"`
-	CreativeDecisions       []CreativePinV1        `json:"creativeDecisions,omitempty"`
-	ContextSnapshot         *ContextSnapshotPinV1  `json:"contextSnapshot,omitempty"`
-	ContextFence            *ContextFenceV1        `json:"contextFence,omitempty"`
-	MemoryRetrieval         *MemoryRetrievalPinV1  `json:"memoryRetrieval,omitempty"`
-	MemoryHistoryRetrievals []MemoryRetrievalPinV1 `json:"memoryHistoryRetrievals,omitempty"`
-	PayloadDeleted          bool                   `json:"payloadDeleted,omitempty"`
-	DetailedSources         []PromptSource         `json:"detailedSources,omitempty"`
-	BasePreviewID           string                 `json:"basePreviewId,omitempty"`
-	Compiler                string                 `json:"compiler"`
-	DefinitionID            string                 `json:"definitionId"`
-	Version                 int64                  `json:"version"`
-	Messages                []gateway.Message      `json:"messages"`
-	Sources                 []SourceMap            `json:"sources"`
-	Hash                    string                 `json:"hash"`
-	EstimatedTokens         int                    `json:"estimatedTokens"`
-	MemoryIDs               []string               `json:"memoryIds"`
-	Excluded                []string               `json:"excluded"`
+	PersonalProfileRevision int64                     `json:"personalProfileRevision,omitempty"`
+	PersonalMemorySources   map[string]int64          `json:"personalMemorySources,omitempty"`
+	PersonalSandboxReports  map[string]string         `json:"personalSandboxReports,omitempty"`
+	CreativeDecisions       []CreativePinV1           `json:"creativeDecisions,omitempty"`
+	ContextSnapshot         *ContextSnapshotPinV1     `json:"contextSnapshot,omitempty"`
+	ContextFence            *ContextFenceV1           `json:"contextFence,omitempty"`
+	MemoryRetrieval         *MemoryRetrievalPinV1     `json:"memoryRetrieval,omitempty"`
+	MemoryHistoryRetrievals []MemoryRetrievalPinV1    `json:"memoryHistoryRetrievals,omitempty"`
+	KnowledgeIDs            []string                  `json:"knowledgeIds,omitempty"`
+	KnowledgeSelections     []DramaKnowledgeSelection `json:"knowledgeSelections,omitempty"`
+	PayloadDeleted          bool                      `json:"payloadDeleted,omitempty"`
+	DetailedSources         []PromptSource            `json:"detailedSources,omitempty"`
+	BasePreviewID           string                    `json:"basePreviewId,omitempty"`
+	Compiler                string                    `json:"compiler"`
+	DefinitionID            string                    `json:"definitionId"`
+	Version                 int64                     `json:"version"`
+	Messages                []gateway.Message         `json:"messages"`
+	Sources                 []SourceMap               `json:"sources"`
+	Hash                    string                    `json:"hash"`
+	EstimatedTokens         int                       `json:"estimatedTokens"`
+	MemoryIDs               []string                  `json:"memoryIds"`
+	Excluded                []string                  `json:"excluded"`
 }
 
 var variablePattern = regexp.MustCompile(`\{\{\s*([a-zA-Z][a-zA-Z0-9_.-]*)\s*\}\}`)

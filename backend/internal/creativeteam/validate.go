@@ -95,8 +95,17 @@ func ValidateDefinition(d Definition) ValidationReport {
 	if d.ContextPolicy.Mode != "frozen_inputs" || !d.ContextPolicy.IncludeRequiredInputs || !d.ContextPolicy.IncludeAcceptedHandoffs {
 		r.Add("context_policy_fixed", "contextPolicy", "上下文仅原必需输入和已签收交接，不可关闭或扩充为live读取", true)
 	}
-	if d.KnowledgePolicy.Mode != "disabled" || d.KnowledgePolicy.MaxEntries != 0 || d.KnowledgePolicy.MaxCharacters != 0 {
-		r.Add("retrieval_unavailable", "knowledgePolicy", "知识检索尚未接线，必须显式disabled", true)
+	switch d.KnowledgePolicy.Mode {
+	case "disabled":
+		if d.KnowledgePolicy.MaxEntries != 0 || d.KnowledgePolicy.MaxCharacters != 0 {
+			r.Add("knowledge_policy_invalid", "knowledgePolicy", "关闭知识选用时不接受隐藏上限", true)
+		}
+	case "confirmed_workspace":
+		if d.KnowledgePolicy.MaxEntries < 0 || d.KnowledgePolicy.MaxEntries > 3 || d.KnowledgePolicy.MaxCharacters < 0 || d.KnowledgePolicy.MaxCharacters > 12000 {
+			r.Add("knowledge_policy_invalid", "knowledgePolicy", "工作室知识须逐批确认；整组上限3条、12000字符，省略时使用该上限", true)
+		}
+	default:
+		r.Add("knowledge_policy_invalid", "knowledgePolicy", "只支持关闭或显式确认的工作室知识", true)
 	}
 	switch d.MemoryPolicy.Mode {
 	case "disabled":

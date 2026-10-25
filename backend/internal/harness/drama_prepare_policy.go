@@ -29,30 +29,34 @@ type DramaPreparePolicy struct {
 	MemberName       string                       `json:"memberName,omitempty"`
 	Limits           map[string]int               `json:"limits"`
 	MemoryPolicy     creativeteam.RetrievalPolicy `json:"memoryPolicy"`
+	KnowledgePolicy  creativeteam.RetrievalPolicy `json:"knowledgePolicy"`
 }
 
 // The private snapshot retains CreativeTeam for admission/compilation. HTTP
 // returns only this allowlisted projection of that original snapshot; it never
 // resolves current active configuration while recovering an older prepare.
 type DramaPreparedPublic struct {
-	CommandID              string                 `json:"commandId"`
-	Request                DramaPrepareRequest    `json:"request"`
-	RoleID                 string                 `json:"roleId"`
-	InputDigest            string                 `json:"inputDigest"`
-	ConfigurationID        string                 `json:"configurationId"`
-	Resources              []DramaFrozenResource  `json:"resources"`
-	Frozen                 ProductionFrozen       `json:"frozen"`
-	InputVector            map[string]any         `json:"inputVector"`
-	ApprovalRequired       string                 `json:"approvalRequired"`
-	DefinitionSourceDigest string                 `json:"definitionSourceDigest,omitempty"`
-	PreparationPolicy      *DramaPreparePolicy    `json:"preparationPolicy,omitempty"`
-	MemorySelections       []DramaMemorySelection `json:"memorySelections,omitempty"`
-	MemoryInvalidated      bool                   `json:"memoryInvalidated,omitempty"`
-	MemoryPayloadDeleted   bool                   `json:"memoryPayloadDeleted,omitempty"`
+	CommandID               string                    `json:"commandId"`
+	Request                 DramaPrepareRequest       `json:"request"`
+	RoleID                  string                    `json:"roleId"`
+	InputDigest             string                    `json:"inputDigest"`
+	ConfigurationID         string                    `json:"configurationId"`
+	Resources               []DramaFrozenResource     `json:"resources"`
+	Frozen                  ProductionFrozen          `json:"frozen"`
+	InputVector             map[string]any            `json:"inputVector"`
+	ApprovalRequired        string                    `json:"approvalRequired"`
+	DefinitionSourceDigest  string                    `json:"definitionSourceDigest,omitempty"`
+	PreparationPolicy       *DramaPreparePolicy       `json:"preparationPolicy,omitempty"`
+	MemorySelections        []DramaMemorySelection    `json:"memorySelections,omitempty"`
+	MemoryInvalidated       bool                      `json:"memoryInvalidated,omitempty"`
+	MemoryPayloadDeleted    bool                      `json:"memoryPayloadDeleted,omitempty"`
+	KnowledgeSelections     []DramaKnowledgeSelection `json:"knowledgeSelections,omitempty"`
+	KnowledgeInvalidated    bool                      `json:"knowledgeInvalidated,omitempty"`
+	KnowledgePayloadDeleted bool                      `json:"knowledgePayloadDeleted,omitempty"`
 }
 
 func dramaPreparedPublic(in DramaPrepared) DramaPreparedPublic {
-	return DramaPreparedPublic{CommandID: in.CommandID, Request: in.Request, RoleID: in.RoleID, InputDigest: in.InputDigest, ConfigurationID: in.ConfigurationID, Resources: in.Resources, Frozen: in.Frozen, InputVector: in.InputVector, ApprovalRequired: in.ApprovalRequired, DefinitionSourceDigest: in.DefinitionSourceDigest, PreparationPolicy: in.PreparationPolicy, MemorySelections: in.MemorySelections, MemoryInvalidated: in.MemoryInvalidated, MemoryPayloadDeleted: in.MemoryPayloadDeleted}
+	return DramaPreparedPublic{CommandID: in.CommandID, Request: in.Request, RoleID: in.RoleID, InputDigest: in.InputDigest, ConfigurationID: in.ConfigurationID, Resources: in.Resources, Frozen: in.Frozen, InputVector: in.InputVector, ApprovalRequired: in.ApprovalRequired, DefinitionSourceDigest: in.DefinitionSourceDigest, PreparationPolicy: in.PreparationPolicy, MemorySelections: in.MemorySelections, MemoryInvalidated: in.MemoryInvalidated, MemoryPayloadDeleted: in.MemoryPayloadDeleted, KnowledgeSelections: in.KnowledgeSelections, KnowledgeInvalidated: in.KnowledgeInvalidated, KnowledgePayloadDeleted: in.KnowledgePayloadDeleted}
 }
 
 func (r *Repository) DramaPreparePolicy(ctx context.Context, scope Scope, target, taskType string) (DramaPreparePolicy, error) {
@@ -78,6 +82,9 @@ func resolveDramaPreparePolicyTx(ctx context.Context, tx pgx.Tx, scope Scope, ta
 	}
 	if !domain.ValidID(target) || !domain.ValidID(scope.ProjectID) || !domain.ValidID(scope.BranchID) || !domain.ValidID(scope.WorkspaceID) || !domain.ValidID(scope.ActorID) {
 		return DramaPreparePolicy{}, invocationError("DRAMA_SCOPE_INVALID", "准备策略需要明确工程、分支、目标和当前作者")
+	}
+	if err = data.LockKnowledgeReferencesTx(ctx, tx, data.Principal{UserID: scope.ActorID, WorkspaceID: scope.WorkspaceID}); err != nil {
+		return DramaPreparePolicy{}, err
 	}
 	if err = productionAuthority(ctx, tx, scope, scope.ActorID, true); err != nil {
 		return DramaPreparePolicy{}, err
@@ -108,6 +115,7 @@ func resolveDramaPreparePolicyTx(ctx context.Context, tx pgx.Tx, scope Scope, ta
 func assembleDramaPreparePolicy(scope Scope, target string, task drama.TaskDefinition, team creativeteam.RuntimeBinding) (DramaPreparePolicy, error) {
 	out := DramaPreparePolicy{ProjectID: scope.ProjectID, BranchID: scope.BranchID, TargetObjectID: target, TaskType: task.TaskType, RoleID: task.RoleID, RoleRevision: 1, Available: true, DefinitionSource: "legacy_builtin", Limits: map[string]int{}}
 	out.MemoryPolicy = creativeteam.RetrievalPolicy{Mode: "disabled"}
+	out.KnowledgePolicy = creativeteam.RetrievalPolicy{Mode: "disabled"}
 	registered, err := drama.Task(task.TaskType)
 	if err != nil || registered.RoleID != task.RoleID {
 		return DramaPreparePolicy{}, invocationError("DRAMA_TASK_UNAVAILABLE", "准备策略不能扩大已注册的岗位任务")
@@ -140,6 +148,7 @@ func assembleDramaPreparePolicy(scope Scope, target string, task drama.TaskDefin
 		out.RecipeRef = team.RecipeRef
 		out.MemberName = team.MemberName
 		out.MemoryPolicy = team.Definition.MemoryPolicy
+		out.KnowledgePolicy = team.Definition.KnowledgePolicy
 	}
 	if out.Limits["deadlineMs"] < 1000 {
 		return DramaPreparePolicy{}, invocationError("DRAMA_TEAM_LIMIT", "专业期限小于原预算可表达的最少一秒，当前任务不可准备")

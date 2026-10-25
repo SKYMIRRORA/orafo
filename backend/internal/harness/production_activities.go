@@ -461,10 +461,14 @@ func (a *Activities) settleProduction(ctx context.Context, t ProductionTask, art
 		if deleted {
 			artifact.Report = metadata
 			artifact.Refs = nil
-			artifact.Checks = []string{"MEMORY_FORGOTTEN"}
+			code := "KNOWLEDGE_PAYLOAD_DELETED"
+			if memoryDeleted, _ := metadata["memoryPayloadDeleted"].(bool); memoryDeleted {
+				code = "MEMORY_FORGOTTEN"
+			}
+			artifact.Checks = []string{code}
 			artifact.ContractPassed = false
 			artifact.Disposition = "retained_previous_direction"
-			reason = "MEMORY_FORGOTTEN: 原制作记忆已遗忘，仅保留操作身份与费用回执"
+			reason = code + ": 原上下文已撤回，仅保留操作身份与费用回执"
 		}
 	}
 	if e = insertProductionArtifact(ctx, tx, t, artifact); e != nil {
