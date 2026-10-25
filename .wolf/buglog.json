@@ -15164,6 +15164,66 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-25T07:06:07.571Z"
+    },
+    {
+      "id": "product-visual-browser-project-kind-fixture-20261025",
+      "timestamp": "2026-10-25T07:41:48.153Z",
+      "error_message": "真实页面第一轮2条在工程kind断言失败：原图片模式实际对应native visual，非image。",
+      "file": "e2e/product-visual.integration.spec.ts",
+      "root_cause": "测试误把前端mode与后端Project.kind混用。",
+      "fix": "只修native visual断言，保round1报告/screens/trace，未改生产类型；round2已走通原件和资料。",
+      "tags": [
+        "R-1023-04",
+        "product-visual",
+        "test-fixture"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:41:48.153Z"
+    },
+    {
+      "id": "product-visual-test-health-route-20261025",
+      "timestamp": "2026-10-25T07:41:48.153Z",
+      "error_message": "根预检请求/health得到404，正式live端点为/health/live，首轮浏览器未启动。",
+      "file": "e2e/product-visual.integration.config.ts",
+      "root_cause": "根用旧健康路径预检，raw TCP代理/API本来正常。",
+      "fix": "按已注册/health/live核200；不降健康检查或改服务路由。",
+      "tags": [
+        "R-1023-04",
+        "product-visual",
+        "test-fixture"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:41:48.153Z"
+    },
+    {
+      "id": "product-visual-exact-label-selectors-20261025",
+      "timestamp": "2026-10-25T07:59:28.154Z",
+      "error_message": "round2/3真实页面label exact选择textarea/select超时，最初误疑dialog标题。",
+      "file": "e2e/product-visual.integration.spec.ts",
+      "root_cause": "包裹LABEL的textContent包含默认textarea值或select选项，exact label不是字段名；只读四阶段命名dialog始终正确。",
+      "fix": "只将textarea/select改为textbox/combobox语义查询，保完整服务端和文件断言，明确选accepted；round4两条0skip/retry通过，原失败证据保留。未改产品ARIA/CSS。",
+      "tags": [
+        "R-1023-04",
+        "product-visual",
+        "test-selector"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-25T07:59:28.154Z"
+    },
+    {
+      "id": "product-visual-local-script-dollar-replacement-20261025",
+      "timestamp": "2026-10-25T07:59:28.154Z",
+      "error_message": "生成123草案时JS字符串replace把SQL dollar-quote视为替换标记，检查时发现重复后缀。",
+      "file": "backend/migrations/123_product_detail_receipts.sql",
+      "root_cause": "String.replace replacement字符串中的dollar特殊语义，草案尚未执行。",
+      "fix": "改callback返回原字节，核严格白名单及SQL后才在独立PG执行；最终53项数据通过，无坏DDL部署。",
+      "tags": [
+        "R-1023-04",
+        "tooling",
+        "migration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:59:28.154Z"
     }
   ]
 }

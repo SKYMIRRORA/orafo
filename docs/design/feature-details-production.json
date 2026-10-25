@@ -4316,7 +4316,7 @@
       "boundary": "引用进入请求不保证商业画面质量。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 475,
+        "line": 489,
         "anchor": "| A-05 参考图进入请求和制作记录 | 可以。图片来源记下模型和请求号 |"
       },
       "basis": "现状文档"
@@ -4342,7 +4342,7 @@
       "boundary": "计费已接；这条积分演示尚未单列验收记录。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 474,
+        "line": 488,
         "anchor": "| A-04 失败只退那一张 | 冻结和退回已接。出图按钮和确认框写出本次积分。一卡四张里只失败一张的积分演示，还没有作为验收记录留下 |"
       },
       "basis": "现状文档"
@@ -4590,7 +4590,7 @@
       "boundary": "更改默认与替换已有文字是两种动作。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 72,
+        "line": 73,
         "anchor": "| 字体与表情 | 能走 | 无衬线和衬线两套已授权字体。十个符号放成文字层。项目默认只影响新文字 | 彩色表情不用 |"
       },
       "basis": "现状文档"
@@ -4642,7 +4642,7 @@
       "boundary": "符号来自现有字体，不是彩色图片表情素材库。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 72,
+        "line": 73,
         "anchor": "| 字体与表情 | 能走 | 无衬线和衬线两套已授权字体。十个符号放成文字层。项目默认只影响新文字 | 彩色表情不用 |"
       },
       "basis": "现状文档"
@@ -4668,7 +4668,7 @@
       "boundary": "当前只使用已授权字体里的十个符号。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 72,
+        "line": 73,
         "anchor": "| 字体与表情 | 能走 | 无衬线和衬线两套已授权字体。十个符号放成文字层。项目默认只影响新文字 | 彩色表情不用 |"
       },
       "basis": "现状文档"
@@ -5745,7 +5745,7 @@
       "boundary": "不等于对应时长的实际视频已生成。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 88,
+        "line": 89,
         "anchor": "| 分镜与连续性 | 有边界 | 30 秒 6 镜、60 秒 12 镜、90 秒或电影 15 镜、点名视频 4 镜。重排不改身份，`filmContinuity` 不完整拒绝；专项新工程四张参考已审阅采用，按真实档位单项派发 | 原30秒文件创意连续性未过，新30秒六镜与仅C3仍复验中；旧三未知待核账。600秒十段与技术合成有专项，真实10分钟作品未通过 |"
       },
       "basis": "现状文档"
@@ -5960,7 +5960,7 @@
       "boundary": "开启智能引用不允许猜站位或伪造不存在的素材。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 89,
+        "line": 90,
         "anchor": "| 参考引用 | 有边界 | 人物、场景、道具实际参考合计最多3张；道具沿本镜confirmed fixed绑定、当前人工采用Take和原SHA进入普通/typed镜头。完整空集、改版/缺源/解绑及计费等待后的首次派发复核已接，unknown只读原ID | 共享服务未升级，收费视觉质量未验；直接原分集子工程的道具原件引用已接，其他跨工程/导入/分叉不自动授权。蒙版、深度、姿态、尾帧的专用端口不因此放开 |"
       },
       "basis": "现状文档"
@@ -6038,7 +6038,7 @@
       "boundary": "是专项与代码门禁，不表示普通成片按钮已放开。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 90,
+        "line": 91,
         "anchor": "| 首帧视频 | 有边界 | 有已采用首帧、绑定和摘要一致时，可以提交 `adaptive`。选中的视频型号写入这次请求。没有首帧不发。单独送 `adaptive` 不发 | 普通入口不能把这条写成已经放开的成片按钮。30 秒授权链不能当成日常按钮 |"
       },
       "basis": "现状文档",
@@ -6326,7 +6326,7 @@
       "boundary": "文档明确尚未按角色分开，未核定具体实现。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 92,
+        "line": 93,
         "anchor": "| 配音 | 有边界 | 一句一项。已有画面时只写字幕。确认按字符预估 | 默认声线还没按角色分开。整轨采用和上传自己的配音还没按短剧交付 |"
       },
       "basis": "现状文档"
@@ -6352,7 +6352,7 @@
       "boundary": "计费规则已接，单句失败演示尚未单列验收。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 490,
+        "line": 504,
         "anchor": "| B-05 改一句配音只重做这一句 | 可以。失败只退这一句的积分演示还没单列成验收记录 |"
       },
       "basis": "现状文档"
@@ -6456,7 +6456,7 @@
       "boundary": "尚未按B-06单列完成；不能只看SRT导出判通过。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 491,
+        "line": 505,
         "anchor": "| B-06 字幕跟随配音时间，文字和时间可改 | SRT 可以导出。跟随和样式还没按这条验收 |"
       },
       "basis": "现状文档"
@@ -6638,7 +6638,7 @@
       "boundary": "文档列为尚未单列完成，未逐项核定。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 492,
+        "line": 506,
         "anchor": "| B-07 时间线粗剪可撤销 | 排序、裁剪、拆分、删除、淡入淡出可以。音量和播放时高亮当前分镜，还没按短剧验收单列完成 |"
       },
       "basis": "现状文档"
@@ -6664,7 +6664,7 @@
       "boundary": "原文明确尚未单列完成，不能由时间线可播放推断。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 492,
+        "line": 506,
         "anchor": "| B-07 时间线粗剪可撤销 | 排序、裁剪、拆分、删除、淡入淡出可以。音量和播放时高亮当前分镜，还没按短剧验收单列完成 |"
       },
       "basis": "现状文档"
@@ -6867,7 +6867,7 @@
       "boundary": "代表视口已检查，完整媒体矩阵与视觉评阅仍待完成。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 102,
+        "line": 103,
         "anchor": "| 画布控件与前端设计规范（R-1020-11） | 有边界 | 顶栏分组、工具条、节点输入与菜单、对话、资产和辅助面板统一共享 token；正文16px、标签13px、说明12px，窄屏独立滚动与触控目标见 [规范](2026-10-20-canvas-frontend-design.md) | 桌面、390px与320px代表状态已检查；完整媒体内容矩阵和用户视觉评阅尚待完成。未开放新的生成或成片能力 |"
       },
       "basis": "现状文档"
@@ -6893,7 +6893,7 @@
       "boundary": "代表检查不等于全部短屏与内容组合均通过。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 102,
+        "line": 103,
         "anchor": "| 画布控件与前端设计规范（R-1020-11） | 有边界 | 顶栏分组、工具条、节点输入与菜单、对话、资产和辅助面板统一共享 token；正文16px、标签13px、说明12px，窄屏独立滚动与触控目标见 [规范](2026-10-20-canvas-frontend-design.md) | 桌面、390px与320px代表状态已检查；完整媒体内容矩阵和用户视觉评阅尚待完成。未开放新的生成或成片能力 |"
       },
       "basis": "现状文档"
@@ -6971,7 +6971,7 @@
       "boundary": "尚待用户评阅；截图或自动检查不能替代认可。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 102,
+        "line": 103,
         "anchor": "| 画布控件与前端设计规范（R-1020-11） | 有边界 | 顶栏分组、工具条、节点输入与菜单、对话、资产和辅助面板统一共享 token；正文16px、标签13px、说明12px，窄屏独立滚动与触控目标见 [规范](2026-10-20-canvas-frontend-design.md) | 桌面、390px与320px代表状态已检查；完整媒体内容矩阵和用户视觉评阅尚待完成。未开放新的生成或成片能力 |"
       },
       "basis": "现状文档"
@@ -7049,7 +7049,7 @@
       "boundary": "入口视觉仍待评阅，放节点不等于生成媒体。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 104,
+        "line": 105,
         "anchor": "| 故事板与工作流 | 能走 | 新空白默认全宽故事板。空白工作流五个入口放下对应节点，不打开右侧对话。切换看法不改坐标、不触发生成。点空白或 Esc 取消选择，不跳到第一张卡。各块走到哪看 [画布各部分进度](2026-10-20-canvas-progress.md) | 10 月 18 日的视觉还等评阅 |"
       },
       "basis": "现状文档"
@@ -8769,7 +8769,7 @@
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
         "anchor": "| 核对六首帧和四视频采用 | 6张首帧正式审阅、C3–C6四视频Run/Take/Asset/SHA与selected、抽样原帧 | 生成成功、视觉审阅、明确采用与入片分别判断；两局部版本四picture gain0 | 首帧6/6、视频采用4/6，两20秒局部版本通过，数字尺度/抽样限制保留，无完整30秒文件 |",
-        "line": 581
+        "line": 595
       },
       "basis": "本轮复验与容量专项记录",
       "relations": [
@@ -8830,7 +8830,7 @@
       "boundary": "实际工程CUA已核旧值可见可改和C3生成前阻断，组合84项含auth/capacity回归；不代表连续性作品或普通成片通过。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 564,
+        "line": 578,
         "anchor": "| 修正过期场景依赖 | 旧状态原文、精确诊断、原Take/URL/采用事实与明确状态修订 | 只读不调用严格生成编译器；旧值保留且不能自动换成新选项，生成仍严格校验 | 实际旧稿可编辑、生成前拒发已核；明确修正依赖后仍须重建并审阅过期参考 |"
       },
       "basis": "本轮真实白屏反例、专项回归与CUA截图",
@@ -8865,7 +8865,7 @@
       "boundary": "修复已部署专项页面，30项源回归含capacity；完整实际浏览器登录、模态及焦点回返矩阵仍未逐项完成。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 565,
+        "line": 579,
         "anchor": "| 重新登录后继续制作 | 原制作面板与草稿、具体操作错误及单独轮询反馈 | 真正模态和焦点管理，登录不代替原任务查询、不自动重发生成 | 已部署专项页面；30项源回归不代表完整真实浏览器登录和焦点回返矩阵 |"
       },
       "basis": "本轮重新登录与轮询反馈修复专项",
@@ -8935,7 +8935,7 @@
       "boundary": "S1/S2原票据1026确认失败；S1保留动作等复核但未申诉/无受理，不改词/换模型/重派。v7仅HTTP核部署、CUA未视觉核，页面字样不当重派授权，旧三unknown另账。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 582,
+        "line": 596,
         "anchor": "| 保留原动作等待供应商复核 | S1用户决定、原Run/ticket与待发送材料，S2原票据1026确认失败另记 | 不改词/换模型/重派，不把应用冻结退回当供应商现金退款 | S1已选择保留动作，但未申诉、无受理；S1/S2失败原单不改判，旧三unknown另账 |"
       },
       "basis": "本轮S1原ticket实际GET、错误脱敏专项与billing回读",
@@ -8971,7 +8971,7 @@
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
         "anchor": "| 保存原配音字幕并继续声音核对 | 三原TTS及caption原句/原时间，保留ASR输出与差异；局部版使用原C3/C6两句 | 不按听写篡改原句，不以ASR替代听感/音色/口型检查，完整AAC解码不裁padding | 两20秒版原TTS gain1、全轨PCM及固定SRT字节同；ASR逐字0/3、人工听感未验，S1不在局部片内 |",
-        "line": 584
+        "line": 598
       },
       "basis": "本轮三个真实TTS原件和离线单次ASR回执",
       "relations": [
@@ -9006,7 +9006,7 @@
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
         "anchor": "| 按原任务继续取回供应商已成功视频 | S5及新C3v2的原accepted_pending attempt/ticket、稳定messageId、事前intent、同Run inputs与回执 | 同工程/分支/目标/step/planRevision核对，只原票据GET/下载/登记，未知输入响应只查原ID | 两原Run取回成功并审阅采用；控制恢复没有新建Run或供应商生成POST，不保证所有unknown可恢复 |",
-        "line": 583
+        "line": 597
       },
       "basis": "S5与C3v2原票据恢复、稳定inputs回执及008封存",
       "relations": [
@@ -9041,7 +9041,7 @@
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
         "anchor": "| 复制分支后复用原已审固定首帧 | typed source remap、原review/Take/asset/SHA、同owner历史引用及实际GET | 不改旧source/proof/原分支，不以当前relation顺序误判历史候选，canonical/identity/review共同守门 | 正式API机制专项已核，fresh C3准备12项通过；不新开普通首帧生成权限 |",
-        "line": 586
+        "line": 600
       },
       "basis": "R-1018-09/10 本轮20秒局部专项真实记录",
       "relations": [
@@ -9076,7 +9076,7 @@
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
         "anchor": "| 仅改C3运镜并明确制作新候选 | 原main完整properties CAS、原固定首帧、2500报价、一次新Run及审阅采用 | 其余字段/takes/bindings/clips/captions深等，固定帧相同；原票据取回不新派 | C3v2已正式采用，仅运镜属性改变；T-07小字/非精确踏步限制保留，完整30秒仍未过 |",
-        "line": 587
+        "line": 601
       },
       "basis": "R-1018-09/10 本轮20秒局部专项真实记录",
       "relations": [
@@ -9111,7 +9111,7 @@
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
         "anchor": "| 专项比较两版局部真实媒体 | 本轮私有20秒helper、四源映射/原TTS/固定SRT、解码500帧/PTS/分段SHA/SSIM | 只读真实已下载产物，分开源相同与像素相同，不用测试夹具替代真实作品 | 两版本轮专项通过；普通比较入口未接，非产品常驻自动质检或新按钮，主观听感未验 |",
-        "line": 588
+        "line": 602
       },
       "basis": "R-1018-09/10 本轮20秒局部专项真实记录",
       "relations": [
@@ -9146,7 +9146,7 @@
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
         "anchor": "| 专项离线核对产品工程ZIP | 本轮私有核查脚本、原产品ZIP、26媒体、七类图对象与资产元数据 | CRC及SHA/size/credential扫描分开核，包未改；ZIP不恢复原Runtime/Render | v2局部ZIP离线通过，未实际import/回开；普通核查入口未接，不当全库恢复或完整30秒终包 |",
-        "line": 589
+        "line": 603
       },
       "basis": "R-1018-09/10 本轮20秒局部专项真实记录"
     },
@@ -9173,7 +9173,7 @@
       "boundary": "登录后的首页和空白画布已点过。节点底栏菜单和手机宽度没再点。确认框不跟着外面的点击关掉。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 103,
+        "line": 104,
         "anchor": "| 弹出卡片关闭（R-1021-08） | 有边界 | 技能、模型、权限、创作模式、添加节点和同类浮层，点空白或其他控件会收起；点卡片内部保持打开 | 登录后的首页和空白画布已点过技能卡片、创作模式和风格菜单。节点底栏菜单和手机宽度没再点。确认框不跟着外面的点击关掉，不因此放开生成或成片 |"
       },
       "basis": "R-1021-08"
@@ -12217,7 +12217,7 @@
       ],
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 96,
+        "line": 136,
         "anchor": "### G3b权威合同与实际使用"
       }
     },
@@ -12251,7 +12251,7 @@
       ],
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 96,
+        "line": 136,
         "anchor": "### G3b权威合同与实际使用"
       }
     },
@@ -12280,7 +12280,7 @@
       "relations": [],
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 96,
+        "line": 136,
         "anchor": "### G3b权威合同与实际使用"
       }
     },
@@ -12309,7 +12309,7 @@
       "relations": [],
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 96,
+        "line": 136,
         "anchor": "### G3b权威合同与实际使用"
       }
     },
@@ -12353,7 +12353,7 @@
       ],
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 30,
+        "line": 70,
         "anchor": "### G4权威合同与实际使用"
       }
     }

@@ -75,7 +75,7 @@ async function newImageProject(page: Page, api: APIRequestContext, title: string
   await expect(page).toHaveURL(/#editor\/[a-f0-9-]{36}$/);
   const id = new URL(page.url()).hash.replace("#editor/", "");
   const saved = await get(api, `/projects/${id}`);
-  expect(saved.project.kind).toBe("image");
+  expect(saved.project.kind).toBe("visual");
   expect(await runs(api, saved.project)).toHaveLength(0);
   return saved.project;
 }
@@ -150,7 +150,7 @@ async function productSource(page: Page, api: APIRequestContext, project: any, r
   await identity.getByRole("combobox").nth(1).selectOption("known"); // Original identity definitions: model, capacity, shape, dimensions, function.
   await identity.getByLabel("具体事实", { exact: true }).fill(CAPACITY);
   await identity.getByRole("combobox").last().selectOption("recorded");
-  await identity.getByLabel("依据说明", { exact: true }).fill("合成用例明确记录容量；没有把未知型号、形体、功能或尺寸补成事实。");
+  await identity.getByRole("textbox", { name: "依据说明", exact: true }).fill("合成用例明确记录容量；没有把未知型号、形体、功能或尺寸补成事实。");
   await panel.getByLabel("本次资料确认说明", { exact: true }).fill("逐项查看固定原件后明确确认，仅用于隔离验收");
   await identity.getByRole("button", { name: "保存商品身份与功能事实", exact: true }).click();
   await expect(identity.getByRole("button", { name: "明确确认商品身份与功能事实", exact: true })).toBeEnabled();
@@ -161,7 +161,7 @@ async function productSource(page: Page, api: APIRequestContext, project: any, r
   const variant = panel.getByRole("group", { name: "材质与包装文字", exact: true });
   await variant.getByRole("combobox").nth(2).selectOption("none"); // Explicit human declaration, not a fixture/server default.
   await variant.getByRole("combobox").last().selectOption("recorded");
-  await variant.getByLabel("依据说明", { exact: true }).fill("此合成原图是无文字矩形色块，明确没有包装文字；材质与表面保持未知。");
+  await variant.getByRole("textbox", { name: "依据说明", exact: true }).fill("此合成原图是无文字矩形色块，明确没有包装文字；材质与表面保持未知。");
   await variant.getByRole("button", { name: "保存材质与包装文字", exact: true }).click();
   await expect(variant.getByRole("button", { name: "明确确认材质与包装文字", exact: true })).toBeEnabled();
   await variant.getByRole("button", { name: "明确确认材质与包装文字", exact: true }).click();
@@ -190,7 +190,7 @@ async function productSource(page: Page, api: APIRequestContext, project: any, r
   return { productId, title, original, takeId: candidate.id, assetId: asset.id, originalSha256: sha(original) };
 }
 async function preparePlan(page: Page, purpose: string) {
-  await work(page).getByLabel("用途", { exact: true }).fill(purpose);
+  await work(page).getByRole("textbox", { name: "用途", exact: true }).fill(purpose);
   await work(page).getByLabel("外置文案 · 可留空", { exact: true }).fill(COPY);
   await work(page).getByRole("checkbox", { name: "我已核对原图矩形边界与保留范围", exact: true }).check();
   await work(page).getByRole("button", { name: "预览商品视觉计划", exact: true }).click();
@@ -231,11 +231,12 @@ async function actualReview(page: Page, api: APIRequestContext, project: any, cu
     if (["no-copy", "no-brand", "confirmed-author-fact"].includes(required.basis)) { state = "not_applicable"; visibility = "not_visual"; }
     if (required.basis === "confirmed-packaging-fact") { expect(required.knowledge).toBe("none"); state = "not_applicable"; visibility = "not_visible"; }
     const group = review.locator("fieldset").nth(index);
-    await group.getByLabel("检查结论", { exact: true }).selectOption(state);
-    await group.getByLabel("可见性", { exact: true }).selectOption(visibility);
-    await group.getByLabel("具体依据或不适用理由", { exact: true }).fill(required.basis === "confirmed-author-fact" ? "容量是作者资料，不能靠这张图片证明真实性。" : required.basis === "confirmed-packaging-fact" ? "已明确固定合成原件没有包装文字；没有将未知推为通过。" : required.basis === "no-brand" ? "本次没有选择品牌母版，明确不适用。" : "合成用例人工逐项对照固定原件与实际 PNG；不声称商业商品质量。");
+    await group.getByRole("combobox", { name: "检查结论", exact: true }).selectOption(state);
+    await group.getByRole("combobox", { name: "可见性", exact: true }).selectOption(visibility);
+    await group.getByRole("textbox", { name: "具体依据或不适用理由", exact: true }).fill(required.basis === "confirmed-author-fact" ? "容量是作者资料，不能靠这张图片证明真实性。" : required.basis === "confirmed-packaging-fact" ? "已明确固定合成原件没有包装文字；没有将未知推为通过。" : required.basis === "no-brand" ? "本次没有选择品牌母版，明确不适用。" : "合成用例人工逐项对照固定原件与实际 PNG；不声称商业商品质量。");
   }
   const output = current.renders.find((row: any) => row.outputSize === size.key && row.currentDesign).output;
+  await review.getByRole("combobox", { name: "本张决定", exact: true }).selectOption("accepted");
   await review.getByRole("button", { name: "保存这张人工检查", exact: true }).click();
   await expect.poll(async () => (await view(api, project, current.record.invocationId)).renders.find((row: any) => row.renderId === output.renderId)?.reviews?.some((row: any) => row.decision === "accepted")).toBe(true);
 }
@@ -268,7 +269,7 @@ test("ordinary product method keeps original facts, compares two backgrounds, re
   const first = section(page, "背景比较与单张返工").getByRole("group", { name: "浅色留白", exact: true });
   await first.getByRole("button", { name: "不使用这张", exact: true }).click();
   await expect(work(page).getByRole("button", { name: "刷新制作记录", exact: true })).toBeEnabled();
-  await first.getByLabel("只重做本方向的说明", { exact: true }).fill("仅浅色背景改为更柔和的边缘光，保留干净留白，不绘制任何商品和文字。");
+  await first.getByRole("textbox", { name: "只重做本方向的说明", exact: true }).fill("仅浅色背景改为更柔和的边缘光，保留干净留白，不绘制任何商品和文字。");
   current = await generate(page, context.request, project, id, "浅色留白", 2);
   expect(current.backgrounds.find((row: any) => row.itemId !== firstDirection)).toEqual(second);
   const regenerated = current.backgrounds.find((row: any) => row.itemId === firstDirection && row.generation === 2);

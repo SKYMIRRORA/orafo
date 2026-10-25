@@ -2,11 +2,11 @@
   "version": 1,
   "meta": {
     "lastScanned": "2026-10-21T22:22:37.085Z",
-    "fileCount": 959,
+    "fileCount": 984,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "12c1199992da5e769841ce8d0e083cf002a3352c85894762d1f859e7c1c7e336",
-    "storeUpdatedAt": "2026-10-24T13:58:30.039318+00:00",
+    "renderedHash": "03f171f8411139ce4bd85e010b0c0397941bf1a143574ecc81cefed91207fb84",
+    "storeUpdatedAt": "2026-10-25T07:58:37.296Z",
     "rootHash": "1438211a9d051e80"
   },
   "files": {
@@ -37442,6 +37442,256 @@
       "size": 41041,
       "mtimeMs": 1792849992454.2905,
       "updatedAt": "2026-10-24T13:58:30.039318+00:00",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/harness/product_visual_method_authoring.go": {
+      "description": "Fixed renderer readiness, required review checks and frozen-plan initial design templates; no dispatch authority.",
+      "tokens": 2148,
+      "hash": "4d86b00dbe6924bb",
+      "size": 9149,
+      "mtimeMs": 1792911181165.578,
+      "updatedAt": "2026-10-25T07:58:37.296Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/harness/product_visual_method_authoring_test.go": {
+      "description": "Renderer privacy and stable design templates tests; preserves saved designs and rejects unverifiable layout seeds.",
+      "tokens": 1384,
+      "hash": "62afeb82ce2a1f32",
+      "size": 5560,
+      "mtimeMs": 1792911231034.0369,
+      "updatedAt": "2026-10-25T07:58:37.296Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/httpapi/product_visual_authoring_contract_pg_test.go": {
+      "description": "Real PG HTTP source/readiness and original design/review projection contracts, including transaction-bound Asset MIME reads.",
+      "tokens": 2166,
+      "hash": "6b4a95a9e3edfd55",
+      "size": 8702,
+      "mtimeMs": 1792911514093.323,
+      "updatedAt": "2026-10-25T07:58:37.296Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/httpapi/product_visual_browser_pg_test.go": {
+      "description": "Opt-in isolated PG/HTTP/Activities browser fixture with real fixed rendering and loopback background supplier; no Temporal claim.",
+      "tokens": 3224,
+      "hash": "ffd0743669d38039",
+      "size": 12896,
+      "mtimeMs": 1792911097221.3577,
+      "updatedAt": "2026-10-25T07:58:37.296Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/httpapi/product_visual_method_readiness.go": {
+      "description": "Branch-scoped renderer readiness GET and logical source-preview read; execution gates remain separate.",
+      "tokens": 327,
+      "hash": "aceb03861b6ff682",
+      "size": 1332,
+      "mtimeMs": 1792911328648.164,
+      "updatedAt": "2026-10-25T07:58:37.296Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/httpapi/product_visual_method_readiness_test.go": {
+      "description": "Public readiness/source-preview contract tests separating observations from execution permission.",
+      "tokens": 406,
+      "hash": "ed4cc9fee46e5f21",
+      "size": 1621,
+      "mtimeMs": 1792911231034.7234,
+      "updatedAt": "2026-10-25T07:58:37.296Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/httpapi/product_visual_source_receipt.go": {
+      "description": "Native product creation and detail-command complete original receipt GET routes and OpenAPI schemas.",
+      "tokens": 607,
+      "hash": "09d004814cfb517c",
+      "size": 2470,
+      "mtimeMs": 1792911395738.3665,
+      "updatedAt": "2026-10-25T07:58:37.296Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/httpapi/product_visual_source_receipt_pg_test.go": {
+      "description": "Real PG HTTP original product-source receipt, actor/token/revocation and unknown strict-read regressions.",
+      "tokens": 2750,
+      "hash": "ab80d478cf7f055c",
+      "size": 11086,
+      "mtimeMs": 1792912417420.2788,
+      "updatedAt": "2026-10-25T07:58:37.296Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/migrations/123_product_detail_receipts.sql": {
+      "description": "Forward narrow complete-request receipt whitelist for native product creation and detail save/confirm; retains prior command kinds.",
+      "tokens": 941,
+      "hash": "657d6e0da71afa1c",
+      "size": 3762,
+      "mtimeMs": 1792911994179.6943,
+      "updatedAt": "2026-10-25T07:58:37.296Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "e2e/product-visual.integration.config.ts": {
+      "description": "Dedicated Edge product-visual integration config with per-run preserved evidence, isolated port 5278 and zero retries.",
+      "tokens": 233,
+      "hash": "0d462e7bc6dd8b40",
+      "size": 929,
+      "mtimeMs": 1792911937588.1228,
+      "updatedAt": "2026-10-25T07:58:37.296Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "e2e/product-visual.integration.spec.ts": {
+      "description": "Ordinary creator product-source reuse, explicit facts/method installation, backgrounds, three PNG sizes, manual review/ZIP and original-ID recovery browser scenarios.",
+      "tokens": 8878,
+      "hash": "a61f53816b62a623",
+      "size": 37776,
+      "mtimeMs": 1792914392810.714,
+      "updatedAt": "2026-10-25T07:58:37.296Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/components/product-visual-source-panel.tsx": {
+      "description": "Native product originals, same-project same-Asset candidate reuse, separate adoption/fact save-confirm and scoped original receipt recovery UI.",
+      "tokens": 4158,
+      "hash": "dce517f56b154ac7",
+      "size": 17933,
+      "mtimeMs": 1792913344344.819,
+      "updatedAt": "2026-10-25T07:58:37.296Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/components/product-visual-workspace.tsx": {
+      "description": "Original product-visual method workspace from install/source/plan previews through explicit background, design, render, manual review and package actions.",
+      "tokens": 8097,
+      "hash": "1ebef33e67d48776",
+      "size": 35427,
+      "mtimeMs": 1792912324696.1848,
+      "updatedAt": "2026-10-25T07:58:37.296Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/components/product-visual.css": {
+      "description": "Scoped bounded product-method dialog, source/candidate/layer/review layouts and responsive scroll styling.",
+      "tokens": 1381,
+      "hash": "8eec66293a6c8e8f",
+      "size": 5524,
+      "mtimeMs": 1792912329151.333,
+      "updatedAt": "2026-10-25T07:58:37.296Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/lib/orafo/product-visual-intent.test.ts": {
+      "description": "Deferred real intent-continuation regressions preventing writes or refresh after leaving the original scope.",
+      "tokens": 344,
+      "hash": "423ca69bac4041e5",
+      "size": 1386,
+      "mtimeMs": 1792911823003.3552,
+      "updatedAt": "2026-10-25T07:58:37.296Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/lib/orafo/product-visual-intent.ts": {
+      "description": "Shared mutation preparation continuation with current-scope checks before and after asynchronous work.",
+      "tokens": 110,
+      "hash": "b7c6c36e823b1407",
+      "size": 482,
+      "mtimeMs": 1792911823003.3552,
+      "updatedAt": "2026-10-25T07:58:37.296Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/lib/orafo/product-visual-library.test.ts": {
+      "description": "Same-project original selection, foreign/stale source rejection, same-Asset candidate and deferred continuation regressions.",
+      "tokens": 1105,
+      "hash": "2b0aa7b6617e5da2",
+      "size": 4459,
+      "mtimeMs": 1792913125135.1506,
+      "updatedAt": "2026-10-25T07:58:37.296Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/lib/orafo/product-visual-library.ts": {
+      "description": "Read-only same-project PNG/JPEG Take choices and explicit reuse-only continuation; adoption stays a separate action.",
+      "tokens": 740,
+      "hash": "02886bc56650a385",
+      "size": 3059,
+      "mtimeMs": 1792913125134.078,
+      "updatedAt": "2026-10-25T07:58:37.296Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/lib/orafo/product-visual-source-recovery.test.ts": {
+      "description": "Original product operation recovery preserves drafts and rejects stale selection continuations.",
+      "tokens": 632,
+      "hash": "ce1f0a877724a7aa",
+      "size": 2597,
+      "mtimeMs": 1792912613346.903,
+      "updatedAt": "2026-10-25T07:58:37.296Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/lib/orafo/product-visual-source-recovery.ts": {
+      "description": "Draft-preserving original receipt recovery and exact product selection under scope/epoch guards.",
+      "tokens": 143,
+      "hash": "1c1cc3986a50a8c9",
+      "size": 620,
+      "mtimeMs": 1792912613346.3481,
+      "updatedAt": "2026-10-25T07:58:37.296Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/lib/orafo/product-visual-source.test.ts": {
+      "description": "Native product/source command and upload/reuse journals, strict receipts, CAS, storage-failure and original-ID recovery regressions.",
+      "tokens": 5543,
+      "hash": "07aa4ff57691fe4c",
+      "size": 22386,
+      "mtimeMs": 1792913098513.588,
+      "updatedAt": "2026-10-25T07:58:37.296Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/lib/orafo/product-visual-source.ts": {
+      "description": "Native product/source snapshot, create/upload/reuse/adopt/detail save-confirm client with scoped durable original command recovery.",
+      "tokens": 4977,
+      "hash": "056442473f42502f",
+      "size": 20324,
+      "mtimeMs": 1792913074348.0374,
+      "updatedAt": "2026-10-25T07:58:37.296Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/lib/orafo/product-visual-state.ts": {
+      "description": "Derived product-method stages, server initial-design selection, write gates and exact domain review-ID derivation.",
+      "tokens": 829,
+      "hash": "d1c2d84643a5da77",
+      "size": 3447,
+      "mtimeMs": 1792912180387.2998,
+      "updatedAt": "2026-10-25T07:58:37.296Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/lib/orafo/product-visual.test.ts": {
+      "description": "Product-method original intent/receipt, private journal, dependency-model quote and unknown GET-only recovery contract tests.",
+      "tokens": 3612,
+      "hash": "f3a2da5c994679f4",
+      "size": 14523,
+      "mtimeMs": 1792912307722.2422,
+      "updatedAt": "2026-10-25T07:58:37.296Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/lib/orafo/product-visual.ts": {
+      "description": "Scoped original product-method HTTP client, durable request journal, strict receipts, fixed quote model and edit-lease helpers.",
+      "tokens": 5737,
+      "hash": "bfa30600f04513db",
+      "size": 23378,
+      "mtimeMs": 1792912295607.2913,
+      "updatedAt": "2026-10-25T07:58:37.296Z",
       "source": "task-delta",
       "importance": 0.0044
     }
