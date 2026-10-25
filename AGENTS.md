@@ -27,6 +27,8 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 - 2026-10-24，R-1024-03全量未完任务执行：用户明确「请把所有任务完成 优化到最好 你全权处理」。在最新主线独立树汇合服务器草稿、画布图标、R18/R22晚到源码并接正式功能进度页/CI；普通开发与隔离验证直接推进，原共享脏树/R12合并/unknown原ID保留。费用、实际部署、用户视觉和专业作品质量分开，图标历史撞号现行校正R-1024-04。见docs/handoffs/R-1024-03-unfinished-completion.md。
 
+- 2026-10-25，R-1025-03：多人共同创作/项目管理与一个人带多个智能体一起设计，兼容多人各带智能体。复用原项目安排、正式对象、Production/Run和账本；责任分派不改人接管/旧actor，跨人候选不删原作者校验，局部review须用途/范围隔离，不污染项目阶段/交付；新增只定规则，无模型或部署。
+
 - 2026-10-25，R-1023-04时间线/剪辑进度前进：原素材/Take已从真实制作结果接同一FilmTimeline，明确选材/单处裁剪拆分换Take、持久原命令GET恢复及原CAS人工撤销接回固定MP4/SRT与完整ZIP普通回开。镜头计划不当实际剪辑，打开不自动装配，选材不自动采用；原费用/首帧/unknown保持。隔离真实页面2条、所选Go22、合后前端3357项通过/3原条件跳过，未共享部署/未验商业质量，见固定R04交接。
 
 - 2026-10-25，R-1025-01卡片已本机更新：17:26:39SGT从actual durable929仅两源overlay仍929/保927，类型27.228秒/Vite6.072秒/候选三宽7UI全过；IAB实页工具1154宽18卡/连接1280宽6卡均132px/20圆角、右上详情、真实4模型已配置2引擎未就绪及error[]已核，新JS DGXXe9eC/CSS DUIt8nGU准确。260Web/257旧assets/3411nonWeb/5PID、原46tracked25untracked/index/Git保持，0DB/启停/模型。旧developer页未触，两结果tab保留；手机仅候选、原生实页图目视无本地PNG，视觉待评阅、远端未改。后续live源本任务resources-cards-publish-20261025/candidate/source929，不回旧durable；Git最后交付由根审查回读。
