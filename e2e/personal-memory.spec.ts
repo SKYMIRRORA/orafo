@@ -168,6 +168,7 @@ test('late account A receipt cannot clear account B pending or the original A po
   await settings(page).getByRole('textbox',{name:'新增个人记忆',exact:true}).fill('A原请求私有内容'); await settings(page).getByRole('button',{name:'记住',exact:true}).click(); await expect(settings(page).getByRole('region',{name:'原个人资料操作',exact:true})).toBeVisible();
   const a=await journalRecords(page), gate=f.holdReceipt(); await settings(page).getByRole('button',{name:'查询原操作',exact:true}).click(); await gate.started;
   await switchAccount(page,f); f.loseNextWrite(); await settings(page).getByRole('textbox',{name:'新增个人记忆',exact:true}).fill('B原请求私有内容'); await settings(page).getByRole('button',{name:'记住',exact:true}).click();
+  await expect.poll(()=>f.commands.length).toBe(2);
   await expect(settings(page).getByRole('region',{name:'原个人资料操作',exact:true})).toContainText(String(f.commands[1].body.messageId)); const both=await journalRecords(page); expect(Object.keys(both)).toHaveLength(2); gate.release();
   await expect(settings(page)).not.toContainText('A原请求私有内容'); await expect(settings(page)).not.toContainText('原操作已确认完成'); expect(await journalRecords(page)).toEqual(both);
   for(const [key,value] of Object.entries(a)) expect(both[key]).toBe(value);

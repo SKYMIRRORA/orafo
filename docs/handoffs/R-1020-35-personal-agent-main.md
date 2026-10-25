@@ -35,6 +35,18 @@
 
 后端最终独占 PG55440 实测：`go test -work -json -p 1 -parallel 1`，新增 `TestPersonalAgentCommand*` 9 顶层/10 子例，另同源原 HTTP/CAS 与 OpenAPI 两顶层/10 子例，共 11 顶层 + 20 子例 = 31 全 PASS，0 fail/skip，实际 exit0；两批按 package/test 去重为 17 顶层 + 20 子例 = 37 PASS。新 GET 3s 预算，取消/数据库异常按既有 fail 返回5xx，保未知，不当404；60ms会员锁取消后同 MaxConns1 正常再读。原 ACK 丢弃后编辑/遗忘依然只返回原 metadata；同 actor 另 workspace/同 workspace 另 actor 404、匿名401/bearer403、认证前撤权401与已认证后当前权限复核403均实测。14业务表摘要不变，既有 auth_sessions 续期实际发生并单独验证。`.local/personal-memory/go-stage2.json` SHA256 `444e93193971acd3e6744eae561f552880507c1366fc6e1a52566a8d8cadfa4b`；去重摘要 `go-summary.json`。测试完成 docker psql 回读测试 schema0、其他连接0，55440已释放。额外现有纯合同验证 794 registered/794 documented 及个人旧语义合同均 PASS，证据 `.local/personal-command/contracts-pure.log`。
 
+### 2026-10-25 跨标签页原编号准入增量
+
+独立树 `personal-command-cross-tab/orafo`，基线 `ef93f425`。本增量没有改 Settings 编辑器所有权源码，也不把本树 UI 回执当作已覆盖根另合的 `f922` 编辑器修复。
+
+原 ProtectedStorage 与 journal 只有同步 get/set/readback，无 WebLock/IndexedDB 外层事务。真实同 BrowserContext 两个独立 window 共享 localStorage，测试 runner 用 page.route 拦同源同步 XHR，分别在两个实际 prepare 的 getItem(null) 后停住；两者都读空后先放 A 保存并发送（ACK 仍 held），再放 B。原 `ef93` 冻结包实际两次 memory.create POST、两个不同 messageID，唯一槽只余 B，精确红例 exit1，非单 V8 Promise 假并发。原三源构建到独立 baseline dist 后按字节 finally 恢复，三个恢复摘要逐项一致。原件 `.local/personal-command-cross-tab/two-tabs-baseline-exact.log` / `two-tabs-baseline-exact.json`；首版屏障与一次测试自身等待均另存，未覆盖。
+
+现在由同 namespace 的原 slot key 获取 native exclusive WebLock，只有“检查原 pending→保存并回读原 ID”与“比较原完整指针→删除”两段短同步临界区持锁，HTTP POST/GET 在锁外。锁等待前封存的完整 cache key / session generation 在 callback 内再核，不改绑新 scope；关闭、权限代次变化、新 CSRF、A→B→A 迟回不能写新槽或删旧槽。没有安全上下文/可用 API、getter 拒绝或请求取消时，新 POST 前明确未发，且在可能缺失的 crypto.subtle 前先核门。原 GET 仍能确认原 metadata；无安全门时不执行假 CAS 清除，保留原编号并明确显示“原操作已查询确认完成，但当前浏览器无法安全协调恢复标识”。不重放未知 POST，不存额外正文。
+
+依据 [W3C Web Locks API 编辑草案](https://w3c.github.io/web-locks/#api)：同 storage bucket 的独立 contexts 共用锁管理器，exclusive 同名互斥，callback 完成后释放，接口限定 SecureContext。本机 headless msedge 实测版本 `156.0.4314.42`、`isSecureContext=true`；修复后 native query 实见 A held/B pending，B 未读空、未 POST，A 原未知 ID 保留。锁是当前代码参与的跨 context 协作，不声称阻止旧包或手工改写 localStorage，也不声称所有浏览器已验。
+
+当前 40 journal 单元（单元即时锁 fake 只用于 scope/异常，不能替代双页证明）、五文件 105 单元、整仓类型与普通 App test-mode Vite 均 exit0。新五项真实 App 专项已通过：原双页竞争、无门0新POST、无门原GET保标识，以及另一个真实页持锁时 prepare/clear 排队中关闭仍0晚发/保原。最终原26项+新5项同包31 UI 全 PASS，1.3m，0 skip/retry/flaky，实际 exit0；首轮30pass/1夹具错误已保，原因是未等 B 的异步 HTTP 实际到达就读取 commands[1]，只补实际请求计数等待，没有放松断言。最终 `.local/personal-command-cross-tab/ui-closure.log` SHA256 `d5730dd8b3d2126cf3d8f03b1dbf546dc65149f28b3c0b79d5586885008f253a`；native双页原件 `browser-evidence/0-two-tabs.json` SHA256 `b75cf177509351fadfe0d089ab1b80d80353bb5292a0e8d563f74c5e90659f63`。本轮0DB/0模型/0费用/0持久服务；仅静态自有5308，普通主台和用户 Chrome 未动。
+
 新 GET 源声明由根统一生成合同/CLI；本树不改中央六账或 generated。没有启动持久 API/worker、供应商或用户浏览器，不变 Run/quote/图片 unknown 或付费恢复。此前已经关闭且未留编号的历史请求不能凭空重建；本次只保证新版发送前持久化的原编号恢复。实际模型读取质量、旧收费任务恢复、共享部署与用户内容验收仍未验。
 
 ## 第三批：列表动作不消费另一份记忆草稿

@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PersonalCommandJournal, personalCommandDigest, personalCommandStorageKey, typedPersonalCommand, type PersonalCommand } from './personal-command-journal';
 import { activateSessionScope, clearSessionScope } from './session-scope';
 import { OrafoApiError } from './http';
@@ -19,7 +19,10 @@ function harness() {
   const receipt = () => ({ schemaVersion: 1, ...Object.fromEntries(Object.entries(JSON.parse(values.get(personalCommandStorageKey(scope!))!)).filter(([key]) => !['version','namespace','cacheKey'].includes(key))), appliedAt: '2026-10-25T00:00:00Z' });
   return { values, storage, request, deps, journal, receipt, setScope(next: CacheScope | null) { scope = next; } };
 }
-beforeEach(() => { clearSessionScope(); activateSessionScope(session); });
+// This immediate unit fake is only for deterministic scope/error cases. The
+// actual cross-context exclusion proof is the two-page native browser test.
+beforeEach(() => { clearSessionScope(); activateSessionScope(session); vi.stubGlobal('isSecureContext',true); vi.stubGlobal('navigator',{locks:{request:async(name:string,options:LockOptions,action:(lock:Lock)=>unknown)=>action({name,mode:options.mode??'exclusive'} as Lock)}}); });
+afterEach(()=>vi.unstubAllGlobals());
 
 it('persists only immutable metadata before POST, then refresh recovers by GET original ID', async () => {
   const h = harness(); h.request.mockImplementationOnce(async () => { expect(h.journal.read()?.messageId).toBe(messageId); throw new Error('lost'); });
@@ -134,4 +137,48 @@ it('namespace switching while digest computation waits prevents both journal and
   const h=harness(); const digest=crypto.subtle.digest.bind(crypto.subtle); let resume!:()=>void;
   const gate=new Promise<void>(resolve=>{resume=resolve;}); const spy=vi.spyOn(crypto.subtle,'digest').mockImplementation(async(...args)=>{await gate;return digest(...args);});
   try {const work=h.journal.execute(command()); h.setScope({...verified,dataEpoch:'2'}); resume(); await expect(work).rejects.toThrow('尚未核对'); expect(h.values.size).toBe(0); expect(h.request).not.toHaveBeenCalled();} finally {spy.mockRestore();}
+});
+
+for(const unsupported of ['missing','insecure','rejected','getter-throws']) it(`unsafe gate ${unsupported} prevents new POST and preserves a queried original pointer`,async()=>{
+  const h=harness(); await expect(h.journal.execute(command())).rejects.toThrow('lost'); const receipt=h.receipt(),raw=[...h.values.values()][0];
+  if(unsupported==='missing') vi.stubGlobal('navigator',{});
+  if(unsupported==='insecure') vi.stubGlobal('isSecureContext',false);
+  if(unsupported==='rejected') vi.stubGlobal('navigator',{locks:{request:()=>Promise.reject(new DOMException('canceled','AbortError'))}});
+  if(unsupported==='getter-throws') vi.stubGlobal('navigator',Object.defineProperty({},'locks',{get(){throw new DOMException('blocked','SecurityError');}}));
+  const fresh=harness(); await expect(fresh.journal.execute(command())).rejects.toThrow('没有发送请求'); expect(fresh.values.size).toBe(0);expect(fresh.request).not.toHaveBeenCalled();
+  h.request.mockResolvedValueOnce(receipt as never); const out=await h.journal.recover();expect(out.localPendingRetained).toBe(true);expect([...h.values.values()][0]).toBe(raw);expect(h.request).toHaveBeenCalledTimes(2);
+});
+it('unsafe context explains no dispatch before touching potentially unavailable crypto.subtle',async()=>{
+  const h=harness();vi.stubGlobal('isSecureContext',false);const digest=vi.spyOn(crypto.subtle,'digest').mockRejectedValue(new Error('unavailable crypto'));
+  try{await expect(h.journal.execute(command())).rejects.toThrow('没有发送请求');expect(digest).not.toHaveBeenCalled();expect(h.request).not.toHaveBeenCalled();expect(h.values.size).toBe(0);}finally{digest.mockRestore();}
+});
+
+function waitForLock(){
+  let grant!:()=>void;
+  const request=vi.fn((name:string,options:LockOptions,action:(lock:Lock)=>unknown)=>new Promise((resolve,reject)=>{grant=()=>{try{resolve(action({name,mode:options.mode??'exclusive'} as Lock));}catch(cause){reject(cause);}};}));
+  vi.stubGlobal('navigator',{locks:{request}});return{request,grant:()=>grant()};
+}
+for(const change of ['authority','data','access','closed','new-CSRF','A-B-A']) it(`prepare waiting for native lock rejects original binding after ${change}`,async()=>{
+  const h=harness(),gate=waitForLock(),work=h.journal.execute(command()); await vi.waitFor(()=>expect(gate.request).toHaveBeenCalledTimes(1));
+  if(change==='authority')h.setScope({...verified,authorityId:id});if(change==='data')h.setScope({...verified,dataEpoch:'2'});if(change==='access')h.setScope({...verified,accessEpoch:'2'});if(change==='closed')h.setScope(null);
+  if(change==='A-B-A')activateSessionScope({...session,csrfToken:'b',user:{...session.user,id}});
+  if(change==='new-CSRF'||change==='A-B-A')activateSessionScope({...session,csrfToken:'renewed'});
+  gate.grant();await expect(work).rejects.toThrow('尚未核对');expect(h.request).not.toHaveBeenCalled();expect(h.values.size).toBe(0);
+});
+it('clear waiting for native lock cannot remove original pointer after session returns to A with new generation',async()=>{
+  const h=harness();await expect(h.journal.execute(command())).rejects.toThrow();const raw=[...h.values.values()][0],receipt=h.receipt();
+  h.request.mockResolvedValueOnce(receipt as never);const gate=waitForLock(),work=h.journal.recover();await vi.waitFor(()=>expect(gate.request).toHaveBeenCalledTimes(1));
+  activateSessionScope({...session,csrfToken:'b',user:{...session.user,id}});activateSessionScope({...session,csrfToken:'new-A'});gate.grant();
+  await expect(work).rejects.toThrow('尚未核对');expect([...h.values.values()][0]).toBe(raw);
+});
+it('clear performs its exact-pointer comparison only after acquiring the same namespace lock',async()=>{
+  const h=harness();await expect(h.journal.execute(command())).rejects.toThrow();const receipt=h.receipt();h.request.mockResolvedValueOnce(receipt as never);
+  const gate=waitForLock(),work=h.journal.recover();await vi.waitFor(()=>expect(gate.request).toHaveBeenCalledTimes(1));h.values.set(personalCommandStorageKey(verified),'new pointer');gate.grant();
+  await expect(work).rejects.toThrow('原个人资料操作');expect(h.values.get(personalCommandStorageKey(verified))).toBe('new pointer');expect(gate.request.mock.calls[0][0]).toBe(personalCommandStorageKey(verified));
+});
+it('native lock is released before POST and GET; only prepare and pointer cleanup hold it',async()=>{
+  let held=0;const names:string[]=[];
+  vi.stubGlobal('navigator',{locks:{request:async(name:string,options:LockOptions,action:(lock:Lock)=>unknown)=>{held++;names.push(name);try{return await action({name,mode:options.mode??'exclusive'} as Lock);}finally{held--;}}}});
+  const h=harness();h.request.mockImplementationOnce(async()=>{expect(held).toBe(0);expect(h.journal.read()?.messageId).toBe(messageId);throw new Error('lost');});await expect(h.journal.execute(command())).rejects.toThrow('lost');
+  const receipt=h.receipt();h.request.mockImplementationOnce(async()=>{expect(held).toBe(0);return receipt as never;});await h.journal.recover();expect(held).toBe(0);expect(names).toEqual([personalCommandStorageKey(verified),personalCommandStorageKey(verified)]);
 });

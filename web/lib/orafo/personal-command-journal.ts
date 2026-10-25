@@ -18,7 +18,9 @@ const profileResult = z.object({revision:revision.min(1),name:text(40,true),inst
 const memoryResult = z.object({id:uuid,revision:revision.min(1),text:text(500),status:z.enum(['active','inactive','deleted'])});
 export const personalCommandStorageKey = (scope: CacheScope) => `orafo:personal-command:v1:${cacheScopeNamespace(scope)}`;
 export const PERSONAL_COMMAND_NOTICE = 'orafo:personal-command-changed:v1';
+export const PERSONAL_COMMAND_RETAINED_MESSAGE = '原操作已查询确认完成，但当前浏览器无法安全协调恢复标识，原编号继续保留；不会发送新操作。';
 export class PersonalCommandNotSentError extends Error {}
+class PersonalCommandGateUnavailable extends Error { constructor() { super('当前浏览器无法安全协调多个标签页，没有发送请求；已保存的原操作仍可查询。'); } }
 const pendingError = () => new Error('原个人资料操作尚未核对，请查询原操作；不会重新发送或换编号。');
 const scopeError = () => new Error('当前账号或存档服务尚未核对，原操作保持隔离，没有发送或清除。');
 const persistenceError = () => new Error('无法持久保存原操作标识，没有发送请求；请保留当前输入。');
@@ -61,6 +63,25 @@ export class PersonalCommandJournal {
   }
   private binding() { const scope = this.scope(); return { scope, key: cacheScopeKey(scope), generation: getSessionScope().generation }; }
   private current(binding: ReturnType<PersonalCommandJournal['binding']>) { if (cacheScopeKey(this.scope()) !== binding.key || getSessionScope().generation !== binding.generation) throw scopeError(); }
+  private lockManager(): LockManager {
+    try { if (!globalThis.isSecureContext || typeof navigator === 'undefined' || typeof navigator.locks?.request !== 'function') throw new PersonalCommandGateUnavailable(); return navigator.locks; }
+    catch { throw new PersonalCommandGateUnavailable(); }
+  }
+  private async locked<T>(binding: ReturnType<PersonalCommandJournal['binding']>, action: () => T): Promise<T> {
+    const locks = this.lockManager();
+    const name = personalCommandStorageKey(binding.scope);
+    let entered = false;
+    try {
+      return await locks.request(name, {mode:'exclusive'}, lock => {
+        entered = true;
+        if (!lock || lock.name !== name || lock.mode !== 'exclusive') throw new PersonalCommandGateUnavailable();
+        // Awaiting the browser's cross-context lock never rebinds an old
+        // command to a newer session, service or access generation.
+        this.current(binding);
+        return action();
+      });
+    } catch(cause) { if (!entered) throw new PersonalCommandGateUnavailable(); throw cause; }
+  }
   private notify() { if (this.deps.notify) this.deps.notify(); else if (typeof window !== 'undefined') window.dispatchEvent(new Event(PERSONAL_COMMAND_NOTICE)); }
   read(): PersonalCommandEntry | null {
     const scope = this.scope(); let raw: string | null;
@@ -72,21 +93,26 @@ export class PersonalCommandJournal {
     if (entry.cacheKey !== cacheScopeKey(scope)) throw new Error('原个人资料操作的权限代次已变化，记录保留待人工核对；没有恢复正文或发送。');
     return entry;
   }
-  private clear(entry: PersonalCommandEntry, binding: ReturnType<PersonalCommandJournal['binding']>) {
-    this.current(binding);
-    const storage = this.storage(), key = personalCommandStorageKey(binding.scope), raw = JSON.stringify(entry);
-    // An old response must never clear a newer command's pointer.
-    if (storage.getItem(key) !== raw) throw pendingError();
-    storage.removeItem(key); if (storage.getItem(key) !== null) throw pendingError(); this.notify();
+  private async clear(entry: PersonalCommandEntry, binding: ReturnType<PersonalCommandJournal['binding']>) {
+    return this.locked(binding, () => {
+      const storage = this.storage(), key = personalCommandStorageKey(binding.scope), raw = JSON.stringify(entry);
+      // Same namespace lock as prepare: compare/remove is atomic with new
+      // writers and other clearers in cooperating browser contexts.
+      if (storage.getItem(key) !== raw) throw pendingError();
+      storage.removeItem(key); if (storage.getItem(key) !== null) throw pendingError(); this.notify();
+    });
   }
   private async prepare(command: PersonalCommand) {
     const binding = this.binding();
+    this.lockManager(); // In insecure contexts crypto.subtle may also be absent.
     const typed = await personalCommandDigest(command); this.current(binding);
-    if (this.read()) throw pendingError();
-    const entry: PersonalCommandEntry = { version: 1, namespace: cacheScopeNamespace(binding.scope), cacheKey: binding.key, workspaceId: binding.scope.workspaceId, actorId: binding.scope.actorId, messageId: typed.messageId, kind: typed.kind, ...(typed.targetId ? { targetId: typed.targetId } : {}), requestDigest: typed.requestDigest };
-    const storage = this.storage(), key = personalCommandStorageKey(binding.scope), raw = JSON.stringify(entry);
-    try { storage.setItem(key, raw); if (storage.getItem(key) !== raw) throw persistenceError(); } catch { throw persistenceError(); }
-    return {binding,typed,entry};
+    return this.locked(binding, () => {
+      if (this.read()) throw pendingError();
+      const entry: PersonalCommandEntry = { version: 1, namespace: cacheScopeNamespace(binding.scope), cacheKey: binding.key, workspaceId: binding.scope.workspaceId, actorId: binding.scope.actorId, messageId: typed.messageId, kind: typed.kind, ...(typed.targetId ? { targetId: typed.targetId } : {}), requestDigest: typed.requestDigest };
+      const storage = this.storage(), key = personalCommandStorageKey(binding.scope), raw = JSON.stringify(entry);
+      try { storage.setItem(key, raw); if (storage.getItem(key) !== raw) throw persistenceError(); } catch { throw persistenceError(); }
+      return {binding,typed,entry};
+    });
   }
   async execute<T>(command: PersonalCommand): Promise<T> {
     let prepared: Awaited<ReturnType<PersonalCommandJournal['prepare']>>;
@@ -100,10 +126,10 @@ export class PersonalCommandJournal {
       this.current(binding);
       if (entry.kind === 'profile') profileResult.parse(out);
       else if (memoryResult.parse(out).id !== entry.targetId) throw new Error('个人记忆回执未绑定原记录，原操作编号已保留。');
-      this.clear(entry, binding); return out;
+      await this.clear(entry, binding); return out;
     } catch (cause) {
       this.current(binding);
-      if (cause instanceof OrafoApiError && cause.status >= 400 && cause.status < 500 && cause.status !== 408 && cause.code !== 'auth_scope_changed') this.clear(entry, binding);
+      if (cause instanceof OrafoApiError && cause.status >= 400 && cause.status < 500 && cause.status !== 408 && cause.code !== 'auth_scope_changed') await this.clear(entry, binding);
       throw cause;
     }
   }
@@ -112,6 +138,9 @@ export class PersonalCommandJournal {
     const receipt = receiptSchema.parse(await (this.deps.http ?? api).request('GET', `/personal-agent/commands/${entry.messageId}`));
     this.current(binding);
     if (receipt.workspaceId !== entry.workspaceId || receipt.actorId !== entry.actorId || receipt.messageId !== entry.messageId || receipt.kind !== entry.kind || receipt.targetId !== entry.targetId || receipt.requestDigest !== entry.requestDigest) throw new Error('原操作回执与保存的请求摘要不符，原编号已保留。');
-    this.clear(entry, binding); return receipt;
+    let localPendingRetained = false;
+    try { await this.clear(entry, binding); }
+    catch(cause) { this.current(binding); if (cause instanceof PersonalCommandGateUnavailable) localPendingRetained = true; else throw cause; }
+    this.current(binding); return {...receipt,localPendingRetained};
   }
 }
