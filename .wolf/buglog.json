@@ -15554,6 +15554,201 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-25T08:39:18.520284+00:00"
+    },
+    {
+      "id": "R07-deploy-private-ops-transform-count",
+      "timestamp": "2026-10-25T18:18:51.232689+08:00",
+      "error_message": "Private ops strict replacement expected count mismatched (3 migration occurrences / 4 PID occurrences)",
+      "file": ".local/creative-team-deploy-20261025/ops-v1",
+      "root_cause": "Preparation copied prior ops with different literal multiplicity; exact assertion stopped before any live mutation",
+      "fix": "Inspect actual owned source, retain strict counts 3 and 4, finish new ops only; migration guard has 36 combined pure checks",
+      "tags": [
+        "R-1023-07",
+        "deployment",
+        "private-preparation"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-25T18:18:51.232689+08:00"
+    },
+    {
+      "id": "R07-deploy-stale-heartbeat-anchor",
+      "timestamp": "2026-10-25T18:18:51.232689+08:00",
+      "error_message": "council-heartbeat:first-backup-business-and-token-anchor / token-changed-before-startup",
+      "file": ".local/creative-team-deploy-20261025/ops-v1/council-heartbeat.mjs",
+      "root_cause": "Prior deployment initial/running heartbeat anchor was hours old; actual current worker had valid expired-lease claim",
+      "fix": "Preserve original evidence; strictly validate six projections and old-expired/new-token transition before deriving fresh exact token; future preStop still prohibits change; 36 tests pass",
+      "tags": [
+        "R-1023-07",
+        "deployment",
+        "private-preparation"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-25T18:18:51.232689+08:00"
+    },
+    {
+      "id": "R07-deploy-browser-kernel-assets",
+      "timestamp": "2026-10-25T18:18:51.232689+08:00",
+      "error_message": "failed to write kernel assets: 系统找不到指定的路径 (os error 3)",
+      "file": "mcp__cua_repl.getState",
+      "root_cause": "Existing CUA kernel asset environment unavailable",
+      "fix": "Use original Playwright candidate integration harness; do not claim native user browser visual verification",
+      "tags": [
+        "R-1023-07",
+        "deployment",
+        "private-preparation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T18:18:51.232689+08:00"
+    },
+    {
+      "id": "R07-deploy-private-guard-iterations",
+      "timestamp": "2026-10-25T18:18:51.232689+08:00",
+      "error_message": "Private migration guard edited over twice to add exact shape and complete closure",
+      "file": ".local/creative-team-deploy-20261025/ops-v1/guard.mjs",
+      "root_cause": "Migration118 reshapes two original rows; old99-file guard insufficient for new105 closure",
+      "fix": "Exact six filenames/six empty tables/313→319 closure; subtract only prop_receipt and assert false rows; 29 new strict pure tests",
+      "tags": [
+        "R-1023-07",
+        "deployment",
+        "private-preparation"
+      ],
+      "occurrences": 3,
+      "last_seen": "2026-10-25T18:18:51.232689+08:00"
+    },
+    {
+      "id": "R07-deploy-compatibility-baseline-omissions",
+      "timestamp": "2026-10-25T12:28:50.256054+00:00",
+      "error_message": "Selected PG rejected recheck/resolved finding paths; compatibility source omitted canonical admission/settlement guards and mutually exclusive goal prefix.",
+      "file": ".local/creative-team-deploy-20261025/backend/source/backend/internal/harness",
+      "root_cause": "Frozen live predates changes outside cumulative patch anchors; applying only feature diff omits prerequisite safety logic.",
+      "fix": "Restore exact validators/replay/materialized refs/rework and final authority,404 and else-if; audit45 drama/production sources; selected final639/6skip and actual R3 pass.",
+      "tags": [
+        "R-1023-07",
+        "deployment",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:28:50.256054+00:00"
+    },
+    {
+      "id": "R07-deploy-aggregate-package-timeout",
+      "timestamp": "2026-10-25T12:28:50.256054+00:00",
+      "error_message": "12m harness package timeout four seconds into reference fence subcase.",
+      "file": ".local/creative-team-deploy-20261025/backend/audit/candidate-pg-tests.jsonl",
+      "root_cause": "Selected broad package cumulative budget exhausted; no evidence of per-case deadlock.",
+      "fix": "Preserve failure; run exact35 reference-fence/goal isolation cases133.635s and10 guard cases54.333s; no deadline inflation or test skip.",
+      "tags": [
+        "R-1023-07",
+        "deployment",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:28:50.256054+00:00"
+    },
+    {
+      "id": "R07-deploy-preflight-refresh-drift",
+      "timestamp": "2026-10-25T12:28:50.256054+00:00",
+      "error_message": "Strict preflight rejected knowledge_meme_refresh change before stop.",
+      "file": ".local/creative-team-deploy-20261025/ops-v1/preflight.mjs",
+      "root_cause": "Normal periodic refresh advanced after the fixed original snapshot.",
+      "fix": "Zero service stop on rejection; capture fresh fullV3 backup and unchanged guards in newops-v2; full preflight then passes before exact cutover.",
+      "tags": [
+        "R-1023-07",
+        "deployment",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:28:50.256054+00:00"
+    },
+    {
+      "id": "R07-deploy-main-ui-role-fixture",
+      "timestamp": "2026-10-25T12:28:50.256054+00:00",
+      "error_message": "Main UI fixture expected media channel on prompt-only image prompt persona.",
+      "file": ".local/creative-team-deploy-20261025/main-ui/r1-archive",
+      "root_cause": "Test assumed production permission from persona name rather than actual allowedRoles.",
+      "fix": "Choose role from server media operation allowedRoles, retain independent permission assertion; final2cases pass without product change.",
+      "tags": [
+        "R-1023-07",
+        "deployment",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:28:50.256054+00:00"
+    },
+    {
+      "id": "R07-deploy-late-empty-history-snapshot",
+      "timestamp": "2026-10-25T12:28:50.256054+00:00",
+      "error_message": "Strict final accounting checker refused third new personal_history_snapshots row.",
+      "file": ".local/creative-team-deploy-20261025/backend/tools/verify-live-read-effects-v3.py",
+      "root_cause": "Stable knowledge GET after the first audit created another existing900-second empty history cache.",
+      "fix": "Preserve initial before/after; audit exact ID/hash,scope,empty/version/head and GET window; append only fixed thirdrow; final strict check passes, future unknown additions still reject.",
+      "tags": [
+        "R-1023-07",
+        "deployment",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:28:50.256054+00:00"
+    },
+    {
+      "id": "R07-deploy-stale-live-help",
+      "timestamp": "2026-10-25T12:28:50.256054+00:00",
+      "error_message": "Actual help paragraph still claimed system agent management was not live.",
+      "file": "docs/help/articles/account-and-billing.md",
+      "root_cause": "Help prose lagged already published management/runtime implementation.",
+      "fix": "Change one paragraph in canonical and latest943-input frozen source, keep942 inputs identical; type/build and real main three-width help1case pass; update current manifest pointer and preserve old assets.",
+      "tags": [
+        "R-1023-07",
+        "deployment",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:28:50.256054+00:00"
+    },
+    {
+      "id": "R07-deploy-helper-probe-paths",
+      "timestamp": "2026-10-25T12:28:50.256054+00:00",
+      "error_message": "Read attempted ops-v2/running.json although actual running receipt is release/running.json; PowerShell native path patterns require rg -g.",
+      "file": ".local/creative-team-deploy-20261025/.local/creative-team-deploy-20261025",
+      "root_cause": "Diagnostic helper assumed receipt placement or shell glob expansion; no live mutation.",
+      "fix": "Inspect exact directory and export functions, use release/running.json and explicit UTF-8/path-aware tools; preserve original output.",
+      "tags": [
+        "R-1023-07",
+        "deployment",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:28:50.256054+00:00"
+    },
+    {
+      "id": "R07-deploy-stop-cli-deprecation-receipt",
+      "timestamp": "2026-10-25T12:34:58.889989+00:00",
+      "error_message": "Successful docker stop stdout included --time deprecation warning; exact receipt assertion failed.",
+      "file": ".local/creative-team-deploy-20261025/finish-private-env.mjs",
+      "root_cause": "Docker version deprecated --time and printed warning before stopped ID.",
+      "fix": "Use --timeout for future; do not repeat successful stop. Inspect exact stopped container/retainedvolume and main original source/process guards; write recovery receipt.",
+      "tags": [
+        "R-1023-07",
+        "deployment",
+        "receipt"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:34:58.889989+00:00"
+    },
+    {
+      "id": "R07-deploy-r3-memory-forget-attribution",
+      "timestamp": "2026-10-25T12:34:58.889989+00:00",
+      "error_message": "Deployment draft attributed memory forgetting to final R3 browser case.",
+      "file": "docs/handoffs/R-1023-07-creative-team-center.md",
+      "root_cause": "Combined earlier memory-specific evidence with knowledge-withdrawal case; final R3 explicitly preserved confirmed memory.",
+      "fix": "Independent audit narrowed exact R3 sentence to knowledge withdrawal and preservation of confirmed memory; earlier forgetting PG/R5 evidence remains separate.",
+      "tags": [
+        "R-1023-07",
+        "deployment",
+        "receipt"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:34:58.889989+00:00"
     }
   ]
 }

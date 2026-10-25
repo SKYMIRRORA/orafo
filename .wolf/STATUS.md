@@ -1,3 +1,7 @@
+2026-10-25 R-1023-07本机主站部署完成：用户“部署完”已执行。controller63228/API47780/worker33248/Web53432，实际兼容源2499文件、identity r07-compatible-41b9bf680b5f，105迁移/head124。最新前端为frontend-help-fix/source943，manifest f9b399ef7c7438a195ee169de07e16f78348981763049f5dc23ddd4db191b9ba；初次启动f0f829及ops-v2计划只保历史，不可盲用重启。主站36岗位/42文字任务/3媒体授权操作、知识与记忆策略、追踪/评价/版本比较、普通403和三宽已验；实际278GET/零业务POST，隔离同源R3双pin与2次loopback完整通过。原任务/费用/8工作流保持，GET续期/当天积分/空缓存及周期心跳、知识刷新元数据另审，不报全库零写。固定交接docs/handoffs/R-1023-07-creative-team-center.md；商业供应商质量、私人/向量检索及知识到媒体仍待验或待接。原共享Git/WIP未接管，源码Git交付见下文后续回执。
+
+2026-10-25 R07用户已明确“部署完”：本机兼容发布准备中，root唯一共享启停操作者。原313表/99迁移/媒体74520已完整备份并独立恢复原摘要同；保最新durable929+资源卡片，后端保私有运行扩展叠R07。尚未切换共享组，不新增收费或重派，见固定R07交接。
+
 2026-10-25 R07最终交付：实现及整合b3c087692e1036de8c6d420544a0781825ee3b20已通过独立交付master安全快进推GitHub，远程master/任务分支逐SHA回读一致；本段后的文档回执沿提交历史。保d0988ec2产品/媒体/资源/套餐，知识迁移现124（保远端产品123/SQL原样），真实R4双pin/2wire/撤回/三宽通过。合有效Go925pass/46条件skip（275顶层pass/32顶层skip），仅选定范围，未执行完整go test ./...全仓验收；Web3145pass/3原skip、完整类型/2636构建、734接口/CLI169+4skip均核。自有API/Vite/PG精确全停、schema0；本批知识、项目记忆与新导演采用链未追加共享部署，36岗及现有媒体已发布能力保持。固定交接docs/handoffs/R-1023-07-creative-team-center.md。
 
 2026-10-25 R07知识第四批R4实页/683Go/3039Web已验，自有API/Vite已停、schema0；业务6973aae7+534专业36岗合并在收口。fresh origin100f603d又增媒体/资源/套餐，继续保双方合并再验，不回退他人成果或共享主站。当前知识限原六任务，原ID/费用/采用与两类清理边界保持；详固定R07交接。
@@ -762,3 +766,5 @@ R11源码61724b71已正常合GitHub 0ab4f3208cb8：76远程独有路径全保，
 2026-10-25本轮自有清理收口：8898/5300及自有Edge均正常关闭，所有自有production/http/test namespace清零；PG55643精确核full容器ID/name/codex.task/loopback端口/命名卷并检查8个DB后仅停本容器，state exited/exit0、55643 listener0，原卷/备份/证据保留。主PG55432/Temporal7240及新主组74520保持；实际回执见本机.local/agent-media-runtime/validation/postgres-cleanup-receipt.json。
 
 2026-10-25源码提交前核对：媒体51项canonical PG/兼容4项、Web44/类型/构建、真实隔离文件/页面与主站202GET/0mutation通过；CLI726目录check/169PASS4条件skip、进度115模块/102需求/769细项/315关系build/check均通过。940条buglog ID唯一。自有验证服务/PG/schema已清，保卷与证据；原脏master和新主组74520保持。随后仅Git交付与文档回执，不重启或重复制作。
+
+2026-10-25 R07发布收尾：知识刷新精确5时间路径、117知识卡和原任务账目全hash保持；独立审读已将R3遗忘误归因校准为知识撤回/保留记忆。自有PG55634已精确停且volume保留，私有API/Vite/browser全清，主站63228及PG/Temporal正常；原共享HEAD/index/72源码和旧冻结release最终复核保持，当前manifest仍f9b399ef。
