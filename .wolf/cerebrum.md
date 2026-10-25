@@ -14,9 +14,13 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- 2026-10-25，R-1025-01：用户要求“工具和插件和创作技能合并成一个页面”，并明确“风格参考创作技能页面”。统一一个入口与三个分区，沿现有技能页深色/胶囊卡/薄荷操作；不能沿用工具页白底商店风。旧深链和原业务守卫保持，页面整合不等于增加生成、费用、采用或开发者权限。
+
 - [2026-10-24 R-1021-09] 用户已明确授权总交接合入master并推GitHub供家里读取，且保现有开发和运行数据。用独立文档树承接本次集成，不在脏主目录或他人R12合并树操作；Git普通merge即使--no-commit也需提交者身份，沿项目既定身份使用命令级user.name/email，不更改全局配置。
 
 - [2026-10-24 R-1021-09] 用户要求把没做完的任务统一成交接文档。总交接需合并最新主线、独立分支和本机后续回执，分清待集成、开发余项、实测和用户评阅；较新文件仍可能保留旧阶段，不能把根旧树的已修断点重新列成缺功能。入口 docs/handoffs/2026-10-24-unfinished-tasks.md。
+
+- [2026-10-25] R-1021-17用户明确“边框再精致一点，要有王者荣耀那种质感，五档的区别明显些，但整体别太花哨 重新设计”。上一版多圈细线/折角/菱形未获认可；本轮应从实体材质、倒角、暗槽与五档独立轮廓重新做，具体五种金属/嵌件和徽记为代理落实。保Codex清楚白底排版、原5档/价格/权益/权限/逐卡确认，不把局部实现或检查通过当用户视觉认可。
 
 - 2026-10-25，R-1024-01：用户明确图像、音频、视频智能体须实际制作且更新主页面，文字方案不能代替文件；沿对应岗位原真实来源、配置启停、独立媒体授权/限额与明确报价确认，原件可预览播放下载，结果仍待人工审阅采用。
 
@@ -444,6 +448,8 @@ budget_tokens: 2000
 - [2026-10-20] 续做原连续性作品沿R-1018-09、R-1018-10记同目标进度前进。旧tmpfs验收库丢失，残存18份匹配媒体/22成功spool但缺一份最终文字响应，不能伪称完整工程恢复。用户明确授权新持久化项目重跑并接受新增模型费用，旧三个未知请求仍待核账，不把新任务冒充旧单重试。新环境真实停启/备份还原通过也不等于完整备份产品，专项与普通按钮、收费确认、审阅/采用/固定首帧/入片/文件各关继续分开。
 
 ## Key Learnings
+
+- [2026-10-25 R17新运行边界] 主站实际已换agent-media-production/release，新controller74520/API51144/worker80200/Web16908/console16872和905前端源，不能沿旧116/887/PIDs推断。按active-deployment→actual manifest→frontendAgentMediaUpdate与root-ready-final.files逐905hash核，再窄补2材质源保903。最新运行前端源为subscription-material-20261025/candidate-v4/source905、frontendSubscriptionMaterialUpdate；新manifest cfd016d6。原后台/18旧frontend+3backend元数据与启动seal保持历史身份，静态更新后重启必须fresh兼容核对，不盲复用旧cutover。
 
 - [2026-10-24 R17框体发布] 当前fresh live来自frontendResourceTagsUpdate的887源（verified.json.sourceFiles逐项hash已核），不是前轮883。本轮只补纯MembershipFrame定义/调用和会员CSS，保其余885及11旧provenance；最新实际源为subscription-refinement/.local/subscription-frames-20261024/candidate/source，manifestfa7b85dae0c2、238Web/2441nonWeb。后续基于fresh实际manifest最新来源重建，不回用883或旧帮助源。decorative层aria-hidden/pointer-events none且无焦点，原TSX剥新增定义+调用可严格还原（仅规一CRLF），不要为装饰改权限/确认。
 

@@ -1424,3 +1424,13 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-24 America/Los_Angeles | R-1021-09统一32组未完成任务，按c5a4e889与独立回执校准旧缺口 | docs/handoffs/2026-10-24-unfinished-tasks.md及入口/台账 | 生成检查/18链接/数据边界通过，业务五档不变，独立文档分支交付 | ~context |
 
 | 2026-10-24 America/Los_Angeles | R-1021-09用户授权总交接合主线，独立正常merge并补家里固定master入口 | 总交接/home-development-prompt及登记/投影 | features/23链接/986进度不变/双树保护核对通过，实际发布SHA从Git回读 | ~context |
+
+| 15:02 SGT | R-1025-01工具/插件/技能统一创作资源，沿技能深色风格；3022 Web/5 UI/25帮助/类型构建及投影通过，未部署 | creation-resource-hub、page/sidebar、需求与交接 | 独立源码交付，原脏master及运行现场保持 | ~12000 |
+
+| 2026-10-25 SGT | R-1025-01任务d467dbf0与正常merge7ab5cb2a已推GitHub并逐SHA回读一致，源与验收一致 | 固定R01交接/STATUS | clean，未部署，随后仅回执 | ~context |
+
+| 2026-10-25 | R17新轮按用户材质/五档区别/克制重设计，fresh c5a4e889建隔离material分支；核到当前agent-media-production主站与905源、新5PID，保原主目录WIP，旧线框未当认可。 | 原R17交接 | 实施中 |
+
+| 2026-10-25 15:02 SGT | R17新材质框已静态发布，905保903/251Web/3411nonWeb/248旧assets/18前端+3后台provenance与新5进程、原2041 WIP46+25保全；v4八态/原UI20.6秒通过，首轮依赖及1px/旧手机宿主问题证据保留。 | 原R17交接；.local/subscription-material-20261025/deployment-receipt.json | published、真实Chrome待复核 |
+
+| 2026-10-25 | R17真实Chrome刷新核新ELys98jn/DNpJhUld与5独立材质框、20角15gradient引用；current禁购保持。最终只读audit核905源/18metadata/3411nonWeb/248资源与原5PID/2041现场不变，候选图和实际截图分开留证。 | 原R17交接 | live verified、视觉待用户 |

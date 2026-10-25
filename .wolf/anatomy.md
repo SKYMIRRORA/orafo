@@ -1308,7 +1308,7 @@
 - `web/components/billing-center.css` — 原黑灰薄荷订阅页字号/间距/分区/状态细修与320px宿主适配。
 - `e2e/billing.spec.ts` — 原选购/权限/模拟订单全流程，补短桌面与选中语义核对。
 
-- `web/components/billing-membership.css` — 会员五卡独立视觉规范，Codex白底/五色原创分层框体与角饰、价→选择→额度、响应式/状态与全宽表/双列FAQ。
+- `web/components/billing-membership.css` — 会员五卡白底/五档实体金属框与独立角饰、价→选择→额度、响应式/状态/比较FAQ；含首页账单宿主窄屏间距与余额数字适配。
 - `web/dev/subscription-review/` — A/B/C完整设计研究、冻结原版与正式精修的本机只读对照，源码含合成fixture，无真实API代理。
 
 ## R-1023-04 G3a 文字返工接线（2026-10-23任务增量）
@@ -1527,3 +1527,10 @@
 - `backend/internal/httpapi/agent_media_openapi.go`, `agent_media_openapi_test.go`, `agent_media_browser_pg_test.go` — 5公开媒体接口与opt-in隔离真实HTTP/媒体UI验收。
 - `web/components/developer-agent-media.tsx`, `developer-agent-media.css`, `web/lib/orafo/developer-agent-media.ts`, `developer-agent-media.test.ts` — 同岗准备/精确报价/制作/原文件播放下载和原ID journal。
 - `docs/handoffs/2026-10-24-unfinished-tasks.md` — 32组未完任务统一交接，区分待集成/功能/实测/评阅，含下一步、完成标准及已关闭旧缺口。
+
+
+- `web/components/creation-resource-hub.tsx` — 统一技能/工具/连接页面与页内筛选
+
+- `web/components/creation-resource-hub.css` — 沿技能页深色卡片与响应式资源主题
+
+- `docs/handoffs/R-1025-01-creation-resources.md` — R-1025-01创作资源合页接线、验证与交付
