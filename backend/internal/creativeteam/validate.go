@@ -173,6 +173,9 @@ func ValidateDefinition(d Definition) ValidationReport {
 			r.Add("limit_out_of_bounds", "limits."+key, fmt.Sprintf("范围 %d..%d", min, max), true)
 		}
 	}
+	for _, issue := range ValidateMediaDefinition(d).Issues {
+		r.Add(issue.Code, issue.Path, issue.Message, true)
+	}
 	return r
 }
 func ValidateRecipe(d Recipe) ValidationReport {

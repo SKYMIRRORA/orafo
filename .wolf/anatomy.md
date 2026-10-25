@@ -1308,7 +1308,7 @@
 - `web/components/billing-center.css` — 原黑灰薄荷订阅页字号/间距/分区/状态细修与320px宿主适配。
 - `e2e/billing.spec.ts` — 原选购/权限/模拟订单全流程，补短桌面与选中语义核对。
 
-- `web/components/billing-membership.css` — 会员五卡独立视觉规范，Codex白底/五色原创分层框体与角饰、价→选择→额度、响应式/状态与全宽表/双列FAQ。
+- `web/components/billing-membership.css` — Codex会员五卡白底/简洁彩边与短色签、小标记、浅积分块及彩色权益图标、响应式/状态/比较FAQ；保首页账单宿主窄屏间距与余额数字适配。
 - `web/dev/subscription-review/` — A/B/C完整设计研究、冻结原版与正式精修的本机只读对照，源码含合成fixture，无真实API代理。
 
 ## R-1023-04 G3a 文字返工接线（2026-10-23任务增量）
@@ -1502,7 +1502,8 @@
 ## docs/design/2026-10-21-通用创作平台/spec/
 
 - `00-索引与合同约定.md` — 开发规格：范围、合同及阅读顺序 (~1099 tok)
-- `04-操作与页面状态.md` — 页面、按钮与状态开发规格 (~2214 tok)
+- `04-操作与页面状态.md` — 页面、按钮与状态开发规格
+ (~2214 tok)
 - `06-实现落点与迁移顺序.md` — 06 实现落点、数据迁移与可合入工作包 (~7077 tok)
 - `07-实施任务与验收追踪.md` — 07 实施任务与验收追踪 (~9156 tok)
 - `08-源码差距与职责边界.md` — 08 源码差距、唯一权威与接入职责 (~3356 tok)
@@ -1536,3 +1537,20 @@
 - `web/lib/orafo/drama-project-knowledge.ts` — Scoped fixed-preview journal and exact original run/step use recovery.
 - `web/components/canvas/drama-project-knowledge.tsx` — Independent full knowledge selection and original usage/history UI.
 - `e2e/drama-knowledge.spec.ts` — Real source/permission/recovery, independent memory, actual double-pin input and withdrawal end-to-end regression.
+## R-1024-01 同岗媒体制作增量（2026-10-25，窄路径索引）
+
+- `backend/internal/drama/media_catalog.go`, `backend/internal/creativeteam/media.go` — 三个显式媒体授权元数据、9岗10通道、独立限额与旧配置兼容。
+- `backend/internal/gateway/agent_media.go` — 实际适配器/参数/账户配置指纹，未接通道不公布ready。
+- `backend/internal/data/agent_media_runtime.go` — 原准备表媒体kind、固定请求/源/定义/报价回读，无新迁移。
+- `backend/internal/harness/agent_media_types.go`, `agent_media_repository.go`, `agent_media_execution.go`, `agent_media_http.go` — 同岗媒体固定绑定、原Run/Meter末门、明确准入与原件GET/unknown恢复。
+- `backend/internal/data/agent_media_runtime_pg_test.go`, `backend/internal/harness/agent_media_pg_test.go` — 真实PG/Store Meter、三媒体原件/引用和冻结输入/停用/未知专项。
+- `backend/internal/httpapi/agent_media_openapi.go`, `agent_media_openapi_test.go`, `agent_media_browser_pg_test.go` — 5公开媒体接口与opt-in隔离真实HTTP/媒体UI验收。
+- `web/components/developer-agent-media.tsx`, `developer-agent-media.css`, `web/lib/orafo/developer-agent-media.ts`, `developer-agent-media.test.ts` — 同岗准备/精确报价/制作/原文件播放下载和原ID journal。
+- `docs/handoffs/2026-10-24-unfinished-tasks.md` — 32组未完任务统一交接，区分待集成/功能/实测/评阅，含下一步、完成标准及已关闭旧缺口。
+
+
+- `web/components/creation-resource-hub.tsx` — 统一技能/工具/连接页面与页内筛选
+
+- `web/components/creation-resource-hub.css` — 沿技能页深色卡片与响应式资源主题
+
+- `docs/handoffs/R-1025-01-creation-resources.md` — R-1025-01创作资源合页接线、验证与交付

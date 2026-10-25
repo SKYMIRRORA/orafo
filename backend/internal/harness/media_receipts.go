@@ -86,6 +86,15 @@ func publicRuntimeValue(value any) any {
 	redact = func(v any) {
 		switch x := v.(type) {
 		case map[string]any:
+			if binding, ok := x["agentMedia"].(map[string]any); ok {
+				metadata := map[string]any{}
+				for _, key := range []string{"schemaVersion", "kind", "personaId", "operationId", "definitionRef", "prepareCommandId", "inputDigest", "sourceDigest", "quoteDigest"} {
+					if value, present := binding[key]; present {
+						metadata[key] = value
+					}
+				}
+				x["agentMedia"] = metadata
+			}
 			if _, inspection := x["sandboxInspection"].(map[string]any); inspection && x["modality"] == "inspection" {
 				if id, ok := x["id"].(string); ok && id != "" {
 					// Old inspection rows may retain a private conversation UUID.

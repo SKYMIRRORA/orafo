@@ -166,3 +166,9 @@ R4完整普通owner非developer实页22.942887秒（单例21.932秒），0fail/s
 R1仅许可locator歧义；R2实际同scope兄弟key冲突造成7副本，分memory:/knowledge:修复且R4每help断言各1+无React重复key警告；R3客户端误把原runID-step-0001当UUID，改为有界字符串且精确run/step核验，6篡改反例拒绝。R3诊断期间夹具20分钟自动退出不当业务执行失败或补派授权。旧/新metadata纯projection、公开policy手写schema和历史无字段兼容亦补严，原报告均保。
 
 R4 fixture已正常stop/PASS，API8886无驻留，测试schema实查0；自有Vite5287已精确结束。自有PG55633仍暂留供fresh合并定向回归，最终精确清理另记。共享主站/原master与其服务未操作。本批新增123仅metadata两表，未向共享库迁移，主站媒体等独立已发布功能保原出处；新知识/制作记忆专项不当全模块已部署或商业模型质量通过。
+
+### 保100f603d媒体/资源/套餐后的验收
+
+普通保双方合入100f603d，知识/媒体策略client同时保留。新增媒体Run无顶层检索选择，按原drama binding和精确Run清理不误清；媒体独立双末门与专业/记忆/知识三末门均保留。新增AgentMedia/Media、原知识/结算/采用与相关合同PG全过；合有效集合225顶层/781含子例通过、7个opt-in夹具skip分列（知识已另R4真跑）。最终200文件3057Web通过/3原skip、类型、2627模块12.32秒构建；R4的7个对话核心和spec逐hash未变，完整新资源壳仅作本轮类型/构建/单测，未冒称新整壳重跑R4。接口再生732操作/671路径/1990schema及CLI169通过/4原skip/check，API/worker构建通过。最终frontend manifest和source hash留wave4-merged100f-final-freeze.json。
+
+自有R4 API/Vite/PG已精确结束，三个端口无listener、测试schema0（wave4-cleanup.json），共享服务不动。交付前fresh主线推进d0988ec2，又含123_product_detail_receipts.sql；我方知识123从未部署或推送，因此将保已提交产品123、知识迁为124并补验。已按用户原明确授权向“强化功能设计的系统集成”聊天发消息协调编号/窗口；不会重写远端123或借此修改共享运行库。

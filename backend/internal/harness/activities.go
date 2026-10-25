@@ -393,7 +393,9 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 	var render PromptRender
 	var invocationConfiguration string
 	dedicatedEdit := run.ImageEdit != nil && run.ImageEdit.ProviderPlan != nil
-	if isDramaAgentRun(run) {
+	if run.AgentMedia != nil {
+		render = compileAgentMediaPrompt(run)
+	} else if isDramaAgentRun(run) {
 		render, e = a.compileDramaAgent(ctx, run, in.Step)
 		if e != nil {
 			return StepResult{Step: in.Step, Outcome: "requires_input", Reason: e.Error()}, nil
@@ -782,6 +784,9 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 		}
 		attempt.MethodConfigurationID = configuration
 	}
+	if run.AgentMedia != nil {
+		attempt.MethodConfigurationID = run.AgentMedia.ModelConfigurationID
+	}
 	owned, e := a.Repo.PrepareAttempt(ctx, run, attempt)
 	if e != nil {
 		if failed, ok := memoryStepFailure(in.Step, e); ok {
@@ -817,6 +822,9 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 		}
 	}
 	if e = a.checkCanvasGenerationQuote(ctx, run, req); e != nil {
+		return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
+	}
+	if e = a.guardAgentMediaProvider(ctx, run, req); e != nil {
 		return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
 	}
 	if run.CouncilReportID != "" {
@@ -864,6 +872,9 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 		if e != nil {
 			return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
 		}
+	}
+	if e = a.guardAgentMediaProvider(ctx, run, req); e != nil {
+		return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
 	}
 	callCtx, finish := a.providerContext(ctx, run.ID, op)
 	defer finish()
@@ -1079,6 +1090,9 @@ func (a *Activities) finalize(ctx context.Context, run Run, attempt Attempt) (St
 			}
 			var ref string
 			f.Provenance = filmContinuityProvenance(current, f.Provenance)
+			if current.AgentMedia != nil {
+				f.Provenance = map[string]any(ArtifactProvenance(current, f.Provenance))
+			}
 			if current.Experiment != nil {
 				ref, e = a.Repo.SaveExperimentArtifact(ctx, current, fmt.Sprintf("%s-output-%d", attempt.OperationID, i), f)
 			} else {

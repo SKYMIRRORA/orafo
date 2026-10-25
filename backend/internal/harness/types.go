@@ -95,6 +95,7 @@ func (b Budget) Validate() error {
 }
 
 type Run struct {
+	AgentMedia                     *AgentMediaBindingV1                  `json:"agentMedia,omitempty"`
 	CouncilReportID                string                                `json:"councilReportId,omitempty"`
 	CouncilTools                   *CouncilToolsBindingV2                `json:"councilTools,omitempty"`
 	CouncilObservations            []data.CouncilObservationReceipt      `json:"councilObservations,omitempty"`

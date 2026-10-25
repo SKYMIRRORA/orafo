@@ -40500,6 +40500,559 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/runtime/developer-agent-media/v1/admit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Explicitly confirm the exact prepared media request and quote
+         * @description Current server-allowlisted developer browser session and project production authority are both required. Owner, subscription and bearer scope do not grant developer identity. Cookie mutations require CSRF. Prepare does not dispatch; admit explicitly confirms the exact original quote and may create only its original Run. Current developer, enabled configuration and source/reference fences are rechecked before new provider sending, including after Meter waits. Unknown/accepted-pending recovers original IDs and tickets; no replacement dispatch, automatic adoption, cancellation or refund is implied.
+         */
+        post: {
+            parameters: {
+                query: {
+                    projectId: string;
+                    branchId?: string | "";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AgentMediaAdmitRequest"];
+                };
+            };
+            responses: {
+                /** @description Original scoped media preparation or Run. Candidate output is never automatically adopted. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaAdmitted"];
+                    };
+                };
+                /** @description Original scoped media preparation or Run. Candidate output is never automatically adopted. */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaAdmitted"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Storage or commit receipt is uncertain. Preserve the original preparation and Run IDs; only GET their original records. Do not submit a replacement or infer that creation was rejected. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/developer-agent-media/v1/policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read current role media permission, limits and actual configured channels
+         * @description Current server-allowlisted developer browser session and project production authority are both required. Owner, subscription and bearer scope do not grant developer identity. Cookie mutations require CSRF. Prepare does not dispatch; admit explicitly confirms the exact original quote and may create only its original Run. Current developer, enabled configuration and source/reference fences are rechecked before new provider sending, including after Meter waits. Unknown/accepted-pending recovers original IDs and tickets; no replacement dispatch, automatic adoption, cancellation or refund is implied.
+         */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                    branchId?: string | "";
+                    personaId: "accessibility_editor" | "animation_designer" | "art" | "asset_coordinator" | "audience_researcher" | "colorist" | "comic_layout" | "commerce_director" | "compositor" | "continuity" | "director" | "edit_delivery" | "episode_writer" | "final_qc" | "graphic_designer" | "head_writer" | "image_prompt_compiler" | "knowledge_editor" | "localization_editor" | "music_supervisor" | "performance_director" | "producer" | "prop_designer" | "prose_editor" | "release" | "research_rights" | "scene_designer" | "script_reviewer" | "shot_execution" | "sound" | "source_analyst" | "spatial_previs" | "storyboard_artist" | "topic_planner" | "video_prompt_compiler" | "voice_director";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original scoped media preparation or Run. Candidate output is never automatically adopted. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaPolicy"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Storage or commit receipt is uncertain. Preserve the original preparation and Run IDs; only GET their original records. Do not submit a replacement or infer that creation was rejected. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/developer-agent-media/v1/prepare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Prepare one actual role media candidate and exact quote without dispatch
+         * @description Current server-allowlisted developer browser session and project production authority are both required. Owner, subscription and bearer scope do not grant developer identity. Cookie mutations require CSRF. Prepare does not dispatch; admit explicitly confirms the exact original quote and may create only its original Run. Current developer, enabled configuration and source/reference fences are rechecked before new provider sending, including after Meter waits. Unknown/accepted-pending recovers original IDs and tickets; no replacement dispatch, automatic adoption, cancellation or refund is implied.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AgentMediaPrepareRequest"];
+                };
+            };
+            responses: {
+                /** @description Original scoped media preparation or Run. Candidate output is never automatically adopted. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaPrepared"];
+                    };
+                };
+                /** @description Original scoped media preparation or Run. Candidate output is never automatically adopted. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaPrepared"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Storage or commit receipt is uncertain. Preserve the original preparation and Run IDs; only GET their original records. Do not submit a replacement or infer that creation was rejected. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/developer-agent-media/v1/prepares/{commandID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recover the original author-owned media preparation
+         * @description Current server-allowlisted developer browser session and project production authority are both required. Owner, subscription and bearer scope do not grant developer identity. Cookie mutations require CSRF. Prepare does not dispatch; admit explicitly confirms the exact original quote and may create only its original Run. Current developer, enabled configuration and source/reference fences are rechecked before new provider sending, including after Meter waits. Unknown/accepted-pending recovers original IDs and tickets; no replacement dispatch, automatic adoption, cancellation or refund is implied.
+         */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                    branchId?: string | "";
+                };
+                header?: never;
+                path: {
+                    commandID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original scoped media preparation or Run. Candidate output is never automatically adopted. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaPrepared"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Storage or commit receipt is uncertain. Preserve the original preparation and Run IDs; only GET their original records. Do not submit a replacement or infer that creation was rejected. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/developer-agent-media/v1/runs/{runID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the original private media Run and actual retained file candidates
+         * @description Current server-allowlisted developer browser session and project production authority are both required. Owner, subscription and bearer scope do not grant developer identity. Cookie mutations require CSRF. Prepare does not dispatch; admit explicitly confirms the exact original quote and may create only its original Run. Current developer, enabled configuration and source/reference fences are rechecked before new provider sending, including after Meter waits. Unknown/accepted-pending recovers original IDs and tickets; no replacement dispatch, automatic adoption, cancellation or refund is implied.
+         */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                    branchId?: string | "";
+                };
+                header?: never;
+                path: {
+                    runID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original scoped media preparation or Run. Candidate output is never automatically adopted. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaRunResponse"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Malformed or unsupported request, current access denied, missing original scope, input/quote/configuration conflict or bounded request exceeded. Preserve the original identity and draft. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+                /** @description Storage or commit receipt is uncertain. Preserve the original preparation and Run IDs; only GET their original records. Do not submit a replacement or infer that creation was rejected. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AgentMediaError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/runtime/drama-agents/v1/catalog": {
         parameters: {
             query?: never;
@@ -53847,6 +54400,193 @@ export interface components {
             expectedCheckerDigest: string;
             reason: string;
             request: components["schemas"]["StoryMethodPackageRequestV1"];
+        };
+        /** @description Explicit confirmation of the original stored preparation and exact quote. The server supplies the immutable private binding and rechecks developer/project authority, enabled definition, target and references, actual route/configuration and price. Replaying an admitted original identity returns its original Run; unknown never creates a replacement. */
+        AgentMediaAdmitRequest: {
+            inputDigest: string;
+            /** Format: uuid */
+            prepareCommandId: string;
+            quoteDigest: string;
+        };
+        AgentMediaAdmitted: {
+            run: components["schemas"]["RuntimeRunRead"];
+        };
+        AgentMediaError: {
+            error: {
+                code: string;
+                message: string;
+            };
+        } | components["schemas"]["Error"];
+        AgentMediaFile: {
+            assetId: string;
+            /** Format: int64 */
+            durationMs: number;
+            /** Format: int64 */
+            height: number;
+            mimeType: string;
+            sha256: string;
+            /** Format: int64 */
+            size: number;
+            takeId: string;
+            url: string;
+            /** Format: int64 */
+            width: number;
+        };
+        AgentMediaFrozenRequest: {
+            branchId?: string;
+            budget: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_Budget"];
+            contextPolicy?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ContextPolicyV1"] | null;
+            expectedBriefDigest?: string;
+            expectedReferenceModel?: string;
+            goal: string;
+            id: string;
+            imageCapabilityId?: string;
+            imageEdit?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ImageEditRequest"] | null;
+            imageProvider?: string;
+            methodSelection?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_MethodSelection"] | null;
+            modality: string;
+            mode: string;
+            nodeConversation?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_NodeConversationSelection"] | null;
+            projectId: string;
+            prompt: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_PromptDefinition"];
+            promptPreviewId?: string;
+            promptSelection?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_PromptSelection"] | null;
+            referenceAssetIds?: string[] | null;
+            referenceFence?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ReferenceFence"] | null;
+            referenceInputs?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ReferenceInputSelection"][] | null;
+            sessionId: string;
+            size: string;
+            skillRef: string;
+            speech?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_SpeechInput"] | null;
+            speechSegment?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SpeechSegmentSelection"] | null;
+            targetObjectId: string;
+            text?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_TextInput"] | null;
+            video?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_VideoInput"] | null;
+        };
+        /** @description Optional independent media permission limits. An unselected operation requires its limit to be zero; a selected operation requires a positive matching limit and duration. No selected media operation permits omitted/null mediaLimits. Effective duration is also bounded by the original definition deadlineMs. These limits do not grant provider capability, approve costs or expand text/audio-observation limits. */
+        AgentMediaLimits: {
+            maxDurationSeconds: number;
+            maxImages: number;
+            maxSpeechCharacters: number;
+            maxVideoSeconds: number;
+        };
+        /** @description Read-only media provenance. Excludes the private definition, source body, reference transport and model configuration binding. This metadata grants neither confirmation nor adoption. */
+        AgentMediaMetadata: {
+            definitionRef: {
+                digest: string;
+                id: string;
+                kind: string;
+                /** Format: int64 */
+                revision: number;
+            };
+            inputDigest: string;
+            /** @constant */
+            kind: "agent_media/v1";
+            /** @enum {string} */
+            operationId: "drama.media.image.create" | "drama.media.speech.create" | "drama.media.video.create";
+            /** @enum {string} */
+            personaId: "accessibility_editor" | "art" | "localization_editor" | "prop_designer" | "scene_designer" | "shot_execution" | "sound" | "storyboard_artist" | "voice_director";
+            /** Format: uuid */
+            prepareCommandId: string;
+            quoteDigest: string;
+            /** @constant */
+            schemaVersion: 1;
+            sourceDigest: string;
+        };
+        AgentMediaPolicy: {
+            capabilities: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_AgentMediaCapabilityV1"][] | null;
+            definitionRef: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"] | null;
+            enabled: boolean;
+            limits: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_MediaLimits"] | null;
+            personaId: string;
+        };
+        /** @description Only explicit user intent; no private binding, provider credentials, definition snapshot, model configuration ID, arbitrary URL or caller budget is accepted. The current enabled role definition supplies independent media limits. Source is the actual target at expectedRevision, preserving registered JSON numeric text. The server compiles one matching media output/one step, pins any confirmed reference, validates current route and returns an exact quote without provider dispatch. Speech is the exact user-confirmed text with a selected current voice; no voice cloning, music, sound effects or ASR is granted. Same commandId/runId recovers the original intent; a changed intent conflicts. Parameters/voices/models must also satisfy the current policy response. */
+        AgentMediaPrepareRequest: {
+            branchId?: (string | "") | null;
+            /** Format: uuid */
+            commandId: string;
+            expectedBriefDigest?: (string | "") | null;
+            expectedReferenceModel?: string | null;
+            expectedRevision: number;
+            /** @description The handler also enforces the bound in UTF-8 bytes. */
+            goal: string;
+            imageCapabilityId?: ("" | "image.generate") | null;
+            imageProvider?: "" | null;
+            /** @constant */
+            kind: "agent_media/v1";
+            /** @enum {string} */
+            modality: "image" | "speech" | "video";
+            /** @enum {string} */
+            personaId: "accessibility_editor" | "art" | "localization_editor" | "prop_designer" | "scene_designer" | "shot_execution" | "sound" | "storyboard_artist" | "voice_director";
+            /** Format: uuid */
+            projectId: string;
+            referenceAssetIds?: string[] | null;
+            referenceInputs?: {
+                /** Format: uuid */
+                bindingId: string;
+                expectedRevision: number;
+            }[] | null;
+            /** Format: uuid */
+            runId: string;
+            /** @constant */
+            schemaVersion: 1;
+            size?: string | null;
+            speech?: {
+                format?: "" | null;
+                language?: string;
+                model?: string;
+                sampleRate?: 0 | null;
+                /** @description Exact confirmed speech text; at most 600 Unicode characters and the role smaller saved limit. */
+                text: string;
+                /** @description The handler also enforces the bound in UTF-8 bytes. */
+                voice: string;
+            } | null;
+            /** Format: uuid */
+            targetObjectId: string;
+            video?: {
+                durationSeconds: number;
+                model?: string;
+                ratio: string;
+                resolution: string;
+            } | null;
+        } & (unknown & unknown & unknown & unknown & unknown & unknown);
+        AgentMediaPrepared: {
+            /** Format: uuid */
+            commandId: string;
+            configurationId: string;
+            definitionRef: {
+                digest: string;
+                id: string;
+                kind: string;
+                /** Format: int64 */
+                revision: number;
+            };
+            inputDigest: string;
+            /** @constant */
+            kind: "agent_media/v1";
+            model: string;
+            /** @enum {string} */
+            personaId: "accessibility_editor" | "art" | "localization_editor" | "prop_designer" | "scene_designer" | "shot_execution" | "sound" | "storyboard_artist" | "voice_director";
+            quote: {
+                credits: number;
+                model: string;
+                sku: string;
+                version: string;
+            };
+            quoteDigest: string;
+            /** Format: date-time */
+            recordedAt: string;
+            request: components["schemas"]["AgentMediaFrozenRequest"];
+            /** Format: uuid */
+            runId: string;
+            /** @constant */
+            schemaVersion: 1;
+            sourceDigest: string;
+        };
+        AgentMediaRunResponse: {
+            files: components["schemas"]["AgentMediaFile"][];
+            retrievalAvailable: boolean;
+            run: components["schemas"]["RuntimeRunRead"];
         };
         ArtifactRef: {
             access: {
@@ -71231,6 +71971,7 @@ export interface components {
                 limits: {
                     [key: string]: number;
                 } | null;
+                mediaLimits?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_MediaLimits"] | null;
                 memoryPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
                 modelPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ModelPolicy"];
                 operationIds: string[] | null;
@@ -71258,6 +71999,7 @@ export interface components {
                 limits: {
                     [key: string]: number;
                 } | null;
+                mediaLimits?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_MediaLimits"] | null;
                 memoryPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
                 modelPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ModelPolicy"];
                 operationIds: string[] | null;
@@ -92837,6 +93579,107 @@ export interface components {
             } | null;
             resultHash: string;
             run: {
+                agentMedia?: {
+                    definition: {
+                        contextPolicy: {
+                            includeAcceptedHandoffs: boolean;
+                            includeRequiredInputs: boolean;
+                            mode: string;
+                        };
+                        displayName: string;
+                        knowledgePolicy: {
+                            /** Format: int64 */
+                            maxCharacters?: number;
+                            /** Format: int64 */
+                            maxEntries?: number;
+                            mode: string;
+                        };
+                        limits: {
+                            [key: string]: number;
+                        } | null;
+                        mediaLimits?: {
+                            /** Format: int64 */
+                            maxDurationSeconds: number;
+                            /** Format: int64 */
+                            maxImages: number;
+                            /** Format: int64 */
+                            maxSpeechCharacters: number;
+                            /** Format: int64 */
+                            maxVideoSeconds: number;
+                        } | null;
+                        memoryPolicy: {
+                            /** Format: int64 */
+                            maxCharacters?: number;
+                            /** Format: int64 */
+                            maxEntries?: number;
+                            mode: string;
+                        };
+                        modelPolicy: {
+                            method: string;
+                            mode: string;
+                        };
+                        operationIds: string[] | null;
+                        personaId: string;
+                        professionalPrompt: string;
+                        purpose: string;
+                        qualityChecklist: string[] | null;
+                        roleId: string | null;
+                    };
+                    definitionRef: {
+                        digest: string;
+                        id: string;
+                        kind: string;
+                        /** Format: int64 */
+                        revision: number;
+                    };
+                    expectedBriefDigest?: string;
+                    inputDigest: string;
+                    kind: string;
+                    model: string;
+                    modelConfigurationId: string;
+                    operationId: string;
+                    personaId: string;
+                    prepareCommandId: string;
+                    quote: Record<string, never>;
+                    quoteDigest: string;
+                    referenceConfigurationId?: string;
+                    referenceModel?: string;
+                    references?: {
+                        assetId: string;
+                        bindingId: string;
+                        /** Format: int64 */
+                        bindingRevision: number;
+                        /** Format: int64 */
+                        height: number;
+                        mimeType: string;
+                        providerPath: string;
+                        role: string;
+                        sha256: string;
+                        /** Format: int64 */
+                        size: number;
+                        sourceEntityId: string;
+                        /** Format: int64 */
+                        sourceEntityRevision: number;
+                        takeId: string;
+                        /** Format: int64 */
+                        takeRevision: number;
+                        versionPolicy: string;
+                        /** Format: int64 */
+                        width: number;
+                    }[] | null;
+                    /** Format: int64 */
+                    schemaVersion: number;
+                    source: {
+                        data: {
+                            [key: string]: unknown;
+                        };
+                        digest: string;
+                        /** Format: int64 */
+                        revision: number;
+                        targetObjectId: string;
+                    };
+                    sourceDigest: string;
+                } | null;
                 brief?: {
                     branchId: string;
                     briefId: string;
@@ -105745,6 +106588,7 @@ export interface components {
             takeRevision: number;
         };
         RuntimeRun: {
+            agentMedia?: components["schemas"]["AgentMediaMetadata"] | null;
             brief?: {
                 branchId: string;
                 briefId: string;
@@ -112163,6 +113007,7 @@ export interface components {
             runs: components["schemas"]["RuntimeRunRead"][];
         };
         RuntimeRunRead: {
+            agentMedia?: components["schemas"]["AgentMediaMetadata"] | null;
             brief?: {
                 branchId: string;
                 briefId: string;
@@ -118296,6 +119141,7 @@ export interface components {
                 outputTokens: number;
                 result?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ExperimentResult"] | null;
                 run?: {
+                    agentMedia?: components["schemas"]["AgentMediaMetadata"] | null;
                     brief?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_BriefInputSnapshot"] | null;
                     budget: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_Budget"];
                     canvasActions?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasActionProposalV1"][] | null;
@@ -118896,6 +119742,7 @@ export interface components {
             limits: {
                 [key: string]: number;
             } | null;
+            mediaLimits?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_MediaLimits"] | null;
             memoryPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
             modelPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ModelPolicy"];
             operationIds: string[] | null;
@@ -118998,6 +119845,13 @@ export interface components {
             message: string;
             path: string;
         };
+        /** @description Optional independent media permission limits. An unselected operation requires its limit to be zero; a selected operation requires a positive matching limit and duration. No selected media operation permits omitted/null mediaLimits. Effective duration is also bounded by the original definition deadlineMs. These limits do not grant provider capability, approve costs or expand text/audio-observation limits. */
+        RuntimeWorkflowSource_orafo_internal_creativeteam_MediaLimits: {
+            maxDurationSeconds: number;
+            maxImages: number;
+            maxSpeechCharacters: number;
+            maxVideoSeconds: number;
+        };
         RuntimeWorkflowSource_orafo_internal_creativeteam_ModelPolicy: {
             method: string;
             mode: string;
@@ -119032,6 +119886,7 @@ export interface components {
                 limits: {
                     [key: string]: number;
                 } | null;
+                mediaLimits?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_MediaLimits"] | null;
                 memoryPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
                 modelPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ModelPolicy"];
                 operationIds: string[] | null;
@@ -119079,6 +119934,7 @@ export interface components {
                 limits: {
                     [key: string]: number;
                 } | null;
+                mediaLimits?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_MediaLimits"] | null;
                 memoryPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
                 modelPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ModelPolicy"];
                 operationIds: string[] | null;
@@ -121985,6 +122841,68 @@ export interface components {
             /** Format: int64 */
             width: number;
         };
+        RuntimeWorkflowSource_orafo_internal_harness_AgentMediaBindingV1: {
+            definition: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Definition"];
+            definitionRef: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"];
+            expectedBriefDigest?: string;
+            inputDigest: string;
+            kind: string;
+            model: string;
+            modelConfigurationId: string;
+            operationId: string;
+            personaId: string;
+            prepareCommandId: string;
+            quote: components["schemas"]["RuntimeWorkflowSource_orafo_internal_pricelist_Quote"];
+            quoteDigest: string;
+            referenceModel?: string;
+            references?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_FrozenReferenceInput"][] | null;
+            /** Format: int64 */
+            schemaVersion: number;
+            source: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_AgentMediaSourceV1"];
+            sourceDigest: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_AgentMediaCapabilityV1: {
+            configured: boolean;
+            enabled: boolean;
+            modality: string;
+            model: string;
+            operationId: string;
+            parameters: {
+                [key: string]: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_Parameter"];
+            } | null;
+            reason: string;
+            videoModes?: string[] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_AgentMediaFileV1: {
+            assetId: string;
+            /** Format: int64 */
+            durationMs: number;
+            /** Format: int64 */
+            height: number;
+            mimeType: string;
+            sha256: string;
+            /** Format: int64 */
+            size: number;
+            takeId: string;
+            url: string;
+            /** Format: int64 */
+            width: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_AgentMediaPolicyV1: {
+            capabilities: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_AgentMediaCapabilityV1"][] | null;
+            definitionRef: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"] | null;
+            enabled: boolean;
+            limits: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_MediaLimits"] | null;
+            personaId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_AgentMediaSourceV1: {
+            /** @description Arbitrary JSON value persisted by the runtime, not an executable schema. */
+            data: unknown;
+            digest: string;
+            /** Format: int64 */
+            revision: number;
+            targetObjectId: string;
+        };
         RuntimeWorkflowSource_orafo_internal_harness_Attempt: {
             error?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_Error"] | null;
             operationId: string;
@@ -122191,6 +123109,37 @@ export interface components {
             schemaVersion: number;
             sessionId: string;
             source: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_FilmSourceSelectionV1"];
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_CreateRunRequest: {
+            branchId?: string;
+            budget: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_Budget"];
+            contextPolicy?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ContextPolicyV1"] | null;
+            expectedBriefDigest?: string;
+            expectedReferenceModel?: string;
+            goal: string;
+            id: string;
+            imageCapabilityId?: string;
+            imageEdit?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ImageEditRequest"] | null;
+            imageProvider?: string;
+            methodSelection?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_MethodSelection"] | null;
+            modality: string;
+            mode: string;
+            nodeConversation?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_NodeConversationSelection"] | null;
+            projectId: string;
+            prompt: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_PromptDefinition"];
+            promptPreviewId?: string;
+            promptSelection?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_PromptSelection"] | null;
+            referenceAssetIds?: string[] | null;
+            referenceFence?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ReferenceFence"] | null;
+            referenceInputs?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ReferenceInputSelection"][] | null;
+            sessionId: string;
+            size: string;
+            skillRef: string;
+            speech?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_SpeechInput"] | null;
+            speechSegment?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SpeechSegmentSelection"] | null;
+            targetObjectId: string;
+            text?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_TextInput"] | null;
+            video?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_VideoInput"] | null;
         };
         RuntimeWorkflowSource_orafo_internal_harness_CreateStoryOutlineRunRequest: {
             branchId: string;
@@ -122548,6 +123497,7 @@ export interface components {
             outputTokens: number;
             result?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ExperimentResult"] | null;
             run?: {
+                agentMedia?: components["schemas"]["AgentMediaMetadata"] | null;
                 brief?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_BriefInputSnapshot"] | null;
                 budget: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_Budget"];
                 canvasActions?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasActionProposalV1"][] | null;
@@ -122654,6 +123604,7 @@ export interface components {
                 outputTokens: number;
                 result?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ExperimentResult"] | null;
                 run?: {
+                    agentMedia?: components["schemas"]["AgentMediaMetadata"] | null;
                     brief?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_BriefInputSnapshot"] | null;
                     budget: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_Budget"];
                     canvasActions?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasActionProposalV1"][] | null;
@@ -123187,6 +124138,14 @@ export interface components {
             threadId: string;
             turnId: string;
         };
+        RuntimeWorkflowSource_orafo_internal_harness_NodeConversationSelection: {
+            baseHead: string;
+            creativeMode: string;
+            instruction: string;
+            section?: string;
+            task?: string;
+            threadId: string;
+        };
         RuntimeWorkflowSource_orafo_internal_harness_PersonalAgentBindingV1: {
             branchId?: string;
             conversationId: string;
@@ -123618,6 +124577,11 @@ export interface components {
             references: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ProjectReferenceFence"][] | null;
             target?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ShotReferenceTargetFence"] | null;
         };
+        RuntimeWorkflowSource_orafo_internal_harness_ReferenceInputSelection: {
+            bindingId: string;
+            /** Format: int64 */
+            expectedRevision: number;
+        };
         RuntimeWorkflowSource_orafo_internal_harness_ReferenceSourceVersion: {
             bindingId?: string;
             /** Format: int64 */
@@ -123644,6 +124608,7 @@ export interface components {
             working: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_ResearchMethodWorkingStateV1"];
         };
         RuntimeWorkflowSource_orafo_internal_harness_Run: {
+            agentMedia?: components["schemas"]["AgentMediaMetadata"] | null;
             brief?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_BriefInputSnapshot"] | null;
             budget: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_Budget"];
             canvasActions?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasActionProposalV1"][] | null;
@@ -124089,6 +125054,13 @@ export interface components {
             /** Format: int64 */
             takeRevision: number;
             title: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_pricelist_Quote: {
+            /** Format: int64 */
+            Credits: number;
+            Model: string;
+            SKU: string;
+            Version: string;
         };
         RuntimeWorkflowSource_orafo_internal_sandbox_PythonOutputSpec: {
             mediaType: string;
