@@ -1329,3 +1329,7 @@ budget_tokens: 2000
 - [2026-10-25 R03第二批] localStorage确切回读仍不能跨标签页原子查空/写入或比较删除；prepare与clear必须用同一短native Web Lock，HTTP在锁外，等待后重核原scope/session/存活，缺安全门则新写0且原GET可保指针。社区mutation/profile是user-global，realm隔离用已核authority/data/actor而不是workspace；旧actor-only未知队列不认领。原数据库Run未匹配仅表示此库无证据，不能据此退held或重派。FFmpeg新旧文件选项先核实际工具，能力探测缓存不能持全局锁等待进程或串死取消者。
 
 - [2026-10-25 R16导出] 节点历史headOrder是实时头，older cursor冻结的是消息成员/顺序；不能把晚于首轮最后实际turn的头当throughSeq，也不能把分多页读取的Run状态当同事务内容快照。十进制顺序不经JS float；关闭/换scope等待读页后不下载，旧body只做白名单消息导出，不copy原Run隐藏字段。Playwright单例--output不改JSON reporter固定路径，复跑要换report目录。
+
+- [2026-10-25 R03第三批] Native Web Locks不保证另一个renderer的localStorage缓存刷新；真实双页已出现2POST。新原子槽以IndexedDB事务complete为提交，旧key只读、新projection与null墓碑分开，无安全门0新POST；旧版本并存不保证。已持tx的标准Brief/固定参考必须显式复用该tx，不能借Pool饿死MaxConns1，也不能替换custom授权。依赖断连/超时503保原编号，明确业务拒绝保原码。
+
+- [2026-10-25 Runtime合同] 各模块OpenAPI后注册可替换responses，依赖503须在所有/runtime注册后最终补齐；只copy修改的map层，避免共享map污染非Runtime，既有schema/header/media和业务响应保持。
