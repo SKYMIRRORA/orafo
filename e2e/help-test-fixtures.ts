@@ -41,9 +41,9 @@ function projectFixture(): Snapshot {
   return snapshot;
 }
 
-async function prepare(page: Page, options: { project?: boolean; listedProject?: boolean; twoProjects?: boolean; unavailable?: 403 | 404; role?: 'owner' | 'editor'; developer?: boolean; startPath?: string; savedDraft?: string } = {}) {
+async function prepare(page: Page, options: { project?: boolean; listedProject?: boolean; twoProjects?: boolean; unavailable?: 403 | 404; role?: 'owner' | 'editor'; developer?: boolean; startPath?: string; savedDraft?: string; snapshot?: Snapshot } = {}) {
   await mkdir(evidence, { recursive: true });
-  const snapshot = projectFixture();
+  const snapshot = options.snapshot ? structuredClone(options.snapshot) : projectFixture();
   const role = options.role ?? 'owner';
   let currentSession = { ...session, role, developer: options.developer === true, user: { ...session.user, role }, workspace: { ...session.workspace, role } };
   const remap = new Map([[ids.project, secondProjectId], [ids.branch, secondBranchId]]);

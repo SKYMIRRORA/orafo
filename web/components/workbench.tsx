@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from 'react';
+import { canvasRenderIndex, canvasEdgePartition, removableCanvasCount } from '@/lib/orafo/canvas-render-index';
+
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from 'react';
 import { Clapperboard, History, Image as ImageIcon, Images, Keyboard, Layers3, Package, PanelsTopLeft, Pause, Play, Scissors, Sparkles, UserRound, Workflow } from 'lucide-react';
 import { FunctionHelp } from '@/components/function-help';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -514,14 +516,16 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  blockedRef.current = generateBlocked;
  const previewRef = useRef(preview);
  previewRef.current = preview;
- const graph = collectGraph(draft).map(node => ({ ...node, position: positions[node.id] ?? node.position }));
- const shown = graph.filter(node => {
+ const graph = useMemo(() => collectGraph(draft).map(node => ({ ...node, position: positions[node.id] ?? node.position })), [draft, positions]);
+ const renderIndex = useMemo(() => canvasRenderIndex(draft, graph), [draft, graph]);
+ const shown = useMemo(() => graph.filter(node => {
   if (node.kind === 'script') return scriptCardVisible(draft) && nodeOnCanvas(draft, node.id);
   const shot = draft.shots.find(item => item.id === node.id);
   if (shot && hiddenBlankShot(draft, shot)) return false;
   return nodeOnCanvas(draft, node.id);
- });
- const liveIds = selectedIds.filter(id => shown.some(node => node.id === id));
+ }), [graph, draft]);
+ const shownById = useMemo(() => new Map(shown.map(node => [node.id, node])), [shown]);
+ const liveIds = useMemo(() => selectedIds.filter(id => shownById.has(id)), [selectedIds, shownById]);
  const directImageCards = liveIds.flatMap(id => {
   const node = findNode(draft, id);
   if (!node || node.kind === 'script' || skipsPicture(id)) return [];
@@ -674,10 +678,8 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  const repaintCard = repaintId ? draft.shots.find(item => item.id === repaintId && item.kind === 'poster') : undefined;
  const selectedIsPoster = !!shot && shot.kind === 'poster' && shot.id === selectedNode.id;
  const total = draft.shots.reduce((sum, item) => sum + item.duration, 0);
- const visibleEdge = (edge: { from: string; to: string }) => shown.some(node => node.id === edge.from) && shown.some(node => node.id === edge.to);
- const boardEdges = graphEdges(draft).filter(visibleEdge);
- const edges = liveIds.length ? boardEdges.filter(edge => liveIds.includes(edge.from) || liveIds.includes(edge.to)) : [];
- const restingEdges = boardEdges.filter(edge => !edges.some(active => active.from === edge.from && active.to === edge.to));
+ const boardEdges = useMemo(() => graphEdges(draft), [draft]);
+ const { edges, restingEdges } = useMemo(() => canvasEdgePartition(boardEdges, shown, liveIds), [boardEdges, shown, liveIds]);
 
  function locate(node: GraphNode) { return positions[node.id] ?? node.position; }
  function currentGraph() {
@@ -2457,7 +2459,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   void productionRef.current?.cancel(cardId).catch(() => { toast.error('取消没有发出，可以再试一次'); });
  }
  function cardTakeId(id: string) {
-  return [draft.script, ...draft.characters, ...draft.scenes, ...draft.shots].find(card => card.id === id)?.takeId ?? '';
+  return renderIndex.cards.get(id)?.takeId ?? '';
  }
  function dropFiles(event: React.DragEvent<HTMLDivElement>) {
   event.preventDefault();
@@ -2599,10 +2601,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   return list;
  }
  function linkedCards(node: GraphNode) {
-  if (node.kind !== 'shot') return [];
-  const item = draft.shots.find(shotItem => shotItem.id === node.id);
-  if (!item) return [];
-  return [...draft.characters.filter(card => item.characters?.includes(card.id)), ...draft.scenes.filter(card => item.scenes?.includes(card.id))];
+  return node.kind === 'shot' ? renderIndex.linked.get(node.id) ?? [] : [];
  }
  function openPlaceMenu(clientX: number, clientY: number, from?: { id: string; side: 'left' | 'right' }) {
   const bounds = stage.current?.getBoundingClientRect();
@@ -2994,15 +2993,15 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    <div className="canvas-world" aria-hidden={canvasStart || undefined} style={{ visibility: canvasStart ? 'hidden' : undefined, transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom / 100})` }}>
     <svg className="graph-edges" aria-hidden="true">
      {restingEdges.map(edge => {
-      const from = shown.find(node => node.id === edge.from);
-      const to = shown.find(node => node.id === edge.to);
+      const from = shownById.get(edge.from);
+      const to = shownById.get(edge.to);
       if (!from || !to) return null;
       const anchors = facingAnchors(from, to);
       return <path key={`rest-${edge.from}-${edge.to}`} className="is-resting" d={edgePath(anchors.start, anchors.end)} />;
      })}
      {edges.map(edge => {
-      const from = shown.find(node => node.id === edge.from);
-      const to = shown.find(node => node.id === edge.to);
+      const from = shownById.get(edge.from);
+      const to = shownById.get(edge.to);
       if (!from || !to) return null;
       const anchors = facingAnchors(from, to);
       return <path key={`${edge.from}-${edge.to}`} d={edgePath(anchors.start, anchors.end)} />;
@@ -3014,9 +3013,9 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
      ? <div key={`x-${guide.at}`} className="canvas-align-x" style={{ left: guide.at, top: guide.from, height: Math.max(1, guide.to - guide.from) }} />
      : <div key={`y-${guide.at}`} className="canvas-align-y" style={{ top: guide.at, left: guide.from, width: Math.max(1, guide.to - guide.from) }} />)}
     {shown.map(node => {
-     const item = draft.shots.find(shotItem => shotItem.id === node.id);
+     const item = renderIndex.shots.get(node.id);
      const actionIds = idsFor(node.id);
-     const batchCount = canvasNodeIds(draft, actionIds).length;
+     const batchCount = removableCanvasCount(renderIndex.removable, actionIds);
      return <CanvasNode
       key={node.id}
       node={node}
@@ -3071,7 +3070,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
       wires={(draft.script.scriptStudio?.sequence ?? []).flatMap(link => {
        const other = link.from === node.id ? link.to : link.to === node.id ? link.from : '';
        if (!other) return [];
-       return [{ id: other, title: displayTitle(graph.find(item => item.id === other)?.title ?? '') || '节点' }];
+       return [{ id: other, title: displayTitle(renderIndex.graph.get(other)?.title ?? '') || '节点' }];
       })}
       onUnwire={otherId => { const next = unlinkSequence(projectRef.current, node.id, otherId); if (next !== projectRef.current) { commit(next); toast.success('已断开连线'); } }}
       onTry={intent => tryNode(node.id, intent)}
