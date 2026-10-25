@@ -2,12 +2,13 @@ import { describe, expect, it, vi } from 'vitest';
 import { CommunityMutationQueue, type CommunityClient, type MutationStorage } from './client';
 import { OrafoApiError } from '../http';
 
-const client = () => ({ request: vi.fn(async (_method: string, _path: string, body: { clientMutationId: string }) => ({ mutationId: body.clientMutationId, objectId: 'post', revision: 1 })), receipt: vi.fn() }) as unknown as CommunityClient;
+const client = () => ({ request: vi.fn(async (_method: string, _path: string, body: { clientMutationId: string }) => ({ mutationId: body.clientMutationId, objectId: 'post', revision: 1 })), receipt: vi.fn(), journalScope: () => ({ authorityId: 'test-authority', dataEpoch: '1', actorId: 'account' }) }) as unknown as CommunityClient;
 describe('community write identity admission', () => {
  it.each(['unavailable', 'quota', 'readback'] as const)('does not send when durable operation storage is %s', async failure => {
   const http = client();
   const storage: MutationStorage | undefined = failure === 'unavailable' ? undefined : { setItem() { if (failure === 'quota') throw new Error('quota'); }, getItem: () => null, removeItem() {} };
   const queue = new CommunityMutationQueue(http, 'account', storage);
+  if (failure === 'unavailable') expect(queue.notice).toContain('原操作记录');
   await expect(queue.run('profile', 'PUT', '/me/profile', { displayName: '原输入必须保留' })).rejects.toMatchObject({ code: 'community_operation_not_stored' });
   expect(http.request).not.toHaveBeenCalled(); expect(queue.snapshot()).toEqual([]);
  });

@@ -120,7 +120,7 @@ test('quota failure before a community write retains the user input and sends no
  await page.evaluate(() => {
   const original = Storage.prototype.setItem;
   Storage.prototype.setItem = function(key: string, value: string) {
-   if (this === sessionStorage && key.startsWith('orafo:community:pending:v1:')) throw new DOMException('fixture storage quota', 'QuotaExceededError');
+   if (this === sessionStorage && key.startsWith('orafo:community:pending:v2:')) throw new DOMException('fixture storage quota', 'QuotaExceededError');
    return original.call(this, key, value);
   };
  });

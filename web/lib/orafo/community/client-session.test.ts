@@ -42,6 +42,7 @@ describe('community transport account binding', () => {
   const client = createCommunityClient(null);
   await expect(client.feed()).resolves.toEqual({ items: [] });
   await expect(client.myProfile()).rejects.toMatchObject({ status: 401 });
+  await expect(client.request('POST', '/events', { events: [] })).rejects.toMatchObject({ status: 401 });
   expect(fetcher).toHaveBeenCalledTimes(1);
  });
 });

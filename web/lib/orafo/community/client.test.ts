@@ -8,7 +8,7 @@ const storage = () => { const data = new Map<string, string>(); return { getItem
 function fixture() {
   const request = vi.fn(async (_method: string, _path: string, body?: unknown) => ({ mutationId: (body as { clientMutationId: string }).clientMutationId, objectId: 'post', revision: 1 }));
   const receipt = vi.fn<(_id: string) => Promise<CommunityMutation>>();
-  const client = { request, receipt } as unknown as CommunityClient;
+  const client = { request, receipt, journalScope: () => ({ authorityId: 'test-authority', dataEpoch: '1', actorId: 'a' }) } as unknown as CommunityClient;
   return { request, receipt, client };
 }
 
