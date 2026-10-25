@@ -16,6 +16,7 @@ import { OrafoApiError } from "./http";
 import { withoutImportedLaunchIntent } from "./project-import-safety";
 import { creationSkillFingerprint } from "./creation-skills";
 import type { CaptionRow, ClipRow, Session, Snapshot } from "./types";
+import { TimelineCommandJournal } from "./timeline-command-journal";
 
 export type NewProjectInput = Parameters<typeof createProject>[0];
 
@@ -216,9 +217,10 @@ function timelineInput(snapshot: Snapshot) {
     media,
     materials: snapshot.takes.flatMap(take => {
       const asset = assets.get(take.assetId);
-      if (!take.selected || take.status === "rejected" || !asset?.mimeType || !/^(image|video|audio)\//.test(asset.mimeType)) return [];
+      if (take.status === "rejected" || !asset?.mimeType || !/^(image|video|audio)\//.test(asset.mimeType)) return [];
       const entity = snapshot.entities.find(item => item.id === take.entityId);
-      return [{ takeId: take.id, entityId: take.entityId, mimeType: asset.mimeType, durationMs: asset.durationMs, title: entity?.title || asset.name || "已采用素材" }];
+      if (!entity) return [];
+      return [{ takeId: take.id, entityId: take.entityId, assetId: asset.id, selected: take.selected, mimeType: asset.mimeType, durationMs: asset.durationMs, title: entity.title || asset.name || "制作素材", ...(typeof take.provenance?.runId === "string" ? { sourceRunId: take.provenance.runId } : {}) }];
     }),
   };
 }
@@ -230,6 +232,7 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
   const syncs = new Map<string, ProjectSync>();
   const snapshots = new Map<string, Snapshot>();
   const productions = new Map<string, ProjectProduction>();
+  const timelineJournals = new Map<string, TimelineCommandJournal>();
   const saveFailures = new WeakMap<ProjectSync, number>();
   const markSaveFailure = (sync: ProjectSync) => saveFailures.set(sync, (saveFailures.get(sync) ?? 0) + 1);
   const remember = (id: string, snapshot: Snapshot) => {
@@ -395,10 +398,14 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
     return build(seed, "blank", (template) => ({ ...seed, id: template.project.id, favorite: false }));
   }
 
-  async function sendTimeline(index: Parameters<typeof sendLeasedCommand>[1], commands: PlannedCommand[]) {
+  async function sendTimeline(index: Parameters<typeof sendLeasedCommand>[1], commands: PlannedCommand[], isCurrent: () => boolean = () => true) {
+    const key = `${index.projectId}:${index.branchId}`;
+    let journal = timelineJournals.get(key);
+    if (!journal) { journal = new TimelineCommandJournal({ workspaceId: deps.session.workspace.id, actorId: deps.session.user.id, projectId: index.projectId, branchId: index.branchId }); timelineJournals.set(key, journal); }
+    const current = () => !disposed && isCurrent() && snapshots.get(index.projectId)?.project.branchId === index.branchId;
     let pending = commands.slice();
     for (let cursor = 0; cursor < pending.length; cursor += 1) {
-      const result = await sendLeasedCommand(deps.session, index, pending[cursor]);
+      const result = await journal.execute(index, pending[cursor], current);
       const revisions = result.revisions ?? {};
       pending = pending.map((command, commandIndex) => {
         if (commandIndex <= cursor) return command;
@@ -635,23 +642,26 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
       // clips the author deliberately removed. Assembly is an explicit action.
       return presentFilmTimeline(timelineInput(source));
     },
-    async assembleFilm(projectId: string) {
+    async assembleFilm(projectId: string, isCurrent: () => boolean = () => true) {
       const sync = syncOf(projectId);
       await sync.flush();
+      if (!isCurrent() || disposed) throw new Error("已离开原剪辑，没有继续组接。");
       await refresh(projectId);
+      if (!isCurrent() || disposed) throw new Error("已离开原剪辑，没有继续组接。");
       let snapshot = snapshots.get(projectId);
       if (!snapshot) return null;
       const planned = filmAssemblyCommands(timelineInput(snapshot));
       if (!planned) return null;
-      if (planned.length) await sendTimeline(sync.index, planned);
+      if (planned.length) await sendTimeline(sync.index, planned, isCurrent);
       await refresh(projectId);
       snapshot = snapshots.get(projectId);
       return snapshot ? presentFilmTimeline(timelineInput(snapshot)) : null;
     },
-    async editFilm(projectId: string, commands: PlannedCommand[]) {
+    async editFilm(projectId: string, commands: PlannedCommand[], isCurrent: () => boolean = () => true) {
       const sync = syncOf(projectId);
       await sync.flush();
-      if (commands.length) await sendTimeline(sync.index, commands);
+      if (!isCurrent() || disposed) throw new Error("已离开原剪辑，没有继续提交。");
+      if (commands.length) await sendTimeline(sync.index, commands, isCurrent);
       await refresh(projectId);
       const snapshot = snapshots.get(projectId);
       return snapshot ? presentFilmTimeline(timelineInput(snapshot)) : null;

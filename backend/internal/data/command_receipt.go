@@ -11,7 +11,7 @@ import (
 )
 
 func completeCommandCovered(ctx context.Context, q querier, c domain.Command) (bool, error) {
-	if isReferenceReceiptCommand(c.Type) || c.Type == domain.GraphicClipApplyCommandV1 || c.Type == domain.LongVideoCommand || c.Type == domain.ComicCommand || c.Type == domain.InterviewProgramCommandV1 || c.Type == "take.select" || c.Type == "take.clear" || c.Type == "take.reuse" || isNovelEpisodeCommand(c.Type) {
+	if isTimelineReceiptCommand(c.Type) || isReferenceReceiptCommand(c.Type) || c.Type == domain.GraphicClipApplyCommandV1 || c.Type == domain.LongVideoCommand || c.Type == domain.ComicCommand || c.Type == domain.InterviewProgramCommandV1 || c.Type == "take.select" || c.Type == "take.clear" || c.Type == "take.reuse" || isNovelEpisodeCommand(c.Type) {
 		return true, nil
 	}
 	if c.Type == "entityDetails.save" || c.Type == "entityDetails.confirm" {
@@ -20,20 +20,8 @@ func completeCommandCovered(ctx context.Context, q querier, c domain.Command) (b
 	if c.Type != "command.undo" {
 		return false, nil
 	}
-	in, e := payload(c, "commandId")
-	if e != nil {
-		return false, nil
-	}
-	id := domain.String(in, "commandId")
-	if !domain.ValidID(id) {
-		return false, nil
-	}
-	var kind string
-	e = q.QueryRow(ctx, `SELECT type FROM commands WHERE id=$1 AND workspace_id=$2 AND project_id=$3 AND branch_id=$4`, id, c.WorkspaceID, c.ProjectID, c.BranchID).Scan(&kind)
-	if errors.Is(e, pgx.ErrNoRows) {
-		return false, nil
-	}
-	return kind == "take.select" || kind == "take.clear" || kind == domain.GraphicClipApplyCommandV1, e
+	kind, e := completeUndoTargetKind(ctx, q, c)
+	return completeUndoKind(kind), e
 }
 
 func isReferenceReceiptCommand(kind string) bool {
@@ -55,6 +43,13 @@ func permanentCompleteCommandError(e error) bool {
 func permanentCompleteCommandRejection(c domain.Command, e error) bool {
 	if permanentCompleteCommandError(e) {
 		return true
+	}
+	var timelineError *domain.Error
+	if (isTimelineReceiptCommand(c.Type) || c.Type == "command.undo") && errors.As(e, &timelineError) {
+		switch timelineError.Code {
+		case "revision_required", "track_locked", "timeline_overlap", "track_media_mismatch", "source_precision", "source_range_exceeded", "source_duration_unknown", "source_map_incomplete", "source_map_precision", "replacement_base_conflict", "replacement_plan_required", "unsupported_timebase", "unsupported_operation", "invalid_audio_fades", "audio_fades_unsupported", "audio_fades_command_required", "audio_fades_edit_required", "audio_fades_retime_required":
+			return true
+		}
 	}
 	var de *domain.Error
 	if c.Type == "board.item.delete" || !isReferenceReceiptCommand(c.Type) || !errors.As(e, &de) {
@@ -135,6 +130,13 @@ func (s *Store) commandReceipt(ctx context.Context, p Principal, project, branch
 			return out, domain.E("idempotency_conflict", "原身份属于另一份范围")
 		}
 		c := domain.Command{Type: kind, WorkspaceID: workspace, ProjectID: project, BranchID: branch, Payload: payload}
+		timelineReceipt, timelineErr := timelineReceiptFamily(ctx, tx, c)
+		if timelineErr != nil {
+			return out, timelineErr
+		}
+		if timelineReceipt && actor != p.UserID {
+			return out, domain.E("idempotency_conflict", "原时间线身份属于另一位作者")
+		}
 		covered, err := completeCommandCovered(ctx, tx, c)
 		covered = covered || propReceipt && propReceiptEntity(c) != ""
 		if productEntity != "" {
@@ -174,6 +176,9 @@ func (s *Store) commandReceipt(ctx context.Context, p Principal, project, branch
 			if propReceipt && !validPropReceiptResult(c, value) {
 				return out, completeCommandUnavailable()
 			}
+			if timelineReceipt && !validTimelineReceiptChanges(c, value) {
+				return out, completeCommandUnavailable()
+			}
 			seen := map[string]bool{}
 			lastChange := map[string]int{}
 			for i, change := range value.Changes {
@@ -183,7 +188,8 @@ func (s *Store) commandReceipt(ctx context.Context, p Principal, project, branch
 			for i, change := range value.Changes {
 				key := change.ResourceType + ":" + change.ResourceID
 				repeatedDetail := seen[key] && productEntity != "" && c.Type == "entityDetails.save" && change.ResourceType == "entityDetailDocument" && sameTextRevisionJSON(marshalJSON(previous[key]), marshalJSON(change.Before))
-				if seen[key] && !repeatedDetail || change.ResourceID == "" || change.ResourceType == "" || change.Before == nil && change.After == nil {
+				repeatedTimeline := seen[key] && timelineReceipt && sameTextRevisionJSON(marshalJSON(previous[key]), marshalJSON(change.Before))
+				if seen[key] && !repeatedDetail && !repeatedTimeline || change.ResourceID == "" || change.ResourceType == "" || change.Before == nil && change.After == nil {
 					return out, completeCommandUnavailable()
 				}
 				seen[key] = true
@@ -213,7 +219,7 @@ func (s *Store) commandReceipt(ctx context.Context, p Principal, project, branch
 					return out, completeCommandUnavailable()
 				}
 				var undo *string
-				if e = tx.QueryRow(ctx, `SELECT undone_by::text FROM commands WHERE id=$1 AND type IN ('take.select','take.clear','graphic.clip.apply') AND workspace_id=$2 AND project_id=$3 AND branch_id=$4 AND actor_id=$5`, target["commandId"], workspace, project, branch, actor).Scan(&undo); e != nil || undo == nil || *undo != id {
+				if e = tx.QueryRow(ctx, `SELECT undone_by::text FROM commands WHERE id=$1 AND type IN ('take.select','take.clear','graphic.clip.apply','timeline.edit','clip.upsert','clip.replaceTake','clip.audio.fades.set','caption.upsert','caption.delete','track.update') AND workspace_id=$2 AND project_id=$3 AND branch_id=$4 AND actor_id=$5`, target["commandId"], workspace, project, branch, actor).Scan(&undo); e != nil || undo == nil || *undo != id {
 					return out, completeCommandUnavailable()
 				}
 			}
@@ -260,6 +266,13 @@ func (s *Store) commandReceipt(ctx context.Context, p Principal, project, branch
 		rejected, err := textRevisionRejected(ctx, tx, id)
 		if err == nil {
 			c := rejected.Request
+			timelineReceipt, timelineErr := timelineReceiptFamily(ctx, tx, c)
+			if timelineErr != nil {
+				return out, timelineErr
+			}
+			if timelineReceipt && c.Actor.ID != p.UserID {
+				return out, domain.E("idempotency_conflict", "原时间线身份属于另一位作者")
+			}
 			if c.WorkspaceID != p.WorkspaceID || c.ProjectID != project || c.BranchID != branch || productEntity != "" && c.Actor.ID != p.UserID {
 				return out, domain.E("idempotency_conflict", "原身份属于另一份请求")
 			}
@@ -288,10 +301,16 @@ func (s *Store) commandReceipt(ctx context.Context, p Principal, project, branch
 	} else {
 		return out, e
 	}
+	// Release the read transaction before the final fresh authority query. This
+	// keeps the reply fence current without borrowing another pool connection
+	// while holding one (including on a single-connection pool).
+	if e = tx.Commit(ctx); e != nil {
+		return domain.CommandReceiptV1{}, e
+	}
 	if e = s.CheckProject(ctx, p, project); e != nil {
 		return domain.CommandReceiptV1{}, e
 	}
-	return out, tx.Commit(ctx)
+	return out, nil
 }
 
 // Exact TEXT and JSONB must agree; the JSONB representation is not used to hash.

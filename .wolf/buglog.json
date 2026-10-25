@@ -15382,6 +15382,21 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-25T08:09:31.117Z"
+    },
+    {
+      "id": "timeline-editing-powershell-inline-js-20261025",
+      "timestamp": "2026-10-25T08:49:18.645Z",
+      "error_message": "根用node -e跨PowerShell传带JSX引号的替换字符串，SyntaxError未执行写入；几次rg通配路径也未按shell展开。",
+      "file": "web/components/workbench.tsx",
+      "root_cause": "跨shell字符串引号/路径glob语义不一致；并有一次查询尚未落盘的代理组件路径。",
+      "fix": "所有复杂替换写忽略目录mjs再node执行，rg按目录配-g筛选；先查已落盘路径，不改产品逻辑来迎合工具错误。",
+      "tags": [
+        "R-1023-04",
+        "timeline",
+        "local-tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T08:49:18.645Z"
     }
   ]
 }

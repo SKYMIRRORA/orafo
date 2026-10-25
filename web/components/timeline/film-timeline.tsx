@@ -18,6 +18,8 @@ import {
 import { replaceOffers, replaceTakeCommand, type ReplaceCandidate } from "@/lib/orafo/replace-take";
 import { formatDuration } from "@/lib/studio";
 import { TimelineEditTools } from "./timeline-edit-tools";
+import { TimelineRecovery } from "./timeline-recovery";
+import type { TimelineCommandScope } from "@/lib/orafo/timeline-command-journal";
 import { FunctionHelp } from "@/components/function-help";
 import "./film-timeline.css";
 
@@ -70,7 +72,9 @@ function Block({ clip, title, selected, duration, className, onSelect }: { clip:
 
 type ExportShot = { id: string; duration: number; kind?: string; notes?: string; title?: string; image?: string; takeId?: string };
 
-export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, onClose, onEdit, onShot, onSubtitles, onExport, onAssemble, readOnly = false }: { view: FilmTimelineView | null; shots?: ExportShot[]; candidates?: ReplaceCandidate[]; busy: boolean; apiRef: { current: TimelineApi | null }; onClose: () => void; onEdit: (commands: PlannedCommand[]) => Promise<void>; onShot: (shotId: string | null) => void; onSubtitles?: (captionCount: number) => Promise<void>; onExport?: () => void; onAssemble?: () => Promise<void>; readOnly?: boolean }) {
+export function FilmTimeline({ view, shots = [], candidates = [], busy: incomingBusy, apiRef, onClose, onEdit, onShot, onSubtitles, onExport, onAssemble, readOnly = false, commandScope, onRecovered }: { view: FilmTimelineView | null; shots?: ExportShot[]; candidates?: ReplaceCandidate[]; busy: boolean; apiRef: { current: TimelineApi | null }; onClose: () => void; onEdit: (commands: PlannedCommand[]) => Promise<void>; onShot: (shotId: string | null) => void; onSubtitles?: (captionCount: number) => Promise<void>; onExport?: () => void; onAssemble?: () => Promise<void>; readOnly?: boolean; commandScope?: TimelineCommandScope; onRecovered?: () => Promise<unknown> }) {
+  const [pendingCommands, setPendingCommands] = useState(0);
+  const busy = incomingBusy || pendingCommands > 0;
   const [tick, setTick] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [selected, setSelected] = useState<Selection | null>(null);
@@ -365,6 +369,7 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
         )}
       </fieldset>}
       {!readOnly && view && <TimelineEditTools view={view} busy={busy} onEdit={onEdit} clip={clip} playheadTick={Math.round(tick)} />}
+      {!readOnly && commandScope && <TimelineRecovery scope={commandScope} busy={incomingBusy} onRecovered={onRecovered} onPendingChange={setPendingCommands} onUndo={command => onEdit([command])} />}
       {readOnly && <p className="film-tool-note">历史时间线只读。回看不会装配、采用或重新生成。</p>}
       </div>
     </section>

@@ -3,9 +3,12 @@ import { speechCaptionId, speechClipCommand } from "./caption";
 import type { PlannedCommand } from "./diff";
 import { ids, snapshotFixture } from "./fixtures";
 import type { Session, Snapshot } from "./types";
+import type { PreparedLeasedCommand, PreparedLeasedCommandGuards } from "./projects";
+import { TimelineCommandJournal } from "./timeline-command-journal";
 
 const u = (n: number) => `e0000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const commands: PlannedCommand[] = [];
+const requests: PreparedLeasedCommand[] = [];
 let remote: Snapshot;
 vi.mock("./projects", async (original) => ({
   ...await original<typeof import("./projects")>(),
@@ -14,23 +17,35 @@ vi.mock("./projects", async (original) => ({
     commands.push(structuredClone(command));
     throw new Error("音频采用不得调用通用选用命令");
   }),
-  sendLeasedCommand: vi.fn(async (_session: Session, _index: unknown, command: PlannedCommand) => {
+  sendPreparedLeasedCommand: vi.fn(async (body: PreparedLeasedCommand, guards?: PreparedLeasedCommandGuards) => {
+    expect(guards?.isCurrent?.()).not.toBe(false);
+    guards?.beforePost?.();
+    expect(body).toMatchObject({ workspaceId: session.workspace.id, projectId: ids.project, branchId: remote.project.branchId, actor: { kind: "user", id: session.user.id } });
+    expect(body).not.toHaveProperty("editLeases");
+    requests.push(structuredClone(body));
+    const command: PlannedCommand = { type: body.type, payload: body.payload, entityIds: body.scope.entityIds, usageIds: body.scope.usageIds, expected: body.expectedRevisions, refetchAfter: true };
     commands.push(structuredClone(command));
     const id = String(command.payload.id);
     const revision = (command.expected[id] ?? 0) + 1;
+    let before: Record<string, unknown> | undefined, after: Record<string, unknown>;
+    const row = (value: object) => Object.fromEntries(Object.entries(value).map(([key, entry]) => [key.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`), entry]));
     if (command.type === "clip.upsert") {
+      const old = remote.clips?.find(clip => clip.id === id); before = old ? row(old) : undefined;
       const clip = { ...command.payload, id, revision } as NonNullable<Snapshot["clips"]>[number];
       remote.clips = [...(remote.clips ?? []).filter(old => old.id !== id), clip];
+      after = row(clip);
     } else if (command.type === "caption.upsert") {
+      const old = remote.captions?.find(caption => caption.id === id); before = old ? row(old) : undefined;
       const caption = { ...command.payload, id, revision } as NonNullable<Snapshot["captions"]>[number];
       remote.captions = [...(remote.captions ?? []).filter(old => old.id !== id), caption];
+      after = row(caption);
     } else throw new Error(`非预期命令 ${command.type}`);
     remote.project.revision += 1;
-    return { commandId: u(99), projectRevision: remote.project.revision, revisions: { [id]: revision } };
+    return { commandId: body.commandId, branchId: body.branchId, eventId: 100 + commands.length, projectRevision: remote.project.revision, revisions: { [id]: revision }, changes: [{ resourceType: command.type === "clip.upsert" ? "clip" : "caption", resourceId: id, before: before ?? null, after, fields: Object.keys(command.payload) }] };
   }),
 }));
 
-const session: Session = { role: "owner", user: { id: "user", name: "测试", role: "owner" }, workspace: { id: "workspace", name: "测试工作室", role: "owner" }, csrfToken: "test-only" };
+const session: Session = { role: "owner", user: { id: u(100), name: "测试", role: "owner" }, workspace: { id: u(101), name: "测试工作室", role: "owner" }, csrfToken: "test-only" };
 const audioTake = u(1), audioAsset = u(2), audioTrack = u(3), videoTrack = u(4), pictureClip = u(5), otherAudioClip = u(6);
 function soundSnapshot() {
   const snapshot = snapshotFixture();
@@ -56,8 +71,12 @@ async function loaded() {
 }
 
 describe("film sound usage commands", () => {
-  beforeEach(() => { commands.length = 0; remote = soundSnapshot(); });
-  afterEach(() => { for (const store of stores.splice(0)) store.dispose(); });
+  beforeEach(() => {
+    commands.length = 0; requests.length = 0; remote = soundSnapshot();
+    const values = new Map<string, string>();
+    vi.stubGlobal("localStorage", { get length() { return values.size; }, key: (n: number) => [...values.keys()][n] ?? null, getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value); }, removeItem: (key: string) => { values.delete(key); } });
+  });
+  afterEach(() => { for (const store of stores.splice(0)) store.dispose(); vi.unstubAllGlobals(); });
 
   it("creates a deterministic audio usage separate from the visual take selection", () => {
     const input = { shotId: ids.shot1, takeId: audioTake, durationMs: 1400, startTick: 12000, trackId: audioTrack };
@@ -88,6 +107,10 @@ describe("film sound usage commands", () => {
     const otherBefore = structuredClone(remote.clips!.find(clip => clip.id === otherAudioClip));
     expect(await store.adoptSpeech(ids.project, ids.shot1, audioTake)).toBe("caption");
     expect(commands.map(command => command.type)).toEqual(["clip.upsert", "caption.upsert"]);
+    expect(new Set(requests.map(request => request.commandId)).size).toBe(2);
+    const journal = new TimelineCommandJournal({ workspaceId: session.workspace.id, actorId: session.user.id, projectId: ids.project, branchId: remote.project.branchId });
+    expect(journal.entries()).toHaveLength(2);
+    expect(journal.entries().every(op => op.state === "accepted" && requests.some(request => request.commandId === op.id))).toBe(true);
     const [sound, caption] = commands;
     expect(sound.payload).toMatchObject({ entityId: ids.shot1, takeId: audioTake, trackId: audioTrack, startTick: 12000, durationTick: 1400 });
     expect(caption.payload).toMatchObject({ id: speechCaptionId(ids.shot1), startTick: 12000, endTick: 13400, text: "跟着我。" });
