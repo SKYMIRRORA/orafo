@@ -139,6 +139,13 @@ func configureRuntime(ctx context.Context, api *httpapi.Server, store *data.Stor
 	svc.SetProjectAccess(func(c context.Context, workspace, actor, project string) error {
 		return store.CheckProject(c, data.Principal{WorkspaceID: workspace, UserID: actor}, project)
 	})
+	svc.SetDramaDeveloperAuthorize(func(r *http.Request) error {
+		ss, ok := httpapi.Session(r)
+		if !ok || !ss.Developer || ss.Principal.TokenScope != "" {
+			return &harness.RuntimeError{Code: "AUTH_REVOKED", Message: "专业岗位运行仅向当前登录的开发者开放"}
+		}
+		return nil
+	})
 	svc.SetAssetLoader(func(c context.Context, scope harness.Scope, assetID string) ([]byte, error) {
 		p := data.Principal{WorkspaceID: scope.WorkspaceID, UserID: scope.ActorID}
 		if err := store.CheckProject(c, p, scope.ProjectID); err != nil {

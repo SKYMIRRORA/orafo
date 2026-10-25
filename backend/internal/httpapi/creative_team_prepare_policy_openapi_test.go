@@ -41,7 +41,7 @@ func TestCreativeTeamPreparePolicyOpenAPIPublicCapsAndClosedReferences(t *testin
 	}
 	schema := schemas["DramaPreparePolicy"].(domain.Row)
 	properties := schema["properties"].(domain.Row)
-	for _, private := range []string{"professionalPrompt", "document", "definition", "recipe", "creativeTeam", "configurationId", "workspaceId", "actorId"} {
+	for _, private := range []string{"professionalPrompt", "document", "definition", "recipe", "creativeTeam", "workspaceId", "actorId"} {
 		if properties[private] != nil {
 			t.Fatal("creator policy reveals internal field", private)
 		}

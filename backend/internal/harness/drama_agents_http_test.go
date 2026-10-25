@@ -53,6 +53,9 @@ func TestDramaHTTPAuthenticatedCatalogShowsOnlyImplementedAvailability(t *testin
 	}
 	available := 0
 	allowed := map[string]bool{"episode.draft": true, "episode.revise": true, "script.audit": true, "script.recheck": true, "shot.plan": true, "shot.revise": true}
+	for _, task := range drama.ProfessionalTasks() {
+		allowed[task.TaskType] = true
+	}
 	for _, task := range catalog.Tasks {
 		if task.Available {
 			available++
@@ -61,7 +64,7 @@ func TestDramaHTTPAuthenticatedCatalogShowsOnlyImplementedAvailability(t *testin
 			}
 		}
 	}
-	if catalog.Profile != drama.Profile || len(catalog.Roles) != 14 || available != len(allowed) {
+	if catalog.Profile != drama.Profile || len(catalog.Roles) != 36 || available != len(allowed) {
 		t.Fatalf("profile/availability changed: profile=%s roles=%d availableTasks=%d", catalog.Profile, len(catalog.Roles), available)
 	}
 }
@@ -103,7 +106,7 @@ func TestDramaHTTPErrorCodesAndOwnRunPrivacy(t *testing.T) {
 		t.Fatal("teammate gained raw author context")
 	}
 	s.SetAuthorize(func(*http.Request) (string, string, error) { return "workspace", "original-author", nil })
-	if err := s.dramaRunAccess(httptest.NewRequest("GET", "/", nil), run); err != nil {
-		t.Fatal(err)
+	if err := s.dramaRunAccess(httptest.NewRequest("GET", "/", nil), run); err == nil {
+		t.Fatal("missing authoritative run storage granted access")
 	}
 }

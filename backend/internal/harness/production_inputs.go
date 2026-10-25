@@ -340,7 +340,7 @@ func (r *Repository) applyProductionInput(ctx context.Context, tx pgx.Tx, p *Pro
 				if !passed {
 					return errors.New("TASK_CORRECTION_REQUIRED: previous output failed contract")
 				}
-				fresh, e := r.freezeProduction(ctx, tx, p.Scope, t.Spec)
+				fresh, e := r.freezeProfessionalControlTx(ctx, tx, *p, t)
 				if e != nil {
 					return e
 				}
@@ -408,7 +408,7 @@ func (r *Repository) applyProductionInput(ctx context.Context, tx pgx.Tx, p *Pro
 			if t.State != "delivered" {
 				return errors.New("TASK_ARTIFACT_NOT_DELIVERED")
 			}
-			fresh, e := r.freezeProduction(ctx, tx, p.Scope, t.Spec)
+			fresh, e := r.freezeProfessionalControlTx(ctx, tx, *p, t)
 			if e != nil {
 				return e
 			}

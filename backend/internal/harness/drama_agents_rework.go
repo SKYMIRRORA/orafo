@@ -50,7 +50,7 @@ type dramaStoredFinding struct {
 // It appends findings/rechecks; neither a writer nor a review changes canon.
 func (r *Repository) RecordDramaFindingsTx(ctx context.Context, tx pgx.Tx, b DramaTaskBinding, artifactID string, result json.RawMessage) ([]string, error) {
 	ids := []string{}
-	if b.RoleID != "script_reviewer" {
+	if b.RoleID != "script_reviewer" || (b.TaskType != "script.audit" && b.TaskType != "script.recheck") {
 		return ids, nil
 	}
 	var envelope struct {
