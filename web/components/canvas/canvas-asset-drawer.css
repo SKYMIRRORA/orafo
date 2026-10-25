@@ -185,8 +185,8 @@
 .workspace-v2.workspace-start.workspace-workflow.asset-drawer-open .canvas-start { left: calc(50% + 140px); width: min(880px, calc(100% - 360px)); max-width: calc(100% - 360px); }
 .workspace-v2.workspace-start.workspace-workflow.asset-drawer-open .canvas-tool-dock { left: calc(50% + 140px); }
 .workspace-v2.workspace-start.workspace-workflow.asset-drawer-open .workspace-chat-reopen.is-initial { left: calc(50% + 285px); }
-.workspace-v2.timeline-open .canvas-asset-toggle { bottom: 264px; }
-.workspace-v2.timeline-open .canvas-asset-drawer { bottom: 316px; }
+.workspace-v2.timeline-open .canvas-asset-toggle { bottom: calc(var(--film-panel-height, 248px) + 16px); }
+.workspace-v2.timeline-open .canvas-asset-drawer { bottom: calc(var(--film-panel-height, 248px) + 68px); }
 
 @media (max-width: 1120px) {
  .canvas-asset-toggle { width: 44px; height: 44px; justify-content: center; padding: 0; }

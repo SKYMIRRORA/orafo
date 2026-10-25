@@ -46,6 +46,7 @@ func registerCreativeTeamPreparePolicyOpenAPI(paths, schemas domain.Row) {
 	sort.Strings(keys)
 	schemas["DramaPreparePolicy"] = obj(domain.Row{"projectId": UUIDSchema(), "branchId": UUIDSchema(), "targetObjectId": UUIDSchema(), "taskType": rwfEnum(taskTypes...), "roleId": rwfEnum(roleIDs...), "roleRevision": domain.Row{"type": "integer", "const": 1}, "available": domain.Row{"type": "boolean", "const": true}, "policyDigest": rwfHash(), "definitionSource": rwfEnum("legacy_builtin", "creative_team"), "definitionRef": refSchema("definition"), "recipeRef": refSchema("recipe"), "memberName": StringSchema(), "limits": obj(limits, keys...)}, "projectId", "branchId", "targetObjectId", "taskType", "roleId", "roleRevision", "available", "policyDigest", "definitionSource", "limits")
 	schemas["DramaPreparePolicy"].(domain.Row)["properties"].(domain.Row)["memoryPolicy"] = obj(domain.Row{"mode": rwfEnum("disabled", "confirmed_project"), "maxEntries": rwfInt(0, 20), "maxCharacters": rwfInt(0, 8000)}, "mode")
+	schemas["DramaPreparePolicy"].(domain.Row)["properties"].(domain.Row)["knowledgePolicy"] = obj(domain.Row{"mode": rwfEnum("disabled", "confirmed_workspace"), "maxEntries": rwfInt(0, 3), "maxCharacters": rwfInt(0, 12000)}, "mode")
 	schemas["DramaPreparePolicy"].(domain.Row)["properties"].(domain.Row)["model"] = StringSchema()
 	schemas["DramaPreparePolicy"].(domain.Row)["properties"].(domain.Row)["configurationId"] = rwfHash()
 	if prepared, ok := schemas["DramaProductionPrepared"].(domain.Row); ok {

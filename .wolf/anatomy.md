@@ -1502,7 +1502,8 @@
 ## docs/design/2026-10-21-通用创作平台/spec/
 
 - `00-索引与合同约定.md` — 开发规格：范围、合同及阅读顺序 (~1099 tok)
-- `04-操作与页面状态.md` — 页面、按钮与状态开发规格 (~2214 tok)
+- `04-操作与页面状态.md` — 页面、按钮与状态开发规格
+ (~2214 tok)
 - `06-实现落点与迁移顺序.md` — 06 实现落点、数据迁移与可合入工作包 (~7077 tok)
 - `07-实施任务与验收追踪.md` — 07 实施任务与验收追踪 (~9156 tok)
 - `08-源码差距与职责边界.md` — 08 源码差距、唯一权威与接入职责 (~3356 tok)
@@ -1517,6 +1518,25 @@
 - `backend/internal/httpapi/drama_professional_browser_pg_test.go` — opt-in隔离真实PG/HTTP/loopback长驻UI验收。
 - `docs/design/2026-10-25-professional-agent-runtime.md` — 36任务映射/系统接线/当前执行边界。
 
+## R07 workspace knowledge integration (2026-10-25)
+- `backend/internal/data/knowledge_model_input.go` — Original knowledge model-input grant/withdraw CAS and metadata-only command recovery.
+- `backend/internal/data/knowledge_reference.go` — Exact source/permission digest references, scope locks, bounded current original reads.
+- `backend/internal/dramacontext/purge.go` — Pure transactional direct/inherited context erasure preserving original IDs, accounting and canonical receipts.
+- `backend/internal/harness/drama_knowledge_types.go` — Typed fixed knowledge previews, selections and actual per-attempt use metadata.
+- `backend/internal/harness/drama_knowledge_preview.go` — Original metadata-only previews, scope/goal/caps binding and six-task capability gate.
+- `backend/internal/harness/drama_knowledge.go` — Original fixed reference compilation, no reinjection on inheritance, final dispatch gate.
+- `backend/internal/harness/drama_knowledge_lineage.go` — Original producer provenance inherited by artifact/finding/rework paths.
+- `backend/internal/harness/drama_knowledge_http.go` — Authenticated original source/preview/recovery/usage routes without model calls.
+- `backend/internal/harness/production_drama_context_lock.go` — Central knowledge-before-plan lock ordering without denying metadata settlement.
+- `backend/internal/harness/production_knowledge_projection.go` — Read-only current knowledge expiry blocking for original candidate/reviewer projection.
+- `backend/internal/httpapi/drama_knowledge_openapi.go` — Closed typed contracts for the four knowledge runtime routes.
+- `backend/internal/httpapi/knowledge_model_input.go` — Explicit original-card permission maintenance and original command recovery HTTP.
+- `backend/internal/httpapi/knowledge_model_input_openapi.go` — Permission request/receipt schemas and routes.
+- `backend/internal/httpapi/drama_knowledge_browser_pg_test.go` — Opt-in real ordinary-author source curation, double-context Runtime browser fixture.
+- `backend/migrations/124_knowledge_model_input.sql` — Permission-command and frozen-preview metadata stores; no knowledge body copy.
+- `web/lib/orafo/drama-project-knowledge.ts` — Scoped fixed-preview journal and exact original run/step use recovery.
+- `web/components/canvas/drama-project-knowledge.tsx` — Independent full knowledge selection and original usage/history UI.
+- `e2e/drama-knowledge.spec.ts` — Real source/permission/recovery, independent memory, actual double-pin input and withdrawal end-to-end regression.
 ## R-1024-01 同岗媒体制作增量（2026-10-25，窄路径索引）
 
 - `backend/internal/drama/media_catalog.go`, `backend/internal/creativeteam/media.go` — 三个显式媒体授权元数据、9岗10通道、独立限额与旧配置兼容。

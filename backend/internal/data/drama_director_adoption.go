@@ -385,6 +385,8 @@ type DramaDirectorAdoption struct {
 	Result    domain.Result `json:"result"`
 }
 type DramaDirectorCandidate struct {
+	KnowledgeInvalidated     bool                        `json:"knowledgeInvalidated,omitempty"`
+	KnowledgePayloadDeleted  bool                        `json:"knowledgePayloadDeleted,omitempty"`
 	MemoryInvalidated        bool                        `json:"memoryInvalidated,omitempty"`
 	MemoryPayloadDeleted     bool                        `json:"memoryPayloadDeleted,omitempty"`
 	PlanID                   string                      `json:"planId"`
@@ -679,8 +681,8 @@ func (s *Store) ReadDramaDirectorCandidate(ctx context.Context, p Principal, pro
 	if json.Unmarshal(bindingRaw, &memoryState) != nil {
 		return out, directorInvalid("原任务绑定无法读取")
 	}
-	if memoryState.MemoryPayloadDeleted {
-		out = DramaDirectorCandidate{PlanID: plan, ArtifactID: artifact, TaskID: taskID, Generation: generation, RunID: runID, SourceEntityID: target, MemoryInvalidated: true, MemoryPayloadDeleted: true, RequirementChoices: []domain.ScriptRequirement{}, Shots: []DramaDirectorCompiledShot{}, Blockers: []string{"制作记忆已遗忘，仅保留原任务元信息"}}
+	if memoryState.MemoryPayloadDeleted || memoryState.KnowledgePayloadDeleted {
+		out = DramaDirectorCandidate{PlanID: plan, ArtifactID: artifact, TaskID: taskID, Generation: generation, RunID: runID, SourceEntityID: target, MemoryInvalidated: memoryState.MemoryInvalidated, MemoryPayloadDeleted: memoryState.MemoryPayloadDeleted, KnowledgeInvalidated: memoryState.KnowledgeInvalidated, KnowledgePayloadDeleted: memoryState.KnowledgePayloadDeleted, RequirementChoices: []domain.ScriptRequirement{}, Shots: []DramaDirectorCompiledShot{}, Blockers: []string{"制作输入正文已清理，仅保留原任务元信息"}}
 		var cmd string
 		e := tx.QueryRow(ctx, `SELECT command_id::text FROM drama_director_adoptions WHERE plan_id=$1 AND artifact_id=$2 AND result IS NOT NULL`, plan, artifact).Scan(&cmd)
 		if e == nil {
@@ -708,7 +710,7 @@ func (s *Store) ReadDramaDirectorCandidate(ctx context.Context, p Principal, pro
 		if e != nil {
 			return out, e
 		}
-		out = DramaDirectorCandidate{PlanID: plan, ArtifactID: artifact, MemoryInvalidated: memoryState.MemoryInvalidated, Shots: []DramaDirectorCompiledShot{}, RequirementChoices: []domain.ScriptRequirement{}, Blockers: []string{"此候选已按原命令采用"}, Adoption: &DramaDirectorAdoption{CommandID: adoptionCommand, Result: *r.Result}}
+		out = DramaDirectorCandidate{PlanID: plan, ArtifactID: artifact, MemoryInvalidated: memoryState.MemoryInvalidated, KnowledgeInvalidated: memoryState.KnowledgeInvalidated, Shots: []DramaDirectorCompiledShot{}, RequirementChoices: []domain.ScriptRequirement{}, Blockers: []string{"此候选已按原命令采用"}, Adoption: &DramaDirectorAdoption{CommandID: adoptionCommand, Result: *r.Result}}
 		var payload dramaDirectorPayload
 		if json.Unmarshal(r.Command.Payload, &payload) == nil {
 			out.SourceDocumentID = payload.DocumentID
@@ -743,6 +745,10 @@ func (s *Store) ReadDramaDirectorCandidate(ctx context.Context, p Principal, pro
 	out.ArtifactID = artifact
 	out.Payload = shotPlan
 	out.MemoryInvalidated = memoryState.MemoryInvalidated
+	out.KnowledgeInvalidated = memoryState.KnowledgeInvalidated
+	if out.KnowledgeInvalidated {
+		out.Blockers = append(out.Blockers, "知识输入或许可已变化，旧选择失效，不自动替换")
+	}
 	if out.MemoryInvalidated {
 		out.Blockers = append(out.Blockers, "制作记忆已变化，旧检索失效，不自动替换")
 	}
@@ -765,6 +771,16 @@ func (s *Store) ReadDramaDirectorCandidate(ctx context.Context, p Principal, pro
 	}
 	if control != "" || status == "archived" || !editRole(role) || p.TokenScope == "read" {
 		out.Blockers = append(out.Blockers, "当前权限、计划控制或归档状态不允许采用")
+	}
+	// Time expiry does not itself mutate durable flags. Recheck the exact
+	// current source and permission for this read-only affordance as adoption
+	// will do again in its transaction; retain historical body until purged.
+	if err = validateDramaKnowledgeGuardTx(ctx, tx, p, project, branch, target, memoryState); err != nil {
+		var de *domain.Error
+		if !errors.As(err, &de) {
+			return out, err
+		}
+		out.Blockers = append(out.Blockers, de.Message)
 	}
 	out.Adoptable = len(out.Blockers) == 0
 	return out, tx.Commit(ctx)

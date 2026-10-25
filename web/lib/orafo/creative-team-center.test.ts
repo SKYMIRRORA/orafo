@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { CreativeTeamClient, CREATIVE_TEAM_BASE, parseTeamDocument, parseTeamPreview, teamJSON, type TeamIdentity } from './creative-team-center';
+import { CreativeTeamClient, CREATIVE_TEAM_BASE, parseTeamDocument, parseTeamPreview, teamJSON, teamKnowledgePolicySchema, type TeamIdentity } from './creative-team-center';
 import { OrafoApiError } from './http';
 
 const identity: TeamIdentity = { userId: 'maintainer-A', workspaceId: 'studio-A' };
@@ -8,6 +8,13 @@ const store = { getItem: (key: string) => memory.get(key) ?? null, setItem: (key
 const deferred = <T>() => { let resolve!: (value: T) => void; const promise = new Promise<T>(done => { resolve = done; }); return { promise, resolve }; };
 function receipt(request: Record<string, unknown>, patch: Record<string, unknown> = {}) { return { commandId: request.commandId, kind: 'definition', key: 'episode_writer', action: request.action ?? 'save', ref: { kind: 'definition', id: 'episode_writer', revision: request.revision ?? 1, digest: request.digest ?? 'a'.repeat(64) }, state: 'draft', headRevision: 1, activationRevision: 0, enabled: false, ...patch }; }
 beforeEach(() => { current = { ...identity }; memory = new Map(); });
+describe('workspace knowledge policy limits', () => {
+  it('keeps legacy disabled and only accepts bounded explicit workspace references', () => {
+    expect(teamKnowledgePolicySchema.parse({ mode: 'disabled' })).toEqual({ mode: 'disabled' });
+    expect(teamKnowledgePolicySchema.parse({ mode: 'confirmed_workspace', maxEntries: 3, maxCharacters: 12000 }).mode).toBe('confirmed_workspace');
+    for (const value of [{ mode: 'live' }, { mode: 'confirmed_workspace', maxEntries: 4 }, { mode: 'confirmed_workspace', maxCharacters: 12001 }, { mode: 'confirmed_workspace', entryIds: ['private'] }]) expect(teamKnowledgePolicySchema.safeParse(value).success).toBe(false);
+  });
+});
 describe('creative team original maintenance identity', () => {
   it('persists the exact operation before the first POST and keeps it recoverable after response loss', async () => {
     const request = vi.fn(async (method: string, _path: string, body?: unknown): Promise<unknown> => {

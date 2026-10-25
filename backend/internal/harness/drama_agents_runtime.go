@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"orafo/internal/creativeteam"
+	"orafo/internal/data"
 	"orafo/internal/drama"
 	"orafo/internal/gateway"
 )
@@ -18,6 +19,14 @@ func isDramaAgentRun(run Run) bool {
 // The only prose source is an admitted, immutable resource or an original tool
 // reply from this Run. A frozen reference is not evidence that it was read.
 func compileDramaAgentPrompt(run Run, binding DramaTaskBinding, history []gateway.Message, memory ...[]MemoryEntry) (PromptRender, error) {
+	var memories []MemoryEntry
+	if len(memory) > 0 {
+		memories = memory[0]
+	}
+	return compileDramaAgentPromptWithKnowledge(run, binding, history, memories, nil)
+}
+
+func compileDramaAgentPromptWithKnowledge(run Run, binding DramaTaskBinding, history []gateway.Message, memories []MemoryEntry, knowledge []data.KnowledgeMeme) (PromptRender, error) {
 	out := PromptRender{Compiler: drama.Profile, DefinitionID: binding.TaskType, Version: 1, Messages: []gateway.Message{}, Sources: []SourceMap{}, MemoryIDs: []string{}, Excluded: []string{"live project objects", "session discussion", "memory retrieval", "audio/video observation", "automatic adoption"}}
 	task, err := drama.Task(binding.TaskType)
 	if err != nil || !isDramaAgentRun(run) || task.RoleID != binding.RoleID || binding.InputDigest != run.ProductionDomain.SourceDigest || run.Modality != "text" || run.Scope.AllowGeneration || run.ContextPolicy != nil || run.Budget.MaxImages != 0 || run.Budget.MaxAudio != 0 || run.Budget.MaxVideos != 0 {
@@ -114,11 +123,12 @@ func compileDramaAgentPrompt(run Run, binding DramaTaskBinding, history []gatewa
 		out.Messages = append(out.Messages, message)
 	}
 	if len(binding.MemorySelections) > 0 {
-		var material []MemoryEntry
-		if len(memory) > 0 {
-			material = memory[0]
+		if err = AppendDramaMemories(&out, binding.MemorySelections, memories); err != nil {
+			return out, err
 		}
-		if err = AppendDramaMemories(&out, binding.MemorySelections, material); err != nil {
+	}
+	if len(binding.KnowledgeSelections) > 0 {
+		if err = AppendDramaKnowledge(&out, binding.KnowledgeSelections, knowledge); err != nil {
 			return out, err
 		}
 	}
@@ -160,7 +170,11 @@ func (a *Activities) compileDramaAgent(ctx context.Context, run Run, step int) (
 	if err != nil {
 		return PromptRender{}, err
 	}
-	return compileDramaAgentPrompt(run, binding, history, memories)
+	knowledge, err := a.Repo.LoadDramaKnowledge(ctx, run, binding)
+	if err != nil {
+		return PromptRender{}, err
+	}
+	return compileDramaAgentPromptWithKnowledge(run, binding, history, memories, knowledge)
 }
 
 func dramaAgentSchemas(taskType string, scope Scope) ([]any, error) {

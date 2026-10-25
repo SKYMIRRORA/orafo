@@ -96,9 +96,11 @@ async function waitCandidate(api: APIRequestContext, project: NativeProject, ent
     saved = await snapshot(api, project);
     const assetIds = new Set(saved.assets.filter((row: any) => row.mimeType.startsWith(`${modality}/`)).map((row: any) => row.id));
     const candidate = saved.takes.find((row: any) => row.entityId === entityId && assetIds.has(row.assetId) && !previous.includes(row.id));
-    const failed = (await runs(api, project)).find((run: any) => run.scope.objectIds?.includes(entityId) && ["failed", "interrupted"].includes(run.state));
+    const originalRuns = await runs(api, project);
+    const failed = originalRuns.find((run: any) => run.scope.objectIds?.includes(entityId) && ["failed", "interrupted"].includes(run.state));
     expect(failed, failed?.reason).toBeFalsy();
-    return candidate?.id ?? "";
+    const original = candidate && originalRuns.find((run: any) => run.id === candidate.provenance?.runId);
+    return original?.state === "succeeded" ? candidate.id : "";
   }, { timeout: 120_000 }).not.toBe("");
   const assetIds = new Set(saved.assets.filter((row: any) => row.mimeType.startsWith(`${modality}/`)).map((row: any) => row.id));
   const candidate = saved.takes.find((row: any) => row.entityId === entityId && assetIds.has(row.assetId) && !previous.includes(row.id));
@@ -115,7 +117,11 @@ async function generateImage(page: Page, api: APIRequestContext, project: Native
   await expect(composer).toBeVisible();
   await expect(composer.getByRole("button", { name: /^发送，本次 / })).toBeEnabled();
   await composer.getByRole("button", { name: /^发送，本次 / }).click();
-  return waitCandidate(api, project, entityId, "image", previous);
+  const result = await waitCandidate(api, project, entityId, "image", previous);
+  // A committed Take can appear before the next UI poll settles the original
+  // request journal. Wait for that original state; never re-click a retained Run.
+  await expect(node(page, entityId).locator(".node-name-status")).toContainText("候选");
+  return result;
 }
 async function firstFrameVideo(page: Page, api: APIRequestContext, project: NativeProject) {
   const before = await snapshot(api, project);
@@ -275,7 +281,11 @@ test("原图与原视频候选进入同一时间线，精剪仅改U1，真实108
   await screenshot(page, "actual-edited-timeline");
   await page.reload(); await openTimeline(page);
   expect(plainClips(await snapshot(context.request, project))).toEqual(plainClips(edited));
-  await timeline(page).getByRole("button", { name: "导出", exact: true }).click();
+  const exportButton = timeline(page).getByRole("button", { name: "导出", exact: true });
+  await exportButton.scrollIntoViewIfNeeded();
+  expect(await exportButton.evaluate(element => { const box = element.getBoundingClientRect(), hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2); return !!hit && (hit === element || element.contains(hit)); })).toBe(true);
+  await page.screenshot({ path: test.info().outputPath("reloaded-export-controls-1440.png"), animations: "disabled" });
+  await exportButton.click();
   await exporting(page).getByRole("button", { name: "开始导出MP4", exact: true }).click();
   await expect(exporting(page)).toContainText("成片已完成，文件已核验", { timeout: 120_000 });
   const download = page.waitForEvent("download");
@@ -369,16 +379,39 @@ test("剪辑成功响应丢失，刷新后只GET原command回执且不重派或�
   await attach("original-command-GET-only.json", { projectId: project.id, branchId: project.branchId, commandId: lost.request.commandId, postCount: posts.length, receiptGETs: reads, originalRequest: lost.request, originalResult: lost.result, currentClip: saved.clips[0], newSupplierRuns: 0, newBilling: 0 });
   // Undo is another explicit command, after recovery of the original receipt.
   // Merely looking up the lost response above must never trigger this write.
+  // Reload changes the presence client. The old client's original 60-second
+  // lease remains valid until its actual server expiry; never steal or shorten it.
+  const leasePath = `/projects/${project.id}/edit-leases/timeline/${saved.project.timelineId}`;
+  const oldLease = await get(context.request, leasePath);
+  const remaining = oldLease.expiresAt ? Math.max(0, Date.parse(oldLease.expiresAt) - Date.now()) : 0;
+  expect(remaining).toBeLessThanOrEqual(61_000);
+  let rejectedUndoId: string | undefined;
+  if (oldLease.status === "held" && remaining > 2000) {
+    // A first explicit attempt proves the current lease gate rejects before
+    // command dispatch. The user must choose a fresh action after expiry.
+    if ((await history.getAttribute("open")) === null) await history.locator("summary").click();
+    const heldResponse = page.waitForResponse(response => response.request().method() === "POST" && new URL(response.url()).pathname === `/api/v1${leasePath}`);
+    await row.getByRole("button", { name: "撤销这次剪辑", exact: true }).click();
+    const held = await heldResponse; expect(held.status()).toBe(409); expect((await held.json()).code).toBe("lease_held");
+    const unsent = history.locator("[data-timeline-command]").filter({ hasText: "command.undo · 本机已确认未派发" });
+    await expect(unsent).toHaveCount(1); rejectedUndoId = (await unsent.getAttribute("data-timeline-command"))!;
+    expect((await get(context.request, `/projects/${project.id}/commands/${rejectedUndoId}/receipt?branchId=${project.branchId}`)).state).toBe("not_found");
+    expect((await snapshot(context.request, project)).clips[0].durationTick).toBe(2000);
+    expect((await get(context.request, `/projects/${project.id}/commands/${lost.request.commandId}/receipt?branchId=${project.branchId}`)).undoneBy).toBeNull();
+  }
+  await expect.poll(async () => (await get(context.request, leasePath)).status, { timeout: Math.max(5000, remaining + 5000), intervals: [1000, 2000, 5000] }).not.toBe("held");
+  const expiredLease = await get(context.request, leasePath);
+  await attach("original-client-lease-expiry.json", { originalLease: oldLease, observedBeforeExplicitUndo: expiredLease, originalCommandId: lost.request.commandId, takeoverRequestsSent: 0 });
   const undoResponse = page.waitForResponse(response => response.request().method() === "POST" && /\/commands$/.test(new URL(response.url()).pathname) && response.request().postDataJSON()?.type === "command.undo");
   if ((await history.getAttribute("open")) === null) await history.locator("summary").click();
   await row.getByRole("button", { name: "撤销这次剪辑", exact: true }).click();
   const undone = await undoResponse; expect(undone.ok(), await undone.text()).toBe(true);
-  const undoRequest = undone.request().postDataJSON(); expect(undoRequest.commandId).not.toBe(lost.request.commandId);
+  const undoRequest = undone.request().postDataJSON(); expect(undoRequest.commandId).not.toBe(lost.request.commandId); expect(undoRequest.commandId).not.toBe(rejectedUndoId);
   await expect.poll(async () => (await snapshot(context.request, project)).clips[0]?.durationTick).toBe(3000);
   await expect(row).toContainText("原修改已撤销");
   const receipt = await get(context.request, `/projects/${project.id}/commands/${lost.request.commandId}/receipt?branchId=${project.branchId}`);
   expect(receipt.undoneBy).toBe(undoRequest.commandId); expect(posts).toEqual([lost.request.commandId]);
   expect((await snapshot(context.request, project)).clips[0].takeId).toBe(original.candidate.id);
   expect(await get(context.request, "/billing")).toEqual(beforeBilling);
-  await attach("explicit-original-undo.json", { originalCommandId: lost.request.commandId, undoRequest, originalReceipt: receipt, currentClips: (await snapshot(context.request, project)).clips });
+  await attach("explicit-original-undo.json", { originalCommandId: lost.request.commandId, rejectedBeforeDispatchId: rejectedUndoId, undoRequest, originalReceipt: receipt, currentClips: (await snapshot(context.request, project)).clips });
 });

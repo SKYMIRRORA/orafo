@@ -6490,28 +6490,30 @@
     {
       "id": "D-PROD-084",
       "parentName": "时间线",
-      "title": "拖动片段调整时间线顺序",
-      "progress": "能走",
-      "intent": "重新安排画面节奏",
+      "title": "精确指定片段时间线位置",
+      "progress": "有边界",
+      "intent": "在保留原媒体身份的同时调整片段位置",
       "inputs": [
-        "目标片段、目标位置"
+        "目标clip、轨道、精确目标时间与当前修订"
       ],
       "outputs": [
-        "新的片段顺序"
+        "原片段的新时间线位置和命令回执"
       ],
       "preconditions": [
-        "项目已有时间线"
+        "项目已有时间线，目标轨未锁且源范围/CAS有效",
+        "没有待核原剪辑操作"
       ],
       "acceptance": [
-        "只改变片段顺序，镜头实体身份不变"
+        "作者核对位置/影响后明确确认，原entity/Take身份不变",
+        "其他轨道与字幕不自动随动；失败不隐式补写或重派"
       ],
-      "boundary": "当前是粗剪，不是完整专业剪辑器。",
+      "boundary": "精确位置输入不冒充拖拽排序验收；无跨轨自动联动或全部手势承诺。2026-10-25普通1080p页面Round3仍在验，待最终回执；本批未共享部署，不据隔离夹具证明商业模型质量或用户作品已交付。",
       "source": {
-        "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 189,
-        "anchor": "| 时间线 | 排序、裁剪、拆分、删除、移动、淡入淡出 | 同一分镜有两段时，换成候选只改点中的那一段。生成期间改时间线，新视频进候选，不改时间线 |"
+        "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
+        "line": 22,
+        "anchor": "剪辑原件选材：素材列表沿当前原工程/分支Snapshot中的真实Take/Asset，包含未拒绝候选，保原ID、SHA、MIME、时长与原Run来源。作者明确选源区间、轨道和本次使用位置，预览插入/覆盖后确认，使用原timeline.edit；不复制原件、不隐式take.select。已用片段固定原Take，新节点采用不会替换旧片段；局部换Take沿原clip.replaceTake和sourceMap/CAS，仅改点中的usage，其他位置与节点采用保持。"
       },
-      "basis": "现状文档"
+      "basis": "原编辑器以明确目标时间和影响预览执行移动；本轮核原timeline.edit/CAS和usage身份，不把该输入能力记成拖拽手势已验。"
     },
     {
       "id": "D-PROD-085",
@@ -6569,27 +6571,28 @@
       "id": "D-PROD-087",
       "parentName": "时间线",
       "title": "只替换同一分镜被点中的那一处",
-      "progress": "能走",
-      "intent": "避免误改重复使用的片段",
+      "progress": "有边界",
+      "intent": "避免局部替换误改重复使用的片段",
       "inputs": [
-        "片段身份、该镜候选take"
+        "选中usage身份、该镜真实候选Take与源映射"
       ],
       "outputs": [
-        "指定位置的新引用"
+        "指定usage的新固定Take引用"
       ],
       "preconditions": [
-        "该候选可用且目标片段修订有效"
+        "原候选未拒绝、权限/源长度/映射有效，目标片段修订仍有效"
       ],
       "acceptance": [
-        "同镜两处仅目标处变化，另一处保持原样"
+        "同镜两处仅目标处变化，另一处保持原Take",
+        "不隐式take.select，不因后来节点采用覆盖旧usage，不复制媒体"
       ],
-      "boundary": "新视频文件仍受首帧与生成门禁约束。",
+      "boundary": "仅明确选中的使用位置被替换；视频生成仍受首帧、报价/批准和原权限门禁。2026-10-25普通1080p页面Round3仍在验，待最终回执；本批未共享部署，不据隔离夹具证明商业模型质量或用户作品已交付。",
       "source": {
-        "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 189,
-        "anchor": "| 时间线 | 排序、裁剪、拆分、删除、移动、淡入淡出 | 同一分镜有两段时，换成候选只改点中的那一段。生成期间改时间线，新视频进候选，不改时间线 |"
+        "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
+        "line": 22,
+        "anchor": "剪辑原件选材：素材列表沿当前原工程/分支Snapshot中的真实Take/Asset，包含未拒绝候选，保原ID、SHA、MIME、时长与原Run来源。作者明确选源区间、轨道和本次使用位置，预览插入/覆盖后确认，使用原timeline.edit；不复制原件、不隐式take.select。已用片段固定原Take，新节点采用不会替换旧片段；局部换Take沿原clip.replaceTake和sourceMap/CAS，仅改点中的usage，其他位置与节点采用保持。"
       },
-      "basis": "现状文档"
+      "basis": "原clip.replaceTake/sourceMap/CAS继续保护独立使用位置，本轮制作结果选材与原候选身份接入同一时间线。"
     },
     {
       "id": "D-PROD-088",
@@ -6672,28 +6675,31 @@
     {
       "id": "D-PROD-091",
       "parentName": "时间线",
-      "title": "撤销或重做时间线修订",
-      "progress": "能走",
-      "intent": "恢复最近的粗剪操作",
+      "title": "明确撤销已保存的原剪辑命令",
+      "progress": "有边界",
+      "intent": "让作者撤回具体一次已保存修改并保住后来改动",
       "inputs": [
-        "已提交时间线命令"
+        "同作者原命令、完整原回执与真实changes/修订"
       ],
       "outputs": [
-        "撤销或重做后的时间线"
+        "原command.undo回执、原undoneBy及当前时间线回读"
       ],
       "preconditions": [
-        "命令具备有效撤销身份"
+        "原目标是已覆盖的七类剪辑命令且accepted、未撤销",
+        "没有待核剪辑；服务端当前资源/因果守卫仍允许撤销"
       ],
       "acceptance": [
-        "排序、裁剪、拆分等恢复到原修订，不重复造媒体"
+        "作者明确点“撤销这次剪辑”，新undo身份先保存后发送",
+        "scope覆盖原使用位置及真实变化新增的usage/entity，仍核当前冲突",
+        "撤销成功回读原undoneBy，已撤销不再提供同一动作；未知只查原undo"
       ],
-      "boundary": "全部画布手势可撤销仍未逐项验收。",
+      "boundary": "不承诺Redo或全部画布手势；陈旧/后来改动可拒绝，不能用原Snapshot覆盖当前内容。2026-10-25普通1080p页面Round3仍在验，待最终回执；本批未共享部署，不据隔离夹具证明商业模型质量或用户作品已交付。",
       "source": {
-        "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 263,
-        "anchor": "采用可以撤销。时间线上的修订可以撤销。全部画布操作都能撤销，还没有按一项验收列完。刷新或重启后，运行状态和已完成结果还在。开发档会话过期会自动恢复并继续保存。"
+        "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
+        "line": 26,
+        "anchor": "剪辑明确撤销：本机已核历史按账号/工作室/工程/分支隔离并分页，待核对身份保留。作者对已保存的原剪辑明确“撤销这次剪辑”，先GET原完整证明与undoneBy，再依原changes资源、scope和原结果修订构造原command.undo新ID，仍走租约/原CAS及持久journal；成功后只读回当前时间线和原证明。陈旧或已撤拒绝重复撤销，不从浏览器快照反演，也不承诺Redo或全部画布手势。"
       },
-      "basis": "现状文档"
+      "basis": "恢复区先GET完整原回执及undoneBy，再以原changes/scope/result.revisions构造command.undo新身份；不使用浏览器逆快照。"
     },
     {
       "id": "D-PROD-092",
@@ -6731,54 +6737,60 @@
     {
       "id": "D-PROD-093",
       "parentName": "成片导出",
-      "title": "检查通过后保留成片尚未接通提示",
-      "progress": "能走",
-      "intent": "诚实呈现普通入口边界",
+      "title": "检查通过后明确准备原成片导出",
+      "progress": "有边界",
+      "intent": "把导出检查交给原固定计划和真实渲染流程消费",
       "inputs": [
-        "已通过的检查结果"
+        "当前时间线/字幕/素材检查结果及原版本选择"
       ],
       "outputs": [
-        "明确中文边界说明"
+        "明确缺口定位或可审查的固定导出准备"
       ],
       "preconditions": [
-        "仍未具备普通渲染交付条件"
+        "当前基线已保存，原权限、来源与渲染条件有效",
+        "不存在待核剪辑或尚未确认的原导出"
       ],
       "acceptance": [
-        "不伪造下载文件，不自行编译计划或补渲染配置"
+        "缺素材、字幕/区间不合法或渲染器不可用时明确拒绝，不伪造文件",
+        "检查通过不自动启动；作者明确准备并确认后才创建原导出请求",
+        "等待保存/快照/计划后及最终POST前重核scope、pending与原身份"
       ],
-      "boundary": "不能因旧专项出过片就显示普通按钮已开放。",
+      "boundary": "通过检查不等于文件已生成，技术专项不替代普通页面交付验收。2026-10-25普通1080p页面Round3仍在验，待最终回执；本批未共享部署，不据隔离夹具证明商业模型质量或用户作品已交付。",
       "source": {
-        "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 190,
-        "anchor": "| 导出前检查 | 缺首帧、缺配音、字幕越界可以点到镜头 | 通过后仍显示成片导出还没有接上 |"
+        "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
+        "line": 28,
+        "anchor": "剪辑成片交付：原时间线经原版本选择、服务端固定RenderPlan及当前修订编译，再明确保存唯一原导出身份并读回，才POST原render。await保存/快照/计划及派发前复核scope、原导出指针与剪辑pending；晚返回准备不得覆盖另一窗口原ID。仅live未调用最终POST的证明才把独立not_sent记录保存后释放匹配指针，允许下一次明确新准备；已调用POST后丢ACK或404保unknown原指针且只GET。成片沿真实Temporal/FFmpeg和原Asset发布，下载核bytes/SHA，固定SRT属于同一原导出；完整ZIP导入保原Take/片段/图层来源，不恢复Run/批准或自动开跑。"
       },
-      "basis": "现状文档"
+      "basis": "原普通导出对话框已接固定RenderPlan与原导出身份；旧“仍未接通”提示不再代表当前源码，普通1080p页面最终验收待补。"
     },
     {
       "id": "D-PROD-094",
       "parentName": "成片导出",
       "title": "用冻结渲染计划请求真实MP4",
-      "progress": "库里有",
-      "intent": "复用已有导出代码与接口",
+      "progress": "有边界",
+      "intent": "沿同一原导出身份执行固定计划",
       "inputs": [
-        "服务端冻结计划、固定素材引用"
+        "服务端固定RenderPlan、当前修订及固定素材引用"
       ],
       "outputs": [
-        "渲染回执与文件（普通链待验）"
+        "原导出回执、状态与真实MP4/本版SRT"
       ],
       "preconditions": [
-        "合法计划与可用渲染器"
+        "合法固定计划、可用渲染工人和全部原门禁",
+        "唯一原导出身份可靠保存并读回，派发前scope/pending/指针仍一致"
       ],
       "acceptance": [
-        "真实请求绑定计划身份，缺计划或渲染器明确拒绝"
+        "原请求绑定计划/版本/媒体摘要；缺计划、来源或渲染器明确拒绝",
+        "两窗口晚到准备不得覆盖已保存原身份；原start可能被调用后不换ID补发",
+        "完成文件按原输出身份核bytes/SHA，不用当前序列替换固定输出"
       ],
-      "boundary": "源码已有代码与对话框，不代表普通文件交付验收完成。",
+      "boundary": "固定技术文件通过不证明作品质量；普通1080p页面回执待补。2026-10-25普通1080p页面Round3仍在验，待最终回执；本批未共享部署，不据隔离夹具证明商业模型质量或用户作品已交付。",
       "source": {
-        "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 218,
-        "anchor": "本轮源码对照发现 `film-export.ts` 已有服务端冻结计划、渲染、原编号查询，`workbench.tsx` 已挂导出对话框。它们是后续可复用的代码，不据此改写第 5.3 节所记的普通交付验收结论，也不将旧文「完全没接」当作源码事实。StoryMethod 有六阶段和逐组审阅；既有 SeriesAdaptation 为固定主作品多规格、多语言适配，不是小说新剧集创作器。"
+        "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
+        "line": 28,
+        "anchor": "剪辑成片交付：原时间线经原版本选择、服务端固定RenderPlan及当前修订编译，再明确保存唯一原导出身份并读回，才POST原render。await保存/快照/计划及派发前复核scope、原导出指针与剪辑pending；晚返回准备不得覆盖另一窗口原ID。仅live未调用最终POST的证明才把独立not_sent记录保存后释放匹配指针，允许下一次明确新准备；已调用POST后丢ACK或404保unknown原指针且只GET。成片沿真实Temporal/FFmpeg和原Asset发布，下载核bytes/SHA，固定SRT属于同一原导出；完整ZIP导入保原Take/片段/图层来源，不恢复Run/批准或自动开跑。"
       },
-      "basis": "现状文档",
+      "basis": "原RenderPlan→Temporal/FFmpeg→Asset链已接，合后真实HTTP/Temporal320×180文件及非空SRT通过；普通1080p页面仍在验。",
       "relations": [
         {
           "targetId": "D-PROD-095",
@@ -6790,28 +6802,30 @@
     {
       "id": "D-PROD-095",
       "parentName": "成片导出",
-      "title": "沿原导出编号查询状态和文件",
-      "progress": "库里有",
-      "intent": "避免刷新后重复创建导出",
+      "title": "沿原导出编号查询状态和固定文件",
+      "progress": "有边界",
+      "intent": "在刷新或丢响应后继续核对同一次导出",
       "inputs": [
-        "原导出身份"
+        "当前作用域下持久保存的原导出身份与固定计划"
       ],
       "outputs": [
-        "同一导出的状态和固定文件"
+        "同一原导出的状态、回执与核验后的固定文件"
       ],
       "preconditions": [
-        "原导出记录属于当前项目"
+        "原身份匹配当前账号、工作室、工程与分支，当前服务权限仍有效"
       ],
       "acceptance": [
-        "原编号可查询，不换编号伪造重试完成"
+        "成功丢响应或GET未找到保原身份，只GET原导出、不换号重POST",
+        "固定MP4/SRT与原文件size/SHA核对，当前字幕下载不得冒充旧成片版本",
+        "查询或刷新不新建Run、不重新渲染、不自动续发剪辑余项"
       ],
-      "boundary": "代码复用点已有；当前普通入口与部署仍需验收。",
+      "boundary": "GET未找到不证明未派发；仅live可证not_sent的情形由独立条目处理。2026-10-25普通1080p页面Round3仍在验，待最终回执；本批未共享部署，不据隔离夹具证明商业模型质量或用户作品已交付。",
       "source": {
-        "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 218,
-        "anchor": "本轮源码对照发现 `film-export.ts` 已有服务端冻结计划、渲染、原编号查询，`workbench.tsx` 已挂导出对话框。它们是后续可复用的代码，不据此改写第 5.3 节所记的普通交付验收结论，也不将旧文「完全没接」当作源码事实。StoryMethod 有六阶段和逐组审阅；既有 SeriesAdaptation 为固定主作品多规格、多语言适配，不是小说新剧集创作器。"
+        "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
+        "line": 28,
+        "anchor": "剪辑成片交付：原时间线经原版本选择、服务端固定RenderPlan及当前修订编译，再明确保存唯一原导出身份并读回，才POST原render。await保存/快照/计划及派发前复核scope、原导出指针与剪辑pending；晚返回准备不得覆盖另一窗口原ID。仅live未调用最终POST的证明才把独立not_sent记录保存后释放匹配指针，允许下一次明确新准备；已调用POST后丢ACK或404保unknown原指针且只GET。成片沿真实Temporal/FFmpeg和原Asset发布，下载核bytes/SHA，固定SRT属于同一原导出；完整ZIP导入保原Take/片段/图层来源，不恢复Run/批准或自动开跑。"
       },
-      "basis": "现状文档",
+      "basis": "原导出指针按账号/工作室/工程/分支持久保存；unknown只读原状态与完整文件，刷新不创建新导出。",
       "relations": [
         {
           "targetId": "D-PROD-096",
@@ -7343,28 +7357,30 @@
     {
       "id": "D-PROD-116",
       "parentName": "智能剪辑",
-      "title": "用默认、讲解或混剪进入已有时间线",
-      "progress": "能走",
-      "intent": "继续编辑项目已存在的片段",
+      "title": "从镜头计划、画布与智能剪辑进入原时间线",
+      "progress": "有边界",
+      "intent": "把制作结果和计划视图交给原实际剪辑继续使用",
       "inputs": [
-        "智能剪辑模式选择"
+        "当前工程/分支及明确的时间线导航动作"
       ],
       "outputs": [
-        "已有时间线面板"
+        "同一原clips/tracks/captions的时间线面板"
       ],
       "preconditions": [
-        "当前项目有相应编辑上下文"
+        "原工程读取权限和当前有效作用域"
       ],
       "acceptance": [
-        "打开现有时间线，没有新增模型运行"
+        "重复打开保持原面板，不反向关闭；只读当前时间线",
+        "镜头计划只改预计时长；进入实际剪辑不自动装配、不复活作者删除的usage",
+        "默认/讲解/混剪仍沿原入口，不因导航新建模型Run或自动生成成片"
       ],
-      "boundary": "不自动生成新的成片。",
+      "boundary": "入口收敛不等于模型自动粗剪或专业剪辑能力已实现。2026-10-25普通1080p页面Round3仍在验，待最终回执；本批未共享部署，不据隔离夹具证明商业模型质量或用户作品已交付。",
       "source": {
-        "path": "docs/design/2026-10-20-canvas-progress.md",
-        "line": 44,
-        "anchor": "| 智能剪辑 | `smart-edit.ts` | 默认、讲解、混剪打开时间线。口播切到台词。批量广告用 `batchAdOpenings` 把当前主体写入空镜，已写过的不动 | 对话框写明不会新生成成片。不按台词自动粗剪 |"
+        "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
+        "line": 20,
+        "anchor": "剪辑入口：普通工程顶栏“剪辑时间线”、制作模块“镜头计划→打开实际剪辑”、节点“编辑时间线”和原智能剪辑都打开同一FilmTimeline，只读取原clips/tracks/captions；重复打开保持面板，不反向关闭或自动装配。镜头计划仅改shot.duration，不伪装实际裁边；明确组接才执行原命令，作者已删除的使用位置不因查看而复活。"
       },
-      "basis": "现状文档"
+      "basis": "普通顶栏“剪辑时间线”、制作模块“镜头计划→打开实际剪辑”、节点入口及原智能剪辑复用同一FilmTimeline。"
     },
     {
       "id": "D-PROD-117",
@@ -9875,27 +9891,31 @@
     {
       "id": "D-CEDIT-001",
       "parentName": "剪辑流程深化 R-1021-15",
-      "title": "选源区间并组粗剪",
+      "title": "选原Take源区间并明确组接",
       "progress": "有边界",
-      "basis": "真实选材入出点、目标轨及插入预览确认已页面落库；时长未知音视频仍拒绝。",
-      "intent": "先检查故事顺序和时长",
+      "basis": "原选源入出点、目标轨及插入/覆盖影响预览复用timeline.edit；本轮素材列表接同工程真实候选Take，使用位置与节点采用分开。",
+      "intent": "让制作结果沿原媒体身份进入可继续编辑的粗剪",
       "inputs": [
-        "已采用来源、源区间、分镜与目标长度"
+        "当前工程/分支的原Take、Asset及来源Run",
+        "源区间、目标轨与本次使用位置"
       ],
       "outputs": [
-        "新序列版本和选段记录"
+        "原timeline.edit回执和固定原Take的clip使用位置"
       ],
       "preconditions": [
-        "来源获准、媒体时长真实"
+        "原件权限、SHA/MIME及源范围有效；音视频时长真实",
+        "目标轨未锁，原scope/CAS有效，新的明确修改可可靠保存原命令身份"
       ],
       "acceptance": [
-        "缺镜有占位，选段不复制原件或自动采用"
+        "选择未拒绝候选后先预览再确认，不复制Asset、不写take.select",
+        "同一Take可明确用于独立usage；后来节点采用不替换已用片段",
+        "打开或刷新只读取原时间线，不自动补回作者删除的使用位置"
       ],
-      "boundary": "毫秒原速；时长未知音视频拒绝。前端限已采用名单不当后端新采用门禁，明确候选usage沿原规则且不写take.select；兼容后端随e247部署，本操作主台专项未复验。",
+      "boundary": "毫秒原速；时长未知音视频拒绝。候选入本usage不等于节点全局采用，费用/视频首帧与原权限门禁保持。2026-10-25普通1080p页面Round3仍在验，待最终回执；本批未共享部署，不据隔离夹具证明商业模型质量或用户作品已交付。",
       "source": {
-        "path": "docs/design/2026-10-21-creation-process/implementation.md",
-        "line": 24,
-        "anchor": "| 精剪 | 选源区间、插入/覆盖影响预览确认、精确移动/滑移、本轨波纹、字幕编辑删除、锁定静音；沿原命令/CAS | 多usage、覆盖、波纹、撤销、过期scope及零部分写入经真实PG核对；页面插入16–18秒、另开后删除占位并移到0–2秒 |"
+        "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
+        "line": 22,
+        "anchor": "剪辑原件选材：素材列表沿当前原工程/分支Snapshot中的真实Take/Asset，包含未拒绝候选，保原ID、SHA、MIME、时长与原Run来源。作者明确选源区间、轨道和本次使用位置，预览插入/覆盖后确认，使用原timeline.edit；不复制原件、不隐式take.select。已用片段固定原Take，新节点采用不会替换旧片段；局部换Take沿原clip.replaceTake和sourceMap/CAS，仅改点中的usage，其他位置与节点采用保持。"
       },
       "relations": [
         {
@@ -9908,27 +9928,30 @@
     {
       "id": "D-CEDIT-002",
       "parentName": "剪辑流程深化 R-1021-15",
-      "title": "精剪插入覆盖裁切与波纹操作",
+      "title": "精剪插入覆盖裁切与本轨波纹",
       "progress": "有边界",
-      "basis": "原命令插入/覆盖/精确移动/滑移/本轨波纹；PG验undo/邻居scope/CAS，无跨轨字幕自动随动。",
-      "intent": "把每次编辑影响限定清楚",
+      "basis": "复用原插入/覆盖/裁切/拆分/精确移动/滑移及本轨波纹命令；本轮补可靠原身份与回执恢复，不重造第二套剪辑器。",
+      "intent": "把每次编辑的区间、轨道与影响限定清楚",
       "inputs": [
-        "clip/track版本、操作类型、源和目标区间"
+        "clip/track版本、操作类型、源与目标区间及影响预览"
       ],
       "outputs": [
-        "原子编辑命令及影响清单"
+        "一次原编辑命令、真实变化清单及当前时间线回读"
       ],
       "preconditions": [
-        "轨道未锁、源范围合法"
+        "目标轨未锁、源范围和邻居scope/CAS有效",
+        "无待核原剪辑操作；最终派发前身份与当前页面仍匹配"
       ],
       "acceptance": [
-        "普通删除保空隙；波纹操作准确移动关联轨道字幕，撤销可还原"
+        "普通删除保留空隙；本轨波纹只移动指定轨道，不自动移动其他轨道或字幕",
+        "插入/覆盖先显示确定性影响再由作者确认；越界/锁定/CAS失败不部分提交",
+        "顺序多命令可能已有提交前缀，未知后不自动续发剩余项，不伪称整批原子"
       ],
-      "boundary": "仅支持已登记的原命令和本轨波纹，不自动跨轨移动音画/字幕，无J/L、帧准确或变速曲线承诺；锁定/越界/CAS失败不部分提交。兼容后端随e247部署，本操作主台专项未复验。",
+      "boundary": "不承诺跨轨联动、J/L切、帧准确、重采样或变速曲线；模型智能剪辑提案仍只定规则，不是本人工操作的前置。2026-10-25普通1080p页面Round3仍在验，待最终回执；本批未共享部署，不据隔离夹具证明商业模型质量或用户作品已交付。",
       "source": {
-        "path": "docs/design/2026-10-21-creation-process/implementation.md",
+        "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
         "line": 24,
-        "anchor": "| 精剪 | 选源区间、插入/覆盖影响预览确认、精确移动/滑移、本轨波纹、字幕编辑删除、锁定静音；沿原命令/CAS | 多usage、覆盖、波纹、撤销、过期scope及零部分写入经真实PG核对；页面插入16–18秒、另开后删除占位并移到0–2秒 |"
+        "anchor": "剪辑原命令恢复：timeline.edit、clip.upsert、clip.replaceTake、clip.audio.fades.set、caption.upsert、caption.delete、track.update及这些操作的command.undo沿原命令系统。完整semantic请求含commandID/correlationID/actor/scope/CAS，先逐操作持久保存并读回再派发，租约证明不入semantic/hash。明确ACK核原identity/result；丢响应、404或legacy只能GET原完整canonical/hash/event/result回执，pending阻后续写入。仅live发送器可证最终command POST未调用时记本机not_sent，不靠flag或重开猜。组装仍是顺序批次，已提交前缀不假称整批原子，未知不自动续发余项。125仅前向扩严格完整回执，保123商品资料与124知识独立规则。"
       },
       "relations": [
         {
@@ -9943,25 +9966,28 @@
       "parentName": "剪辑流程深化 R-1021-15",
       "title": "只替换选中片段使用的候选",
       "progress": "有边界",
-      "basis": "原局部替换路径保持，独立usage多处覆盖PG与30秒真实渲染仅第3镜变化；不全局take.select。",
-      "intent": "局部返工保住其他使用位置",
+      "basis": "复用原clip.replaceTake/sourceMap/CAS及独立usage保护；真实候选选材不调用全局take.select，原多usage与真实媒体专项保留。",
+      "intent": "局部返工保住其他使用位置和原节点采用",
       "inputs": [
-        "clipId、新Take、source映射和revision"
+        "选中clipId、新原Take、sourceMap与原修订"
       ],
       "outputs": [
-        "单clip新绑定及过程关联"
+        "单个usage的新固定引用及原命令回执"
       ],
       "preconditions": [
-        "新来源已审且长度足够"
+        "新原件未拒绝、权限/实际长度与映射有效",
+        "原clip及目标scope/CAS仍有效；无待核原操作"
       ],
       "acceptance": [
-        "同镜头两处使用仅一处改变，越界拒绝"
+        "同镜头两处使用仅选中处改变，另一处与节点采用保持",
+        "泛clip.upsert不能绕过原替换计划；越界或不支持的速率映射明确拒绝",
+        "替换失败或未知保原命令身份，不以Snapshot相同猜成功"
       ],
-      "boundary": "只替换选中usage，不全局take.select；不支持的速率/source映射继续拒绝，真实30秒专项不扩为普通生成或交付已放开。兼容后端随e247部署，本操作主台专项未复验。",
+      "boundary": "仅替换选中usage，不复制原件或自动采用；不支持的sourceMap/速率仍拒绝，旧30秒渲染专项不等于本轮普通页面验收。2026-10-25普通1080p页面Round3仍在验，待最终回执；本批未共享部署，不据隔离夹具证明商业模型质量或用户作品已交付。",
       "source": {
-        "path": "docs/design/2026-10-21-creation-process/implementation.md",
-        "line": 41,
-        "anchor": "- 原媒体专项：2秒固定计划预览/最终50帧RGB及AAC/PCM一致、字幕像素/空隙/上层图片与独立usage通过；30秒1080p/750帧实际两版MP4核第3镜替换只改变该镜取样，其余镜头与整条PCM不变。"
+        "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
+        "line": 22,
+        "anchor": "剪辑原件选材：素材列表沿当前原工程/分支Snapshot中的真实Take/Asset，包含未拒绝候选，保原ID、SHA、MIME、时长与原Run来源。作者明确选源区间、轨道和本次使用位置，预览插入/覆盖后确认，使用原timeline.edit；不复制原件、不隐式take.select。已用片段固定原Take，新节点采用不会替换旧片段；局部换Take沿原clip.replaceTake和sourceMap/CAS，仅改点中的usage，其他位置与节点采用保持。"
       },
       "relations": []
     },
@@ -10028,27 +10054,31 @@
     {
       "id": "D-CEDIT-006",
       "parentName": "剪辑流程深化 R-1021-15",
-      "title": "按固定序列导出并核真实作品",
+      "title": "按固定原序列导出并核真实文件",
       "progress": "有边界",
-      "basis": "真实页面保存的rev6序列经原编译/重核/渲染输出2秒MP4；原30秒专项过。新固定导出协议/普通Runtime及主台未验。",
-      "intent": "交付可复核的实际文件",
+      "basis": "原服务端RenderPlan、Temporal/FFmpeg与Asset发布已接；合后真实HTTP/Temporal专项生成320×180 MP4、非空SRT并核源ZIP导入，普通1080p页面仍在验。",
+      "intent": "沿原时间线交付可核对身份与字节的文件",
       "inputs": [
-        "序列/字幕/素材/hash/规格digest"
+        "已保存的原clips/tracks/captions与版本选择",
+        "固定RenderPlan、素材SHA及唯一原导出身份"
       ],
       "outputs": [
-        "原Render任务、MP4及真实文件核验"
+        "原导出任务、MP4、本版固定SRT与源工程ZIP"
       ],
       "preconditions": [
-        "原渲染器配置与全部门禁满足"
+        "原渲染器/工人可用，当前权限、来源与导出检查满足",
+        "无待核剪辑；原导出身份先可靠保存并读回，准备与派发末门仍鲜活"
       ],
       "acceptance": [
-        "导出中编辑不进入旧输出，核时长音轨字幕与SHA"
+        "导出中后改剪辑不进入旧固定输出；下载核实际bytes/SHA、时长、画面与字幕",
+        "本版SRT绑定同一原导出，当前字幕另行明确下载，不冒充旧成片字幕",
+        "源ZIP按原合同回开保Take/片段引用，不恢复Run/批准或自动开跑"
       ],
-      "boundary": "真实文件沿既有编译/重核/渲染器，为隔离自制夹具；FFmpeg8.1.2已验、9.0.2参数不兼容。新固定导出协议、普通Runtime/共享主台与真实作品未验，原交付门禁不放开。",
+      "boundary": "真实HTTP/Temporal的320×180技术文件已验，不当普通1080p页面或作品视听质量已完成；物理跨机另列。2026-10-25普通1080p页面Round3仍在验，待最终回执；本批未共享部署，不据隔离夹具证明商业模型质量或用户作品已交付。",
       "source": {
-        "path": "docs/design/2026-10-21-creation-process/implementation.md",
-        "line": 40,
-        "anchor": "- DB→文件：真实页面另开的隔离工程`364fa451-b51a-5847-adcf-e5afce54830e`，project/branch revision6，唯一media usage `ef4d3437-cea2-5e05-9e7a-4052be588b20`，start0/duration2000。只读SnapshotBranch→Compile→RecheckRenderPlan→RenderFromPlan→Recheck成功；实际MP4 6919字节，SHA256 `0af13cbc82bcc992a7e3e5c2d47a957d67b2caf794ae9868babf117c6707616f`，ffprobe核2秒、320×180、25fps/50帧、H.264+AAC，1秒帧真实解码并目视为原蓝绿渐变。前后数据库revision6/clip revision2不变，两个工程Run均0。此为自制夹具的真实渲染器文件，不当普通导出/工人/用户作品已验收。"
+        "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
+        "line": 28,
+        "anchor": "剪辑成片交付：原时间线经原版本选择、服务端固定RenderPlan及当前修订编译，再明确保存唯一原导出身份并读回，才POST原render。await保存/快照/计划及派发前复核scope、原导出指针与剪辑pending；晚返回准备不得覆盖另一窗口原ID。仅live未调用最终POST的证明才把独立not_sent记录保存后释放匹配指针，允许下一次明确新准备；已调用POST后丢ACK或404保unknown原指针且只GET。成片沿真实Temporal/FFmpeg和原Asset发布，下载核bytes/SHA，固定SRT属于同一原导出；完整ZIP导入保原Take/片段/图层来源，不恢复Run/批准或自动开跑。"
       },
       "relations": [
         {
@@ -10082,6 +10112,70 @@
         "path": "docs/design/2026-10-21-creation-process/archive-reopen.md",
         "line": 12,
         "anchor": "- 当前工稿、媒体、已采用状态、多画布与时间线按原工程导入合同回开；原Run不复制、不继续运行，一次执行标记由`793e4b27`服务端净化合同保持。"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-CEDIT-008",
+      "parentName": "剪辑流程深化 R-1021-15",
+      "title": "持久保存原剪辑身份并只读恢复未知结果",
+      "progress": "有边界",
+      "basis": "七类普通剪辑命令及其undo接同作者完整原回执；逐操作journal先写并读回，live未派发与真实unknown分别保留。",
+      "intent": "防止丢响应、刷新或存储故障导致重复修改及身份遗失",
+      "inputs": [
+        "完整原semantic命令、commandId/correlationId、actor/scope/CAS",
+        "当前账号/工作室/工程/分支下的本机操作日记"
+      ],
+      "outputs": [
+        "accepted/rejected完整原证明，或保原ID的pending/not_sent记录"
+      ],
+      "preconditions": [
+        "新命令身份与请求可可靠持久保存并读回；租约证明只临发附加",
+        "恢复只查询当前权限可读的原命令，不借另一账号或工程缓存"
+      ],
+      "acceptance": [
+        "最终POST前复核本机完整原行、其他窗口pending与当前作用域，首次日记失败零命令POST",
+        "明确ACK严格核identity/result；丢响应、后写失败、404或legacy保pending，仅GET完整canonical/hash/event/result，不靠Snapshot相同确认",
+        "只有live可证最终command POST尚未调用才记本机not_sent；reload元数据或not_found不能证明未发",
+        "待核阻后续修改但不伪装实际requestBusy，原GET查询仍可用；顺序批次恢复不续发余项",
+        "已核本机历史分页且有界，待核身份不因裁剪历史丢失"
+      ],
+      "boundary": "本机已核历史不冒充服务端全量档案；not_sent是本机可证状态，不冒充服务端拒绝或允许重发旧ID。2026-10-25普通1080p页面Round3仍在验，待最终回执；本批未共享部署，不据隔离夹具证明商业模型质量或用户作品已交付。",
+      "source": {
+        "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
+        "line": 24,
+        "anchor": "剪辑原命令恢复：timeline.edit、clip.upsert、clip.replaceTake、clip.audio.fades.set、caption.upsert、caption.delete、track.update及这些操作的command.undo沿原命令系统。完整semantic请求含commandID/correlationID/actor/scope/CAS，先逐操作持久保存并读回再派发，租约证明不入semantic/hash。明确ACK核原identity/result；丢响应、404或legacy只能GET原完整canonical/hash/event/result回执，pending阻后续写入。仅live发送器可证最终command POST未调用时记本机not_sent，不靠flag或重开猜。组装仍是顺序批次，已提交前缀不假称整批原子，未知不自动续发余项。125仅前向扩严格完整回执，保123商品资料与124知识独立规则。"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-CEDIT-009",
+      "parentName": "剪辑流程深化 R-1021-15",
+      "title": "区分导出可证未派发与结果未知",
+      "progress": "有边界",
+      "basis": "原导出指针增加精确异步/CAS末门；仅live最终start未调用证明可释放匹配指针，真实unknown沿原ID只读恢复。",
+      "intent": "既保住未知导出的原身份，也避免确证零派发后永久堵住明确新准备",
+      "inputs": [
+        "原固定计划、持久导出身份/指针、当前scope与剪辑pending",
+        "live最终start是否已被调用的进程内证明"
+      ],
+      "outputs": [
+        "保身份的独立not_sent痕迹，或不可换号的unknown原导出指针"
+      ],
+      "preconditions": [
+        "原身份在请求前可靠保存并读回，准备和派发前核当前作用域与其他窗口指针"
+      ],
+      "acceptance": [
+        "await保存/快照/计划及最终POST前重核scope/pending；晚到准备不能覆盖另一窗口原ID",
+        "live证明最终start未调用的失败先保存not_sent，再仅释放完全匹配的原指针，下一次由作者明确新准备",
+        "start一旦可能被调用，丢ACK、后写失败或GET未找到均保unknown，只查原导出，不清指针、不换号重POST",
+        "刷新后的prepared状态和404都不能推断not_sent；没有自动补渲染或批次续发"
+      ],
+      "boundary": "未派发证明只在本次live调用内有效；本机痕迹不当服务端拒绝，已派发未知仍不得解除原ID守卫。2026-10-25普通1080p页面Round3仍在验，待最终回执；本批未共享部署，不据隔离夹具证明商业模型质量或用户作品已交付。",
+      "source": {
+        "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
+        "line": 28,
+        "anchor": "剪辑成片交付：原时间线经原版本选择、服务端固定RenderPlan及当前修订编译，再明确保存唯一原导出身份并读回，才POST原render。await保存/快照/计划及派发前复核scope、原导出指针与剪辑pending；晚返回准备不得覆盖另一窗口原ID。仅live未调用最终POST的证明才把独立not_sent记录保存后释放匹配指针，允许下一次明确新准备；已调用POST后丢ACK或404保unknown原指针且只GET。成片沿真实Temporal/FFmpeg和原Asset发布，下载核bytes/SHA，固定SRT属于同一原导出；完整ZIP导入保原Take/片段/图层来源，不恢复Run/批准或自动开跑。"
       },
       "relations": []
     },

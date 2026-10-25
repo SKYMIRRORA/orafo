@@ -5,16 +5,14 @@ import (
 	"encoding/json"
 	"errors"
 	"github.com/jackc/pgx/v5"
+	"orafo/internal/dramacontext"
 )
 
 // Retain actual-use identities for audit after erasing all prompt content.
 // Rebuild each pin from two fields rather than preserving arbitrary JSON.
-const memoryAttemptMetadataSQL = `jsonb_build_object('payloadDeleted',true,'memoryIds',COALESCE(render->'memoryIds','[]'::jsonb),'memoryRetrieval',CASE WHEN render->'memoryRetrieval'->>'id' IS NULL THEN NULL ELSE jsonb_build_object('id',render->'memoryRetrieval'->>'id','digest',render->'memoryRetrieval'->>'digest') END,'memoryHistoryRetrievals',COALESCE((SELECT jsonb_agg(jsonb_build_object('id',p->>'id','digest',p->>'digest')) FROM jsonb_array_elements(COALESCE(render->'memoryHistoryRetrievals','[]'::jsonb)) p),'[]'::jsonb))`
-
-// Counts and receipt certainty are actual-use evidence, not prompt content.
-// Preserve their absence as JSON null rather than inventing a reported zero.
-const memoryResultMetadataSQL = `jsonb_strip_nulls(jsonb_build_object('payloadDeleted',true,'artifactRefs',result->'artifactRefs','providerRequestId',result->'providerRequestId','finishReason',result->'finishReason','inputTokens',result->'inputTokens','outputTokens',result->'outputTokens','outcome',result->'outcome','usageCertainty',result->'usageCertainty','providerJob',CASE WHEN result->'providerJob' IS NULL THEN NULL ELSE jsonb_build_object('id',result#>'{providerJob,id}','kind',result#>'{providerJob,kind}','configurationId',result#>'{providerJob,configurationId}','characters',result#>'{providerJob,characters}','outputSeconds',result#>'{providerJob,outputSeconds}') END,'execution',CASE WHEN result->'execution' IS NULL THEN NULL ELSE jsonb_build_object('schemaVersion',result#>'{execution,schemaVersion}','operationId',result#>'{execution,operationId}','modality',result#>'{execution,modality}','providerModel',result#>'{execution,providerModel}','providerAdapter',result#>'{execution,providerAdapter}','dispatchState',result#>'{execution,dispatchState}') END))`
-const memoryErrorMetadataSQL = `CASE WHEN error IS NULL THEN NULL ELSE jsonb_strip_nulls(jsonb_build_object('payloadDeleted',true,'code',error->'code','certainty',error->'certainty','retryable',error->'retryable')) END`
+const memoryAttemptMetadataSQL = dramacontext.AttemptMetadataSQL
+const memoryResultMetadataSQL = dramacontext.ResultMetadataSQL
+const memoryErrorMetadataSQL = dramacontext.ErrorMetadataSQL
 
 func scopedMemoryTx(ctx context.Context, tx pgx.Tx, workspace, project, id string) (MemoryEntry, error) {
 	var m MemoryEntry

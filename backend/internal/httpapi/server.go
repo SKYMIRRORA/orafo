@@ -149,6 +149,7 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 			})
 			s.registerPersonalAgent(r)
 			s.registerKnowledgeMemes(r)
+			s.registerKnowledgeModelInput(r)
 			s.registerPlatformMessages(r)
 			s.registerSupportFeedback(r)
 			s.registerCouncil(r)

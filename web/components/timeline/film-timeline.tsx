@@ -240,7 +240,7 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy: incoming
   const lane = (kind: "picture" | "narration") => (kind === "picture" ? view?.picture ?? [] : view?.narration ?? []);
 
   return (
-    <section className="film-timeline" aria-label={readOnly ? "历史时间线" : "时间线"} aria-busy={busy}>
+    <section className="film-timeline" aria-label={readOnly ? "历史时间线" : "时间线"} aria-busy={incomingBusy}>
       <div className="film-timeline-bar">
         <button type="button" aria-label={playing ? "暂停" : "播放"} disabled={!view || busy} onClick={() => setPlaying((value) => !value)}>{playing ? "暂停" : "播放"}</button>
         <span>{clock(tick)} / {clock(duration)}</span>
