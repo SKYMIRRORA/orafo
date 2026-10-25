@@ -22,6 +22,10 @@ export async function auditRelease({ requireClean = false } = {}) {
   if (!go.includes(`const Release = "${version}"`)) failures.push('Go Release 与 VERSION 不一致');
   const changelog = await readFile(join(root, 'CHANGELOG.md'), 'utf8');
   if (!changelog.split(/\r?\n/).includes(`## ${version}`)) failures.push(`CHANGELOG.md 没有 ## ${version}`);
+  // A release must carry the same current document projection as CI.
+  try {
+    await exec(process.execPath, [join(root, 'scripts/feature-progress.mjs'), '--check'], { cwd: root, windowsHide: true, timeout: 60000 });
+  } catch { failures.push('功能与进度投影未通过校验，请运行 npm run features:build 和 npm run features:check'); }
   if (requireClean) {
     const status = await exec('git', ['status', '--porcelain'], {
       cwd: root,

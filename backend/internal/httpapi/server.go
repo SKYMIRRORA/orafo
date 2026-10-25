@@ -152,6 +152,7 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 			s.registerPlatformMessages(r)
 			s.registerSupportFeedback(r)
 			s.registerCouncil(r)
+			s.registerFeatureProgress(r)
 			r.Post("/auth/logout", s.logout)
 			r.Get("/auth/tokens", s.tokens)
 			r.Post("/auth/tokens", s.issueToken)
