@@ -176,3 +176,5 @@ Git实际回执：任务394aa391已推独立任务分支；正常合并ec57f1a55
 清理：隔离API8897/前端5299/自有Edge关闭，所有自有schema零残留；独占验证PG55643按精确ID/命名卷/端口核停，卷/备份/证据保留，主PG/Temporal仍运行。所有凭据/运行数据/二进制/证据留.local且不入Git。Git提交、推送及最终回读随后追加。
 
 最终源码检查补记：完整Web TypeScript通过；CLI目录按最新后端源码再生且check通过，721操作/660路径/1948schema。CLI初轮因本工作树未安装已声明ajv-formats失败，未改共享根依赖或源码/lock，在本任务.local安装并仅给本工作树CLI建junction后重验169通过/0失败/4平台或live条件跳过。进度四投影按现行记录重建；提交前再核投影一致、差异和暂存数据留家。交接开篇的实施中状态已明确为历史起点，现行以上方36岗发布回执为准。
+
+2026-10-25 Git实际交付：任务7aacf3d11d3152e02ffcf1d4e3faf3f69e604a32已推origin/codex/all-agents-runtime-20261024；fresh origin/master仍e9dcc2e2682598ed202024515681363bf9c27181，独立codex/integrate-professional-runtime-20261025正常merge为1be091fe943b85511987a248cb55285a64e78265并推GitHub master，ls-remote两引用逐SHA回读一致。合并树与已验任务树git diff严格为空，无新增业务差异，不重复部署或重跑PG。完整类型、CLI169通过/4条件跳过、721目录check、进度build/check、暂存差异检查与data:home:check均通过；911日志ID唯一。原脏master与本机运行冻结目录保持，凭据/数据库/证据/二进制不入Git。此后仅普通文档回执提交及进度投影再生，不二次部署。

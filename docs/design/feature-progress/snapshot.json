@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-10-25T03:19:11.311Z",
+  "generatedAt": "2026-10-25T03:22:04.398Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "6bbf240531c0fd08ce477da2587815b3ddcca8db3a902de44090dc9d128c45f6"
+      "sha256": "eeabf40cfb9882ab5f1bae29d449eabf8d36db5d1ed7fd69055df3f59f2899e8"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "f3770b987e20d37f178be50363fb56f951953b6b0420164f0fd58a607f8f7ed0"
+      "sha256": "7eba0a115db964329aa5006a661de2067597daf3a45038ad375ab2d8db1a7c59"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
       "label": "对象、记录与闸门",
-      "sha256": "666bf8a62c40c53b3737ac4b0223d01c18a228defceae0100242d083de3b1b99"
+      "sha256": "30eecd2d6aa05cef7828335475b132e50b5ad9cddf577f7e3cca27041227f4f3"
     },
     {
       "path": "docs/design/需求与进度规范.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "37fe7de79d65be9aea9fa00f9f43449f107104beacee208e3e0a0828ab5edec5"
+      "sha256": "06c021f9b078b6c75a8f655c9145f58cf0b6c0d797806631213851295be316a4"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "c7280f67856cf833d85d24487b41a9db3806ef4f0fff49b4833c66a011f589a0"
+      "sha256": "dbfefa7db5ffd3d07aa7ea44a6625d8a490dee4258ac964ce990c0f7155eac23"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "3eb4ceb30a978710fe2e1016e911e8c769c495c2869db53911690ae0c4a212ad"
+      "sha256": "d1a97695dcd9202cf89df19baebafaf71b11cc4125404562e2452a31816d3336"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -200,7 +200,7 @@
     {
       "path": "docs/handoffs/R-1024-01-resource-tags.md",
       "label": "操作细项引用依据",
-      "sha256": "702e03f8815a44926864745aa885a1b148702be3602d16827386d2eef1a088a0"
+      "sha256": "4a04b530d0899904fd63c3c8558ce269c0c7b80a54b46dab4b6b671a1c00ee34"
     },
     {
       "path": "docs/handoffs/R-1024-02-dify-local-utilities.md",
