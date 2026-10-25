@@ -17517,8 +17517,8 @@
       "timestamp": "2026-10-25T18:02:12.364Z",
       "error_message": "ENOBUFS reading large buglog; generator imported conflicted catalog; staged merge no longer exposes stage3",
       "file": "docs/handoffs/R-1025-03-project-collaboration.md",
-      "root_cause": "The bookkeeping helper used default1MiB child output, then generation attempted to import a conflict marker before regenerating.",
-      "fix": "Use32MiB for known buglog and MERGE_HEAD source after staging; preserve updated original IDs from upstream; choose upstream generated catalog only as clean bootstrap and regenerate all outputs.",
+      "root_cause": "The bookkeeping helper used default1MiB child output, then generation attempted to import a conflict marker before regenerating. A later inline PowerShell/JavaScript helper edit also had nested-quote parsing ambiguity.",
+      "fix": "Use32MiB for known buglog and MERGE_HEAD source after staging; preserve updated original IDs from upstream; choose upstream generated catalog only as clean bootstrap and regenerate all outputs. Keep nontrivial bookkeeping edits in an ignored .mjs file written with apply_patch, then run node; do not interpolate JSON text as shell escaping.",
       "tags": [
         "R-1025-03",
         "verification",
