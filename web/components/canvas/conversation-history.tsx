@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Clock3, LoaderCircle, Search } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { ChatTurn, ConversationEntry } from '@/lib/studio';
@@ -18,24 +18,29 @@ export type NodeConversationHistoryControls = {
  searchQuery?: string; resultQuery?: string; onSearchThreads?: (query: string) => void | Promise<void>;
  searchUnavailableReason?: string | null;
  exportKey?: string;
- onExport?: (format: 'json' | 'markdown', isCurrent: () => boolean) => Promise<void>;
+ exportActive?: boolean; exportHostKey?: string;
+ onExport?: (format: 'json' | 'markdown', isCurrent: () => boolean, signal: AbortSignal) => Promise<void>;
 };
 
 export function ConversationRecordControls({ history, onLoadOlder }: { history?: NodeConversationHistoryControls; onLoadOlder?: HistoryCallback }) {
  const exportRoot=useRef<HTMLDivElement>(null),exportVersion=useRef(0),exportKey=useRef(history?.exportKey);
+ const exportController=useRef<AbortController|null>(null);
+ const active=history?.exportActive!==false,hostKey=history?.exportHostKey??'current-host';
+ const owner=useRef({active,hostKey,epoch:0});
+ if(owner.current.active!==active||owner.current.hostKey!==hostKey)owner.current={active,hostKey,epoch:owner.current.epoch+1};
  const [exporting,setExporting]=useState<'json'|'markdown'|null>(null),[exportError,setExportError]=useState(''),[exportNotice,setExportNotice]=useState('');
  exportKey.current=history?.exportKey;
- useEffect(()=>{exportVersion.current++;setExporting(null);setExportError('');setExportNotice('');},[history?.exportKey]);
- useEffect(()=>()=>{exportVersion.current++;},[]);
+ useLayoutEffect(()=>{exportVersion.current++;exportController.current?.abort();exportController.current=null;setExporting(null);setExportError('');setExportNotice('');},[history?.exportKey,active,hostKey]);
+ useEffect(()=>()=>{exportVersion.current++;exportController.current?.abort();exportController.current=null;},[]);
  if (!history) return null;
  const exportMessages=async(format:'json'|'markdown')=>{
-  if(!history.onExport||!history.exportKey||exporting)return;
-  const version=++exportVersion.current,key=history.exportKey;
-  const current=()=>version===exportVersion.current&&key===exportKey.current&&exportRoot.current?.isConnected===true;
+  if(!history.onExport||!history.exportKey||exporting||!active)return;
+  const version=++exportVersion.current,key=history.exportKey,epoch=owner.current.epoch,controller=new AbortController();exportController.current=controller;
+  const current=()=>!controller.signal.aborted&&owner.current.active&&owner.current.epoch===epoch&&version===exportVersion.current&&key===exportKey.current&&exportRoot.current?.isConnected===true;
   setExporting(format);setExportError('');setExportNotice('');
-  try{await history.onExport(format,current);if(current())setExportNotice('文件已准备，请查看浏览器下载；未发送草稿和媒体原件未包含。');}
+  try{await history.onExport(format,current,controller.signal);if(current())setExportNotice('文件已准备，请查看浏览器下载；未发送草稿和媒体原件未包含。');}
   catch{if(current())setExportError('本次导出未完成，没有生成完整文件。当前对话和草稿保留，请重新核对后再试。');}
-  finally{if(current())setExporting(null);}
+  finally{if(current())setExporting(null);if(exportController.current===controller)exportController.current=null;}
  };
  const refresh = () => { void Promise.resolve(history.onRefresh?.()).catch(() => undefined); };
  return <div ref={exportRoot} className="node-conversation-record-controls">

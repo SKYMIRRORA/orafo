@@ -27,23 +27,44 @@ const fail = () => new Error('本次已保存消息范围未能完整核对，�
 const bytes = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).byteLength;
 const validTime = (value: unknown): value is string => typeof value === 'string' && Number.isFinite(Date.parse(value));
 const text = (value: unknown): value is string => typeof value === 'string' && !value.includes('\0') && !Array.from(value).some(c => { const n = c.codePointAt(0)!; return n >= 0xd800 && n <= 0xdfff; });
+const cancelled = () => new DOMException('原导出已关闭或取消，没有生成文件。', 'AbortError');
+// Attach both handlers even when a transport ignores AbortSignal. A late reject
+// is consumed, while the caller and its exporting lock settle at the deadline.
+function awaitTranscriptPage<T>(load: () => Promise<T>, signal: AbortSignal): Promise<T> {
+ return new Promise((resolve,reject)=>{
+  if(signal.aborted){reject(signal.reason??cancelled());return;}
+  const abort=()=>{signal.removeEventListener('abort',abort);reject(signal.reason??cancelled());};
+  signal.addEventListener('abort',abort,{once:true});
+  Promise.resolve().then(()=>{signal.throwIfAborted();return load();}).then(value=>{signal.removeEventListener('abort',abort);resolve(value);},error=>{signal.removeEventListener('abort',abort);reject(error);});
+ });
+}
 
 /** Reads only the original cursor chain. No UI selection, draft or Run is changed. */
 export async function readNodeTranscript(input: {
  scope: CacheScope; head: NodeConversation; pendingRunIds: string[];
- readPage: (cursor: string | null) => Promise<NodeConversationDetail>;
+ readPage: (cursor: string | null, signal: AbortSignal) => Promise<NodeConversationDetail>;
  messagesOf: (turn: NodeConversationTurn) => NodeConversationMessage[];
- assertCurrent: () => void; clock?: () => number;
+ assertCurrent: () => void; clock?: () => number; signal?: AbortSignal;
+ /** Tests may shorten the production limit; callers can never increase it. */
+ timeoutMs?: number;
 }): Promise<NodeTranscriptExport> {
+ const requested=input.timeoutMs??MAX_MS;
+ if(!Number.isFinite(requested)||requested<=0)throw new Error('导出时限无效，没有生成文件。');
+ const budget=Math.min(MAX_MS,requested),controller=new AbortController(),signal=controller.signal;
+ const timeout=()=>new Error('导出读取超过本次时限，没有生成文件；可稍后明确重试。');
+ const cancel=()=>controller.abort(input.signal?.reason??cancelled());
+ if(input.signal?.aborted)cancel();else input.signal?.addEventListener('abort',cancel,{once:true});
+ const timer=setTimeout(()=>controller.abort(timeout()),budget);
+ try {
  const clock = input.clock ?? (() => performance.now()), started = clock(), readStartedAt = new Date().toISOString();
- const check = () => { input.assertCurrent(); if (clock() - started > MAX_MS) throw new Error('导出读取超过本次时限，没有生成文件；可稍后明确重试。'); };
+ const check = () => { signal.throwIfAborted(); input.assertCurrent(); if (clock() - started > budget) throw timeout(); };
  const seenCursors = new Set<string>(), seenIds = new Set<string>(), seenOrders = new Set<string>();
  let cursor: string | null = null, throughSeq = '0', previousMinimum: string | null = null, size = 0;
  let firstHead: NodeConversation | null = null;
  const turns: NodeTranscriptTurn[] = [];
  for (let pageIndex = 0; ; pageIndex++) {
   check(); if (pageIndex >= MAX_PAGES) throw new Error('已保存消息超过单次导出范围，没有生成不完整文件。');
-  const page = await input.readPage(cursor); check(); const head = page.conversation;
+  const page = await awaitTranscriptPage(()=>input.readPage(cursor,signal),signal); check(); const head = page.conversation;
   if (head.id !== input.head.id || head.workspaceId !== input.scope.workspaceId || head.projectId !== input.head.projectId || head.branchId !== input.head.branchId || head.targetObjectId !== input.head.targetObjectId || !decimal.test(head.headOrder) || !['complete','legacy_partial'].includes(head.coverage)) throw fail();
   if (firstHead && firstHead.coverage !== head.coverage) throw fail();
   firstHead ??= head;
@@ -52,12 +73,15 @@ export async function readNodeTranscript(input: {
   for (const turn of page.turns) {
    if (!decimal.test(turn.historyOrder) || turn.historyOrder === '0' || turn.conversationId !== head.id || seenIds.has(turn.id) || seenOrders.has(turn.historyOrder) || !validTime(turn.createdAt)) throw fail();
    if (pageMaximum !== null && compare(turn.historyOrder,pageMaximum) <= 0) throw fail();
+   if (pageMaximum !== null && BigInt(turn.historyOrder)!==BigInt(pageMaximum)+BigInt(1)) throw fail();
    pageMinimum ??= turn.historyOrder; pageMaximum = turn.historyOrder;
   }
   // The server header is live metadata. Its head can advance after the cursor
   // snapshot was frozen; the last returned first-page turn is the export bound.
   if (pageIndex === 0) throughSeq = pageMaximum ?? '0';
+  if(compare(throughSeq,String(MAX_TURNS))>0)throw new Error('已保存消息超过单次导出范围，没有生成不完整文件。');
   if (compare(head.headOrder,throughSeq) < 0 || pageMaximum !== null && (compare(pageMaximum,throughSeq) > 0 || previousMinimum !== null && compare(pageMaximum,previousMinimum) >= 0)) throw fail();
+  if(previousMinimum!==null&&pageMaximum!==null&&BigInt(pageMaximum)+BigInt(1)!==BigInt(previousMinimum))throw fail();
   for (const turn of page.turns) {
    const messages = input.messagesOf(turn).map(message => {
     if (!text(message.text) || !['user','agent'].includes(message.role) || typeof message.id !== 'string') throw fail();
@@ -72,7 +96,7 @@ export async function readNodeTranscript(input: {
   }
   previousMinimum = pageMinimum;
   const next = page.olderCursor ?? null;
-  if (!next) break;
+  if (!next) { if(throughSeq!=='0'&&pageMinimum!=='1')throw fail(); break; }
   if (typeof next !== 'string' || next.length > 4096 || !page.turns.length || next === cursor || seenCursors.has(next)) throw fail();
   seenCursors.add(next); cursor = next;
  }
@@ -92,6 +116,7 @@ export async function readNodeTranscript(input: {
  };
  if (bytes(result) > MAX_BYTES) throw new Error('导出文件超过单次大小，没有生成不完整文件。');
  return result;
+ } finally { clearTimeout(timer); input.signal?.removeEventListener('abort',cancel); }
 }
 
 export function serializeNodeTranscript(value: NodeTranscriptExport, format: NodeTranscriptFormat) {

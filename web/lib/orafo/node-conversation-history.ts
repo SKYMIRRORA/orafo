@@ -100,6 +100,7 @@ export class NodeConversationHistoryClient {
   private readonly key: string; private timer: ReturnType<typeof setTimeout> | null = null;
   private stopSession: (() => void) | null = null;
   private exporting = false;
+  private exportAbort: AbortController | null = null;
   constructor(readonly projectId: string, readonly branchId: string, private readonly namespace: string, private readonly http: Pick<Http, 'request'> = api, private readonly storage: StorageLike | null = (() => { try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; } })(), private readonly pollMs = 1800, private readonly beforeCreate?: (threadId: string, targetObjectId: string) => void, private readonly getExportScope?: () => CacheScope | null) {
     this.key = `orafo:node-conversations:v1:${namespace}:${projectId}:${branchId}`;
     try { const raw = JSON.parse(storage?.getItem(this.key) || 'null'); for (const [target, thread] of Object.entries(raw?.selected ?? {})) if (UUID.test(target) && typeof thread === 'string' && UUID.test(thread)) this.pointers.set(target, thread); for (const row of Array.isArray(raw?.pending) ? raw.pending : []) if (UUID.test(row?.threadId) && UUID.test(row?.runId)) this.pending.set(row.runId, { threadId: row.threadId, runId: row.runId, reads: 0 }); } catch { /* Optional pointer storage. */ }
@@ -107,7 +108,7 @@ export class NodeConversationHistoryClient {
     this.snapshot.pending = [...this.pending.values()];
   }
   getSnapshot = () => this.snapshot;
-  exportTranscript = async (format: NodeTranscriptFormat, isCurrent: () => boolean = () => true, consume = downloadNodeTranscript): Promise<void> => {
+  exportTranscript = async (format: NodeTranscriptFormat, isCurrent: () => boolean = () => true, consume = downloadNodeTranscript, options: {signal?:AbortSignal;timeoutMs?:number} = {}): Promise<void> => {
     if (this.exporting) throw new Error('上一份导出仍在读取，请稍后再试。');
     if (this.disposed || this.snapshot.accessRevoked || this.snapshot.loading || !this.snapshot.detail) throw new Error('请先读取当前已保存的对话，再明确导出。');
     const session = getSessionScope(), raw = this.getExportScope?.();
@@ -120,14 +121,17 @@ export class NodeConversationHistoryClient {
       if (!isCurrent() || !this.valid(epoch,view) || this.snapshot.accessRevoked || this.snapshot.detail?.conversation.id !== head.id || !now || cacheScopeKey(now)!==key || active.phase!=='active' || active.identity!==session.identity || active.generation!==session.generation) throw new Error('账号、权限或当前对话已变化，没有生成导出文件。');
     };
     current(); this.exporting=true;
+    const controller=new AbortController();this.exportAbort=controller;
+    const cancel=()=>controller.abort(options.signal?.reason??new DOMException('原导出已关闭','AbortError'));
+    if(options.signal?.aborted)cancel();else options.signal?.addEventListener('abort',cancel,{once:true});
     try {
-      const result=await readNodeTranscript({scope,head,pendingRunIds:[...this.pending.values()].filter(p=>p.threadId===head.id).map(p=>p.runId),assertCurrent:current,
-        readPage:async cursor=>this.parseDetail(await this.http.request('GET',`${ROOT}/${head.id}?limit=100${cursor?`&cursor=${encodeURIComponent(cursor)}`:''}`),head.id),
+      const result=await readNodeTranscript({scope,head,pendingRunIds:[...this.pending.values()].filter(p=>p.threadId===head.id).map(p=>p.runId),assertCurrent:current,signal:controller.signal,timeoutMs:options.timeoutMs,
+        readPage:async (cursor,signal)=>this.parseDetail(await this.http.request('GET',`${ROOT}/${head.id}?limit=100${cursor?`&cursor=${encodeURIComponent(cursor)}`:''}`,undefined,undefined,{signal}),head.id),
         messagesOf:turn=>nodeConversationMessages({conversation:head,turns:[turn]}),
       });
-      current(); const file=serializeNodeTranscript(result,format); current(); consume(file);
+      controller.signal.throwIfAborted();current(); const file=serializeNodeTranscript(result,format); controller.signal.throwIfAborted();current(); consume(file);
     } catch(error) { if(this.valid(epoch,view))this.fail(error,true); throw error; }
-    finally { this.exporting=false; }
+    finally { options.signal?.removeEventListener('abort',cancel);if(this.exportAbort===controller){this.exportAbort=null;this.exporting=false;} }
   };
   isActiveThread = (threadId: string, targetObjectId: string) => !this.disposed && !this.snapshot.accessRevoked && this.snapshot.detail?.conversation.id === threadId && this.snapshot.detail.conversation.targetObjectId === targetObjectId;
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
@@ -136,8 +140,8 @@ export class NodeConversationHistoryClient {
   private valid(epoch: number, view?: number, read?: number) { return !this.disposed && epoch === this.epoch && (view === undefined || view === this.view) && (read === undefined || read === this.read); }
   private stop() { if (this.timer) clearTimeout(this.timer); this.timer = null; }
   private fail(error: unknown, threadUnavailable = false) { if (!denied(error) && !(threadUnavailable && error instanceof OrafoApiError && error.status === 404)) return false; this.epoch++; this.view++; this.read++; this.list++; this.older++; this.stop(); this.coverage.clear(); this.cursors.clear(); this.listCursors.clear(); this.publish({ conversations: [], detail: null, nextCursor: null, olderCursor: null, loading: false, loadingList: false, loadingMore: false, loadingOlder: false, working: false, accessRevoked: true, listError: null, olderError: null, error: '原对话不可访问，请恢复权限后重新读取。本机草稿和原任务编号已保留。' }); return true; }
-  activate = () => { this.disposed = false; if (!this.stopSession) this.stopSession = onSessionScope(() => { this.epoch++;this.view++;this.read++;this.list++;this.older++;this.stop();this.publish({conversations:[],detail:null,accessRevoked:true,error:'登录已变化，请重新读取原对话。',working:false,loading:false,loadingList:false}); }); };
-  dispose = () => { this.disposed = true; this.epoch++; this.view++; this.read++; this.list++; this.older++; this.stop(); this.stopSession?.();this.stopSession=null;this.listeners.clear(); };
+  activate = () => { this.disposed = false; if (!this.stopSession) this.stopSession = onSessionScope(() => { this.epoch++;this.view++;this.read++;this.list++;this.older++;this.stop();this.exportAbort?.abort();this.publish({conversations:[],detail:null,accessRevoked:true,error:'登录已变化，请重新读取原对话。',working:false,loading:false,loadingList:false}); }); };
+  dispose = () => { this.exportAbort?.abort(); this.disposed = true; this.epoch++; this.view++; this.read++; this.list++; this.older++; this.stop(); this.stopSession?.();this.stopSession=null;this.listeners.clear(); };
   private parseDetail(body: unknown, id: string) { const value = obj(body), conversation = parseHead(value.conversation, this.projectId, this.branchId); if (conversation.id !== id || !Array.isArray(value.turns)) throw new Error('返回的对话范围不一致。'); const turns = value.turns.map(v => parseTurn(v, id)); turns.forEach(v => checkRunScope(v, conversation)); return { conversation, turns, olderCursor: cursor(value.olderCursor), ...(typeof value.snapshotExpiresAt === 'string' ? { snapshotExpiresAt: value.snapshotExpiresAt } : {}) }; }
   private mergeHead(head: NodeConversation) { const found = this.snapshot.conversations.some(row => row.id === head.id); return found ? this.snapshot.conversations.map(row => row.id === head.id && compareOrder(head.headOrder, row.headOrder) >= 0 ? head : row) : this.snapshot.listQuery || this.snapshot.resultQuery ? this.snapshot.conversations : [head, ...this.snapshot.conversations]; }
   private accept(next: NodeConversationDetail, mode: 'replace' | 'tail' | 'older', pageIds = next.turns.map(v => v.id), restart = false) {
