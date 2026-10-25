@@ -157,6 +157,29 @@ func TestPrivateDraftAndConversationTablesStayOutsideProjectDocuments(t *testing
 	}
 }
 
+func TestOperatorModelsAndWorkspaceReferenceRecordsAreNotProjectDocuments(t *testing.T) {
+	for table, expected := range map[string]string{
+		"model_metadata": planeSystem, "model_metadata_commands": planeSystem,
+		"character_identities": planeRuntime, "character_identity_versions": planeRuntime,
+		"character_identity_bindings": planeRuntime, "character_identity_save_requests": planeRuntime,
+		"drama_knowledge_previews": planeRuntime,
+	} {
+		if plane, ok := tablePlane(table); !ok || plane != expected {
+			t.Fatalf("%s has unsafe plane %q", table, plane)
+		}
+		for _, entry := range snapshotDocumentTables {
+			if entry.Name == table {
+				t.Fatalf("%s entered project snapshot", table)
+			}
+		}
+		for _, copied := range branchResourceTables {
+			if copied == table {
+				t.Fatalf("%s entered branch copy", table)
+			}
+		}
+	}
+}
+
 func TestMigrationLedgerPostgres(t *testing.T) {
 	url := os.Getenv("ORAFO_LEDGER_DATABASE_URL")
 	if url == "" {
