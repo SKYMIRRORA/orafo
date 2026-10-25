@@ -16919,7 +16919,7 @@
       "id": "unfinished-wave2-personal-memory-editor-owner-20261025",
       "timestamp": "2026-10-25T13:45:28.508Z",
       "error_message": "An unrelated list toggle, delete or late acknowledgement cleared an unsent memory editor.",
-      "file": "web/components/personal-agent-settings.tsx",
+      "file": "web/components/assistant/personal-agent-settings.tsx",
       "root_cause": "Mutation completion cleared a shared editor without checking ownership of the exact input object.",
       "fix": "Capture the actual editor object only for its own form or exact-target forgetting; compare that pointer on completion. Preserve unrelated input, selection and scroll; explicit forgetting clears its own text.",
       "tags": [
@@ -17198,6 +17198,21 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-25T12:34:58.889989+00:00"
+    },
+    {
+      "id": "unfinished-wave2-skill-cross-tab-original-20261025",
+      "timestamp": "2026-10-25T13:50:27.084Z",
+      "last_seen": "2026-10-25T13:50:27.084Z",
+      "occurrences": 1,
+      "error_message": "Two actual manual Skill tabs sent different project operations after both read an empty single journal slot.",
+      "file": "web/lib/orafo/skill-manual-project.ts;web/lib/orafo/browser-slot-lock.ts",
+      "root_cause": "Component busy flags and per-operation backend idempotency did not coordinate distinct tab operation IDs.",
+      "fix": "Share a small native short-lock primitive with R35 only; reread/claim and exact-pointer clear under the same lock, revalidate original page/scope after waiting, keep all HTTP outside. Unsupported contexts allow only original GET/load and keep the pointer with an explicit notice. Preserve original red and23App fixed checks, plus initial fixture synchronization failures.",
+      "tags": [
+        "R-1024-03",
+        "R-1020-33",
+        "actual-red-control"
+      ]
     }
   ]
 }

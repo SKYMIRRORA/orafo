@@ -1646,3 +1646,10 @@
 - `e2e/legacy-selection.spec.ts` — Real native canvas selection isolates explicit legacy topics and preserves detached server read-only history.
 - `e2e/skill-manual.spec.ts` — Ordinary App manual creation, original-ID recovery,600Unicode, realm/access boundaries and zero model dispatch.
 - `e2e/assistant-scroll.spec.ts` — Actual assistant semantic scroll/document callbacks, prepend anchor and editor caret regressions.
+
+- `web/lib/orafo/browser-slot-lock.ts` — Native short locks restricted to personal-command and manual-Skill original-operation slots; no HTTP under lock.
+- `web/lib/orafo/personal-command-journal.ts` — No-plaintext private command pointer, typed request digest and original metadata-only GET recovery.
+- `web/lib/orafo/use-personal-command-journal.ts` — Current verified scope and mounted-owner lifecycle binding for private command recovery.
+- `backend/internal/media/ffmpeg_filter_file.go` — Actual FFmpeg file-option capability, per-file-identity inflight cache and independently cancellable waiters.
+- `e2e/skill-manual-cross-tab.spec.ts` — Real two-tab manual creation, held prepare/clear locks and unsupported browser gate regression.
+- `e2e/personal-command-cross-tab.spec.ts` — Real two-tab private command slot race, unsupported gate and close-while-waiting regression.

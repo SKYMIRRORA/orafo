@@ -116,3 +116,53 @@ Edge headless `156.0.4314.42`，Node `v22.22.2`，Windows `10.0.26300`，i9-1490
 源修只给显式旧选择绑定 project/branch/target/entry，只有完整匹配当前节点才使用；不匹配时回当前节点原有默认旧话题或服务端详情逻辑。未清掉已删除目标的服务端 detail，保留 detached 只读回执。三组真实 App 绿例全部通过：原生甲→乙显示乙旧消息/话题；再甲→丙读取丙独立 new 未发送草稿且可编辑；同目标全文搜索 pending/空/迟回/清除保原 input DOM/7..19 选区与草稿；已删除节点的原服务端历史仍显示原正文、无编辑器或发送动作。0 API 写入/未处理/pageerror；96 窄单元、整仓类型和生产构建通过。
 
 复跑先构建生产包，再设置 `ORAFO_CANVAS_STRESS_DIST`、证据目录 `ORAFO_CANVAS_STRESS_EVIDENCE` 与已分配的静态端口 `ORAFO_CANVAS_STRESS_PORT`，执行 `npm.cmd exec -- playwright test --config e2e/legacy-selection.config.ts`。本轮后续独占 5197，未碰根 5295/5296；首轮原自有 5295 随测试结束自动退出，根新 PID 未停止。全部证据/构建留 `.local/`，没有 API/worker、付费或主台启停。
+
+### 2026-10-25 两组固定ABBA，冻结d278aa14
+
+按采样前固定计划 A1/B1/B2/A2、A3/B3/B4/A4，每suite固定1280/390/320、height840、8轮warmup pairs及48轮计量pairs（48wheel+48selection）。A直接用旧6b0现存production201文件包，未从新源重建；B为d278aa14根标准production201文件包，根test包另201文件逐字节一致但未选作B。两包用同一根严格cc67脚本与当前只读HTTP夹具，Edge156.0.4314.42，自有5197单worker、不profile。脚本Gitblob及canonical LF与cc67相同，root工作副本CRLF的raw hash单列，不谎称raw相同。
+
+UTC13:53:05.730至14:06:47.490，约13分42秒。其间其他本任务代理和root暂停重构建/测试/其他浏览器，只轻文档与只读审计；不声称控制所有操作系统负载，也不将旧慢尾归因外部负载。8runner实际exit0/signalnull，24viewport PASS、0skip/retry/flaky，未补样/替换坏轮次。每轮200实体/500完整真实SVG路径、原未发输入均保；总2688可信输入、2304计量（1152wheel+1152selection）、1344/1344选择经可信STRONG标题路径且命中原固定两ID。写/未处理/pageerror/外站/bad-hit/failed-round均0。
+
+A: 6b0fbe47b320d60029e1fa27df7d7da4da7251b7
+
+B: d278aa146f37a85e738005facb4fea29d309a84c
+
+输入到DOM完成p95（ms），逐轮计算，不池化：
+
+| Round | 1280 wheel / selection | 390 wheel / selection | 320 wheel / selection |
+| --- | ---: | ---: | ---: |
+| A1 | 47.3 / 117.0 | 45.8 / 91.7 | 44.2 / 90.0 |
+| B1 | 37.5 / 79.2 | 33.7 / 76.8 | 34.3 / 76.5 |
+| B2 | 38.5 / 79.2 | 33.6 / 77.8 | 34.6 / 79.0 |
+| A2 | 46.3 / 115.5 | 43.4 / 89.3 | 42.8 / 89.6 |
+| A3 | 45.7 / 113.9 | 45.3 / 91.2 | 44.8 / 91.8 |
+| B3 | 36.2 / 80.1 | 36.2 / 77.8 | 35.3 / 78.2 |
+| B4 | 36.3 / 80.2 | 33.1 / 76.2 | 34.5 / 76.8 |
+| A4 | 45.4 / 114.9 | 45.4 / 92.7 | 45.2 / 95.0 |
+
+输入到第二次RAF机会的p95上界（ms），与DOM分列，不当GPU实际呈现：
+
+| Round | 1280 wheel / selection | 390 wheel / selection | 320 wheel / selection |
+| --- | ---: | ---: | ---: |
+| A1 | 66.0 / 212.5 | 65.4 / 179.3 | 55.6 / 176.4 |
+| B1 | 54.0 / 167.8 | 41.0 / 159.2 | 40.0 / 158.8 |
+| B2 | 55.8 / 171.0 | 40.5 / 161.6 | 40.8 / 157.9 |
+| A2 | 63.5 / 214.0 | 53.6 / 176.8 | 53.8 / 177.6 |
+| A3 | 63.1 / 212.3 | 65.6 / 179.1 | 53.9 / 176.9 |
+| B3 | 54.2 / 169.4 | 43.8 / 156.3 | 42.2 / 154.3 |
+| B4 | 55.0 / 171.3 | 40.2 / 157.9 | 40.0 / 154.8 |
+| A4 | 63.9 / 217.4 | 65.6 / 182.3 | 65.2 / 195.8 |
+
+All eight suite terminals exit0; 24 viewport cases pass, 0 skip/retry/flaky. 2688 trusted inputs, 2304 measured, 200 entities/500 SVG paths and original unsent input preserved. All write/error ledgers zero. 603 bundle files, 931 raw web source files, five harness files and three control manifests remain unchanged. All 40 original 320 files (12 receipts plus samples/images/failure/CPU/results), including 202.4ms selection p95, remain unchanged. Four B observations per width describe this coordinated window only; no C08/media/physical-mobile/user acceptance or retrospective tail-cause claim.
+
+本窗口B四轮选择p95范围：1280为79.2–80.2ms，390为76.2–77.8ms，320为76.5–79.0ms；这些描述只限固定场景/窗口，不当资格标准、C08、1000对象/3000关系、真实手机、长媒体或用户质量认可。旧320初次202.4ms及反序96.1ms等原件40份逐项SHA0漂移，全部继续保留，不能用新快轮次销案旧观测。
+
+包603文件、根931份raw Web源、5harness及3控制清单前后无增删/字节漂移。5197实际无监听，8runner均终态，无自有预览遗留；无tracked实现变更。全部新原件留本机`C:/Users/qianye/.codex/worktrees/unfinished-canvas-stress/orafo/.local/canvas-stress-quiet-d278aa14`，未入Git。根在记录前逐项重核如下清单SHA：
+
+- `result-summary.json`：`e0b89f96a9f2ddaa741052f0d37df84aae260aa7fdbf6885f9fc8a50109b4a60`
+- `report.md`：`b63618c84fd5257af3bbde021400b0a67c40cc908bb6210d1eb337bba8b3d801`
+- `freeze-manifest.json`：`8000478138eeb81ac7dcec033a38fa8e3471c14968ba957aef1b941e53375960`
+- `root-source-raw-manifest.json`：`0fe1ac225092277928c02abf31662039c4f76635698bb1d6a83e14c04685b793`
+- `plan.json`：`87fc2397daccc0fb6b8a0ede9297832ecb37d59b95817bcaa2bd391e333af370`
+- `legacy-320-all-files-verification.json`：`8dab521bd6f8a8478c86df64b1b7e8ff4317b9dd66ebeb735a679a4e594589ca`
+- `all-artifacts-manifest.json`：`d32fb7c5384f06b7dba4ee261e8f32cf7f705f7ecfde6dd24429461ded2bcfc3`
