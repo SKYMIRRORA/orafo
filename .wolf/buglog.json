@@ -16993,12 +16993,12 @@
     {
       "id": "unfinished-wave2-inspection-tools-20261025",
       "timestamp": "2026-10-25T13:46:42.224Z",
-      "last_seen": "2026-10-25T13:46:42.224Z",
-      "occurrences": 4,
-      "error_message": "Windows rg failed on literal path wildcards; a local evidence script stopped on a guarded unexpected buglog key.",
+      "last_seen": "2026-10-25T14:13:44.274Z",
+      "occurrences": 5,
+      "error_message": "Windows rg failed on literal path wildcards; a local evidence script stopped on a guarded unexpected buglog key. A checks-only functions orchestration failed parsing quoted object shorthand before any tool dispatch.",
       "file": ".local/record-wave2-lessons.mjs; Windows read-only inspection commands",
       "root_cause": "External rg does not receive PowerShell path expansion; buglog uses bugs instead of an inferred entries field.",
-      "fix": "Use a directory and -g filename patterns, inspect the actual JSON top-level key before updating. The guard prevented any write; corrected script completed deduplicated entries. Keep output bounded.",
+      "fix": "Use a directory and -g filename patterns, inspect the actual JSON top-level key before updating. The guard prevented any write; corrected script completed deduplicated entries. Keep output bounded. Correct JavaScript shorthand; all three intended clean-integration checks then actually exited0. No mutation occurred in the rejected script.",
       "tags": [
         "R-1024-03",
         "tooling"

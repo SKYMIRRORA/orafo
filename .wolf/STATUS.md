@@ -1,3 +1,5 @@
+2026-10-25，R03第二批主线301c08f4真实交付：独立集成树fresh1a43普通merge已验7e8，完整tree同ed789861；atomic推master/集成双回读301c08f42a7913707a6ffcf124a537bd71a16124，准确CI40201092699 completed/success（仅features/deploy合同）。root已ff；原共享384/81dirty和R12 e9/MERGE384只读保持。3942Web/101App/24三宽ABBA及794合同/CLI回执见R03，未共享启停/新收费/采用/重派。第三批正式：reconcile backend135 image-batch+PG55440独占，relations frontend batch client/journal/production/workbench，models DOCX端到端纯段落导入无PG占用；各独立d278树。root集中合同/六账/复验，别到这里报32全完成。
+
 2026-10-25，R03性能最终：d278冻结两ABBA/24viewport实际全PASS，B三宽选择p95范围79.2–80.2/76.2–77.8/76.5–79.0ms，0补样/写/错误；603包文件/931源/40旧320原件0漂移，旧202.4不销案，未C08。所有采样/5197已停止。root待本批第二主线正常交付/CI；第三批已在d278独立树并行开始backend135整批准入（reconcile独占55440）与DOCX纯段落导入（models不占PG），relations接单卡多图前端持久原batch+两页恢复，root统一合同/六账/集成，不并改代理源码。原共享/R12/API8916拒绝/费用unknown/采用保持。
 
 2026-10-25，R03后续已继续授权范围：当前d278冻结包101App已过，relations仅自有5197按既定两组ABBA跑；models/reconcile仅轻量只读，root不跑重任务。已发现总交接19普通同卡多图逐Run受理可部分成功的确定断点，第三批将补服务端整批准入与原批ID恢复（先审现有capacity/hold/outbox协议、必要迁移135，隔离PG/httptest假供应商，不启API/worker/付费）。总交接12的DOCX/EPUB确定性导入由models只读核最小链，真实长书质量仍待材料；尚未以审计当代码已完成。等ABBA结束及第二次main正常交付后开第三批，不能到此把32组宣称全完。

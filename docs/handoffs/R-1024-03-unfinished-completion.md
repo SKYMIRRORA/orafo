@@ -171,3 +171,13 @@ Council当前真实PG/HTTP1与独立普通App9、相关72单元通过；多实�
 ### 2026-10-25 冻结性能最终对照
 
 两组固定ABBA，冻结d278aa14，8suite/24三宽轮真实PASS/exit0，0skip/retry/flaky/补样；200实体+500实际SVG路径、2688可信输入/2304计量、1344原选择命中，写/错误全0。B四轮选择p95：1280 79.2–80.2ms、390 76.2–77.8ms、320 76.5–79.0ms；逐轮DOM与第二RAF两表、8终态及完整111文件manifest在[固定性能交接](R-1024-03-canvas-structure-performance.md)。603包文件/931raw源/40旧320原件均无漂移，202.4ms旧慢尾不删除/不归因，本轮不当C08/真实手机或长媒体验收。root记录前重核完整summary SHA`e0b89f96a9f2ddaa741052f0d37df84aae260aa7fdbf6885f9fc8a50109b4a60`等7清单全部一致，5197已停止。第二次main普通交付/准确CI另记。
+
+### 2026-10-25 第二批主线301c08f4真实交付
+
+已先将任务源/文档7e8cab16fa814ea293684a2d1b206142498b65d5推GitHub并ls-remote回读。独立`unfinished-main-delivery/orafo`保持原集成分支，fresh master1a43b18f安全快进后，普通`merge --no-ff`已审任务分支，得到301c08f42a7913707a6ffcf124a537bd71a16124；合后完整tree与任务输入完全同为ed7898615bb2d5e4e06e31b7c212ad4be07a4c71。该干净集成树features/deploy contracts/release:check均actual exit0，release identity0.4.0且clean true，没有创建正式标签。
+
+普通atomic push集成分支和master两ref成功，两次ls-remote均精确301c08f42a7913707a6ffcf124a537bd71a16124；root随后ff该master。准确head的[Feature progress integrity run40201092699](https://github.com/SKYMIRRORA/orafo/actions/runs/40201092699)于14:13:05Z实际completed/success，只包含features与deploy-contract检查，不冒充全部本地测试/真实媒体/共享部署/branch protection。
+
+原共享再次只读核HEAD384f300dd7c32ea09f0e4b4ce9301e146d8e797d、81tracked dirty保持，原R12树HEADe9dcc2e2682598ed202024515681363bf9c27181/MERGE_HEAD384f300d保持；未reset/clean/stage/merge接管。原8916独立API启动自动审批拒绝仍不绕过，本批未共享启停、付费、采用、unknown重派、退款或补结算。新R07已上线历史回执完整保留，与本轮8790只读连接拒绝事实按时点分列。
+
+继续第三批：backend135普通单卡2..4图的整批权限/容量/窗口准入、原batch回执与未知不重发；frontend写前持久全批原ID/原体/报价、当前verified cache scope与双页锁，accepted逐原Run跟踪、不许自动采用。原资金hold时点不前移，不承诺整批外部成功或总余额原子冻结。DOCX只做主正文确定性提取/预览/明确保存原NovelSource文本与原文件指纹，不存原DOCX字节、不做PDF/EPUB/OCR/复杂版式，更不代长书模型质量。三独立d278源树进行中，root统一合同/六账/集成；原材料/实际支付/商业质量/实体跨机与人工视觉关口继续。
