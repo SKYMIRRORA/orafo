@@ -145,7 +145,12 @@ func RenderAudioDeliveryV1(ctx context.Context, p domain.AudioRenderPlanV1, reso
 		return report, e
 	}
 	target := filepath.Join(tmp, "complete.wav")
-	args = append(args, "-filter_complex_script", "filter.txt", "-map", "[aout]", "-vn", "-sn", "-dn", "-map_metadata", "-1", "-c:a", "pcm_s24le", "-ar", "48000", "-ac", "2", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-rf64", "never", "-fs", "1073741824", "-f", "wav", target)
+	filterFileArgs, filterFileErr := ffmpegFilterFileArgs(ctx, "filter.txt")
+	if filterFileErr != nil {
+		return report, filterFileErr
+	}
+	args = append(args, filterFileArgs...)
+	args = append(args, "-map", "[aout]", "-vn", "-sn", "-dn", "-map_metadata", "-1", "-c:a", "pcm_s24le", "-ar", "48000", "-ac", "2", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-rf64", "never", "-fs", "1073741824", "-f", "wav", target)
 	cmd := exec.CommandContext(ctx, env("ORAFO_FFMPEG", "ffmpeg"), args...)
 	cmd.Dir = tmp
 	cmd.Env = append(os.Environ(), "LC_ALL=C", "LANG=C")

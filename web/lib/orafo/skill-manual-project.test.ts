@@ -22,7 +22,9 @@ function harness() {
   const deps = { storage, http: { request: request as never }, create, load, isCurrent: () => true, cacheScope: verified as CacheScope | null, getCacheScope: () => liveScope };
   return { values, storage, create, load, request, deps, setScope(value: CacheScope | null) { liveScope = value; deps.cacheScope = value; } };
 }
-beforeEach(() => { clearSessionScope(); activateSessionScope(session); });
+// Immediate unit fake only; actual cross-context exclusion is proved by the
+// independent two-page ordinary App fixture.
+beforeEach(() => { clearSessionScope(); activateSessionScope(session); vi.stubGlobal('isSecureContext',true); vi.stubGlobal('navigator',{locks:{request:async(name:string,options:LockOptions,action:(lock:Lock)=>unknown)=>action({name,mode:options.mode??'exclusive'} as Lock)}}); });
 afterEach(() => { vi.unstubAllGlobals(); });
 it('persists before POST and refresh recovers by original GET, without another create', async () => {
   const h = harness();
@@ -59,6 +61,7 @@ it('late success across account or page scope cannot clear the old journal or lo
   let finish!: (project: Project) => void;
   h.create.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
   const pending = createManualSkillProject(session, skill.id, '原输入🎬', input, h.deps);
+  await vi.waitFor(()=>expect(finish).toBeTypeOf('function'));
   const before = [...h.values.values()][0];
   activateSessionScope({ ...session, user: { ...session.user, id: 'actor-b' }, csrfToken: 'b' });
   finish(project); await expect(pending).rejects.toThrow('账户或页面');
@@ -97,7 +100,8 @@ it('legacy unscoped original remains untouched and explicitly blocks creation wi
 it('a late bootstrap namespace change preserves the old pending record and rejects its response', async () => {
   const h = harness(); let finish!: (value: Project) => void;
   h.create.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
-  const waiting = createManualSkillProject(session, skill.id, '原输入🎬', input, h.deps), before = [...h.values.values()][0];
+  const waiting = createManualSkillProject(session, skill.id, '原输入🎬', input, h.deps);
+  await vi.waitFor(()=>expect(finish).toBeTypeOf('function'));const before = [...h.values.values()][0];
   h.setScope({ ...verified, dataEpoch: '2' }); finish(project);
   await expect(waiting).rejects.toThrow('服务');
   expect([...h.values.values()][0]).toBe(before); expect(h.request).not.toHaveBeenCalled(); expect(h.load).not.toHaveBeenCalled();
@@ -109,6 +113,7 @@ it('a namespace switch while the original GET waits cannot load or clear its old
   let finish!: (value: Awaited<ReturnType<typeof h.request>>) => void;
   h.request.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
   const waiting = createManualSkillProject(session, skill.id, '原输入🎬', input, h.deps);
+  await vi.waitFor(()=>expect(finish).toBeTypeOf('function'));
   h.setScope({ ...verified, dataEpoch: '2' }); finish({ schemaVersion: 1, type: 'project.create', ...original, projectId, project: { id: projectId, branchId } });
   await expect(waiting).rejects.toThrow('服务'); expect([...h.values.values()][0]).toBe(before); expect(h.load).not.toHaveBeenCalled(); expect(h.create).toHaveBeenCalledTimes(1);
 });
@@ -126,4 +131,30 @@ it('retains normal CRLF and emoji exactly through a confirmed original receipt',
   h.create.mockImplementationOnce(async id => { operationId = id; const stored = JSON.parse([...h.values.values()][0]); expect(stored.idea).toBe(text); expect(stored.request.description).toBe(prepared.prompt); return project; });
   h.request.mockImplementationOnce(async () => ({ schemaVersion: 1, type: 'project.create', operationId, actorId: session.user.id, workspaceId: session.workspace.id, projectId, project: { id: projectId, branchId }, request: { name: prepared.title, kind: 'narrative', description: prepared.prompt } }));
   await expect(createManualSkillProject(session, skill.id, text, prepared, h.deps)).resolves.toBe(project); expect(h.values.size).toBe(0);
+});
+
+for(const unsafe of ['missing','insecure','request-rejected']) it(`manual Skill ${unsafe} gate permits original GET while no new create can be sent`,async()=>{
+  const h=harness();await expect(createManualSkillProject(session,skill.id,'原输入🎬',input,h.deps)).rejects.toThrow();const raw=[...h.values.values()][0],record=JSON.parse(raw);
+  if(unsafe==='missing')vi.stubGlobal('navigator',{});if(unsafe==='insecure')vi.stubGlobal('isSecureContext',false);if(unsafe==='request-rejected')vi.stubGlobal('navigator',{locks:{request:()=>Promise.reject(new DOMException('canceled','AbortError'))}});
+  const fresh=harness();await expect(createManualSkillProject(session,skill.id,'原输入🎬',input,fresh.deps)).rejects.toThrow('没有发送请求');expect(fresh.create).not.toHaveBeenCalled();expect(fresh.values.size).toBe(0);
+  const onRetained=vi.fn();await expect(createManualSkillProject(session,skill.id,'原输入🎬',input,{...h.deps,onRetained})).resolves.toBe(project);
+  expect(h.request).toHaveBeenLastCalledWith('GET',`/project-creation-requests/${record.operationId}`);expect(h.create).toHaveBeenCalledTimes(1);expect([...h.values.values()][0]).toBe(raw);expect(onRetained).toHaveBeenCalledOnce();
+});
+function queuedLock(){let grant!:()=>void;const request=vi.fn((name:string,options:LockOptions,action:(lock:Lock)=>unknown)=>new Promise((resolve,reject)=>{grant=()=>{try{resolve(action({name,mode:options.mode??'exclusive'} as Lock));}catch(cause){reject(cause);}};}));vi.stubGlobal('navigator',{locks:{request}});return{request,grant:()=>grant()};}
+for(const changed of ['authority','data','access','page','session-generation']) it(`manual prepare rejects captured binding after queued ${changed} change`,async()=>{
+  const h=harness(),gate=queuedLock(),work=createManualSkillProject(session,skill.id,'原输入🎬',input,h.deps);await vi.waitFor(()=>expect(gate.request).toHaveBeenCalledTimes(1));
+  if(changed==='authority')h.setScope({...verified,authorityId:projectId});if(changed==='data')h.setScope({...verified,dataEpoch:'2'});if(changed==='access')h.setScope({...verified,accessEpoch:'2'});if(changed==='page')h.deps.isCurrent=()=>false;if(changed==='session-generation')activateSessionScope({...session,csrfToken:'renewed'});
+  gate.grant();await expect(work).rejects.toThrow();expect(h.create).not.toHaveBeenCalled();expect(h.request).not.toHaveBeenCalled();expect(h.values.size).toBe(0);
+});
+it('manual clear queued behind another context cannot remove a later pointer',async()=>{
+  const h=harness();await expect(createManualSkillProject(session,skill.id,'原输入🎬',input,h.deps)).rejects.toThrow();
+  let calls=0,grant!:()=>void;vi.stubGlobal('navigator',{locks:{request:(name:string,options:LockOptions,action:(lock:Lock)=>unknown)=>{calls++;if(calls===1)return Promise.resolve(action({name,mode:'exclusive'} as Lock));return new Promise((resolve,reject)=>{grant=()=>{try{resolve(action({name,mode:'exclusive'} as Lock));}catch(cause){reject(cause);}};});}}});
+  const work=createManualSkillProject(session,skill.id,'原输入🎬',input,h.deps);await vi.waitFor(()=>expect(grant).toBeTypeOf('function'));const key=[...h.values.keys()][0];h.values.set(key,'new original pointer');grant();
+  await expect(work).rejects.toThrow('原创建尚未核对');expect(h.values.get(key)).toBe('new original pointer');expect(h.create).toHaveBeenCalledTimes(1);
+});
+it('manual Skill releases its short lock before create, receipt GET and project load',async()=>{
+  let held=0;vi.stubGlobal('navigator',{locks:{request:async(name:string,options:LockOptions,action:(lock:Lock)=>unknown)=>{held++;try{return await action({name,mode:'exclusive'} as Lock);}finally{held--;}}}});
+  const h=harness();let operation='';h.create.mockImplementationOnce(async id=>{expect(held).toBe(0);operation=id;throw new Error('lost');});await expect(createManualSkillProject(session,skill.id,'原输入🎬',input,h.deps)).rejects.toThrow();
+  h.request.mockImplementationOnce(async()=>{expect(held).toBe(0);return{schemaVersion:1,type:'project.create',operationId:operation,actorId:session.user.id,workspaceId:session.workspace.id,projectId,project:{id:projectId,branchId},request:{name:input.title,kind:'narrative',description:input.prompt}};});h.load.mockImplementationOnce(async()=>{expect(held).toBe(0);return project;});
+  await createManualSkillProject(session,skill.id,'原输入🎬',input,h.deps);expect(held).toBe(0);expect(h.values.size).toBe(0);
 });

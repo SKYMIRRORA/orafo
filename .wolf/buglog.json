@@ -16840,6 +16840,171 @@
       "last_seen": "2026-10-25T12:22:49.925Z"
     },
     {
+      "id": "unfinished-community-public-account-scope-20261025",
+      "file": "web/components/community-entry.tsx;web/lib/orafo/community/client.ts",
+      "error_message": "Four client red cases accepted stale private responses, sent retained-client requests after scope changes, or allowed anonymous me reads.",
+      "root_cause": "The independent public community entry did not consume external account notices; its local HTTP only set CSRF without binding the original identity/generation or expected-principal headers.",
+      "fix": "Bind authenticated HTTP and client before/after requests, keep anonymous public reads while denying private me access, subscribe public entry to account scope/notices and hide old private DOM until fresh verification;19unit and6ordinaryApp controlled HTTP cases pass with zero writes/unhandled/page errors.",
+      "timestamp": "2026-10-25T12:44:48.962Z",
+      "tags": [
+        "R-1024-03",
+        "community",
+        "actual-red-control"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:44:48.962Z"
+    },
+    {
+      "id": "unfinished-community-account-fixture-selectors-20261025",
+      "file": "e2e/community-account.spec.ts",
+      "error_message": "The first community App suite had4 selector failures and1pass, before the intended late-response assertion.",
+      "root_cause": "Three exact getByLabel matches differed from the actual textbox accessible name; the feed empty-state text was guessed instead of observing its actual read.",
+      "fix": "Use the actual textbox role/name and wait for the real feed GET plus old form disappearance. Preserve original traces/logs, keep all timeouts and strict unknown-request assertions, final6cases pass.",
+      "timestamp": "2026-10-25T12:44:48.962Z",
+      "tags": [
+        "R-1024-03",
+        "community",
+        "actual-red-control"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:44:48.962Z"
+    },
+    {
+      "id": "unfinished-community-write-identity-storage-20261025",
+      "timestamp": "2026-10-25T12:51:15.008Z",
+      "error_message": "Eight community red cases dispatched without original ID storage or erased an unresolved ID on local auth_scope_changed.",
+      "file": "web/lib/orafo/community/client.ts",
+      "root_cause": "emit swallowed storage errors before sending and malformed journals were filtered/overwritten; local scope refusal was classified as an authoritative401 rejection.",
+      "fix": "Require exact pre-dispatch storage/readback for new JSON writes, uploads and original-ID retries; preserve unreadable/duplicate original journals, retain unknown IDs on local scope changes. Keep user input and0HTTP on quota/unavailable storage. Community28unit and7App static HTTP cases pass; realm/session-lifetime limits stay explicit.",
+      "tags": [
+        "R-1024-03",
+        "community",
+        "original-identities",
+        "actual-red-control"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:51:15.008Z"
+    },
+    {
+      "id": "unfinished-wave2-ffmpeg-filter-file-version-20261025",
+      "timestamp": "2026-10-25T13:45:28.508Z",
+      "error_message": "FFmpeg9 removed filter_complex_script; concurrent capability probing also serialized unrelated tools and ignored waiter cancellation.",
+      "file": "backend/internal/media/ffmpeg_filter_file.go",
+      "root_cause": "The old option was assumed for every binary, and the probe mutex covered process execution.",
+      "fix": "Detect advertised legacy support or probe the new file option before rendering; cache by file identity, share only per-tool inflight results, allow each waiter to cancel. Preserve real9.0.2/7.1.5 runs and100 repeated concurrency assertions.",
+      "tags": [
+        "R-1024-03",
+        "actual-red-control",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T13:45:28.508Z"
+    },
+    {
+      "id": "unfinished-wave2-personal-command-original-pointer-20261025",
+      "timestamp": "2026-10-25T13:45:28.508Z",
+      "error_message": "Lost replies had no durable original command identity; local auth-scope401 could erase an unresolved pointer.",
+      "file": "web/lib/orafo/personal-command-journal.ts",
+      "root_cause": "Private CRUD kept only component pending state and treated local scope refusals as authoritative business rejection.",
+      "fix": "Persist only scoped metadata and exact Go-compatible request digest before POST, query the original metadata endpoint, retain unknown/auth changes without automatic POST; return no memory text. Real PG/HTTP and App recovery evidence remain separate.",
+      "tags": [
+        "R-1024-03",
+        "actual-red-control",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T13:45:28.508Z"
+    },
+    {
+      "id": "unfinished-wave2-personal-memory-editor-owner-20261025",
+      "timestamp": "2026-10-25T13:45:28.508Z",
+      "error_message": "An unrelated list toggle, delete or late acknowledgement cleared an unsent memory editor.",
+      "file": "web/components/assistant/personal-agent-settings.tsx",
+      "root_cause": "Mutation completion cleared a shared editor without checking ownership of the exact input object.",
+      "fix": "Capture the actual editor object only for its own form or exact-target forgetting; compare that pointer on completion. Preserve unrelated input, selection and scroll; explicit forgetting clears its own text.",
+      "tags": [
+        "R-1024-03",
+        "actual-red-control",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T13:45:28.508Z"
+    },
+    {
+      "id": "unfinished-wave2-personal-cross-tab-slot-20261025",
+      "timestamp": "2026-10-25T13:45:28.508Z",
+      "error_message": "Two actual tabs both observed an empty slot, sent two operation IDs and retained only the second pointer.",
+      "file": "web/lib/orafo/personal-command-journal.ts",
+      "root_cause": "localStorage read/set/readback and compare/remove are separate browser operations, not a cross-tab transaction.",
+      "fix": "Use the same short native Web Lock for prepare and exact-pointer clear, recheck original scope/session/alive after waiting, keep HTTP outside the lock. Unsupported contexts dispatch no new write and retain existing pointers. Preserve actual two-tab red and fixed App results.",
+      "tags": [
+        "R-1024-03",
+        "actual-red-control",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T13:45:28.508Z"
+    },
+    {
+      "id": "unfinished-wave2-council-history-focus-owner-20261025",
+      "timestamp": "2026-10-25T13:45:28.508Z",
+      "error_message": "Stored full action history was hidden; fresh developer checks unmounted unsent fields; an old live frame could cancel another frame draft.",
+      "file": "web/components/council.tsx",
+      "root_cause": "The UI exposed only summaries, and unmount or per-instance shared-RAM snapshots had no edit-version ownership.",
+      "fix": "Render complete stored human history and explicit original report GET; keep only human changed fields in scoped page RAM, restore after fresh original GET, reject stale revisions, and require owned-version CAS for shared draft edit/clear. Do not widen model tool payloads.",
+      "tags": [
+        "R-1024-03",
+        "actual-red-control",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T13:45:28.508Z"
+    },
+    {
+      "id": "unfinished-wave2-community-verified-realm-20261025",
+      "timestamp": "2026-10-25T13:45:28.508Z",
+      "error_message": "Actor-only journals could be claimed against another database realm after login verification.",
+      "file": "web/components/community-entry.tsx;web/lib/orafo/community/client.ts",
+      "root_cause": "The independent public route did not wait for the signed cache bootstrap; a user-global journal lacked verified authority/data identity.",
+      "fix": "Require verified authority/data/actor v2 user-global journal, preserve legacy records without migration or retry, fence scope and session before/after HTTP, and admit anonymous public GET only. Keep server authorization unchanged and sessionStorage lifetime explicit.",
+      "tags": [
+        "R-1024-03",
+        "actual-red-control",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T13:45:28.508Z"
+    },
+    {
+      "id": "unfinished-wave2-catalog-go-path-20261025",
+      "timestamp": "2026-10-25T13:45:28.508Z",
+      "error_message": "Final CLI catalog check failed spawnSync go.exe ENOENT before inspecting routes.",
+      "file": "scripts/update-cli-catalog.mjs",
+      "root_cause": "The command supplied no known Go directory in its process-local PATH.",
+      "fix": "Repeat the same check with the existing Go tool path; catalog check and offline package verification exit0,794 registered operations. No source workaround or global PATH change.",
+      "tags": [
+        "R-1024-03",
+        "actual-red-control",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T13:45:28.508Z"
+    },
+    {
+      "id": "unfinished-wave2-inspection-tools-20261025",
+      "timestamp": "2026-10-25T13:46:42.224Z",
+      "last_seen": "2026-10-25T13:46:42.224Z",
+      "occurrences": 4,
+      "error_message": "Windows rg failed on literal path wildcards; a local evidence script stopped on a guarded unexpected buglog key.",
+      "file": ".local/record-wave2-lessons.mjs; Windows read-only inspection commands",
+      "root_cause": "External rg does not receive PowerShell path expansion; buglog uses bugs instead of an inferred entries field.",
+      "fix": "Use a directory and -g filename patterns, inspect the actual JSON top-level key before updating. The guard prevented any write; corrected script completed deduplicated entries. Keep output bounded.",
+      "tags": [
+        "R-1024-03",
+        "tooling"
+      ]
+    },
+    {
       "id": "R07-deploy-private-ops-transform-count",
       "timestamp": "2026-10-25T18:18:51.232689+08:00",
       "error_message": "Private ops strict replacement expected count mismatched (3 migration occurrences / 4 PID occurrences)",
@@ -17033,6 +17198,21 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-25T12:34:58.889989+00:00"
+    },
+    {
+      "id": "unfinished-wave2-skill-cross-tab-original-20261025",
+      "timestamp": "2026-10-25T13:50:27.084Z",
+      "last_seen": "2026-10-25T13:50:27.084Z",
+      "occurrences": 1,
+      "error_message": "Two actual manual Skill tabs sent different project operations after both read an empty single journal slot.",
+      "file": "web/lib/orafo/skill-manual-project.ts;web/lib/orafo/browser-slot-lock.ts",
+      "root_cause": "Component busy flags and per-operation backend idempotency did not coordinate distinct tab operation IDs.",
+      "fix": "Share a small native short-lock primitive with R35 only; reread/claim and exact-pointer clear under the same lock, revalidate original page/scope after waiting, keep all HTTP outside. Unsupported contexts allow only original GET/load and keep the pointer with an explicit notice. Preserve original red and23App fixed checks, plus initial fixture synchronization failures.",
+      "tags": [
+        "R-1024-03",
+        "R-1020-33",
+        "actual-red-control"
+      ]
     }
   ]
 }

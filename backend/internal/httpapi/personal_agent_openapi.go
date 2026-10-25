@@ -47,6 +47,11 @@ func registerPersonalSemanticOpenAPI(paths, schemas domain.Row) {
 	schemas["PatchPersonalMemory"] = obj(domain.Row{"messageId": UUIDSchema(), "expectedRevision": revision, "text": domain.Row{"type": "string", "minLength": 1, "maxLength": 500}, "status": domain.Row{"type": "string", "enum": []string{"active", "inactive"}}}, "messageId", "expectedRevision")
 	schemas["DeletePersonalMemory"] = obj(domain.Row{"messageId": UUIDSchema(), "expectedRevision": revision}, "messageId", "expectedRevision")
 	schemas["PatchPersonalProfile"] = obj(domain.Row{"messageId": UUIDSchema(), "expectedRevision": revision, "name": domain.Row{"type": "string", "minLength": 1, "maxLength": 40}, "instructions": text(2000)}, "messageId", "expectedRevision", "name", "instructions")
+	schemas["PersonalAgentCommand"] = obj(domain.Row{
+		"schemaVersion": domain.Row{"type": "integer", "const": 1}, "workspaceId": UUIDSchema(), "actorId": UUIDSchema(), "messageId": UUIDSchema(),
+		"kind": domain.Row{"type": "string", "enum": []string{"profile", "memory.create", "memory.patch", "memory.delete"}}, "targetId": UUIDSchema(),
+		"requestDigest": domain.Row{"type": "string", "pattern": "^[0-9a-f]{64}$", "minLength": 64, "maxLength": 64}, "appliedAt": stamp,
+	}, "schemaVersion", "workspaceId", "actorId", "messageId", "kind", "requestDigest", "appliedAt")
 	content := func(name string) domain.Row { return domain.Row{"application/json": domain.Row{"schema": ref(name)}} }
 	operation := func(summary, output, input string, created bool) domain.Row {
 		code := "200"
@@ -65,4 +70,17 @@ func registerPersonalSemanticOpenAPI(paths, schemas domain.Row) {
 	get := domain.DecodeRow(mem["get"])
 	get["parameters"] = []domain.Row{{"name": "projectId", "in": "query", "schema": UUIDSchema()}, {"name": "active", "in": "query", "schema": domain.Row{"type": "boolean"}}}
 	paths["/personal-agent/memories/{id}"] = domain.Row{"parameters": []domain.Row{{"name": "id", "in": "path", "required": true, "schema": UUIDSchema()}}, "patch": operation("Edit or disable memory with owner-scoped revision CAS; deleted memories cannot be reactivated", "PersonalMemory", "PatchPersonalMemory", false), "delete": operation("Forget a memory, erase its text and old JSON copy; retain only a tombstone and mutation digest", "PersonalMemory", "DeletePersonalMemory", false)}
+	paths["/personal-agent/commands/{messageId}"] = domain.Row{
+		"parameters": []domain.Row{{"name": "messageId", "in": "path", "required": true, "schema": UUIDSchema()}},
+		"get": domain.Row{"summary": "Read metadata proving an original private profile/memory operation was applied", "description": "Current browser cookie session and current workspace membership only. Original actor/workspace/message identity is preserved. The response contains no old or current profile/memory text; profile omits targetId and memory operations carry their original target. Read the current resource separately. This GET never replays POST or creates an operation; existing authentication session renewal remains unchanged.", "security": []domain.Row{{"sessionCookie": []string{}}},
+			"responses": domain.Row{
+				"200":     domain.Row{"description": "Applied operation metadata only; current resource may have changed or been forgotten", "headers": domain.Row{"Cache-Control": domain.Row{"schema": domain.Row{"type": "string", "const": "private, no-store"}}}, "content": content("PersonalAgentCommand")},
+				"400":     domain.Row{"description": "Invalid operation ID", "content": content("Error")},
+				"401":     domain.Row{"description": "Current browser session required", "content": content("Error")},
+				"403":     domain.Row{"description": "Bearer access or current membership denied", "content": content("Error")},
+				"404":     domain.Row{"description": "Original operation not found in this actor/workspace scope", "content": content("Error")},
+				"default": domain.Row{"description": "Structured error", "content": content("Error")},
+			},
+		},
+	}
 }

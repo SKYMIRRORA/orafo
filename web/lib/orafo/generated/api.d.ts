@@ -9286,6 +9286,95 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/personal-agent/commands/{messageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * Read metadata proving an original private profile/memory operation was applied
+         * @description Current browser cookie session and current workspace membership only. Original actor/workspace/message identity is preserved. The response contains no old or current profile/memory text; profile omits targetId and memory operations carry their original target. Read the current resource separately. This GET never replays POST or creates an operation; existing authentication session renewal remains unchanged.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    messageId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Applied operation metadata only; current resource may have changed or been forgotten */
+                200: {
+                    headers: {
+                        "Cache-Control"?: "private, no-store";
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PersonalAgentCommand"];
+                    };
+                };
+                /** @description Invalid operation ID */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current browser session required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Bearer access or current membership denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Original operation not found in this actor/workspace scope */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/personal-agent/memories": {
         parameters: {
             query?: never;
@@ -90708,6 +90797,23 @@ export interface components {
             /** Format: uuid */
             messageId: string;
             name: string;
+        };
+        PersonalAgentCommand: {
+            /** Format: uuid */
+            actorId: string;
+            /** Format: date-time */
+            appliedAt: string;
+            /** @enum {string} */
+            kind: "profile" | "memory.create" | "memory.patch" | "memory.delete";
+            /** Format: uuid */
+            messageId: string;
+            requestDigest: string;
+            /** @constant */
+            schemaVersion: 1;
+            /** Format: uuid */
+            targetId?: string;
+            /** Format: uuid */
+            workspaceId: string;
         };
         PersonalAgentMemory: {
             /** Format: date-time */

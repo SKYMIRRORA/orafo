@@ -61,7 +61,12 @@ func scaleTestRawV5(t *testing.T, p domain.RenderPlanV5, resolve PlanResolver, r
 		t.Fatal(e)
 	}
 	args := scaleTestArgsV5(t, p, resolve, optimized)
-	args = append(args, "-filter_complex_script", file, "-map", "[vout]", "-frames:v", strconv.FormatInt(p.Output.FrameCount, 10), "-threads:v", "1", "-f", "rawvideo", "-pix_fmt", "rgba", "-")
+	filterFileArgs, filterFileErr := ffmpegFilterFileArgs(context.Background(), file)
+	if filterFileErr != nil {
+		t.Fatal(filterFileErr)
+	}
+	args = append(args, filterFileArgs...)
+	args = append(args, "-map", "[vout]", "-frames:v", strconv.FormatInt(p.Output.FrameCount, 10), "-threads:v", "1", "-f", "rawvideo", "-pix_fmt", "rgba", "-")
 	return parityCommand(t, context.Background(), "ffmpeg", args...)
 }
 func TestPictureMotionV5ScaleSharingPixelsAndWindows(t *testing.T) {
@@ -323,7 +328,12 @@ func TestPictureMotionV5ScaleSharingMixedAudioUnchanged(t *testing.T) {
 			t.Fatal(e)
 		}
 		args := scaleTestArgsV5(t, p, resolve, optimized)
-		args = append(args, "-filter_complex_script", file, "-map", "[vout]", "-map", "[aout]", "-t", renderFloat(float64(p.Output.OutputDurationTick)/1000), "-threads:v", "1", "-f", "framemd5", "-")
+		filterFileArgs, filterFileErr := ffmpegFilterFileArgs(ctx, file)
+		if filterFileErr != nil {
+			t.Fatal(filterFileErr)
+		}
+		args = append(args, filterFileArgs...)
+		args = append(args, "-map", "[vout]", "-map", "[aout]", "-t", renderFloat(float64(p.Output.OutputDurationTick)/1000), "-threads:v", "1", "-f", "framemd5", "-")
 		sum := parityCommand(t, ctx, "ffmpeg", args...)
 		if e = os.WriteFile(filepath.Join(root, label+".framemd5"), sum, 0600); e != nil {
 			t.Fatal(e)

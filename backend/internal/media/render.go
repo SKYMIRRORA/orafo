@@ -290,7 +290,12 @@ func Render(ctx context.Context, snapshot domain.Snapshot, resolve func(context.
 	if err != nil {
 		return report, err
 	}
-	args = append(args, "-filter_complex_script", "filter.txt", "-map", "[vout]", "-map", "[aout]", "-t", f(report.DurationSeconds), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", target)
+	filterFileArgs, filterFileErr := ffmpegFilterFileArgs(ctx, "filter.txt")
+	if filterFileErr != nil {
+		return report, filterFileErr
+	}
+	args = append(args, filterFileArgs...)
+	args = append(args, "-map", "[vout]", "-map", "[aout]", "-t", f(report.DurationSeconds), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", target)
 	cmd := exec.CommandContext(ctx, env("ORAFO_FFMPEG", "ffmpeg"), args...)
 	cmd.Dir = tmp
 	var stderr limitedBuffer

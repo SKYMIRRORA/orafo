@@ -285,7 +285,12 @@ func TestPictureMotionV5StillBoundaryActualPreviewAndFinal(t *testing.T) {
 		}
 		args := scaleTestArgsV5(t, p, resolve, optimized)
 		mux := filepath.Join(root, fmt.Sprintf("av-%v.nut", optimized))
-		args = append(args, "-filter_complex_script", file, "-map", "[vout]", "-map", "[aout]", "-t", "2.760", "-c:v", "rawvideo", "-threads:v", "1", "-c:a", "pcm_s24le", "-f", "nut", mux)
+		filterFileArgs, filterFileErr := ffmpegFilterFileArgs(ctx, file)
+		if filterFileErr != nil {
+			t.Fatal(filterFileErr)
+		}
+		args = append(args, filterFileArgs...)
+		args = append(args, "-map", "[vout]", "-map", "[aout]", "-t", "2.760", "-c:v", "rawvideo", "-threads:v", "1", "-c:a", "pcm_s24le", "-f", "nut", mux)
 		parityCommand(t, ctx, "ffmpeg", args...)
 		sums = append(sums, parityCommand(t, ctx, "ffmpeg", "-v", "error", "-i", mux, "-map", "0:a:0", "-c:a", "pcm_s24le", "-f", "s24le", "-"))
 	}
