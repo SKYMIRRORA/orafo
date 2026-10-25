@@ -15,6 +15,7 @@ import (
 )
 
 type Activities struct {
+	CollaborationTools         *CollaborationToolExecutor
 	CouncilExternalRead        func(context.Context, Run, gateway.ToolCall) (gateway.Message, error)
 	SandboxClient              sandbox.Client
 	SandboxLoadAsset           SandboxLoader
@@ -231,6 +232,11 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 		if old.Status == "failed" {
 			return attemptStep(old), nil
 		}
+		if isCollaborationRun(run) && old.Status == "response_received" {
+			// The original model reply is durable even if the worker's local
+			// spool disappeared. Resume only finalizes its original tool intents.
+			return a.finalize(ctx, run, old)
+		}
 		if saved, se := a.loadSpool(op); se == nil {
 			old.Result = saved
 			return a.finalize(ctx, run, old)
@@ -395,6 +401,11 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 	dedicatedEdit := run.ImageEdit != nil && run.ImageEdit.ProviderPlan != nil
 	if run.AgentMedia != nil {
 		render = compileAgentMediaPrompt(run)
+	} else if isCollaborationRun(run) {
+		render, e = a.compileCollaboration(ctx, run, in.Step)
+		if e != nil {
+			return StepResult{Step: in.Step, Outcome: "requires_input", Reason: e.Error()}, nil
+		}
 	} else if isDramaAgentRun(run) {
 		render, e = a.compileDramaAgent(ctx, run, in.Step)
 		if e != nil {
@@ -714,6 +725,9 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 			// This does not rewrite or restart any original Run.
 			req.Tools = nil
 		}
+		if isCollaborationRun(run) {
+			req.Tools = collaborationSchemas(run.Scope)
+		}
 	}
 	if run.Modality == "image" && !run.Scope.AllowGeneration {
 		out.Outcome = "blocked"
@@ -730,13 +744,28 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 			return StepResult{Step: in.Step, Outcome: "requires_input", Reason: e.Error()}, nil
 		}
 	}
+	if e = a.prepareCharacterIdentity(ctx, run, &req); e != nil {
+		return StepResult{Step: in.Step, Outcome: "requires_input", Reason: e.Error()}, nil
+	}
 	if e = a.Gateway.Validate(req); e != nil {
+		out.Outcome = "requires_input"
+		out.Reason = e.Error()
+		return out, nil
+	}
+	if e = a.checkModelAdmission(ctx, req); e != nil {
 		out.Outcome = "requires_input"
 		out.Reason = e.Error()
 		return out, nil
 	}
 	attempt := Attempt{OperationID: op, RunID: run.ID, Step: in.Step, Status: "dispatching", Request: req, Render: render}
 	attempt.MethodConfigurationID = invocationConfiguration
+	if isCollaborationRun(run) {
+		binding, err := a.Repo.CollaborationContext(ctx, run)
+		if err != nil {
+			return StepResult{Step: in.Step, Outcome: "requires_input", Reason: err.Error()}, nil
+		}
+		attempt.MethodConfigurationID = binding.Prepared.ConfigurationID
+	}
 	if isDramaAgentRun(run) {
 		binding, err := a.Repo.DramaContext(ctx, run)
 		if err != nil {
@@ -842,7 +871,7 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 			return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
 		}
 	}
-	if run.ReferenceFence != nil || run.FilmContinuity != nil {
+	if run.ReferenceFence != nil || run.FilmContinuity != nil || storyReferenceEnabled(run) {
 		// Provider admission may wait after PrepareAttempt committed. Recheck
 		// this original fence and current access at the last local send gate;
 		// do not hold database locks across Meter or the provider request.
@@ -875,6 +904,17 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 	}
 	if e = a.guardAgentMediaProvider(ctx, run, req); e != nil {
 		return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
+	}
+	if e = a.checkModelAdmission(ctx, req); e != nil {
+		return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
+	}
+	if isCollaborationRun(run) {
+		// Meter may wait while the owner pauses/cancels or withdraws a source.
+		// Recheck the frozen collaboration at the last local send gate; no SQL
+		// transaction is held across billing or provider I/O.
+		if e = a.guardCollaborationProvider(ctx, run, attempt); e != nil {
+			return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
+		}
 	}
 	callCtx, finish := a.providerContext(ctx, run.ID, op)
 	defer finish()
@@ -938,6 +978,9 @@ func (a *Activities) finalize(ctx context.Context, run Run, attempt Attempt) (St
 			return StepResult{}, e
 		}
 		return attemptStep(attempt), nil
+	}
+	if isCollaborationRun(current) {
+		return a.finalizeCollaboration(ctx, current, attempt)
 	}
 	if isDramaAgentRun(current) {
 		return a.finalizeDramaAgent(ctx, current, attempt)
@@ -1111,6 +1154,9 @@ func (a *Activities) finalize(ctx context.Context, run Run, attempt Attempt) (St
 	return attemptStep(attempt), nil
 }
 func attemptStep(attempt Attempt) StepResult {
+	if attempt.Result.Outcome == "collaboration_candidate" && attempt.Status == "succeeded" {
+		return StepResult{Outcome: "completed", Result: attempt.Result, Step: attempt.Step, Reason: "协作岗位候选已保存，仍待独立审阅与作者采用"}
+	}
 	if attempt.Result.Outcome == "drama_agent_candidate" && attempt.Status == "succeeded" {
 		return StepResult{Outcome: "completed", Result: attempt.Result, Step: attempt.Step, Reason: "岗位候选已保存；专业判断、用户采用与正式正文分别审阅"}
 	}

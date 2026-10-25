@@ -88,7 +88,7 @@ export function ModelStatus({ capabilities, usage }: { capabilities: Capability[
     <h3 className="model-status-title">{section.name}</h3>
     <ul className="model-status-list">
      {section.models.map(model => <li key={model.id}>
-      <div className="model-status-row"><span>{model.name}</span><span className={model.ready ? 'is-ready' : 'is-missing'}>{model.ready ? '已接入' : '已记录'}</span></div>
+      <div className="model-status-row"><span>{model.name}</span><span className={model.ready ? 'is-ready' : 'is-missing'}>{model.status === 0 ? '已停用' : model.ready ? '已接入' : '已记录'}</span></div>
       {model.ready && model.boundChannels[0] ? <p className="model-status-hint">{model.boundChannels[0].name} · {model.boundChannels[0].type}{model.upstream ? ` · ${model.upstream}` : ''}</p> : null}
      </li>)}
     </ul>

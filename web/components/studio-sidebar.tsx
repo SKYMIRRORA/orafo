@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Code2, BookOpen, Box, Compass, FolderOpen, HelpCircle, LayoutDashboard, Mail, PanelLeft, Plus, Settings2, Sparkles, Layers } from 'lucide-react';
+import { Wrench, Code2, BookOpen, Box, Compass, FolderOpen, HelpCircle, LayoutDashboard, Mail, PanelLeft, Plus, Settings2, Sparkles, Layers, ListChecks } from 'lucide-react';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarProvider, useSidebar } from '@/components/ui/sidebar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
@@ -14,7 +14,7 @@ const NAV = [
  { id: 'explore', name: '灵感广场', icon: Compass },
 ] as const;
 
-type StudioView = 'home' | 'projects' | 'explore' | 'editor' | 'tools' | 'skills' | 'skill' | 'developer' | 'knowledge' | 'director' | 'messages';
+type StudioView = 'assets' | 'asset-management' | 'account' | 'storage' | 'home' | 'projects' | 'explore' | 'editor' | 'tools' | 'skills' | 'skill' | 'developer' | 'features' | 'knowledge' | 'director' | 'messages';
 
 function readSidebarPreference() {
  if (typeof document === 'undefined') return true;
@@ -62,6 +62,7 @@ export function StudioSidebar(props: {
  workspaceName?: string;
  unreadMessages?: number;
  developer?: boolean;
+ owner?: boolean;
 }) {
  return (
   <Sidebar className="studio-sidebar" collapsible="icon">
@@ -82,6 +83,7 @@ function StudioSidebarBody(props: {
  workspaceName?: string;
  unreadMessages?: number;
  developer?: boolean;
+ owner?: boolean;
 }) {
  const { state, toggleSidebar, isMobile } = useSidebar();
  const collapsed = !isMobile && state === 'collapsed';
@@ -155,6 +157,7 @@ function StudioSidebarBody(props: {
     </nav>
    </SidebarContent>
    <SidebarFooter className="side-footer">
+    {props.owner === true && <RailButton label="功能与进度" active={props.view === 'features'} onClick={() => props.onNavigate('features')} tip={tip}><ListChecks size={glyph}/>{wide && <span>功能与进度</span>}</RailButton>}
     {props.developer === true && <RailButton label="开发者中心" active={props.view === 'developer'} onClick={() => props.onNavigate('developer')} tip={tip}><Code2 size={glyph}/>{wide && <span>开发者中心</span>}</RailButton>}
     <RailButton label={props.unreadMessages ? `消息，${props.unreadMessages} 条未读` : '消息'} active={props.view === 'messages'} onClick={() => props.onNavigate('messages')} tip={tip}>
      <Mail size={glyph} />

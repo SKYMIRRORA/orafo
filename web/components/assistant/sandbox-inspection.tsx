@@ -4,14 +4,16 @@ import { OrafoApiError } from '@/lib/orafo/http';
 import { getSnapshot } from '@/lib/orafo/projects';
 import type { AssetRow } from '@/lib/orafo/types';
 import type { PersonalRuntimeScope } from '@/lib/orafo/personal-agent-runtime';
-import { cancelInspection, getInspectionDetail, getInspectionReport, getInspectionRun, inspectionActive, inspectionAssets, inspectionError, inspectionFailure, inspectionJournal, inspectionNeedsEnvironmentCheck, inspectionResultsReadable, inspectionStatus, latchInspectionDetail, listInspections, mergeInspectionDetails, observeInspectionDetails, readInspectionControl, resumeInspection, submitInspection, type InspectionControl, type InspectionDetail, type InspectionJournal, type InspectionReport, type InspectionRun, type InspectionScope } from '@/lib/orafo/sandbox-inspection';
+import { cancelInspection, getInspectionDetail, getInspectionReport, getInspectionRun, inspectionActive, inspectionAssets, inspectionError, inspectionFailure, inspectionJournal, inspectionNeedsEnvironmentCheck, inspectionResultAvailable, inspectionResultsReadable, inspectionStatus, latchInspectionDetail, listInspections, mergeInspectionDetails, observeInspectionDetails, readInspectionControl, resumeInspection, submitInspection, type InspectionControl, type InspectionDetail, type InspectionJournal, type InspectionReport, type InspectionRun, type InspectionScope } from '@/lib/orafo/sandbox-inspection';
 import './sandbox-inspection.css';
+import { PythonExecution } from './python-execution';
+import { ExecutionWorkbench } from './execution-workbench';
 
-type Props = { namespace: string | null; scope?: PersonalRuntimeScope; projectTitle?: string; open: boolean; onToggle: () => void; beforePrepare?: (scope?: PersonalRuntimeScope) => Promise<void> };
+type Props = { namespace: string | null; scope?: PersonalRuntimeScope; draftScope?: readonly string[]; projectTitle?: string; open: boolean; onToggle: () => void; beforePrepare?: (scope?: PersonalRuntimeScope) => Promise<void> };
 const time = (value: string) => { const date = new Date(value); return Number.isNaN(date.getTime()) ? '' : date.toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }); };
 const refused = (error: unknown) => error instanceof OrafoApiError && error.status >= 400 && error.status < 500;
 
-export function SandboxInspection({ namespace, scope, projectTitle, open, onToggle, beforePrepare }: Props) {
+export function SandboxInspection({ namespace, scope, projectTitle, open, onToggle, beforePrepare, draftScope }: Props) {
   const [resolved, setResolved] = useState<InspectionScope | null>(null);
   const [assets, setAssets] = useState<AssetRow[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
@@ -170,6 +172,7 @@ export function SandboxInspection({ namespace, scope, projectTitle, open, onTogg
   return <section className="sandbox-inspection" aria-label="项目素材检查">
     <div className="si-heading"><div><FileCheck2 size={16} /><strong>素材检查</strong></div><div><button type="button" aria-label="读取原素材检查任务" disabled={loading || !resolved} onClick={() => void refresh()}><RefreshCw size={14} className={loading ? 'si-spin' : ''} /></button><button type="button" aria-expanded={open} onClick={onToggle}>{open ? '收起选择' : '选择素材'}{open ? <ChevronUp size={14} /> : <ChevronDown size={14} />}</button></div></div>
     <p className="si-muted">已提交的检查需在对应任务中单独停止。</p>
+    <p className="si-muted">有限技术测量与视频首帧，不能代表全片理解或创作质量通过。</p>
     {!scope?.projectId ? <p className="si-muted">在下方“本次范围”选一个项目，再选择需要检查的素材。</p> : <>
       {open && <div className="si-selection"><p>检查{projectTitle ? `「${projectTitle}」的` : '当前项目的'}文件信息，并保存检查报告与接触表。</p>{assets.length ? <div className="si-assets" role="group" aria-label="选择待检查素材">{assets.map(asset => <label key={asset.id}><input type="checkbox" aria-label={`检查素材 ${asset.name || asset.id}`} checked={selected.includes(asset.id)} disabled={working || !!pending.submission || !selected.includes(asset.id) && selected.length >= 16} onChange={event => setSelected(ids => event.target.checked ? [...ids, asset.id] : ids.filter(id => id !== asset.id))} /><span>{asset.name || '未命名素材'}<small>{asset.mimeType?.startsWith('image/') ? '图片' : asset.mimeType?.startsWith('video/') ? '视频' : '音频'}</small></span>{selected.includes(asset.id) && <Check size={13} />}</label>)}</div> : <p className="si-muted">{loading ? '正在读取素材…' : '当前项目还没有可检查的图片、视频或音频。'}</p>}<div className="si-selection-bottom"><small>已选 {selected.length} / 16 项</small><button type="button" className="si-primary" disabled={!resolved || !selected.length || working || !!pending.submission} onClick={() => void start()}>{working ? <LoaderCircle size={14} className="si-spin" /> : <FileCheck2 size={14} />}开始检查</button></div></div>}
       {pending.submission && <p className="si-notice" role="status">原检查请求还需核对。<button type="button" disabled={loading} onClick={() => void refresh()}>读取原任务</button></p>}
@@ -178,7 +181,7 @@ export function SandboxInspection({ namespace, scope, projectTitle, open, onTogg
       <div className="si-runs">{runs.slice(0, shown).map(run => {
         const pendingControl = pending.controls.find(row => row.runId === run.id), cancelling = pendingControl?.kind === 'cancel', result = details[run.id], isOpen = expanded === run.id;
         const sourceRevoked = revokedRuns.current.has(run.id) || result?.inspection.errorCode === 'SANDBOX_SOURCE_REVOKED';
-        const canReadResult = inspectionResultsReadable(result) && (run.state === 'succeeded' || (run.state === 'cancelled' && result?.inspection.state === 'succeeded'));
+        const canReadResult = inspectionResultAvailable(run, result, sourceRevoked);
         const audioOnly = run.sandboxInspection.sources.length > 0 && run.sandboxInspection.sources.every(source => source.mediaType.startsWith('audio/'));
         return <article key={run.id} className="si-run">
           <div className="si-run-heading"><div><strong>{inspectionStatus(run, cancelling, result)}</strong><small>{run.sandboxInspection.assetIds.length} 项素材 · {time(run.createdAt)}</small></div><div>
@@ -189,6 +192,7 @@ export function SandboxInspection({ namespace, scope, projectTitle, open, onTogg
           {(run.state === 'failed' || run.state === 'interrupted') && <p className="si-muted">{inspectionFailure(run.reason)}</p>}
           {sourceRevoked && <p className="si-muted">来源已变化，旧报告与接触表已隐藏。原任务状态仍可核对。</p>}
           {isOpen && !sourceRevoked && result && inspectionResultsReadable(result) && <div className="si-result">
+            <p className="si-muted">这里只提供有限技术测量；接触表展示视频首帧，不是全片审阅。</p>
             <ul className="si-report-files">{reports[run.id]?.files.map(file => <li key={file.assetId}><strong>{run.sandboxInspection.sources.find(source => source.assetId === file.assetId)?.name || '原素材'}</strong><span>{file.width > 0 && file.height > 0 ? `${file.width} × ${file.height}` : '音频'}{file.durationMs > 0 ? ` · ${(file.durationMs / 1000).toFixed(2)} 秒` : ''}{file.audioStreams > 0 ? ` · ${file.audioStreams} 条音轨` : ''}</span></li>)}</ul>
             {!audioOnly && result.resources.filter(resource => resource.slot === 'contact-sheet').map(resource => <a key={resource.slot} href={resource.url} target="_blank" rel="noopener noreferrer" aria-label="打开素材接触表"><img src={resource.url} alt="本次素材检查的接触表" loading="lazy" /></a>)}
             <div>{result.resources.filter(resource => !audioOnly || resource.slot === 'report').map(resource => <a key={resource.slot} href={resource.url} download={resource.slot === 'report' ? '素材检查报告.json' : '素材接触表.png'}><Download size={13} />{resource.slot === 'report' ? audioOnly ? '音频技术报告' : '检查报告' : '接触表'}</a>)}</div>
@@ -196,5 +200,7 @@ export function SandboxInspection({ namespace, scope, projectTitle, open, onTogg
         </article>;
       })}{!runs.length && !loading && <p className="si-muted">完成的检查会保存在这里，刷新后可以继续查看。</p>}{runs.length > shown && <button type="button" className="si-more" onClick={() => setShown(value => value + 10)}>读取更早的检查</button>}</div>
     </>}
+    <PythonExecution draftScope={draftScope} key={`${namespace}:${resolved?.projectId}:${resolved?.branchId}`} namespace={namespace} scope={resolved ?? undefined} assets={assets} beforePrepare={() => beforePrepare?.(scope) ?? Promise.resolve()} />
+    <ExecutionWorkbench draftScope={draftScope} key={`extended:${namespace}:${resolved?.projectId}:${resolved?.branchId}`} namespace={namespace} scope={resolved ?? undefined} assets={assets} beforePrepare={() => beforePrepare?.(scope) ?? Promise.resolve()} />
   </section>;
 }

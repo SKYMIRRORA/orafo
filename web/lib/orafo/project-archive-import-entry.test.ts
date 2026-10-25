@@ -17,6 +17,38 @@ describe('the complete ZIP dialog upload entry', () => {
   beforeEach(() => { storage = memoryStorage(); vi.stubGlobal('sessionStorage', storage); });
   afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
+  it('recovers a committed unknown operation with GET only and opens the original project', async () => {
+    const original = createArchiveImportIntent(file(), '原名称'); rememberArchiveImportIntent(scope, original);
+    const entry = new ProjectArchiveImportEntry(scope); entry.restore();
+    const request = vi.spyOn(api, 'request').mockResolvedValue({ operationId: original.operationId, name: original.name, state: 'committed', reservedBytes: 0, projectId: receipt.project.id, branchId: receipt.project.branchId });
+    await entry.inspect(() => true, vi.fn());
+    expect(request.mock.calls).toEqual([['GET', `/projects/import-operations/${original.operationId}`]]);
+    expect(entry.state.receipt).toEqual({ projectId: receipt.project.id, branchId: receipt.project.branchId, replayed: true });
+    expect(readArchiveImportIntent(scope)).toBeNull();
+  });
+
+  it('preserves the original identity and hold after 404 or an unresolved GET without submitting bytes', async () => {
+    const original = createArchiveImportIntent(file(), '原名称'); rememberArchiveImportIntent(scope, original);
+    const entry = new ProjectArchiveImportEntry(scope); entry.restore();
+    const request = vi.spyOn(api, 'request').mockRejectedValueOnce(new OrafoApiError(404, { code: 'not_found', message: '未知' })).mockResolvedValueOnce({ operationId: original.operationId, name: original.name, state: 'awaiting_reconciliation', reservedBytes: 123, projectId: null, branchId: null });
+    await expect(entry.inspect(() => true, vi.fn())).rejects.toThrow();
+    expect(readArchiveImportIntent(scope)).toEqual(original);
+    await entry.inspect(() => true, vi.fn());
+    expect(entry.state.operation).toMatchObject({ state: 'awaiting_reconciliation', reservedBytes: 123 });
+    expect(entry.state.pending).toEqual(original); expect(request.mock.calls.every(call => call[0] === 'GET')).toBe(true);
+  });
+
+  it('rejects a mismatched operation receipt and drops a stale GET without clearing the stored ID', async () => {
+    const original = createArchiveImportIntent(file(), '原名称'); rememberArchiveImportIntent(scope, original);
+    const entry = new ProjectArchiveImportEntry(scope); entry.restore();
+    const request = vi.spyOn(api, 'request').mockResolvedValueOnce({ operationId: crypto.randomUUID(), name: original.name, state: 'committed', reservedBytes: 0, projectId: receipt.project.id, branchId: receipt.project.branchId });
+    await expect(entry.inspect(() => true, vi.fn())).rejects.toThrow('原导入身份');
+    const wait = deferred<unknown>(); request.mockImplementationOnce(() => wait.promise); let current = true; const changed = vi.fn();
+    const task = entry.inspect(() => current, changed); current = false;
+    wait.resolve({ operationId: original.operationId, name: original.name, state: 'committed', reservedBytes: 0, projectId: receipt.project.id, branchId: receipt.project.branchId });
+    await task; expect(changed).not.toHaveBeenCalled(); expect(readArchiveImportIntent(scope)).toEqual(original); expect(entry.state.receipt).toBeNull();
+  });
+
   it('restores only metadata without an upload; a fresh explicit confirmation persists it before sending', async () => {
     const request = vi.spyOn(api, 'request').mockImplementation(async (method, path, body, headers) => {
       const saved = readArchiveImportIntent(scope);

@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ids, snapshotFixture } from "./fixtures";
 import { emotionContextFromSnapshot, emotionDraftKey, emptyEmotionDraft, EMOTION_DESIGN_FORMAT, emotionSourceNeedsRefresh, type EmotionRecord } from "./emotion-design";
-import { activateEmotionDraftOwner, forgetEmotionPageDraft, protectEmotionPageUnload, readEmotionPageDraft, restoreEmotionPageDraft, stashEmotionPageDraft, type EmotionPageDraft } from "./emotion-draft-cache";
+import { activateEmotionDraftOwner, emotionDurableDraft, forgetEmotionPageDraft, parseEmotionPageDraft, protectEmotionPageUnload, readEmotionPageDraft, restoreEmotionPageDraft, stashEmotionPageDraft, type EmotionPageDraft } from "./emotion-draft-cache";
+import { LocalEditorDraftStore } from "./editor-draft";
 
 const owner = { userId: ids.char1, workspaceId: ids.char2 };
 const scope = { projectId: ids.project, branchId: ids.branch, entityId: ids.story };
@@ -15,6 +16,19 @@ function record(value: EmotionPageDraft, revision = 1): EmotionRecord { return {
 afterEach(() => { activateEmotionDraftOwner(null); vi.unstubAllGlobals(); });
 
 describe("page-lifetime emotion drafts", () => {
+  it("recovers durable editor fields with the old CAS baseline, without review or checked controls", async () => {
+    const { fresh, value } = await fixture(); value.baselineRecord = record(value, 3); value.selected = [ids.note]; value.rebind = true; value.blockIndex = 2;
+    value.baselineRecord.design.review = { method: "deterministic", noteRevision: 3, source: fresh.source, designDigest: "a".repeat(64), beatIds: [ids.note], findings: [] };
+    const rows = new Map<string, string>(), storage = { getItem: (key: string) => rows.get(key) ?? null, setItem: (key: string, text: string) => { rows.set(key, text); }, key: (index: number) => [...rows.keys()][index] ?? null, get length() { return rows.size; } };
+    const scopeKey = [owner.workspaceId, owner.userId, scope.projectId, scope.branchId, scope.entityId, "emotion"];
+    new LocalEditorDraftStore(scopeKey, parseEmotionPageDraft, storage, "11111111-1111-4111-8111-111111111111").setValue(emotionDurableDraft(value));
+    const restored = new LocalEditorDraftStore(scopeKey, parseEmotionPageDraft, storage, "22222222-2222-4222-8222-222222222222").getSnapshot().value!;
+    expect(restored).toMatchObject({ custom: value.custom, rebind: false, selected: [], blockIndex: 2 });
+    expect(restored.baselineRecord?.revision).toBe(3); expect(restored.baselineRecord?.design.review).toBeUndefined();
+    fresh.record = record(value, 4); fresh.record.design.intent.audience = "新版";
+    expect(restoreEmotionPageDraft(fresh, restored)).toMatchObject({ conflict: true, context: { record: { revision: 3 } } });
+    expect(new LocalEditorDraftStore(["other", ...scopeKey], parseEmotionPageDraft, storage, "33333333-3333-4333-8333-333333333333").getSnapshot().value).toBeNull();
+  });
   it("never stashes an old loaded form under new project props", async () => {
     const { value } = await fixture(); activateEmotionDraftOwner(owner);
     const nextScope = { ...scope, projectId: ids.char1 };

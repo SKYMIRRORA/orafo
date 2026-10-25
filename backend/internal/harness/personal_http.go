@@ -47,12 +47,12 @@ func (s *Service) personalRoutes(router chi.Router) {
 			writeError(w, e)
 			return
 		}
-		cursor, limit, e := personalHistoryQuery(r, 30)
+		cursor, limit, e := personalHistoryQuery(r, 30, true)
 		if e != nil {
 			writeError(w, e)
 			return
 		}
-		page, e := s.Repo.PersonalConversationsPage(r.Context(), scope, cursor, limit)
+		page, e := s.Repo.PersonalConversationsPage(r.Context(), scope, cursor, limit, r.URL.Query().Get("q"))
 		if e != nil {
 			writeError(w, e)
 			return

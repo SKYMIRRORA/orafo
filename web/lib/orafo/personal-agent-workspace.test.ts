@@ -12,18 +12,18 @@ function page(patch: Partial<PersonalRuntimeSnapshot>) {
     initialize: client.initialize, openConversation: client.openConversation, newConversation: client.newConversation, send: client.send,
     refresh: client.refresh, controlRun: client.controlRun, reviewProposal: client.reviewProposal,
     loadEvents: client.loadEvents, setPolling: client.setPolling,
-    refreshConversations: client.refreshConversations, loadMoreConversations: client.loadMoreConversations, loadOlderTurns: client.loadOlderTurns,
+    searchConversations: client.searchConversations, refreshConversations: client.refreshConversations, loadMoreConversations: client.loadMoreConversations, loadOlderTurns: client.loadOlderTurns,
   };
   return renderToStaticMarkup(createElement(PersonalAgentWorkspace, { controller, projects: [] }));
 }
 
 describe('personal history controls', () => {
-  it('offers explicit GET pagination and accurately describes the loaded-title filter', () => {
+  it('offers explicit server search and GET pagination without a model action', () => {
     const html = page({ nextConversationsCursor: 'list-page', olderTurnsCursor: 'turn-page' });
     expect(html).toContain('加载更多对话'); expect(html).toContain('查看更早记录');
-    expect(html).toContain('aria-label="筛选已载入的对话标题"');
-    expect(html).toContain('仅筛选已载入的对话标题');
-    expect(html).not.toContain('全文搜索');
+    expect(html).toContain('aria-label="搜索个人对话全文"');
+    expect(html).toContain('搜索本人可读历史的原话和已保存回复');
+    expect(html).not.toContain('仅筛选已载入的对话标题');
   });
 
   it('disables each pagination action while its own page is in flight', () => {
@@ -44,5 +44,7 @@ describe('personal history controls', () => {
     expect(html).toContain('登录后重新读取');
     expect(html).toMatch(/<button[^>]*aria-label="发送给个人智能体"[^>]*disabled=""/);
     expect(html).toContain('aria-label="给个人智能体的请求"');
+    expect(html).toMatch(/type="search" disabled="" aria-label="搜索个人对话全文"/);
+    expect(html).not.toContain('你的对话会保存在这里。');
   });
 });

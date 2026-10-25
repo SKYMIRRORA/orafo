@@ -21,6 +21,8 @@
 .workspace-history-search:focus-within { border-color: #94a99e; }
 .workspace-history-search input { width: 100%; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; color: #eee; font: inherit; font-size: 14px; outline: none; }
 .workspace-history-search input::placeholder { color: #969696; }
+.workspace-history-search button { flex-shrink: 0; border: 0; border-radius: 5px; padding: 5px 7px; background: transparent; color: #b9d7c6; font: inherit; font-size: 12px; cursor: pointer; }
+.workspace-history-search button:focus-visible { outline: 2px solid #94a99e; outline-offset: 1px; }
 .workspace-history .workspace-history-search input:focus-visible { outline: none; box-shadow: none; }
 .workspace-history-list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #555 transparent; margin-top: 12px; padding-bottom: 2px; }
 .workspace-history-list > div + div { margin-top: 4px; }
@@ -66,3 +68,5 @@
  .workspace-history-item { gap: 10px; }
  .workspace-history-name > span { font-size: 14px; }
 }
+
+.workspace-history-scope{overflow-wrap:anywhere}

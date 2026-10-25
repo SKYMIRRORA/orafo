@@ -1,0 +1,27 @@
+# A trusted, task-owned launcher for real nested runsc tests. This outer
+# container is NOT the untrusted guest or a production deployment recipe.
+ARG PYTHON_IMAGE=python:3.13.16-slim-bookworm@sha256:73aa5faee130c60da030e105ec971ccf57473fbd22ce73bd6fc9ba99a40b838d
+ARG GO_IMAGE=golang:1.26.4@sha256:f96cc555eb8db430159a3aa6797cd5bae561945b7b0fe7d0e284c63a3b291609
+FROM ${PYTHON_IMAGE} AS python-deps
+FROM ${GO_IMAGE}
+ARG RUNSC_RELEASE=20261012.0
+COPY deploy/sandbox/extract_runsc.go /tools/extract_runsc.go
+RUN mkdir -p /opt/runsc && cd /opt/runsc && \
+    curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 -o gvisor.tar.bz2 https://storage.googleapis.com/gvisor/releases/release/${RUNSC_RELEASE}/x86_64/gvisor.tar.bz2 && \
+    curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 -o gvisor.tar.bz2.sha512 https://storage.googleapis.com/gvisor/releases/release/${RUNSC_RELEASE}/x86_64/gvisor.tar.bz2.sha512 && \
+    sha512sum -c gvisor.tar.bz2.sha512 && go run /tools/extract_runsc.go && \
+    ./runsc --version > version.txt && chmod -R a+rX /opt/runsc
+COPY --from=python-deps / /deps/
+COPY --from=python-deps /usr/local/ /usr/local/
+WORKDIR /src
+COPY backend/go.mod ./go.mod
+COPY backend/internal/sandbox/ ./internal/sandbox/
+COPY backend/cmd/sandboxd/ ./cmd/sandboxd/
+COPY deploy/sandbox/prepare_python_rootfs.py /tools/prepare_python_rootfs.py
+RUN CGO_ENABLED=0 go build -trimpath -o /sandboxd ./cmd/sandboxd && \
+    python3 /tools/prepare_python_rootfs.py --source /deps --output /rootfs --guest-binary /sandboxd && \
+    mkdir -m 700 /state && \
+    /sandboxd --make-profile --profile-name python-offline-v1 --rootfs /rootfs --runsc /opt/runsc/runsc --root /state > /python-profile.json
+ARG LAUNCHER_OWNER=sandbox-python-20261021
+LABEL orafo.owner="${LAUNCHER_OWNER}" orafo.role="trusted-launcher-not-guest"
+CMD ["sleep", "infinity"]

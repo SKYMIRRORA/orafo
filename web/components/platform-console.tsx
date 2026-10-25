@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { ModelStatus } from "@/components/model-status";
+import { ConsoleObservations } from './console-observations';
 import { getRun } from "@/lib/orafo/runtime";
 import {
   admissionCopy,
@@ -148,19 +149,20 @@ function Ops({ data, admission, release, metrics, onUnknown }: { data: ConsoleSn
     <article>
       <p>有没有卡住的活</p>
       <h2>{metrics.open} 次仍未结束</h2>
-      <p>排队、执行和等待都算在里面。耗时分布还没有采集，这里只计数量。</p>
+      <p>排队、执行和等待都算在里面。下方按原首次运行事件列出等待，不当供应商耗时或全量分布。</p>
     </article>
     <article>
       <p>有没有对不上的账</p>
       <h2>{metrics.unknown} 次结果未知{metrics.oldestUnknown ? `，最早一笔已搁置 ${metrics.oldestUnknown}` : ""}</h2>
-      <p>单次费用没有分录。图片额度若有记录，也只是派发前预记，不是结算。</p>
+      <p>下方按原尝试操作号核对积分预留与结算分录。图片额度预记和供应商最终账单分别核对。</p>
       {metrics.unknown > 0 ? <button type="button" className="secondary-button" onClick={onUnknown}>查看这些运行</button> : null}
     </article>
     <article>
       <p>坏了能不能找回来</p>
       <h2>备份还没有接到这一页</h2>
-      <p>备份时间点、存储分层和 worker 心跳都未采集。不能从这里发起恢复。</p>
+      <p>备份时点尚无已核完成回执。工作进程持久心跳见下方，未采样或过期均明确显示未知。不能从这里发起恢复。</p>
     </article>
+    <ConsoleObservations packet={data?.observations ?? null}/>
   </div>;
 }
 

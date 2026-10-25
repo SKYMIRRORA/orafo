@@ -129,6 +129,11 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 		s.registerCommunity(r)
 		s.registerBilling(r)
 		s.registerStorageSpace(r)
+		s.registerUserProfile(r)
+		s.registerAssetTrash(r)
+		s.registerAssetReuse(r)
+		s.registerCreativeTools(r)
+		s.registerCharacterIdentities(r)
 		s.registerAssetUsageImpact(r)
 		s.registerAssetReferenceScan(r)
 		s.registerAssetUseRecords(r)
@@ -148,11 +153,15 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 				respond(w, 200, ss)
 			})
 			s.registerPersonalAgent(r)
+			s.registerVideoEnhancements(r)
+			s.registerUgcLipsync(r)
 			s.registerKnowledgeMemes(r)
 			s.registerKnowledgeModelInput(r)
 			s.registerPlatformMessages(r)
 			s.registerSupportFeedback(r)
+			s.registerCacheDrafts(r)
 			s.registerCouncil(r)
+			s.registerFeatureProgress(r)
 			r.Post("/auth/logout", s.logout)
 			r.Get("/auth/tokens", s.tokens)
 			r.Post("/auth/tokens", s.issueToken)
@@ -193,6 +202,7 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 			r.Post("/projects", s.createProject)
 			r.Get("/project-creation-requests/{operationID}", s.projectCreationReceipt)
 			r.Post("/projects/import", s.importProject)
+			r.Get("/projects/import-operations/{operationID}", s.archiveImportOperation)
 			r.Get("/projects/{projectID}", s.project)
 			r.Get("/projects/{projectID}/import-source", s.importSource)
 			r.Post("/mcp", s.mcp)
@@ -211,6 +221,8 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 			s.registerNarrationMethod(r)
 			s.registerCommandReceipts(r)
 			s.registerNovelEpisodeProps(r)
+			s.registerModelMetadata(r)
+			s.registerConsoleObservations(r)
 			r.Route("/developer/creative-team", func(r chi.Router) {
 				s.registerCreativeTeamAdministration(r)
 				s.registerCreativeTeamInsights(r)
@@ -276,7 +288,7 @@ func (s *Server) cors(next http.Handler) http.Handler {
 			w.Header().Set("Access-Control-Allow-Origin", o)
 			w.Header().Set("Vary", "Origin")
 			w.Header().Set("Access-Control-Allow-Credentials", "true")
-			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, X-CSRF-Token, Authorization, Last-Event-ID, Idempotency-Key, MCP-Protocol-Version")
+			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, X-CSRF-Token, X-ORAFO-Workspace-ID, X-ORAFO-Actor-ID, Authorization, Last-Event-ID, Idempotency-Key, MCP-Protocol-Version")
 			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
 			w.Header().Set("Access-Control-Expose-Headers", "X-Request-ID")
 		}
@@ -302,7 +314,13 @@ func (s *Server) authenticate(next http.Handler) http.Handler {
 		}
 		ss, e := s.Store.Authenticate(r.Context(), token, bearer)
 		if e != nil {
+			w.Header().Set("Cache-Control", "private, no-store")
 			fail(w, r, e)
+			return
+		}
+		if !expectedPrincipalMatches(r, ss.Principal) {
+			w.Header().Set("Cache-Control", "private, no-store")
+			fail(w, r, domain.E("auth_scope_changed", "浏览器登录身份已变化，请重新核对当前账号和工作室；原请求没有继续执行"))
 			return
 		}
 		ss.Token = token
@@ -379,6 +397,8 @@ func fail(w http.ResponseWriter, r *http.Request, e error) {
 	}
 	status := 400
 	switch de.Code {
+	case "draft_revision_conflict":
+		status = http.StatusConflict
 	case "interview_package_changed", "interview_package_incomplete", "interview_method_completed", "interview_cover_changed", "interview_cover_review_required", "interview_cover_stopped", "interview_cover_unknown", "interview_cover_pending", "interview_audio_changed", "interview_draft_changed", "interview_review_required", "interview_method_adopted", "interview_method_expired", "interview_source_changed", "interview_source_unconfirmed", "interview_method_changed", "interview_adoption_changed", "interview_method_stopped", "interview_candidate_pending", "interview_adoption_required", "interview_model_stopped":
 		status = http.StatusConflict
 	case "interview_package_unavailable", "interview_cover_unavailable", "interview_audio_unavailable", "interview_record_unverifiable", "interview_model_unverifiable", "interview_source_unavailable":
@@ -449,13 +469,14 @@ func fail(w http.ResponseWriter, r *http.Request, e error) {
 		status = http.StatusUnprocessableEntity
 	case "context_limit":
 		status = http.StatusRequestEntityTooLarge
-	case "unauthenticated":
+	case "unauthenticated", "auth_scope_changed":
 		status = 401
+		w.Header().Set("Cache-Control", "private, no-store")
 	case "forbidden", "csrf_failed", "actor_mismatch", "scope_mismatch":
 		status = 403
 	case "not_found", "asset_missing":
 		status = 404
-	case "lease_required", "lease_lost", "lease_conflict", "lease_held", "lease_reserved", "presence_unavailable", "presence_conflict", "merge_conflict", "track_locked", "revision_conflict", "idempotency_conflict", "undo_conflict", "asset_metadata_preview_changed", "asset_metadata_undo_conflict", "constraint_violation", "resource_in_use", "conflict", "already_configured", "project_archived", "checksum_mismatch", "immutable_conflict", "last_owner", "already_member", "invitation_used", "invitation_revoked", "invitation_expired":
+	case "cache_authority_changed", "lease_required", "lease_lost", "lease_conflict", "lease_held", "lease_reserved", "presence_unavailable", "presence_conflict", "merge_conflict", "track_locked", "revision_conflict", "idempotency_conflict", "undo_conflict", "asset_metadata_preview_changed", "asset_metadata_undo_conflict", "constraint_violation", "resource_in_use", "conflict", "already_configured", "project_archived", "checksum_mismatch", "immutable_conflict", "last_owner", "already_member", "invitation_used", "invitation_revoked", "invitation_expired":
 		status = 409
 	case "asset_reference_response_limit", "asset_use_limit", "file_too_large":
 		status = 413
@@ -466,6 +487,8 @@ func fail(w http.ResponseWriter, r *http.Request, e error) {
 	case "rate_limited":
 		status = 429
 	case "research_source_unverified", "character_method_unavailable", "method_configuration_unavailable", "asset_reference_scan_unavailable", "project_list_unavailable", "delivery_use_unavailable", "asset_use_unavailable", "usage_impact_unavailable", "search_source_unavailable", "capability_unavailable", "dependency_unavailable", "media_probe_failed", "storage_unavailable", "storage_credentials", "storage_config":
+		status = 503
+	case "archive_import_unconfirmed":
 		status = 503
 	case "internal_error", "creation_receipt_invalid":
 		status = 500

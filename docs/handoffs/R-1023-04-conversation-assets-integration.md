@@ -1,5 +1,73 @@
 # R-1023-04 会话防丢与素材同源实施交接
 
+## G4 父来源物理删除补验（2026-10-25 Asia/Singapore）
+
+沿总交接第8项追加免费故障注入，独立树 `codex/parent-source-deletion-20261025` 从 `88d0cf45` 建立。新增 `backend/internal/data/novel_episode_deletion_test.go`，复用原真实分集创建、文稿初始化、服务端关联及道具候选命令。仅写 `testStore` 当次新建的专用 schema，使用自有 PostgreSQL 55442；无 API/worker/供应商或 Runtime 派发，未碰共享数据库、用户原件或生产删除策略。未发现生产绕过，因此本批只补测试与本交接。
+
+三类缺口覆盖6个真实删除场景：父 Take、父 prop，以及 source/canon/canon-review/handoff 四种来源便笺。直接删父 prop 先真实收到 `board_items_entity_id_fkey` 的23503；仅移除本测试道具的 board item 后，仍收到 `takes_entity_id_fkey` 的23503。保留两道外键，再顺序删除本夹具父 Take 与父 prop 才得到物理缺源；不是单独保留 Take 而删 prop，也未删外键或改为级联。便笺同样先移除本测试的 board item，再物理删除原便笺；跨工程来源记录保持原样。
+
+每个场景先建立已人工采用的本地道具与已确认固定镜头引用、另一未采用候选，并在删除前冻结新复用/新采用请求。删除后真实 `VerifyPropAssetOrigin` 拒绝，普通 Snapshot 的两条来源标为 stale，来源发现不再返回已删 prop/Take，便笺缺失显示不新鲜；`ResolveBriefInputs` 将旧固定引用标为 missing/blocking，旧 source_snapshot 和服务端 source_digest 不能继续授予当前使用。新 reuse/take.select 拒绝且原ID回执可读；5类原成功命令的完整 accepted 回执规范摘要不变并可重放，原明确采用仍作为历史保留，未采用候选不被采用，固定引用与两条原授权记录未改写，未生成新候选、Run或attempt。
+
+最终 `go test -work -p 1 -parallel 1 ./internal/data -run '^(TestNovelEpisode|TestPropCanonSources)' -count=1 -json`：10顶层、26子例，共36个PASS，0FAIL/0SKIP，包耗时52.562秒；覆盖本批1顶层/6子例及原分集来源、回执、权限、CAS、ZIP便携/分支和canon来源回归。原始报告保留在 `.local/parent-source-deletion/physical-and-regression-final.jsonl`，SHA256 `782b40e115870f95f4180d93a2207120d4056f942b11c7793064b101fe58945b`。首轮6子例已通过实质守卫与回执检查，但末尾零运行检查使用旧表名 runs/attempts 导致42P01；原失败报告 `physical-first.jsonl` 保留，修夹具为 runtime_runs/runtime_attempts 后才计算最终通过。测试 schema 最终0，自有55442精确容器a02019694a57已正常停止，未改共享PG。没有据此重标旧49份报告，也不把免费数据层补验当商业质量、共享部署或用户验收。
+
+## 时间线与剪辑整合（2026-10-25 Asia/Singapore，已完成隔离验收）
+
+用户本轮原话：“继续按方案推进时间线和剪辑整合，复用现有素材、Take和时间线，把制作结果真正接回剪辑与成片流程，接通真实流程并认真验证，完成后提交推送，不要只停在页面、接口和文档上。”沿R-1023-04同目标进度前进并关联R-1021-15，不另造需求编号。本批落原I09/G0名称收敛、R15已有clip编辑及制作结果交接，原G5记录互链仍按原工作卡保留，不因旧STATUS的简称错位改写原计划。任务树从873e90c0安全FF至fresh GitHub d0988ec2，原共享目录/WIP与运行组保持；本批125前向扩原完整回执，保知识124及商品123原样；后续正常接入cc599208知识与24319282持久草稿/位置及紧凑资源卡片，保双方实现和原稿。
+
+| 系统关联检查 | 本轮落点 |
+| --- | --- |
+| 用处 | 作者制作得到的真实媒体能在同工程原时间线选材、编辑并生成可播放下载的成片；避免只看候选卡而无法继续制作。 |
+| 位置与复用 | 原ProjectProduction/Asset/Take、FilmTimeline与timeline.edit/clip命令、固定RenderPlan/原导出回执；不重造剪辑器、素材副本或成片执行引擎。 |
+| 上游 | 当前工程/分支的原Take、实际原件SHA/MIME/时长、当前审阅/采用状态与原Run来源；计划时长和实际源片段区间分开。 |
+| 下游 | 原clips/tracks/captions及明确本使用位置的编辑结果，供原固定导出编译、MP4/字幕下载与源工程回开消费；不把进入剪辑当全局自动采用。 |
+| 接入 | 先核现有制作入口和素材选择/局部换Take的断点，整合到原只读时间线入口、明确编辑/CAS与原身份恢复。打开/导航不写剪辑或自动装配，旧异步回执不得切回旧scope。 |
+| 验收 | 独立PG/真实HTTP/原媒体字节与FFmpeg导出，普通页面从制作结果到明确选材/编辑/保存/刷新/实际MP4，再核原素材/Take与另一使用位置保持；陈旧/权限/原ID未知恢复及完整ZIP按实际覆盖留证。收费模型质量、共享部署、高级跨轨联动/帧准确另列边界。 |
+
+根负责需求/交接、公共store/page接线、合同/生成、独立环境/验收与Git；后端代理核原数据/渲染/门禁，前端代理核原编辑器/入口，验证代理核真实fixture与媒体链。当前只读核查确认原编辑器已有trim/split/slip/volume/fade/insert/overwrite/局部换Take，原导出也存在；不得把这些已有功能重新宣称本轮从零实现。具体认领与验证在本节接续。
+
+### 时间线接线的权威对象与普通入口
+
+剪辑入口：普通工程顶栏“剪辑时间线”、制作模块“镜头计划→打开实际剪辑”、节点“编辑时间线”和原智能剪辑都打开同一FilmTimeline，只读取原clips/tracks/captions；重复打开保持面板，不反向关闭或自动装配。镜头计划仅改shot.duration，不伪装实际裁边；明确组接才执行原命令，作者已删除的使用位置不因查看而复活。
+
+剪辑原件选材：素材列表沿当前原工程/分支Snapshot中的真实Take/Asset，包含未拒绝候选，保原ID、SHA、MIME、时长与原Run来源。作者明确选源区间、轨道和本次使用位置，预览插入/覆盖后确认，使用原timeline.edit；不复制原件、不隐式take.select。已用片段固定原Take，新节点采用不会替换旧片段；局部换Take沿原clip.replaceTake和sourceMap/CAS，仅改点中的usage，其他位置与节点采用保持。
+
+剪辑原命令恢复：timeline.edit、clip.upsert、clip.replaceTake、clip.audio.fades.set、caption.upsert、caption.delete、track.update及这些操作的command.undo沿原命令系统。完整semantic请求含commandID/correlationID/actor/scope/CAS，先逐操作持久保存并读回再派发，租约证明不入semantic/hash。明确ACK核原identity/result；丢响应、404或legacy只能GET原完整canonical/hash/event/result回执，pending阻后续写入。仅live发送器可证最终command POST未调用时记本机not_sent，不靠flag或重开猜。组装仍是顺序批次，已提交前缀不假称整批原子，未知不自动续发余项。125仅前向扩严格完整回执，保123商品资料与124知识独立规则。
+
+剪辑明确撤销：本机已核历史按账号/工作室/工程/分支隔离并分页，待核对身份保留。作者对已保存的原剪辑明确“撤销这次剪辑”，先GET原完整证明与undoneBy，再依原changes资源、scope和原结果修订构造原command.undo新ID，仍走租约/原CAS及持久journal；成功后只读回当前时间线和原证明。陈旧或已撤拒绝重复撤销，不从浏览器快照反演，也不承诺Redo或全部画布手势。
+
+剪辑成片交付：原时间线经原版本选择、服务端固定RenderPlan及当前修订编译，再明确保存唯一原导出身份并读回，才POST原render。await保存/快照/计划及派发前复核scope、原导出指针与剪辑pending；晚返回准备不得覆盖另一窗口原ID。仅live未调用最终POST的证明才把独立not_sent记录保存后释放匹配指针，允许下一次明确新准备；已调用POST后丢ACK或404保unknown原指针且只GET。成片沿真实Temporal/FFmpeg和原Asset发布，下载核bytes/SHA，固定SRT属于同一原导出；完整ZIP导入保原Take/片段/图层来源，不恢复Run/批准或自动开跑。
+
+### 时间线最终真实验收与边界
+
+| 验证 | 实际结果 |
+| --- | --- |
+| 合后前端全量 | 216文件，3357 PASS/0 FAIL/3既有条件pending；web-drafts-merged.json SHA256 f6cd6e77698a563f443cf842a4bd1b6106ef203050e38ba67b63f7c09f5e5cd4。不改原视频/未派发/小说授权条件跳过。另Studio脚本通过 |
+| 类型/构建/程序 | 最终完整tsc及Vite1.67秒通过；API/worker实际编译。合入24319282后backend子树与已验3101133b严格相同，不冒称重复跑Go |
+| 合后真实PG/HTTP/Temporal | go-merged-r1.jsonl：22 PASS（7顶层/15子例）/0 FAIL/SKIP；data20.413秒、HTTP11.430秒，其中实际成片/回开顶层4.89秒已经计入22。源码冻结digest 914a7e8814e1cbcdbf06297e506b4eb3c8ae2c33ebcc2f07c42f4282e1e47b86，Linux逐文件SHA一致 |
+| 回执与相邻兼容 | 先前真实PG/HTTP21 PASS/0skip及邻接去重126最终PASS保留，2个opt-in由后续独立真实链补验，不累加成全仓通过。原失败夹具日志保留；完整Go全仓未执行 |
+| 合同/CLI | 实际Go合同、两份TS与CLI生成734操作/673路径/1994schema、0未注册；目录/离线外部安装检查通过，CLI169 PASS/4既有条件SKIP |
+| 最终普通页面Round6 | 2 PASS/0 FAIL/SKIP/RETRY/FLAKY；108.145秒。报告SHA256 62827510ed1dd4d0eaa4cc6c1ba4a21c1e8219c764e423e661a7f70eb2e9e49d。真实1920×1080/4秒H.264/AAC MP4，完整解码和三时点原件像素对照、下载SHA/bytes、固定本版SRT及普通ZIP导入回开均通过 |
+
+页面沿原image-01两候选与原首帧制作/人工采用，再由原MiniMax-H3真实制作视频候选，候选未自动采用。原image/video Take明确选入同一时间线；裁剪、拆分和局部换Take只改U1，另一使用位置、源Asset/Take和节点采用保持。刷新不重建片段；下载沿原RenderPlan→真实Temporal工人→固定Linux FFmpeg发布原Asset。浏览器本例无字幕，因此固定SRT为0条；非空原字幕SRT由上表真实HTTP另验，不用自动转录造字幕。
+
+丢ACK用例由真实原timeline.edit成功后故意中断响应，刷新仅GET同一command完整回执，command POST恰1次，Run/费用/采用不增。明确撤销先遇原client60秒租约保护，证实未发command.undo、原稿不变与not_sent身份；只读等原expiresAt变available后作者再次明确撤销，新undo ID沿原CAS保存、原undoneBy可查，实际时长2000→3000，不自动重试或夺租约。
+
+前五轮原报告保留：Round1旧生成按钮选择器；Round2等候选服务端先落、客户端尚未terminal，原防重派正确拦截，以及pending错误标成整个区域aria-busy；Round3真实浮窗遮住导出、刷新后原租约拒绝立即撤销；Round4累计测试账号积分不足令视频not_dispatched。Round5保留裁剪空档被原render_picture_gap拒绝的真实结果；最终普通页面用原imageA明确预览覆盖2–3秒空档，原U2及其他片段保持。修真实ARIA与共享高度占位，测试等原Run/候选终态和原租约到期；Round6经普通注册给两例各建独立试用工作室，不改旧账本、价格、TTL或重派失败请求。末轮本地供应商4image+1video，商业调用0；合成媒体和技术人工声明不当专业作品质量。累计计数、实际原件SHA及账本另见本机验收摘要。
+
+最终1440/390页面截图已由根目视，导出控件实际elementFromPoint命中，页面无横向溢出；移动条内横向滚动与面板内滚动保持。新持久草稿和视图位置与原命令journal分开，恢复输入不自动执行，旧scope异步不发旧操作。当前迁移125及本批前端未部署共享主台，物理跨机、商业供应商质量、智能模型剪辑提案、帧准确/重采样、跨轨字幕/JL和新渲染协议另列边界。
+
+证据本机保留于.local/integration-verification/timeline-editing、.local/integration-verification/timeline及evidence/renderer-tests-20261018/20261025084621-658bdb40，不随Git。浏览器夹具1643.18秒正常PASS后自行清理schema；自有Vite5280、8880透明代理及manifest所拥PG/runner/Temporal/S3精确停止/移除，共5容器，49256/5280/8880监听均消失，证据/源快照保全，共享服务与目录未动。Git推送回执在本节接续，不能把源码交付当已部署。
+
+最终MP4为39523字节，SHA256 3f06adc7b5b05f84b05456295402cf36fc97b04dc01e233e263017b9c784d3c1。普通工程ZIP为531801字节/12条目，SHA256 fe92ad4a9447840092e6a296ffa2d1619a46aabb4070435dc2d9f4262e34d3e9，含5 Asset/5 Take/4 clip及同SHA成片；回开工程4b0aa6d2-d598-5094-af47-494279b945ac，0复制Run，原件SHA/区间一致，原工程不变。原丢响应command efd83795-86a0-4fda-9b0b-f44f035a2d6a只POST一次；新明确undo63293855-c4f0-4c4f-a78c-c4b93234d8b8。最终轮本地4图/1视频，多轮累计18图/3视频；商业0，恢复期间无新增供应商/费用/采用。
+
+合后HTTP原件为320×180/1秒/4167字节MP4，SHA7b1b1c3bf650fbcedfcfb248af094c92c566cabab0913f14369172b21ff91f35；非空SRT49字节，SHAf46aede0f389aee9a55e54fae8af4242c388c1631d16b4767d57ebbb4aa56532；合后源ZIP139454字节/8条目，SHA8b8b5c0c04e8e7c9acd02b18b2311aed120b06fa0c36181e7a374f8681d86eb5。原5.39秒HTTP与合后4.89秒为两次报告，22节点已含合后顶层，不双算。
+
+最终本机summary timeline-final-evidence-summary.json SHA256 a7891f90acced1042c0622563080b8aaec1957d8bdec3a9c80916f87b50b0187，含最终报告、原失败、源码冻结、媒体摘要、合后HTTP与精确关闭；最终图稿只技术目视，视觉和商业内容质量仍待真实用户评阅。
+
+
+
+Git交付：本批实现a2753134、导出派发保护c8c5145f、知识正常合并3101133b，最终持久草稿兼容及真实验收f700e0485d27406ab674a8548ecf9b15adf824e3已普通推GitHub任务分支，并ls-remote逐SHA回读一致。复用已附干净交付树，在fresh24319282上新建codex/integrate-timeline-editing-20261025，正常no-ff合任务，合后完整tree与已验任务严格相同；随后仅补本段回执、STATUS与来源行号/进度投影，业务源码不变，不冒称重复跑PG/页面。最终主线提交及GitHub回读沿本段所在正常合并历史核对。原共享目录/WIP、主台数据库和运行组保持，源码交付不当共享部署。
+
 ## 原方案G4商品视觉领域方法（2026-10-25 Asia/Singapore，已完成隔离验收）
 
 用户本轮“继续”，沿系统整合原目标推进，不另造需求编号。本节G4是原核查方案的领域方法切片；下节同名G4为已经交付的跨分集道具续接，不能混算验收。干净任务树从86ca7248安全快进GitHub主线086e2413；复用codex/conversation-assets-integration，原共享目录、现行运行组及其他任务成果保持。

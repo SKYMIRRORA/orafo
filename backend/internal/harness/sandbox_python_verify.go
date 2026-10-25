@@ -30,6 +30,38 @@ func verifySandboxPythonResult(run Run, req sandbox.Request, op sandbox.Operatio
 			return bad()
 		}
 	}
+	if len(report.ContextInputs) != len(req.ContextFiles) || len(req.ContextFiles) > 3 || (workspaceBinding(run) == nil && len(req.ContextFiles) != 0) {
+		return bad()
+	}
+	seenContext := map[string]bool{}
+	for i, file := range req.ContextFiles {
+		declared := report.ContextInputs[i]
+		if seenContext[file.Slot] || len(file.Data) < 1 || len(file.Data) > sandbox.MaxPythonFileBytes || file.SHA256 != sandbox.Sum(file.Data) || declared.Slot != file.Slot || declared.MediaType != file.MediaType || declared.Bytes != len(file.Data) || declared.SHA256 != file.SHA256 {
+			return bad()
+		}
+		seenContext[file.Slot] = true
+		switch file.Slot {
+		case "result-json":
+			if file.MediaType != "application/json" || !validSandboxPythonJSON(file.Data) {
+				return bad()
+			}
+		case "result-text":
+			if file.MediaType != "text/plain" || !utf8.Valid(file.Data) || bytes.IndexByte(file.Data, 0) >= 0 {
+				return bad()
+			}
+		case "result-image":
+			cfg, err := png.DecodeConfig(bytes.NewReader(file.Data))
+			if file.MediaType != "image/png" || err != nil || cfg.Width < 1 || cfg.Height < 1 || int64(cfg.Width)*int64(cfg.Height) > 4<<20 {
+				return bad()
+			}
+			im, err := png.Decode(bytes.NewReader(file.Data))
+			if err != nil || im.Bounds().Dx() != cfg.Width || im.Bounds().Dy() != cfg.Height {
+				return bad()
+			}
+		default:
+			return bad()
+		}
+	}
 	total := len(op.Report)
 	for i, expected := range run.SandboxInspection.Python.Outputs {
 		output, declared := op.Outputs[i], report.Outputs[i]

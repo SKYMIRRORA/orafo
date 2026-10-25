@@ -13,6 +13,7 @@ import (
 	"go.temporal.io/sdk/client"
 	"io"
 	"net/http"
+	"orafo/internal/data"
 	"orafo/internal/gateway"
 	"orafo/internal/sandbox"
 	"strconv"
@@ -21,6 +22,8 @@ import (
 )
 
 type Service struct {
+	WebReadRuntime               *WebReadRuntime
+	CollaborationTools           *CollaborationToolExecutor
 	SandboxClient                sandbox.Client
 	PythonSandboxClient          sandbox.Client
 	PythonSandboxProfileDigest   string
@@ -79,7 +82,7 @@ func writeError(w http.ResponseWriter, e error) {
 	if code == "UNAUTHORIZED" {
 		status = 401
 	}
-	if code == "TEXT_REVISION_UNAVAILABLE" || code == "STORY_OUTLINE_UNAVAILABLE" {
+	if code == "TEXT_REVISION_UNAVAILABLE" || code == "STORY_OUTLINE_UNAVAILABLE" || code == "MODEL_METADATA_UNAVAILABLE" || code == "HISTORY_SEARCH_UNAVAILABLE" {
 		status = http.StatusServiceUnavailable
 	}
 	if code == "TEXT_REVISION_REVIEW_REQUIRED" || code == "TEXT_REVISION_SELECTION_IMMUTABLE" || code == "TEXT_REVISION_RESULT_UNKNOWN" || code == "TEXT_REVISION_BIND_REQUIRED" || code == "CONTROL_PENDING" {
@@ -161,7 +164,7 @@ func (s *Service) accessibleRun(r *http.Request) (Run, error) {
 	if workspace != run.Scope.WorkspaceID {
 		return Run{}, pgx.ErrNoRows
 	}
-	if run.CanvasAgent != nil || run.CanvasGeneration != nil || run.NodeConversation != nil {
+	if run.CanvasAgent != nil || run.CanvasGeneration != nil || run.WebRead != nil || isCollaborationRun(run) || run.NodeConversation != nil {
 		_, actor, err := s.identity(r)
 		if err != nil {
 			return Run{}, err
@@ -205,6 +208,9 @@ func (s *Service) Handler() http.Handler {
 	s.canvasAgentRoutes(router)
 	s.nodeConversationRoutes(router)
 	s.sandboxRoutes(router)
+	s.executionWorkspaceRoutes(router)
+	s.webReadRoutes(router)
+	RegisterCollaborationRoutes(router, s)
 	s.storyOutlineRoutes(router)
 	s.filmRoutes(router)
 	s.runAdmissionRoutes(router)
@@ -234,7 +240,13 @@ func (s *Service) Handler() http.Handler {
 			cancel()
 			available = e == nil
 		}
-		writeJSON(w, 200, map[string]any{"capabilities": s.Gateway.Capabilities(), "models": s.Gateway.ModelCatalog(), "modelDesk": s.Gateway.ModelDesk(), "durableExecutionAvailable": available, "executionEngine": "temporal", "credentialsExposed": false})
+		rows, err := (&data.Store{Pool: s.Repo.Pool}).ModelMetadata(r.Context())
+		if err != nil {
+			writeError(w, &RuntimeError{Code: "MODEL_METADATA_UNAVAILABLE", Message: "模型资料暂时无法读取，请稍后重试"})
+			return
+		}
+		g := s.Gateway.WithModelMetadata(rows)
+		writeJSON(w, 200, map[string]any{"capabilities": g.Capabilities(), "models": g.ModelCatalog(), "modelDesk": g.ModelDesk(), "durableExecutionAvailable": available, "executionEngine": "temporal", "credentialsExposed": false})
 	})
 	router.Get("/tools", func(w http.ResponseWriter, r *http.Request) {
 		if _, _, e := s.identity(r); e != nil {
@@ -294,7 +306,7 @@ func (s *Service) Handler() http.Handler {
 			if run.CouncilReportID != "" {
 				return false
 			}
-			if run.CanvasAgent != nil || run.CanvasGeneration != nil || run.NodeConversation != nil {
+			if run.CanvasAgent != nil || run.CanvasGeneration != nil || run.WebRead != nil || isCollaborationRun(run) || run.NodeConversation != nil {
 				_, actor, err := s.identity(r)
 				if err != nil || run.Scope.ActorID != actor {
 					return false
@@ -925,6 +937,10 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 			return
 		}
 	}
+	if e = s.freezeCharacterIdentity(r.Context(), &run); e != nil {
+		writeError(w, e)
+		return
+	}
 	if e = s.Repo.Create(r.Context(), run); e != nil {
 		if run.AgentMedia != nil && s.recoverAgentMediaAdmission(w, r, run) {
 			return
@@ -1032,9 +1048,9 @@ func (s *Service) DispatchOnce(ctx context.Context) error {
 	callCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 	if kind == "start" {
-		var personal, inspection bool
+		var personal, inspection, webRead bool
 		var raw []byte
-		if e = tx.QueryRow(ctx, `SELECT data,data ? 'personalAgent',data ? 'sandboxInspection' FROM runtime_runs WHERE id=$1`, run).Scan(&raw, &personal, &inspection); e != nil {
+		if e = tx.QueryRow(ctx, `SELECT data,data ? 'personalAgent',data ? 'sandboxInspection',data ? 'webRead' FROM runtime_runs WHERE id=$1`, run).Scan(&raw, &personal, &inspection, &webRead); e != nil {
 			return e
 		}
 		// A start row always starts the workflow, even after cancel. The workflow's first inspect sees
@@ -1051,6 +1067,9 @@ func (s *Service) DispatchOnce(ctx context.Context) error {
 				queued.ID = run
 				queue = QueueForRun(queued)
 			}
+		}
+		if webRead {
+			queue, name = WebReadTaskQueue, WebReadWorkflowName
 		}
 		_, e = s.Temporal.ExecuteWorkflow(callCtx, client.StartWorkflowOptions{ID: "orafo-run-" + run, TaskQueue: queue}, name, map[string]any{"runId": run, "personal": personal})
 		var already *serviceerror.WorkflowExecutionAlreadyStarted

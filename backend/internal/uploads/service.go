@@ -142,7 +142,7 @@ func (s *Service) quota(ctx context.Context, p data.Principal) (Quota, error) {
 		return Quota{}, e
 	}
 	q := Quota{LimitBytes: limit, Limits: Limits()}
-	e = s.Store.Pool.QueryRow(ctx, `SELECT COALESCE((SELECT sum(size) FROM assets WHERE workspace_id=$1),0),COALESCE((SELECT sum(size) FROM upload_sessions WHERE workspace_id=$1 AND state IN ('uploading','checking') AND expires_at>now()),0)`, p.WorkspaceID).Scan(&q.UsedBytes, &q.ReservedBytes)
+	e = s.Store.Pool.QueryRow(ctx, `SELECT COALESCE((SELECT sum(size) FROM assets WHERE workspace_id=$1),0),COALESCE((SELECT sum(size) FROM upload_sessions WHERE workspace_id=$1 AND state IN ('uploading','checking') AND expires_at>now()),0)+COALESCE((SELECT sum(reserved_bytes) FROM archive_import_operations WHERE workspace_id=$1),0)`, p.WorkspaceID).Scan(&q.UsedBytes, &q.ReservedBytes)
 	return q, e
 }
 func (s *Service) Create(ctx context.Context, p data.Principal, in Input) (Session, error) {

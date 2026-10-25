@@ -26,11 +26,12 @@ import { WorkspaceAssistant, type WorkspaceAssistantProps } from '@/components/c
 import { ScriptEditor } from '@/components/canvas/script-editor';
 import { snapshotFixture } from './fixtures';
 import { snapshotToProject } from './mapping';
+import { disabledInputDraftSnapshot } from './cache/input-draft';
 
 const noOp = () => undefined;
 const project = snapshotToProject(snapshotFixture()).project;
 const workspaceProps: WorkspaceAssistantProps = {
- projectId: project.id, title: '原节点', kind: 'shot', prompt: '', image: '', mode: 'general', instruction: '保留的未发草稿',
+ projectId: project.id, targetId: project.shots[0].id, title: '原节点', kind: 'shot', prompt: '', image: '', mode: 'general', instruction: '保留的未发草稿',
  messages: [{ id: 'stable-user', role: 'user', text: '原问题' }, { id: 'stable-notice', role: 'agent', text: '先补齐资料', source: 'client_notice' }],
  conversations: [], activeConversationId: 'original-thread', scriptId: project.script.id, blockedConversationCards: [], onConversation: async () => true,
  busy: false, issues: [], onMode: noOp, onInstruction: noOp, onSend: noOp, onCancel: noOp, onApply: noOp, onDiscard: noOp,
@@ -45,6 +46,17 @@ const scriptProps: ComponentProps<typeof ScriptEditor> = {
 };
 
 describe('node conversation history UI', () => {
+ it('disables unsent inputs only while their private draft scope cannot accept edits', () => {
+  for (const canEdit of [false, true]) {
+   const history = { draft: { snapshot: { text: '保留的输入', saved: true, error: null, alternatives: [] }, onRestore: noOp, server: { ...disabledInputDraftSnapshot, canEdit, refresh: async () => undefined, chooseLocal: noOp, chooseRemote: noOp } } };
+   const workspace = renderToStaticMarkup(createElement(WorkspaceAssistant, { ...workspaceProps, history }));
+   const script = renderToStaticMarkup(createElement(ScriptEditor, { ...scriptProps, history }));
+   const disabledWorkspace = /<textarea(?=[^>]*aria-label="给创作助手的要求")(?=[^>]*disabled="")[^>]*>/;
+   const disabledScript = /<textarea(?=[^>]*aria-label="剧本创作指令")(?=[^>]*disabled="")[^>]*>/;
+   expect(disabledWorkspace.test(workspace)).toBe(!canEdit);
+   expect(disabledScript.test(script)).toBe(!canEdit);
+  }
+ });
  it('renders a deleted B source from its own title and kind without A images, links, proposals or write actions', () => {
   const mutate = vi.fn(), currentSelection = { title: 'A_PRIVATE_TITLE', image: '/A_PRIVATE_IMAGE.png', references: [{ id: 'A', title: 'A_PRIVATE_LINK' }], proposal: { title: 'A_PRIVATE_PROPOSAL', prompt: 'A_PRIVATE_PROMPT' }, onGenerate: mutate, onApply: mutate };
   const html = renderToStaticMarkup(createElement(ReadOnlyNodeConversation, { ...currentSelection,

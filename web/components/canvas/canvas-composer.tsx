@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUp, ChevronDown, LoaderCircle, Plus, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { ComposerMic } from '@/components/canvas/composer-mic';
@@ -129,9 +129,26 @@ export function CanvasComposer(props: CanvasComposerProps) {
  const slash = value.startsWith('/') ? value.slice(1).trim().toLowerCase() : null;
  const slashList = slash == null ? [] : skills.filter(item => !slash || item.name.toLowerCase().includes(slash) || item.summary.toLowerCase().includes(slash));
  const fit = (el: HTMLTextAreaElement) => {
+  const top = el.scrollTop, left = el.scrollLeft;
   el.style.height = '0';
   el.style.height = `${Math.min(agent ? 88 : 96, Math.max(agent ? 44 : 56, el.scrollHeight))}px`;
+  el.scrollTop = top; el.scrollLeft = left;
  };
+ const latestFit = useRef(fit); latestFit.current = fit;
+ const resize = useRef<ResizeObserver | null>(null);
+ const bindBox = useCallback((el: HTMLTextAreaElement | null) => {
+  resize.current?.disconnect(); resize.current = null; box.current = el;
+  if (!el) return;
+  latestFit.current(el);
+  let width = el.clientWidth;
+  if (typeof ResizeObserver !== 'undefined') {
+   resize.current = new ResizeObserver(() => {
+    if (!el.isConnected || el.clientWidth === width) return;
+    width = el.clientWidth; latestFit.current(el);
+   });
+   resize.current.observe(el);
+  }
+ }, []);
  useEffect(() => { if (box.current) fit(box.current); }, [value, props.tab, props.title]);
  useEffect(() => { if (props.focusToken) box.current?.focus(); }, [props.focusToken]);
  useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight }); }, [props.messages, agent]);
@@ -210,7 +227,7 @@ export function CanvasComposer(props: CanvasComposerProps) {
    )}
    <div className="composer-input">
     <textarea
-     ref={el => { box.current = el; if (el) fit(el); }}
+     ref={bindBox}
      data-voice-ignore
      className="canvas-prompt"
      aria-label={agent ? '给 Agent 的要求' : '提示词'}

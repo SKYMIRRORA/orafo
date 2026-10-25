@@ -91,3 +91,17 @@ R06上批已实际push master `f979a2e255c4316a431a42adc4cbdc6621dac511`并远�
 
 
 最后状态码窄修后的实际复验：Go15顶层/84子例（含五动作成功码精确集合）0失败0跳过，API/worker按最后源码重建成功；Go规范/双TS/CLI顺序再生，676/676、620路径/1809schema，最终CLI29/29及全web类型exit0。规范SHA256 e3ff2a3ba82ba1981b971fd5c34d87d7ab18f4205a565484bc94a4a705935cc7，双TS同hash ff67a7de（完整值见本机日志）。生成尚未结束时首跑CLI28过1失败，来源hash旧c30与新e3不一致；原工具失败保留，等待生成check完成后原29项全过，不降低校验。features build/check与暂存data-home按实际执行通过。
+
+## 2026-10-25 原工程 ZIP 发布与 SQL 故障恢复（R-1024-03 第 10 组，进度前进）
+
+独立树 `archive-publication-recovery/orafo` 从 `e531a05b` 接续。普通 ZIP 导入已改用持久发布协议；旧聚合 Go helper 保持兼容。新增 `132_archive_publication_journal.sql` 的 operation/object 两表归 runtime，不进入项目快照或分支复制。全局六账、Wolf、合同生成由唯一集成人统一处理。
+
+- 以工作室、原作者和原 operation 派生原 command ID，绑定原 ZIP SHA、名称和便携素材身份。先在原 Upload 工作室锁下预留完整新增素材字节，再逐件持久记录 `publishing` 意图、核验本机/远端实际 SHA 并发布；同原 operation 的 session 锁覆盖全过程。探测不可用不能当作未写；明确重选原 ZIP、按原 ID 提交才能继续。平台探测元数据和 Windows 分隔符不改变便携对象绑定。
+- 素材、命令、事件、来源资料仍由原导入器处理；graph/commands 与 journal `committed`、预留归零位于同一 SQL 事务。Commit 错误先观察同原 ID 的 journal/commands；已经提交则回原工程。任何发布意图或外部结果未知均保留完整预留；确知尚未进入任何意图的失败可记 `not_published` 并释放本次预留。原合法回放先于新配额检查。
+- 原件占用、普通 Upload、复用及其他 ZIP 准入和存储汇总均计入未结工程导入预留。既有共享 SHA 不删、不覆盖，临时文件清理仍只清本次 stage；没有补偿物理删除、到期自动释放或后台重新派发。
+- `GET /projects/import-operations/{operationID}` 仅当前原作者且仍有编辑权限可读，`private, no-store`；也能从旧 `project_imports/commands` 读取迁移前成功回执，不伪造新 journal。POST 返回 `X-Archive-Operation-Id`，发布未知返回 503 `archive_import_unconfirmed`。对话框保留原 sessionStorage 元数据并提供独立 GET 查询，确认已提交可直接打开原工程；404/撤权/过期观察不会清掉原 ID 或自动 POST。存储页显示完整预留汇总及本人最近 50 条待核对导入的名称、原 ID、预留和下一步。
+- 当前最小闭环是查询原操作、核对真实对象、明确重传同一 ZIP 后恢复原导入。原包或本浏览器核对记录丢失、对象永久不可核对或需要物理回收时仍须单独人工处理；本轮未实施安全回收，不宣称 PostgreSQL/S3 跨系统原子事务，也不改变源项目正文、Run、费用、采用或外部效果权限。
+
+独立 PostgreSQL 数据库 `orafo_archive_recovery`、逐专项自有 schema，`-p 1 -parallel 1`。真实故障覆盖第 N 件素材失败、改变 ZIP/素材计划、同原 ID 并发、共享对象、撤权、SQL Commit 前失败、真实 Commit 后丢 ACK、单连接池和 unlock 时连接失效；本机 S3 HTTP 回环实际接收 PUT 字节后故意丢确认并阻断 HEAD，确认无 SQL 挂账但 CAS 存在且普通 Upload 被配额拦住，恢复后只核验不重复 PUT、DELETE 为 0，旧原件可读。前端 4 文件 39 项、完整类型和 2706 模块生产构建通过；SSR 仅界面结构与原 ID 入口核对，不冒充共享主台或用户视觉验收。最终 Go 数量、冻结源码与提交 SHA 随下一条实际回执追加。未启动 API 持久服务、未部署共享库或执行物理清理，原 8916 自动审批拒绝保持。
+
+冻结实现后的实际专项为 data/HTTP **13 顶层、含子例 32 项通过，0 失败、0 跳过**（31.606/28.508 秒）；含实际 PG trigger 在预留事务提交时撤权，正数预留确知尚未进入意图后释放，恢复权限仍沿原 ID 完成。证据留本机 `.local/archive-recovery/summary.json`、`go-final.jsonl`、`web-build.log`。更早宽回归的 data 全过；HTTP 宽筛额外选入媒体/发布例，漏配 FFmpeg PATH 导致失败、Linux/Temporal 依赖例跳过，另有原资产测试强求精确 `no-store` 而收到合法 `private, no-store` 的基线断言失败，旧日志 `go-archive.jsonl` 保留，不冒充整包通过。最后专项已补正确 FFmpeg PATH，旧未审字幕 ZIP 回开也真实通过。132 两表的非快照/非分支复制专项通过；全表分类曾检出基线其他 9 表缺口，已交唯一集成人统一修复，合后须再跑完整 catalog 与最终生成合同。按路径暂存与 `data:home:check` 均通过；本批源码提交 SHA 以 Git 实际回读为准，不自指写入当前提交。

@@ -198,6 +198,42 @@ func (s *S3) Materialize(ctx context.Context, key, path, sum string, size int64)
 	}
 	return nil
 }
+
+// InspectImmutable verifies actual bytes. Absence is an observation, never a
+// reason to release a publication hold or delete a potentially shared object.
+func (s *S3) InspectImmutable(ctx context.Context, key, sum string, size int64) (bool, error) {
+	if !validKey(key) {
+		return false, domain.E("invalid_path", "对象存储 key 无效")
+	}
+	if err := s.Ensure(ctx); err != nil {
+		return false, err
+	}
+	info, err := s.Client.StatObject(ctx, s.Bucket, key, minio.StatObjectOptions{})
+	if err != nil {
+		code := minio.ToErrorResponse(err).Code
+		if code == "NoSuchKey" || code == "NoSuchObject" {
+			return false, nil
+		}
+		return false, domain.E("storage_unavailable", "无法核对原发布对象")
+	}
+	if info.Size != size || info.Metadata.Get("X-Amz-Meta-Sha256") != sum {
+		return false, domain.E("immutable_conflict", "原发布对象与不可变登记不符")
+	}
+	obj, err := s.Client.GetObject(ctx, s.Bucket, key, minio.GetObjectOptions{})
+	if err != nil {
+		return false, err
+	}
+	defer obj.Close()
+	hash := sha256.New()
+	n, err := io.Copy(hash, io.LimitReader(obj, size+1))
+	if err != nil {
+		return false, err
+	}
+	if n != size || hex.EncodeToString(hash.Sum(nil)) != sum {
+		return false, domain.E("checksum_mismatch", "原发布对象内容校验失败")
+	}
+	return true, nil
+}
 func (s *S3) PresignGet(ctx context.Context, key string, expiry time.Duration) (*url.URL, error) {
 	if !validKey(key) || expiry < time.Second || expiry > time.Hour {
 		return nil, domain.E("invalid_argument", "签名素材请求无效")

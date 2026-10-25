@@ -117,6 +117,7 @@ type Channel struct {
 	AllowHTTP               bool
 }
 type Gateway struct {
+	modelMetadata                                      []ModelMetadata
 	ASR, Dictation                                     Channel
 	Text, Image                                        Channel
 	Speech, Video                                      Channel

@@ -91,6 +91,8 @@ type BoundChannel struct {
 // ManagedModel is one menu row plus the new-api management fields. Missing is
 // true when a live channel published an upstream name that no metadata covers.
 type ManagedModel struct {
+	Revision      int64          `json:"revision"`
+	Patterns      []string       `json:"patterns"`
 	ID            string         `json:"id"`
 	Modality      string         `json:"modality"`
 	Name          string         `json:"name"`
@@ -125,31 +127,50 @@ func (g *Gateway) ModelCatalog() []CatalogModel {
 	if g == nil {
 		g = &Gateway{}
 	}
-	return catalogFrom(g, officialModels())
+	out := []CatalogModel{}
+	for _, row := range catalogFrom(g, g.modelMetas()) {
+		if row.Modality == "image" || row.Modality == "video" || row.Modality == "audio" {
+			out = append(out, row)
+		}
+	}
+	return out
 }
 
 func (g *Gateway) ModelDesk() ModelDesk {
 	if g == nil {
 		g = &Gateway{}
 	}
-	metas := officialModels()
+	metas := g.modelMetas()
 	byID := make(map[string]modelMeta, len(metas))
 	for _, meta := range metas {
 		byID[meta.id] = meta
 	}
 	caps := g.Capabilities()
-	catalog := catalogFrom(g, metas)
+	// The management view includes disabled metadata; the selection menu does not.
+	catalogMetas := append([]modelMeta{}, metas...)
+	for i := range catalogMetas {
+		catalogMetas[i].status = 1
+	}
+	catalog := catalogFrom(g, catalogMetas)
 	models := make([]ManagedModel, 0, len(catalog))
 	counts := map[string]int{}
 	for _, item := range catalog {
 		meta, known := byID[item.ID]
-		row := ManagedModel{ID: item.ID, Modality: item.Modality, Name: item.Name, Summary: item.Summary, Status: 1, Endpoints: []string{}, BoundChannels: []BoundChannel{}, Ready: item.Ready, Missing: !known}
+		row := ManagedModel{ID: item.ID, Modality: item.Modality, Name: item.Name, Summary: item.Summary, Status: 1, Patterns: []string{}, Endpoints: []string{}, BoundChannels: []BoundChannel{}, Ready: item.Ready, Missing: !known}
 		if known {
 			row.Vendor = meta.vendor
 			row.Tags = meta.tags
 			row.NameRule = meta.rule
 			row.Status = meta.status
 			row.SyncOfficial = 1
+			row.Patterns = append([]string{}, meta.patterns...)
+			for _, stored := range g.modelMetadata {
+				if stored.ID == item.ID {
+					row.Revision = stored.Revision
+					row.SyncOfficial = 0
+				}
+			}
+			row.Ready = item.Ready && meta.status == 1
 			if len(meta.endpoints) > 0 {
 				row.Endpoints = append([]string{}, meta.endpoints...)
 			}
@@ -239,9 +260,8 @@ func channelType(value, fallback string) string {
 func missingUpstream(caps []Capability, metas []modelMeta) []string {
 	covered := map[string]bool{}
 	for _, meta := range metas {
-		if meta.status != 1 {
-			continue
-		}
+		// A disabled registered model still owns its upstream name. Otherwise a
+		// configured-* fallback would immediately bypass the disabled row.
 		for _, cap := range caps {
 			if !cap.Available || cap.Model == "" {
 				continue
@@ -294,6 +314,23 @@ func catalogFrom(g *Gateway, metas []modelMeta) []CatalogModel {
 	} {
 		cap, ok := liveCapability(caps, extra.capability)
 		if !ok || catalogCovers(result, extra.modality, extra.capability, cap.Model) {
+			continue
+		}
+		blocked := false
+		for _, meta := range metas {
+			if meta.status == 0 {
+				for _, endpoint := range meta.endpoints {
+					if endpoint == cap.ID {
+						for _, pattern := range meta.patterns {
+							if modelNameMatches(meta.rule, pattern, cap.Model) {
+								blocked = true
+							}
+						}
+					}
+				}
+			}
+		}
+		if blocked {
 			continue
 		}
 		result = insertCatalog(result, CatalogModel{ID: extra.id, Modality: extra.modality, Name: cap.Model, Summary: extra.summary, Capability: extra.capability, Ready: true, ConfiguredModel: cap.Model, RecordedOn: ModelCatalogRecordedOn})

@@ -27,7 +27,7 @@ func completeReceiptKind(c domain.Command, productEntity string) bool {
 	if productEntity != "" {
 		return productReceiptEntity(c) == productEntity
 	}
-	return isReferenceReceiptCommand(c.Type) || c.Type == domain.GraphicClipApplyCommandV1 || c.Type == domain.LongVideoCommand || c.Type == domain.ComicCommand || c.Type == domain.InterviewProgramCommandV1 || c.Type == "take.select" || c.Type == "take.clear" || c.Type == "take.reuse" || isNovelEpisodeCommand(c.Type) || c.Type == "command.undo"
+	return isTimelineReceiptCommand(c.Type) || isReferenceReceiptCommand(c.Type) || c.Type == domain.GraphicClipApplyCommandV1 || c.Type == domain.LongVideoCommand || c.Type == domain.ComicCommand || c.Type == domain.InterviewProgramCommandV1 || c.Type == "take.select" || c.Type == "take.clear" || c.Type == "take.reuse" || isNovelEpisodeCommand(c.Type) || c.Type == "command.undo"
 }
 
 // Reads the immutable original result, never the current product projection.

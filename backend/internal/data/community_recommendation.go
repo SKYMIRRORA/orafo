@@ -8,7 +8,6 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"orafo/internal/community"
-	"orafo/internal/domain"
 )
 
 // Only successful, non-undone content changes made by the adopting account
@@ -113,7 +112,7 @@ func (s *Store) communityRecommendationInterest(ctx context.Context, p Principal
 	if err != nil {
 		return err
 	}
-	prefs := domain.DecodeRow(raw)
+	prefs := communityDecodeJSON(raw)
 	if enabled, ok := prefs["personalized"].(bool); ok && !enabled {
 		viewer.Personalized, viewer.Topics, viewer.Styles = false, map[string]float64{}, map[string]float64{}
 		viewer.AuthorExposures = map[string]int{}

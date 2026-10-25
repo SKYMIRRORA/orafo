@@ -2,11 +2,11 @@
   "version": 1,
   "meta": {
     "lastScanned": "2026-10-21T22:22:37.085Z",
-    "fileCount": 984,
+    "fileCount": 998,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "0780c5cf9f0bfb8c086b69b35a810c0c18ef1d9eabc89a7bc0720e020b917364",
-    "storeUpdatedAt": "2026-10-25T07:58:37.296Z",
+    "renderedHash": "2de0ce615d6687f24ca9df4d3698d6df8a9942a4075cce5e31d4090b65e97da9",
+    "storeUpdatedAt": "2026-10-25T09:51:51.013Z",
     "rootHash": "1438211a9d051e80"
   },
   "files": {
@@ -37692,6 +37692,146 @@
       "size": 23378,
       "mtimeMs": 1792912295607.2913,
       "updatedAt": "2026-10-25T07:58:37.296Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/data/timeline_command_receipt.go": {
+      "description": "Seven-kind ordinary timeline receipt allowlist, limited undo family and immutable clip/caption/track mutation-proof validation.",
+      "tokens": 1190,
+      "hash": "b5258d76d1af6a8f",
+      "size": 4760,
+      "mtimeMs": 1792917923498.4666,
+      "updatedAt": "2026-10-25T09:42:52.463Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/data/timeline_command_receipt_test.go": {
+      "description": "Pure tests for the exact timeline receipt allowlist, permitted changes and invalid proof rejection.",
+      "tokens": 431,
+      "hash": "2b56f69d6dd08d6d",
+      "size": 1723,
+      "mtimeMs": 1792918095603.695,
+      "updatedAt": "2026-10-25T09:42:52.463Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/data/timeline_command_receipt_pg_test.go": {
+      "description": "Real PostgreSQL original receipt, seven editing kinds, undo, deletion, CAS, concurrency, actor, tamper and single-connection receipt-read tests.",
+      "tokens": 3791,
+      "hash": "6d883e348ad1dd9c",
+      "size": 15170,
+      "mtimeMs": 1792918565746.6477,
+      "updatedAt": "2026-10-25T09:42:52.463Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/httpapi/timeline_command_receipt_pg_test.go": {
+      "description": "Real HTTP/PostgreSQL lost-ACK original receipt recovery, undo, rejection, same-actor read token, revocation and strict GET contract tests.",
+      "tokens": 2473,
+      "hash": "c2da3ff3a1a73e8f",
+      "size": 9890,
+      "mtimeMs": 1792918162191.9138,
+      "updatedAt": "2026-10-25T09:42:52.463Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/httpapi/timeline_editing_browser_pg_test.go": {
+      "description": "Opt-in isolated PostgreSQL/HTTP/Temporal local-supplier candidate, real film rendering/archive test and browser fixture.",
+      "tokens": 7300,
+      "hash": "cecbed763f8cb7de",
+      "size": 29322,
+      "mtimeMs": 1792918844339.886,
+      "updatedAt": "2026-10-25T09:42:52.463Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/migrations/125_timeline_command_receipts.sql": {
+      "description": "Forward complete-command and rejected-admission receipt CHECK additions for seven timeline kinds; preserves the full prior 123 whitelist.",
+      "tokens": 1059,
+      "hash": "b29f767e09bb5130",
+      "size": 4236,
+      "mtimeMs": 1792917923395.5015,
+      "updatedAt": "2026-10-25T09:42:52.463Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/lib/orafo/film-export-entry.ts": {
+      "description": "Scoped durable original film-export identity, concurrent pointer guards, pending-edit last gate and private live not-sent proof.",
+      "tokens": 1230,
+      "hash": "a1e935ae1dad620a",
+      "size": 5219,
+      "mtimeMs": 1792919702979.5952,
+      "updatedAt": "2026-10-25T09:42:52.463Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/lib/orafo/film-export-entry.test.ts": {
+      "description": "Film-export navigation, competing prepare, pending-before-POST, lost-ACK identity and genuine zero-POST recovery regressions.",
+      "tokens": 1998,
+      "hash": "45bfecca3486754b",
+      "size": 8080,
+      "mtimeMs": 1792919702980.1543,
+      "updatedAt": "2026-10-25T09:42:52.463Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/lib/orafo/timeline-command-journal.ts": {
+      "description": "Scoped durable original timeline command journal, exact immutable receipt verification, GET-only unknown recovery and explicit undo construction.",
+      "tokens": 3427,
+      "hash": "f3f59553c55d0bae",
+      "size": 14138,
+      "mtimeMs": 1792918648338.609,
+      "updatedAt": "2026-10-25T09:42:52.463Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/lib/orafo/timeline-command-journal.test.ts": {
+      "description": "Timeline semantic request identity, canonical SHA/receipt, storage, unknown recovery, undo and prepared leased-sender contract tests.",
+      "tokens": 4808,
+      "hash": "7e3f554a7f6f4378",
+      "size": 19236,
+      "mtimeMs": 1792918648339.113,
+      "updatedAt": "2026-10-25T09:42:52.463Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/lib/orafo/timeline-recovery-render.test.ts": {
+      "description": "Rendered timeline recovery, original undo evidence and pending editing/export boundary regressions.",
+      "tokens": 1580,
+      "hash": "5e727c0f4dfe2b43",
+      "size": 6595,
+      "mtimeMs": 1792920520945.6892,
+      "updatedAt": "2026-10-25T09:42:52.463Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/components/timeline/timeline-recovery.tsx": {
+      "description": "Ordinary timeline operation history with original-ID GET recovery, pending state and explicit guarded undo.",
+      "tokens": 1450,
+      "hash": "c97fb49a48988332",
+      "size": 6532,
+      "mtimeMs": 1792918630178.652,
+      "updatedAt": "2026-10-25T09:42:52.463Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "e2e/timeline-editing.integration.config.ts": {
+      "description": "Isolated ordinary timeline browser acceptance configuration; uses the task-owned real API/renderer environment.",
+      "tokens": 215,
+      "hash": "e8c447caa6be4ce8",
+      "size": 858,
+      "mtimeMs": 1792918411104.4468,
+      "updatedAt": "2026-10-25T09:42:52.463Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "e2e/timeline-editing.integration.spec.ts": {
+      "description": "Real-page image/video candidate handoff, usage-local editing, 1080p film/archive reopening and lost editing ACK original-ID recovery acceptance.",
+      "tokens": 9336,
+      "hash": "d764fac7c81c239d",
+      "size": 37341,
+      "mtimeMs": 1792921616080.8552,
+      "updatedAt": "2026-10-25T09:51:51.012Z",
       "source": "task-delta",
       "importance": 0.0044
     }

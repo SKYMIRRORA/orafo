@@ -1,0 +1,7 @@
+.input-draft-status{font-size:12px;line-height:1.5;color:#929793;padding:6px 2px;min-width:0}
+.input-draft-status p{margin:4px 0;overflow-wrap:anywhere}
+.input-draft-status button{font:inherit;color:#b9e9d3;background:transparent;border:1px solid #ffffff20;border-radius:5px;padding:4px 8px;cursor:pointer}
+.input-draft-status button:focus-visible{outline:2px solid #d9e5df;outline-offset:2px}
+.input-draft-conflict{border-left:2px solid #d0b57b;padding:4px 8px;margin-top:6px}
+.input-draft-conflict pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:120px;overflow:auto;font:inherit;color:#d4d7d5;margin:5px 0}
+.input-draft-conflict>div{display:flex;flex-wrap:wrap;gap:6px}

@@ -46,6 +46,9 @@ func (s *Service) admitReferenceAssets(ctx context.Context, workspace, actor str
 		}
 		seen[id] = true
 	}
+	if err := checkProjectReferenceTrash(ctx, s.Repo.Pool, workspace, in.ReferenceAssetIDs); err != nil {
+		return err
+	}
 	if !gateway.SeedreamReferenceSizeAllowed(in.Size) {
 		return &RuntimeError{"CONTROL_UNSUPPORTED", "这个画幅暂不支持出图"}
 	}
@@ -66,6 +69,9 @@ func (s *Service) admitReferenceAssets(ctx context.Context, workspace, actor str
 func loadProjectReferenceImages(ctx context.Context, pool *pgxpool.Pool, load AssetLoader, scope Scope, ids []string) (*gateway.ImageReferenceInputV1, error) {
 	if load == nil {
 		return nil, &RuntimeError{"IMAGE_REFERENCE_INPUT_INVALID", "参考图不可用：参考图暂时读不出来"}
+	}
+	if err := checkProjectReferenceTrash(ctx, pool, scope.WorkspaceID, ids); err != nil {
+		return nil, err
 	}
 	out := &gateway.ImageReferenceInputV1{Images: make([]gateway.ImageReferenceBytesV1, 0, len(ids))}
 	for i, id := range ids {

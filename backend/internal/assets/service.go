@@ -38,11 +38,16 @@ type Service struct {
 }
 
 func (s *Service) Path(key string) (string, error) {
+	// Stored keys can originate on Windows even when this reader runs on Linux.
+	key = strings.ReplaceAll(key, "\\", "/")
+	if key == "" || strings.ContainsRune(key, 0) || strings.HasPrefix(key, "/") || filepath.IsAbs(key) || filepath.VolumeName(key) != "" || len(key) >= 2 && key[1] == ':' {
+		return "", domain.E("invalid_path", "素材存储路径无效")
+	}
 	root, e := filepath.Abs(s.Root)
 	if e != nil {
 		return "", e
 	}
-	p, e := filepath.Abs(filepath.Join(root, key))
+	p, e := filepath.Abs(filepath.Join(root, filepath.FromSlash(key)))
 	if e != nil {
 		return "", e
 	}
@@ -184,7 +189,7 @@ func (s *Service) registerBounded(ctx context.Context, p data.Principal, project
 	if e != nil {
 		return asset, take, e
 	}
-	key := filepath.Join(sum[:2], sum)
+	key := filepath.ToSlash(filepath.Join(sum[:2], sum))
 	dest, e := s.Path(key)
 	if e != nil {
 		return asset, take, e

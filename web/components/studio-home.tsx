@@ -1,5 +1,8 @@
 "use client";
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEditorDraft } from '@/lib/orafo/use-editor-draft';
+import { draftObject, draftString } from '@/lib/orafo/editor-draft';
+import { EditorDraftStatus } from './editor-draft-status';
 import { ChevronDown, Paperclip, Play, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -15,6 +18,7 @@ import { HotTemplates } from '@/components/director/hot-templates';
 import { MessageAttention } from '@/components/platform-messages';
 import type { HotFilter } from '@/lib/orafo/hot-templates';
 interface StudioHomeProps {
+ draftScope?: readonly string[];
  mode: Mode; setMode: (m: Mode) => void; prompt: string; setPrompt: (v: string) => void;
  reference: Asset | null; onRemoveReference: () => void; onUpload: () => void;
  onStart: (brief: CreationStart) => void; canDictate: boolean; onBlank: () => void; onRemake: () => void;
@@ -26,19 +30,28 @@ interface StudioHomeProps {
  onOpenMessage?: (id: string) => void;
 }
 export default function StudioHome(props: StudioHomeProps) {
- const [style, setStyle] = useState('电影写实');
- const [ratio, setRatio] = useState('16:9');
- const [count, setCount] = useState<PosterCount>(1);
- const [duration, setDuration] = useState<30 | 60 | 90 | 600>(30);
+ type HomeOptions = { style: string; ratio: string; count: PosterCount; duration: 30 | 60 | 90 | 600; creative: CreativeMode; scriptTask?: ScriptTask; skillId?: string };
+ const optionsDraft = useEditorDraft<HomeOptions>([...(props.draftScope ?? ['isolated-preview']), 'home-options'], value => {
+  if (!draftObject(value) || !draftString(value.style, 80) || !['16:9', '9:16', '1:1', '3:4', '2.35:1'].includes(String(value.ratio)) || ![1, 4, 6, 9].includes(Number(value.count)) || ![30, 60, 90, 600].includes(Number(value.duration)) || !['general', 'screenwriter', 'director'].includes(String(value.creative)) || value.scriptTask !== undefined && !['original', 'adaptation'].includes(String(value.scriptTask)) || value.skillId !== undefined && !draftString(value.skillId, 100)) return null;
+  return { style: value.style, ratio: value.ratio as string, count: value.count as PosterCount, duration: value.duration as HomeOptions['duration'], creative: value.creative as CreativeMode, scriptTask: value.scriptTask as ScriptTask | undefined, skillId: value.skillId as string | undefined };
+ });
+ const initialOptions = useRef(props.draftScope ? optionsDraft.snapshot.value : null).current;
+ const [style, setStyle] = useState(initialOptions?.style ?? '电影写实');
+ const [ratio, setRatio] = useState(initialOptions?.ratio ?? '16:9');
+ const [count, setCount] = useState<PosterCount>(initialOptions?.count ?? 1);
+ const [duration, setDuration] = useState<30 | 60 | 90 | 600>(initialOptions?.duration ?? 30);
  useEffect(() => {
   const entry = takeCampaignEntry();
   if (!entry) return;
   props.setMode(entry.mode);
   if (entry.duration === 90) setDuration(90);
  }, [props.setMode]);
- const [creative, setCreative] = useState<CreativeMode>('general');
- const [scriptTask, setScriptTask] = useState<ScriptTask | undefined>();
- const [skill, setSkill] = useState<Skill | null>(null);
+ const [creative, setCreative] = useState<CreativeMode>(initialOptions?.creative ?? 'general');
+ const [scriptTask, setScriptTask] = useState<ScriptTask | undefined>(initialOptions?.scriptTask);
+ const [skill, setSkill] = useState<Skill | null>(() => props.skills.find(item => item.id === initialOptions?.skillId) ?? null);
+ const optionsFirst = useRef(true);
+ useLayoutEffect(() => { if (optionsFirst.current) { optionsFirst.current = false; return; } if (props.draftScope) optionsDraft.client.setValue({ style, ratio, count, duration, creative, scriptTask, skillId: skill?.id }); }, [style, ratio, count, duration, creative, scriptTask, skill?.id, optionsDraft.client]);
+ const restoreOptions = (id: string) => { optionsDraft.client.restore(id); const value = optionsDraft.client.getSnapshot().value; if (value) { setStyle(value.style); setRatio(value.ratio); setCount(value.count); setDuration(value.duration); setCreative(value.creative); setScriptTask(value.scriptTask); setSkill(props.skills.find(item => item.id === value.skillId) ?? null); } };
  const [filter, setFilter] = useState('all');
  const [templateFilter, setTemplateFilter] = useState<HotFilter>('recommend');
  const input = useRef<HTMLTextAreaElement>(null);
@@ -78,15 +91,16 @@ export default function StudioHome(props: StudioHomeProps) {
   { name: '拉片复刻', art: 'timeline' },
  ];
  return <div className="new-studio-home concept-home">
+  {props.draftScope && (optionsDraft.snapshot.error || !!optionsDraft.snapshot.alternatives.length) && <EditorDraftStatus snapshot={optionsDraft.snapshot} onRestore={restoreOptions} />}
   <section className="studio-start">
    {props.onOpenMessage && <MessageAttention onOpen={props.onOpenMessage} />}
    <h1 className="home-greeting">写一句话，做成图片、短片或短剧</h1>
    <div className="studio-composer"><div className="prompt-surface">
     {(props.reference || skill) && <div className="prompt-attachments">
-     {props.reference && <div className="prompt-reference"><img src={props.reference.image} alt="参考图片" /><span>临时参考 · 尚未保存</span><button aria-label="移除参考图片" onClick={props.onRemoveReference}><X size={12} /></button></div>}
+     {props.reference && <div className="prompt-reference"><img src={props.reference.image} alt="参考图片" /><span>参考图片 · 工程创建时写入</span><button aria-label="移除参考图片" onClick={props.onRemoveReference}><X size={12} /></button></div>}
      {skill && <div className="prompt-skill-chip"><button type="button" onClick={() => props.onSkill(skill)}><span className="skill-capsule-art"><img src={skill.image} alt="" /></span><span>{skill.name}</span></button><button type="button" aria-label="取消技能" onClick={() => setSkill(null)}><X size={11} /></button></div>}
     </div>}
-    <textarea className="home-idea" data-voice-ignore ref={el => { input.current = el; if (el) fit(el); }} value={props.prompt} onChange={event => { props.setPrompt(event.target.value); fit(event.target); }} onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.nativeEvent.isComposing) { event.preventDefault(); start(); } }} maxLength={4000} aria-label="你的创作想法" placeholder={skill ? skill.example : placeholder} />
+    <textarea data-draft-field="home-prompt" className="home-idea" data-voice-ignore ref={el => { input.current = el; if (el) fit(el); }} value={props.prompt} onChange={event => { props.setPrompt(event.target.value); fit(event.target); }} onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.nativeEvent.isComposing) { event.preventDefault(); start(); } }} maxLength={4000} aria-label="你的创作想法" placeholder={skill ? skill.example : placeholder} />
     <div className="prompt-dock">
      {preview && !preview.hold && <p className="home-brief">说完这句，将开始{preview.summary}</p>}
      <div className="prompt-controls">
