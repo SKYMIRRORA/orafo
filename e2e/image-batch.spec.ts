@@ -4,6 +4,8 @@ import { imageBatchFixture, generateOriginalCard, savedImageInput, batchServer, 
 import { canonicalImageBatchJSON, type ImageBatchReceipt } from '../web/lib/orafo/runtime-image-batch';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { buildImageGenerationRequest } from '../web/lib/orafo/runtime';
+import { imageRequestJournalKey, type ImageRequestRecord } from '../web/lib/orafo/image-request-journal';
 test.afterEach(recordLedger);
 const originalBatch = (page: import('@playwright/test').Page) => page.getByRole('complementary', { name: '原图片批次', exact: true });
 const records = (page: import('@playwright/test').Page) => page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter(key => key.startsWith('orafo:image-batch:v1:')).map(key => [key, localStorage.getItem(key)])));
@@ -15,6 +17,17 @@ test('single card two images use one whole-batch admission and never child POSTs
   expect(f.server.singles).toHaveLength(0); expect(f.server.batches).toHaveLength(1); expect(f.server.runs).toHaveLength(2);
   await expect(page.getByRole('textbox', { name: '给创作助手的要求', exact: true })).toHaveValue(savedImageInput);
   expect(f.ledger.unhandled).toEqual([]); expect(f.ledger.pageErrors).toEqual([]);
+});
+
+test('an original single-image unknown blocks a fresh two-image quote without changing its retained pointer', async ({ page }) => {
+  const f = await imageBatchFixture(page), owner = { userId: f.session.user.id, workspaceId: f.session.workspace.id, projectId: ids.project, branchId: ids.branch }, originalId = 'a2315298-e069-4abd-bd9b-cb23d52d2c12';
+  const body = buildImageGenerationRequest({ id: originalId, projectId: ids.project, branchId: ids.branch, targetObjectId: ids.char1, goal: '原单项图片结果尚未核对，保留这份冻结请求。', size: '864x1152', referenceAssetIds: [], imageCapabilityId: 'image.generate' });
+  const record: ImageRequestRecord = { id: originalId, state: 'waiting_external', reason: 'PROVIDER_OUTCOME_UNKNOWN', planRevision: 0, modality: 'image', goal: body.goal, size: body.size, referenceAssetIds: [], imageCapabilityId: body.imageCapabilityId, scope: { projectId: ids.project, branchId: ids.branch, objectIds: [ids.char1] }, imageSubmissionState: 'unknown', imageRequest: body, imageJournalScope: owner, createdAt: '2026-10-25T00:00:00Z', updatedAt: '2026-10-25T00:00:00Z' };
+  const key = imageRequestJournalKey(owner), raw = JSON.stringify([record]); await page.evaluate(({ key, raw }) => localStorage.setItem(key, raw), { key, raw }); await page.reload();
+  await expect(page.getByRole('textbox', { name: '给创作助手的要求', exact: true })).toHaveValue(savedImageInput);
+  await generateOriginalCard(page, f.snapshot.entities.find(entity => entity.id === ids.char1)!.title, f.server);
+  expect(f.server.batches).toEqual([]); expect(f.server.singles).toEqual([]); await expect(page.getByText(/本节点有原图片任务待核对/).first()).toBeVisible();
+  expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(raw); expect(await primaryBatchRecords(page)).toEqual({}); await expect(page.getByRole('textbox', { name: '给创作助手的要求', exact: true })).toHaveValue(savedImageInput); expect(f.ledger.unhandled).toEqual([]); expect(f.ledger.pageErrors).toEqual([]);
 });
 
 for (const [width, count] of [[1280, 2], [390, 3], [320, 4]]) test(`whole ${count}-image admission retains exact all-N quote and input at ${width}`, async ({ page }) => {

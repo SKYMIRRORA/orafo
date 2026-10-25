@@ -425,6 +425,7 @@ export class ProjectProduction {
   }
 
   private async launch(cardId: string, request: ImageRequest, count: number): Promise<(RunRow | null)[]> {
+    if (count > 1) this.assertNoPendingSingleImage(cardId);
     if (this.batchScope) {
       const slot = await this.batchJournal(cardId).admissionSnapshot();
       if (slot.pending) { this.batchPending.set(cardId, { batchId: slot.pending.request.batchId }); this.batchRows(slot.pending.request, true); this.emit(); throw new Error('本卡有原图片批次待核对，没有新建请求。'); }
@@ -436,7 +437,7 @@ export class ProjectProduction {
       const batch: ImageBatchRequest = { schemaVersion: 1, batchId: crypto.randomUUID(), projectId, branchId, targetObjectId: cardId, items: Array.from({ length: count }, () => buildImageGenerationRequest({ id: crypto.randomUUID(), projectId, branchId, targetObjectId: cardId, ...request })), expectedQuote: structuredClone(request.generationQuote) };
       const epoch = this.batchEpoch, generation = getSessionScope().generation;
       this.batchNotices.delete(cardId);
-      try { return await this.finishBatch(cardId, await this.batchJournal(cardId).execute(batch, () => this.deps.ensure(cardId))); }
+      try { return await this.finishBatch(cardId, await this.batchJournal(cardId).execute(batch, async () => { this.assertNoPendingSingleImage(cardId); await this.deps.ensure(cardId); this.assertNoPendingSingleImage(cardId); })); }
       catch (cause) { if (!this.disposed && epoch === this.batchEpoch && generation === getSessionScope().generation) { this.batchArchiveRequested.add(cardId); this.restoreImageBatches(); } throw cause; }
     }
     // A reload may not have its snapshot yet. Changing route or losing the
@@ -455,6 +456,15 @@ export class ProjectProduction {
       return Promise.all(created);
     }
     return Promise.all(this.prepareLaunch(cardId, request, count));
+  }
+
+  private assertNoPendingSingleImage(cardId: string) {
+    const pending = (run: RunRow) => !this.batchChildren.has(run.id) && requiresImageRequestRecovery(run) && run.scope.objectIds?.includes(cardId) && !TERMINAL_STATES.includes(run.state);
+    if ([...this.runs.values()].some(pending)) throw new Error('本节点有原图片任务待核对，没有新建生成请求。');
+    // This legacy key has no authority/data/access epoch. Its retained IDs can
+    // block a new batch; they never authorize migration, dispatch or a read in
+    // the current realm. Re-read metadata for a pointer saved after startup.
+    if (this.deps.journalOwner && (this.deps.storage || typeof localStorage !== 'undefined') && this.readRequestJournal().some(pending)) throw new Error('本节点有原图片任务待核对，没有新建生成请求。');
   }
 
   private prepareLaunch(cardId: string, request: ImageRequest, count: number, retained?: ImageRequestRecord[]) {

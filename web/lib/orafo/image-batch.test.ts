@@ -9,6 +9,7 @@ import { ProjectProduction } from './production';
 import { ids, snapshotFixture } from './fixtures';
 import type { RunRow } from './runtime';
 import { BrowserOperationSlotUnavailable } from './browser-operation-slots';
+import { imageRequestJournalKey } from './image-request-journal';
 
 const id = (n: number) => `10000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const session = { role: 'owner', csrfToken: 'A', user: { id: id(1), name: 'A', role: 'owner' }, workspace: { id: id(2), name: 'W', role: 'owner' } } as Session;
@@ -202,8 +203,45 @@ function productionHarness(lost = false) {
   const snapshot = JSON.parse(JSON.stringify(snapshotFixture()).replaceAll(ids.project, id(5)).replaceAll(ids.branch, id(6)).replaceAll(ids.char1, id(7)));
   production.setSnapshot(snapshot); production.setImageBatchScope(scope);
   const input = { cardId: id(7), goal: '新原始画面', size: '1024x1024', referenceAssetIds: [] as string[], imageCapabilityId: 'image.generate' as const, count: 2, generationQuote: structuredClone(quote) };
-  return { ...h, production, api, input, ensure };
+  return { ...h, production, api, input, ensure, snapshot };
 }
+for (const count of [2, 3, 4]) it(`a retained original single-image unknown cannot be bypassed with a fresh ${count}-image quote`, async () => {
+  const h = productionHarness(), key = imageRequestJournalKey({ userId: scope.actorId, workspaceId: scope.workspaceId, projectId: id(5), branchId: id(6) });
+  try {
+    await h.production.generate({ ...h.input, count: 1 }); const original = h.values.get(key)!;
+    expect(JSON.parse(original)[0]).toMatchObject({ state: 'waiting_external', imageSubmissionState: 'unknown' });
+    const outcome = await Promise.allSettled([h.production.generate({ ...h.input, count, generationQuote: { ...quote, credits: count * 25, lines: [{ ...quote.lines[0], calls: count, credits: count * 25 }] } })]);
+    expect(h.api.createImageBatch).not.toHaveBeenCalled(); expect(h.api.createImageRun).toHaveBeenCalledTimes(1); expect(h.values.get(key)).toBe(original); expect(outcome[0].status).toBe('rejected');
+  } finally { h.production.dispose(); }
+});
+function reopenedProduction(h: ReturnType<typeof productionHarness>) {
+  const production = new ProjectProduction({ projectId: id(5), branchId: id(6), journalOwner: { userId: scope.actorId, workspaceId: scope.workspaceId }, storage: h.storage, batchAtomicSlot: h.atomicSlot, api: h.api, ensure: h.ensure, refresh: async () => {} });
+  production.setSnapshot(h.snapshot); production.setImageBatchScope(scope); return production;
+}
+it('startup synchronously retains an old single pointer and refuses count2 without starting any legacy lookup', async () => {
+  const h = productionHarness(); let reopened: ProjectProduction | undefined;
+  try {
+    await h.production.generate({ ...h.input, count: 1 }); const originalId = h.production.pendingImageRuns()[0].id, saved = new Map(h.values); h.production.dispose(); h.api.listRuns.mockClear(); h.api.getRun.mockClear();
+    reopened = reopenedProduction(h); expect(reopened.pendingImageRuns().map(run => run.id)).toEqual([originalId]);
+    await expect(reopened.generate(h.input)).rejects.toThrow('原图片任务待核对'); expect(h.api.createImageBatch).not.toHaveBeenCalled(); expect(h.api.createImageRun).toHaveBeenCalledTimes(1); expect(h.api.listRuns).not.toHaveBeenCalled(); expect(h.api.getRun).not.toHaveBeenCalled(); expect(h.values).toEqual(saved);
+  } finally { reopened?.dispose(); h.production.dispose(); }
+});
+it('a single pointer written after this instance starts still blocks a new batch without importing its body', async () => {
+  const h = productionHarness(); let other: ProjectProduction | undefined;
+  try {
+    other = reopenedProduction(h); await other.generate({ ...h.input, count: 1 }); other.dispose();
+    expect(h.production.pendingImageRuns()).toEqual([]); const saved = new Map(h.values); h.api.listRuns.mockClear(); h.api.getRun.mockClear();
+    await expect(h.production.generate(h.input)).rejects.toThrow('原图片任务待核对'); expect(h.api.createImageBatch).not.toHaveBeenCalled(); expect(h.api.createImageRun).toHaveBeenCalledTimes(1); expect(h.api.listRuns).not.toHaveBeenCalled(); expect(h.api.getRun).not.toHaveBeenCalled(); expect(h.values).toEqual(saved); expect(h.production.pendingImageRuns()).toEqual([]);
+  } finally { other?.dispose(); h.production.dispose(); }
+});
+it('an old pointer observed during target preparation blocks before the batch claims durable IDs', async () => {
+  const h = productionHarness(), key = imageRequestJournalKey({ userId: scope.actorId, workspaceId: scope.workspaceId, projectId: id(5), branchId: id(6) }); let other: ProjectProduction | undefined, original: string | undefined;
+  try {
+    h.ensure.mockImplementationOnce(async () => { other = reopenedProduction(h); await other.generate({ ...h.input, count: 1 }); original = h.values.get(key); other.dispose(); });
+    await expect(h.production.generate(h.input)).rejects.toThrow('原图片任务待核对'); expect(h.api.createImageBatch).not.toHaveBeenCalled(); expect(h.api.createImageRun).toHaveBeenCalledTimes(1); expect((await h.journal.snapshot()).pending).toBeNull();
+    expect(h.api.listRuns).not.toHaveBeenCalled(); expect(h.api.getRun).not.toHaveBeenCalled(); expect(h.values.get(key)).toBe(original);
+  } finally { other?.dispose(); h.production.dispose(); }
+});
 for (const status of [503, 409]) it(`production ensure ${status} sends zero runtime requests and a later explicit generation can succeed`, async () => {
   const h = productionHarness();
   try {

@@ -110,3 +110,22 @@ HTTP只由严格本地夹具提供；所有未列请求阻断，逐例断言 unh
 - root 的对话导出只接 Workbench 原 nodeHistory hook第6参及 historyControls 两 prop，当前旧基线没有该 client 方法，本分支没有重复接线；集成时须保 root 对应导出签名和本批 scope/lifetime 闸。
 - 中央六账、生成 OpenAPI/CLI 投影、最终合包验证与主线推送由 root 统一。真实普通账号连接新服务、共享部署、实际收费准入、供应商结果与专业质量仍须各自获权/留证。
 - 本机证据 SHA 与构建全文件 manifest 在 `.local/image-batch-ui/` 收口，不将未运行或此前通过替换成最终通过；交付 commit SHA 由提交后回执给 root，不为自嵌 SHA 改写历史。
+
+## 2026-10-25 单项待核不能切多图旁路：窄增量
+
+本段基于前端提交 `1bf2e32504f9d4b36e74b0dd5130cb7ce9b259dc`，root 已合为 `15a896b5` 后复审提出同目标交集。只改 production 的 batch 入口、窄测试/夹具及本页；没有改 root H1 的 R35/R33/helper、Go 或中央投影。
+
+真实缺口：旧单项待核 guard 在 `launch` 的 count>1 分支之后，多图分支会先 execute 并 return。构造器原本就同步读旧 `image-requests:v1` 并把非终态原 ID 装入 runs/unlisted，故“尚未 start/poll”不能免责。
+
+- `single-to-batch-red.log`：原单项实际失败后形成 waiting_external/unknown，随后带新完整报价选择2/3/4，各出现1次新 batch 调用，3个真实单元红例。
+- `single-to-batch-app-red.log / results-single-guard-red.json / results-single-guard-red/`：冻结1bf原201文件 production App，合法原单项 unknown 指针仍在，普通节点菜单选择2张并读取新报价，实际发了1次新 batch POST、0 child POST；这是实页可达红例。
+- 修复在多图入口任何异步/claim之前检查既有单项 pending，并在非 runtime 的目标准备前后再核。额外同步读取 exact 旧 key，只用原 card/ID/scope/非终态元数据封锁，覆盖本实例启动后才被另一实例保存的指针；旧 body/provider/id/报价/重试规则不改变。
+- 旧 key 没有 authority/data/access 证明；它只能阻新批，不授权本轮迁入新 IDB、回查或向当前 realm 派发。本轮没有写删该旧 key，也没有把 LS absence 当成跨 renderer 原子协调保证。
+- 6项窄回归覆盖2/3/4张、构造后尚未start的同步原指针、当前实例启动后外写、ensure期间外写；后3例同时断言0新增旧 Run GET/list、0新 batch/child POST，旧 raw 保持。`single-to-batch-green-first.log` 的84项批量专项全过。
+- `single-to-batch-app-green.log` 同一实页反例修复后通过，0新 batch/child POST、原 single 指针逐字节一致、无新 batch IDB槽，当前未发输入保留；没有靠 UI busy 状态跳过 controller。
+
+本增量标准 `single-guard-build.log`（含 tsc/2738模块）exit0；同一子树 `web-single-guard-final.log` 全Web4034通过/3原跳过，H0八项在内。最后补充断言后 `single-guard-unit-final.log` 84通过，`single-guard-type-final.log` 再次类型exit0。
+
+最后冻结包 `single-guard-dist`：`single-guard-final28.log / results-single-guard-final28.json` 28App全部通过、75.429269秒、0skip/retry/flaky，29份对应ledger全部 unhandled/pageerror/外部/popup=0；5309已无监听。201文件实测包与最后标准build逐字节相同、0漂移。前述27App、2POST旧红与本次single→batch红例全部保留，不用新绿覆盖旧失败。
+
+增量原始字节清单：`single-guard-source-manifest.raw.json`（1064源）SHA256 `6377fdebca395ccd62458dde1fccc1682309172d8416f5741bde556b2a41cb9b`；`single-guard-bundle-manifest.raw.json`（201包）`477944d74e5d4d0bdd9628dedb028e181c20c7569f3ab77bfeb3fb503e0cd24f`；原件/终态汇总 `single-guard-final-receipt.json` `92d220dbb689eb0bd430834c830dafc1e730a7150c062ba18a2c910bf454c1ca`。仍是当前子树的静态夹具证据，未启动API/worker/PG、未做真实费用或unknown重派。
