@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-25T09:13:14.800Z",
+  "generatedAt": "2026-10-25T09:20:15.780Z",
   "version": "0.4.0",
   "sources": [
     {
@@ -220,7 +220,7 @@
     {
       "path": "docs/handoffs/R-1025-02-durable-creation-drafts.md",
       "label": "操作细项引用依据",
-      "sha256": "65ac273390dd96eafd3433074010271622cd09feb3c93de6d239bfa1303a4321"
+      "sha256": "335116a20bdb90c2c76d4cf1358767e397b266ee52e85e4a76562f86bf05f0c3"
     },
     {
       "path": "docs/design/2026-10-21-通用创作平台/spec/04-操作与页面状态.md",
