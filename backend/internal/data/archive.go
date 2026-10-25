@@ -911,7 +911,7 @@ func archiveSnapshotTx(ctx context.Context, tx pgx.Tx, id string, branchIDs ...s
 		return v, nil, e
 	}
 	audit := domain.Row{"schemaVersion": 1, "attribution": "Historical source evidence; decisions do not authorize a newly imported project."}
-	for _, q := range []struct{ key, table string }{{"scriptRevisions", "script_revisions"}, {"deliveryRevisions", "delivery_revisions"}, {"deliveryPackages", "delivery_packages"}, {"deliveryUseDecisions", "delivery_use_decisions"}, {"assetUseRecordEvents", "asset_use_record_events"}, {"transcriptRevisions", "transcript_revisions"}, {"checkpoints", "checkpoints"}, {"reviews", "review_rounds"}, {"reviewers", "reviewer_requirements"}, {"decisions", "review_decisions"}, {"comments", "review_comments"}, {"commands", "commands"}, {"revisions", "entity_revisions"}, {"imports", "project_imports"}} {
+	for _, q := range []struct{ key, table string }{{"scriptRevisions", "script_revisions"}, {"deliveryRevisions", "delivery_revisions"}, {"deliveryPackages", "delivery_packages"}, {"deliveryUseDecisions", "delivery_use_decisions"}, {"assetUseRecordEvents", "asset_use_record_events"}, {"transcriptRevisions", "transcript_revisions"}, {"checkpoints", "checkpoints"}, {"reviews", "review_rounds"}, {"reviewers", "reviewer_requirements"}, {"decisions", "review_decisions"}, {"comments", "review_comments"}, {"commands", "commands"}, {"revisions", "entity_revisions"}, {"imports", "project_imports"}, {"teamItems", "project_team_items"}, {"teamSubmissions", "project_team_submissions"}, {"teamExecutions", "project_team_execution_bindings"}} {
 		rr, err := rows(ctx, tx, fmt.Sprintf("SELECT to_jsonb(t) FROM %s t WHERE project_id=$1 ORDER BY id LIMIT 20001", q.table), id)
 		if err != nil {
 			return v, nil, err

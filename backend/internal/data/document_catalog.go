@@ -65,7 +65,7 @@ var explicitPlanes = map[string]string{
 	"memberships":                      planeAccount,
 	"model_metadata":                   planeSystem,
 	"model_metadata_commands":          planeSystem,
-	"console_worker_heartbeats":         planeSystem,
+	"console_worker_heartbeats":        planeSystem,
 	"platform_message_reads":           planeAccount,
 	"platform_message_requests":        planeAccount,
 	"platform_messages":                planeAccount,
@@ -76,6 +76,9 @@ var explicitPlanes = map[string]string{
 	"novel_episode_links":              planeRuntime,
 	"project_asset_references":         planeRuntime,
 	"project_lifecycle_events":         planeHistory,
+	"project_team_items":               planeDocument,
+	"project_team_submissions":         planeHistory,
+	"project_team_execution_bindings":  planeRuntime,
 	"projects":                         planeDocument,
 	"pronunciation_dictionaries":       planeDocument,
 	"reference_bindings":               planeDocument,
@@ -146,10 +149,11 @@ var snapshotSingletons = []string{"briefs", "timelines"}
 // documentOutsideSnapshot explains document tables that are not detail rows.
 // Changing this list is a product decision: import and branch copy follow it.
 var documentOutsideSnapshot = map[string]string{
-	"projects":        "项目头写在快照的 project 字段",
-	"branches":        "打开的分支由请求决定，不作为明细列表",
-	"boards":          "画板随分支复制；快照用项目上的 boardId 和画板条目",
-	"delivery_drafts": "未冻结的交付草稿不进工程快照，也不随分支复制",
+	"projects":           "项目头写在快照的 project 字段",
+	"branches":           "打开的分支由请求决定，不作为明细列表",
+	"boards":             "画板随分支复制；快照用项目上的 boardId 和画板条目",
+	"delivery_drafts":    "未冻结的交付草稿不进工程快照，也不随分支复制",
+	"project_team_items": "协作责任从专用事项接口读取；固定正式作品仍从原工程快照读取",
 }
 
 // documentNotCopied explains document tables a new branch does not duplicate.
@@ -164,6 +168,7 @@ var documentNotCopied = map[string]string{
 	"brand_kits":          "品牌母版留在原分支，新分支只复制引用钉",
 	"brand_kit_revisions": "品牌版本留在母版所在的分支",
 	"delivery_drafts":     "未冻结交付草稿不带进新分支",
+	"project_team_items":  "责任、审核与执行绑定保留在原分支；新分支不继承人员分派或原批准",
 }
 
 func tablePlane(name string) (string, bool) {

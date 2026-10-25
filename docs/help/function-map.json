@@ -7191,5 +7191,78 @@
         ]
       }
     ]
+  },
+  "projectCollaborationCoverage": {
+    "requirement": "R-1025-03",
+    "relatedRequirements": [
+      "R-1023-11"
+    ],
+    "date": "2026-10-26",
+    "articleIds": [
+      "canvas"
+    ],
+    "topic": "project-collaboration",
+    "heading": "项目协作与智能体分工",
+    "sourceBasis": {
+      "kind": "本轮项目协作候选源码与帮助增量核对",
+      "scope": "只登记本轮入口、说明及检查；不改写旧131项或本机草稿验收，不代表主站已经部署。"
+    },
+    "entry": "当前工程顶部项目协作内的紧凑帮助按钮",
+    "capabilities": [
+      "多人分派、接收、正式成果固定提交与指定人审核",
+      "单人沿原文字返工或研究员/分析员/审阅者三岗流程执行",
+      "关联本人原计划和精确任务代次，只显示安全执行摘要",
+      "待核操作沿原编号读取回执，帮助往返不重发"
+    ],
+    "boundaries": [
+      "当前工作室共享不等于项目成员ACL或私人运行详情共享。",
+      "分派、接收、关联与打开帮助不启动模型；实际模型执行仍须原报价和明确确认。",
+      "没有任意团队自动连续制作的通用开关，智能体成功不等于事项完成或结果已采用。",
+      "新版重新审核；取消事项不自动取消原执行或退款，未知结果不另建任务替代。",
+      "完整工程导入不激活原团队指派、在途执行或批准。"
+    ],
+    "evidence": {
+      "sourceVerified": true,
+      "uiExecuted": false,
+      "sharedDeploymentVerified": false,
+      "helpContextAndNavigation": {
+        "files": 5,
+        "testsPassed": 98,
+        "failed": 0
+      },
+      "helpExport": {
+        "testsPassed": 4,
+        "failed": 0,
+        "catalogCheckPassed": true,
+        "articles": 14
+      },
+      "limitations": "本增量未运行普通页面帮助往返、共享主站、模型、采用或业务写；根代理后续实页证据另记。"
+    },
+    "sources": [
+      {
+        "path": "web/components/project-collaboration.tsx",
+        "line": 104,
+        "sha256": "f0ed9213fff1ad075503479a1cf521c8360c0f4521beaeb3d27cc83b6a6b830a",
+        "anchor": "<FunctionHelp topic=\"project-collaboration\" compact />"
+      },
+      {
+        "path": "web/components/project-collaboration.tsx",
+        "line": 101,
+        "sha256": "f0ed9213fff1ad075503479a1cf521c8360c0f4521beaeb3d27cc83b6a6b830a",
+        "anchor": "const taskChoices = plans.flatMap"
+      },
+      {
+        "path": "web/lib/orafo/project-collaboration.ts",
+        "line": 90,
+        "sha256": "a38eba4f19d9e57deb3956edb62707468596323039349f5f376737d69eb14d2d",
+        "anchor": "export class TeamCommandJournal"
+      },
+      {
+        "path": "web/components/function-help.tsx",
+        "line": 33,
+        "sha256": "ceceeaf6f164845f4fbcf0023640d3be67939175455bae5e5dbb6b30977fd190",
+        "anchor": "export function FunctionHelp({ topic"
+      }
+    ]
   }
 }

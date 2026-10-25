@@ -2,6 +2,81 @@
   "version": 1,
   "bugs": [
     {
+      "id": "project-team-original-schemas-and-toolchain-20261026",
+      "timestamp": "2026-10-25T16:31:28.302Z",
+      "error_message": "Initial integration compiled before the Service forwarding method or internal target field had landed; no-install OpenAPI tool lookup found no workspace installation.",
+      "file": "backend/internal/httpapi/project_team.go",
+      "root_cause": "Parallel sources briefly exposed incomplete shared signatures, and generation assumed a locally installed OpenAPI CLI.",
+      "fix": "Stabilize the shared DTO and Service/Repository adapter before final verification. Generate using a private pinned OpenAPI CLI and private missing dependencies; never run install/ci through a junction into another working tree.",
+      "tags": [
+        "R-1025-03",
+        "project-collaboration",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T16:31:28.302Z"
+    },
+    {
+      "id": "project-team-strictmode-and-test-fixture-20261026",
+      "timestamp": "2026-10-25T16:31:28.302Z",
+      "error_message": "StrictMode cleanup left verifiedRef null; browser setup used multi-step budgets for a version-1 single-step specialist and initially mounted no runtime read routes.",
+      "file": "backend/internal/httpapi/project_team_browser_test.go",
+      "root_cause": "The mount effect did not restore its scope ref after development effect replay; the opt-in fixture did not match existing specialist/runtime contracts.",
+      "fix": "Restore the verified scope on setup, use the existing one-step deterministic task contract, mount credential-free Runtime reads, and use separate fresh schemas and output directories. Lost-ack assertions poll the actual transport boundary, preserving all first failure evidence.",
+      "tags": [
+        "R-1025-03",
+        "project-collaboration",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T16:31:28.302Z"
+    },
+    {
+      "id": "project-team-stale-forms-and-preview-20261026",
+      "timestamp": "2026-10-25T16:31:28.302Z",
+      "error_message": "Automatic focus refresh could move old reassignment or review input onto a new item revision; the first UI draft offered approval without opening the referenced result.",
+      "file": "web/components/project-collaboration.tsx",
+      "root_cause": "The form selected a fresh item revision at send time while retaining prior text and object keys; submission rows initially only named their references.",
+      "fix": "Pin form item/submission versions and versioned references; require explicit recheck after changes. Add typed same-version text/media previews before review and keep unavailable/stale source states explicit.",
+      "tags": [
+        "R-1025-03",
+        "project-collaboration",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T16:31:28.302Z"
+    },
+    {
+      "id": "project-team-targets-and-dag-20261026",
+      "timestamp": "2026-10-25T16:31:28.302Z",
+      "error_message": "A shared dependency DAG could repeat recursive projections, and a multi-target submission could pass after only one target was covered.",
+      "file": "backend/internal/data/project_collaboration.go",
+      "root_cause": "A path-local cycle check did not bound repeated shared ancestors; global any-target matching did not prove each requested deliverable was present.",
+      "fix": "Memoize projections in the same transaction with query/depth/time budgets, check each target and use-source watermark, and match bound original tasks to the actual assignment target. Real PostgreSQL tests cover shared ancestors, missing targets, source changes and reassignment.",
+      "tags": [
+        "R-1025-03",
+        "project-collaboration",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T16:31:28.302Z"
+    },
+    {
+      "id": "project-team-readonly-resolver-20261026",
+      "timestamp": "2026-10-25T16:31:28.302Z",
+      "error_message": "Published execution projection attempted FOR SHARE inside the team read-only snapshot transaction.",
+      "file": "backend/internal/harness/project_collaboration.go",
+      "root_cause": "A resolver used the same lock path for a new author-only binding and for already published metadata reads.",
+      "fix": "New bindings retain transaction locks; published reads use current scoped authorization without row locks, allow safe read credentials and return unavailable metadata on archive or producer revocation.",
+      "tags": [
+        "R-1025-03",
+        "project-collaboration",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T16:31:28.302Z"
+    },
+    {
       "id": "unfinished-main-reconcile-auth-and-recovered-edit-20261025",
       "timestamp": "2026-10-25T10:16:00.576Z",
       "error_message": "Merge-focused regressions found a background snapshot GET during held local recovery, and disposal reported as a generic auth failure.",
@@ -17213,6 +17288,50 @@
         "R-1020-33",
         "actual-red-control"
       ]
+    },
+    {
+      "id": "project-team-parallel-migration-locks-20261026",
+      "timestamp": "2026-10-25T16:42:38.840Z",
+      "error_message": "ERROR out of shared memory SQLSTATE 53200 during parallel HTTP fixture migrations",
+      "file": "backend/internal/httpapi/project_team_test.go",
+      "root_cause": "Independent PG default lock table exhausted by concurrent package and browser schema initialization. Data assertions passed; two HTTP fixtures did not initialize.",
+      "fix": "Stop owned browser fixture normally and rerun real PG packages with -p 1. Preserve first failed JSONL; do not loosen business or migration checks.",
+      "tags": [
+        "verification",
+        "postgres",
+        "fixture"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T16:42:38.840Z"
+    },
+    {
+      "id": "project-team-cli-private-dependencies-20261026",
+      "timestamp": "2026-10-25T16:42:38.840Z",
+      "error_message": "ERR_MODULE_NOT_FOUND ajv-formats",
+      "file": "packages/cli/src/contracts.mjs",
+      "root_cause": "Existing workspace dependency junction lacks CLI dependency used by current source.",
+      "fix": "Install manifest-pinned ajv and ajv-formats only in ignored private dependency directory and point this task CLI resolver there; rerun full CLI suite.",
+      "tags": [
+        "verification",
+        "dependencies"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T16:42:38.840Z"
+    },
+    {
+      "id": "project-team-upstream-migration-and-slots-20261026",
+      "timestamp": "2026-10-25T16:42:38.840Z",
+      "error_message": "Upstream migration 135 collision and stale localStorage command slot compatibility",
+      "file": "backend/migrations/136_project_collaboration.sql",
+      "root_cause": "Upstream advanced during implementation, adding image-batch migration 135 and committed IndexedDB operation slots.",
+      "fix": "Rename unpublished team migration to 136; require actual upstream135 in upgrade test. Reuse shared committed slots in new team journal, keeping original IDs, tombstones and GET-only recovery. Verify after merge.",
+      "tags": [
+        "integration",
+        "migration",
+        "journal"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T16:42:38.840Z"
     }
   ]
 }

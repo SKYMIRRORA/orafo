@@ -197,6 +197,7 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 			s.registerBrandKits(r)
 			s.registerDelivery(r)
 			s.registerProjectLifecycle(r)
+			s.registerProjectTeam(r)
 			s.registerUploads(r)
 			r.Post("/dictation", s.dictate)
 			r.Post("/projects", s.createProject)

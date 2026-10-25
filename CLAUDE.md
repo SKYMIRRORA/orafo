@@ -23,6 +23,8 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ### 清单
 
+- 2026-10-26，R-1025-03实施：用户授权按方案实际接多人协作和一人多智能体、保原功能数据并验证提交推送。组织分工与原执行分离；局部review用途不得污染项目/交付，跨人只共享正式成果与有限摘要，旧actor/Run/费用/unknown不迁移或重派；原版本与来源水位/CAS、客户端保稿与原命令GET恢复保持。新增有边界，未共享部署，项目ACL/文字共编/通用全自动团队未开。
+
 - 2026-10-25，R-1024-03第二批：个人原命令metadata不返正文，已核scope/原ID持久恢复与跨页短锁、无关人工稿保护分别留证；Council完整人工处理历史/原日报与fresh核权后本页RAM/版本CAS恢复已接，模型摘要权限不扩；社区账号与authority/data/actor user-global队列恢复、legacy保原及匿名仅公开GET已接；FFmpeg9兼容先选文件参数不重渲染。原529只读仍45已结另32held，导演94在当前库未匹配不当已退。最终同包/第二主线合入另记，原共享/R12、费用/unknown/采用边界保持。
 
 - 2026-10-25，R-1024-03主线：已审a7fe经独立集成分支正常merge为54a52319，master与集成分支远端回读一致、Git tree与同包验证输入一致；GitHub run40192947786实际features/deploy合同通过，非共享部署或完整业务CI。继续Council处理历史、FFmpeg9兼容与个人记忆免费生命周期/原CRUD恢复，原共享dirty/R12合并和付费/unknown边界保持。

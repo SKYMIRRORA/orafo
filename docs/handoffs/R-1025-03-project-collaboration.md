@@ -70,3 +70,52 @@
 最终features检查为117模块/105现行需求/790细项/333关系；旧39模块待关联、26五档待核、14细项未核保留，没有借本轮消除。设计20相对链接/20反例/8项新细项与唯一锚检查通过，修后三路意见已合并并由人工协作审计再次确认无阻断。全部只是设计与结构核验，无业务运行验收。
 
 本段为纯回执，后续回执提交实际SHA沿Git历史核对，不改写正文提交。
+
+## 2026年10月26日按方案实施
+
+用户明确授权“按这个方案开始实现，把多人协作和一个人带多个智能体都接进现有工程，保留原有功能和数据，做好验证后提交推送”。同目标进度前进，沿R-1025-03；单人岗位关联R07/R13。
+
+### 基线、分工与保护
+
+沿原已附工作树codex/team-collaboration-design-20261025，从e586c6a9安全快进GitHub origin/master=301c08f4。新主线已含原Production三岗研究协作，本批复用，不复制队列或模型授权。主代理负责HTTP/合同/归档来源/集中账与整合；A独占domain/data/135迁移、review正式用途过滤与PG；B独占harness安全执行摘要与PG；C独占前端组件/助手/原Workbench入口与真实页面。三方有独立交叉审阅，Git由根串行。
+
+原目录C:/Users/qianye/Documents/ChatGPT/orafo仍master2041f1a5，已有46tracked修改与多项untracked保持，没有在该目录合并、暂存、重置、覆盖或启停服务。仅共享Git远程引用随fetch更新。实际运行数据、PG、证据和二进制全在本树忽略.local/project-team-verification；新PG17.11独立dataDir/127.0.0.1:55743/user team_verify，API8894/Vite5296为自有夹具，未连接主工作室库/模型凭据或开worker。
+
+### 实际实现
+
+原Workbench顶栏“项目协作”保主画布挂载，三视图为待我处理/全部分工/智能体协助。真实创建、接收/退回、改派、取消、固定提交/指定审核、本人原task关联均接POST和原回执GET。职责与原Production接管分开；原actor/Run/attempt/Meter/Assignee不迁移。
+
+135新增project_team_items/submissions/execution_bindings和原review_rounds purpose/scope；commands/events/revisions仍原账。局部事项审核不能被生命周期、交付、故事包、长视频当正式project审核。输入/保护/来源水位、逐目标提交、前置依赖、当前角色、周期和CAS守真实事务；依赖投影同事务memo、预算和时限。绑定核当前作者、项目/分支/task/generation及真实目标；跨人只显示显式关联后的有限状态。
+
+一人可用同页原文字返工，以及已有公开网页/Python三岗研究的准备/报价/确认/执行/原ID恢复；一个事项可关联多个原任务。可绑定原Production、sandbox三岗、drama原六任务；专业36岗仍走原developer入口，不借新名单越权。新通用主管/DelegationGrant、任意整队自动执行和整段费用预授权未实施。
+
+界面稿与原命令metadata journal分开；丢ACK只GET原ID，权限/作用域变化保稿核原请求。表单固定旧事项/审核轮与版本化来源，focus刷新不把旧意见套新版本。正式成果按当前同版类型化查看；变版不冒历史，媒体源播放不冒完整时间线。
+
+ZIP增加三类协作来源证据，Import/Copy不激活旧指派/审核批准/执行；原作品和新副本都保留。项目ACL、人员@推送/关页消息、现场跟随和文字CRDT、跨actor私有候选适配、通用连续编排仍未接，新增整体有边界、共享主站未部署，商业质量未验。
+
+### 本轮实证与原失败
+
+| 验证 | 结果 | 实际范围 |
+| --- | --- | --- |
+| domain/data新增 | 真实PG9项PASS、0fail/skip、28.483秒 | 原134→135逐字段/计数、旧review project默认/重放，三角色/CAS/回滚/来源/全目标/依赖/安全绑定/归档导入不激活 |
+| 邻近项目/审核/交付/数据归属 | 已通过，92.427秒 | 旧Document/Lifecycle/Delivery/Review定向真实PG；最终去重数量见根汇总 |
+| harness安全绑定 | R4 2顶层+7子例PASS、0fail/skip、8.493秒 | 读取前后执行/费用指纹全等，原actor/只读/归档/撤权/目标/排除专业岗，无新派发 |
+| HTTP与严格JSON | 3项首轮PASS，最终重跑另记 | 真实三账号提交审核、原回执、跨人拒绝/CSRF/重复键/角色/0新Run |
+| Web | 初轮3959PASS、3原条件skip；最终构建/专项另记 | 完整旧前端与新journal；不是业务专业内容质量 |
+| Go全包编译 | 通过 | go test ./... -run ^$ 只编译，API/worker实际build另记 |
+| 合同生成 | Go/OpenAPI、两TS与CLI再生/check通过 | 798操作/730路径/2113schema，与真实注册完全对齐 |
+| 真实浏览器 | 最终结果待本轮命令补记 | 新单人工作室、多账号实际HTTP/PG、桌面390/320；隔离供应商/执行器边界如实列 |
+
+失败原件留在本树.local。harness R1并行签名尚未完成导致编译失败、R2配置摘要夹具被原SHA规则拒绝；root最初fixture用v1多步任务被原单步合同拒，随后挂无凭据真实Runtime读路由并fresh独立schema。首轮UI发现StrictMode effect replay后identity ref未恢复并修复；失ACK测试先断言pending而未等真实response是测试竞态。后续真实403指出未接收/非执行人不能绑定，UI按原权限收窄，没有放宽服务器。独审修旧表单CAS漂移、来源键偷换、同版预览及依赖DAG，buglog记录5组原因与修复；所有旧失败原件保留，不回填成功。
+
+### 接续与Git
+
+先核本轮最终页面/接口/源码的同一输入，再按剩余能力分批推进；新界面不表示工作室共享权限已变。提交仅本任务明确路径，包含原生成投影与新集成规范；数据、媒体、证据、二进制及依赖junction不入Git。实际commit/push/远端回读在本轮最终命令后补记。
+
+### 主线推进后的整合检查
+
+2026-10-26再fetch发现origin/master已由301c08f4推进到dc578852。本批尚未交付的迁移更名136_project_collaboration.sql，保主线135_runtime_image_batch_admissions.sql；最终升级测试从真实135账本开始，不把之前134→135的历史测试当成新升级通过。原文件只在隔离测试schema执行过，没有修改现有工作室数据库。
+
+首轮最终多包并行PG测试碰到out of shared memory（迁移锁容量），data10通过含原归档，httpapi两项初始化失败、浏览器opt-in夹具另有1skip；不作业务通过回填。待停止浏览器夹具后以-p 1串行重跑。旧邻近数据32项全通过，原三岗及安全摘要harness最终50项全通过，API/worker已实际build成功。CLI首轮因本树ajv-formats依赖缺失未加载5个文件，依赖只装忽略的独立目录后复验，不更改共享node_modules或依赖锁。
+
+兼容审阅发现主线已将原命令槽迁至IndexedDB事务提交，Team journal需同步复用该提交槽，避免跨renderer localStorage缓存陈旧。该修订与最终真实页面/帮助往返/合同/构建将在合并后同一源码上验收，之前r8仅为整合前实证。

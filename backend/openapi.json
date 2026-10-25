@@ -152166,6 +152166,281 @@
         ],
         "type": "object"
       },
+      "ProjectTeamCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "create",
+              "accept",
+              "decline",
+              "reassign",
+              "submit",
+              "decide",
+              "cancel",
+              "bindExecution"
+            ],
+            "type": "string"
+          },
+          "assigneeId": {
+            "type": "string"
+          },
+          "branchId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "commandId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "completion": {
+            "enum": [
+              "reviewed",
+              "used"
+            ],
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "approved",
+              "changes_requested"
+            ],
+            "type": "string"
+          },
+          "dependsOn": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dueDate": {
+            "type": "string"
+          },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeCoreWriteDomainTeamExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expectedRevision": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "goal": {
+            "type": "string"
+          },
+          "itemId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "protected": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeCoreWriteDomainTeamRef"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reviewerIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "submission": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeCoreWriteDomainTeamSubmissionInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "targets": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeCoreWriteDomainTeamRef"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "branchId",
+          "action",
+          "expectedRevision"
+        ],
+        "type": "object"
+      },
+      "ProjectTeamExecutionList": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage": {
+            "$ref": "#/components/schemas/RuntimeCoreReadDomainTeamCoverage"
+          },
+          "plans": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeCoreReadHarnessProjectCollaborationPlanMeta"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "plans",
+          "coverage"
+        ],
+        "type": "object"
+      },
+      "ProjectTeamReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "string"
+          },
+          "branchId": {
+            "type": "string"
+          },
+          "commandId": {
+            "type": "string"
+          },
+          "eventId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "expectedRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "item": {
+            "$ref": "#/components/schemas/RuntimeCoreReadDomainTeamItem"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "replayed": {
+            "type": "boolean"
+          },
+          "requestHash": {
+            "type": "string"
+          },
+          "workspaceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "projectId",
+          "branchId",
+          "action",
+          "actorId",
+          "workspaceId",
+          "requestHash",
+          "expectedRevision",
+          "item",
+          "eventId",
+          "replayed"
+        ],
+        "type": "object"
+      },
+      "ProjectTeamSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "branchId": {
+            "type": "string"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/RuntimeCoreReadDomainTeamCoverage"
+          },
+          "items": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeCoreReadDomainTeamItem"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "members": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeCoreReadDomainTeamMember"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "sharingBoundary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId",
+          "branchId",
+          "items",
+          "members",
+          "coverage",
+          "sharingBoundary"
+        ],
+        "type": "object"
+      },
       "PropAssetOriginV1": {
         "additionalProperties": false,
         "properties": {
@@ -206809,6 +207084,355 @@
         ],
         "type": "object"
       },
+      "RuntimeCoreReadDomainTeamCoverage": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "returned": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "limit",
+          "returned",
+          "truncated"
+        ],
+        "type": "object"
+      },
+      "RuntimeCoreReadDomainTeamDecision": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "type": "string"
+          },
+          "reviewerId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reviewerId",
+          "decision"
+        ],
+        "type": "object"
+      },
+      "RuntimeCoreReadDomainTeamExecutionSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "actorId": {
+            "type": "string"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "generation": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "planId": {
+            "type": "string"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "runId": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "planId",
+          "taskId",
+          "generation",
+          "actorId",
+          "profile",
+          "role",
+          "name",
+          "state",
+          "available"
+        ],
+        "type": "object"
+      },
+      "RuntimeCoreReadDomainTeamItem": {
+        "additionalProperties": false,
+        "properties": {
+          "acceptance": {
+            "type": "string"
+          },
+          "assigneeId": {
+            "type": "string"
+          },
+          "blockedReason": {
+            "type": "string"
+          },
+          "cancelled": {
+            "type": "boolean"
+          },
+          "completion": {
+            "type": "string"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "cycle": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "dependsOn": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dueDate": {
+            "type": "string"
+          },
+          "executions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeCoreReadDomainTeamExecutionSummary"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "goal": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "protected": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeCoreReadDomainTeamRef"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reviewerIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "state": {
+            "type": "string"
+          },
+          "submission": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeCoreReadDomainTeamSubmission"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "targets": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeCoreReadDomainTeamRef"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "cycle",
+          "title",
+          "goal",
+          "createdBy",
+          "assigneeId",
+          "reviewerIds",
+          "targets",
+          "protected",
+          "dependsOn",
+          "dueDate",
+          "completion",
+          "acceptance",
+          "state",
+          "cancelled",
+          "executions"
+        ],
+        "type": "object"
+      },
+      "RuntimeCoreReadDomainTeamMember": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "role"
+        ],
+        "type": "object"
+      },
+      "RuntimeCoreReadDomainTeamRef": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "revision"
+        ],
+        "type": "object"
+      },
+      "RuntimeCoreReadDomainTeamSubmission": {
+        "additionalProperties": false,
+        "properties": {
+          "current": {
+            "type": "boolean"
+          },
+          "decisions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeCoreReadDomainTeamDecision"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "refs": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeCoreReadDomainTeamRef"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reviewStatus": {
+            "type": "string"
+          },
+          "roundId": {
+            "type": "string"
+          },
+          "submittedBy": {
+            "type": "string"
+          },
+          "usageIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "used": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "submittedBy",
+          "refs",
+          "note",
+          "roundId",
+          "reviewStatus",
+          "decisions",
+          "current",
+          "used",
+          "usageIds"
+        ],
+        "type": "object"
+      },
       "RuntimeCoreReadDomainVoiceVersion": {
         "additionalProperties": false,
         "properties": {
@@ -209849,6 +210473,77 @@
         ],
         "type": "object"
       },
+      "RuntimeCoreReadHarnessProjectCollaborationPlanMeta": {
+        "additionalProperties": false,
+        "properties": {
+          "actorId": {
+            "type": "string"
+          },
+          "planId": {
+            "type": "string"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "tasks": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeCoreReadHarnessProjectCollaborationTaskMeta"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "planId",
+          "actorId",
+          "profile",
+          "state",
+          "tasks"
+        ],
+        "type": "object"
+      },
+      "RuntimeCoreReadHarnessProjectCollaborationTaskMeta": {
+        "additionalProperties": false,
+        "properties": {
+          "generation": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "runId": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId",
+          "role",
+          "name",
+          "generation",
+          "runId",
+          "state"
+        ],
+        "type": "object"
+      },
       "RuntimeCoreReadHarnessPromptDefinition": {
         "additionalProperties": false,
         "properties": {
@@ -212176,6 +212871,66 @@
           },
           "title": {
             "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "RuntimeCoreWriteDomainTeamExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "generation": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "planId": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "RuntimeCoreWriteDomainTeamRef": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "RuntimeCoreWriteDomainTeamSubmissionInput": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "type": "string"
+          },
+          "refs": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeCoreWriteDomainTeamRef"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [],
@@ -373578,6 +374333,230 @@
           }
         },
         "summary": "List scoped takes"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "projectID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/projects/{projectID}/team": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectTeamSnapshot"
+                }
+              }
+            },
+            "description": "Scoped actual state or immutable original receipt"
+          },
+          "400": {
+            "description": "Invalid input or unsupported action"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Current member or operation permission denied"
+          },
+          "404": {
+            "description": "Object or original receipt not confirmed; never resubmit automatically"
+          },
+          "409": {
+            "description": "Current object, assignment or command identity conflict"
+          }
+        },
+        "summary": "Read project team responsibilities, fixed submissions and safe execution metadata; workspace sharing is explicit, private conversations are excluded"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "projectID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/projects/{projectID}/team/commands": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "projectID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectTeamCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectTeamReceipt"
+                }
+              }
+            },
+            "description": "Scoped actual state or immutable original receipt"
+          },
+          "400": {
+            "description": "Invalid input or unsupported action"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Current member or operation permission denied"
+          },
+          "404": {
+            "description": "Object or original receipt not confirmed; never resubmit automatically"
+          },
+          "409": {
+            "description": "Current object, assignment or command identity conflict"
+          }
+        },
+        "summary": "Create, receive, reassign, submit, review or bind an original task with current permissions, CAS and durable command identity; dispatches no model and adopts no candidate"
+      }
+    },
+    "/projects/{projectID}/team/commands/{commandID}": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectTeamReceipt"
+                }
+              }
+            },
+            "description": "Scoped actual state or immutable original receipt"
+          },
+          "400": {
+            "description": "Invalid input or unsupported action"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Current member or operation permission denied"
+          },
+          "404": {
+            "description": "Object or original receipt not confirmed; never resubmit automatically"
+          },
+          "409": {
+            "description": "Current object, assignment or command identity conflict"
+          }
+        },
+        "summary": "Recover the exact original actor-scoped team command receipt; a missing receipt remains unknown and does not write"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "projectID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "commandID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/projects/{projectID}/team/executions": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectTeamExecutionList"
+                }
+              }
+            },
+            "description": "Scoped actual state or immutable original receipt"
+          },
+          "400": {
+            "description": "Invalid input or unsupported action"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Current member or operation permission denied"
+          },
+          "404": {
+            "description": "Object or original receipt not confirmed; never resubmit automatically"
+          },
+          "409": {
+            "description": "Current object, assignment or command identity conflict"
+          }
+        },
+        "summary": "List only the current author's original Production plan/task/generation metadata for an explicit binding; no prompts, private artifacts or provider tickets"
       },
       "parameters": [
         {
