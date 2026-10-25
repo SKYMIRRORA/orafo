@@ -11,30 +11,34 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"orafo/internal/creativeteam"
+	"orafo/internal/data"
 	"orafo/internal/drama"
 )
 
 // DramaTaskBinding is immutable admission metadata, not a second task state.
 // Revision fields are snapshots; current control commands use Production CAS.
 type DramaTaskBinding struct {
-	TaskID                 string                       `json:"taskId"`
-	Generation             int                          `json:"generation"`
-	RoleID                 string                       `json:"roleId"`
-	RoleRevision           int                          `json:"roleRevision"`
-	TaskType               string                       `json:"taskType"`
-	InputDigest            string                       `json:"inputDigest"`
-	ConfigurationID        string                       `json:"configurationId"`
-	TaskRevision           int64                        `json:"taskRevision"`
-	PlanRevision           int64                        `json:"planRevision"`
-	Manifest               json.RawMessage              `json:"manifest"`
-	Resources              []DramaFrozenResource        `json:"resources"`
-	Limits                 map[string]int               `json:"limits"`
-	CreativeTeam           *creativeteam.RuntimeBinding `json:"creativeTeam,omitempty"`
-	DefinitionSourceDigest string                       `json:"definitionSourceDigest,omitempty"`
-	MemberID               string                       `json:"memberId,omitempty"`
-	MemorySelections       []DramaMemorySelection       `json:"memorySelections,omitempty"`
-	MemoryInvalidated      bool                         `json:"memoryInvalidated,omitempty"`
-	MemoryPayloadDeleted   bool                         `json:"memoryPayloadDeleted,omitempty"`
+	TaskID                  string                       `json:"taskId"`
+	Generation              int                          `json:"generation"`
+	RoleID                  string                       `json:"roleId"`
+	RoleRevision            int                          `json:"roleRevision"`
+	TaskType                string                       `json:"taskType"`
+	InputDigest             string                       `json:"inputDigest"`
+	ConfigurationID         string                       `json:"configurationId"`
+	TaskRevision            int64                        `json:"taskRevision"`
+	PlanRevision            int64                        `json:"planRevision"`
+	Manifest                json.RawMessage              `json:"manifest"`
+	Resources               []DramaFrozenResource        `json:"resources"`
+	Limits                  map[string]int               `json:"limits"`
+	CreativeTeam            *creativeteam.RuntimeBinding `json:"creativeTeam,omitempty"`
+	DefinitionSourceDigest  string                       `json:"definitionSourceDigest,omitempty"`
+	MemberID                string                       `json:"memberId,omitempty"`
+	MemorySelections        []DramaMemorySelection       `json:"memorySelections,omitempty"`
+	MemoryInvalidated       bool                         `json:"memoryInvalidated,omitempty"`
+	MemoryPayloadDeleted    bool                         `json:"memoryPayloadDeleted,omitempty"`
+	KnowledgeSelections     []DramaKnowledgeSelection    `json:"knowledgeSelections,omitempty"`
+	KnowledgeInvalidated    bool                         `json:"knowledgeInvalidated,omitempty"`
+	KnowledgePayloadDeleted bool                         `json:"knowledgePayloadDeleted,omitempty"`
 }
 type DramaFrozenResource struct {
 	InputRefID string          `json:"inputRefId"`
@@ -104,6 +108,11 @@ func (r *Repository) dramaContextTx(ctx context.Context, tx pgx.Tx, run Run) (Dr
 	if d == nil || d.Kind != "drama-agents-v1" || d.SchemaVersion != 1 || d.ItemID != run.ProductionTaskID || d.Generation != run.ProductionGeneration {
 		return b, dramaStoreError("DRAMA_BINDING_INVALID", "原任务不属于此岗位领域")
 	}
+	// Source mutation purges consumers while holding the workspace knowledge
+	// lock. Acquire it before plan/project/Run locks in every original task path.
+	if e := data.LockKnowledgeReferencesTx(ctx, tx, data.Principal{UserID: run.Scope.ActorID, WorkspaceID: run.Scope.WorkspaceID}); e != nil {
+		return b, e
+	}
 	p, e := lockProduction(ctx, tx, d.InvocationID)
 	if e != nil {
 		return b, e
@@ -144,6 +153,9 @@ func (r *Repository) dramaContextTx(ctx context.Context, tx pgx.Tx, run Run) (Dr
 		return b, invocationError("DRAMA_SCOPE_DENIED", "项目记忆只适用于单一原任务目标")
 	}
 	if e = ValidateDramaMemorySelectionsTx(ctx, tx, run.Scope, run.Scope.ObjectIDs[0], run.Goal, b.MemorySelections, b.CreativeTeam); e != nil {
+		return b, e
+	}
+	if e = ValidateDramaKnowledgeSelectionsTx(ctx, tx, run.Scope, run.Scope.ObjectIDs[0], b.TaskType, run.Goal, b.KnowledgeSelections, b.CreativeTeam); e != nil {
 		return b, e
 	}
 	// Validation holds the original project memory lock until this transaction

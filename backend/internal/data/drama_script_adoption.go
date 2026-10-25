@@ -128,6 +128,14 @@ func dramaAdoptionDocumentDigest(raw json.RawMessage) string {
 func dramaAdoptionError(code, message string) error { return domain.E(code, message) }
 
 func dramaAdoptionOwnerTx(ctx context.Context, tx pgx.Tx, p Principal, project, plan string, edit bool) (string, error) {
+	// Knowledge mutations own workspace -> Run, while Runtime owns workspace ->
+	// project/plan. Take this scope fence before the original plan/project locks.
+	if err := knowledgeAccess(ctx, tx, p, edit); err != nil {
+		return "", err
+	}
+	if err := LockKnowledgeWorkspaceTx(ctx, tx, p.WorkspaceID); err != nil {
+		return "", err
+	}
 	var ws, pr, branch, actor, control string
 	var spec json.RawMessage
 	err := tx.QueryRow(ctx, `SELECT workspace_id,project_id,branch_id,actor_id,control,spec FROM production_plans WHERE id=$1 FOR UPDATE`, plan).Scan(&ws, &pr, &branch, &actor, &control, &spec)

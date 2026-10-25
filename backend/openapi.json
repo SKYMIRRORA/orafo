@@ -34872,6 +34872,83 @@
               "hash": {
                 "type": "string"
               },
+              "knowledgeIds": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "knowledgeSelections": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "entries": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "documentDigest": {
+                            "type": "string"
+                          },
+                          "knowledgeId": {
+                            "type": "string"
+                          },
+                          "permissionDigest": {
+                            "type": "string"
+                          },
+                          "permissionRevision": {
+                            "format": "int64",
+                            "type": "integer"
+                          },
+                          "revision": {
+                            "format": "int64",
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "knowledgeId",
+                          "revision",
+                          "documentDigest",
+                          "permissionRevision",
+                          "permissionDigest"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "inherited": {
+                      "type": "boolean"
+                    },
+                    "pin": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "digest": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "digest"
+                      ],
+                      "type": "object"
+                    },
+                    "schemaVersion": {
+                      "format": "int64",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "schemaVersion",
+                    "pin",
+                    "entries",
+                    "inherited"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
               "memoryHistoryRetrievals": {
                 "items": {
                   "additionalProperties": false,
@@ -70180,6 +70257,432 @@
         ],
         "type": "object"
       },
+      "DramaKnowledgeAttemptUsage": {
+        "additionalProperties": false,
+        "properties": {
+          "attemptStatus": {
+            "type": "string"
+          },
+          "knowledgeIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 60,
+            "type": "array"
+          },
+          "operationId": {
+            "description": "The handler also enforces the bound in UTF-8 bytes.",
+            "maxLength": 500,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "selections": {
+            "items": {
+              "$ref": "#/components/schemas/DramaKnowledgeSelection"
+            },
+            "maxItems": 20,
+            "type": "array"
+          },
+          "step": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "usageCertainty": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operationId",
+          "step",
+          "attemptStatus",
+          "usageCertainty",
+          "selections",
+          "knowledgeIds"
+        ],
+        "type": "object"
+      },
+      "DramaKnowledgeCaps": {
+        "additionalProperties": false,
+        "properties": {
+          "maxCharacters": {
+            "maximum": 12000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxEntries": {
+            "maximum": 3,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "maxEntries",
+          "maxCharacters"
+        ],
+        "type": "object"
+      },
+      "DramaKnowledgePreview": {
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "else": {
+              "properties": {
+                "sources": {
+                  "minItems": 1
+                }
+              }
+            },
+            "if": {
+              "properties": {
+                "usable": {
+                  "const": false
+                }
+              },
+              "required": [
+                "usable"
+              ]
+            },
+            "then": {
+              "properties": {
+                "sources": {
+                  "maxItems": 0
+                }
+              }
+            }
+          }
+        ],
+        "description": "Persisted preview stores only original scope, request hash and typed refs; source body remains solely on KnowledgeMeme. Original-ID GET rereads current exact eligibility. After source/permission mutation, usable=false and sources=[]; selection identities remain and are never upgraded to new content.",
+        "properties": {
+          "blockingCodes": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "branchId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "caps": {
+            "$ref": "#/components/schemas/DramaKnowledgeCaps"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "queryDigest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "selection": {
+            "$ref": "#/components/schemas/DramaKnowledgeSelection"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeSource"
+            },
+            "maxItems": 3,
+            "type": "array"
+          },
+          "targetObjectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "taskType": {
+            "enum": [
+              "episode.draft",
+              "episode.revise",
+              "script.audit",
+              "script.recheck",
+              "shot.plan",
+              "shot.revise"
+            ],
+            "type": "string"
+          },
+          "usable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "projectId",
+          "branchId",
+          "targetObjectId",
+          "taskType",
+          "queryDigest",
+          "usable",
+          "selection",
+          "sources",
+          "caps",
+          "blockingCodes",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "DramaKnowledgePreviewMetadata": {
+        "additionalProperties": false,
+        "properties": {
+          "pin": {
+            "$ref": "#/components/schemas/DramaKnowledgePreviewPin"
+          },
+          "queryDigest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "targetObjectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "taskType": {
+            "enum": [
+              "episode.draft",
+              "episode.revise",
+              "script.audit",
+              "script.recheck",
+              "shot.plan",
+              "shot.revise"
+            ],
+            "type": "string"
+          },
+          "usable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "pin",
+          "taskType",
+          "queryDigest",
+          "targetObjectId",
+          "usable"
+        ],
+        "type": "object"
+      },
+      "DramaKnowledgePreviewPin": {
+        "additionalProperties": false,
+        "properties": {
+          "digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "digest"
+        ],
+        "type": "object"
+      },
+      "DramaKnowledgePreviewRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "branchId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeReference"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "type": "array"
+          },
+          "goal": {
+            "description": "The handler also enforces the bound in UTF-8 bytes.",
+            "maxLength": 8000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "targetObjectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "taskType": {
+            "enum": [
+              "episode.draft",
+              "episode.revise",
+              "script.audit",
+              "script.recheck",
+              "shot.plan",
+              "shot.revise"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "branchId",
+          "targetObjectId",
+          "taskType",
+          "goal",
+          "entries"
+        ],
+        "type": "object"
+      },
+      "DramaKnowledgeSelection": {
+        "additionalProperties": false,
+        "description": "Complete original preview group, never silent item filtering. Direct selections use current role knowledgePolicy and current exact source permission. Inherited selections identify producer provenance without reinjecting source bodies as a new direct input. Selection/preparation does not prove actual model usage.",
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeReference"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "type": "array"
+          },
+          "inherited": {
+            "type": "boolean"
+          },
+          "pin": {
+            "$ref": "#/components/schemas/DramaKnowledgePreviewPin"
+          },
+          "schemaVersion": {
+            "const": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "pin",
+          "entries",
+          "inherited"
+        ],
+        "type": "object"
+      },
+      "DramaKnowledgeSourcePage": {
+        "additionalProperties": false,
+        "description": "Current eligible workspace curated sources under the current project/branch/target and enabled definition, limited to episode.draft/revise, script.audit/recheck and shot.plan/revise. professional.* tasks do not gain this selection API from an enabled policy. At most 500 results with explicit truncated, not all historical knowledge. No automatic selection, URL fetch or Run.",
+        "properties": {
+          "branchId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "caps": {
+            "$ref": "#/components/schemas/DramaKnowledgeCaps"
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeSource"
+            },
+            "maxItems": 500,
+            "type": "array"
+          },
+          "targetObjectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "taskType": {
+            "enum": [
+              "episode.draft",
+              "episode.revise",
+              "script.audit",
+              "script.recheck",
+              "shot.plan",
+              "shot.revise"
+            ],
+            "type": "string"
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "projectId",
+          "branchId",
+          "targetObjectId",
+          "taskType",
+          "sources",
+          "truncated",
+          "caps"
+        ],
+        "type": "object"
+      },
+      "DramaKnowledgeUsage": {
+        "additionalProperties": false,
+        "description": "Original plan/task/generation binding and original attempt metadata only. Empty usages means no reported attempts; planned selection is not actual use. Preserves absence/empty usageCertainty rather than inventing reported usage or cost. No source, prompt, model messages or result body. Historical generation comes from its original generation/run, not current task.",
+        "properties": {
+          "generation": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "knowledgeInvalidated": {
+            "type": "boolean"
+          },
+          "knowledgePayloadDeleted": {
+            "type": "boolean"
+          },
+          "knowledgeSelections": {
+            "items": {
+              "$ref": "#/components/schemas/DramaKnowledgeSelection"
+            },
+            "maxItems": 20,
+            "type": "array"
+          },
+          "planId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "previews": {
+            "items": {
+              "$ref": "#/components/schemas/DramaKnowledgePreviewMetadata"
+            },
+            "maxItems": 20,
+            "type": "array"
+          },
+          "runId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "taskId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "usages": {
+            "items": {
+              "$ref": "#/components/schemas/DramaKnowledgeAttemptUsage"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "planId",
+          "taskId",
+          "generation",
+          "runId",
+          "knowledgeSelections",
+          "knowledgeInvalidated",
+          "knowledgePayloadDeleted",
+          "usages",
+          "previews"
+        ],
+        "type": "object"
+      },
       "DramaMemoryCommandReceipt": {
         "additionalProperties": false,
         "properties": {
@@ -70665,6 +71168,32 @@
             ],
             "type": "string"
           },
+          "knowledgePolicy": {
+            "additionalProperties": false,
+            "properties": {
+              "maxCharacters": {
+                "maximum": 12000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxEntries": {
+                "maximum": 3,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "mode": {
+                "enum": [
+                  "disabled",
+                  "confirmed_workspace"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "mode"
+            ],
+            "type": "object"
+          },
           "limits": {
             "additionalProperties": false,
             "properties": {
@@ -71119,6 +71648,9 @@
             "format": "int64",
             "type": "integer"
           },
+          "knowledgePayloadDeleted": {
+            "type": "boolean"
+          },
           "memoryPayloadDeleted": {
             "type": "boolean"
           },
@@ -71167,7 +71699,14 @@
             ]
           },
           "candidate": {
-            "$ref": "#/components/schemas/DramaProductionMaterializedCandidate"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DramaProductionMaterializedCandidate"
+              },
+              {
+                "$ref": "#/components/schemas/DramaProductionCandidateMetadata"
+              }
+            ]
           },
           "findingIds": {
             "items": {
@@ -71175,6 +71714,12 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "knowledgePayloadDeleted": {
+            "type": "boolean"
+          },
+          "memoryPayloadDeleted": {
+            "type": "boolean"
           },
           "reviews": {
             "items": {
@@ -71216,6 +71761,56 @@
           "reviewArtifactId",
           "result",
           "appliedAt"
+        ],
+        "type": "object"
+      },
+      "DramaProductionCandidateMetadata": {
+        "additionalProperties": false,
+        "properties": {
+          "artifactId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "generation": {
+            "format": "int64",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "knowledgeInvalidated": {
+            "type": "boolean"
+          },
+          "knowledgePayloadDeleted": {
+            "type": "boolean"
+          },
+          "memoryInvalidated": {
+            "type": "boolean"
+          },
+          "memoryPayloadDeleted": {
+            "type": "boolean"
+          },
+          "runId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "sourceEntityId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "taskId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "artifactId",
+          "taskId",
+          "generation",
+          "runId",
+          "sourceEntityId",
+          "memoryInvalidated",
+          "memoryPayloadDeleted",
+          "knowledgeInvalidated",
+          "knowledgePayloadDeleted"
         ],
         "type": "object"
       },
@@ -71569,6 +72164,12 @@
           "generation": {
             "format": "int64",
             "type": "integer"
+          },
+          "knowledgeInvalidated": {
+            "type": "boolean"
+          },
+          "knowledgePayloadDeleted": {
+            "type": "boolean"
           },
           "memoryInvalidated": {
             "type": "boolean"
@@ -71983,7 +72584,19 @@
           "inputDigest": {
             "type": "string"
           },
+          "knowledgeInvalidated": {
+            "type": "boolean"
+          },
+          "knowledgePayloadDeleted": {
+            "type": "boolean"
+          },
+          "knowledgeSourceUnavailable": {
+            "type": "boolean"
+          },
           "memoryInvalidated": {
+            "type": "boolean"
+          },
+          "memoryPayloadDeleted": {
             "type": "boolean"
           },
           "mode": {
@@ -72424,6 +73037,31 @@
             "pattern": "\\S",
             "type": "string"
           },
+          "knowledgePreview": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "digest": {
+                    "pattern": "^[a-f0-9]{64}$",
+                    "type": "string"
+                  },
+                  "id": {
+                    "format": "uuid",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "digest"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "limits": {
             "additionalProperties": false,
             "description": "All eleven keys are explicit. maxModelSteps/outputTokenLimit/deadlineMs must equal budget.maxSteps/maxOutputTokens/maxDurationSeconds*1000; the server checks those cross-field equalities. Null is decoded as zero only for the zero-valued observation/audio/schema-repair limits and maxSemanticReworkRounds. No observation, audio or schema-repair allowance.",
@@ -72718,6 +73356,25 @@
                   "description": "Typed domain extension JSON value; keys and values are supplied by the referenced runtime contract."
                 },
                 "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "knowledgeInvalidated": {
+            "type": "boolean"
+          },
+          "knowledgePayloadDeleted": {
+            "type": "boolean"
+          },
+          "knowledgeSelections": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_DramaKnowledgeSelection"
+                },
+                "type": "array"
               },
               {
                 "type": "null"
@@ -86643,6 +87300,83 @@
               "hash": {
                 "type": "string"
               },
+              "knowledgeIds": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "knowledgeSelections": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "entries": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "documentDigest": {
+                            "type": "string"
+                          },
+                          "knowledgeId": {
+                            "type": "string"
+                          },
+                          "permissionDigest": {
+                            "type": "string"
+                          },
+                          "permissionRevision": {
+                            "format": "int64",
+                            "type": "integer"
+                          },
+                          "revision": {
+                            "format": "int64",
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "knowledgeId",
+                          "revision",
+                          "documentDigest",
+                          "permissionRevision",
+                          "permissionDigest"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "inherited": {
+                      "type": "boolean"
+                    },
+                    "pin": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "digest": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "digest"
+                      ],
+                      "type": "object"
+                    },
+                    "schemaVersion": {
+                      "format": "int64",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "schemaVersion",
+                    "pin",
+                    "entries",
+                    "inherited"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
               "memoryHistoryRetrievals": {
                 "items": {
                   "additionalProperties": false,
@@ -88724,6 +89458,9 @@
             "maxLength": 1000,
             "type": "string"
           },
+          "modelInputPermission": {
+            "$ref": "#/components/schemas/KnowledgeModelInputPermission"
+          },
           "observedAt": {
             "format": "date-time",
             "type": "string"
@@ -88916,6 +89653,284 @@
           "automation",
           "sources",
           "truncated"
+        ],
+        "type": "object"
+      },
+      "KnowledgeModelInputCommandReceipt": {
+        "additionalProperties": false,
+        "description": "Body-free historical original command result. Does not imply the permission is still current; read the original card again for current state. Does not contain source content or permission basis.",
+        "properties": {
+          "action": {
+            "enum": [
+              "grant",
+              "withdraw"
+            ],
+            "type": "string"
+          },
+          "commandId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "knowledgeId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "permissionRevision": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "sourceDigest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "sourceRevision": {
+            "maximum": 9007199254740991,
+            "minimum": 2,
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "allowed",
+              "revoked"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "commandId",
+          "knowledgeId",
+          "action",
+          "sourceRevision",
+          "permissionRevision",
+          "status",
+          "sourceDigest",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "KnowledgeModelInputCommandRequest": {
+        "description": "Explicit current owner/editor command. Both original card revision and independent permission revision use CAS. Grant requires verified, unexpired source and validUntil after now and no later than ExpiresAt. Withdraw forbids basis and validUntil. Every successful new command increments both revisions by one; exact original-ID replay returns the original metadata receipt. A changed actor, source or intent under that ID conflicts. No source fetch, model dispatch, fee approval or adoption.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "const": "grant",
+                "type": "string"
+              },
+              "basis": {
+                "description": "The handler also enforces the bound in UTF-8 bytes.",
+                "maxLength": 1000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "commandId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "expectedPermissionRevision": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "expectedRevision": {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "validUntil": {
+                "format": "date-time",
+                "type": "string"
+              }
+            },
+            "required": [
+              "commandId",
+              "action",
+              "expectedRevision",
+              "expectedPermissionRevision",
+              "basis",
+              "validUntil"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "const": "withdraw",
+                "type": "string"
+              },
+              "commandId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "expectedPermissionRevision": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "expectedRevision": {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "commandId",
+              "action",
+              "expectedRevision",
+              "expectedPermissionRevision"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "KnowledgeModelInputPermission": {
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "allowed"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "required": [
+                "basis",
+                "validUntil",
+                "grantedBy",
+                "grantedAt",
+                "sourceDigest"
+              ]
+            }
+          }
+        ],
+        "description": "Optional metadata on the sole original KnowledgeMeme document. Missing permission means unknown with CAS revision zero, never allowed. Verified status is human source review, not model-input permission. SourceDigest identifies canonical curated KnowledgeMemeInput, not the current remote webpage. Allowed permissions require a current source digest, explicit basis, grant actor/time and future expiry no later than the source expiry.",
+        "properties": {
+          "basis": {
+            "description": "The handler also enforces the bound in UTF-8 bytes.",
+            "maxLength": 1000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "grantedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "grantedBy": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "revision": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "sourceDigest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "allowed",
+              "revoked",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "validUntil": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "revision"
+        ],
+        "type": "object"
+      },
+      "KnowledgeReference": {
+        "additionalProperties": false,
+        "description": "Exact original curated card and explicit model-input permission revisions/digests. Source URL metadata is not proof of remote page contents, rights or live webpage version.",
+        "properties": {
+          "documentDigest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "knowledgeId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "permissionDigest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "permissionRevision": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "revision": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "knowledgeId",
+          "revision",
+          "documentDigest",
+          "permissionRevision",
+          "permissionDigest"
+        ],
+        "type": "object"
+      },
+      "KnowledgeSource": {
+        "additionalProperties": false,
+        "properties": {
+          "document": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KnowledgeMeme"
+              },
+              {
+                "properties": {
+                  "modelInputPermission": {
+                    "properties": {
+                      "status": {
+                        "const": "allowed"
+                      }
+                    }
+                  },
+                  "status": {
+                    "const": "verified"
+                  }
+                },
+                "required": [
+                  "modelInputPermission"
+                ]
+              }
+            ]
+          },
+          "reference": {
+            "$ref": "#/components/schemas/KnowledgeReference"
+          }
+        },
+        "required": [
+          "reference",
+          "document"
         ],
         "type": "object"
       },
@@ -92368,6 +93383,83 @@
               },
               "hash": {
                 "type": "string"
+              },
+              "knowledgeIds": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "knowledgeSelections": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "entries": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "documentDigest": {
+                            "type": "string"
+                          },
+                          "knowledgeId": {
+                            "type": "string"
+                          },
+                          "permissionDigest": {
+                            "type": "string"
+                          },
+                          "permissionRevision": {
+                            "format": "int64",
+                            "type": "integer"
+                          },
+                          "revision": {
+                            "format": "int64",
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "knowledgeId",
+                          "revision",
+                          "documentDigest",
+                          "permissionRevision",
+                          "permissionDigest"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "inherited": {
+                      "type": "boolean"
+                    },
+                    "pin": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "digest": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "digest"
+                      ],
+                      "type": "object"
+                    },
+                    "schemaVersion": {
+                      "format": "int64",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "schemaVersion",
+                    "pin",
+                    "entries",
+                    "inherited"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
               },
               "memoryHistoryRetrievals": {
                 "items": {
@@ -96408,6 +97500,83 @@
           },
           "hash": {
             "type": "string"
+          },
+          "knowledgeIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "knowledgeSelections": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "entries": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "documentDigest": {
+                        "type": "string"
+                      },
+                      "knowledgeId": {
+                        "type": "string"
+                      },
+                      "permissionDigest": {
+                        "type": "string"
+                      },
+                      "permissionRevision": {
+                        "format": "int64",
+                        "type": "integer"
+                      },
+                      "revision": {
+                        "format": "int64",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "knowledgeId",
+                      "revision",
+                      "documentDigest",
+                      "permissionRevision",
+                      "permissionDigest"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "inherited": {
+                  "type": "boolean"
+                },
+                "pin": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "digest": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "digest"
+                  ],
+                  "type": "object"
+                },
+                "schemaVersion": {
+                  "format": "int64",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "schemaVersion",
+                "pin",
+                "entries",
+                "inherited"
+              ],
+              "type": "object"
+            },
+            "type": "array"
           },
           "memoryHistoryRetrievals": {
             "items": {
@@ -162360,6 +163529,104 @@
                           "hash": {
                             "type": "string"
                           },
+                          "knowledgeIds": {
+                            "anyOf": [
+                              {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "knowledgeSelections": {
+                            "anyOf": [
+                              {
+                                "items": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "entries": {
+                                      "anyOf": [
+                                        {
+                                          "items": {
+                                            "additionalProperties": false,
+                                            "properties": {
+                                              "documentDigest": {
+                                                "type": "string"
+                                              },
+                                              "knowledgeId": {
+                                                "type": "string"
+                                              },
+                                              "permissionDigest": {
+                                                "type": "string"
+                                              },
+                                              "permissionRevision": {
+                                                "format": "int64",
+                                                "type": "integer"
+                                              },
+                                              "revision": {
+                                                "format": "int64",
+                                                "type": "integer"
+                                              }
+                                            },
+                                            "required": [
+                                              "knowledgeId",
+                                              "revision",
+                                              "documentDigest",
+                                              "permissionRevision",
+                                              "permissionDigest"
+                                            ],
+                                            "type": "object"
+                                          },
+                                          "type": "array"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "inherited": {
+                                      "type": "boolean"
+                                    },
+                                    "pin": {
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "digest": {
+                                          "type": "string"
+                                        },
+                                        "id": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "digest"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    "schemaVersion": {
+                                      "format": "int64",
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "schemaVersion",
+                                    "pin",
+                                    "entries",
+                                    "inherited"
+                                  ],
+                                  "type": "object"
+                                },
+                                "type": "array"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "memoryHistoryRetrievals": {
                             "anyOf": [
                               {
@@ -179532,6 +180799,104 @@
                           "hash": {
                             "type": "string"
                           },
+                          "knowledgeIds": {
+                            "anyOf": [
+                              {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "knowledgeSelections": {
+                            "anyOf": [
+                              {
+                                "items": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "entries": {
+                                      "anyOf": [
+                                        {
+                                          "items": {
+                                            "additionalProperties": false,
+                                            "properties": {
+                                              "documentDigest": {
+                                                "type": "string"
+                                              },
+                                              "knowledgeId": {
+                                                "type": "string"
+                                              },
+                                              "permissionDigest": {
+                                                "type": "string"
+                                              },
+                                              "permissionRevision": {
+                                                "format": "int64",
+                                                "type": "integer"
+                                              },
+                                              "revision": {
+                                                "format": "int64",
+                                                "type": "integer"
+                                              }
+                                            },
+                                            "required": [
+                                              "knowledgeId",
+                                              "revision",
+                                              "documentDigest",
+                                              "permissionRevision",
+                                              "permissionDigest"
+                                            ],
+                                            "type": "object"
+                                          },
+                                          "type": "array"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "inherited": {
+                                      "type": "boolean"
+                                    },
+                                    "pin": {
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "digest": {
+                                          "type": "string"
+                                        },
+                                        "id": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "digest"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    "schemaVersion": {
+                                      "format": "int64",
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "schemaVersion",
+                                    "pin",
+                                    "entries",
+                                    "inherited"
+                                  ],
+                                  "type": "object"
+                                },
+                                "type": "array"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "memoryHistoryRetrievals": {
                             "anyOf": [
                               {
@@ -193429,6 +194794,83 @@
               "hash": {
                 "type": "string"
               },
+              "knowledgeIds": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "knowledgeSelections": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "entries": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "documentDigest": {
+                            "type": "string"
+                          },
+                          "knowledgeId": {
+                            "type": "string"
+                          },
+                          "permissionDigest": {
+                            "type": "string"
+                          },
+                          "permissionRevision": {
+                            "format": "int64",
+                            "type": "integer"
+                          },
+                          "revision": {
+                            "format": "int64",
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "knowledgeId",
+                          "revision",
+                          "documentDigest",
+                          "permissionRevision",
+                          "permissionDigest"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "inherited": {
+                      "type": "boolean"
+                    },
+                    "pin": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "digest": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "digest"
+                      ],
+                      "type": "object"
+                    },
+                    "schemaVersion": {
+                      "format": "int64",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "schemaVersion",
+                    "pin",
+                    "entries",
+                    "inherited"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
               "memoryHistoryRetrievals": {
                 "items": {
                   "additionalProperties": false,
@@ -200534,6 +201976,36 @@
         ],
         "type": "object"
       },
+      "RuntimeCoreReadDataKnowledgeReference": {
+        "additionalProperties": false,
+        "properties": {
+          "documentDigest": {
+            "type": "string"
+          },
+          "knowledgeId": {
+            "type": "string"
+          },
+          "permissionDigest": {
+            "type": "string"
+          },
+          "permissionRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "knowledgeId",
+          "revision",
+          "documentDigest",
+          "permissionRevision",
+          "permissionDigest"
+        ],
+        "type": "object"
+      },
       "RuntimeCoreReadDomainBriefDiagnostic": {
         "additionalProperties": false,
         "properties": {
@@ -202813,6 +204285,57 @@
         ],
         "type": "object"
       },
+      "RuntimeCoreReadHarnessDramaKnowledgePreviewPin": {
+        "additionalProperties": false,
+        "properties": {
+          "digest": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "digest"
+        ],
+        "type": "object"
+      },
+      "RuntimeCoreReadHarnessDramaKnowledgeSelection": {
+        "additionalProperties": false,
+        "properties": {
+          "entries": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeCoreReadDataKnowledgeReference"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inherited": {
+            "type": "boolean"
+          },
+          "pin": {
+            "$ref": "#/components/schemas/RuntimeCoreReadHarnessDramaKnowledgePreviewPin"
+          },
+          "schemaVersion": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "pin",
+          "entries",
+          "inherited"
+        ],
+        "type": "object"
+      },
       "RuntimeCoreReadHarnessFrozenReferenceInput": {
         "additionalProperties": false,
         "properties": {
@@ -203738,6 +205261,32 @@
           },
           "hash": {
             "type": "string"
+          },
+          "knowledgeIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "knowledgeSelections": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeCoreReadHarnessDramaKnowledgeSelection"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "memoryHistoryRetrievals": {
             "anyOf": [
@@ -214933,6 +216482,83 @@
                       },
                       "hash": {
                         "type": "string"
+                      },
+                      "knowledgeIds": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "knowledgeSelections": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "entries": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "documentDigest": {
+                                    "type": "string"
+                                  },
+                                  "knowledgeId": {
+                                    "type": "string"
+                                  },
+                                  "permissionDigest": {
+                                    "type": "string"
+                                  },
+                                  "permissionRevision": {
+                                    "format": "int64",
+                                    "type": "integer"
+                                  },
+                                  "revision": {
+                                    "format": "int64",
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "knowledgeId",
+                                  "revision",
+                                  "documentDigest",
+                                  "permissionRevision",
+                                  "permissionDigest"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
+                            "inherited": {
+                              "type": "boolean"
+                            },
+                            "pin": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "digest": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "digest"
+                              ],
+                              "type": "object"
+                            },
+                            "schemaVersion": {
+                              "format": "int64",
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "schemaVersion",
+                            "pin",
+                            "entries",
+                            "inherited"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
                       },
                       "memoryHistoryRetrievals": {
                         "items": {
@@ -229805,6 +231431,83 @@
                       "hash": {
                         "type": "string"
                       },
+                      "knowledgeIds": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "knowledgeSelections": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "entries": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "documentDigest": {
+                                    "type": "string"
+                                  },
+                                  "knowledgeId": {
+                                    "type": "string"
+                                  },
+                                  "permissionDigest": {
+                                    "type": "string"
+                                  },
+                                  "permissionRevision": {
+                                    "format": "int64",
+                                    "type": "integer"
+                                  },
+                                  "revision": {
+                                    "format": "int64",
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "knowledgeId",
+                                  "revision",
+                                  "documentDigest",
+                                  "permissionRevision",
+                                  "permissionDigest"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
+                            "inherited": {
+                              "type": "boolean"
+                            },
+                            "pin": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "digest": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "digest"
+                              ],
+                              "type": "object"
+                            },
+                            "schemaVersion": {
+                              "format": "int64",
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "schemaVersion",
+                            "pin",
+                            "entries",
+                            "inherited"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
                       "memoryHistoryRetrievals": {
                         "items": {
                           "additionalProperties": false,
@@ -237839,6 +239542,83 @@
                       },
                       "hash": {
                         "type": "string"
+                      },
+                      "knowledgeIds": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "knowledgeSelections": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "entries": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "documentDigest": {
+                                    "type": "string"
+                                  },
+                                  "knowledgeId": {
+                                    "type": "string"
+                                  },
+                                  "permissionDigest": {
+                                    "type": "string"
+                                  },
+                                  "permissionRevision": {
+                                    "format": "int64",
+                                    "type": "integer"
+                                  },
+                                  "revision": {
+                                    "format": "int64",
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "knowledgeId",
+                                  "revision",
+                                  "documentDigest",
+                                  "permissionRevision",
+                                  "permissionDigest"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
+                            "inherited": {
+                              "type": "boolean"
+                            },
+                            "pin": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "digest": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "digest"
+                              ],
+                              "type": "object"
+                            },
+                            "schemaVersion": {
+                              "format": "int64",
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "schemaVersion",
+                            "pin",
+                            "entries",
+                            "inherited"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
                       },
                       "memoryHistoryRetrievals": {
                         "items": {
@@ -252726,6 +254506,83 @@
                       "hash": {
                         "type": "string"
                       },
+                      "knowledgeIds": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "knowledgeSelections": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "entries": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "documentDigest": {
+                                    "type": "string"
+                                  },
+                                  "knowledgeId": {
+                                    "type": "string"
+                                  },
+                                  "permissionDigest": {
+                                    "type": "string"
+                                  },
+                                  "permissionRevision": {
+                                    "format": "int64",
+                                    "type": "integer"
+                                  },
+                                  "revision": {
+                                    "format": "int64",
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "knowledgeId",
+                                  "revision",
+                                  "documentDigest",
+                                  "permissionRevision",
+                                  "permissionDigest"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
+                            "inherited": {
+                              "type": "boolean"
+                            },
+                            "pin": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "digest": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "digest"
+                              ],
+                              "type": "object"
+                            },
+                            "schemaVersion": {
+                              "format": "int64",
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "schemaVersion",
+                            "pin",
+                            "entries",
+                            "inherited"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
                       "memoryHistoryRetrievals": {
                         "items": {
                           "additionalProperties": false,
@@ -260804,6 +262661,38 @@
           "kind": {
             "type": "string"
           },
+          "knowledgeIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "knowledgeInvalidated": {
+            "type": "boolean"
+          },
+          "knowledgePayloadDeleted": {
+            "type": "boolean"
+          },
+          "knowledgePreviewIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "memoryIds": {
             "anyOf": [
               {
@@ -260846,6 +262735,9 @@
                 "type": "null"
               }
             ]
+          },
+          "payloadDeleted": {
+            "type": "boolean"
           },
           "producerTaskId": {
             "type": "string"
@@ -261375,6 +263267,12 @@
             "format": "int64",
             "type": "integer"
           },
+          "knowledgeInvalidated": {
+            "type": "boolean"
+          },
+          "knowledgePayloadDeleted": {
+            "type": "boolean"
+          },
           "memoryInvalidated": {
             "type": "boolean"
           },
@@ -261762,6 +263660,36 @@
           "shots",
           "impactTargets",
           "openDecisions"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_data_KnowledgeReference": {
+        "additionalProperties": false,
+        "properties": {
+          "documentDigest": {
+            "type": "string"
+          },
+          "knowledgeId": {
+            "type": "string"
+          },
+          "permissionDigest": {
+            "type": "string"
+          },
+          "permissionRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "knowledgeId",
+          "revision",
+          "documentDigest",
+          "permissionRevision",
+          "permissionDigest"
         ],
         "type": "object"
       },
@@ -269622,6 +271550,9 @@
             "format": "int64",
             "type": "integer"
           },
+          "knowledgePayloadDeleted": {
+            "type": "boolean"
+          },
           "memoryPayloadDeleted": {
             "type": "boolean"
           },
@@ -274591,6 +276522,57 @@
         ],
         "type": "object"
       },
+      "RuntimeWorkflowSource_orafo_internal_harness_DramaKnowledgePreviewPin": {
+        "additionalProperties": false,
+        "properties": {
+          "digest": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "digest"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_harness_DramaKnowledgeSelection": {
+        "additionalProperties": false,
+        "properties": {
+          "entries": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_KnowledgeReference"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inherited": {
+            "type": "boolean"
+          },
+          "pin": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_DramaKnowledgePreviewPin"
+          },
+          "schemaVersion": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "pin",
+          "entries",
+          "inherited"
+        ],
+        "type": "object"
+      },
       "RuntimeWorkflowSource_orafo_internal_harness_DramaMaterializedCandidate": {
         "additionalProperties": false,
         "properties": {
@@ -274635,7 +276617,19 @@
           "inputDigest": {
             "type": "string"
           },
+          "knowledgeInvalidated": {
+            "type": "boolean"
+          },
+          "knowledgePayloadDeleted": {
+            "type": "boolean"
+          },
+          "knowledgeSourceUnavailable": {
+            "type": "boolean"
+          },
           "memoryInvalidated": {
+            "type": "boolean"
+          },
+          "memoryPayloadDeleted": {
             "type": "boolean"
           },
           "mode": {
@@ -275042,6 +277036,9 @@
           "definitionSource": {
             "type": "string"
           },
+          "knowledgePolicy": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"
+          },
           "limits": {
             "anyOf": [
               {
@@ -275106,7 +277103,8 @@
           "policyDigest",
           "definitionSource",
           "limits",
-          "memoryPolicy"
+          "memoryPolicy",
+          "knowledgePolicy"
         ],
         "type": "object"
       },
@@ -275139,6 +277137,16 @@
           },
           "goal": {
             "type": "string"
+          },
+          "knowledgePreview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_DramaKnowledgePreviewPin"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "limits": {
             "anyOf": [
@@ -275232,6 +277240,25 @@
                   "description": "Typed domain extension JSON value; keys and values are supplied by the referenced runtime contract."
                 },
                 "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "knowledgeInvalidated": {
+            "type": "boolean"
+          },
+          "knowledgePayloadDeleted": {
+            "type": "boolean"
+          },
+          "knowledgeSelections": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_DramaKnowledgeSelection"
+                },
+                "type": "array"
               },
               {
                 "type": "null"
@@ -280722,6 +282749,32 @@
           },
           "hash": {
             "type": "string"
+          },
+          "knowledgeIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "knowledgeSelections": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_DramaKnowledgeSelection"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "memoryHistoryRetrievals": {
             "anyOf": [
@@ -297093,6 +299146,104 @@
               "hash": {
                 "type": "string"
               },
+              "knowledgeIds": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "knowledgeSelections": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "entries": {
+                          "anyOf": [
+                            {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "documentDigest": {
+                                    "type": "string"
+                                  },
+                                  "knowledgeId": {
+                                    "type": "string"
+                                  },
+                                  "permissionDigest": {
+                                    "type": "string"
+                                  },
+                                  "permissionRevision": {
+                                    "format": "int64",
+                                    "type": "integer"
+                                  },
+                                  "revision": {
+                                    "format": "int64",
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "knowledgeId",
+                                  "revision",
+                                  "documentDigest",
+                                  "permissionRevision",
+                                  "permissionDigest"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "inherited": {
+                          "type": "boolean"
+                        },
+                        "pin": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "digest": {
+                              "type": "string"
+                            },
+                            "id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "digest"
+                          ],
+                          "type": "object"
+                        },
+                        "schemaVersion": {
+                          "format": "int64",
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "schemaVersion",
+                        "pin",
+                        "entries",
+                        "inherited"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "memoryHistoryRetrievals": {
                 "anyOf": [
                   {
@@ -309636,6 +311787,104 @@
                   },
                   "hash": {
                     "type": "string"
+                  },
+                  "knowledgeIds": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "knowledgeSelections": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "entries": {
+                              "anyOf": [
+                                {
+                                  "items": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "documentDigest": {
+                                        "type": "string"
+                                      },
+                                      "knowledgeId": {
+                                        "type": "string"
+                                      },
+                                      "permissionDigest": {
+                                        "type": "string"
+                                      },
+                                      "permissionRevision": {
+                                        "format": "int64",
+                                        "type": "integer"
+                                      },
+                                      "revision": {
+                                        "format": "int64",
+                                        "type": "integer"
+                                      }
+                                    },
+                                    "required": [
+                                      "knowledgeId",
+                                      "revision",
+                                      "documentDigest",
+                                      "permissionRevision",
+                                      "permissionDigest"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "type": "array"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "inherited": {
+                              "type": "boolean"
+                            },
+                            "pin": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "digest": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "digest"
+                              ],
+                              "type": "object"
+                            },
+                            "schemaVersion": {
+                              "format": "int64",
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "schemaVersion",
+                            "pin",
+                            "entries",
+                            "inherited"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "memoryHistoryRetrievals": {
                     "anyOf": [
@@ -331177,6 +333426,222 @@
         },
         "summary": "Editor updates with revision CAS; human verification requires source, mechanism, uses, pitfalls and unexpired observation"
       }
+    },
+    "/knowledge/memes/{id}/model-input/commands": {
+      "parameters": [],
+      "post": {
+        "description": "Current workspace owner/editor and original command actor only; role is reread server-side, not inferred from a developer page. Source edits, review/status changes and withdrawals invalidate fixed direct/inherited consumers across workspace projects. Withdrawal/source mutation erase derived payloads while retaining source document, canonical human adoptions, original IDs, provider/usage evidence and fees. Responses are not cacheable.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeModelInputCommandRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeModelInputCommandReceipt"
+                }
+              }
+            },
+            "description": "Original metadata receipt; Cache-Control: private, no-store."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid command, current membership, original scope, CAS or unavailable original receipt. A missing/lost response is not permission to replace or resubmit an unknown command."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid command, current membership, original scope, CAS or unavailable original receipt. A missing/lost response is not permission to replace or resubmit an unknown command."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid command, current membership, original scope, CAS or unavailable original receipt. A missing/lost response is not permission to replace or resubmit an unknown command."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid command, current membership, original scope, CAS or unavailable original receipt. A missing/lost response is not permission to replace or resubmit an unknown command."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid command, current membership, original scope, CAS or unavailable original receipt. A missing/lost response is not permission to replace or resubmit an unknown command."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid command, current membership, original scope, CAS or unavailable original receipt. A missing/lost response is not permission to replace or resubmit an unknown command."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Explicitly grant or withdraw model-input permission for the current curated card",
+        "x-orafo-request-body-max-bytes": 65536
+      }
+    },
+    "/knowledge/memes/{id}/model-input/commands/{commandId}": {
+      "get": {
+        "description": "Current workspace owner/editor and original command actor only; role is reread server-side, not inferred from a developer page. Source edits, review/status changes and withdrawals invalidate fixed direct/inherited consumers across workspace projects. Withdrawal/source mutation erase derived payloads while retaining source document, canonical human adoptions, original IDs, provider/usage evidence and fees. Responses are not cacheable.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "commandId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeModelInputCommandReceipt"
+                }
+              }
+            },
+            "description": "Original metadata receipt; Cache-Control: private, no-store."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid command, current membership, original scope, CAS or unavailable original receipt. A missing/lost response is not permission to replace or resubmit an unknown command."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid command, current membership, original scope, CAS or unavailable original receipt. A missing/lost response is not permission to replace or resubmit an unknown command."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid command, current membership, original scope, CAS or unavailable original receipt. A missing/lost response is not permission to replace or resubmit an unknown command."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid command, current membership, original scope, CAS or unavailable original receipt. A missing/lost response is not permission to replace or resubmit an unknown command."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid command, current membership, original scope, CAS or unavailable original receipt. A missing/lost response is not permission to replace or resubmit an unknown command."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid command, current membership, original scope, CAS or unavailable original receipt. A missing/lost response is not permission to replace or resubmit an unknown command."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Recover the original permission command metadata without replaying its mutation"
+      },
+      "parameters": []
     },
     "/mcp": {
       "post": {
@@ -364051,6 +366516,423 @@
       },
       "parameters": []
     },
+    "/runtime/drama-agents/v1/knowledge-preview": {
+      "post": {
+        "description": "Original author only under current workspace/project/branch authority and current enabled role knowledgePolicy. Reader/editor roles are not inferred from developer UI. Only explicit verified, unexpired curated cards with current model_input permission are eligible; no global knowledge toggle, bulk novel import, webpage fetch or automatic grant. The selected complete group is fixed through prepare/admit/send and actual original attempt metadata. All responses are no-store.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DramaKnowledgePreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaKnowledgePreview"
+                }
+              }
+            },
+            "description": "Original scoped result; Cache-Control: no-store. No model call, fee approval or adoption."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation."
+          },
+          "424": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Persist one exact complete knowledge preview using an original stable ID",
+        "x-orafo-request-body-max-bytes": 262144
+      }
+    },
+    "/runtime/drama-agents/v1/knowledge-previews/{previewID}": {
+      "get": {
+        "description": "Original author only under current workspace/project/branch authority and current enabled role knowledgePolicy. Reader/editor roles are not inferred from developer UI. Only explicit verified, unexpired curated cards with current model_input permission are eligible; no global knowledge toggle, bulk novel import, webpage fetch or automatic grant. The selected complete group is fixed through prepare/admit/send and actual original attempt metadata. All responses are no-store.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "targetObjectId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "taskType",
+            "required": true,
+            "schema": {
+              "enum": [
+                "episode.draft",
+                "episode.revise",
+                "script.audit",
+                "script.recheck",
+                "shot.plan",
+                "shot.revise"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "queryDigest",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "previewID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaKnowledgePreview"
+                }
+              }
+            },
+            "description": "Original scoped result; Cache-Control: no-store. No model call, fee approval or adoption."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation."
+          },
+          "424": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Recover the original knowledge preview without replacing its refs"
+      },
+      "parameters": []
+    },
+    "/runtime/drama-agents/v1/knowledge-sources": {
+      "get": {
+        "description": "Original author only under current workspace/project/branch authority and current enabled role knowledgePolicy. Reader/editor roles are not inferred from developer UI. Only explicit verified, unexpired curated cards with current model_input permission are eligible; no global knowledge toggle, bulk novel import, webpage fetch or automatic grant. The selected complete group is fixed through prepare/admit/send and actual original attempt metadata. All responses are no-store.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "targetObjectId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "taskType",
+            "required": true,
+            "schema": {
+              "enum": [
+                "episode.draft",
+                "episode.revise",
+                "script.audit",
+                "script.recheck",
+                "shot.plan",
+                "shot.revise"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "query",
+            "required": false,
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaKnowledgeSourcePage"
+                }
+              }
+            },
+            "description": "Original scoped result; Cache-Control: no-store. No model call, fee approval or adoption."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation."
+          },
+          "424": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Read currently eligible curated knowledge sources without selecting them"
+      }
+    },
     "/runtime/drama-agents/v1/memories": {
       "get": {
         "description": "Author-private project memory under current project/branch/target authority. Project notes are shared project data, not personal-agent memory. Preview uses the original complete immutable retrieval group, never per-item filtering; mandatory or source-pinned entries block this soft-memory adapter. A selection is not actual model usage. Only direct confirmed preference/lesson bodies enter purgeable renders; inherited references mark producer provenance. Usage exposes original attempt metadata only.",
@@ -366282,6 +369164,151 @@
           }
         ],
         "summary": "Recover the original director adoption receipt"
+      },
+      "parameters": []
+    },
+    "/runtime/drama-agents/v1/plans/{planID}/tasks/{taskID}/generations/{generation}/knowledge-usage": {
+      "get": {
+        "description": "Original author only under current workspace/project/branch authority and current enabled role knowledgePolicy. Reader/editor roles are not inferred from developer UI. Only explicit verified, unexpired curated cards with current model_input permission are eligible; no global knowledge toggle, bulk novel import, webpage fetch or automatic grant. The selected complete group is fixed through prepare/admit/send and actual original attempt metadata. All responses are no-store.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "planID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "taskID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "generation",
+            "required": true,
+            "schema": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaKnowledgeUsage"
+                }
+              }
+            },
+            "description": "Original scoped result; Cache-Control: no-store. No model call, fee approval or adoption."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation."
+          },
+          "424": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Read original attempt knowledge usage and body-free invalidated history"
       },
       "parameters": []
     },

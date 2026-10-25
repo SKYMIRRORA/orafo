@@ -243,6 +243,7 @@ func OpenAPI() domain.Row {
 	paths["/auth/session"] = domain.Row{"get": operation("Read authenticated session", nil, ref("Session"))}
 	registerPersonalAgentOpenAPI(paths, schemas)
 	registerKnowledgeMemesOpenAPI(paths, schemas)
+	registerKnowledgeModelInputOpenAPI(paths, schemas)
 	registerPlatformMessagesOpenAPI(paths, schemas)
 	registerSupportFeedbackOpenAPI(paths, schemas)
 	registerStorageSpaceOpenAPI(paths, schemas)
@@ -395,6 +396,7 @@ func OpenAPI() domain.Row {
 	registerRuntimeReferenceFenceOpenAPI(paths, schemas)
 	registerRuntimeWorkflowOpenAPI(paths, schemas)
 	registerDramaProductionOpenAPI(paths, schemas)
+	registerDramaKnowledgeOpenAPI(paths, schemas)
 	registerSupplementalAPIOpenAPI(paths, schemas)
 	registerRuntimePersonalOpenAPI(paths, schemas)
 	registerRuntimeSandboxOpenAPI(paths, schemas)

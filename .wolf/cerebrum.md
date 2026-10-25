@@ -1291,6 +1291,7 @@ budget_tokens: 2000
 
 2026-10-25 R-1024-01：professional.<personaId>是显式启用固定定义的独立文字任务，不能回退legacy或借short_drama；原角色共用不能当同任务合同，legacy finding仅script.audit/recheck。专业source保PG原JSON数字为完整字符串，prepare/send/settle/resume/accept使用同一投影；提交前真实read证据与所有嵌套sourceRef核对，final必须等于本代已提交payload。Meter之后发送仍核developer；unknown只回原attempt。主站兼容40任务，canonical42，媒体/实见/采用不扩大。
 
+- [2026-10-25 R07] 原Runtime operationId是`<runId>-step-<四位步骤>`，不是UUID；真实知识usage须按原Run/step核，不能从DTO string想当然设uuid。记忆/知识同scope兄弟组件的React key仍须分别加kind前缀，帮助不换epoch；组件数量和重复key控制台告警应在实页回归。PG重启须显式-o -p55633，不假定复用postmaster.opts；PowerShell Python读写中文须显式UTF-8。
 - 2026-10-25，R-1024-01进度前进，关联R-1023-07/R-1021-07：用户要求“把图像、音频、视频智能体的实际制作也接上，不要只输出文字方案，做好后更新到主页面给我看”。在已交付36岗文字运行上继续接真实媒体制作、原件/Take回看与原ID恢复；沿已有MiniMax/千问等供应商配置、精确报价与明确费用确认，停用阻新派发，unknown不补发，结果不自动采用。当前开始实施，媒体新增链路/真实文件/页面与兼容发布待验，不把旧文字验收当媒体通过。
 
 - 2026-10-25媒体接入教训：私有AgentMedia绑定必须从scanRun真实读回后验证发送末门；归档成功还要经标准file handler查原Run provenance和文件GET。Meter后同时核当前引用绑定/Take/Brief与实际字节/供应商配置；找回按原准备价结算，通用steer/material不得修改冻结媒体输入。存储/并发读回不确定归503且只GET原ID。policy须公开实际适配器参数，否则UI无法准备。Windows后台包装器超时先核唯一receipt/创建时间/程序/健康，不盲重启。

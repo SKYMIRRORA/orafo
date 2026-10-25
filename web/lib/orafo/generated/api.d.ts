@@ -6834,6 +6834,201 @@ export interface paths {
         };
         trace?: never;
     };
+    "/knowledge/memes/{id}/model-input/commands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Explicitly grant or withdraw model-input permission for the current curated card
+         * @description Current workspace owner/editor and original command actor only; role is reread server-side, not inferred from a developer page. Source edits, review/status changes and withdrawals invalidate fixed direct/inherited consumers across workspace projects. Withdrawal/source mutation erase derived payloads while retaining source document, canonical human adoptions, original IDs, provider/usage evidence and fees. Responses are not cacheable.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["KnowledgeModelInputCommandRequest"];
+                };
+            };
+            responses: {
+                /** @description Original metadata receipt; Cache-Control: private, no-store. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KnowledgeModelInputCommandReceipt"];
+                    };
+                };
+                /** @description Invalid command, current membership, original scope, CAS or unavailable original receipt. A missing/lost response is not permission to replace or resubmit an unknown command. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid command, current membership, original scope, CAS or unavailable original receipt. A missing/lost response is not permission to replace or resubmit an unknown command. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid command, current membership, original scope, CAS or unavailable original receipt. A missing/lost response is not permission to replace or resubmit an unknown command. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid command, current membership, original scope, CAS or unavailable original receipt. A missing/lost response is not permission to replace or resubmit an unknown command. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid command, current membership, original scope, CAS or unavailable original receipt. A missing/lost response is not permission to replace or resubmit an unknown command. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid command, current membership, original scope, CAS or unavailable original receipt. A missing/lost response is not permission to replace or resubmit an unknown command. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/knowledge/memes/{id}/model-input/commands/{commandId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recover the original permission command metadata without replaying its mutation
+         * @description Current workspace owner/editor and original command actor only; role is reread server-side, not inferred from a developer page. Source edits, review/status changes and withdrawals invalidate fixed direct/inherited consumers across workspace projects. Withdrawal/source mutation erase derived payloads while retaining source document, canonical human adoptions, original IDs, provider/usage evidence and fees. Responses are not cacheable.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    commandId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original metadata receipt; Cache-Control: private, no-store. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KnowledgeModelInputCommandReceipt"];
+                    };
+                };
+                /** @description Invalid command, current membership, original scope, CAS or unavailable original receipt. A missing/lost response is not permission to replace or resubmit an unknown command. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid command, current membership, original scope, CAS or unavailable original receipt. A missing/lost response is not permission to replace or resubmit an unknown command. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid command, current membership, original scope, CAS or unavailable original receipt. A missing/lost response is not permission to replace or resubmit an unknown command. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid command, current membership, original scope, CAS or unavailable original receipt. A missing/lost response is not permission to replace or resubmit an unknown command. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid command, current membership, original scope, CAS or unavailable original receipt. A missing/lost response is not permission to replace or resubmit an unknown command. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid command, current membership, original scope, CAS or unavailable original receipt. A missing/lost response is not permission to replace or resubmit an unknown command. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/mcp": {
         parameters: {
             query?: never;
@@ -41203,6 +41398,330 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/runtime/drama-agents/v1/knowledge-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Persist one exact complete knowledge preview using an original stable ID
+         * @description Original author only under current workspace/project/branch authority and current enabled role knowledgePolicy. Reader/editor roles are not inferred from developer UI. Only explicit verified, unexpired curated cards with current model_input permission are eligible; no global knowledge toggle, bulk novel import, webpage fetch or automatic grant. The selected complete group is fixed through prepare/admit/send and actual original attempt metadata. All responses are no-store.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DramaKnowledgePreviewRequest"];
+                };
+            };
+            responses: {
+                /** @description Original scoped result; Cache-Control: no-store. No model call, fee approval or adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaKnowledgePreview"];
+                    };
+                };
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                424: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/drama-agents/v1/knowledge-previews/{previewID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recover the original knowledge preview without replacing its refs
+         * @description Original author only under current workspace/project/branch authority and current enabled role knowledgePolicy. Reader/editor roles are not inferred from developer UI. Only explicit verified, unexpired curated cards with current model_input permission are eligible; no global knowledge toggle, bulk novel import, webpage fetch or automatic grant. The selected complete group is fixed through prepare/admit/send and actual original attempt metadata. All responses are no-store.
+         */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                    branchId: string;
+                    targetObjectId: string;
+                    taskType: "episode.draft" | "episode.revise" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
+                    queryDigest: string;
+                };
+                header?: never;
+                path: {
+                    previewID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original scoped result; Cache-Control: no-store. No model call, fee approval or adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaKnowledgePreview"];
+                    };
+                };
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                424: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/drama-agents/v1/knowledge-sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read currently eligible curated knowledge sources without selecting them
+         * @description Original author only under current workspace/project/branch authority and current enabled role knowledgePolicy. Reader/editor roles are not inferred from developer UI. Only explicit verified, unexpired curated cards with current model_input permission are eligible; no global knowledge toggle, bulk novel import, webpage fetch or automatic grant. The selected complete group is fixed through prepare/admit/send and actual original attempt metadata. All responses are no-store.
+         */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                    branchId: string;
+                    targetObjectId: string;
+                    taskType: "episode.draft" | "episode.revise" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
+                    query?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original scoped result; Cache-Control: no-store. No model call, fee approval or adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaKnowledgeSourcePage"];
+                    };
+                };
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                424: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/runtime/drama-agents/v1/memories": {
         parameters: {
             query?: never;
@@ -43191,6 +43710,115 @@ export interface paths {
                 };
                 /** @description Dedicated capability/operation unavailable; no substitute provider is selected. */
                 424: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/drama-agents/v1/plans/{planID}/tasks/{taskID}/generations/{generation}/knowledge-usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read original attempt knowledge usage and body-free invalidated history
+         * @description Original author only under current workspace/project/branch authority and current enabled role knowledgePolicy. Reader/editor roles are not inferred from developer UI. Only explicit verified, unexpired curated cards with current model_input permission are eligible; no global knowledge toggle, bulk novel import, webpage fetch or automatic grant. The selected complete group is fixed through prepare/admit/send and actual original attempt metadata. All responses are no-store.
+         */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                    branchId: string;
+                };
+                header?: never;
+                path: {
+                    planID: string;
+                    taskID: string;
+                    generation: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original scoped result; Cache-Control: no-store. No model call, fee approval or adoption. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaKnowledgeUsage"];
+                    };
+                };
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                424: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -62710,6 +63338,25 @@ export interface components {
                 estimatedTokens: number;
                 excluded: string[];
                 hash: string;
+                knowledgeIds?: string[];
+                knowledgeSelections?: {
+                    entries: {
+                        documentDigest: string;
+                        knowledgeId: string;
+                        permissionDigest: string;
+                        /** Format: int64 */
+                        permissionRevision: number;
+                        /** Format: int64 */
+                        revision: number;
+                    }[];
+                    inherited: boolean;
+                    pin: {
+                        digest: string;
+                        id: string;
+                    };
+                    /** Format: int64 */
+                    schemaVersion: number;
+                }[];
                 memoryHistoryRetrievals?: {
                     digest: string;
                     id: string;
@@ -71964,6 +72611,104 @@ export interface components {
             };
             stateVersionIds: string[];
         };
+        DramaKnowledgeAttemptUsage: {
+            attemptStatus: string;
+            knowledgeIds: string[];
+            /** @description The handler also enforces the bound in UTF-8 bytes. */
+            operationId: string;
+            selections: components["schemas"]["DramaKnowledgeSelection"][];
+            step: number;
+            usageCertainty: string;
+        };
+        DramaKnowledgeCaps: {
+            maxCharacters: number;
+            maxEntries: number;
+        };
+        /** @description Persisted preview stores only original scope, request hash and typed refs; source body remains solely on KnowledgeMeme. Original-ID GET rereads current exact eligibility. After source/permission mutation, usable=false and sources=[]; selection identities remain and are never upgraded to new content. */
+        DramaKnowledgePreview: {
+            blockingCodes: string[];
+            /** Format: uuid */
+            branchId: string;
+            caps: components["schemas"]["DramaKnowledgeCaps"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            projectId: string;
+            queryDigest: string;
+            selection: components["schemas"]["DramaKnowledgeSelection"];
+            sources: components["schemas"]["KnowledgeSource"][];
+            /** Format: uuid */
+            targetObjectId: string;
+            /** @enum {string} */
+            taskType: "episode.draft" | "episode.revise" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
+            usable: boolean;
+        } & unknown;
+        DramaKnowledgePreviewMetadata: {
+            pin: components["schemas"]["DramaKnowledgePreviewPin"];
+            queryDigest: string;
+            /** Format: uuid */
+            targetObjectId: string;
+            /** @enum {string} */
+            taskType: "episode.draft" | "episode.revise" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
+            usable: boolean;
+        };
+        DramaKnowledgePreviewPin: {
+            digest: string;
+            /** Format: uuid */
+            id: string;
+        };
+        DramaKnowledgePreviewRequest: {
+            /** Format: uuid */
+            branchId: string;
+            entries: components["schemas"]["KnowledgeReference"][];
+            /** @description The handler also enforces the bound in UTF-8 bytes. */
+            goal: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            projectId: string;
+            /** Format: uuid */
+            targetObjectId: string;
+            /** @enum {string} */
+            taskType: "episode.draft" | "episode.revise" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
+        };
+        /** @description Complete original preview group, never silent item filtering. Direct selections use current role knowledgePolicy and current exact source permission. Inherited selections identify producer provenance without reinjecting source bodies as a new direct input. Selection/preparation does not prove actual model usage. */
+        DramaKnowledgeSelection: {
+            entries: components["schemas"]["KnowledgeReference"][];
+            inherited: boolean;
+            pin: components["schemas"]["DramaKnowledgePreviewPin"];
+            /** @constant */
+            schemaVersion: 1;
+        };
+        /** @description Current eligible workspace curated sources under the current project/branch/target and enabled definition, limited to episode.draft/revise, script.audit/recheck and shot.plan/revise. professional.* tasks do not gain this selection API from an enabled policy. At most 500 results with explicit truncated, not all historical knowledge. No automatic selection, URL fetch or Run. */
+        DramaKnowledgeSourcePage: {
+            /** Format: uuid */
+            branchId: string;
+            caps: components["schemas"]["DramaKnowledgeCaps"];
+            /** Format: uuid */
+            projectId: string;
+            sources: components["schemas"]["KnowledgeSource"][];
+            /** Format: uuid */
+            targetObjectId: string;
+            /** @enum {string} */
+            taskType: "episode.draft" | "episode.revise" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
+            truncated: boolean;
+        };
+        /** @description Original plan/task/generation binding and original attempt metadata only. Empty usages means no reported attempts; planned selection is not actual use. Preserves absence/empty usageCertainty rather than inventing reported usage or cost. No source, prompt, model messages or result body. Historical generation comes from its original generation/run, not current task. */
+        DramaKnowledgeUsage: {
+            generation: number;
+            knowledgeInvalidated: boolean;
+            knowledgePayloadDeleted: boolean;
+            knowledgeSelections: components["schemas"]["DramaKnowledgeSelection"][];
+            /** Format: uuid */
+            planId: string;
+            previews: components["schemas"]["DramaKnowledgePreviewMetadata"][];
+            /** Format: uuid */
+            runId: string;
+            /** Format: uuid */
+            taskId: string;
+            usages: components["schemas"]["DramaKnowledgeAttemptUsage"][];
+        };
         DramaMemoryCommandReceipt: {
             action: string;
             branchId: string;
@@ -72083,6 +72828,12 @@ export interface components {
             };
             /** @enum {string} */
             definitionSource: "legacy_builtin" | "creative_team";
+            knowledgePolicy?: {
+                maxCharacters?: number;
+                maxEntries?: number;
+                /** @enum {string} */
+                mode: "disabled" | "confirmed_workspace";
+            };
             limits: {
                 deadlineMs: number;
                 inputTokenLimit: number;
@@ -72173,6 +72924,7 @@ export interface components {
             commandId: string;
             /** Format: int64 */
             eventId: number;
+            knowledgePayloadDeleted?: boolean;
             memoryPayloadDeleted?: boolean;
             /** Format: int64 */
             projectRevision: number;
@@ -72183,8 +72935,10 @@ export interface components {
         };
         DramaProductionAvailableCandidateResponse: {
             adoption?: components["schemas"]["DramaProductionCandidateAdoption"] | null;
-            candidate: components["schemas"]["DramaProductionMaterializedCandidate"];
+            candidate: components["schemas"]["DramaProductionMaterializedCandidate"] | components["schemas"]["DramaProductionCandidateMetadata"];
             findingIds: string[];
+            knowledgePayloadDeleted?: boolean;
+            memoryPayloadDeleted?: boolean;
             reviews: components["schemas"]["DramaProductionCandidateReview"][];
         };
         DramaProductionCandidateAdoption: {
@@ -72194,6 +72948,22 @@ export interface components {
             commandId: string;
             result: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_Result"];
             reviewArtifactId: string;
+        };
+        DramaProductionCandidateMetadata: {
+            /** Format: uuid */
+            artifactId: string;
+            /** Format: int64 */
+            generation: number;
+            knowledgeInvalidated: boolean;
+            knowledgePayloadDeleted: boolean;
+            memoryInvalidated: boolean;
+            memoryPayloadDeleted: boolean;
+            /** Format: uuid */
+            runId: string;
+            /** Format: uuid */
+            sourceEntityId: string;
+            /** Format: uuid */
+            taskId: string;
         };
         DramaProductionCandidateResponse: components["schemas"]["DramaProductionAvailableCandidateResponse"] | components["schemas"]["DramaMemoryForgottenCandidateResponse"];
         DramaProductionCandidateReview: {
@@ -72278,6 +73048,8 @@ export interface components {
             expectedEntityRevision: number;
             /** Format: int64 */
             generation: number;
+            knowledgeInvalidated?: boolean;
+            knowledgePayloadDeleted?: boolean;
             memoryInvalidated?: boolean;
             memoryPayloadDeleted?: boolean;
             payload: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_DramaDirectorShotPlan"];
@@ -72368,7 +73140,11 @@ export interface components {
             /** Format: int64 */
             generation: number;
             inputDigest: string;
+            knowledgeInvalidated?: boolean;
+            knowledgePayloadDeleted?: boolean;
+            knowledgeSourceUnavailable?: boolean;
             memoryInvalidated?: boolean;
+            memoryPayloadDeleted?: boolean;
             mode: string;
             patches: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaScriptPatch"][] | null;
             /** @description Arbitrary JSON value persisted by the runtime, not an executable schema. */
@@ -72416,6 +73192,11 @@ export interface components {
             expectedTaskRevision?: number | null;
             /** @description The handler also enforces the bound in UTF-8 bytes. */
             goal: string;
+            knowledgePreview?: {
+                digest: string;
+                /** Format: uuid */
+                id: string;
+            } | null;
             /** @description All eleven keys are explicit. maxModelSteps/outputTokenLimit/deadlineMs must equal budget.maxSteps/maxOutputTokens/maxDurationSeconds*1000; the server checks those cross-field equalities. Null is decoded as zero only for the zero-valued observation/audio/schema-repair limits and maxSemanticReworkRounds. No observation, audio or schema-repair allowance. */
             limits: {
                 deadlineMs: number;
@@ -72456,6 +73237,9 @@ export interface components {
             inputVector: {
                 [key: string]: unknown;
             } | null;
+            knowledgeInvalidated?: boolean;
+            knowledgePayloadDeleted?: boolean;
+            knowledgeSelections?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaKnowledgeSelection"][] | null;
             memoryInvalidated?: boolean;
             memoryPayloadDeleted?: boolean;
             memorySelections?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaMemorySelection"][] | null;
@@ -76067,6 +76851,25 @@ export interface components {
                 estimatedTokens: number;
                 excluded: string[];
                 hash: string;
+                knowledgeIds?: string[];
+                knowledgeSelections?: {
+                    entries: {
+                        documentDigest: string;
+                        knowledgeId: string;
+                        permissionDigest: string;
+                        /** Format: int64 */
+                        permissionRevision: number;
+                        /** Format: int64 */
+                        revision: number;
+                    }[];
+                    inherited: boolean;
+                    pin: {
+                        digest: string;
+                        id: string;
+                    };
+                    /** Format: int64 */
+                    schemaVersion: number;
+                }[];
                 memoryHistoryRetrievals?: {
                     digest: string;
                     id: string;
@@ -76639,6 +77442,7 @@ export interface components {
             /** Format: date-time */
             lastObservedAt?: string;
             mechanism: string;
+            modelInputPermission?: components["schemas"]["KnowledgeModelInputPermission"];
             /** Format: date-time */
             observedAt: string;
             pitfalls: string[];
@@ -76677,6 +77481,77 @@ export interface components {
             truncated: boolean;
             /** Format: date-time */
             updatedAt: string;
+        };
+        /** @description Body-free historical original command result. Does not imply the permission is still current; read the original card again for current state. Does not contain source content or permission basis. */
+        KnowledgeModelInputCommandReceipt: {
+            /** @enum {string} */
+            action: "grant" | "withdraw";
+            /** Format: uuid */
+            commandId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            knowledgeId: string;
+            permissionRevision: number;
+            sourceDigest: string;
+            sourceRevision: number;
+            /** @enum {string} */
+            status: "allowed" | "revoked";
+        };
+        /** @description Explicit current owner/editor command. Both original card revision and independent permission revision use CAS. Grant requires verified, unexpired source and validUntil after now and no later than ExpiresAt. Withdraw forbids basis and validUntil. Every successful new command increments both revisions by one; exact original-ID replay returns the original metadata receipt. A changed actor, source or intent under that ID conflicts. No source fetch, model dispatch, fee approval or adoption. */
+        KnowledgeModelInputCommandRequest: {
+            /** @constant */
+            action: "grant";
+            /** @description The handler also enforces the bound in UTF-8 bytes. */
+            basis: string;
+            /** Format: uuid */
+            commandId: string;
+            expectedPermissionRevision: number;
+            expectedRevision: number;
+            /** Format: date-time */
+            validUntil: string;
+        } | {
+            /** @constant */
+            action: "withdraw";
+            /** Format: uuid */
+            commandId: string;
+            expectedPermissionRevision: number;
+            expectedRevision: number;
+        };
+        /** @description Optional metadata on the sole original KnowledgeMeme document. Missing permission means unknown with CAS revision zero, never allowed. Verified status is human source review, not model-input permission. SourceDigest identifies canonical curated KnowledgeMemeInput, not the current remote webpage. Allowed permissions require a current source digest, explicit basis, grant actor/time and future expiry no later than the source expiry. */
+        KnowledgeModelInputPermission: {
+            /** @description The handler also enforces the bound in UTF-8 bytes. */
+            basis?: string;
+            /** Format: date-time */
+            grantedAt?: string;
+            /** Format: uuid */
+            grantedBy?: string;
+            revision: number;
+            sourceDigest?: string;
+            /** @enum {string} */
+            status: "allowed" | "revoked" | "unknown";
+            /** Format: date-time */
+            validUntil?: string;
+        } & unknown;
+        /** @description Exact original curated card and explicit model-input permission revisions/digests. Source URL metadata is not proof of remote page contents, rights or live webpage version. */
+        KnowledgeReference: {
+            documentDigest: string;
+            /** Format: uuid */
+            knowledgeId: string;
+            permissionDigest: string;
+            permissionRevision: number;
+            revision: number;
+        };
+        KnowledgeSource: {
+            document: components["schemas"]["KnowledgeMeme"] & {
+                modelInputPermission: {
+                    /** @constant */
+                    status?: "allowed";
+                };
+                /** @constant */
+                status?: "verified";
+            };
+            reference: components["schemas"]["KnowledgeReference"];
         };
         LeaseAction: {
             /** @enum {string} */
@@ -77618,6 +78493,25 @@ export interface components {
                 estimatedTokens: number;
                 excluded: string[];
                 hash: string;
+                knowledgeIds?: string[];
+                knowledgeSelections?: {
+                    entries: {
+                        documentDigest: string;
+                        knowledgeId: string;
+                        permissionDigest: string;
+                        /** Format: int64 */
+                        permissionRevision: number;
+                        /** Format: int64 */
+                        revision: number;
+                    }[];
+                    inherited: boolean;
+                    pin: {
+                        digest: string;
+                        id: string;
+                    };
+                    /** Format: int64 */
+                    schemaVersion: number;
+                }[];
                 memoryHistoryRetrievals?: {
                     digest: string;
                     id: string;
@@ -78709,6 +79603,25 @@ export interface components {
             estimatedTokens: number;
             excluded: string[];
             hash: string;
+            knowledgeIds?: string[];
+            knowledgeSelections?: {
+                entries: {
+                    documentDigest: string;
+                    knowledgeId: string;
+                    permissionDigest: string;
+                    /** Format: int64 */
+                    permissionRevision: number;
+                    /** Format: int64 */
+                    revision: number;
+                }[];
+                inherited: boolean;
+                pin: {
+                    digest: string;
+                    id: string;
+                };
+                /** Format: int64 */
+                schemaVersion: number;
+            }[];
             memoryHistoryRetrievals?: components["schemas"]["MemoryRetrievalPinV1"][];
             memoryIds: string[];
             memoryRetrieval?: components["schemas"]["MemoryRetrievalPinV1"];
@@ -94651,6 +95564,25 @@ export interface components {
                         estimatedTokens: number;
                         excluded: string[] | null;
                         hash: string;
+                        knowledgeIds?: string[] | null;
+                        knowledgeSelections?: {
+                            entries: {
+                                documentDigest: string;
+                                knowledgeId: string;
+                                permissionDigest: string;
+                                /** Format: int64 */
+                                permissionRevision: number;
+                                /** Format: int64 */
+                                revision: number;
+                            }[] | null;
+                            inherited: boolean;
+                            pin: {
+                                digest: string;
+                                id: string;
+                            };
+                            /** Format: int64 */
+                            schemaVersion: number;
+                        }[] | null;
                         memoryHistoryRetrievals?: {
                             digest: string;
                             id: string;
@@ -98546,6 +99478,25 @@ export interface components {
                         estimatedTokens: number;
                         excluded: string[] | null;
                         hash: string;
+                        knowledgeIds?: string[] | null;
+                        knowledgeSelections?: {
+                            entries: {
+                                documentDigest: string;
+                                knowledgeId: string;
+                                permissionDigest: string;
+                                /** Format: int64 */
+                                permissionRevision: number;
+                                /** Format: int64 */
+                                revision: number;
+                            }[] | null;
+                            inherited: boolean;
+                            pin: {
+                                digest: string;
+                                id: string;
+                            };
+                            /** Format: int64 */
+                            schemaVersion: number;
+                        }[] | null;
                         memoryHistoryRetrievals?: {
                             digest: string;
                             id: string;
@@ -102306,6 +103257,25 @@ export interface components {
                 estimatedTokens: number;
                 excluded: string[];
                 hash: string;
+                knowledgeIds?: string[];
+                knowledgeSelections?: {
+                    entries: {
+                        documentDigest: string;
+                        knowledgeId: string;
+                        permissionDigest: string;
+                        /** Format: int64 */
+                        permissionRevision: number;
+                        /** Format: int64 */
+                        revision: number;
+                    }[];
+                    inherited: boolean;
+                    pin: {
+                        digest: string;
+                        id: string;
+                    };
+                    /** Format: int64 */
+                    schemaVersion: number;
+                }[];
                 memoryHistoryRetrievals?: {
                     digest: string;
                     id: string;
@@ -104079,6 +105049,15 @@ export interface components {
                 version?: number;
             };
         };
+        RuntimeCoreReadDataKnowledgeReference: {
+            documentDigest: string;
+            knowledgeId: string;
+            permissionDigest: string;
+            /** Format: int64 */
+            permissionRevision: number;
+            /** Format: int64 */
+            revision: number;
+        };
         RuntimeCoreReadDomainBriefDiagnostic: {
             code: string;
             entityIds?: string[] | null;
@@ -104603,6 +105582,17 @@ export interface components {
             /** Format: int64 */
             revision: number;
         };
+        RuntimeCoreReadHarnessDramaKnowledgePreviewPin: {
+            digest: string;
+            id: string;
+        };
+        RuntimeCoreReadHarnessDramaKnowledgeSelection: {
+            entries: components["schemas"]["RuntimeCoreReadDataKnowledgeReference"][] | null;
+            inherited: boolean;
+            pin: components["schemas"]["RuntimeCoreReadHarnessDramaKnowledgePreviewPin"];
+            /** Format: int64 */
+            schemaVersion: number;
+        };
         RuntimeCoreReadHarnessFrozenReferenceInput: {
             assetId: string;
             bindingId: string;
@@ -104787,6 +105777,8 @@ export interface components {
             estimatedTokens: number;
             excluded: string[] | null;
             hash: string;
+            knowledgeIds?: string[] | null;
+            knowledgeSelections?: components["schemas"]["RuntimeCoreReadHarnessDramaKnowledgeSelection"][] | null;
             memoryHistoryRetrievals?: components["schemas"]["RuntimeCoreReadHarnessMemoryRetrievalPinV1"][] | null;
             memoryIds: string[] | null;
             memoryRetrieval?: components["schemas"]["RuntimeCoreReadHarnessMemoryRetrievalPinV1"] | null;
@@ -107484,6 +108476,25 @@ export interface components {
                     estimatedTokens: number;
                     excluded: string[];
                     hash: string;
+                    knowledgeIds?: string[];
+                    knowledgeSelections?: {
+                        entries: {
+                            documentDigest: string;
+                            knowledgeId: string;
+                            permissionDigest: string;
+                            /** Format: int64 */
+                            permissionRevision: number;
+                            /** Format: int64 */
+                            revision: number;
+                        }[];
+                        inherited: boolean;
+                        pin: {
+                            digest: string;
+                            id: string;
+                        };
+                        /** Format: int64 */
+                        schemaVersion: number;
+                    }[];
                     memoryHistoryRetrievals?: {
                         digest: string;
                         id: string;
@@ -111354,6 +112365,25 @@ export interface components {
                     estimatedTokens: number;
                     excluded: string[];
                     hash: string;
+                    knowledgeIds?: string[];
+                    knowledgeSelections?: {
+                        entries: {
+                            documentDigest: string;
+                            knowledgeId: string;
+                            permissionDigest: string;
+                            /** Format: int64 */
+                            permissionRevision: number;
+                            /** Format: int64 */
+                            revision: number;
+                        }[];
+                        inherited: boolean;
+                        pin: {
+                            digest: string;
+                            id: string;
+                        };
+                        /** Format: int64 */
+                        schemaVersion: number;
+                    }[];
                     memoryHistoryRetrievals?: {
                         digest: string;
                         id: string;
@@ -113438,6 +114468,25 @@ export interface components {
                     estimatedTokens: number;
                     excluded: string[];
                     hash: string;
+                    knowledgeIds?: string[];
+                    knowledgeSelections?: {
+                        entries: {
+                            documentDigest: string;
+                            knowledgeId: string;
+                            permissionDigest: string;
+                            /** Format: int64 */
+                            permissionRevision: number;
+                            /** Format: int64 */
+                            revision: number;
+                        }[];
+                        inherited: boolean;
+                        pin: {
+                            digest: string;
+                            id: string;
+                        };
+                        /** Format: int64 */
+                        schemaVersion: number;
+                    }[];
                     memoryHistoryRetrievals?: {
                         digest: string;
                         id: string;
@@ -117308,6 +118357,25 @@ export interface components {
                     estimatedTokens: number;
                     excluded: string[];
                     hash: string;
+                    knowledgeIds?: string[];
+                    knowledgeSelections?: {
+                        entries: {
+                            documentDigest: string;
+                            knowledgeId: string;
+                            permissionDigest: string;
+                            /** Format: int64 */
+                            permissionRevision: number;
+                            /** Format: int64 */
+                            revision: number;
+                        }[];
+                        inherited: boolean;
+                        pin: {
+                            digest: string;
+                            id: string;
+                        };
+                        /** Format: int64 */
+                        schemaVersion: number;
+                    }[];
                     memoryHistoryRetrievals?: {
                         digest: string;
                         id: string;
@@ -119229,6 +120297,10 @@ export interface components {
             inputDigest?: string;
             inputTokens?: number | null;
             kind: string;
+            knowledgeIds?: string[] | null;
+            knowledgeInvalidated?: boolean;
+            knowledgePayloadDeleted?: boolean;
+            knowledgePreviewIds?: string[] | null;
             memoryIds?: string[] | null;
             memoryInvalidated?: boolean;
             memoryPayloadDeleted?: boolean;
@@ -119238,6 +120310,7 @@ export interface components {
             operationId?: string;
             operationType?: string;
             outputTokens?: number | null;
+            payloadDeleted?: boolean;
             producerTaskId?: string;
             purpose?: string;
             readReceiptId?: string;
@@ -119374,6 +120447,8 @@ export interface components {
             expectedEntityRevision: number;
             /** Format: int64 */
             generation: number;
+            knowledgeInvalidated?: boolean;
+            knowledgePayloadDeleted?: boolean;
             memoryInvalidated?: boolean;
             memoryPayloadDeleted?: boolean;
             payload: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_DramaDirectorShotPlan"];
@@ -119433,6 +120508,15 @@ export interface components {
             openDecisions: string[] | null;
             sceneDesignRefId: string;
             shots: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_DramaDirectorShot"][] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_data_KnowledgeReference: {
+            documentDigest: string;
+            knowledgeId: string;
+            permissionDigest: string;
+            /** Format: int64 */
+            permissionRevision: number;
+            /** Format: int64 */
+            revision: number;
         };
         RuntimeWorkflowSource_orafo_internal_data_PropAssetOrigin: {
             assetId: string;
@@ -121333,6 +122417,7 @@ export interface components {
             commandId: string;
             /** Format: int64 */
             eventId: number;
+            knowledgePayloadDeleted?: boolean;
             memoryPayloadDeleted?: boolean;
             /** Format: int64 */
             projectRevision: number;
@@ -122422,6 +123507,17 @@ export interface components {
             recipientTaskId: string;
             validationPassed: boolean;
         };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaKnowledgePreviewPin: {
+            digest: string;
+            id: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaKnowledgeSelection: {
+            entries: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_KnowledgeReference"][] | null;
+            inherited: boolean;
+            pin: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaKnowledgePreviewPin"];
+            /** Format: int64 */
+            schemaVersion: number;
+        };
         RuntimeWorkflowSource_orafo_internal_harness_DramaMaterializedCandidate: {
             artifactDigest: string;
             artifactId: string;
@@ -122434,7 +123530,11 @@ export interface components {
             /** Format: int64 */
             generation: number;
             inputDigest: string;
+            knowledgeInvalidated?: boolean;
+            knowledgePayloadDeleted?: boolean;
+            knowledgeSourceUnavailable?: boolean;
             memoryInvalidated?: boolean;
+            memoryPayloadDeleted?: boolean;
             mode: string;
             patches: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaScriptPatch"][] | null;
             /** @description Arbitrary JSON value persisted by the runtime, not an executable schema. */
@@ -122517,6 +123617,7 @@ export interface components {
             configurationId?: string;
             definitionRef?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"] | null;
             definitionSource: string;
+            knowledgePolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
             limits: {
                 [key: string]: number;
             } | null;
@@ -122544,6 +123645,7 @@ export interface components {
             /** Format: int64 */
             expectedTaskRevision?: number;
             goal: string;
+            knowledgePreview?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaKnowledgePreviewPin"] | null;
             limits: {
                 [key: string]: number;
             } | null;
@@ -122565,6 +123667,9 @@ export interface components {
             inputVector: {
                 [key: string]: unknown;
             } | null;
+            knowledgeInvalidated?: boolean;
+            knowledgePayloadDeleted?: boolean;
+            knowledgeSelections?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaKnowledgeSelection"][] | null;
             memoryInvalidated?: boolean;
             memoryPayloadDeleted?: boolean;
             memorySelections?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaMemorySelection"][] | null;
@@ -123679,6 +124784,8 @@ export interface components {
             estimatedTokens: number;
             excluded: string[] | null;
             hash: string;
+            knowledgeIds?: string[] | null;
+            knowledgeSelections?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaKnowledgeSelection"][] | null;
             memoryHistoryRetrievals?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_MemoryRetrievalPinV1"][] | null;
             memoryIds: string[] | null;
             memoryRetrieval?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_MemoryRetrievalPinV1"] | null;
@@ -127460,6 +128567,25 @@ export interface components {
                 estimatedTokens: number;
                 excluded: string[] | null;
                 hash: string;
+                knowledgeIds?: string[] | null;
+                knowledgeSelections?: {
+                    entries: {
+                        documentDigest: string;
+                        knowledgeId: string;
+                        permissionDigest: string;
+                        /** Format: int64 */
+                        permissionRevision: number;
+                        /** Format: int64 */
+                        revision: number;
+                    }[] | null;
+                    inherited: boolean;
+                    pin: {
+                        digest: string;
+                        id: string;
+                    };
+                    /** Format: int64 */
+                    schemaVersion: number;
+                }[] | null;
                 memoryHistoryRetrievals?: {
                     digest: string;
                     id: string;
@@ -130468,6 +131594,25 @@ export interface components {
                 estimatedTokens: number;
                 excluded: string[] | null;
                 hash: string;
+                knowledgeIds?: string[] | null;
+                knowledgeSelections?: {
+                    entries: {
+                        documentDigest: string;
+                        knowledgeId: string;
+                        permissionDigest: string;
+                        /** Format: int64 */
+                        permissionRevision: number;
+                        /** Format: int64 */
+                        revision: number;
+                    }[] | null;
+                    inherited: boolean;
+                    pin: {
+                        digest: string;
+                        id: string;
+                    };
+                    /** Format: int64 */
+                    schemaVersion: number;
+                }[] | null;
                 memoryHistoryRetrievals?: {
                     digest: string;
                     id: string;

@@ -24,6 +24,7 @@ func registerKnowledgeMemesOpenAPI(paths, schemas domain.Row) {
 	output["verifiedAt"] = stamp
 	output["lastObservedAt"] = stamp
 	output["revision"] = domain.Row{"type": "integer", "minimum": 1}
+	output["modelInputPermission"] = ref("KnowledgeModelInputPermission")
 	schemas["KnowledgeMeme"] = obj(output, "id", "title", "summary", "observedAt", "expiresAt", "tags", "mechanism", "characters", "uses", "pitfalls", "sources", "status", "revision")
 	schemas["MemeFeedStatus"] = obj(domain.Row{"id": text(80), "title": text(200), "url": text(2048), "enabled": boolSchema(), "intervalMinutes": domain.Row{"type": "integer", "const": 30}, "lastAttemptAt": stamp, "lastSuccessAt": stamp, "lastError": text(500), "itemCount": domain.Row{"type": "integer", "minimum": 0}, "sourceUpdatedAt": stamp, "freshness": domain.Row{"type": "string", "enum": []string{"current", "observed_only", "stale", "unavailable"}}}, "id", "title", "url", "enabled", "intervalMinutes", "itemCount", "freshness")
 	schemas["MemeRefreshStatus"] = obj(domain.Row{"state": domain.Row{"type": "string", "enum": []string{"idle", "running", "failed", "completed"}}, "lastAttemptAt": stamp, "lastSuccessAt": stamp, "message": text(500)}, "state", "message")

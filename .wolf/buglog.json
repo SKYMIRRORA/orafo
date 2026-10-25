@@ -15836,6 +15836,178 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-25T09:08:45.124Z"
+    },
+    {
+      "id": "creative-team-knowledge-fixture-inputs-20261025",
+      "timestamp": "2026-10-25T06:47:48.167984+00:00",
+      "error_message": "New knowledge PG fixtures were rejected by existing closed-input/verification/expiry contracts.",
+      "file": "backend/internal/data/knowledge_model_input_pg_test.go; backend/internal/harness/drama_knowledge_test.go",
+      "root_cause": "Fixtures reused response-only checkedAt, nil arrays, omitted pitfalls, or set permission expiry milliseconds after source expiry. One Meter test assumed released instead of original settled 0/0.",
+      "fix": "Corrected only test inputs/expectations; existing validators and billing states remain unchanged. Final targeted PG reruns passed.",
+      "tags": [
+        "creative-team",
+        "knowledge",
+        "fixture"
+      ],
+      "occurrences": 5,
+      "last_seen": "2026-10-25T06:47:48.167984+00:00"
+    },
+    {
+      "id": "creative-team-knowledge-contract-route-fixture-20261025",
+      "timestamp": "2026-10-25T06:47:48.167984+00:00",
+      "error_message": "Actual authenticated drama routes=27, isolated documented routes=23.",
+      "file": "backend/internal/httpapi/drama_production_openapi_test.go",
+      "root_cause": "The old isolated route fixture registered the original family but omitted the newly registered four-route knowledge family. Real OpenAPI registration already included it.",
+      "fix": "Register the same knowledge family in the route-parity test without reducing exact equality; r2 passed.",
+      "tags": [
+        "creative-team",
+        "openapi",
+        "test"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T06:47:48.167984+00:00"
+    },
+    {
+      "id": "creative-team-knowledge-mixed-purge-flags-20261025",
+      "timestamp": "2026-10-25T06:47:48.167984+00:00",
+      "error_message": "A second context purge dropped the first context deletion flag in Run and frozen metadata.",
+      "file": "backend/internal/dramacontext/purge.go",
+      "root_cause": "The extracted one-kind metadata replacement did not preserve pre-existing flags; string renaming could not safely represent both contexts.",
+      "fix": "Keep both existing typed flags and set the current kind explicitly; pure and both-order PG tests now pass.",
+      "tags": [
+        "creative-team",
+        "knowledge",
+        "memory",
+        "purge"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T06:47:48.167984+00:00"
+    },
+    {
+      "id": "creative-team-knowledge-pg-port-20261025",
+      "timestamp": "2026-10-25T06:47:48.167984+00:00",
+      "error_message": "Own PG start initially used its default 5432 instead of task port 55633.",
+      "file": ".local/creative-team-verification/pgdata",
+      "root_cause": "pg_ctl start does not reuse the previously supplied -o port option unless explicitly supplied again.",
+      "fix": "Verified exact own process/data path, stopped only that process and restarted with -o -p 55633; shared services unchanged.",
+      "tags": [
+        "creative-team",
+        "test-environment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T06:47:48.167984+00:00"
+    },
+    {
+      "id": "creative-team-knowledge-browser-r1-locator-20261025",
+      "timestamp": "2026-10-25T06:47:48.167984+00:00",
+      "error_message": "Strict getByLabel knowledge permission locator matched the region and two form controls.",
+      "file": "e2e/drama-knowledge.spec.ts",
+      "root_cause": "Partial accessible-label matching was ambiguous after the real candidate import. No Run or supplier send occurred.",
+      "fix": "Use the exact region role/name; retain the full first failure report and rerun with a fresh isolated fixture.",
+      "tags": [
+        "creative-team",
+        "knowledge",
+        "browser"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T06:47:48.167984+00:00"
+    },
+    {
+      "id": "creative-team-knowledge-sibling-key-20261025",
+      "timestamp": "2026-10-25T06:47:48.167984+00:00",
+      "error_message": "Real UI2 contained seven duplicate project memory panels after knowledge/help updates.",
+      "file": "web/components/canvas/drama-rework-panel.tsx",
+      "root_cause": "The memory and knowledge siblings shared the identical React key for the same scoped access epoch. Reconciliation reused the wrong sibling identity and retained duplicate DOM.",
+      "fix": "Prefix the exact scoped keys with memory: and knowledge:, preserving scope/access reset and independent selection. Fresh real R4 confirmed one instance, four help round trips, independent selections and no duplicate-key console messages.",
+      "tags": [
+        "creative-team",
+        "knowledge",
+        "memory",
+        "react",
+        "browser"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:54:16.037773+00:00"
+    },
+    {
+      "id": "creative-team-knowledge-usage-operation-id-20261025",
+      "timestamp": "2026-10-25T07:24:26.898202+00:00",
+      "error_message": "Real UI3 completed both supplier steps and candidate, but the knowledge usage client rejected its original receipt.",
+      "file": "web/lib/orafo/drama-project-knowledge.ts",
+      "root_cause": "The client wrongly required a UUID operationId. The original Runtime issues runID-step-0001 identities; plan/task/run IDs remain UUIDs.",
+      "fix": "Validate the bounded original operation ID against the exact runId and step, retain all scope/ref checks, and test altered-run/step rejection. Fresh complete R4 passed with two original supplier steps and exact original use metadata.",
+      "tags": [
+        "creative-team",
+        "knowledge",
+        "usage",
+        "contract",
+        "browser"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:54:16.037773+00:00"
+    },
+    {
+      "id": "creative-team-knowledge-review-expiry-20261025",
+      "timestamp": "2026-10-25T07:54:16.037773+00:00",
+      "error_message": "A review using its own knowledge remained displayed eligible after its permission naturally expired.",
+      "file": "backend/internal/harness/drama_agents_candidates_http.go",
+      "root_cause": "Candidate projection checked only writer provenance; the independent reviewer may select an additional source.",
+      "fix": "Check each otherwise eligible review against its own original refs; real 8-second expiry PG confirms only that review blocks while writer/history remain unchanged.",
+      "tags": [
+        "creative-team",
+        "knowledge",
+        "expiry",
+        "projection"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:54:16.037773+00:00"
+    },
+    {
+      "id": "creative-team-knowledge-public-policy-20261025",
+      "timestamp": "2026-10-25T07:54:16.037773+00:00",
+      "error_message": "Merged strict public prepare-policy schema omitted knowledgePolicy, and older policy snapshots would acquire an empty retrieval mode.",
+      "file": "backend/internal/httpapi/creative_team_prepare_policy_openapi.go; backend/internal/harness/drama_prepare_policy.go",
+      "root_cause": "The upstream public schema is manual; a new non-pointer field marshaled zero mode into old immutable snapshots.",
+      "fix": "Register the exact optional bounded public policy; custom marshaling preserves absent old fields and current policy values. Strict public-schema and historical-receipt tests verify both.",
+      "tags": [
+        "creative-team",
+        "openapi",
+        "compatibility"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:54:16.037773+00:00"
+    },
+    {
+      "id": "creative-team-knowledge-adoption-lock-spy-20261025",
+      "timestamp": "2026-10-25T07:54:16.037773+00:00",
+      "error_message": "Two existing adoption lock-order spy cases failed with unexpected adoption scan.",
+      "file": "backend/internal/data/drama_script_adoption_test.go",
+      "root_cause": "The spy omitted the newly required first membership SHARE read, leaving the next six-column row at a one-column scan.",
+      "fix": "Model and assert all eight exact lock/replay steps, exhaust rows and retain strict no-write/no-precommit guards; targeted pure rerun passed, full data rerun recorded separately.",
+      "tags": [
+        "creative-team",
+        "knowledge",
+        "test",
+        "locks"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:54:16.037773+00:00"
+    },
+    {
+      "id": "creative-team-knowledge-migration-collision-20261025",
+      "timestamp": "2026-10-25T08:39:18.520284+00:00",
+      "error_message": "Fresh main delivered product migration123 while the unpublished knowledge branch also used123; an auxiliary audit incorrectly assumed all historic numeric prefixes unique.",
+      "file": "backend/migrations/124_knowledge_model_input.sql",
+      "root_cause": "Parallel tasks advanced after the initial reservation check; historic migration IDs use full filenames and include established same-number prefixes.",
+      "fix": "Coordinate with the original integration chat, preserve published product123, rename unpublished knowledge to124 with exact SQL content, verify new123/124 and rerun full migration/targeted PG; never reorder historic migrations.",
+      "tags": [
+        "creative-team",
+        "knowledge",
+        "integration",
+        "migration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T08:39:18.520284+00:00"
     }
   ]
 }
